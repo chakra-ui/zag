@@ -82,6 +82,7 @@ export type OpenChangeReason =
   | "parent-close"
   | "tab-key"
   | "script"
+  | "agent"
 
 export interface OpenChangeDetails {
   open: boolean
