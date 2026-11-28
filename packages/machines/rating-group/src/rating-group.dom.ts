@@ -1,5 +1,6 @@
 import type { Scope } from "@zag-js/core"
-import { dispatchInputValueEvent, query } from "@zag-js/dom-query"
+import { query } from "@zag-js/dom-query"
+import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import { parts } from "./rating-group.anatomy"
 
 // ID generators — kept for ARIA attributes in connect

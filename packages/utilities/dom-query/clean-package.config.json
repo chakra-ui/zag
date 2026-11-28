@@ -84,6 +84,16 @@
           "default": "./dist/live-region/index.js"
         }
       },
+      "./form": {
+        "import": {
+          "types": "./dist/form/index.d.mts",
+          "default": "./dist/form/index.mjs"
+        },
+        "require": {
+          "types": "./dist/form/index.d.ts",
+          "default": "./dist/form/index.js"
+        }
+      },
       "./package.json": "./package.json"
     }
   }

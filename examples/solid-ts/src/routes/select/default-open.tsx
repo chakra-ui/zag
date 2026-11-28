@@ -1,7 +1,7 @@
 import * as select from "@zag-js/select"
 import { selectControls, selectData } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { ChevronsUpDownIcon, XIcon } from "lucide-solid"
 import { For, createMemo, createUniqueId } from "solid-js"
 import { Portal } from "@solidjs/web"
@@ -48,7 +48,7 @@ export default function Page() {
           <form
             onInput={(e) => {
               const form = e.currentTarget as HTMLFormElement
-              const formData = serialize(form, { hash: true })
+              const formData = serializeForm(form)
               console.log(formData)
             }}
           >

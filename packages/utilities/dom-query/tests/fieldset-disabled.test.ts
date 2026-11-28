@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, test } from "vitest"
-import { trackFieldsetDisabled } from "../src"
+import { trackFieldsetDisabled } from "../src/form"
 
 afterEach(() => {
   document.body.innerHTML = ""

@@ -1,5 +1,6 @@
 import { createMachine } from "@zag-js/core"
-import { AnimationFrame, trackFormControl } from "@zag-js/dom-query"
+import { AnimationFrame } from "@zag-js/dom-query"
+import { trackFormControl } from "@zag-js/dom-query/form"
 import * as dom from "./rating-group.dom"
 import type { RatingGroupSchema } from "./rating-group.types"
 

@@ -1,6 +1,7 @@
 import { autoResizeInput } from "@zag-js/auto-resize"
 import { createGuards, createMachine } from "@zag-js/core"
-import { AnimationFrame, contains, isCaretAtStart, setElementValue, trackFormControl } from "@zag-js/dom-query"
+import { AnimationFrame, contains, isCaretAtStart } from "@zag-js/dom-query"
+import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { trackInteractOutside } from "@zag-js/interact-outside"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { removeAt, uniq } from "@zag-js/utils/array"

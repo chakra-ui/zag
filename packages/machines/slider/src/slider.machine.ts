@@ -1,5 +1,6 @@
 import { createMachine, memo } from "@zag-js/core"
-import { AnimationFrame, setElementValue, trackFormControl } from "@zag-js/dom-query"
+import { AnimationFrame } from "@zag-js/dom-query"
+import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import { isEqual } from "@zag-js/utils/object"

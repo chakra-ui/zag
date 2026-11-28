@@ -27,13 +27,8 @@ import {
   type AdjustDateReturn,
 } from "@zag-js/utils/date"
 import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
-import {
-  AnimationFrame,
-  disableTextSelection,
-  isFocusOutside,
-  restoreTextSelection,
-  setElementValue,
-} from "@zag-js/dom-query"
+import { AnimationFrame, disableTextSelection, isFocusOutside, restoreTextSelection } from "@zag-js/dom-query"
+import { setElementValue } from "@zag-js/dom-query/form"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { getPlacement, type Placement } from "@zag-js/popper"
 import * as dom from "./date-picker.dom"

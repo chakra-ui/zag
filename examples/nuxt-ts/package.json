@@ -95,7 +95,6 @@
     "@zag-js/virtualizer": "workspace:*",
     "@zag-js/vue": "workspace:*",
     "epic-spinners": "2.0.0",
-    "form-serialize": "0.7.2",
     "lucide-vue-next": "1.0.0",
     "vue": "3.5.44",
     "vue-router": "5.0.4",
@@ -103,7 +102,6 @@
   },
   "devDependencies": {
     "@nuxt/devtools": "^3.2.4",
-    "@types/form-serialize": "0.7.4",
     "@types/node": "25.9.9",
     "nuxt": "4.4.6",
     "typescript": "6.0.3",

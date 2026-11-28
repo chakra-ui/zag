@@ -2,7 +2,7 @@
 import * as colorPicker from "@zag-js/color-picker"
 import { colorPickerControls } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/color-picker.css"
 
 const presets = ["#f47373", "#697689"]
@@ -21,7 +21,7 @@ const service = useMachine(
 const api = computed(() => colorPicker.connect(service, normalizeProps))
 
 const onFormChange = (e: Event) => {
-  console.log("change:", serialize(e.currentTarget as HTMLFormElement, { hash: true }))
+  console.log("change:", serializeForm(e.currentTarget as HTMLFormElement))
 }
 </script>
 

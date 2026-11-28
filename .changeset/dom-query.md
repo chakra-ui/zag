@@ -10,6 +10,7 @@
 + import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 + import { svgToDataUrl } from "@zag-js/dom-query/image"
 + import { createLiveRegion } from "@zag-js/dom-query/live-region"
++ import { trackFormControl } from "@zag-js/dom-query/form"
 ```
 
 | Entrypoint    | What's in it                                                                                     |
@@ -21,6 +22,9 @@
 | `observe`     | the shared resize and mutation observers, and `createSharedIntersectionObserver`                 |
 | `image`       | `loadImage`, `createCanvas`, `canvasToBlob`, `cropImage`, `cropImageToCanvas`, `svgToDataUrl`    |
 | `live-region` | `createLiveRegion`, from the removed `@zag-js/live-region`                                       |
+| `form`        | `trackFormControl`, `trackFieldsetDisabled`, the value setters and input events, `serializeForm` |
+
+- Add `serializeForm`, which reads a form's values by name, with an array for a repeated name.
 
 - **Breaking:** Replace `trackPointerMove` with `trackDrag`, and `getEventStepValue` with `getEventMove`.
 

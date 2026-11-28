@@ -9,11 +9,10 @@ import {
   getEventTarget,
   getInitialFocus,
   isApple,
-  markAsInternalChangeEvent,
   raf,
-  trackFormControl,
   whenNode,
 } from "@zag-js/dom-query"
+import { markAsInternalChangeEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver, resizeObserverContentBox } from "@zag-js/dom-query/observe"
 import { isScrollable, scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/focus-visible"

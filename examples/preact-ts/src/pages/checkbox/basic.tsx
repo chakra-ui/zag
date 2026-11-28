@@ -1,7 +1,7 @@
 import * as checkbox from "@zag-js/checkbox"
 import { normalizeProps, useMachine } from "@zag-js/preact"
 import { checkboxControls } from "@zag-js/shared"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { CheckIcon } from "lucide-preact"
 import { useId } from "preact/hooks"
 import { StateVisualizer } from "../../components/state-visualizer"
@@ -26,7 +26,7 @@ export default function Page() {
         <form
           className="vstack gap-4"
           onChange={(e) => {
-            const result = serialize(e.currentTarget, { hash: true })
+            const result = serializeForm(e.currentTarget)
             console.log(result)
           }}
         >

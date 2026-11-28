@@ -3,7 +3,7 @@
 import * as colorPicker from "@zag-js/color-picker"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { colorPickerControls } from "@zag-js/shared"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { useId } from "react"
 import { Show } from "@/components/show"
 import { StateVisualizer } from "@/components/state-visualizer"
@@ -32,7 +32,7 @@ export default function Page() {
       <main className="color-picker">
         <form
           onChange={(e) => {
-            console.log("change:", serialize(e.currentTarget, { hash: true }))
+            console.log("change:", serializeForm(e.currentTarget))
           }}
         >
           <input {...api.getHiddenInputProps()} />

@@ -514,9 +514,6 @@ importers:
       '@zag-js/virtualizer':
         specifier: workspace:*
         version: link:../../packages/utilities/virtualizer
-      form-serialize:
-        specifier: 0.7.2
-        version: 0.7.2
       image-conversion:
         specifier: 2.1.1
         version: 2.1.1
@@ -542,9 +539,6 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@types/form-serialize':
-        specifier: 0.7.4
-        version: 0.7.4
       '@types/node':
         specifier: 25.9.9
         version: 25.9.9
@@ -815,9 +809,6 @@ importers:
       epic-spinners:
         specifier: 2.0.0
         version: 2.0.0(vue@3.5.44(typescript@6.0.3))
-      form-serialize:
-        specifier: 0.7.2
-        version: 0.7.2
       lucide-vue-next:
         specifier: 1.0.0
         version: 1.0.0(vue@3.5.44(typescript@6.0.3))
@@ -834,9 +825,6 @@ importers:
       '@nuxt/devtools':
         specifier: ^3.2.4
         version: 3.4.2(db0@0.3.4)(ioredis@5.10.1(supports-color@10.2.2))(magic-string@0.30.21)(oxc-parser@0.131.0)(rolldown@1.2.15)(supports-color@10.2.2)(unplugin@3.3.0(esbuild@0.28.0)(rolldown@1.2.15)(rollup@4.63.1)(vite@8.3.8(@types/node@25.9.9)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0)))(vite@8.3.8(@types/node@25.9.9)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))(vue@3.5.44(typescript@6.0.3))
-      '@types/form-serialize':
-        specifier: 0.7.4
-        version: 0.7.4
       '@types/node':
         specifier: 25.9.9
         version: 25.9.9
@@ -1110,9 +1098,6 @@ importers:
       '@zag-js/virtualizer':
         specifier: workspace:*
         version: link:../../packages/utilities/virtualizer
-      form-serialize:
-        specifier: 0.7.2
-        version: 0.7.2
       image-conversion:
         specifier: 2.1.1
         version: 2.1.1
@@ -1135,9 +1120,6 @@ importers:
       '@preact/preset-vite':
         specifier: 2.10.6
         version: 2.10.6(@babel/core@7.29.0(supports-color@10.2.2))(preact@11.1.1)(rollup@4.63.1)(supports-color@10.2.2)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))
-      '@types/form-serialize':
-        specifier: 0.7.4
-        version: 0.7.4
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -1405,9 +1387,6 @@ importers:
       '@zag-js/virtualizer':
         specifier: workspace:*
         version: link:../../packages/utilities/virtualizer
-      form-serialize:
-        specifier: 0.7.2
-        version: 0.7.2
       lucide:
         specifier: 1.7.0
         version: 1.7.0
@@ -1421,9 +1400,6 @@ importers:
       '@solidjs/vite-plugin':
         specifier: 3.0.1
         version: 3.0.1(@babel/core@7.29.0(supports-color@10.2.2))(@solidjs/web@2.0.1(solid-js@2.0.1))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.0(@types/node@26.6.6)(jsdom@31.0.0)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))))(solid-js@2.0.1)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))
-      '@types/form-serialize':
-        specifier: 0.7.4
-        version: 0.7.4
       vite:
         specifier: 8.3.5
         version: 8.3.5(@types/node@26.6.6)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0)
@@ -1682,9 +1658,6 @@ importers:
       '@zag-js/virtualizer':
         specifier: workspace:*
         version: link:../../packages/utilities/virtualizer
-      form-serialize:
-        specifier: 0.7.2
-        version: 0.7.2
       lucide-svelte:
         specifier: 1.0.1
         version: 1.0.1(svelte@5.57.2(@typescript-eslint/types@8.69.0))
@@ -1704,9 +1677,6 @@ importers:
       '@tsconfig/svelte':
         specifier: 5.0.8
         version: 5.0.8
-      '@types/form-serialize':
-        specifier: 0.7.4
-        version: 0.7.4
       svelte:
         specifier: 5.57.2
         version: 5.57.2(@typescript-eslint/types@8.69.0)
@@ -1965,9 +1935,6 @@ importers:
       '@zag-js/virtualizer':
         specifier: workspace:*
         version: link:../../packages/utilities/virtualizer
-      form-serialize:
-        specifier: 0.7.2
-        version: 0.7.2
       match-sorter:
         specifier: 8.1.0
         version: 8.1.0
@@ -1975,9 +1942,6 @@ importers:
         specifier: ^5.1.6
         version: 5.1.11
     devDependencies:
-      '@types/form-serialize':
-        specifier: 0.7.4
-        version: 0.7.4
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -7535,9 +7499,6 @@ packages:
   '@types/fined@1.1.5':
     resolution: {integrity: sha512-2N93vadEGDFhASTIRbizbl4bNqpMOId5zZfj6hHqYZfEzEfO9onnU4Im8xvzo8uudySDveDHBOOSlTWf38ErfQ==}
 
-  '@types/form-serialize@0.7.4':
-    resolution: {integrity: sha512-9lmMvL6qLnT+VaumhbMNwqDyuO93reQK6AnqlNzhzS+HtDfgQKVRjXO3grbO1HL5NJsbqsfTxE2gSv8tgusEAw==}
-
   '@types/hast@3.0.4':
     resolution: {integrity: sha512-WPs+bbQw5aCj+x6laNGWLH3wviHtoCv/P3+otBhbOhJgG8qtpdAMlTCxLtsTWA7LH1Oh/bFCHsBn0TPS5m30EQ==}
 
@@ -9184,9 +9145,6 @@ packages:
   foreground-child@3.3.1:
     resolution: {integrity: sha512-gIXjKqtFuWEgzFRJA9WCQeSJLZDjgJUOMCMzxtvFq/37KojM1BFGufqsCy0r4qSQmYLsZYMeyRqzIWOMup03sw==}
     engines: {node: '>=14'}
-
-  form-serialize@0.7.2:
-    resolution: {integrity: sha512-ohEA4Crzd/+hSREjGf4kSsy73WhAtQ7H+blGEz2DVd+JCi0TV5nZBSn9PaPlvrl9m29fa6xclAfpRkqZ57b1bw==}
 
   formdata-polyfill@4.0.10:
     resolution: {integrity: sha512-buewHzMvYL29jdeQTVILecSaZKnt/RJWjoZCF5OW60Z67/GmSLBkOFM7qh1PI3zFNtJbaZL5eQu1vLfazOwj4g==}
@@ -15534,8 +15492,6 @@ snapshots:
 
   '@types/fined@1.1.5': {}
 
-  '@types/form-serialize@0.7.4': {}
-
   '@types/hast@3.0.4':
     dependencies:
       '@types/unist': 3.0.3
@@ -17249,8 +17205,6 @@ snapshots:
     dependencies:
       cross-spawn: 7.0.6
       signal-exit: 4.1.0
-
-  form-serialize@0.7.2: {}
 
   formdata-polyfill@4.0.10:
     dependencies:

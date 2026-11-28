@@ -11,10 +11,10 @@ import {
   getNativeEvent,
   isComposingEvent,
   isEditableElement,
-  isInternalChangeEvent,
   isValidTabEvent,
   visuallyHiddenStyle,
 } from "@zag-js/dom-query"
+import { isInternalChangeEvent } from "@zag-js/dom-query/form"
 import { getInteractionModality } from "@zag-js/focus-visible"
 import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes, Required } from "@zag-js/types"

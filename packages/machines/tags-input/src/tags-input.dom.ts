@@ -1,5 +1,6 @@
 import type { Scope } from "@zag-js/core"
-import { dispatchInputValueEvent, indexOfId, nextById, prevById } from "@zag-js/dom-query"
+import { indexOfId, nextById, prevById } from "@zag-js/dom-query"
+import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import type { ItemProps } from "./tags-input.types"
 import { parts } from "./tags-input.anatomy"
 

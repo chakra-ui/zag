@@ -8,7 +8,7 @@
   import { cascadeSelectControls, cascadeSelectData } from "@zag-js/shared"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import { ChevronsUpDownIcon, XIcon } from "lucide-svelte"
-  import serialize from "form-serialize"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/cascade-select.css"
 
   const collection = cascadeSelect.collection<CascadeNode>({
@@ -64,7 +64,7 @@
 
     <form
       onchange={(e) => {
-        const formData = serialize(e.currentTarget, { hash: true })
+        const formData = serializeForm(e.currentTarget)
         console.log(formData)
       }}
     >

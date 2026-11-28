@@ -6,7 +6,7 @@
   import { colorPickerControls } from "@zag-js/shared"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import EyeDropIcon from "#lib/components/eye-drop-icon.svelte"
-  import serialize from "form-serialize"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/color-picker.css"
 
   const presets = ["#f47373", "#697689"]
@@ -31,7 +31,7 @@
 <main class="color-picker">
   <form
     onchange={(e) => {
-      console.log("change:", serialize(e.currentTarget, { hash: true }))
+      console.log("change:", serializeForm(e.currentTarget))
     }}
   >
     <input {...api.getHiddenInputProps()} />

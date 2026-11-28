@@ -1,14 +1,8 @@
 import type { TreeCollection } from "@zag-js/collection"
 import { createGuards, createMachine, type Params } from "@zag-js/core"
 import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
-import {
-  AnimationFrame,
-  raf,
-  Timeout,
-  trackFormControl,
-  dispatchInputValueEvent,
-  setElementValue,
-} from "@zag-js/dom-query"
+import { AnimationFrame, raf, Timeout } from "@zag-js/dom-query"
+import { trackFormControl, dispatchInputValueEvent, setElementValue } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/focus-visible"

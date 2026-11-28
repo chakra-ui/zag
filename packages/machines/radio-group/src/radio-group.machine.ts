@@ -1,5 +1,6 @@
 import { createGuards, createMachine } from "@zag-js/core"
-import { AnimationFrame, dispatchInputCheckedEvent, trackFormControl } from "@zag-js/dom-query"
+import { AnimationFrame } from "@zag-js/dom-query"
+import { dispatchInputCheckedEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { trackFocusVisible } from "@zag-js/focus-visible"
 import type { Rect } from "@zag-js/types"

@@ -6,7 +6,6 @@ import {
   getNativeEvent,
   getWindow,
   isComposingEvent,
-  isInternalChangeEvent,
   isLeftClick,
   isModifierKey,
   MAX_Z_INDEX,
@@ -15,6 +14,7 @@ import {
   setCaretToEnd,
   visuallyHiddenStyle,
 } from "@zag-js/dom-query"
+import { isInternalChangeEvent } from "@zag-js/dom-query/form"
 import { LONG_PRESS_STYLE } from "@zag-js/dom-query/press"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { roundToDpr, toPx } from "@zag-js/utils/number"

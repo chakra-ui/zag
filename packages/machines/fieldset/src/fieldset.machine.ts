@@ -1,5 +1,6 @@
 import { setup } from "@zag-js/core"
-import { trackFieldsetDisabled, whenNode } from "@zag-js/dom-query"
+import { whenNode } from "@zag-js/dom-query"
+import { trackFieldsetDisabled } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import * as dom from "./fieldset.dom"
 import type { FieldsetSchema } from "./fieldset.types"

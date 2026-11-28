@@ -5,7 +5,7 @@
   import * as pinInput from "@zag-js/pin-input"
   import { pinInputControls } from "@zag-js/shared"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
-  import serialize from "form-serialize"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/pin-input.css"
 
   const controls = useControls(pinInputControls)
@@ -28,7 +28,7 @@
     class="vstack gap-4"
     onsubmit={(e) => {
       e.preventDefault()
-      const formData = serialize(e.currentTarget, { hash: true })
+      const formData = serializeForm(e.currentTarget)
       console.log(formData)
     }}
   >

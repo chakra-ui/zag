@@ -1,7 +1,7 @@
 import * as checkbox from "@zag-js/checkbox"
 import { checkboxControls } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { CheckIcon } from "lucide-solid"
 import { createMemo, createUniqueId } from "solid-js"
 import { StateVisualizer } from "~/components/state-visualizer"
@@ -28,7 +28,7 @@ export default function Page() {
         <form
           class="vstack gap-4"
           onChange={(e) => {
-            const result = serialize(e.currentTarget, { hash: true })
+            const result = serializeForm(e.currentTarget)
             console.log(result)
           }}
         >
