@@ -3439,6 +3439,11 @@
         "type": "boolean | undefined",
         "description": "Whether to accept directories, only works in webkit browsers"
       },
+      "dropTarget": {
+        "type": "\"dropzone\" | \"document\" | undefined",
+        "description": "Where files can be dropped:\n- `dropzone`: on the dropzone element\n- `document`: anywhere on the page; the dropzone only shows the drag, like an overlay\n\nA drop on another file upload's dropzone stays there.",
+        "defaultValue": "\"dropzone\""
+      },
       "invalid": {
         "type": "boolean | undefined",
         "description": "Whether the file input is invalid"

@@ -1,9 +1,9 @@
 import { createMachine } from "@zag-js/core"
-import { addGlobalEvent, AnimationFrame, contains, getEventTarget } from "@zag-js/dom-query"
+import { addGlobalEvent, AnimationFrame, contains } from "@zag-js/dom-query"
 import { trackFormControl } from "@zag-js/dom-query/form"
-import { getAcceptAttrString, isAcceptedDragType, isFileEqual } from "@zag-js/utils/file"
+import { getAcceptAttrString, getFileEntries, isAcceptedDragType, isFileEqual } from "@zag-js/utils/file"
+import { flatArray } from "@zag-js/utils/array"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
-import { callAll } from "@zag-js/utils/functions"
 import { warn } from "@zag-js/utils/guard"
 import * as dom from "./file-upload.dom"
 import type { FileRejection, FileUploadSchema } from "./file-upload.types"
@@ -13,6 +13,7 @@ export const machine = createMachine<FileUploadSchema>({
   props({ props }) {
     return {
       multiple: false,
+      dropTarget: "dropzone",
       allowDrop: true,
       preventDocumentDrop: true,
       defaultAcceptedFiles: [],
@@ -54,9 +55,6 @@ export const machine = createMachine<FileUploadSchema>({
         defaultValue: null,
       })),
       fieldsetDisabled: bindable<boolean>(() => ({
-        defaultValue: false,
-      })),
-      internalDrag: bindable<boolean>(() => ({
         defaultValue: false,
       })),
     }
@@ -108,9 +106,9 @@ export const machine = createMachine<FileUploadSchema>({
   // so a form submits the default files
   entry: ["restoreInputFiles"],
 
-  exit: ["cancelFocusFrame", "cancelPickerFrame", "cancelResetFrame"],
+  exit: ["cancelFrames"],
 
-  effects: ["preventDocumentDrop", "trackLiveRegion", "trackInputCancelEvent", "trackFormControl", "trackPageDrag"],
+  effects: ["trackLiveRegion", "trackInputCancelEvent", "trackFormControl", "trackDocumentDrag"],
 
   states: {
     idle: {
@@ -163,20 +161,6 @@ export const machine = createMachine<FileUploadSchema>({
 
   implementations: {
     effects: {
-      preventDocumentDrop({ prop, computed, scope }) {
-        if (!prop("preventDocumentDrop")) return
-        if (!prop("allowDrop")) return
-        if (computed("disabled")) return
-        const doc = scope.getDoc()
-        const onDragOver = (event: DragEvent) => {
-          event?.preventDefault()
-        }
-        const onDrop = (event: DragEvent) => {
-          if (contains(dom.getRootEl(scope), getEventTarget(event))) return
-          event.preventDefault()
-        }
-        return callAll(addGlobalEvent(doc, "dragover", onDragOver), addGlobalEvent(doc, "drop", onDrop))
-      },
       trackLiveRegion({ refs, scope }) {
         // inside the root so a modal doesn't hide it
         const liveRegion = createLiveRegion({
@@ -203,14 +187,26 @@ export const machine = createMachine<FileUploadSchema>({
           },
         })
       },
-      trackPageDrag({ scope, context }) {
-        const doc = scope.getDoc()
-        const end = () => context.set("internalDrag", false)
-        return callAll(
-          addGlobalEvent(doc, "dragstart", () => context.set("internalDrag", true), { capture: true }),
-          addGlobalEvent(doc, "dragend", end, { capture: true }),
-          addGlobalEvent(doc, "drop", end, { capture: true }),
-        )
+      trackDocumentDrag({ prop, computed, scope, send }) {
+        return dom.trackDocumentDrag(scope.getDoc(), {
+          getMode() {
+            if (!prop("allowDrop") || computed("disabled")) return "off"
+            if (prop("dropTarget") === "document") return prop("readOnly") ? "swallow" : "take"
+            return prop("preventDocumentDrop") ? "swallow" : "off"
+          },
+          onEnter(dataTransfer) {
+            const items = Array.from(dataTransfer.items).filter((item) => item.kind === "file")
+            send({ type: "DROPZONE.DRAG_OVER", count: items.length, types: items.map((item) => item.type) })
+          },
+          onLeave() {
+            send({ type: "DROPZONE.DRAG_LEAVE" })
+          },
+          onDrop(dataTransfer) {
+            getFileEntries(dataTransfer.items, prop("directory")).then((files) => {
+              send({ type: "DROPZONE.DROP", files: flatArray(files), reason: "drop" })
+            })
+          },
+        })
       },
     },
 
@@ -345,13 +341,9 @@ export const machine = createMachine<FileUploadSchema>({
         if (!contains(dom.getClearTriggerEl(scope), scope.getActiveElement())) return
         refs.get("focusFrame").request(() => dom.getFallbackFocusEl(scope)?.focus())
       },
-      cancelFocusFrame({ refs }) {
+      cancelFrames({ refs }) {
         refs.get("focusFrame").cancel()
-      },
-      cancelPickerFrame({ refs }) {
         refs.get("pickerFrame").cancel()
-      },
-      cancelResetFrame({ refs }) {
         refs.get("resetFrame").cancel()
       },
     },

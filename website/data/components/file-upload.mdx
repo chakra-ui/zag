@@ -74,6 +74,8 @@ const service = useMachine(fileUpload.machine, {
 
 Set `multiple` to let users choose more than one file. Without it, a new file
 replaces the one there. Use `maxFiles` to cap how many files the list holds.
+When more files arrive than fit, the first ones are kept and the rest are
+rejected with `TOO_MANY_FILES`.
 
 <Example id="FileUploadMaxFiles">
 
@@ -325,6 +327,33 @@ const service = useMachine(fileUpload.machine, {
 ```
 
 </Example>
+
+### Page-wide drop
+
+Set `dropTarget` to `"document"` to take files dropped anywhere on the page. The
+dropzone then only shows the drag: it gets `data-dragging` while files are over
+the window, so it can be a full-page overlay. A drop on another file upload's
+dropzone stays there.
+
+```tsx
+const service = useMachine(fileUpload.machine, {
+  multiple: true,
+  dropTarget: "document",
+})
+```
+
+```css
+[data-file-upload-dropzone] {
+  position: fixed;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+[data-file-upload-dropzone][data-dragging] {
+  display: grid;
+}
+```
 
 ### Read-only state
 

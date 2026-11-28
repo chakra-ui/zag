@@ -1,41 +1,46 @@
 import * as fileUpload from "@zag-js/file-upload"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { XIcon } from "lucide-solid"
-import { createMemo, createUniqueId, For, Show } from "solid-js"
-import "@styles/file-upload.css"
+import { FileIcon, UploadIcon, XIcon } from "lucide-solid"
+import { createMemo, createUniqueId, For } from "solid-js"
+import "@styles/file-upload-cover.css"
 
 export default function Page() {
-  const service = useMachine(fileUpload.machine, { id: createUniqueId() })
+  const service = useMachine(fileUpload.machine, { id: createUniqueId(), multiple: true, dropTarget: "document" })
   const api = createMemo(() => fileUpload.connect(service, normalizeProps))
 
   return (
-    <main class="file-upload">
+    <main class="file-upload-cover">
       <div {...api().getRootProps()}>
-        <div {...api().getDropzoneProps({ disableClick: true })} data-cover="">
-          <Show when={api().dragging}>
-            <p>Drop any files here to upload</p>
-          </Show>
-        </div>
-        <div style={{ position: "relative" }}>
-          <input {...api().getHiddenInputProps()} />
-          <div class="hstack">
-            <button {...api().getTriggerProps()}>Choose Files...</button>
-            <button>Normal Button</button>
-          </div>
+        <input data-testid="input" {...api().getHiddenInputProps()} />
 
-          <ul {...api().getItemGroupProps()}>
-            <For keyed={false} each={api().acceptedFiles}>
-              {(file) => (
-                <li {...api().getItemProps({ file: file() })}>
-                  <span {...api().getItemNameProps({ file: file() })}>{file().name}</span>
-                  <span {...api().getItemSizeTextProps({ file: file() })}>{api().getFileSize(file())}</span>
-                  <button {...api().getItemRemoveTriggerProps({ file: file() })} data-variant="ghost" data-size="sm">
-                    <XIcon class="size-4" />
-                  </button>
-                </li>
-              )}
-            </For>
-          </ul>
+        <div class="hstack justify-between">
+          <span class="text-sm text-muted">Drop files anywhere on this page.</span>
+          <button {...api().getTriggerProps()}>
+            <UploadIcon />
+            Upload files
+          </button>
+        </div>
+
+        <ul {...api().getItemGroupProps()}>
+          <For each={api().acceptedFiles}>
+            {(file) => (
+              <li {...api().getItemProps({ file })}>
+                <FileIcon class="size-4 text-muted" />
+                <span {...api().getItemNameProps({ file })}>{file.name}</span>
+                <span {...api().getItemSizeTextProps({ file })}>{api().getFileSize(file)}</span>
+                <button {...api().getItemRemoveTriggerProps({ file })} data-variant="ghost" data-size="sm">
+                  <XIcon class="size-4" />
+                </button>
+              </li>
+            )}
+          </For>
+        </ul>
+
+        <div {...api().getDropzoneProps()}>
+          <div class="file-upload-cover-message">
+            <UploadIcon class="size-4" />
+            Drop to upload
+          </div>
         </div>
       </div>
     </main>

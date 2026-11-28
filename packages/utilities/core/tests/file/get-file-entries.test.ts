@@ -42,3 +42,14 @@ test("getFileEntries / reads a file that has no entry", async () => {
   const files = (await getFileEntries(items as unknown as DataTransferItemList, false)).flat(Infinity) as File[]
   expect(files.map((file) => file.name)).toEqual(["a.txt"])
 })
+
+test("getFileEntries / stops reading a dropped folder at 1000 files", async () => {
+  const folder = (prefix: string, count: number) =>
+    Object.fromEntries(Array.from({ length: count }, (_, i) => [`${prefix}${i}.txt`, null]))
+  const tree = { ...folder("a", 600), nested: folder("b", 405) }
+  const items = [
+    { kind: "file", webkitGetAsEntry: () => directoryEntry("dir", tree) },
+  ] as unknown as DataTransferItemList
+  const files = (await getFileEntries(items, true)).flat(Infinity).filter(Boolean)
+  expect(files).toHaveLength(1000)
+})

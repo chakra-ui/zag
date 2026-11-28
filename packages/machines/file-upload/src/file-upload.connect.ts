@@ -158,6 +158,20 @@ export function connect<T extends PropTypes>(
     getDropzoneState,
     getDropzoneProps(props = {}) {
       const dropzoneState = getDropzoneState()
+
+      // the document takes the drops; the dropzone only shows the drag
+      if (prop("dropTarget") === "document") {
+        return normalize.element({
+          ...parts.dropzone.attrs(scope.id),
+          dir: prop("dir"),
+          "aria-hidden": true,
+          "data-disabled": dataAttr(dropzoneState.disabled),
+          "data-dragging": dataAttr(dropzoneState.dragging),
+          "data-drag-accept": dataAttr(dropzoneState.dragAccept),
+          "data-drag-reject": dataAttr(dropzoneState.dragReject),
+        })
+      }
+
       return normalize.element({
         ...parts.dropzone.attrs(scope.id),
         dir: prop("dir"),
@@ -201,7 +215,7 @@ export function connect<T extends PropTypes>(
         onDragOver(event) {
           if (disabled || readOnly) return
           if (!allowDrop) return
-          if (context.get("internalDrag")) return
+          if (dom.isDragFromPage(scope.getDoc())) return
           event.preventDefault()
           event.stopPropagation()
           try {
@@ -222,7 +236,7 @@ export function connect<T extends PropTypes>(
         },
         onDrop(event) {
           if (disabled || readOnly) return
-          if (context.get("internalDrag")) return
+          if (dom.isDragFromPage(scope.getDoc())) return
           if (allowDrop) {
             event.preventDefault()
             event.stopPropagation()

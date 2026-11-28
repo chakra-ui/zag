@@ -77,4 +77,26 @@ describe("getFileKey", () => {
       }
     }
   })
+
+  test("keeps the files that fit and rejects the rest", () => {
+    const { acceptedFiles, rejectedFiles } = getEventFiles(
+      ctx({ maxFiles: 3 }),
+      [file("b.txt"), file("c.txt"), file("d.txt")],
+      [file("a.txt")],
+    )
+
+    expect(acceptedFiles.map((f) => f.name)).toEqual(["b.txt", "c.txt"])
+    expect(rejectedFiles.map((r) => [r.file.name, r.errors])).toEqual([["d.txt", ["TOO_MANY_FILES"]]])
+  })
+
+  test("without multiple, keeps the first file that passes", () => {
+    const { acceptedFiles, rejectedFiles } = getEventFiles(
+      ctx({ multiple: false, maxFiles: 1 }),
+      [file("a.txt"), file("b.txt")],
+      [file("old.txt")],
+    )
+
+    expect(acceptedFiles.map((f) => f.name)).toEqual(["a.txt"])
+    expect(rejectedFiles.map((r) => r.file.name)).toEqual(["b.txt"])
+  })
 })

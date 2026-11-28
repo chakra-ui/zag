@@ -24,6 +24,9 @@
   + useMachine(fileUpload.machine, { multiple: true, maxFiles: 5 })
   ```
 
+- **Breaking:** When more files arrive than fit, keep the first ones that pass the other checks and reject only the rest
+  with `TOO_MANY_FILES`. Before, the whole batch was rejected. Without `multiple`, the first file is kept.
+
 - Add `reason`, `added` and `removed` to `onFileChange`, which now runs once per change. A single file replacing another
   shows as one removed and one added.
 
@@ -35,6 +38,13 @@
   ```
 
 - Add `api.focus()` to focus the trigger, or the dropzone when there's no trigger.
+
+- Add `dropTarget: "document"` to take files dropped anywhere on the page. The dropzone then only shows the drag, as an
+  overlay, and drops on other dropzones stay there.
+
+  ```ts
+  useMachine(fileUpload.machine, { multiple: true, dropTarget: "document" })
+  ```
 
 - Add `api.addFiles(files)`, which checks files as if they were chosen, then adds them to the list. `api.setFiles()`
   still replaces the list.
@@ -67,8 +77,12 @@
 
 - Fix drags that start in the page, like an image or a link, showing as file drags.
 
+- Fix a file dropped on the upload's own trigger or list opening in the browser. `preventDocumentDrop` now covers every
+  drop outside the dropzone, leaves file inputs, editable fields and handled drops alone, and shows the "no drop"
+  cursor.
+
 - Fix dropped files being lost when the browser gives no file entry for them, as in some webviews.
 
-- Skip `.DS_Store`, `Thumbs.db` and `desktop.ini` when reading a dropped folder.
+- Skip `.DS_Store`, `Thumbs.db` and `desktop.ini` when reading a dropped folder, and stop at 1,000 files.
 
 - Fix file types with parameters, like `text/plain;charset=utf-8`, failing the `accept` check.

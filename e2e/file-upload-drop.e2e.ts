@@ -14,6 +14,11 @@ test.describe("file-upload / drop", () => {
     await I.seeItems(["a.txt"])
   })
 
+  test("without multiple, the first of several dropped files is kept", async () => {
+    await I.dropFiles([{ name: "a.txt" }, { name: "b.txt" }])
+    await I.seeItems(["a.txt"])
+  })
+
   test("without multiple, a dropped file replaces the one there", async () => {
     await I.dropFiles([{ name: "a.txt" }])
     await I.dropFiles([{ name: "b.txt" }])
@@ -47,6 +52,11 @@ test.describe("file-upload / drop", () => {
     await I.seeDragging()
   })
 
+  test("a file dropped outside the drop zone is ignored, so the browser doesn't open it", async () => {
+    await I.seeFileDropPrevented(I.getTrigger())
+    await I.seeItems([])
+  })
+
   test("text dragged over the drop zone is ignored", async () => {
     await I.dragText()
     await I.seeDragging(false)
@@ -70,19 +80,19 @@ test.describe("file-upload / drop rejections", () => {
     await I.seeRejections(["archive.zip: FILE_INVALID_TYPE", "huge.pdf: FILE_TOO_LARGE"])
   })
 
-  test("more files than maxFiles are all rejected", async () => {
+  test("the first files up to maxFiles are accepted and the rest rejected", async () => {
     await I.dropFiles([{ name: "a.txt" }, { name: "b.txt" }, { name: "c.txt" }])
 
-    await I.seeItems([])
-    await I.seeRejections(["a.txt: TOO_MANY_FILES", "b.txt: TOO_MANY_FILES", "c.txt: TOO_MANY_FILES"])
+    await I.seeItems(["a.txt", "b.txt"])
+    await I.seeRejections(["c.txt: TOO_MANY_FILES"])
   })
 
   test("maxFiles counts the files already in the list", async () => {
     await I.dropFiles([{ name: "a.txt" }])
     await I.dropFiles([{ name: "b.txt" }, { name: "c.txt" }])
 
-    await I.seeItems(["a.txt"])
-    await I.seeRejections(["b.txt: TOO_MANY_FILES", "c.txt: TOO_MANY_FILES"])
+    await I.seeItems(["a.txt", "b.txt"])
+    await I.seeRejections(["c.txt: TOO_MANY_FILES"])
   })
 
   test("a file already in the list is rejected", async () => {

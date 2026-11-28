@@ -100,6 +100,26 @@ export class FileUploadModel extends Model {
     })
   }
 
+  /** Drags a file into or out of the page over an element, as the browser does at the window's edge */
+  async dragFileOverPage(target: Locator, type: "dragenter" | "dragleave") {
+    await target.evaluate((el, type) => {
+      const dataTransfer = new DataTransfer()
+      dataTransfer.items.add(new File(["x"], "a.txt", { type: "text/plain" }))
+      el.dispatchEvent(new DragEvent(type, { dataTransfer, bubbles: true, cancelable: true }))
+    }, type)
+  }
+
+  /** Drops a file on an element and checks that something stopped the browser from opening it */
+  async seeFileDropPrevented(target: Locator) {
+    const handled = await target.evaluate((el) => {
+      const dataTransfer = new DataTransfer()
+      dataTransfer.items.add(new File(["x"], "a.txt", { type: "text/plain" }))
+      // false once a listener prevents the default
+      return !el.dispatchEvent(new DragEvent("drop", { dataTransfer, bubbles: true, cancelable: true }))
+    })
+    expect(handled).toBe(true)
+  }
+
   async clickClearTrigger() {
     await this.page.locator(part("file-upload", "clear-trigger")).click()
   }
@@ -119,6 +139,7 @@ export class FileUploadModel extends Model {
     await target.evaluate((el, input) => {
       const dataTransfer = new DataTransfer()
       for (const file of Array.from(input.files ?? [])) dataTransfer.items.add(file)
+      el.dispatchEvent(new DragEvent("dragenter", { dataTransfer, bubbles: true, cancelable: true }))
       el.dispatchEvent(new DragEvent("dragover", { dataTransfer, bubbles: true, cancelable: true }))
       el.dispatchEvent(new DragEvent("drop", { dataTransfer, bubbles: true, cancelable: true }))
       input.remove()

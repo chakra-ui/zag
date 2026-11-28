@@ -147,7 +147,9 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties {
    */
   maxFiles?: number | undefined
   /**
-   * Whether to prevent the drop event on the document
+   * Whether files dropped outside the dropzone are ignored, so the browser doesn't open them.
+   * Drops on file inputs, editable fields, or ones another handler took are left alone.
+   * With `dropTarget: "document"`, the page takes those drops instead.
    * @default true
    */
   preventDocumentDrop?: boolean | undefined
@@ -185,6 +187,15 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties {
    */
   directory?: boolean | undefined
   /**
+   * Where files can be dropped:
+   * - `dropzone`: on the dropzone element
+   * - `document`: anywhere on the page; the dropzone only shows the drag, like an overlay
+   *
+   * A drop on another file upload's dropzone stays there.
+   * @default "dropzone"
+   */
+  dropTarget?: "dropzone" | "document" | undefined
+  /**
    * Whether the file input is invalid
    */
   invalid?: boolean | undefined
@@ -198,7 +209,7 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties {
   transformFiles?: ((files: File[]) => Promise<File[]>) | undefined
 }
 
-type PropsWithDefault = "multiple" | "preventDocumentDrop" | "allowDrop"
+type PropsWithDefault = "multiple" | "dropTarget" | "preventDocumentDrop" | "allowDrop"
 
 interface Context {
   /**
@@ -221,10 +232,6 @@ interface Context {
    * Whether a fieldset around the file upload is disabled
    */
   fieldsetDisabled: boolean
-  /**
-   * Whether a drag that started in the page is under way; it never carries uploads
-   */
-  internalDrag: boolean
 }
 
 type Computed = {

@@ -55,17 +55,6 @@
     opacity: var(--z-disabled-opacity);
     cursor: not-allowed;
   }
-
-  &[data-cover] {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: 0;
-
-    &:not([data-dragging]) {
-      border-color: transparent;
-    }
-  }
 }
 
 [data-file-upload-item-group] {

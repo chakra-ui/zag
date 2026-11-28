@@ -66,12 +66,11 @@ export function getEventFiles(
     }
   })
 
-  if (!isFilesWithinRange(ctx, acceptedFiles.length, currentAcceptedFiles)) {
-    acceptedFiles.forEach((file) => {
-      rejectedFiles.push({ file, errors: ["TOO_MANY_FILES"] })
-    })
-    acceptedFiles.splice(0)
-  }
+  // the files that fit are kept in order; a single file replaces the one there
+  const room = computed("multiple") ? Math.max(0, computed("maxFiles") - currentAcceptedFiles.length) : 1
+  acceptedFiles.splice(room).forEach((file) => {
+    rejectedFiles.push({ file, errors: ["TOO_MANY_FILES"] })
+  })
 
   return {
     acceptedFiles,
