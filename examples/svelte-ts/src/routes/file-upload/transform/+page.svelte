@@ -47,6 +47,13 @@
 
     <button {...api.getTriggerProps()}>Choose Files...</button>
 
+    {#if api.transforming}
+      <p class="text-sm text-muted">Compressing…</p>
+    {/if}
+    {#if api.transformError != null}
+      <p class="text-sm text-danger" data-testid="transform-error">Couldn't compress the image.</p>
+    {/if}
+
     <ul {...api.getItemGroupProps()}>
       {#each api.acceptedFiles as file (file.name)}
         <li {...api.getItemProps({ file })}>
@@ -55,6 +62,15 @@
           <button {...api.getItemRemoveTriggerProps({ file })} data-variant="ghost" data-size="sm">
             <XIcon class="size-4" />
           </button>
+        </li>
+      {/each}
+    </ul>
+
+    <ul {...api.getItemGroupProps({ type: "rejected" })}>
+      {#each api.rejectedFiles as { file, errors } (file.name)}
+        <li {...api.getItemProps({ file, type: "rejected" })}>
+          <span {...api.getItemNameProps({ file, type: "rejected" })}>{file.name}</span>
+          <span class="text-xs text-danger">{errors.join(", ")}</span>
         </li>
       {/each}
     </ul>

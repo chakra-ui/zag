@@ -1,7 +1,7 @@
 import * as fileUpload from "@zag-js/file-upload"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { UploadIcon, XIcon } from "lucide-solid"
-import { createMemo, createUniqueId, For } from "solid-js"
+import { createMemo, createUniqueId, For, Show } from "solid-js"
 import "@styles/file-upload.css"
 
 // Re-encode via canvas, lowering quality until the image fits `maxKb`
@@ -48,6 +48,15 @@ export default function Page() {
 
         <button {...api().getTriggerProps()}>Choose Files...</button>
 
+        <Show when={api().transforming}>
+          <p class="text-sm text-muted">Compressing…</p>
+        </Show>
+        <Show when={api().transformError != null}>
+          <p class="text-sm text-danger" data-testid="transform-error">
+            Couldn't compress the image.
+          </p>
+        </Show>
+
         <ul {...api().getItemGroupProps()}>
           <For keyed={false} each={api().acceptedFiles}>
             {(file) => (
@@ -57,6 +66,19 @@ export default function Page() {
                 <button {...api().getItemRemoveTriggerProps({ file: file() })} data-variant="ghost" data-size="sm">
                   <XIcon class="size-4" />
                 </button>
+              </li>
+            )}
+          </For>
+        </ul>
+
+        <ul {...api().getItemGroupProps({ type: "rejected" })}>
+          <For each={api().rejectedFiles}>
+            {(rejection) => (
+              <li {...api().getItemProps({ file: rejection.file, type: "rejected" })}>
+                <span {...api().getItemNameProps({ file: rejection.file, type: "rejected" })}>
+                  {rejection.file.name}
+                </span>
+                <span class="text-xs text-danger">{rejection.errors.join(", ")}</span>
               </li>
             )}
           </For>

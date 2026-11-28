@@ -86,7 +86,8 @@ export function connect<T extends PropTypes>(
     focused,
     disabled,
     readOnly,
-    transforming: context.get("transforming"),
+    transforming: context.get("transformState").status === "pending",
+    transformError: context.get("transformState").error,
     maxFilesReached: acceptedFiles.length >= maxFiles,
     remainingFiles: Math.max(0, maxFiles - acceptedFiles.length),
     openFilePicker() {
@@ -160,7 +161,7 @@ export function connect<T extends PropTypes>(
       const dropzoneState = getDropzoneState()
 
       // the document takes the drops; the dropzone only shows the drag
-      if (prop("dropTarget") === "document") {
+      if (prop("documentDropBehavior") === "accept") {
         return normalize.element({
           ...parts.dropzone.attrs(scope.id),
           dir: prop("dir"),

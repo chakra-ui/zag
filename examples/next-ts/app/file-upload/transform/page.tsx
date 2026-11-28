@@ -35,6 +35,13 @@ export default function Page() {
 
         <button {...api.getTriggerProps()}>Choose Files...</button>
 
+        {api.transforming && <p className="text-sm text-muted">Compressing…</p>}
+        {api.transformError != null && (
+          <p className="text-sm text-danger" data-testid="transform-error">
+            Couldn&apos;t compress the image.
+          </p>
+        )}
+
         <ul {...api.getItemGroupProps()}>
           {api.acceptedFiles.map((file) => {
             return (
@@ -47,6 +54,15 @@ export default function Page() {
               </li>
             )
           })}
+        </ul>
+
+        <ul {...api.getItemGroupProps({ type: "rejected" })}>
+          {api.rejectedFiles.map(({ file, errors }) => (
+            <li key={file.name} {...api.getItemProps({ file, type: "rejected" })}>
+              <span {...api.getItemNameProps({ file, type: "rejected" })}>{file.name}</span>
+              <span className="text-xs text-danger">{errors.join(", ")}</span>
+            </li>
+          ))}
         </ul>
       </div>
     </main>

@@ -3271,6 +3271,10 @@
         "type": "boolean",
         "description": "Whether files are currently being transformed via `transformFiles`"
       },
+      "transformError": {
+        "type": "unknown",
+        "description": "The error from the last `transformFiles` call, until the next one starts"
+      },
       "maxFilesReached": {
         "type": "boolean",
         "description": "Whether the maximum number of files has been reached"
@@ -3402,11 +3406,6 @@
         "description": "The most files the list can hold, when `multiple` is set",
         "defaultValue": "Infinity"
       },
-      "preventDocumentDrop": {
-        "type": "boolean | undefined",
-        "description": "Whether to prevent the drop event on the document",
-        "defaultValue": "true"
-      },
       "validate": {
         "type": "((file: File, details: FileValidateDetails) => FileError[] | null) | undefined",
         "description": "Function to validate a file"
@@ -3439,10 +3438,10 @@
         "type": "boolean | undefined",
         "description": "Whether to accept directories, only works in webkit browsers"
       },
-      "dropTarget": {
-        "type": "\"dropzone\" | \"document\" | undefined",
-        "description": "Where files can be dropped:\n- `dropzone`: on the dropzone element\n- `document`: anywhere on the page; the dropzone only shows the drag, like an overlay\n\nA drop on another file upload's dropzone stays there.",
-        "defaultValue": "\"dropzone\""
+      "documentDropBehavior": {
+        "type": "DocumentDropBehavior | undefined",
+        "description": "What happens to files dropped on the page outside the dropzone:\n- `prevent`: they're ignored, so the browser doesn't open them\n- `accept`: they're added, so the whole page works as a dropzone; the dropzone only shows the drag\n- `allow`: they're left to the browser\n\nDrops on file inputs, editable fields, other dropzones, or ones another handler took are left alone.",
+        "defaultValue": "\"prevent\""
       },
       "invalid": {
         "type": "boolean | undefined",

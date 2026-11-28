@@ -47,6 +47,11 @@ const api = computed(() => fileUpload.connect(service, normalizeProps))
 
       <button v-bind="api.getTriggerProps()">Choose Files...</button>
 
+      <p v-if="api.transforming" class="text-sm text-muted">Compressing…</p>
+      <p v-if="api.transformError != null" class="text-sm text-danger" data-testid="transform-error">
+        Couldn't compress the image.
+      </p>
+
       <ul v-bind="api.getItemGroupProps()">
         <li v-for="file in api.acceptedFiles" :key="file.name" v-bind="api.getItemProps({ file })">
           <span v-bind="api.getItemNameProps({ file })">{{ file.name }}</span>
@@ -54,6 +59,17 @@ const api = computed(() => fileUpload.connect(service, normalizeProps))
           <button v-bind="api.getItemRemoveTriggerProps({ file })" data-variant="ghost" data-size="sm">
             <XIcon class="size-4" />
           </button>
+        </li>
+      </ul>
+
+      <ul v-bind="api.getItemGroupProps({ type: 'rejected' })">
+        <li
+          v-for="{ file, errors } in api.rejectedFiles"
+          :key="file.name"
+          v-bind="api.getItemProps({ file, type: 'rejected' })"
+        >
+          <span v-bind="api.getItemNameProps({ file, type: 'rejected' })">{{ file.name }}</span>
+          <span class="text-xs text-danger">{{ errors.join(", ") }}</span>
         </li>
       </ul>
     </div>

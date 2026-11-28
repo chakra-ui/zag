@@ -4,7 +4,7 @@ import { normalizeProps, useMachine } from "@zag-js/vue"
 import { FileIcon, UploadIcon, XIcon } from "lucide-vue-next"
 import "@styles/file-upload-cover.css"
 
-const service = useMachine(fileUpload.machine, { id: useId(), multiple: true, dropTarget: "document" })
+const service = useMachine(fileUpload.machine, { id: useId(), multiple: true, documentDropBehavior: "accept" })
 const api = computed(() => fileUpload.connect(service, normalizeProps))
 </script>
 

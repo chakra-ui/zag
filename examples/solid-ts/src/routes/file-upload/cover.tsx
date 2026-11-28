@@ -5,7 +5,11 @@ import { createMemo, createUniqueId, For } from "solid-js"
 import "@styles/file-upload-cover.css"
 
 export default function Page() {
-  const service = useMachine(fileUpload.machine, { id: createUniqueId(), multiple: true, dropTarget: "document" })
+  const service = useMachine(fileUpload.machine, {
+    id: createUniqueId(),
+    multiple: true,
+    documentDropBehavior: "accept",
+  })
   const api = createMemo(() => fileUpload.connect(service, normalizeProps))
 
   return (

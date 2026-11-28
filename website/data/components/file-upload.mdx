@@ -313,32 +313,35 @@ const service = useMachine(fileUpload.machine, {
 
 </Example>
 
-### Document drop
+### Drops outside the dropzone
 
-Set `preventDocumentDrop` to `false` if you do not want this component to block
-file drops outside the dropzone.
+`documentDropBehavior` decides what happens to files dropped on the page outside
+the dropzone:
 
-<Example>
+- `"prevent"` (default): they're ignored, so the browser doesn't open them
+- `"accept"`: they're added, so the whole page works as a dropzone
+- `"allow"`: they're left to the browser
+
+Drops on file inputs, editable fields, other dropzones, or ones another handler
+took are always left alone.
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
-  preventDocumentDrop: false,
+  documentDropBehavior: "allow",
 })
 ```
 
-</Example>
-
 ### Page-wide drop
 
-Set `dropTarget` to `"document"` to take files dropped anywhere on the page. The
-dropzone then only shows the drag: it gets `data-dragging` while files are over
-the window, so it can be a full-page overlay. A drop on another file upload's
-dropzone stays there.
+Set `documentDropBehavior` to `"accept"` to take files dropped anywhere on the
+page. The dropzone then only shows the drag: it gets `data-dragging` while files
+are over the window, so it can be a full-page overlay. A drop on another file
+upload's dropzone stays there.
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
   multiple: true,
-  dropTarget: "document",
+  documentDropBehavior: "accept",
 })
 ```
 

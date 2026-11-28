@@ -7,6 +7,7 @@ export type {
   FileUploadMachine as Machine,
   FileUploadProps as Props,
   FileUploadService as Service,
+  DocumentDropBehavior,
   DropzoneProps,
   DropzoneState,
   ElementIds,
@@ -26,5 +27,6 @@ export type {
   ItemType,
   ItemTypeProps,
   RootState,
+  TransformState,
   TriggerState,
 } from "./file-upload.types"

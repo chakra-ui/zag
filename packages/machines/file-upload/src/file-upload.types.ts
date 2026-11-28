@@ -32,6 +32,13 @@ export type FileChangeReason =
   | "form-reset"
   | "script"
 
+export type DocumentDropBehavior = "prevent" | "accept" | "allow"
+
+export interface TransformState {
+  status: "idle" | "pending" | "error"
+  error: unknown
+}
+
 export interface FileChangeDetails {
   acceptedFiles: File[]
   rejectedFiles: FileRejection[]
@@ -147,13 +154,6 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties {
    */
   maxFiles?: number | undefined
   /**
-   * Whether files dropped outside the dropzone are ignored, so the browser doesn't open them.
-   * Drops on file inputs, editable fields, or ones another handler took are left alone.
-   * With `dropTarget: "document"`, the page takes those drops instead.
-   * @default true
-   */
-  preventDocumentDrop?: boolean | undefined
-  /**
    * Function to validate a file
    */
   validate?: ((file: File, details: FileValidateDetails) => FileError[] | null) | undefined
@@ -187,14 +187,15 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties {
    */
   directory?: boolean | undefined
   /**
-   * Where files can be dropped:
-   * - `dropzone`: on the dropzone element
-   * - `document`: anywhere on the page; the dropzone only shows the drag, like an overlay
+   * What happens to files dropped on the page outside the dropzone:
+   * - `prevent`: they're ignored, so the browser doesn't open them
+   * - `accept`: they're added, so the whole page works as a dropzone; the dropzone only shows the drag
+   * - `allow`: they're left to the browser
    *
-   * A drop on another file upload's dropzone stays there.
-   * @default "dropzone"
+   * Drops on file inputs, editable fields, other dropzones, or ones another handler took are left alone.
+   * @default "prevent"
    */
-  dropTarget?: "dropzone" | "document" | undefined
+  documentDropBehavior?: DocumentDropBehavior | undefined
   /**
    * Whether the file input is invalid
    */
@@ -209,7 +210,7 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties {
   transformFiles?: ((files: File[]) => Promise<File[]>) | undefined
 }
 
-type PropsWithDefault = "multiple" | "dropTarget" | "preventDocumentDrop" | "allowDrop"
+type PropsWithDefault = "multiple" | "documentDropBehavior" | "allowDrop"
 
 interface Context {
   /**
@@ -221,9 +222,9 @@ interface Context {
    */
   acceptedFiles: File[]
   /**
-   * Whether files are currently being transformed
+   * Where `transformFiles` is: running, failed, or done
    */
-  transforming: boolean
+  transformState: TransformState
   /**
    * Whether the files being dragged look acceptable, from their types and count
    */
@@ -264,6 +265,7 @@ export interface FileUploadSchema {
     focusFrame: AnimationFrame
     pickerFrame: AnimationFrame
     resetFrame: AnimationFrame
+    pendingTransform: Promise<File[]> | null
   }
   event: EventObject
   action: string
@@ -414,6 +416,10 @@ export interface FileUploadApi<T extends PropTypes = PropTypes> {
    * Whether files are currently being transformed via `transformFiles`
    */
   transforming: boolean
+  /**
+   * The error from the last `transformFiles` call, until the next one starts
+   */
+  transformError: unknown
   /**
    * Whether the maximum number of files has been reached
    */

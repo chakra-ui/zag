@@ -5,7 +5,7 @@
   import "@styles/file-upload-cover.css"
 
   const id = $props.id()
-  const service = useMachine(fileUpload.machine, { id, multiple: true, dropTarget: "document" })
+  const service = useMachine(fileUpload.machine, { id, multiple: true, documentDropBehavior: "accept" })
   const api = $derived(fileUpload.connect(service, normalizeProps))
 </script>
 

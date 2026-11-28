@@ -7,7 +7,7 @@ import { useId } from "react"
 import "@styles/file-upload-cover.css"
 
 export default function Page() {
-  const service = useMachine(fileUpload.machine, { id: useId(), multiple: true, dropTarget: "document" })
+  const service = useMachine(fileUpload.machine, { id: useId(), multiple: true, documentDropBehavior: "accept" })
   const api = fileUpload.connect(service, normalizeProps)
 
   return (

@@ -2,7 +2,7 @@ import { addGlobalEvent, getEventTarget, isEditableElement } from "@zag-js/dom-q
 import { callAll, hash } from "@zag-js/utils/functions"
 import type { Scope } from "@zag-js/core"
 import { parts } from "./file-upload.anatomy"
-import type { ItemType } from "./file-upload.types"
+import type { DocumentDropBehavior, ItemType } from "./file-upload.types"
 import { isEventWithFiles } from "./file-upload.utils"
 
 // ID generators — only for parts referenced by ARIA attributes
@@ -35,15 +35,8 @@ export const getFallbackFocusEl = (ctx: Scope) => getTriggerEl(ctx) || getDropzo
  * Document drags: what happens to files dragged over the page, outside any dropzone
  * -----------------------------------------------------------------------------*/
 
-/**
- * - `take`: the page takes the drop, as a page-wide dropzone
- * - `swallow`: the drop is ignored, so the browser doesn't open the file
- * - `off`: the browser handles it
- */
-export type DocumentDropMode = "take" | "swallow" | "off"
-
 interface DocumentDragOptions {
-  getMode: () => DocumentDropMode
+  getBehavior: () => DocumentDropBehavior
   onEnter: (dataTransfer: DataTransfer) => void
   onLeave: VoidFunction
   onDrop: (dataTransfer: DataTransfer) => void
@@ -64,11 +57,11 @@ export function trackDocumentDrag(doc: Document, options: DocumentDragOptions) {
   // the elements the drag is over; it left the page when none are left
   const entered = new Set<EventTarget>()
 
-  // the mode for this event: only file drags no one else handles reach the page
-  const getEventMode = (event: DragEvent): DocumentDropMode => {
+  // only file drags no one else handles are ours to accept or prevent
+  const getEventBehavior = (event: DragEvent): DocumentDropBehavior => {
     const carriesFiles = !isDragFromPage(doc) && !!event.dataTransfer && isEventWithFiles(event)
-    if (!carriesFiles || event.defaultPrevented || isOwnDropTarget(getEventTarget(event))) return "off"
-    return options.getMode()
+    if (!carriesFiles || event.defaultPrevented || isOwnDropTarget(getEventTarget(event))) return "allow"
+    return options.getBehavior()
   }
 
   const leave = () => {
@@ -79,7 +72,7 @@ export function trackDocumentDrag(doc: Document, options: DocumentDragOptions) {
 
   const onDragEnter = (event: DragEvent) => {
     const target = getEventTarget(event)
-    if (!target || getEventMode(event) !== "take") return
+    if (!target || getEventBehavior(event) !== "accept") return
     entered.add(target)
     if (entered.size === 1) options.onEnter(event.dataTransfer!)
   }
@@ -95,18 +88,18 @@ export function trackDocumentDrag(doc: Document, options: DocumentDragOptions) {
   }
 
   const onDragOver = (event: DragEvent) => {
-    const mode = getEventMode(event)
-    if (mode === "off") return
+    const behavior = getEventBehavior(event)
+    if (behavior === "allow") return
     event.preventDefault()
-    event.dataTransfer!.dropEffect = mode === "take" ? "copy" : "none"
+    event.dataTransfer!.dropEffect = behavior === "accept" ? "copy" : "none"
   }
 
   // dropzones stop their own drops, so only drops outside them get here
   const onDrop = (event: DragEvent) => {
-    const mode = getEventMode(event)
-    if (mode !== "off") event.preventDefault()
+    const behavior = getEventBehavior(event)
+    if (behavior !== "allow") event.preventDefault()
 
-    if (mode === "take") {
+    if (behavior === "accept") {
       entered.clear()
       options.onDrop(event.dataTransfer!)
     } else {

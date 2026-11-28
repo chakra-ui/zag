@@ -4,18 +4,16 @@ import { trackFormControl } from "@zag-js/dom-query/form"
 import { getAcceptAttrString, getFileEntries, isAcceptedDragType, isFileEqual } from "@zag-js/utils/file"
 import { flatArray } from "@zag-js/utils/array"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
-import { warn } from "@zag-js/utils/guard"
 import * as dom from "./file-upload.dom"
-import type { FileRejection, FileUploadSchema } from "./file-upload.types"
+import type { FileRejection, FileUploadSchema, TransformState } from "./file-upload.types"
 import { announce, commitFiles, getEventFiles, isFilesWithinRange, setInputFiles } from "./file-upload.utils"
 
 export const machine = createMachine<FileUploadSchema>({
   props({ props }) {
     return {
       multiple: false,
-      dropTarget: "dropzone",
+      documentDropBehavior: "prevent",
       allowDrop: true,
-      preventDocumentDrop: true,
       defaultAcceptedFiles: [],
       ...props,
     }
@@ -31,6 +29,7 @@ export const machine = createMachine<FileUploadSchema>({
       focusFrame: AnimationFrame.create(),
       pickerFrame: AnimationFrame.create(),
       resetFrame: AnimationFrame.create(),
+      pendingTransform: null,
     }
   },
 
@@ -48,8 +47,8 @@ export const machine = createMachine<FileUploadSchema>({
         defaultValue: [],
         isEqual: (a, b) => a.length === b?.length && a.every((file, i) => isFileEqual(file.file, b[i].file)),
       })),
-      transforming: bindable<boolean>(() => ({
-        defaultValue: false,
+      transformState: bindable<TransformState>(() => ({
+        defaultValue: { status: "idle", error: null },
       })),
       dragStatus: bindable<"accept" | "reject" | null>(() => ({
         defaultValue: null,
@@ -189,10 +188,10 @@ export const machine = createMachine<FileUploadSchema>({
       },
       trackDocumentDrag({ prop, computed, scope, send }) {
         return dom.trackDocumentDrag(scope.getDoc(), {
-          getMode() {
-            if (!prop("allowDrop") || computed("disabled")) return "off"
-            if (prop("dropTarget") === "document") return prop("readOnly") ? "swallow" : "take"
-            return prop("preventDocumentDrop") ? "swallow" : "off"
+          getBehavior() {
+            if (!prop("allowDrop") || computed("disabled")) return "allow"
+            const behavior = prop("documentDropBehavior")
+            return behavior === "accept" && prop("readOnly") ? "prevent" : behavior
           },
           onEnter(dataTransfer) {
             const items = Array.from(dataTransfer.items).filter((item) => item.kind === "file")
@@ -253,7 +252,7 @@ export const machine = createMachine<FileUploadSchema>({
         commitFiles(params, { acceptedFiles: nextAccepted, rejectedFiles, incoming: true }, event.reason ?? "script")
       },
       setEventFiles(params) {
-        const { computed, context, event, prop } = params
+        const { computed, context, event, prop, refs } = params
 
         const currentAcceptedFiles = context.get("acceptedFiles")
         const currentRejectedFiles = context.get("rejectedFiles")
@@ -265,38 +264,55 @@ export const machine = createMachine<FileUploadSchema>({
           currentRejectedFiles,
         )
 
-        const set = (files: File[]) => {
+        const set = (files: File[], rejected: FileRejection[]) => {
           const multiple = computed("multiple")
           const added = multiple ? files : files.slice(0, 1)
-          if (!multiple && !added.length && !rejectedFiles.length) return
+          if (!multiple && !added.length && !rejected.length) return
 
           let nextAccepted: File[] | undefined
           if (multiple) nextAccepted = [...context.get("acceptedFiles"), ...added]
           else if (added.length) nextAccepted = added
-          commitFiles(params, { acceptedFiles: nextAccepted, rejectedFiles, incoming: true }, event.reason ?? "picker")
+          commitFiles(
+            params,
+            { acceptedFiles: nextAccepted, rejectedFiles: rejected, incoming: true },
+            event.reason ?? "picker",
+          )
 
           announce(params, (t) => {
             const messages: string[] = []
             if (added.length) messages.push(t.filesAdded(added))
-            if (rejectedFiles.length) messages.push(t.filesRejected(rejectedFiles))
+            if (rejected.length) messages.push(t.filesRejected(rejected))
             return messages.join(". ")
           })
         }
 
         const transform = prop("transformFiles")
-        if (transform) {
-          context.set("transforming", true)
-          transform(acceptedFiles)
-            .then(set)
-            .catch((err) => {
-              warn(`[zag-js/file-upload] error transforming files\n${err}`)
-            })
-            .finally(() => {
-              context.set("transforming", false)
-            })
-        } else {
-          set(acceptedFiles)
+        if (!transform) {
+          set(acceptedFiles, rejectedFiles)
+          return
         }
+
+        // a newer batch replaces the pending transform, so a slower, older one is ignored
+        const pending = transform(acceptedFiles)
+        refs.set("pendingTransform", pending)
+        context.set("transformState", { status: "pending", error: null })
+        const isLatest = () => refs.get("pendingTransform") === pending
+
+        pending.then(
+          (files) => {
+            if (!isLatest()) return
+            refs.set("pendingTransform", null)
+            context.set("transformState", { status: "idle", error: null })
+            set(files, rejectedFiles)
+          },
+          (error) => {
+            if (!isLatest()) return
+            refs.set("pendingTransform", null)
+            context.set("transformState", { status: "error", error })
+            const failed = acceptedFiles.map((file) => ({ file, errors: ["TRANSFORM_FAILED" as const] }))
+            set([], [...rejectedFiles, ...failed])
+          },
+        )
       },
       removeFile(params) {
         const { context, event } = params

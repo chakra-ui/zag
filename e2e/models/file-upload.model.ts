@@ -109,15 +109,15 @@ export class FileUploadModel extends Model {
     }, type)
   }
 
-  /** Drops a file on an element and checks that something stopped the browser from opening it */
-  async seeFileDropPrevented(target: Locator) {
+  /** Drops a file on an element and checks whether something stopped the browser from opening it */
+  async seeFileDropPrevented(target: Locator, prevented = true) {
     const handled = await target.evaluate((el) => {
       const dataTransfer = new DataTransfer()
       dataTransfer.items.add(new File(["x"], "a.txt", { type: "text/plain" }))
       // false once a listener prevents the default
       return !el.dispatchEvent(new DragEvent("drop", { dataTransfer, bubbles: true, cancelable: true }))
     })
-    expect(handled).toBe(true)
+    expect(handled).toBe(prevented)
   }
 
   async clickClearTrigger() {

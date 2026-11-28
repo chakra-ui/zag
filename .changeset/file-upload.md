@@ -39,12 +39,19 @@
 
 - Add `api.focus()` to focus the trigger, or the dropzone when there's no trigger.
 
-- Add `dropTarget: "document"` to take files dropped anywhere on the page. The dropzone then only shows the drag, as an
-  overlay, and drops on other dropzones stay there.
+- **Breaking:** Replace `preventDocumentDrop` with `documentDropBehavior`, which also adds page-wide drops.
 
-  ```ts
-  useMachine(fileUpload.machine, { multiple: true, dropTarget: "document" })
+  ```diff
+  - useMachine(fileUpload.machine, { preventDocumentDrop: false })
+  + useMachine(fileUpload.machine, { documentDropBehavior: "allow" })
   ```
+
+  - `"prevent"` (default): files dropped outside the dropzone are ignored, so the browser doesn't open them
+  - `"accept"`: they're added, so the whole page works as a dropzone; the dropzone only shows the drag, as an overlay
+  - `"allow"`: they're left to the browser
+
+- Add `api.transformError`. When `transformFiles` fails, its files are rejected with `TRANSFORM_FAILED` instead of being
+  dropped silently, and only the latest batch's transform is applied.
 
 - Add `api.addFiles(files)`, which checks files as if they were chosen, then adds them to the list. `api.setFiles()`
   still replaces the list.
@@ -77,9 +84,8 @@
 
 - Fix drags that start in the page, like an image or a link, showing as file drags.
 
-- Fix a file dropped on the upload's own trigger or list opening in the browser. `preventDocumentDrop` now covers every
-  drop outside the dropzone, leaves file inputs, editable fields and handled drops alone, and shows the "no drop"
-  cursor.
+- Fix a file dropped on the upload's own trigger or list opening in the browser. Prevented drops now cover everything
+  outside the dropzone, leave file inputs, editable fields and handled drops alone, and show the "no drop" cursor.
 
 - Fix dropped files being lost when the browser gives no file entry for them, as in some webviews.
 
