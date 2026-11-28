@@ -34,6 +34,10 @@ export type FileChangeReason =
 
 export type DocumentDropBehavior = "prevent" | "accept" | "allow"
 
+export interface TransformFilesDetails {
+  signal: AbortSignal
+}
+
 export interface TransformState {
   status: "idle" | "pending" | "error"
   error: unknown
@@ -46,14 +50,6 @@ export interface FileChangeDetails {
    * What changed the files
    */
   reason: FileChangeReason
-  /**
-   * The files that joined `acceptedFiles`
-   */
-  added: File[]
-  /**
-   * The files that left `acceptedFiles`
-   */
-  removed: File[]
 }
 
 export interface FileValidateDetails {
@@ -62,11 +58,27 @@ export interface FileValidateDetails {
 }
 
 export interface FileAcceptDetails {
+  /**
+   * The files just added to `acceptedFiles`
+   */
   files: File[]
+  reason: FileChangeReason
 }
 
 export interface FileRejectDetails {
+  /**
+   * The files just rejected
+   */
   files: FileRejection[]
+  reason: FileChangeReason
+}
+
+export interface FileRemoveDetails {
+  /**
+   * The files just removed from `acceptedFiles`
+   */
+  files: File[]
+  reason: FileChangeReason
 }
 
 export type { FileError }
@@ -76,16 +88,8 @@ export type { FileError }
  * -----------------------------------------------------------------------------*/
 
 export interface ElementIds {
-  root?: string | undefined
-  dropzone?: string | undefined
   hiddenInput?: string | undefined
-  trigger?: string | undefined
   label?: string | undefined
-  item?: ((id: string) => string) | undefined
-  itemName?: ((id: string) => string) | undefined
-  itemSizeText?: ((id: string) => string) | undefined
-  itemPreview?: ((id: string) => string) | undefined
-  itemRemoveTrigger?: ((id: string) => string) | undefined
 }
 
 export interface IntlTranslations {
@@ -167,17 +171,21 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties {
    */
   acceptedFiles?: File[] | undefined
   /**
-   * Function called when the value changes, whether accepted or rejected
+   * Function called with the new accepted and rejected files when either changes
    */
   onFileChange?: ((details: FileChangeDetails) => void) | undefined
   /**
-   * Function called when the file is accepted
+   * Function called with the files just accepted
    */
   onFileAccept?: ((details: FileAcceptDetails) => void) | undefined
   /**
-   * Function called when the file is rejected
+   * Function called with the files just rejected
    */
   onFileReject?: ((details: FileRejectDetails) => void) | undefined
+  /**
+   * Function called with the files just removed from the accepted files
+   */
+  onFileRemove?: ((details: FileRemoveDetails) => void) | undefined
   /**
    * The default camera to use when capturing media
    */
@@ -205,9 +213,10 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties {
    */
   readOnly?: boolean | undefined
   /**
-   * Function to transform the accepted files to apply transformations
+   * Function to transform the accepted files before they're added.
+   * `signal` aborts when the transform is superseded, cleared or unmounted.
    */
-  transformFiles?: ((files: File[]) => Promise<File[]>) | undefined
+  transformFiles?: ((files: File[], details: TransformFilesDetails) => Promise<File[]>) | undefined
 }
 
 type PropsWithDefault = "multiple" | "documentDropBehavior" | "allowDrop"
@@ -265,7 +274,7 @@ export interface FileUploadSchema {
     focusFrame: AnimationFrame
     pickerFrame: AnimationFrame
     resetFrame: AnimationFrame
-    pendingTransform: Promise<File[]> | null
+    transformController: AbortController | null
   }
   event: EventObject
   action: string

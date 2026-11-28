@@ -115,9 +115,10 @@ interface NextFiles {
   incoming?: boolean | undefined
 }
 
-const sameFiles = (a: File[], b: File[]) => a.length === b.length && a.every((file, i) => isFileEqual(file, b[i]))
+export const sameFiles = (a: File[], b: File[]) =>
+  a.length === b.length && a.every((file, i) => isFileEqual(file, b[i]))
 
-const sameRejections = (a: FileRejection[], b: FileRejection[]) =>
+export const sameRejections = (a: FileRejection[], b: FileRejection[]) =>
   a.length === b.length && a.every((item, i) => isFileEqual(item.file, b[i].file))
 
 export function commitFiles(ctx: Params<FileUploadSchema>, next: NextFiles, reason: FileChangeReason) {
@@ -128,18 +129,22 @@ export function commitFiles(ctx: Params<FileUploadSchema>, next: NextFiles, reas
   const rejectedFiles = next.rejectedFiles ?? prevRejected
 
   const acceptedChanged = !sameFiles(prevAccepted, acceptedFiles)
-  const rejectedChanged = !sameRejections(prevRejected, rejectedFiles) || (!!next.incoming && rejectedFiles.length > 0)
-  if (!acceptedChanged && !rejectedChanged) return
-
-  const prevKeys = new Set(prevAccepted.map(getFileKey))
-  const nextKeys = new Set(acceptedFiles.map(getFileKey))
-  const added = acceptedFiles.filter((file) => !prevKeys.has(getFileKey(file)))
-  const removed = prevAccepted.filter((file) => !nextKeys.has(getFileKey(file)))
+  const rejectedChanged = !sameRejections(prevRejected, rejectedFiles)
+  const newlyRejected = next.incoming ? rejectedFiles : []
+  if (!acceptedChanged && !rejectedChanged && !newlyRejected.length) return
 
   context.set("acceptedFiles", acceptedFiles)
   context.set("rejectedFiles", rejectedFiles)
 
-  if (acceptedChanged) prop("onFileAccept")?.({ files: acceptedFiles })
-  if (rejectedChanged) prop("onFileReject")?.({ files: rejectedFiles })
-  prop("onFileChange")?.({ acceptedFiles, rejectedFiles, reason, added, removed })
+  if (acceptedChanged) {
+    const prevKeys = new Set(prevAccepted.map(getFileKey))
+    const nextKeys = new Set(acceptedFiles.map(getFileKey))
+    const removed = prevAccepted.filter((file) => !nextKeys.has(getFileKey(file)))
+    const added = acceptedFiles.filter((file) => !prevKeys.has(getFileKey(file)))
+    if (removed.length) prop("onFileRemove")?.({ files: removed, reason })
+    if (added.length) prop("onFileAccept")?.({ files: added, reason })
+  }
+  if (newlyRejected.length) prop("onFileReject")?.({ files: newlyRejected, reason })
+
+  prop("onFileChange")?.({ acceptedFiles, rejectedFiles, reason })
 }

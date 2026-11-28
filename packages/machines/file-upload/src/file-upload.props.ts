@@ -26,6 +26,7 @@ export const props = createProps<FileUploadProps>()([
   "onFileAccept",
   "onFileChange",
   "onFileReject",
+  "onFileRemove",
   "readOnly",
   "required",
   "transformFiles",

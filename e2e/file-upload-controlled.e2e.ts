@@ -10,26 +10,26 @@ test.describe("file-upload / controlled", () => {
     await I.goto("controlled")
   })
 
-  test("choosing a file reports it as added by the picker", async () => {
+  test("choosing a file reports it as accepted by the picker", async () => {
     await I.uploadFiles(["a.txt"])
 
     await I.seeItems(["a.txt"])
-    await I.seeChanges(["picker +a.txt -"])
+    await I.seeChanges(["picker +a.txt"])
   })
 
-  test("a new file replaces the one there, in one change", async () => {
+  test("a new file replaces the one there", async () => {
     await I.uploadFiles(["a.txt"])
     await I.uploadFiles(["b.txt"])
 
     await I.seeItems(["b.txt"])
-    await I.seeChanges(["picker +a.txt -", "picker +b.txt -a.txt"])
+    await I.seeChanges(["picker +a.txt", "picker -a.txt", "picker +b.txt"])
   })
 
-  test("dropping a file reports it as added by a drop", async () => {
+  test("dropping a file reports it as accepted by a drop", async () => {
     await I.dropFiles([path.join(__dirname, "fixtures/text.txt")])
 
     await I.seeItems(["text.txt"])
-    await I.seeChanges(["drop +text.txt -"])
+    await I.seeChanges(["drop +text.txt"])
   })
 
   test("the remove and clear triggers report their reasons", async () => {
@@ -42,10 +42,10 @@ test.describe("file-upload / controlled", () => {
     await I.clickClearTrigger()
     await I.seeItems([])
 
-    await I.seeChanges(["picker +a.txt,b.txt,c.txt -", "remove-trigger + -a.txt", "clear-trigger + -b.txt,c.txt"])
+    await I.seeChanges(["picker +a.txt,b.txt,c.txt", "remove-trigger -a.txt", "clear-trigger -b.txt,c.txt"])
   })
 
-  test("changing the value from outside updates the list and the input without a change", async () => {
+  test("changing the value from outside updates the list and the input without a callback", async () => {
     await I.uploadFiles(["a.txt"])
     await I.seeInputFiles(["a.txt"])
 
@@ -53,7 +53,7 @@ test.describe("file-upload / controlled", () => {
 
     await I.seeItems([])
     await I.seeInputFiles([])
-    await I.seeChanges(["picker +a.txt -"])
+    await I.seeChanges(["picker +a.txt"])
   })
 
   test("cancelling the picker keeps the chosen file in the input", async () => {
@@ -80,6 +80,6 @@ test.describe("file-upload / controlled", () => {
     await I.uploadFiles(["a.txt"])
     await I.uploadFiles(["a.txt"])
 
-    await I.seeChanges(["picker + -", "picker + -"])
+    await I.seeChanges(["picker !a.txt", "picker !a.txt"])
   })
 })

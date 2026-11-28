@@ -1,12 +1,19 @@
 import { createMachine } from "@zag-js/core"
 import { addGlobalEvent, AnimationFrame, contains } from "@zag-js/dom-query"
 import { trackFormControl } from "@zag-js/dom-query/form"
-import { getAcceptAttrString, getFileEntries, isAcceptedDragType, isFileEqual } from "@zag-js/utils/file"
-import { flatArray } from "@zag-js/utils/array"
+import { getAcceptAttrString, isAcceptedDragType, isFileEqual } from "@zag-js/utils/file"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import * as dom from "./file-upload.dom"
 import type { FileRejection, FileUploadSchema, TransformState } from "./file-upload.types"
-import { announce, commitFiles, getEventFiles, isFilesWithinRange, setInputFiles } from "./file-upload.utils"
+import {
+  announce,
+  commitFiles,
+  getEventFiles,
+  isFilesWithinRange,
+  sameFiles,
+  sameRejections,
+  setInputFiles,
+} from "./file-upload.utils"
 
 export const machine = createMachine<FileUploadSchema>({
   props({ props }) {
@@ -29,7 +36,7 @@ export const machine = createMachine<FileUploadSchema>({
       focusFrame: AnimationFrame.create(),
       pickerFrame: AnimationFrame.create(),
       resetFrame: AnimationFrame.create(),
-      pendingTransform: null,
+      transformController: null,
     }
   },
 
@@ -38,14 +45,14 @@ export const machine = createMachine<FileUploadSchema>({
       acceptedFiles: bindable<File[]>(() => ({
         defaultValue: prop("defaultAcceptedFiles"),
         value: prop("acceptedFiles"),
-        isEqual: (a, b) => a.length === b?.length && a.every((file, i) => isFileEqual(file, b[i])),
+        isEqual: (a, b) => !!b && sameFiles(a, b),
         hash(value) {
           return value.map((file) => `${file.name}-${file.size}`).join(",")
         },
       })),
       rejectedFiles: bindable<FileRejection[]>(() => ({
         defaultValue: [],
-        isEqual: (a, b) => a.length === b?.length && a.every((file, i) => isFileEqual(file.file, b[i].file)),
+        isEqual: (a, b) => !!b && sameRejections(a, b),
       })),
       transformState: bindable<TransformState>(() => ({
         defaultValue: { status: "idle", error: null },
@@ -78,8 +85,14 @@ export const machine = createMachine<FileUploadSchema>({
   },
 
   on: {
+    OPEN: {
+      actions: ["openFilePicker"],
+    },
+    "DROPZONE.CLICK": {
+      actions: ["openFilePicker"],
+    },
     "FILES.SET": {
-      actions: ["setFiles"],
+      actions: ["abortTransform", "setFiles"],
     },
     "FILE.SELECT": {
       actions: ["setEventFiles", "syncInputElement"],
@@ -88,14 +101,14 @@ export const machine = createMachine<FileUploadSchema>({
       actions: ["restoreInputFiles"],
     },
     "FORM.RESET": {
-      actions: ["resetFiles", "restoreInputFilesAfterReset"],
+      actions: ["abortTransform", "resetFiles", "restoreInputFilesAfterReset"],
     },
     // focus first: the remove trigger unmounts with its item
     "FILE.REMOVE": {
       actions: ["restoreFocusAfterRemove", "removeFile", "announceFileRemoved"],
     },
     "FILES.CLEAR": {
-      actions: ["restoreFocusAfterClear", "clearFiles"],
+      actions: ["abortTransform", "restoreFocusAfterClear", "clearFiles"],
     },
     "REJECTED_FILES.CLEAR": {
       actions: ["clearRejectedFiles"],
@@ -105,19 +118,13 @@ export const machine = createMachine<FileUploadSchema>({
   // so a form submits the default files
   entry: ["restoreInputFiles"],
 
-  exit: ["cancelFrames"],
+  exit: ["cancelFrames", "abortTransform"],
 
   effects: ["trackLiveRegion", "trackInputCancelEvent", "trackFormControl", "trackDocumentDrag"],
 
   states: {
     idle: {
       on: {
-        OPEN: {
-          actions: ["openFilePicker"],
-        },
-        "DROPZONE.CLICK": {
-          actions: ["openFilePicker"],
-        },
         "DROPZONE.FOCUS": {
           target: "focused",
         },
@@ -131,12 +138,6 @@ export const machine = createMachine<FileUploadSchema>({
       on: {
         "DROPZONE.BLUR": {
           target: "idle",
-        },
-        OPEN: {
-          actions: ["openFilePicker"],
-        },
-        "DROPZONE.CLICK": {
-          actions: ["openFilePicker"],
         },
         "DROPZONE.DRAG_OVER": {
           target: "dragging",
@@ -194,15 +195,14 @@ export const machine = createMachine<FileUploadSchema>({
             return behavior === "accept" && prop("readOnly") ? "prevent" : behavior
           },
           onEnter(dataTransfer) {
-            const items = Array.from(dataTransfer.items).filter((item) => item.kind === "file")
-            send({ type: "DROPZONE.DRAG_OVER", count: items.length, types: items.map((item) => item.type) })
+            send({ type: "DROPZONE.DRAG_OVER", ...dom.getDragDetails(dataTransfer) })
           },
           onLeave() {
             send({ type: "DROPZONE.DRAG_LEAVE" })
           },
           onDrop(dataTransfer) {
-            getFileEntries(dataTransfer.items, prop("directory")).then((files) => {
-              send({ type: "DROPZONE.DROP", files: flatArray(files), reason: "drop" })
+            dom.getDroppedFiles(dataTransfer, prop("directory")).then((files) => {
+              send({ type: "DROPZONE.DROP", files, reason: "drop" })
             })
           },
         })
@@ -292,22 +292,23 @@ export const machine = createMachine<FileUploadSchema>({
           return
         }
 
-        // a newer batch replaces the pending transform, so a slower, older one is ignored
-        const pending = transform(acceptedFiles)
-        refs.set("pendingTransform", pending)
+        // a newer batch aborts the pending one, and an aborted result is dropped even if the signal was ignored
+        refs.get("transformController")?.abort()
+        const controller = new AbortController()
+        const { signal } = controller
+        refs.set("transformController", controller)
         context.set("transformState", { status: "pending", error: null })
-        const isLatest = () => refs.get("pendingTransform") === pending
 
-        pending.then(
+        transform(acceptedFiles, { signal }).then(
           (files) => {
-            if (!isLatest()) return
-            refs.set("pendingTransform", null)
+            if (signal.aborted) return
+            refs.set("transformController", null)
             context.set("transformState", { status: "idle", error: null })
             set(files, rejectedFiles)
           },
           (error) => {
-            if (!isLatest()) return
-            refs.set("pendingTransform", null)
+            if (signal.aborted) return
+            refs.set("transformController", null)
             context.set("transformState", { status: "error", error })
             const failed = acceptedFiles.map((file) => ({ file, errors: ["TRANSFORM_FAILED" as const] }))
             set([], [...rejectedFiles, ...failed])
@@ -356,6 +357,13 @@ export const machine = createMachine<FileUploadSchema>({
         // the clear trigger hides once the list is empty
         if (!contains(dom.getClearTriggerEl(scope), scope.getActiveElement())) return
         refs.get("focusFrame").request(() => dom.getFallbackFocusEl(scope)?.focus())
+      },
+      abortTransform({ context, refs }) {
+        const controller = refs.get("transformController")
+        if (!controller) return
+        controller.abort()
+        refs.set("transformController", null)
+        context.set("transformState", { status: "idle", error: null })
       },
       cancelFrames({ refs }) {
         refs.get("focusFrame").cancel()

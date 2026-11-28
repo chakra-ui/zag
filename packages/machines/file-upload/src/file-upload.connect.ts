@@ -1,8 +1,6 @@
 import { contains, dataAttr, getEventTarget, visuallyHiddenStyle } from "@zag-js/dom-query"
-import { getFileEntries } from "@zag-js/utils/file"
 import { formatBytes } from "@zag-js/utils/i18n"
 import { type NormalizeProps, type PropTypes } from "@zag-js/types"
-import { flatArray } from "@zag-js/utils/array"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { parts } from "./file-upload.anatomy"
 import * as dom from "./file-upload.dom"
@@ -130,13 +128,11 @@ export function connect<T extends PropTypes>(
     },
     setClipboardFiles(dt) {
       if (disabled || readOnly) return false
-      const items = Array.from(dt?.items ?? [])
-      const files = items.reduce<File[]>((acc, item) => {
-        if (item.kind !== "file") return acc
-        const file = item.getAsFile()
-        if (!file) return acc
-        return [...acc, file]
-      }, [])
+      const files: File[] = []
+      for (const item of Array.from(dt?.items ?? [])) {
+        const file = item.kind === "file" ? item.getAsFile() : null
+        if (file) files.push(file)
+      }
       if (!files.length) return false
       send({ type: "FILE.SELECT", files, reason: "paste" })
       return true
@@ -223,11 +219,10 @@ export function connect<T extends PropTypes>(
             event.dataTransfer.dropEffect = "copy"
           } catch {}
 
-          const hasFiles = isEventWithFiles(event)
-          if (!hasFiles) return
-
-          const items = Array.from(event.dataTransfer.items).filter((item) => item.kind === "file")
-          send({ type: "DROPZONE.DRAG_OVER", count: items.length, types: items.map((item) => item.type) })
+          // fires every few ms; the drag status is set once, on the first
+          if (dragging) return
+          if (!isEventWithFiles(event)) return
+          send({ type: "DROPZONE.DRAG_OVER", ...dom.getDragDetails(event.dataTransfer) })
         },
         onDragLeave(event) {
           if (disabled || readOnly) return
@@ -243,11 +238,9 @@ export function connect<T extends PropTypes>(
             event.stopPropagation()
           }
 
-          const hasFiles = isEventWithFiles(event)
-          if (!hasFiles) return
-
-          getFileEntries(event.dataTransfer.items, prop("directory")).then((files) => {
-            send({ type: "DROPZONE.DROP", files: flatArray(files), reason: "drop" })
+          if (!isEventWithFiles(event)) return
+          dom.getDroppedFiles(event.dataTransfer, prop("directory")).then((files) => {
+            send({ type: "DROPZONE.DROP", files, reason: "drop" })
           })
         },
         onFocus() {

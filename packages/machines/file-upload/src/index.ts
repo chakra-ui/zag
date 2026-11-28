@@ -16,6 +16,7 @@ export type {
   FileError,
   FileMimeType,
   FileRejectDetails,
+  FileRemoveDetails,
   FileRejection,
   FileValidateDetails,
   IntlTranslations,
@@ -27,6 +28,7 @@ export type {
   ItemType,
   ItemTypeProps,
   RootState,
+  TransformFilesDetails,
   TransformState,
   TriggerState,
 } from "./file-upload.types"

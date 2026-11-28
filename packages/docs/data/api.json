@@ -3420,15 +3420,19 @@
       },
       "onFileChange": {
         "type": "((details: FileChangeDetails) => void) | undefined",
-        "description": "Function called when the value changes, whether accepted or rejected"
+        "description": "Function called with the new accepted and rejected files when either changes"
       },
       "onFileAccept": {
         "type": "((details: FileAcceptDetails) => void) | undefined",
-        "description": "Function called when the file is accepted"
+        "description": "Function called with the files just accepted"
       },
       "onFileReject": {
         "type": "((details: FileRejectDetails) => void) | undefined",
-        "description": "Function called when the file is rejected"
+        "description": "Function called with the files just rejected"
+      },
+      "onFileRemove": {
+        "type": "((details: FileRemoveDetails) => void) | undefined",
+        "description": "Function called with the files just removed from the accepted files"
       },
       "capture": {
         "type": "\"user\" | \"environment\" | undefined",
@@ -3452,8 +3456,8 @@
         "description": "Whether the file input is read-only"
       },
       "transformFiles": {
-        "type": "((files: File[]) => Promise<File[]>) | undefined",
-        "description": "Function to transform the accepted files to apply transformations"
+        "type": "((files: File[], details: TransformFilesDetails) => Promise<File[]>) | undefined",
+        "description": "Function to transform the accepted files before they're added.\n`signal` aborts when the transform is superseded, cleared or unmounted."
       },
       "locale": {
         "type": "string | undefined",

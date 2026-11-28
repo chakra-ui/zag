@@ -23,10 +23,11 @@ async function compressImage(file: File, maxKb: number): Promise<Blob> {
 const service = useMachine(fileUpload.machine, {
   id: useId(),
   accept: ["image/jpeg", "image/png"],
-  transformFiles: (files) =>
+  transformFiles: (files, { signal }) =>
     Promise.all(
       files.map(async (file) => {
         const blob = await compressImage(file, 200)
+        signal.throwIfAborted()
         return new File([blob], file.name, { type: blob.type })
       }),
     ),

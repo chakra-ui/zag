@@ -23,7 +23,15 @@
       acceptedFiles: files,
       onFileChange(details) {
         files = details.acceptedFiles
-        changes = [...changes, `${details.reason} +${names(details.added)} -${names(details.removed)}`]
+      },
+      onFileAccept(details) {
+        changes = [...changes, `${details.reason} +${names(details.files)}`]
+      },
+      onFileRemove(details) {
+        changes = [...changes, `${details.reason} -${names(details.files)}`]
+      },
+      onFileReject(details) {
+        changes = [...changes, `${details.reason} !${names(details.files.map((item) => item.file))}`]
       },
     })),
   )

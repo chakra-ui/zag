@@ -24,10 +24,11 @@ export default function Page() {
   const service = useMachine(fileUpload.machine, {
     id: createUniqueId(),
     accept: ["image/jpeg", "image/png"],
-    transformFiles: async (files) => {
+    transformFiles: async (files, { signal }) => {
       return Promise.all(
         files.map(async (file) => {
           const blob = await compressImage(file, 200)
+          signal.throwIfAborted()
           return new File([blob], file.name, { type: blob.type })
         }),
       )

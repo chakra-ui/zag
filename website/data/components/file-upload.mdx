@@ -152,15 +152,15 @@ const service = useMachine(fileUpload.machine, {
 
 ### File changes
 
-When files are uploaded, the `onFileChange` callback is invoked with the details
-of the accepted and rejected files.
+`onFileChange` gets the new accepted and rejected files, and the `reason` they
+changed.
 
 <Example id="FileUploadFileChange">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
   onFileChange(details) {
-    // details => { acceptedFiles: File[], rejectedFiles: { file: File, errors: FileError[] }[] }
+    // details => { acceptedFiles, rejectedFiles, reason }
     console.log(details.acceptedFiles)
     console.log(details.rejectedFiles)
   },
@@ -169,19 +169,23 @@ const service = useMachine(fileUpload.machine, {
 
 </Example>
 
-### Accept and reject events
+### Accept, reject and remove events
 
-Use `onFileAccept` and `onFileReject` for separated success/failure flows.
+`onFileAccept`, `onFileReject` and `onFileRemove` get only the files that just
+changed, with the `reason`.
 
 <Example id="FileUploadAcceptReject">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
   onFileAccept(details) {
-    console.log("Accepted:", details.files)
+    console.log("Accepted:", details.files, details.reason)
   },
   onFileReject(details) {
     console.log("Rejected:", details.files)
+  },
+  onFileRemove(details) {
+    console.log("Removed:", details.files)
   },
 })
 ```
@@ -473,8 +477,27 @@ const service = useMachine(fileUpload.machine, {
 
 </Example>
 
-While files are being transformed, the `api.transforming` boolean is `true`,
-allowing you to show loading states in your UI.
+`api.transforming` is `true` while it runs. On failure, the files are rejected
+with `TRANSFORM_FAILED` and `api.transformError` holds the error.
+
+### Cancel a transform
+
+`details.signal` aborts when the transform is superseded, cleared or unmounted.
+Use it to stop the work; the result is dropped either way.
+
+```tsx
+const service = useMachine(fileUpload.machine, {
+  transformFiles: async (files, { signal }) => {
+    return Promise.all(
+      files.map(async (file) => {
+        const blob = await processImage(file)
+        signal.throwIfAborted()
+        return new File([blob], file.name, { type: file.type })
+      }),
+    )
+  },
+})
+```
 
 ### Accessibility labels
 

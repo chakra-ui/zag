@@ -20,7 +20,15 @@ const service = useMachine(
     acceptedFiles: files.value,
     onFileChange(details) {
       files.value = details.acceptedFiles
-      changes.value = [...changes.value, `${details.reason} +${names(details.added)} -${names(details.removed)}`]
+    },
+    onFileAccept(details) {
+      changes.value = [...changes.value, `${details.reason} +${names(details.files)}`]
+    },
+    onFileRemove(details) {
+      changes.value = [...changes.value, `${details.reason} -${names(details.files)}`]
+    },
+    onFileReject(details) {
+      changes.value = [...changes.value, `${details.reason} !${names(details.files.map((item) => item.file))}`]
     },
   })),
 )

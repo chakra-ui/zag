@@ -27,13 +27,14 @@
 - **Breaking:** When more files arrive than fit, keep the first ones that pass the other checks and reject only the rest
   with `TOO_MANY_FILES`. Before, the whole batch was rejected. Without `multiple`, the first file is kept.
 
-- Add `reason`, `added` and `removed` to `onFileChange`, which now runs once per change. A single file replacing another
-  shows as one removed and one added.
+- **Breaking:** Give each file callback one job, and pass `reason` to all of them. `onFileAccept` gets only the files
+  just accepted, not the whole list. `onFileReject` fires only for new rejections. Add `onFileRemove` for files that
+  leave the list. `onFileChange` runs once per change with the new lists.
 
   ```ts
-  onFileChange({ reason, added, removed }) {
+  onFileAccept({ files, reason }) {
     // reason: "picker" | "drop" | "paste" | "remove-trigger" | "clear-trigger" | "form-reset" | "script"
-    if (reason === "drop") track("files-dropped", added.length)
+    if (reason === "drop") track("files-dropped", files.length)
   }
   ```
 
@@ -51,7 +52,18 @@
   - `"allow"`: they're left to the browser
 
 - Add `api.transformError`. When `transformFiles` fails, its files are rejected with `TRANSFORM_FAILED` instead of being
-  dropped silently, and only the latest batch's transform is applied.
+  dropped silently.
+
+- Pass an `AbortSignal` to `transformFiles`. It aborts when the transform is superseded, cleared or unmounted.
+
+  ```ts
+  transformFiles: async (files, { signal }) => {
+    const res = await fetch("/compress", { method: "POST", body: toFormData(files), signal })
+    return parseFiles(res)
+  }
+  ```
+
+- **Breaking:** Trim `ids` to `hiddenInput` and `label`, the only parts that used them.
 
 - Add `api.addFiles(files)`, which checks files as if they were chosen, then adds them to the list. `api.setFiles()`
   still replaces the list.

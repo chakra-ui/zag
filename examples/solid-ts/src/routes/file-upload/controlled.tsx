@@ -23,7 +23,15 @@ export default function Page() {
       acceptedFiles: files(),
       onFileChange(details) {
         setFiles(details.acceptedFiles)
-        setChanges((prev) => [...prev, `${details.reason} +${names(details.added)} -${names(details.removed)}`])
+      },
+      onFileAccept(details) {
+        setChanges((prev) => [...prev, `${details.reason} +${names(details.files)}`])
+      },
+      onFileRemove(details) {
+        setChanges((prev) => [...prev, `${details.reason} -${names(details.files)}`])
+      },
+      onFileReject(details) {
+        setChanges((prev) => [...prev, `${details.reason} !${names(details.files.map((item) => item.file))}`])
       },
     })),
   )
