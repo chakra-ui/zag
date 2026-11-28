@@ -70,14 +70,16 @@ const service = useMachine(fileUpload.machine, {
 })
 ```
 
-### Max files
+### Multiple files
 
-Use `maxFiles` to set how many files can be selected.
+Set `multiple` to let users choose more than one file. Without it, a new file
+replaces the one there. Use `maxFiles` to cap how many files the list holds.
 
 <Example id="FileUploadMaxFiles">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
+  multiple: true,
   maxFiles: 5,
 })
 ```

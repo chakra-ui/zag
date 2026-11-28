@@ -147,7 +147,11 @@ export const getFileEntries = (items: DataTransferItemList, traverseDirectories:
       .filter((item) => item.kind === "file")
       .map((item) => {
         const entry = getItemEntry(item)
-        if (!entry) return null
+        // no entry in some webviews
+        if (!entry) {
+          const file = item.getAsFile()
+          return file ? Promise.resolve(addRelativePath(file, "")) : null
+        }
         if (entry.isDirectory && traverseDirectories) {
           return getDirectoryFiles((entry as FileSystemDirectoryEntry).createReader(), entry.name)
         }
@@ -160,6 +164,8 @@ export const getFileEntries = (items: DataTransferItemList, traverseDirectories:
       })
       .filter((b) => b),
   )
+
+const SYSTEM_FILES = new Set([".DS_Store", "Thumbs.db", "desktop.ini"])
 
 const getDirectoryFiles = (reader: FileSystemDirectoryReader, path = ""): Promise<Array<File | null>> =>
   new Promise((resolve) => {
@@ -176,7 +182,7 @@ const getDirectoryFiles = (reader: FileSystemDirectoryReader, path = ""): Promis
             if (entry.isDirectory) {
               return getDirectoryFiles((entry as FileSystemDirectoryEntry).createReader(), `${path}/${entry.name}`)
             }
-            if (entry.isFile) return readFileEntry(entry as FileSystemFileEntry, path)
+            if (entry.isFile && !SYSTEM_FILES.has(entry.name)) return readFileEntry(entry as FileSystemFileEntry, path)
           })
           .filter((b) => b)
         entryPromises.push(Promise.all(promises))

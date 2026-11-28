@@ -1,0 +1,86 @@
+.file-upload-attachments {
+  [data-file-upload-root] {
+    flex-shrink: 0;
+    width: min(560px, 100%);
+  }
+
+  /* The message box: attachments, the message, then the actions */
+  [data-file-upload-dropzone] {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px;
+    border: 1px solid var(--z-border);
+    border-radius: var(--z-radius-lg);
+    background: var(--z-bg);
+    box-shadow: var(--z-shadow-sm);
+    transition:
+      border-color var(--z-duration) var(--z-ease),
+      background-color var(--z-duration) var(--z-ease);
+
+    &:focus-within {
+      border-color: var(--z-border-emphasis);
+    }
+
+    &[data-dragging] {
+      border-style: dashed;
+      border-color: var(--z-accent);
+      background: var(--z-accent-subtle);
+    }
+  }
+
+  [data-file-upload-item-group] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 4px;
+    padding: 0;
+    list-style: none;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  [data-file-upload-item] {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 240px;
+    padding: 6px 4px 6px 10px;
+    border: 1px solid var(--z-border);
+    border-radius: var(--z-radius);
+    background: var(--z-bg-muted);
+    font-size: var(--z-text-xs);
+
+    & > svg,
+    & > button {
+      flex-shrink: 0;
+    }
+  }
+
+  [data-file-upload-item-name] {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-file-upload-item-size-text] {
+    flex-shrink: 0;
+    color: var(--z-fg-muted);
+  }
+
+  textarea {
+    min-height: 48px;
+    padding: 6px 4px;
+    resize: none;
+  }
+
+  [data-file-upload-trigger],
+  button[aria-label="Send"] {
+    border-radius: var(--z-radius-full);
+  }
+}

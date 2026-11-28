@@ -380,7 +380,17 @@ export const colorPickerControls = defineControls({
 
 export const fileUploadControls = defineControls({
   accept: { type: "string", defaultValue: "" },
-  maxFiles: { type: "number", defaultValue: 1 },
+  multiple: { type: "boolean", defaultValue: false },
+  maxFiles: { type: "number", defaultValue: 3 },
+  minFileSize: { type: "number", defaultValue: 0 },
+  maxFileSize: { type: "number", defaultValue: 5_000_000 },
+  directory: { type: "boolean", defaultValue: false },
+  capture: {
+    type: "select",
+    options: ["none", "user", "environment"] as const,
+    defaultValue: "none",
+    transformValue: (value: string) => (value === "none" ? undefined : value),
+  },
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
   dropzone: { type: "boolean", defaultValue: true },

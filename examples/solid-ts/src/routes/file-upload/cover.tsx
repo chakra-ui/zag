@@ -1,5 +1,6 @@
 import * as fileUpload from "@zag-js/file-upload"
 import { normalizeProps, useMachine } from "@zag-js/solid"
+import { XIcon } from "lucide-solid"
 import { createMemo, createUniqueId, For, Show } from "solid-js"
 import "@styles/file-upload.css"
 
@@ -17,20 +18,20 @@ export default function Page() {
         </div>
         <div style={{ position: "relative" }}>
           <input {...api().getHiddenInputProps()} />
-          <button {...api().getTriggerProps()}>Choose Files...</button>
-
-          <button>Normal Button</button>
+          <div class="hstack">
+            <button {...api().getTriggerProps()}>Choose Files...</button>
+            <button>Normal Button</button>
+          </div>
 
           <ul {...api().getItemGroupProps()}>
             <For keyed={false} each={api().acceptedFiles}>
               {(file) => (
-                <li class="file" {...api().getItemProps({ file: file() })}>
-                  <div>
-                    <b>{file().name}</b>
-                  </div>
-                  <div {...api().getItemSizeTextProps({ file: file() })}>{api().getFileSize(file())}</div>
-                  <div>{file().type}</div>
-                  <button {...api().getItemRemoveTriggerProps({ file: file() })}>X</button>
+                <li {...api().getItemProps({ file: file() })}>
+                  <span {...api().getItemNameProps({ file: file() })}>{file().name}</span>
+                  <span {...api().getItemSizeTextProps({ file: file() })}>{api().getFileSize(file())}</span>
+                  <button {...api().getItemRemoveTriggerProps({ file: file() })} data-variant="ghost" data-size="sm">
+                    <XIcon class="size-4" />
+                  </button>
                 </li>
               )}
             </For>

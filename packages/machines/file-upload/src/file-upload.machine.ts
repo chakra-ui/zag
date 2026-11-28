@@ -1,19 +1,18 @@
 import { createMachine } from "@zag-js/core"
-import { addDomEvent, AnimationFrame, contains, getEventTarget } from "@zag-js/dom-query"
+import { addGlobalEvent, AnimationFrame, contains, getEventTarget } from "@zag-js/dom-query"
+import { trackFormControl } from "@zag-js/dom-query/form"
 import { getAcceptAttrString, isAcceptedDragType, isFileEqual } from "@zag-js/utils/file"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { callAll } from "@zag-js/utils/functions"
 import { warn } from "@zag-js/utils/guard"
 import * as dom from "./file-upload.dom"
 import type { FileRejection, FileUploadSchema } from "./file-upload.types"
-import { announce, getEventFiles, isFilesWithinRange, setInputFiles } from "./file-upload.utils"
+import { announce, commitFiles, getEventFiles, isFilesWithinRange, setInputFiles } from "./file-upload.utils"
 
 export const machine = createMachine<FileUploadSchema>({
   props({ props }) {
     return {
-      minFileSize: 0,
-      maxFileSize: Number.POSITIVE_INFINITY,
-      maxFiles: 1,
+      multiple: false,
       allowDrop: true,
       preventDocumentDrop: true,
       defaultAcceptedFiles: [],
@@ -30,10 +29,11 @@ export const machine = createMachine<FileUploadSchema>({
       liveRegion: null,
       focusFrame: AnimationFrame.create(),
       pickerFrame: AnimationFrame.create(),
+      resetFrame: AnimationFrame.create(),
     }
   },
 
-  context({ prop, bindable, getContext }) {
+  context({ prop, bindable }) {
     return {
       acceptedFiles: bindable<File[]>(() => ({
         defaultValue: prop("defaultAcceptedFiles"),
@@ -42,20 +42,10 @@ export const machine = createMachine<FileUploadSchema>({
         hash(value) {
           return value.map((file) => `${file.name}-${file.size}`).join(",")
         },
-        onChange(value) {
-          const ctx = getContext()
-          prop("onFileAccept")?.({ files: value })
-          prop("onFileChange")?.({ acceptedFiles: value, rejectedFiles: ctx.get("rejectedFiles") })
-        },
       })),
       rejectedFiles: bindable<FileRejection[]>(() => ({
         defaultValue: [],
         isEqual: (a, b) => a.length === b?.length && a.every((file, i) => isFileEqual(file.file, b[i].file)),
-        onChange(value) {
-          const ctx = getContext()
-          prop("onFileReject")?.({ files: value })
-          prop("onFileChange")?.({ acceptedFiles: ctx.get("acceptedFiles"), rejectedFiles: value })
-        },
       })),
       transforming: bindable<boolean>(() => ({
         defaultValue: false,
@@ -63,22 +53,30 @@ export const machine = createMachine<FileUploadSchema>({
       dragStatus: bindable<"accept" | "reject" | null>(() => ({
         defaultValue: null,
       })),
+      fieldsetDisabled: bindable<boolean>(() => ({
+        defaultValue: false,
+      })),
+      internalDrag: bindable<boolean>(() => ({
+        defaultValue: false,
+      })),
     }
   },
 
   computed: {
+    disabled: ({ prop, context }) => !!prop("disabled") || context.get("fieldsetDisabled"),
     acceptAttr: ({ prop }) => getAcceptAttrString(prop("accept")),
-    multiple: ({ prop }) => prop("maxFiles") > 1,
+    multiple: ({ prop }) => !!(prop("multiple") || prop("directory")),
+    maxFiles: ({ prop, computed }) => (computed("multiple") ? (prop("maxFiles") ?? Infinity) : 1),
   },
 
-  watch({ track, context, action, prop, send }) {
+  watch({ track, context, action, prop, computed, send }) {
     track([() => context.hash("acceptedFiles")], () => {
       action(["syncInputElement"])
     })
 
     // A disabled dropzone ignores the drag's leave and drop, so end the drag here
-    track([() => !!(prop("disabled") || prop("readOnly"))], () => {
-      if (prop("disabled") || prop("readOnly")) send({ type: "DROPZONE.DRAG_LEAVE" })
+    track([() => !!(computed("disabled") || prop("readOnly"))], () => {
+      if (computed("disabled") || prop("readOnly")) send({ type: "DROPZONE.DRAG_LEAVE" })
     })
   },
 
@@ -87,7 +85,13 @@ export const machine = createMachine<FileUploadSchema>({
       actions: ["setFiles"],
     },
     "FILE.SELECT": {
-      actions: ["setEventFiles"],
+      actions: ["setEventFiles", "syncInputElement"],
+    },
+    "INPUT.CANCEL": {
+      actions: ["restoreInputFiles"],
+    },
+    "FORM.RESET": {
+      actions: ["resetFiles", "restoreInputFilesAfterReset"],
     },
     // focus first: the remove trigger unmounts with its item
     "FILE.REMOVE": {
@@ -101,9 +105,12 @@ export const machine = createMachine<FileUploadSchema>({
     },
   },
 
-  exit: ["cancelFocusFrame", "cancelPickerFrame"],
+  // so a form submits the default files
+  entry: ["restoreInputFiles"],
 
-  effects: ["preventDocumentDrop", "trackLiveRegion"],
+  exit: ["cancelFocusFrame", "cancelPickerFrame", "cancelResetFrame"],
+
+  effects: ["preventDocumentDrop", "trackLiveRegion", "trackInputCancelEvent", "trackFormControl", "trackPageDrag"],
 
   states: {
     idle: {
@@ -156,10 +163,10 @@ export const machine = createMachine<FileUploadSchema>({
 
   implementations: {
     effects: {
-      preventDocumentDrop({ prop, scope }) {
+      preventDocumentDrop({ prop, computed, scope }) {
         if (!prop("preventDocumentDrop")) return
         if (!prop("allowDrop")) return
-        if (prop("disabled")) return
+        if (computed("disabled")) return
         const doc = scope.getDoc()
         const onDragOver = (event: DragEvent) => {
           event?.preventDefault()
@@ -168,7 +175,7 @@ export const machine = createMachine<FileUploadSchema>({
           if (contains(dom.getRootEl(scope), getEventTarget(event))) return
           event.preventDefault()
         }
-        return callAll(addDomEvent(doc, "dragover", onDragOver, false), addDomEvent(doc, "drop", onDrop, false))
+        return callAll(addGlobalEvent(doc, "dragover", onDragOver), addGlobalEvent(doc, "drop", onDrop))
       },
       trackLiveRegion({ refs, scope }) {
         // inside the root so a modal doesn't hide it
@@ -179,6 +186,31 @@ export const machine = createMachine<FileUploadSchema>({
         })
         refs.set("liveRegion", liveRegion)
         return () => liveRegion.destroy()
+      },
+      trackInputCancelEvent({ scope, send }) {
+        const inputEl = dom.getHiddenInputEl(scope)
+        if (!inputEl) return
+        // opening the picker empties the input
+        return addGlobalEvent(inputEl, "cancel", () => send({ type: "INPUT.CANCEL" }))
+      },
+      trackFormControl({ scope, context, send }) {
+        return trackFormControl(dom.getHiddenInputEl(scope), {
+          onFieldsetDisabledChange(disabled) {
+            context.set("fieldsetDisabled", disabled)
+          },
+          onFormReset() {
+            send({ type: "FORM.RESET" })
+          },
+        })
+      },
+      trackPageDrag({ scope, context }) {
+        const doc = scope.getDoc()
+        const end = () => context.set("internalDrag", false)
+        return callAll(
+          addGlobalEvent(doc, "dragstart", () => context.set("internalDrag", true), { capture: true }),
+          addGlobalEvent(doc, "dragend", end, { capture: true }),
+          addGlobalEvent(doc, "drop", end, { capture: true }),
+        )
       },
     },
 
@@ -197,9 +229,20 @@ export const machine = createMachine<FileUploadSchema>({
         queueMicrotask(() => {
           const inputEl = dom.getHiddenInputEl(scope)
           if (!inputEl) return
-          setInputFiles(inputEl, context.get("acceptedFiles"))
+          if (!setInputFiles(inputEl, context.get("acceptedFiles"))) return
           const win = scope.getWin()
           inputEl.dispatchEvent(new win.Event("change", { bubbles: true }))
+        })
+      },
+      restoreInputFiles({ scope, context }) {
+        const inputEl = dom.getHiddenInputEl(scope)
+        if (inputEl) setInputFiles(inputEl, context.get("acceptedFiles"))
+      },
+      restoreInputFilesAfterReset({ scope, context, refs }) {
+        // the form empties the input after its reset event
+        refs.get("resetFrame").request(() => {
+          const inputEl = dom.getHiddenInputEl(scope)
+          if (inputEl) setInputFiles(inputEl, context.get("acceptedFiles"))
         })
       },
       openFilePicker({ scope, refs }) {
@@ -208,13 +251,10 @@ export const machine = createMachine<FileUploadSchema>({
         })
       },
       setFiles(params) {
-        const { computed, context, event } = params
+        const { computed, event } = params
         const { acceptedFiles, rejectedFiles } = getEventFiles(params, event.files)
-        context.set(
-          "acceptedFiles",
-          computed("multiple") ? acceptedFiles : acceptedFiles.length > 0 ? [acceptedFiles[0]] : [],
-        )
-        context.set("rejectedFiles", rejectedFiles)
+        const nextAccepted = computed("multiple") ? acceptedFiles : acceptedFiles.slice(0, 1)
+        commitFiles(params, { acceptedFiles: nextAccepted, rejectedFiles, incoming: true }, event.reason ?? "script")
       },
       setEventFiles(params) {
         const { computed, context, event, prop } = params
@@ -234,11 +274,17 @@ export const machine = createMachine<FileUploadSchema>({
           const added = multiple ? files : files.slice(0, 1)
           if (!multiple && !added.length && !rejectedFiles.length) return
 
-          if (multiple) context.set("acceptedFiles", (prev) => [...prev, ...added])
-          else if (added.length) context.set("acceptedFiles", added)
-          context.set("rejectedFiles", rejectedFiles)
+          let nextAccepted: File[] | undefined
+          if (multiple) nextAccepted = [...context.get("acceptedFiles"), ...added]
+          else if (added.length) nextAccepted = added
+          commitFiles(params, { acceptedFiles: nextAccepted, rejectedFiles, incoming: true }, event.reason ?? "picker")
 
-          if (added.length) announce(params, (t) => t.filesAdded(added))
+          announce(params, (t) => {
+            const messages: string[] = []
+            if (added.length) messages.push(t.filesAdded(added))
+            if (rejectedFiles.length) messages.push(t.filesRejected(rejectedFiles))
+            return messages.join(". ")
+          })
         }
 
         const transform = prop("transformFiles")
@@ -256,11 +302,15 @@ export const machine = createMachine<FileUploadSchema>({
           set(acceptedFiles)
         }
       },
-      removeFile({ context, event }) {
+      removeFile(params) {
+        const { context, event } = params
+        const reason = event.reason ?? "script"
         if (event.itemType === "rejected") {
-          context.set("rejectedFiles", (prev) => prev.filter((item) => !isFileEqual(item.file, event.file)))
+          const rejectedFiles = context.get("rejectedFiles").filter((item) => !isFileEqual(item.file, event.file))
+          commitFiles(params, { rejectedFiles }, reason)
         } else {
-          context.set("acceptedFiles", (prev) => prev.filter((file) => !isFileEqual(file, event.file)))
+          const acceptedFiles = context.get("acceptedFiles").filter((file) => !isFileEqual(file, event.file))
+          commitFiles(params, { acceptedFiles }, reason)
         }
       },
       announceFileRemoved(params) {
@@ -281,12 +331,14 @@ export const machine = createMachine<FileUploadSchema>({
           target?.focus()
         })
       },
-      clearRejectedFiles({ context }) {
-        context.set("rejectedFiles", [])
+      clearRejectedFiles(params) {
+        commitFiles(params, { rejectedFiles: [] }, params.event.reason ?? "script")
       },
-      clearFiles({ context }) {
-        context.set("acceptedFiles", [])
-        context.set("rejectedFiles", [])
+      clearFiles(params) {
+        commitFiles(params, { acceptedFiles: [], rejectedFiles: [] }, params.event.reason ?? "script")
+      },
+      resetFiles(params) {
+        commitFiles(params, { acceptedFiles: params.context.initial("acceptedFiles"), rejectedFiles: [] }, "form-reset")
       },
       restoreFocusAfterClear({ scope, refs }) {
         // the clear trigger hides once the list is empty
@@ -298,6 +350,9 @@ export const machine = createMachine<FileUploadSchema>({
       },
       cancelPickerFrame({ refs }) {
         refs.get("pickerFrame").cancel()
+      },
+      cancelResetFrame({ refs }) {
+        refs.get("resetFrame").cancel()
       },
     },
   },

@@ -15,6 +15,34 @@
   The part is now `data-file-upload-item-remove-trigger`, `ids.itemDeleteTrigger` is `ids.itemRemoveTrigger`, and the
   `deleteFile` and `fileDeleted` translations are `removeFile` and `fileRemoved`.
 
+- **Breaking:** Add `multiple` to choose more than one file. `maxFiles` now only caps the list, and defaults to
+  `Infinity`. Without `multiple`, a new file replaces the one there, whatever `maxFiles` is. `directory` turns on
+  `multiple`.
+
+  ```diff
+  - useMachine(fileUpload.machine, { maxFiles: 5 })
+  + useMachine(fileUpload.machine, { multiple: true, maxFiles: 5 })
+  ```
+
+- Add `reason`, `added` and `removed` to `onFileChange`, which now runs once per change. A single file replacing another
+  shows as one removed and one added.
+
+  ```ts
+  onFileChange({ reason, added, removed }) {
+    // reason: "picker" | "drop" | "paste" | "remove-trigger" | "clear-trigger" | "form-reset" | "script"
+    if (reason === "drop") track("files-dropped", added.length)
+  }
+  ```
+
+- Add `api.focus()` to focus the trigger, or the dropzone when there's no trigger.
+
+- Add `api.addFiles(files)`, which checks files as if they were chosen, then adds them to the list. `api.setFiles()`
+  still replaces the list.
+
+- Add the `form` prop to link the hidden input to a form it isn't inside.
+
+- Add the `filesRejected` translation, announced when chosen or dropped files are rejected.
+
 - Add `data-drag-accept` and `data-drag-reject` to the root and dropzone while files are dragged over, and `dragAccept`
   and `dragReject` to their state.
 
@@ -26,5 +54,21 @@
     border-color: red;
   }
   ```
+
+- Fix the form submitting no files after the picker is cancelled, and submitting a file that was rejected.
+
+- Fix a form not submitting `defaultAcceptedFiles` until the list changed.
+
+- Fix a form reset leaving the list as it was. It now goes back to `defaultAcceptedFiles`.
+
+- Fix `onFileReject` not firing when the same files are rejected again.
+
+- Fix a disabled fieldset not disabling the file upload.
+
+- Fix drags that start in the page, like an image or a link, showing as file drags.
+
+- Fix dropped files being lost when the browser gives no file entry for them, as in some webviews.
+
+- Skip `.DS_Store`, `Thumbs.db` and `desktop.ini` when reading a dropped folder.
 
 - Fix file types with parameters, like `text/plain;charset=utf-8`, failing the `accept` check.

@@ -44,6 +44,96 @@
   gap: 32px;
 }
 
+.items-center {
+  align-items: center;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.w-full {
+  width: 100%;
+}
+
+/* Spacing scale, 4px a step */
+.p-0 {
+  padding: 0;
+}
+.p-1 {
+  padding: 4px;
+}
+.p-2 {
+  padding: 8px;
+}
+.p-3 {
+  padding: 12px;
+}
+.p-4 {
+  padding: 16px;
+}
+.m-0 {
+  margin: 0;
+}
+.mt-2 {
+  margin-top: 8px;
+}
+.mt-4 {
+  margin-top: 16px;
+}
+.mb-2 {
+  margin-bottom: 8px;
+}
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+/* Width and height together */
+.size-3 {
+  width: 12px;
+  height: 12px;
+}
+.size-4 {
+  width: 16px;
+  height: 16px;
+}
+.size-5 {
+  width: 20px;
+  height: 20px;
+}
+.size-6 {
+  width: 24px;
+  height: 24px;
+}
+.size-8 {
+  width: 32px;
+  height: 32px;
+}
+.size-10 {
+  width: 40px;
+  height: 40px;
+}
+
+.text-xs {
+  font-size: var(--z-text-xs);
+}
+
+.text-sm {
+  font-size: var(--z-text-sm);
+}
+
+.text-muted {
+  color: var(--z-fg-muted);
+}
+
+.text-danger {
+  color: var(--z-danger-fg);
+}
+
 /* Props readout under an example (components/example-props.tsx) */
 .example-props {
   display: flex;

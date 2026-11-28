@@ -13,9 +13,40 @@ export interface FileRejection {
   errors: FileError[]
 }
 
+/**
+ * What changed the files
+ * - `picker`: files were chosen in the file picker
+ * - `drop`: files were dropped on the dropzone
+ * - `paste`: files were pasted with `setClipboardFiles`
+ * - `remove-trigger`: an item's remove trigger was pressed
+ * - `clear-trigger`: the clear trigger was pressed
+ * - `form-reset`: the form was reset, which restores `defaultAcceptedFiles`
+ * - `script`: `setFiles`, `addFiles`, `removeFile`, `clearFiles` or `clearRejectedFiles` was called
+ */
+export type FileChangeReason =
+  | "picker"
+  | "drop"
+  | "paste"
+  | "remove-trigger"
+  | "clear-trigger"
+  | "form-reset"
+  | "script"
+
 export interface FileChangeDetails {
   acceptedFiles: File[]
   rejectedFiles: FileRejection[]
+  /**
+   * What changed the files
+   */
+  reason: FileChangeReason
+  /**
+   * The files that joined `acceptedFiles`
+   */
+  added: File[]
+  /**
+   * The files that left `acceptedFiles`
+   */
+  removed: File[]
 }
 
 export interface FileValidateDetails {
@@ -55,6 +86,7 @@ export interface IntlTranslations {
   itemPreview?: ((file: File) => string) | undefined
   removeFile?: ((file: File) => string) | undefined
   filesAdded?: ((files: File[]) => string) | undefined
+  filesRejected?: ((rejections: FileRejection[]) => string) | undefined
   fileRemoved?: ((file: File) => string) | undefined
 }
 
@@ -63,6 +95,10 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties {
    * The name of the underlying file input
    */
   name?: string | undefined
+  /**
+   * The id of the form the file input belongs to, when it isn't inside it
+   */
+  form?: string | undefined
   /**
    * The ids of the elements. Useful for composition.
    */
@@ -101,8 +137,13 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties {
    */
   minFileSize?: number | undefined
   /**
-   * The maximum number of files
-   * @default 1
+   * Whether more than one file can be chosen
+   * @default false
+   */
+  multiple?: boolean | undefined
+  /**
+   * The most files the list can hold, when `multiple` is set
+   * @default Infinity
    */
   maxFiles?: number | undefined
   /**
@@ -157,7 +198,7 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties {
   transformFiles?: ((files: File[]) => Promise<File[]>) | undefined
 }
 
-type PropsWithDefault = "minFileSize" | "maxFileSize" | "maxFiles" | "preventDocumentDrop" | "allowDrop"
+type PropsWithDefault = "multiple" | "preventDocumentDrop" | "allowDrop"
 
 interface Context {
   /**
@@ -176,17 +217,33 @@ interface Context {
    * Whether the files being dragged look acceptable, from their types and count
    */
   dragStatus: "accept" | "reject" | null
+  /**
+   * Whether a fieldset around the file upload is disabled
+   */
+  fieldsetDisabled: boolean
+  /**
+   * Whether a drag that started in the page is under way; it never carries uploads
+   */
+  internalDrag: boolean
 }
 
 type Computed = {
+  /**
+   * Whether the file upload is disabled: `disabled`, or a disabled fieldset
+   */
+  disabled: boolean
   /**
    * The accept attribute as a string
    */
   acceptAttr: string | undefined
   /**
-   * Whether the file can select multiple files
+   * Whether more than one file can be chosen: `multiple`, or `directory`
    */
   multiple: boolean
+  /**
+   * The most files the list can hold: `maxFiles`, or 1 without `multiple`
+   */
+  maxFiles: number
 }
 
 export interface FileUploadSchema {
@@ -199,6 +256,7 @@ export interface FileUploadSchema {
     liveRegion: LiveRegion | null
     focusFrame: AnimationFrame
     pickerFrame: AnimationFrame
+    resetFrame: AnimationFrame
   }
   event: EventObject
   action: string
@@ -362,6 +420,10 @@ export interface FileUploadApi<T extends PropTypes = PropTypes> {
    */
   openFilePicker: VoidFunction
   /**
+   * Function to focus the trigger, or the dropzone when there's no trigger
+   */
+  focus: VoidFunction
+  /**
    * Removes the file from the list. The file itself is untouched.
    */
   removeFile: (file: File, type?: ItemType | undefined) => void
@@ -374,9 +436,13 @@ export interface FileUploadApi<T extends PropTypes = PropTypes> {
    */
   rejectedFiles: FileRejection[]
   /**
-   * Sets the accepted files
+   * Checks the files, then replaces the list with them
    */
   setFiles: (files: File[]) => void
+  /**
+   * Checks the files, then adds them to the list
+   */
+  addFiles: (files: File[] | FileList) => void
   /**
    * Clears the accepted files
    */

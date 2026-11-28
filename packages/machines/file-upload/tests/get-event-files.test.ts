@@ -7,7 +7,7 @@ const file = (name: string, size = 10, type = "text/plain") => ({ name, size, ty
 const ctx = (props: Record<string, any> = {}) =>
   ({
     prop: (key: string) => ({ minFileSize: 0, maxFileSize: Infinity, maxFiles: Infinity, ...props })[key],
-    computed: (key: string) => ({ acceptAttr: undefined, multiple: true, ...props })[key],
+    computed: (key: string) => ({ acceptAttr: undefined, multiple: true, maxFiles: Infinity, ...props })[key],
   }) as any
 
 describe("getEventFiles", () => {

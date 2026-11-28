@@ -37,7 +37,7 @@ export function connect<T extends PropTypes>(
   normalize: NormalizeProps<T>,
 ): FileUploadApi<T> {
   const { state, send, prop, computed, scope, context } = service
-  const disabled = !!prop("disabled")
+  const disabled = computed("disabled")
   const readOnly = !!prop("readOnly")
   const required = !!prop("required")
   const allowDrop = prop("allowDrop")
@@ -49,7 +49,7 @@ export function connect<T extends PropTypes>(
   const focused = state.matches("focused") && !disabled
 
   const acceptedFiles = context.get("acceptedFiles")
-  const maxFiles = prop("maxFiles")
+  const maxFiles = computed("maxFiles")
 
   // -----------------------------------------------------------------------------
   // State getters: pure, serializable per-part state, independent of `normalize`
@@ -93,23 +93,30 @@ export function connect<T extends PropTypes>(
       if (disabled || readOnly) return
       send({ type: "OPEN" })
     },
+    focus() {
+      dom.getFallbackFocusEl(scope)?.focus()
+    },
     removeFile(file, type = DEFAULT_ITEM_TYPE) {
       if (disabled || readOnly) return
-      send({ type: "FILE.REMOVE", file, itemType: type })
+      send({ type: "FILE.REMOVE", file, itemType: type, reason: "script" })
     },
     acceptedFiles,
     rejectedFiles: context.get("rejectedFiles"),
     setFiles(files) {
       if (disabled || readOnly) return
-      send({ type: "FILES.SET", files, count: files.length })
+      send({ type: "FILES.SET", files, count: files.length, reason: "script" })
+    },
+    addFiles(files) {
+      if (disabled || readOnly) return
+      send({ type: "FILE.SELECT", files: Array.from(files), reason: "script" })
     },
     clearRejectedFiles() {
       if (disabled || readOnly) return
-      send({ type: "REJECTED_FILES.CLEAR" })
+      send({ type: "REJECTED_FILES.CLEAR", reason: "script" })
     },
     clearFiles() {
       if (disabled || readOnly) return
-      send({ type: "FILES.CLEAR" })
+      send({ type: "FILES.CLEAR", reason: "script" })
     },
     getFileSize(file) {
       return formatBytes(file.size, prop("locale"))
@@ -130,7 +137,7 @@ export function connect<T extends PropTypes>(
         return [...acc, file]
       }, [])
       if (!files.length) return false
-      send({ type: "FILE.SELECT", files })
+      send({ type: "FILE.SELECT", files, reason: "paste" })
       return true
     },
 
@@ -194,6 +201,7 @@ export function connect<T extends PropTypes>(
         onDragOver(event) {
           if (disabled || readOnly) return
           if (!allowDrop) return
+          if (context.get("internalDrag")) return
           event.preventDefault()
           event.stopPropagation()
           try {
@@ -214,6 +222,7 @@ export function connect<T extends PropTypes>(
         },
         onDrop(event) {
           if (disabled || readOnly) return
+          if (context.get("internalDrag")) return
           if (allowDrop) {
             event.preventDefault()
             event.stopPropagation()
@@ -223,7 +232,7 @@ export function connect<T extends PropTypes>(
           if (!hasFiles) return
 
           getFileEntries(event.dataTransfer.items, prop("directory")).then((files) => {
-            send({ type: "DROPZONE.DROP", files: flatArray(files) })
+            send({ type: "DROPZONE.DROP", files: flatArray(files), reason: "drop" })
           })
         },
         onFocus() {
@@ -268,9 +277,10 @@ export function connect<T extends PropTypes>(
         required: prop("required"),
         capture: prop("capture"),
         name: prop("name"),
+        form: prop("form"),
         accept: computed("acceptAttr"),
         webkitdirectory: prop("directory") ? "" : undefined,
-        multiple: computed("multiple") || prop("maxFiles") > 1,
+        multiple: computed("multiple"),
         // exclude from accessibility tree since the dropzone/trigger provides the accessible interface
         "aria-hidden": true,
         onClick(event) {
@@ -286,7 +296,7 @@ export function connect<T extends PropTypes>(
         onInput(event) {
           if (disabled || readOnly) return
           const { files } = event.currentTarget
-          send({ type: "FILE.SELECT", files: files ? Array.from(files) : [] })
+          send({ type: "FILE.SELECT", files: files ? Array.from(files) : [], reason: "picker" })
         },
         style: visuallyHiddenStyle,
       })
@@ -374,7 +384,7 @@ export function connect<T extends PropTypes>(
         "aria-label": translations.removeFile?.(file),
         onClick() {
           if (itemState.disabled || itemState.readOnly) return
-          send({ type: "FILE.REMOVE", file, itemType: itemState.type })
+          send({ type: "FILE.REMOVE", file, itemType: itemState.type, reason: "remove-trigger" })
         },
       })
     },
@@ -403,7 +413,7 @@ export function connect<T extends PropTypes>(
         onClick(event) {
           if (event.defaultPrevented) return
           if (disabled || readOnly) return
-          send({ type: "FILES.CLEAR" })
+          send({ type: "FILES.CLEAR", reason: "clear-trigger" })
         },
       })
     },

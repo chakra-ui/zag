@@ -1,6 +1,7 @@
 <script lang="ts">
   import * as fileUpload from "@zag-js/file-upload"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
+  import { XIcon } from "lucide-svelte"
   import "@styles/file-upload.css"
 
   const id = $props.id()
@@ -17,19 +18,19 @@
     </div>
     <div style="position: relative">
       <input {...api.getHiddenInputProps()} />
-      <button {...api.getTriggerProps()}>Choose Files...</button>
-
-      <button>Normal Button</button>
+      <div class="hstack">
+        <button {...api.getTriggerProps()}>Choose Files...</button>
+        <button>Normal Button</button>
+      </div>
 
       <ul {...api.getItemGroupProps()}>
         {#each api.acceptedFiles as file (file.name)}
-          <li class="file" {...api.getItemProps({ file })}>
-            <div>
-              <b>{file.name}</b>
-            </div>
-            <div {...api.getItemSizeTextProps({ file })}>{api.getFileSize(file)}</div>
-            <div>{file.type}</div>
-            <button {...api.getItemRemoveTriggerProps({ file })}>X</button>
+          <li {...api.getItemProps({ file })}>
+            <span {...api.getItemNameProps({ file })}>{file.name}</span>
+            <span {...api.getItemSizeTextProps({ file })}>{api.getFileSize(file)}</span>
+            <button {...api.getItemRemoveTriggerProps({ file })} data-variant="ghost" data-size="sm">
+              <XIcon class="size-4" />
+            </button>
           </li>
         {/each}
       </ul>

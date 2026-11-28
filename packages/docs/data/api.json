@@ -3283,9 +3283,13 @@
         "type": "VoidFunction",
         "description": "Function to open the file dialog"
       },
+      "focus": {
+        "type": "VoidFunction",
+        "description": "Function to focus the trigger, or the dropzone when there's no trigger"
+      },
       "removeFile": {
         "type": "(file: File, type?: ItemType | undefined) => void",
-        "description": "Function to delete the file from the list"
+        "description": "Removes the file from the list. The file itself is untouched."
       },
       "acceptedFiles": {
         "type": "File[]",
@@ -3297,7 +3301,11 @@
       },
       "setFiles": {
         "type": "(files: File[]) => void",
-        "description": "Sets the accepted files"
+        "description": "Checks the files, then replaces the list with them"
+      },
+      "addFiles": {
+        "type": "(files: File[] | FileList) => void",
+        "description": "Checks the files, then adds them to the list"
       },
       "clearFiles": {
         "type": "VoidFunction",
@@ -3345,6 +3353,10 @@
         "type": "string | undefined",
         "description": "The name of the underlying file input"
       },
+      "form": {
+        "type": "string | undefined",
+        "description": "The id of the form the file input belongs to, when it isn't inside it"
+      },
       "ids": {
         "type": "ElementIds | undefined",
         "description": "The ids of the elements. Useful for composition."
@@ -3380,10 +3392,15 @@
         "description": "The minimum file size in bytes",
         "defaultValue": "0"
       },
+      "multiple": {
+        "type": "boolean | undefined",
+        "description": "Whether more than one file can be chosen",
+        "defaultValue": "false"
+      },
       "maxFiles": {
         "type": "number | undefined",
-        "description": "The maximum number of files",
-        "defaultValue": "1"
+        "description": "The most files the list can hold, when `multiple` is set",
+        "defaultValue": "Infinity"
       },
       "preventDocumentDrop": {
         "type": "boolean | undefined",

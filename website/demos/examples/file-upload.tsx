@@ -92,12 +92,12 @@ function Rejected(props: { api: fileUpload.Api }) {
 }
 
 export function FileUploadAccept() {
-  const api = useFileUpload({ accept: "image/*", maxFiles: 10 })
+  const api = useFileUpload({ accept: "image/*", multiple: true, maxFiles: 10 })
   return <Upload api={api} hint="Images only" />
 }
 
 export function FileUploadMaxFiles() {
-  const api = useFileUpload({ maxFiles: 5 })
+  const api = useFileUpload({ multiple: true, maxFiles: 5 })
   return (
     <Stack>
       <Upload api={api} hint="Up to 5 files" />
@@ -107,12 +107,16 @@ export function FileUploadMaxFiles() {
 }
 
 export function FileUploadMinSize() {
-  const api = useFileUpload({ minFileSize: 1024, maxFiles: 10 })
+  const api = useFileUpload({ minFileSize: 1024, multiple: true, maxFiles: 10 })
   return <Upload api={api} hint="At least 1 KB each" />
 }
 
 export function FileUploadMaxSize() {
-  const api = useFileUpload({ maxFileSize: 1024 * 1024 * 10, maxFiles: 10 })
+  const api = useFileUpload({
+    maxFileSize: 1024 * 1024 * 10,
+    multiple: true,
+    maxFiles: 10,
+  })
   return <Upload api={api} hint="Up to 10 MB each" />
 }
 
@@ -120,13 +124,18 @@ export function FileUploadDefaultFiles() {
   const [files] = useState(() => [
     new File(["hello"], "hello.txt", { type: "text/plain" }),
   ])
-  const api = useFileUpload({ defaultAcceptedFiles: files, maxFiles: 10 })
+  const api = useFileUpload({
+    defaultAcceptedFiles: files,
+    multiple: true,
+    maxFiles: 10,
+  })
   return <Upload api={api} />
 }
 
 export function FileUploadControlled() {
   const [acceptedFiles, setAcceptedFiles] = useState<File[]>([])
   const api = useFileUpload({
+    multiple: true,
     maxFiles: 10,
     acceptedFiles,
     onFileChange(details) {
@@ -157,6 +166,7 @@ export function FileUploadFileChange() {
   const [details, setDetails] = useState({ accepted: 0, rejected: 0 })
   const api = useFileUpload({
     accept: "image/*",
+    multiple: true,
     maxFiles: 10,
     onFileChange(details) {
       setDetails({
@@ -181,6 +191,7 @@ export function FileUploadAcceptReject() {
   const [rejected, setRejected] = useState<string[]>([])
   const api = useFileUpload({
     accept: "image/*",
+    multiple: true,
     maxFiles: 10,
     onFileAccept(details) {
       setAccepted(details.files.map((file) => file.name))
@@ -221,6 +232,7 @@ export function FileUploadImagePreview() {
 
 export function FileUploadValidate() {
   const api = useFileUpload({
+    multiple: true,
     maxFiles: 10,
     validate(file, details) {
       const errors: fileUpload.FileError[] = []
@@ -243,7 +255,7 @@ export function FileUploadValidate() {
 }
 
 export function FileUploadNoDrop() {
-  const api = useFileUpload({ allowDrop: false, maxFiles: 10 })
+  const api = useFileUpload({ allowDrop: false, multiple: true, maxFiles: 10 })
   return <Upload api={api} hint="Dropping is off, use the button" />
 }
 
@@ -261,7 +273,7 @@ export function FileUploadDirectory() {
 }
 
 export function FileUploadPaste() {
-  const api = useFileUpload({ accept: "image/*", maxFiles: 10 })
+  const api = useFileUpload({ accept: "image/*", multiple: true, maxFiles: 10 })
   return (
     <Upload api={api} hint="Or paste an image below">
       <textarea
@@ -281,6 +293,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export function FileUploadTransform() {
   const api = useFileUpload({
+    multiple: true,
     maxFiles: 10,
     transformFiles: async (files) => {
       await wait(800)
