@@ -94,6 +94,26 @@
           "default": "./dist/form/index.js"
         }
       },
+      "./inert": {
+        "import": {
+          "types": "./dist/inert/index.d.mts",
+          "default": "./dist/inert/index.mjs"
+        },
+        "require": {
+          "types": "./dist/inert/index.d.ts",
+          "default": "./dist/inert/index.js"
+        }
+      },
+      "./scroll-lock": {
+        "import": {
+          "types": "./dist/scroll-lock/index.d.mts",
+          "default": "./dist/scroll-lock/index.mjs"
+        },
+        "require": {
+          "types": "./dist/scroll-lock/index.d.ts",
+          "default": "./dist/scroll-lock/index.js"
+        }
+      },
       "./package.json": "./package.json"
     }
   }

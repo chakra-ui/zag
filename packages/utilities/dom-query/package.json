@@ -41,6 +41,8 @@
     "./observe": "./src/observe/index.ts",
     "./live-region": "./src/live-region/index.ts",
     "./form": "./src/form/index.ts",
+    "./inert": "./src/inert/index.ts",
+    "./scroll-lock": "./src/scroll-lock/index.ts",
     "./package.json": "./package.json"
   },
   "devDependencies": {

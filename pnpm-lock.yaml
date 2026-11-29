@@ -277,9 +277,6 @@ importers:
       '@zag-js/angle-slider':
         specifier: workspace:*
         version: link:../../packages/machines/angle-slider
-      '@zag-js/aria-hidden':
-        specifier: workspace:*
-        version: link:../../packages/utilities/aria-hidden
       '@zag-js/async-list':
         specifier: workspace:*
         version: link:../../packages/machines/async-list
@@ -439,9 +436,6 @@ importers:
       '@zag-js/react':
         specifier: workspace:*
         version: link:../../packages/frameworks/react
-      '@zag-js/remove-scroll':
-        specifier: workspace:*
-        version: link:../../packages/utilities/remove-scroll
       '@zag-js/scheduler':
         specifier: workspace:*
         version: link:../../packages/machines/scheduler
@@ -569,9 +563,6 @@ importers:
       '@zag-js/angle-slider':
         specifier: workspace:*
         version: link:../../packages/machines/angle-slider
-      '@zag-js/aria-hidden':
-        specifier: workspace:*
-        version: link:../../packages/utilities/aria-hidden
       '@zag-js/async-list':
         specifier: workspace:*
         version: link:../../packages/machines/async-list
@@ -728,9 +719,6 @@ importers:
       '@zag-js/rating-group':
         specifier: workspace:*
         version: link:../../packages/machines/rating-group
-      '@zag-js/remove-scroll':
-        specifier: workspace:*
-        version: link:../../packages/utilities/remove-scroll
       '@zag-js/scheduler':
         specifier: workspace:*
         version: link:../../packages/machines/scheduler
@@ -861,9 +849,6 @@ importers:
       '@zag-js/angle-slider':
         specifier: workspace:*
         version: link:../../packages/machines/angle-slider
-      '@zag-js/aria-hidden':
-        specifier: workspace:*
-        version: link:../../packages/utilities/aria-hidden
       '@zag-js/async-list':
         specifier: workspace:*
         version: link:../../packages/machines/async-list
@@ -1023,9 +1008,6 @@ importers:
       '@zag-js/rating-group':
         specifier: workspace:*
         version: link:../../packages/machines/rating-group
-      '@zag-js/remove-scroll':
-        specifier: workspace:*
-        version: link:../../packages/utilities/remove-scroll
       '@zag-js/scheduler':
         specifier: workspace:*
         version: link:../../packages/machines/scheduler
@@ -1150,9 +1132,6 @@ importers:
       '@zag-js/angle-slider':
         specifier: workspace:*
         version: link:../../packages/machines/angle-slider
-      '@zag-js/aria-hidden':
-        specifier: workspace:*
-        version: link:../../packages/utilities/aria-hidden
       '@zag-js/async-list':
         specifier: workspace:*
         version: link:../../packages/machines/async-list
@@ -1309,9 +1288,6 @@ importers:
       '@zag-js/rating-group':
         specifier: workspace:*
         version: link:../../packages/machines/rating-group
-      '@zag-js/remove-scroll':
-        specifier: workspace:*
-        version: link:../../packages/utilities/remove-scroll
       '@zag-js/scheduler':
         specifier: workspace:*
         version: link:../../packages/machines/scheduler
@@ -1421,9 +1397,6 @@ importers:
       '@zag-js/angle-slider':
         specifier: workspace:*
         version: link:../../packages/machines/angle-slider
-      '@zag-js/aria-hidden':
-        specifier: workspace:*
-        version: link:../../packages/utilities/aria-hidden
       '@zag-js/async-list':
         specifier: workspace:*
         version: link:../../packages/machines/async-list
@@ -1580,9 +1553,6 @@ importers:
       '@zag-js/rating-group':
         specifier: workspace:*
         version: link:../../packages/machines/rating-group
-      '@zag-js/remove-scroll':
-        specifier: workspace:*
-        version: link:../../packages/utilities/remove-scroll
       '@zag-js/scheduler':
         specifier: workspace:*
         version: link:../../packages/machines/scheduler
@@ -1713,9 +1683,6 @@ importers:
       '@zag-js/angle-slider':
         specifier: workspace:*
         version: link:../../packages/machines/angle-slider
-      '@zag-js/aria-hidden':
-        specifier: workspace:*
-        version: link:../../packages/utilities/aria-hidden
       '@zag-js/async-list':
         specifier: workspace:*
         version: link:../../packages/machines/async-list
@@ -1857,9 +1824,6 @@ importers:
       '@zag-js/rating-group':
         specifier: workspace:*
         version: link:../../packages/machines/rating-group
-      '@zag-js/remove-scroll':
-        specifier: workspace:*
-        version: link:../../packages/utilities/remove-scroll
       '@zag-js/scheduler':
         specifier: workspace:*
         version: link:../../packages/machines/scheduler
@@ -2562,9 +2526,6 @@ importers:
       '@zag-js/anatomy':
         specifier: workspace:*
         version: link:../../anatomy
-      '@zag-js/aria-hidden':
-        specifier: workspace:*
-        version: link:../../utilities/aria-hidden
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2577,9 +2538,6 @@ importers:
       '@zag-js/focus-trap':
         specifier: workspace:*
         version: link:../../utilities/focus-trap
-      '@zag-js/remove-scroll':
-        specifier: workspace:*
-        version: link:../../utilities/remove-scroll
       '@zag-js/types':
         specifier: workspace:*
         version: link:../../types
@@ -2596,9 +2554,6 @@ importers:
       '@zag-js/anatomy':
         specifier: workspace:*
         version: link:../../anatomy
-      '@zag-js/aria-hidden':
-        specifier: workspace:*
-        version: link:../../utilities/aria-hidden
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2621,9 +2576,6 @@ importers:
       '@zag-js/anatomy':
         specifier: workspace:*
         version: link:../../anatomy
-      '@zag-js/aria-hidden':
-        specifier: workspace:*
-        version: link:../../utilities/aria-hidden
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2636,9 +2588,6 @@ importers:
       '@zag-js/focus-trap':
         specifier: workspace:*
         version: link:../../utilities/focus-trap
-      '@zag-js/remove-scroll':
-        specifier: workspace:*
-        version: link:../../utilities/remove-scroll
       '@zag-js/types':
         specifier: workspace:*
         version: link:../../types
@@ -3143,9 +3092,6 @@ importers:
       '@zag-js/anatomy':
         specifier: workspace:*
         version: link:../../anatomy
-      '@zag-js/aria-hidden':
-        specifier: workspace:*
-        version: link:../../utilities/aria-hidden
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3161,9 +3107,6 @@ importers:
       '@zag-js/popper':
         specifier: workspace:*
         version: link:../../utilities/popper
-      '@zag-js/remove-scroll':
-        specifier: workspace:*
-        version: link:../../utilities/remove-scroll
       '@zag-js/types':
         specifier: workspace:*
         version: link:../../types
@@ -3770,16 +3713,6 @@ importers:
         specifier: 2.2.0
         version: 2.2.0
 
-  packages/utilities/aria-hidden:
-    dependencies:
-      '@zag-js/dom-query':
-        specifier: workspace:*
-        version: link:../dom-query
-    devDependencies:
-      clean-package:
-        specifier: 2.2.0
-        version: 2.2.0
-
   packages/utilities/auto-resize:
     dependencies:
       '@zag-js/dom-query':
@@ -3898,16 +3831,6 @@ importers:
       '@zag-js/utils':
         specifier: workspace:*
         version: link:../core
-    devDependencies:
-      clean-package:
-        specifier: 2.2.0
-        version: 2.2.0
-
-  packages/utilities/remove-scroll:
-    dependencies:
-      '@zag-js/dom-query':
-        specifier: workspace:*
-        version: link:../dom-query
     devDependencies:
       clean-package:
         specifier: 2.2.0

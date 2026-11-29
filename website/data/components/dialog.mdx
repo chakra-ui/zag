@@ -60,10 +60,10 @@ const service = useMachine(dialog.machine, {
 })
 ```
 
-> In a modal dialog, content outside is `aria-hidden`. Leaving focus there means
-> screen readers announce nothing on open. Use it for dialogs that appear
-> without user intent, and prefer `data-autofocus` on an element inside when you
-> only want to redirect focus.
+> In a modal dialog, content outside is `inert`, so focus left there falls back
+> to the page and screen readers announce nothing on open. Use it for dialogs
+> that appear without user intent, and prefer `data-autofocus` on an element
+> inside when you only want to redirect focus.
 
 To control what receives focus when the dialog closes, pass `finalFocusEl`.
 
@@ -283,9 +283,11 @@ const service = useMachine(dialog.machine, {
 
 ### Scrollbar width
 
-When `modal` is `true`, Zag applies `--scrollbar-width` on the root element. Use
-this CSS variable to keep fixed or sticky elements aligned when the dialog opens
-and body scrolling is locked.
+When `modal` is `true`, Zag locks page scrolling and keeps the scrollbar's space
+with `scrollbar-gutter`, so nothing shifts. Where the browser can't keep it, Zag
+pads the page instead and sets `--scrollbar-width` on the root element to the
+width fixed elements move by (`0px` otherwise). Use it to keep fixed elements in
+place.
 
 ```css
 .app-header {

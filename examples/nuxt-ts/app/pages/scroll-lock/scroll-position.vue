@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { preventBodyScroll } from "@zag-js/remove-scroll"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import "@styles/scroll-lock.css"
 
 const items = Array.from({ length: 30 }, (_, i) => `Result ${i + 1}`)
@@ -19,7 +19,7 @@ onMounted(() => {
 
 watchEffect((onCleanup) => {
   if (!open.value) return
-  onCleanup(preventBodyScroll())
+  onCleanup(lockScroll())
 })
 </script>
 

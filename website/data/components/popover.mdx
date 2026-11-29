@@ -339,9 +339,11 @@ and the popover will be rendered outside the dialog.
 
 ### Scrollbar width
 
-When `modal` is `true`, Zag applies `--scrollbar-width` on the root element. Use
-this CSS variable to keep fixed or sticky elements aligned when the popover
-opens and body scrolling is locked.
+When `modal` is `true`, Zag locks page scrolling and keeps the scrollbar's space
+with `scrollbar-gutter`, so nothing shifts. Where the browser can't keep it, Zag
+pads the page instead and sets `--scrollbar-width` on the root element to the
+width fixed elements move by (`0px` otherwise). Use it to keep fixed elements in
+place.
 
 ```css
 .app-header {

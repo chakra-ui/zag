@@ -11,7 +11,12 @@
   ```
 
   ```ts
-  modal: true // trap focus, lock scroll, block outside pointers, hide the page from screen readers (default)
+  modal: true // trap focus, lock scroll, block outside pointers, hide the page with `inert` (default)
   modal: "trap-focus" // trap focus only; the page stays scrollable and usable
   modal: false // no focus trap or scroll lock
   ```
+
+- Make the page outside a modal dialog `inert` instead of `aria-hidden`, falling back to `aria-hidden` where `inert`
+  isn't supported.
+
+- Keep `persistentElements` usable while the page outside is inert.

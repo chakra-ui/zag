@@ -22,3 +22,5 @@
   ```
 
 - Dismiss a toast with a quick flick, even a short one: it must travel more than 8px at 0.3 px/ms or faster.
+
+- Keep toasts usable while a modal makes the rest of the page inert.

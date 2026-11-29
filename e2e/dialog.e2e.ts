@@ -65,7 +65,9 @@ test.describe("dialog / nested premounted", () => {
   })
 
   test("should expose only the topmost dialog to assistive technology", async ({ page }) => {
-    const dialog = (name: string) => page.getByRole("dialog", { name })
+    // role queries don't treat `inert` as hidden, so drop dialogs under inert content
+    const dialog = (name: string) =>
+      page.getByRole("dialog", { name }).filter({ visible: true }).and(page.locator(":not([inert] *, [inert])"))
 
     await page.locator("[data-testid='trigger-1']").click()
     await page.locator("[data-testid='trigger-2']").click()
@@ -84,7 +86,7 @@ test.describe("dialog / nested premounted", () => {
     await expect(dialog("Dialog 1")).toBeVisible()
 
     await page.keyboard.press("Escape")
-    await expect(page.locator("[data-aria-hidden]")).toHaveCount(0)
+    await expect(page.locator("[data-inert-outside]")).toHaveCount(0)
   })
 
   test("should expose a menu opened from inside the dialog", async ({ page }) => {

@@ -29,26 +29,28 @@ Some adapters need a newer framework:
 Some utility packages moved into `@zag-js/utils`, and collections are now
 created with functions.
 
-| v1                                       | v2                                                    |
-| ---------------------------------------- | ----------------------------------------------------- |
-| `@zag-js/color-utils`                    | `@zag-js/utils/color`                                 |
-| `@zag-js/file-utils`                     | `@zag-js/utils/file`                                  |
-| `@zag-js/date-utils`                     | `@zag-js/utils/date`                                  |
-| `@zag-js/fuzzy`                          | `@zag-js/utils/search`                                |
-| `@zag-js/highlight-word`                 | `@zag-js/utils/search`                                |
-| `@zag-js/i18n-utils`                     | `@zag-js/utils/i18n`                                  |
-| `@zag-js/rect-utils`                     | `@zag-js/utils/geometry`                              |
-| `@zag-js/json-tree-utils`                | `@zag-js/utils/json-tree`                             |
-| `@zag-js/live-region`                    | `@zag-js/dom-query/live-region`                       |
-| `@zag-js/stringify-state`                | Removed                                               |
-| `applyMove`, `applyResize`               | `moveBox`, `resizeBox` in `@zag-js/utils/interaction` |
-| `getElementRect`, `getWindowRect`        | `@zag-js/dom-query`                                   |
-| `createFilter` from `@zag-js/i18n-utils` | `@zag-js/utils/search`                                |
-| Number helpers from `@zag-js/utils`      | `@zag-js/utils/number` (still in the root)            |
-| `new ListCollection(options)`            | `createListCollection(options)`                       |
-| `new GridCollection(options)`            | `createGridCollection(options)`                       |
-| `new PageListCollection(options)`        | `createPageListCollection(options)`                   |
-| `new TreeCollection(options)`            | `createTreeCollection(options)`                       |
+| v1                                               | v2                                                    |
+| ------------------------------------------------ | ----------------------------------------------------- |
+| `@zag-js/color-utils`                            | `@zag-js/utils/color`                                 |
+| `@zag-js/file-utils`                             | `@zag-js/utils/file`                                  |
+| `@zag-js/date-utils`                             | `@zag-js/utils/date`                                  |
+| `@zag-js/fuzzy`                                  | `@zag-js/utils/search`                                |
+| `@zag-js/highlight-word`                         | `@zag-js/utils/search`                                |
+| `@zag-js/i18n-utils`                             | `@zag-js/utils/i18n`                                  |
+| `@zag-js/rect-utils`                             | `@zag-js/utils/geometry`                              |
+| `@zag-js/json-tree-utils`                        | `@zag-js/utils/json-tree`                             |
+| `@zag-js/live-region`                            | `@zag-js/dom-query/live-region`                       |
+| `ariaHidden` from `@zag-js/aria-hidden`          | `inertOutside` in `@zag-js/dom-query/inert`           |
+| `preventBodyScroll` from `@zag-js/remove-scroll` | `lockScroll` in `@zag-js/dom-query/scroll-lock`       |
+| `@zag-js/stringify-state`                        | Removed                                               |
+| `applyMove`, `applyResize`                       | `moveBox`, `resizeBox` in `@zag-js/utils/interaction` |
+| `getElementRect`, `getWindowRect`                | `@zag-js/dom-query`                                   |
+| `createFilter` from `@zag-js/i18n-utils`         | `@zag-js/utils/search`                                |
+| Number helpers from `@zag-js/utils`              | `@zag-js/utils/number` (still in the root)            |
+| `new ListCollection(options)`                    | `createListCollection(options)`                       |
+| `new GridCollection(options)`                    | `createGridCollection(options)`                       |
+| `new PageListCollection(options)`                | `createPageListCollection(options)`                   |
+| `new TreeCollection(options)`                    | `createTreeCollection(options)`                       |
 
 The collection class names are now types only.
 

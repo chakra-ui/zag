@@ -1,7 +1,16 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, test, vi } from "vitest"
-import { hideOthers, inertOthers } from "../src/aria-hidden"
+import { inertOutside } from "../src/inert"
+import { walkTreeOutside } from "../src/inert/walk-tree-outside"
+
+const hideOthers = (
+  target: Element | Element[],
+  parentNode: HTMLElement | ShadowRoot = (Array.isArray(target) ? target[0] : target).ownerDocument.body,
+) => walkTreeOutside(target, { parentNode, markerName: "data-aria-hidden", attribute: "aria-hidden" })
+
+const inertOthers = (target: Element) =>
+  walkTreeOutside(target, { parentNode: target.ownerDocument.body, markerName: "data-inerted", attribute: "inert" })
 
 // Each dialog sits in its own portal at the body level, mounted before any dialog opens
 function setup() {
@@ -158,7 +167,11 @@ describe("hideOthers", () => {
     const recorder = new MutationObserver((records) => {
       records.forEach((r) => changed.push((r.target as Element).id))
     })
-    recorder.observe(document.body, { attributes: true, attributeFilter: ["aria-hidden"], subtree: true })
+    recorder.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["aria-hidden"],
+      subtree: true,
+    })
 
     get("menu-trigger").setAttribute("aria-expanded", "true")
     await flush()
@@ -483,6 +496,58 @@ describe("shadow DOM", () => {
       false,
     ])
 
+    undo()
+  })
+})
+
+describe("inertOutside", () => {
+  afterEach(() => {
+    document.body.innerHTML = ""
+  })
+
+  function setupPage() {
+    document.body.innerHTML = `
+      <main id="main"><button></button></main>
+      <div id="toasts" data-inert-ignore><div id="toast"><button></button></div></div>
+      <div id="portal"><div id="dialog"></div></div>
+    `
+    return (id: string) => document.getElementById(id)!
+  }
+
+  test("makes everything outside the targets inert", () => {
+    const supported = "inert" in HTMLElement.prototype
+    if (!supported) Object.defineProperty(HTMLElement.prototype, "inert", { configurable: true, value: false })
+    const get = setupPage()
+
+    const undo = inertOutside([get("dialog")], { defer: false })
+    expect(get("main").hasAttribute("inert")).toBe(true)
+    expect(get("main").hasAttribute("aria-hidden")).toBe(false)
+    expect(get("portal").hasAttribute("inert")).toBe(false)
+
+    undo()
+    expect(get("main").hasAttribute("inert")).toBe(false)
+    if (!supported) delete (HTMLElement.prototype as any).inert
+  })
+
+  test("falls back to aria-hidden without inert support", () => {
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "inert")
+    if (descriptor) delete (HTMLElement.prototype as any).inert
+    const get = setupPage()
+
+    const undo = inertOutside([get("dialog")], { defer: false })
+    expect(get("main").getAttribute("aria-hidden")).toBe("true")
+    expect(get("main").hasAttribute("inert")).toBe(false)
+
+    undo()
+    expect(get("main").hasAttribute("aria-hidden")).toBe(false)
+    if (descriptor) Object.defineProperty(HTMLElement.prototype, "inert", descriptor)
+  })
+
+  test("leaves data-inert-ignore elements usable", () => {
+    const get = setupPage()
+    const undo = inertOutside([get("dialog")], { defer: false })
+    expect(get("toasts").hasAttribute("data-inert-outside")).toBe(false)
+    expect(get("main").hasAttribute("data-inert-outside")).toBe(true)
     undo()
   })
 })

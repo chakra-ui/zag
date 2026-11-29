@@ -37,3 +37,6 @@
 
 - Fix a fast swipe's speed carrying over to the next open or snap, and the documented defaults of
   `swipeVelocityThreshold` (500) and `closeThreshold` (0.5).
+
+- Make the page outside a modal drawer `inert` instead of `aria-hidden`, falling back to `aria-hidden` where `inert`
+  isn't supported.

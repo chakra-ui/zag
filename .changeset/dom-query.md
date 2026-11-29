@@ -11,6 +11,8 @@
 + import { svgToDataUrl } from "@zag-js/dom-query/image"
 + import { createLiveRegion } from "@zag-js/dom-query/live-region"
 + import { trackFormControl } from "@zag-js/dom-query/form"
++ import { inertOutside } from "@zag-js/dom-query/inert"
++ import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 ```
 
 | Entrypoint    | What's in it                                                                                     |
@@ -23,6 +25,8 @@
 | `image`       | `loadImage`, `createCanvas`, `canvasToBlob`, `cropImage`, `cropImageToCanvas`, `svgToDataUrl`    |
 | `live-region` | `createLiveRegion`, from the removed `@zag-js/live-region`                                       |
 | `form`        | `trackFormControl`, `trackFieldsetDisabled`, the value setters and input events, `serializeForm` |
+| `inert`       | `inertOutside`, replacing the removed `@zag-js/aria-hidden`                                      |
+| `scroll-lock` | `lockScroll`, from the removed `@zag-js/remove-scroll`'s `preventBodyScroll`                     |
 
 - Add `serializeForm`, which reads a form's values by name, with an array for a repeated name.
 
@@ -64,7 +68,34 @@
 
 - Respect reduced motion in `scrollToElement`.
 
+**Scroll lock**
+
+- Keep the scrollbar's space with `scrollbar-gutter` while the page is locked, so fixed elements don't shift. Fall back
+  to padding where the browser can't, added to the page's own padding instead of replacing it.
+
+- Set `--scrollbar-width` to how far fixed elements shift: `0px` when the gutter holds.
+
+- Wait for a lock the app or another library already holds to clear, then take over, instead of restoring it after ours
+  ends.
+
+- Stop scroll chaining on iOS: a swipe at a nested scroller's edge, or its momentum, no longer drags the page. Range
+  inputs and text-selection drags still work, and a gesture keeps the axis it started on.
+
+- Put the page back on iOS when the keyboard or a focused field moved it while locked.
+
+- Stop the locked page from rubber-banding or triggering pull-to-refresh.
+
+- Fix unlocking clearing the page's own inline `overflow-x` or `overflow-y`.
+
 **Other**
+
+- Add `inertOutside`, which makes everything outside its targets `inert`, with `aria-hidden` as the fallback. Live
+  regions and elements marked `data-inert-ignore` stay usable.
+
+- Fix `setStyle` dropping the element's own inline values on cleanup for camelCase properties like `paddingRight`.
+
+- Fix modal dialogs inside a shadow root leaving the content beside them exposed to screen readers, and hiding nothing
+  in a nested shadow root.
 
 - Add `addGlobalEvent` to share one native listener per target and event.
 

@@ -1,8 +1,6 @@
-// Based on https://github.com/theKashey/aria-hidden/blob/master/src/index.ts
-// Licensed under MIT
-
-import { findControlledElements, isElement, isHTMLElement, isShadowRoot } from "@zag-js/dom-query"
-import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
+import { findControlledElements } from "../controller"
+import { isElement, isHTMLElement, isShadowRoot } from "../node"
+import { createSharedMutationObserver } from "../observe"
 
 let counterMap = new WeakMap<Element, number>()
 let uncontrolledNodes = new WeakMap<Element, boolean>()
@@ -31,7 +29,7 @@ const correctTargets = (parent: HTMLElement | ShadowRoot, originals: Element[]) 
       targets.push(node)
       valid.push(target)
     } else {
-      console.error("[zag-js > ariaHidden] target", target, "in not contained inside", parent, ". Doing nothing")
+      console.error("[zag-js > inertOutside] target", target, "in not contained inside", parent, ". Doing nothing")
     }
   })
   return { targets, valid }
@@ -61,15 +59,17 @@ const getShadowScopes = (parent: HTMLElement | ShadowRoot, targets: Element[]) =
   return scopes
 }
 
-interface WalkTreeOutsideOptions {
+export interface WalkTreeOutsideOptions {
   parentNode: HTMLElement | ShadowRoot
   markerName: string
   attribute: "aria-hidden" | "inert"
   followControlledElements?: boolean
 }
 
-const LIVE_REGION_SELECTOR = 'output, status, next-route-announcer, [role="status"], [aria-live], [data-live-announcer]'
-const isIgnoredNode = (node: Element) => node.localName === "script" || node.matches(LIVE_REGION_SELECTOR)
+// live regions keep announcing; `data-inert-ignore` opts out (e.g. a toast group)
+const KEEP_SELECTOR =
+  'output, status, next-route-announcer, [role="status"], [aria-live], [data-live-announcer], [data-inert-ignore]'
+const isIgnoredNode = (node: Element) => node.localName === "script" || node.matches(KEEP_SELECTOR)
 
 const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOptions): VoidFunction => {
   const { parentNode, markerName, attribute, followControlledElements = true } = props
@@ -94,9 +94,8 @@ const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOpt
     keep(el.parentNode!)
   }
 
-  // Live regions keep announcing even when nested, e.g. inside a portal's wrapper element.
-  // Skip ones wrapping a target: stopping there would leave everything around the target exposed.
-  parentNode.querySelectorAll(LIVE_REGION_SELECTOR).forEach((region) => {
+  // Kept when nested too; skip ones wrapping a target, or everything around it stays exposed
+  parentNode.querySelectorAll(KEEP_SELECTOR).forEach((region) => {
     if (targets.some((target) => target.contains(region) || region.contains(target))) return
     keep(region)
     elementsToStop.add(region)
@@ -146,7 +145,7 @@ const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOpt
             node.setAttribute(attribute, attributeValue)
           }
         } catch (e) {
-          console.error("[zag-js > ariaHidden] cannot operate on ", node, e)
+          console.error("[zag-js > inertOutside] cannot operate on ", node, e)
         }
       }
     })
@@ -180,7 +179,6 @@ const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOpt
     lockCount--
 
     if (!lockCount) {
-      // clear
       counterMap = new WeakMap()
       uncontrolledNodes = new WeakMap()
       markerMap = {}

@@ -313,7 +313,7 @@ effects: {
 
   preventScroll({ scope, prop }) {
     if (!prop("preventScroll")) return
-    return preventBodyScroll(scope.getDoc())
+    return lockScroll(scope.getDoc())
   },
 
   trapFocus({ scope, prop }) {

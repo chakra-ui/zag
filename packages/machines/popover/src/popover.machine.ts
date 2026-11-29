@@ -1,4 +1,4 @@
-import { ariaHidden } from "@zag-js/aria-hidden"
+import { inertOutside } from "@zag-js/dom-query/inert"
 import { createMachine, type Params } from "@zag-js/core"
 import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
 import {
@@ -13,7 +13,7 @@ import {
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { trapFocus } from "@zag-js/focus-trap"
 import { getPlacement } from "@zag-js/popper"
-import { preventBodyScroll } from "@zag-js/remove-scroll"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import * as dom from "./popover.dom"
 import { getViewportSizeStyle, type ViewportSize } from "./popover.style"
 import type { PopupActivationDirection } from "@zag-js/types"
@@ -133,9 +133,9 @@ export const machine = createMachine<PopoverSchema>({
       entry: ["checkRenderedElements"],
       exit: ["cancelInitialFocus", "endTriggerSwitch", "clearActivationDirection"],
       effects: [
+        "hideContentBelow",
         "trapFocus",
         "preventScroll",
-        "hideContentBelow",
         "trackDismissableElement",
         "trackPositioning",
         "trackViewportSize",
@@ -307,15 +307,16 @@ export const machine = createMachine<PopoverSchema>({
           const getElements = () => [
             dom.getLayerEl(scope, context.get("triggerValue")),
             dom.getTriggerEl(scope, context.get("triggerValue")),
+            ...(prop("persistentElements") ?? []).map((getEl) => getEl() as HTMLElement | null),
           ]
-          return ariaHidden(getElements, { defer: true })
+          return inertOutside(getElements, { defer: true })
         })
       },
 
       preventScroll({ prop, scope, watchEffect }) {
         return watchEffect([() => prop("modal")], () => {
           if (prop("modal") !== true) return
-          return preventBodyScroll(scope.getDoc())
+          return lockScroll(scope.getDoc())
         })
       },
 

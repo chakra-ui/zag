@@ -1,4 +1,4 @@
-import { ariaHidden } from "@zag-js/aria-hidden"
+import { inertOutside } from "@zag-js/dom-query/inert"
 import { createGuards, createMachine, type Params } from "@zag-js/core"
 import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
 import {
@@ -22,7 +22,7 @@ import {
   trackSwipe,
 } from "@zag-js/dom-query/swipe"
 import { trapFocus } from "@zag-js/focus-trap"
-import { preventBodyScroll } from "@zag-js/remove-scroll"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import { isEqual } from "@zag-js/utils/object"
 import * as dom from "./drawer.dom"
 import { drawerRegistry } from "./drawer.registry"
@@ -253,8 +253,8 @@ export const machine = createMachine<DrawerSchema>({
       effects: [
         "trackDismissableElement",
         "preventScroll",
-        "trapFocus",
         "hideContentBelow",
+        "trapFocus",
         "trackSizeMeasurements",
         "trackNestedDrawerMetrics",
         "trackDrawerStack",
@@ -788,7 +788,7 @@ export const machine = createMachine<DrawerSchema>({
       preventScroll({ scope, prop, watchEffect }) {
         return watchEffect([() => prop("modal")], () => {
           if (prop("modal") !== true) return
-          return preventBodyScroll(scope.getDoc())
+          return lockScroll(scope.getDoc())
         })
       },
 
@@ -820,7 +820,7 @@ export const machine = createMachine<DrawerSchema>({
         return watchEffect([() => prop("modal")], () => {
           if (prop("modal") !== true) return
           const getElements = () => [dom.getContentEl(scope)]
-          return ariaHidden(getElements, { defer: true })
+          return inertOutside(getElements, { defer: true })
         })
       },
 

@@ -1,4 +1,4 @@
-import { ariaHidden } from "@zag-js/aria-hidden"
+import { inertOutside } from "@zag-js/dom-query/inert"
 import { createMachine, type Params } from "@zag-js/core"
 import { AnimationFrame, contains, disableTextSelection, getElementRect } from "@zag-js/dom-query"
 import { trackDrag } from "@zag-js/dom-query/drag"
@@ -375,7 +375,7 @@ export const machine = createMachine<DndSchema>({
 
         if (elements.length === 0) return
 
-        const cleanup = ariaHidden(elements, { defer: true })
+        const cleanup = inertOutside(elements, { defer: true })
         refs.set("ariaHideCleanup", cleanup)
 
         return () => {

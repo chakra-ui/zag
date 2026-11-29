@@ -1,9 +1,9 @@
-import { ariaHidden } from "@zag-js/aria-hidden"
+import { inertOutside } from "@zag-js/dom-query/inert"
 import { createMachine } from "@zag-js/core"
 import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
 import { AnimationFrame, getInitialFocus, isFocusOutside, raf } from "@zag-js/dom-query"
 import { trapFocus } from "@zag-js/focus-trap"
-import { preventBodyScroll } from "@zag-js/remove-scroll"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import * as dom from "./dialog.dom"
 import type { DialogSchema, OpenChangeReason } from "./dialog.types"
 
@@ -69,7 +69,7 @@ export const machine = createMachine<DialogSchema>({
   states: {
     open: {
       entry: ["checkRenderedElements", "setReturnFocusEl", "setInitialFocus"],
-      effects: ["trackDismissableElement", "trapFocus", "preventScroll", "hideContentBelow"],
+      effects: ["trackDismissableElement", "hideContentBelow", "trapFocus", "preventScroll"],
       exit: ["cancelInitialFocus"],
       on: {
         "CONTROLLED.CLOSE": {
@@ -182,7 +182,7 @@ export const machine = createMachine<DialogSchema>({
       preventScroll({ scope, prop, watchEffect }) {
         return watchEffect([() => prop("modal")], () => {
           if (prop("modal") !== true) return
-          return preventBodyScroll(scope.getDoc())
+          return lockScroll(scope.getDoc())
         })
       },
 
@@ -214,8 +214,11 @@ export const machine = createMachine<DialogSchema>({
       hideContentBelow({ scope, prop, watchEffect }) {
         return watchEffect([() => prop("modal")], () => {
           if (prop("modal") !== true) return
-          const getElements = () => [dom.getContentEl(scope)]
-          return ariaHidden(getElements, { defer: true })
+          const getElements = () => [
+            dom.getContentEl(scope),
+            ...(prop("persistentElements") ?? []).map((getEl) => getEl() as HTMLElement | null),
+          ]
+          return inertOutside(getElements, { defer: true })
         })
       },
     },

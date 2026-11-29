@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { preventBodyScroll } from "@zag-js/remove-scroll"
+  import { lockScroll } from "@zag-js/dom-query/scroll-lock"
   import "@styles/scroll-lock.css"
 
   let open = $state(false)
 
   $effect(() => {
     if (!open) return
-    return preventBodyScroll()
+    return lockScroll()
   })
 </script>
 
