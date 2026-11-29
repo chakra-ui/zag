@@ -1,0 +1,143 @@
+---
+title: Range
+description:
+  Move, resize and draw ranges on tracks, like bookings, calendar events and
+  video clips.
+package: "@zag-js/utils"
+---
+
+Edit ranges on tracks: drag to draw one, move it, resize an edge, snap to a grid
+or to nearby edges, and stop at or reject overlaps. Room bookings, calendar
+events, Gantt bars and video clips are all ranges on tracks.
+
+<Resources pkg="@zag-js/utils" />
+
+## Installation
+
+```bash
+npm install @zag-js/utils
+```
+
+Import from the `range` entrypoint:
+
+```ts
+import { createRangeEdit, createRangeScale } from "@zag-js/utils/range"
+```
+
+A range is a `start` and an `end` in your own units: minutes from midnight,
+epoch milliseconds or seconds of video. A `TrackRange` adds an `id` and the
+`track` it sits on.
+
+## Rules
+
+Every edit takes the same rules:
+
+```ts
+const rules = {
+  min: 9 * 60, // 9:00
+  max: 18 * 60, // 18:00
+  step: 15, // snap to quarter hours
+  minSize: 30,
+  overlap: "reject", // or "allow", "clamp"
+  others: bookings.filter((booking) => booking.track === room),
+}
+```
+
+- `overlap: "reject"` keeps the edit but reports it with `valid: false`, so you
+  can show it as invalid and drop it on release
+- `overlap: "clamp"` stops a range at its neighbor
+- `snapTargets` and `snapDistance` make edges stick to values, like a playhead
+  or another clip's edge, ahead of the grid
+
+## Pointer edits
+
+`createRangeEdit` starts an edit when a press lands. It keeps where the range
+was grabbed, so the range doesn't jump to put an edge under the pointer. Give it
+the value under the pointer on each move.
+
+```ts
+import { createRangeEdit, createRangeScale } from "@zag-js/utils/range"
+import { trackDrag } from "@zag-js/dom-query/drag"
+
+const scale = createRangeScale({
+  min: rules.min,
+  max: rules.max,
+  rect: trackEl.getBoundingClientRect(),
+})
+const edit = createRangeEdit({
+  type: "move",
+  range: booking,
+  value: scale.valueAt(point),
+})
+
+trackDrag(document, {
+  startPoint: point,
+  onMove({ point }) {
+    draft = edit.update(scale.valueAt(point), rules)
+  },
+  onEnd({ cancelled }) {
+    if (!cancelled && draft.valid) save(draft)
+  },
+})
+```
+
+The `type` is `move`, `resize-start`, `resize-end`, or `draw` for a new range. A
+draw paints whole slots, the way calendars do: the slot pressed is always in,
+and the range runs through the slot under the pointer, either way. A press that
+doesn't move draws a range of `rules.size`, or one step.
+
+## Scales
+
+`createRangeScale` maps values to positions on a track that shows `min` to
+`max`. Change them to zoom and pan.
+
+```ts
+const scale = createRangeScale({
+  min: 0,
+  max: 60,
+  rect,
+  orientation: "horizontal",
+  dir: "rtl",
+})
+
+scale.valueAt({ x, y }) // the value under a pointer
+scale.getPlacement(clip) // { offset, size } as fractions, cut to the track
+```
+
+## Keyboard
+
+`stepRange` moves a range, or one edge, by one `step`. Map the keys you want to
+it.
+
+```ts
+const next = stepRange(
+  booking,
+  { type: event.shiftKey ? "resize" : "move", direction: 1 },
+  rules,
+)
+```
+
+## Overlapping ranges
+
+`stackRanges` places overlapping ranges side by side, per track. Each gets a
+`lane`, and every range in a group that overlaps shares the group's `lanes`
+count, so each can take `1 / lanes` of the width. More than one lane means the
+range overlaps another.
+
+```ts
+const lanes = stackRanges(events)
+const { lane, lanes: count } = lanes.get(event.id)
+```
+
+`isRangeFree(others, range)` checks a range against the others on its track.
+Touching ends don't overlap.
+
+## Good practice
+
+- Start an edit only once the pointer moves a few pixels (`trackDrag`'s
+  `threshold`), so a click on a range focuses it rather than nudging it
+- Cancel on Escape and when the window loses focus, and put the range back
+- Announce each change through a live region: what was added, where a range
+  moved, and why a move was refused
+- Leave arrows with Ctrl, Meta or Alt to the browser, unless your app uses one,
+  like a video editor stepping a second with Alt

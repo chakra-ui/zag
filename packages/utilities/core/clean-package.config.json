@@ -154,6 +154,16 @@
           "default": "./dist/json-tree/index.js"
         }
       },
+      "./range": {
+        "import": {
+          "types": "./dist/range/index.d.mts",
+          "default": "./dist/range/index.mjs"
+        },
+        "require": {
+          "types": "./dist/range/index.d.ts",
+          "default": "./dist/range/index.js"
+        }
+      },
       "./package.json": "./package.json"
     }
   }

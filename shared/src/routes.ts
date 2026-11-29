@@ -1025,6 +1025,14 @@ export const componentRoutes: ComponentRoute[] = [
     label: "Swap",
     examples: [{ slug: "basic", title: "Basic" }],
   },
+  {
+    slug: "range",
+    label: "Range",
+    examples: [
+      { slug: "booking", title: "Room Booking" },
+      { slug: "video-editor", title: "Video Editor" },
+    ],
+  },
 ]
 
 export const exampleRoutes: ExampleRoute[] = componentRoutes.flatMap((componentRoute) =>

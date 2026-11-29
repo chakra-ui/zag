@@ -44,6 +44,19 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 
 - Fix the `mediumpurple` and `palevioletred` values, and use the exact Display P3 matrix for the sRGB gamut line.
 
+**Range** (`@zag-js/utils/range`, for editing ranges on tracks)
+
+- Add the `range` entrypoint: `createRangeEdit` for pointer edits, `createRangeScale` to map values to positions,
+  `stepRange` for keys, `stackRanges` for overlapping ranges, and `moveRange`, `resizeRange`, `drawRange` and
+  `isRangeFree`. Rules cover bounds, step snapping, size limits, snapping to nearby edges, and overlaps that are
+  allowed, rejected or clamped. A draw paints whole slots: the pressed slot is always in, and the range runs through the
+  slot under the pointer.
+
+  ```ts
+  const edit = createRangeEdit({ type: "move", range: booking, value: scale.valueAt(point) })
+  const draft = edit.update(scale.valueAt(nextPoint), { step: 15, overlap: "reject", others })
+  ```
+
 **Interaction** (`@zag-js/utils/interaction`, for moving and resizing a box)
 
 - **Breaking:** Rename rect-utils' helpers.
