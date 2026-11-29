@@ -250,3 +250,25 @@ test.describe("listbox / grouped", () => {
     }
   })
 })
+
+test.describe("listbox with disabled options", () => {
+  test.skip(!!process.env.FRAMEWORK && process.env.FRAMEWORK !== "react", "React example")
+
+  for (const method of ["keyboard shortcut", "API"] as const) {
+    test(`select all via ${method} skips unselected disabled options`, async ({ page }) => {
+      await page.goto("/test-fixtures/listbox-select-all-disabled")
+      const listbox = page.getByRole("listbox", { name: "Fruit" })
+      const selected = listbox.getByRole("option", { selected: true })
+      await expect(listbox.getByRole("option", { name: "Banana" })).toHaveAttribute("aria-disabled", "true")
+      await expect(selected).toHaveText(["Plum"])
+
+      if (method === "keyboard shortcut") {
+        await listbox.press("ControlOrMeta+a")
+      } else {
+        await page.getByRole("button", { name: "Select all" }).click()
+      }
+
+      await expect(selected).toHaveText(["Apple", "Cherry", "Plum"])
+    })
+  }
+})

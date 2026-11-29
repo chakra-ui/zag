@@ -3184,7 +3184,7 @@
       },
       "selectAll": {
         "type": "VoidFunction",
-        "description": "Function to select all values.\n\n**Note**: This should only be called when the selectionMode is `multiple` or `extended`.\nOtherwise, an exception will be thrown."
+        "description": "Selects every enabled item and keeps any already selected disabled items.\n\n**Note**: This should only be called when the selectionMode is `multiple` or `extended`.\nOtherwise, an exception will be thrown."
       },
       "setValue": {
         "type": "(value: string[]) => void",
