@@ -140,6 +140,16 @@
     pointer-events: none;
   }
 
+  .range-video-editor-guide {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(48px + (100% - 48px) * var(--guide));
+    width: 1px;
+    background: var(--z-accent);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--z-accent) 30%, transparent);
+    pointer-events: none;
+  }
+
   .range-video-editor-list {
     display: flex;
     flex-direction: column;

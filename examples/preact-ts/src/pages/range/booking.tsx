@@ -1,10 +1,13 @@
 import { trackDrag } from "@zag-js/dom-query/drag"
 import {
+  applyRangeEdit,
   createRangeEdit,
   createRangeScale,
-  isRangeFree,
+  getNearestTrack,
+  moveRange,
   stepRange,
-  type RangeEdit,
+  type RangeEdge,
+  type RangeReason,
   type RangeResult,
   type RangeRules,
   type TrackRange,
@@ -18,16 +21,29 @@ interface Booking extends TrackRange {
   title: string
 }
 
-interface Draft extends RangeResult {
-  id: string | null
-  track: string
-}
+type Draft = RangeResult<Booking>
 
 const rooms = ["Orion", "Lyra", "Vega"]
 const hours = Array.from({ length: 9 }, (_, i) => 9 + i)
 
 // minutes from midnight, from 9:00 to 18:00, in quarter hours
 const rules: RangeRules = { min: 9 * 60, max: 18 * 60, step: 15, minSize: 30, overlap: "reject" }
+
+// Vega is closed for cleaning over lunch
+const closed: Record<string, { start: number; end: number }[]> = {
+  Vega: [{ start: 12 * 60, end: 13 * 60 }],
+}
+
+const getOpenHours = (room: string) => {
+  const open: { start: number; end: number }[] = []
+  let from = rules.min!
+  for (const stretch of closed[room] ?? []) {
+    open.push({ start: from, end: stretch.start })
+    from = stretch.end
+  }
+  open.push({ start: from, end: rules.max! })
+  return open
+}
 
 const initialBookings: Booking[] = [
   { id: "standup", track: "Orion", title: "Standup", start: 9 * 60 + 30, end: 10 * 60 },
@@ -40,11 +56,17 @@ const clock = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes
 
 // how far a press moves before it edits, so a click stays a click
 const DRAG_THRESHOLD = 4
-// what a click on an empty stretch books
 const CLICK_SIZE = 60
 
-const describe = (booking: { title: string; track: string; start: number; end: number }) =>
+const describe = (booking: Booking) =>
   `${booking.title}, ${booking.track}, ${clock(booking.start)} to ${clock(booking.end)}`
+
+// a drawn booking's placeholder, until it's saved
+const DRAFT_ID = "draft"
+const newBooking = (track: string): Booking => ({ id: DRAFT_ID, title: "New booking", track, start: 0, end: 0 })
+
+const refusal = (track: string, reason: RangeReason | undefined) =>
+  `${track} is ${reason === "availability" ? "closed" : "booked"} then`
 
 export default function Page() {
   const [bookings, setBookings] = useState(initialBookings)
@@ -63,42 +85,41 @@ export default function Page() {
   const getScale = (track: string) =>
     createRangeScale({ min: rules.min!, max: rules.max!, rect: tracksRef.current[track]!.getBoundingClientRect() })
 
-  // the rules for a track, with the other bookings there
-  const getRules = (track: string, id: string | null): RangeRules => ({
+  const getRules = (track: string, id: string): RangeRules<Booking> => ({
     ...rules,
+    track,
     others: bookings.filter((booking) => booking.track === track && booking.id !== id),
+    allowed: getOpenHours(track),
   })
 
-  // the room under the pointer, or the nearest past the first or last
-  const getTrackAt = (y: number) => {
-    const first = tracksRef.current[rooms[0]]!.getBoundingClientRect()
-    if (y < first.top) return rooms[0]
-    return rooms.find((room) => y < tracksRef.current[room]!.getBoundingClientRect().bottom) ?? rooms[rooms.length - 1]
+  const getTrackAt = (point: { x: number; y: number }) => {
+    const boxes = rooms.map((room) => ({ track: room, rect: tracksRef.current[room]!.getBoundingClientRect() }))
+    return getNearestTrack(boxes, point)!
   }
 
   // a booking that moves rooms renders anew there, so focus follows it
   const focusLater = (id: string) =>
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-id="${id}"]`)?.focus())
 
-  const commit = (next: Draft, before?: Booking) => {
+  const commit = (next: Draft, before: Booking) => {
+    const isNew = before.id === DRAFT_ID
     if (!next.valid) {
-      if (before) announce(`${before.title} put back: ${next.track} is booked then`)
+      const reason = refusal(next.range.track, next.reason)
+      announce(isNew ? reason : `${before.title} put back: ${reason}`)
       return
     }
-    if (next.id == null) {
-      const { track, start, end } = next
-      const booking: Booking = { id: `booking-${++created.current}`, title: "New booking", track, start, end }
-      setBookings((prev) => [...prev, booking])
+    if (isNew) {
+      const booking = { ...next.range, id: `booking-${++created.current}` }
+      setBookings((prev) => applyRangeEdit(prev, [{ after: booking }]))
       announce(`Added ${describe(booking)}`)
       return
     }
-    const booking = { ...before!, track: next.track, start: next.start, end: next.end }
-    setBookings((prev) => prev.map((other) => (other.id === next.id ? booking : other)))
-    announce(describe(booking))
-    if (booking.track !== before!.track) focusLater(booking.id)
+    setBookings((prev) => applyRangeEdit(prev, next.changes))
+    announce(describe(next.range))
+    if (next.range.track !== before.track) focusLater(before.id)
   }
 
-  const startEdit = (event: PointerEvent, track: string, booking: Booking | null, type: RangeEdit["type"]) => {
+  const startEdit = (event: PointerEvent, track: string, booking: Booking | null, edge?: RangeEdge) => {
     if (event.button !== 0) return
     // no text selection or native drag; a pressed booking still takes focus
     event.preventDefault()
@@ -107,15 +128,18 @@ export default function Page() {
 
     const point = { x: event.clientX, y: event.clientY }
     const pressed = getScale(track).valueAt(point)
-    const edit = createRangeEdit({ type, range: booking ?? undefined, value: pressed })
-    const id = booking?.id ?? null
+    const source = booking ?? newBooking(track)
+    const edit = !booking
+      ? createRangeEdit({ type: "draw", value: pressed, range: source })
+      : edge
+        ? createRangeEdit({ type: "resize", edge, range: booking, value: pressed })
+        : createRangeEdit({ type: "move", range: booking, value: pressed })
     let latest: Draft | null = null
 
     const update = (point: { x: number; y: number }) => {
       // a moved booking can change rooms; a resize or a new booking stays in its own
-      const nextTrack = type === "move" ? getTrackAt(point.y) : track
-      const result = edit.update(getScale(nextTrack).valueAt(point), getRules(nextTrack, id))
-      latest = { ...result, id, track: nextTrack }
+      const nextTrack = booking && !edge ? getTrackAt(point) : track
+      latest = edit.update(getScale(nextTrack).valueAt(point), getRules(nextTrack, source.id))
       setDraft(latest)
     }
 
@@ -133,11 +157,11 @@ export default function Page() {
         }
         // a click on an empty stretch books an hour; a click on a booking only focuses it
         if (!started) {
-          if (type !== "draw") return
-          const result = edit.update(pressed, { ...getRules(track, null), size: CLICK_SIZE })
-          return commit({ ...result, id: null, track })
+          if (booking) return
+          const result = edit.update(pressed, { ...getRules(track, source.id), size: CLICK_SIZE })
+          return commit(result, source)
         }
-        if (latest) commit(latest, booking ?? undefined)
+        if (latest) commit(latest, source)
       },
     })
   }
@@ -146,11 +170,8 @@ export default function Page() {
     // keys with a modifier belong to the browser or the page
     if (event.altKey || event.ctrlKey || event.metaKey) return
     const index = rooms.indexOf(booking.track)
-    const step = (type: "move" | "resize", direction: 1 | -1): Draft => ({
-      ...stepRange(booking, { type, direction }, getRules(booking.track, booking.id)),
-      id: booking.id,
-      track: booking.track,
-    })
+    const step = (type: "move" | "resize", direction: 1 | -1) =>
+      stepRange(booking, { type, direction }, getRules(booking.track, booking.id))
 
     const keys: Record<string, () => Draft | null> = {
       ArrowLeft: () => step(event.shiftKey ? "resize" : "move", -1),
@@ -174,22 +195,19 @@ export default function Page() {
 
   const moveToRoom = (booking: Booking, room: string | undefined): Draft | null => {
     if (!room) return null
-    const others = getRules(room, booking.id).others!
-    return { start: booking.start, end: booking.end, valid: isRangeFree(others, booking), id: booking.id, track: room }
+    return moveRange(booking, booking.start, getRules(room, booking.id))
   }
 
-  // a booking being edited shows where the edit would put it
-  const visible = bookings.map((booking) =>
-    draft?.id === booking.id ? { ...booking, track: draft.track, start: draft.start, end: draft.end } : booking,
-  )
+  const visible = draft ? applyRangeEdit(bookings, draft.changes) : bookings
+  const editing = draft?.range.id
 
   return (
     <main className="range-booking">
       <div className="range-booking-root">
         <p className="text-sm text-muted">
           Drag on an empty stretch to book a room, or click to book an hour. Drag a booking to move it, or its edges to
-          resize it. Bookings snap to quarter hours and can't overlap. Focus a booking and use the arrows, Shift with
-          them, or Delete. Escape cancels a drag.
+          resize it. Bookings snap to quarter hours, can't overlap, and stay out of Vega while it's closed. Focus a
+          booking and use the arrows, Shift with them, or Delete. Escape cancels a drag.
         </p>
 
         <div className="range-booking-board" data-testid="board">
@@ -216,28 +234,32 @@ export default function Page() {
                 ref={(el) => {
                   tracksRef.current[room] = el
                 }}
-                onPointerDown={(event) => startEdit(event, room, null, "draw")}
+                onPointerDown={(event) => startEdit(event, room, null)}
               >
+                {closed[room]?.map((stretch) => {
+                  const place = createRangeScale({ min: rules.min!, max: rules.max! }).getPlacement(stretch)!
+                  return (
+                    <span
+                      key={stretch.start}
+                      className="range-booking-closed"
+                      style={{ insetInlineStart: `${place.offset * 100}%`, width: `${place.size * 100}%` }}
+                    >
+                      Closed
+                    </span>
+                  )
+                })}
                 {visible
                   .filter((booking) => booking.track === room)
                   .map((booking) => (
                     <BookingBlock
                       key={booking.id}
                       booking={booking}
-                      dragging={draft?.id === booking.id}
-                      invalid={draft?.id === booking.id && !draft.valid}
-                      onPointerDown={(event, type) => startEdit(event, room, booking, type)}
+                      dragging={editing === booking.id}
+                      invalid={editing === booking.id && !draft!.valid}
+                      onPointerDown={(event, edge) => startEdit(event, room, booking, edge)}
                       onKeyDown={(event) => onBookingKeyDown(event, booking)}
                     />
                   ))}
-
-                {draft?.id == null && draft?.track === room && (
-                  <BookingBlock
-                    booking={{ ...draft, id: "draft", title: "New booking" }}
-                    dragging
-                    invalid={!draft.valid}
-                  />
-                )}
               </div>
             </div>
           ))}
@@ -262,7 +284,7 @@ interface BookingBlockProps {
   booking: Booking
   dragging?: boolean
   invalid?: boolean
-  onPointerDown?: (event: PointerEvent, type: RangeEdit["type"]) => void
+  onPointerDown?: (event: PointerEvent, edge?: RangeEdge) => void
   onKeyDown?: (event: KeyboardEvent) => void
 }
 
@@ -281,23 +303,19 @@ function BookingBlock(props: BookingBlockProps) {
       data-dragging={dragging || undefined}
       data-invalid={invalid || undefined}
       style={{ insetInlineStart: `${placement.offset * 100}%`, width: `${placement.size * 100}%` }}
-      onPointerDown={(event) => onPointerDown?.(event, "move")}
+      onPointerDown={(event) => onPointerDown?.(event)}
       onKeyDown={onKeyDown}
     >
       <span
         className="range-booking-handle"
         data-edge="start"
-        onPointerDown={(event) => onPointerDown?.(event, "resize-start")}
+        onPointerDown={(event) => onPointerDown?.(event, "start")}
       />
       <span className="range-booking-title">{booking.title}</span>
       <span className="range-booking-time">
         {clock(booking.start)}–{clock(booking.end)}
       </span>
-      <span
-        className="range-booking-handle"
-        data-edge="end"
-        onPointerDown={(event) => onPointerDown?.(event, "resize-end")}
-      />
+      <span className="range-booking-handle" data-edge="end" onPointerDown={(event) => onPointerDown?.(event, "end")} />
     </div>
   )
 }

@@ -97,6 +97,15 @@ test.describe("range / booking", () => {
     await I.seeList("bookings", "Planning: Vega, 13:00–16:15")
   })
 
+  test("[pointer] a booking can't run into a room's closed hours", async () => {
+    // Vega closes 12:00 to 13:00; clicking at 11:30 would book until 12:30
+    const vega = await I.center(I.track("Vega"))
+    await I.page.mouse.click(await I.xAt("Vega", 11 * 60 + 30, ...DAY), vega.y)
+
+    await expect(I.page.getByTestId("bookings")).not.toContainText("New booking")
+    await expect(I.liveRegion()).toContainText("Vega is closed then")
+  })
+
   test("[keyboard] arrows move a booking, Shift resizes it, Delete removes it", async () => {
     await I.item("planning").focus()
     await I.pressKey("ArrowRight")
@@ -155,10 +164,69 @@ test.describe("range / video editor", () => {
     await I.seeList("clips", "B-roll: V2, 0:10:00–0:20:00")
   })
 
+  test("[pointer] a guide line shows where a dragged edge sticks", async () => {
+    const handle = await I.center(I.handle("broll", "start"))
+    const by = (await I.xAt("v2", 10.15, 0, 60)) - (await I.xAt("v2", 14, 0, 60))
+
+    await I.page.mouse.move(handle.x, handle.y)
+    await I.page.mouse.down()
+    await I.page.mouse.move(handle.x + by, handle.y, { steps: 8 })
+    await expect(I.page.getByTestId("guide")).toBeVisible()
+    await I.page.mouse.up()
+    await expect(I.page.getByTestId("guide")).toHaveCount(0)
+  })
+
+  test("[pointer] with Ripple on, trimming an end shifts every later clip on the track", async () => {
+    await I.page.getByLabel("Ripple").check()
+    const handle = await I.center(I.handle("intro", "end"))
+    const by = (await I.xAt("v1", 10, 0, 60)) - (await I.xAt("v1", 8, 0, 60))
+
+    await I.drag(handle, { x: handle.x + by, y: handle.y })
+
+    await I.seeList("clips", "Intro: V1, 0:00:00–0:10:00")
+    await I.seeList("clips", "Interview: V1, 0:10:00–0:28:00")
+    // the outro moves too, past the gap, while the music on A1 stays
+    await I.seeList("clips", "Outro: V1, 0:34:00–0:42:00")
+    await I.seeList("clips", "Music: A1, 0:00:00–0:36:00")
+  })
+
+  test("[pointer] with Ripple on, a shorter clip pulls the later ones earlier", async () => {
+    await I.page.getByLabel("Ripple").check()
+    const handle = await I.center(I.handle("intro", "end"))
+    const by = (await I.xAt("v1", 6, 0, 60)) - (await I.xAt("v1", 8, 0, 60))
+
+    await I.drag(handle, { x: handle.x + by, y: handle.y })
+
+    await I.seeList("clips", "Intro: V1, 0:00:00–0:06:00")
+    await I.seeList("clips", "Interview: V1, 0:06:00–0:24:00")
+    await I.seeList("clips", "Outro: V1, 0:30:00–0:38:00")
+  })
+
+  test("the ruler labels thin out as the view zooms out", async () => {
+    const labels = I.page.getByTestId("ruler").locator("span")
+    await I.page.getByRole("button", { name: "Zoom in" }).click()
+    const zoomedIn = await labels.count()
+    await I.page.getByRole("button", { name: "Zoom out" }).click()
+
+    // the full minute needs fewer labels per second than half of it
+    const ticks = await labels.allInnerTexts()
+    expect(zoomedIn).toBeGreaterThan(1)
+    expect(ticks[0]).toBe("0:00")
+    expect(ticks.at(-1)).toBe("1:00")
+  })
+
   test("[keyboard] arrows nudge a clip a frame", async () => {
     await I.item("broll").focus()
     await I.pressKey("ArrowRight", 3)
 
     await I.seeList("clips", "B-roll: V2, 0:14:03–0:20:03")
+  })
+
+  test("[keyboard] Alt with an arrow moves a clip exactly a second", async () => {
+    await I.item("broll").focus()
+    await I.pressKey("ArrowRight")
+    await I.pressKey("Alt+ArrowRight")
+
+    await I.seeList("clips", "B-roll: V2, 0:15:01–0:21:01")
   })
 })

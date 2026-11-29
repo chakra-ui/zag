@@ -64,6 +64,18 @@
     }
   }
 
+  .range-booking-closed {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: repeating-linear-gradient(-45deg, var(--z-bg-muted) 0 6px, transparent 6px 12px);
+    color: var(--z-fg-subtle);
+    font-size: var(--z-text-xs);
+    pointer-events: none;
+  }
+
   .range-booking-block {
     position: absolute;
     inset-block: 6px;

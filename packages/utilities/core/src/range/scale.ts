@@ -1,26 +1,6 @@
-import type { RangeValue } from "./types"
+import type { RangeScale, RangeScaleOptions, RangeTicksOptions, TrackBox } from "./types"
 
-export interface RangeScaleOptions {
-  /** The value at the track's start */
-  min: number
-  /** The value at the track's end */
-  max: number
-  /** The track's box on screen, to read pointer positions */
-  rect?: { left: number; top: number; width: number; height: number } | undefined
-  /** The direction the track runs. Default: `horizontal` */
-  orientation?: "horizontal" | "vertical" | undefined
-  /** Right-to-left runs a horizontal track from its right edge */
-  dir?: "ltr" | "rtl" | undefined
-}
-
-export interface RangeScale {
-  /** The value under a pointer, from `rect` */
-  valueAt(point: { x: number; y: number }): number
-  /** Where a value sits along the track, as a fraction of its length */
-  toFraction(value: number): number
-  /** Where a range sits on the track, as fractions of its length, cut to the track. Null when it's off the track. */
-  getPlacement(range: RangeValue): { offset: number; size: number } | null
-}
+const NICE_FACTORS = [1, 2, 5, 10]
 
 /**
  * Maps values to positions on a track that shows `min` to `max`. Changing them zooms and pans.
@@ -31,6 +11,8 @@ export function createRangeScale(options: RangeScaleOptions): RangeScale {
 
   const getOffset = (point: { x: number; y: number }) => {
     if (!rect) return 0
+    const size = orientation === "vertical" ? rect.height : rect.width
+    if (!(size > 0)) return NaN
     if (orientation === "vertical") return (point.y - rect.top) / rect.height
     return dir === "rtl" ? (rect.left + rect.width - point.x) / rect.width : (point.x - rect.left) / rect.width
   }
@@ -45,4 +27,50 @@ export function createRangeScale(options: RangeScaleOptions): RangeScale {
       return { offset: (start - min) / length, size: (end - start) / length }
     },
   }
+}
+
+/** The values to label along a track, on the smallest step that keeps labels `minSpacing` apart */
+export function getRangeTicks(options: RangeTicksOptions): number[] {
+  const { min, max, size, minSpacing = 64 } = options
+  const length = max - min
+  if (!(length > 0) || !(size > 0)) return []
+
+  const least = (minSpacing / size) * length
+  const step = options.steps?.find((step) => step >= least) ?? getNiceStep(least)
+
+  const ticks: number[] = []
+  for (let tick = Math.ceil(min / step) * step; tick <= max; tick += step) {
+    ticks.push(Number(tick.toPrecision(12)))
+  }
+  return ticks
+}
+
+function getNiceStep(least: number) {
+  const power = 10 ** Math.floor(Math.log10(least))
+  const factor = NICE_FACTORS.find((factor) => factor * power >= least) ?? 10
+  return factor * power
+}
+
+/** The track under a point, or the nearest one past the first or last. Horizontal tracks are picked by y. */
+export function getNearestTrack<T>(
+  tracks: TrackBox<T>[],
+  point: { x: number; y: number },
+  orientation: "horizontal" | "vertical" = "horizontal",
+): T | undefined {
+  const horizontal = orientation === "horizontal"
+  const at = horizontal ? point.y : point.x
+
+  let nearest: T | undefined
+  let distance = Infinity
+  for (const { track, rect } of tracks) {
+    const from = horizontal ? rect.top : rect.left
+    const to = horizontal ? rect.bottom : rect.right
+    const d = at < from ? from - at : at > to ? at - to : 0
+    if (d === 0) return track
+    if (d < distance) {
+      nearest = track
+      distance = d
+    }
+  }
+  return nearest
 }

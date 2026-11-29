@@ -337,7 +337,15 @@ export const machine = createMachine<SchedulerSchema>({
         // keeps where the event was grabbed, so it doesn't jump to put an edge under the pointer
         const track = evt?.allDay ? null : createTrack(params, dom.getTrackElFor(scope, origin.start, resourceId))
         const value = !track ? 0 : evt ? track.valueAt(event.point) : track.toValue(origin.start)
-        refs.set("rangeEdit", track && createRangeEdit({ type, range: toTrackRange(track, origin), value }))
+        const range = track && toTrackRange(track, origin)
+        const rangeEdit = !range
+          ? null
+          : type === "draw"
+            ? createRangeEdit({ type, value })
+            : type === "move"
+              ? createRangeEdit({ type, range, value })
+              : createRangeEdit({ type: "resize", edge: type === "resize-start" ? "start" : "end", range, value })
+        refs.set("rangeEdit", rangeEdit)
         refs.set("grabDay", dayAtPoint(scope, event.point, resourceId))
 
         context.set("liveEdit", {
@@ -401,7 +409,7 @@ export const machine = createMachine<SchedulerSchema>({
           const result = rangeEdit
             ? rangeEdit.update(value, rules)
             : drawRange(value, value, { ...track.rules, size: DEFAULT_TIMED_DURATION_MINUTES })
-          next = { ...fromTrackRange(track, result, origin), resourceId: track.resourceId ?? resourceId }
+          next = { ...fromTrackRange(track, result.range, origin), resourceId: track.resourceId ?? resourceId }
         }
 
         const unchanged =
@@ -469,7 +477,7 @@ export const machine = createMachine<SchedulerSchema>({
         const range = toTrackRange(track, evt)
 
         if (step.type === "resize") {
-          const { start, end } = fromTrackRange(track, stepRange(range, step, track.rules), evt)
+          const { start, end } = fromTrackRange(track, stepRange(range, step, track.rules).range, evt)
           if (end.compare(evt.end) === 0) return
           prop("onEventResize")?.({ event: evt, newStart: start, newEnd: end, edge: "end" })
           announceEdit(params, "eventResized", evt, { start, end, allDay: false, resourceId: evt.resourceId })
@@ -484,7 +492,7 @@ export const machine = createMachine<SchedulerSchema>({
           resourceId = resources[index + step.direction]?.id
           if (!resourceId) return
         } else {
-          next = stepRange(range, step, track.rules)
+          next = stepRange(range, step, track.rules).range
           if (next.start === range.start) return
         }
 

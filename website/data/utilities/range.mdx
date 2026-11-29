@@ -7,8 +7,8 @@ package: "@zag-js/utils"
 ---
 
 Edit ranges on tracks: drag to draw one, move it, resize an edge, snap to a grid
-or to nearby edges, and stop at or reject overlaps. Room bookings, calendar
-events, Gantt bars and video clips are all ranges on tracks.
+or to nearby edges, and stop at, reject or push overlaps. Room bookings,
+calendar events, Gantt bars and video clips are all ranges on tracks.
 
 <Resources pkg="@zag-js/utils" />
 
@@ -26,7 +26,7 @@ import { createRangeEdit, createRangeScale } from "@zag-js/utils/range"
 
 A range is a `start` and an `end` in your own units: minutes from midnight,
 epoch milliseconds or seconds of video. A `TrackRange` adds an `id` and the
-`track` it sits on.
+`track` it sits on. Edits keep a range's other fields, like a title.
 
 ## Rules
 
@@ -34,26 +34,56 @@ Every edit takes the same rules:
 
 ```ts
 const rules = {
+  track: room, // the edited range lands here
   min: 9 * 60, // 9:00
   max: 18 * 60, // 18:00
   step: 15, // snap to quarter hours
   minSize: 30,
-  overlap: "reject", // or "allow", "clamp"
+  overlap: "reject", // or "allow", "clamp", "push"
   others: bookings.filter((booking) => booking.track === room),
 }
 ```
 
-- `overlap: "reject"` keeps the edit but reports it with `valid: false`, so you
-  can show it as invalid and drop it on release
+- `overlap: "reject"` keeps the edit but reports it as invalid, so you can show
+  it and drop it on release
 - `overlap: "clamp"` stops a range at its neighbor
+- `overlap: "push"` moves the ranges in the way along, and leaves those past a
+  gap alone. For a ripple edit, see `rippleRange`
 - `snapTargets` and `snapDistance` make edges stick to values, like a playhead
   or another clip's edge, ahead of the grid
+- `allowed` lists the stretches a range must fit inside, like opening hours.
+  Leave it out to allow anywhere; an empty list allows nowhere
+- `validate` adds any other check, like a longest booking on Fridays. It runs on
+  every range an edit places: the edited one and each one it pushed
+
+`step` is only the grid. A range can shrink to nothing unless you set `minSize`.
+To let some ranges overlap and not others, pass only the ones that block in
+`others`.
+
+## Results
+
+Every edit returns where each range it touches goes, and whether it can be
+saved:
+
+```ts
+const result = moveRange(clip, 12, rules)
+
+result.range // the clip at its new place, with its other fields
+result.changes // [{ before, after }] for the clip, then any it pushed
+result.valid // false when it breaks a rule
+result.reason // "bounds", "size", "availability", "overlap" or "rule"
+result.snappedTo // the snap target an edge stuck to, for a guide line
+```
+
+An invalid `range` is still where the edit would put it, so you can show it as a
+preview and use `reason` to say why it was refused. Ranges that touch within a
+float error count as touching, so frame-sized steps line up.
 
 ## Pointer edits
 
 `createRangeEdit` starts an edit when a press lands. It keeps where the range
 was grabbed, so the range doesn't jump to put an edge under the pointer. Give it
-the value under the pointer on each move.
+the value under the pointer on each move, with the rules of the track it's over.
 
 ```ts
 import { createRangeEdit, createRangeScale } from "@zag-js/utils/range"
@@ -65,7 +95,7 @@ const scale = createRangeScale({
   rect: trackEl.getBoundingClientRect(),
 })
 const edit = createRangeEdit({
-  type: "move",
+  type: "move", // or "resize" with an `edge`, or "draw"
   range: booking,
   value: scale.valueAt(point),
 })
@@ -76,15 +106,45 @@ trackDrag(document, {
     draft = edit.update(scale.valueAt(point), rules)
   },
   onEnd({ cancelled }) {
-    if (!cancelled && draft.valid) save(draft)
+    if (!cancelled && draft.valid) save(draft.range)
   },
 })
 ```
 
-The `type` is `move`, `resize-start`, `resize-end`, or `draw` for a new range. A
-draw paints whole slots, the way calendars do: the slot pressed is always in,
-and the range runs through the slot under the pointer, either way. A press that
-doesn't move draws a range of `rules.size`, or one step.
+A draw needs only where the press started. To draw an item, like a booking, pass
+the `range` it fills in, so the result has its fields. It paints whole slots,
+the way calendars do: the slot pressed is always in, and the range runs through
+the slot under the pointer, either way. A press that doesn't move draws a range
+of `rules.size`, or one step.
+
+## Showing the edit
+
+`applyRangeEdit` puts each change's `after` into a list by `id`, and adds any it
+doesn't have, like a range being drawn. Use it for the preview while the edit
+runs and for the save when it ends, so the two can't drift apart.
+
+```ts
+const shown = draft ? applyRangeEdit(clips, draft.changes) : clips
+```
+
+To undo an edit, remove what it added and put back what it changed. A change
+without a `before` is an insert.
+
+```ts
+const added = new Set(
+  edit.changes
+    .filter((change) => !change.before)
+    .map((change) => change.after.id),
+)
+const restored = edit.changes
+  .filter((change) => change.before)
+  .map((change) => ({ after: change.before! }))
+
+clips = applyRangeEdit(
+  clips.filter((clip) => !added.has(clip.id)),
+  restored,
+)
+```
 
 ## Scales
 
@@ -106,13 +166,18 @@ scale.getPlacement(clip) // { offset, size } as fractions, cut to the track
 
 ## Keyboard
 
-`stepRange` moves a range, or one edge, by one `step`. Map the keys you want to
-it.
+`stepRange` moves a range, or one edge, to the next grid line in the direction
+of travel, or by exactly `amount`. Snap targets don't apply, so each press goes
+where it says.
 
 ```ts
 const next = stepRange(
-  booking,
-  { type: event.shiftKey ? "resize" : "move", direction: 1 },
+  clip,
+  {
+    type: event.shiftKey ? "resize" : "move",
+    direction: 1,
+    amount: event.altKey ? 1 : undefined, // a second, or a frame
+  },
   rules,
 )
 ```
@@ -131,6 +196,89 @@ const { lane, lanes: count } = lanes.get(event.id)
 
 `isRangeFree(others, range)` checks a range against the others on its track.
 Touching ends don't overlap.
+
+## Edits across tracks
+
+Edits that touch several ranges, maybe on several tracks, share one result and
+one check. Each range is checked against its own track's rules and the ranges
+there, settled or moving with it. Then `validate` sees the whole edit, like a
+room's capacity or linked clips staying in sync. `failed` names the change that
+broke a rule.
+
+```ts
+const rules = {
+  items: bookings, // everything on the board
+  trackRules: (room) => ({ ...hours, overlap: "reject", allowed: open[room] }),
+  validate: (changes) => changes.length <= capacity,
+}
+```
+
+`moveRanges` moves a selection by one delta, each range to the track `track`
+gives it: all to one room, or each keeping its offset from the grabbed one. An
+edge near a snap target sticks to it, or else the `anchor` snaps to its track's
+grid, and the group stops together at the bounds.
+
+```ts
+const result = moveRanges(selected, delta, {
+  ...rules,
+  anchor: grabbed.id,
+  track: () => roomUnderPointer,
+})
+```
+
+`rippleRange` moves a clip's end and shifts every later range that
+`participates` by the same amount, keeping their gaps. It pulls them earlier
+when the clip gets shorter. By default only the clip's own track takes part;
+return `true` for the tracks a sync lock holds.
+
+```ts
+const result = rippleRange(clip, newEnd, {
+  items: clips,
+  trackRules: () => ({ min: 0, max: duration, overlap: "reject" }),
+  participates: (item) => locked.has(item.track),
+})
+```
+
+For any other edit, like a roll of the cut between two clips, build the changes
+yourself and pass them to `checkRangeChanges`, so they go through the same
+check. Give each range one change and keep its `id`: both `checkRangeChanges`
+and `applyRangeEdit` throw otherwise.
+
+```ts
+const result = checkRangeChanges(
+  [
+    { before: left, after: { ...left, end: cut } },
+    { before: right, after: { ...right, start: cut } },
+  ],
+  rules,
+)
+```
+
+## Tracks and axes
+
+`getNearestTrack` finds the track under a pointer from the tracks' boxes, or the
+nearest one past the first or last. `getRangeTicks` picks the labels for an
+axis: the smallest step whose labels stay `minSpacing` apart, so they thin out
+as the view zooms out.
+
+```ts
+const room = getNearestTrack(
+  rooms.map((room) => ({
+    track: room.id,
+    rect: room.el.getBoundingClientRect(),
+  })),
+  point,
+)
+const ticks = getRangeTicks({
+  min: 0,
+  max: 60,
+  size: rulerWidth,
+  steps: [1, 5, 15, 30, 60],
+})
+```
+
+A marker with no length, like a milestone, is a range with `minSize: 0`. A
+shaded stretch nobody can book is outside `allowed`, or one of `others`.
 
 ## Good practice
 

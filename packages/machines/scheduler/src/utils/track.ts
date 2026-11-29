@@ -33,7 +33,7 @@ export function createColumnTrack(el: HTMLElement, params: DayBounds & { slotInt
 
   return {
     resourceId: el.dataset.resource,
-    rules: { min, max, step: params.slotInterval },
+    rules: { min, max, step: params.slotInterval, minSize: params.slotInterval },
     valueAt: scale.valueAt,
     toValue: (date) => toMinutes(date) - midnight,
     toDate: (value, ref) => toCalendar(day.add({ minutes: value }), ref.calendar),
@@ -51,7 +51,7 @@ export function createLaneTrack(
 
   return {
     resourceId: el.dataset.resource,
-    rules: { ...bounds, step: slotInterval * 60_000 },
+    rules: { ...bounds, step: slotInterval * 60_000, minSize: slotInterval * 60_000 },
     valueAt: scale.valueAt,
     toValue: (date) => date.toDate(timeZone).getTime(),
     toDate: (value, ref) => toCalendar(toCalendarDateTime(fromDate(new Date(value), timeZone)), ref.calendar),

@@ -1,4 +1,5 @@
 import type { Scope } from "@zag-js/core"
+import { getNearestTrack } from "@zag-js/utils/range"
 
 /* ID generators ---------------------------------------------------------------- */
 
@@ -69,16 +70,10 @@ export const isTimelineTrack = (el: HTMLElement) => el.hasAttribute("data-schedu
 export const getTrackElAt = (ctx: Scope, point: { x: number; y: number }, resourceId?: string) => {
   const tracks = getTrackEls(ctx, resourceId)
   if (!tracks.length) return null
-  let nearest = tracks[0]!
-  let distance = Infinity
-  for (const track of tracks) {
-    const rect = track.getBoundingClientRect()
-    const [from, to, at] = isTimelineTrack(track) ? [rect.top, rect.bottom, point.y] : [rect.left, rect.right, point.x]
-    const d = at < from ? from - at : at > to ? at - to : 0
-    if (d === 0) return track
-    if (d < distance) [nearest, distance] = [track, d]
-  }
-  return nearest
+  // timeline lanes stack down; day columns sit side by side
+  const orientation = isTimelineTrack(tracks[0]!) ? "horizontal" : "vertical"
+  const boxes = tracks.map((track) => ({ track, rect: track.getBoundingClientRect() }))
+  return getNearestTrack(boxes, point, orientation) ?? null
 }
 
 /** The track a date sits on: the column of its day, or the lane of its resource */

@@ -1,11 +1,15 @@
 <script lang="ts">
   import { trackDrag } from "@zag-js/dom-query/drag"
   import {
+    applyRangeEdit,
     createRangeEdit,
     createRangeScale,
+    getNearestTrack,
+    getRangeTicks,
+    rippleRange,
     stepRange,
-    type RangeEdit,
-    type RangeResult,
+    type RangeEdge,
+    type RangeChangeResult,
     type RangeRules,
     type TrackRange,
   } from "@zag-js/utils/range"
@@ -19,10 +23,8 @@
     kind: "video" | "audio"
   }
 
-  interface Draft extends RangeResult {
-    id: string
-    track: string
-  }
+  // the dragged clip, and every clip the edit moves
+  type Draft = RangeChangeResult<Clip> & { id: string }
 
   const tracks = [
     { id: "v2", label: "V2", kind: "video" },
@@ -36,6 +38,7 @@
   const SNAP_PX = 8
   // how far a press moves before it edits, so a click stays a click
   const DRAG_THRESHOLD = 4
+  const TICK_STEPS = [1, 2, 5, 10, 15, 30, 60]
 
   const initialClips: Clip[] = [
     { id: "intro", track: "v1", title: "Intro", kind: "video", start: 0, end: 8 },
@@ -44,8 +47,6 @@
     { id: "outro", track: "v1", title: "Outro", kind: "video", start: 32, end: 40 },
     { id: "music", track: "a1", title: "Music", kind: "audio", start: 0, end: 36 },
   ]
-
-  const ticks = Array.from({ length: DURATION / 5 + 1 }, (_, i) => i * 5)
 
   const timecode = (seconds: number) => {
     const m = Math.floor(seconds / 60)
@@ -60,6 +61,8 @@
   let zoom = $state(1)
   let viewStart = $state(0)
   let snapping = $state(true)
+  let ripple = $state(false)
+  let rulerWidth = $state(0)
   const trackEls: Record<string, HTMLDivElement> = {}
   let rulerEl: HTMLDivElement | undefined
   let liveRegion: LiveRegion | undefined
@@ -71,7 +74,6 @@
 
   const announce = (message: string) => liveRegion?.announce(message)
 
-  // the stretch of time on screen
   const visible = $derived(DURATION / zoom)
   const view = $derived({ min: viewStart, max: viewStart + visible })
 
@@ -84,35 +86,45 @@
 
   const getScale = (el: HTMLElement | undefined) => createRangeScale({ ...view, rect: el?.getBoundingClientRect() })
 
-  const getRules = (track: string, id: string, pxWidth: number): RangeRules => {
+  const getRules = (track: string, id: string, pxWidth: number): RangeRules<Clip> => {
     const others = clips.filter((clip) => clip.track === track && clip.id !== id)
     return {
+      track,
       min: 0,
       max: DURATION,
       step: 1 / FPS,
       minSize: 1,
-      overlap: "clamp",
+      // with ripple, a moved clip pushes its neighbours along; otherwise it stops at them
+      overlap: ripple ? "push" : "clamp",
       others,
       snapTargets: snapping ? [playhead, ...others.flatMap((clip) => [clip.start, clip.end])] : undefined,
       snapDistance: (SNAP_PX / pxWidth) * visible,
     }
   }
 
-  // the track of the clip's kind nearest the pointer, so a clip never lands on the wrong kind
-  const getTrackAt = (y: number, kind: Clip["kind"]) => {
-    let nearest = { id: "", distance: Infinity }
-    for (const track of tracks) {
-      if (track.kind !== kind) continue
-      const rect = trackEls[track.id].getBoundingClientRect()
-      const distance = y < rect.top ? rect.top - y : y > rect.bottom ? y - rect.bottom : 0
-      if (distance < nearest.distance) nearest = { id: track.id, distance }
-    }
-    return nearest.id
+  // a ripple trim shifts every later clip on the track, gap or not
+
+  const getRippleRules = (pxWidth: number) => ({
+    items: clips,
+
+    trackRules: () => ({ min: 0, max: DURATION, step: 1 / FPS, minSize: 1, overlap: "reject" as const }),
+
+    snapTargets: snapping && pxWidth ? [playhead] : undefined,
+
+    snapDistance: (SNAP_PX / pxWidth) * visible,
+  })
+
+  // only tracks of the clip's kind, so it never lands on the wrong one
+  const getTrackAt = (point: { x: number; y: number }, kind: Clip["kind"]) => {
+    const boxes = tracks
+      .filter((track) => track.kind === kind)
+      .map((track) => ({ track: track.id, rect: trackEls[track.id].getBoundingClientRect() }))
+    return getNearestTrack(boxes, point)!
   }
 
   const commit = (next: Draft, before: Clip) => {
-    const clip = { ...before, track: next.track, start: next.start, end: next.end }
-    clips = clips.map((other) => (other.id === clip.id ? clip : other))
+    const clip = next.changes[0]!.after
+    clips = applyRangeEdit(clips, next.changes)
     announce(`${clip.title}, ${clip.track.toUpperCase()}, ${timecode(clip.start)} to ${timecode(clip.end)}`)
     // a clip that changes track renders anew there, so focus follows it
     if (clip.track !== before.track && document.activeElement?.getAttribute("data-id") === clip.id) {
@@ -120,7 +132,7 @@
     }
   }
 
-  const startClipEdit = (event: PointerEvent, clip: Clip, type: RangeEdit["type"]) => {
+  const startClipEdit = (event: PointerEvent, clip: Clip, edge?: RangeEdge) => {
     if (event.button !== 0) return
     event.preventDefault()
     event.stopPropagation()
@@ -128,21 +140,28 @@
     document.querySelector<HTMLElement>(`[data-id="${clip.id}"]`)?.focus()
 
     const point = { x: event.clientX, y: event.clientY }
-    const edit = createRangeEdit({ type, range: clip, value: getScale(trackEls[clip.track]).valueAt(point) })
+    const value = getScale(trackEls[clip.track]).valueAt(point)
+    const edit = edge
+      ? createRangeEdit({ type: "resize", edge, range: clip, value })
+      : createRangeEdit({ type: "move", range: clip, value })
+    const ripples = ripple && edge === "end"
+    const grab = value - clip.end
     let latest: Draft | null = null
 
     trackDrag(document, {
       startPoint: point,
       pointerId: event.pointerId,
-      // a click on a clip only focuses it
       threshold: DRAG_THRESHOLD,
       cancelOnEscape: true,
       onMove({ point }) {
         // a moved clip can change to another track of its kind
-        const track = type === "move" ? getTrackAt(point.y, clip.kind) : clip.track
+        const track = edge ? clip.track : getTrackAt(point, clip.kind)
         const el = trackEls[track]
-        const result = edit.update(getScale(el).valueAt(point), getRules(track, clip.id, el.clientWidth))
-        latest = { ...result, id: clip.id, track }
+        const at = getScale(el).valueAt(point)
+        const result = ripples
+          ? rippleRange(clip, at - grab, getRippleRules(el.clientWidth))
+          : edit.update(at, getRules(track, clip.id, el.clientWidth))
+        latest = { ...result, id: clip.id }
         draft = latest
       },
       onEnd({ cancelled }) {
@@ -177,19 +196,23 @@
     const direction = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0
     if (!direction) return
     event.preventDefault()
-    // a frame at a time, or a second with Alt
-    const rules = { ...getRules(clip.track, clip.id, 1), snapTargets: undefined, step: event.altKey ? 1 : 1 / FPS }
-    const next = stepRange(clip, { type: event.shiftKey ? "resize" : "move", direction }, rules)
-    commit({ ...next, id: clip.id, track: clip.track }, clip)
+    const amount = event.altKey ? 1 : undefined
+    const next =
+      ripple && event.shiftKey
+        ? rippleRange(clip, clip.end + direction * (amount ?? 1 / FPS), getRippleRules(0))
+        : stepRange(
+            clip,
+            { type: event.shiftKey ? "resize" : "move", direction, amount },
+            getRules(clip.track, clip.id, 1),
+          )
+    if (next.valid) commit({ ...next, id: clip.id }, clip)
   }
 
-  const shown = $derived(
-    clips.map((clip) =>
-      draft?.id === clip.id ? { ...clip, track: draft.track, start: draft.start, end: draft.end } : clip,
-    ),
-  )
+  const shown = $derived(draft ? applyRangeEdit(clips, draft.changes) : clips)
   const scale = $derived(createRangeScale(view))
   const playheadOffset = $derived(scale.toFraction(playhead))
+  const ticks = $derived(getRangeTicks({ ...view, size: rulerWidth, minSpacing: 72, steps: TICK_STEPS }))
+  const guideOffset = $derived(draft?.snappedTo != null ? scale.toFraction(draft.snappedTo) : null)
 </script>
 
 <main class="range-video-editor">
@@ -203,6 +226,10 @@
           <input type="checkbox" bind:checked={snapping} />
           Snap
         </label>
+        <label class="hstack gap-1 text-sm">
+          <input type="checkbox" bind:checked={ripple} />
+          Ripple
+        </label>
         <button onclick={() => zoomTo(Math.max(1, zoom / 2))} disabled={zoom === 1}>Zoom out</button>
         <button onclick={() => zoomTo(Math.min(8, zoom * 2))} disabled={zoom === 8}>Zoom in</button>
       </div>
@@ -212,12 +239,16 @@
       <div class="range-video-editor-row">
         <span></span>
         <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div class="range-video-editor-ruler" bind:this={rulerEl} onpointerdown={startScrub} data-testid="ruler">
+        <!-- the ticks thin out as the ruler narrows or zooms out -->
+        <div
+          class="range-video-editor-ruler"
+          bind:this={rulerEl}
+          bind:clientWidth={rulerWidth}
+          onpointerdown={startScrub}
+          data-testid="ruler"
+        >
           {#each ticks as tick (tick)}
-            {@const offset = scale.toFraction(tick)}
-            {#if offset >= 0 && offset <= 1}
-              <span style:inset-inline-start="{offset * 100}%">{timecode(tick).slice(0, -3)}</span>
-            {/if}
+            <span style:inset-inline-start="{scale.toFraction(tick) * 100}%">{timecode(tick).slice(0, -3)}</span>
           {/each}
         </div>
       </div>
@@ -239,21 +270,21 @@
                   data-dragging={draft?.id === clip.id || undefined}
                   style:inset-inline-start="{place.offset * 100}%"
                   style:width="{place.size * 100}%"
-                  onpointerdown={(event) => startClipEdit(event, clip, "move")}
+                  onpointerdown={(event) => startClipEdit(event, clip)}
                   onkeydown={(event) => onClipKeyDown(event, clip)}
                 >
                   <!-- svelte-ignore a11y_no_static_element_interactions -->
                   <span
                     class="range-video-editor-handle"
                     data-edge="start"
-                    onpointerdown={(event) => startClipEdit(event, clip, "resize-start")}
+                    onpointerdown={(event) => startClipEdit(event, clip, "start")}
                   ></span>
                   <span class="range-video-editor-title">{clip.title}</span>
                   <!-- svelte-ignore a11y_no_static_element_interactions -->
                   <span
                     class="range-video-editor-handle"
                     data-edge="end"
-                    onpointerdown={(event) => startClipEdit(event, clip, "resize-end")}
+                    onpointerdown={(event) => startClipEdit(event, clip, "end")}
                   ></span>
                 </div>
               {/if}
@@ -267,11 +298,15 @@
         aria-hidden="true"
         hidden={playheadOffset < 0 || playheadOffset > 1}
       ></div>
+      {#if guideOffset != null}
+        <div class="range-video-editor-guide" aria-hidden="true" data-testid="guide" style:--guide={guideOffset}></div>
+      {/if}
     </div>
 
     <p class="text-sm text-muted">
-      Drag clips along or between tracks of their kind, or trim them by their edges. Clips stop at their neighbours, and
-      edges stick to the playhead and other clips while Snap is on. Drag the ruler to scrub. Focus a clip and use the
+      Drag clips along or between tracks of their kind, or trim them by their edges. Clips stop at their neighbours.
+      With Ripple on, trimming an end shifts every later clip on the track, and a moved clip pushes its neighbours.
+      Edges stick to the playhead and other clips while Snap is on. Drag the ruler to scrub. Focus a clip and use the
       arrows to nudge it a frame, Alt for a second, Shift to trim.
     </p>
 

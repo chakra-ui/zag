@@ -694,7 +694,7 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
       const slotFromClientY = (columnEl: HTMLElement, clientY: number) => {
         const track = createColumnTrack(columnEl, { dayStartHour, dayEndHour, slotInterval: prop("slotInterval") })
         const value = track.valueAt({ x: 0, y: clientY })
-        const range = drawRange(value, value, track.rules)
+        const { range } = drawRange(value, value, track.rules)
         return fromTrackRange(track, range, { start: date, end: date })
       }
 

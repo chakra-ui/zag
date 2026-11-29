@@ -1,4 +1,4 @@
-import type { RangeEdit, RangeEditType } from "@zag-js/utils/range"
+import type { RangeEdit } from "@zag-js/utils/range"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
@@ -385,7 +385,7 @@ type PropsWithDefault =
 
 /** A slot being drawn, or an event being moved or resized, where the pointer would put it */
 interface LiveEdit {
-  type: RangeEditType
+  type: "move" | "resize-start" | "resize-end" | "draw"
   /** The event under edit; null while drawing a slot */
   eventId: string | null
   /** Where the edit started */

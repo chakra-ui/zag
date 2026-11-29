@@ -1,6 +1,13 @@
-export { drawRange, isRangeFree, isRangeOverlapping, moveRange, resizeRange, snapRangeValue } from "./edit"
-export { createRangeEdit, type RangeEdit, type RangeEditOptions, type RangeEditType } from "./pointer-edit"
-export { createRangeScale, type RangeScale, type RangeScaleOptions } from "./scale"
-export { stackRanges, type RangeLane } from "./stack"
-export { stepRange, type RangeStep } from "./step"
-export type { RangeEdge, RangeOverlap, RangeResult, RangeRules, RangeValue, TrackRange } from "./types"
+export {
+  createRangeEdit,
+  drawRange,
+  isRangeFree,
+  isRangeOverlapping,
+  moveRange,
+  resizeRange,
+  snapRangeValue,
+  stepRange,
+} from "./edit"
+export { applyRangeEdit, checkRangeChanges, moveRanges, rippleRange, stackRanges } from "./list"
+export { createRangeScale, getNearestTrack, getRangeTicks } from "./scale"
+export type * from "./types"
