@@ -25,16 +25,6 @@ export const getFocusedDayCellTriggerEl = (ctx: Scope) => {
   return ctx.query<HTMLElement>(`${base}[data-in-month]`) ?? ctx.query<HTMLElement>(base)
 }
 
-/** The grid includes the time gutter, so the first day column gives the true content origin. */
-export const getContentRect = (ctx: Scope) => {
-  const gridEl = getGridEl(ctx)
-  if (!gridEl) return null
-  const gridRect = gridEl.getBoundingClientRect()
-  const colRect = gridEl.querySelector<HTMLElement>("[data-scheduler-day-column]")?.getBoundingClientRect()
-  if (!colRect) return gridRect
-  return { left: colRect.left, top: colRect.top, width: gridRect.right - colRect.left, height: colRect.height }
-}
-
 export const getAllDayRowEl = (ctx: Scope) => ctx.query<HTMLElement>(`[data-scheduler-all-day-row="${ctx.id}"]`)
 
 /** Which region a drag is over. */
@@ -60,4 +50,47 @@ export const getAllDayCellDateAt = (ctx: Scope, point: { x: number; y: number })
     // past either edge, clamp to the nearest end so the drag still tracks
     (point.x < cells[0]!.getBoundingClientRect().left ? cells[0]! : cells[cells.length - 1]!)
   return hit.getAttribute("data-date")
+}
+
+/* Tracks ---------------------------------------------------------------------- */
+
+const getTrackEls = (ctx: Scope, resourceId?: string) => {
+  // a disabled resource takes no events
+  const els = ctx.queryAll<HTMLElement>(
+    `[data-scheduler-timeline-track="${ctx.id}"]:not([data-disabled]), [data-scheduler-day-column="${ctx.id}"]:not([data-disabled])`,
+  )
+  // columns only carry a resource when grouped by one
+  return resourceId ? els.filter((el) => !el.dataset.resource || el.dataset.resource === resourceId) : els
+}
+
+export const isTimelineTrack = (el: HTMLElement) => el.hasAttribute("data-scheduler-timeline-track")
+
+/** The track under a point: a lane by its height, a column by its x, or the nearest past either end */
+export const getTrackElAt = (ctx: Scope, point: { x: number; y: number }, resourceId?: string) => {
+  const tracks = getTrackEls(ctx, resourceId)
+  if (!tracks.length) return null
+  let nearest = tracks[0]!
+  let distance = Infinity
+  for (const track of tracks) {
+    const rect = track.getBoundingClientRect()
+    const [from, to, at] = isTimelineTrack(track) ? [rect.top, rect.bottom, point.y] : [rect.left, rect.right, point.x]
+    const d = at < from ? from - at : at > to ? at - to : 0
+    if (d === 0) return track
+    if (d < distance) [nearest, distance] = [track, d]
+  }
+  return nearest
+}
+
+/** The track a date sits on: the column of its day, or the lane of its resource */
+export const getTrackElFor = (ctx: Scope, date: { toString(): string }, resourceId?: string) => {
+  const tracks = getTrackEls(ctx, resourceId)
+  const day = date.toString().slice(0, 10)
+  return tracks.find((el) => isTimelineTrack(el) || el.dataset.date?.startsWith(day)) ?? null
+}
+
+/** An event inside the lane of a resource */
+export const getTrackEventEl = (ctx: Scope, eventId: string, resourceId: string | undefined) => {
+  const el = getEventEl(ctx, eventId)
+  const track = el?.closest<HTMLElement>(`[data-scheduler-timeline-track="${ctx.id}"]`)
+  return track?.dataset.resource === resourceId ? el : null
 }

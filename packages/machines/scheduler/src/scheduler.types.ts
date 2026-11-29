@@ -1,5 +1,7 @@
+import type { RangeEdit, RangeEditType } from "@zag-js/utils/range"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
+import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { CalendarDateTime } from "@internationalized/date"
 
@@ -213,12 +215,26 @@ export interface DragState<T extends SchedulerPayload = SchedulerPayload> {
  * Props
  * -----------------------------------------------------------------------------*/
 
+export interface EventEditMessageDetails {
+  event: SchedulerEvent
+  /** When the event is now, like `Tuesday, May 14, 9:00 AM – 10:00 AM` */
+  when: string
+  /** The resource it's on, when it changed */
+  resource?: SchedulerResource | undefined
+}
+
 export interface SchedulerTranslations {
   previousTriggerLabel?: string | undefined
   nextTriggerLabel?: string | undefined
   todayTriggerLabel?: string | undefined
   viewSelectLabel?: string | undefined
   viewText?: Partial<Record<ViewType, string>> | undefined
+  /** Announced when a drag or a key moves an event */
+  eventMoved?: ((details: EventEditMessageDetails) => string) | undefined
+  /** Announced when a drag or a key resizes an event */
+  eventResized?: ((details: EventEditMessageDetails) => string) | undefined
+  /** Announced when Escape puts a dragged event back */
+  eventEditCancelled?: ((event: SchedulerEvent) => string) | undefined
 }
 
 export type ElementIds = Partial<{
@@ -367,22 +383,22 @@ type PropsWithDefault =
  * Machine schema
  * -----------------------------------------------------------------------------*/
 
-interface LiveDrag {
-  eventId: string
-  kind: "drag" | "resize"
-  edge: "start" | "end" | null
+/** A slot being drawn, or an event being moved or resized, where the pointer would put it */
+interface LiveEdit {
+  type: RangeEditType
+  /** The event under edit; null while drawing a slot */
+  eventId: string | null
+  /** Where the edit started */
+  origin: { start: CalendarDateTime; end: CalendarDateTime }
   start: CalendarDateTime
   end: CalendarDateTime
-  /** Whether the pointer is currently over the all-day row rather than the time grid. */
+  /** Whether the event would become all-day, over the all-day row */
   allDay: boolean
-  /** Whether `canDropEvent` rejects the current position. */
+  resourceId: string | undefined
+  /** Whether the pointer moved it from where it started */
+  moved: boolean
+  /** Whether `canDropEvent` rejects where it is */
   invalid?: boolean | undefined
-}
-
-interface LiveSlot {
-  start: CalendarDateTime
-  end: CalendarDateTime
-  resource?: SchedulerResource | undefined
 }
 
 interface SchedulerContext {
@@ -392,8 +408,7 @@ interface SchedulerContext {
   focusedDate: CalendarDateTime | null
   selectedEventId: string | null
   selectedSlot: { start: CalendarDateTime; end: CalendarDateTime } | null
-  liveDrag: LiveDrag | null
-  liveSlot: LiveSlot | null
+  liveEdit: LiveEdit | null
 }
 
 type Computed = Readonly<{
@@ -413,15 +428,18 @@ type Computed = Readonly<{
 }>
 
 export interface SchedulerSchema<T extends SchedulerPayload = SchedulerPayload> {
-  state: "idle" | "slot-selecting" | "event-dragging" | "event-resizing"
+  state: "idle" | "editing"
   props: SchedulerProps<T>
   defaultPropKey: PropsWithDefault
   context: SchedulerContext
   refs: {
-    /** relative to the grid */
-    dragOrigin: { x: number; y: number } | null
-    dragStartSnapshot: { start: CalendarDateTime; end: CalendarDateTime } | null
-    slotAnchor: CalendarDateTime | null
+    /** The day under the pointer when a drag started, so an all-day drag moves by whole days */
+    grabDay: CalendarDateTime | null
+    /** The edit in its track's values */
+    rangeEdit: RangeEdit | null
+    liveRegion: LiveRegion | null
+    /** Stops waiting to focus an event that moved to another lane */
+    cancelFocusWait: VoidFunction | null
     focusFrame: AnimationFrame
   }
   computed: Computed

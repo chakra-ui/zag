@@ -4,13 +4,31 @@ import { schedulerAnchor, schedulerResourceEvents, schedulerResources } from "@z
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/scheduler.css"
 
-const service = useMachine(scheduler.machine, {
-  id: useId(),
-  defaultView: "timeline",
-  resources: schedulerResources,
-  defaultDate: schedulerAnchor,
-  events: schedulerResourceEvents,
-})
+const events = shallowRef(schedulerResourceEvents)
+
+const id = useId()
+const service = useMachine(
+  scheduler.machine,
+  computed<scheduler.Props>(() => ({
+    id,
+    defaultView: "timeline",
+    resources: schedulerResources,
+    defaultDate: schedulerAnchor,
+    events: events.value,
+    onEventDrop(details) {
+      events.value = events.value.map((event) =>
+        event.id === details.event.id
+          ? { ...event, start: details.newStart, end: details.newEnd, resourceId: details.resource?.id }
+          : event,
+      )
+    },
+    onEventResize(details) {
+      events.value = events.value.map((event) =>
+        event.id === details.event.id ? { ...event, start: details.newStart, end: details.newEnd } : event,
+      )
+    },
+  })),
+)
 
 const api = computed(() => scheduler.connect(service, normalizeProps))
 const timeline = computed(() => api.value.getTimelineState())
@@ -48,7 +66,9 @@ const timeline = computed(() => api.value.getTimelineState())
               :key="event.id"
               v-bind="api.getEventProps({ event, layout: 'timeline' })"
             >
+              <div v-bind="api.getEventResizeHandleProps({ event, edge: 'start' })" />
               <span class="scheduler-event-title">{{ event.title }}</span>
+              <div v-bind="api.getEventResizeHandleProps({ event, edge: 'end' })" />
             </div>
           </div>
         </div>

@@ -6,16 +6,28 @@
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import "@styles/scheduler.css"
 
-  const events = schedulerResourceEvents
+  let events = $state.raw(schedulerResourceEvents)
 
   const id = $props.id()
-  const service = useMachine(scheduler.machine, {
+  const service = useMachine(scheduler.machine, (): scheduler.Props => ({
     id,
     defaultView: "timeline",
     resources: schedulerResources,
     defaultDate: schedulerAnchor,
     events,
-  })
+    onEventDrop(details) {
+      events = events.map((event) =>
+        event.id === details.event.id
+          ? { ...event, start: details.newStart, end: details.newEnd, resourceId: details.resource?.id }
+          : event,
+      )
+    },
+    onEventResize(details) {
+      events = events.map((event) =>
+        event.id === details.event.id ? { ...event, start: details.newStart, end: details.newEnd } : event,
+      )
+    },
+  }))
 
   const api = $derived(scheduler.connect(service, normalizeProps))
   const timeline = $derived(api.getTimelineState())
@@ -48,7 +60,9 @@
           <div {...api.getTimelineTrackProps({ row })}>
             {#each api.getEventsForRow(row) as event (event.id)}
               <div {...api.getEventProps({ event, layout: "timeline" })}>
+                <div {...api.getEventResizeHandleProps({ event, edge: "start" })}></div>
                 <span class="scheduler-event-title">{event.title}</span>
+                <div {...api.getEventResizeHandleProps({ event, edge: "end" })}></div>
               </div>
             {/each}
           </div>

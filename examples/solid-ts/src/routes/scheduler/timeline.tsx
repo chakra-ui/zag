@@ -1,19 +1,38 @@
 import * as scheduler from "@zag-js/scheduler"
 import { schedulerAnchor, schedulerResourceEvents, schedulerResources } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { For, createMemo, createUniqueId } from "solid-js"
+import { For, createMemo, createSignal, createUniqueId } from "solid-js"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
 import "@styles/scheduler.css"
 
 export default function Page() {
-  const service = useMachine(scheduler.machine, {
-    id: createUniqueId(),
+  const [events, setEvents] = createSignal(schedulerResourceEvents)
+
+  const id = createUniqueId()
+  const service = useMachine(scheduler.machine, (): scheduler.Props => ({
+    id,
     defaultView: "timeline",
     resources: schedulerResources,
     defaultDate: schedulerAnchor,
-    events: schedulerResourceEvents,
-  })
+    events: events(),
+    onEventDrop(details) {
+      setEvents((prev) =>
+        prev.map((event) =>
+          event.id === details.event.id
+            ? { ...event, start: details.newStart, end: details.newEnd, resourceId: details.resource?.id }
+            : event,
+        ),
+      )
+    },
+    onEventResize(details) {
+      setEvents((prev) =>
+        prev.map((event) =>
+          event.id === details.event.id ? { ...event, start: details.newStart, end: details.newEnd } : event,
+        ),
+      )
+    },
+  }))
 
   const api = createMemo(() => scheduler.connect(service, normalizeProps))
   const timeline = createMemo(() => api().getTimelineState())
@@ -47,7 +66,9 @@ export default function Page() {
                     <For keyed={false} each={api().getEventsForRow(row())}>
                       {(event) => (
                         <div {...api().getEventProps({ event: event(), layout: "timeline" })}>
+                          <div {...api().getEventResizeHandleProps({ event: event(), edge: "start" })} />
                           <span class="scheduler-event-title">{event().title}</span>
+                          <div {...api().getEventResizeHandleProps({ event: event(), edge: "end" })} />
                         </div>
                       )}
                     </For>

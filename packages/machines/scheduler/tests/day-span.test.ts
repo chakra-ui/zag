@@ -62,7 +62,7 @@ describe("groupEventsByDay", () => {
 
 describe("getAllDaySegments row awareness", () => {
   test("a bar is clipped at the row edge, so a month week never spans two rows", async () => {
-    const { getAllDayLayout } = await import("../src/utils/all-day")
+    const { getAllDayLayout } = await import("../src/utils/layout")
     const week1 = [12, 13, 14, 15, 16, 17, 18].map((d) => dt(d))
     const week2 = [19, 20, 21, 22, 23, 24, 25].map((d) => dt(d))
     // straddles the boundary: May 17 -> May 21
@@ -95,12 +95,12 @@ describe("all-day row capping", () => {
   ] as any
 
   test("reports the level count so the row can size itself", async () => {
-    const { getAllDayLayout } = await import("../src/utils/all-day")
+    const { getAllDayLayout } = await import("../src/utils/layout")
     expect(getAllDayLayout({ events: stacked, days: week }).rows).toBe(3)
   })
 
   test("a cap hides the deeper levels and counts them per day", async () => {
-    const { getAllDayLayout } = await import("../src/utils/all-day")
+    const { getAllDayLayout } = await import("../src/utils/layout")
     const { segments, rows, overflow } = getAllDayLayout({ events: stacked, days: week, maxRows: 2 })
 
     expect(rows).toBe(2)
@@ -114,7 +114,7 @@ describe("all-day row capping", () => {
   })
 
   test("no cap means nothing is hidden", async () => {
-    const { getAllDayLayout } = await import("../src/utils/all-day")
+    const { getAllDayLayout } = await import("../src/utils/layout")
     const { segments, overflow } = getAllDayLayout({ events: stacked, days: week })
     expect(segments).toHaveLength(3)
     expect(overflow).toEqual([])

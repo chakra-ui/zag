@@ -421,6 +421,41 @@ export class SchedulerModel extends Model {
     )
   }
 
+  /** Drags a timeline event by its middle; a day is a seventh of the track */
+  async dragTimelineEvent(id: string, deltaX: number, deltaY = 0) {
+    const box = await this.getTimelineEvent(id).boundingBox()
+    if (!box) throw new Error(`Timeline event ${id} not found`)
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    await this.page.mouse.move(x, y)
+    await this.page.mouse.down()
+    await this.page.mouse.move(x + deltaX, y + deltaY, { steps: 10 })
+    await this.page.mouse.up()
+  }
+
+  async dragTimelineResizeHandle(id: string, edge: "start" | "end", deltaX: number) {
+    const box = await this.getResizeHandle(id, edge).boundingBox()
+    if (!box) throw new Error(`Resize handle for ${id} not found`)
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    await this.page.mouse.move(x, y)
+    await this.page.mouse.down()
+    await this.page.mouse.move(x + deltaX, y, { steps: 10 })
+    await this.page.mouse.up()
+  }
+
+  async getTimelineDayWidth() {
+    const track = await this.page.locator("[data-scheduler-timeline-track]").first().boundingBox()
+    if (!track) throw new Error("Timeline track not found")
+    return track.width / 7
+  }
+
+  async getTimelineRowHeight() {
+    const row = await this.page.locator("[data-scheduler-timeline-row]").first().boundingBox()
+    if (!row) throw new Error("Timeline row not found")
+    return row.height
+  }
+
   /** Fraction of the track an event covers — how a timeline encodes duration. */
   async getTimelineSpan(id: string) {
     const event = await this.getTimelineEvent(id).boundingBox()

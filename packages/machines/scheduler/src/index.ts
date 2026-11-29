@@ -1,7 +1,7 @@
 export { anatomy } from "./scheduler.anatomy"
 export { connect } from "./scheduler.connect"
 export { machine } from "./scheduler.machine"
-export { getToday, getMinutesBetween, formatDuration } from "./utils/time"
+export { getToday, getMinutesBetween, formatDuration } from "./utils/date"
 export { expandRecurringEvents } from "./utils/rrule"
 export type { ExpandRecurringEventsParams } from "./utils/rrule"
 export * from "./scheduler.props"
@@ -28,6 +28,7 @@ export type {
   GroupBy,
   SchedulerPayload,
   SchedulerTranslations,
+  EventEditMessageDetails,
   ElementIds,
   AgendaGroupProps,
   DayActivateDetails,

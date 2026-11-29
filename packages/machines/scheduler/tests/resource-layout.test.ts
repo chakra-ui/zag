@@ -1,6 +1,12 @@
 import { CalendarDateTime } from "@internationalized/date"
 import { describe, expect, test } from "vitest"
-import { getEventConflicts, getEventLayout } from "../src/utils/layout"
+import { getEventLayout } from "../src/utils/layout"
+
+// an event conflicts when it shares its resource's time with another, so it needs more than one column
+const getConflicts = (events: any) => {
+  const layout = getEventLayout({ events, dayStartHour: 8, dayEndHour: 18 })
+  return new Set([...layout].filter(([, position]) => position.totalColumns > 1).map(([id]) => id))
+}
 
 const at = (hour: number, minute = 0) => new CalendarDateTime(2026, 9, 15, hour, minute)
 
@@ -21,11 +27,11 @@ const noResources = [
 
 describe("resource-aware layout", () => {
   test("events on different resources do not conflict", () => {
-    expect(getEventConflicts(acrossResources).size).toBe(0)
+    expect(getConflicts(acrossResources).size).toBe(0)
   })
 
   test("events on the same resource still conflict", () => {
-    expect(getEventConflicts(sameResource)).toEqual(new Set(["a", "b"]))
+    expect(getConflicts(sameResource)).toEqual(new Set(["a", "b"]))
   })
 
   test("different resources each keep full width", () => {
@@ -41,7 +47,7 @@ describe("resource-aware layout", () => {
   })
 
   test("without resources the ungrouped behaviour is unchanged", () => {
-    expect(getEventConflicts(noResources)).toEqual(new Set(["a", "b"]))
+    expect(getConflicts(noResources)).toEqual(new Set(["a", "b"]))
     expect(getEventLayout({ events: noResources, dayStartHour: 8, dayEndHour: 18 }).get("a")!.width).toBeLessThan(1)
   })
 })
