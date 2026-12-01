@@ -1,4 +1,4 @@
-export type { FocusOutsideEvent, InteractOutsideEvent, PointerDownOutsideEvent } from "@zag-js/dismissable"
+export type { FocusOutsideEvent, InteractOutsideEvent, PointerDownOutsideEvent } from "@zag-js/dom-query/dismissable"
 export { anatomy } from "./popover.anatomy"
 export { connect } from "./popover.connect"
 export { machine } from "./popover.machine"

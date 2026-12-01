@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import * as floatingPanel from "@zag-js/floating-panel"
-import { trapFocus } from "@zag-js/focus-trap"
+import { trapFocus } from "@zag-js/dom-query/focus-trap"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { Minus, Maximize2, ArrowDownLeft, XIcon } from "lucide-vue-next"
 import "@styles/floating-panel.css"

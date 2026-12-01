@@ -1,4 +1,4 @@
-import { autoresizeTextarea } from "@zag-js/auto-resize"
+import { autoresizeTextarea } from "@zag-js/dom-query/auto-resize"
 import { createSignal, For, onSettled } from "solid-js"
 import "@styles/autoresize.css"
 

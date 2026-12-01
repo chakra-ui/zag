@@ -1,3 +1,4 @@
+import { getComputedStyle } from "../computed-style"
 import { getDocument, getParentNode, getWindow, isHTMLElement, isRootElement } from "../node"
 
 export type OverflowAncestor = Array<VisualViewport | Window | HTMLElement | null>
@@ -27,8 +28,7 @@ const nonOverflowValues = new Set<string>(["inline", "contents"])
 
 /** Whether `el` clips its content, even if it can't scroll */
 export function isOverflowElement(el: HTMLElement): boolean {
-  const win = getWindow(el)
-  const { overflow, overflowX, overflowY, display } = win.getComputedStyle(el)
+  const { overflow, overflowX, overflowY, display } = getComputedStyle(el)
   return OVERFLOW_RE.test(overflow + overflowY + overflowX) && !nonOverflowValues.has(display)
 }
 
@@ -42,7 +42,7 @@ const SCROLL_RE = /auto|scroll|overlay|hidden/
 /** Whether `el` is a scroll container whose content overflows it */
 export function isScrollable(el: HTMLElement, options: ScrollableOptions = {}): boolean {
   const { axis } = options
-  const { overflowX, overflowY } = getWindow(el).getComputedStyle(el)
+  const { overflowX, overflowY } = getComputedStyle(el)
   const x = axis !== "y" && SCROLL_RE.test(overflowX) && el.scrollWidth > el.clientWidth
   const y = axis !== "x" && SCROLL_RE.test(overflowY) && el.scrollHeight > el.clientHeight
   return x || y
@@ -69,7 +69,7 @@ const USER_SCROLL_RE = /auto|scroll|overlay/
 
 /** Whether the user can scroll `el` along `axis`: its overflow scrolls, whether or not its content overflows yet */
 export function canScrollAxis(el: HTMLElement, axis: "x" | "y"): boolean {
-  const style = getWindow(el).getComputedStyle(el)
+  const style = getComputedStyle(el)
   return USER_SCROLL_RE.test(axis === "x" ? style.overflowX : style.overflowY)
 }
 

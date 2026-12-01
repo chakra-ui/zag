@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { autoResizeInput } from "@zag-js/auto-resize"
+import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
 import { onMounted, onUnmounted, ref } from "vue"
 import "@styles/autoresize.css"
 

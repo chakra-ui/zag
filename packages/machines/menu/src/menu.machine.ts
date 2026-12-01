@@ -1,5 +1,5 @@
 import { createGuards, createMachine, type Params, type Transition } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
+import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import {
   addDomEvent,
   AnimationFrame,
@@ -24,7 +24,7 @@ import {
 import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
 import { trackLongPress } from "@zag-js/dom-query/press"
-import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/focus-visible"
+import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { getPlacement, getPlacementSide, type Placement } from "@zag-js/popper"
 import { getElementPolygon, isPointInPolygon, type Point } from "@zag-js/utils/geometry"
 import { isEqual } from "@zag-js/utils/object"

@@ -1,6 +1,6 @@
 import type { ListCollection } from "@zag-js/collection"
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { DismissableElementHandlers, LayerSnapshot } from "@zag-js/dismissable"
+import type { DismissableElementHandlers, LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame, ModifierKeys, TypeaheadState } from "@zag-js/dom-query"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { Point } from "@zag-js/utils/geometry"

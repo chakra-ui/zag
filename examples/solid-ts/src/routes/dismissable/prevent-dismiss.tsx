@@ -1,4 +1,4 @@
-import { trackDismissableElement } from "@zag-js/dismissable"
+import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
 import { createSignal, createTrackedEffect } from "solid-js"
 import "@styles/dismissable.css"
 

@@ -1,8 +1,8 @@
 import { inertOutside } from "@zag-js/dom-query/inert"
 import { createMachine } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
+import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { AnimationFrame, getInitialFocus, isFocusOutside, raf } from "@zag-js/dom-query"
-import { trapFocus } from "@zag-js/focus-trap"
+import { trapFocus } from "@zag-js/dom-query/focus-trap"
 import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import * as dom from "./dialog.dom"
 import type { DialogSchema, OpenChangeReason } from "./dialog.types"
@@ -194,11 +194,10 @@ export const machine = createMachine<DialogSchema>({
           const destroy = trapFocus(contentEl, {
             preventScroll: true,
             returnFocusOnDeactivate: !!prop("restoreFocus"),
-            initialFocus: () =>
-              getInitialFocus({
-                root: dom.getContentEl(scope),
-                getInitialEl: prop("initialFocusEl"),
-              }),
+            initialFocus: () => {
+              const el = getInitialFocus({ root: dom.getContentEl(scope), getInitialEl: prop("initialFocusEl") })
+              return el === false && prop("modal") === true ? dom.getContentEl(scope) : el
+            },
             setReturnFocus: (el) =>
               dom.getReturnFocusEl(scope, {
                 finalFocusEl: prop("finalFocusEl"),

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { autoresizeTextarea } from "@zag-js/auto-resize"
+import { autoresizeTextarea } from "@zag-js/dom-query/auto-resize"
 import { onMounted, onUnmounted, ref } from "vue"
 
 const textareaRef = ref<HTMLTextAreaElement | null>(null)

@@ -14,7 +14,7 @@ export default function Page() {
 
   return (
     <main>
-      <input data-testid="outside-input" placeholder="Focus stays here" />
+      <input data-testid="outside-input" placeholder="Type here, then open the dialog" />
       <button data-testid="open-button" onClick={() => api.setOpen(true)}>
         Open dialog programmatically
       </button>

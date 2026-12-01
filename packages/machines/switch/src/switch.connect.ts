@@ -1,5 +1,5 @@
 import { dataAttr, getEventTarget, isSafari, visuallyHiddenStyle } from "@zag-js/dom-query"
-import { isFocusVisible } from "@zag-js/focus-visible"
+import { isFocusVisible } from "@zag-js/dom-query/focus-visible"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./switch.anatomy"
 import * as dom from "./switch.dom"

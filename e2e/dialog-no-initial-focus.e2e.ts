@@ -8,7 +8,7 @@ test.describe("dialog / no initial focus", () => {
     await page.goto("/dialog/no-initial-focus")
   })
 
-  test("should not move focus when initialFocusEl returns false", async ({ page }) => {
+  test("focuses the content, not a control, when initialFocusEl returns false", async ({ page }) => {
     await page.focus(OUTSIDE)
     await expect(page.locator(OUTSIDE)).toBeFocused()
 
@@ -16,7 +16,8 @@ test.describe("dialog / no initial focus", () => {
     await page.locator(OPEN).evaluate((node: HTMLButtonElement) => node.click())
     await expect(page.locator("[data-dialog-content]")).toBeVisible()
 
-    await expect(page.locator(OUTSIDE)).toBeFocused()
+    // the page outside a modal is inert, so focus can't stay on the input
+    await expect(page.locator("[data-dialog-content]")).toBeFocused()
   })
 
   test("should still trap focus on Tab", async ({ page }) => {

@@ -1,4 +1,5 @@
 import { getComputedStyle } from "../computed-style"
+import { globalStore } from "../global-store"
 import { getWindow } from "../node"
 import { createSharedMutationObserver } from "../observe"
 import { isIos } from "../platform"
@@ -7,13 +8,14 @@ import { setStyle, setStyleProperty } from "../set"
 import { preventTouchScroll } from "./touch-scroll"
 
 const LOCK_ATTR = "data-scroll-lock"
+const LOCKED_OVERFLOW = /hidden|clip/
 
 interface LockState {
   count: number
   cleanup: VoidFunction
 }
 
-const lockMap = new WeakMap<Document, LockState>()
+const lockMap = globalStore("scroll-lock@1", () => new WeakMap<Document, LockState>())
 
 const attributeObserver = /* @__PURE__ */ createSharedMutationObserver({ attributes: true })
 
@@ -24,7 +26,7 @@ function getViewportScroller(doc: Document): HTMLElement {
 }
 
 function isPageLocked(doc: Document): boolean {
-  return /hidden|clip/.test(getComputedStyle(getViewportScroller(doc)).overflowY)
+  return LOCKED_OVERFLOW.test(getComputedStyle(getViewportScroller(doc)).overflowY)
 }
 
 function hasStableGutter(el: HTMLElement): boolean {

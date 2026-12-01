@@ -1,4 +1,8 @@
-export type { FocusOutsideEvent, InteractOutsideEvent, PointerDownOutsideEvent } from "@zag-js/interact-outside"
+export type {
+  FocusOutsideEvent,
+  InteractOutsideEvent,
+  PointerDownOutsideEvent,
+} from "@zag-js/dom-query/interact-outside"
 export { anatomy } from "./editable.anatomy"
 export { connect } from "./editable.connect"
 export { machine } from "./editable.machine"

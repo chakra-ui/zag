@@ -40,3 +40,6 @@
 
 - Make the page outside a modal drawer `inert` instead of `aria-hidden`, falling back to `aria-hidden` where `inert`
   isn't supported.
+
+- **Breaking:** Focus the content when `initialFocusEl` returns `false` on a modal drawer, since the page behind it is
+  now inert.

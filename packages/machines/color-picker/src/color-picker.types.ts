@@ -1,7 +1,7 @@
 import type { Color, ColorAxes, ColorChannel, ColorFormat, ColorGamut, ColorType } from "@zag-js/utils/color"
 import type { SrgbGamutPath as GamutOverlayData } from "@zag-js/utils/color"
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { InteractOutsideHandlers, LayerSnapshot } from "@zag-js/dismissable"
+import type { InteractOutsideHandlers, LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, LocaleProperties, Orientation, PropTypes } from "@zag-js/types"

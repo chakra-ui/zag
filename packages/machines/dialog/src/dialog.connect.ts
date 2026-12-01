@@ -1,5 +1,5 @@
 import type { Service } from "@zag-js/core"
-import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dismissable"
+import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import { dataAttr } from "@zag-js/dom-query"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./dialog.anatomy"

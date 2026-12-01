@@ -50,8 +50,9 @@ To control what receives focus on open, pass `initialFocusEl`.
 
 </Example>
 
-Return `false` to open the dialog without moving focus. `Tab` and `Escape` still
-work.
+Return `false` to open the dialog without focusing a control. A modal dialog
+focuses its content instead, since the page behind it is inert. A non-modal one
+leaves focus where it was. `Tab` and `Escape` still work.
 
 ```tsx
 const service = useMachine(dialog.machine, {
@@ -60,10 +61,8 @@ const service = useMachine(dialog.machine, {
 })
 ```
 
-> In a modal dialog, content outside is `inert`, so focus left there falls back
-> to the page and screen readers announce nothing on open. Use it for dialogs
-> that appear without user intent, and prefer `data-autofocus` on an element
-> inside when you only want to redirect focus.
+> Use it for dialogs that appear without user intent, and prefer
+> `data-autofocus` on an element inside when you only want to redirect focus.
 
 To control what receives focus when the dialog closes, pass `finalFocusEl`.
 

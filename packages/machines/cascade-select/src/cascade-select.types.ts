@@ -3,7 +3,7 @@ import type { IndexPath, TreeCollection, TreeNode } from "@zag-js/collection"
 import type { Point } from "@zag-js/utils/geometry"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { InteractOutsideHandlers, LayerSnapshot } from "@zag-js/dismissable"
+import type { InteractOutsideHandlers, LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame, Timeout } from "@zag-js/dom-query"
 
 /* -----------------------------------------------------------------------------

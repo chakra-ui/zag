@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { trackDismissableElement } from "@zag-js/dismissable"
+import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
 import "@styles/dismissable.css"
 
 const sortOptions = ["Newest", "Price: low to high", "Rating"]

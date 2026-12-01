@@ -1,6 +1,6 @@
 import type { Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { DismissableElementHandlers, LayerSnapshot, PersistentElementOptions } from "@zag-js/dismissable"
+import type { DismissableElementHandlers, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { CommonProperties, DirectionProperty, MaybeElement, ModalMode, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
@@ -73,7 +73,7 @@ export interface DialogProps
   modal?: ModalMode | undefined
   /**
    * Element to receive focus when the dialog is opened.
-   * Return `false` to skip moving focus, or `null` to use the default.
+   * Return `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default.
    */
   initialFocusEl?: (() => MaybeElement | false) | null | undefined
   /**

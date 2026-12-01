@@ -1,6 +1,6 @@
 import { parseColor, toGamut, type Color } from "@zag-js/utils/color"
 import { createGuards, createMachine, type Params, type Scope, type Transition, type TransitionMap } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
+import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { AnimationFrame, disableTextSelection, contains, getInitialFocus, isFocusOutside } from "@zag-js/dom-query"
 import { dispatchInputValueEvent, setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { trackDrag } from "@zag-js/dom-query/drag"

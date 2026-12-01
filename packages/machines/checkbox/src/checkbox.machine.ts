@@ -1,7 +1,7 @@
 import { createGuards, createMachine } from "@zag-js/core"
 import { dispatchInputCheckedEvent, setElementChecked, trackFormControl } from "@zag-js/dom-query/form"
 import { trackPress } from "@zag-js/dom-query/press"
-import { trackFocusVisible } from "@zag-js/focus-visible"
+import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import * as dom from "./checkbox.dom"
 import type { CheckboxSchema, CheckedState } from "./checkbox.types"
 

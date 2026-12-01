@@ -1,3 +1,4 @@
+import { globalStore } from "./global-store"
 import { contains } from "./node"
 import { isIos } from "./platform"
 import { nextTick, raf } from "./raf"
@@ -8,9 +9,11 @@ type MaybeElement = HTMLElement | null | undefined
 
 type NodeOrFn = MaybeElement | (() => MaybeElement)
 
-let state: State = "default"
-let userSelect = ""
-const elementMap = new WeakMap<HTMLElement, string>()
+const shared = globalStore("text-selection@1", () => ({
+  state: "default" as State,
+  userSelect: "",
+  elementMap: new WeakMap<HTMLElement, string>(),
+}))
 
 export interface DisableTextSelectionOptions<T = MaybeElement> {
   target?: T | undefined
@@ -25,14 +28,14 @@ function disableTextSelectionImpl(options: DisableTextSelectionOptions = {}) {
   const rootEl = docNode.documentElement
 
   if (isIos()) {
-    if (state === "default") {
-      userSelect = rootEl.style.webkitUserSelect
+    if (shared.state === "default") {
+      shared.userSelect = rootEl.style.webkitUserSelect
       rootEl.style.webkitUserSelect = "none"
     }
 
-    state = "disabled"
+    shared.state = "disabled"
   } else if (target) {
-    elementMap.set(target, target.style.userSelect)
+    shared.elementMap.set(target, target.style.userSelect)
     target.style.userSelect = "none"
   }
 
@@ -46,22 +49,22 @@ export function restoreTextSelection(options: DisableTextSelectionOptions = {}) 
   const rootEl = docNode.documentElement
 
   if (isIos()) {
-    if (state !== "disabled") return
-    state = "restoring"
+    if (shared.state !== "disabled") return
+    shared.state = "restoring"
 
     setTimeout(() => {
       nextTick(() => {
-        if (state === "restoring") {
+        if (shared.state === "restoring") {
           if (rootEl.style.webkitUserSelect === "none") {
-            rootEl.style.webkitUserSelect = userSelect || ""
+            rootEl.style.webkitUserSelect = shared.userSelect || ""
           }
-          userSelect = ""
-          state = "default"
+          shared.userSelect = ""
+          shared.state = "default"
         }
       })
     }, 300)
-  } else if (target && elementMap.has(target)) {
-    const prevUserSelect = elementMap.get(target)
+  } else if (target && shared.elementMap.has(target)) {
+    const prevUserSelect = shared.elementMap.get(target)
 
     if (target.style.userSelect === "none") {
       target.style.userSelect = prevUserSelect ?? ""
@@ -70,7 +73,7 @@ export function restoreTextSelection(options: DisableTextSelectionOptions = {}) 
     if (target.getAttribute("style") === "") {
       target.removeAttribute("style")
     }
-    elementMap.delete(target)
+    shared.elementMap.delete(target)
   }
 }
 

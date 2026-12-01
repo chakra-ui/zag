@@ -1,4 +1,4 @@
-import { trapFocus, type TrapFocusOptions } from "@zag-js/focus-trap"
+import { trapFocus, type TrapFocusOptions } from "@zag-js/dom-query/focus-trap"
 import { type Accessor, createTrackedEffect } from "solid-js"
 
 export function useFocusTrap(

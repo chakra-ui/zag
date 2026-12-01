@@ -1,6 +1,6 @@
 import { createMachine } from "@zag-js/core"
 import { AnimationFrame, contains } from "@zag-js/dom-query"
-import { trackInteractOutside } from "@zag-js/interact-outside"
+import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
 import * as dom from "./editable.dom"
 import type { EditableSchema } from "./editable.types"
 

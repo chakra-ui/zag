@@ -38,6 +38,9 @@ and stylesheets.
 - **Api members**, such as `getPrevTriggerProps()` → `getPreviousTriggerProps()` and `clearHighlightValue()` →
   `setHighlightedValue(null)`. Names that are common outside zag, like `getItemProps` or `loading`, are renamed only
   when the codemod can tell which machine's api they belong to.
+- **Moved packages.** Imports and re-exports from utility packages that moved into `@zag-js/utils` or
+  `@zag-js/dom-query` point at the new entrypoint, like `@zag-js/color-utils` → `@zag-js/utils/color`. An import whose
+  names moved to different places is split, and renamed exports keep their local name (`inertOutside as ariaHidden`).
 
 ### What it reports
 

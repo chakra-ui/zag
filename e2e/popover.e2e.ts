@@ -26,6 +26,14 @@ test.describe("popover", () => {
     await I.seeContentIsNotFocused()
   })
 
+  test("[autoFocus=false / modal] focuses the content, since the page behind it is inert", async () => {
+    await I.controls.bool("modal", true)
+    await I.controls.bool("autoFocus", false)
+    await I.clickTrigger()
+    await I.seeContent()
+    await I.seeContentIsFocused()
+  })
+
   test("[keyboard] should open the Popover on press `Enter`", async () => {
     await I.focusTrigger()
     await I.seeTriggerIsFocused()

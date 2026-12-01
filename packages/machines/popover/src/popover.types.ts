@@ -1,5 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { DismissableElementHandlers, LayerSnapshot, PersistentElementOptions } from "@zag-js/dismissable"
+import type { DismissableElementHandlers, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { ViewportSize } from "./popover.style"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
@@ -99,15 +99,15 @@ export interface PopoverProps
    */
   modal?: ModalMode | undefined
   /**
-   * Whether to automatically set focus on the first focusable
-   * content within the popover when opened.
+   * Whether to focus the first focusable element in the popover when it opens. When `false`, a modal popover
+   * focuses its content instead, and a non-modal one leaves focus where it was.
    *
    * @default true
    */
   autoFocus?: boolean | undefined
   /**
    * The element to focus on when the popover is opened.
-   * Return `false` to skip moving focus, or `null` to use the default.
+   * Return `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default.
    */
   initialFocusEl?: (() => HTMLElement | null | false) | null | undefined
   /**

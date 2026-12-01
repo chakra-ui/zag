@@ -13,20 +13,31 @@
 + import { trackFormControl } from "@zag-js/dom-query/form"
 + import { inertOutside } from "@zag-js/dom-query/inert"
 + import { lockScroll } from "@zag-js/dom-query/scroll-lock"
++ import { trapFocus } from "@zag-js/dom-query/focus-trap"
++ import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
 ```
 
-| Entrypoint    | What's in it                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------ |
-| `drag`        | `trackDrag`, `isDragStart`, `suppressNextClick`, `DRAG_DISTANCE`                                 |
-| `press`       | `trackPress`, `trackLongPress`, `LONG_PRESS_STYLE`                                               |
-| `swipe`       | `trackSwipe`, `isDismissSwipe`, `settleSwipe`, `resistPast`, `releaseStrength`, `isSwipeIgnored` |
-| `scroll`      | the scroll and overflow helpers, `trackScrollEnd`, `trackStickToBottom`, `createAutoScroll`      |
-| `observe`     | the shared resize and mutation observers, and `createSharedIntersectionObserver`                 |
-| `image`       | `loadImage`, `createCanvas`, `canvasToBlob`, `cropImage`, `cropImageToCanvas`, `svgToDataUrl`    |
-| `live-region` | `createLiveRegion`, from the removed `@zag-js/live-region`                                       |
-| `form`        | `trackFormControl`, `trackFieldsetDisabled`, the value setters and input events, `serializeForm` |
-| `inert`       | `inertOutside`, replacing the removed `@zag-js/aria-hidden`                                      |
-| `scroll-lock` | `lockScroll`, from the removed `@zag-js/remove-scroll`'s `preventBodyScroll`                     |
+**Breaking:** Move the DOM utility packages into dom-query entrypoints, and remove the packages.
+
+| Entrypoint         | What's in it                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `drag`             | `trackDrag`, `isDragStart`, `suppressNextClick`, `DRAG_DISTANCE`                                                  |
+| `press`            | `trackPress`, `trackLongPress`, `LONG_PRESS_STYLE`                                                                |
+| `swipe`            | `trackSwipe`, `isDismissSwipe`, `settleSwipe`, `resistPast`, `releaseStrength`, `isSwipeIgnored`                  |
+| `scroll`           | the scroll and overflow helpers, `trackScrollEnd`, `trackStickToBottom`, `createAutoScroll`                       |
+| `observe`          | the shared resize and mutation observers, and `createSharedIntersectionObserver`                                  |
+| `image`            | `loadImage`, `createCanvas`, `canvasToBlob`, `cropImage`, `cropImageToCanvas`, `svgToDataUrl`                     |
+| `live-region`      | `createLiveRegion`, from the removed `@zag-js/live-region`                                                        |
+| `form`             | `trackFormControl`, `trackFieldsetDisabled`, the value setters and input events, `serializeForm`                  |
+| `inert`            | `inertOutside`, replacing the removed `@zag-js/aria-hidden`                                                       |
+| `scroll-lock`      | `lockScroll`, from the removed `@zag-js/remove-scroll`'s `preventBodyScroll`                                      |
+| `focus-trap`       | `trapFocus`, `FocusTrap`, from the removed `@zag-js/focus-trap`                                                   |
+| `focus-visible`    | `trackFocusVisible`, `isFocusVisible`, the interaction modality helpers, from the removed `@zag-js/focus-visible` |
+| `dismissable`      | `trackDismissableElement`, `trackDismissableBranch`, the layer helpers, from the removed `@zag-js/dismissable`    |
+| `interact-outside` | `trackInteractOutside`, from the removed `@zag-js/interact-outside`                                               |
+| `auto-resize`      | `autoResizeInput`, `autoresizeTextarea`, from the removed `@zag-js/auto-resize`                                   |
+| `safe-area`        | `trackSafeArea` and its geometry, from the removed `@zag-js/safe-area`                                            |
+| `scroll-snap`      | the snap position helpers, from the removed `@zag-js/scroll-snap`                                                 |
 
 - Add `serializeForm`, which reads a form's values by name, with an array for a repeated name.
 
@@ -88,6 +99,20 @@
 - Fix unlocking clearing the page's own inline `overflow-x` or `overflow-y`.
 
 **Other**
+
+- Share state like the layer stack, focus traps, the scroll lock count and the input modality across copies of
+  dom-query, so a page that installs it twice still agrees.
+
+- Fix a dismissable layer checking the wrong element for an outside interaction inside a shadow root.
+
+- Fix a deactivated focus trap returning focus after it was activated again.
+
+- Fix `autoResizeInput` giving every ghost element the same `id` and inline styles; it now styles them from one
+  stylesheet. Fix both auto-resize helpers updating after cleanup, and `autoresizeTextarea` leaving its `value` hook in
+  place.
+
+- **Breaking:** `trackSafeArea`'s `SafeAreaState` is now `SafeAreaPhase`, with `anchored` and `settled` merged into
+  `inside`.
 
 - Add `inertOutside`, which makes everything outside its targets `inert`, with `aria-hidden` as the fallback. Live
   regions and elements marked `data-inert-ignore` stay usable.

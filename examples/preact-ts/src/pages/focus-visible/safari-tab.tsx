@@ -1,4 +1,4 @@
-import { getInteractionModality, trackFocusVisible, type Modality } from "@zag-js/focus-visible"
+import { getInteractionModality, trackFocusVisible, type Modality } from "@zag-js/dom-query/focus-visible"
 import { useEffect, useState } from "preact/hooks"
 
 export default function Page() {

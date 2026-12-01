@@ -40,6 +40,13 @@ created with functions.
 | `@zag-js/rect-utils`                             | `@zag-js/utils/geometry`                              |
 | `@zag-js/json-tree-utils`                        | `@zag-js/utils/json-tree`                             |
 | `@zag-js/live-region`                            | `@zag-js/dom-query/live-region`                       |
+| `@zag-js/focus-trap`                             | `@zag-js/dom-query/focus-trap`                        |
+| `@zag-js/focus-visible`                          | `@zag-js/dom-query/focus-visible`                     |
+| `@zag-js/dismissable`                            | `@zag-js/dom-query/dismissable`                       |
+| `@zag-js/interact-outside`                       | `@zag-js/dom-query/interact-outside`                  |
+| `@zag-js/auto-resize`                            | `@zag-js/dom-query/auto-resize`                       |
+| `@zag-js/safe-area`                              | `@zag-js/dom-query/safe-area`                         |
+| `@zag-js/scroll-snap`                            | `@zag-js/dom-query/scroll-snap`                       |
 | `ariaHidden` from `@zag-js/aria-hidden`          | `inertOutside` in `@zag-js/dom-query/inert`           |
 | `preventBodyScroll` from `@zag-js/remove-scroll` | `lockScroll` in `@zag-js/dom-query/scroll-lock`       |
 | `@zag-js/stringify-state`                        | Removed                                               |
@@ -62,7 +69,8 @@ exported are removed; use `parseColor` and the color's `toFormat` and
 ## Run the codemod
 
 The codemod applies most of this guide for you: selectors in stylesheets,
-templates, Tailwind classes and tests, and prop and api renames. It lists what
+templates, Tailwind classes and tests, prop and api renames, and imports from
+packages that moved into `@zag-js/utils` or `@zag-js/dom-query`. It lists what
 it can't rewrite with a file and line, including props whose default changed.
 
 ```bash
@@ -265,6 +273,11 @@ per value with `multiple`.
   })
 ```
 
+With `modal: true`, the page behind is now `inert` instead of `aria-hidden`.
+When `initialFocusEl` returns `false`, focus moves to the content instead of
+staying where it was, since the element that had focus is now inert. A non-modal
+dialog still leaves focus where it was.
+
 ## Listbox
 
 `role="listbox"` moves to a new `list` part, which is now the focus target and
@@ -324,6 +337,10 @@ automatically.
 - <Wrapper>
 + <Portal>
 ```
+
+A modal popover makes the page behind it `inert`. With `autoFocus: false` or
+`initialFocusEl` returning `false`, it now focuses its content instead of
+leaving focus where it was. A non-modal popover is unchanged.
 
 ## Radio group and tabs indicator
 
@@ -481,9 +498,9 @@ These compile without changes but behave differently.
 
 ## Adapter authors
 
-- `@zag-js/dismissable`: `trackDismissableElement` requires `onLayerChange`.
-  Apply the emitted layer index, nesting and pointer-blocking state in your
-  render output.
+- `@zag-js/dom-query/dismissable`: `trackDismissableElement` requires
+  `onLayerChange`. Apply the emitted layer index, nesting and pointer-blocking
+  state in your render output.
 - `@zag-js/utils/geometry` (was `@zag-js/rect-utils`): `resizeRect`,
   `AffineTransform`, `compassDirectionMap`, `oppositeDirectionMap` and
   `ScalingOptions` are removed.

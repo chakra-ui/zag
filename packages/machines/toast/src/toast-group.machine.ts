@@ -1,5 +1,5 @@
 import { setup } from "@zag-js/core"
-import { trackDismissableBranch } from "@zag-js/dismissable"
+import { trackDismissableBranch } from "@zag-js/dom-query/dismissable"
 import { addDomEvent, AnimationFrame, contains, getEventTarget, Timeout } from "@zag-js/dom-query"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { uuid } from "@zag-js/utils/functions"

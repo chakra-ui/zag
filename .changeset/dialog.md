@@ -20,3 +20,6 @@
   isn't supported.
 
 - Keep `persistentElements` usable while the page outside is inert.
+
+- **Breaking:** Focus the content when `initialFocusEl` returns `false` on a modal dialog, since the page behind it is
+  now inert.

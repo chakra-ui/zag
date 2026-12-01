@@ -1,4 +1,4 @@
-export type { FocusOutsideEvent, InteractOutsideEvent, PointerDownOutsideEvent } from "@zag-js/dismissable"
+export type { FocusOutsideEvent, InteractOutsideEvent, PointerDownOutsideEvent } from "@zag-js/dom-query/dismissable"
 export { anatomy } from "./select.anatomy"
 export { collection } from "./select.collection"
 export { connect } from "./select.connect"

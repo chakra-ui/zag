@@ -1,5 +1,5 @@
 export type { PopupActivationDirection } from "@zag-js/types"
-export type { FocusOutsideEvent, InteractOutsideEvent, PointerDownOutsideEvent } from "@zag-js/dismissable"
+export type { FocusOutsideEvent, InteractOutsideEvent, PointerDownOutsideEvent } from "@zag-js/dom-query/dismissable"
 export { anatomy } from "./menu.anatomy"
 export { collection } from "./menu.collection"
 export { connect } from "./menu.connect"

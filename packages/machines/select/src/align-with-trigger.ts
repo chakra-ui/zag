@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { contains, getComputedStyle, getDocument, getScale, getWindow, isWebKit } from "@zag-js/dom-query"
+import { addDomEvent, contains, getComputedStyle, getDocument, getScale, getWindow, isWebKit } from "@zag-js/dom-query"
 import { getPlacement, type Placement, type PositioningOptions } from "@zag-js/popper"
 import type { Point } from "@zag-js/types"
 import { noop } from "@zag-js/utils/functions"
@@ -474,15 +474,19 @@ export function trackAlignItemWithTrigger(scope: Scope, options: TrackAlignItemO
     scheduleAlign()
   }
 
+  let removeListeners: VoidFunction[] = []
+
   const attachListeners = () => {
-    if (!listeners) return
-    win.addEventListener("scroll", onScroll, { capture: true, passive: true })
-    win.addEventListener("resize", scheduleAlign)
+    if (!listeners || removeListeners.length) return
+    removeListeners = [
+      addDomEvent(win, "scroll", onScroll, { capture: true, passive: true }),
+      addDomEvent(win, "resize", scheduleAlign),
+    ]
   }
 
   const detachListeners = () => {
-    win.removeEventListener("scroll", onScroll, true)
-    win.removeEventListener("resize", scheduleAlign)
+    removeListeners.forEach((fn) => fn())
+    removeListeners = []
   }
 
   // --- Boot ---

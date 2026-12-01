@@ -1,5 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { DismissableElementHandlers, LayerSnapshot } from "@zag-js/dismissable"
+import type { DismissableElementHandlers, LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { CommonProperties, DirectionProperty, MaybeElement, ModalMode, Point, PropTypes } from "@zag-js/types"
 import type { SwipeDirection as PhysicalSwipeDirection } from "@zag-js/dom-query/swipe"
@@ -142,7 +142,7 @@ export interface DrawerProps extends DirectionProperty, CommonProperties, Dismis
   modal?: ModalMode | undefined
   /**
    * Element to receive focus when the sheet is opened.
-   * Return `false` to skip moving focus, or `null` to use the default.
+   * Return `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default.
    */
   initialFocusEl?: (() => MaybeElement | false) | null | undefined
   /**

@@ -64,6 +64,26 @@
           "default": "./dist/scroll/index.js"
         }
       },
+      "./scroll-lock": {
+        "import": {
+          "types": "./dist/scroll-lock/index.d.mts",
+          "default": "./dist/scroll-lock/index.mjs"
+        },
+        "require": {
+          "types": "./dist/scroll-lock/index.d.ts",
+          "default": "./dist/scroll-lock/index.js"
+        }
+      },
+      "./scroll-snap": {
+        "import": {
+          "types": "./dist/scroll-snap/index.d.mts",
+          "default": "./dist/scroll-snap/index.mjs"
+        },
+        "require": {
+          "types": "./dist/scroll-snap/index.d.ts",
+          "default": "./dist/scroll-snap/index.js"
+        }
+      },
       "./observe": {
         "import": {
           "types": "./dist/observe/index.d.mts",
@@ -74,6 +94,16 @@
           "default": "./dist/observe/index.js"
         }
       },
+      "./interact-outside": {
+        "import": {
+          "types": "./dist/interact-outside/index.d.mts",
+          "default": "./dist/interact-outside/index.mjs"
+        },
+        "require": {
+          "types": "./dist/interact-outside/index.d.ts",
+          "default": "./dist/interact-outside/index.js"
+        }
+      },
       "./live-region": {
         "import": {
           "types": "./dist/live-region/index.d.mts",
@@ -82,6 +112,26 @@
         "require": {
           "types": "./dist/live-region/index.d.ts",
           "default": "./dist/live-region/index.js"
+        }
+      },
+      "./focus-trap": {
+        "import": {
+          "types": "./dist/focus-trap/index.d.mts",
+          "default": "./dist/focus-trap/index.mjs"
+        },
+        "require": {
+          "types": "./dist/focus-trap/index.d.ts",
+          "default": "./dist/focus-trap/index.js"
+        }
+      },
+      "./focus-visible": {
+        "import": {
+          "types": "./dist/focus-visible/index.d.mts",
+          "default": "./dist/focus-visible/index.mjs"
+        },
+        "require": {
+          "types": "./dist/focus-visible/index.d.ts",
+          "default": "./dist/focus-visible/index.js"
         }
       },
       "./form": {
@@ -104,14 +154,34 @@
           "default": "./dist/inert/index.js"
         }
       },
-      "./scroll-lock": {
+      "./safe-area": {
         "import": {
-          "types": "./dist/scroll-lock/index.d.mts",
-          "default": "./dist/scroll-lock/index.mjs"
+          "types": "./dist/safe-area/index.d.mts",
+          "default": "./dist/safe-area/index.mjs"
         },
         "require": {
-          "types": "./dist/scroll-lock/index.d.ts",
-          "default": "./dist/scroll-lock/index.js"
+          "types": "./dist/safe-area/index.d.ts",
+          "default": "./dist/safe-area/index.js"
+        }
+      },
+      "./auto-resize": {
+        "import": {
+          "types": "./dist/auto-resize/index.d.mts",
+          "default": "./dist/auto-resize/index.mjs"
+        },
+        "require": {
+          "types": "./dist/auto-resize/index.d.ts",
+          "default": "./dist/auto-resize/index.js"
+        }
+      },
+      "./dismissable": {
+        "import": {
+          "types": "./dist/dismissable/index.d.mts",
+          "default": "./dist/dismissable/index.mjs"
+        },
+        "require": {
+          "types": "./dist/dismissable/index.d.ts",
+          "default": "./dist/dismissable/index.js"
         }
       },
       "./package.json": "./package.json"

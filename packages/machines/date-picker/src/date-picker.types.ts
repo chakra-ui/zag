@@ -9,7 +9,7 @@ import type {
 } from "@internationalized/date"
 import type { Machine, Service } from "@zag-js/core"
 import type { DateRangePreset, DateValue } from "@zag-js/utils/date"
-import type { LayerSnapshot } from "@zag-js/dismissable"
+import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"

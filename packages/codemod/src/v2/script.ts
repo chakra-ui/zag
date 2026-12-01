@@ -6,6 +6,7 @@ import {
   CHANGED_DEFAULTS,
   changedDefaultMessage,
   EXPORT_RENAMES,
+  PACKAGE_MOVES,
   MEMBER_RULES,
   NESTED_RENAMES,
   NON_MACHINE_PACKAGES,
@@ -43,14 +44,6 @@ for (const rule of MEMBER_RULES) {
   list.push(rule)
   MEMBER_BY_NAME.set(rule.from, list)
 }
-
-const REMOVED_RECT_UTILS = new Set([
-  "resizeRect",
-  "AffineTransform",
-  "compassDirectionMap",
-  "oppositeDirectionMap",
-  "ScalingOptions",
-])
 
 const SKIP_KEYS = new Set(["loc", "start", "end", "extra", "leadingComments", "trailingComments", "innerComments"])
 
@@ -139,6 +132,63 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
   const namespaces = new Map<string, string>()
   const named = new Map<string, { pkg: string; imported: string }>()
 
+  /** Points an import or re-export from a moved package at its new home, splitting it when names went elsewhere */
+  const moveDeclaration = (stmt: Node, pkg: string) => {
+    const moved = PACKAGE_MOVES[pkg]
+    if (!moved) return
+
+    const quote = src(stmt.source)[0]
+    const isImport = stmt.type === "ImportDeclaration"
+    const specs: Node[] = stmt.specifiers ?? []
+    const namedOnly =
+      specs.length > 0 && specs.every((spec) => spec.type === (isImport ? "ImportSpecifier" : "ExportSpecifier"))
+    const targetOf = (name: string) => moved.split?.find((group) => group.names.includes(name))?.to ?? moved.to
+
+    for (const spec of specs) {
+      const name = isImport ? (spec.imported?.name ?? spec.imported?.value) : (spec.local?.name ?? spec.local?.value)
+      if (name && moved.removed?.includes(name)) note(spec, `@zag-js/${pkg}: \`${name}\` is removed in v2.`)
+    }
+
+    if (!namedOnly) {
+      overwrite(stmt.source.start, stmt.source.end, `${quote}${moved.to}${quote}`)
+      if (moved.split) {
+        const elsewhere = moved.split.map((group) => `${group.names.join(", ")} → ${group.to}`).join("; ")
+        note(stmt, `@zag-js/${pkg} moved to ${moved.to}, except ${elsewhere}.`)
+      }
+      return
+    }
+
+    const groups = new Map<string, string[]>()
+    for (const spec of specs) {
+      const name = isImport ? (spec.imported.name ?? spec.imported.value) : (spec.local.name ?? spec.local.value)
+      const alias = isImport ? spec.local.name : (spec.exported.name ?? spec.exported.value)
+      const typeKw = (isImport ? spec.importKind : spec.exportKind) === "type" ? "type " : ""
+      const target = moved.renames?.find((rename) => rename.from === name)?.to ?? name
+      const text = target === alias ? `${typeKw}${target}` : `${typeKw}${target} as ${alias}`
+      const to = targetOf(name)
+      groups.set(to, [...(groups.get(to) ?? []), text])
+    }
+
+    const keyword = isImport
+      ? stmt.importKind === "type"
+        ? "import type"
+        : "import"
+      : stmt.exportKind === "type"
+        ? "export type"
+        : "export"
+    const semi = src(stmt).endsWith(";") ? ";" : ""
+    const lines = [...groups].map(
+      ([to, names]) => `${keyword} { ${names.join(", ")} } from ${quote}${to}${quote}${semi}`,
+    )
+    overwrite(stmt.start, stmt.end, lines.join("\n"))
+  }
+
+  for (const stmt of ast.program.body) {
+    if ((stmt.type !== "ExportNamedDeclaration" && stmt.type !== "ExportAllDeclaration") || !stmt.source) continue
+    const match = /^@zag-js\/([\w-]+)$/.exec(stmt.source.value)
+    if (match) moveDeclaration(stmt, match[1])
+  }
+
   for (const stmt of ast.program.body) {
     if (stmt.type !== "ImportDeclaration") continue
     const match = /^@zag-js\/([\w-]+)$/.exec(stmt.source.value)
@@ -146,14 +196,7 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
     const pkg = match[1]
     imports.add(pkg)
 
-    if (pkg === "rect-utils") {
-      for (const spec of stmt.specifiers) {
-        const imported = spec.imported?.name ?? spec.imported?.value
-        if (imported && REMOVED_RECT_UTILS.has(imported)) {
-          note(spec, `@zag-js/rect-utils: \`${imported}\` is removed in v2.`)
-        }
-      }
-    }
+    moveDeclaration(stmt, pkg)
     if (NON_MACHINE_PACKAGES.has(pkg)) continue
 
     pkgs.add(pkg)
@@ -634,7 +677,7 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
       if (!hasLayerChange) {
         note(
           n,
-          "@zag-js/dismissable: `trackDismissableElement` requires `onLayerChange`. Apply the emitted layer state.",
+          "@zag-js/dom-query/dismissable: `trackDismissableElement` requires `onLayerChange`. Apply the emitted layer state.",
         )
       }
     }

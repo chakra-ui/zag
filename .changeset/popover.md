@@ -12,3 +12,6 @@
   isn't supported.
 
 - Keep `persistentElements` usable while the page outside is inert.
+
+- **Breaking:** Focus the content when a modal popover opens with `autoFocus: false` or `initialFocusEl` returning
+  `false`, since the page behind it is now inert. A non-modal popover still leaves focus where it was.

@@ -1,32 +1,28 @@
 import { getComputedStyle } from "../computed-style"
 import { addDomEvent, getEventTarget } from "../event"
 import { contains, isHTMLElement, isRootElement } from "../node"
+import { canScrollAxis } from "../scroll/overflow"
 import { setStyle } from "../set"
 import { hasSelectionWithin } from "../text-selection"
 
 type Axis = "x" | "y"
 
-interface Gesture {
-  id: number
-  x: number
-  y: number
-  axis?: Axis | undefined
-  selecting: boolean
-}
+// `selecting`: dragging a text selection or its handles, which is never cancelled
+type TouchPhase = "idle" | "tracking" | "selecting"
+
+type TouchInput = { type: "START"; event: TouchEvent } | { type: "MOVE"; event: TouchEvent }
 
 function isRangeInput(el: HTMLElement) {
   return el.localName === "input" && (el as HTMLInputElement).type === "range"
 }
 
 function isScrollContainer(el: HTMLElement) {
-  const { overflowX, overflowY } = getComputedStyle(el)
-  return /auto|scroll|overlay/.test(overflowX + overflowY)
+  return canScrollAxis(el, "x") || canScrollAxis(el, "y")
 }
 
 // positive delta = finger moves down/right
 function canScrollToward(el: HTMLElement, axis: Axis, delta: number): boolean {
-  const style = getComputedStyle(el)
-  if (!/auto|scroll|overlay/.test(axis === "x" ? style.overflowX : style.overflowY)) return false
+  if (!canScrollAxis(el, axis)) return false
 
   if (axis === "y") {
     const max = el.scrollHeight - el.clientHeight
@@ -37,7 +33,7 @@ function canScrollToward(el: HTMLElement, axis: Axis, delta: number): boolean {
   const max = el.scrollWidth - el.clientWidth
   if (max < 1) return false
   // RTL scrollLeft runs from 0 down to -max
-  const rtl = style.direction === "rtl"
+  const rtl = getComputedStyle(el).direction === "rtl"
   const left = rtl ? el.scrollLeft + max : el.scrollLeft
   return delta > 0 ? left > 0 : Math.ceil(left) < max
 }
@@ -62,59 +58,94 @@ function isSelectingText(doc: Document, target: EventTarget | null): boolean {
 
 // iOS touch-scrolls past `overflow: hidden`: cancel moves nothing under the finger can absorb
 export function preventTouchScroll(doc: Document): VoidFunction {
-  let gesture: Gesture | undefined
-  let restoreContain: VoidFunction[] = []
+  /* -----------------------------------------------------------------------------
+   * State
+   * -----------------------------------------------------------------------------*/
 
-  const releaseContain = () => {
-    restoreContain.forEach((fn) => fn())
-    restoreContain = []
+  const state = {
+    phase: "idle" as TouchPhase,
+    id: -1,
+    x: 0,
+    y: 0,
+    axis: undefined as Axis | undefined,
+    restoreContain: [] as VoidFunction[],
   }
 
-  const onTouchStart = (event: TouchEvent) => {
-    const touch = event.touches[0]
-    if (event.touches.length !== 1 || !touch) {
-      gesture = undefined
-      return
-    }
+  /* -----------------------------------------------------------------------------
+   * Transitions: every input goes through here
+   * -----------------------------------------------------------------------------*/
 
-    gesture = {
-      id: touch.identifier,
-      x: touch.clientX,
-      y: touch.clientY,
-      selecting: isSelectingText(doc, getEventTarget(event)),
+  function send(input: TouchInput) {
+    switch (input.type) {
+      case "START": {
+        const { event } = input
+        const touch = event.touches[0]
+        // a second finger ends tracking but keeps the containment of the scroll in progress
+        if (event.touches.length !== 1 || !touch) {
+          state.phase = "idle"
+          return
+        }
+        begin(touch, event)
+        return
+      }
+
+      case "MOVE": {
+        const { event } = input
+        if (state.phase !== "tracking" || event.touches.length > 1 || !event.cancelable) return
+        const touch = event.touches[0]
+        if (!touch || touch.identifier !== state.id) return
+        return move(touch, event)
+      }
     }
+  }
+
+  /* -----------------------------------------------------------------------------
+   * Steps
+   * -----------------------------------------------------------------------------*/
+
+  function begin(touch: Touch, event: TouchEvent) {
+    state.phase = isSelectingText(doc, getEventTarget(event)) ? "selecting" : "tracking"
+    state.id = touch.identifier
+    state.x = touch.clientX
+    state.y = touch.clientY
+    state.axis = undefined
 
     // native scrolls can't be cancelled; kept until the next touch so momentum stays contained
     releaseContain()
     for (const node of event.composedPath()) {
       if (!isHTMLElement(node) || isRootElement(node) || !isScrollContainer(node)) continue
-      restoreContain.push(setStyle(node, { overscrollBehavior: "contain" }))
+      state.restoreContain.push(setStyle(node, { overscrollBehavior: "contain" }))
     }
   }
 
-  const onTouchMove = (event: TouchEvent) => {
-    if (event.touches.length > 1 || !event.cancelable) return
-    const touch = event.touches[0]
-    if (!touch || !gesture || touch.identifier !== gesture.id || gesture.selecting) return
-
-    const dx = touch.clientX - gesture.x
-    const dy = touch.clientY - gesture.y
+  function move(touch: Touch, event: TouchEvent) {
+    const dx = touch.clientX - state.x
+    const dy = touch.clientY - state.y
     // subpixel jitter on a tap; cancelling it drops the click
     if (Math.hypot(dx, dy) <= 0.01) return
 
-    gesture.x = touch.clientX
-    gesture.y = touch.clientY
+    state.x = touch.clientX
+    state.y = touch.clientY
     // iOS scrolls one axis per gesture, chosen by the first move
-    gesture.axis ??= Math.abs(dx) > Math.abs(dy) ? "x" : "y"
+    state.axis ??= Math.abs(dx) > Math.abs(dy) ? "x" : "y"
 
-    const delta = gesture.axis === "x" ? dx : dy
-    if (delta === 0 || canGestureScroll(event.composedPath(), gesture.axis, delta)) return
+    const delta = state.axis === "x" ? dx : dy
+    if (delta === 0 || canGestureScroll(event.composedPath(), state.axis, delta)) return
     event.preventDefault()
   }
 
+  function releaseContain() {
+    state.restoreContain.forEach((fn) => fn())
+    state.restoreContain = []
+  }
+
+  /* -----------------------------------------------------------------------------
+   * Listeners: they only turn DOM events into inputs
+   * -----------------------------------------------------------------------------*/
+
   const cleanups = [
-    addDomEvent(doc, "touchstart", onTouchStart, { passive: true, capture: true }),
-    addDomEvent(doc, "touchmove", onTouchMove, { passive: false, capture: true }),
+    addDomEvent(doc, "touchstart", (event) => send({ type: "START", event }), { passive: true, capture: true }),
+    addDomEvent(doc, "touchmove", (event) => send({ type: "MOVE", event }), { passive: false, capture: true }),
   ]
 
   return () => {

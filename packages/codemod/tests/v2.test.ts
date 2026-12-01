@@ -601,3 +601,72 @@ useMachine(tagsInput.machine, {
     `)
   })
 })
+
+describe("package moves", () => {
+  test("points moved packages at their dom-query entrypoint", () => {
+    expect(out(`import { trapFocus } from "@zag-js/focus-trap"`)).toBe(
+      `import { trapFocus } from "@zag-js/dom-query/focus-trap"`,
+    )
+    expect(out(`import { trackDismissableElement } from '@zag-js/dismissable'`)).toBe(
+      `import { trackDismissableElement } from '@zag-js/dom-query/dismissable'`,
+    )
+  })
+
+  test("renames exports that moved under a new name, keeping local names", () => {
+    expect(out(`import { ariaHidden } from "@zag-js/aria-hidden"`)).toBe(
+      `import { inertOutside as ariaHidden } from "@zag-js/dom-query/inert"`,
+    )
+    expect(out(`import { preventBodyScroll as lock } from "@zag-js/remove-scroll"`)).toBe(
+      `import { lockScroll as lock } from "@zag-js/dom-query/scroll-lock"`,
+    )
+  })
+
+  test("rewrites re-exports", () => {
+    expect(out(`export { ariaHidden } from "@zag-js/aria-hidden"`)).toBe(
+      `export { inertOutside as ariaHidden } from "@zag-js/dom-query/inert"`,
+    )
+    expect(out(`export * from "@zag-js/safe-area"`)).toBe(`export * from "@zag-js/dom-query/safe-area"`)
+  })
+
+  test("leaves packages that didn't move alone", () => {
+    expect(out(`import { createHotkeyStore } from "@zag-js/hotkeys"`)).toBe(
+      `import { createHotkeyStore } from "@zag-js/hotkeys"`,
+    )
+  })
+
+  test("moves utility packages into @zag-js/utils", () => {
+    expect(out(`import { parseColor } from "@zag-js/color-utils";`)).toBe(
+      `import { parseColor } from "@zag-js/utils/color";`,
+    )
+    expect(out(`import type { JsonNode } from "@zag-js/json-tree-utils"`)).toBe(
+      `import type { JsonNode } from "@zag-js/utils/json-tree"`,
+    )
+  })
+
+  test("splits an import whose names moved to different places", () => {
+    expect(out(`import { createFilter, formatNumber, type FilterOptions } from "@zag-js/i18n-utils"`)).toBe(
+      [
+        `import { createFilter, type FilterOptions } from "@zag-js/utils/search"`,
+        `import { formatNumber } from "@zag-js/utils/i18n"`,
+      ].join("\n"),
+    )
+    expect(out(`import { getElementRect, createRect } from "@zag-js/rect-utils";`)).toBe(
+      [
+        `import { getElementRect } from "@zag-js/dom-query";`,
+        `import { createRect } from "@zag-js/utils/geometry";`,
+      ].join("\n"),
+    )
+  })
+
+  test("notes names with no v2 equivalent", () => {
+    expect(messages(`import { resizeRect } from "@zag-js/rect-utils"`)).toContain(
+      "@zag-js/rect-utils: `resizeRect` is removed in v2.",
+    )
+  })
+
+  test("notes split names a namespace import can't follow", () => {
+    const result = run(`import * as rect from "@zag-js/rect-utils"`)
+    expect(result.code).toBe(`import * as rect from "@zag-js/utils/geometry"`)
+    expect(result.notes.map((n) => n.message).join()).toContain("getElementRect")
+  })
+})

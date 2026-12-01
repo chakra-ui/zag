@@ -34,9 +34,9 @@ export function addGlobalEvent<E extends Event = Event>(
     const set = new Set<Handler>()
     handlers = set
     byKey.set(key, set)
-    // snapshot: handlers may remove themselves mid-dispatch
+    // a handler removed earlier in the same dispatch doesn't run, like native listeners
     const dispatch = (event: Event) => {
-      for (const fn of Array.from(set)) fn(event)
+      for (const fn of Array.from(set)) if (set.has(fn)) fn(event)
     }
     target.addEventListener(type, dispatch, { capture: !!options.capture, passive: !!options.passive })
     nativeListeners.set(set, dispatch)

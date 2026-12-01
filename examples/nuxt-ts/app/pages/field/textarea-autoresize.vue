@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { autoresizeTextarea } from "@zag-js/auto-resize"
+import { autoresizeTextarea } from "@zag-js/dom-query/auto-resize"
 import * as field from "@zag-js/field"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/field.css"

@@ -1,6 +1,6 @@
 "use client"
 
-import { autoResizeInput } from "@zag-js/auto-resize"
+import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
 import { useEffect, useRef } from "react"
 import "@styles/autoresize.css"
 

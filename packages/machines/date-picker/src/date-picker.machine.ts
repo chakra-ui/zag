@@ -26,7 +26,7 @@ import {
   parseDateString,
   type AdjustDateReturn,
 } from "@zag-js/utils/date"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
+import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { AnimationFrame, disableTextSelection, isFocusOutside, restoreTextSelection } from "@zag-js/dom-query"
 import { setElementValue } from "@zag-js/dom-query/form"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"

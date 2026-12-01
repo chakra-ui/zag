@@ -1,9 +1,9 @@
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import { trackDismissableBranch } from "@zag-js/dismissable"
-import { AnimationFrame, contains, isFocusOutside, isHTMLElement } from "@zag-js/dom-query"
+import { trackDismissableBranch } from "@zag-js/dom-query/dismissable"
+import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
+import { addDomEvent, AnimationFrame, contains, isFocusOutside, isHTMLElement } from "@zag-js/dom-query"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
-import { trapFocus } from "@zag-js/focus-trap"
-import { trackInteractOutside } from "@zag-js/interact-outside"
+import { trapFocus } from "@zag-js/dom-query/focus-trap"
 import { getPlacement } from "@zag-js/popper"
 import { nextIndex, prevIndex } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
@@ -495,10 +495,7 @@ export const machine = createMachine<TourSchema>({
           }
         }
 
-        doc.addEventListener("keydown", onKeyDown, true)
-        return () => {
-          doc.removeEventListener("keydown", onKeyDown, true)
-        }
+        return addDomEvent(doc, "keydown", onKeyDown, true)
       },
 
       trackInteractOutside({ context, computed, scope, send, prop }) {

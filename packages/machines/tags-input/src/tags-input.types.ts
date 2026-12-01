@@ -1,6 +1,6 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { InteractOutsideHandlers } from "@zag-js/interact-outside"
+import type { InteractOutsideHandlers } from "@zag-js/dom-query/interact-outside"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 

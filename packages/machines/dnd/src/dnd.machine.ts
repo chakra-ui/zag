@@ -1,6 +1,6 @@
 import { inertOutside } from "@zag-js/dom-query/inert"
 import { createMachine, type Params } from "@zag-js/core"
-import { AnimationFrame, contains, disableTextSelection, getElementRect } from "@zag-js/dom-query"
+import { addDomEvent, AnimationFrame, contains, disableTextSelection, getElementRect } from "@zag-js/dom-query"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { createRect, distance as pointDistance, type Rect } from "@zag-js/utils/geometry"
@@ -300,8 +300,7 @@ export const machine = createMachine<DndSchema>({
             send({ type: "DRAG.CANCEL" })
           }
         }
-        doc.addEventListener("keydown", onKeyDown, true)
-        return () => doc.removeEventListener("keydown", onKeyDown, true)
+        return addDomEvent(doc, "keydown", onKeyDown, true)
       },
 
       trackDrag({ scope, send, refs }) {

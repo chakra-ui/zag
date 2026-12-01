@@ -1,9 +1,10 @@
 import { inertOutside } from "@zag-js/dom-query/inert"
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
+import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import {
   AnimationFrame,
   addDomEvent,
+  addGlobalEvent,
   getComputedStyle,
   getInitialFocus,
   isFocusOutside,
@@ -21,7 +22,7 @@ import {
   settleSwipe,
   trackSwipe,
 } from "@zag-js/dom-query/swipe"
-import { trapFocus } from "@zag-js/focus-trap"
+import { trapFocus } from "@zag-js/dom-query/focus-trap"
 import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import { isEqual } from "@zag-js/utils/object"
 import * as dom from "./drawer.dom"
@@ -799,11 +800,10 @@ export const machine = createMachine<DrawerSchema>({
           const destroy = trapFocus(contentEl, {
             preventScroll: true,
             returnFocusOnDeactivate: !!prop("restoreFocus"),
-            initialFocus: () =>
-              getInitialFocus({
-                root: dom.getContentEl(scope),
-                getInitialEl: prop("initialFocusEl"),
-              }),
+            initialFocus: () => {
+              const el = getInitialFocus({ root: dom.getContentEl(scope), getInitialEl: prop("initialFocusEl") })
+              return el === false && prop("modal") === true ? dom.getContentEl(scope) : el
+            },
             setReturnFocus: (el) =>
               dom.getReturnFocusEl(scope, {
                 finalFocusEl: prop("finalFocusEl"),
@@ -879,7 +879,7 @@ export const machine = createMachine<DrawerSchema>({
 
             const cleanups = [
               resizeObserverBorderBox.observe(contentEl, updateSize),
-              addDomEvent(scope.getWin(), "resize", updateSize),
+              addGlobalEvent(scope.getWin(), "resize", updateSize),
             ]
             return () => cleanups.forEach((cleanup) => cleanup?.())
           },
@@ -920,7 +920,7 @@ export const machine = createMachine<DrawerSchema>({
             const cleanups = [
               drawerRegistry.subscribe(sync),
               resizeObserverBorderBox.observe(contentEl, () => drawerRegistry.notify()),
-              addDomEvent(scope.getWin(), "resize", () => drawerRegistry.notify()),
+              addGlobalEvent(scope.getWin(), "resize", () => drawerRegistry.notify()),
             ]
 
             return () => {

@@ -1,7 +1,7 @@
 import { ModuleResolutionKind, Node, Project, SyntaxKind, type StringLiteral } from "ts-morph"
 import * as fg from "fast-glob"
 import { basename, dirname, join } from "path"
-import { writeFileSync, readFileSync } from "fs"
+import { readdirSync, readFileSync, writeFileSync } from "fs"
 
 const docsMap = {
   "data-state": "The state of the {{widget}}",
@@ -100,9 +100,10 @@ const widgetLayerTypes: Record<string, string> = {
 
 function hasDismissableDependency(widget: string): boolean {
   try {
-    const packagePath = join(process.cwd(), "packages", "machines", widget, "package.json")
-    const packageJson = JSON.parse(readFileSync(packagePath, "utf-8"))
-    return "@zag-js/dismissable" in (packageJson.dependencies || {})
+    const srcDir = join(process.cwd(), "packages", "machines", widget, "src")
+    return readdirSync(srcDir).some((file) =>
+      readFileSync(join(srcDir, file), "utf-8").includes('"@zag-js/dom-query/dismissable"'),
+    )
   } catch {
     return false
   }

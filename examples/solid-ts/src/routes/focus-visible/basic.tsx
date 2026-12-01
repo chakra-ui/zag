@@ -1,4 +1,4 @@
-import { trackFocusVisible } from "@zag-js/focus-visible"
+import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { createSignal, onSettled } from "solid-js"
 
 function useFocusVisible() {

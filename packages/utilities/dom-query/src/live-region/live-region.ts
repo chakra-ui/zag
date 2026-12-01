@@ -1,3 +1,5 @@
+import { globalStore } from "../global-store"
+
 export interface LiveRegionOptions {
   level: "polite" | "assertive"
   document?: Document | undefined
@@ -49,11 +51,12 @@ const HIDDEN_STYLES: Partial<CSSStyleDeclaration> = {
   wordWrap: "normal",
 }
 
-// when each region (shared across instances) can first be announced into
-const readyAt = new WeakMap<Element, number>()
-
-// instances sharing each region, so one destroying it doesn't remove it from the others
-const users = new WeakMap<Element, number>()
+const { readyAt, users } = globalStore("live-region@1", () => ({
+  // when each shared region can first be announced into
+  readyAt: new WeakMap<Element, number>(),
+  // instances sharing each region, so one destroying it doesn't remove it from the others
+  users: new WeakMap<Element, number>(),
+}))
 
 export function createLiveRegion(opts: Partial<LiveRegionOptions> = {}) {
   const {

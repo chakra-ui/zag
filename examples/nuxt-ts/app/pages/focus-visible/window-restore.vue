@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isFocusRestoredByWindow, trackFocusVisible } from "@zag-js/focus-visible"
+import { isFocusRestoredByWindow, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { onMounted, onUnmounted, ref } from "vue"
 import "@styles/focus-visible.css"
 

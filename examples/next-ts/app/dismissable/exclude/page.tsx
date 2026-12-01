@@ -1,6 +1,6 @@
 "use client"
 
-import { trackDismissableElement } from "@zag-js/dismissable"
+import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
 import { useEffect, useRef, useState } from "react"
 import "@styles/dismissable.css"
 

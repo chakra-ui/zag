@@ -1,13 +1,18 @@
 import { createMachine } from "@zag-js/core"
-import { addDomEvent, AnimationFrame, raf, Timeout } from "@zag-js/dom-query"
+import { addDomEvent, addGlobalEvent, AnimationFrame, raf, Timeout } from "@zag-js/dom-query"
 import {
   createSharedIntersectionObserver,
   createSharedMutationObserver,
   resizeObserverBorderBox,
 } from "@zag-js/dom-query/observe"
 import { trackScrollEnd } from "@zag-js/dom-query/scroll"
+import {
+  findSnapPoint,
+  getClosestSnapIndex,
+  getReleaseSnapIndex,
+  getScrollSnapPositions,
+} from "@zag-js/dom-query/scroll-snap"
 import { trackDrag } from "@zag-js/dom-query/drag"
-import { findSnapPoint, getClosestSnapIndex, getReleaseSnapIndex, getScrollSnapPositions } from "@zag-js/scroll-snap"
 import { add, nextIndex, prevIndex, remove, uniq } from "@zag-js/utils/array"
 import { callAll } from "@zag-js/utils/functions"
 import { isObject, ensureProps } from "@zag-js/utils/guard"
@@ -359,7 +364,7 @@ export const machine = createMachine<CarouselSchema>({
           if (doc.visibilityState === "visible") return
           send({ type: "AUTOPLAY.PAUSE", src: "doc.hidden" })
         }
-        return addDomEvent(doc, "visibilitychange", onVisibilityChange)
+        return addGlobalEvent(doc, "visibilitychange", onVisibilityChange)
       },
 
       trackDrag({ scope, send, computed, event: press }) {

@@ -200,6 +200,48 @@ export const EXPORT_RENAMES: Record<string, PropRule[]> = {
   ],
 }
 
+export interface PackageMove {
+  to: string
+  renames?: PropRule[]
+  /** Exports that moved somewhere else than `to` */
+  split?: Array<{ to: string; names: string[] }>
+  /** Exports with no v2 equivalent */
+  removed?: string[]
+}
+
+/** Utility packages folded into `@zag-js/utils` and `@zag-js/dom-query` entrypoints. */
+export const PACKAGE_MOVES: Record<string, PackageMove> = {
+  "aria-hidden": { to: "@zag-js/dom-query/inert", renames: [{ from: "ariaHidden", to: "inertOutside" }] },
+  "auto-resize": { to: "@zag-js/dom-query/auto-resize" },
+  "color-utils": { to: "@zag-js/utils/color" },
+  "date-utils": { to: "@zag-js/utils/date" },
+  dismissable: { to: "@zag-js/dom-query/dismissable" },
+  "file-utils": { to: "@zag-js/utils/file" },
+  "focus-trap": { to: "@zag-js/dom-query/focus-trap" },
+  "focus-visible": { to: "@zag-js/dom-query/focus-visible" },
+  "highlight-word": { to: "@zag-js/utils/search", removed: ["HighlightSpan"] },
+  "i18n-utils": {
+    to: "@zag-js/utils/i18n",
+    split: [{ to: "@zag-js/utils/search", names: ["createFilter", "FilterOptions", "FilterReturn"] }],
+  },
+  "interact-outside": { to: "@zag-js/dom-query/interact-outside" },
+  "json-tree-utils": { to: "@zag-js/utils/json-tree" },
+  "live-region": { to: "@zag-js/dom-query/live-region" },
+  "rect-utils": {
+    to: "@zag-js/utils/geometry",
+    split: [
+      {
+        to: "@zag-js/dom-query",
+        names: ["getElementRect", "getViewportRect", "getWindowRect", "ElementRectOptions", "WindowRectOptions"],
+      },
+    ],
+    removed: ["AffineTransform", "ScalingOptions", "debugPolygon", "fromRange", "resizeRect"],
+  },
+  "remove-scroll": { to: "@zag-js/dom-query/scroll-lock", renames: [{ from: "preventBodyScroll", to: "lockScroll" }] },
+  "safe-area": { to: "@zag-js/dom-query/safe-area", renames: [{ from: "SafeAreaState", to: "SafeAreaPhase" }] },
+  "scroll-snap": { to: "@zag-js/dom-query/scroll-snap" },
+}
+
 /** Keys renamed inside the `ids` and `translations` props. */
 export const NESTED_RENAMES: Record<string, { ids?: PropRule[]; translations?: PropRule[] }> = {
   carousel: {

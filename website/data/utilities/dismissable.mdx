@@ -1,13 +1,13 @@
 ---
 title: Dismissable
 description: Close layers on Escape, outside clicks and outside focus.
-package: "@zag-js/dismissable"
+package: "@zag-js/dom-query"
 ---
 
 Closes a layer like a popover, menu or dialog on Escape, outside click or focus
 leaving, and only the topmost layer reacts
 
-<Resources pkg="@zag-js/dismissable" />
+<Resources pkg="@zag-js/dom-query" />
 
 **Features**
 
@@ -19,7 +19,7 @@ leaving, and only the topmost layer reacts
 ## Installation
 
 ```bash
-npm install @zag-js/dismissable
+npm install @zag-js/dom-query
 ```
 
 ## Usage
@@ -28,7 +28,7 @@ Pass the layer's element, or a function that returns it, and a dismiss handler.
 The return value removes the layer and its listeners.
 
 ```ts
-import { trackDismissableElement } from "@zag-js/dismissable"
+import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
 
 const content = document.getElementById("popover-content")
 const trigger = document.getElementById("popover-trigger")
@@ -136,7 +136,7 @@ Some UI lives outside every layer but shouldn't dismiss them, like a toast
 region. Register it as a branch. Interacting with a branch dismisses no layer.
 
 ```ts
-import { trackDismissableBranch } from "@zag-js/dismissable"
+import { trackDismissableBranch } from "@zag-js/dom-query/dismissable"
 
 const cleanup = trackDismissableBranch(() => document.getElementById("toaster"))
 ```
@@ -167,7 +167,7 @@ Store it, then spread the attribute and style helpers on your element.
 import {
   getDismissableLayerAttrs,
   getDismissableLayerStyle,
-} from "@zag-js/dismissable"
+} from "@zag-js/dom-query/dismissable"
 
 const attrs = getDismissableLayerAttrs(layer)
 // { "data-nested": "menu", "data-has-nested": undefined }

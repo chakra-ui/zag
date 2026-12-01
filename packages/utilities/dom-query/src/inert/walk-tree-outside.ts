@@ -1,11 +1,21 @@
 import { findControlledElements } from "../controller"
+import { globalStore } from "../global-store"
 import { isElement, isHTMLElement, isShadowRoot } from "../node"
 import { createSharedMutationObserver } from "../observe"
 
-let counterMap = new WeakMap<Element, number>()
-let uncontrolledNodes = new WeakMap<Element, boolean>()
-let markerMap: Record<string, WeakMap<Element, number>> = {}
-let lockCount = 0
+interface Lock {
+  pause: VoidFunction
+  resume: VoidFunction
+}
+
+const shared = globalStore("inert@1", () => ({
+  counterMap: new WeakMap<Element, number>(),
+  uncontrolledNodes: new WeakMap<Element, boolean>(),
+  markerMap: {} as Record<string, WeakMap<Element, number>>,
+  lockCount: 0,
+  // one stack per document, so a modal in an iframe doesn't pause this one
+  lockStacks: new WeakMap<Document, Lock[]>(),
+}))
 
 const expandedObserver = /* @__PURE__ */ createSharedMutationObserver({
   attributeFilter: ["aria-expanded"],
@@ -17,8 +27,7 @@ const getHost = (node: Element): Element | null => {
   return isShadowRoot(root) ? root.host : null
 }
 
-// A target in a shadow root is represented in the parent by its outermost host there.
-// Also returns the targets that passed, so rejected ones don't trigger shadow walks.
+// A shadow-root target maps to its outermost host in the parent; `valid` keeps rejected ones out of shadow walks
 const correctTargets = (parent: HTMLElement | ShadowRoot, originals: Element[]) => {
   const targets: Element[] = []
   const valid: Element[] = []
@@ -35,8 +44,7 @@ const correctTargets = (parent: HTMLElement | ShadowRoot, originals: Element[]) 
   return { targets, valid }
 }
 
-// Each shadow root between a target and the parent, with the target or the host it sits in at that level.
-// A target inside another target is skipped, since the outer target's content is left untouched.
+// Shadow roots between each target and the parent; a target inside another is skipped since its content stays untouched
 const getShadowScopes = (parent: HTMLElement | ShadowRoot, targets: Element[]) => {
   const parentRoot = isShadowRoot(parent) ? parent : parent.getRootNode()
   const scopes = new Map<ShadowRoot, Element[]>()
@@ -81,8 +89,8 @@ const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOpt
   // Without a target, the walk would hide every child of the parent node
   if (!targets.length) return () => {}
 
-  markerMap[markerName] ||= new WeakMap()
-  const markerCounter = markerMap[markerName]
+  shared.markerMap[markerName] ||= new WeakMap()
+  const markerCounter = shared.markerMap[markerName]
 
   const hiddenNodes: Element[] = []
   const elementsToKeep = new Set<Node>()
@@ -103,7 +111,6 @@ const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOpt
 
   targets.forEach((target) => {
     keep(target)
-    // Also keep any elements that are controlled by elements within the target
     if (followControlledElements && isHTMLElement(target)) {
       findControlledElements(target, (controlledElement) => {
         keep(controlledElement)
@@ -126,15 +133,15 @@ const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOpt
           if (isIgnoredNode(node)) return
           const alreadyHidden =
             attribute === "aria-hidden" ? node.getAttribute(attribute) === "true" : node.hasAttribute(attribute)
-          const counterValue = (counterMap.get(node) || 0) + 1
+          const counterValue = (shared.counterMap.get(node) || 0) + 1
           const markerValue = (markerCounter.get(node) || 0) + 1
 
-          counterMap.set(node, counterValue)
+          shared.counterMap.set(node, counterValue)
           markerCounter.set(node, markerValue)
           hiddenNodes.push(node)
 
           if (counterValue === 1 && alreadyHidden) {
-            uncontrolledNodes.set(node, true)
+            shared.uncontrolledNodes.set(node, true)
           }
 
           if (markerValue === 1) {
@@ -154,21 +161,21 @@ const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOpt
   deep(parentNode)
   elementsToKeep.clear()
 
-  lockCount++
+  shared.lockCount++
 
   return () => {
     hiddenNodes.forEach((node) => {
-      const counterValue = counterMap.get(node)! - 1
+      const counterValue = shared.counterMap.get(node)! - 1
       const markerValue = markerCounter.get(node)! - 1
 
-      counterMap.set(node, counterValue)
+      shared.counterMap.set(node, counterValue)
       markerCounter.set(node, markerValue)
 
       if (!counterValue) {
-        if (!uncontrolledNodes.has(node)) {
+        if (!shared.uncontrolledNodes.has(node)) {
           node.removeAttribute(attribute)
         }
-        uncontrolledNodes.delete(node)
+        shared.uncontrolledNodes.delete(node)
       }
 
       if (!markerValue) {
@@ -176,56 +183,38 @@ const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOpt
       }
     })
 
-    lockCount--
+    shared.lockCount--
 
-    if (!lockCount) {
-      counterMap = new WeakMap()
-      uncontrolledNodes = new WeakMap()
-      markerMap = {}
+    if (!shared.lockCount) {
+      shared.counterMap = new WeakMap()
+      shared.uncontrolledNodes = new WeakMap()
+      shared.markerMap = {}
     }
   }
 }
 
-interface Lock {
-  pause: VoidFunction
-  resume: VoidFunction
+function getLocks(doc: Document) {
+  let locks = shared.lockStacks.get(doc)
+  if (!locks) shared.lockStacks.set(doc, (locks = []))
+  return locks
 }
 
-// Only the topmost lock is applied, like nested modal dialogs in the browser.
-// An earlier lock would otherwise keep hiding the portal of a lock opened after it.
-function createLockStack() {
-  const locks: Lock[] = []
-  return {
-    add(lock: Lock) {
-      locks[locks.length - 1]?.pause()
-      locks.push(lock)
-      lock.resume()
-    },
-    remove(lock: Lock) {
-      const index = locks.indexOf(lock)
-      if (index === -1) return
-      const isTop = index === locks.length - 1
-      locks.splice(index, 1)
-      // A lock below the top is already paused
-      if (!isTop) return
-      lock.pause()
-      locks[locks.length - 1]?.resume()
-    },
-  }
+// Only the topmost lock applies, like nested modal dialogs: an earlier one would hide a later one's portal
+function addLock(locks: Lock[], lock: Lock) {
+  locks[locks.length - 1]?.pause()
+  locks.push(lock)
+  lock.resume()
 }
 
-type LockStack = ReturnType<typeof createLockStack>
-
-// One stack per document, so a modal in another document (e.g. an iframe) doesn't pause this one
-const lockStacks = new WeakMap<Document, LockStack>()
-
-const getLockStack = (doc: Document) => {
-  let stack = lockStacks.get(doc)
-  if (!stack) {
-    stack = createLockStack()
-    lockStacks.set(doc, stack)
-  }
-  return stack
+function removeLock(locks: Lock[], lock: Lock) {
+  const index = locks.indexOf(lock)
+  if (index === -1) return
+  const isTop = index === locks.length - 1
+  locks.splice(index, 1)
+  // a lock below the top is already paused
+  if (!isTop) return
+  lock.pause()
+  locks[locks.length - 1]?.resume()
 }
 
 export const walkTreeOutside = (originalTarget: Element | Element[], props: WalkTreeOutsideOptions): VoidFunction => {
@@ -280,7 +269,7 @@ export const walkTreeOutside = (originalTarget: Element | Element[], props: Walk
     },
   }
 
-  const lockStack = getLockStack(parentNode.ownerDocument!)
-  lockStack.add(lock)
-  return () => lockStack.remove(lock)
+  const locks = getLocks(parentNode.ownerDocument!)
+  addLock(locks, lock)
+  return () => removeLock(locks, lock)
 }

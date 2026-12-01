@@ -1,13 +1,13 @@
 ---
 title: Focus Trap
 description: Using the Focus Trap utility in your project.
-package: "@zag-js/focus-trap"
+package: "@zag-js/dom-query"
 ---
 
 The focus trap utility is used to trap focus within a DOM element, preventing
 users from tabbing outside of a specific region
 
-<Resources pkg="@zag-js/focus-trap" />
+<Resources pkg="@zag-js/dom-query" />
 
 **Features**
 
@@ -19,13 +19,13 @@ users from tabbing outside of a specific region
 ## Installation
 
 ```bash
-npm install @zag-js/focus-trap
+npm install @zag-js/dom-query
 ```
 
 ## Usage
 
 ```js
-import { trapFocus } from "@zag-js/focus-trap"
+import { trapFocus } from "@zag-js/dom-query/focus-trap"
 
 // Trap focus within an element
 const restore = trapFocus(element, {

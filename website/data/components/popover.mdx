@@ -49,7 +49,8 @@ this, set `initialFocusEl`.
 
 </Example>
 
-To disable automatic focus on open, set `autoFocus` to `false`.
+To keep focus where it was on open, set `autoFocus` to `false`. A modal popover
+focuses its content instead, since the page behind it is inert.
 
 ```tsx
 const service = useMachine(popover.machine, {

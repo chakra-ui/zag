@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { trackDismissableElement } from "@zag-js/dismissable"
+  import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
   import type { Snippet } from "svelte"
 
   interface Props {

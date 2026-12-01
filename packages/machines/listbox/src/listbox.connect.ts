@@ -21,7 +21,7 @@ import {
   isEditableElement,
   isOpeningInNewTab,
 } from "@zag-js/dom-query"
-import { getInteractionModality } from "@zag-js/focus-visible"
+import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { ensure } from "@zag-js/utils/guard"
 import { parts } from "./listbox.anatomy"

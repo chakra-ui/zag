@@ -1,6 +1,6 @@
 import { inertOutside } from "@zag-js/dom-query/inert"
 import { createMachine, type Params } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
+import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import {
   AnimationFrame,
   contains,
@@ -11,7 +11,7 @@ import {
   raf,
 } from "@zag-js/dom-query"
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
-import { trapFocus } from "@zag-js/focus-trap"
+import { trapFocus } from "@zag-js/dom-query/focus-trap"
 import { getPlacement } from "@zag-js/popper"
 import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import * as dom from "./popover.dom"
@@ -327,12 +327,15 @@ export const machine = createMachine<PopoverSchema>({
           const destroy = trapFocus(getContentEl, {
             preventScroll: true,
             returnFocusOnDeactivate: !!prop("restoreFocus"),
-            initialFocus: () =>
-              getInitialFocus({
-                root: dom.getContentEl(scope, context.get("triggerValue")),
+            initialFocus: () => {
+              const contentEl = dom.getContentEl(scope, context.get("triggerValue"))
+              const el = getInitialFocus({
+                root: contentEl,
                 getInitialEl: prop("initialFocusEl"),
                 enabled: prop("autoFocus"),
-              }),
+              })
+              return el === false && prop("modal") === true ? contentEl : el
+            },
             setReturnFocus: (el) => {
               const finalFocusEl = prop("finalFocusEl")?.()
               if (finalFocusEl) return finalFocusEl

@@ -1,5 +1,5 @@
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import { isInNestedLayer, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
+import { isInNestedLayer, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import {
   AnimationFrame,
   getPopupActivationDirection,
@@ -9,9 +9,9 @@ import {
   whenNode,
 } from "@zag-js/dom-query"
 import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
-import { trackFocusVisible } from "@zag-js/focus-visible"
+import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { inline, getPlacement } from "@zag-js/popper"
-import { trackSafeArea } from "@zag-js/safe-area"
+import { trackSafeArea } from "@zag-js/dom-query/safe-area"
 import * as dom from "./hover-card.dom"
 import { getViewportSizeStyle } from "./hover-card.style"
 import type { HoverCardSchema, InstantType, OpenChangeReason, Placement, ViewportSize } from "./hover-card.types"

@@ -1,5 +1,5 @@
 import { setup, type Params, type Scope } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
+import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { addDomEvent, AnimationFrame, contains, navigate } from "@zag-js/dom-query"
 import type { ActivationDirection, Point, Rect, Size } from "@zag-js/types"
 import { callAll } from "@zag-js/utils/functions"

@@ -1,4 +1,4 @@
-import { autoResizeInput } from "@zag-js/auto-resize"
+import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
 import { onSettled } from "solid-js"
 import "@styles/autoresize.css"
 

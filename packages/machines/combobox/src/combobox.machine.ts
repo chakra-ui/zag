@@ -6,11 +6,11 @@ import {
   toggleSelectAll,
 } from "@zag-js/collection"
 import { setup, type Params, type Transition } from "@zag-js/core"
-import { trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
+import { trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { AnimationFrame, clickIfLink, getModifierKeys, isApple, nextTick, raf, setCaretToEnd } from "@zag-js/dom-query"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
-import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/focus-visible"
+import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { createLiveRegion, type LiveRegion } from "@zag-js/dom-query/live-region"
 import { getPlacement } from "@zag-js/popper"
 import { addOrRemove, remove } from "@zag-js/utils/array"

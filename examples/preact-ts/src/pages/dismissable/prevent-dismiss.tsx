@@ -1,4 +1,4 @@
-import { trackDismissableElement } from "@zag-js/dismissable"
+import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
 import { useLayoutEffect, useRef, useState } from "preact/hooks"
 import "@styles/dismissable.css"
 

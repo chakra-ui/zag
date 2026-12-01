@@ -6,7 +6,7 @@ import {
   isInSrgbGamut,
   normalizeColor,
 } from "@zag-js/utils/color"
-import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dismissable"
+import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import {
   getEventKey,
   getEventMove,
