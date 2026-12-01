@@ -43,3 +43,8 @@
 
 - **Breaking:** Focus the content when `initialFocusEl` returns `false` on a modal drawer, since the page behind it is
   now inert.
+
+- Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the
+  popup holding the trigger that opened it, so a portalled child no longer depends on render order.
+
+- Add `persistentElements`: elements that don't count as outside and stay usable while the drawer is modal.

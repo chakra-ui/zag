@@ -7,10 +7,10 @@ import { walkTreeOutside } from "../src/inert/walk-tree-outside"
 const hideOthers = (
   target: Element | Element[],
   parentNode: HTMLElement | ShadowRoot = (Array.isArray(target) ? target[0] : target).ownerDocument.body,
-) => walkTreeOutside(target, { parentNode, markerName: "data-aria-hidden", attribute: "aria-hidden" })
+) => walkTreeOutside(target, { parentNode, attribute: "aria-hidden" })
 
 const inertOthers = (target: Element) =>
-  walkTreeOutside(target, { parentNode: target.ownerDocument.body, markerName: "data-inerted", attribute: "inert" })
+  walkTreeOutside(target, { parentNode: target.ownerDocument.body, attribute: "inert" })
 
 // Each dialog sits in its own portal at the body level, mounted before any dialog opens
 function setup() {
@@ -44,7 +44,7 @@ describe("hideOthers", () => {
 
     undo()
 
-    expect(document.querySelectorAll("[aria-hidden], [data-aria-hidden]")).toHaveLength(0)
+    expect(document.querySelectorAll("[aria-hidden]")).toHaveLength(0)
   })
 
   test("keeps a nested target visible when its portal was mounted earlier", () => {
@@ -58,7 +58,7 @@ describe("hideOthers", () => {
     expect(visibleIds()).toEqual(["portal-1"])
 
     undo1()
-    expect(document.querySelectorAll("[aria-hidden], [data-aria-hidden]")).toHaveLength(0)
+    expect(document.querySelectorAll("[aria-hidden]")).toHaveLength(0)
   })
 
   test("restores the middle target when the top of three closes", () => {
@@ -76,7 +76,7 @@ describe("hideOthers", () => {
     expect(visibleIds()).toEqual(["portal-1"])
 
     undo1()
-    expect(document.querySelectorAll("[aria-hidden], [data-aria-hidden]")).toHaveLength(0)
+    expect(document.querySelectorAll("[aria-hidden]")).toHaveLength(0)
   })
 
   test("keeps the top target visible when an earlier lock is released first", () => {
@@ -92,7 +92,7 @@ describe("hideOthers", () => {
     expect(visibleIds()).toEqual(["portal-3"])
 
     undo3()
-    expect(document.querySelectorAll("[aria-hidden], [data-aria-hidden]")).toHaveLength(0)
+    expect(document.querySelectorAll("[aria-hidden]")).toHaveLength(0)
   })
 
   test("resumes the lock below when the top is released after a middle one", () => {
@@ -108,7 +108,7 @@ describe("hideOthers", () => {
     expect(visibleIds()).toEqual(["portal-1"])
 
     undo1()
-    expect(document.querySelectorAll("[aria-hidden], [data-aria-hidden]")).toHaveLength(0)
+    expect(document.querySelectorAll("[aria-hidden]")).toHaveLength(0)
   })
 
   test("ignores a second release of the same lock", () => {
@@ -137,7 +137,6 @@ describe("hideOthers", () => {
 
     undo1()
     expect(isHidden(get("portal-2"))).toBe(true)
-    expect(get("portal-2").hasAttribute("data-aria-hidden")).toBe(false)
   })
 
   test("reveals a popup when its controller inside the target expands", async () => {
@@ -156,7 +155,7 @@ describe("hideOthers", () => {
     expect(visibleIds()).toEqual(["portal-1"])
 
     undo()
-    expect(document.querySelectorAll("[aria-hidden], [data-aria-hidden]")).toHaveLength(0)
+    expect(document.querySelectorAll("[aria-hidden]")).toHaveLength(0)
   })
 
   test("does not touch nodes that stay hidden when re-walking", async () => {
@@ -278,7 +277,7 @@ describe("live regions", () => {
     expect(isHidden(get("toast"))).toBe(false)
 
     undo()
-    expect(document.querySelectorAll("[aria-hidden], [data-aria-hidden]")).toHaveLength(0)
+    expect(document.querySelectorAll("[aria-hidden]")).toHaveLength(0)
   })
 
   test("keeps nested status and announcer regions visible", () => {
@@ -309,7 +308,7 @@ describe("live regions", () => {
     expect(isHidden(get("dialog"))).toBe(false)
 
     undo()
-    expect(document.querySelectorAll("[aria-hidden], [data-aria-hidden]")).toHaveLength(0)
+    expect(document.querySelectorAll("[aria-hidden]")).toHaveLength(0)
   })
 
   test("inert keeps nested live regions interactive", () => {
@@ -345,7 +344,6 @@ describe("inertOthers", () => {
     undo()
 
     expect(background.getAttribute("inert")).toBe("false")
-    expect(background.hasAttribute("data-inerted")).toBe(false)
   })
 
   test("preserves an existing empty inert attribute through nested locks", () => {
@@ -363,7 +361,6 @@ describe("inertOthers", () => {
 
     undo1()
     expect(background.getAttribute("inert")).toBe("")
-    expect(background.hasAttribute("data-inerted")).toBe(false)
   })
 
   test("applies only the topmost lock", () => {
@@ -383,13 +380,31 @@ describe("inertOthers", () => {
 
     undo2()
     undo1()
-    expect(document.querySelectorAll("[inert], [data-inerted]")).toHaveLength(0)
+    expect(document.querySelectorAll("[inert]")).toHaveLength(0)
   })
 })
 
 describe("shadow DOM", () => {
   afterEach(() => {
     document.body.innerHTML = ""
+  })
+
+  test("observes a shadow root that a refresh adds", async () => {
+    document.body.innerHTML = `<div id="dialog"></div><div id="host"></div>`
+    const shadow = document.getElementById("host")!.attachShadow({ mode: "open" })
+    shadow.innerHTML = `<div id="panel"><button id="trigger" aria-expanded="false"></button></div>`
+    const targets: Element[] = [document.getElementById("dialog")!]
+    const readTargets = vi.fn(() => targets)
+    const walk = walkTreeOutside(readTargets, { parentNode: document.body, attribute: "aria-hidden" })
+
+    targets.push(shadow.getElementById("panel")!)
+    walk.refresh()
+    readTargets.mockClear()
+
+    shadow.getElementById("trigger")!.setAttribute("aria-expanded", "true")
+    await flush()
+    expect(readTargets).toHaveBeenCalled()
+    walk()
   })
 
   test("treats a target inside a shadow root as its host", () => {
@@ -409,7 +424,7 @@ describe("shadow DOM", () => {
     expect([isHidden(host), isHidden(portal)]).toEqual([false, true])
 
     undo1()
-    expect(document.querySelectorAll("[aria-hidden], [data-aria-hidden]")).toHaveLength(0)
+    expect(document.querySelectorAll("[aria-hidden]")).toHaveLength(0)
   })
 
   test("keeps a shadow host visible when opened after a light DOM target", () => {
@@ -427,7 +442,7 @@ describe("shadow DOM", () => {
     expect([isHidden(portal), isHidden(host)]).toEqual([false, true])
 
     undo1()
-    expect(document.querySelectorAll("[aria-hidden], [data-aria-hidden]")).toHaveLength(0)
+    expect(document.querySelectorAll("[aria-hidden]")).toHaveLength(0)
   })
 
   test("hides content beside the target inside nested shadow roots", () => {
@@ -546,8 +561,8 @@ describe("inertOutside", () => {
   test("leaves data-inert-ignore elements usable", () => {
     const get = setupPage()
     const undo = inertOutside([get("dialog")], { defer: false })
-    expect(get("toasts").hasAttribute("data-inert-outside")).toBe(false)
-    expect(get("main").hasAttribute("data-inert-outside")).toBe(true)
+    expect(isHidden(get("toasts"))).toBe(false)
+    expect(isHidden(get("main"))).toBe(true)
     undo()
   })
 })

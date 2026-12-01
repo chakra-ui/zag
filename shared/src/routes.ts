@@ -755,6 +755,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "default-open", title: "Default Open" },
       { slug: "composition-controlled", title: "Controlled" },
       { slug: "in-dialog", title: "With Dialog" },
+      { slug: "late-portal", title: "Late Portal" },
       { slug: "multiple-controlled", title: "Multiple Controlled" },
       { slug: "multiple-trigger", title: "Multiple Trigger" },
       { slug: "nested", title: "Nested" },

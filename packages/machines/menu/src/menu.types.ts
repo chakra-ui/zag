@@ -1,6 +1,6 @@
 import type { ListCollection } from "@zag-js/collection"
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { DismissableElementHandlers, LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import type { DismissableElementHandlers, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame, ModifierKeys, TypeaheadState } from "@zag-js/dom-query"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { Point } from "@zag-js/utils/geometry"
@@ -120,11 +120,17 @@ export interface ElementIds {
  * Machine context
  * -----------------------------------------------------------------------------*/
 
-export interface MenuProps extends DirectionProperty, CommonProperties, DismissableElementHandlers {
+export interface MenuProps
+  extends DirectionProperty, CommonProperties, DismissableElementHandlers, PersistentElementOptions {
   /**
    * The ids of the elements in the menu. Useful for composition.
    */
   ids?: ElementIds | undefined
+  /**
+   * The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger
+   * that opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id.
+   */
+  parentId?: string | null | undefined
   /**
    * The initial highlighted value of the menu item when rendered.
    * Use when you don't need to control the highlighted value of the menu item.
@@ -155,6 +161,11 @@ export interface MenuProps extends DirectionProperty, CommonProperties, Dismissa
    * The positioning point for the menu. Can be set by the context menu trigger or the button trigger.
    */
   anchorPoint?: Point | null | undefined
+  /**
+   * Whether the menu blocks outside pointers and locks scroll while open. Applies to a root menu outside a menubar.
+   * @default false
+   */
+  modal?: boolean | undefined
   /**
    * Whether to loop the keyboard navigation.
    * @default false

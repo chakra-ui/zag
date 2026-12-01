@@ -26,10 +26,12 @@ export interface LayerSnapshot {
 }
 
 export interface Layer {
-  /** Assigned on first registration. */
+  /** Assigned on first registration unless given */
   id?: string | undefined
-  /** The layer this one opened inside. Captured once and kept across re-registration. */
-  parentId?: string | undefined
+  /** The owner's id, `null` for top level, or omitted to infer it */
+  parentId?: string | null | undefined
+  /** Set when `parentId` was given, so adoption leaves it alone */
+  explicitParent?: boolean | undefined
   /** Layers sharing a group are peers, not ancestors. Used by menubar menus. */
   group?: string | undefined
   /** Elements the layer opened from. When set, it nests only in a layer containing one. */
@@ -45,9 +47,9 @@ export interface Layer {
 
 const LAYER_REQUEST_DISMISS_EVENT = "layer:request-dismiss"
 
-type PendingReattach = { id: string | undefined; parentId: string | undefined; index: number }
+type PendingReattach = Pick<Layer, "id" | "parentId" | "explicitParent"> & { index: number }
 
-const shared = globalStore("layer-stack@1", () => ({
+const shared = globalStore("layer-stack@2", () => ({
   layers: [] as Layer[],
   branches: [] as HTMLElement[],
   closingAncestors: new Set<string>(),
@@ -55,6 +57,7 @@ const shared = globalStore("layer-stack@1", () => ({
   pendingReattach: new Map<HTMLElement, PendingReattach>(),
   layerId: 0,
   cancelClosingAncestors: undefined as VoidFunction | undefined,
+  listeners: new Set<VoidFunction>(),
 }))
 
 /** Resolved on read, so a layer's blocking can change without re-registering it. */
@@ -116,18 +119,24 @@ export const layerStack = {
   isBelowPointerBlockingLayer(node: HTMLElement) {
     return this.indexOf(node) < this.topMostPointerBlockingIndex()
   },
+  /** Topmost within the node's own document */
   isTopMost(node: HTMLElement | null) {
-    const layer = this.layers[this.count() - 1]
-    return layer?.node === node
+    if (!node) return false
+    for (let i = this.count() - 1; i >= 0; i--) {
+      const layer = this.layers[i]
+      if (layer.node.ownerDocument === node.ownerDocument) return layer.node === node
+    }
+    return false
   },
   layerFor(node: HTMLElement | null): Layer | undefined {
     return this.layers.find((layer) => layer.node === node)
   },
   parentFor(layer: Layer): Layer | undefined {
     const origins = layer.origins?.filter(Boolean)
+    const descendants = new Set(layer.id ? this.descendantsOf(layer.id) : [])
     for (let i = this.count() - 1; i >= 0; i--) {
       const candidate = this.layers[i]
-      if (this.dismissing.has(candidate.node)) continue
+      if (this.dismissing.has(candidate.node) || descendants.has(candidate)) continue
       if (!origins || origins.some((origin) => contains(candidate.node, origin))) return candidate
     }
     return undefined
@@ -135,13 +144,28 @@ export const layerStack = {
   /** Top-level layers that opened from inside the new layer become its children. */
   adopt(layer: Layer): Layer[] {
     if (!layer.origins) return []
+    const ancestors = new Set(ancestorIds(layer, indexById(this.layers)))
     const adopted = this.layers.filter(
       (other) =>
         !other.parentId &&
+        !other.explicitParent &&
+        !ancestors.has(other.id!) &&
         other.origins?.some((origin) => origin && origin !== layer.node && contains(layer.node, origin)),
     )
     adopted.forEach((child) => (child.parentId = layer.id))
     return adopted
+  },
+  isValidParent(id: string, parentId: string | null) {
+    if (parentId === null) return true
+    if (parentId === id) return false
+    const parent = this.layers.find((layer) => layer.id === parentId)
+    if (!parent) return true
+    return ![...ancestorIds(parent, indexById(this.layers))].includes(id)
+  },
+  /** Layers whose ancestors include `id`, in stack order */
+  descendantsOf(id: string) {
+    const byId = indexById(this.layers)
+    return this.layers.filter((layer) => [...ancestorIds(layer, byId)].includes(id))
   },
   /** The most recently added layer in the same group, if any. */
   peerFor(group: string): Layer | undefined {
@@ -189,18 +213,24 @@ export const layerStack = {
       // Keeps its parent; `undefined` means top level
       layer.id ??= existing.id
       layer.parentId = existing.parentId
+      layer.explicitParent = existing.explicitParent
     } else if (pending) {
       layer.id ??= pending.id
       layer.parentId = pending.parentId
+      layer.explicitParent = pending.explicitParent
     } else {
       layer.id ??= `layer-${++shared.layerId}`
-      // A peer is a sibling, not an ancestor
-      const peer = layer.group ? this.peerFor(layer.group) : undefined
-      layer.parentId = peer ? peer.parentId : (layer.parentId ?? this.parentFor(layer)?.id)
+      layer.explicitParent = layer.parentId !== undefined && this.isValidParent(layer.id, layer.parentId)
+      if (!layer.explicitParent) {
+        const peer = layer.group ? this.peerFor(layer.group) : undefined
+        const inferred = peer ? peer.parentId : this.parentFor(layer)?.id
+        layer.parentId = inferred && this.isValidParent(layer.id, inferred) ? inferred : undefined
+      }
     }
 
-    // Children can register first (effects run child-first), so a new layer adopts them
-    const adopted = existing || pending ? [] : this.adopt(layer)
+    // children can register first: adopt inferred ones, then sit below every descendant
+    if (!existing && !pending) this.adopt(layer)
+    const descendants = existing || pending ? [] : this.descendantsOf(layer.id!)
 
     if (existing) {
       // In place, so a parent re-registering doesn't rise above its children
@@ -208,9 +238,9 @@ export const layerStack = {
     } else if (pending) {
       this.pendingReattach.delete(layer.node)
       this.layers.splice(Math.min(pending.index, this.count()), 0, layer)
-    } else if (adopted.length) {
+    } else if (descendants.length) {
       // Below its children, so the innermost stays topmost
-      this.layers.splice(this.indexOf(adopted[0].node), 0, layer)
+      this.layers.splice(this.indexOf(descendants[0].node), 0, layer)
     } else {
       this.layers.push(layer)
     }
@@ -228,7 +258,12 @@ export const layerStack = {
 
     if (options?.reattach) {
       // Re-added right after, so descendants stay
-      this.pendingReattach.set(node, { id: layer.id, parentId: layer.parentId, index })
+      this.pendingReattach.set(node, {
+        id: layer.id,
+        parentId: layer.parentId,
+        explicitParent: layer.explicitParent,
+        index,
+      })
     } else {
       for (const id of ancestorIds(layer, indexById(this.layers))) this.closingAncestors.add(id)
       // One timer per burst, outlasting deferred focusin handlers
@@ -295,6 +330,13 @@ export const layerStack = {
         publishSnapshot(layer, snapshot)
       }
     })
+
+    shared.listeners.forEach((fn) => fn())
+  },
+  /** Called after every registration change */
+  subscribe(fn: VoidFunction): VoidFunction {
+    shared.listeners.add(fn)
+    return () => shared.listeners.delete(fn)
   },
   indexOf(node: HTMLElement | undefined) {
     return this.layers.findIndex((layer) => layer.node === node)

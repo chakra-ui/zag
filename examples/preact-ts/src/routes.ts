@@ -405,6 +405,7 @@ export const routes: RouteDefinition[] = [
   { path: "/popover/controlled", component: lazy(() => import("./pages/popover/controlled")) },
   { path: "/popover/default-open", component: lazy(() => import("./pages/popover/default-open")) },
   { path: "/popover/in-dialog", component: lazy(() => import("./pages/popover/in-dialog")) },
+  { path: "/popover/late-portal", component: lazy(() => import("./pages/popover/late-portal")) },
   { path: "/popover/lazy-mount", component: lazy(() => import("./pages/popover/lazy-mount")) },
   { path: "/popover/multiple-controlled", component: lazy(() => import("./pages/popover/multiple-controlled")) },
   { path: "/popover/multiple-trigger", component: lazy(() => import("./pages/popover/multiple-trigger")) },

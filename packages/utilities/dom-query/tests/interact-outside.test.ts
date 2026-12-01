@@ -57,3 +57,33 @@ test("a cancelled press doesn't keep suppressing focus dismissal", () => {
   expect(onFocusOutside).toHaveBeenCalledTimes(1)
   stop()
 })
+
+function setupPopup() {
+  const page = document.createElement("main")
+  const node = document.createElement("div")
+  document.body.append(page, node)
+  const onPointerDownOutside = vi.fn()
+  const onFocusOutside = vi.fn()
+  const stop = trackInteractOutside(node, { onPointerDownOutside, onFocusOutside })
+  vi.advanceTimersByTime(0)
+  return { page, onPointerDownOutside, onFocusOutside, stop }
+}
+
+test("a press on the page is outside", () => {
+  const { page, onPointerDownOutside, stop } = setupPopup()
+  pointer(page, "pointerdown")
+  expect(onPointerDownOutside).toHaveBeenCalledTimes(1)
+  stop()
+})
+
+test("a press on a top-level element added after opening is outside", () => {
+  const { onPointerDownOutside, stop } = setupPopup()
+  const portal = document.createElement("div")
+  const button = document.createElement("button")
+  portal.append(button)
+  document.body.append(portal)
+
+  pointer(button, "pointerdown")
+  expect(onPointerDownOutside).toHaveBeenCalledTimes(1)
+  stop()
+})

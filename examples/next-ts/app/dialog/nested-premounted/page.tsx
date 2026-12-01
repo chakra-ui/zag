@@ -15,10 +15,11 @@ export default function Page() {
   const service1 = useMachine(dialog.machine, { id: useId() })
   const dialog1 = dialog.connect(service1, normalizeProps)
 
-  const service2 = useMachine(dialog.machine, { id: useId() })
+  const id2 = useId()
+  const service2 = useMachine(dialog.machine, { id: id2 })
   const dialog2 = dialog.connect(service2, normalizeProps)
 
-  const service3 = useMachine(dialog.machine, { id: useId() })
+  const service3 = useMachine(dialog.machine, { id: useId(), parentId: id2 })
   const dialog3 = dialog.connect(service3, normalizeProps)
 
   const menuService = useMachine(menu.machine, { id: useId() })

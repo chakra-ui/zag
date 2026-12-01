@@ -2,16 +2,19 @@
 
 import * as menu from "@zag-js/menu"
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
-import { menuData } from "@zag-js/shared"
+import { menuControls, menuData } from "@zag-js/shared"
 import { useId } from "react"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
+import { useControls } from "@/hooks/use-controls"
 import { useEffectOnce } from "@/hooks/use-effect-once"
 import "@styles/menu.css"
 
 export default function Page() {
+  const controls = useControls(menuControls)
   const service = useMachine(menu.machine, {
     id: useId(),
+    ...controls.context,
   })
   const root = menu.connect(service, normalizeProps)
 
@@ -94,7 +97,7 @@ export default function Page() {
         </div>
       </main>
 
-      <Toolbar controls={null}>
+      <Toolbar controls={controls.ui}>
         <StateVisualizer state={service} label="Root Machine" />
         <StateVisualizer state={subService} label="Sub Machine" />
         <StateVisualizer state={sub2Service} label="Sub2 Machine" />

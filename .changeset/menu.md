@@ -26,3 +26,11 @@
 - Fix focus not returning to the parent menu when a submenu that isn't portalled closes.
 
 - Fix the highlighted item not scrolling into view when navigating from a filter input.
+
+- Add `modal` to block outside pointers and lock scroll while a root menu is open. Tab still moves focus out and closes
+  it. Changing it while open applies at once.
+
+- Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the
+  popup holding the trigger that opened it, so a portalled child no longer depends on render order.
+
+- Add `persistentElements`: elements that don't count as outside and stay usable while the page is blocked.

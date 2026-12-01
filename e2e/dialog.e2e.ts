@@ -86,7 +86,7 @@ test.describe("dialog / nested premounted", () => {
     await expect(dialog("Dialog 1")).toBeVisible()
 
     await page.keyboard.press("Escape")
-    await expect(page.locator("[data-inert-outside]")).toHaveCount(0)
+    await expect(page.locator("[inert]")).toHaveCount(0)
   })
 
   test("should expose a menu opened from inside the dialog", async ({ page }) => {

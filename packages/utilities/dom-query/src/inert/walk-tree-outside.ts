@@ -11,7 +11,6 @@ interface Lock {
 const shared = globalStore("inert@1", () => ({
   counterMap: new WeakMap<Element, number>(),
   uncontrolledNodes: new WeakMap<Element, boolean>(),
-  markerMap: {} as Record<string, WeakMap<Element, number>>,
   lockCount: 0,
   // one stack per document, so a modal in an iframe doesn't pause this one
   lockStacks: new WeakMap<Document, Lock[]>(),
@@ -69,7 +68,6 @@ const getShadowScopes = (parent: HTMLElement | ShadowRoot, targets: Element[]) =
 
 export interface WalkTreeOutsideOptions {
   parentNode: HTMLElement | ShadowRoot
-  markerName: string
   attribute: "aria-hidden" | "inert"
   followControlledElements?: boolean
 }
@@ -80,7 +78,7 @@ const KEEP_SELECTOR =
 const isIgnoredNode = (node: Element) => node.localName === "script" || node.matches(KEEP_SELECTOR)
 
 const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOptions): VoidFunction => {
-  const { parentNode, markerName, attribute, followControlledElements = true } = props
+  const { parentNode, attribute, followControlledElements = true } = props
   const attributeValue = attribute === "aria-hidden" ? "true" : ""
 
   // A target can be removed while its lock is paused
@@ -88,9 +86,6 @@ const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOpt
 
   // Without a target, the walk would hide every child of the parent node
   if (!targets.length) return () => {}
-
-  shared.markerMap[markerName] ||= new WeakMap()
-  const markerCounter = shared.markerMap[markerName]
 
   const hiddenNodes: Element[] = []
   const elementsToKeep = new Set<Node>()
@@ -134,18 +129,12 @@ const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOpt
           const alreadyHidden =
             attribute === "aria-hidden" ? node.getAttribute(attribute) === "true" : node.hasAttribute(attribute)
           const counterValue = (shared.counterMap.get(node) || 0) + 1
-          const markerValue = (markerCounter.get(node) || 0) + 1
 
           shared.counterMap.set(node, counterValue)
-          markerCounter.set(node, markerValue)
           hiddenNodes.push(node)
 
           if (counterValue === 1 && alreadyHidden) {
             shared.uncontrolledNodes.set(node, true)
-          }
-
-          if (markerValue === 1) {
-            node.setAttribute(markerName, "")
           }
 
           if (!alreadyHidden) {
@@ -166,20 +155,14 @@ const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOpt
   return () => {
     hiddenNodes.forEach((node) => {
       const counterValue = shared.counterMap.get(node)! - 1
-      const markerValue = markerCounter.get(node)! - 1
 
       shared.counterMap.set(node, counterValue)
-      markerCounter.set(node, markerValue)
 
       if (!counterValue) {
         if (!shared.uncontrolledNodes.has(node)) {
           node.removeAttribute(attribute)
         }
         shared.uncontrolledNodes.delete(node)
-      }
-
-      if (!markerValue) {
-        node.removeAttribute(markerName)
       }
     })
 
@@ -188,7 +171,6 @@ const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOpt
     if (!shared.lockCount) {
       shared.counterMap = new WeakMap()
       shared.uncontrolledNodes = new WeakMap()
-      shared.markerMap = {}
     }
   }
 }
@@ -217,24 +199,34 @@ function removeLock(locks: Lock[], lock: Lock) {
   locks[locks.length - 1]?.resume()
 }
 
-export const walkTreeOutside = (originalTarget: Element | Element[], props: WalkTreeOutsideOptions): VoidFunction => {
+export interface WalkTreeOutsideCleanup {
+  (): void
+  /** Re-reads the targets and re-applies while this walk is active */
+  refresh: VoidFunction
+}
+
+export const walkTreeOutside = (
+  originalTarget: Element | Element[] | (() => Element[]),
+  props: WalkTreeOutsideOptions,
+): WalkTreeOutsideCleanup => {
   const { parentNode, attribute, followControlledElements = true } = props
-  const originalTargets = Array.isArray(originalTarget) ? originalTarget : [originalTarget]
-  const { targets, valid } = correctTargets(parentNode, originalTargets)
+  const readTargets = () => {
+    const value = typeof originalTarget === "function" ? originalTarget() : originalTarget
+    return Array.isArray(value) ? value : [value]
+  }
 
   // An invalid target must not pause the active lock
-  if (!targets.length) return () => {}
-
-  // The document walk stops at a shadow host, so content beside the target inside it is walked separately
-  const scopes = [...getShadowScopes(parentNode, valid)]
-  const roots = [parentNode, ...scopes.map(([root]) => root)]
+  if (!correctTargets(parentNode, readTargets()).targets.length) return Object.assign(() => {}, { refresh() {} })
 
   const hiddenSelector = attribute === "aria-hidden" ? '[aria-hidden="true"]' : "[inert]"
 
   let undo: VoidFunction | undefined
-  let stopObserving: VoidFunction[] = []
+  const observed = new Map<Node, VoidFunction>()
 
   const apply = () => {
+    const { targets, valid } = correctTargets(parentNode, readTargets())
+    // the document walk stops at a shadow host, so walk its content separately
+    const scopes = [...getShadowScopes(parentNode, valid)]
     // Apply before undoing, so nodes hidden by both walks keep their attribute
     const prevUndo = undo
     const undos = [
@@ -243,33 +235,45 @@ export const walkTreeOutside = (originalTarget: Element | Element[], props: Walk
     ]
     undo = () => undos.forEach((fn) => fn())
     prevUndo?.()
+    return scopes.map(([root]) => root)
   }
 
-  const release = () => {
-    undo?.()
-    undo = undefined
+  // Sync controlled popups when their controllers expand or collapse
+  const onChange = (records: readonly MutationRecord[]) => {
+    // a controller inside hidden content can't reveal anything
+    if (records.some(({ target }) => isElement(target) && !target.closest(hiddenSelector))) sync()
+  }
+
+  // a re-apply can add or drop shadow roots, so the observed roots follow it
+  const sync = () => {
+    const scopeRoots = apply()
+    if (!followControlledElements) return
+    const roots = new Set<Node>([parentNode, ...scopeRoots])
+    observed.forEach((stop, root) => {
+      if (roots.has(root)) return
+      stop()
+      observed.delete(root)
+    })
+    roots.forEach((root) => {
+      if (!observed.has(root)) observed.set(root, expandedObserver.observe(root, onChange))
+    })
   }
 
   const lock: Lock = {
     pause() {
-      stopObserving.forEach((stop) => stop())
-      stopObserving = []
-      release()
+      observed.forEach((stop) => stop())
+      observed.clear()
+      undo?.()
+      undo = undefined
     },
-    resume() {
-      apply()
-      if (!followControlledElements) return
-
-      // Sync controlled popups when their controllers expand or collapse
-      const onChange = (records: readonly MutationRecord[]) => {
-        // a controller inside hidden content can't reveal anything
-        if (records.some(({ target }) => isElement(target) && !target.closest(hiddenSelector))) apply()
-      }
-      stopObserving = roots.map((root) => expandedObserver.observe(root, onChange))
-    },
+    resume: sync,
   }
 
   const locks = getLocks(parentNode.ownerDocument!)
   addLock(locks, lock)
-  return () => removeLock(locks, lock)
+  return Object.assign(() => removeLock(locks, lock), {
+    refresh() {
+      if (undo) sync()
+    },
+  })
 }

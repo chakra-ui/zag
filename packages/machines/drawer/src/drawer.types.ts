@@ -1,5 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { DismissableElementHandlers, LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import type { DismissableElementHandlers, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { CommonProperties, DirectionProperty, MaybeElement, ModalMode, Point, PropTypes } from "@zag-js/types"
 import type { SwipeDirection as PhysicalSwipeDirection } from "@zag-js/dom-query/swipe"
@@ -123,7 +123,8 @@ export interface IntlTranslations {
   grabber?: string | undefined
 }
 
-export interface DrawerProps extends DirectionProperty, CommonProperties, DismissableElementHandlers {
+export interface DrawerProps
+  extends DirectionProperty, CommonProperties, DismissableElementHandlers, PersistentElementOptions {
   /**
    * Localized text
    */
@@ -140,6 +141,11 @@ export interface DrawerProps extends DirectionProperty, CommonProperties, Dismis
    * @default true
    */
   modal?: ModalMode | undefined
+  /**
+   * The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger
+   * that opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id.
+   */
+  parentId?: string | null | undefined
   /**
    * Element to receive focus when the sheet is opened.
    * Return `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default.
@@ -296,11 +302,8 @@ export interface DrawerSchema {
       defer: boolean
     } | null
     snapBackFrame: AnimationFrame
-    returnFocusFrame: AnimationFrame
-    initialFocusFrame: AnimationFrame
     renderedFrame: AnimationFrame
     dragOffsetFrame: AnimationFrame
-    returnFocusEl: HTMLElement | null
   }
   computed: {
     drawerId: string

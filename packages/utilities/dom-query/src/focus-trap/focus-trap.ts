@@ -156,13 +156,11 @@ export class FocusTrap {
   }
 
   private isPersistentElement(element: HTMLElement, event?: Event): boolean {
-    const persistentElements = this.config.persistentElements
-    if (!persistentElements || persistentElements.length === 0) return false
+    const option = this.config.persistentElements
+    const elements = typeof option === "function" ? option() : option?.map((getEl) => getEl())
+    if (!elements || elements.length === 0) return false
     const composedPath = typeof event?.composedPath === "function" ? event.composedPath() : undefined
-    return persistentElements.some((getEl) => {
-      const el = getEl()
-      return contains(el, element) || (el != null && composedPath?.includes(el))
-    })
+    return elements.some((el) => contains(el, element) || (el != null && composedPath?.includes(el)))
   }
 
   private updateTabbableNodes() {

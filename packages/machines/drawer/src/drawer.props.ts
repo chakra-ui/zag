@@ -6,6 +6,8 @@ export const props = createProps<DrawerProps>()([
   "defaultTriggerValue",
   "id",
   "ids",
+  "parentId",
+  "persistentElements",
   "translations",
   "dir",
   "modal",

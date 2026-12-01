@@ -38,6 +38,7 @@
 | `auto-resize`      | `autoResizeInput`, `autoresizeTextarea`, from the removed `@zag-js/auto-resize`                                   |
 | `safe-area`        | `trackSafeArea` and its geometry, from the removed `@zag-js/safe-area`                                            |
 | `scroll-snap`      | the snap position helpers, from the removed `@zag-js/scroll-snap`                                                 |
+| `popup`            | `trackPopup`, which wires a popup's layer, focus, inertness and scroll lock from one `modal` option               |
 
 - Add `serializeForm`, which reads a form's values by name, with an array for a repeated name.
 
@@ -97,6 +98,16 @@
 - Stop the locked page from rubber-banding or triggering pull-to-refresh.
 
 - Fix unlocking clearing the page's own inline `overflow-x` or `overflow-y`.
+
+**Popups**
+
+- Add `id` and `parentId` to `trackDismissableElement`. A layer belongs to the layer holding its opener, or to the one
+  `parentId` names, so dismissing a child keeps its owner open and closing an owner closes its children.
+
+- Keep a modal's owned child layers usable under `inertOutside`, and let focus move into them without the trap pulling
+  it back.
+
+- Accept a getter for the focus trap's `persistentElements`.
 
 **Other**
 

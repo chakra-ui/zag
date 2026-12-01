@@ -459,16 +459,13 @@ describe("layerStack snapshots", () => {
     expectSnapshotsMatchHelpers()
   })
 
-  test("layers sharing an explicit id share a nested count", () => {
+  test("a layer sharing its would-be parent's id stays top-level instead of becoming its own ancestor", () => {
     const first = addLayer("dialog", { id: "shared" })
     const second = addLayer("dialog", { id: "shared" })
 
-    expect(first.snapshot?.nestedCount).toBe(1)
-    expect(second.snapshot?.nestedCount).toBe(1)
+    expect(second.parentId).toBeUndefined()
+    expect(first.snapshot?.nestedCount).toBe(0)
     expectSnapshotsMatchHelpers()
-
-    // sharing its parent's id makes `second` its own ancestor; detach so teardown's cascade can finish
-    second.parentId = undefined
   })
 
   test("a nested layer that refuses to dismiss keeps an accurate snapshot", async () => {

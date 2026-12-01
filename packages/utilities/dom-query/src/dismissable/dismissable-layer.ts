@@ -57,9 +57,19 @@ export interface DismissableElementOptions extends DismissableElementHandlers, P
   type?: LayerType | undefined
   /** Groups this layer with its peers, so closing one does not dismiss the other. */
   group?: string | undefined
+  /** Lets another layer name this one as its parent */
+  id?: string | undefined
+  /** The owner layer's id, or `null` for top level. Omitted, it's inferred from the opener */
+  parentId?: string | null | undefined
+  /** The element that opened this layer. When given, it alone decides the inferred owner */
+  getOpeningElement?: (() => Element | null | undefined) | undefined
 }
 
-function trackDismissableElementImpl(node: HTMLElement, options: DismissableElementOptions) {
+function trackDismissableElementImpl(
+  node: HTMLElement,
+  options: DismissableElementOptions,
+  openingEl: Element | null | undefined,
+) {
   const {
     onDismiss,
     onRequestDismiss,
@@ -78,9 +88,13 @@ function trackDismissableElementImpl(node: HTMLElement, options: DismissableElem
 
   // Not the focused element: a menu opens on pointerdown while focus is still in an open sibling
   const triggers = resolveExcluded().filter(Boolean)
-  const origins = triggers.length ? [node, ...triggers] : undefined
+  // the topmost fallback is only for callers that don't track the opener
+  const opener = openingEl?.isConnected ? openingEl : undefined
+  const origins = options.getOpeningElement ? [opener ?? node] : triggers.length ? [node, ...triggers] : undefined
 
   const layer: Layer = {
+    id: options.id,
+    parentId: options.parentId,
     dismiss: onDismiss,
     node,
     type,
@@ -148,12 +162,18 @@ function trackDismissableElementImpl(node: HTMLElement, options: DismissableElem
 
 export function trackDismissableElement(nodeOrFn: NodeOrFn, options: DismissableElementOptions) {
   const { warnOnMissingNode = true } = options
+  // read before deferred registration, when the opener may be gone
+  const openingEl = options.getOpeningElement?.()
   // `defer` only gates node resolution, so registration isn't delayed further
-  return whenNode<HTMLElement, [TeardownReason?]>(nodeOrFn, (node) => trackDismissableElementImpl(node, options), {
-    defer: options.defer,
-    getRootNode: options.getRootNode,
-    onMissing: warnOnMissingNode ? () => warn("[zag-js > dismissable] node is `null` or `undefined`") : undefined,
-  })
+  return whenNode<HTMLElement, [TeardownReason?]>(
+    nodeOrFn,
+    (node) => trackDismissableElementImpl(node, options, openingEl),
+    {
+      defer: options.defer,
+      getRootNode: options.getRootNode,
+      onMissing: warnOnMissingNode ? () => warn("[zag-js > dismissable] node is `null` or `undefined`") : undefined,
+    },
+  )
 }
 
 /** Whether `target` is inside a layer opened from within `node`, such as a menu opened from a popover */

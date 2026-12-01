@@ -1,9 +1,7 @@
-import { inertOutside } from "@zag-js/dom-query/inert"
 import { createMachine } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
-import { AnimationFrame, getInitialFocus, isFocusOutside, raf } from "@zag-js/dom-query"
-import { trapFocus } from "@zag-js/dom-query/focus-trap"
-import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+import { AnimationFrame } from "@zag-js/dom-query"
+import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import { trackPopup } from "@zag-js/dom-query/popup"
 import * as dom from "./dialog.dom"
 import type { DialogSchema, OpenChangeReason } from "./dialog.types"
 
@@ -51,9 +49,6 @@ export const machine = createMachine<DialogSchema>({
 
   refs() {
     return {
-      returnFocusEl: null,
-      returnFocusFrame: AnimationFrame.create(),
-      initialFocusFrame: AnimationFrame.create(),
       renderedFrame: AnimationFrame.create(),
     }
   },
@@ -68,13 +63,11 @@ export const machine = createMachine<DialogSchema>({
 
   states: {
     open: {
-      entry: ["checkRenderedElements", "setReturnFocusEl", "setInitialFocus"],
-      effects: ["trackDismissableElement", "hideContentBelow", "trapFocus", "preventScroll"],
-      exit: ["cancelInitialFocus"],
+      entry: ["checkRenderedElements"],
+      effects: ["trackPopup"],
       on: {
         "CONTROLLED.CLOSE": {
           target: "closed",
-          actions: ["setFinalFocus"],
         },
         CLOSE: [
           {
@@ -83,7 +76,7 @@ export const machine = createMachine<DialogSchema>({
           },
           {
             target: "closed",
-            actions: ["invokeOnClose", "setFinalFocus"],
+            actions: ["invokeOnClose"],
           },
         ],
         TOGGLE: [
@@ -93,7 +86,7 @@ export const machine = createMachine<DialogSchema>({
           },
           {
             target: "closed",
-            actions: ["invokeOnClose", "setFinalFocus"],
+            actions: ["invokeOnClose"],
           },
         ],
         "TRIGGER_VALUE.SET": {
@@ -140,127 +133,43 @@ export const machine = createMachine<DialogSchema>({
     },
 
     effects: {
-      trackDismissableElement({ scope, send, prop, context, watchEffect }) {
-        // pointerBlocking is read at setup, so `modal` has to re-run this
-        return watchEffect([() => prop("modal")], () => {
-          const getContentEl = () => dom.getContentEl(scope)
-          let restoreFocus = true
-          return trackDismissableElement(getContentEl, {
-            type: "dialog",
-            defer: true,
-            getRootNode: scope.getRootNode,
-            pointerBlocking: prop("modal") === true,
-            onLayerChange(layer) {
-              context.set("layer", layer)
-            },
-            exclude: [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)].filter(Boolean) as HTMLElement[],
-            onInteractOutside(event) {
-              prop("onInteractOutside")?.(event)
-              if (!prop("closeOnInteractOutside")) {
-                event.preventDefault()
-              }
-              // Keep focus on what the user pressed outside
-              restoreFocus = !(event.detail.focusable || event.detail.contextmenu)
-            },
-            persistentElements: prop("persistentElements"),
-            onFocusOutside: prop("onFocusOutside"),
-            onPointerDownOutside: prop("onPointerDownOutside"),
-            onRequestDismiss: prop("onRequestDismiss"),
-            onEscapeKeyDown(event) {
-              prop("onEscapeKeyDown")?.(event)
-              if (!prop("closeOnEscape")) {
-                event.preventDefault()
-              }
-            },
-            onDismiss(event) {
-              send({ type: "CLOSE", src: getDismissReason(event), restoreFocus })
-            },
-          })
-        })
-      },
-
-      preventScroll({ scope, prop, watchEffect }) {
-        return watchEffect([() => prop("modal")], () => {
-          if (prop("modal") !== true) return
-          return lockScroll(scope.getDoc())
-        })
-      },
-
-      trapFocus({ scope, prop, context, watchEffect }) {
-        return watchEffect([() => prop("modal")], () => {
-          if (prop("modal") === false) return
-
-          const contentEl = () => dom.getContentEl(scope)
-          const destroy = trapFocus(contentEl, {
-            preventScroll: true,
-            returnFocusOnDeactivate: !!prop("restoreFocus"),
-            initialFocus: () => {
-              const el = getInitialFocus({ root: dom.getContentEl(scope), getInitialEl: prop("initialFocusEl") })
-              return el === false && prop("modal") === true ? dom.getContentEl(scope) : el
-            },
-            setReturnFocus: (el) =>
-              dom.getReturnFocusEl(scope, {
-                finalFocusEl: prop("finalFocusEl"),
-                triggerValue: context.get("triggerValue"),
-              }) ?? el,
-            getShadowRoot: true,
-          })
-
-          return () => destroy({ returnFocus: !!prop("restoreFocus") })
-        })
-      },
-
-      hideContentBelow({ scope, prop, watchEffect }) {
-        return watchEffect([() => prop("modal")], () => {
-          if (prop("modal") !== true) return
-          const getElements = () => [
-            dom.getContentEl(scope),
-            ...(prop("persistentElements") ?? []).map((getEl) => getEl() as HTMLElement | null),
-          ]
-          return inertOutside(getElements, { defer: true })
-        })
+      trackPopup({ scope, send, prop, context, watchEffect }) {
+        return watchEffect([() => prop("modal")], () =>
+          trackPopup(
+            () => dom.getContentEl(scope),
+            () => ({
+              type: "dialog",
+              modal: prop("modal"),
+              id: scope.id,
+              parentId: prop("parentId"),
+              getOpeningElement: () =>
+                dom.getActiveTriggerEl(scope, context.get("triggerValue")) ?? dom.getTriggerEl(scope),
+              getRootNode: scope.getRootNode,
+              getTriggerEls: () => [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)],
+              persistentElements: prop("persistentElements"),
+              closeOnEscape: prop("closeOnEscape"),
+              closeOnInteractOutside: prop("closeOnInteractOutside"),
+              initialFocusEl: prop("initialFocusEl"),
+              restoreFocus: prop("restoreFocus"),
+              getReturnFocusEl: () =>
+                dom.getReturnFocusEl(scope, {
+                  finalFocusEl: prop("finalFocusEl"),
+                  triggerValue: context.get("triggerValue"),
+                }),
+              onEscapeKeyDown: prop("onEscapeKeyDown"),
+              onInteractOutside: prop("onInteractOutside"),
+              onPointerDownOutside: prop("onPointerDownOutside"),
+              onFocusOutside: prop("onFocusOutside"),
+              onRequestDismiss: prop("onRequestDismiss"),
+              onLayerChange: (layer) => context.set("layer", layer),
+              onDismiss: ({ reason }) => send({ type: "CLOSE", src: reason }),
+            }),
+          ),
+        )
       },
     },
 
     actions: {
-      setReturnFocusEl({ refs, scope }) {
-        // Read on the next frame, like a focus trap, so an opener that closes (e.g. a menu) has restored focus first
-        refs.get("returnFocusFrame").request(() => refs.set("returnFocusEl", scope.getActiveElement()))
-      },
-
-      setFinalFocus({ event, prop, refs, scope, context }) {
-        // A focus trap returns focus on its own
-        if (prop("modal") !== false || !prop("restoreFocus")) return
-        const restoreFocus = event.restoreFocus ?? event.previousEvent?.restoreFocus
-        if (restoreFocus === false) return
-
-        const contentEl = dom.getContentEl(scope)
-        const returnFocusEl =
-          dom.getReturnFocusEl(scope, {
-            finalFocusEl: prop("finalFocusEl"),
-            triggerValue: context.get("triggerValue"),
-          }) ?? refs.get("returnFocusEl")
-
-        // not cancelled on exit: restore must still run if the dialog unmounts on close
-        raf(() => {
-          // Don't take focus back from an element the user moved to
-          if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
-          returnFocusEl?.focus({ preventScroll: true })
-        })
-      },
-
-      setInitialFocus({ prop, scope, refs }) {
-        if (prop("modal") !== false) return
-        refs.get("initialFocusFrame").request(() => {
-          const element = getInitialFocus({
-            root: dom.getContentEl(scope),
-            getInitialEl: prop("initialFocusEl"),
-          })
-          if (!element) return
-          element.focus({ preventScroll: true })
-        })
-      },
-
       checkRenderedElements({ context, scope, refs }) {
         refs.get("renderedFrame").request(() => {
           context.set("rendered", {
@@ -270,13 +179,7 @@ export const machine = createMachine<DialogSchema>({
         })
       },
 
-      cancelInitialFocus({ refs }) {
-        refs.get("initialFocusFrame").cancel()
-      },
-
       cancelFrames({ refs }) {
-        refs.get("returnFocusFrame").cancel()
-        refs.get("initialFocusFrame").cancel()
         refs.get("renderedFrame").cancel()
       },
 

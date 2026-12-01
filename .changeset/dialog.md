@@ -23,3 +23,6 @@
 
 - **Breaking:** Focus the content when `initialFocusEl` returns `false` on a modal dialog, since the page behind it is
   now inert.
+
+- Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the
+  popup holding the trigger that opened it, so a portalled child no longer depends on render order.

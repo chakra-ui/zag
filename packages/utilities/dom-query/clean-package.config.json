@@ -34,6 +34,16 @@
           "default": "./dist/image/index.js"
         }
       },
+      "./popup": {
+        "import": {
+          "types": "./dist/popup/index.d.mts",
+          "default": "./dist/popup/index.mjs"
+        },
+        "require": {
+          "types": "./dist/popup/index.d.ts",
+          "default": "./dist/popup/index.js"
+        }
+      },
       "./press": {
         "import": {
           "types": "./dist/press/index.d.mts",

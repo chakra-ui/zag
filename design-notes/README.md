@@ -6,7 +6,8 @@ Running notes on how Zag is built and why. Add a note when a decision would othe
 - [architecture.md](architecture.md): code organization and structure
 - [state-machine-guide.md](state-machine-guide.md): state machine patterns and implementation
 - [framework-integration-guide.md](framework-integration-guide.md): framework adapter development
-- [dismissable-layers.md](dismissable-layers.md): layer nesting in the dismissable layer stack
+- [popup-ownership.md](popup-ownership.md): current dismissable layers and proposed popup ownership across portals and
+  shadow roots
 - [guidelines.md](guidelines.md): development guidelines and best practices
 - [common-tasks.md](common-tasks.md): step-by-step guides for common tasks
 - [commands.md](commands.md): commands and workflows

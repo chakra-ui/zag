@@ -132,8 +132,8 @@ export interface FocusTrapOptions {
    */
   getShadowRoot?: boolean | ((node: FocusableElement) => ShadowRoot | boolean | undefined) | undefined
 
-  /** Extra elements treated as part of the trap, for portalled content not found via `followControlledElements`. */
-  persistentElements?: Array<() => Element | null> | undefined
+  /** Elements treated as part of the trap without joining its tab order */
+  persistentElements?: Array<() => Element | null> | (() => Array<Element | null>) | undefined
 }
 
 interface ContainerGroup {

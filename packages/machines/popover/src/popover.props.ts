@@ -23,6 +23,7 @@ export const props = createProps<PopoverProps>()([
   "onTriggerValueChange",
   "onRequestDismiss",
   "open",
+  "parentId",
   "persistentElements",
   "restoreFocus",
   "positioning",

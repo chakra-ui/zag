@@ -15,3 +15,6 @@
 
 - **Breaking:** Focus the content when a modal popover opens with `autoFocus: false` or `initialFocusEl` returning
   `false`, since the page behind it is now inert. A non-modal popover still leaves focus where it was.
+
+- Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the
+  popup holding the trigger that opened it, so a portalled child no longer depends on render order.

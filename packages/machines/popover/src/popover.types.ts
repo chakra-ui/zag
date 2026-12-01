@@ -99,6 +99,11 @@ export interface PopoverProps
    */
   modal?: ModalMode | undefined
   /**
+   * The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger
+   * that opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id.
+   */
+  parentId?: string | null | undefined
+  /**
    * Whether to focus the first focusable element in the popover when it opens. When `false`, a modal popover
    * focuses its content instead, and a non-modal one leaves focus where it was.
    *
@@ -219,7 +224,6 @@ export interface PopoverSchema {
   computed: {}
   refs: {
     renderedFrame: AnimationFrame
-    initialFocusFrame: AnimationFrame
     cancelTriggerSwitch: VoidFunction | null
     awaitingViewportSize: boolean
   }

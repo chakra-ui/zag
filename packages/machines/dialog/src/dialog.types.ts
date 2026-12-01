@@ -72,6 +72,11 @@ export interface DialogProps
    */
   modal?: ModalMode | undefined
   /**
+   * The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger
+   * that opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id.
+   */
+  parentId?: string | null | undefined
+  /**
    * Element to receive focus when the dialog is opened.
    * Return `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default.
    */
@@ -147,28 +152,20 @@ export interface DialogSchema {
     triggerValue: string | null
   }
   refs: {
-    returnFocusEl: HTMLElement | null
-    returnFocusFrame: AnimationFrame
-    initialFocusFrame: AnimationFrame
     renderedFrame: AnimationFrame
   }
   guard: "isOpenControlled"
-  effect: "trackDismissableElement" | "preventScroll" | "trapFocus" | "hideContentBelow"
+  effect: "trackPopup"
   action:
     | "checkRenderedElements"
-    | "setInitialFocus"
     | "invokeOnClose"
     | "invokeOnOpen"
     | "toggleVisibility"
     | "setTriggerValue"
-    | "setReturnFocusEl"
-    | "setFinalFocus"
-    | "cancelInitialFocus"
     | "cancelFrames"
   event: {
     type: "CONTROLLED.OPEN" | "CONTROLLED.CLOSE" | "OPEN" | "CLOSE" | "TOGGLE" | "TRIGGER_VALUE.SET"
     value?: string | null | undefined
-    restoreFocus?: boolean | undefined
     src?: OpenChangeReason | undefined
     previousEvent?: any
   }

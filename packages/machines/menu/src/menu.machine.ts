@@ -1,5 +1,6 @@
 import { createGuards, createMachine, type Params, type Transition } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import { trackPopup } from "@zag-js/dom-query/popup"
 import {
   addDomEvent,
   AnimationFrame,
@@ -843,7 +844,7 @@ export const machine = createMachine<MenuSchema>({
           }
         })
       },
-      trackInteractOutside({ refs, scope, prop, context, send }) {
+      trackInteractOutside({ refs, scope, prop, context, send, watchEffect }) {
         const getLayerEl = () => dom.getLayerEl(scope, context.get("triggerValue"))
         let restoreFocus = true
 
@@ -852,58 +853,70 @@ export const machine = createMachine<MenuSchema>({
           return dom.getContextTriggerEls(scope).some((el) => contains(el, target as Element | null))
         }
 
-        return trackDismissableElement(getLayerEl, {
-          type: "menu",
-          // menubar menus open while a sibling is still registered, so group them to avoid nesting
-          group: prop("menubar")?.rootId,
-          onLayerChange(layer) {
-            context.set("layer", layer)
-          },
-          defer: true,
-          getRootNode: scope.getRootNode,
-          exclude: [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)].filter(Boolean) as HTMLElement[],
-          onInteractOutside: prop("onInteractOutside"),
-          onRequestDismiss: prop("onRequestDismiss"),
-          onFocusOutside(event) {
-            prop("onFocusOutside")?.(event)
+        return watchEffect([() => prop("modal")], () => {
+          const modal = prop("modal") && !refs.get("parent") && !prop("menubar") ? "pointer" : false
 
-            const target = getEventTarget(event.detail.originalEvent)
-            if (isWithinAnyContextTrigger(target)) {
-              event.preventDefault()
-              return
-            }
-            if (dom.isTargetWithinMenuTree(target, refs.get("children"))) {
-              event.preventDefault()
-              return
-            }
-          },
-          onEscapeKeyDown(event) {
-            prop("onEscapeKeyDown")?.(event)
-            if (context.get("isSubmenu")) {
-              event.preventDefault()
-              // Escape from a submenu's filter input steps back to the parent, which keeps its own query
-              if (isEditableElement(getEventTarget(event))) {
-                send({ type: "ARROW_LEFT", src: "escape-key" })
-                return
-              }
-            }
-            closeRootMenu({ parent: refs.get("parent"), src: "escape-key" })
-          },
-          onPointerDownOutside(event) {
-            prop("onPointerDownOutside")?.(event)
+          return trackPopup(
+            () => dom.getContentEl(scope, context.get("triggerValue")),
+            () => ({
+              type: "menu",
+              modal,
+              id: scope.id,
+              parentId: prop("parentId"),
+              manageFocus: false,
+              // menubar menus open while a sibling is still registered, so group them to avoid nesting
+              group: prop("menubar")?.rootId,
+              onLayerChange(layer) {
+                context.set("layer", layer)
+              },
+              getRootNode: scope.getRootNode,
+              getLayerEl,
+              getTriggerEls: () => [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)],
+              persistentElements: prop("persistentElements"),
+              onInteractOutside: prop("onInteractOutside"),
+              onRequestDismiss: prop("onRequestDismiss"),
+              onFocusOutside(event) {
+                prop("onFocusOutside")?.(event)
 
-            const target = getEventTarget(event.detail.originalEvent)
-            // Only prevent dismissal for right-clicks on context triggers
-            // Left-clicks should dismiss the menu normally
-            if (isWithinAnyContextTrigger(target) && event.detail.contextmenu) {
-              event.preventDefault()
-              return
-            }
-            restoreFocus = !event.detail.focusable
-          },
-          onDismiss(event) {
-            send({ type: "CLOSE", src: getDismissReason(event), restoreFocus })
-          },
+                const target = getEventTarget(event.detail.originalEvent)
+                if (isWithinAnyContextTrigger(target)) {
+                  event.preventDefault()
+                  return
+                }
+                if (dom.isTargetWithinMenuTree(target, refs.get("children"))) {
+                  event.preventDefault()
+                  return
+                }
+              },
+              onEscapeKeyDown(event) {
+                prop("onEscapeKeyDown")?.(event)
+                if (context.get("isSubmenu")) {
+                  event.preventDefault()
+                  // Escape from a submenu's filter input steps back to the parent, which keeps its own query
+                  if (isEditableElement(getEventTarget(event))) {
+                    send({ type: "ARROW_LEFT", src: "escape-key" })
+                    return
+                  }
+                }
+                closeRootMenu({ parent: refs.get("parent"), src: "escape-key" })
+              },
+              onPointerDownOutside(event) {
+                prop("onPointerDownOutside")?.(event)
+
+                const target = getEventTarget(event.detail.originalEvent)
+                // Only prevent dismissal for right-clicks on context triggers
+                // Left-clicks should dismiss the menu normally
+                if (isWithinAnyContextTrigger(target) && event.detail.contextmenu) {
+                  event.preventDefault()
+                  return
+                }
+                restoreFocus = !event.detail.focusable
+              },
+              onDismiss({ reason }) {
+                send({ type: "CLOSE", src: reason, restoreFocus })
+              },
+            }),
+          )
         })
       },
       trackPointerMove({ context, scope, send, refs }) {
