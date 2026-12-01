@@ -58,7 +58,12 @@ describe("formatBytes", () => {
     test("should handle boundary values", () => {
       expect(formatBytes(999)).toMatchInlineSnapshot(`"999 byte"`)
       expect(formatBytes(1000)).toMatchInlineSnapshot(`"1 kB"`)
-      expect(formatBytes(999999)).toMatchInlineSnapshot(`"1,000 kB"`)
+      expect(formatBytes(999499)).toMatchInlineSnapshot(`"999 kB"`)
+      expect(formatBytes(999999)).toMatchInlineSnapshot(`"1 MB"`)
+      expect(formatBytes(-999999)).toMatchInlineSnapshot(`"-1 MB"`)
+      expect(formatBytes(999.9)).toMatchInlineSnapshot(`"1 kB"`)
+      expect(formatBytes(999999, "en-US", { precision: 6 })).toMatchInlineSnapshot(`"999.999 kB"`)
+      expect(formatBytes(999999, "en-US", { unit: "bit" })).toMatchInlineSnapshot(`"1 Mb"`)
       expect(formatBytes(1000000)).toMatchInlineSnapshot(`"1 MB"`)
     })
 

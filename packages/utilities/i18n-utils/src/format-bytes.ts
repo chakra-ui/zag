@@ -56,7 +56,13 @@ export const formatBytes = (bytes: number, locale = "en-US", options: FormatByte
   }
 
   // Apply precision
-  const v = parseFloat(value.toPrecision(precision))
+  let v = parseFloat(value.toPrecision(precision))
+
+  // Rounding can reach the next unit (e.g. 999.999 kB -> 1 MB)
+  if (v >= factor && index < prefix.length - 1) {
+    v /= factor
+    index++
+  }
 
   // Restore sign if negative
   const finalValue = isNegative ? -v : v
