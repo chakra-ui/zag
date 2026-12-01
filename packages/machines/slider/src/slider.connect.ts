@@ -15,6 +15,7 @@ import {
   getControlStyle,
   getMarkerGroupStyle,
   getMarkerStyle,
+  getRangeBounds,
   getRangeStyle,
   getRootStyle,
   getThumbStyle,
@@ -325,9 +326,19 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
 
     getMarkerProps(props) {
       const style = getMarkerStyle(service, props.value)
+      const origin = prop("origin")
       let markerState: "over-value" | "under-value" | "at-value"
 
-      if (props.value < first(sliderValue)!) {
+      if (sliderValue.length === 1 && (origin === "center" || origin === "end")) {
+        const { start, end } = getRangeBounds(service)
+        const percent = getValuePercentFn(props.value) * 100
+        markerState =
+          props.value === sliderValue[0]
+            ? "at-value"
+            : percent >= start && percent <= end
+              ? "under-value"
+              : "over-value"
+      } else if (props.value < first(sliderValue)!) {
         markerState = "under-value"
       } else if (props.value > last(sliderValue)!) {
         markerState = "over-value"

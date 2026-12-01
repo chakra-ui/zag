@@ -9,32 +9,24 @@ type Ctx = Params<SliderSchema>
  * Range style calculations
  * -----------------------------------------------------------------------------*/
 
-function getBounds<T>(value: T[]): [T, T] {
-  const firstValue = value[0]
-  const lastThumb = value[value.length - 1]
-  return [firstValue, lastThumb]
-}
-
-export function getRangeOffsets(params: Pick<Ctx, "prop" | "computed">) {
+export function getRangeBounds(params: Pick<Ctx, "prop" | "computed">) {
   const { prop, computed } = params
   const valuePercent = computed("valuePercent")
-  const [firstPercent, lastPercent] = getBounds(valuePercent)
+  const firstPercent = valuePercent[0]
+  const lastPercent = valuePercent[valuePercent.length - 1]
 
   if (valuePercent.length === 1) {
     if (prop("origin") === "center") {
-      const isNegative = valuePercent[0] < 50
-      const start = isNegative ? `${valuePercent[0]}%` : "50%"
-      const end = isNegative ? "50%" : `${100 - valuePercent[0]}%`
-      return { start, end }
+      return { start: Math.min(50, firstPercent), end: Math.max(50, firstPercent) }
     }
     if (prop("origin") === "end") {
-      return { start: `${lastPercent}%`, end: "0%" }
+      return { start: firstPercent, end: 100 }
     }
 
-    return { start: "0%", end: `${100 - lastPercent}%` }
+    return { start: 0, end: firstPercent }
   }
 
-  return { start: `${firstPercent}%`, end: `${100 - lastPercent}%` }
+  return { start: firstPercent, end: lastPercent }
 }
 
 export function getRangeStyle(params: Pick<Ctx, "computed">): Style {
@@ -140,7 +132,7 @@ export function getRootStyle(params: Pick<Ctx, "context" | "computed" | "prop">)
   const { context, computed } = params
   const isVertical = computed("isVertical")
   const isRtl = computed("isRtl")
-  const range = getRangeOffsets(params)
+  const range = getRangeBounds(params)
   const thumbSize = context.get("thumbSize")
 
   const offsetStyles = context.get("value").reduce<Style>((styles, value, index) => {
@@ -153,8 +145,8 @@ export function getRootStyle(params: Pick<Ctx, "context" | "computed" | "prop">)
     "--slider-thumb-width": toPx(thumbSize?.width),
     "--slider-thumb-height": toPx(thumbSize?.height),
     "--slider-thumb-transform": isVertical ? "translateY(50%)" : isRtl ? "translateX(50%)" : "translateX(-50%)",
-    "--slider-range-start": range.start,
-    "--slider-range-end": range.end,
+    "--slider-range-start": `${range.start}%`,
+    "--slider-range-end": `${100 - range.end}%`,
   }
 }
 

@@ -258,6 +258,11 @@ To show marks or ticks along the slider track, use the exposed
 `api.getMarkerProps()` method to position the slider marks relative to the
 track.
 
+On a single-thumb slider, markers along the filled range have
+`data-state="under-value"`, including markers at a center or end origin. The
+marker at the thumb has `data-state="at-value"`. On a range slider, markers
+between the thumbs (including at the thumbs) have `data-state="at-value"`.
+
 <CodeSnippet id="slider/tick-marks.mdx" />
 
 ## Styling guide
