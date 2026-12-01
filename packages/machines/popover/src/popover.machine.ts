@@ -1,12 +1,5 @@
 import { createMachine, type Params } from "@zag-js/core"
-import {
-  AnimationFrame,
-  contains,
-  getPopupActivationDirection,
-  waitForAnimationEnd,
-  proxyTabFocus,
-  raf,
-} from "@zag-js/dom-query"
+import { AnimationFrame, getPopupActivationDirection, raf, waitForAnimationEnd } from "@zag-js/dom-query"
 import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { trackPopup } from "@zag-js/dom-query/popup"
@@ -125,7 +118,7 @@ export const machine = createMachine<PopoverSchema>({
     open: {
       entry: ["checkRenderedElements"],
       exit: ["endTriggerSwitch", "clearActivationDirection"],
-      effects: ["trackPopup", "trackPositioning", "trackViewportSize", "proxyTabFocus"],
+      effects: ["trackPopup", "trackPositioning", "trackViewportSize"],
       on: {
         "CONTROLLED.CLOSE": {
           target: "closed",
@@ -221,66 +214,29 @@ export const machine = createMachine<PopoverSchema>({
           const triggerValue = context.get("triggerValue")
           return trackPopup(
             () => dom.getContentEl(scope, triggerValue),
-            () => {
-              const initialFocusEl = prop("initialFocusEl")
-              const finalFocusEl = prop("finalFocusEl")
-              return {
-                type: "popover",
-                modal: prop("modal"),
-                id: scope.id,
-                parentId: prop("parentId"),
-                getOpeningElement: () => dom.getTriggerEl(scope, triggerValue),
-                getRootNode: scope.getRootNode,
-                getLayerEl: () => dom.getLayerEl(scope, triggerValue),
-                getTriggerEls: () => dom.getTriggerEls(scope),
-                persistentElements: [
-                  () => dom.getTriggerEl(scope, triggerValue),
-                  ...(prop("persistentElements") ?? []),
-                ],
-                closeOnEscape: prop("closeOnEscape"),
-                closeOnInteractOutside: prop("closeOnInteractOutside"),
-                initialFocusEl: initialFocusEl === false ? undefined : initialFocusEl,
-                autoFocus: initialFocusEl !== false,
-                restoreFocus: finalFocusEl !== false,
-                getReturnFocusEl: () =>
-                  (finalFocusEl || undefined)?.() ??
-                  dom.getTriggerEl(scope, triggerValue) ??
-                  dom.getTriggerEls(scope)[0],
-                onEscapeKeyDown: prop("onEscapeKeyDown"),
-                onInteractOutside: prop("onInteractOutside"),
-                onPointerDownOutside: prop("onPointerDownOutside"),
-                onFocusOutside: prop("onFocusOutside"),
-                onRequestDismiss: prop("onRequestDismiss"),
-                onLayerChange: (layer) => context.set("layer", layer),
-                onDismiss: ({ reason, event }) =>
-                  send({ type: "CLOSE", src: reason, instant: getDismissInstant(event) }),
-              }
-            },
+            () => ({
+              type: "popover",
+              modal: prop("modal"),
+              id: scope.id,
+              parentId: prop("parentId"),
+              getOpeningElement: () => dom.getTriggerEl(scope, triggerValue),
+              getRootNode: scope.getRootNode,
+              getLayerEl: () => dom.getLayerEl(scope, triggerValue),
+              getTriggerEls: () => dom.getTriggerEls(scope),
+              persistentElements: [() => dom.getTriggerEl(scope, triggerValue), ...(prop("persistentElements") ?? [])],
+              closeOnEscape: prop("closeOnEscape"),
+              closeOnInteractOutside: prop("closeOnInteractOutside"),
+              initialFocusEl: prop("initialFocusEl"),
+              finalFocusEl: prop("finalFocusEl"),
+              onEscapeKeyDown: prop("onEscapeKeyDown"),
+              onInteractOutside: prop("onInteractOutside"),
+              onPointerDownOutside: prop("onPointerDownOutside"),
+              onFocusOutside: prop("onFocusOutside"),
+              onRequestDismiss: prop("onRequestDismiss"),
+              onLayerChange: (layer) => context.set("layer", layer),
+              onDismiss: ({ reason, event }) => send({ type: "CLOSE", src: reason, instant: getDismissInstant(event) }),
+            }),
           )
-        })
-      },
-      proxyTabFocus({ prop, scope, context, watchEffect }) {
-        return watchEffect([() => prop("modal"), () => context.get("triggerValue")], () => {
-          if (prop("modal") !== false) return
-          const getContentEl = () => dom.getContentEl(scope, context.get("triggerValue"))
-          let cleanup: VoidFunction | undefined
-          const rafCleanup = raf(() => {
-            const triggerEl = dom.getTriggerEl(scope, context.get("triggerValue"))
-            const contentEl = getContentEl()
-            // only proxy when content is portalled out of the trigger's subtree (else it traps focus)
-            if (!triggerEl || !contentEl || contains(triggerEl.parentElement, contentEl)) return
-            cleanup = proxyTabFocus(getContentEl, {
-              triggerElement: triggerEl,
-              getShadowRoot: true,
-              onFocus(el) {
-                el.focus({ preventScroll: true })
-              },
-            })
-          })
-          return () => {
-            rafCleanup()
-            cleanup?.()
-          }
         })
       },
     },

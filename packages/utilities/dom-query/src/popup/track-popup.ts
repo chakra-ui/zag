@@ -1,14 +1,19 @@
 import type { TeardownReason } from "@zag-js/types"
 import { getDismissReason, trackDismissableElement } from "../dismissable"
 import { layerStack } from "../dismissable/layer-stack"
+import { dispatchCustomEvent } from "../event"
 import { trapFocus } from "../focus-trap"
 import { getInteractionModality } from "../focus-visible"
+import { addGlobalEvent } from "../global-event"
 import { globalStore } from "../global-store"
 import { inertOutside } from "../inert"
 import { getInitialFocus } from "../initial-focus"
-import { contains, getActiveElement, getDocument, isFocusOutside, isShadowRoot } from "../node"
+import type { FocusOutsideEvent, InteractOutsideEvent } from "../interact-outside"
+import { contains, getActiveElement, getDocument, isFocusOutside, isHTMLElement, isShadowRoot } from "../node"
 import { AnimationFrame, raf } from "../raf"
 import { lockScroll } from "../scroll-lock"
+import { Timeout } from "../timeout"
+import { trackPopupTabOrder } from "./track-popup-tab-order"
 import type { PopupModal, TrackPopupOptions } from "./types"
 
 type Cleanup = (reason?: TeardownReason) => void
@@ -37,6 +42,7 @@ export function trackPopup(
   const options = read()
 
   const manageFocus = options.manageFocus ?? true
+  const preserveTabOrder = manageFocus && options.type === "popover" && options.modal === false
   const effects = getModalEffects(options.modal ?? true, manageFocus)
   const getLayerEl = () => (read().getLayerEl ?? getContentEl)()
   const getDoc = () => getDocument(options.getRootNode?.() ?? getContentEl() ?? document)
@@ -55,6 +61,7 @@ export function trackPopup(
 
   const restart = takeRestart(getLayerEl())
   let focusedBeforeOpen = restart?.focusedBeforeOpen ?? null
+  let exitedByTab = false
   const opensFresh = !restart && manageFocus
   const inherited = restart?.inherited ?? (opensFresh ? takePendingReturnFocus(getDoc()) : [])
 
@@ -82,12 +89,9 @@ export function trackPopup(
         onEscapeKeyDown?.(event)
         if (!closeOnEscape) event.preventDefault()
       },
-      onInteractOutside(event) {
-        const { onInteractOutside, closeOnInteractOutside = true } = read()
-        onInteractOutside?.(event)
-        if (!closeOnInteractOutside) event.preventDefault()
-      },
+      onInteractOutside,
       onDismiss(event) {
+        exitedByTab = false
         read().onDismiss({ reason: getDismissReason(event), event })
       },
     }),
@@ -144,6 +148,26 @@ export function trackPopup(
     cleanups.push(lockScroll(getDoc()))
   }
 
+  if (preserveTabOrder) {
+    cleanups.push(
+      raf(() => {
+        const contentEl = getContentEl()
+        if (!contentEl) return
+
+        const stopTabExit = trackTabExit(contentEl, onTabExit)
+        const triggerEl = read().getOpeningElement?.()
+        // Inline content already follows the browser's Tab order.
+        if (!isHTMLElement(triggerEl) || contains(triggerEl.parentElement, contentEl)) return stopTabExit
+
+        const stopTabOrder = trackPopupTabOrder(getContentEl, triggerEl)
+        return () => {
+          stopTabOrder()
+          stopTabExit()
+        }
+      }),
+    )
+  }
+
   /* -----------------------------------------------------------------------------
    * Focus
    * -----------------------------------------------------------------------------*/
@@ -151,6 +175,28 @@ export function trackPopup(
   function getFocusedEl() {
     // a shadow root reports nothing once focus leaves it
     return getActiveElement(getFocusRoot()) ?? getActiveElement(getDoc())
+  }
+
+  function onInteractOutside(event: InteractOutsideEvent) {
+    const { onInteractOutside, closeOnInteractOutside = true } = read()
+    onInteractOutside?.(event)
+    if (!closeOnInteractOutside) event.preventDefault()
+  }
+
+  function onTabExit(originalEvent: FocusEvent, target: HTMLElement) {
+    const layerEl = getLayerEl()
+    if (!layerEl || layerStack.isClosingAncestor(layerEl)) return
+
+    const event = dispatchCustomEvent<FocusOutsideEvent["detail"]>(layerEl, "focus.outside", {
+      cancelable: true,
+      detail: { originalEvent, target, focusable: false, contextmenu: false },
+    })
+    read().onFocusOutside?.(event)
+    onInteractOutside(event)
+    if (event.defaultPrevented) return
+
+    exitedByTab = true
+    read().onDismiss({ reason: "focus-outside", event })
   }
 
   function captureFocusedBeforeOpen() {
@@ -161,16 +207,24 @@ export function trackPopup(
   function resolveInitialFocus(): HTMLElement | false {
     const contentEl = getContentEl()
     if (!contentEl || contains(contentEl, getFocusedEl())) return false
-    const { initialFocusEl, autoFocus } = read()
-    const el = getInitialFocus({ root: contentEl, getInitialEl: initialFocusEl, enabled: autoFocus ?? true })
+    const { initialFocusEl } = read()
+    const el = initialFocusEl === false ? false : getInitialFocus({ root: contentEl, getInitialEl: initialFocusEl })
     if (el === false) return effects.inert ? contentEl : false
     return el ?? false
   }
 
   function returnFocus() {
+    const { finalFocusEl, getOpeningElement, getTriggerEls } = read()
+    if (finalFocusEl === false) return
+
     const doc = getDoc()
     const contentEl = getContentEl()
-    const targets = [read().getReturnFocusEl?.(), focusedBeforeOpen, ...inherited]
+    let target = finalFocusEl?.()
+    if (!target) {
+      const opener = getOpeningElement?.()
+      target = isHTMLElement(opener) ? opener : getTriggerEls?.()[0]
+    }
+    const targets = [target, focusedBeforeOpen, ...inherited]
 
     scheduleReturnFocus(doc, targets, () => {
       if (isFocusOutside(getFocusedEl(), [contentEl])) return true
@@ -198,7 +252,38 @@ export function trackPopup(
       return
     }
 
-    if (manageFocus && (read().restoreFocus ?? true)) returnFocus()
+    if (manageFocus && !exitedByTab) returnFocus()
+  }
+}
+
+function trackTabExit(content: HTMLElement, onExit: (event: FocusEvent, target: HTMLElement) => void) {
+  const doc = content.ownerDocument
+  const timer = Timeout.create()
+  const frame = AnimationFrame.create()
+  let tabKey: KeyboardEvent | undefined
+
+  const stopKeyDown = addGlobalEvent<KeyboardEvent>(content, "keydown", (event) => {
+    if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return
+    tabKey = event
+    timer.start(0, () => {
+      tabKey = undefined
+    })
+  })
+
+  const stopFocusOut = addGlobalEvent<FocusEvent>(content, "focusout", (event) => {
+    if (!tabKey || tabKey.defaultPrevented || event.relatedTarget) return
+
+    // Tabbing into browser chrome produces no focusin in this document.
+    frame.request(() => {
+      if (getActiveElement(doc) === doc.body) onExit(event, doc.body)
+    })
+  })
+
+  return () => {
+    timer.cancel()
+    frame.cancel()
+    stopKeyDown()
+    stopFocusOut()
   }
 }
 

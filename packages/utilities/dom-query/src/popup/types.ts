@@ -36,14 +36,10 @@ export interface TrackPopupOptions extends DismissableElementHandlers {
   closeOnEscape?: boolean | undefined
   /** @default true */
   closeOnInteractOutside?: boolean | undefined
-  /** Return `false` to focus no control; `null` uses the default */
-  initialFocusEl?: (() => HTMLElement | null | false) | null | undefined
-  /** `false` focuses no control on open; a modal focuses its content. @default true */
-  autoFocus?: boolean | undefined
-  /** Where focus goes on close. Falls back to the element focused before opening */
-  getReturnFocusEl?: (() => HTMLElement | null | undefined) | undefined
-  /** @default true */
-  restoreFocus?: boolean | undefined
+  /** Set or return `false` to focus no control; a fully modal popup focuses its content. `null` uses the default */
+  initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
+  /** Where focus returns on close. `false` skips restoration; a missing target uses the trigger or previous focus */
+  finalFocusEl?: false | (() => HTMLElement | null | undefined) | undefined
   /** `false` when the caller moves focus itself: no trap, initial or return focus. @default true */
   manageFocus?: boolean | undefined
   onLayerChange: (snapshot: LayerSnapshot) => void

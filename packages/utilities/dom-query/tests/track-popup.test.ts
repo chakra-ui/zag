@@ -1,18 +1,17 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
-import { trackPopup } from "../src/popup"
+import { trackPopup, type TrackPopupOptions } from "../src/popup"
 
 let trigger: HTMLButtonElement
 let content: HTMLDivElement
 let inside: HTMLButtonElement
 
-function track(options: Partial<Parameters<typeof trackPopup>[1]> = {}) {
+function track(options: Partial<TrackPopupOptions> = {}) {
   return trackPopup(() => content, {
     type: "popover",
     modal: false,
     getTriggerEls: () => [trigger],
-    getReturnFocusEl: () => trigger,
     onLayerChange: () => {},
     onDismiss: () => {},
     ...options,
@@ -29,6 +28,12 @@ const settle = async (count = 3) => {
     await Promise.resolve()
     vi.advanceTimersToNextFrame()
   }
+}
+
+function pressTab(shiftKey = false) {
+  const event = new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true })
+  document.activeElement?.dispatchEvent(event)
+  return event.defaultPrevented
 }
 
 beforeEach(() => {
@@ -69,6 +74,92 @@ test("a restart keeps focus inside", () => {
   restarted("exit")
 })
 
+test("routes Tab through portalled Popover content and detaches on exit", async () => {
+  const triggerContainer = document.createElement("div")
+  const next = document.createElement("button")
+  triggerContainer.append(trigger, next)
+  document.body.prepend(triggerContainer)
+  for (const button of [trigger, inside, next]) {
+    vi.spyOn(button, "getClientRects").mockReturnValue([button.getBoundingClientRect()] as unknown as DOMRectList)
+  }
+
+  const stop = track({ getOpeningElement: () => trigger, initialFocusEl: false })
+  trigger.focus()
+  await settle()
+
+  expect(pressTab()).toBe(true)
+  expect(document.activeElement).toBe(inside)
+  expect(pressTab(true)).toBe(true)
+  expect(document.activeElement).toBe(trigger)
+  pressTab()
+  expect(pressTab()).toBe(true)
+  expect(document.activeElement).toBe(next)
+
+  stop("exit")
+  trigger.focus()
+  expect(pressTab()).toBe(false)
+})
+
+test.each([
+  { type: "popover", inline: true },
+  { type: "dialog", inline: false },
+])("leaves Tab to the browser for $type with inline=$inline", async ({ type, inline }) => {
+  const triggerContainer = document.createElement("div")
+  triggerContainer.append(trigger)
+  if (inline) triggerContainer.append(content)
+  document.body.prepend(triggerContainer)
+  vi.spyOn(inside, "getClientRects").mockReturnValue([inside.getBoundingClientRect()] as unknown as DOMRectList)
+
+  const stop = track({ type, getOpeningElement: () => trigger, initialFocusEl: false })
+  trigger.focus()
+  await settle()
+  expect(pressTab()).toBe(false)
+  stop("exit")
+})
+
+test.each([true, false])(
+  "honors closeOnInteractOutside=%s when Tab leaves the document",
+  async (closeOnInteractOutside) => {
+    const onDismiss = vi.fn()
+    const onFocusOutside = vi.fn()
+    const stop = track({ closeOnInteractOutside, onDismiss, onFocusOutside })
+    await settle()
+    expect(document.activeElement).toBe(inside)
+
+    expect(pressTab()).toBe(false)
+    inside.blur()
+    await settle()
+
+    expect(onFocusOutside).toHaveBeenCalledOnce()
+    expect(onDismiss).toHaveBeenCalledTimes(closeOnInteractOutside ? 1 : 0)
+    stop("exit")
+    await settle()
+    expect(document.activeElement).toBe(closeOnInteractOutside ? document.body : trigger)
+  },
+)
+
+test("a missing final focus target falls back to the opener", () => {
+  const opener = document.createElement("button")
+  document.body.append(opener)
+  const stop = track({ getOpeningElement: () => opener, finalFocusEl: () => null })
+  flushFrames()
+  expect(document.activeElement).toBe(inside)
+
+  stop("exit")
+  flushFrames()
+  expect(document.activeElement).toBe(opener)
+})
+
+test("finalFocusEl false skips focus restoration", () => {
+  const stop = track({ finalFocusEl: false })
+  flushFrames()
+  expect(document.activeElement).toBe(inside)
+
+  stop("exit")
+  flushFrames()
+  expect(document.activeElement).toBe(inside)
+})
+
 test("leaves focus the user moved elsewhere", () => {
   const other = document.createElement("input")
   document.body.append(other)
@@ -106,7 +197,7 @@ test("opening another popup cancels a pending return focus", () => {
 })
 
 test("a modal with initial focus turned off focuses its content", () => {
-  const stop = track({ modal: true, autoFocus: false })
+  const stop = track({ modal: true, initialFocusEl: false })
   flushFrames()
   expect(document.activeElement).toBe(content)
   stop("exit")
@@ -127,7 +218,7 @@ test("when a parent and child close together, focus goes to the parent's trigger
   const stopChild = trackPopup(() => child, {
     type: "dialog",
     modal: false,
-    getReturnFocusEl: () => childTrigger,
+    finalFocusEl: () => childTrigger,
     onLayerChange: () => {},
     onDismiss: () => {},
   })
@@ -224,7 +315,7 @@ test("reads focus from a closed shadow root", () => {
     type: "popover",
     modal: false,
     getRootNode: () => root,
-    getReturnFocusEl: () => shadowTrigger,
+    finalFocusEl: () => shadowTrigger,
     onLayerChange: () => {},
     onDismiss: () => {},
   })
@@ -296,7 +387,7 @@ test("doesn't pull focus back into a closed shadow root after it moved to the pa
     type: "popover",
     modal: false,
     getRootNode: () => root,
-    getReturnFocusEl: () => shadowTrigger,
+    finalFocusEl: () => shadowTrigger,
     onLayerChange: () => {},
     onDismiss: () => {},
   })
@@ -321,7 +412,7 @@ test("focus can move into a portalled child of a modal without being pulled back
     modal: false,
     id: "child",
     parentId: "modal",
-    autoFocus: false,
+    initialFocusEl: false,
     onLayerChange: () => {},
     onDismiss: () => {},
   })

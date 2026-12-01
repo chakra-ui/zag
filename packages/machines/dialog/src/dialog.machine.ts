@@ -150,12 +150,14 @@ export const machine = createMachine<DialogSchema>({
               closeOnEscape: prop("closeOnEscape"),
               closeOnInteractOutside: prop("closeOnInteractOutside"),
               initialFocusEl: prop("initialFocusEl"),
-              restoreFocus: prop("restoreFocus"),
-              getReturnFocusEl: () =>
-                dom.getReturnFocusEl(scope, {
-                  finalFocusEl: prop("finalFocusEl"),
-                  triggerValue: context.get("triggerValue"),
-                }),
+              finalFocusEl:
+                prop("restoreFocus") === false
+                  ? false
+                  : () =>
+                      dom.getReturnFocusEl(scope, {
+                        finalFocusEl: prop("finalFocusEl"),
+                        triggerValue: context.get("triggerValue"),
+                      }),
               onEscapeKeyDown: prop("onEscapeKeyDown"),
               onInteractOutside: prop("onInteractOutside"),
               onPointerDownOutside: prop("onPointerDownOutside"),

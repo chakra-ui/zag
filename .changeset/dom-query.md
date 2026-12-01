@@ -40,6 +40,11 @@
 | `scroll-snap`      | the snap position helpers, from the removed `@zag-js/scroll-snap`                                                 |
 | `popup`            | `trackPopup`, which wires a popup's layer, focus, inertness and scroll lock from one `modal` option               |
 
+- **Breaking:** In `trackPopup`, replace `autoFocus: false` with `initialFocusEl: false` and `restoreFocus: false` with
+  `finalFocusEl: false`. Rename `getReturnFocusEl` to `finalFocusEl`.
+- **Breaking:** Replace `proxyTabFocus(content, { triggerElement })` with `trackPopupTabOrder(content, triggerElement)`
+  from `@zag-js/dom-query/popup`.
+
 - Add `serializeForm`, which reads a form's values by name, with an array for a repeated name.
 
 - **Breaking:** Replace `trackPointerMove` with `trackDrag`, and `getEventStepValue` with `getEventMove`.

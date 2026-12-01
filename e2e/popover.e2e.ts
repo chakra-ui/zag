@@ -127,9 +127,7 @@ test.describe("popover", () => {
     await I.seeContent()
   })
 
-  test("[keyboard / non-modal] when trigger is last tabbable: tab out should not loop into content", async ({
-    page,
-  }) => {
+  test("[keyboard / non-modal] when trigger is last tabbable: tab out should close the popover", async ({ page }) => {
     await page.goto("/popover/trigger-last")
 
     const trigger = page.getByTestId("popover-trigger")
@@ -145,6 +143,8 @@ test.describe("popover", () => {
     await expect(close).toBeFocused()
 
     await page.keyboard.press("Tab")
+    await expect(trigger).toHaveAttribute("data-state", "closed")
+    await expect(trigger).not.toBeFocused()
     await expect(link).not.toBeFocused()
     await expect(close).not.toBeFocused()
   })

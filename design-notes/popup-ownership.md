@@ -250,7 +250,8 @@ return watchEffect([() => prop("modal"), () => context.get("triggerValue")], () 
 | Close is accepted    | Stop handling dismissal and cancel pending work. Release inertness before restoring focus. Honor focus claimed elsewhere and skip triggers inside a closing ancestor. |
 | Content animates out | Keep a modal backdrop able to absorb a follow-up click when needed. Release it at the end of the exit.                                                                |
 
-Keep each machine’s existing dismissal callbacks and focus policy, including Popover’s non-modal Tab order.
+Keep each machine’s existing dismissal callbacks. `trackPopup` routes Tab through portalled non-modal Popover content
+using the active trigger. Inline content follows native Tab order.
 
 ### Menu-to-Dialog handoff
 

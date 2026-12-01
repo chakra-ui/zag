@@ -38,7 +38,7 @@ function isTabbableRadio(element: HTMLElement): boolean {
   if (element.checked) return true
 
   const selector = `input[type="radio"][name="${CSS.escape(element.name)}"]`
-  const scope = element.form ?? element.ownerDocument
+  const scope = element.form ?? (element.getRootNode() as ParentNode)
   const group = Array.from(scope.querySelectorAll<HTMLInputElement>(selector)).filter(
     (radio) => radio.form === element.form && isFocusable(radio),
   )
