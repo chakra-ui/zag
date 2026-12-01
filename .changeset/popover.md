@@ -1,5 +1,5 @@
 ---
-"@zag-js/popover": minor
+"@zag-js/popover": major
 ---
 
 - Accept `modal: "trap-focus"` to trap focus without locking scroll or blocking the page.
@@ -13,8 +13,9 @@
 
 - Keep `persistentElements` usable while the page outside is inert.
 
-- **Breaking:** Focus the content when a modal popover opens with `autoFocus: false` or `initialFocusEl` returning
-  `false`, since the page behind it is now inert. A non-modal popover still leaves focus where it was.
+- **Breaking:** Replace `autoFocus: false` with `initialFocusEl: false` and `restoreFocus: false` with
+  `finalFocusEl: false`. Omit either setting to use its default behavior.
+- Focus the content when a fully modal popover opens with `initialFocusEl` set to or returning `false`.
 
 - Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the
   popup holding the trigger that opened it, so a portalled child no longer depends on render order.

@@ -133,6 +133,62 @@ describe("selectors", () => {
 })
 
 describe("machine props", () => {
+  test("migrates Popover focus opt-outs without touching other components", () => {
+    const code = `
+import * as popover from "@zag-js/popover"
+import * as dialog from "@zag-js/dialog"
+useMachine(popover.machine, { autoFocus: false, restoreFocus: false })
+useMachine(dialog.machine, { restoreFocus: false })
+const input = <input autoFocus />
+`
+    const result = run(code)
+    expect(result.code).toBe(
+      code.replace("{ autoFocus: false, restoreFocus: false }", "{ initialFocusEl: false, finalFocusEl: false }"),
+    )
+    expect(result.notes).toEqual([])
+    expect(run(result.code).changes).toBe(0)
+  })
+
+  test("removes explicit Popover focus defaults and keeps existing targets", () => {
+    const code = `
+import { machine as popoverMachine, type Props as PopoverProps } from "@zag-js/popover"
+useMachine(popoverMachine, { autoFocus: true, restoreFocus: true })
+const props: PopoverProps = { finalFocusEl: () => trigger, autoFocus: true, restoreFocus: true }
+`
+    const result = run(code)
+    expect(result.code).toMatch(/useMachine\(popoverMachine, \{\s*\}\)/)
+    expect(result.code).toContain("const props: PopoverProps = { finalFocusEl: () => trigger }")
+    expect(result.notes).toEqual([])
+  })
+
+  test("migrates dynamic Popover focus flags in SFC scripts", () => {
+    const code = `<script setup lang="ts">
+import * as popover from "@zag-js/popover"
+useMachine(popover.machine, () => ({ autoFocus, "restoreFocus": shouldRestore() }))
+</script>`
+    const result = run(code, "Popover.vue")
+    expect(result.code).toContain(
+      "initialFocusEl: (autoFocus) === false ? false : undefined, finalFocusEl: (shouldRestore()) === false ? false : undefined",
+    )
+    expect(result.notes).toEqual([])
+  })
+
+  test("reports Popover focus props when a spread or existing target makes the rewrite ambiguous", () => {
+    const code = `
+import * as popover from "@zag-js/popover"
+useMachine(popover.machine, { autoFocus: false, initialFocusEl: () => input })
+useMachine(popover.machine, { restoreFocus: shouldRestore(), finalFocusEl: () => trigger })
+useMachine(popover.machine, { ...options, restoreFocus: true })
+`
+    const result = run(code)
+    expect(result.code).toBe(code)
+    expect(result.notes.map((note) => [note.line, note.message])).toEqual([
+      [3, expect.stringContaining("merge `autoFocus` into `initialFocusEl`")],
+      [4, expect.stringContaining("merge `restoreFocus` into `finalFocusEl`")],
+      [5, expect.stringContaining("merge `restoreFocus` into `finalFocusEl`")],
+    ])
+  })
+
   test("renames carousel props in useMachine", () => {
     const code = `
 import * as carousel from "@zag-js/carousel"

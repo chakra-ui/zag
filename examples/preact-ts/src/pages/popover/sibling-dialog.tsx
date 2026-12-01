@@ -22,7 +22,7 @@ function ToggleTip() {
       setOpen(details.open)
     },
     closeOnInteractOutside: false,
-    restoreFocus: false,
+    finalFocusEl: false,
   })
 
   const api = popover.connect(service, normalizeProps)

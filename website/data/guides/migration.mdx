@@ -338,9 +338,9 @@ automatically.
 + <Portal>
 ```
 
-A modal popover makes the page behind it `inert`. With `autoFocus: false` or
-`initialFocusEl` returning `false`, it now focuses its content instead of
-leaving focus where it was. A non-modal popover is unchanged.
+Replace `autoFocus: false` with `initialFocusEl: false` and `restoreFocus: false` with `finalFocusEl: false`.
+A getter returning `null` still uses the default target. A fully modal popover focuses its content when
+`initialFocusEl` is or returns `false`.
 
 ## Radio group and tabs indicator
 

@@ -174,7 +174,12 @@ export const pinInputControls = defineControls({
 
 export const popoverControls = defineControls({
   modal: { type: "boolean", defaultValue: false },
-  autoFocus: { type: "boolean", defaultValue: true },
+  initialFocusEl: {
+    type: "boolean",
+    label: "Auto focus",
+    defaultValue: true,
+    transformValue: (value) => (value ? undefined : false),
+  },
   closeOnEsc: { type: "boolean", defaultValue: true },
 })
 

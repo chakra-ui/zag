@@ -104,27 +104,16 @@ export interface PopoverProps
    */
   parentId?: string | null | undefined
   /**
-   * Whether to focus the first focusable element in the popover when it opens. When `false`, a modal popover
-   * focuses its content instead, and a non-modal one leaves focus where it was.
-   *
-   * @default true
-   */
-  autoFocus?: boolean | undefined
-  /**
    * The element to focus on when the popover is opened.
-   * Return `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default.
+   * Set or return `false` to leave focus where it is. A fully modal popover focuses its content instead.
+   * A getter returning `null` uses the default target.
    */
-  initialFocusEl?: (() => HTMLElement | null | false) | null | undefined
+  initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
   /**
    * Element to receive focus when the popover is closed.
+   * Set to `false` to skip focus restoration. A getter returning `null` uses the default target.
    */
-  finalFocusEl?: (() => MaybeElement) | undefined
-  /**
-   * Whether to restore focus to the element that had focus before the popover was opened.
-   *
-   * @default true
-   */
-  restoreFocus?: boolean | undefined
+  finalFocusEl?: false | (() => MaybeElement) | undefined
   /**
    * Whether to close the popover when the user clicks outside of the popover.
    * @default true
@@ -167,13 +156,7 @@ export interface PopoverProps
   onTriggerValueChange?: ((details: TriggerValueChangeDetails) => void) | undefined
 }
 
-type PropsWithDefault =
-  | "closeOnInteractOutside"
-  | "closeOnEscape"
-  | "modal"
-  | "autoFocus"
-  | "restoreFocus"
-  | "positioning"
+type PropsWithDefault = "closeOnInteractOutside" | "closeOnEscape" | "modal" | "positioning"
 
 interface PrivateContext {
   /**

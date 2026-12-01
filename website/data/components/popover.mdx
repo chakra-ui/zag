@@ -40,8 +40,7 @@ trigger, even though the content lives elsewhere in the DOM.
 
 ### Focus management
 
-When the popover opens, focus moves to the first focusable element. To customize
-this, set `initialFocusEl`.
+By default, focus moves to the first focusable element. Use `initialFocusEl` to choose another target.
 
 <Example id="PopoverInitialFocus">
 
@@ -49,14 +48,8 @@ this, set `initialFocusEl`.
 
 </Example>
 
-To keep focus where it was on open, set `autoFocus` to `false`. A modal popover
-focuses its content instead, since the page behind it is inert.
-
-```tsx
-const service = useMachine(popover.machine, {
-  autoFocus: false,
-})
-```
+Set `initialFocusEl: false` to leave focus in place. A fully modal popover focuses its content.
+Use `finalFocusEl` to choose where focus returns, or set `finalFocusEl: false` to skip restoration.
 
 ### Modality
 

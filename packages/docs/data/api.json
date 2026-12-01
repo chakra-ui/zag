@@ -5806,23 +5806,13 @@
         "description": "Whether the popover should be modal. When set to `true`:\n- interaction with outside elements will be disabled\n- only popover content will be visible to screen readers\n- scrolling is blocked\n- focus is trapped within the popover",
         "defaultValue": "false"
       },
-      "autoFocus": {
-        "type": "boolean | undefined",
-        "description": "Whether to automatically set focus on the first focusable\ncontent within the popover when opened.",
-        "defaultValue": "true"
-      },
       "initialFocusEl": {
-        "type": "(() => HTMLElement | null | false) | null | undefined",
-        "description": "The element to focus on when the popover is opened.\nReturn `false` to skip moving focus, or `null` to use the default."
+        "type": "false | (() => HTMLElement | null | false) | null | undefined",
+        "description": "The element to focus on when the popover is opened.\nSet or return `false` to leave focus where it is. A fully modal popover focuses its content instead.\nA getter returning `null` uses the default target."
       },
       "finalFocusEl": {
-        "type": "(() => MaybeElement) | undefined",
-        "description": "Element to receive focus when the popover is closed."
-      },
-      "restoreFocus": {
-        "type": "boolean | undefined",
-        "description": "Whether to restore focus to the element that had focus before the popover was opened.",
-        "defaultValue": "true"
+        "type": "false | (() => MaybeElement) | undefined",
+        "description": "Element to receive focus when the popover is closed.\nSet to `false` to skip focus restoration. A getter returning `null` uses the default target."
       },
       "closeOnInteractOutside": {
         "type": "boolean | undefined",

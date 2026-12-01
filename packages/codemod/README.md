@@ -35,6 +35,8 @@ and stylesheets.
 - **Machine props** passed to `useMachine(x.machine, props)`, `x.machine(props)`, `new VanillaMachine(...)` or typed as
   `x.Props`. For example carousel `slideCount` becomes `count`, `composite: false` becomes `popupType: "dialog"`, and
   slider label arrays become `getAriaLabel`.
+- **Popover focus props.** `autoFocus: false` becomes `initialFocusEl: false` and `restoreFocus: false` becomes
+  `finalFocusEl: false`. The codemod reports cases where a spread or existing target makes the rewrite ambiguous.
 - **Api members**, such as `getPrevTriggerProps()` → `getPreviousTriggerProps()` and `clearHighlightValue()` →
   `setHighlightedValue(null)`. Names that are common outside zag, like `getItemProps` or `loading`, are renamed only
   when the codemod can tell which machine's api they belong to.

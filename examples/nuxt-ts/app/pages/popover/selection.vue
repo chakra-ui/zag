@@ -8,7 +8,7 @@ const contentRef = ref<HTMLDivElement | null>(null)
 
 const service = useMachine(popover.machine, {
   id: useId(),
-  autoFocus: false,
+  initialFocusEl: false,
   positioning: {
     placement: "top",
     getAnchorRect() {

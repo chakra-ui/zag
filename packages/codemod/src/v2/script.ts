@@ -389,6 +389,26 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
       const name = keyName(prop)
       if (!name) continue
 
+      if (pkg === "popover" && (name === "autoFocus" || name === "restoreFocus")) {
+        const target = name === "autoFocus" ? "initialFocusEl" : "finalFocusEl"
+        const value = prop.value
+        const ambiguous = props.some(
+          (other) => other.type === "SpreadElement" || other.computed || (other !== prop && keyName(other) === name),
+        )
+        if (!value || ambiguous || (byName.has(target) && !(value.type === "BooleanLiteral" && value.value))) {
+          note(
+            prop,
+            `popover: merge \`${name}\` into \`${target}\`. Use \`false\` to opt out and keep any custom target when enabled.`,
+          )
+        } else if (value.type === "BooleanLiteral") {
+          if (value.value) removeProperty(obj, prop)
+          else renameKey(prop, target)
+        } else {
+          overwrite(prop.start, prop.end, `${target}: (${src(value)}) === false ? false : undefined`)
+        }
+        continue
+      }
+
       const rename = PROP_RENAMES[pkg]?.find((r) => r.from === name)
       if (rename) {
         renameKey(prop, rename.to)

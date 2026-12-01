@@ -21,9 +21,7 @@ export const machine = createMachine<PopoverSchema>({
     return {
       closeOnInteractOutside: true,
       closeOnEscape: true,
-      autoFocus: true,
       modal: false,
-      restoreFocus: true,
       ...props,
       positioning: {
         placement: "bottom",
@@ -223,31 +221,41 @@ export const machine = createMachine<PopoverSchema>({
           const triggerValue = context.get("triggerValue")
           return trackPopup(
             () => dom.getContentEl(scope, triggerValue),
-            () => ({
-              type: "popover",
-              modal: prop("modal"),
-              id: scope.id,
-              parentId: prop("parentId"),
-              getOpeningElement: () => dom.getTriggerEl(scope, triggerValue),
-              getRootNode: scope.getRootNode,
-              getLayerEl: () => dom.getLayerEl(scope, triggerValue),
-              getTriggerEls: () => dom.getTriggerEls(scope),
-              persistentElements: [() => dom.getTriggerEl(scope, triggerValue), ...(prop("persistentElements") ?? [])],
-              closeOnEscape: prop("closeOnEscape"),
-              closeOnInteractOutside: prop("closeOnInteractOutside"),
-              initialFocusEl: prop("initialFocusEl"),
-              autoFocus: prop("autoFocus"),
-              restoreFocus: prop("restoreFocus"),
-              getReturnFocusEl: () =>
-                prop("finalFocusEl")?.() ?? dom.getTriggerEl(scope, triggerValue) ?? dom.getTriggerEls(scope)[0],
-              onEscapeKeyDown: prop("onEscapeKeyDown"),
-              onInteractOutside: prop("onInteractOutside"),
-              onPointerDownOutside: prop("onPointerDownOutside"),
-              onFocusOutside: prop("onFocusOutside"),
-              onRequestDismiss: prop("onRequestDismiss"),
-              onLayerChange: (layer) => context.set("layer", layer),
-              onDismiss: ({ reason, event }) => send({ type: "CLOSE", src: reason, instant: getDismissInstant(event) }),
-            }),
+            () => {
+              const initialFocusEl = prop("initialFocusEl")
+              const finalFocusEl = prop("finalFocusEl")
+              return {
+                type: "popover",
+                modal: prop("modal"),
+                id: scope.id,
+                parentId: prop("parentId"),
+                getOpeningElement: () => dom.getTriggerEl(scope, triggerValue),
+                getRootNode: scope.getRootNode,
+                getLayerEl: () => dom.getLayerEl(scope, triggerValue),
+                getTriggerEls: () => dom.getTriggerEls(scope),
+                persistentElements: [
+                  () => dom.getTriggerEl(scope, triggerValue),
+                  ...(prop("persistentElements") ?? []),
+                ],
+                closeOnEscape: prop("closeOnEscape"),
+                closeOnInteractOutside: prop("closeOnInteractOutside"),
+                initialFocusEl: initialFocusEl === false ? undefined : initialFocusEl,
+                autoFocus: initialFocusEl !== false,
+                restoreFocus: finalFocusEl !== false,
+                getReturnFocusEl: () =>
+                  (finalFocusEl || undefined)?.() ??
+                  dom.getTriggerEl(scope, triggerValue) ??
+                  dom.getTriggerEls(scope)[0],
+                onEscapeKeyDown: prop("onEscapeKeyDown"),
+                onInteractOutside: prop("onInteractOutside"),
+                onPointerDownOutside: prop("onPointerDownOutside"),
+                onFocusOutside: prop("onFocusOutside"),
+                onRequestDismiss: prop("onRequestDismiss"),
+                onLayerChange: (layer) => context.set("layer", layer),
+                onDismiss: ({ reason, event }) =>
+                  send({ type: "CLOSE", src: reason, instant: getDismissInstant(event) }),
+              }
+            },
           )
         })
       },

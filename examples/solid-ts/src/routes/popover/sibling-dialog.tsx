@@ -24,7 +24,7 @@ function ToggleTip() {
       setOpen(details.open)
     },
     closeOnInteractOutside: false,
-    restoreFocus: false,
+    finalFocusEl: false,
   }))
 
   const api = createMemo(() => popover.connect(service, normalizeProps))

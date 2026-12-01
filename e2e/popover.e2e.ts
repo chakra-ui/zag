@@ -13,25 +13,49 @@ test.describe("popover", () => {
     await I.checkAccessibility()
   })
 
-  test("[autoFocus=true] should move focus inside the popover content to the first focusable element", async () => {
+  test("should move focus inside the popover content to the first focusable element by default", async () => {
     await I.clickTrigger()
     await I.seeContent()
     await I.seeLinkIsFocused()
   })
 
-  test("[autoFocus=false] should not focus the content", async () => {
-    await I.controls.bool("autoFocus", false)
+  test("[initialFocusEl=false] leaves focus on the trigger", async () => {
+    await I.controls.bool("initialFocusEl", false)
     await I.clickTrigger()
     await I.seeContent()
-    await I.seeContentIsNotFocused()
+    await I.seeTriggerIsFocused()
   })
 
-  test("[autoFocus=false / modal] focuses the content, since the page behind it is inert", async () => {
+  test("[initialFocusEl=false / modal] focuses the content, since the page behind it is inert", async () => {
     await I.controls.bool("modal", true)
-    await I.controls.bool("autoFocus", false)
+    await I.controls.bool("initialFocusEl", false)
     await I.clickTrigger()
     await I.seeContent()
     await I.seeContentIsFocused()
+  })
+
+  test("[initialFocusEl=false] opening from a text selection leaves focus outside", async ({ page }) => {
+    test.skip(!!process.env.FRAMEWORK && process.env.FRAMEWORK !== "react", "React example")
+    await I.goto("/popover/selection")
+
+    await page.getByText(/^Lorem ipsum dolor/).dblclick({ position: { x: 18, y: 14 } })
+
+    await I.seeContent()
+    await expect(page.getByRole("button", { name: "Save" })).not.toBeFocused()
+    await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe("Lorem")
+  })
+
+  test("[finalFocusEl=false] closing with Escape skips focus restoration", async ({ page }) => {
+    test.skip(!!process.env.FRAMEWORK && process.env.FRAMEWORK !== "react", "React example")
+    await I.goto("/popover/sibling-dialog")
+
+    const trigger = page.getByTestId("toggletip-trigger")
+    await trigger.click()
+    await expect(page.getByTestId("toggletip-content")).toBeFocused()
+
+    await I.pressKey("Escape")
+    await expect(page.getByTestId("toggletip-content")).toBeHidden()
+    await expect(page.locator("body")).toBeFocused()
   })
 
   test("[keyboard] should open the Popover on press `Enter`", async () => {

@@ -20,7 +20,7 @@
       open = details.open
     },
     closeOnInteractOutside: false,
-    restoreFocus: false,
+    finalFocusEl: false,
   }))
 
   const api = $derived(popover.connect(service, normalizeProps))

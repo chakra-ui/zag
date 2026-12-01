@@ -23,7 +23,7 @@ const service = useMachine(
       open.value = details.open
     },
     closeOnInteractOutside: false,
-    restoreFocus: false,
+    finalFocusEl: false,
   })),
 )
 
