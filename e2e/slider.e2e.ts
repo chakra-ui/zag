@@ -114,6 +114,16 @@ test.describe("slider", () => {
     await I.seeValueText("90")
   })
 
+  test("should clamp the value when max drops below it", async () => {
+    await I.mousedownAt({ x: 0.8 })
+    await I.mouseup()
+    await I.seeValueText("80")
+
+    await I.controls.num("max", "40")
+
+    await I.seeValueText("40")
+  })
+
   test("[pointer] should respect a lower max before the drag ends", async () => {
     await I.mousedownAt({ x: 0.8 })
     await I.mousemoveTo({ x: 0.9 })
