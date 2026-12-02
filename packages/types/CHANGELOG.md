@@ -1,5 +1,9 @@
 # @zag-js/types
 
+## 1.49.1
+
+No changes in this release.
+
 ## 1.49.0
 
 ### Patch Changes

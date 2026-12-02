@@ -1,5 +1,17 @@
 # @zag-js/navigation-menu
 
+## 1.49.1
+
+### Patch Changes
+
+- Updated dependencies [[`76a6c81`](https://github.com/chakra-ui/zag/commit/76a6c8142cfc85c26b4cd0d5c32df35f419b8ae6)]:
+  - @zag-js/dismissable@1.49.1
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

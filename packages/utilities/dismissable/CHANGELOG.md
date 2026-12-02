@@ -1,5 +1,18 @@
 # @zag-js/dismissable
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3722](https://github.com/chakra-ui/zag/pull/3722)
+  [`76a6c81`](https://github.com/chakra-ui/zag/commit/76a6c8142cfc85c26b4cd0d5c32df35f419b8ae6) Thanks
+  [@abu-tahir-0](https://github.com/abu-tahir-0)! - - Export the `LayerDismissEvent` and `LayerDismissEventDetail`
+  types, used by `onRequestDismiss`.
+- Updated dependencies []:
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/interact-outside@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

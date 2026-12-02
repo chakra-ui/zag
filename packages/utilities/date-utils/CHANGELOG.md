@@ -1,5 +1,14 @@
 # @zag-js/date-utils
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3733](https://github.com/chakra-ui/zag/pull/3733)
+  [`2c886b6`](https://github.com/chakra-ui/zag/commit/2c886b6b92aff16d71f350d3fe1e4d90094f9593) Thanks
+  [@yucheng-du](https://github.com/yucheng-du)! - - Fix non-Gregorian month labels shifting to the previous month when
+  the focused date is the first of the month.
+
 ## 1.49.0
 
 ### Patch Changes

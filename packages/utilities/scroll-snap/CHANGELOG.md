@@ -1,5 +1,12 @@
 # @zag-js/scroll-snap
 
+## 1.49.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/dom-query@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

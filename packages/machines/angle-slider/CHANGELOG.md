@@ -1,5 +1,17 @@
 # @zag-js/angle-slider
 
+## 1.49.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/rect-utils@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

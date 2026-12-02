@@ -1,5 +1,25 @@
 # @zag-js/color-picker
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3725](https://github.com/chakra-ui/zag/pull/3725)
+  [`34aad86`](https://github.com/chakra-ui/zag/commit/34aad86e927d42237827c1461888b00915db8c68) Thanks
+  [@abu-tahir-0](https://github.com/abu-tahir-0)! - - Fix the color picker popup having no accessible name. It is now
+  named by the label when the label is rendered.
+  - Fix the trigger losing its own name ("current color is …") when a label is rendered. It is now named by the label
+    and its own text.
+- Updated dependencies [[`76a6c81`](https://github.com/chakra-ui/zag/commit/76a6c8142cfc85c26b4cd0d5c32df35f419b8ae6)]:
+  - @zag-js/dismissable@1.49.1
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/color-utils@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/popper@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

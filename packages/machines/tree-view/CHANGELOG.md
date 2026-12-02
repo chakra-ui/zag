@@ -1,5 +1,24 @@
 # @zag-js/tree-view
 
+## 1.49.1
+
+### Patch Changes
+
+- [`0606dd0`](https://github.com/chakra-ui/zag/commit/0606dd01050b4cec5c3db0b80d23632dbee991b2) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix tree view node checkboxes having no accessible name. Each
+  checkbox is now labelled by its node's text.
+
+- [`b259147`](https://github.com/chakra-ui/zag/commit/b259147c63468c73f662ea86d555202fb0232812) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix Shift+ArrowDown and Shift+ArrowUp extending the selection
+  one node too far in Vue and Svelte.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/collection@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

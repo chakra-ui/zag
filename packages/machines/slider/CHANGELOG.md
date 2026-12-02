@@ -1,5 +1,25 @@
 # @zag-js/slider
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3714](https://github.com/chakra-ui/zag/pull/3714)
+  [`de25ec7`](https://github.com/chakra-ui/zag/commit/de25ec7c0e2795fb0f0152e891206f5a5bf391e6) Thanks
+  [@itisrmk](https://github.com/itisrmk)! - - Add `data-in-range` to slider markers on the filled part of the track.
+  Unlike `data-state`, it follows `origin`, so it works for `center` and `end` origins.
+
+- [#3697](https://github.com/chakra-ui/zag/pull/3697)
+  [`94f958c`](https://github.com/chakra-ui/zag/commit/94f958c32a84e54b3742fc41ce70d931949041f7) Thanks
+  [@Xapollon430](https://github.com/Xapollon430)! - - Fix the slider value staying outside the range when `min` or `max`
+  changes. The value is clamped to the new range and `onValueChange` fires with it.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

@@ -1,5 +1,24 @@
 # @zag-js/cascade-select
 
+## 1.49.1
+
+### Patch Changes
+
+- [`39ddb7b`](https://github.com/chakra-ui/zag/commit/39ddb7ba64f2de6905cc7b7d71c04221ca269e39) Thanks
+  [@Xapollon430](https://github.com/Xapollon430)! - - Fix selecting an item in an open cascade select after its
+  enclosing fieldset becomes disabled.
+- Updated dependencies [[`76a6c81`](https://github.com/chakra-ui/zag/commit/76a6c8142cfc85c26b4cd0d5c32df35f419b8ae6)]:
+  - @zag-js/dismissable@1.49.1
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/collection@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/focus-visible@1.49.1
+  - @zag-js/popper@1.49.1
+  - @zag-js/rect-utils@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

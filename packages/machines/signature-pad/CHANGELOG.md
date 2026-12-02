@@ -1,5 +1,20 @@
 # @zag-js/signature-pad
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3727](https://github.com/chakra-ui/zag/pull/3727)
+  [`2ddcdb5`](https://github.com/chakra-ui/zag/commit/2ddcdb584e89d574847d387baa00b0beb373c28f) Thanks
+  [@abu-tahir-0](https://github.com/abu-tahir-0)! - - Add an `invalid` prop to rating-group and signature-pad, which
+  sets `data-invalid` on their parts and `aria-invalid` on the control.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes
