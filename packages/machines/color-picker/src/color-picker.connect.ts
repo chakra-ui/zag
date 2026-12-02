@@ -198,6 +198,7 @@ export function connect<T extends PropTypes>(
         id: dom.getContentId(scope),
         dir: prop("dir"),
         role: prop("inline") ? undefined : "dialog",
+        "aria-labelledby": prop("inline") ? undefined : dom.getLabelId(scope),
         tabIndex: -1,
         "data-placement": currentPlacement,
         "data-side": currentPlacementSide,
