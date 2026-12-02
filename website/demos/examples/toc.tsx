@@ -67,7 +67,7 @@ function View(props: ViewProps) {
         </h5>
         <ul className={styles.List} {...api.getListProps()}>
           {props.indicator && (
-            <div className={styles.Indicator} {...api.getIndicatorProps()} />
+            <li className={styles.Indicator} {...api.getIndicatorProps()} />
           )}
           {items.map((item) => {
             const state = api.getItemState({ item })

@@ -30,7 +30,7 @@ const api = computed(() => toc.connect(service, normalizeProps))
         <nav v-bind="api.getNavProps()" style="position: sticky; top: 0; align-self: flex-start; max-height: 8rem">
           <h5 v-bind="api.getTitleProps()">On this page</h5>
           <ul v-bind="api.getListProps()">
-            <div v-bind="api.getIndicatorProps()" />
+            <li v-bind="api.getIndicatorProps()" />
             <li v-for="item in tocData" :key="item.value" v-bind="api.getItemProps({ item })">
               <a :href="`#${item.value}`" v-bind="api.getLinkProps({ item })">{{ item.label }}</a>
             </li>
