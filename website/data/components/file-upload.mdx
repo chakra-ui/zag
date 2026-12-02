@@ -210,6 +210,16 @@ const service = useMachine(fileUpload.machine, {
 <input {...api.getHiddenInputProps()} />
 ```
 
+The hidden input is updated after the file callbacks run, then fires a `change`
+event. To read the form or submit it when files change, listen for that event
+rather than using the callbacks.
+
+```tsx
+<form onChange={(event) => event.currentTarget.requestSubmit()}>
+  {/* file upload parts */}
+</form>
+```
+
 ### Image preview
 
 To display a preview of the uploaded image, use the built-in FileReader API to
