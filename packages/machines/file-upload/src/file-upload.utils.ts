@@ -11,12 +11,10 @@ export function isEventWithFiles(event: Pick<DragEvent, "dataTransfer" | "target
   })
 }
 
-export function isFilesWithinRange(ctx: Params<FileUploadSchema>, incomingCount: number, currentAcceptedFiles: File[]) {
+export function getRemainingFileSlots(ctx: Params<FileUploadSchema>, currentAcceptedFiles: File[]) {
   const { prop, computed } = ctx
-  if (!computed("multiple") && incomingCount > 1) return false
-  if (!computed("multiple") && incomingCount + currentAcceptedFiles.length === 2) return true
-  if (incomingCount + currentAcceptedFiles.length > prop("maxFiles")) return false
-  return true
+  if (!computed("multiple")) return 1
+  return Math.max(0, prop("maxFiles") - currentAcceptedFiles.length)
 }
 
 export function getEventFiles(
@@ -65,12 +63,12 @@ export function getEventFiles(
     }
   })
 
-  if (!isFilesWithinRange(ctx, acceptedFiles.length, currentAcceptedFiles)) {
-    acceptedFiles.forEach((file) => {
-      rejectedFiles.push({ file, errors: ["TOO_MANY_FILES"] })
-    })
-    acceptedFiles.splice(0)
-  }
+  // keep the files that fit into the remaining slots and reject only the overflow
+  const slots = getRemainingFileSlots(ctx, currentAcceptedFiles)
+  acceptedFiles.slice(slots).forEach((file) => {
+    rejectedFiles.push({ file, errors: ["TOO_MANY_FILES"] })
+  })
+  acceptedFiles.splice(slots)
 
   return {
     acceptedFiles,
