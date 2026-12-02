@@ -19,6 +19,7 @@ export function connect<T extends PropTypes>(
   const disabled = computed("isDisabled")
   const readOnly = !!prop("readOnly")
   const required = !!prop("required")
+  const invalid = !!prop("invalid")
   const value = context.get("value")
   const hoveredValue = context.get("hoveredValue")
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
@@ -55,6 +56,7 @@ export function connect<T extends PropTypes>(
         ...parts.root.attrs,
         dir: prop("dir"),
         id: dom.getRootId(scope),
+        "data-invalid": dataAttr(invalid),
       })
     },
 
@@ -78,6 +80,7 @@ export function connect<T extends PropTypes>(
         dir: prop("dir"),
         id: dom.getLabelId(scope),
         "data-disabled": dataAttr(disabled),
+        "data-invalid": dataAttr(invalid),
         "data-required": dataAttr(required),
         htmlFor: dom.getHiddenInputId(scope),
         onClick(event) {
@@ -98,8 +101,10 @@ export function connect<T extends PropTypes>(
         role: "radiogroup",
         "aria-orientation": "horizontal",
         "aria-labelledby": dom.getLabelId(scope),
+        "aria-invalid": ariaAttr(invalid),
         "aria-readonly": ariaAttr(readOnly),
         "data-readonly": dataAttr(readOnly),
+        "data-invalid": dataAttr(invalid),
         "data-disabled": dataAttr(disabled),
         onPointerMove(event) {
           if (!interactive) return
@@ -137,6 +142,7 @@ export function connect<T extends PropTypes>(
         "aria-disabled": disabled,
         "data-disabled": dataAttr(disabled),
         "data-readonly": dataAttr(readOnly),
+        "data-invalid": dataAttr(invalid),
         "aria-setsize": prop("count"),
         "aria-checked": checked,
         "data-checked": dataAttr(itemState.checked),
