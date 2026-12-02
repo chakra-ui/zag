@@ -58,6 +58,8 @@ export const machine = createMachine<DateInputSchema>({
 
     const firstValue = value?.[0] ?? defaultValue?.[0] ?? placeholderValue
     const hasTimeZone = firstValue != null && "timeZone" in firstValue
+    // A zoned value is shown in its own zone; `timeZone` only applies to values without one
+    const formatterTimeZone = hasTimeZone ? firstValue.timeZone : timeZone
     const formatter =
       props.formatter ??
       new DateFormatter(
@@ -66,7 +68,7 @@ export const machine = createMachine<DateInputSchema>({
           granularity,
           digitStyle,
           hourCycle,
-          timeZone,
+          timeZone: formatterTimeZone,
           hasTimeZone,
           hideTimeZone: props.hideTimeZone,
         }),
