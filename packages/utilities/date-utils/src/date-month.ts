@@ -5,6 +5,7 @@ import {
   getWeeksInMonth,
   isSameDay,
   startOfWeek,
+  toCalendarDate,
 } from "@internationalized/date"
 
 const daysOfTheWeek = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const
@@ -84,14 +85,16 @@ export function getMonthNames(
     return monthNames
   }
 
-  const monthCount = referenceDate.calendar.getMonthsInYear(referenceDate)
+  const date = toCalendarDate(referenceDate)
+  const monthCount = date.calendar.getMonthsInYear(date)
   const formatter = new DateFormatter(locale, {
     month: format,
-    calendar: referenceDate.calendar.identifier,
+    calendar: date.calendar.identifier,
+    timeZone: "UTC",
   })
   const monthNames: string[] = []
   for (let month = 1; month <= monthCount; month++) {
-    const d = referenceDate.set({ month })
+    const d = date.set({ month })
     monthNames.push(formatter.format(d.toDate("UTC")))
   }
   return monthNames
