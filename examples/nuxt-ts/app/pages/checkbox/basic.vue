@@ -2,7 +2,7 @@
 import * as checkbox from "@zag-js/checkbox"
 import { checkboxControls } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { CheckIcon } from "lucide-vue-next"
 import "@styles/checkbox.css"
 
@@ -18,7 +18,7 @@ const service = useMachine(
 const api = computed(() => checkbox.connect(service, normalizeProps))
 
 const onFormChange = (e: Event) => {
-  const result = serialize(e.currentTarget as HTMLFormElement, { hash: true })
+  const result = serializeForm(e.currentTarget as HTMLFormElement)
   console.log(result)
 }
 </script>

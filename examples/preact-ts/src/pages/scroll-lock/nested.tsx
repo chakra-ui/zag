@@ -1,4 +1,4 @@
-import { preventBodyScroll } from "@zag-js/remove-scroll"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import { useEffect, useState } from "preact/hooks"
 import "@styles/scroll-lock.css"
 
@@ -8,12 +8,12 @@ export default function Page() {
 
   useEffect(() => {
     if (!sheetOpen) return
-    return preventBodyScroll()
+    return lockScroll()
   }, [sheetOpen])
 
   useEffect(() => {
     if (!confirmOpen) return
-    return preventBodyScroll()
+    return lockScroll()
   }, [confirmOpen])
 
   const closeSheet = () => {

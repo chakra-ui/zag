@@ -10,7 +10,6 @@
   const service = useMachine(drawer.machine, {
     id,
     modal: false,
-    closeOnInteractOutside: false,
     swipeDirection: "end",
   })
 

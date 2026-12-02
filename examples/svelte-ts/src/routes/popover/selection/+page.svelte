@@ -9,7 +9,7 @@
   const id = $props.id()
   const service = useMachine(popover.machine, {
     id,
-    autoFocus: false,
+    initialFocusEl: false,
     positioning: {
       placement: "top",
       getAnchorRect() {

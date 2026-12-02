@@ -1,4 +1,5 @@
 import type { MaybeFn } from "@zag-js/types"
+import { getWindow } from "./node"
 import { isAndroid, isMac } from "./platform"
 import type { AnyPointerEvent, EventKeyOptions, NativeEvent } from "./types"
 
@@ -174,4 +175,11 @@ export const isSelfTarget = (event: Partial<Pick<UIEvent, "currentTarget" | "tar
   const composedPath = getComposedPath(event)
   const target = composedPath?.[0] ?? event.target
   return event.currentTarget === target
+}
+
+/** Dispatches a `CustomEvent` built in the element's own window, and returns it */
+export function dispatchCustomEvent<T>(el: Element, type: string, init?: CustomEventInit<T>): CustomEvent<T> {
+  const event = new (getWindow(el).CustomEvent)(type, init)
+  el.dispatchEvent(event)
+  return event
 }

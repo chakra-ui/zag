@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getInteractionModality, trackFocusVisible, type Modality } from "@zag-js/focus-visible"
+import { getInteractionModality, trackFocusVisible, type Modality } from "@zag-js/dom-query/focus-visible"
 
 const modality = ref<Modality | null>(null)
 const focusVisible = ref(false)

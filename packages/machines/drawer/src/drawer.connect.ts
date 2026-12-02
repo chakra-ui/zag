@@ -1,4 +1,4 @@
-import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dismissable"
+import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import { dataAttr, getEventPoint, getEventTarget, hasSelectionWithin, isLeftClick } from "@zag-js/dom-query"
 import type { JSX, NormalizeProps, PropTypes } from "@zag-js/types"
 import { clampValue, toPx } from "@zag-js/utils/number"
@@ -286,7 +286,7 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
           "--drawer-height": nestedMetrics.height > 0 ? toPx(nestedMetrics.height) : undefined,
           "--drawer-frontmost-height":
             nestedMetrics.frontmostHeight > 0 ? toPx(nestedMetrics.frontmostHeight) : undefined,
-          willChange: "transform",
+          willChange: swiping ? "transform" : "auto",
         },
         onPointerDown(event) {
           if (!props.draggable) return
@@ -351,7 +351,7 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
         ...getDismissableLayerAttrs(layer),
         style: {
           ...getDismissableLayerStyle(layer),
-          willChange: "opacity",
+          willChange: swiping ? "opacity" : "auto",
           pointerEvents: closing ? "none" : undefined,
           "--drawer-swipe-progress": `${swipeProgress}`,
           "--drawer-swipe-strength": `${swipeStrength}`,

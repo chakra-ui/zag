@@ -1,4 +1,4 @@
-import { autoresizeTextarea } from "@zag-js/auto-resize"
+import { autoresizeTextarea } from "@zag-js/dom-query/auto-resize"
 import { useEffect, useRef, useState } from "preact/hooks"
 import "@styles/autoresize.css"
 

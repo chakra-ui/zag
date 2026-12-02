@@ -1,7 +1,8 @@
-import { autoResizeInput } from "@zag-js/auto-resize"
+import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
+import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { createGuards, createMachine } from "@zag-js/core"
-import { AnimationFrame, contains, isCaretAtStart, setElementValue, trackFormControl } from "@zag-js/dom-query"
-import { trackInteractOutside } from "@zag-js/interact-outside"
+import { AnimationFrame, contains, isCaretAtStart } from "@zag-js/dom-query"
+import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { removeAt, uniq } from "@zag-js/utils/array"
 import { isEqual, mergeWithDefault } from "@zag-js/utils/object"
@@ -388,11 +389,9 @@ export const machine = createMachine<TagsInputSchema>({
             const itemEls = dom.getItemEls(scope)
             return itemEls.some((el) => contains(el, target))
           },
-          onFocusOutside: prop("onFocusOutside"),
-          onPointerDownOutside: prop("onPointerDownOutside"),
-          onInteractOutside(event) {
-            prop("onInteractOutside")?.(event)
-            if (event.defaultPrevented) return
+          onInteractOutside(details) {
+            prop("onInteractOutside")?.(details)
+            if (details.defaultPrevented) return
             send({ type: "BLUR", src: "interact-outside" })
           },
         })

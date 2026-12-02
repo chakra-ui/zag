@@ -16,9 +16,7 @@ const service = useMachine(
     onOpenChange: (details: colorPicker.OpenChangeDetails) => {
       open.value = details.open
     },
-    onInteractOutside(event: colorPicker.InteractOutsideEvent) {
-      if (toggleRef.value?.contains(event.detail.target as Node)) event.preventDefault()
-    },
+    dismissable: ({ target }: colorPicker.DismissDetails) => !toggleRef.value?.contains(target as Node),
   })),
 )
 
@@ -31,9 +29,7 @@ const api = computed(() => colorPicker.connect(service, normalizeProps))
       <button ref="toggleRef" type="button" @click="open = !open">
         {{ open ? "Close picker" : "Open picker" }}
       </button>
-      <span>
-        Open: <output aria-label="Open state">{{ String(open) }}</output>
-      </span>
+      <span> Open: <output aria-label="Open state">{{ String(open) }}</output> </span>
     </p>
 
     <div v-bind="api.getRootProps()">

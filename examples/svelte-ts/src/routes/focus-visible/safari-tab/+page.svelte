@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getInteractionModality, trackFocusVisible, type Modality } from "@zag-js/focus-visible"
+  import { getInteractionModality, trackFocusVisible, type Modality } from "@zag-js/dom-query/focus-visible"
 
   let modality = $state<Modality | null>(null)
   let focusVisible = $state(false)

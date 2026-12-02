@@ -27,3 +27,29 @@ test("getFileEntries / relativePath keeps nested directory separators", async ()
   const files = (await getFileEntries(items, true)).flat(Infinity) as Array<File & { relativePath: string }>
   expect(files.map((file) => file.relativePath).sort()).toEqual(["a/b/c/d.txt", "a/x.txt"])
 })
+
+test("getFileEntries / skips the files the OS leaves in folders", async () => {
+  const tree = { "a.txt": null, ".DS_Store": null, "Thumbs.db": null, b: { "desktop.ini": null, "c.txt": null } }
+  const items = [
+    { kind: "file", webkitGetAsEntry: () => directoryEntry("dir", tree) },
+  ] as unknown as DataTransferItemList
+  const files = (await getFileEntries(items, true)).flat(Infinity) as File[]
+  expect(files.map((file) => file.name).sort()).toEqual(["a.txt", "c.txt"])
+})
+
+test("getFileEntries / reads a file that has no entry", async () => {
+  const items = [{ kind: "file", webkitGetAsEntry: () => null, getAsFile: () => ({ name: "a.txt" }) as File }]
+  const files = (await getFileEntries(items as unknown as DataTransferItemList, false)).flat(Infinity) as File[]
+  expect(files.map((file) => file.name)).toEqual(["a.txt"])
+})
+
+test("getFileEntries / stops reading a dropped folder at 1000 files", async () => {
+  const folder = (prefix: string, count: number) =>
+    Object.fromEntries(Array.from({ length: count }, (_, i) => [`${prefix}${i}.txt`, null]))
+  const tree = { ...folder("a", 600), nested: folder("b", 405) }
+  const items = [
+    { kind: "file", webkitGetAsEntry: () => directoryEntry("dir", tree) },
+  ] as unknown as DataTransferItemList
+  const files = (await getFileEntries(items, true)).flat(Infinity).filter(Boolean)
+  expect(files).toHaveLength(1000)
+})

@@ -37,7 +37,6 @@
     "@zag-js/core": "workspace:*",
     "@zag-js/anatomy": "workspace:*",
     "@zag-js/dom-query": "workspace:*",
-    "@zag-js/dismissable": "workspace:*",
     "@zag-js/utils": "workspace:*",
     "@zag-js/popper": "workspace:*",
     "@zag-js/types": "workspace:*"

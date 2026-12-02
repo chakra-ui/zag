@@ -1,6 +1,6 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { InteractOutsideHandlers } from "@zag-js/dismissable"
+import type { DismissableOptions } from "@zag-js/dom-query/dismissable"
 import type { Placement, PlacementSide } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { Point, Rect, Size } from "./utils/rect"
@@ -157,7 +157,7 @@ export interface ElementIds {
  * Machine context
  * -----------------------------------------------------------------------------*/
 
-export interface TourProps extends DirectionProperty, CommonProperties, InteractOutsideHandlers {
+export interface TourProps extends DirectionProperty, CommonProperties, DismissableOptions {
   /**
    * The ids of the elements in the tour. Useful for composition.
    */
@@ -182,16 +182,6 @@ export interface TourProps extends DirectionProperty, CommonProperties, Interact
    * Callback when the tour is opened or closed
    */
   onStatusChange?: ((details: StatusChangeDetails) => void) | undefined
-  /**
-   * Whether to close the tour when the user clicks outside the tour
-   * @default true
-   */
-  closeOnInteractOutside?: boolean | undefined
-  /**
-   * Whether to close the tour when the user presses the escape key
-   * @default true
-   */
-  closeOnEscape?: boolean | undefined
   /**
    * Whether to allow keyboard navigation (right/left arrow keys to navigate between steps)
    * @default true
@@ -232,8 +222,7 @@ export interface TourProps extends DirectionProperty, CommonProperties, Interact
 type PropsWithDefault =
   | "spotlightOffset"
   | "spotlightRadius"
-  | "closeOnInteractOutside"
-  | "closeOnEscape"
+  | "dismissable"
   | "keyboardNavigation"
   | "preventInteraction"
   | "targetTimeout"

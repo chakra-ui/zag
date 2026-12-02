@@ -34,6 +34,16 @@
           "default": "./dist/image/index.js"
         }
       },
+      "./popup": {
+        "import": {
+          "types": "./dist/popup/index.d.mts",
+          "default": "./dist/popup/index.mjs"
+        },
+        "require": {
+          "types": "./dist/popup/index.d.ts",
+          "default": "./dist/popup/index.js"
+        }
+      },
       "./press": {
         "import": {
           "types": "./dist/press/index.d.mts",
@@ -64,6 +74,26 @@
           "default": "./dist/scroll/index.js"
         }
       },
+      "./scroll-lock": {
+        "import": {
+          "types": "./dist/scroll-lock/index.d.mts",
+          "default": "./dist/scroll-lock/index.mjs"
+        },
+        "require": {
+          "types": "./dist/scroll-lock/index.d.ts",
+          "default": "./dist/scroll-lock/index.js"
+        }
+      },
+      "./scroll-snap": {
+        "import": {
+          "types": "./dist/scroll-snap/index.d.mts",
+          "default": "./dist/scroll-snap/index.mjs"
+        },
+        "require": {
+          "types": "./dist/scroll-snap/index.d.ts",
+          "default": "./dist/scroll-snap/index.js"
+        }
+      },
       "./observe": {
         "import": {
           "types": "./dist/observe/index.d.mts",
@@ -74,6 +104,16 @@
           "default": "./dist/observe/index.js"
         }
       },
+      "./interact-outside": {
+        "import": {
+          "types": "./dist/interact-outside/index.d.mts",
+          "default": "./dist/interact-outside/index.mjs"
+        },
+        "require": {
+          "types": "./dist/interact-outside/index.d.ts",
+          "default": "./dist/interact-outside/index.js"
+        }
+      },
       "./live-region": {
         "import": {
           "types": "./dist/live-region/index.d.mts",
@@ -82,6 +122,76 @@
         "require": {
           "types": "./dist/live-region/index.d.ts",
           "default": "./dist/live-region/index.js"
+        }
+      },
+      "./focus-trap": {
+        "import": {
+          "types": "./dist/focus-trap/index.d.mts",
+          "default": "./dist/focus-trap/index.mjs"
+        },
+        "require": {
+          "types": "./dist/focus-trap/index.d.ts",
+          "default": "./dist/focus-trap/index.js"
+        }
+      },
+      "./focus-visible": {
+        "import": {
+          "types": "./dist/focus-visible/index.d.mts",
+          "default": "./dist/focus-visible/index.mjs"
+        },
+        "require": {
+          "types": "./dist/focus-visible/index.d.ts",
+          "default": "./dist/focus-visible/index.js"
+        }
+      },
+      "./form": {
+        "import": {
+          "types": "./dist/form/index.d.mts",
+          "default": "./dist/form/index.mjs"
+        },
+        "require": {
+          "types": "./dist/form/index.d.ts",
+          "default": "./dist/form/index.js"
+        }
+      },
+      "./inert": {
+        "import": {
+          "types": "./dist/inert/index.d.mts",
+          "default": "./dist/inert/index.mjs"
+        },
+        "require": {
+          "types": "./dist/inert/index.d.ts",
+          "default": "./dist/inert/index.js"
+        }
+      },
+      "./safe-area": {
+        "import": {
+          "types": "./dist/safe-area/index.d.mts",
+          "default": "./dist/safe-area/index.mjs"
+        },
+        "require": {
+          "types": "./dist/safe-area/index.d.ts",
+          "default": "./dist/safe-area/index.js"
+        }
+      },
+      "./auto-resize": {
+        "import": {
+          "types": "./dist/auto-resize/index.d.mts",
+          "default": "./dist/auto-resize/index.mjs"
+        },
+        "require": {
+          "types": "./dist/auto-resize/index.d.ts",
+          "default": "./dist/auto-resize/index.js"
+        }
+      },
+      "./dismissable": {
+        "import": {
+          "types": "./dist/dismissable/index.d.mts",
+          "default": "./dist/dismissable/index.mjs"
+        },
+        "require": {
+          "types": "./dist/dismissable/index.d.ts",
+          "default": "./dist/dismissable/index.js"
         }
       },
       "./package.json": "./package.json"

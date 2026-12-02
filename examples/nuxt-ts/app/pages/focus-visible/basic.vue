@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { trackFocusVisible } from "@zag-js/focus-visible"
+import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 
 const focusVisible = ref(false)
 const buttonFocused = ref(false)

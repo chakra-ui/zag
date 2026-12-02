@@ -31,7 +31,8 @@ export function setProperty<T extends Element, K extends keyof T & string>(el: T
 export function setStyle(el: HTMLElement | null | undefined, style: Partial<CSSStyleDeclaration>) {
   if (!el) return noop
   const prev = Object.keys(style).reduce<Record<string, string>>((acc, key) => {
-    acc[key] = el.style.getPropertyValue(key)
+    // camelCase keys: `getPropertyValue` only reads kebab-case
+    acc[key] = (el.style as any)[key] ?? ""
     return acc
   }, {})
   if (isEqual(prev, style)) return noop

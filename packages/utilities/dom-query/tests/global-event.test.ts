@@ -42,4 +42,15 @@ describe("addGlobalEvent", () => {
     target.dispatchEvent(new Event("ping"))
     expect(later).toHaveBeenCalledTimes(1)
   })
+
+  test("skips a handler removed by an earlier one in the same dispatch, like native listeners", () => {
+    const target = new EventTarget()
+    const b = vi.fn()
+    let offB: VoidFunction = () => {}
+    addGlobalEvent(target, "ping", () => offB())
+    offB = addGlobalEvent(target, "ping", b)
+
+    target.dispatchEvent(new Event("ping"))
+    expect(b).not.toHaveBeenCalled()
+  })
 })

@@ -3,7 +3,7 @@
 import * as radio from "@zag-js/radio-group"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { radioControls, radioData } from "@zag-js/shared"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { useId } from "react"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
@@ -26,7 +26,7 @@ export default function Page() {
       <main className="radio">
         <form
           onChange={(e) => {
-            const result = serialize(e.currentTarget, { hash: true })
+            const result = serializeForm(e.currentTarget)
             console.log(result)
           }}
         >

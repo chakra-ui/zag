@@ -1,6 +1,6 @@
 "use client"
 
-import { autoresizeTextarea } from "@zag-js/auto-resize"
+import { autoresizeTextarea } from "@zag-js/dom-query/auto-resize"
 import * as field from "@zag-js/field"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useEffect, useId, useRef } from "react"

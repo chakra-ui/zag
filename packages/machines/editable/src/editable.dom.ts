@@ -1,5 +1,6 @@
 import type { Scope } from "@zag-js/core"
-import { type InputSelection, recordCursor, restoreCursor, setElementValue } from "@zag-js/dom-query"
+import { type InputSelection, recordCursor, restoreCursor } from "@zag-js/dom-query"
+import { setElementValue } from "@zag-js/dom-query/form"
 import { parts } from "./editable.anatomy"
 
 // ID generators — only for parts referenced by ARIA attributes

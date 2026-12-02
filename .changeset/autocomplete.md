@@ -1,5 +1,5 @@
 ---
-"@zag-js/autocomplete": minor
+"@zag-js/autocomplete": major
 ---
 
 - Add the autocomplete machine: a text input with suggestions, where the value is the text. It takes over inline
@@ -7,3 +7,6 @@
 
 - Add `mode` to control filtering and inline completion, and `submitOnSelect` to submit the form when a suggestion is
   chosen.
+
+- **Breaking:** Replace `onInteractOutside`, `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a boolean,
+  or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.

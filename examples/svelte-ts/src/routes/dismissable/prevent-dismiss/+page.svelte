@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { trackDismissableElement } from "@zag-js/dismissable"
+  import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
   import "@styles/dismissable.css"
 
   let open = $state(false)
@@ -14,15 +14,10 @@
     return trackDismissableElement(panelRef, {
       exclude: [triggerRef],
       onLayerChange: () => {},
-      onInteractOutside(event) {
-        if (!draft) return
-        event.preventDefault()
+      dismissable() {
+        if (!draft) return true
         blocked = true
-      },
-      onEscapeKeyDown(event) {
-        if (!draft) return
-        event.preventDefault()
-        blocked = true
+        return false
       },
       onDismiss: () => (open = false),
     })

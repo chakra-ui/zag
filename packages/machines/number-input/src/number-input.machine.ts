@@ -9,9 +9,8 @@ import {
   recordCursor,
   requestPointerLock,
   restoreCursor,
-  setElementValue,
-  trackFormControl,
 } from "@zag-js/dom-query"
+import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { trackLongPress } from "@zag-js/dom-query/press"
 import type { Point } from "@zag-js/types"

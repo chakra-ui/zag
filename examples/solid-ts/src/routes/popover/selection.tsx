@@ -21,7 +21,7 @@ export default function Page() {
 
   const service = useMachine(popover.machine, {
     id: createUniqueId(),
-    autoFocus: false,
+    initialFocusEl: false,
     positioning: {
       placement: "top",
       getAnchorRect() {

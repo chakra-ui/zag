@@ -1,4 +1,4 @@
-import { trackDismissableElement } from "@zag-js/dismissable"
+import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
 import { createSignal, createTrackedEffect } from "solid-js"
 import "@styles/dismissable.css"
 
@@ -15,15 +15,10 @@ export default function Page() {
     return trackDismissableElement(panelRef ?? null, {
       exclude: [triggerRef ?? null],
       onLayerChange: () => {},
-      onInteractOutside(event) {
-        if (!draft()) return
-        event.preventDefault()
+      dismissable() {
+        if (!draft()) return true
         setBlocked(true)
-      },
-      onEscapeKeyDown(event) {
-        if (!draft()) return
-        event.preventDefault()
-        setBlocked(true)
+        return false
       },
       onDismiss: () => setOpen(false),
     })

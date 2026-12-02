@@ -14,7 +14,7 @@ For detailed information on specific topics, see:
 - `@design-notes/playwright-testing-guide.md` - E2E testing with Playwright
 - `@design-notes/documentation-structure-guide.md` - Documentation standards
 - `@design-notes/changelog-guide.md` - Changelog and changeset writing
-- `@design-notes/dismissable-layers.md` - Layer nesting decisions in the dismissable layer stack
+- `@design-notes/popup-ownership.md` - Dismissable layers and proposed popup ownership
 - `@design-notes/machines-vs-utilities.md` - When behavior is a machine, a DOM utility, or pure math
 
 ## Project Overview

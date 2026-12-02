@@ -1,5 +1,6 @@
 import { setup } from "@zag-js/core"
-import { AnimationFrame, trackFormControl, whenNode } from "@zag-js/dom-query"
+import { AnimationFrame, whenNode } from "@zag-js/dom-query"
+import { trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { isEqual } from "@zag-js/utils/object"
 import * as dom from "./field.dom"

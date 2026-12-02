@@ -5,7 +5,7 @@
   import * as checkbox from "@zag-js/checkbox"
   import { checkboxControls } from "@zag-js/shared"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
-  import serialize from "form-serialize"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import { CheckIcon } from "lucide-svelte"
   import "@styles/checkbox.css"
 
@@ -27,7 +27,7 @@
   <form
     class="vstack gap-4"
     onchange={(e) => {
-      const result = serialize(e.currentTarget, { hash: true })
+      const result = serializeForm(e.currentTarget)
       console.log(result)
     }}
   >

@@ -1,4 +1,4 @@
-import { autoresizeTextarea } from "@zag-js/auto-resize"
+import { autoresizeTextarea } from "@zag-js/dom-query/auto-resize"
 import { onSettled } from "solid-js"
 
 export default function Page() {

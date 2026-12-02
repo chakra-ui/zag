@@ -1,5 +1,5 @@
 import { dataAttr, isLeftClick, isSafari, visuallyHiddenStyle } from "@zag-js/dom-query"
-import { isFocusVisible } from "@zag-js/focus-visible"
+import { isFocusVisible } from "@zag-js/dom-query/focus-visible"
 import type { NormalizeProps, PropTypes, Rect } from "@zag-js/types"
 import { toPx } from "@zag-js/utils/number"
 import { parts } from "./radio-group.anatomy"

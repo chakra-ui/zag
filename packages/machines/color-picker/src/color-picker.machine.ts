@@ -1,16 +1,9 @@
 import { parseColor, toGamut, type Color } from "@zag-js/utils/color"
 import { createGuards, createMachine, type Params, type Scope, type Transition, type TransitionMap } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
-import {
-  AnimationFrame,
-  disableTextSelection,
-  contains,
-  dispatchInputValueEvent,
-  getInitialFocus,
-  isFocusOutside,
-  setElementValue,
-  trackFormControl,
-} from "@zag-js/dom-query"
+import { isDismissedFromOutside, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import { trackPopup } from "@zag-js/dom-query/popup"
+import { AnimationFrame, disableTextSelection, contains, getInitialFocus, isFocusOutside } from "@zag-js/dom-query"
+import { dispatchInputValueEvent, setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import { getPlacement, type Placement } from "@zag-js/popper"
 import type { Orientation } from "@zag-js/types"
@@ -209,7 +202,7 @@ export const machine = createMachine<ColorPickerSchema>({
 
     open: {
       tags: ["open"],
-      effects: ["trackPositioning", "trackDismissableElement"],
+      effects: ["trackPositioning", "trackPopup"],
       // Its inputs can unmount without a blur
       exit: ["clearContentChannelDraft"],
       initial: "idle",
@@ -337,29 +330,32 @@ export const machine = createMachine<ColorPickerSchema>({
           },
         })
       },
-      trackDismissableElement({ context, scope, prop, send }) {
+      trackPopup({ context, scope, prop, send }) {
         if (prop("inline")) return
 
-        const getContentEl = () => dom.getContentEl(scope)
-        return trackDismissableElement(getContentEl, {
-          type: "popover",
-          onLayerChange(layer) {
-            context.set("layer", layer)
-          },
-          exclude: dom.getTriggerEl(scope),
-          defer: true,
-          getRootNode: scope.getRootNode,
-          onInteractOutside(event) {
-            prop("onInteractOutside")?.(event)
-            if (event.defaultPrevented) return
-            context.set("restoreFocus", !(event.detail.focusable || event.detail.contextmenu))
-          },
-          onPointerDownOutside: prop("onPointerDownOutside"),
-          onFocusOutside: prop("onFocusOutside"),
-          onDismiss(event) {
-            send({ type: "INTERACT_OUTSIDE", src: getDismissReason(event), focusVisible: event?.type === "keydown" })
-          },
-        })
+        // the machine moves focus itself, so this only tracks the layer
+        return trackPopup(
+          () => dom.getContentEl(scope),
+          () => ({
+            type: "popover",
+            modal: false,
+            manageFocus: false,
+            id: scope.id,
+            parentId: prop("parentId"),
+            getRootNode: scope.getRootNode,
+            getTriggerEls: () => [dom.getTriggerEl(scope)],
+            persistentElements: prop("persistentElements"),
+            onLayerChange: (layer) => context.set("layer", layer),
+            dismissable: prop("dismissable"),
+            onDismiss(details) {
+              const { reason } = details
+              if (isDismissedFromOutside(details)) {
+                context.set("restoreFocus", !(details.focusable || details.contextmenu))
+              }
+              send({ type: "INTERACT_OUTSIDE", src: reason, focusVisible: reason === "escape-key" })
+            },
+          }),
+        )
       },
       detectPlatform({ context, scope }) {
         context.set("platform", { supportsEyeDropper: "EyeDropper" in scope.getWin() })

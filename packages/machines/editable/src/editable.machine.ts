@@ -1,6 +1,6 @@
 import { createMachine } from "@zag-js/core"
 import { AnimationFrame, contains } from "@zag-js/dom-query"
-import { trackInteractOutside } from "@zag-js/interact-outside"
+import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
 import * as dom from "./editable.dom"
 import type { EditableSchema } from "./editable.types"
 
@@ -149,12 +149,10 @@ export const machine = createMachine<EditableSchema>({
             const ignore = [dom.getCancelTriggerEl(scope), dom.getSubmitTriggerEl(scope)]
             return ignore.some((el) => contains(el, target))
           },
-          onFocusOutside: prop("onFocusOutside"),
-          onPointerDownOutside: prop("onPointerDownOutside"),
-          onInteractOutside(event) {
-            prop("onInteractOutside")?.(event)
-            if (event.defaultPrevented) return
-            const { focusable } = event.detail
+          onInteractOutside(details) {
+            prop("onInteractOutside")?.(details)
+            if (details.defaultPrevented) return
+            const { focusable } = details
             send({
               type: computed("submitOnBlur") ? "SUBMIT" : "CANCEL",
               src: "interact-outside",

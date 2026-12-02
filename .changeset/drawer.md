@@ -37,3 +37,30 @@
 
 - Fix a fast swipe's speed carrying over to the next open or snap, and the documented defaults of
   `swipeVelocityThreshold` (500) and `closeThreshold` (0.5).
+
+- Make the page outside a modal drawer `inert` instead of `aria-hidden`, falling back to `aria-hidden` where `inert`
+  isn't supported.
+
+- **Breaking:** Focus the content when `initialFocusEl` returns `false` on a modal drawer, since the page behind it is
+  now inert.
+
+- Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the
+  popup holding the trigger that opened it, so a portalled child no longer depends on render order.
+
+- Add `persistentElements`: elements that don't count as outside and stay usable while the drawer is modal.
+
+- **Breaking:** Replace `closeOnEscape`, `closeOnInteractOutside`, `onEscapeKeyDown`, `onInteractOutside`,
+  `onPointerDownOutside`, `onFocusOutside` and `onRequestDismiss` with `dismissable`: a boolean, or a function asked on
+  each attempt with its `reason` and `target`. Return `false` to keep it open. `isDismissedFromInside` lets only Escape
+  and swipe through.
+
+  ```diff
+  - closeOnInteractOutside: false,
+  - onEscapeKeyDown(event) { if (dirty) event.preventDefault() },
+  + dismissable: (details) => !dirty && details.reason !== "interact-outside",
+  ```
+
+- Report `parent-close` as the `onOpenChange` reason when the popup it belongs to closes it.
+
+- **Breaking:** Remove `ids.closeTrigger`, which had no effect. Close triggers carry no `id`, so several can be
+  rendered.

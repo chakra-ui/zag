@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { isFocusRestoredByWindow, trackFocusVisible } from "@zag-js/focus-visible"
+  import { isFocusRestoredByWindow, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
   import { onMount } from "svelte"
   import "@styles/focus-visible.css"
 

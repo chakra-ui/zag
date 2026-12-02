@@ -1,5 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { DismissableElementHandlers, LayerSnapshot, PersistentElementOptions } from "@zag-js/dismissable"
+import type { DismissableOptions, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { ViewportSize } from "./popover.style"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
@@ -40,6 +40,7 @@ export type OpenChangeReason =
   | "escape-key"
   | "interact-outside"
   | "focus-outside"
+  | "parent-close"
   | "script"
 
 export interface OpenChangeDetails {
@@ -75,13 +76,12 @@ export interface ElementIds {
   content?: string | undefined
   title?: string | undefined
   description?: string | undefined
-  closeTrigger?: string | undefined
   positioner?: string | undefined
   arrow?: string | undefined
 }
 
 export interface PopoverProps
-  extends CommonProperties, DirectionProperty, DismissableElementHandlers, PersistentElementOptions {
+  extends CommonProperties, DirectionProperty, DismissableOptions, PersistentElementOptions {
   /**
    * Specifies the localized strings that identifies the accessibility elements and their states
    */
@@ -99,37 +99,21 @@ export interface PopoverProps
    */
   modal?: ModalMode | undefined
   /**
-   * Whether to automatically set focus on the first focusable
-   * content within the popover when opened.
-   *
-   * @default true
+   * The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger
+   * that opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id.
    */
-  autoFocus?: boolean | undefined
+  parentId?: string | null | undefined
   /**
    * The element to focus on when the popover is opened.
-   * Return `false` to skip moving focus, or `null` to use the default.
+   * Set or return `false` to leave focus where it is. A fully modal popover focuses its content instead.
+   * A getter returning `null` uses the default target.
    */
-  initialFocusEl?: (() => HTMLElement | null | false) | null | undefined
+  initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
   /**
    * Element to receive focus when the popover is closed.
+   * Set to `false` to skip focus restoration. A getter returning `null` uses the default target.
    */
-  finalFocusEl?: (() => MaybeElement) | undefined
-  /**
-   * Whether to restore focus to the element that had focus before the popover was opened.
-   *
-   * @default true
-   */
-  restoreFocus?: boolean | undefined
-  /**
-   * Whether to close the popover when the user clicks outside of the popover.
-   * @default true
-   */
-  closeOnInteractOutside?: boolean | undefined
-  /**
-   * Whether to close the popover when the escape key is pressed.
-   * @default true
-   */
-  closeOnEscape?: boolean | undefined
+  finalFocusEl?: false | (() => MaybeElement) | undefined
   /**
    * Function invoked when the popover opens or closes
    */
@@ -162,13 +146,7 @@ export interface PopoverProps
   onTriggerValueChange?: ((details: TriggerValueChangeDetails) => void) | undefined
 }
 
-type PropsWithDefault =
-  | "closeOnInteractOutside"
-  | "closeOnEscape"
-  | "modal"
-  | "autoFocus"
-  | "restoreFocus"
-  | "positioning"
+type PropsWithDefault = "dismissable" | "modal" | "positioning"
 
 interface PrivateContext {
   /**
@@ -219,7 +197,6 @@ export interface PopoverSchema {
   computed: {}
   refs: {
     renderedFrame: AnimationFrame
-    initialFocusFrame: AnimationFrame
     cancelTriggerSwitch: VoidFunction | null
     awaitingViewportSize: boolean
   }

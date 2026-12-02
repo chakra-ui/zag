@@ -1,5 +1,5 @@
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import { addDomEvent, AnimationFrame, getElementRect, isHTMLElement, raf } from "@zag-js/dom-query"
+import { addDomEvent, addGlobalEvent, AnimationFrame, getElementRect, isHTMLElement, raf } from "@zag-js/dom-query"
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { getOverflowAncestors } from "@zag-js/dom-query/scroll"
 import { DRAG_DISTANCE, trackDrag } from "@zag-js/dom-query/drag"
@@ -368,7 +368,7 @@ export const machine = createMachine<FloatingPanelSchema>({
             cleanups.push(addDomEvent(ancestor, "scroll", sync))
           }
         } else {
-          cleanups.push(addDomEvent(win, "resize", sync))
+          cleanups.push(addGlobalEvent(win, "resize", sync))
         }
 
         return () => cleanups.forEach((fn) => fn?.())

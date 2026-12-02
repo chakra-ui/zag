@@ -1,4 +1,4 @@
-import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dismissable"
+import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import {
   contains,
   dataAttr,

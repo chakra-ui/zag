@@ -49,7 +49,7 @@ item. The indicator position is exposed as CSS variables on the root element.
   <nav {...api.getNavProps()}>
     <h5 {...api.getTitleProps()}>On this page</h5>
     <ul {...api.getListProps()}>
-      <div {...api.getIndicatorProps()} />
+      <li {...api.getIndicatorProps()} />
       {api.items.map((item) => (
         <li key={item.value} {...api.getItemProps({ item })}>
           <a href={`#${item.value}`} {...api.getLinkProps({ item })}>

@@ -1,10 +1,10 @@
 import type { Params } from "@zag-js/core"
 import { getEventTarget, getWindow } from "@zag-js/dom-query"
-import { createFileTypeValidator, getFileKey, isValidFileSize, type FileError } from "@zag-js/utils/file"
+import { createFileTypeValidator, getFileKey, isFileEqual, isValidFileSize, type FileError } from "@zag-js/utils/file"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import type { Required } from "@zag-js/types"
 import { defaultTranslations } from "./file-upload.translations"
-import type { FileRejection, FileUploadSchema, IntlTranslations } from "./file-upload.types"
+import type { FileChangeReason, FileRejection, FileUploadSchema, IntlTranslations } from "./file-upload.types"
 
 export function isEventWithFiles(event: Pick<DragEvent, "dataTransfer" | "target">) {
   const target = getEventTarget<Element>(event)
@@ -15,11 +15,9 @@ export function isEventWithFiles(event: Pick<DragEvent, "dataTransfer" | "target
 }
 
 export function isFilesWithinRange(ctx: Params<FileUploadSchema>, incomingCount: number, currentAcceptedFiles: File[]) {
-  const { prop, computed } = ctx
-  if (!computed("multiple") && incomingCount > 1) return false
-  if (!computed("multiple") && incomingCount + currentAcceptedFiles.length === 2) return true
-  if (incomingCount + currentAcceptedFiles.length > prop("maxFiles")) return false
-  return true
+  const { computed } = ctx
+  if (!computed("multiple")) return incomingCount <= 1
+  return incomingCount + currentAcceptedFiles.length <= computed("maxFiles")
 }
 
 export function getEventFiles(
@@ -68,12 +66,11 @@ export function getEventFiles(
     }
   })
 
-  if (!isFilesWithinRange(ctx, acceptedFiles.length, currentAcceptedFiles)) {
-    acceptedFiles.forEach((file) => {
-      rejectedFiles.push({ file, errors: ["TOO_MANY_FILES"] })
-    })
-    acceptedFiles.splice(0)
-  }
+  // the files that fit are kept in order; a single file replaces the one there
+  const room = computed("multiple") ? Math.max(0, computed("maxFiles") - currentAcceptedFiles.length) : 1
+  acceptedFiles.splice(room).forEach((file) => {
+    rejectedFiles.push({ file, errors: ["TOO_MANY_FILES"] })
+  })
 
   return {
     acceptedFiles,
@@ -81,7 +78,12 @@ export function getEventFiles(
   }
 }
 
+const sameFileList = (list: FileList | null, files: File[]) =>
+  !!list && list.length === files.length && files.every((file, i) => list[i] === file)
+
+/** Returns whether the input changed */
 export function setInputFiles(inputEl: HTMLInputElement, files: File[]) {
+  if (sameFileList(inputEl.files, files)) return false
   const win = getWindow(inputEl)
   try {
     if ("DataTransfer" in win) {
@@ -94,6 +96,7 @@ export function setInputFiles(inputEl: HTMLInputElement, files: File[]) {
   } catch {
     // do nothing
   }
+  return true
 }
 
 export function announce(
@@ -103,4 +106,45 @@ export function announce(
   const translations = mergeWithDefault(defaultTranslations, ctx.prop("translations"))
   const message = getMessage(translations)
   if (message) ctx.refs.get("liveRegion")?.announce(message)
+}
+
+interface NextFiles {
+  acceptedFiles?: File[] | undefined
+  rejectedFiles?: FileRejection[] | undefined
+  /** Report rejections even when they match the last ones */
+  incoming?: boolean | undefined
+}
+
+export const sameFiles = (a: File[], b: File[]) =>
+  a.length === b.length && a.every((file, i) => isFileEqual(file, b[i]))
+
+export const sameRejections = (a: FileRejection[], b: FileRejection[]) =>
+  a.length === b.length && a.every((item, i) => isFileEqual(item.file, b[i].file))
+
+export function commitFiles(ctx: Params<FileUploadSchema>, next: NextFiles, reason: FileChangeReason) {
+  const { context, prop } = ctx
+  const prevAccepted = context.get("acceptedFiles")
+  const prevRejected = context.get("rejectedFiles")
+  const acceptedFiles = next.acceptedFiles ?? prevAccepted
+  const rejectedFiles = next.rejectedFiles ?? prevRejected
+
+  const acceptedChanged = !sameFiles(prevAccepted, acceptedFiles)
+  const rejectedChanged = !sameRejections(prevRejected, rejectedFiles)
+  const newlyRejected = next.incoming ? rejectedFiles : []
+  if (!acceptedChanged && !rejectedChanged && !newlyRejected.length) return
+
+  context.set("acceptedFiles", acceptedFiles)
+  context.set("rejectedFiles", rejectedFiles)
+
+  if (acceptedChanged) {
+    const prevKeys = new Set(prevAccepted.map(getFileKey))
+    const nextKeys = new Set(acceptedFiles.map(getFileKey))
+    const removed = prevAccepted.filter((file) => !nextKeys.has(getFileKey(file)))
+    const added = acceptedFiles.filter((file) => !prevKeys.has(getFileKey(file)))
+    if (removed.length) prop("onFileRemove")?.({ files: removed, reason })
+    if (added.length) prop("onFileAccept")?.({ files: added, reason })
+  }
+  if (newlyRejected.length) prop("onFileReject")?.({ files: newlyRejected, reason })
+
+  prop("onFileChange")?.({ acceptedFiles, rejectedFiles, reason })
 }

@@ -12,6 +12,7 @@ export const props = createProps<RatingGroupProps>()([
   "getRootNode",
   "id",
   "ids",
+  "invalid",
   "name",
   "onHoverChange",
   "onValueChange",

@@ -1,4 +1,5 @@
-import { createScope, dispatchInputValueEvent, queryAll } from "@zag-js/dom-query"
+import { createScope, queryAll } from "@zag-js/dom-query"
+import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import type { Scope } from "@zag-js/core"
 import { parts } from "./cascade-select.anatomy"
 

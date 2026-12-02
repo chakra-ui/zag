@@ -1,4 +1,4 @@
-import { preventBodyScroll } from "@zag-js/remove-scroll"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import { createEffect, createSignal, Show } from "solid-js"
 import "@styles/scroll-lock.css"
 
@@ -8,12 +8,12 @@ export default function Page() {
 
   createEffect(sheetOpen, (isOpen) => {
     if (!isOpen) return
-    return preventBodyScroll()
+    return lockScroll()
   })
 
   createEffect(confirmOpen, (isOpen) => {
     if (!isOpen) return
-    return preventBodyScroll()
+    return lockScroll()
   })
 
   const closeSheet = () => {

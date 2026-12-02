@@ -20,58 +20,39 @@ import {
   isLeftClick,
 } from "@zag-js/dom-query"
 import { mergeWithDefault } from "@zag-js/utils/object"
-import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
+import type { EventKeyMap, NormalizeProps, PropTypes, Style } from "@zag-js/types"
 import { parts } from "./scheduler.anatomy"
 import * as dom from "./scheduler.dom"
+import { defaultTranslations } from "./scheduler.translations"
 import type {
   DayColumnProps,
   RootState,
   SchedulerApi,
+  SchedulerEvent,
   SchedulerResource,
   SchedulerPayload,
   SchedulerSchema,
-  SchedulerTranslations,
   ViewItemProps,
   VisibleRangeText,
   WeekDay,
 } from "./scheduler.types"
-import { getAllDayLayout } from "./utils/all-day"
-import { getColumns, getVisibleDays } from "./utils/column"
-import { getDragState } from "./utils/drag"
-import { findEvent } from "./utils/event"
+import { drawRange, isRangeOverlapping, stackRanges, type RangeLane } from "@zag-js/utils/range"
+import { formatDuration, getToday, getVisibleDays, toMinuteRange, type TimeRange } from "./utils/date"
 import {
   UNPLACED_POSITION,
+  findEvent,
   getAgendaGroups,
-  getEventConflicts,
+  getAllDayLayout,
+  getColumns,
+  getDayPlacement,
   getEventLayout,
+  getTimePercent,
+  getTimeRangeBounds,
   getVisibleEvents,
   groupEventsByDay,
 } from "./utils/layout"
 import { expandRecurringEvents } from "./utils/rrule"
-import { createTimelineLayout } from "./utils/timeline"
-import {
-  formatDuration,
-  getMinutesSinceMidnight,
-  getTimePercent,
-  getTimeRangeBounds,
-  getToday,
-  rangesOverlap,
-} from "./utils/time"
-
-const defaultTranslations: Required<SchedulerTranslations> = {
-  previousTriggerLabel: "Previous",
-  nextTriggerLabel: "Next",
-  todayTriggerLabel: "Today",
-  viewSelectLabel: "Calendar view",
-  viewText: {
-    day: "Day",
-    week: "Week",
-    month: "Month",
-    year: "Year",
-    agenda: "Agenda",
-    timeline: "Timeline",
-  },
-}
+import { createColumnTrack, createTimelineLayout, fromTrackRange, getDragState, toTimelineRange } from "./utils/track"
 
 const FOCUS_DATE_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Enter", " "])
 
@@ -79,7 +60,7 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
   service: Service<SchedulerSchema<E>>,
   normalize: NormalizeProps<T>,
 ): SchedulerApi<T, E> {
-  const { state, send, context, prop, computed, scope, refs } = service
+  const { state, send, context, prop, computed, scope } = service
 
   const locale = prop("locale")
   const timeZone = prop("timeZone")
@@ -96,12 +77,16 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
   const focusedDate = context.get("focusedDate")
   const selectedEventId = context.get("selectedEventId")
 
-  const liveDrag = context.get("liveDrag")
+  // one edit at a time: drawing a slot, or moving or resizing an event
+  const liveEdit = state.matches("editing") ? context.get("liveEdit") : null
+  const liveDrag = liveEdit?.eventId ? { ...liveEdit, eventId: liveEdit.eventId } : null
+  const liveSlot = liveEdit?.type === "draw" ? liveEdit : null
   const dragEventId = liveDrag?.eventId
 
-  const isDragging = state.matches("event-dragging")
-  const isSelectingSlot = state.matches("slot-selecting")
-  const isResizing = state.matches("event-resizing")
+  // an event only looks dragged once the pointer has moved it, so a click stays a click
+  const isDragging = liveEdit?.type === "move" && liveEdit.moved
+  const isSelectingSlot = !!liveSlot
+  const isResizing = (liveEdit?.type === "resize-start" || liveEdit?.type === "resize-end") && liveEdit.moved
 
   const events = expandRecurringEvents({
     events: prop("events"),
@@ -118,7 +103,9 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
 
   const eventsById = new Map(events.map((e) => [e.id, e]))
   const eventsByDayKey = groupEventsByDay(visibleEvents)
-  const conflictIds = getEventConflicts(visibleEvents)
+  // an event that needs more than one column overlaps another in its resource
+  const conflictIds = new Set<string>()
+  for (const [id, position] of eventPositions) if (position.totalColumns > 1) conflictIds.add(id)
 
   const today = getToday(timeZone)
 
@@ -156,6 +143,15 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
     return layout
   }
 
+  // overlapping events in a timeline lane stack into rows; packed on first use, so other views pay nothing
+  let timelineLanes: Map<string, RangeLane> | undefined
+  const getTimelineLane = (event: SchedulerEvent<E>) => {
+    timelineLanes ??= stackRanges(
+      visibleEvents.map((other) => ({ id: other.id, track: other.resourceId, ...toTimelineRange(other, timeZone) })),
+    )
+    return timelineLanes.get(event.id)
+  }
+
   const timeline = createTimelineLayout({
     range: visibleRange,
     resources,
@@ -180,13 +176,28 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
     isDragging,
     isResizing,
     liveDrag,
-    snapshot: refs.get("dragStartSnapshot"),
+    snapshot: liveDrag?.origin ?? null,
     eventsById,
   })
 
   const selectedSlot = context.get("selectedSlot")
-  const liveSlot = context.get("liveSlot")
   const activeSlot = liveSlot ?? selectedSlot
+
+  // a drag preview, its origin, or the selected slot, placed in its day column when there's a range to show
+  function getOverlayProps(
+    part: (typeof parts)[keyof typeof parts],
+    range: TimeRange | false | null,
+    vars: Record<string, string | undefined>,
+    attrs: Record<string, unknown> = {},
+  ) {
+    const bounds = range ? getTimeRangeBounds({ ...range, dayStartHour, dayEndHour }) : {}
+    return normalize.element({
+      ...part.attrs(scope.id),
+      ...attrs,
+      hidden: !range,
+      style: { position: "absolute", ...bounds, ...vars },
+    })
+  }
 
   function getRootState(): RootState {
     return { view, dragging: isDragging, resizing: isResizing, selectingSlot: isSelectingSlot }
@@ -290,46 +301,26 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
     getDragPreviewProps({ date, resource }) {
       // a date is shared across resource columns, and an all-day gesture moves its own bar
       const active = !!dragState && !dragState.allDay && isSameDay(dragState.start, date) && ownsDraggedEvent(resource)
-      return normalize.element({
-        ...parts.dragGhost.attrs(scope.id),
-        hidden: !active,
-        style: {
-          position: "absolute",
-          top: "var(--scheduler-drag-preview-top)",
-          height: "var(--scheduler-drag-preview-height)",
-          "--event-color": dragState?.event.color,
-        },
-      })
+      return getOverlayProps(parts.dragGhost, active && dragState, { "--event-color": dragState?.event.color })
     },
 
     getDragOriginProps({ date, resource }) {
       const active =
         !!dragState && !dragState.event.allDay && isSameDay(dragState.origin.start, date) && ownsDraggedEvent(resource)
-      return normalize.element({
-        ...parts.dragOrigin.attrs(scope.id),
-        hidden: !active,
-        style: {
-          position: "absolute",
-          top: "var(--scheduler-drag-origin-top)",
-          height: "var(--scheduler-drag-origin-height)",
-          "--event-color": dragState?.event.color,
-        },
-      })
+      return getOverlayProps(parts.dragOrigin, active && dragState.origin, { "--event-color": dragState?.event.color })
     },
 
     getSelectedSlotProps({ date }) {
       const active = !!activeSlot && isSameDay(activeSlot.start, date)
-      return normalize.element({
-        ...parts.slotHighlight.attrs(scope.id),
-        hidden: !active,
-        "data-active": dataAttr(active),
-        "data-pending": dataAttr(!!liveSlot),
-        style: {
-          position: "absolute",
-          top: "var(--scheduler-slot-top)",
-          height: "var(--scheduler-slot-height)",
+      return getOverlayProps(
+        parts.slotHighlight,
+        active && activeSlot,
+        {},
+        {
+          "data-active": dataAttr(active),
+          "data-pending": dataAttr(!!liveSlot),
         },
-      })
+      )
     },
 
     getEventState({ event }) {
@@ -347,16 +338,9 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
       const basePos = eventPositions.get(event.id) ?? UNPLACED_POSITION
 
       if (isResizing && dragEventId === event.id && liveDrag) {
-        const totalMinutes = (dayEndHour - dayStartHour) * 60
-        const dayStartMins = dayStartHour * 60
-        const startMins = Math.max(0, getMinutesSinceMidnight(liveDrag.start) - dayStartMins)
-        const endMins = Math.min(totalMinutes, getMinutesSinceMidnight(liveDrag.end) - dayStartMins)
-        return {
-          ...basePos,
-          top: startMins / totalMinutes,
-          // a zero-height box would be invisible mid-resize
-          height: Math.max(0.005, (endMins - startMins) / totalMinutes),
-        }
+        const { top, height } = getDayPlacement({ ...liveDrag, dayStartHour, dayEndHour })
+        // a zero-height box would be invisible mid-resize
+        return { ...basePos, top, height: Math.max(0.005, height) }
       }
 
       return basePos
@@ -374,7 +358,8 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
 
     getEventsForSlot(start, end) {
       const events = eventsByDayKey.get(toCalendarDate(start).toString()) ?? []
-      return events.filter((e) => rangesOverlap(e, { start, end }))
+      const slot = toMinuteRange({ start, end })
+      return events.filter((event) => isRangeOverlapping(toMinuteRange(event), slot))
     },
 
     hasConflict(event) {
@@ -610,13 +595,19 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
         ...parts.timelineTrack.attrs(scope.id),
         role: "gridcell",
         "data-resource": row.resource?.id,
-        style: { position: "relative" },
+        "data-disabled": dataAttr(row.resource?.disabled),
+        style: { position: "relative", userSelect: "none" },
       })
     },
 
     getEventsForRow(row) {
       if (!row.resource) return visibleEvents
-      return visibleEvents.filter((event) => event.resourceId === row.resource!.id)
+      // a timeline drag carries its event to the lane under the pointer
+      const movingId = isDragging ? liveDrag?.resourceId && liveDrag.eventId : undefined
+      return visibleEvents.filter((event) => {
+        const resourceId = event.id === movingId ? liveDrag!.resourceId : event.resourceId
+        return resourceId === row.resource!.id
+      })
     },
 
     getGridRowProps() {
@@ -688,7 +679,7 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
       return {
         today: isToday(date, timeZone),
         weekend: isWeekend(date, locale),
-        dragOver: !!liveDrag && !liveDrag.allDay && liveDrag.kind === "drag" && isSameDay(liveDrag.start, date),
+        dragOver: !!liveDrag && !liveDrag.allDay && isDragging && isSameDay(liveDrag.start, date),
         hasDragPreview: inGrid && isSameDay(dragState!.start, date),
         hasDragOrigin: !!dragState && !dragState.event.allDay && isSameDay(dragState.origin.start, date),
         hasSelectedSlot: !!activeSlot && isSameDay(activeSlot.start, date),
@@ -699,35 +690,12 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
       const { date, resource } = props
       const key = resource ? `${date.toString()}:${resource.id}` : date.toString()
       const dayState = this.getDayColumnState({ date })
-      const slotMinutes = prop("slotInterval")
-      const slotFromClientY = (currentTarget: HTMLElement, clientY: number) => {
-        const rect = currentTarget.getBoundingClientRect()
-        const relY = Math.max(0, Math.min(clientY - rect.top, rect.height - 1))
-        const totalMinutes = (dayEndHour - dayStartHour) * 60
-        const raw = (relY / rect.height) * totalMinutes
-        const snapped = Math.round(raw / slotMinutes) * slotMinutes
-        const start = date.set({
-          hour: Math.min(dayStartHour + Math.floor(snapped / 60), dayEndHour - 1),
-          minute: snapped % 60,
-        })
-        return { start, end: start.add({ minutes: slotMinutes }) }
-      }
-
-      const overlayVars: Record<string, string> = {}
-      if (dayState.hasDragPreview) {
-        const b = getTimeRangeBounds({ start: dragState!.start, end: dragState!.end, dayStartHour, dayEndHour })
-        overlayVars["--scheduler-drag-preview-top"] = b.top
-        overlayVars["--scheduler-drag-preview-height"] = b.height
-      }
-      if (dayState.hasDragOrigin) {
-        const b = getTimeRangeBounds({ ...dragState!.origin, dayStartHour, dayEndHour })
-        overlayVars["--scheduler-drag-origin-top"] = b.top
-        overlayVars["--scheduler-drag-origin-height"] = b.height
-      }
-      if (dayState.hasSelectedSlot) {
-        const b = getTimeRangeBounds({ ...activeSlot!, dayStartHour, dayEndHour })
-        overlayVars["--scheduler-slot-top"] = b.top
-        overlayVars["--scheduler-slot-height"] = b.height
+      // the slot under the pointer, a click's worth from where it was pressed
+      const slotFromClientY = (columnEl: HTMLElement, clientY: number) => {
+        const track = createColumnTrack(columnEl, { dayStartHour, dayEndHour, slotInterval: prop("slotInterval") })
+        const value = track.valueAt({ x: 0, y: clientY })
+        const { range } = drawRange(value, value, track.rules)
+        return fromTrackRange(track, range, { start: date, end: date })
       }
 
       return normalize.element({
@@ -743,14 +711,13 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
         style: {
           userSelect: "none",
           ...(resource?.color ? { "--resource-color": resource.color } : {}),
-          ...overlayVars,
         },
         onPointerDown(event) {
           if (!isLeftClick(event)) return
           if (resource?.disabled) return
           const target = getEventTarget<HTMLElement>(event)
           if (!target || target.closest(scope.selector(parts.event))) return
-          const { start, end } = slotFromClientY(target, event.clientY)
+          const { start, end } = slotFromClientY(event.currentTarget, event.clientY)
           send({
             type: "SLOT.POINTER_DOWN",
             start,
@@ -763,7 +730,7 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
         onDoubleClick(event) {
           const target = getEventTarget<HTMLElement>(event)
           if (!target || target.closest(scope.selector(parts.event))) return
-          const { start, end } = slotFromClientY(target, event.clientY)
+          const { start, end } = slotFromClientY(event.currentTarget, event.clientY)
           prop("onSlotDoubleClick")?.({ start, end, allDay: false, resource })
         },
         onDragOver(event) {
@@ -775,11 +742,9 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
           const onReceive = prop("onEventReceive")
           if (!onReceive || resource?.disabled) return
           event.preventDefault()
-          const target = getEventTarget<HTMLElement>(event)
-          if (!target) return
           const format = prop("dataTransferFormat") ?? "text/plain"
           const data = event.dataTransfer?.getData(format) ?? ""
-          const { start, end } = slotFromClientY(target, event.clientY)
+          const { start, end } = slotFromClientY(event.currentTarget, event.clientY)
           onReceive({ start, end, allDay: false, resource: resource as SchedulerResource<E> | undefined, data })
         },
       })
@@ -909,10 +874,43 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
     getEventProps(props) {
       const { event, layout = "grid", segment } = props
       const evtState = this.getEventState(props)
-      // the timeline runs horizontally, so it spans the range rather than one day column
-      const timelinePos = layout === "timeline" ? timeline.getSpan(event) : null
       const bar = layout === "all-day" ? segment : undefined
-      const pos = event.allDay || layout === "list" || timelinePos || bar ? null : this.getEventPosition(event)
+      const base: Style = { userSelect: "none", "--event-color": event.color } as Style
+
+      const getStyle = (): Style => {
+        // a bar overflows out of its starting cell, so the row keeps a valid `row` > `gridcell`
+        if (bar) {
+          const width = `calc(${bar.span} * 100% + ${bar.span - 1}px)`
+          const top = `calc(${bar.level} * var(--scheduler-all-day-bar-height, 19px))`
+          return { ...base, position: "absolute", insetInlineStart: 0, width, top }
+        }
+        if (layout === "timeline") {
+          // runs across the range; a dragged or resized event shows where the edit would put it
+          const live = liveDrag?.eventId === event.id ? liveDrag : null
+          const span = timeline.getSpan(live ?? event)
+          const lane = getTimelineLane(event)
+          if (!span) return base
+          return {
+            ...base,
+            position: "absolute",
+            insetInlineStart: `${span.offset * 100}%`,
+            width: `${span.size * 100}%`,
+            "--scheduler-event-lane": lane?.lane ?? 0,
+            "--scheduler-event-lanes": lane?.lanes ?? 1,
+          }
+        }
+        if (event.allDay || layout === "list") return base
+        const pos = this.getEventPosition(event)
+        return {
+          ...base,
+          position: "absolute",
+          top: `${pos.top * 100}%`,
+          height: `${pos.height * 100}%`,
+          insetInlineStart: `${pos.left * 100}%`,
+          insetInlineEnd: `${(1 - pos.left - pos.width) * 100}%`,
+        }
+      }
+
       return normalize.element({
         ...parts.event.attrs(scope.id),
         id: dom.getEventId(scope, event.id),
@@ -931,33 +929,7 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
         // a bar clipped by the visible range has no grabbable edge on that side
         "data-clip-start": dataAttr(!!bar && !bar.isStart),
         "data-clip-end": dataAttr(!!bar && !bar.isEnd),
-        style: bar
-          ? {
-              // overflows out of its starting cell, so the row keeps a valid `row` > `gridcell`
-              position: "absolute",
-              insetInlineStart: 0,
-              width: `calc(${bar.span} * 100% + ${bar.span - 1}px)`,
-              top: `calc(${bar.level} * var(--scheduler-all-day-bar-height, 19px))`,
-              userSelect: "none",
-              "--event-color": event.color,
-            }
-          : timelinePos
-            ? {
-                position: "absolute",
-                insetInlineStart: `${timelinePos.offset * 100}%`,
-                width: `${timelinePos.size * 100}%`,
-              }
-            : pos
-              ? {
-                  position: "absolute",
-                  top: `${pos.top * 100}%`,
-                  height: `${pos.height * 100}%`,
-                  insetInlineStart: `${pos.left * 100}%`,
-                  insetInlineEnd: `${(1 - pos.left - pos.width) * 100}%`,
-                  userSelect: "none",
-                  "--event-color": event.color,
-                }
-              : { userSelect: "none", "--event-color": event.color },
+        style: getStyle(),
         onClick(e) {
           e.stopPropagation()
           send({ type: "EVENT.CLICK", eventId: event.id })
@@ -977,6 +949,14 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
         onKeyDown(e) {
           if (e.defaultPrevented) return
           if (isComposingEvent(e)) return
+          // on the timeline, arrows move the event a slot, Shift resizes it, and Up and Down change resource
+          // arrows with a modifier belong to the browser or the app, and Shift with Up or Down to nothing
+          const step = (type: "move" | "resize" | "resource", direction: 1 | -1) => {
+            if (layout !== "timeline" || e.altKey || e.ctrlKey || e.metaKey) return
+            if (type === "resource" && e.shiftKey) return
+            send({ type: "EVENT.STEP", eventId: event.id, step: { type, direction } })
+          }
+
           const keyMap: EventKeyMap = {
             Enter() {
               send({ type: "EVENT.CLICK", eventId: event.id })
@@ -987,9 +967,21 @@ export function connect<T extends PropTypes, E extends SchedulerPayload = Schedu
             Escape() {
               send({ type: "ESCAPE" })
             },
+            ArrowLeft(e) {
+              step(e.shiftKey ? "resize" : "move", -1)
+            },
+            ArrowRight(e) {
+              step(e.shiftKey ? "resize" : "move", 1)
+            },
+            ArrowUp() {
+              step("resource", -1)
+            },
+            ArrowDown() {
+              step("resource", 1)
+            },
           }
-          const exec = keyMap[getEventKey(e)]
-          if (exec) {
+          const exec = keyMap[getEventKey(e, { dir: prop("dir") })]
+          if (exec && (layout === "timeline" || !e.key.startsWith("Arrow"))) {
             e.preventDefault()
             exec(e)
           }

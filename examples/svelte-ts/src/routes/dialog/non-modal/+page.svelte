@@ -7,7 +7,7 @@
   import "@styles/dialog.css"
 
   const id = $props.id()
-  const service = useMachine(dialog.machine, { id, modal: false, closeOnInteractOutside: true })
+  const service = useMachine(dialog.machine, { id, modal: false, dismissable: true })
   const api = $derived(dialog.connect(service, normalizeProps))
 </script>
 

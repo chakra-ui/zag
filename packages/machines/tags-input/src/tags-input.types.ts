@@ -1,6 +1,6 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { InteractOutsideHandlers } from "@zag-js/interact-outside"
+import type { InteractOutsideDetails } from "@zag-js/dom-query/interact-outside"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 
@@ -70,7 +70,11 @@ export interface ElementIds {
   itemInput?: ((opts: ItemProps) => string) | undefined
 }
 
-export interface TagsInputProps extends DirectionProperty, CommonProperties, InteractOutsideHandlers {
+export interface TagsInputProps extends DirectionProperty, CommonProperties {
+  /**
+   * Called when a press or focus happens outside, before the input blurs. Call `preventDefault()` to keep it focused.
+   */
+  onInteractOutside?: ((details: InteractOutsideDetails) => void) | undefined
   /**
    * The ids of the elements in the tags input. Useful for composition.
    */

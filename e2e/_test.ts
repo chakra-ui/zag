@@ -11,6 +11,8 @@ export const test = base.extend({
     const goto = page.goto.bind(page)
     page.goto = async (url, options) => {
       const response = await goto(url, options)
+      const status = response?.status() ?? 200
+      if (status >= 500) throw new Error(`${url} returned ${status}: the example server failed, likely a compile error`)
       await expect(page.locator("html[data-ready]"), "the example never became ready").toBeAttached()
       return response
     }

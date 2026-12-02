@@ -1,8 +1,8 @@
 import { createGuards, createMachine } from "@zag-js/core"
-import { dispatchInputCheckedEvent, setElementChecked, trackFormControl } from "@zag-js/dom-query"
+import { dispatchInputCheckedEvent, setElementChecked, trackFormControl } from "@zag-js/dom-query/form"
 import { trackRenderedParts } from "@zag-js/dom-query/observe"
 import { trackPress } from "@zag-js/dom-query/press"
-import { trackFocusVisible } from "@zag-js/focus-visible"
+import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import * as dom from "./switch.dom"
 import type { SwitchSchema } from "./switch.types"
 

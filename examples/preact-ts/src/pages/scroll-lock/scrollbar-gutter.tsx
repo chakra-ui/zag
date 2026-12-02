@@ -1,4 +1,4 @@
-import { preventBodyScroll } from "@zag-js/remove-scroll"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import { useEffect, useState } from "preact/hooks"
 import "@styles/scroll-lock.css"
 
@@ -7,7 +7,7 @@ export default function Page() {
 
   useEffect(() => {
     if (!locked) return
-    return preventBodyScroll()
+    return lockScroll()
   }, [locked])
 
   return (

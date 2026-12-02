@@ -6,12 +6,17 @@ import {
   CHANGED_DEFAULTS,
   changedDefaultMessage,
   EXPORT_RENAMES,
+  PACKAGE_MOVES,
   MEMBER_RULES,
   NESTED_RENAMES,
   NON_MACHINE_PACKAGES,
   PROP_RENAMES,
   REMOVED_MEMBERS,
   REMOVED_PROPS,
+  DISMISSABLE_PKGS,
+  DISMISSABLE_VALUES,
+  DRAWER_SWIPE_ONLY,
+  DISMISS_HANDLERS,
   type MemberRule,
 } from "./rules"
 
@@ -43,14 +48,6 @@ for (const rule of MEMBER_RULES) {
   list.push(rule)
   MEMBER_BY_NAME.set(rule.from, list)
 }
-
-const REMOVED_RECT_UTILS = new Set([
-  "resizeRect",
-  "AffineTransform",
-  "compassDirectionMap",
-  "oppositeDirectionMap",
-  "ScalingOptions",
-])
 
 const SKIP_KEYS = new Set(["loc", "start", "end", "extra", "leadingComments", "trailingComments", "innerComments"])
 
@@ -139,6 +136,63 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
   const namespaces = new Map<string, string>()
   const named = new Map<string, { pkg: string; imported: string }>()
 
+  /** Points an import or re-export from a moved package at its new home, splitting it when names went elsewhere */
+  const moveDeclaration = (stmt: Node, pkg: string) => {
+    const moved = PACKAGE_MOVES[pkg]
+    if (!moved) return
+
+    const quote = src(stmt.source)[0]
+    const isImport = stmt.type === "ImportDeclaration"
+    const specs: Node[] = stmt.specifiers ?? []
+    const namedOnly =
+      specs.length > 0 && specs.every((spec) => spec.type === (isImport ? "ImportSpecifier" : "ExportSpecifier"))
+    const targetOf = (name: string) => moved.split?.find((group) => group.names.includes(name))?.to ?? moved.to
+
+    for (const spec of specs) {
+      const name = isImport ? (spec.imported?.name ?? spec.imported?.value) : (spec.local?.name ?? spec.local?.value)
+      if (name && moved.removed?.includes(name)) note(spec, `@zag-js/${pkg}: \`${name}\` is removed in v2.`)
+    }
+
+    if (!namedOnly) {
+      overwrite(stmt.source.start, stmt.source.end, `${quote}${moved.to}${quote}`)
+      if (moved.split) {
+        const elsewhere = moved.split.map((group) => `${group.names.join(", ")} → ${group.to}`).join("; ")
+        note(stmt, `@zag-js/${pkg} moved to ${moved.to}, except ${elsewhere}.`)
+      }
+      return
+    }
+
+    const groups = new Map<string, string[]>()
+    for (const spec of specs) {
+      const name = isImport ? (spec.imported.name ?? spec.imported.value) : (spec.local.name ?? spec.local.value)
+      const alias = isImport ? spec.local.name : (spec.exported.name ?? spec.exported.value)
+      const typeKw = (isImport ? spec.importKind : spec.exportKind) === "type" ? "type " : ""
+      const target = moved.renames?.find((rename) => rename.from === name)?.to ?? name
+      const text = target === alias ? `${typeKw}${target}` : `${typeKw}${target} as ${alias}`
+      const to = targetOf(name)
+      groups.set(to, [...(groups.get(to) ?? []), text])
+    }
+
+    const keyword = isImport
+      ? stmt.importKind === "type"
+        ? "import type"
+        : "import"
+      : stmt.exportKind === "type"
+        ? "export type"
+        : "export"
+    const semi = src(stmt).endsWith(";") ? ";" : ""
+    const lines = [...groups].map(
+      ([to, names]) => `${keyword} { ${names.join(", ")} } from ${quote}${to}${quote}${semi}`,
+    )
+    overwrite(stmt.start, stmt.end, lines.join("\n"))
+  }
+
+  for (const stmt of ast.program.body) {
+    if ((stmt.type !== "ExportNamedDeclaration" && stmt.type !== "ExportAllDeclaration") || !stmt.source) continue
+    const match = /^@zag-js\/([\w-]+)$/.exec(stmt.source.value)
+    if (match) moveDeclaration(stmt, match[1])
+  }
+
   for (const stmt of ast.program.body) {
     if (stmt.type !== "ImportDeclaration") continue
     const match = /^@zag-js\/([\w-]+)$/.exec(stmt.source.value)
@@ -146,14 +200,7 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
     const pkg = match[1]
     imports.add(pkg)
 
-    if (pkg === "rect-utils") {
-      for (const spec of stmt.specifiers) {
-        const imported = spec.imported?.name ?? spec.imported?.value
-        if (imported && REMOVED_RECT_UTILS.has(imported)) {
-          note(spec, `@zag-js/rect-utils: \`${imported}\` is removed in v2.`)
-        }
-      }
-    }
+    moveDeclaration(stmt, pkg)
     if (NON_MACHINE_PACKAGES.has(pkg)) continue
 
     pkgs.add(pkg)
@@ -290,6 +337,7 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
 
   const handledObjects = new Set<Node>()
   const rewrittenModals = new Set<Node>()
+  const mergedDismissFlags = new Set<Node>()
 
   const removedProps = new Set<Node>()
   const removeProperty = (obj: Node, prop: Node) => {
@@ -331,6 +379,49 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
     }
   }
 
+  // folds the two v1 flags into one `dismissable`; anything it can't read is left for the user
+  const mergeDismissFlags = (pkg: string, obj: Node, byName: Map<string, Node>) => {
+    const escape = byName.get("closeOnEscape")
+    const outside = byName.get("closeOnInteractOutside")
+    const flag = escape ?? outside
+
+    // a computed key can be `dismissable` without the name check seeing it
+    if (byName.has("dismissable") || obj.properties.some((prop: Node) => prop.computed)) {
+      note(
+        flag,
+        `${pkg}: \`dismissable\` is or may already be set. Fold \`closeOnEscape\` and \`closeOnInteractOutside\` into it.`,
+      )
+      return
+    }
+
+    // a spread can supply or override either flag
+    if (obj.properties.some((prop: Node) => prop.type === "SpreadElement")) {
+      note(
+        flag,
+        `${pkg}: \`closeOnEscape\` and \`closeOnInteractOutside\` are replaced by \`dismissable\`. Fold the spread props' flags into it too.`,
+      )
+      return
+    }
+
+    const escapeValue = readBoolean(escape, true)
+    const outsideValue = readBoolean(outside, getOutsideDefault(pkg, obj, byName))
+
+    if (escapeValue === null || outsideValue === null) {
+      note(
+        flag,
+        `${pkg}: \`closeOnEscape\` and \`closeOnInteractOutside\` are replaced by \`dismissable\`, a boolean or a function that gets the \`reason\`.`,
+      )
+      return
+    }
+
+    const [first, second] = [escape, outside].filter(Boolean).sort((a, b) => a.start - b.start)
+    const key = `${escapeValue},${outsideValue}`
+    // v1's flags never covered a drawer's swipe, so it keeps dismissing
+    const value = pkg === "drawer" && key === "false,false" ? DRAWER_SWIPE_ONLY : DISMISSABLE_VALUES[key]
+    overwrite(first.start, first.end, `dismissable: ${value}`)
+    if (second) removeProperty(obj, second)
+  }
+
   const applyProps = (pkg: string, obj: Node) => {
     if (handledObjects.has(obj)) return
     handledObjects.add(obj)
@@ -345,6 +436,26 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
     for (const prop of props) {
       const name = keyName(prop)
       if (!name) continue
+
+      if (pkg === "popover" && (name === "autoFocus" || name === "restoreFocus")) {
+        const target = name === "autoFocus" ? "initialFocusEl" : "finalFocusEl"
+        const value = prop.value
+        const ambiguous = props.some(
+          (other) => other.type === "SpreadElement" || other.computed || (other !== prop && keyName(other) === name),
+        )
+        if (!value || ambiguous || (byName.has(target) && !(value.type === "BooleanLiteral" && value.value))) {
+          note(
+            prop,
+            `popover: merge \`${name}\` into \`${target}\`. Use \`false\` to opt out and keep any custom target when enabled.`,
+          )
+        } else if (value.type === "BooleanLiteral") {
+          if (value.value) removeProperty(obj, prop)
+          else renameKey(prop, target)
+        } else {
+          overwrite(prop.start, prop.end, `${target}: (${src(value)}) === false ? false : undefined`)
+        }
+        continue
+      }
 
       const rename = PROP_RENAMES[pkg]?.find((r) => r.from === name)
       if (rename) {
@@ -392,6 +503,33 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
         } else {
           note(prop, `${pkg}: \`${name}\` is removed. Use \`modal\`: \`true\`, \`"trap-focus"\` or \`false\`.`)
         }
+        continue
+      }
+
+      if (DISMISSABLE_PKGS.includes(pkg) && (name === "closeOnEscape" || name === "closeOnInteractOutside")) {
+        if (!mergedDismissFlags.has(obj)) {
+          mergedDismissFlags.add(obj)
+          mergeDismissFlags(pkg, obj, byName)
+        }
+        continue
+      }
+
+      if (DISMISSABLE_PKGS.includes(pkg) && DISMISS_HANDLERS.includes(name)) {
+        note(
+          prop,
+          `${pkg}: \`${name}\` is removed. Pass \`dismissable\` a function instead: it gets the \`reason\` and \`target\`, and returning \`false\` keeps it open.`,
+        )
+        continue
+      }
+
+      if (
+        (pkg === "editable" || pkg === "tags-input") &&
+        (name === "onPointerDownOutside" || name === "onFocusOutside")
+      ) {
+        note(
+          prop,
+          `${pkg}: \`${name}\` is removed. \`onInteractOutside\` covers it; check \`details.type\` and read \`details.target\` instead of \`event.detail\`.`,
+        )
         continue
       }
 
@@ -634,7 +772,7 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
       if (!hasLayerChange) {
         note(
           n,
-          "@zag-js/dismissable: `trackDismissableElement` requires `onLayerChange`. Apply the emitted layer state.",
+          "@zag-js/dom-query/dismissable: `trackDismissableElement` requires `onLayerChange`. Apply the emitted layer state.",
         )
       }
     }
@@ -667,4 +805,28 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
   })
 
   return { changes, notes, pkgs, imports, parsed: true }
+}
+
+/** A flag's literal value, its default when omitted, or `null` when it can't be read */
+function readBoolean(prop: Node | undefined, fallback: boolean | null): boolean | null {
+  if (prop === undefined) return fallback
+  return prop.value?.type === "BooleanLiteral" ? prop.value.value : null
+}
+
+// non-modal and alert dialogs and drawers don't close on an outside press by default
+function getOutsideDefault(pkg: string, obj: Node, byName: Map<string, Node>): boolean | null {
+  if (pkg !== "dialog" && pkg !== "drawer") return true
+
+  const modal = byName.get("modal")
+  const role = byName.get("role")
+  const modalValue = modal === undefined ? true : readLiteral(modal)
+  const roleValue = role === undefined ? "dialog" : readLiteral(role)
+  if (modalValue === null || roleValue === null) return null
+
+  return modalValue !== false && roleValue !== "alertdialog"
+}
+
+function readLiteral(prop: Node): boolean | string | null {
+  const { value } = prop
+  return value?.type === "BooleanLiteral" || value?.type === "StringLiteral" ? value.value : null
 }

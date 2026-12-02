@@ -1,5 +1,10 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { DismissableElementHandlers, LayerSnapshot } from "@zag-js/dismissable"
+import type {
+  Dismissable,
+  DismissableOptions,
+  LayerSnapshot,
+  PersistentElementOptions,
+} from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { CommonProperties, DirectionProperty, MaybeElement, ModalMode, Point, PropTypes } from "@zag-js/types"
 import type { SwipeDirection as PhysicalSwipeDirection } from "@zag-js/dom-query/swipe"
@@ -23,6 +28,7 @@ export type OpenChangeReason =
   | "escape-key"
   | "interact-outside"
   | "focus-outside"
+  | "parent-close"
   | "swipe"
   | "script"
 
@@ -112,7 +118,6 @@ export interface ElementIds {
   trigger?: (string | ((value?: string) => string)) | undefined
   grabber?: string | undefined
   grabberIndicator?: string | undefined
-  closeTrigger?: string | undefined
   swipeArea?: string | undefined
 }
 
@@ -123,7 +128,7 @@ export interface IntlTranslations {
   grabber?: string | undefined
 }
 
-export interface DrawerProps extends DirectionProperty, CommonProperties, DismissableElementHandlers {
+export interface DrawerProps extends DirectionProperty, CommonProperties, DismissableOptions, PersistentElementOptions {
   /**
    * Localized text
    */
@@ -141,8 +146,13 @@ export interface DrawerProps extends DirectionProperty, CommonProperties, Dismis
    */
   modal?: ModalMode | undefined
   /**
+   * The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger
+   * that opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id.
+   */
+  parentId?: string | null | undefined
+  /**
    * Element to receive focus when the sheet is opened.
-   * Return `false` to skip moving focus, or `null` to use the default.
+   * Return `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default.
    */
   initialFocusEl?: (() => MaybeElement | false) | null | undefined
   /**
@@ -184,15 +194,11 @@ export interface DrawerProps extends DirectionProperty, CommonProperties, Dismis
    */
   onOpenChange?: ((details: OpenChangeDetails) => void) | undefined
   /**
-   * Whether to close the drawer when the outside is clicked
-   * @default `true`, or `false` when `modal` is `false` or the role is `alertdialog`
+   * Whether the user can dismiss the drawer with Escape, an outside press or a swipe. A function is asked on each
+   * attempt with its `reason`; return `false` to keep it open.
+   * @default `true`, or Escape and swipe only when `modal` is `false` or the role is `alertdialog`
    */
-  closeOnInteractOutside?: boolean | undefined
-  /**
-   * Whether to close the drawer when the escape key is pressed.
-   * @default true
-   */
-  closeOnEscape?: boolean | undefined
+  dismissable?: Dismissable | undefined
   /**
    * Where the drawer can rest: a viewport fraction up to 1, pixels above, or a `px`/`rem` string.
    * Capped at the content's size.
@@ -246,8 +252,7 @@ export interface DrawerProps extends DirectionProperty, CommonProperties, Dismis
 }
 
 type PropsWithDefault =
-  | "closeOnInteractOutside"
-  | "closeOnEscape"
+  | "dismissable"
   | "modal"
   | "restoreFocus"
   | "snapPoints"
@@ -296,11 +301,8 @@ export interface DrawerSchema {
       defer: boolean
     } | null
     snapBackFrame: AnimationFrame
-    returnFocusFrame: AnimationFrame
-    initialFocusFrame: AnimationFrame
     renderedFrame: AnimationFrame
     dragOffsetFrame: AnimationFrame
-    returnFocusEl: HTMLElement | null
   }
   computed: {
     drawerId: string

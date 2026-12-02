@@ -4,7 +4,7 @@ import {
   getDismissableLayerStyle,
   trackDismissableElement,
   type LayerSnapshot,
-} from "@zag-js/dismissable"
+} from "@zag-js/dom-query/dismissable"
 import { getPlacement } from "@zag-js/popper"
 
 const props = defineProps<{

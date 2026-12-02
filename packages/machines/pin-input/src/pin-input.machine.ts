@@ -1,5 +1,6 @@
 import { setup } from "@zag-js/core"
-import { AnimationFrame, dispatchInputValueEvent } from "@zag-js/dom-query"
+import { AnimationFrame } from "@zag-js/dom-query"
+import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import { isEqual } from "@zag-js/utils/object"
 import { ensureProps, warn } from "@zag-js/utils/guard"
 import { setValueAtIndex } from "@zag-js/utils/number"

@@ -4,7 +4,7 @@ import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { cascadeSelectControls, cascadeSelectData } from "@zag-js/shared"
 import * as cascadeSelect from "@zag-js/cascade-select"
 import { ChevronRightIcon, ChevronsUpDownIcon, XIcon } from "lucide-react"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { JSX, useId, useState } from "react"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
@@ -140,7 +140,7 @@ export default function Page() {
 
           <form
             onChange={(e) => {
-              const formData = serialize(e.currentTarget, { hash: true })
+              const formData = serializeForm(e.currentTarget)
               console.log(formData)
             }}
           >

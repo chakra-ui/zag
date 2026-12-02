@@ -15,7 +15,7 @@
 </script>
 
 <main>
-  <input data-testid="outside-input" placeholder="Focus stays here" />
+  <input data-testid="outside-input" placeholder="Type here, then open the dialog" />
   <button data-testid="open-button" onclick={() => api.setOpen(true)}>Open dialog programmatically</button>
   {#if api.open}
     <Portal>

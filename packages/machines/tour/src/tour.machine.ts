@@ -1,9 +1,14 @@
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import { trackDismissableBranch } from "@zag-js/dismissable"
-import { AnimationFrame, contains, isFocusOutside, isHTMLElement } from "@zag-js/dom-query"
+import {
+  getDismissDetails,
+  getOutsideDismissDetails,
+  isDismissable,
+  trackPersistentLayer,
+} from "@zag-js/dom-query/dismissable"
+import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
+import { addDomEvent, AnimationFrame, contains, isFocusOutside, isHTMLElement } from "@zag-js/dom-query"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
-import { trapFocus } from "@zag-js/focus-trap"
-import { trackInteractOutside } from "@zag-js/interact-outside"
+import { trapFocus } from "@zag-js/dom-query/focus-trap"
 import { getPlacement } from "@zag-js/popper"
 import { nextIndex, prevIndex } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
@@ -25,8 +30,7 @@ export const machine = createMachine<TourSchema>({
   props({ props }) {
     return {
       preventInteraction: false,
-      closeOnInteractOutside: true,
-      closeOnEscape: true,
+      dismissable: true,
       keyboardNavigation: true,
       spotlightOffset: { x: 10, y: 10 },
       spotlightRadius: 4,
@@ -250,7 +254,7 @@ export const machine = createMachine<TourSchema>({
             "trackBoundarySize",
             "trapFocus",
             "trackPlacement",
-            "trackDismissableBranch",
+            "trackPersistentLayer",
             "trackInteractOutside",
             "trackEscapeKeydown",
           ],
@@ -271,7 +275,7 @@ export const machine = createMachine<TourSchema>({
             "trackBoundarySize",
             "trapFocus",
             "trackPlacement",
-            "trackDismissableBranch",
+            "trackPersistentLayer",
             "trackInteractOutside",
             "trackEscapeKeydown",
           ],
@@ -484,21 +488,17 @@ export const machine = createMachine<TourSchema>({
       },
 
       trackEscapeKeydown({ scope, send, prop }) {
-        if (!prop("closeOnEscape")) return
         const doc = scope.getDoc()
 
         const onKeyDown = (event: KeyboardEvent) => {
-          if (event.key === "Escape") {
-            event.preventDefault()
-            event.stopPropagation()
-            send({ type: "DISMISS", src: "esc" })
-          }
+          if (event.key !== "Escape") return
+          if (!isDismissable(prop("dismissable"), getDismissDetails("escape-key", event))) return
+          event.preventDefault()
+          event.stopPropagation()
+          send({ type: "DISMISS", src: "esc" })
         }
 
-        doc.addEventListener("keydown", onKeyDown, true)
-        return () => {
-          doc.removeEventListener("keydown", onKeyDown, true)
-        }
+        return addDomEvent(doc, "keydown", onKeyDown, true)
       },
 
       trackInteractOutside({ context, computed, scope, send, prop }) {
@@ -511,39 +511,20 @@ export const machine = createMachine<TourSchema>({
           exclude(target) {
             return contains(step.target?.(), target)
           },
-          onFocusOutside(event) {
-            prop("onFocusOutside")?.(event)
-            if (!prop("closeOnInteractOutside")) {
-              event.preventDefault()
-            }
-          },
-          onPointerDownOutside(event) {
-            prop("onPointerDownOutside")?.(event)
-
-            const isWithin = isEventInRect(context.get("targetRect"), event.detail.originalEvent)
-
-            if (isWithin) {
-              event.preventDefault()
-              return
-            }
-
-            if (!prop("closeOnInteractOutside")) {
-              event.preventDefault()
-            }
-          },
-          onInteractOutside(event) {
-            prop("onInteractOutside")?.(event)
-            if (event.defaultPrevented) return
+          onInteractOutside(outside) {
+            // the highlighted target stays usable through the backdrop's cut-out
+            if (outside.type === "pointer" && isEventInRect(context.get("targetRect"), outside.event)) return
+            if (!isDismissable(prop("dismissable"), getOutsideDismissDetails(outside))) return
             send({ type: "DISMISS", src: "interact-outside" })
           },
         })
       },
 
-      trackDismissableBranch({ computed, scope }) {
+      trackPersistentLayer({ computed, scope }) {
         const step = computed("step")
         if (step == null) return
         const contentEl = () => dom.getContentEl(scope)
-        return trackDismissableBranch(contentEl, { defer: true, getRootNode: scope.getRootNode })
+        return trackPersistentLayer(contentEl, { defer: true, getRootNode: scope.getRootNode })
       },
 
       trapFocus({ computed, scope, context }) {

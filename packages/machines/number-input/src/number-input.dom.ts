@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { dispatchInputValueEvent } from "@zag-js/dom-query"
+import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import type { Point } from "@zag-js/types"
 import { roundToDpr, wrap } from "@zag-js/utils/number"
 import { parts } from "./number-input.anatomy"

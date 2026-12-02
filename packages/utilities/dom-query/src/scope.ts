@@ -1,4 +1,4 @@
-import { setElementValue } from "./form"
+import { setElementValue } from "./form/value"
 import { getActiveElement, getDocument, getWindow, isActiveElement } from "./node"
 import type { HTMLElementWithValue } from "./types"
 

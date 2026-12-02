@@ -1,6 +1,6 @@
 import type { Service } from "@zag-js/core"
 import { mergeProps } from "@zag-js/core"
-import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dismissable"
+import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import {
   ariaAttr,
   dataAttr,
@@ -19,7 +19,7 @@ import {
   isValidTabEvent,
 } from "@zag-js/dom-query"
 import { LONG_PRESS_STYLE } from "@zag-js/dom-query/press"
-import { getInteractionModality } from "@zag-js/focus-visible"
+import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
 import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { cast } from "@zag-js/utils/functions"
@@ -373,6 +373,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
+          if (dom.isTargetDisabled(event.currentTarget)) return
           // A character typed on the trigger of an open filterable menu lands in its input
           if (open && !isSubmenu && isPrintableKey(event) && event.key !== " " && !isModifierKey(event)) {
             dom.getInputEl(scope)?.focus({ preventScroll: true })

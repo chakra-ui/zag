@@ -9,7 +9,7 @@ test.describe("shadow root", () => {
   })
 
   test("modal dialog hides content beside it in the shadow root", async ({ page }) => {
-    const hiddenAncestor = "xpath=ancestor-or-self::*[@aria-hidden='true']"
+    const hiddenAncestor = "xpath=ancestor-or-self::*[@inert or @aria-hidden='true']"
     const sibling = page.getByText("Inside the shadow root").locator(hiddenAncestor)
     const outside = page.getByText("Outside the shadow root").locator(hiddenAncestor)
 

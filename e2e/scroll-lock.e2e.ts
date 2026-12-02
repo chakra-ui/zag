@@ -36,3 +36,22 @@ test.describe("scroll lock", () => {
     })
   })
 })
+
+test.describe("scroll lock / app shell", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ScrollLockModel(page)
+    await I.gotoAppShellDialog()
+  })
+
+  test("a modal dialog stops the inner page scroller from scrolling", async () => {
+    await I.wheelOverPage()
+    await expect.poll(() => I.pageScrollTop()).toBeGreaterThan(0)
+    await I.resetPageScroll()
+
+    await I.openDialog()
+    await I.seeZagLockEventually()
+    await I.wheelOverPage()
+    await I.page.waitForTimeout(150)
+    expect(await I.pageScrollTop()).toBe(0)
+  })
+})

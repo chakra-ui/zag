@@ -133,6 +133,62 @@ describe("selectors", () => {
 })
 
 describe("machine props", () => {
+  test("migrates Popover focus opt-outs without touching other components", () => {
+    const code = `
+import * as popover from "@zag-js/popover"
+import * as dialog from "@zag-js/dialog"
+useMachine(popover.machine, { autoFocus: false, restoreFocus: false })
+useMachine(dialog.machine, { restoreFocus: false })
+const input = <input autoFocus />
+`
+    const result = run(code)
+    expect(result.code).toBe(
+      code.replace("{ autoFocus: false, restoreFocus: false }", "{ initialFocusEl: false, finalFocusEl: false }"),
+    )
+    expect(result.notes).toEqual([])
+    expect(run(result.code).changes).toBe(0)
+  })
+
+  test("removes explicit Popover focus defaults and keeps existing targets", () => {
+    const code = `
+import { machine as popoverMachine, type Props as PopoverProps } from "@zag-js/popover"
+useMachine(popoverMachine, { autoFocus: true, restoreFocus: true })
+const props: PopoverProps = { finalFocusEl: () => trigger, autoFocus: true, restoreFocus: true }
+`
+    const result = run(code)
+    expect(result.code).toMatch(/useMachine\(popoverMachine, \{\s*\}\)/)
+    expect(result.code).toContain("const props: PopoverProps = { finalFocusEl: () => trigger }")
+    expect(result.notes).toEqual([])
+  })
+
+  test("migrates dynamic Popover focus flags in SFC scripts", () => {
+    const code = `<script setup lang="ts">
+import * as popover from "@zag-js/popover"
+useMachine(popover.machine, () => ({ autoFocus, "restoreFocus": shouldRestore() }))
+</script>`
+    const result = run(code, "Popover.vue")
+    expect(result.code).toContain(
+      "initialFocusEl: (autoFocus) === false ? false : undefined, finalFocusEl: (shouldRestore()) === false ? false : undefined",
+    )
+    expect(result.notes).toEqual([])
+  })
+
+  test("reports Popover focus props when a spread or existing target makes the rewrite ambiguous", () => {
+    const code = `
+import * as popover from "@zag-js/popover"
+useMachine(popover.machine, { autoFocus: false, initialFocusEl: () => input })
+useMachine(popover.machine, { restoreFocus: shouldRestore(), finalFocusEl: () => trigger })
+useMachine(popover.machine, { ...options, restoreFocus: true })
+`
+    const result = run(code)
+    expect(result.code).toBe(code)
+    expect(result.notes.map((note) => [note.line, note.message])).toEqual([
+      [3, expect.stringContaining("merge `autoFocus` into `initialFocusEl`")],
+      [4, expect.stringContaining("merge `restoreFocus` into `finalFocusEl`")],
+      [5, expect.stringContaining("merge `restoreFocus` into `finalFocusEl`")],
+    ])
+  })
+
   test("renames carousel props in useMachine", () => {
     const code = `
 import * as carousel from "@zag-js/carousel"
@@ -182,6 +238,99 @@ useMachine(dialog.machine, { modal: true, preventScroll: false })
     expect(result).toMatch(/useMachine\(drawer\.machine, \{\s*\}\)/)
     expect(result).toContain(`preventScroll: false`)
     expect(messages(code).some((m) => m.includes("`preventScroll` is removed"))).toBe(true)
+  })
+
+  test("folds closeOnEscape and closeOnInteractOutside into dismissable", () => {
+    const code = `
+import * as dialog from "@zag-js/dialog"
+import * as popover from "@zag-js/popover"
+import * as drawer from "@zag-js/drawer"
+import * as tour from "@zag-js/tour"
+useMachine(dialog.machine, { closeOnInteractOutside: false })
+useMachine(popover.machine, { closeOnEscape: false, closeOnInteractOutside: false })
+useMachine(drawer.machine, { closeOnEscape: false })
+useMachine(tour.machine, { closeOnEscape: true, closeOnInteractOutside: true })
+`
+    const result = out(code)
+    expect(result).toContain(
+      `useMachine(dialog.machine, { dismissable: ({ reason }) => reason !== "interact-outside" && reason !== "focus-outside" })`,
+    )
+    expect(result).toMatch(/useMachine\(popover\.machine, \{ dismissable: false\s*\}\)/)
+    expect(result).toContain(`useMachine(drawer.machine, { dismissable: ({ reason }) => reason !== "escape-key" })`)
+    expect(result).toMatch(/useMachine\(tour\.machine, \{ dismissable: true\s*\}\)/)
+  })
+
+  test("leaves non-literal close flags and removed outside handlers for the user", () => {
+    const code = `
+import * as dialog from "@zag-js/dialog"
+import * as editable from "@zag-js/editable"
+useMachine(dialog.machine, { closeOnEscape: canClose, onInteractOutside: guard })
+useMachine(editable.machine, { onFocusOutside: track })
+`
+    expect(out(code)).toContain("closeOnEscape: canClose")
+    const notes = messages(code)
+    expect(notes.some((m) => m.includes("are replaced by `dismissable`"))).toBe(true)
+    expect(notes.some((m) => m.includes("`onInteractOutside` is removed"))).toBe(true)
+    expect(notes.some((m) => m.includes("editable: `onFocusOutside` is removed"))).toBe(true)
+  })
+
+  test("keeps the outside default of non-modal and alert dialogs when folding the close flags", () => {
+    const code = `
+import * as dialog from "@zag-js/dialog"
+import * as drawer from "@zag-js/drawer"
+useMachine(dialog.machine, { modal: false, closeOnEscape: false })
+useMachine(dialog.machine, { role: "alertdialog", closeOnEscape: true })
+useMachine(drawer.machine, { modal: "trap-focus", closeOnEscape: false })
+useMachine(dialog.machine, { ...props, closeOnEscape: false })
+`
+    const result = out(code)
+    expect(result).toMatch(/useMachine\(dialog\.machine, \{ modal: false, dismissable: false\s*\}\)/)
+    expect(result).toContain(
+      `useMachine(dialog.machine, { role: "alertdialog", dismissable: ({ reason }) => reason !== "interact-outside" && reason !== "focus-outside" })`,
+    )
+    expect(result).toContain(
+      `useMachine(drawer.machine, { modal: "trap-focus", dismissable: ({ reason }) => reason !== "escape-key" })`,
+    )
+    expect(result).toContain("{ ...props, closeOnEscape: false }")
+    expect(messages(code).some((m) => m.includes("are replaced by `dismissable`"))).toBe(true)
+  })
+
+  test("leaves the close flags for the user when spread props may set them", () => {
+    const code = `
+import * as popover from "@zag-js/popover"
+const props = { closeOnEscape: false }
+useMachine(popover.machine, { ...props, closeOnInteractOutside: false })
+`
+    expect(out(code)).toContain("{ ...props, closeOnInteractOutside: false }")
+    expect(messages(code).some((m) => m.includes("Fold the spread props' flags into it too"))).toBe(true)
+  })
+
+  test("keeps a drawer's swipe dismissal when both close flags were off", () => {
+    const code = `
+import * as drawer from "@zag-js/drawer"
+useMachine(drawer.machine, { closeOnEscape: false, closeOnInteractOutside: false })
+`
+    expect(out(code)).toContain(
+      `useMachine(drawer.machine, { dismissable: ({ reason }) => reason === "swipe" || reason === "parent-close" })`,
+    )
+  })
+
+  test("flags close flags next to an existing dismissable instead of adding a second key", () => {
+    const code = `
+import * as popover from "@zag-js/popover"
+useMachine(popover.machine, { dismissable: false, closeOnEscape: false })
+`
+    expect(out(code)).toContain("{ dismissable: false, closeOnEscape: false }")
+    expect(messages(code).some((m) => m.includes("`dismissable` is or may already be set"))).toBe(true)
+  })
+
+  test("flags close flags next to a computed key that may set dismissable", () => {
+    const code = `
+import * as popover from "@zag-js/popover"
+useMachine(popover.machine, { ["dismissable"]: false, closeOnEscape: false })
+`
+    expect(out(code)).toContain(`{ ["dismissable"]: false, closeOnEscape: false }`)
+    expect(messages(code).some((m) => m.includes("`dismissable` is or may already be set"))).toBe(true)
   })
 
   test("turns slider label arrays into functions", () => {
@@ -599,5 +748,74 @@ useMachine(tagsInput.machine, {
       })
       "
     `)
+  })
+})
+
+describe("package moves", () => {
+  test("points moved packages at their dom-query entrypoint", () => {
+    expect(out(`import { trapFocus } from "@zag-js/focus-trap"`)).toBe(
+      `import { trapFocus } from "@zag-js/dom-query/focus-trap"`,
+    )
+    expect(out(`import { trackDismissableElement } from '@zag-js/dismissable'`)).toBe(
+      `import { trackDismissableElement } from '@zag-js/dom-query/dismissable'`,
+    )
+  })
+
+  test("renames exports that moved under a new name, keeping local names", () => {
+    expect(out(`import { ariaHidden } from "@zag-js/aria-hidden"`)).toBe(
+      `import { inertOutside as ariaHidden } from "@zag-js/dom-query/inert"`,
+    )
+    expect(out(`import { preventBodyScroll as lock } from "@zag-js/remove-scroll"`)).toBe(
+      `import { lockScroll as lock } from "@zag-js/dom-query/scroll-lock"`,
+    )
+  })
+
+  test("rewrites re-exports", () => {
+    expect(out(`export { ariaHidden } from "@zag-js/aria-hidden"`)).toBe(
+      `export { inertOutside as ariaHidden } from "@zag-js/dom-query/inert"`,
+    )
+    expect(out(`export * from "@zag-js/safe-area"`)).toBe(`export * from "@zag-js/dom-query/safe-area"`)
+  })
+
+  test("leaves packages that didn't move alone", () => {
+    expect(out(`import { createHotkeyStore } from "@zag-js/hotkeys"`)).toBe(
+      `import { createHotkeyStore } from "@zag-js/hotkeys"`,
+    )
+  })
+
+  test("moves utility packages into @zag-js/utils", () => {
+    expect(out(`import { parseColor } from "@zag-js/color-utils";`)).toBe(
+      `import { parseColor } from "@zag-js/utils/color";`,
+    )
+    expect(out(`import type { JsonNode } from "@zag-js/json-tree-utils"`)).toBe(
+      `import type { JsonNode } from "@zag-js/utils/json-tree"`,
+    )
+  })
+
+  test("splits an import whose names moved to different places", () => {
+    expect(out(`import { createFilter, formatNumber, type FilterOptions } from "@zag-js/i18n-utils"`)).toBe(
+      [
+        `import { createFilter, type FilterOptions } from "@zag-js/utils/search"`,
+        `import { formatNumber } from "@zag-js/utils/i18n"`,
+      ].join("\n"),
+    )
+    expect(out(`import { getElementRect, createRect } from "@zag-js/rect-utils";`)).toBe(
+      [
+        `import { getElementRect } from "@zag-js/dom-query";`,
+        `import { createRect } from "@zag-js/utils/geometry";`,
+      ].join("\n"),
+    )
+  })
+
+  test("notes names with no v2 equivalent", () => {
+    expect(messages(`import { resizeRect } from "@zag-js/rect-utils"`)).toContain(
+      "@zag-js/rect-utils: `resizeRect` is removed in v2.",
+    )
+  })
+
+  test("notes split names a namespace import can't follow", () => {
+    const result = run(`import * as rect from "@zag-js/rect-utils"`)
+    expect(result.code).toBe(`import * as rect from "@zag-js/utils/geometry"`)
+    expect(result.notes.map((n) => n.message).join()).toContain("getElementRect")
   })
 })

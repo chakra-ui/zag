@@ -40,8 +40,8 @@ trigger, even though the content lives elsewhere in the DOM.
 
 ### Focus management
 
-When the popover opens, focus moves to the first focusable element. To customize
-this, set `initialFocusEl`.
+By default, focus moves to the first focusable element. Use `initialFocusEl` to
+choose another target.
 
 <Example id="PopoverInitialFocus">
 
@@ -49,13 +49,9 @@ this, set `initialFocusEl`.
 
 </Example>
 
-To disable automatic focus on open, set `autoFocus` to `false`.
-
-```tsx
-const service = useMachine(popover.machine, {
-  autoFocus: false,
-})
-```
+Set `initialFocusEl: false` to leave focus in place. A fully modal popover
+focuses its content. Use `finalFocusEl` to choose where focus returns, or set
+`finalFocusEl: false` to skip restoration.
 
 ### Modality
 
@@ -84,25 +80,25 @@ const service = useMachine(popover.machine, {
 
 The popover is designed to close on blur and when the `esc` key is pressed.
 
-To prevent it from closing on blur (clicking or focusing outside), pass the
-`closeOnInteractOutside` property and set it to `false`.
+To keep it open on blur (clicking or focusing outside), set `dismissable` to
+`popover.isDismissedFromInside`.
 
 <Example id="PopoverCloseBehavior">
 
 ```tsx {2}
 const service = useMachine(popover.machine, {
-  closeOnInteractOutside: false,
+  dismissable: popover.isDismissedFromInside,
 })
 ```
 
 </Example>
 
-To prevent it from closing when the `esc` key is pressed, pass the
-`closeOnEscape` property and set it to `false`.
+`dismissable` also takes a function, asked on each attempt with its `reason`.
+Return `false` to keep the popover open, like on `Esc`:
 
 ```tsx {2}
 const service = useMachine(popover.machine, {
-  closeOnEscape: false,
+  dismissable: ({ reason }) => reason !== "escape-key",
 })
 ```
 
@@ -339,9 +335,11 @@ and the popover will be rendered outside the dialog.
 
 ### Scrollbar width
 
-When `modal` is `true`, Zag applies `--scrollbar-width` on the root element. Use
-this CSS variable to keep fixed or sticky elements aligned when the popover
-opens and body scrolling is locked.
+When `modal` is `true`, Zag locks page scrolling and keeps the scrollbar's space
+with `scrollbar-gutter`, so nothing shifts. Where the browser can't keep it, Zag
+pads the page instead and sets `--scrollbar-width` on the root element to the
+width fixed elements move by (`0px` otherwise). Use it to keep fixed elements in
+place.
 
 ```css
 .app-header {

@@ -58,7 +58,12 @@ describe("formatBytes", () => {
     test("should handle boundary values", () => {
       expect(formatBytes(999)).toMatchInlineSnapshot(`"999 byte"`)
       expect(formatBytes(1000)).toMatchInlineSnapshot(`"1 kB"`)
-      expect(formatBytes(999999)).toMatchInlineSnapshot(`"1,000 kB"`)
+      expect(formatBytes(999499)).toMatchInlineSnapshot(`"999 kB"`)
+      expect(formatBytes(999999)).toMatchInlineSnapshot(`"1 MB"`)
+      expect(formatBytes(-999999)).toMatchInlineSnapshot(`"-1 MB"`)
+      expect(formatBytes(999.9)).toMatchInlineSnapshot(`"1 kB"`)
+      expect(formatBytes(999999, "en-US", { precision: 6 })).toMatchInlineSnapshot(`"999.999 kB"`)
+      expect(formatBytes(999999, "en-US", { unit: "bit" })).toMatchInlineSnapshot(`"1 Mb"`)
       expect(formatBytes(1000000)).toMatchInlineSnapshot(`"1 MB"`)
     })
 
@@ -143,7 +148,8 @@ describe("formatBytes", () => {
     })
 
     test("should handle boundary values", () => {
-      expect(formatBytes(1023, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1,020 byte"`)
+      expect(formatBytes(1023, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1,023 byte"`)
+      expect(formatBytes(1047552, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1,023 kB"`)
       expect(formatBytes(1024, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1 kB"`)
       expect(formatBytes(1025, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1 kB"`)
     })
@@ -156,11 +162,11 @@ describe("formatBytes", () => {
       expect(formatBytes(1148903751, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1.07 GB"`)
       expect(formatBytes(1099511627776, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1 TB"`)
       expect(formatBytes(1209462790553, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1.1 TB"`)
-      expect(formatBytes(1022, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1,020 byte"`)
-      expect(formatBytes(1018, "en-US", { unitSystem: "binary", precision: 2 })).toMatchInlineSnapshot(`"1,000 byte"`)
-      expect(formatBytes(1048575, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1,020 kB"`)
-      expect(formatBytes(1073741823, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1,020 MB"`)
-      expect(formatBytes(1099511627775, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1,020 GB"`)
+      expect(formatBytes(1022, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1,022 byte"`)
+      expect(formatBytes(1018, "en-US", { unitSystem: "binary", precision: 2 })).toMatchInlineSnapshot(`"1,018 byte"`)
+      expect(formatBytes(1048575, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1 MB"`)
+      expect(formatBytes(1073741823, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1 GB"`)
+      expect(formatBytes(1099511627775, "en-US", { unitSystem: "binary" })).toMatchInlineSnapshot(`"1 TB"`)
     })
   })
 

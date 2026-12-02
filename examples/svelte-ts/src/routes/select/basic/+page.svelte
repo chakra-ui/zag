@@ -6,7 +6,7 @@
   import * as select from "@zag-js/select"
   import { selectControls, selectData } from "@zag-js/shared"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
-  import serialize from "form-serialize"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import { ChevronsUpDownIcon, XIcon } from "lucide-svelte"
   import "@styles/select.css"
 
@@ -59,7 +59,7 @@
 
     <form
       onchange={(e) => {
-        const formData = serialize(e.currentTarget, { hash: true })
+        const formData = serializeForm(e.currentTarget)
         console.log(formData)
       }}
     >

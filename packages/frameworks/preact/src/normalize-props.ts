@@ -37,5 +37,7 @@ export const normalizeProps = createNormalizer<PropTypes>((props: Dict) => {
   for (const key in props) {
     normalized[toPreactProp(key)] = props[key]
   }
+  // Preact sets it as a property, where "" is false
+  if (normalized.webkitdirectory === "") normalized.webkitdirectory = true
   return normalized
 })

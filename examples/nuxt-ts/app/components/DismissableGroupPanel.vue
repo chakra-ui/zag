@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { trackDismissableElement } from "@zag-js/dismissable"
+import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
 
 const props = defineProps<{ label: string; open: boolean }>()
 const emit = defineEmits<{ dismiss: [] }>()

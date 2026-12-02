@@ -1,6 +1,6 @@
-import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dismissable"
+import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import { dataAttr, getEventTarget } from "@zag-js/dom-query"
-import { isFocusRestoredByWindow, isFocusVisible } from "@zag-js/focus-visible"
+import { isFocusRestoredByWindow, isFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { getInlineRectCoords, getLineRects, getPlacementSide, getPlacementStyles } from "@zag-js/popper"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./hover-card.anatomy"

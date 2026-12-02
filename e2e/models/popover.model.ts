@@ -120,10 +120,6 @@ export class PopoverModel extends Model {
     await expect(this.content).toHaveAttribute("aria-describedby", descriptionId!)
   }
 
-  seeContentIsNotFocused() {
-    return expect(this.content).not.toBeFocused()
-  }
-
   seeButtonAfterIsFocused() {
     return expect(this.buttonAfter).toBeFocused()
   }

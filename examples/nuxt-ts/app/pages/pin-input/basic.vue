@@ -2,7 +2,7 @@
 import * as pinInput from "@zag-js/pin-input"
 import { pinInputControls } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/pin-input.css"
 
 const controls = useControls(pinInputControls)
@@ -19,7 +19,7 @@ const service = useMachine(
 const api = computed(() => pinInput.connect(service, normalizeProps))
 
 const onSubmit = (e: Event) => {
-  const formData = serialize(e.currentTarget as HTMLFormElement, { hash: true })
+  const formData = serializeForm(e.currentTarget as HTMLFormElement)
   console.log(formData)
 }
 </script>

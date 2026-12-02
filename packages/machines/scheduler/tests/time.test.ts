@@ -1,6 +1,6 @@
 import { CalendarDateTime } from "@internationalized/date"
 import { describe, expect, test } from "vitest"
-import { getDaysBetween, getMinutesBetween } from "../src/utils/time"
+import { getDaysBetween, getMinutesBetween } from "../src/utils/date"
 
 const dt = (y: number, m: number, d: number, h = 0, min = 0) => new CalendarDateTime(y, m, d, h, min)
 

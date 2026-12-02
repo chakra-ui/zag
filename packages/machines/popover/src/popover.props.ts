@@ -3,9 +3,6 @@ import { createSplitProps } from "@zag-js/utils/object"
 import type { PopoverProps } from "./popover.types"
 
 export const props = createProps<PopoverProps>()([
-  "autoFocus",
-  "closeOnEscape",
-  "closeOnInteractOutside",
   "defaultOpen",
   "defaultTriggerValue",
   "dir",
@@ -15,16 +12,12 @@ export const props = createProps<PopoverProps>()([
   "finalFocusEl",
   "initialFocusEl",
   "modal",
-  "onEscapeKeyDown",
-  "onFocusOutside",
-  "onInteractOutside",
+  "dismissable",
   "onOpenChange",
-  "onPointerDownOutside",
   "onTriggerValueChange",
-  "onRequestDismiss",
   "open",
+  "parentId",
   "persistentElements",
-  "restoreFocus",
   "positioning",
   "translations",
   "triggerValue",

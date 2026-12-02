@@ -2,10 +2,10 @@
 
 import * as fileUpload from "@zag-js/file-upload"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
-import { XIcon } from "lucide-react"
+import { UploadIcon, XIcon } from "lucide-react"
 import { useId } from "react"
 import { useForm } from "react-hook-form"
-import "@styles/file-upload.css"
+import "@styles/file-upload-form.css"
 
 export default function Page() {
   const service = useMachine(fileUpload.machine, { id: useId() })
@@ -19,7 +19,7 @@ export default function Page() {
   const api = fileUpload.connect(service, normalizeProps)
 
   return (
-    <main>
+    <main className="file-upload file-upload-form">
       <form
         onSubmit={handleSubmit((data) => {
           console.log(data)
@@ -36,22 +36,22 @@ export default function Page() {
             )}
           />
           <div {...api.getDropzoneProps()}>
+            <UploadIcon className="size-5 mb-2 text-muted" />
             <span>Drag your files here</span>
             <button {...api.getTriggerProps()}>Open Dialog</button>
           </div>
 
-          <div>
+          <ul {...api.getItemGroupProps()}>
             {api.acceptedFiles.map((file) => (
-              <div {...api.getItemProps({ file })} key={file.name}>
-                <div>
-                  {file.name} {api.getFileSize(file)}
-                </div>
-                <button {...api.getItemRemoveTriggerProps({ file })}>
-                  <XIcon />
+              <li key={file.name} {...api.getItemProps({ file })}>
+                <span {...api.getItemNameProps({ file })}>{file.name}</span>
+                <span {...api.getItemSizeTextProps({ file })}>{api.getFileSize(file)}</span>
+                <button {...api.getItemRemoveTriggerProps({ file })} data-variant="ghost" data-size="sm">
+                  <XIcon className="size-4" />
                 </button>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
 
           <button type="submit">Submit</button>
 

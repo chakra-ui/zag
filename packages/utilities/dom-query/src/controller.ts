@@ -1,4 +1,4 @@
-import { getRootNode } from "./node"
+import { isDocument, isShadowRoot } from "./node"
 
 // a controlled element with one of these roles counts as part of its controller's component
 const INTERACTIVE_CONTAINER_ROLE = new Set(["menu", "listbox", "dialog", "grid", "tree", "region", "application"])
@@ -7,13 +7,19 @@ const isInteractiveContainerRole = (role: string) => INTERACTIVE_CONTAINER_ROLE.
 
 const getAriaControls = (element: HTMLElement) => element.getAttribute("aria-controls")?.split(" ") || []
 
+// ids resolve in the node's own tree first, then in the document for one pointing out of its shadow root
+function getElementById(node: Node, id: string): HTMLElement | null {
+  const root = node.getRootNode()
+  const el = isDocument(root) || isShadowRoot(root) ? root.getElementById(id) : null
+  return (el as HTMLElement | null) ?? node.ownerDocument?.getElementById(id) ?? null
+}
+
 /**
  * Checks if an element is within a controlled element that should be considered "inside"
  * the component via aria-controls relationships.
  */
 export function isControlledElement(container: HTMLElement, element: HTMLElement): boolean {
   const visitedIds = new Set<string>()
-  const rootNode = getRootNode(container)
 
   const checkElement = (searchRoot: HTMLElement): boolean => {
     const controllingElements = searchRoot.querySelectorAll<HTMLElement>("[aria-controls]")
@@ -27,7 +33,7 @@ export function isControlledElement(container: HTMLElement, element: HTMLElement
         if (!id || visitedIds.has(id)) continue
         visitedIds.add(id)
 
-        const controlledElement = rootNode.getElementById(id)
+        const controlledElement = getElementById(controller, id)
         if (controlledElement) {
           // a modal manages its own interactions
           const role = controlledElement.getAttribute("role")
@@ -59,7 +65,6 @@ export function findControlledElements(
   searchRoot: HTMLElement,
   callback: (controlledElement: HTMLElement) => void,
 ): void {
-  const rootNode = getRootNode(searchRoot)
   const visitedIds = new Set<string>()
 
   const findRecursive = (root: HTMLElement) => {
@@ -74,7 +79,7 @@ export function findControlledElements(
         if (!id || visitedIds.has(id)) continue
         visitedIds.add(id)
 
-        const controlledElement = rootNode.getElementById(id)
+        const controlledElement = getElementById(controller, id)
         if (controlledElement) {
           // a modal manages its own interactions and focus
           const role = controlledElement.getAttribute("role")
@@ -137,9 +142,10 @@ export function hasControllerElements(element: Element): boolean {
 export function isControlledByExpandedController(element: Element): boolean {
   if (!element.id) return false
 
-  const rootNode = getRootNode(element)
   const escapedId = CSS.escape(element.id)
   const selector = `[aria-controls~="${escapedId}"][aria-expanded="true"], [aria-controls="${escapedId}"][aria-expanded="true"]`
-  const controller = rootNode.querySelector(selector)
+  const root = element.getRootNode()
+  const ownRoot = isDocument(root) || isShadowRoot(root) ? root : null
+  const controller = ownRoot?.querySelector(selector) ?? element.ownerDocument.querySelector(selector)
   return Boolean(controller && isInteractiveContainerElement(element))
 }

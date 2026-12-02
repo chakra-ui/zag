@@ -73,6 +73,54 @@
         background: var(--z-green-700);
       }
     }
+
+    &[data-variant="ghost"] {
+      background: transparent;
+      color: var(--z-fg-muted);
+
+      &:hover:not(:disabled) {
+        background: var(--z-bg-muted);
+        color: var(--z-fg);
+      }
+    }
+
+    &[data-variant="danger"] {
+      background: var(--z-danger-subtle);
+      color: var(--z-danger-fg);
+
+      &:hover:not(:disabled) {
+        background: var(--z-danger);
+        color: var(--z-bg);
+      }
+    }
+
+    &[data-size="sm"] {
+      gap: 4px;
+      height: 24px;
+      padding: 0 8px;
+      font-size: var(--z-text-xs);
+
+      & svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      &[aria-label]:has(> svg:only-child) {
+        width: 24px;
+        padding: 0;
+      }
+    }
+
+    &[data-size="lg"] {
+      height: 40px;
+      padding: 0 16px;
+      font-size: var(--z-text-md);
+
+      &[aria-label]:has(> svg:only-child) {
+        width: 40px;
+        padding: 0;
+      }
+    }
   }
 
   /* Input */
@@ -120,6 +168,28 @@
 
     &:disabled {
       opacity: var(--z-disabled-opacity);
+    }
+
+    /* Borderless, for a field that sits inside another surface */
+    &[data-variant="ghost"] {
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+
+      &:hover:not(:disabled, :focus) {
+        border-color: transparent;
+      }
+
+      &:focus-visible {
+        border-color: transparent;
+        box-shadow: none;
+      }
+    }
+
+    &[data-size="sm"]:not(textarea) {
+      height: var(--z-control-h-sm);
+      padding: 0 8px;
+      font-size: var(--z-text-sm);
     }
   }
 

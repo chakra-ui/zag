@@ -13,14 +13,14 @@
   })
 
   const id = $props.id()
-  const service = useMachine(popover.machine, () => ({
+  const service = useMachine(popover.machine, (): popover.Props => ({
     id,
     open,
     onOpenChange(details) {
       open = details.open
     },
-    closeOnInteractOutside: false,
-    restoreFocus: false,
+    dismissable: popover.isDismissedFromInside,
+    finalFocusEl: false,
   }))
 
   const api = $derived(popover.connect(service, normalizeProps))

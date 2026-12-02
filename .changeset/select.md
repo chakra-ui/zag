@@ -1,5 +1,5 @@
 ---
-"@zag-js/select": minor
+"@zag-js/select": major
 ---
 
 - Add a select-all option for `multiple` with `getSelectAllProps` and `getSelectAllState`. It comes first in keyboard
@@ -24,5 +24,8 @@
 - Scroll the items' own scrolling element when it sits inside the list, so a select-all option above it stays in view.
 
 - Speed up rendering with many selected items: 10k selected items render in ~3ms instead of ~465ms.
+
+- **Breaking:** Replace `onInteractOutside`, `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a boolean,
+  or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.
 
 - Fix `aria-labelledby` pointing to a missing element when the label part isn't rendered.

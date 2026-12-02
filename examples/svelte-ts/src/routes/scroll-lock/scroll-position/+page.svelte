@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { preventBodyScroll } from "@zag-js/remove-scroll"
+  import { lockScroll } from "@zag-js/dom-query/scroll-lock"
   import "@styles/scroll-lock.css"
 
   const items = Array.from({ length: 30 }, (_, i) => `Result ${i + 1}`)
@@ -19,7 +19,7 @@
 
   $effect(() => {
     if (!open) return
-    return preventBodyScroll()
+    return lockScroll()
   })
 </script>
 

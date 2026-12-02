@@ -1,5 +1,5 @@
 ---
-"@zag-js/color-picker": minor
+"@zag-js/color-picker": major
 ---
 
 - Add `gamut` to keep the value inside sRGB or Display P3.
@@ -19,3 +19,11 @@
 - Fix the trigger's accessible name ignoring its own label, and the saturation input throwing for OKLab and OKLCH.
 
 - Fix values losing precision and showing float noise.
+
+- Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the
+  popup holding the trigger that opened it.
+
+- Add `persistentElements`: elements that don't count as outside, so pressing them keeps the picker open.
+
+- **Breaking:** Replace `onInteractOutside`, `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a boolean,
+  or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.

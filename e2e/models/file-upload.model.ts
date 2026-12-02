@@ -1,16 +1,149 @@
-import { expect, type Page } from "@playwright/test"
+import { expect, type Locator, type Page } from "@playwright/test"
 import { part, testid } from "../_utils"
 import { Model } from "./model"
 
 const DROPZONE_SELECTOR = part("file-upload", "dropzone")
+
+export interface TestFile {
+  name: string
+  type?: string
+  size?: number
+}
+
+const toPayload = ({ name, type = "text/plain", size }: TestFile) => ({
+  name,
+  mimeType: type,
+  buffer: size === undefined ? Buffer.from(name) : Buffer.alloc(size),
+})
 
 export class FileUploadModel extends Model {
   constructor(public page: Page) {
     super(page)
   }
 
-  goto() {
-    return this.page.goto("/file-upload/basic")
+  goto(example = "basic") {
+    return this.page.goto(`/file-upload/${example}`)
+  }
+
+  getChanges() {
+    return this.page.locator(testid("changes")).locator("li")
+  }
+
+  async seeChanges(changes: string[]) {
+    await expect(this.getChanges()).toHaveText(changes)
+  }
+
+  getAcceptedItems() {
+    return this.page.locator(`${part("file-upload", "item")}[data-type="accepted"]`)
+  }
+
+  getRejectedItems() {
+    return this.page.locator(`${part("file-upload", "item")}[data-type="rejected"]`)
+  }
+
+  async seeItems(names: string[]) {
+    await expect(this.getAcceptedItems()).toHaveText(names.map((name) => new RegExp(name)))
+  }
+
+  async seeRejections(rejections: string[]) {
+    await expect(this.getRejectedItems()).toHaveText(
+      rejections.map((rejection) => {
+        const [name, errors] = rejection.split(": ")
+        return new RegExp(`${name}.*${errors}`)
+      }),
+    )
+  }
+
+  async seeHiddenInputAttribute(name: string, value: string | null) {
+    if (value === null) await expect(this.getHiddenInput()).not.toHaveAttribute(name)
+    else await expect(this.getHiddenInput()).toHaveAttribute(name, value)
+  }
+
+  async seeInputFiles(names: string[]) {
+    await expect
+      .poll(() => this.getHiddenInput().evaluate((el: HTMLInputElement) => Array.from(el.files ?? [], (f) => f.name)))
+      .toEqual(names)
+  }
+
+  async cancelFilePicker() {
+    await this.getHiddenInput().dispatchEvent("cancel")
+  }
+
+  async resetForm() {
+    await this.page.locator("form").evaluate((form: HTMLFormElement) => form.reset())
+  }
+
+  async pasteFiles(target: Locator, files: TestFile[]) {
+    const payloads = files.map(toPayload).map(({ name, mimeType, buffer }) => ({ name, mimeType, data: [...buffer] }))
+    await target.evaluate((el, payloads) => {
+      const clipboardData = new DataTransfer()
+      for (const { name, mimeType, data } of payloads) {
+        clipboardData.items.add(new File([new Uint8Array(data)], name, { type: mimeType }))
+      }
+      el.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }))
+    }, payloads)
+  }
+
+  async pasteText(target: Locator, text: string) {
+    await target.evaluate((el, text) => {
+      const clipboardData = new DataTransfer()
+      clipboardData.setData("text/plain", text)
+      el.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }))
+    }, text)
+  }
+
+  async dragText() {
+    await this.getDropzone().evaluate((el) => {
+      const dataTransfer = new DataTransfer()
+      dataTransfer.setData("text/plain", "hello")
+      el.dispatchEvent(new DragEvent("dragover", { dataTransfer, bubbles: true, cancelable: true }))
+    })
+  }
+
+  /** Drags a file into or out of the page over an element, as the browser does at the window's edge */
+  async dragFileOverPage(target: Locator, type: "dragenter" | "dragleave") {
+    await target.evaluate((el, type) => {
+      const dataTransfer = new DataTransfer()
+      dataTransfer.items.add(new File(["x"], "a.txt", { type: "text/plain" }))
+      el.dispatchEvent(new DragEvent(type, { dataTransfer, bubbles: true, cancelable: true }))
+    }, type)
+  }
+
+  /** Drops a file on an element and checks whether something stopped the browser from opening it */
+  async seeFileDropPrevented(target: Locator, prevented = true) {
+    const handled = await target.evaluate((el) => {
+      const dataTransfer = new DataTransfer()
+      dataTransfer.items.add(new File(["x"], "a.txt", { type: "text/plain" }))
+      // false once a listener prevents the default
+      return !el.dispatchEvent(new DragEvent("drop", { dataTransfer, bubbles: true, cancelable: true }))
+    })
+    expect(handled).toBe(prevented)
+  }
+
+  async clickClearTrigger() {
+    await this.page.locator(part("file-upload", "clear-trigger")).click()
+  }
+
+  async dropFiles(files: Array<string | TestFile>, target: Locator = this.getDropzone()) {
+    const handle = await this.page.evaluateHandle(() => {
+      const input = document.createElement("input")
+      input.type = "file"
+      input.multiple = true
+      input.hidden = true
+      document.body.append(input)
+      return input
+    })
+    const paths = files.filter((file): file is string => typeof file === "string")
+    const payloads = files.filter((file): file is TestFile => typeof file !== "string").map(toPayload)
+    await handle.asElement()!.setInputFiles(paths.length ? paths : payloads)
+    await target.evaluate((el, input) => {
+      const dataTransfer = new DataTransfer()
+      for (const file of Array.from(input.files ?? [])) dataTransfer.items.add(file)
+      el.dispatchEvent(new DragEvent("dragenter", { dataTransfer, bubbles: true, cancelable: true }))
+      el.dispatchEvent(new DragEvent("dragover", { dataTransfer, bubbles: true, cancelable: true }))
+      el.dispatchEvent(new DragEvent("drop", { dataTransfer, bubbles: true, cancelable: true }))
+      input.remove()
+    }, handle)
   }
 
   getDropzone() {
@@ -136,9 +269,9 @@ export class FileUploadModel extends Model {
     await fileChooser.setFiles(filePath)
   }
 
-  async uploadFiles(names: string[]) {
+  async uploadFiles(files: Array<string | TestFile>) {
     const fileChooser = await this.openFilePicker()
-    await fileChooser.setFiles(names.map((name) => ({ name, mimeType: "text/plain", buffer: Buffer.from(name) })))
+    await fileChooser.setFiles(files.map((file) => toPayload(typeof file === "string" ? { name: file } : file)))
   }
 
   async removeFileAt(index: number) {

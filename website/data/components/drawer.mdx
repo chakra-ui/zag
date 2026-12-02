@@ -359,14 +359,16 @@ styling.
 
 ### Escape to close
 
-Set `closeOnEscape` to `false` if the drawer should not close on `Esc`.
+Refuse the `escape-key` reason to keep the drawer open on `Esc`. `dismissable`
+also decides outside presses and swipes; set it to `false` to refuse all of
+them.
 
 <Example id="DrawerEscape">
 
 ```tsx
 const service = useMachine(drawer.machine, {
   id: useId(),
-  closeOnEscape: false,
+  dismissable: ({ reason }) => reason !== "escape-key",
 })
 ```
 

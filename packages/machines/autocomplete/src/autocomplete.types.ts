@@ -1,6 +1,6 @@
 import type { CollectionItem, CollectionOptions, ListCollection } from "@zag-js/collection"
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { InteractOutsideHandlers, LayerSnapshot } from "@zag-js/dismissable"
+import type { DismissableOptions, LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame, ModifierKeys } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
@@ -129,7 +129,7 @@ export type AutocompleteMode = "list" | "both" | "inline" | "none"
  * -----------------------------------------------------------------------------*/
 
 export interface AutocompleteProps<T extends CollectionItem = CollectionItem>
-  extends DirectionProperty, CommonProperties, InteractOutsideHandlers {
+  extends DirectionProperty, CommonProperties, DismissableOptions {
   /**
    * The ids of the elements. Useful for composition.
    */

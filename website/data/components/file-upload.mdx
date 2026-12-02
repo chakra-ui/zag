@@ -70,14 +70,18 @@ const service = useMachine(fileUpload.machine, {
 })
 ```
 
-### Max files
+### Multiple files
 
-Use `maxFiles` to set how many files can be selected.
+Set `multiple` to let users choose more than one file. Without it, a new file
+replaces the one there. Use `maxFiles` to cap how many files the list holds.
+When more files arrive than fit, the first ones are kept and the rest are
+rejected with `TOO_MANY_FILES`.
 
 <Example id="FileUploadMaxFiles">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
+  multiple: true,
   maxFiles: 5,
 })
 ```
@@ -148,15 +152,15 @@ const service = useMachine(fileUpload.machine, {
 
 ### File changes
 
-When files are uploaded, the `onFileChange` callback is invoked with the details
-of the accepted and rejected files.
+`onFileChange` gets the new accepted and rejected files, and the `reason` they
+changed.
 
 <Example id="FileUploadFileChange">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
   onFileChange(details) {
-    // details => { acceptedFiles: File[], rejectedFiles: { file: File, errors: FileError[] }[] }
+    // details => { acceptedFiles, rejectedFiles, reason }
     console.log(details.acceptedFiles)
     console.log(details.rejectedFiles)
   },
@@ -165,19 +169,23 @@ const service = useMachine(fileUpload.machine, {
 
 </Example>
 
-### Accept and reject events
+### Accept, reject and remove events
 
-Use `onFileAccept` and `onFileReject` for separated success/failure flows.
+`onFileAccept`, `onFileReject` and `onFileRemove` get only the files that just
+changed, with the `reason`.
 
 <Example id="FileUploadAcceptReject">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
   onFileAccept(details) {
-    console.log("Accepted:", details.files)
+    console.log("Accepted:", details.files, details.reason)
   },
   onFileReject(details) {
     console.log("Rejected:", details.files)
+  },
+  onFileRemove(details) {
+    console.log("Removed:", details.files)
   },
 })
 ```
@@ -200,6 +208,16 @@ const service = useMachine(fileUpload.machine, {
 
 ```tsx
 <input {...api.getHiddenInputProps()} />
+```
+
+The hidden input is updated after the file callbacks run, then fires a `change`
+event. To read the form or submit it when files change, listen for that event
+rather than using the callbacks.
+
+```tsx
+<form onChange={(event) => event.currentTarget.requestSubmit()}>
+  {/* file upload parts */}
+</form>
 ```
 
 ### Image preview
@@ -309,20 +327,50 @@ const service = useMachine(fileUpload.machine, {
 
 </Example>
 
-### Document drop
+### Drops outside the dropzone
 
-Set `preventDocumentDrop` to `false` if you do not want this component to block
-file drops outside the dropzone.
+`documentDropBehavior` decides what happens to files dropped on the page outside
+the dropzone:
 
-<Example>
+- `"prevent"` (default): they're ignored, so the browser doesn't open them
+- `"accept"`: they're added, so the whole page works as a dropzone
+- `"allow"`: they're left to the browser
+
+Drops on file inputs, editable fields, other dropzones, or ones another handler
+took are always left alone.
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
-  preventDocumentDrop: false,
+  documentDropBehavior: "allow",
 })
 ```
 
-</Example>
+### Page-wide drop
+
+Set `documentDropBehavior` to `"accept"` to take files dropped anywhere on the
+page. The dropzone then only shows the drag: it gets `data-dragging` while files
+are over the window, so it can be a full-page overlay. A drop on another file
+upload's dropzone stays there.
+
+```tsx
+const service = useMachine(fileUpload.machine, {
+  multiple: true,
+  documentDropBehavior: "accept",
+})
+```
+
+```css
+[data-file-upload-dropzone] {
+  position: fixed;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+[data-file-upload-dropzone][data-dragging] {
+  display: grid;
+}
+```
 
 ### Read-only state
 
@@ -439,8 +487,27 @@ const service = useMachine(fileUpload.machine, {
 
 </Example>
 
-While files are being transformed, the `api.transforming` boolean is `true`,
-allowing you to show loading states in your UI.
+`api.transforming` is `true` while it runs. On failure, the files are rejected
+with `TRANSFORM_FAILED` and `api.transformError` holds the error.
+
+### Cancel a transform
+
+`details.signal` aborts when the transform is superseded, cleared or unmounted.
+Use it to stop the work; the result is dropped either way.
+
+```tsx
+const service = useMachine(fileUpload.machine, {
+  transformFiles: async (files, { signal }) => {
+    return Promise.all(
+      files.map(async (file) => {
+        const blob = await processImage(file)
+        signal.throwIfAborted()
+        return new File([blob], file.name, { type: file.type })
+      }),
+    )
+  },
+})
+```
 
 ### Accessibility labels
 

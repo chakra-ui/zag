@@ -577,13 +577,13 @@ When an effect depends on a prop, wrap the re-runnable part in `watchEffect`. It
 restarts when a dependency changes, without leaving the state.
 
 ```ts
-import { preventBodyScroll } from "@zag-js/remove-scroll"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 
 effects: {
   preventScroll({ scope, prop, watchEffect }) {
     return watchEffect([() => prop("preventScroll")], () => {
       if (!prop("preventScroll")) return
-      return preventBodyScroll(scope.getDoc())
+      return lockScroll(scope.getDoc())
     })
   },
 }

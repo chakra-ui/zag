@@ -1,5 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { LayerSnapshot } from "@zag-js/dismissable"
+import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type {
   ActivationDirection,

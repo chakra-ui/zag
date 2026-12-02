@@ -14,6 +14,23 @@ test.describe("file-upload", () => {
     await I.checkAccessibility()
   })
 
+  test("should have no accessibility violations with files in the list", async () => {
+    await I.uploadFiles(["a.txt"])
+    await I.seeItems(["a.txt"])
+    await I.checkAccessibility()
+  })
+
+  test("should have no accessibility violations while dragging", async () => {
+    await I.dispatchDrag("dragover")
+    await I.seeDragging()
+    await I.checkAccessibility()
+  })
+
+  test("should have no accessibility violations when disabled", async () => {
+    await I.controls.bool("disabled")
+    await I.checkAccessibility()
+  })
+
   test("should be focused when page is tabbed", async () => {
     await I.page.click("main")
     await I.pressKey("Tab")
@@ -80,7 +97,7 @@ test.describe("file-upload", () => {
   })
 
   test("should focus the next item's remove trigger after removing an item", async () => {
-    await I.controls.num("maxFiles", "3")
+    await I.controls.bool("multiple")
     await I.uploadFiles(["a.txt", "b.txt", "c.txt"])
 
     await I.removeFileAt(0)
@@ -89,7 +106,7 @@ test.describe("file-upload", () => {
   })
 
   test("should focus the previous item's remove trigger after removing the last item", async () => {
-    await I.controls.num("maxFiles", "3")
+    await I.controls.bool("multiple")
     await I.uploadFiles(["a.txt", "b.txt"])
 
     await I.removeFileAt(1)
@@ -105,18 +122,25 @@ test.describe("file-upload", () => {
   })
 
   test("should announce added files", async () => {
-    await I.controls.num("maxFiles", "3")
+    await I.controls.bool("multiple")
     await I.uploadFiles(["a.txt", "b.txt", "c.txt"])
 
     await I.seeAnnouncement("a.txt, b.txt, c.txt added")
   })
 
   test("should announce the removed file", async () => {
-    await I.controls.num("maxFiles", "3")
+    await I.controls.bool("multiple")
     await I.uploadFiles(["a.txt", "b.txt", "c.txt"])
 
     await I.removeFileAt(0)
     await I.seeAnnouncement("a.txt removed")
+  })
+
+  test("should announce rejected files", async () => {
+    await I.controls.text("accept", "image/*")
+    await I.uploadFiles(["a.txt"])
+
+    await I.seeAnnouncement("a.txt rejected")
   })
 
   test("should have disabled attributes when disabled", async () => {
@@ -185,7 +209,7 @@ test.describe("file-upload / drag status", () => {
     await I.seeDragStatus("reject")
   })
 
-  test("more files than maxFiles are marked as rejected", async () => {
+  test("more than one file without multiple is marked as rejected", async () => {
     await I.dispatchDrag("dragover", [
       { name: "a.txt", type: "text/plain" },
       { name: "b.txt", type: "text/plain" },

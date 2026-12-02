@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { preventBodyScroll } from "@zag-js/remove-scroll"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import "@styles/scroll-lock.css"
 
 const locked = ref(false)
 
 watchEffect((onCleanup) => {
   if (!locked.value) return
-  onCleanup(preventBodyScroll())
+  onCleanup(lockScroll())
 })
 </script>
 

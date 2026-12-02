@@ -1,5 +1,5 @@
 import { setup } from "@zag-js/core"
-import { trackDismissableBranch } from "@zag-js/dismissable"
+import { trackPersistentLayer } from "@zag-js/dom-query/dismissable"
 import { addDomEvent, AnimationFrame, contains, getEventTarget, Timeout } from "@zag-js/dom-query"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { uuid } from "@zag-js/utils/functions"
@@ -62,12 +62,12 @@ export const groupMachine = createMachine({
   watch({ track, context, action }) {
     track([() => context.hash("toasts")], () => {
       queueMicrotask(() => {
-        action(["collapsedIfEmpty", "setDismissableBranch", "resetInteractionIfEmpty"])
+        action(["collapsedIfEmpty", "trackPersistentLayer", "resetInteractionIfEmpty"])
       })
     })
   },
 
-  exit: ["clearDismissableBranch", "clearLastFocusedEl", "clearMouseEventTimer"],
+  exit: ["clearPersistentLayer", "clearLastFocusedEl", "clearMouseEventTimer"],
 
   on: {
     PAUSE_ALL: {
@@ -244,7 +244,7 @@ export const groupMachine = createMachine({
     },
 
     actions: {
-      setDismissableBranch({ refs, context, computed, scope }) {
+      trackPersistentLayer({ refs, context, computed, scope }) {
         const toasts = context.get("toasts")
         const placement = computed("placement")
         const hasToasts = toasts.length > 0
@@ -259,13 +259,12 @@ export const groupMachine = createMachine({
           return
         }
 
-        //  mark toast as a dismissable branch
-        //  so that interacting with them will not close dismissable layers
+        // usable over every popup, even a modal one
         const groupEl = () => dom.getRegionEl(scope, placement)
-        const cleanup = trackDismissableBranch(groupEl, { defer: true, getRootNode: scope.getRootNode })
+        const cleanup = trackPersistentLayer(groupEl, { defer: true, getRootNode: scope.getRootNode })
         refs.set("dismissableCleanup", cleanup)
       },
-      clearDismissableBranch({ refs }) {
+      clearPersistentLayer({ refs }) {
         refs.get("dismissableCleanup")?.()
         refs.set("dismissableCleanup", undefined)
       },

@@ -13,7 +13,7 @@ export default function Page() {
   const [order, setOrder] = useState("")
   const [type, setType] = useState<string[]>([])
 
-  const service = useMachine(menu.machine, { id: useId() })
+  const service = useMachine(menu.machine, { id: useId(), ...controls.context })
   const api = menu.connect(service, normalizeProps)
 
   const radios = menuOptionData.order.map((item) => ({

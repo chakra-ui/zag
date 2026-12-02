@@ -50,8 +50,9 @@ To control what receives focus on open, pass `initialFocusEl`.
 
 </Example>
 
-Return `false` to open the dialog without moving focus. `Tab` and `Escape` still
-work.
+Return `false` to open the dialog without focusing a control. A modal dialog
+focuses its content instead, since the page behind it is inert. A non-modal one
+leaves focus where it was. `Tab` and `Escape` still work.
 
 ```tsx
 const service = useMachine(dialog.machine, {
@@ -60,10 +61,8 @@ const service = useMachine(dialog.machine, {
 })
 ```
 
-> In a modal dialog, content outside is `aria-hidden`. Leaving focus there means
-> screen readers announce nothing on open. Use it for dialogs that appear
-> without user intent, and prefer `data-autofocus` on an element inside when you
-> only want to redirect focus.
+> Use it for dialogs that appear without user intent, and prefer
+> `data-autofocus` on an element inside when you only want to redirect focus.
 
 To control what receives focus when the dialog closes, pass `finalFocusEl`.
 
@@ -95,29 +94,28 @@ Render the backdrop only when the page is blocked:
 
 ### Close on outside click
 
-By default, the dialog closes when you click its overlay. You can set
-`closeOnInteractOutside` to `false` if you want the modal to stay visible.
+By default, the dialog closes when you click its overlay. Set `dismissable` to
+`dialog.isDismissedFromInside` to keep it open; `Esc` still closes it.
 
 <Example id="DialogInteractOutside">
 
 ```tsx {2}
 const service = useMachine(dialog.machine, {
-  closeOnInteractOutside: false,
+  dismissable: dialog.isDismissedFromInside,
 })
 ```
 
 </Example>
 
-You can also customize the behavior by passing a function to the
-`onInteractOutside` callback and calling `event.preventDefault()`.
+To decide on each attempt, pass a function. It gets the `reason` and `target`;
+return `false` to keep the dialog open.
 
-```tsx {2-7}
+```tsx {2-4}
 const service = useMachine(dialog.machine, {
-  onInteractOutside(event) {
-    const target = event.target
-    if (target?.closest("<selector>")) {
-      return event.preventDefault()
-    }
+  dismissable({ reason, target }) {
+    return !(
+      reason === "interact-outside" && (target as Element).closest("<selector>")
+    )
   },
 })
 ```
@@ -148,17 +146,20 @@ const service = useMachine(dialog.machine, {
 | `escape-key`       | The user pressed `Esc`                      |
 | `interact-outside` | The user pressed outside the dialog         |
 | `focus-outside`    | Focus moved outside                         |
+| `parent-close`     | The popup it belongs to closed              |
 | `script`           | Changed programmatically, such as `setOpen` |
 
 ### Escape to close
 
-Set `closeOnEscape` to `false` if the dialog should not close on `Esc`.
+Refuse the `escape-key` reason to keep the dialog open on `Esc`. Set
+`dismissable` to `false` to refuse every dismissal; the close trigger still
+works.
 
 <Example id="DialogEscape">
 
 ```tsx
 const service = useMachine(dialog.machine, {
-  closeOnEscape: false,
+  dismissable: ({ reason }) => reason !== "escape-key",
 })
 ```
 
@@ -283,9 +284,11 @@ const service = useMachine(dialog.machine, {
 
 ### Scrollbar width
 
-When `modal` is `true`, Zag applies `--scrollbar-width` on the root element. Use
-this CSS variable to keep fixed or sticky elements aligned when the dialog opens
-and body scrolling is locked.
+When `modal` is `true`, Zag locks page scrolling and keeps the scrollbar's space
+with `scrollbar-gutter`, so nothing shifts. Where the browser can't keep it, Zag
+pads the page instead and sets `--scrollbar-width` on the root element to the
+width fixed elements move by (`0px` otherwise). Use it to keep fixed elements in
+place.
 
 ```css
 .app-header {

@@ -1,6 +1,7 @@
 import * as fileUpload from "@zag-js/file-upload"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId, For } from "solid-js"
+import { UploadIcon, XIcon } from "lucide-solid"
+import { createMemo, createUniqueId, For, Show } from "solid-js"
 import "@styles/file-upload.css"
 
 // Re-encode via canvas, lowering quality until the image fits `maxKb`
@@ -23,10 +24,11 @@ export default function Page() {
   const service = useMachine(fileUpload.machine, {
     id: createUniqueId(),
     accept: ["image/jpeg", "image/png"],
-    transformFiles: async (files) => {
+    transformFiles: async (files, { signal }) => {
       return Promise.all(
         files.map(async (file) => {
           const blob = await compressImage(file, 200)
+          signal.throwIfAborted()
           return new File([blob], file.name, { type: blob.type })
         }),
       )
@@ -39,20 +41,45 @@ export default function Page() {
     <main class="file-upload">
       <div {...api().getRootProps()}>
         <input data-testid="input" {...api().getHiddenInputProps()} />
-        <div {...api().getDropzoneProps()}>Drag your files here</div>
+        <div {...api().getDropzoneProps()}>
+          <UploadIcon class="size-5 mb-2 text-muted" />
+          <span>Drag your files here</span>
+          <span class="text-xs text-muted">JPEG or PNG images</span>
+        </div>
 
         <button {...api().getTriggerProps()}>Choose Files...</button>
+
+        <Show when={api().transforming}>
+          <p class="text-sm text-muted">Compressing…</p>
+        </Show>
+        <Show when={api().transformError != null}>
+          <p class="text-sm text-danger" data-testid="transform-error">
+            Couldn't compress the image.
+          </p>
+        </Show>
 
         <ul {...api().getItemGroupProps()}>
           <For keyed={false} each={api().acceptedFiles}>
             {(file) => (
-              <li class="file" {...api().getItemProps({ file: file() })}>
-                <div>
-                  <b>{file().name}</b>
-                </div>
-                <div {...api().getItemSizeTextProps({ file: file() })}>{api().getFileSize(file())}</div>
-                <div>{file().type}</div>
-                <button {...api().getItemRemoveTriggerProps({ file: file() })}>X</button>
+              <li {...api().getItemProps({ file: file() })}>
+                <span {...api().getItemNameProps({ file: file() })}>{file().name}</span>
+                <span {...api().getItemSizeTextProps({ file: file() })}>{api().getFileSize(file())}</span>
+                <button {...api().getItemRemoveTriggerProps({ file: file() })} data-variant="ghost" data-size="sm">
+                  <XIcon class="size-4" />
+                </button>
+              </li>
+            )}
+          </For>
+        </ul>
+
+        <ul {...api().getItemGroupProps({ type: "rejected" })}>
+          <For each={api().rejectedFiles}>
+            {(rejection) => (
+              <li {...api().getItemProps({ file: rejection.file, type: "rejected" })}>
+                <span {...api().getItemNameProps({ file: rejection.file, type: "rejected" })}>
+                  {rejection.file.name}
+                </span>
+                <span class="text-xs text-danger">{rejection.errors.join(", ")}</span>
               </li>
             )}
           </For>

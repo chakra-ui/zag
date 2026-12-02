@@ -3,10 +3,9 @@ import { createSplitProps } from "@zag-js/utils/object"
 import type { DialogProps } from "./dialog.types"
 
 export const props = createProps<DialogProps>()([
+  "parentId",
   "triggerValue",
   "aria-label",
-  "closeOnEscape",
-  "closeOnInteractOutside",
   "defaultTriggerValue",
   "defaultOpen",
   "dir",
@@ -17,12 +16,8 @@ export const props = createProps<DialogProps>()([
   "initialFocusEl",
   "modal",
   "onTriggerValueChange",
-  "onEscapeKeyDown",
-  "onFocusOutside",
-  "onInteractOutside",
+  "dismissable",
   "onOpenChange",
-  "onPointerDownOutside",
-  "onRequestDismiss",
   "open",
   "persistentElements",
   "restoreFocus",

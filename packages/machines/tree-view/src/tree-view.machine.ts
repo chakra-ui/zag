@@ -1,7 +1,8 @@
 import { toggleTreeChecked } from "@zag-js/collection"
 import type { Params } from "@zag-js/core"
 import { createGuards, createMachine } from "@zag-js/core"
-import { AnimationFrame, getByTypeahead, setElementValue } from "@zag-js/dom-query"
+import { AnimationFrame, getByTypeahead } from "@zag-js/dom-query"
+import { setElementValue } from "@zag-js/dom-query/form"
 import { addOrRemove, diff, first, last, remove, toArray, uniq } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
 import { isArray } from "@zag-js/utils/guard"
@@ -169,7 +170,7 @@ export const machine = createMachine<TreeViewSchema>({
     "NODE.ARROW_DOWN": [
       {
         guard: and("isShiftKey", "isMultipleSelection"),
-        actions: ["focusTreeNextNode", "extendSelectionToNextNode"],
+        actions: ["extendSelectionToNextNode", "focusTreeNextNode"],
       },
       {
         actions: ["focusTreeNextNode"],
@@ -178,7 +179,7 @@ export const machine = createMachine<TreeViewSchema>({
     "NODE.ARROW_UP": [
       {
         guard: and("isShiftKey", "isMultipleSelection"),
-        actions: ["focusTreePrevNode", "extendSelectionToPrevNode"],
+        actions: ["extendSelectionToPrevNode", "focusTreePrevNode"],
       },
       {
         actions: ["focusTreePrevNode"],

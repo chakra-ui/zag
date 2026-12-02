@@ -1,6 +1,6 @@
 import { getSelectAllCoverage, selectAllValues } from "@zag-js/collection"
 import type { Service } from "@zag-js/core"
-import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dismissable"
+import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import {
   ariaAttr,
   contains,
@@ -11,11 +11,11 @@ import {
   getNativeEvent,
   isComposingEvent,
   isEditableElement,
-  isInternalChangeEvent,
   isValidTabEvent,
   visuallyHiddenStyle,
 } from "@zag-js/dom-query"
-import { getInteractionModality } from "@zag-js/focus-visible"
+import { isInternalChangeEvent } from "@zag-js/dom-query/form"
+import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
 import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
@@ -573,6 +573,10 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         autoComplete: prop("autoComplete"),
         onChange: handleChange,
         onInput: handleChange,
+        onClick(event) {
+          // A label forwards its click to this select. Keep the browser's picker closed.
+          event.preventDefault()
+        },
         // Some browser extensions will focus the hidden select.
         // Let's forward the focus to the trigger.
         onFocus() {

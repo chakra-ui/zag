@@ -14,7 +14,7 @@ const api = computed(() => dialog.connect(service, normalizeProps))
 
 <template>
   <main>
-    <input data-testid="outside-input" placeholder="Focus stays here" />
+    <input data-testid="outside-input" placeholder="Type here, then open the dialog" />
     <button data-testid="open-button" @click="api.setOpen(true)">Open dialog programmatically</button>
     <Teleport v-if="api.open" to="body">
       <div v-bind="api.getBackdropProps()" />

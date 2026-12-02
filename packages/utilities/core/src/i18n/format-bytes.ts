@@ -49,7 +49,16 @@ export function formatBytes(bytes: number, locale = "en-US", options: FormatByte
     index++
   }
 
-  const rounded = parseFloat(value.toPrecision(precision))
+  // Never round away whole digits (1023 KiB stays 1,023, not 1,020)
+  const integerDigits = value >= 1 ? Math.floor(Math.log10(value)) + 1 : 1
+  let rounded = parseFloat(value.toPrecision(Math.max(precision, integerDigits)))
+
+  // Rounding can reach the next unit (e.g. 999.999 kB -> 1 MB)
+  if (rounded >= factor && index < prefix.length - 1) {
+    rounded /= factor
+    index++
+  }
+
   return formatNumber(bytes < 0 ? -rounded : rounded, locale, {
     style: "unit",
     unit: prefix[index] + unit,

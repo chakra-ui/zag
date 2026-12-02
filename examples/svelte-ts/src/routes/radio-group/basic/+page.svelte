@@ -2,7 +2,7 @@
   import * as radio from "@zag-js/radio-group"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import { radioControls, radioData } from "@zag-js/shared"
-  import serialize from "form-serialize"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import { useControls } from "#lib/use-controls.svelte.ts"
   import Toolbar from "#lib/components/toolbar.svelte"
   import StateVisualizer from "#lib/components/state-visualizer.svelte"
@@ -25,7 +25,7 @@
 <main class="radio">
   <form
     onchange={(e) => {
-      const result = serialize(e.currentTarget, { hash: true })
+      const result = serializeForm(e.currentTarget)
       console.log(result)
     }}
   >

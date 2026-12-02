@@ -44,6 +44,27 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 
 - Fix the `mediumpurple` and `palevioletred` values, and use the exact Display P3 matrix for the sRGB gamut line.
 
+**Range** (`@zag-js/utils/range`, for editing ranges on tracks)
+
+- Add the `range` entrypoint for bookings, calendar events and video clips: `createRangeEdit` for pointer edits,
+  `stepRange` for keys, `createRangeScale` to map values to positions, and `moveRange`, `resizeRange` and `drawRange`.
+  Rules cover bounds, a snap grid, size limits, snap targets, `allowed` stretches like opening hours, a `validate`
+  check, and overlaps that are allowed, rejected, clamped or pushed along.
+
+  Every result is checked against all the rules: `range` keeps the item's own fields, `reason` says why an edit can't be
+  saved, and `changes` lists every range the edit touches as `{ before, after }`. `applyRangeEdit` applies them, for the
+  preview and the save alike. To undo, put each `before` back and remove the inserts, the changes without one.
+
+  ```ts
+  const edit = createRangeEdit({ type: "move", range: booking, value: scale.valueAt(point) })
+  const draft = edit.update(scale.valueAt(nextPoint), { track: room, step: 15, overlap: "reject", others })
+  const shown = applyRangeEdit(bookings, draft.changes)
+  ```
+
+  Edits across tracks share one check: `moveRanges` moves a selection, each range to its own track, `rippleRange` trims
+  an end and shifts the later ranges, and `checkRangeChanges` checks any edit you build, like a roll. Also `stackRanges`
+  for overlapping ranges, `getRangeTicks` for axis labels and `getNearestTrack`.
+
 **Interaction** (`@zag-js/utils/interaction`, for moving and resizing a box)
 
 - **Breaking:** Rename rect-utils' helpers.

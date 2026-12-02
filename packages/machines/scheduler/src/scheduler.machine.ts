@@ -1,16 +1,31 @@
 import { getLocalTimeZone, parseDateTime, type CalendarDateTime } from "@internationalized/date"
-import { createMachine, memo, type PropFn, type Scope } from "@zag-js/core"
-import { AnimationFrame } from "@zag-js/dom-query"
+import { createMachine, memo, type Params, type PropFn, type Scope } from "@zag-js/core"
+import { AnimationFrame, waitForElement } from "@zag-js/dom-query"
+import { createLiveRegion } from "@zag-js/dom-query/live-region"
+import { mergeWithDefault } from "@zag-js/utils/object"
+import { defaultTranslations } from "./scheduler.translations"
+import type { Required } from "@zag-js/types"
 import { createAutoScroll, getNearestScrollableAncestor } from "@zag-js/dom-query/scroll"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import * as dom from "./scheduler.dom"
-import type { SchedulerSchema } from "./scheduler.types"
-import { getDropDelta, pointToDateTime, pointToTimeOnDay } from "./utils/drag"
-import { createDayCellLabels, createFormatters, createHourRange } from "./utils/formatter"
-import { getFocusDateForKey } from "./utils/focus-date"
-import { findEvent, findResource } from "./utils/event"
-import { getDaysBetween, getMinutesBetween, getToday, maxDateTime, minDateTime, startOfDay } from "./utils/time"
-import { getNextDate, getPrevDate, getVisibleRange } from "./utils/visible-range"
+import type { SchedulerEvent, SchedulerSchema, SchedulerTranslations } from "./scheduler.types"
+import {
+  createDayCellLabels,
+  createFormatters,
+  createHourRange,
+  getDaysBetween,
+  getFocusDateForKey,
+  getToday,
+  getVisibleRange,
+  maxDateTime,
+  minDateTime,
+  shiftDate,
+  startOfDay,
+  type TimeRange,
+} from "./utils/date"
+import { findEvent, findResource } from "./utils/layout"
+import { createColumnTrack, createLaneTrack, fromTrackRange, getDropDelta, toTrackRange } from "./utils/track"
+import { createRangeEdit, drawRange, stepRange } from "@zag-js/utils/range"
 
 const WORK_WEEK_DAYS = [1, 2, 3, 4, 5]
 
@@ -72,10 +87,7 @@ export const machine = createMachine<SchedulerSchema>({
       selectedSlot: bindable<{ start: CalendarDateTime; end: CalendarDateTime } | null>(() => ({
         defaultValue: null,
       })),
-      liveDrag: bindable<SchedulerSchema["context"]["liveDrag"]>(() => ({
-        defaultValue: null,
-      })),
-      liveSlot: bindable<SchedulerSchema["context"]["liveSlot"]>(() => ({
+      liveEdit: bindable<SchedulerSchema["context"]["liveEdit"]>(() => ({
         defaultValue: null,
       })),
     }
@@ -83,14 +95,17 @@ export const machine = createMachine<SchedulerSchema>({
 
   refs() {
     return {
-      dragOrigin: null,
-      dragStartSnapshot: null,
-      slotAnchor: null,
+      grabDay: null,
+      rangeEdit: null,
+      cancelFocusWait: null,
+      liveRegion: null,
       focusFrame: AnimationFrame.create(),
     }
   },
 
   exit: ["cancelFocusFrame"],
+
+  effects: ["trackLiveRegion"],
 
   computed: {
     visibleRange: memo(
@@ -137,65 +152,34 @@ export const machine = createMachine<SchedulerSchema>({
       on: {
         "SLOT.POINTER_DOWN": {
           guard: "isNotDisabled",
-          target: "slot-selecting",
-          actions: ["initSlotDrag", "clearSelectedEvent", "clearSelectedSlot"],
+          target: "editing",
+          actions: ["startEdit", "clearSelectedEvent", "clearSelectedSlot"],
         },
         "EVENT.POINTER_DOWN": {
           guard: "canDragEvent",
-          target: "event-dragging",
-          actions: ["initEventDrag", "clearSelectedSlot"],
+          target: "editing",
+          actions: ["startEdit", "clearSelectedSlot"],
         },
         "RESIZE_HANDLE.POINTER_DOWN": {
           guard: "canResizeEvent",
-          target: "event-resizing",
-          actions: ["initEventResize", "clearSelectedSlot"],
+          target: "editing",
+          actions: ["startEdit", "clearSelectedSlot"],
         },
         ESCAPE: { actions: ["clearSelectedEvent", "clearSelectedSlot"] },
-      },
-    },
-
-    "slot-selecting": {
-      effects: ["trackDrag"],
-      on: {
-        POINTER_MOVE: { actions: ["updateSlotDragEnd"] },
-        POINTER_UP: {
-          target: "idle",
-          actions: ["invokeOnSlotSelect", "clearSlotDrag"],
-        },
-        ESCAPE: {
-          target: "idle",
-          actions: ["clearSlotDrag"],
+        "EVENT.STEP": {
+          guard: "canStepEvent",
+          actions: ["stepEvent"],
         },
       },
     },
 
-    "event-dragging": {
+    // drawing a slot, or moving or resizing an event
+    editing: {
       effects: ["trackDrag"],
       on: {
-        POINTER_MOVE: { actions: ["updateEventDragPosition"] },
-        POINTER_UP: {
-          target: "idle",
-          actions: ["invokeOnEventDrop", "clearEventGesture"],
-        },
-        ESCAPE: {
-          target: "idle",
-          actions: ["restoreEventFromSnapshot", "clearEventGesture"],
-        },
-      },
-    },
-
-    "event-resizing": {
-      effects: ["trackDrag"],
-      on: {
-        POINTER_MOVE: { actions: ["updateEventResizePosition"] },
-        POINTER_UP: {
-          target: "idle",
-          actions: ["invokeOnEventResize", "clearEventGesture"],
-        },
-        ESCAPE: {
-          target: "idle",
-          actions: ["restoreEventFromSnapshot", "clearEventGesture"],
-        },
+        POINTER_MOVE: { actions: ["updateEdit"] },
+        POINTER_UP: { target: "idle", actions: ["commitEdit", "clearEdit"] },
+        ESCAPE: { target: "idle", actions: ["announceEditCancelled", "clearEdit"] },
       },
     },
   },
@@ -204,6 +188,13 @@ export const machine = createMachine<SchedulerSchema>({
     guards: {
       isNotDisabled({ prop }) {
         return !prop("disabled")
+      },
+      canStepEvent({ prop, event }) {
+        if (prop("disabled")) return false
+        const evt = findEvent(prop("events"), event.eventId)
+        if (!evt || evt.disabled || evt.allDay) return false
+        const canEdit = event.step.type === "resize" ? prop("canResizeEvent") : prop("canDragEvent")
+        return canEdit?.(evt) ?? true
       },
       canDragEvent({ prop, event }) {
         if (prop("disabled")) return false
@@ -220,6 +211,16 @@ export const machine = createMachine<SchedulerSchema>({
     },
 
     effects: {
+      trackLiveRegion({ refs, scope }) {
+        // inside the root so a modal doesn't hide it
+        const liveRegion = createLiveRegion({
+          level: "polite",
+          document: scope.getDoc(),
+          root: () => dom.getRootEl(scope),
+        })
+        refs.set("liveRegion", liveRegion)
+        return () => liveRegion.destroy()
+      },
       trackDrag({ scope, send, event }) {
         const gridEl = dom.getGridEl(scope)
         const scrollEl = gridEl ? getNearestScrollableAncestor(gridEl) : null
@@ -265,10 +266,10 @@ export const machine = createMachine<SchedulerSchema>({
         context.set("date", getToday(prop("timeZone")))
       },
       goToNext({ context }) {
-        context.set("date", getNextDate(context.get("view"), context.get("date")))
+        context.set("date", shiftDate(context.get("view"), context.get("date"), 1))
       },
       goToPrevious({ context }) {
-        context.set("date", getPrevDate(context.get("view"), context.get("date")))
+        context.set("date", shiftDate(context.get("view"), context.get("date"), -1))
       },
       invokeOnEventClick({ context, prop, event }) {
         const evt = findEvent(prop("events"), event.eventId)
@@ -303,6 +304,7 @@ export const machine = createMachine<SchedulerSchema>({
       },
       cancelFocusFrame({ refs }) {
         refs.get("focusFrame").cancel()
+        refs.get("cancelFocusWait")?.()
       },
       handleFocusDateKeydown({ context, event, prop }) {
         const cur = context.get("focusedDate") ?? context.get("date")
@@ -319,245 +321,216 @@ export const machine = createMachine<SchedulerSchema>({
         if (next) context.set("focusedDate", next)
       },
 
-      initSlotDrag({ refs, context, event }) {
-        refs.set("slotAnchor", event.start)
-        context.set("liveSlot", { start: event.start, end: event.end, resource: event.resource })
-      },
-      updateSlotDragEnd({ refs, context, event, prop, computed, scope }) {
-        const anchor = refs.get("slotAnchor")
-        if (!anchor) return
-        const rect = dom.getGridEl(scope)?.getBoundingClientRect()
-        if (!rect) return
-        const visibleRange = computed("visibleRange")
-        const newEnd = pointToDateTime({
-          point: event.point,
-          rect,
-          range: visibleRange,
-          dayStartHour: prop("dayStartHour"),
-          dayEndHour: prop("dayEndHour"),
-          slotInterval: prop("slotInterval"),
-        })
-        const [s, e] = anchor.compare(newEnd) <= 0 ? [anchor, newEnd] : [newEnd, anchor]
-        context.set("liveSlot", { start: s, end: e, resource: context.get("liveSlot")?.resource })
-      },
-      invokeOnSlotSelect({ prop, context }) {
-        const live = context.get("liveSlot")
-        if (!live) return
-        const { start: s, end: e } = live
-        const isClick = s.compare(e) === 0
-        const end = isClick ? s.add({ minutes: prop("slotInterval") }) : e
-        context.set("selectedSlot", { start: s, end })
-        prop("onSlotSelect")?.({
-          start: s,
-          end,
-          allDay: false,
-          action: isClick ? "click" : "drag",
-          resource: live.resource,
-        })
-      },
-      clearSlotDrag({ refs, context }) {
-        refs.set("slotAnchor", null)
-        context.set("liveSlot", null)
-      },
-
-      initEventDrag({ refs, context, event, prop, scope }) {
+      startEdit(params) {
+        const { refs, context, event, prop, scope } = params
         const evt = findEvent(prop("events"), event.eventId)
-        if (!evt) return
-        refs.set("dragOrigin", toGridPoint(scope, event.point))
-        refs.set("dragStartSnapshot", { start: evt.start, end: evt.end })
-        context.set("liveDrag", {
-          eventId: event.eventId,
-          kind: "drag",
-          edge: null,
-          start: evt.start,
-          end: evt.end,
-          allDay: !!evt.allDay,
+        const origin: TimeRange = evt ?? { start: event.start, end: event.start }
+        const resourceId = evt ? evt.resourceId : event.resource?.id
+        const type = !evt
+          ? "draw"
+          : event.edge === "start"
+            ? "resize-start"
+            : event.edge === "end"
+              ? "resize-end"
+              : "move"
+
+        // keeps where the event was grabbed, so it doesn't jump to put an edge under the pointer
+        const track = evt?.allDay ? null : createTrack(params, dom.getTrackElFor(scope, origin.start, resourceId))
+        const value = !track ? 0 : evt ? track.valueAt(event.point) : track.toValue(origin.start)
+        const range = track && toTrackRange(track, origin)
+        const rangeEdit = !range
+          ? null
+          : type === "draw"
+            ? createRangeEdit({ type, value })
+            : type === "move"
+              ? createRangeEdit({ type, range, value })
+              : createRangeEdit({ type: "resize", edge: type === "resize-start" ? "start" : "end", range, value })
+        refs.set("rangeEdit", rangeEdit)
+        refs.set("grabDay", dayAtPoint(scope, event.point, resourceId))
+
+        context.set("liveEdit", {
+          type,
+          eventId: evt?.id ?? null,
+          origin,
+          start: origin.start,
+          end: evt ? origin.end : event.end,
+          allDay: !!evt?.allDay,
+          resourceId,
+          moved: false,
         })
       },
-      updateEventDragPosition({ refs, context, event, prop, computed, scope }) {
-        const snapshot = refs.get("dragStartSnapshot")
-        const prev = context.get("liveDrag")
-        if (!snapshot || !prev) return
+      updateEdit(params) {
+        const { refs, context, event, prop, scope } = params
+        const prev = context.get("liveEdit")
+        if (!prev) return
 
-        const contentRect = dom.getContentRect(scope)
-        if (!contentRect) return
-        const visibleRange = computed("visibleRange")
+        const { type, origin, resourceId } = prev
+        const evt = findEvent(prop("events"), prev.eventId ?? undefined)
+        const timeline = context.get("view") === "timeline"
+        // a drag over the all-day row makes the event all-day. Reported, never applied.
+        const allDay = type === "move" ? !timeline && dom.isPointInAllDayRow(scope, event.point) : !!evt?.allDay
 
-        const dragParams = {
-          rect: contentRect,
-          range: visibleRange,
-          dayStartHour: prop("dayStartHour"),
-          dayEndHour: prop("dayEndHour"),
-          slotInterval: prop("slotInterval"),
-        }
-        const cursorTime = pointToDateTime({ point: event.point, ...dragParams })
-        const dragOrigin = fromGridPoint(scope, refs.get("dragOrigin"))
-
-        // the region under the pointer decides what the event becomes. Reported, never applied.
-        const allDay = dom.isPointInAllDayRow(scope, event.point)
-        const wasAllDay = !!findEvent(prop("events"), prev.eventId)?.allDay
-
-        let newStart: CalendarDateTime
-        let newEnd: CalendarDateTime
+        let next: Pick<LiveEdit, "start" | "end" | "resourceId"> | null = null
 
         if (allDay) {
-          // shifting both ends by the same columns keeps midnight and the span, with no minutes
-          const dayDelta = getDaysBetween(
-            dayAtPoint(scope, dragOrigin ?? event.point, dragParams),
-            dayAtPoint(scope, event.point, dragParams),
-          )
-          newStart = startOfDay(snapshot.start.add({ days: dayDelta }))
-          newEnd = startOfDay(snapshot.end.add({ days: dayDelta }))
-        } else if (wasAllDay) {
-          // all-day -> timed. A day span can't map to minutes, so it takes the default length.
-          newStart = cursorTime
-          newEnd = newStart.add({ minutes: DEFAULT_TIMED_DURATION_MINUTES })
+          // whole days: a move shifts both ends, a resize moves one, never past the other
+          const day = dayAtPoint(scope, event.point, resourceId)
+          const grabDay = refs.get("grabDay")
+          if (!day || !grabDay) return
+          const days = getDaysBetween(grabDay, day)
+          next =
+            type === "resize-start"
+              ? { start: minDateTime(day, origin.end), end: origin.end, resourceId }
+              : type === "resize-end"
+                ? { start: origin.start, end: maxDateTime(day, origin.start), resourceId }
+                : {
+                    start: startOfDay(origin.start.add({ days })),
+                    end: startOfDay(origin.end.add({ days })),
+                    resourceId,
+                  }
         } else {
-          const offsetMins = dragOrigin
-            ? getMinutesBetween(pointToDateTime({ point: dragOrigin, ...dragParams }), snapshot.start)
-            : 0
-          newStart = cursorTime.add({ minutes: offsetMins })
-          newEnd = newStart.add({ minutes: getMinutesBetween(snapshot.start, snapshot.end) })
+          // a move picks the column or lane under the pointer; a draw or resize stays on its edge's day
+          const trackEl =
+            type === "move"
+              ? dom.getTrackElAt(scope, event.point, timeline ? undefined : resourceId)
+              : dom.getTrackElFor(scope, type === "resize-end" ? origin.end : origin.start, resourceId)
+          const track = createTrack(params, trackEl)
+          if (!track) return
+
+          const value = track.valueAt(event.point)
+          const rangeEdit = refs.get("rangeEdit")
+          const range = toTrackRange(track, origin)
+          // in the grid an overnight event's start stays in the column while its end runs past it
+          const rules =
+            type === "move" && !timeline
+              ? { ...track.rules, max: track.rules.max! + range.end - range.start - track.rules.step! }
+              : track.rules
+          // all-day -> timed: a day span can't map to minutes, so it takes the default length
+          const result = rangeEdit
+            ? rangeEdit.update(value, rules)
+            : drawRange(value, value, { ...track.rules, size: DEFAULT_TIMED_DURATION_MINUTES })
+          next = { ...fromTrackRange(track, result.range, origin), resourceId: track.resourceId ?? resourceId }
         }
 
-        if (prev.start.compare(newStart) !== 0 || prev.end.compare(newEnd) !== 0 || prev.allDay !== allDay) {
-          const next = { ...prev, start: newStart, end: newEnd, allDay }
-          context.set("liveDrag", { ...next, invalid: !isDropAllowed(prop, next) })
+        const unchanged =
+          prev.start.compare(next.start) === 0 &&
+          prev.end.compare(next.end) === 0 &&
+          prev.allDay === allDay &&
+          prev.resourceId === next.resourceId
+        if (unchanged) return
+
+        const live = { ...prev, ...next, allDay, moved: true }
+        context.set("liveEdit", { ...live, invalid: !!evt && !isDropAllowed(prop, live) })
+      },
+      commitEdit(params) {
+        const { prop, context } = params
+        const live = context.get("liveEdit")
+        if (!live || live.invalid) return
+        const { start, end, type } = live
+
+        if (type === "draw") {
+          context.set("selectedSlot", { start, end })
+          const resource = prop("resources").find((resource) => resource.id === live.resourceId)
+          prop("onSlotSelect")?.({ start, end, allDay: false, action: live.moved ? "drag" : "click", resource })
+          return
+        }
+
+        const evt = findEvent(prop("events"), live.eventId ?? undefined)
+        const unchanged =
+          start.compare(live.origin.start) === 0 &&
+          end.compare(live.origin.end) === 0 &&
+          live.resourceId === evt?.resourceId &&
+          live.allDay === !!evt?.allDay
+        if (!evt || unchanged) return
+        if (type === "move") {
+          const delta = getDropDelta(evt.start, start)
+          const resource = getLiveResource(prop, live)
+          prop("onEventDrop")?.({ event: evt, newStart: start, newEnd: end, allDay: live.allDay, delta, resource })
+          announceEdit(params, "eventMoved", evt, live)
+        } else {
+          const edge = type === "resize-start" ? "start" : "end"
+          prop("onEventResize")?.({ event: evt, newStart: start, newEnd: end, edge })
+          announceEdit(params, "eventResized", evt, live)
         }
       },
-      invokeOnEventDrop({ prop, refs, context }) {
-        const live = context.get("liveDrag")
-        if (!live) return
-        const evt = findEvent(prop("events"), live.eventId)
-        if (!evt) return
-        const snapshot = refs.get("dragStartSnapshot")
-        const { start: newStart, end: newEnd } = live
-        if (snapshot && snapshot.start.compare(newStart) === 0 && snapshot.end.compare(newEnd) === 0) return
-        if (live.invalid) return
-        prop("onEventDrop")?.({
-          event: evt,
-          newStart,
-          newEnd,
-          allDay: live.allDay,
-          delta: getDropDelta(evt.start, newStart),
-          resource: findResource(prop("resources"), evt),
-        })
+      announceEditCancelled(params) {
+        const live = params.context.get("liveEdit")
+        const evt = findEvent(params.prop("events"), live?.eventId ?? undefined)
+        if (!evt || !live?.moved) return
+        announce(params, (t) => t.eventEditCancelled(evt))
+      },
+      clearEdit({ refs, context }) {
+        refs.set("rangeEdit", null)
+        refs.set("grabDay", null)
+        context.set("liveEdit", null)
       },
 
-      initEventResize({ refs, context, event, prop, scope }) {
+      stepEvent(params) {
+        const { event, prop, scope, refs } = params
         const evt = findEvent(prop("events"), event.eventId)
         if (!evt) return
-        refs.set("dragOrigin", toGridPoint(scope, event.point))
-        refs.set("dragStartSnapshot", { start: evt.start, end: evt.end })
-        context.set("liveDrag", {
-          eventId: event.eventId,
-          kind: "resize",
-          edge: event.edge,
-          start: evt.start,
-          end: evt.end,
-          allDay: !!evt.allDay,
-        })
-      },
-      updateEventResizePosition({ refs, context, event, prop, computed, scope }) {
-        const snapshot = refs.get("dragStartSnapshot")
-        const prev = context.get("liveDrag")
-        if (!snapshot || !prev) return
 
-        const contentRect = dom.getContentRect(scope)
-        if (!contentRect) return
+        const track = createTrack(params, dom.getTrackElFor(scope, evt.start, evt.resourceId))
+        if (!track) return
 
-        const edge = prev.edge ?? "end"
-        const params = {
-          rect: contentRect,
-          range: computed("visibleRange"),
-          dayStartHour: prop("dayStartHour"),
-          dayEndHour: prop("dayEndHour"),
-          slotInterval: prop("slotInterval"),
+        const { step } = event
+        const range = toTrackRange(track, evt)
+
+        if (step.type === "resize") {
+          const { start, end } = fromTrackRange(track, stepRange(range, step, track.rules).range, evt)
+          if (end.compare(evt.end) === 0) return
+          prop("onEventResize")?.({ event: evt, newStart: start, newEnd: end, edge: "end" })
+          announceEdit(params, "eventResized", evt, { start, end, allDay: false, resourceId: evt.resourceId })
+          return
         }
 
-        let start: CalendarDateTime
-        let end: CalendarDateTime
-
-        if (findEvent(prop("events"), prev.eventId)?.allDay) {
-          // `end` is inclusive, so the floor is a single day rather than an empty range
-          const day = startOfDay(dayAtPoint(scope, event.point, params))
-          start = edge === "start" ? minDateTime(day, snapshot.end) : snapshot.start
-          end = edge === "start" ? snapshot.end : maxDateTime(day, snapshot.start)
+        let resourceId = evt.resourceId
+        let next = range
+        if (step.type === "resource") {
+          const resources = prop("resources").filter((resource) => !resource.disabled)
+          const index = resources.findIndex((resource) => resource.id === evt.resourceId)
+          resourceId = resources[index + step.direction]?.id
+          if (!resourceId) return
         } else {
-          const newTime = pointToTimeOnDay({
-            ...params,
-            y: event.point.y,
-            rect: contentRect,
-            referenceDate: edge === "start" ? snapshot.start : snapshot.end,
-          })
-          // one slot is the floor, so an edge dragged past the other can't invert the event
-          const slot = { minutes: prop("slotInterval") }
-          start = edge === "start" ? minDateTime(newTime, snapshot.end.subtract(slot)) : snapshot.start
-          end = edge === "start" ? snapshot.end : maxDateTime(newTime, snapshot.start.add(slot))
+          next = stepRange(range, step, track.rules).range
+          if (next.start === range.start) return
         }
 
-        if (prev.start.compare(start) !== 0 || prev.end.compare(end) !== 0) {
-          const next = { ...prev, start, end }
-          context.set("liveDrag", { ...next, invalid: !isDropAllowed(prop, next) })
-        }
-      },
-      invokeOnEventResize({ prop, refs, context }) {
-        const live = context.get("liveDrag")
-        if (!live) return
-        const evt = findEvent(prop("events"), live.eventId)
-        if (!evt) return
-        const snapshot = refs.get("dragStartSnapshot")
-        const { start: newStart, end: newEnd } = live
-        const edge = live.edge ?? "end"
-        if (snapshot && snapshot.start.compare(newStart) === 0 && snapshot.end.compare(newEnd) === 0) return
-        if (live.invalid) return
-        prop("onEventResize")?.({ event: evt, newStart, newEnd, edge })
-      },
+        const { start, end } = fromTrackRange(track, next, evt)
+        const live = { eventId: evt.id, start, end, allDay: false, resourceId }
+        if (!isDropAllowed(prop, live)) return
+        prop("onEventDrop")?.({
+          event: evt,
+          newStart: start,
+          newEnd: end,
+          allDay: false,
+          delta: getDropDelta(evt.start, start),
+          resource: getLiveResource(prop, live),
+        })
+        announceEdit(params, "eventMoved", evt, live)
 
-      restoreEventFromSnapshot({ context }) {
-        context.set("liveDrag", null)
-      },
-      clearEventGesture({ refs, context }) {
-        refs.set("dragOrigin", null)
-        refs.set("dragStartSnapshot", null)
-        context.set("liveDrag", null)
+        // the event renders in its new lane, which remounts it, so focus follows once it's there
+        if (resourceId === evt.resourceId) return
+        refs.get("cancelFocusWait")?.()
+        const [found, cancel] = waitForElement(() => dom.getTrackEventEl(scope, evt.id, resourceId), {
+          timeout: 1000,
+          rootNode: scope.getDoc(),
+        })
+        found.then((el) => el.focus({ preventScroll: true })).catch(() => {})
+        refs.set("cancelFocusWait", cancel)
       },
     },
   },
 })
 
-type LiveDrag = NonNullable<SchedulerSchema["context"]["liveDrag"]>
-
-interface PointParams {
-  rect: { left: number; top: number; width: number; height: number }
-  range: { start: CalendarDateTime; end: CalendarDateTime }
-  dayStartHour: number
-  dayEndHour: number
-  slotInterval: number
-}
-
-/** The day under a point. */
-// the drag origin is kept relative to the grid, so it moves with the content when the grid scrolls
-function toGridPoint(scope: Scope, point: { x: number; y: number }) {
-  const rect = dom.getGridEl(scope)?.getBoundingClientRect()
-  return rect ? { x: point.x - rect.left, y: point.y - rect.top } : point
-}
-
-function fromGridPoint(scope: Scope, point: { x: number; y: number } | null) {
-  const rect = dom.getGridEl(scope)?.getBoundingClientRect()
-  return point && rect ? { x: point.x + rect.left, y: point.y + rect.top } : point
-}
-
-function dayAtPoint(scope: Scope, point: { x: number; y: number }, params: PointParams) {
-  const cellDate = dom.getAllDayCellDateAt(scope, point)
-  return cellDate ? parseDateTime(cellDate) : pointToDateTime({ point, ...params })
-}
+type LiveEdit = NonNullable<SchedulerSchema["context"]["liveEdit"]>
+type LiveTarget = Pick<LiveEdit, "start" | "end" | "allDay" | "resourceId"> & { eventId: string | null }
 
 /** No `canDropEvent` predicate means every position is allowed. */
-function isDropAllowed(prop: PropFn<SchedulerSchema>, live: LiveDrag) {
+function isDropAllowed(prop: PropFn<SchedulerSchema>, live: LiveTarget) {
   const canDrop = prop("canDropEvent")
   if (!canDrop) return true
-  const event = findEvent(prop("events"), live.eventId)
+  const event = findEvent(prop("events"), live.eventId ?? undefined)
   if (!event) return true
   return canDrop({
     event,
@@ -565,6 +538,69 @@ function isDropAllowed(prop: PropFn<SchedulerSchema>, live: LiveDrag) {
     newEnd: live.end,
     allDay: live.allDay,
     delta: getDropDelta(event.start, live.start),
-    resource: findResource(prop("resources"), event),
+    resource: getLiveResource(prop, live),
   })
+}
+
+/** The resource under the gesture: the lane a timeline drag is over, or else the event's own */
+function getLiveResource(prop: PropFn<SchedulerSchema>, live: LiveTarget) {
+  const resources = prop("resources")
+  if (live.resourceId) return resources.find((resource) => resource.id === live.resourceId)
+  return findResource(resources, findEvent(prop("events"), live.eventId ?? undefined))
+}
+
+/* -----------------------------------------------------------------------------
+ * Tracks: the day columns of the time grid, or the lanes of the timeline
+ * -----------------------------------------------------------------------------*/
+
+/** A day column or a timeline lane, as numbers the range rules can edit */
+function createTrack({ prop, computed }: Pick<Params<SchedulerSchema>, "prop" | "computed">, el: HTMLElement | null) {
+  if (!el) return null
+  const slotInterval = prop("slotInterval")
+  if (dom.isTimelineTrack(el)) {
+    const range = computed("visibleRange")
+    return createLaneTrack(el, { range, timeZone: prop("timeZone"), slotInterval, rtl: prop("dir") === "rtl" })
+  }
+  return createColumnTrack(el, { dayStartHour: prop("dayStartHour"), dayEndHour: prop("dayEndHour"), slotInterval })
+}
+
+/** The day under a point: the all-day cell, or the column */
+function dayAtPoint(scope: Scope, point: { x: number; y: number }, resourceId: string | undefined) {
+  const date = dom.getAllDayCellDateAt(scope, point) ?? dom.getTrackElAt(scope, point, resourceId)?.dataset.date
+  return date ? startOfDay(parseDateTime(date)) : null
+}
+
+/* -----------------------------------------------------------------------------
+ * Announcements: screen readers hear what an edit did
+ * -----------------------------------------------------------------------------*/
+
+function announce(params: Params<SchedulerSchema>, getMessage: (t: Required<SchedulerTranslations>) => string) {
+  const translations = mergeWithDefault(defaultTranslations, params.prop("translations"))
+  params.refs.get("liveRegion")?.announce(getMessage(translations))
+}
+
+function announceEdit(
+  params: Params<SchedulerSchema>,
+  type: "eventMoved" | "eventResized",
+  event: SchedulerEvent,
+  range: Pick<LiveEdit, "start" | "end" | "allDay" | "resourceId">,
+) {
+  const { prop, computed } = params
+  const timeZone = prop("timeZone")
+  const { longDate, time } = computed("formatters")
+  const day = (date: CalendarDateTime) => longDate.format(date.toDate(timeZone))
+  const at = (date: CalendarDateTime) => time.format(date.toDate(timeZone))
+
+  const when = range.allDay
+    ? getDaysBetween(range.start, range.end) > 0
+      ? `${day(range.start)} – ${day(range.end)}`
+      : day(range.start)
+    : `${day(range.start)}, ${at(range.start)} – ${at(range.end)}`
+  // the resource is said only when the edit changed it
+  const resource =
+    range.resourceId !== event.resourceId
+      ? prop("resources").find((resource) => resource.id === range.resourceId)
+      : undefined
+
+  announce(params, (t) => t[type]({ event, when, resource }))
 }

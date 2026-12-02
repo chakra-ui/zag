@@ -26,6 +26,7 @@ export function connect<T extends PropTypes>(
   const disabled = computed("isDisabled")
   const readOnly = !!prop("readOnly")
   const required = !!prop("required")
+  const invalid = !!prop("invalid")
   const value = context.get("value")
   const hoveredValue = context.get("hoveredValue")
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
@@ -35,7 +36,7 @@ export function connect<T extends PropTypes>(
   // -----------------------------------------------------------------------------
 
   function getRootState(): RootState {
-    return { disabled, readOnly, required }
+    return { disabled, readOnly, required, invalid }
   }
 
   function getItemState(props: ItemProps): ItemState {
@@ -77,6 +78,7 @@ export function connect<T extends PropTypes>(
         ...parts.root.attrs(scope.id),
         dir: prop("dir"),
         "data-disabled": dataAttr(rootState.disabled),
+        "data-invalid": dataAttr(rootState.invalid),
         "data-readonly": dataAttr(rootState.readOnly),
       })
     },
@@ -103,6 +105,7 @@ export function connect<T extends PropTypes>(
         dir: prop("dir"),
         id: dom.getLabelId(scope),
         "data-disabled": dataAttr(rootState.disabled),
+        "data-invalid": dataAttr(rootState.invalid),
         "data-required": dataAttr(rootState.required),
         htmlFor: dom.getHiddenInputId(scope),
         onClick(event) {
@@ -124,8 +127,10 @@ export function connect<T extends PropTypes>(
         "aria-orientation": "horizontal",
         "aria-labelledby": dom.getLabelId(scope),
         "aria-readonly": ariaAttr(rootState.readOnly),
+        "aria-invalid": ariaAttr(rootState.invalid),
         "data-readonly": dataAttr(rootState.readOnly),
         "data-disabled": dataAttr(rootState.disabled),
+        "data-invalid": dataAttr(rootState.invalid),
         onPointerMove(event) {
           if (!interactive) return
           if (event.pointerType === "touch") return
@@ -161,6 +166,7 @@ export function connect<T extends PropTypes>(
         "aria-label": valueText,
         "aria-disabled": itemState.disabled,
         "data-disabled": dataAttr(itemState.disabled),
+        "data-invalid": dataAttr(itemState.invalid),
         "data-readonly": dataAttr(itemState.readOnly),
         "aria-setsize": prop("count"),
         "aria-checked": checked,

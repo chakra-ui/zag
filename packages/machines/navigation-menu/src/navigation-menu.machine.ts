@@ -1,5 +1,5 @@
 import { setup, type Params, type Scope } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
+import { trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { addDomEvent, AnimationFrame, contains, navigate } from "@zag-js/dom-query"
 import type { ActivationDirection, Point, Rect, Size } from "@zag-js/types"
 import { callAll } from "@zag-js/utils/functions"
@@ -282,34 +282,22 @@ export const machine = createMachine({
             context.set("layer", layer)
           },
           getRootNode: scope.getRootNode,
-          onFocusOutside(event) {
-            const target = event.detail.target as HTMLElement
-
-            if (target.matches("[data-navigation-menu-trigger]") || target.matches("[data-trigger-proxy]")) {
-              event.preventDefault()
-            }
-
-            if (!event.defaultPrevented) {
+          dismissable({ reason, target }) {
+            const el = target as HTMLElement
+            if (reason === "focus-outside") {
+              if (el.matches("[data-navigation-menu-trigger]") || el.matches("[data-trigger-proxy]")) return false
+              // the content blurs even when focus stays in the menu, which then stays open
               send({ type: "CONTENT.BLUR" })
-              // Only dismiss content when focus moves outside of the menu
-              if (contains(dom.getRootEl(scope), target)) {
-                event.preventDefault()
-              }
+              return !contains(dom.getRootEl(scope), el)
             }
-          },
-
-          onPointerDownOutside(event) {
-            const target = event.detail.target as HTMLElement
-            if (!event.defaultPrevented) {
-              const isTrigger = dom.getTriggerEls(scope).some((node) => node.contains(target))
-              const isRootViewport = contains(dom.getViewportEl(scope), target)
-              if (isTrigger || isRootViewport) {
-                event.preventDefault()
-              }
+            if (reason === "interact-outside") {
+              const isTrigger = dom.getTriggerEls(scope).some((node) => node.contains(el))
+              return !isTrigger && !contains(dom.getViewportEl(scope), el)
             }
+            return true
           },
-          onDismiss(event) {
-            send({ type: "CLOSE", value: context.get("value"), src: getDismissReason(event) })
+          onDismiss({ reason }) {
+            send({ type: "CLOSE", value: context.get("value"), src: reason })
           },
         })
 

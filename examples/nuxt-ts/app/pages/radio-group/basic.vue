@@ -2,7 +2,7 @@
 import * as radio from "@zag-js/radio-group"
 import { radioControls, radioData } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/radio-group.css"
 
 const controls = useControls(radioControls)
@@ -23,7 +23,7 @@ const api = computed(() => radio.connect(service, normalizeProps))
     <form
       @change="
         (e) => {
-          const result = serialize(e.currentTarget as HTMLFormElement, { hash: true })
+          const result = serializeForm(e.currentTarget as HTMLFormElement)
           console.log(result)
         }
       "

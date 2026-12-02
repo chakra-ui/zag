@@ -93,6 +93,10 @@ export interface SignaturePadProps extends DirectionProperty, CommonProperties {
    */
   required?: boolean | undefined
   /**
+   * Whether the signature pad is invalid.
+   */
+  invalid?: boolean | undefined
+  /**
    * Whether the signature pad is read-only.
    */
   readOnly?: boolean | undefined
@@ -170,6 +174,10 @@ export interface RootState {
    * Whether the signature pad is required
    */
   required: boolean
+  /**
+   * Whether the signature pad is invalid
+   */
+  invalid: boolean
   /**
    * Whether the user is currently drawing
    */

@@ -22,8 +22,8 @@ const service = useMachine(
     onOpenChange(details) {
       open.value = details.open
     },
-    closeOnInteractOutside: false,
-    restoreFocus: false,
+    dismissable: popover.isDismissedFromInside,
+    finalFocusEl: false,
   })),
 )
 

@@ -1,4 +1,4 @@
-import { isFocusRestoredByWindow, trackFocusVisible } from "@zag-js/focus-visible"
+import { isFocusRestoredByWindow, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { createSignal, For, onSettled, Show } from "solid-js"
 import "@styles/focus-visible.css"
 

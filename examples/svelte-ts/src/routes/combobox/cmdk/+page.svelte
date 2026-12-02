@@ -31,12 +31,12 @@
   const id = $props.id()
   const service = useMachine(dialog.machine, {
     id,
-    onEscapeKeyDown(event) {
+    dismissable({ reason }) {
       // Escape goes back a page before it closes the dialog
-      if (!pages.canGoBack) return
-      event.preventDefault()
+      if (reason !== "escape-key" || !pages.canGoBack) return true
       const next = pages.back(query)
       navigate(next, next.restore.query)
+      return false
     },
     onOpenChange({ open }) {
       if (!open) navigate(pages.reset(), "")

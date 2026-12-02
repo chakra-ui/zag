@@ -13,7 +13,7 @@ export default function Page() {
     id: useId(),
     snapPoints: ["20rem", "30rem", 1],
     defaultSnapPoint: "20rem",
-    closeOnInteractOutside: false,
+    dismissable: drawer.isDismissedFromInside,
     onSnapPointChange(details) {
       setLog((prev) => [...prev, details.snapPoint])
     },

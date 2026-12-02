@@ -1,5 +1,6 @@
 import { createMachine } from "@zag-js/core"
-import { setElementValue, Timeout } from "@zag-js/dom-query"
+import { Timeout } from "@zag-js/dom-query"
+import { setElementValue } from "@zag-js/dom-query/form"
 import * as dom from "./clipboard.dom"
 import type { ClipboardSchema } from "./clipboard.types"
 

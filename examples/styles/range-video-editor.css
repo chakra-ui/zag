@@ -1,0 +1,164 @@
+.range-video-editor {
+  .range-video-editor-root {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: min(960px, 100%);
+  }
+
+  .range-video-editor-timecode {
+    font-family: var(--z-font-mono);
+    font-size: var(--z-text-md);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .range-video-editor-timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--z-border);
+    border-radius: var(--z-radius-lg);
+    background: var(--z-bg-subtle);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .range-video-editor-row {
+    display: flex;
+    border-top: 1px solid var(--z-border-subtle);
+
+    &:first-child {
+      border-top: none;
+    }
+
+    & > :first-child {
+      flex-shrink: 0;
+      width: 48px;
+    }
+  }
+
+  .range-video-editor-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-inline-end: 1px solid var(--z-border-subtle);
+    color: var(--z-fg-muted);
+    font-family: var(--z-font-mono);
+    font-size: var(--z-text-xs);
+  }
+
+  .range-video-editor-ruler,
+  .range-video-editor-track {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  .range-video-editor-ruler {
+    height: 28px;
+    background: var(--z-bg);
+    cursor: ew-resize;
+
+    & > span {
+      position: absolute;
+      top: 50%;
+      translate: 4px -50%;
+      color: var(--z-fg-muted);
+      font-family: var(--z-font-mono);
+      font-size: var(--z-text-xs);
+      pointer-events: none;
+    }
+  }
+
+  .range-video-editor-track {
+    height: 48px;
+  }
+
+  .range-video-editor-clip {
+    position: absolute;
+    inset-block: 5px;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding-inline: 10px;
+    overflow: hidden;
+    border-radius: var(--z-radius-sm);
+    background: var(--z-blue-500);
+    color: white;
+    font-size: var(--z-text-xs);
+    font-weight: 500;
+    cursor: grab;
+    touch-action: none;
+
+    &[data-kind="audio"] {
+      background: var(--z-green-600);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--z-focus-ring);
+      outline-offset: 2px;
+    }
+
+    &[data-dragging] {
+      z-index: 1;
+      cursor: grabbing;
+      box-shadow: var(--z-shadow-md);
+    }
+  }
+
+  .range-video-editor-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .range-video-editor-handle {
+    position: absolute;
+    inset-block: 0;
+    width: 6px;
+    background: rgb(255 255 255 / 0.35);
+    cursor: ew-resize;
+
+    &[data-edge="start"] {
+      inset-inline-start: 0;
+    }
+
+    &[data-edge="end"] {
+      inset-inline-end: 0;
+    }
+  }
+
+  .range-video-editor-playhead {
+    position: absolute;
+    inset-block: 0;
+    /* past the track labels */
+    inset-inline-start: calc(48px + (100% - 48px) * var(--playhead));
+    width: 2px;
+    margin-inline-start: -1px;
+    background: var(--z-danger);
+    pointer-events: none;
+  }
+
+  .range-video-editor-guide {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(48px + (100% - 48px) * var(--guide));
+    width: 1px;
+    background: var(--z-accent);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--z-accent) 30%, transparent);
+    pointer-events: none;
+  }
+
+  .range-video-editor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--z-fg-muted);
+    font-family: var(--z-font-mono);
+    font-size: var(--z-text-xs);
+  }
+}

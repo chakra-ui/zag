@@ -2,7 +2,7 @@
 import * as colorPicker from "@zag-js/color-picker"
 import { colorPickerControls } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/color-picker.css"
 
 const presets = ["#38a169", "oklab(0.72 -0.05 0.12)", "oklch(0.6 0.2 30)"]
@@ -23,7 +23,7 @@ const api = computed(() => colorPicker.connect(service, normalizeProps))
 const gamutOverlay = computed(() => api.value.getGamutOverlay())
 
 const onFormChange = (e: Event) => {
-  console.log("change:", serialize(e.currentTarget as HTMLFormElement, { hash: true }))
+  console.log("change:", serializeForm(e.currentTarget as HTMLFormElement))
 }
 </script>
 

@@ -3,16 +3,12 @@ import { createSplitProps } from "@zag-js/utils/object"
 import type { TourProps } from "./tour.types"
 
 export const props = createProps<TourProps>()([
-  "closeOnEscape",
-  "closeOnInteractOutside",
   "dir",
+  "dismissable",
   "getRootNode",
   "id",
   "ids",
   "keyboardNavigation",
-  "onFocusOutside",
-  "onInteractOutside",
-  "onPointerDownOutside",
   "onStatusChange",
   "onStepChange",
   "onStepsChange",

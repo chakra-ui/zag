@@ -1,5 +1,5 @@
 import type { Params, Scope } from "@zag-js/core"
-import { dispatchInputValueEvent } from "@zag-js/dom-query"
+import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import type { Point } from "@zag-js/types"
 import { clampPercent, getPercentValue } from "@zag-js/utils/number"
 import { parts } from "./slider.anatomy"

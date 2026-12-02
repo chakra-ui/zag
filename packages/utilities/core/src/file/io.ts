@@ -141,15 +141,27 @@ const addRelativePath = (file: File, path: string) => {
 const readFileEntry = (entry: FileSystemFileEntry, path: string) =>
   new Promise<File | null>((resolve) => entry.file((file) => resolve(addRelativePath(file, path))))
 
-export const getFileEntries = (items: DataTransferItemList, traverseDirectories: boolean | undefined) =>
-  Promise.all(
+// a dropped folder can hold far more than anyone means to upload
+const MAX_FOLDER_FILES = 1000
+
+interface Budget {
+  remaining: number
+}
+
+export const getFileEntries = (items: DataTransferItemList, traverseDirectories: boolean | undefined) => {
+  const budget: Budget = { remaining: MAX_FOLDER_FILES }
+  return Promise.all(
     Array.from(items)
       .filter((item) => item.kind === "file")
       .map((item) => {
         const entry = getItemEntry(item)
-        if (!entry) return null
+        // no entry in some webviews
+        if (!entry) {
+          const file = item.getAsFile()
+          return file ? Promise.resolve(addRelativePath(file, "")) : null
+        }
         if (entry.isDirectory && traverseDirectories) {
-          return getDirectoryFiles((entry as FileSystemDirectoryEntry).createReader(), entry.name)
+          return getDirectoryFiles((entry as FileSystemDirectoryEntry).createReader(), entry.name, budget)
         }
         if (!entry.isFile) return undefined
         if (typeof item.getAsFile === "function") {
@@ -160,13 +172,20 @@ export const getFileEntries = (items: DataTransferItemList, traverseDirectories:
       })
       .filter((b) => b),
   )
+}
 
-const getDirectoryFiles = (reader: FileSystemDirectoryReader, path = ""): Promise<Array<File | null>> =>
+const SYSTEM_FILES = new Set([".DS_Store", "Thumbs.db", "desktop.ini"])
+
+const getDirectoryFiles = (
+  reader: FileSystemDirectoryReader,
+  path: string,
+  budget: Budget,
+): Promise<Array<File | null>> =>
   new Promise((resolve) => {
     const entryPromises: Promise<unknown>[] = []
     const readDirectoryEntries = () => {
       reader.readEntries((entries) => {
-        if (entries.length === 0) {
+        if (entries.length === 0 || budget.remaining <= 0) {
           resolve(Promise.all(entryPromises).then((entries) => entries.flat() as Array<File | null>))
           return
         }
@@ -174,9 +193,12 @@ const getDirectoryFiles = (reader: FileSystemDirectoryReader, path = ""): Promis
           .map((entry) => {
             if (!entry) return null
             if (entry.isDirectory) {
-              return getDirectoryFiles((entry as FileSystemDirectoryEntry).createReader(), `${path}/${entry.name}`)
+              const subPath = `${path}/${entry.name}`
+              return getDirectoryFiles((entry as FileSystemDirectoryEntry).createReader(), subPath, budget)
             }
-            if (entry.isFile) return readFileEntry(entry as FileSystemFileEntry, path)
+            if (!entry.isFile || SYSTEM_FILES.has(entry.name) || budget.remaining <= 0) return null
+            budget.remaining--
+            return readFileEntry(entry as FileSystemFileEntry, path)
           })
           .filter((b) => b)
         entryPromises.push(Promise.all(promises))

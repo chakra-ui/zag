@@ -5,7 +5,7 @@ import { Presence } from "../../components/presence"
 import "@styles/dialog.css"
 
 export default function Page() {
-  const service = useMachine(dialog.machine, { id: "1", modal: false, closeOnInteractOutside: true })
+  const service = useMachine(dialog.machine, { id: "1", modal: false, dismissable: true })
   const api = dialog.connect(service, normalizeProps)
 
   return (

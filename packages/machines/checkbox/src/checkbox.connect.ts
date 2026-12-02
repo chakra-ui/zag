@@ -1,5 +1,5 @@
 import { dataAttr, getEventTarget, visuallyHiddenStyle } from "@zag-js/dom-query"
-import { isFocusVisible } from "@zag-js/focus-visible"
+import { isFocusVisible } from "@zag-js/dom-query/focus-visible"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import type { Service } from "@zag-js/core"
 import { parts } from "./checkbox.anatomy"

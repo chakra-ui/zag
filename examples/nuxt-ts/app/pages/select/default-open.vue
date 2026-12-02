@@ -2,7 +2,7 @@
 import * as select from "@zag-js/select"
 import { selectControls, selectData } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { ChevronsUpDownIcon, XIcon } from "lucide-vue-next"
 import "@styles/select.css"
 
@@ -35,7 +35,7 @@ const service = useMachine(
 const api = computed(() => select.connect(service, normalizeProps))
 
 function onFormChange(e: Event) {
-  const formData = serialize(e.currentTarget as HTMLFormElement, { hash: true })
+  const formData = serializeForm(e.currentTarget as HTMLFormElement)
   console.log(formData)
 }
 </script>

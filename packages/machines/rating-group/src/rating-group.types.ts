@@ -74,6 +74,10 @@ export interface RatingGroupProps extends DirectionProperty, CommonProperties {
    */
   required?: boolean | undefined
   /**
+   * Whether the rating is invalid.
+   */
+  invalid?: boolean | undefined
+  /**
    * Whether to allow half stars.
    */
   allowHalf?: boolean | undefined
@@ -164,6 +168,10 @@ export interface RootState {
    * Whether the rating group is required
    */
   required: boolean
+  /**
+   * Whether the rating group is invalid
+   */
+  invalid: boolean
 }
 
 export interface ItemState extends RootState {

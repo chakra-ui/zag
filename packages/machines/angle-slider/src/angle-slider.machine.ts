@@ -1,4 +1,5 @@
-import { AnimationFrame, setElementValue } from "@zag-js/dom-query"
+import { AnimationFrame } from "@zag-js/dom-query"
+import { setElementValue } from "@zag-js/dom-query/form"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import { createMachine } from "@zag-js/core"
 import * as dom from "./angle-slider.dom"

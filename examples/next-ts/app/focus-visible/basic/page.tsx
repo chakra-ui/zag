@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { trackFocusVisible } from "@zag-js/focus-visible"
+import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 
 function useFocusVisible() {
   const [focusVisible, setFocusVisible] = useState(false)

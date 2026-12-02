@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { preventBodyScroll } from "@zag-js/remove-scroll"
+  import { lockScroll } from "@zag-js/dom-query/scroll-lock"
   import "@styles/scroll-lock.css"
 
   let sheetOpen = $state(false)
@@ -7,12 +7,12 @@
 
   $effect(() => {
     if (!sheetOpen) return
-    return preventBodyScroll()
+    return lockScroll()
   })
 
   $effect(() => {
     if (!confirmOpen) return
-    return preventBodyScroll()
+    return lockScroll()
   })
 
   const closeSheet = () => {

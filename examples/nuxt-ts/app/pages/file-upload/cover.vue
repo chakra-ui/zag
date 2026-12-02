@@ -1,34 +1,42 @@
 <script setup lang="ts">
 import * as fileUpload from "@zag-js/file-upload"
 import { normalizeProps, useMachine } from "@zag-js/vue"
-import "@styles/file-upload.css"
+import { FileIcon, UploadIcon, XIcon } from "lucide-vue-next"
+import "@styles/file-upload-cover.css"
 
-const service = useMachine(fileUpload.machine, { id: useId() })
+const service = useMachine(fileUpload.machine, { id: useId(), multiple: true, documentDropBehavior: "accept" })
 const api = computed(() => fileUpload.connect(service, normalizeProps))
 </script>
 
 <template>
-  <main class="file-upload">
+  <main class="file-upload-cover">
     <div v-bind="api.getRootProps()">
-      <div v-bind="api.getDropzoneProps({ disableClick: true })" data-cover="">
-        <p v-if="api.dragging">Drop any files here to upload</p>
+      <input data-testid="input" v-bind="api.getHiddenInputProps()" />
+
+      <div class="hstack justify-between">
+        <span class="text-sm text-muted">Drop files anywhere on this page.</span>
+        <button v-bind="api.getTriggerProps()">
+          <UploadIcon />
+          Upload files
+        </button>
       </div>
-      <div style="position: relative">
-        <input v-bind="api.getHiddenInputProps()" />
-        <button v-bind="api.getTriggerProps()">Choose Files...</button>
 
-        <button>Normal Button</button>
+      <ul v-bind="api.getItemGroupProps()">
+        <li v-for="file in api.acceptedFiles" :key="file.name" v-bind="api.getItemProps({ file })">
+          <FileIcon class="size-4 text-muted" />
+          <span v-bind="api.getItemNameProps({ file })">{{ file.name }}</span>
+          <span v-bind="api.getItemSizeTextProps({ file })">{{ api.getFileSize(file) }}</span>
+          <button v-bind="api.getItemRemoveTriggerProps({ file })" data-variant="ghost" data-size="sm">
+            <XIcon class="size-4" />
+          </button>
+        </li>
+      </ul>
 
-        <ul v-bind="api.getItemGroupProps()">
-          <li v-for="file in api.acceptedFiles" :key="file.name" class="file" v-bind="api.getItemProps({ file })">
-            <div>
-              <b>{{ file.name }}</b>
-            </div>
-            <div v-bind="api.getItemSizeTextProps({ file })">{{ api.getFileSize(file) }}</div>
-            <div>{{ file.type }}</div>
-            <button v-bind="api.getItemRemoveTriggerProps({ file })">X</button>
-          </li>
-        </ul>
+      <div v-bind="api.getDropzoneProps()">
+        <div class="file-upload-cover-message">
+          <UploadIcon class="size-4" />
+          Drop to upload
+        </div>
       </div>
     </div>
   </main>

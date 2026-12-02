@@ -10,7 +10,7 @@ const service = useMachine(drawer.machine, {
   id: useId(),
   snapPoints: ["20rem", "30rem", 1],
   defaultSnapPoint: "20rem",
-  closeOnInteractOutside: false,
+  dismissable: drawer.isDismissedFromInside,
   onSnapPointChange(details) {
     log.value = [...log.value, details.snapPoint]
   },

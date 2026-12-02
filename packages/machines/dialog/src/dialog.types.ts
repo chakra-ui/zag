@@ -1,6 +1,11 @@
 import type { Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { DismissableElementHandlers, LayerSnapshot, PersistentElementOptions } from "@zag-js/dismissable"
+import type {
+  Dismissable,
+  DismissableOptions,
+  LayerSnapshot,
+  PersistentElementOptions,
+} from "@zag-js/dom-query/dismissable"
 import type { CommonProperties, DirectionProperty, MaybeElement, ModalMode, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
@@ -22,6 +27,7 @@ export type OpenChangeReason =
   | "escape-key"
   | "interact-outside"
   | "focus-outside"
+  | "parent-close"
   | "script"
 
 export interface OpenChangeDetails {
@@ -52,13 +58,11 @@ export interface ElementIds {
   positioner?: string | undefined
   backdrop?: string | undefined
   content?: string | undefined
-  closeTrigger?: string | undefined
   title?: string | undefined
   description?: string | undefined
 }
 
-export interface DialogProps
-  extends DirectionProperty, CommonProperties, DismissableElementHandlers, PersistentElementOptions {
+export interface DialogProps extends DirectionProperty, CommonProperties, DismissableOptions, PersistentElementOptions {
   /**
    * The ids of the elements in the dialog. Useful for composition.
    */
@@ -72,8 +76,13 @@ export interface DialogProps
    */
   modal?: ModalMode | undefined
   /**
+   * The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger
+   * that opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id.
+   */
+  parentId?: string | null | undefined
+  /**
    * Element to receive focus when the dialog is opened.
-   * Return `false` to skip moving focus, or `null` to use the default.
+   * Return `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default.
    */
   initialFocusEl?: (() => MaybeElement | false) | null | undefined
   /**
@@ -85,15 +94,11 @@ export interface DialogProps
    */
   restoreFocus?: boolean | undefined
   /**
-   * Whether to close the dialog when the outside is clicked
-   * @default `true`, or `false` when `modal` is `false` or the role is `alertdialog`
+   * Whether the user can dismiss the dialog with Escape or an outside press. A function is asked on each attempt with
+   * its `reason`; return `false` to keep it open.
+   * @default `true`, or Escape only when `modal` is `false` or the role is `alertdialog`
    */
-  closeOnInteractOutside?: boolean | undefined
-  /**
-   * Whether to close the dialog when the escape key is pressed
-   * @default true
-   */
-  closeOnEscape?: boolean | undefined
+  dismissable?: Dismissable | undefined
   /**
    * Human readable label for the dialog, in event the dialog title is not rendered
    */
@@ -132,7 +137,7 @@ export interface DialogProps
   onTriggerValueChange?: ((details: TriggerValueChangeDetails) => void) | undefined
 }
 
-type PropsWithDefault = "closeOnInteractOutside" | "closeOnEscape" | "role" | "modal" | "restoreFocus"
+type PropsWithDefault = "dismissable" | "role" | "modal" | "restoreFocus"
 
 export interface DialogSchema {
   props: DialogProps
@@ -147,28 +152,20 @@ export interface DialogSchema {
     triggerValue: string | null
   }
   refs: {
-    returnFocusEl: HTMLElement | null
-    returnFocusFrame: AnimationFrame
-    initialFocusFrame: AnimationFrame
     renderedFrame: AnimationFrame
   }
   guard: "isOpenControlled"
-  effect: "trackDismissableElement" | "preventScroll" | "trapFocus" | "hideContentBelow"
+  effect: "trackPopup"
   action:
     | "checkRenderedElements"
-    | "setInitialFocus"
     | "invokeOnClose"
     | "invokeOnOpen"
     | "toggleVisibility"
     | "setTriggerValue"
-    | "setReturnFocusEl"
-    | "setFinalFocus"
-    | "cancelInitialFocus"
     | "cancelFrames"
   event: {
     type: "CONTROLLED.OPEN" | "CONTROLLED.CLOSE" | "OPEN" | "CLOSE" | "TOGGLE" | "TRIGGER_VALUE.SET"
     value?: string | null | undefined
-    restoreFocus?: boolean | undefined
     src?: OpenChangeReason | undefined
     previousEvent?: any
   }

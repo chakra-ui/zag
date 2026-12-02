@@ -1,4 +1,4 @@
-import { getInteractionModality, trackFocusVisible, type Modality } from "@zag-js/focus-visible"
+import { getInteractionModality, trackFocusVisible, type Modality } from "@zag-js/dom-query/focus-visible"
 import { createSignal, onSettled } from "solid-js"
 
 export default function Page() {

@@ -10,17 +10,42 @@
 + import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 + import { svgToDataUrl } from "@zag-js/dom-query/image"
 + import { createLiveRegion } from "@zag-js/dom-query/live-region"
++ import { trackFormControl } from "@zag-js/dom-query/form"
++ import { inertOutside } from "@zag-js/dom-query/inert"
++ import { lockScroll } from "@zag-js/dom-query/scroll-lock"
++ import { trapFocus } from "@zag-js/dom-query/focus-trap"
++ import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
 ```
 
-| Entrypoint    | What's in it                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------ |
-| `drag`        | `trackDrag`, `isDragStart`, `suppressNextClick`, `DRAG_DISTANCE`                                 |
-| `press`       | `trackPress`, `trackLongPress`, `LONG_PRESS_STYLE`                                               |
-| `swipe`       | `trackSwipe`, `isDismissSwipe`, `settleSwipe`, `resistPast`, `releaseStrength`, `isSwipeIgnored` |
-| `scroll`      | the scroll and overflow helpers, `trackScrollEnd`, `trackStickToBottom`, `createAutoScroll`      |
-| `observe`     | the shared resize and mutation observers, and `createSharedIntersectionObserver`                 |
-| `image`       | `loadImage`, `createCanvas`, `canvasToBlob`, `cropImage`, `cropImageToCanvas`, `svgToDataUrl`    |
-| `live-region` | `createLiveRegion`, from the removed `@zag-js/live-region`                                       |
+**Breaking:** Move the DOM utility packages into dom-query entrypoints, and remove the packages.
+
+| Entrypoint         | What's in it                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `drag`             | `trackDrag`, `isDragStart`, `suppressNextClick`, `DRAG_DISTANCE`                                                  |
+| `press`            | `trackPress`, `trackLongPress`, `LONG_PRESS_STYLE`                                                                |
+| `swipe`            | `trackSwipe`, `isDismissSwipe`, `settleSwipe`, `resistPast`, `releaseStrength`, `isSwipeIgnored`                  |
+| `scroll`           | the scroll and overflow helpers, `trackScrollEnd`, `trackStickToBottom`, `createAutoScroll`                       |
+| `observe`          | the shared resize and mutation observers, and `createSharedIntersectionObserver`                                  |
+| `image`            | `loadImage`, `createCanvas`, `canvasToBlob`, `cropImage`, `cropImageToCanvas`, `svgToDataUrl`                     |
+| `live-region`      | `createLiveRegion`, from the removed `@zag-js/live-region`                                                        |
+| `form`             | `trackFormControl`, `trackFieldsetDisabled`, the value setters and input events, `serializeForm`                  |
+| `inert`            | `inertOutside`, replacing the removed `@zag-js/aria-hidden`                                                       |
+| `scroll-lock`      | `lockScroll`, from the removed `@zag-js/remove-scroll`'s `preventBodyScroll`                                      |
+| `focus-trap`       | `trapFocus`, `FocusTrap`, from the removed `@zag-js/focus-trap`                                                   |
+| `focus-visible`    | `trackFocusVisible`, `isFocusVisible`, the interaction modality helpers, from the removed `@zag-js/focus-visible` |
+| `dismissable`      | `trackDismissableElement`, `trackPersistentLayer`, the layer helpers, from the removed `@zag-js/dismissable`      |
+| `interact-outside` | `trackInteractOutside`, from the removed `@zag-js/interact-outside`                                               |
+| `auto-resize`      | `autoResizeInput`, `autoresizeTextarea`, from the removed `@zag-js/auto-resize`                                   |
+| `safe-area`        | `trackSafeArea` and its geometry, from the removed `@zag-js/safe-area`                                            |
+| `scroll-snap`      | the snap position helpers, from the removed `@zag-js/scroll-snap`                                                 |
+| `popup`            | `trackPopup`, which wires a popup's layer, focus, inertness and scroll lock from one `modal` option               |
+
+- **Breaking:** In `trackPopup`, replace `autoFocus: false` with `initialFocusEl: false` and `restoreFocus: false` with
+  `finalFocusEl: false`. Rename `getReturnFocusEl` to `finalFocusEl`.
+- **Breaking:** Replace `proxyTabFocus(content, { triggerElement })` with `trackPopupTabOrder(content, triggerElement)`
+  from `@zag-js/dom-query/popup`.
+
+- Add `serializeForm`, which reads a form's values by name, with an array for a repeated name.
 
 - **Breaking:** Replace `trackPointerMove` with `trackDrag`, and `getEventStepValue` with `getEventMove`.
 
@@ -60,7 +85,90 @@
 
 - Respect reduced motion in `scrollToElement`.
 
+**Scroll lock**
+
+- Keep the scrollbar's space with `scrollbar-gutter` while the page is locked, so fixed elements don't shift. Fall back
+  to padding where the browser can't, added to the page's own padding instead of replacing it.
+
+- Set `--scrollbar-width` to how far fixed elements shift: `0px` when the gutter holds.
+
+- Wait for a lock the app or another library already holds to clear, then take over, instead of restoring it after ours
+  ends.
+
+- Stop scroll chaining on iOS: a swipe at a nested scroller's edge, or its momentum, no longer drags the page. Range
+  inputs and text-selection drags still work, and a gesture keeps the axis it started on.
+
+- Put the page back on iOS when the keyboard or a focused field moved it while locked.
+
+- Stop the locked page from rubber-banding or triggering pull-to-refresh.
+
+- Fix unlocking clearing the page's own inline `overflow-x` or `overflow-y`.
+
+**Popups**
+
+- **Breaking:** Rename `trackDismissableBranch` to `trackPersistentLayer`. A registered layer now stays usable under
+  modal popups too: it keeps pointer events, isn't made inert, and the focus trap lets focus reach it, with Tab entering
+  it from its root.
+
+  ```diff
+  - trackDismissableBranch(() => toaster)
+  + trackPersistentLayer(() => toaster)
+  ```
+
+- Add `id` and `parentId` to `trackDismissableElement`. A layer belongs to the layer holding its opener, or to the one
+  `parentId` names, so dismissing a child keeps its owner open and closing an owner closes its children.
+
+- Keep a modal's owned child layers usable under `inertOutside`, and let focus move into them without the trap pulling
+  it back.
+
+- Accept a getter for the focus trap's `persistentElements`.
+
+- Fix `aria-controls` not finding an element in the controller's own shadow root, so a menu opened from inside a shadow
+  root stays usable under a modal.
+
+- **Breaking:** `trackDismissableElement` takes `dismissable`, a boolean or a function asked on each attempt, in place
+  of `onEscapeKeyDown`, `onInteractOutside`, `onPointerDownOutside`, `onFocusOutside` and `onRequestDismiss`.
+  `onDismiss` gets the details: `reason`, `event`, `target`, `focusable` and `contextmenu`. `trackPopup` takes the same
+  two options.
+
+  ```diff
+    trackDismissableElement(content, {
+  -   onEscapeKeyDown(event) { if (dirty) event.preventDefault() },
+  -   onInteractOutside(event) { if (dirty) event.preventDefault() },
+  +   dismissable: () => !dirty,
+      onDismiss: close,
+    })
+  ```
+
+- **Breaking:** `trackInteractOutside` takes one `onInteractOutside(details)`, with `type` (`"pointer"` or `"focus"`),
+  `event`, `target`, `focusable` and `contextmenu`, in place of `onPointerDownOutside` and `onFocusOutside`. Narrowing
+  on `type` gives the matching event.
+
+- Add `isDismissedFromOutside` and `isDismissedFromInside` to check a dismissal's reason.
+
 **Other**
+
+- Share state like the layer stack, focus traps, the scroll lock count and the input modality across copies of
+  dom-query, so a page that installs it twice still agrees.
+
+- Fix a dismissable layer checking the wrong element for an outside interaction inside a shadow root.
+
+- Fix a deactivated focus trap returning focus after it was activated again.
+
+- Fix `autoResizeInput` giving every ghost element the same `id` and inline styles; it now styles them from one
+  stylesheet. Fix both auto-resize helpers updating after cleanup, and `autoresizeTextarea` leaving its `value` hook in
+  place.
+
+- **Breaking:** `trackSafeArea`'s `SafeAreaState` is now `SafeAreaPhase`, with `anchored` and `settled` merged into
+  `inside`.
+
+- Add `inertOutside`, which makes everything outside its targets `inert`, with `aria-hidden` as the fallback. Live
+  regions and elements marked `data-inert-ignore` stay usable.
+
+- Fix `setStyle` dropping the element's own inline values on cleanup for camelCase properties like `paddingRight`.
+
+- Fix modal dialogs inside a shadow root leaving the content beside them exposed to screen readers, and hiding nothing
+  in a nested shadow root.
 
 - Add `addGlobalEvent` to share one native listener per target and event.
 

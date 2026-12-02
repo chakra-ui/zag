@@ -479,17 +479,10 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       },
-      "onPointerDownOutside": {
-        "type": "((event: PointerDownOutsideEvent) => void) | undefined",
-        "description": "Function called when the pointer is pressed down outside the component"
-      },
-      "onFocusOutside": {
-        "type": "((event: FocusOutsideEvent) => void) | undefined",
-        "description": "Function called when the focus is moved outside the component"
-      },
-      "onInteractOutside": {
-        "type": "((event: InteractOutsideEvent) => void) | undefined",
-        "description": "Function called when an interaction happens outside the component"
+      "dismissable": {
+        "type": "Dismissable | undefined",
+        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "defaultValue": "true"
       }
     }
   },
@@ -773,7 +766,7 @@
         "description": "Function to focus on the select input"
       },
       "reposition": {
-        "type": "(options?: any) => void",
+        "type": "(options?: Partial<PositioningOptions> | undefined) => void",
         "description": "Function to set the positioning options of the cascade-select"
       },
       "setOpen": {
@@ -931,17 +924,10 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       },
-      "onPointerDownOutside": {
-        "type": "((event: PointerDownOutsideEvent) => void) | undefined",
-        "description": "Function called when the pointer is pressed down outside the component"
-      },
-      "onFocusOutside": {
-        "type": "((event: FocusOutsideEvent) => void) | undefined",
-        "description": "Function called when the focus is moved outside the component"
-      },
-      "onInteractOutside": {
-        "type": "((event: InteractOutsideEvent) => void) | undefined",
-        "description": "Function called when an interaction happens outside the component"
+      "dismissable": {
+        "type": "Dismissable | undefined",
+        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "defaultValue": "true"
       }
     }
   },
@@ -1275,6 +1261,10 @@
       }
     },
     "context": {
+      "parentId": {
+        "type": "string | null | undefined",
+        "description": "The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger\nthat opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id."
+      },
       "ids": {
         "type": "ElementIds | undefined",
         "description": "The ids of the elements in the color picker. Useful for composition."
@@ -1390,17 +1380,14 @@
         "description": "The document's text/writing direction.",
         "defaultValue": "\"ltr\""
       },
-      "onPointerDownOutside": {
-        "type": "((event: PointerDownOutsideEvent) => void) | undefined",
-        "description": "Function called when the pointer is pressed down outside the component"
+      "dismissable": {
+        "type": "Dismissable | undefined",
+        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "defaultValue": "true"
       },
-      "onFocusOutside": {
-        "type": "((event: FocusOutsideEvent) => void) | undefined",
-        "description": "Function called when the focus is moved outside the component"
-      },
-      "onInteractOutside": {
-        "type": "((event: InteractOutsideEvent) => void) | undefined",
-        "description": "Function called when an interaction happens outside the component"
+      "persistentElements": {
+        "type": "Array<() => Element | null> | undefined",
+        "description": "Elements that keep pointer events and don't trigger a dismiss."
       }
     }
   },
@@ -1552,7 +1539,7 @@
       },
       "getChipRemoveTriggerProps": {
         "type": "(props: ChipProps) => T[\"button\"]",
-        "description": "Props for the button that deletes a chip"
+        "description": "Props for the button that removes a chip"
       }
     },
     "context": {
@@ -1744,17 +1731,10 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       },
-      "onPointerDownOutside": {
-        "type": "((event: PointerDownOutsideEvent) => void) | undefined",
-        "description": "Function called when the pointer is pressed down outside the component"
-      },
-      "onFocusOutside": {
-        "type": "((event: FocusOutsideEvent) => void) | undefined",
-        "description": "Function called when the focus is moved outside the component"
-      },
-      "onInteractOutside": {
-        "type": "((event: InteractOutsideEvent) => void) | undefined",
-        "description": "Function called when an interaction happens outside the component"
+      "dismissable": {
+        "type": "Dismissable | undefined",
+        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "defaultValue": "true"
       }
     }
   },
@@ -2176,6 +2156,10 @@
       }
     },
     "context": {
+      "parentId": {
+        "type": "string | null | undefined",
+        "description": "The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger\nthat opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id."
+      },
       "locale": {
         "type": "string | undefined",
         "description": "The locale (BCP 47 language tag) to use when formatting the date.",
@@ -2365,6 +2349,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "persistentElements": {
+        "type": "Array<() => Element | null> | undefined",
+        "description": "Elements that keep pointer events and don't trigger a dismiss."
       }
     }
   },
@@ -2375,7 +2363,7 @@
         "description": "Whether the dialog is open"
       },
       "modal": {
-        "type": "boolean",
+        "type": "ModalMode",
         "description": "Whether the dialog is modal"
       },
       "setOpen": {
@@ -2412,24 +2400,18 @@
         "type": "ElementIds | undefined",
         "description": "The ids of the elements in the dialog. Useful for composition."
       },
-      "trapFocus": {
-        "type": "boolean | undefined",
-        "description": "Whether to trap focus inside the dialog when it's opened",
-        "defaultValue": "true"
-      },
-      "preventScroll": {
-        "type": "boolean | undefined",
-        "description": "Whether to prevent scrolling behind the dialog when it's opened",
-        "defaultValue": "true"
-      },
       "modal": {
-        "type": "boolean | undefined",
-        "description": "Whether to prevent pointer interaction outside the element and hide all content below it",
+        "type": "ModalMode | undefined",
+        "description": "How the dialog blocks the rest of the page while open:\n- `true`: traps focus, locks scroll, blocks outside pointers and hides the page from screen readers\n- `\"trap-focus\"`: traps focus, but the page stays usable\n- `false`: none of these",
         "defaultValue": "true"
+      },
+      "parentId": {
+        "type": "string | null | undefined",
+        "description": "The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger\nthat opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id."
       },
       "initialFocusEl": {
         "type": "(() => MaybeElement | false) | null | undefined",
-        "description": "Element to receive focus when the dialog is opened.\nReturn `false` to skip moving focus, or `null` to use the default."
+        "description": "Element to receive focus when the dialog is opened.\nReturn `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default."
       },
       "finalFocusEl": {
         "type": "(() => MaybeElement) | undefined",
@@ -2439,15 +2421,10 @@
         "type": "boolean | undefined",
         "description": "Whether to restore focus to the element that had focus before the dialog was opened"
       },
-      "closeOnInteractOutside": {
-        "type": "boolean | undefined",
-        "description": "Whether to close the dialog when the outside is clicked",
-        "defaultValue": "`true` for modal dialogs, `false` for non-modal dialogs"
-      },
-      "closeOnEscape": {
-        "type": "boolean | undefined",
-        "description": "Whether to close the dialog when the escape key is pressed",
-        "defaultValue": "true"
+      "dismissable": {
+        "type": "Dismissable | undefined",
+        "description": "Whether the user can dismiss the dialog with Escape or an outside press. A function is asked on each attempt with\nits `reason`; return `false` to keep it open.",
+        "defaultValue": "`true`, or Escape only when `modal` is `false` or the role is `alertdialog`"
       },
       "aria-label": {
         "type": "string | undefined",
@@ -2495,6 +2472,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "persistentElements": {
+        "type": "Array<() => Element | null> | undefined",
+        "description": "Elements that keep pointer events and don't trigger a dismiss."
       }
     }
   },
@@ -2677,7 +2658,7 @@
         "description": "Whether the drawer is open."
       },
       "modal": {
-        "type": "boolean",
+        "type": "ModalMode",
         "description": "Whether the drawer is modal."
       },
       "dragging": {
@@ -2746,28 +2727,26 @@
       }
     },
     "context": {
+      "translations": {
+        "type": "IntlTranslations | undefined",
+        "description": "Localized text"
+      },
       "ids": {
         "type": "ElementIds | undefined",
         "description": "The ids of the elements in the drawer. Useful for composition."
       },
-      "trapFocus": {
-        "type": "boolean | undefined",
-        "description": "Whether to trap focus inside the sheet when it's opened.",
-        "defaultValue": "true"
-      },
-      "preventScroll": {
-        "type": "boolean | undefined",
-        "description": "Whether to prevent scrolling behind the sheet when it's opened",
-        "defaultValue": "true"
-      },
       "modal": {
-        "type": "boolean | undefined",
-        "description": "Whether to prevent pointer interaction outside the element and hide all content below it.",
+        "type": "ModalMode | undefined",
+        "description": "How the drawer blocks the rest of the page while open:\n- `true`: traps focus, locks scroll, blocks outside pointers and hides the page from screen readers\n- `\"trap-focus\"`: traps focus, but the page stays usable\n- `false`: none of these",
         "defaultValue": "true"
+      },
+      "parentId": {
+        "type": "string | null | undefined",
+        "description": "The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger\nthat opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id."
       },
       "initialFocusEl": {
         "type": "(() => MaybeElement | false) | null | undefined",
-        "description": "Element to receive focus when the sheet is opened.\nReturn `false` to skip moving focus, or `null` to use the default."
+        "description": "Element to receive focus when the sheet is opened.\nReturn `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default."
       },
       "finalFocusEl": {
         "type": "(() => MaybeElement) | undefined",
@@ -2807,19 +2786,14 @@
         "type": "((details: OpenChangeDetails) => void) | undefined",
         "description": "Function called when the open state changes."
       },
-      "closeOnInteractOutside": {
-        "type": "boolean | undefined",
-        "description": "Whether to close the drawer when the outside is clicked.",
-        "defaultValue": "true"
-      },
-      "closeOnEscape": {
-        "type": "boolean | undefined",
-        "description": "Whether to close the drawer when the escape key is pressed.",
-        "defaultValue": "true"
+      "dismissable": {
+        "type": "Dismissable | undefined",
+        "description": "Whether the user can dismiss the drawer with Escape, an outside press or a swipe. A function is asked on each\nattempt with its `reason`; return `false` to keep it open.",
+        "defaultValue": "`true`, or Escape and swipe only when `modal` is `false` or the role is `alertdialog`"
       },
       "snapPoints": {
         "type": "SnapPoint[] | undefined",
-        "description": "The snap points of the drawer.\nArray of numbers or strings representing the snap points.",
+        "description": "Where the drawer can rest: a viewport fraction up to 1, pixels above, or a `px`/`rem` string.\nCapped at the content's size.",
         "defaultValue": "[1]"
       },
       "swipeDirection": {
@@ -2835,12 +2809,12 @@
       "swipeVelocityThreshold": {
         "type": "number | undefined",
         "description": "The threshold velocity (in pixels/s) for closing the drawer.",
-        "defaultValue": "700"
+        "defaultValue": "500"
       },
       "closeThreshold": {
         "type": "number | undefined",
         "description": "The threshold distance for dismissing the drawer.",
-        "defaultValue": "0.25"
+        "defaultValue": "0.5"
       },
       "preventDragOnScroll": {
         "type": "boolean | undefined",
@@ -2876,6 +2850,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "persistentElements": {
+        "type": "Array<() => Element | null> | undefined",
+        "description": "Elements that keep pointer events and don't trigger a dismiss."
       }
     }
   },
@@ -2923,6 +2901,10 @@
       }
     },
     "context": {
+      "onInteractOutside": {
+        "type": "((details: InteractOutsideDetails) => void) | undefined",
+        "description": "Called when a press or focus happens outside, before it ends editing. Call `preventDefault()` to keep editing."
+      },
       "ids": {
         "type": "ElementIds | undefined",
         "description": "The ids of the elements in the editable. Useful for composition."
@@ -3030,18 +3012,6 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
-      },
-      "onPointerDownOutside": {
-        "type": "((event: PointerDownOutsideEvent) => void) | undefined",
-        "description": "Function called when the pointer is pressed down outside the component"
-      },
-      "onFocusOutside": {
-        "type": "((event: FocusOutsideEvent) => void) | undefined",
-        "description": "Function called when the focus is moved outside the component"
-      },
-      "onInteractOutside": {
-        "type": "((event: InteractOutsideEvent) => void) | undefined",
-        "description": "Function called when an interaction happens outside the component"
       }
     }
   },
@@ -3271,6 +3241,10 @@
         "type": "boolean",
         "description": "Whether files are currently being transformed via `transformFiles`"
       },
+      "transformError": {
+        "type": "unknown",
+        "description": "The error from the last `transformFiles` call, until the next one starts"
+      },
       "maxFilesReached": {
         "type": "boolean",
         "description": "Whether the maximum number of files has been reached"
@@ -3283,9 +3257,13 @@
         "type": "VoidFunction",
         "description": "Function to open the file dialog"
       },
+      "focus": {
+        "type": "VoidFunction",
+        "description": "Function to focus the trigger, or the dropzone when there's no trigger"
+      },
       "removeFile": {
         "type": "(file: File, type?: ItemType | undefined) => void",
-        "description": "Function to delete the file from the list"
+        "description": "Removes the file from the list. The file itself is untouched."
       },
       "acceptedFiles": {
         "type": "File[]",
@@ -3297,7 +3275,11 @@
       },
       "setFiles": {
         "type": "(files: File[]) => void",
-        "description": "Sets the accepted files"
+        "description": "Checks the files, then replaces the list with them"
+      },
+      "addFiles": {
+        "type": "(files: File[] | FileList) => void",
+        "description": "Checks the files, then adds them to the list"
       },
       "clearFiles": {
         "type": "VoidFunction",
@@ -3345,6 +3327,10 @@
         "type": "string | undefined",
         "description": "The name of the underlying file input"
       },
+      "form": {
+        "type": "string | undefined",
+        "description": "The id of the form the file input belongs to, when it isn't inside it"
+      },
       "ids": {
         "type": "ElementIds | undefined",
         "description": "The ids of the elements. Useful for composition."
@@ -3380,15 +3366,15 @@
         "description": "The minimum file size in bytes",
         "defaultValue": "0"
       },
+      "multiple": {
+        "type": "boolean | undefined",
+        "description": "Whether more than one file can be chosen",
+        "defaultValue": "false"
+      },
       "maxFiles": {
         "type": "number | undefined",
-        "description": "The maximum number of files",
-        "defaultValue": "1"
-      },
-      "preventDocumentDrop": {
-        "type": "boolean | undefined",
-        "description": "Whether to prevent the drop event on the document",
-        "defaultValue": "true"
+        "description": "The most files the list can hold, when `multiple` is set",
+        "defaultValue": "Infinity"
       },
       "validate": {
         "type": "((file: File, details: FileValidateDetails) => FileError[] | null) | undefined",
@@ -3404,15 +3390,19 @@
       },
       "onFileChange": {
         "type": "((details: FileChangeDetails) => void) | undefined",
-        "description": "Function called when the value changes, whether accepted or rejected"
+        "description": "Function called with the new accepted and rejected files when either changes"
       },
       "onFileAccept": {
         "type": "((details: FileAcceptDetails) => void) | undefined",
-        "description": "Function called when the file is accepted"
+        "description": "Function called with the files just accepted"
       },
       "onFileReject": {
         "type": "((details: FileRejectDetails) => void) | undefined",
-        "description": "Function called when the file is rejected"
+        "description": "Function called with the files just rejected"
+      },
+      "onFileRemove": {
+        "type": "((details: FileRemoveDetails) => void) | undefined",
+        "description": "Function called with the files just removed from the accepted files"
       },
       "capture": {
         "type": "\"user\" | \"environment\" | undefined",
@@ -3421,6 +3411,11 @@
       "directory": {
         "type": "boolean | undefined",
         "description": "Whether to accept directories, only works in webkit browsers"
+      },
+      "documentDropBehavior": {
+        "type": "DocumentDropBehavior | undefined",
+        "description": "What happens to files dropped on the page outside the dropzone:\n- `prevent`: they're ignored, so the browser doesn't open them\n- `accept`: they're added, so the whole page works as a dropzone; the dropzone only shows the drag\n- `allow`: they're left to the browser\n\nDrops on file inputs, editable fields, other dropzones, or ones another handler took are left alone.",
+        "defaultValue": "\"prevent\""
       },
       "invalid": {
         "type": "boolean | undefined",
@@ -3431,8 +3426,8 @@
         "description": "Whether the file input is read-only"
       },
       "transformFiles": {
-        "type": "((files: File[]) => Promise<File[]>) | undefined",
-        "description": "Function to transform the accepted files to apply transformations"
+        "type": "((files: File[], details: TransformFilesDetails) => Promise<File[]>) | undefined",
+        "description": "Function to transform the accepted files before they're added.\n`signal` aborts when the transform is superseded, cleared or unmounted."
       },
       "locale": {
         "type": "string | undefined",
@@ -3783,17 +3778,10 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       },
-      "onPointerDownOutside": {
-        "type": "((event: PointerDownOutsideEvent) => void) | undefined",
-        "description": "Function called when the pointer is pressed down outside the component"
-      },
-      "onFocusOutside": {
-        "type": "((event: FocusOutsideEvent) => void) | undefined",
-        "description": "Function called when the focus is moved outside the component"
-      },
-      "onInteractOutside": {
-        "type": "((event: InteractOutsideEvent) => void) | undefined",
-        "description": "Function called when an interaction happens outside the component"
+      "dismissable": {
+        "type": "Dismissable | undefined",
+        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "defaultValue": "true"
       }
     }
   },
@@ -3864,7 +3852,7 @@
         "description": "Function to flip the image vertically. Pass a boolean to set explicitly or omit to toggle."
       },
       "resize": {
-        "type": "(handlePosition: HandlePosition, delta: number) => void",
+        "type": "(handlePlacement: HandlePlacement, delta: number) => void",
         "description": "Function to resize the crop area from a handle programmatically."
       },
       "setCrop": {
@@ -4532,6 +4520,10 @@
         "type": "ElementIds | undefined",
         "description": "The ids of the elements in the menu. Useful for composition."
       },
+      "parentId": {
+        "type": "string | null | undefined",
+        "description": "The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger\nthat opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id."
+      },
       "defaultHighlightedValue": {
         "type": "string | null | undefined",
         "description": "The initial highlighted value of the menu item when rendered.\nUse when you don't need to control the highlighted value of the menu item."
@@ -4559,6 +4551,11 @@
       "anchorPoint": {
         "type": "Point | null | undefined",
         "description": "The positioning point for the menu. Can be set by the context menu trigger or the button trigger."
+      },
+      "modal": {
+        "type": "boolean | undefined",
+        "description": "Whether the menu blocks outside pointers and locks scroll while open. Applies to a root menu outside a menubar.",
+        "defaultValue": "false"
       },
       "loopFocus": {
         "type": "boolean | undefined",
@@ -4650,6 +4647,15 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "dismissable": {
+        "type": "Dismissable | undefined",
+        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "defaultValue": "true"
+      },
+      "persistentElements": {
+        "type": "Array<() => Element | null> | undefined",
+        "description": "Elements that keep pointer events and don't trigger a dismiss."
       }
     }
   },
@@ -5777,37 +5783,21 @@
         "description": "The ids of the elements in the popover. Useful for composition."
       },
       "modal": {
-        "type": "boolean | undefined",
-        "description": "Whether the popover should be modal. When set to `true`:\n- interaction with outside elements will be disabled\n- only popover content will be visible to screen readers\n- scrolling is blocked\n- focus is trapped within the popover",
+        "type": "ModalMode | undefined",
+        "description": "How the popover blocks the rest of the page while open:\n- `true`: traps focus, locks scroll, blocks outside pointers and hides the page from screen readers\n- `\"trap-focus\"`: traps focus, but the page stays usable\n- `false`: none of these",
         "defaultValue": "false"
       },
-      "autoFocus": {
-        "type": "boolean | undefined",
-        "description": "Whether to automatically set focus on the first focusable\ncontent within the popover when opened.",
-        "defaultValue": "true"
+      "parentId": {
+        "type": "string | null | undefined",
+        "description": "The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger\nthat opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id."
       },
       "initialFocusEl": {
-        "type": "(() => HTMLElement | null | false) | null | undefined",
-        "description": "The element to focus on when the popover is opened.\nReturn `false` to skip moving focus, or `null` to use the default."
+        "type": "false | (() => HTMLElement | null | false) | null | undefined",
+        "description": "The element to focus on when the popover is opened.\nSet or return `false` to leave focus where it is. A fully modal popover focuses its content instead.\nA getter returning `null` uses the default target."
       },
       "finalFocusEl": {
-        "type": "(() => MaybeElement) | undefined",
-        "description": "Element to receive focus when the popover is closed."
-      },
-      "restoreFocus": {
-        "type": "boolean | undefined",
-        "description": "Whether to restore focus to the element that had focus before the popover was opened.",
-        "defaultValue": "true"
-      },
-      "closeOnInteractOutside": {
-        "type": "boolean | undefined",
-        "description": "Whether to close the popover when the user clicks outside of the popover.",
-        "defaultValue": "true"
-      },
-      "closeOnEscape": {
-        "type": "boolean | undefined",
-        "description": "Whether to close the popover when the escape key is pressed.",
-        "defaultValue": "true"
+        "type": "false | (() => MaybeElement) | undefined",
+        "description": "Element to receive focus when the popover is closed.\nSet to `false` to skip focus restoration. A getter returning `null` uses the default target."
       },
       "onOpenChange": {
         "type": "((details: OpenChangeDetails) => void) | undefined",
@@ -5849,6 +5839,15 @@
         "type": "\"ltr\" | \"rtl\" | undefined",
         "description": "The document's text/writing direction.",
         "defaultValue": "\"ltr\""
+      },
+      "dismissable": {
+        "type": "Dismissable | undefined",
+        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "defaultValue": "true"
+      },
+      "persistentElements": {
+        "type": "Array<() => Element | null> | undefined",
+        "description": "Elements that keep pointer events and don't trigger a dismiss."
       }
     }
   },
@@ -6966,17 +6965,10 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       },
-      "onPointerDownOutside": {
-        "type": "((event: PointerDownOutsideEvent) => void) | undefined",
-        "description": "Function called when the pointer is pressed down outside the component"
-      },
-      "onFocusOutside": {
-        "type": "((event: FocusOutsideEvent) => void) | undefined",
-        "description": "Function called when the focus is moved outside the component"
-      },
-      "onInteractOutside": {
-        "type": "((event: InteractOutsideEvent) => void) | undefined",
-        "description": "Function called when an interaction happens outside the component"
+      "dismissable": {
+        "type": "Dismissable | undefined",
+        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "defaultValue": "true"
       }
     }
   },
@@ -7861,6 +7853,10 @@
       }
     },
     "context": {
+      "onInteractOutside": {
+        "type": "((details: InteractOutsideDetails) => void) | undefined",
+        "description": "Called when a press or focus happens outside, before the input blurs. Call `preventDefault()` to keep it focused."
+      },
       "ids": {
         "type": "ElementIds | undefined",
         "description": "The ids of the elements in the tags input. Useful for composition."
@@ -7991,18 +7987,6 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
-      },
-      "onPointerDownOutside": {
-        "type": "((event: PointerDownOutsideEvent) => void) | undefined",
-        "description": "Function called when the pointer is pressed down outside the component"
-      },
-      "onFocusOutside": {
-        "type": "((event: FocusOutsideEvent) => void) | undefined",
-        "description": "Function called when the focus is moved outside the component"
-      },
-      "onInteractOutside": {
-        "type": "((event: InteractOutsideEvent) => void) | undefined",
-        "description": "Function called when an interaction happens outside the component"
       }
     }
   },
@@ -8747,16 +8731,6 @@
         "type": "((details: StatusChangeDetails) => void) | undefined",
         "description": "Callback when the tour is opened or closed"
       },
-      "closeOnInteractOutside": {
-        "type": "boolean | undefined",
-        "description": "Whether to close the tour when the user clicks outside the tour",
-        "defaultValue": "true"
-      },
-      "closeOnEscape": {
-        "type": "boolean | undefined",
-        "description": "Whether to close the tour when the user presses the escape key",
-        "defaultValue": "true"
-      },
       "keyboardNavigation": {
         "type": "boolean | undefined",
         "description": "Whether to allow keyboard navigation (right/left arrow keys to navigate between steps)",
@@ -8803,17 +8777,10 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       },
-      "onPointerDownOutside": {
-        "type": "((event: PointerDownOutsideEvent) => void) | undefined",
-        "description": "Function called when the pointer is pressed down outside the component"
-      },
-      "onFocusOutside": {
-        "type": "((event: FocusOutsideEvent) => void) | undefined",
-        "description": "Function called when the focus is moved outside the component"
-      },
-      "onInteractOutside": {
-        "type": "((event: InteractOutsideEvent) => void) | undefined",
-        "description": "Function called when an interaction happens outside the component"
+      "dismissable": {
+        "type": "Dismissable | undefined",
+        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "defaultValue": "true"
       }
     }
   },

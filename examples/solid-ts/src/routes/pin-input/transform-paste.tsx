@@ -1,7 +1,7 @@
 import * as pinInput from "@zag-js/pin-input"
 import { pinInputControls } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import serialize from "form-serialize"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { createMemo, createUniqueId, For } from "solid-js"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
@@ -34,7 +34,7 @@ export default function Page() {
           class="vstack gap-4"
           onSubmit={(e) => {
             e.preventDefault()
-            const formData = serialize(e.currentTarget, { hash: true })
+            const formData = serializeForm(e.currentTarget)
             console.log(formData)
           }}
         >

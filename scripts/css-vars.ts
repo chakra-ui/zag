@@ -428,6 +428,15 @@ function formatPartName(part: string): string {
     .join("")
 }
 
+async function findComponentsImporting(specifier: string): Promise<string[]> {
+  const files = await glob("packages/machines/*/src/*.ts")
+  const components = new Set<string>()
+  for (const file of files) {
+    if (readFileSync(resolve(file), "utf-8").includes(`"${specifier}"`)) components.add(file.split("/")[2])
+  }
+  return [...components].sort()
+}
+
 async function findComponentsUsingDependency(dependencyName: string): Promise<string[]> {
   const packageFiles = (await glob("packages/machines/*/package.json")).sort()
   const components: string[] = []
@@ -488,7 +497,7 @@ async function extractAllCSSVariables(): Promise<AllCSSVars> {
 
   // Dynamically find components that use popper and dismissable utilities
   const popperComponents = await findComponentsUsingDependency("@zag-js/popper")
-  const dismissableComponents = await findComponentsUsingDependency("@zag-js/dismissable")
+  const dismissableComponents = await findComponentsImporting("@zag-js/dom-query/dismissable")
 
   // Transform to match data-attr.json structure
   const allVariables: AllCSSVars = {}

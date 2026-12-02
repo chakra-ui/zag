@@ -1,4 +1,4 @@
-import { trapFocus, type TrapFocusOptions } from "@zag-js/focus-trap"
+import { trapFocus, type TrapFocusOptions } from "@zag-js/dom-query/focus-trap"
 import { useEffect, type RefObject } from "react"
 
 export function useFocusTrap(

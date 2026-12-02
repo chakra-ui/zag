@@ -23,8 +23,8 @@ function ToggleTip() {
     onOpenChange(details) {
       setOpen(details.open)
     },
-    closeOnInteractOutside: false,
-    restoreFocus: false,
+    dismissable: popover.isDismissedFromInside,
+    finalFocusEl: false,
   })
 
   const api = popover.connect(service, normalizeProps)
@@ -53,9 +53,7 @@ export default function Page() {
   const service = useMachine(dialog.machine, {
     id: useId(),
     // Prevent the dialog from closing when a sibling layer (toggle-tip) is removed
-    onRequestDismiss(event) {
-      event.preventDefault()
-    },
+    dismissable: ({ reason }) => reason !== "parent-close",
   })
   const api = dialog.connect(service, normalizeProps)
 

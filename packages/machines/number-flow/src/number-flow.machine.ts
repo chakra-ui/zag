@@ -1,5 +1,5 @@
 import { createMachine, type Params } from "@zag-js/core"
-import { getEventTarget } from "@zag-js/dom-query"
+import { addDomEvent, addGlobalEvent, getEventTarget } from "@zag-js/dom-query"
 import * as dom from "./number-flow.dom"
 import type { NumberFlowSchema } from "./number-flow.types"
 import { cancelScheduledWrite, scheduleWrite, trackReducedMotion } from "./utils/scheduler"
@@ -410,9 +410,6 @@ export const machine = createMachine<NumberFlowSchema>({
           if (doc.visibilityState === "hidden") send({ type: "SETTLE", src: "visibilitychange" })
         }
 
-        rootEl?.addEventListener("transitionend", onTransitionEnd)
-        doc.addEventListener("visibilitychange", onVisibilityChange)
-
         const timeoutMs = getSettleTimeoutMs({
           spinDuration: prop("spinTiming")?.duration,
           stagger: prop("stagger"),
@@ -420,9 +417,13 @@ export const machine = createMachine<NumberFlowSchema>({
         })
         const timeoutId = win.setTimeout(() => send({ type: "SETTLE", src: "timeout" }), timeoutMs)
 
+        const cleanups = [
+          addDomEvent(rootEl, "transitionend", onTransitionEnd),
+          addGlobalEvent(doc, "visibilitychange", onVisibilityChange),
+        ]
+
         return () => {
-          rootEl?.removeEventListener("transitionend", onTransitionEnd)
-          doc.removeEventListener("visibilitychange", onVisibilityChange)
+          cleanups.forEach((fn) => fn())
           win.clearTimeout(timeoutId)
         }
       },

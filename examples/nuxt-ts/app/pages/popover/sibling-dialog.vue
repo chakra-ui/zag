@@ -7,9 +7,7 @@ import "@styles/dialog.css"
 const service = useMachine(dialog.machine, {
   id: useId(),
   // Prevent the dialog from closing when a sibling layer (toggle-tip) is removed
-  onRequestDismiss(event) {
-    event.preventDefault()
-  },
+  dismissable: ({ reason }) => reason !== "parent-close",
 })
 
 const api = computed(() => dialog.connect(service, normalizeProps))

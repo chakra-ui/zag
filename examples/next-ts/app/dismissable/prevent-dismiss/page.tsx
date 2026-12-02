@@ -1,6 +1,6 @@
 "use client"
 
-import { trackDismissableElement } from "@zag-js/dismissable"
+import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
 import { useEffect, useRef, useState } from "react"
 import "@styles/dismissable.css"
 
@@ -20,15 +20,10 @@ export default function Page() {
     return trackDismissableElement(panelRef.current, {
       exclude: [triggerRef.current],
       onLayerChange: () => {},
-      onInteractOutside(event) {
-        if (!dirtyRef.current) return
-        event.preventDefault()
+      dismissable() {
+        if (!dirtyRef.current) return true
         setBlocked(true)
-      },
-      onEscapeKeyDown(event) {
-        if (!dirtyRef.current) return
-        event.preventDefault()
-        setBlocked(true)
+        return false
       },
       onDismiss: () => setOpen(false),
     })

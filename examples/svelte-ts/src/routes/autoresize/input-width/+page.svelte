@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { autoResizeInput } from "@zag-js/auto-resize"
+  import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
   import { onMount } from "svelte"
   import "@styles/autoresize.css"
 

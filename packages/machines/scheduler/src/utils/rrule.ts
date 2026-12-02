@@ -1,6 +1,6 @@
 import { CalendarDate, CalendarDateTime, toCalendarDateTime, type DateValue } from "@internationalized/date"
 import type { RecurrenceExpander, SchedulerEvent, SchedulerPayload } from "../scheduler.types"
-import { getMinutesBetween } from "./time"
+import { getMinutesBetween } from "./date"
 
 /* -----------------------------------------------------------------------------
  * Parser

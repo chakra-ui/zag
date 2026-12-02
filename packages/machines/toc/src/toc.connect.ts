@@ -165,6 +165,7 @@ export function connect<T extends PropTypes>(service: Service<TocSchema>, normal
 
       return normalize.element({
         ...parts.indicator.attrs(scope.id),
+        "aria-hidden": true,
         hidden: !indicatorState.visible,
         style: {
           position: "absolute",

@@ -415,7 +415,7 @@ export function TourControlled() {
   const [stepId, setStepId] = useState<string | null>(null)
   const api = useTour({
     steps: openSteps,
-    closeOnInteractOutside: false,
+    dismissable: ({ reason }) => reason === "escape-key",
     stepId,
     onStepChange: (details) => setStepId(details.stepId),
   })
@@ -438,7 +438,7 @@ export function TourControlled() {
 export function TourProgrammatic() {
   const api = useTour({
     steps: openSteps,
-    closeOnInteractOutside: false,
+    dismissable: ({ reason }) => reason === "escape-key",
   })
   return (
     <Stack>
@@ -461,8 +461,7 @@ export function TourProgrammatic() {
 
 export function TourDismissBehavior() {
   const api = useTour({
-    closeOnEscape: false,
-    closeOnInteractOutside: false,
+    dismissable: false,
     preventInteraction: true,
     steps: [
       {

@@ -1,5 +1,12 @@
-import { CalendarDate, CalendarDateTime, DateFormatter, ZonedDateTime } from "@internationalized/date"
+import {
+  CalendarDate,
+  CalendarDateTime,
+  DateFormatter,
+  ZonedDateTime,
+  parseZonedDateTime,
+} from "@internationalized/date"
 import { describe, expect, test } from "vitest"
+import { machine } from "../src/date-input.machine"
 import { createFormatFn, getValueAsString, toFormatterDate } from "../src/utils/formatting"
 import { IncompleteDate } from "../src/utils/incomplete-date"
 import { defaultTranslations } from "../src/utils/placeholders"
@@ -101,5 +108,28 @@ describe("@zag-js/date-input segment display (#3187)", () => {
       const formatter = new DateFormatter("en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone })
       expect(getSegmentText(time, formatter, "hour")).toBe("00")
     }
+  })
+})
+
+describe("@zag-js/date-input zoned value display", () => {
+  function getFormatter(props: Record<string, unknown>): DateFormatter {
+    return (machine.props as any)({ props: { id: "d", granularity: "minute", ...props }, scope: {} }).formatter
+  }
+
+  function getHour(value: ZonedDateTime, formatter: DateFormatter) {
+    return formatter.formatToParts(toFormatterDate(value, formatter)).find((part) => part.type === "hour")?.value
+  }
+
+  test("shows a ZonedDateTime in its own zone when no timeZone is passed", () => {
+    const value = parseZonedDateTime("2026-03-10T09:00[America/New_York]")
+    const formatter = getFormatter({ defaultValue: [value] })
+    expect(formatter.resolvedOptions().timeZone).toBe("America/New_York")
+    expect(getHour(value, formatter)).toBe("9")
+  })
+
+  test("shows a ZonedDateTime in its own zone when timeZone differs", () => {
+    const value = parseZonedDateTime("2026-03-10T09:00[America/New_York]")
+    const formatter = getFormatter({ value: [value], timeZone: "Asia/Tokyo" })
+    expect(getHour(value, formatter)).toBe("9")
   })
 })

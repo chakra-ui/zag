@@ -343,6 +343,7 @@ export const componentRoutes: ComponentRoute[] = [
     examples: [
       { slug: "basic", title: "Basic" },
       { slug: "controlled", title: "Controlled" },
+      { slug: "upload-button", title: "Upload Button" },
       { slug: "validation", title: "Validation" },
       { slug: "debounced-validation", title: "Debounced Validation" },
       { slug: "form", title: "Form" },
@@ -375,6 +376,13 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "cover", title: "Cover" },
       { slug: "react-hook-form", title: "Hook Form" },
       { slug: "transform", title: "Transform" },
+      { slug: "controlled", title: "Controlled" },
+      { slug: "validation", title: "Validation" },
+      { slug: "previews", title: "Image Previews" },
+      { slug: "attachments", title: "Attachments" },
+      { slug: "external-trigger", title: "Opening from Anywhere" },
+      { slug: "form", title: "Forms" },
+      { slug: "outside-form", title: "Outside a Form" },
     ],
   },
   {
@@ -747,6 +755,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "default-open", title: "Default Open" },
       { slug: "composition-controlled", title: "Controlled" },
       { slug: "in-dialog", title: "With Dialog" },
+      { slug: "late-portal", title: "Late Portal" },
       { slug: "multiple-controlled", title: "Multiple Controlled" },
       { slug: "multiple-trigger", title: "Multiple Trigger" },
       { slug: "nested", title: "Nested" },
@@ -1016,6 +1025,14 @@ export const componentRoutes: ComponentRoute[] = [
     slug: "swap",
     label: "Swap",
     examples: [{ slug: "basic", title: "Basic" }],
+  },
+  {
+    slug: "range",
+    label: "Range",
+    examples: [
+      { slug: "booking", title: "Room Booking" },
+      { slug: "video-editor", title: "Video Editor" },
+    ],
   },
 ]
 

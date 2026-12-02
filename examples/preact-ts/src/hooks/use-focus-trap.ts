@@ -1,4 +1,4 @@
-import { trapFocus, type TrapFocusOptions } from "@zag-js/focus-trap"
+import { trapFocus, type TrapFocusOptions } from "@zag-js/dom-query/focus-trap"
 import type { RefObject } from "preact"
 import { useEffect } from "preact/hooks"
 

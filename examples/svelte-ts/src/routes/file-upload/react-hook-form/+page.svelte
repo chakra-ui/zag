@@ -1,8 +1,8 @@
 <script lang="ts">
   import * as fileUpload from "@zag-js/file-upload"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
-  import { XIcon } from "lucide-svelte"
-  import "@styles/file-upload.css"
+  import { UploadIcon, XIcon } from "lucide-svelte"
+  import "@styles/file-upload-form.css"
 
   // Plain form handling: validate on submit, then re-validate as files change
   const id = $props.id()
@@ -20,28 +20,27 @@
   }
 </script>
 
-<main>
+<main class="file-upload file-upload-form">
   <form style="width: 100%" onsubmit={onSubmit}>
     <div {...api.getRootProps()}>
       <input {...api.getHiddenInputProps()} name="file" />
       <div {...api.getDropzoneProps()}>
+        <UploadIcon class="size-5 mb-2 text-muted" />
         <span>Drag your files here</span>
         <button {...api.getTriggerProps()}>Open Dialog</button>
       </div>
 
-      <div>
+      <ul {...api.getItemGroupProps()}>
         {#each api.acceptedFiles as file (file.name)}
-          <div {...api.getItemProps({ file })}>
-            <div>
-              {file.name}
-              {api.getFileSize(file)}
-            </div>
-            <button {...api.getItemRemoveTriggerProps({ file })}>
-              <XIcon />
+          <li {...api.getItemProps({ file })}>
+            <span {...api.getItemNameProps({ file })}>{file.name}</span>
+            <span {...api.getItemSizeTextProps({ file })}>{api.getFileSize(file)}</span>
+            <button {...api.getItemRemoveTriggerProps({ file })} data-variant="ghost" data-size="sm">
+              <XIcon class="size-4" />
             </button>
-          </div>
+          </li>
         {/each}
-      </div>
+      </ul>
 
       <button type="submit">Submit</button>
 

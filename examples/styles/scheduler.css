@@ -1049,9 +1049,9 @@
 }
 
 [data-scheduler-timeline-track] [data-scheduler-event] {
-  top: 6px;
-  bottom: 6px;
-  height: auto;
+  --lane-height: calc((100% - 12px) / var(--scheduler-event-lanes, 1));
+  top: calc(6px + var(--scheduler-event-lane, 0) * var(--lane-height));
+  height: calc(var(--lane-height) - 2px);
   border-radius: 6px;
   padding: 0 8px;
   display: flex;
@@ -1061,6 +1061,36 @@
   background: var(--event-color, var(--resource-color, #e5edff));
   color: #fff;
   font-size: 12px;
+  cursor: grab;
+  touch-action: none;
+
+  &[data-dragging],
+  &[data-resizing] {
+    z-index: 5;
+    cursor: grabbing;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.18);
+  }
+
+  &[data-invalid] {
+    opacity: 0.5;
+    outline: 2px dashed #ef4444;
+  }
+
+  & > [data-scheduler-event-resize-handle] {
+    inset-block: 0;
+    inset-inline: auto;
+    width: 8px;
+    height: auto;
+    cursor: ew-resize;
+
+    &[data-edge="start"] {
+      inset-inline-start: 0;
+    }
+
+    &[data-edge="end"] {
+      inset-inline-end: 0;
+    }
+  }
 }
 
 .scheduler-backlog {

@@ -1,0 +1,50 @@
+import * as fileUpload from "@zag-js/file-upload"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import { ArrowUpIcon, FileIcon, PaperclipIcon, XIcon } from "lucide-preact"
+import { useId } from "preact/hooks"
+import "@styles/file-upload-attachments.css"
+
+export default function Page() {
+  const service = useMachine(fileUpload.machine, { id: useId(), multiple: true })
+  const api = fileUpload.connect(service, normalizeProps)
+
+  return (
+    <main className="file-upload-attachments">
+      <div {...api.getRootProps()}>
+        <input data-testid="input" {...api.getHiddenInputProps()} />
+        <div {...api.getDropzoneProps({ disableClick: true })}>
+          <ul {...api.getItemGroupProps()} aria-label="Attachments">
+            {api.acceptedFiles.map((file) => (
+              <li key={file.name} {...api.getItemProps({ file })}>
+                <FileIcon className="size-4 text-muted" />
+                <span {...api.getItemNameProps({ file })}>{file.name}</span>
+                <span {...api.getItemSizeTextProps({ file })}>{api.getFileSize(file)}</span>
+                <button {...api.getItemRemoveTriggerProps({ file })} data-variant="ghost" data-size="sm">
+                  <XIcon className="size-3" />
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <textarea
+            data-variant="ghost"
+            aria-label="Message"
+            placeholder="Write a message…"
+            onPaste={(event) => {
+              if (api.setClipboardFiles(event.clipboardData)) event.preventDefault()
+            }}
+          />
+
+          <div className="hstack justify-between">
+            <button {...api.getTriggerProps()} aria-label="Attach files" data-variant="ghost">
+              <PaperclipIcon className="size-4" />
+            </button>
+            <button type="button" aria-label="Send" data-variant="solid">
+              <ArrowUpIcon className="size-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  )
+}

@@ -7,7 +7,7 @@ import { Toolbar } from "../../components/toolbar"
 import "@styles/scheduler.css"
 
 export default function Page() {
-  const [events] = useState(schedulerResourceEvents)
+  const [events, setEvents] = useState(schedulerResourceEvents)
 
   const service = useMachine(scheduler.machine, {
     id: useId(),
@@ -15,6 +15,22 @@ export default function Page() {
     resources: schedulerResources,
     defaultDate: schedulerAnchor,
     events,
+    onEventDrop(details) {
+      setEvents((prev) =>
+        prev.map((event) =>
+          event.id === details.event.id
+            ? { ...event, start: details.newStart, end: details.newEnd, resourceId: details.resource?.id }
+            : event,
+        ),
+      )
+    },
+    onEventResize(details) {
+      setEvents((prev) =>
+        prev.map((event) =>
+          event.id === details.event.id ? { ...event, start: details.newStart, end: details.newEnd } : event,
+        ),
+      )
+    },
   })
 
   const api = scheduler.connect(service, normalizeProps)
@@ -49,7 +65,9 @@ export default function Page() {
                 <div {...api.getTimelineTrackProps({ row })}>
                   {api.getEventsForRow(row).map((event) => (
                     <div key={event.id} {...api.getEventProps({ event, layout: "timeline" })}>
+                      <div {...api.getEventResizeHandleProps({ event, edge: "start" })} />
                       <span className="scheduler-event-title">{event.title}</span>
+                      <div {...api.getEventResizeHandleProps({ event, edge: "end" })} />
                     </div>
                   ))}
                 </div>

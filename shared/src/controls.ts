@@ -95,6 +95,8 @@ export const editableControls = defineControls({
 export const menuControls = defineControls({
   closeOnSelect: { type: "boolean", defaultValue: true },
   loopFocus: { type: "boolean", defaultValue: false },
+  modal: { type: "boolean", defaultValue: false },
+  dismissable: { type: "boolean", defaultValue: true },
 })
 
 export const hoverCardControls = defineControls({
@@ -173,7 +175,12 @@ export const pinInputControls = defineControls({
 
 export const popoverControls = defineControls({
   modal: { type: "boolean", defaultValue: false },
-  autoFocus: { type: "boolean", defaultValue: true },
+  initialFocusEl: {
+    type: "boolean",
+    label: "Auto focus",
+    defaultValue: true,
+    transformValue: (value) => (value ? undefined : false),
+  },
   closeOnEsc: { type: "boolean", defaultValue: true },
 })
 
@@ -380,7 +387,22 @@ export const colorPickerControls = defineControls({
 
 export const fileUploadControls = defineControls({
   accept: { type: "string", defaultValue: "" },
-  maxFiles: { type: "number", defaultValue: 1 },
+  multiple: { type: "boolean", defaultValue: false },
+  maxFiles: { type: "number", defaultValue: 3 },
+  minFileSize: { type: "number", defaultValue: 0 },
+  maxFileSize: { type: "number", defaultValue: 5_000_000 },
+  directory: { type: "boolean", defaultValue: false },
+  documentDropBehavior: {
+    type: "select",
+    options: ["prevent", "accept", "allow"] as const,
+    defaultValue: "prevent",
+  },
+  capture: {
+    type: "select",
+    options: ["none", "user", "environment"] as const,
+    defaultValue: "none",
+    transformValue: (value: string) => (value === "none" ? undefined : value),
+  },
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
   dropzone: { type: "boolean", defaultValue: true },
@@ -423,8 +445,7 @@ export const clipboardControls = defineControls({
 
 export const tourControls = defineControls({
   keyboardNavigation: { type: "boolean", defaultValue: true },
-  closeOnEsc: { type: "boolean", defaultValue: true },
-  closeOnInteractOutside: { type: "boolean", defaultValue: true },
+  dismissable: { type: "boolean", defaultValue: true },
   preventInteraction: { type: "boolean", defaultValue: true },
 })
 

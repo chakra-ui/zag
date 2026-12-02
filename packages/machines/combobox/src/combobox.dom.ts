@@ -1,5 +1,6 @@
 import type { Scope } from "@zag-js/core"
-import { type InputSelection, query, restoreCursor, setCaretToEnd, setElementValue } from "@zag-js/dom-query"
+import { type InputSelection, query, restoreCursor, setCaretToEnd } from "@zag-js/dom-query"
+import { setElementValue } from "@zag-js/dom-query/form"
 import { parts } from "./combobox.anatomy"
 
 export const getRootId = (ctx: Scope) => ctx.ids?.root ?? `${ctx.id}`

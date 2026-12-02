@@ -1,6 +1,11 @@
 import { createSelectedItemMap, deriveSelectionState, resolveSelectedItems, toggleSelectAll } from "@zag-js/collection"
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dismissable"
+import {
+  isDismissable,
+  isDismissedFromOutside,
+  trackDismissableElement,
+  type LayerSnapshot,
+} from "@zag-js/dom-query/dismissable"
 import {
   addDomEvent,
   AnimationFrame,
@@ -9,14 +14,13 @@ import {
   getEventTarget,
   getInitialFocus,
   isApple,
-  markAsInternalChangeEvent,
   raf,
-  trackFormControl,
   whenNode,
 } from "@zag-js/dom-query"
+import { markAsInternalChangeEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver, resizeObserverContentBox, trackRenderedParts } from "@zag-js/dom-query/observe"
 import { isScrollable, scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
-import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/focus-visible"
+import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { getPlacement, type Placement } from "@zag-js/popper"
 import { addOrRemove } from "@zag-js/utils/array"
@@ -613,7 +617,6 @@ export const machine = createMachine<SelectSchema>({
 
       trackDismissableElement({ scope, send, prop, context }) {
         const contentEl = () => dom.getContentEl(scope)
-        let restoreFocus = true
         return trackDismissableElement(contentEl, {
           type: "listbox",
           onLayerChange(layer) {
@@ -622,14 +625,12 @@ export const machine = createMachine<SelectSchema>({
           defer: true,
           getRootNode: scope.getRootNode,
           exclude: [dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
-          onFocusOutside: prop("onFocusOutside"),
-          onPointerDownOutside: prop("onPointerDownOutside"),
-          onInteractOutside(event) {
-            prop("onInteractOutside")?.(event)
-            restoreFocus = !(event.detail.focusable || event.detail.contextmenu)
-          },
-          onDismiss(event) {
-            send({ type: "CLOSE", src: getDismissReason(event), restoreFocus, focusVisible: event?.type === "keydown" })
+          // read on each attempt, so a change while open applies
+          dismissable: (details) => isDismissable(prop("dismissable"), details),
+          onDismiss(details) {
+            const { reason } = details
+            const restoreFocus = isDismissedFromOutside(details) ? !(details.focusable || details.contextmenu) : true
+            send({ type: "CLOSE", src: reason, restoreFocus, focusVisible: reason === "escape-key" })
           },
         })
       },
@@ -677,25 +678,24 @@ export const machine = createMachine<SelectSchema>({
           context.set("scrollArrowVisibility", next)
         }
 
-        let listEl: HTMLElement | null = null
-        let unobserveResize: VoidFunction | undefined
         const win = scope.getWin()
+        const cleanups: VoidFunction[] = []
 
         // Defer listener attachment — listEl may not exist until React commits
         const cancelFrame = raf(() => {
           exec()
-          listEl = dom.getScrollEl(scope)
+          const listEl = dom.getScrollEl(scope)
           if (!listEl) return
-          unobserveResize = resizeObserverContentBox.observe(listEl, exec)
-          listEl.addEventListener("scroll", exec, { passive: true })
-          win.addEventListener("resize", exec)
+          cleanups.push(
+            resizeObserverContentBox.observe(listEl, exec),
+            addDomEvent(listEl, "scroll", exec, { passive: true }),
+            addDomEvent(win, "resize", exec),
+          )
         })
 
         return () => {
           cancelFrame()
-          unobserveResize?.()
-          listEl?.removeEventListener("scroll", exec)
-          win.removeEventListener("resize", exec)
+          cleanups.forEach((fn) => fn())
         }
       },
 

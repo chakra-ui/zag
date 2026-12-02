@@ -1,6 +1,6 @@
 import type { Service } from "@zag-js/core"
 import { dataAttr, isLeftClick } from "@zag-js/dom-query"
-import { isFocusRestoredByWindow, isFocusVisible } from "@zag-js/focus-visible"
+import { isFocusRestoredByWindow, isFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./tooltip.anatomy"
