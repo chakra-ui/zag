@@ -97,6 +97,10 @@ export interface SignaturePadProps extends DirectionProperty, CommonProperties {
    */
   readOnly?: boolean | undefined
   /**
+   * Whether the signature pad is invalid.
+   */
+  invalid?: boolean | undefined
+  /**
    * The name of the signature pad. Useful for form submission.
    */
   name?: string | undefined

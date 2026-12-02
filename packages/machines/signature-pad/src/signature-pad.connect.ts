@@ -1,4 +1,4 @@
-import { dataAttr, getEventTarget, getRelativePoint, isLeftClick, isModifierKey } from "@zag-js/dom-query"
+import { ariaAttr, dataAttr, getEventTarget, getRelativePoint, isLeftClick, isModifierKey } from "@zag-js/dom-query"
 import type { NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils"
 import { parts } from "./signature-pad.anatomy"
@@ -21,6 +21,7 @@ export function connect<T extends PropTypes>(
   const interactive = computed("isInteractive")
   const disabled = !!prop("disabled")
   const required = !!prop("required")
+  const invalid = !!prop("invalid")
 
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
 
@@ -61,6 +62,7 @@ export function connect<T extends PropTypes>(
         dir: prop("dir"),
         "data-disabled": dataAttr(disabled),
         id: dom.getRootId(scope),
+        "data-invalid": dataAttr(invalid),
       })
     },
 
@@ -73,8 +75,10 @@ export function connect<T extends PropTypes>(
         role: "application",
         "aria-roledescription": "signature pad",
         "aria-label": translations.control,
+        "aria-invalid": ariaAttr(invalid),
         "aria-disabled": disabled,
         "data-disabled": dataAttr(disabled),
+        "data-invalid": dataAttr(invalid),
         onPointerDown(event) {
           if (!isLeftClick(event)) return
           if (isModifierKey(event)) return

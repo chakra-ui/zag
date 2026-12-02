@@ -74,6 +74,10 @@ export interface RatingGroupProps extends DirectionProperty, CommonProperties {
    */
   required?: boolean | undefined
   /**
+   * Whether the rating is invalid.
+   */
+  invalid?: boolean | undefined
+  /**
    * Whether to allow half stars.
    */
   allowHalf?: boolean | undefined
