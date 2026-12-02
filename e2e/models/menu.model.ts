@@ -15,7 +15,7 @@ export class MenuModel extends Model {
     return this.page.goto(url)
   }
 
-  private get trigger() {
+  get trigger() {
     return this.page.locator("[data-scope=menu][data-part=trigger]")
   }
 

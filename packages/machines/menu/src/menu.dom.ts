@@ -96,7 +96,10 @@ export const getElemByKey = (
 }
 
 export const isTargetDisabled = (v: EventTarget | null) => {
-  return isHTMLElement(v) && (v.dataset.disabled === "" || v.hasAttribute("disabled"))
+  return (
+    isHTMLElement(v) &&
+    (v.dataset.disabled === "" || v.hasAttribute("disabled") || v.getAttribute("aria-disabled") === "true")
+  )
 }
 
 export const isTriggerItem = (el: HTMLElement | null) => {
