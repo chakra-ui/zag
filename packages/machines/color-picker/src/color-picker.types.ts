@@ -253,6 +253,7 @@ export type ColorPickerSchema = {
     areaDragPosition: { x: number; y: number } | null
     sliderDragPercent: number | null
     fieldsetDisabled: boolean
+    rendered: { label: boolean }
     currentPlacement: PositioningOptions["placement"] | undefined
     restoreFocus: boolean
     /**

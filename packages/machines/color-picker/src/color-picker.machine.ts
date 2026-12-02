@@ -5,6 +5,7 @@ import { trackPopup } from "@zag-js/dom-query/popup"
 import { AnimationFrame, disableTextSelection, contains, getInitialFocus, isFocusOutside } from "@zag-js/dom-query"
 import { dispatchInputValueEvent, setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { trackDrag } from "@zag-js/dom-query/drag"
+import { trackRenderedParts } from "@zag-js/dom-query/observe"
 import { getPlacement, type Placement } from "@zag-js/popper"
 import type { Orientation } from "@zag-js/types"
 import { tryCatch } from "@zag-js/utils/functions"
@@ -109,6 +110,7 @@ export const machine = createMachine<ColorPickerSchema>({
       areaDragPosition: bindable<{ x: number; y: number } | null>(() => ({ defaultValue: null })),
       sliderDragPercent: bindable<number | null>(() => ({ defaultValue: null })),
       fieldsetDisabled: bindable<boolean>(() => ({ defaultValue: false })),
+      rendered: bindable<{ label: boolean }>(() => ({ defaultValue: { label: true } })),
       restoreFocus: bindable<boolean>(() => ({ defaultValue: true })),
       platform: bindable<Platform>(() => ({ defaultValue: { supportsEyeDropper: false } })),
       currentPlacement: bindable<Placement | undefined>(() => ({
@@ -132,7 +134,7 @@ export const machine = createMachine<ColorPickerSchema>({
     },
   },
 
-  effects: ["trackFormControl", "detectPlatform"],
+  effects: ["trackFormControl", "detectPlatform", "trackRenderedElements"],
 
   entry: ["syncFormatSelectElement"],
 
@@ -313,6 +315,14 @@ export const machine = createMachine<ColorPickerSchema>({
       shouldRestoreFocus: ({ context }) => !!context.get("restoreFocus"),
     },
     effects: {
+      trackRenderedElements({ context, scope }) {
+        return trackRenderedParts({
+          getContainerEl: () => dom.getRootEl(scope),
+          getRootNode: () => scope.getRootNode(),
+          parts: { label: () => dom.getLabelEl(scope) },
+          onChange: (rendered) => context.set("rendered", rendered),
+        })
+      },
       trackPositioning({ context, prop, scope }) {
         if (prop("inline")) return
 

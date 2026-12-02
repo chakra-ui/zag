@@ -64,3 +64,5 @@ export const getChannelInputEls = (ctx: Scope) => {
     ...queryAll<HTMLInputElement>(getControlEl(ctx), "input[data-channel]"),
   ]
 }
+export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
+export const getLabelEl = (ctx: Scope) => ctx.getById(getLabelId(ctx))

@@ -89,6 +89,7 @@ export function connect<T extends PropTypes>(
   const layer = context.get("layer")
 
   const value = context.get("value")
+  const rendered = context.get("rendered")
   const format = context.get("format")
   const locale = prop("locale")
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
@@ -270,7 +271,7 @@ export function connect<T extends PropTypes>(
         disabled: triggerState.disabled,
         "aria-label": translations.triggerLabel(valueAsString),
         "aria-controls": dom.getContentId(scope),
-        "aria-labelledby": `${dom.getLabelId(scope)} ${dom.getTriggerId(scope)}`,
+        "aria-labelledby": rendered.label ? `${dom.getLabelId(scope)} ${dom.getTriggerId(scope)}` : undefined,
         "aria-haspopup": prop("inline") ? undefined : "dialog",
         "data-disabled": dataAttr(triggerState.disabled),
         "data-readonly": dataAttr(triggerState.readOnly),
@@ -315,6 +316,7 @@ export function connect<T extends PropTypes>(
         id: dom.getContentId(scope),
         dir: dir,
         role: prop("inline") ? undefined : "dialog",
+        "aria-labelledby": !prop("inline") && rendered.label ? dom.getLabelId(scope) : undefined,
         tabIndex: -1,
         "data-placement": contentState.placement,
         "data-side": contentState.side,

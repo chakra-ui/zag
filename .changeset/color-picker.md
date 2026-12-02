@@ -27,3 +27,7 @@
 
 - **Breaking:** Replace `onInteractOutside`, `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a boolean,
   or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.
+
+- Fix the popup having no accessible name. It is now named by the label when the label is rendered.
+
+- Fix the trigger referencing a missing label when none is rendered.
