@@ -13,6 +13,15 @@ test.describe("menu", () => {
     await I.checkAccessibility()
   })
 
+  test("a disabled trigger ignores keyboard activation", async () => {
+    await I.disableTrigger()
+    await I.focusTrigger()
+    for (const key of ["Enter", "Space", "ArrowDown", "ArrowUp"]) {
+      await I.pressKey(key)
+      await I.seeTriggerIsCollapsed()
+    }
+  })
+
   test("on arrow up and down, change highlighted item", async () => {
     await I.clickTrigger()
     await I.seeDropdownIsFocused()

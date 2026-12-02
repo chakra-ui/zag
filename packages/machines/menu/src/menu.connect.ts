@@ -278,6 +278,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
+          if (dom.isTargetDisabled(event.currentTarget)) return
           const keyMap: EventKeyMap = {
             ArrowDown() {
               send({ type: "ARROW_DOWN", value })
