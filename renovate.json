@@ -16,6 +16,7 @@
   },
   "prConcurrentLimit": 5,
   "prHourlyLimit": 0,
+  "minimumReleaseAge": "1 day",
   "packageRules": [
     {
       "matchUpdateTypes": [
@@ -27,6 +28,17 @@
       "automerge": true,
       "groupName": "all non-major dependencies",
       "groupSlug": "all-minor-patch"
+    },
+    {
+      "description": "Solid 2 is a migration, not a bump",
+      "matchPackageNames": [
+        "solid-js",
+        "@solid-primitives/*"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
     }
   ]
 }
