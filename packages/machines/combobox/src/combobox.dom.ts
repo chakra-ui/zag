@@ -38,7 +38,7 @@ export const isShown = (el: HTMLElement | null) => !!el && !el.hidden
 export const getItemEl = (ctx: Scope, value: string | null) => {
   if (value == null) return null
   const selector = `[role=option][data-value="${CSS.escape(value)}"]`
-  return query(getContentEl(ctx), selector)
+  return query(getContentEl(ctx) ?? getListEl(ctx), selector)
 }
 
 export const focusInputEl = (ctx: Scope) => {
