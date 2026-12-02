@@ -31,7 +31,7 @@ export class DialogModel extends Model {
   }
 
   private get input() {
-    return this.page.locator(`[data-testid='input-${this.id}']`)
+    return this.content.getByRole("textbox").first()
   }
 
   clickTrigger(opts: { delay?: number } = {}) {

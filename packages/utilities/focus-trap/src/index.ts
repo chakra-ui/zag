@@ -19,6 +19,7 @@ export function trapFocus(el: ElementsOrGetter, options: TrapFocusOptions = {}) 
 
   let trap: FocusTrap | undefined
   const activate = () => {
+    if (trap) return
     const resolvedElements = elements.map(resolve).filter((e): e is HTMLElement => e != null)
 
     if (resolvedElements.length === 0) return
@@ -41,15 +42,22 @@ export function trapFocus(el: ElementsOrGetter, options: TrapFocusOptions = {}) 
     } catch {}
   }
 
-  const cleanup = whenNode(
+  // Registered first, so the trap still activates before effects that run on the same frame (like aria-hidden)
+  const cancelFrame = raf(activate)
+
+  // Activate early when the content is already visible, so focus happens within the user gesture (iOS keyboard)
+  const cancelEarly = whenNode(
     () => resolve(elements[0]),
-    (node) => (isElementVisible(node) ? activate() : raf(activate)),
+    (node) => {
+      if (isElementVisible(node)) activate()
+    },
     { defer: true, getRootNode },
   )
 
   return function destroy() {
     trap?.deactivate()
-    cleanup()
+    cancelFrame()
+    cancelEarly()
   }
 }
 
