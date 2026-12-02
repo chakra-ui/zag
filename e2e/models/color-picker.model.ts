@@ -505,5 +505,4 @@ export class ColorPickerModel extends Model {
   focusChannelInput(channel: string) {
     return this.channelInput(channel).focus()
   }
-
 }
