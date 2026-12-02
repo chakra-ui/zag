@@ -13,8 +13,20 @@ test.describe("accessibility", () => {
     await I.checkAccessibility()
   })
 
-  test("clicking the label should focus control", async () => {
-    await I.clickLabel()
+  test("clicking the label should focus the trigger without opening the native picker", async ({ page }) => {
+    const [pickerOpened] = await Promise.all([
+      page.locator("select[aria-hidden=true]").evaluate(
+        (select) =>
+          new Promise<boolean>((resolve) => {
+            // The browser updates :open after dispatching the label click.
+            document.addEventListener("click", () => requestAnimationFrame(() => resolve(select.matches(":open"))), {
+              once: true,
+            })
+          }),
+      ),
+      I.clickLabel(),
+    ])
+    expect(pickerOpened).toBe(false)
     await I.seeTriggerIsFocused()
   })
 })
