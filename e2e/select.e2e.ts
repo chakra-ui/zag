@@ -13,8 +13,10 @@ test.describe("accessibility", () => {
     await I.checkAccessibility()
   })
 
-  test("clicking the label should focus control", async () => {
+  test("clicking the label should focus the trigger without opening the native picker", async () => {
+    await I.watchNativePicker()
     await I.clickLabel()
+    await I.seeNativePickerIsClosed()
     await I.seeTriggerIsFocused()
   })
 })
