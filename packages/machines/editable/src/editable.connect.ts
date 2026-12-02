@@ -204,6 +204,16 @@ export function connect<T extends PropTypes>(
           if (prop("activationMode") !== "dblclick") return
           send({ type: "EDIT", src: "dblclick" })
         },
+        onKeyDown(event) {
+          if (event.defaultPrevented) return
+          if (!interactive) return
+          if (isComposingEvent(event)) return
+          if (event.key !== "Enter" && event.key !== " ") return
+          // the preview is a tab stop, so the keyboard needs a way to start editing
+          // in every activation mode (the input receives focus right after)
+          event.preventDefault()
+          send({ type: "EDIT", src: "keydown" })
+        },
         style: autoResize
           ? {
               whiteSpace: "pre",
