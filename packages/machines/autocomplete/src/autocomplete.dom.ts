@@ -1,5 +1,6 @@
 import type { Scope } from "@zag-js/core"
-import { type InputSelection, query, restoreCursor, selectTextFrom, setCaretToEnd } from "@zag-js/dom-query"
+import { escapeSelectorValue, query } from "@zag-js/dom-query"
+import { type InputSelection, restoreCursor, selectTextFrom, setCaretToEnd } from "@zag-js/dom-query/caret"
 import { parts } from "./autocomplete.anatomy"
 
 export const getRootId = (ctx: Scope) => ctx.ids?.root ?? `${ctx.id}`
@@ -27,7 +28,7 @@ export const getTriggerEl = (ctx: Scope) => ctx.query(ctx.selector(parts.trigger
 export const getClearTriggerEl = (ctx: Scope) => ctx.query(ctx.selector(parts.clearTrigger))
 export const getItemEl = (ctx: Scope, value: string | null) => {
   if (value == null) return null
-  const selector = `[role=option][data-value="${CSS.escape(value)}"]`
+  const selector = `[role=option][data-value="${escapeSelectorValue(value)}"]`
   return query(getContentEl(ctx), selector)
 }
 

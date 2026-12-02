@@ -10,10 +10,9 @@ import {
   isModifierKey,
   MAX_Z_INDEX,
   raf,
-  recordCursor,
-  setCaretToEnd,
   visuallyHiddenStyle,
 } from "@zag-js/dom-query"
+import { recordCursor, setCaretToEnd } from "@zag-js/dom-query/caret"
 import { isInternalChangeEvent } from "@zag-js/dom-query/form"
 import { LONG_PRESS_STYLE } from "@zag-js/dom-query/press"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"

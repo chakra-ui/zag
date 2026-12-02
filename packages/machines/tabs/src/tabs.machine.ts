@@ -1,5 +1,6 @@
 import { setup } from "@zag-js/core"
-import { addDomEvent, AnimationFrame, getFocusables, isAnchorElement, whenNode } from "@zag-js/dom-query"
+import { addDomEvent, AnimationFrame, isAnchorElement, whenNode } from "@zag-js/dom-query"
+import { getFocusables } from "@zag-js/dom-query/tabbable"
 import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import type { Rect } from "@zag-js/types"
 import { isEqual } from "@zag-js/utils/object"

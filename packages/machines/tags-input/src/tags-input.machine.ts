@@ -1,10 +1,10 @@
 import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { createGuards, createMachine } from "@zag-js/core"
-import { AnimationFrame, contains, isCaretAtStart } from "@zag-js/dom-query"
+import { AnimationFrame, contains } from "@zag-js/dom-query"
+import { isCaretAtStart } from "@zag-js/dom-query/caret"
 import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
-import { removeAt, uniq } from "@zag-js/utils/array"
 import { isEqual, mergeWithDefault } from "@zag-js/utils/object"
 import { warn } from "@zag-js/utils/guard"
 import * as dom from "./tags-input.dom"
@@ -498,7 +498,7 @@ export const machine = createMachine<TagsInputSchema>({
           current: { type: "remove", value },
         })
 
-        context.set("value", (prev) => removeAt(prev, index))
+        context.set("value", (prev) => prev.filter((_, i) => i !== index))
       },
 
       removeHighlightedTag({ context, scope, refs }) {
@@ -516,7 +516,7 @@ export const machine = createMachine<TagsInputSchema>({
           current: { type: "remove", value: value[index] },
         })
 
-        context.set("value", (prev) => removeAt(prev, index))
+        context.set("value", (prev) => prev.filter((_, i) => i !== index))
       },
 
       setEditedId({ context, event, scope }) {
@@ -646,7 +646,9 @@ export const machine = createMachine<TagsInputSchema>({
         const value = context.get("value")
         const guard = prop("validate")?.({ inputValue: inputValue, value: Array.from(value) })
         if (guard) {
-          const nextValue = prop("allowDuplicates") ? value.concat(inputValue) : uniq(value.concat(inputValue))
+          const nextValue = prop("allowDuplicates")
+            ? value.concat(inputValue)
+            : Array.from(new Set(value.concat(inputValue)))
           context.set("value", nextValue)
           // log
           const prevLog = refs.get("log")

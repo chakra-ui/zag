@@ -1,7 +1,6 @@
 import type { Scope } from "@zag-js/core"
-import { nextById, prevById } from "@zag-js/dom-query"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
-import { first, last } from "@zag-js/utils/array"
+import { next, prev } from "@zag-js/utils/array"
 import { parts } from "./toggle-group.anatomy"
 
 // ID generators — kept for ARIA attributes in connect
@@ -13,11 +12,28 @@ export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 export const getElements = (ctx: Scope) => {
   return ctx.queryAll(`${ctx.selector(parts.item)}:not([data-disabled])`)
 }
-export const getFirstEl = (ctx: Scope) => first(getElements(ctx))
-export const getLastEl = (ctx: Scope) => last(getElements(ctx))
+export const getFirstEl = (ctx: Scope) => getElements(ctx)[0]
+export const getLastEl = (ctx: Scope) => {
+  const els = getElements(ctx)
+  return els[els.length - 1]
+}
 export const hasFocusableItem = (ctx: Scope) => getElements(ctx).some((el) => el.tabIndex === 0)
-export const getNextEl = (ctx: Scope, id: string, loopFocus: boolean) => nextById(getElements(ctx), id, loopFocus)
-export const getPrevEl = (ctx: Scope, id: string, loopFocus: boolean) => prevById(getElements(ctx), id, loopFocus)
+export const getNextEl = (ctx: Scope, id: string, loopFocus: boolean) => {
+  const els = getElements(ctx)
+  return next(
+    els,
+    els.findIndex((el) => el.id === id),
+    { loop: loopFocus },
+  )
+}
+export const getPrevEl = (ctx: Scope, id: string, loopFocus: boolean) => {
+  const els = getElements(ctx)
+  return prev(
+    els,
+    els.findIndex((el) => el.id === id),
+    { loop: loopFocus },
+  )
+}
 
 export const focusItem = (ctx: Scope, el: HTMLElement | null | undefined) => {
   if (!el) return

@@ -1,6 +1,7 @@
 import { inertOutside } from "@zag-js/dom-query/inert"
 import { createMachine, type Params } from "@zag-js/core"
-import { addDomEvent, AnimationFrame, contains, disableTextSelection, getElementRect } from "@zag-js/dom-query"
+import { addDomEvent, AnimationFrame, contains, getElementRect } from "@zag-js/dom-query"
+import { disableTextSelection } from "@zag-js/dom-query/drag"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { createRect, distance as pointDistance, type Rect } from "@zag-js/utils/geometry"

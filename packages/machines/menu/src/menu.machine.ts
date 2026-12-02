@@ -6,9 +6,6 @@ import {
   AnimationFrame,
   clickIfLink,
   contains,
-  getAdjacentTabbable,
-  getByTypeahead,
-  getInitialFocus,
   getModifierKeys,
   getPopupActivationDirection,
   getWindow,
@@ -21,6 +18,7 @@ import {
   waitForAnimationEnd,
   whenNode,
 } from "@zag-js/dom-query"
+import { getAdjacentTabbable, getInitialFocus } from "@zag-js/dom-query/tabbable"
 import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
 import { trackLongPress } from "@zag-js/dom-query/press"
@@ -46,6 +44,7 @@ import {
   unlockParentAfterChildClose,
   unlockParentOnSubmenuClose,
 } from "./menu.utils"
+import { createTypeaheadState } from "@zag-js/utils/search"
 
 const { not, and, or } = createGuards<MenuSchema>()
 
@@ -207,7 +206,7 @@ export const machine = createMachine<MenuSchema>({
       parent: null,
       children: {},
       pointerRoutingLocked: false,
-      typeaheadState: { ...getByTypeahead.defaultOptions },
+      typeaheadState: createTypeaheadState(),
       positioningOverride: {},
       menubarCloseReason: null,
       pointerType: null,
@@ -1108,7 +1107,7 @@ export const machine = createMachine<MenuSchema>({
       clearHighlightForNewContent({ context, scope, refs }) {
         if (!dom.getViewportEl(scope)) return
         context.set("highlightedValue", null)
-        refs.set("typeaheadState", { ...getByTypeahead.defaultOptions })
+        refs.set("typeaheadState", createTypeaheadState())
       },
       setActivationDirection({ context, event, scope }) {
         const fromEl = dom.getActiveTriggerEl(scope, context.get("triggerValue"))

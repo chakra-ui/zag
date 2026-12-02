@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { type InputSelection, recordCursor, restoreCursor } from "@zag-js/dom-query"
+import { type InputSelection, recordCursor, restoreCursor } from "@zag-js/dom-query/caret"
 import { setElementValue } from "@zag-js/dom-query/form"
 import { parts } from "./editable.anatomy"
 

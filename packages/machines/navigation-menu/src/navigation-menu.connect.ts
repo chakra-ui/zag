@@ -1,17 +1,11 @@
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
-import {
-  contains,
-  dataAttr,
-  getTabbables,
-  getWindow,
-  isSelfTarget,
-  navigate,
-  visuallyHiddenStyle,
-} from "@zag-js/dom-query"
+import { contains, dataAttr, getWindow, isSelfTarget, visuallyHiddenStyle } from "@zag-js/dom-query"
+import { getTabbables } from "@zag-js/dom-query/tabbable"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { toPx } from "@zag-js/utils/number"
 import { parts } from "./navigation-menu.anatomy"
 import * as dom from "./navigation-menu.dom"
+import { navigate } from "./navigation-menu.utils"
 import type {
   ContentProps,
   ContentMotion,

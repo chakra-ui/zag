@@ -1,3 +1,4 @@
+import { escapeSelectorValue } from "../query"
 import {
   contains,
   getParentElement,
@@ -6,7 +7,7 @@ import {
   isElementVisible,
   isHTMLElement,
   isInputElement,
-} from "./node"
+} from "../node"
 
 type IncludeContainerType = boolean | "if-empty"
 export type GetShadowRootOption = boolean | ((node: HTMLElement) => ShadowRoot | boolean | undefined) | undefined
@@ -37,7 +38,7 @@ function isTabbableRadio(element: HTMLElement): boolean {
   if (!isRadioInput(element) || !element.name) return true
   if (element.checked) return true
 
-  const selector = `input[type="radio"][name="${CSS.escape(element.name)}"]`
+  const selector = `input[type="radio"][name="${escapeSelectorValue(element.name)}"]`
   const scope = element.form ?? (element.getRootNode() as ParentNode)
   const group = Array.from(scope.querySelectorAll<HTMLInputElement>(selector)).filter(
     (radio) => radio.form === element.form && isFocusable(radio),

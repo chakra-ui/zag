@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { isHTMLElement } from "@zag-js/dom-query"
+import { escapeSelectorValue, isHTMLElement } from "@zag-js/dom-query"
 import type { Style } from "@zag-js/types"
 import { parts } from "./splitter.anatomy"
 import type { CursorState, PanelData, ResizeTriggerId } from "./splitter.types"
@@ -16,9 +16,9 @@ export const getGlobalCursorId = (ctx: Scope) => `${ctx.id}:global-cursor`
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 export const getPanelEls = (ctx: Scope) => ctx.queryAll(ctx.selector(parts.panel))
 export const getResizeTriggerEl = (ctx: Scope, id: string | null | undefined) =>
-  id != null ? ctx.query(`${ctx.selector(parts.resizeTrigger)}[data-id="${id}"]`) : null
+  id != null ? ctx.query(`${ctx.selector(parts.resizeTrigger)}[data-id="${escapeSelectorValue(id)}"]`) : null
 export const getPanelEl = (ctx: Scope, id: string | number) =>
-  ctx.query(`${ctx.selector(parts.panel)}[data-id="${id}"]`)
+  ctx.query(`${ctx.selector(parts.panel)}[data-id="${escapeSelectorValue(id)}"]`)
 
 const getPanelIdFromEl = (el: Element | null) => {
   return isHTMLElement(el) && el.hasAttribute(parts.panel.attr) ? el.dataset.id : undefined

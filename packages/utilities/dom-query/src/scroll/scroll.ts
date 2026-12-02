@@ -1,4 +1,4 @@
-import { getComputedStyle } from "../computed-style"
+import { getComputedStyle } from "../style"
 import { getWindow } from "../node"
 import { isScrollable } from "./overflow"
 

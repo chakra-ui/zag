@@ -1,10 +1,10 @@
-import { getComputedStyle } from "../computed-style"
+import { getComputedStyle } from "../style"
 import { globalStore } from "../global-store"
 import { getWindow } from "../node"
 import { createSharedMutationObserver } from "../observe"
 import { isIos } from "../platform"
 import { isOverflowElement } from "../scroll/overflow"
-import { setStyle, setStyleProperty } from "../set"
+import { setStyle, setStyleProperty } from "../style"
 import { preventTouchScroll } from "./touch-scroll"
 
 const LOCK_ATTR = "data-scroll-lock"

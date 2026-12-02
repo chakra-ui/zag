@@ -1,10 +1,12 @@
+import { escapeSelectorValue } from "../query"
 import { isControlledElement } from "../controller"
-import { addDomEvent, getEventTarget, isContextMenuEvent } from "../event"
+import { addDomEvent, getEventTarget } from "../event"
+import { isContextMenuEvent } from "../pointer"
 import { contains, getDocument, getWindow, isHTMLElement, isShadowRoot } from "../node"
 import { isTouchDevice } from "../platform"
 import { AnimationFrame, raf } from "../raf"
 import { Timeout } from "../timeout"
-import { isFocusable } from "../tabbable"
+import { isFocusable } from "../tabbable/tabbable"
 import { getNearestOverflowAncestor } from "../scroll"
 import { getParentWindow, getWindowFrames } from "./frame-utils"
 
@@ -134,7 +136,7 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
     if (followControlledElements && isControlledElement(node!, target)) return false
 
     // Ex: page content that is scrollable
-    const triggerEl = doc.querySelector<HTMLElement>(`[aria-controls~="${CSS.escape(node!.id)}"]`)
+    const triggerEl = doc.querySelector<HTMLElement>(`[aria-controls~="${escapeSelectorValue(node!.id)}"]`)
     if (triggerEl) {
       const triggerAncestor = getNearestOverflowAncestor(triggerEl)
       if (isEventWithinScrollbar(event, triggerAncestor)) return false

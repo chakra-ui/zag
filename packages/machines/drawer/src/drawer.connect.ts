@@ -1,5 +1,6 @@
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
-import { dataAttr, getEventPoint, getEventTarget, hasSelectionWithin, isLeftClick } from "@zag-js/dom-query"
+import { dataAttr, getEventPoint, getEventTarget, isLeftClick } from "@zag-js/dom-query"
+import { hasSelectionWithin } from "@zag-js/dom-query/drag"
 import type { JSX, NormalizeProps, PropTypes } from "@zag-js/types"
 import { clampValue, toPx } from "@zag-js/utils/number"
 import { mergeWithDefault } from "@zag-js/utils/object"

@@ -1,6 +1,8 @@
-import { addDomEvent, getEventPoint, getEventTarget } from "../event"
-import { contains, getWindow, isActiveElement } from "../node"
-import { noop, pipe } from "../shared"
+import { addDomEvent, getEventTarget } from "../event"
+import { getEventPoint } from "../pointer"
+import { contains, getWindow } from "../node"
+import { isActiveElement } from "../focus"
+import { callAll, noop } from "@zag-js/utils/functions"
 import type { Point } from "../types"
 
 export interface PressDetails {
@@ -96,7 +98,7 @@ export function trackPress(options: TrackPressOptions) {
       once: true,
     })
 
-    removeEndListeners = pipe(removePointerUpListener, removePointerCancelListener)
+    removeEndListeners = callAll(removePointerUpListener, removePointerCancelListener)
 
     if (isActiveElement(keyboardNode) && startEvent.pointerType === "mouse") {
       startEvent.preventDefault()
@@ -108,7 +110,7 @@ export function trackPress(options: TrackPressOptions) {
   const removePointerListener = addDomEvent(pointerNode, "pointerdown", startPointerPress, { passive: !onPressStart })
   const removeFocusListener = addDomEvent(keyboardNode, "focus", startAccessiblePress)
 
-  removeStartListeners = pipe(removePointerListener, removeFocusListener)
+  removeStartListeners = callAll(removePointerListener, removeFocusListener)
 
   function startAccessiblePress() {
     const handleKeydown = (keydownEvent: KeyboardEvent) => {
@@ -137,7 +139,7 @@ export function trackPress(options: TrackPressOptions) {
     const removeKeydownListener = addDomEvent(keyboardNode, "keydown", handleKeydown)
     const removeBlurListener = addDomEvent(keyboardNode, "blur", handleBlur)
 
-    removeAccessibleListeners = pipe(removeKeydownListener, removeBlurListener)
+    removeAccessibleListeners = callAll(removeKeydownListener, removeBlurListener)
   }
 
   return () => {

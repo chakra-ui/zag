@@ -3,35 +3,12 @@ export function toArray<T>(v: T | T[] | undefined | null): T[] {
   return Array.isArray(v) ? v : [v]
 }
 
-export const first = <T>(v: T[]): T | undefined => v[0]
-
-export const last = <T>(v: T[]): T | undefined => v[v.length - 1]
-
-export const isEmpty = <T>(v: T[]): boolean => v.length === 0
-
-export const has = <T>(v: T[], t: T): boolean => v.indexOf(t) !== -1
-
-export const add = <T>(v: T[], ...items: T[]): T[] => v.concat(items)
-
-export const remove = <T>(v: T[], ...items: T[]): T[] => v.filter((t) => !items.includes(t))
-
-export const removeAt = <T>(v: T[], i: number): T[] => v.filter((_, idx) => idx !== i)
-
-export const insertAt = <T>(v: T[], i: number, ...items: T[]): T[] => [...v.slice(0, i), ...items, ...v.slice(i)]
-
-export const uniq = <T>(v: T[]): T[] => Array.from(new Set(v))
-
 export const diff = <T>(a: T[], b: T[]): T[] => {
   const set = new Set(b)
   return a.filter((t) => !set.has(t))
 }
 
-export const addOrRemove = <T>(v: T[], item: T): T[] => (has(v, item) ? remove(v, item) : add(v, item))
-
-export function clear<T>(v: T[]): T[] {
-  while (v.length > 0) v.pop()
-  return v
-}
+export const addOrRemove = <T>(v: T[], item: T): T[] => (v.includes(item) ? v.filter((t) => t !== item) : [...v, item])
 
 export type IndexOptions = {
   step?: number | undefined
@@ -65,7 +42,7 @@ export function prev<T>(v: T[], index: number, opts: IndexOptions = {}): T | und
 export function chunk<T>(v: T[], size: number): T[][] {
   return v.reduce<T[][]>((rows, value, index) => {
     if (index % size === 0) rows.push([value])
-    else last(rows)?.push(value)
+    else rows[rows.length - 1].push(value)
     return rows
   }, [])
 }

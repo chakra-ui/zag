@@ -1,4 +1,4 @@
-import { queryAll } from "@zag-js/dom-query"
+import { escapeSelectorValue, queryAll } from "@zag-js/dom-query"
 import type { Scope } from "@zag-js/core"
 import { parts } from "./accordion.anatomy"
 
@@ -12,8 +12,8 @@ export const getItemTriggerId = (ctx: Scope, value: string) =>
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 
 export const getItemContentEls = (ctx: Scope) => {
-  const ownerId = CSS.escape(ctx.id!)
-  return queryAll(getRootEl(ctx), `[${parts.itemContent.attr}='${ownerId}']`)
+  const ownerId = escapeSelectorValue(ctx.id!)
+  return queryAll(getRootEl(ctx), `[${parts.itemContent.attr}="${ownerId}"]`)
 }
 
 // React renders `hidden` as a boolean

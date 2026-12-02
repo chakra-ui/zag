@@ -1,7 +1,7 @@
 import type { Scope } from "@zag-js/core"
-import { getRelativeDirection, nextById, prevById } from "@zag-js/dom-query"
+import { escapeSelectorValue, getRelativeDirection } from "@zag-js/dom-query"
 import type { ActivationDirection, Orientation } from "@zag-js/types"
-import { first, last } from "@zag-js/utils/array"
+import { next, prev } from "@zag-js/utils/array"
 import { parts } from "./tabs.anatomy"
 
 // ID generators — kept for ARIA attributes in connect
@@ -15,19 +15,36 @@ export const getIndicatorId = (ctx: Scope) => ctx.ids?.indicator ?? `${ctx.id}:i
 export const getListEl = (ctx: Scope) => ctx.query(ctx.selector(parts.list))
 export const getContentEl = (ctx: Scope, value: string) => ctx.getById(getContentId(ctx, value))
 export const getTriggerEl = (ctx: Scope, value: string | null) =>
-  value != null ? ctx.query(`${ctx.selector(parts.trigger)}[data-value="${CSS.escape(value)}"]`) : null
+  value != null ? ctx.query(`${ctx.selector(parts.trigger)}[data-value="${escapeSelectorValue(value)}"]`) : null
 export const getIndicatorEl = (ctx: Scope) => ctx.query(ctx.selector(parts.indicator))
 
 export const getElements = (ctx: Scope) => {
   return ctx.queryAll(`${ctx.selector(parts.trigger)}:not([disabled])`)
 }
 
-export const getFirstTriggerEl = (ctx: Scope) => first(getElements(ctx))
-export const getLastTriggerEl = (ctx: Scope) => last(getElements(ctx))
-export const getNextTriggerEl = (ctx: Scope, opts: { value: string; loopFocus?: boolean | undefined }) =>
-  nextById(getElements(ctx), getTriggerId(ctx, opts.value), opts.loopFocus)
-export const getPrevTriggerEl = (ctx: Scope, opts: { value: string; loopFocus?: boolean | undefined }) =>
-  prevById(getElements(ctx), getTriggerId(ctx, opts.value), opts.loopFocus)
+export const getFirstTriggerEl = (ctx: Scope) => getElements(ctx)[0]
+export const getLastTriggerEl = (ctx: Scope) => {
+  const els = getElements(ctx)
+  return els[els.length - 1]
+}
+export const getNextTriggerEl = (ctx: Scope, opts: { value: string; loopFocus?: boolean | undefined }) => {
+  const els = getElements(ctx)
+  const id = getTriggerId(ctx, opts.value)
+  return next(
+    els,
+    els.findIndex((el) => el.id === id),
+    { loop: opts.loopFocus },
+  )
+}
+export const getPrevTriggerEl = (ctx: Scope, opts: { value: string; loopFocus?: boolean | undefined }) => {
+  const els = getElements(ctx)
+  const id = getTriggerId(ctx, opts.value)
+  return prev(
+    els,
+    els.findIndex((el) => el.id === id),
+    { loop: opts.loopFocus },
+  )
+}
 
 export const getSiblingTriggerEl = (ctx: Scope, value: string | null, step: number, loopFocus?: boolean) => {
   if (value == null) return step > 0 ? getFirstTriggerEl(ctx) : getLastTriggerEl(ctx)

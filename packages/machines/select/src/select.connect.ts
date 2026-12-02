@@ -5,15 +5,14 @@ import {
   ariaAttr,
   contains,
   dataAttr,
-  getByTypeahead,
   getEventKey,
   getEventTarget,
   getNativeEvent,
   isComposingEvent,
   isEditableElement,
-  isValidTabEvent,
   visuallyHiddenStyle,
 } from "@zag-js/dom-query"
+import { isValidTabEvent } from "@zag-js/dom-query/tabbable"
 import { isInternalChangeEvent } from "@zag-js/dom-query/form"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
 import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
@@ -36,6 +35,7 @@ import type {
   TriggerState,
 } from "./select.types"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
+import { isTypeaheadKey } from "@zag-js/utils/search"
 
 // ArrowLeft/Right/Home/End cycle the closed select's value; ArrowUp/Down open it instead.
 const CYCLE_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End"])
@@ -364,7 +364,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
             return
           }
 
-          if (getByTypeahead.isValidEvent(event)) {
+          if (isTypeaheadKey(event)) {
             send({ type: "TRIGGER.TYPEAHEAD", key: event.key, src: "typeahead" })
             event.preventDefault()
           }
@@ -681,7 +681,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
           if (isEditableElement(target)) return
 
-          if (getByTypeahead.isValidEvent(event)) {
+          if (isTypeaheadKey(event)) {
             send({ type: "CONTENT.TYPEAHEAD", key: event.key })
             event.preventDefault()
           }

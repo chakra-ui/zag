@@ -2,7 +2,6 @@ import type { Service } from "@zag-js/core"
 import {
   ariaAttr,
   dataAttr,
-  getBeforeInputValue,
   getEventKey,
   getNativeEvent,
   isAndroid,
@@ -11,6 +10,7 @@ import {
   isOwnedBy,
   visuallyHiddenStyle,
 } from "@zag-js/dom-query"
+import { getBeforeInputValue } from "@zag-js/dom-query/caret"
 import type { EventKeyMap, NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { invariant } from "@zag-js/utils/guard"

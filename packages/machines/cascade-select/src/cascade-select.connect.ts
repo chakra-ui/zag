@@ -1,5 +1,6 @@
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
-import { ariaAttr, dataAttr, getEventKey, isEditableElement, isSelfTarget, isValidTabEvent } from "@zag-js/dom-query"
+import { ariaAttr, dataAttr, getEventKey, isEditableElement, isSelfTarget } from "@zag-js/dom-query"
+import { isValidTabEvent } from "@zag-js/dom-query/tabbable"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
 import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"

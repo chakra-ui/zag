@@ -4,15 +4,12 @@ import {
   ariaAttr,
   contains,
   dataAttr,
-  getByTypeahead,
   getEventKey,
   getEventTarget,
-  getFocusables,
   isCtrlOrMetaKey,
   isEditableElement,
-  isFocusable,
-  isInteractiveDescendant,
 } from "@zag-js/dom-query"
+import { getFocusables, isFocusable, isInteractiveDescendant } from "@zag-js/dom-query/tabbable"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { ensure } from "@zag-js/utils/guard"
 import { parts } from "./gridlist.anatomy"
@@ -29,6 +26,7 @@ import type {
   ItemState,
   NavigateDetails,
 } from "./gridlist.types"
+import { isTypeaheadKey } from "@zag-js/utils/search"
 
 export function connect<T extends PropTypes, V extends CollectionItem = CollectionItem>(
   service: Service<GridListSchema<V>>,
@@ -354,7 +352,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
             return
           }
 
-          if (getByTypeahead.isValidEvent(event) && prop("typeahead")) {
+          if (isTypeaheadKey(event) && prop("typeahead")) {
             send({ type: "TYPEAHEAD", key: event.key })
             event.preventDefault()
           }

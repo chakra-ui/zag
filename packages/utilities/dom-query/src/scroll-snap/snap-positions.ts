@@ -1,7 +1,6 @@
-import { getComputedStyle } from "../computed-style"
-import { getScale } from "../scale"
+import { getComputedStyle } from "../style"
+import { getScale } from "../pointer"
 import type { ScrollAxis, ScrollSnapAlignment, SnapPositionList } from "./types"
-import { uniq } from "@zag-js/utils/array"
 import { clamp, getDirection, getScrollPadding } from "./utils"
 
 const AXES: ScrollAxis[] = ["x", "y"]
@@ -83,7 +82,7 @@ function resolveScrollSnapPositions(element: HTMLElement): Record<ScrollAxis, Re
 
 export function getScrollSnapPositions(element: HTMLElement): Record<ScrollAxis, number[]> {
   const { x, y } = resolveScrollSnapPositions(element)
-  return { x: uniq(x.map((v) => v.position)), y: uniq(y.map((v) => v.position)) }
+  return { x: Array.from(new Set(x.map((v) => v.position))), y: Array.from(new Set(y.map((v) => v.position))) }
 }
 
 export function findSnapPoint(

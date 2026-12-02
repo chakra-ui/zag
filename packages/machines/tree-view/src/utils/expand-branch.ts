@@ -1,5 +1,5 @@
 import { type Params } from "@zag-js/core"
-import { add, partition, uniq } from "@zag-js/utils/array"
+import { partition } from "@zag-js/utils/array"
 import { ensure } from "@zag-js/utils/guard"
 import type { NodeWithError, TreeViewSchema } from "../tree-view.types"
 
@@ -7,7 +7,7 @@ export function expandBranches(params: Params<TreeViewSchema>, values: string[])
   const { context, prop, refs } = params
 
   if (!prop("loadChildren")) {
-    context.set("expandedValue", (prev) => uniq(add(prev, ...values)))
+    context.set("expandedValue", (prev) => Array.from(new Set([...prev, ...values])))
     return
   }
 
@@ -15,7 +15,7 @@ export function expandBranches(params: Params<TreeViewSchema>, values: string[])
   const [loadedValues, loadingValues] = partition(values, (value) => loadingStatus[value] === "loaded")
 
   if (loadedValues.length > 0) {
-    context.set("expandedValue", (prev) => uniq(add(prev, ...loadedValues)))
+    context.set("expandedValue", (prev) => Array.from(new Set([...prev, ...loadedValues])))
   }
 
   if (loadingValues.length === 0) return
@@ -28,7 +28,7 @@ export function expandBranches(params: Params<TreeViewSchema>, values: string[])
 
   // Check if node already has children (skip loading)
   if (nodeWithChildren.length > 0) {
-    context.set("expandedValue", (prev) => uniq(add(prev, ...nodeWithChildren)))
+    context.set("expandedValue", (prev) => Array.from(new Set([...prev, ...nodeWithChildren])))
   }
 
   if (nodeWithoutChildren.length === 0) return
@@ -93,7 +93,7 @@ export function expandBranches(params: Params<TreeViewSchema>, values: string[])
     context.set("loadingStatus", nextLoadingStatus)
 
     if (loadedValues.length) {
-      context.set("expandedValue", (prev) => uniq(add(prev, ...loadedValues)))
+      context.set("expandedValue", (prev) => Array.from(new Set([...prev, ...loadedValues])))
       prop("onLoadChildrenComplete")?.({ collection })
     }
 

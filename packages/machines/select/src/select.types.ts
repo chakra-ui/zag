@@ -1,11 +1,12 @@
 import type { CollectionItem, CollectionOptions, ListCollection } from "@zag-js/collection"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DismissableOptions, LayerSnapshot } from "@zag-js/dom-query/dismissable"
-import type { AnimationFrame, TypeaheadState } from "@zag-js/dom-query"
+import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { AutoScrollHandlers } from "./select.dom"
+import type { TypeaheadState } from "@zag-js/utils/search"
 
 /* -----------------------------------------------------------------------------
  * Callback details

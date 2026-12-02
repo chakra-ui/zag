@@ -1,5 +1,6 @@
 import type { Scope } from "@zag-js/core"
 import { getNearestTrack } from "@zag-js/utils/range"
+import { escapeSelectorValue } from "@zag-js/dom-query"
 
 /* ID generators ---------------------------------------------------------------- */
 
@@ -21,12 +22,13 @@ export const getGridEl = (ctx: Scope) => ctx.getById(getGridId(ctx))
 export const getEventEl = (ctx: Scope, eventId: string) => ctx.getById(getEventId(ctx, eventId))
 
 export const getFocusedDayCellTriggerEl = (ctx: Scope) => {
-  const base = `[data-scheduler-day-cell-trigger="${ctx.id}"][data-focus]`
+  const base = `[data-scheduler-day-cell-trigger="${escapeSelectorValue(ctx.id)}"][data-focus]`
   // a date can appear in two mini-grids, so prefer the in-month one
   return ctx.query<HTMLElement>(`${base}[data-in-month]`) ?? ctx.query<HTMLElement>(base)
 }
 
-export const getAllDayRowEl = (ctx: Scope) => ctx.query<HTMLElement>(`[data-scheduler-all-day-row="${ctx.id}"]`)
+export const getAllDayRowEl = (ctx: Scope) =>
+  ctx.query<HTMLElement>(`[data-scheduler-all-day-row="${escapeSelectorValue(ctx.id)}"]`)
 
 /** Which region a drag is over. */
 export const isPointInAllDayRow = (ctx: Scope, point: { y: number }) => {
@@ -41,7 +43,9 @@ export const isPointInAllDayRow = (ctx: Scope, point: { y: number }) => {
 export const getAllDayCellDateAt = (ctx: Scope, point: { x: number; y: number }) => {
   const row = getAllDayRowEl(ctx)
   if (!row || !isPointInAllDayRow(ctx, point)) return null
-  const cells = Array.from(row.querySelectorAll<HTMLElement>(`[data-scheduler-day-cell="${ctx.id}"]`))
+  const cells = Array.from(
+    row.querySelectorAll<HTMLElement>(`[data-scheduler-day-cell="${escapeSelectorValue(ctx.id)}"]`),
+  )
   if (!cells.length) return null
   const hit =
     cells.find((cell) => {
@@ -58,7 +62,7 @@ export const getAllDayCellDateAt = (ctx: Scope, point: { x: number; y: number })
 const getTrackEls = (ctx: Scope, resourceId?: string) => {
   // a disabled resource takes no events
   const els = ctx.queryAll<HTMLElement>(
-    `[data-scheduler-timeline-track="${ctx.id}"]:not([data-disabled]), [data-scheduler-day-column="${ctx.id}"]:not([data-disabled])`,
+    `[data-scheduler-timeline-track="${escapeSelectorValue(ctx.id)}"]:not([data-disabled]), [data-scheduler-day-column="${escapeSelectorValue(ctx.id)}"]:not([data-disabled])`,
   )
   // columns only carry a resource when grouped by one
   return resourceId ? els.filter((el) => !el.dataset.resource || el.dataset.resource === resourceId) : els
@@ -86,6 +90,6 @@ export const getTrackElFor = (ctx: Scope, date: { toString(): string }, resource
 /** An event inside the lane of a resource */
 export const getTrackEventEl = (ctx: Scope, eventId: string, resourceId: string | undefined) => {
   const el = getEventEl(ctx, eventId)
-  const track = el?.closest<HTMLElement>(`[data-scheduler-timeline-track="${ctx.id}"]`)
+  const track = el?.closest<HTMLElement>(`[data-scheduler-timeline-track="${escapeSelectorValue(ctx.id)}"]`)
   return track?.dataset.resource === resourceId ? el : null
 }

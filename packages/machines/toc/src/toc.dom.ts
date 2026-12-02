@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { contains } from "@zag-js/dom-query"
+import { contains, escapeSelectorValue } from "@zag-js/dom-query"
 import { getScrollParent } from "@zag-js/dom-query/scroll"
 import { parts } from "./toc.anatomy"
 import type { TocItem } from "./toc.types"
@@ -19,7 +19,7 @@ export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 export const getListEl = (ctx: Scope) => ctx.query(ctx.selector(parts.list))
 export const getItemEl = (ctx: Scope, value: string | undefined | null) => {
   if (value == null) return null
-  return ctx.query(`${ctx.selector(parts.item)}[data-value="${value}"]`)
+  return ctx.query(`${ctx.selector(parts.item)}[data-value="${escapeSelectorValue(value)}"]`)
 }
 export const getIndicatorEl = (ctx: Scope) => ctx.query(ctx.selector(parts.indicator))
 

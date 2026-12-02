@@ -1,13 +1,5 @@
 import type { MaybeFn } from "@zag-js/types"
-import { getWindow } from "./node"
-import { isAndroid, isMac } from "./platform"
-import type { AnyPointerEvent, EventKeyOptions, NativeEvent } from "./types"
-
-export function getBeforeInputValue(event: Pick<InputEvent, "currentTarget">) {
-  const { selectionStart, selectionEnd, value } = event.currentTarget as HTMLInputElement
-  const data = (event as any).data
-  return value.slice(0, selectionStart!) + (data ?? "") + value.slice(selectionEnd!)
-}
+import type { NativeEvent } from "./types"
 
 function getComposedPath(event: any): EventTarget[] | undefined {
   return event.composedPath?.() ?? event.nativeEvent?.composedPath?.()
@@ -20,140 +12,8 @@ export function getEventTarget<T extends EventTarget>(
   return (composedPath?.[0] ?? event.target) as T | null
 }
 
-export function isOpeningInNewTab(event: Pick<MouseEvent, "currentTarget" | "metaKey" | "ctrlKey" | "button">) {
-  const element = event.currentTarget as HTMLAnchorElement | HTMLButtonElement | HTMLInputElement | null
-  if (!element) return false
-
-  const validElement = element.matches("a[href], button[type='submit'], input[type='submit']")
-  if (!validElement) return false
-
-  const isMiddleClick = event.button === 1
-  const isModKeyClick = isCtrlOrMetaKey(event)
-
-  return isMiddleClick || isModKeyClick
-}
-
-export function isDownloadingEvent(event: Pick<MouseEvent, "altKey" | "currentTarget">) {
-  const element = event.currentTarget as HTMLAnchorElement | HTMLButtonElement | HTMLInputElement | null
-  if (!element) return false
-  const localName = element.localName
-  if (!event.altKey) return false
-  if (localName === "a") return true
-  if (localName === "button" && element.type === "submit") return true
-  if (localName === "input" && element.type === "submit") return true
-  return false
-}
-
-export function isComposingEvent(event: any) {
-  return getNativeEvent(event).isComposing || event.keyCode === 229
-}
-
-export function isKeyboardClick(e: Pick<MouseEvent, "detail" | "clientX" | "clientY">) {
-  return e.detail === 0 || (e.clientX === 0 && e.clientY === 0)
-}
-
-export function isCtrlOrMetaKey(e: Pick<KeyboardEvent, "ctrlKey" | "metaKey">) {
-  if (isMac()) return e.metaKey
-  return e.ctrlKey
-}
-
-export function isPrintableKey(e: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey">): boolean {
-  return e.key.length === 1 && !e.ctrlKey && !e.metaKey
-}
-
-export function isVirtualClick(e: MouseEvent | PointerEvent): boolean {
-  // Firefox gives virtual clicks an empty `pointerType`
-  if ((e as PointerEvent).pointerType === "" && (e as any).isTrusted) return true
-  if (isAndroid() && (e as PointerEvent).pointerType) {
-    return e.type === "click" && (e as MouseEvent).buttons === 1
-  }
-  return e.detail === 0 && !(e as PointerEvent).pointerType
-}
-
-export const isLeftClick = (e: Pick<MouseEvent, "button">) => e.button === 0
-
-export const isContextMenuEvent = (e: Pick<MouseEvent, "button" | "ctrlKey" | "metaKey">) => {
-  return e.button === 2 || (isMac() && e.ctrlKey && e.button === 0)
-}
-
-export const isModifierKey = (e: Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "altKey">) =>
-  e.ctrlKey || e.altKey || e.metaKey
-
-export const isTouchEvent = (event: AnyPointerEvent): event is TouchEvent =>
-  "touches" in event && event.touches.length > 0
-
-const keyMap: Record<string, string> = {
-  Up: "ArrowUp",
-  Down: "ArrowDown",
-  Esc: "Escape",
-  " ": "Space",
-  ",": "Comma",
-  Left: "ArrowLeft",
-  Right: "ArrowRight",
-}
-
-const rtlKeyMap: Record<string, string> = {
-  ArrowLeft: "ArrowRight",
-  ArrowRight: "ArrowLeft",
-}
-
-export function getEventKey(event: Pick<KeyboardEvent, "key">, options: EventKeyOptions = {}) {
-  const { dir = "ltr", orientation = "horizontal" } = options
-  let key = event.key
-  key = keyMap[key] ?? key
-  const isRtl = dir === "rtl" && orientation === "horizontal"
-  if (isRtl && key in rtlKeyMap) key = rtlKeyMap[key]
-  return key
-}
-
 export function getNativeEvent<E>(event: E): NativeEvent<E> {
   return (event as any).nativeEvent ?? event
-}
-
-/** A step in a direction, or a jump to a bound */
-export type EventMove = { direction: 1 | -1; size: "step" | "large" | "small" } | { bound: "min" | "max" }
-
-export interface EventMoveOptions extends EventKeyOptions {
-  /**
-   * Which arrow keys move the value
-   * @default "all"
-   */
-  arrows?: "all" | "horizontal" | "vertical" | undefined
-}
-
-/**
- * The move a key asks of a numeric control, as the slider and spinbutton patterns describe it:
- * arrows step (larger with Shift, smaller with Alt), Page keys take a large step, Home and End jump.
- */
-export function getEventMove(
-  event: Pick<KeyboardEvent, "key" | "shiftKey" | "altKey"> & { isComposing?: boolean },
-  options: EventMoveOptions = {},
-): EventMove | null {
-  if (event.isComposing) return null
-  const key = getEventKey(event, options)
-  if (key === "Home") return { bound: "min" }
-  if (key === "End") return { bound: "max" }
-  if (key === "PageUp" || key === "PageDown") return { direction: key === "PageUp" ? 1 : -1, size: "large" }
-  const { arrows = "all" } = options
-  const vertical = arrows === "horizontal" ? 0 : key === "ArrowUp" ? 1 : key === "ArrowDown" ? -1 : 0
-  const horizontal = arrows === "vertical" ? 0 : key === "ArrowRight" ? 1 : key === "ArrowLeft" ? -1 : 0
-  const direction = vertical || horizontal
-  if (!direction) return null
-  return { direction, size: event.shiftKey ? "large" : event.altKey ? "small" : "step" }
-}
-
-const pageKeys = new Set(["PageUp", "PageDown"])
-const arrowKeys = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"])
-
-export function getEventStep(event: Pick<KeyboardEvent, "key" | "shiftKey">) {
-  const isPageKey = pageKeys.has(event.key)
-  const isSkipKey = isPageKey || (event.shiftKey && arrowKeys.has(event.key))
-  return isSkipKey ? 10 : 1
-}
-
-export function getEventPoint(event: any, type: "page" | "client" = "client"): { x: number; y: number } {
-  const point = isTouchEvent(event) ? event.touches[0] || event.changedTouches[0] : event
-  return { x: point[`${type}X`], y: point[`${type}Y`] }
 }
 
 interface DOMEventMap extends DocumentEventMap, WindowEventMap, HTMLElementEventMap {}
@@ -171,15 +31,63 @@ export const addDomEvent = <K extends keyof DOMEventMap>(
   }
 }
 
+type Handler = (event: any) => void
+
+interface ListenerOptions {
+  capture?: boolean | undefined
+  passive?: boolean | undefined
+}
+
+const registry = new WeakMap<EventTarget, Map<string, Set<Handler>>>()
+const nativeListeners = new WeakMap<Set<Handler>, (event: Event) => void>()
+
+const getKey = (type: string, { capture = false, passive = false }: ListenerOptions) =>
+  `${type}:${capture ? 1 : 0}:${passive ? 1 : 0}`
+
+/**
+ * Adds an event listener that shares one native listener with every other handler for the same
+ * target, event type and options. Returns a cleanup that removes the handler.
+ */
+export function addGlobalEvent<E extends Event = Event>(
+  target: EventTarget,
+  type: string,
+  handler: (event: E) => void,
+  options: ListenerOptions = {},
+): VoidFunction {
+  let byKey = registry.get(target)
+  if (!byKey) {
+    byKey = new Map()
+    registry.set(target, byKey)
+  }
+
+  const key = getKey(type, options)
+  let handlers = byKey.get(key)
+
+  if (!handlers) {
+    const set = new Set<Handler>()
+    handlers = set
+    byKey.set(key, set)
+    // a handler removed earlier in the same dispatch doesn't run, like native listeners
+    const dispatch = (event: Event) => {
+      for (const fn of Array.from(set)) if (set.has(fn)) fn(event)
+    }
+    target.addEventListener(type, dispatch, { capture: !!options.capture, passive: !!options.passive })
+    nativeListeners.set(set, dispatch)
+  }
+
+  handlers.add(handler)
+
+  return () => {
+    const set = byKey!.get(key)
+    if (!set || !set.delete(handler) || set.size > 0) return
+    target.removeEventListener(type, nativeListeners.get(set)!, { capture: !!options.capture })
+    nativeListeners.delete(set)
+    byKey!.delete(key)
+  }
+}
+
 export const isSelfTarget = (event: Partial<Pick<UIEvent, "currentTarget" | "target" | "composedPath">>) => {
   const composedPath = getComposedPath(event)
   const target = composedPath?.[0] ?? event.target
   return event.currentTarget === target
-}
-
-/** Dispatches a `CustomEvent` built in the element's own window, and returns it */
-export function dispatchCustomEvent<T>(el: Element, type: string, init?: CustomEventInit<T>): CustomEvent<T> {
-  const event = new (getWindow(el).CustomEvent)(type, init)
-  el.dispatchEvent(event)
-  return event
 }

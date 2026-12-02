@@ -1,6 +1,5 @@
 import { ariaAttr, dataAttr, getEventMove, getEventPoint, isLeftClick, isModifierKey } from "@zag-js/dom-query"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
-import { first, last } from "@zag-js/utils/array"
 import { getPercentValue, getValuePercent } from "@zag-js/utils/number"
 import { parts } from "./slider.anatomy"
 import * as dom from "./slider.dom"
@@ -76,9 +75,9 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
     const { value } = props
     let markerState: MarkerState["state"]
 
-    if (value < first(sliderValue)!) {
+    if (value < sliderValue[0]) {
       markerState = "under-value"
-    } else if (value > last(sliderValue)!) {
+    } else if (value > sliderValue[sliderValue.length - 1]) {
       markerState = "over-value"
     } else {
       markerState = "at-value"

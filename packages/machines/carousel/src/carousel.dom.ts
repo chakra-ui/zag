@@ -1,5 +1,6 @@
 import type { Scope } from "@zag-js/core"
-import { getTabbables, queryAll } from "@zag-js/dom-query"
+import { queryAll } from "@zag-js/dom-query"
+import { getTabbables } from "@zag-js/dom-query/tabbable"
 import { parts } from "./carousel.anatomy"
 
 export const getRootId = (ctx: Scope) => ctx.ids?.root ?? `${ctx.id}`

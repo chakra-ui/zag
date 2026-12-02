@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it } from "vitest"
-import { getInitialFocus } from "../src"
+import { getInitialFocus } from "../src/tabbable"
 
 function markVisible<T extends HTMLElement>(element: T): T {
   Object.defineProperty(element, "offsetWidth", { configurable: true, get: () => 1 })

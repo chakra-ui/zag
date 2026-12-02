@@ -1,4 +1,5 @@
-import { contains, dataAttr, getEventKey, getEventTarget, getFocusTarget, isSafari } from "@zag-js/dom-query"
+import { contains, dataAttr, getEventKey, getEventTarget, isSafari } from "@zag-js/dom-query"
+import { getFocusTarget } from "@zag-js/dom-query/tabbable"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./toggle-group.anatomy"
 import * as dom from "./toggle-group.dom"

@@ -1,4 +1,4 @@
-import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query"
+import { escapeSelectorValue, getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query"
 import type { Scope } from "./types"
 
 export function createScope(props: Pick<Scope, "id" | "ids" | "getRootNode">) {
@@ -11,7 +11,7 @@ export function createScope(props: Pick<Scope, "id" | "ids" | "getRootNode">) {
     getRootNode().querySelector<T>(selector) ?? null
   const queryAllFn = <T extends Element = HTMLElement>(selector: string) =>
     Array.from(getRootNode().querySelectorAll<T>(selector))
-  const selectorFn = (part: { attr: string }) => `[${part.attr}="${props.id}"]`
+  const selectorFn = (part: { attr: string }) => `[${part.attr}="${escapeSelectorValue(props.id)}"]`
   return {
     ...props,
     getRootNode,

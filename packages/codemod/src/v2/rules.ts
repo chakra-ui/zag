@@ -232,10 +232,10 @@ export const PACKAGE_MOVES: Record<string, PackageMove> = {
     split: [
       {
         to: "@zag-js/dom-query",
-        names: ["getElementRect", "getViewportRect", "getWindowRect", "ElementRectOptions", "WindowRectOptions"],
+        names: ["getElementRect", "getWindowRect", "ElementRectOptions", "WindowRectOptions"],
       },
     ],
-    removed: ["AffineTransform", "ScalingOptions", "debugPolygon", "fromRange", "resizeRect"],
+    removed: ["AffineTransform", "ScalingOptions", "debugPolygon", "fromRange", "getViewportRect", "resizeRect"],
   },
   "remove-scroll": { to: "@zag-js/dom-query/scroll-lock", renames: [{ from: "preventBodyScroll", to: "lockScroll" }] },
   "safe-area": { to: "@zag-js/dom-query/safe-area", renames: [{ from: "SafeAreaState", to: "SafeAreaPhase" }] },

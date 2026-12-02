@@ -1,6 +1,7 @@
 import type { Scope } from "@zag-js/core"
 import { isFunction } from "@zag-js/utils/guard"
 import { parts } from "./dialog.anatomy"
+import { escapeSelectorValue } from "@zag-js/dom-query"
 
 // ID generators — only for parts referenced by ARIA attributes
 export const getContentId = (ctx: Scope) => ctx.ids?.content ?? `${ctx.id}:content`
@@ -25,7 +26,7 @@ export const getTriggerEls = (ctx: Scope) => ctx.queryAll<HTMLElement>(ctx.selec
 
 export const getActiveTriggerEl = (ctx: Scope, value: string | null): HTMLElement | null => {
   if (value == null) return getTriggerEls(ctx)[0]
-  return ctx.query(`${ctx.selector(parts.trigger)}[data-value="${value}"]`)
+  return ctx.query(`${ctx.selector(parts.trigger)}[data-value="${escapeSelectorValue(value)}"]`)
 }
 
 interface ReturnFocusOptions {

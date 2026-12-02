@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, test, vi } from "vitest"
-import { waitForElement } from "../src/wait-for"
+import { waitForElement } from "../src/utils/wait"
 
 const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 

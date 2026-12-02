@@ -1,4 +1,4 @@
-import { isActiveElement } from "./node"
+import { isActiveElement } from "../focus"
 import { getTabbableEdges, getTabbables } from "./tabbable"
 
 export interface InitialFocusOptions {

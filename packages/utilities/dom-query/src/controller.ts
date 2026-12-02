@@ -1,3 +1,4 @@
+import { escapeSelectorValue } from "./query"
 import { isDocument, isShadowRoot } from "./node"
 
 // a controlled element with one of these roles counts as part of its controller's component
@@ -142,7 +143,7 @@ export function hasControllerElements(element: Element): boolean {
 export function isControlledByExpandedController(element: Element): boolean {
   if (!element.id) return false
 
-  const escapedId = CSS.escape(element.id)
+  const escapedId = escapeSelectorValue(element.id)
   const selector = `[aria-controls~="${escapedId}"][aria-expanded="true"], [aria-controls="${escapedId}"][aria-expanded="true"]`
   const root = element.getRootNode()
   const ownRoot = isDocument(root) || isShadowRoot(root) ? root : null

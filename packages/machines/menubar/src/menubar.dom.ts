@@ -1,6 +1,6 @@
 import type { Scope } from "@zag-js/core"
-import { getWindow, isHTMLElement, nextById, prevById } from "@zag-js/dom-query"
-import { first, last } from "@zag-js/utils/array"
+import { getWindow, isHTMLElement } from "@zag-js/dom-query"
+import { next, prev } from "@zag-js/utils/array"
 import { parts } from "./menubar.anatomy"
 
 export const getRootId = (ctx: Scope) => ctx.ids?.root ?? `menubar:${ctx.id}`
@@ -26,10 +26,27 @@ export const isTriggerEl = (el: EventTarget | null): el is HTMLElement => {
   return isHTMLElement(el) && el.getAttribute("role") === "menuitem"
 }
 
-export const getFirstTriggerEl = (ctx: Scope) => first(getTriggerEls(ctx))
-export const getLastTriggerEl = (ctx: Scope) => last(getTriggerEls(ctx))
-export const getNextTriggerEl = (ctx: Scope, id: string, loop: boolean) => nextById(getTriggerEls(ctx), id, loop)
-export const getPrevTriggerEl = (ctx: Scope, id: string, loop: boolean) => prevById(getTriggerEls(ctx), id, loop)
+export const getFirstTriggerEl = (ctx: Scope) => getTriggerEls(ctx)[0]
+export const getLastTriggerEl = (ctx: Scope) => {
+  const els = getTriggerEls(ctx)
+  return els[els.length - 1]
+}
+export const getNextTriggerEl = (ctx: Scope, id: string, loop: boolean) => {
+  const els = getTriggerEls(ctx)
+  return next(
+    els,
+    els.findIndex((el) => el.id === id),
+    { loop },
+  )
+}
+export const getPrevTriggerEl = (ctx: Scope, id: string, loop: boolean) => {
+  const els = getTriggerEls(ctx)
+  return prev(
+    els,
+    els.findIndex((el) => el.id === id),
+    { loop },
+  )
+}
 
 export const getValidActiveId = (ctx: Scope, activeId: string | null) => {
   const triggers = getTriggerEls(ctx)

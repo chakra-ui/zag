@@ -16,8 +16,8 @@ import {
   isOpeningInNewTab,
   isPrintableKey,
   contains,
-  isValidTabEvent,
 } from "@zag-js/dom-query"
+import { isValidTabEvent } from "@zag-js/dom-query/tabbable"
 import { LONG_PRESS_STYLE } from "@zag-js/dom-query/press"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
 import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"

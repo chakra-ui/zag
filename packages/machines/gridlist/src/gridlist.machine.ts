@@ -1,11 +1,12 @@
 import type { CollectionItem } from "@zag-js/collection"
 import { Selection, createSelectedItemMap, deriveSelectionState, resolveSelectedItems } from "@zag-js/collection"
 import { setup } from "@zag-js/core"
-import { AnimationFrame, contains, getByTypeahead, tryFocusElement, whenNode } from "@zag-js/dom-query"
+import { AnimationFrame, contains, tryFocusElement, whenNode } from "@zag-js/dom-query"
+import { getInteractionModality, trackFocusVisible as trackFocusVisibleFn } from "@zag-js/dom-query/focus-visible"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollIntoView } from "@zag-js/dom-query/scroll"
-import { getInteractionModality, trackFocusVisible as trackFocusVisibleFn } from "@zag-js/dom-query/focus-visible"
 import { isEqual } from "@zag-js/utils/object"
+import { createTypeaheadState } from "@zag-js/utils/search"
 import { collection } from "./gridlist.collection"
 import * as dom from "./gridlist.dom"
 import type { GridListSchema } from "./gridlist.types"
@@ -88,7 +89,7 @@ export const machine = createMachine({
 
   refs() {
     return {
-      typeahead: { ...getByTypeahead.defaultOptions },
+      typeahead: createTypeaheadState(),
       focusVisible: false,
       focusFrame: AnimationFrame.create(),
     }

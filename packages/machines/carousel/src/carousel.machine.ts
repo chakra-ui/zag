@@ -13,7 +13,7 @@ import {
   getScrollSnapPositions,
 } from "@zag-js/dom-query/scroll-snap"
 import { trackDrag } from "@zag-js/dom-query/drag"
-import { add, nextIndex, prevIndex, remove, uniq } from "@zag-js/utils/array"
+import { nextIndex, prevIndex } from "@zag-js/utils/array"
 import { callAll } from "@zag-js/utils/functions"
 import { isObject, ensureProps } from "@zag-js/utils/guard"
 import { clampValue } from "@zag-js/utils/number"
@@ -332,7 +332,9 @@ export const machine = createMachine<CarouselSchema>({
           const slidesInView = context.get("slidesInView")
           context.set(
             "slidesInView",
-            uniq(entry.isIntersecting ? add(slidesInView, index) : remove(slidesInView, index)),
+            entry.isIntersecting
+              ? Array.from(new Set([...slidesInView, index]))
+              : slidesInView.filter((i) => i !== index),
           )
         }
 

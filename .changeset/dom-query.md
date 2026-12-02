@@ -19,26 +19,28 @@
 
 **Breaking:** Move the DOM utility packages into dom-query entrypoints, and remove the packages.
 
-| Entrypoint         | What's in it                                                                                                      |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `drag`             | `trackDrag`, `isDragStart`, `suppressNextClick`, `DRAG_DISTANCE`                                                  |
-| `press`            | `trackPress`, `trackLongPress`, `LONG_PRESS_STYLE`                                                                |
-| `swipe`            | `trackSwipe`, `isDismissSwipe`, `settleSwipe`, `resistPast`, `releaseStrength`, `isSwipeIgnored`                  |
-| `scroll`           | the scroll and overflow helpers, `trackScrollEnd`, `trackStickToBottom`, `createAutoScroll`                       |
-| `observe`          | the shared resize and mutation observers, and `createSharedIntersectionObserver`                                  |
-| `image`            | `loadImage`, `createCanvas`, `canvasToBlob`, `cropImage`, `cropImageToCanvas`, `svgToDataUrl`                     |
-| `live-region`      | `createLiveRegion`, from the removed `@zag-js/live-region`                                                        |
-| `form`             | `trackFormControl`, `trackFieldsetDisabled`, the value setters and input events, `serializeForm`                  |
-| `inert`            | `inertOutside`, replacing the removed `@zag-js/aria-hidden`                                                       |
-| `scroll-lock`      | `lockScroll`, from the removed `@zag-js/remove-scroll`'s `preventBodyScroll`                                      |
-| `focus-trap`       | `trapFocus`, `FocusTrap`, from the removed `@zag-js/focus-trap`                                                   |
-| `focus-visible`    | `trackFocusVisible`, `isFocusVisible`, the interaction modality helpers, from the removed `@zag-js/focus-visible` |
-| `dismissable`      | `trackDismissableElement`, `trackPersistentLayer`, the layer helpers, from the removed `@zag-js/dismissable`      |
-| `interact-outside` | `trackInteractOutside`, from the removed `@zag-js/interact-outside`                                               |
-| `auto-resize`      | `autoResizeInput`, `autoresizeTextarea`, from the removed `@zag-js/auto-resize`                                   |
-| `safe-area`        | `trackSafeArea` and its geometry, from the removed `@zag-js/safe-area`                                            |
-| `scroll-snap`      | the snap position helpers, from the removed `@zag-js/scroll-snap`                                                 |
-| `popup`            | `trackPopup`, which wires a popup's layer, focus, inertness and scroll lock from one `modal` option               |
+| Entrypoint         | What's in it                                                                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `drag`             | `trackDrag`, `isDragStart`, `suppressNextClick`, `DRAG_DISTANCE`, the text-selection and pointer locks, `hasSelectionWithin` |
+| `press`            | `trackPress`, `trackLongPress`, `LONG_PRESS_STYLE`                                                                           |
+| `swipe`            | `trackSwipe`, `isDismissSwipe`, `settleSwipe`, `resistPast`, `releaseStrength`, `isSwipeIgnored`                             |
+| `tabbable`         | `getTabbables`, `getFocusables`, `isTabbable`, `getInitialFocus` and the other tabbable helpers                              |
+| `scroll`           | the scroll and overflow helpers, `trackScrollEnd`, `trackStickToBottom`, `createAutoScroll`                                  |
+| `observe`          | the shared resize and mutation observers, and `createSharedIntersectionObserver`                                             |
+| `image`            | `loadImage`, `createCanvas`, `canvasToBlob`, `cropImage`, `cropImageToCanvas`, `svgToDataUrl`                                |
+| `live-region`      | `createLiveRegion`, from the removed `@zag-js/live-region`                                                                   |
+| `form`             | `trackFormControl`, `trackFieldsetDisabled`, the value setters and input events, `serializeForm`                             |
+| `inert`            | `inertOutside`, replacing the removed `@zag-js/aria-hidden`                                                                  |
+| `scroll-lock`      | `lockScroll`, from the removed `@zag-js/remove-scroll`'s `preventBodyScroll`                                                 |
+| `focus-trap`       | `trapFocus`, `FocusTrap`, from the removed `@zag-js/focus-trap`                                                              |
+| `focus-visible`    | `trackFocusVisible`, `isFocusVisible`, the interaction modality helpers, from the removed `@zag-js/focus-visible`            |
+| `caret`            | `getCaretPosition`, the caret and cursor helpers like `setCaretToEnd` and `restoreCursor`                                    |
+| `dismissable`      | `trackDismissableElement`, `trackPersistentLayer`, the layer helpers, from the removed `@zag-js/dismissable`                 |
+| `interact-outside` | `trackInteractOutside`, from the removed `@zag-js/interact-outside`                                                          |
+| `auto-resize`      | `autoResizeInput`, `autoresizeTextarea`, from the removed `@zag-js/auto-resize`                                              |
+| `safe-area`        | `trackSafeArea` and its geometry, from the removed `@zag-js/safe-area`                                                       |
+| `scroll-snap`      | the snap position helpers, from the removed `@zag-js/scroll-snap`                                                            |
+| `popup`            | `trackPopup`, which wires a popup's layer, focus, inertness and scroll lock from one `modal` option                          |
 
 - **Breaking:** In `trackPopup`, replace `autoFocus: false` with `initialFocusEl: false` and `restoreFocus: false` with
   `finalFocusEl: false`. Rename `getReturnFocusEl` to `finalFocusEl`.
@@ -147,6 +149,16 @@
 - Add `isDismissedFromOutside` and `isDismissedFromInside` to check a dismissal's reason.
 
 **Other**
+
+- Add `escapeSelectorValue`, which escapes a value for a quoted selector the way browsers serialize CSS strings. The
+  machines use it for ids and item values, so a value with a quote, backslash or newline no longer breaks a lookup.
+
+- **Breaking:** The root exports only the shared DOM helpers. Internal helpers like `dispatchCustomEvent`,
+  `waitForEvent`, `trackVisualViewport` and the `aria-controls` utilities are no longer exported. `waitForElement` and
+  `waitForPromise` move to tour, their only user; use `whenNode` to wait for an element. `navigate` moves to navigation
+  menu, its only user. `nextById`, `prevById` and `indexOfId` are removed in favor of `next` and `prev` from
+  `@zag-js/utils/array`, and `getByTypeahead` no longer carries `defaultOptions` or `isValidEvent`; use
+  `createTypeaheadState` and `isTypeaheadKey` from `@zag-js/utils/search`.
 
 - Share state like the layer stack, focus traps, the scroll lock count and the input modality across copies of
   dom-query, so a page that installs it twice still agrees.

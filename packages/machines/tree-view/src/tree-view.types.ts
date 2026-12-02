@@ -1,9 +1,10 @@
 import { type TreeCollection, type TreeNode, type IndexPath, type ValuePath } from "@zag-js/collection"
 import type { Machine, Service } from "@zag-js/core"
-import type { AnimationFrame, TypeaheadState } from "@zag-js/dom-query"
+import type { AnimationFrame } from "@zag-js/dom-query"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { VisibleTree } from "./utils/visible-tree"
 import type { createTreeState } from "./utils/tree-state"
+import type { TypeaheadState } from "@zag-js/utils/search"
 
 /* -----------------------------------------------------------------------------
  * Callback details

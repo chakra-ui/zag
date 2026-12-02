@@ -1,6 +1,5 @@
-import { getComputedStyle } from "../computed-style"
-import { addDomEvent } from "../event"
-import { addGlobalEvent } from "../global-event"
+import { getComputedStyle } from "../style"
+import { addDomEvent, addGlobalEvent } from "../event"
 import { getDocument } from "../node"
 import { createSharedMutationObserver, resizeObserverContentBox } from "../observe"
 import { AnimationFrame } from "../raf"

@@ -1,4 +1,4 @@
-import { isObject } from "./shared"
+import { isObject } from "@zag-js/utils/guard"
 
 const ELEMENT_NODE: typeof Node.ELEMENT_NODE = 1
 const DOCUMENT_NODE: typeof Node.DOCUMENT_NODE = 9
@@ -37,13 +37,6 @@ export const isAnchorElement = (el: HTMLElement | null | undefined): el is HTMLA
 export const isElementVisible = (el: Node) => {
   if (!isHTMLElement(el)) return false
   return el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0
-}
-
-export function isActiveElement(element: Element | null | undefined): boolean {
-  if (!element) return false
-  const rootNode = element.getRootNode() as Document | ShadowRoot
-
-  return getActiveElement(rootNode) === element
 }
 
 const TEXTAREA_SELECT_REGEX = /^(textarea|select)$/
@@ -119,25 +112,6 @@ export function getWindow(el: Node | ShadowRoot | Document | null | undefined) {
   if (isDocument(el)) return el.defaultView ?? window
   if (isHTMLElement(el)) return el.ownerDocument?.defaultView ?? window
   return window
-}
-
-export function getActiveElement(rootNode: Document | ShadowRoot): HTMLElement | null {
-  let activeElement = rootNode.activeElement as HTMLElement | null
-  while (activeElement?.shadowRoot) {
-    const el = activeElement.shadowRoot.activeElement as HTMLElement | null
-    if (!el || el === activeElement) break
-    else activeElement = el
-  }
-  return activeElement
-}
-
-/**
- * Whether the active element is outside all `containers` (the document body doesn't count).
- * Use it before restoring focus, so focus that app code or the user moved elsewhere is kept.
- */
-export function isFocusOutside(activeEl: Element | null, containers: Target[]) {
-  if (!activeEl || activeEl === getDocument(activeEl).body) return false
-  return !containers.some((container) => contains(container, activeEl))
 }
 
 export function getParentNode(node: Node): Node {

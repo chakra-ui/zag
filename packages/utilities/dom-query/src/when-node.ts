@@ -1,7 +1,7 @@
 import type { MaybeFn } from "@zag-js/types"
 import { createSharedMutationObserver } from "./observe/mutation-observer"
 import { raf } from "./raf"
-import { noop } from "./shared"
+import { noop } from "@zag-js/utils/functions"
 
 const childListObserver = /* @__PURE__ */ createSharedMutationObserver({ childList: true, subtree: true })
 

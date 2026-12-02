@@ -1,19 +1,16 @@
 import {
   ariaAttr,
   dataAttr,
-  getByTypeahead,
   getEventKey,
   getEventTarget,
-  getFocusables,
   isAnchorElement,
   isComposingEvent,
   isEditableElement,
-  isInteractiveDescendant,
   isLeftClick,
   isModifierKey,
 } from "@zag-js/dom-query"
+import { getFocusables, isInteractiveDescendant } from "@zag-js/dom-query/tabbable"
 import type { EventKeyMap, NormalizeProps, PropTypes, Required } from "@zag-js/types"
-import { add, uniq } from "@zag-js/utils/array"
 import { isEqual, mergeWithDefault } from "@zag-js/utils/object"
 import { match } from "@zag-js/utils/functions"
 import { parts } from "./tree-view.anatomy"
@@ -29,6 +26,7 @@ import type {
   TreeViewApi,
   TreeViewService,
 } from "./tree-view.types"
+import { isTypeaheadKey } from "@zag-js/utils/search"
 
 const defaultTranslations: Required<IntlTranslations> = {
   treeLabel: "Tree View",
@@ -147,21 +145,21 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
     selectParent(value) {
       const parentNode = collection.getParentNode(value)
       if (!parentNode) return
-      const _selectedValue = add(selectedValue, collection.getNodeValue(parentNode))
+      const _selectedValue = [...selectedValue, collection.getNodeValue(parentNode)]
       send({ type: "SELECTED.SET", value: _selectedValue, src: "select.parent" })
     },
     expandParent(value) {
       const parentNode = collection.getParentNode(value)
       if (!parentNode) return
-      const _expandedValue = add(expandedValue, collection.getNodeValue(parentNode))
+      const _expandedValue = [...expandedValue, collection.getNodeValue(parentNode)]
       send({ type: "EXPANDED.SET", value: _expandedValue, src: "expand.parent" })
     },
     setExpandedValue(value) {
-      const _expandedValue = uniq(value)
+      const _expandedValue = Array.from(new Set(value))
       send({ type: "EXPANDED.SET", value: _expandedValue })
     },
     setSelectedValue(value) {
-      const _selectedValue = uniq(value)
+      const _selectedValue = Array.from(new Set(value))
       send({ type: "SELECTED.SET", value: _selectedValue })
     },
     startRenaming(value) {
@@ -394,7 +392,7 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
             return
           }
 
-          if (!getByTypeahead.isValidEvent(event)) return
+          if (!isTypeaheadKey(event)) return
 
           send({ type: "TREE.TYPEAHEAD", key: event.key, id: nodeId })
           event.preventDefault()

@@ -1,4 +1,4 @@
-import { addGlobalEvent } from "../global-event"
+import { addGlobalEvent } from "../event"
 import { Timeout } from "../timeout"
 
 const isSecondaryPointer = (event: PointerEvent) =>

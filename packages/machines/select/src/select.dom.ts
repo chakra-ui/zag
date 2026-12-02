@@ -1,6 +1,6 @@
 import { SELECT_ALL_VALUE } from "./utils/select-all"
 import type { Scope } from "@zag-js/core"
-import { contains, getComputedStyle } from "@zag-js/dom-query"
+import { contains, escapeSelectorValue, getComputedStyle } from "@zag-js/dom-query"
 import { isOverflowElement } from "@zag-js/dom-query/scroll"
 import { parts } from "./select.anatomy"
 
@@ -189,7 +189,7 @@ export const getSelectAllEl = (ctx: Scope) => ctx.query(`${ctx.selector(parts.it
 export const getItemEl = (ctx: Scope, id: string | number | null) => {
   if (id == null) return null
   if (id === SELECT_ALL_VALUE) return getSelectAllEl(ctx)
-  return ctx.query(`${ctx.selector(parts.item)}[data-value="${id}"]`)
+  return ctx.query(`${ctx.selector(parts.item)}[data-value="${escapeSelectorValue(id)}"]`)
 }
 
 /** Whether a pinned option is rendered and showing, so the keyboard can reach it */

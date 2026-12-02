@@ -1,6 +1,5 @@
 import { createGuards, createMachine } from "@zag-js/core"
 import { addDomEvent, AnimationFrame, getEventTarget, raf, Timeout } from "@zag-js/dom-query"
-import { add, remove } from "@zag-js/utils/array"
 import { warn } from "@zag-js/utils/guard"
 import { parts } from "./accordion.anatomy"
 import * as dom from "./accordion.dom"
@@ -147,11 +146,11 @@ export const machine = createMachine<AccordionSchema>({
 
     actions: {
       collapse({ context, prop, event }) {
-        const next = prop("multiple") ? remove<string>(context.get("value"), event.value) : []
+        const next = prop("multiple") ? context.get("value").filter((v) => v !== event.value) : []
         context.set("value", next)
       },
       expand({ context, prop, event }) {
-        const next = prop("multiple") ? add<string>(context.get("value"), event.value) : [event.value]
+        const next = prop("multiple") ? [...context.get("value"), event.value] : [event.value]
         context.set("value", next)
       },
       setFocusedValue({ context, event }) {

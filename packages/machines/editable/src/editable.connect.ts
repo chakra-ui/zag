@@ -1,5 +1,6 @@
 import type { Service } from "@zag-js/core"
-import { ariaAttr, dataAttr, isAndroid, isApple, isComposingEvent, recordCursor } from "@zag-js/dom-query"
+import { ariaAttr, dataAttr, isAndroid, isApple, isComposingEvent } from "@zag-js/dom-query"
+import { recordCursor } from "@zag-js/dom-query/caret"
 import type { EventKeyMap, NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { parts } from "./editable.anatomy"

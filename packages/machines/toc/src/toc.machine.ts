@@ -3,7 +3,7 @@ import { addDomEvent, AnimationFrame, contains, getEventTarget } from "@zag-js/d
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { scrollToNearest, trackScrollEnd } from "@zag-js/dom-query/scroll"
 import type { Rect } from "@zag-js/types"
-import { first, last, toArray } from "@zag-js/utils/array"
+import { toArray } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
 import { callAll } from "@zag-js/utils/functions"
 import { warn } from "@zag-js/utils/guard"
@@ -141,7 +141,7 @@ export const machine = createMachine({
     guards: {
       isTargetReached: ({ context, prop, refs }) => {
         if (prop("multiple")) return false
-        const targetId = first(context.get("activeIds"))
+        const targetId = context.get("activeIds")[0]
         const heading = refs.get("headings").find((heading) => heading.value === targetId)
         const container = refs.get("scrollContainer")
         if (!heading || !container) return false
@@ -157,7 +157,7 @@ export const machine = createMachine({
 
       autoScrollToc({ context, scope, prop }) {
         if (!prop("autoScroll")) return
-        const activeId = first(context.get("activeIds"))
+        const activeId = context.get("activeIds")[0]
         const tocItemEl = dom.getItemEl(scope, activeId)
         if (!activeId || !tocItemEl) return
         // `scrollIntoView` would also scroll the content and cancel a smooth scroll to a heading
@@ -193,7 +193,7 @@ export const machine = createMachine({
           const bandTop = getBandTop(container, refs.get("rootBounds"))
 
           if (!multiple) {
-            nextActiveIds = toArray(findEndOfPageHeading(headings, container, bandTop) ?? first(visibleIds))
+            nextActiveIds = toArray(findEndOfPageHeading(headings, container, bandTop) ?? visibleIds[0])
           }
 
           // No heading in view: use the section the reader is in
@@ -235,8 +235,8 @@ export const machine = createMachine({
             return
           }
 
-          const firstEl = dom.getItemEl(scope, first(ids))
-          const lastEl = dom.getItemEl(scope, last(ids))
+          const firstEl = dom.getItemEl(scope, ids[0])
+          const lastEl = dom.getItemEl(scope, ids[ids.length - 1])
           if (!firstEl) return
 
           const firstRect = firstEl.getBoundingClientRect()

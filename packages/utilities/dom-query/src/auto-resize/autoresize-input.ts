@@ -1,4 +1,4 @@
-import { getComputedStyle } from "../computed-style"
+import { getComputedStyle } from "../style"
 import { addDomEvent } from "../event"
 import { globalStore } from "../global-store"
 import { getDocument, getWindow } from "../node"

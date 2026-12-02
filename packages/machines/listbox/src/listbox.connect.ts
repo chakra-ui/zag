@@ -10,7 +10,6 @@ import {
   ariaAttr,
   contains,
   dataAttr,
-  getByTypeahead,
   getEventKey,
   getEventTarget,
   getNativeEvent,
@@ -36,6 +35,7 @@ import type {
   ListState,
   SelectAllState,
 } from "./listbox.types"
+import { isTypeaheadKey } from "@zag-js/utils/search"
 
 export function connect<T extends PropTypes, V extends CollectionItem = CollectionItem>(
   service: Service<ListboxSchema<V>>,
@@ -548,7 +548,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
           if (isEditableElement(target)) return
 
-          if (getByTypeahead.isValidEvent(event) && prop("typeahead")) {
+          if (isTypeaheadKey(event) && prop("typeahead")) {
             send({ type: "CONTENT.TYPEAHEAD", key: event.key })
             event.preventDefault()
           }

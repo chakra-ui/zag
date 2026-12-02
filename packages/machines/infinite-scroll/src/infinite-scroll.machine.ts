@@ -1,6 +1,7 @@
 import { setup } from "@zag-js/core"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
-import { getFirstTabbable, raf } from "@zag-js/dom-query"
+import { raf } from "@zag-js/dom-query"
+import { getFirstTabbable } from "@zag-js/dom-query/tabbable"
 import { createSharedIntersectionObserver } from "@zag-js/dom-query/observe"
 import { ensureProps, warn } from "@zag-js/utils/guard"
 import * as dom from "./infinite-scroll.dom"

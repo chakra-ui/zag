@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import * as autocomplete from "@zag-js/autocomplete"
-import { getCaretPosition, raf } from "@zag-js/dom-query"
+import { raf } from "@zag-js/dom-query"
+import { getCaretPosition } from "@zag-js/dom-query/caret"
 import { createFilter } from "@zag-js/utils/search"
 import { comboboxData } from "@zag-js/shared"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/vue"

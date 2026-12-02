@@ -1,6 +1,7 @@
-import { addGlobalEvent } from "../global-event"
-import { contains, getActiveElement, isHTMLElement } from "../node"
-import { isFocusable, isTabbable } from "../tabbable"
+import { addGlobalEvent } from "../event"
+import { contains, isHTMLElement } from "../node"
+import { getActiveElement } from "../focus"
+import { isFocusable, isTabbable } from "../tabbable/tabbable"
 import type { MaybeElementOrFn } from "../types"
 
 /** Preserves the trigger's Tab order when popup content renders elsewhere in the document. */

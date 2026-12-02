@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it } from "vitest"
-import { isInteractiveDescendant } from "../src"
+import { isInteractiveDescendant } from "../src/tabbable"
 
 // jsdom has no layout; tabbable checks need the element to look visible
 function markVisible<T extends HTMLElement>(element: T): T {

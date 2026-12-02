@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { getNextCursorPosition } from "../src/cursor"
+import { getNextCursorPosition } from "../src/caret/cursor"
 
 describe("getNextCursorPosition", () => {
   describe("value unchanged", () => {

@@ -1,6 +1,8 @@
-import { addDomEvent, getEventTarget, isVirtualClick } from "../event"
+import { addDomEvent, getEventTarget } from "../event"
+import { isVirtualClick } from "../pointer"
 import { globalStore } from "../global-store"
-import { getActiveElement, getDocument, getWindow, isDocument, isWindow } from "../node"
+import { getActiveElement } from "../focus"
+import { getDocument, getWindow, isDocument, isWindow } from "../node"
 import { isMac } from "../platform"
 
 function isValidKey(e: KeyboardEvent) {

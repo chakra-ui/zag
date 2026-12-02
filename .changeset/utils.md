@@ -138,3 +138,7 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 - **Breaking:** Move the `Teardown` and `TeardownReason` types to `@zag-js/types`.
 
 - Add `isPromiseLike`.
+
+- **Breaking:** Remove `first`, `last`, `isEmpty`, `has`, `add`, `remove`, `removeAt`, `insertAt`, `uniq` and `clear`
+  from `@zag-js/utils/array`. Each is a one-line array expression, like `v[0]`, `[...v, item]` or
+  `Array.from(new Set(v))`.

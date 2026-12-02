@@ -38,6 +38,7 @@
     "./popup": "./src/popup/index.ts",
     "./press": "./src/press/index.ts",
     "./swipe": "./src/swipe/index.ts",
+    "./tabbable": "./src/tabbable/index.ts",
     "./scroll": "./src/scroll/index.ts",
     "./scroll-lock": "./src/scroll-lock/index.ts",
     "./scroll-snap": "./src/scroll-snap/index.ts",
@@ -50,6 +51,7 @@
     "./inert": "./src/inert/index.ts",
     "./safe-area": "./src/safe-area/index.ts",
     "./auto-resize": "./src/auto-resize/index.ts",
+    "./caret": "./src/caret/index.ts",
     "./dismissable": "./src/dismissable/index.ts",
     "./package.json": "./package.json"
   },

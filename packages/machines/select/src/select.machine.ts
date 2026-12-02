@@ -6,17 +6,8 @@ import {
   trackDismissableElement,
   type LayerSnapshot,
 } from "@zag-js/dom-query/dismissable"
-import {
-  addDomEvent,
-  AnimationFrame,
-  getAdjacentTabbable,
-  getByTypeahead,
-  getEventTarget,
-  getInitialFocus,
-  isApple,
-  raf,
-  whenNode,
-} from "@zag-js/dom-query"
+import { addDomEvent, AnimationFrame, getEventTarget, isApple, raf, whenNode } from "@zag-js/dom-query"
+import { getAdjacentTabbable, getInitialFocus } from "@zag-js/dom-query/tabbable"
 import { markAsInternalChangeEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver, resizeObserverContentBox, trackRenderedParts } from "@zag-js/dom-query/observe"
 import { isScrollable, scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
@@ -30,6 +21,7 @@ import { collection } from "./select.collection"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
 import * as dom from "./select.dom"
 import type { CollectionItem, OpenChangeReason, SelectSchema, ValueChangeReason } from "./select.types"
+import { createTypeaheadState } from "@zag-js/utils/search"
 
 const { and, not, or } = createGuards<SelectSchema>()
 
@@ -151,7 +143,7 @@ export const machine = createMachine<SelectSchema>({
 
   refs() {
     return {
-      typeahead: { ...getByTypeahead.defaultOptions },
+      typeahead: createTypeaheadState(),
       openMethod: null,
       autoScrollTop: null,
       autoScrollBottom: null,

@@ -1,8 +1,10 @@
 import { globalStore } from "../global-store"
 import { getDocument, isHTMLElement } from "../node"
-import { setStyle } from "../set"
-import { waitForElement } from "../wait-for"
+import { setStyle } from "../style"
+import { createSharedMutationObserver } from "../observe/mutation-observer"
 import { layerStack } from "./layer-stack"
+
+const childListObserver = /* @__PURE__ */ createSharedMutationObserver({ childList: true, subtree: true })
 
 const { restoreBody, unblocked, scheduled } = globalStore("body-pointer-events@2", () => ({
   restoreBody: new WeakMap<HTMLElement, VoidFunction>(),
@@ -69,17 +71,19 @@ export function disablePointerEventsOutside(node: HTMLElement, persistentElement
 
   syncBodyPointerEvents(doc)
 
-  persistentElements?.forEach((el) => {
-    const [promise, abort] = waitForElement(
-      () => {
-        const node = el()
-        return isHTMLElement(node) ? node : null
-      },
-      { timeout: 1000 },
-    )
-    promise.then((el) => cleanups.push(setStyle(el, { pointerEvents: "auto" })))
-    cleanups.push(abort)
-  })
+  // a persistent element can mount after the popup opens, so keep looking while it blocks
+  const unblockedEls = new Set<Element>()
+  const unblockPersistentElements = () => {
+    persistentElements?.forEach((getEl) => {
+      const el = getEl()
+      if (!isHTMLElement(el) || unblockedEls.has(el)) return
+      unblockedEls.add(el)
+      cleanups.push(setStyle(el, { pointerEvents: "auto" }))
+    })
+  }
+
+  unblockPersistentElements()
+  if (persistentElements?.length) cleanups.push(childListObserver.observe(doc.body, unblockPersistentElements))
 
   return () => {
     syncBodyPointerEvents(doc)

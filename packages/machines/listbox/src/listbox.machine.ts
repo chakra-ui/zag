@@ -9,7 +9,7 @@ import {
   toggleSelectAll,
 } from "@zag-js/collection"
 import { setup } from "@zag-js/core"
-import { getByTypeahead, raf, whenNode } from "@zag-js/dom-query"
+import { raf, whenNode } from "@zag-js/dom-query"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
@@ -18,6 +18,7 @@ import { collection } from "./listbox.collection"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
 import * as dom from "./listbox.dom"
 import type { ListboxSchema, SelectionDetails } from "./listbox.types"
+import { createTypeaheadState } from "@zag-js/utils/search"
 
 const activeDescendantObserver = /* @__PURE__ */ createSharedMutationObserver({
   attributeFilter: ["data-activedescendant"],
@@ -111,7 +112,7 @@ export const machine = createMachine({
 
   refs() {
     return {
-      typeahead: { ...getByTypeahead.defaultOptions },
+      typeahead: createTypeaheadState(),
       focusVisible: false,
       inputState: { autoHighlight: false, focused: false },
       // range selection anchor, deliberately kept out of `highlightedValue` which hover overwrites

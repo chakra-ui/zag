@@ -1,5 +1,5 @@
 import { suppressNextClick } from "../drag/press"
-import { addGlobalEvent } from "../global-event"
+import { addGlobalEvent } from "../event"
 import { contains, getWindow } from "../node"
 import { Timeout } from "../timeout"
 import type { LongPressInput, LongPressPhase, TrackLongPressOptions } from "./types"

@@ -1,32 +1,108 @@
-export * from "./animation"
-export * from "./caret"
-export * from "./computed-style"
-export * from "./controller"
-export * from "./cursor"
-export * from "./element-rect"
-export * from "./event"
-export * from "./focus"
-export * from "./global-event"
-export * from "./initial-focus"
-export * from "./navigate"
-export * from "./node"
+// Stateless DOM helpers shared by most machines. Subsystems live in their own entrypoints.
+
+/* -----------------------------------------------------------------------------
+ * Nodes and focus
+ * -----------------------------------------------------------------------------*/
+
+export {
+  contains,
+  getAncestorElements,
+  getDocument,
+  getDocumentElement,
+  getNodeName,
+  getParentElement,
+  getParentNode,
+  getRootNode,
+  getWindow,
+  isAnchorElement,
+  isDocument,
+  isEditableElement,
+  isElement,
+  isElementVisible,
+  isHTMLElement,
+  isInputElement,
+  isNode,
+  isRootElement,
+  isShadowRoot,
+  isWindow,
+} from "./node"
+export { getActiveElement, isActiveElement, isFocusOutside, tryFocusElement, type TryFocusOptions } from "./focus"
+
+/* -----------------------------------------------------------------------------
+ * Querying and scope
+ * -----------------------------------------------------------------------------*/
+
+export { escapeSelectorValue, query, queryAll } from "./query"
+export { createScope, type ScopeContext } from "./scope"
+export { whenNode, type WhenNodeOptions } from "./when-node"
+
+/* -----------------------------------------------------------------------------
+ * Events
+ * -----------------------------------------------------------------------------*/
+
+export { addDomEvent, addGlobalEvent, getEventTarget, getNativeEvent, isSelfTarget } from "./event"
+export {
+  getEventKey,
+  getEventMove,
+  getEventStep,
+  isComposingEvent,
+  isCtrlOrMetaKey,
+  isModifierKey,
+  getModifierKeys,
+  isPrintableKey,
+  type EventMove,
+  type EventMoveOptions,
+  type ModifierKeys,
+} from "./keyboard"
+export {
+  getEventPoint,
+  getPopupActivationDirection,
+  getRelativeDirection,
+  getRelativePoint,
+  getScale,
+  isContextMenuEvent,
+  isLeftClick,
+  isVirtualClick,
+  type PercentValueOptions,
+  type RelativeDirectionOptions,
+} from "./pointer"
+export { clickIfLink, isDownloadingEvent, isOpeningInNewTab } from "./link"
+
+/* -----------------------------------------------------------------------------
+ * Items
+ * -----------------------------------------------------------------------------*/
+
+export { getByTypeahead, type SearchableItem, type TypeaheadOptions } from "./typeahead"
+
+/* -----------------------------------------------------------------------------
+ * Measuring
+ * -----------------------------------------------------------------------------*/
+
+export { getElementRect, getWindowRect, type ElementRectOptions, type WindowRectOptions } from "./rect"
+
+/* -----------------------------------------------------------------------------
+ * Timing
+ * -----------------------------------------------------------------------------*/
+
+export { AnimationFrame, nextTick, raf } from "./raf"
+export { AnimationFrameInterval, AnimationFrameTimeout, Timeout } from "./timeout"
+export { waitForAnimationEnd } from "./animation"
+
+/* -----------------------------------------------------------------------------
+ * Attributes and style
+ * -----------------------------------------------------------------------------*/
+
+export { ariaAttr, dataAttr, isOwnedBy, setAttribute } from "./attr"
+export { getComputedStyle, MAX_Z_INDEX, setStyle, setStyleProperty, visuallyHiddenStyle } from "./style"
+
+/* -----------------------------------------------------------------------------
+ * Platform
+ * -----------------------------------------------------------------------------*/
+
 export * from "./platform"
-export * from "./point"
-export * from "./pointer-lock"
-export * from "./query"
-export * from "./raf"
-export * from "./relative-direction"
-export * from "./scale"
-export * from "./scope"
-export * from "./set"
-export { ariaAttr, dataAttr, getByOwnerId, isOwnedBy, MAX_Z_INDEX } from "./shared"
-export * from "./tabbable"
-export * from "./text-selection"
-export * from "./timeout"
-export * from "./typeahead"
-export type * from "./types"
-export * from "./visual-viewport"
-export * from "./visually-hidden"
-export * from "./wait-for"
-export * from "./when-node"
-export * from "./window-rect"
+
+/* -----------------------------------------------------------------------------
+ * Types used in the signatures above
+ * -----------------------------------------------------------------------------*/
+
+export type { Booleanish, EventKeyOptions, HTMLElementWithValue, NativeEvent, Point } from "./types"

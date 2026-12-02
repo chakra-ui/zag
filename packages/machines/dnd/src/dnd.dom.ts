@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { getElementRect } from "@zag-js/dom-query"
+import { escapeSelectorValue, getElementRect } from "@zag-js/dom-query"
 import { parts } from "./dnd.anatomy"
 import type { DropEntry, DropPlacement } from "./dnd.types"
 
@@ -25,10 +25,10 @@ export const getDropIndicatorId = (ctx: Scope, value: string, placement: DropPla
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 
 export const getDraggableEl = (ctx: Scope, value: string) =>
-  ctx.query(`${ctx.selector(parts.draggable)}[data-value="${CSS.escape(value)}"]`)
+  ctx.query(`${ctx.selector(parts.draggable)}[data-value="${escapeSelectorValue(value)}"]`)
 
 export const getDropTargetEl = (ctx: Scope, value: string) =>
-  ctx.query(`${ctx.selector(parts.dropTarget)}[data-value="${CSS.escape(value)}"]`)
+  ctx.query(`${ctx.selector(parts.dropTarget)}[data-value="${escapeSelectorValue(value)}"]`)
 
 export const getDropTargetEls = (ctx: Scope): HTMLElement[] => ctx.queryAll(ctx.selector(parts.dropTarget))
 

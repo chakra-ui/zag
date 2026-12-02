@@ -1,31 +1,15 @@
-import { noop } from "./shared"
+import { noop } from "@zag-js/utils/functions"
+import { getWindow } from "./node"
 
-export function setAttribute(el: Element, attr: string, v: string) {
-  const prev = el.getAttribute(attr)
-  const exists = prev != null
-  if (prev === v) return noop
-  el.setAttribute(attr, v)
-  return () => {
-    if (!exists) {
-      el.removeAttribute(attr)
-    } else {
-      el.setAttribute(attr, prev)
-    }
-  }
-}
+export const MAX_Z_INDEX = 2147483647
 
-export function setProperty<T extends Element, K extends keyof T & string>(el: T, prop: K, v: T[K]) {
-  const exists = prop in el
-  const prev = el[prop]
-  if (prev === v) return noop
-  el[prop] = v
-  return () => {
-    if (!exists) {
-      delete el[prop]
-    } else {
-      el[prop] = prev
-    }
+const styleCache = new WeakMap<Element, CSSStyleDeclaration>()
+
+export function getComputedStyle(el: Element) {
+  if (!styleCache.has(el)) {
+    styleCache.set(el, getWindow(el).getComputedStyle(el))
   }
+  return styleCache.get(el)!
 }
 
 export function setStyle(el: HTMLElement | null | undefined, style: Partial<CSSStyleDeclaration>) {
@@ -61,3 +45,16 @@ export function setStyleProperty(el: HTMLElement | null | undefined, prop: strin
 function isEqual(a: Record<string, any>, b: Record<string, any>): boolean {
   return Object.keys(a).every((key) => a[key] === b[key])
 }
+
+export const visuallyHiddenStyle = {
+  border: "0",
+  clip: "rect(0 0 0 0)",
+  height: "1px",
+  margin: "-1px",
+  overflow: "hidden",
+  padding: "0",
+  position: "absolute",
+  width: "1px",
+  whiteSpace: "nowrap",
+  wordWrap: "normal",
+} as const

@@ -1,4 +1,4 @@
-import { addGlobalEvent } from "../global-event"
+import { addGlobalEvent } from "../event"
 import { getDocument, getWindow, isNode } from "../node"
 import { Timeout } from "../timeout"
 

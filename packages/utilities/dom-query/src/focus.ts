@@ -1,5 +1,33 @@
-import { isActiveElement } from "./node"
+import { contains, getDocument } from "./node"
 import { AnimationFrame } from "./raf"
+
+type Target = HTMLElement | EventTarget | null | undefined
+
+export function getActiveElement(rootNode: Document | ShadowRoot): HTMLElement | null {
+  let activeElement = rootNode.activeElement as HTMLElement | null
+  while (activeElement?.shadowRoot) {
+    const el = activeElement.shadowRoot.activeElement as HTMLElement | null
+    if (!el || el === activeElement) break
+    else activeElement = el
+  }
+  return activeElement
+}
+
+/**
+ * Whether the active element is outside all `containers` (the document body doesn't count).
+ * Use it before restoring focus, so focus that app code or the user moved elsewhere is kept.
+ */
+export function isFocusOutside(activeEl: Element | null, containers: Target[]) {
+  if (!activeEl || activeEl === getDocument(activeEl).body) return false
+  return !containers.some((container) => contains(container, activeEl))
+}
+
+export function isActiveElement(element: Element | null | undefined): boolean {
+  if (!element) return false
+  const rootNode = element.getRootNode() as Document | ShadowRoot
+
+  return getActiveElement(rootNode) === element
+}
 
 /**
  * Focus `el` unless it's already the active element in its root.

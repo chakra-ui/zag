@@ -1,7 +1,7 @@
 import type { ListCollection } from "@zag-js/collection"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DismissableOptions, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
-import type { AnimationFrame, ModifierKeys, TypeaheadState } from "@zag-js/dom-query"
+import type { AnimationFrame, ModifierKeys } from "@zag-js/dom-query"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { Point } from "@zag-js/utils/geometry"
 import type {
@@ -11,6 +11,7 @@ import type {
   PopupActivationDirection,
   PropTypes,
 } from "@zag-js/types"
+import type { TypeaheadState } from "@zag-js/utils/search"
 
 /* -----------------------------------------------------------------------------
  * Callback details

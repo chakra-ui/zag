@@ -1,5 +1,5 @@
 import { getWindow } from "../node"
-import { noop } from "../shared"
+import { noop } from "@zag-js/utils/functions"
 
 type Subscriber<T> = (entry: T) => void
 

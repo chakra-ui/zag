@@ -13,7 +13,6 @@ import { scrollToNearest } from "@zag-js/dom-query/scroll"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { getPlacement, type Placement } from "@zag-js/popper"
 import type { Point } from "@zag-js/utils/geometry"
-import { last, isEmpty } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
 import { dom } from "./cascade-select.dom"
 import { createGraceArea, isPointerInGraceArea } from "./cascade-select.utils"
@@ -497,7 +496,7 @@ export const machine = createMachine<CascadeSelectSchema>({
       shouldCloseOnSelectHighlighted: ({ prop, computed }) => {
         const collection = prop("collection")
         const items = computed("highlightedItems")
-        const node = last(items)
+        const node = items[items.length - 1]
         return prop("closeOnSelect") && node != null && !collection.isBranchNode(node)
       },
 
@@ -958,9 +957,9 @@ export const machine = createMachine<CascadeSelectSchema>({
         const { context } = params
         const value = context.get("value")
 
-        if (isEmpty(value)) return
+        if (value.length === 0) return
         // Use the most recent selection and highlight its full path
-        const mostRecentSelection = last(value)
+        const mostRecentSelection = value[value.length - 1]
         if (mostRecentSelection) {
           set.highlightedValue(params, mostRecentSelection)
         }

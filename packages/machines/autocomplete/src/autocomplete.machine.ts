@@ -1,14 +1,7 @@
 import { setup, type Params, type Transition } from "@zag-js/core"
 import { isDismissable, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
-import {
-  AnimationFrame,
-  clickIfLink,
-  getModifierKeys,
-  type ModifierKeys,
-  isApple,
-  isTypingAtEnd,
-  raf,
-} from "@zag-js/dom-query"
+import { AnimationFrame, clickIfLink, getModifierKeys, type ModifierKeys, isApple, raf } from "@zag-js/dom-query"
+import { isTypingAtEnd } from "@zag-js/dom-query/caret"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"

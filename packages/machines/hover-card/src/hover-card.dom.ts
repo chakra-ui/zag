@@ -1,6 +1,7 @@
 import type { Scope } from "@zag-js/core"
 import { isFunction } from "@zag-js/utils/guard"
 import { parts } from "./hover-card.anatomy"
+import { escapeSelectorValue } from "@zag-js/dom-query"
 
 // ID generators — only for parts referenced by ARIA attributes
 export const getTriggerId = (scope: Scope, value?: string) => {
@@ -19,7 +20,10 @@ export const getArrowId = (scope: Scope) => scope.ids?.arrow ?? `${scope.id}:arr
 export const getContentEl = (scope: Scope, value?: string | null) => {
   const selector = scope.selector(parts.content)
   if (value == null) return scope.query(selector)
-  return scope.query(`${selector}[data-value="${value}"]`) ?? scope.query(`${selector}:not([data-value])`)
+  return (
+    scope.query(`${selector}[data-value="${escapeSelectorValue(value)}"]`) ??
+    scope.query(`${selector}:not([data-value])`)
+  )
 }
 export const getViewportEl = (scope: Scope) => scope.query(scope.selector(parts.viewport))
 export const getLayerEl = (scope: Scope, value?: string | null) => getViewportEl(scope) ?? getContentEl(scope, value)
@@ -30,5 +34,5 @@ export const getTriggerEls = (scope: Scope): HTMLElement[] => scope.queryAll<HTM
 
 export const getTriggerEl = (scope: Scope, value?: string | null): HTMLElement | null => {
   if (value == null) return getTriggerEls(scope)[0] ?? null
-  return scope.query(`${scope.selector(parts.trigger)}[data-value="${value}"]`)
+  return scope.query(`${scope.selector(parts.trigger)}[data-value="${escapeSelectorValue(value)}"]`)
 }

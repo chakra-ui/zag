@@ -1,6 +1,6 @@
 import { getLocalTimeZone, parseDateTime, type CalendarDateTime } from "@internationalized/date"
 import { createMachine, memo, type Params, type PropFn, type Scope } from "@zag-js/core"
-import { AnimationFrame, waitForElement } from "@zag-js/dom-query"
+import { AnimationFrame, whenNode } from "@zag-js/dom-query"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { defaultTranslations } from "./scheduler.translations"
@@ -512,11 +512,11 @@ export const machine = createMachine<SchedulerSchema>({
         // the event renders in its new lane, which remounts it, so focus follows once it's there
         if (resourceId === evt.resourceId) return
         refs.get("cancelFocusWait")?.()
-        const [found, cancel] = waitForElement(() => dom.getTrackEventEl(scope, evt.id, resourceId), {
-          timeout: 1000,
-          rootNode: scope.getDoc(),
-        })
-        found.then((el) => el.focus({ preventScroll: true })).catch(() => {})
+        const cancel = whenNode(
+          () => dom.getTrackEventEl(scope, evt.id, resourceId),
+          (el) => el.focus({ preventScroll: true }),
+          { defer: true, getRootNode: () => scope.getDoc() },
+        )
         refs.set("cancelFocusWait", cancel)
       },
     },

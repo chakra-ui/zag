@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { getCaretPosition } from "@zag-js/dom-query"
+  import { getCaretPosition } from "@zag-js/dom-query/caret"
 
   interface Item {
     code: string

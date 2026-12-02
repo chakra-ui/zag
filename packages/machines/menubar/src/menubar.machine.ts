@@ -4,6 +4,7 @@ import { addDomEvent, AnimationFrame, getByTypeahead, raf } from "@zag-js/dom-qu
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import * as dom from "./menubar.dom"
 import type { MenubarSchema } from "./menubar.types"
+import { createTypeaheadState } from "@zag-js/utils/search"
 
 const triggerListObserver = /* @__PURE__ */ createSharedMutationObserver({ childList: true, subtree: true })
 
@@ -29,7 +30,7 @@ export const machine = createMachine<MenubarSchema>({
 
   refs() {
     return {
-      typeaheadState: { ...getByTypeahead.defaultOptions },
+      typeaheadState: createTypeaheadState(),
       focusFrame: AnimationFrame.create(),
     }
   },

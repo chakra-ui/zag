@@ -4,13 +4,13 @@ import {
   AnimationFrame,
   getComputedStyle,
   getEventTarget,
-  getTabbables,
   nextTick,
   raf,
   setAttribute,
   setStyle,
   Timeout,
 } from "@zag-js/dom-query"
+import { getTabbables } from "@zag-js/dom-query/tabbable"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import * as dom from "./collapsible.dom"
 import type { CollapsibleSchema, OpenChangeReason } from "./collapsible.types"

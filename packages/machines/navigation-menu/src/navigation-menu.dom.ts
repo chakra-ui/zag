@@ -1,5 +1,6 @@
 import type { Scope } from "@zag-js/core"
-import { getRelativeDirection, getTabbables } from "@zag-js/dom-query"
+import { escapeSelectorValue, getRelativeDirection } from "@zag-js/dom-query"
+import { getTabbables } from "@zag-js/dom-query/tabbable"
 import { resizeObserverContentBox } from "@zag-js/dom-query/observe"
 import type { ActivationDirection, Orientation } from "@zag-js/types"
 import { parts } from "./navigation-menu.anatomy"
@@ -20,7 +21,7 @@ export const getViewportEl = (ctx: Scope) => ctx.query(ctx.selector(parts.viewpo
 
 export const getTriggerEl = (ctx: Scope, value: string | null) => {
   if (!value) return null
-  return ctx.query(`${ctx.selector(parts.trigger)}[data-value="${value}"]`)
+  return ctx.query(`${ctx.selector(parts.trigger)}[data-value="${escapeSelectorValue(value)}"]`)
 }
 export const getTriggerProxyEl = (ctx: Scope, value: string | null) => {
   if (!value) return null
@@ -31,7 +32,7 @@ export const getListEl = (ctx: Scope) => ctx.query(ctx.selector(parts.list))
 
 export const getContentEl = (ctx: Scope, value: string | null) => {
   if (!value) return null
-  return ctx.query(`${ctx.selector(parts.content)}[data-value="${value}"]`)
+  return ctx.query(`${ctx.selector(parts.content)}[data-value="${escapeSelectorValue(value)}"]`)
 }
 
 export const getTabbableEls = (ctx: Scope, value: string) => {
@@ -42,14 +43,16 @@ export const getTriggerEls = (ctx: Scope) => ctx.queryAll<HTMLElement>(ctx.selec
 
 export const getLinkEls = (ctx: Scope, value: string) => {
   const contentEl = getContentEl(ctx, value)
-  return contentEl ? Array.from(contentEl.querySelectorAll<HTMLElement>(`[${parts.link.attr}="${ctx.id}"]`)) : []
+  return contentEl
+    ? Array.from(contentEl.querySelectorAll<HTMLElement>(`[${parts.link.attr}="${escapeSelectorValue(ctx.id)}"]`))
+    : []
 }
 
 export const getElements = (ctx: Scope) => {
   const listEl = getListEl(ctx)
   if (!listEl) return []
-  const topLevelTriggerSelector = `[${parts.trigger.attr}="${ctx.id}"]:not([data-disabled])`
-  const topLevelLinkSelector = `[${parts.item.attr}="${ctx.id}"] > [${parts.link.attr}="${ctx.id}"]`
+  const topLevelTriggerSelector = `[${parts.trigger.attr}="${escapeSelectorValue(ctx.id)}"]:not([data-disabled])`
+  const topLevelLinkSelector = `[${parts.item.attr}="${escapeSelectorValue(ctx.id)}"] > [${parts.link.attr}="${escapeSelectorValue(ctx.id)}"]`
   return Array.from(listEl.querySelectorAll<HTMLElement>(`${topLevelTriggerSelector}, ${topLevelLinkSelector}`))
 }
 

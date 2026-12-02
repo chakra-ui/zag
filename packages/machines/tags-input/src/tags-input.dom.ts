@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { indexOfId, nextById, prevById } from "@zag-js/dom-query"
+import { next, prev } from "@zag-js/utils/array"
 import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import type { ItemProps } from "./tags-input.types"
 import { parts } from "./tags-input.anatomy"
@@ -36,11 +36,25 @@ export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(ge
 export const getTagElements = (ctx: Scope) => ctx.queryAll(`${ctx.selector(parts.itemPreview)}:not([data-disabled])`)
 export const getFirstEl = (ctx: Scope) => getTagElements(ctx)[0]
 export const getLastEl = (ctx: Scope) => getTagElements(ctx)[getTagElements(ctx).length - 1]
-export const getPrevEl = (ctx: Scope, id: string) => prevById(getTagElements(ctx), id, false)
-export const getNextEl = (ctx: Scope, id: string) => nextById(getTagElements(ctx), id, false)
+export const getPrevEl = (ctx: Scope, id: string) => {
+  const els = getTagElements(ctx)
+  return prev(
+    els,
+    els.findIndex((el) => el.id === id),
+    { loop: false },
+  )
+}
+export const getNextEl = (ctx: Scope, id: string) => {
+  const els = getTagElements(ctx)
+  return next(
+    els,
+    els.findIndex((el) => el.id === id),
+    { loop: false },
+  )
+}
 
 export const getTagElAtIndex = (ctx: Scope, index: number) => getTagElements(ctx)[index]
-export const getIndexOfId = (ctx: Scope, id: string) => indexOfId(getTagElements(ctx), id)
+export const getIndexOfId = (ctx: Scope, id: string) => getTagElements(ctx).findIndex((el) => el.id === id)
 export const isInputFocused = (ctx: Scope) => ctx.isActiveElement(getInputEl(ctx))
 
 export const getTagValue = (ctx: Scope, id: string | null) => {

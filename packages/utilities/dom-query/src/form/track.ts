@@ -1,4 +1,4 @@
-import { addGlobalEvent } from "../global-event"
+import { addGlobalEvent } from "../event"
 import { createSharedMutationObserver } from "../observe/mutation-observer"
 import type { HTMLElementWithValue } from "../types"
 

@@ -1,5 +1,5 @@
 import { getWindow } from "../node"
-import { noop } from "../shared"
+import { noop } from "@zag-js/utils/functions"
 
 export type MutationObserverListener = (records: readonly MutationRecord[]) => void
 

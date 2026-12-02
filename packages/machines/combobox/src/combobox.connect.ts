@@ -10,8 +10,8 @@ import {
   isComposingEvent,
   isContextMenuEvent,
   isLeftClick,
-  recordCursor,
 } from "@zag-js/dom-query"
+import { recordCursor } from "@zag-js/dom-query/caret"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
 import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, JSX, NormalizeProps, PropTypes } from "@zag-js/types"

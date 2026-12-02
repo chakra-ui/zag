@@ -1,4 +1,10 @@
-import { isActiveElement } from "./node"
+import { isActiveElement } from "../focus"
+
+export function getBeforeInputValue(event: Pick<InputEvent, "currentTarget">) {
+  const { selectionStart, selectionEnd, value } = event.currentTarget as HTMLInputElement
+  const data = (event as any).data
+  return value.slice(0, selectionStart!) + (data ?? "") + value.slice(selectionEnd!)
+}
 
 export interface InputSelection {
   start: number

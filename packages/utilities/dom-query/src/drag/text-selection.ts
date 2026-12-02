@@ -1,7 +1,7 @@
-import { globalStore } from "./global-store"
-import { contains } from "./node"
-import { isIos } from "./platform"
-import { nextTick, raf } from "./raf"
+import { globalStore } from "../global-store"
+import { contains } from "../node"
+import { isIos } from "../platform"
+import { nextTick, raf } from "../raf"
 
 type State = "default" | "disabled" | "restoring"
 

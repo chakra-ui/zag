@@ -7,13 +7,14 @@ import {
 } from "@zag-js/collection"
 import { setup, type Params, type Transition } from "@zag-js/core"
 import { isDismissable, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
-import { AnimationFrame, clickIfLink, getModifierKeys, isApple, nextTick, raf, setCaretToEnd } from "@zag-js/dom-query"
+import { AnimationFrame, clickIfLink, getModifierKeys, isApple, nextTick, raf } from "@zag-js/dom-query"
+import { setCaretToEnd } from "@zag-js/dom-query/caret"
 import { createSharedMutationObserver, trackRenderedParts } from "@zag-js/dom-query/observe"
 import { scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { createLiveRegion, type LiveRegion } from "@zag-js/dom-query/live-region"
 import { getPlacement } from "@zag-js/popper"
-import { addOrRemove, remove } from "@zag-js/utils/array"
+import { addOrRemove } from "@zag-js/utils/array"
 import { isEqual, mergeWithDefault } from "@zag-js/utils/object"
 import { match } from "@zag-js/utils/functions"
 import { isBoolean, isPromiseLike } from "@zag-js/utils/guard"
@@ -991,7 +992,10 @@ export const machine = createMachine({
       removeChip({ context, prop, refs, event }) {
         const item = context.get("selectedItemMap").get(event.value)
         const label = (item && prop("collection").stringifyItem(item)) || event.value
-        context.set("value", remove(context.get("value"), event.value))
+        context.set(
+          "value",
+          context.get("value").filter((v) => v !== event.value),
+        )
         const translations = mergeWithDefault(defaultTranslations, prop("translations"))
         announce(refs.get("chipRegion"), translations.chipRemoved(label))
       },
@@ -1006,7 +1010,7 @@ export const machine = createMachine({
         const { context, event, flush, prop } = params
         if (event.value == null) return
         flush(() => {
-          const nextValue = remove(context.get("value"), event.value)
+          const nextValue = context.get("value").filter((v) => v !== event.value)
           context.set("value", nextValue)
 
           // set input value

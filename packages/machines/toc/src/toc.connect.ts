@@ -2,7 +2,6 @@ import type { Service } from "@zag-js/core"
 import { dataAttr, getWindow, isDownloadingEvent, isOpeningInNewTab } from "@zag-js/dom-query"
 import { scrollToElement } from "@zag-js/dom-query/scroll"
 import type { NormalizeProps, PropTypes, Rect } from "@zag-js/types"
-import { first, last } from "@zag-js/utils/array"
 import { toPx } from "@zag-js/utils/number"
 import { parts } from "./toc.anatomy"
 import * as dom from "./toc.dom"
@@ -15,8 +14,8 @@ export function connect<T extends PropTypes>(service: Service<TocSchema>, normal
   const activeItems = computed("activeItems")
   const activeIds = context.get("activeIds")
 
-  const firstActiveId = first(activeIds)
-  const lastActiveId = last(activeIds)
+  const firstActiveId = activeIds[0]
+  const lastActiveId = activeIds[activeIds.length - 1]
 
   function scrollTo(value: string, details?: ScrollToDetails) {
     const headingEl = dom.getHeadingEl(scope, value)

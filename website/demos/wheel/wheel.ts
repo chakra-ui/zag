@@ -1,4 +1,9 @@
-import { getByTypeahead, type TypeaheadState } from "@zag-js/dom-query"
+import { getByTypeahead } from "@zag-js/dom-query"
+import {
+  createTypeaheadState,
+  isTypeaheadKey,
+  type TypeaheadState,
+} from "@zag-js/utils/search"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 
 export interface WheelItem {
@@ -163,8 +168,7 @@ export function connect<T extends PropTypes>(
   const { id, items, value, label, name, itemHeight, visibleCount } =
     resolve(props)
   const index = items.findIndex((item) => item.value === value)
-  if (!typeaheads.has(id))
-    typeaheads.set(id, { ...getByTypeahead.defaultOptions })
+  if (!typeaheads.has(id)) typeaheads.set(id, createTypeaheadState())
   const typeahead = typeaheads.get(id)!
   const pad = ((visibleCount - 1) / 2) * itemHeight
 
@@ -219,7 +223,7 @@ export function connect<T extends PropTypes>(
 
           let row = keyMap[event.key]?.()
 
-          if (row === undefined && getByTypeahead.isValidEvent(event)) {
+          if (row === undefined && isTypeaheadKey(event)) {
             const searchable = items
               .filter((item) => !item.disabled)
               .map((item) => ({ id: item.value, textContent: item.label }))

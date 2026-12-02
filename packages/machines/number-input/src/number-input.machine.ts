@@ -1,15 +1,7 @@
 import { memo, setup, type Params } from "@zag-js/core"
-import {
-  addDomEvent,
-  AnimationFrame,
-  isFirefox,
-  isIPhone,
-  isIos,
-  isSafari,
-  recordCursor,
-  requestPointerLock,
-  restoreCursor,
-} from "@zag-js/dom-query"
+import { addDomEvent, AnimationFrame, isFirefox, isIPhone, isIos, isSafari } from "@zag-js/dom-query"
+import { recordCursor, restoreCursor } from "@zag-js/dom-query/caret"
+import { requestPointerLock } from "@zag-js/dom-query/drag"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { trackLongPress } from "@zag-js/dom-query/press"

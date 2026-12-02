@@ -1,5 +1,6 @@
 import type { Scope } from "@zag-js/core"
-import { type InputSelection, query, restoreCursor, setCaretToEnd } from "@zag-js/dom-query"
+import { escapeSelectorValue, query } from "@zag-js/dom-query"
+import { type InputSelection, restoreCursor, setCaretToEnd } from "@zag-js/dom-query/caret"
 import { setElementValue } from "@zag-js/dom-query/form"
 import { parts } from "./combobox.anatomy"
 
@@ -37,7 +38,7 @@ export const getSelectAllEl = (ctx: Scope) => ctx.query(`${ctx.selector(parts.it
 export const isShown = (el: HTMLElement | null) => !!el && !el.hidden
 export const getItemEl = (ctx: Scope, value: string | null) => {
   if (value == null) return null
-  const selector = `[role=option][data-value="${CSS.escape(value)}"]`
+  const selector = `[role=option][data-value="${escapeSelectorValue(value)}"]`
   return query(getContentEl(ctx), selector)
 }
 

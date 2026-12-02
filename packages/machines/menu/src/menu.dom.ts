@@ -1,8 +1,9 @@
 import type { Scope } from "@zag-js/core"
-import { contains, getByTypeahead, getWindow, isHTMLElement, type TypeaheadState } from "@zag-js/dom-query"
+import { contains, escapeSelectorValue, getByTypeahead, getWindow, isHTMLElement } from "@zag-js/dom-query"
 import { isFunction } from "@zag-js/utils/guard"
 import { parts } from "./menu.anatomy"
 import type { MenuService } from "./menu.types"
+import type { TypeaheadState } from "@zag-js/utils/search"
 
 // ID generators — only for parts referenced by ARIA attributes
 export const getTriggerId = (ctx: Scope, value?: string) => {
@@ -38,7 +39,9 @@ export const getGroupLabelId = (ctx: Scope, id: string) => ctx.ids?.groupLabel?.
 export const getContentEl = (ctx: Scope, value?: string | null) => {
   const selector = ctx.selector(parts.content)
   if (value == null) return ctx.query(selector)
-  return ctx.query(`${selector}[data-value="${value}"]`) ?? ctx.query(`${selector}:not([data-value])`)
+  return (
+    ctx.query(`${selector}[data-value="${escapeSelectorValue(value)}"]`) ?? ctx.query(`${selector}:not([data-value])`)
+  )
 }
 export const getViewportEl = (ctx: Scope) => ctx.query(ctx.selector(parts.viewport))
 export const getLayerEl = (ctx: Scope, value?: string | null) => getViewportEl(ctx) ?? getContentEl(ctx, value)
@@ -59,7 +62,7 @@ export const dispatchMenubarEvent = (menubarEl: HTMLElement, type: string, detai
 }
 export const getItemEl = (ctx: Scope, value: string | null, triggerValue?: string | null) => {
   if (!value) return null
-  const selector = `${ctx.selector(parts.item)}[data-value="${value}"]`
+  const selector = `${ctx.selector(parts.item)}[data-value="${escapeSelectorValue(value)}"]`
   return getListEl(ctx, getContentEl(ctx, triggerValue))?.querySelector<HTMLElement>(selector) ?? ctx.query(selector)
 }
 export const getArrowEl = (ctx: Scope) => ctx.query(ctx.selector(parts.arrow))
@@ -77,13 +80,13 @@ export const getActiveTriggerEl = (ctx: Scope, value: string | null): HTMLElemen
     return getTriggerEl(ctx) ?? getTriggerItemEl(ctx) ?? getTriggerEls(ctx)[0]
   }
   return (
-    ctx.query(`${ctx.selector(parts.trigger)}[data-value="${value}"]`) ??
-    ctx.query(`${ctx.selector(parts.triggerItem)}[data-value="${value}"]`)
+    ctx.query(`${ctx.selector(parts.trigger)}[data-value="${escapeSelectorValue(value)}"]`) ??
+    ctx.query(`${ctx.selector(parts.triggerItem)}[data-value="${escapeSelectorValue(value)}"]`)
   )
 }
 
 export const getElements = (ctx: Scope, triggerValue?: string | null) => {
-  const ownerId = CSS.escape(ctx.id!)
+  const ownerId = escapeSelectorValue(ctx.id!)
   const selector = `[data-menu-item="${ownerId}"]:not([data-disabled])`
   const listEl = getListEl(ctx, getContentEl(ctx, triggerValue))
   return listEl ? Array.from(listEl.querySelectorAll<HTMLElement>(selector)) : []

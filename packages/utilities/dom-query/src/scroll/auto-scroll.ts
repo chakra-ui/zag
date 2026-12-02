@@ -1,4 +1,4 @@
-import { getComputedStyle } from "../computed-style"
+import { getComputedStyle } from "../style"
 import { isHTMLElement } from "../node"
 import { AnimationFrame } from "../raf"
 import { canScrollAxis, getNearestOverflowAncestor, isOverflowElement } from "./overflow"

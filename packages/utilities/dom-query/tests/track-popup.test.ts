@@ -101,10 +101,7 @@ test("routes Tab through portalled Popover content and detaches on exit", async 
   expect(pressTab()).toBe(false)
 })
 
-test.each([
-  { type: "popover", inline: true },
-  { type: "dialog", inline: false },
-])("leaves Tab to the browser for $type with inline=$inline", async ({ type, inline }) => {
+async function expectTabLeftToBrowser(type: TrackPopupOptions["type"], inline: boolean) {
   const triggerContainer = document.createElement("div")
   triggerContainer.append(trigger)
   if (inline) triggerContainer.append(content)
@@ -116,9 +113,17 @@ test.each([
   await settle()
   expect(pressTab()).toBe(false)
   stop("exit")
+}
+
+test("leaves Tab to the browser for an inline popover", async () => {
+  await expectTabLeftToBrowser("popover", true)
 })
 
-test.each([true, false])("asks dismissable when Tab leaves the document (allowed: %s)", async (closes) => {
+test("leaves Tab to the browser for a portalled dialog", async () => {
+  await expectTabLeftToBrowser("dialog", false)
+})
+
+async function tabOutOfTheDocument(closes: boolean) {
   const onDismiss = vi.fn()
   const dismissable = vi.fn(() => closes)
   const stop = track({ dismissable, onDismiss })
@@ -130,10 +135,23 @@ test.each([true, false])("asks dismissable when Tab leaves the document (allowed
   await settle()
 
   expect(dismissable).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ reason: "focus-outside" }))
-  expect(onDismiss).toHaveBeenCalledTimes(closes ? 1 : 0)
+  return { onDismiss, stop }
+}
+
+test("Tab out of the document dismisses when dismissable allows it", async () => {
+  const { onDismiss, stop } = await tabOutOfTheDocument(true)
+  expect(onDismiss).toHaveBeenCalledTimes(1)
   stop("exit")
   await settle()
-  expect(document.activeElement).toBe(closes ? document.body : trigger)
+  expect(document.activeElement).toBe(document.body)
+})
+
+test("Tab out of the document stays open when dismissable refuses", async () => {
+  const { onDismiss, stop } = await tabOutOfTheDocument(false)
+  expect(onDismiss).not.toHaveBeenCalled()
+  stop("exit")
+  await settle()
+  expect(document.activeElement).toBe(trigger)
 })
 
 test("a missing final focus target falls back to the opener", () => {

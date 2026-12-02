@@ -1,9 +1,9 @@
-import { addGlobalEvent } from "../global-event"
+import { addGlobalEvent } from "../event"
+import { hasSelectionWithin } from "../drag/text-selection"
 import { createSharedMutationObserver } from "../observe/mutation-observer"
 import { getDocument, isEditableElement } from "../node"
 import { AnimationFrame } from "../raf"
 import { resizeObserverBorderBox } from "../observe/resize-observer"
-import { hasSelectionWithin } from "../text-selection"
 
 export interface StickToBottomDetails {
   /**

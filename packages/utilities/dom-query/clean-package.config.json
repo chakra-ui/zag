@@ -59,6 +59,16 @@
           "types": "./dist/swipe/index.d.mts",
           "default": "./dist/swipe/index.mjs"
         },
+        "./tabbable": {
+          "import": {
+            "types": "./dist/tabbable/index.d.mts",
+            "default": "./dist/tabbable/index.mjs"
+          },
+          "require": {
+            "types": "./dist/tabbable/index.d.ts",
+            "default": "./dist/tabbable/index.js"
+          }
+        },
         "require": {
           "types": "./dist/swipe/index.d.ts",
           "default": "./dist/swipe/index.js"
@@ -182,6 +192,16 @@
         "require": {
           "types": "./dist/auto-resize/index.d.ts",
           "default": "./dist/auto-resize/index.js"
+        }
+      },
+      "./caret": {
+        "import": {
+          "types": "./dist/caret/index.d.mts",
+          "default": "./dist/caret/index.mjs"
+        },
+        "require": {
+          "types": "./dist/caret/index.d.ts",
+          "default": "./dist/caret/index.js"
         }
       },
       "./dismissable": {

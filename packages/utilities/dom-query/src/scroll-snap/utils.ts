@@ -1,4 +1,4 @@
-import { getComputedStyle } from "../computed-style"
+import { getComputedStyle } from "../style"
 import type { Direction, ScrollAxis } from "./types"
 
 export const getDirection = (element: HTMLElement) => getComputedStyle(element).direction as Direction

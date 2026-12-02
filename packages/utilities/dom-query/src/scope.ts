@@ -1,5 +1,6 @@
 import { setElementValue } from "./form/value"
-import { getActiveElement, getDocument, getWindow, isActiveElement } from "./node"
+import { getActiveElement, isActiveElement } from "./focus"
+import { getDocument, getWindow } from "./node"
 import type { HTMLElementWithValue } from "./types"
 
 export interface ScopeContext {

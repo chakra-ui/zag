@@ -1,9 +1,9 @@
-import { getComputedStyle } from "../computed-style"
+import { getComputedStyle } from "../style"
+import { hasSelectionWithin } from "../drag/text-selection"
 import { addDomEvent, getEventTarget } from "../event"
 import { contains, isHTMLElement, isRootElement } from "../node"
 import { canScrollAxis } from "../scroll/overflow"
-import { setStyle } from "../set"
-import { hasSelectionWithin } from "../text-selection"
+import { setStyle } from "../style"
 
 type Axis = "x" | "y"
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { describe, expect, test, vi } from "vitest"
-import { addGlobalEvent } from "../src/global-event"
+import { addGlobalEvent } from "../src/event"
 
 describe("addGlobalEvent", () => {
   test("shares one native listener between handlers and removes it after the last one", () => {

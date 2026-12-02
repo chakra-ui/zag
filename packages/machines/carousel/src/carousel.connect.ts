@@ -5,9 +5,9 @@ import {
   getEventKey,
   getEventPoint,
   getEventTarget,
-  isFocusable,
   isLeftClick,
 } from "@zag-js/dom-query"
+import { isFocusable } from "@zag-js/dom-query/tabbable"
 import type { EventKeyMap, NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { throttle } from "@zag-js/utils/functions"
 import { mergeWithDefault } from "@zag-js/utils/object"

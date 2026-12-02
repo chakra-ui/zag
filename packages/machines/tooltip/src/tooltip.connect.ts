@@ -1,5 +1,5 @@
 import type { Service } from "@zag-js/core"
-import { dataAttr, isLeftClick } from "@zag-js/dom-query"
+import { dataAttr, escapeSelectorValue, isLeftClick } from "@zag-js/dom-query"
 import { isFocusRestoredByWindow, isFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
@@ -141,7 +141,8 @@ export function connect<P extends PropTypes>(
           // Check if focus moved to another trigger in the same tooltip.
           // If so, don't close - the focus handler will handle the switch.
           const activeEl = event.relatedTarget ?? scope.getDoc().activeElement
-          const focusedAnotherTrigger = activeEl?.closest(`[${parts.trigger.attr}="${scope.id}"]`) != null
+          const focusedAnotherTrigger =
+            activeEl?.closest(`[${parts.trigger.attr}="${escapeSelectorValue(scope.id)}"]`) != null
           if (!focusedAnotherTrigger) {
             send({ type: "CLOSE", src: "trigger-blur", value, triggerId })
           }

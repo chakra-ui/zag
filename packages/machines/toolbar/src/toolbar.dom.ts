@@ -1,7 +1,6 @@
 import type { Scope } from "@zag-js/core"
-import { nextById, prevById } from "@zag-js/dom-query"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
-import { first, last } from "@zag-js/utils/array"
+import { next, prev } from "@zag-js/utils/array"
 import { parts } from "./toolbar.anatomy"
 
 export const getRootId = (ctx: Scope) => ctx.ids?.root ?? `toolbar:${ctx.id}`
@@ -20,21 +19,36 @@ export const getElements = (ctx: Scope): HTMLElement[] => {
   })
 }
 
-export const getFirstEl = (ctx: Scope) => first(getElements(ctx))
-export const getLastEl = (ctx: Scope) => last(getElements(ctx))
+export const getFirstEl = (ctx: Scope) => getElements(ctx)[0]
+export const getLastEl = (ctx: Scope) => {
+  const els = getElements(ctx)
+  return els[els.length - 1]
+}
 
 export const hasFocusableItem = (ctx: Scope) => getElements(ctx).some((el) => el.tabIndex === 0)
 
 export const getNextEl = (ctx: Scope, loopFocus: boolean) => {
   const id = ctx.getActiveElement()?.id
   const els = getElements(ctx)
-  return id ? nextById(els, id, loopFocus) : first(els)
+  return id
+    ? next(
+        els,
+        els.findIndex((el) => el.id === id),
+        { loop: loopFocus },
+      )
+    : els[0]
 }
 
 export const getPrevEl = (ctx: Scope, loopFocus: boolean) => {
   const id = ctx.getActiveElement()?.id
   const els = getElements(ctx)
-  return id ? prevById(els, id, loopFocus) : first(els)
+  return id
+    ? prev(
+        els,
+        els.findIndex((el) => el.id === id),
+        { loop: loopFocus },
+      )
+    : els[0]
 }
 
 export const focusItem = (ctx: Scope, el: HTMLElement | null | undefined) => {

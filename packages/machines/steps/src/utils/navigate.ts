@@ -1,4 +1,3 @@
-import { add } from "@zag-js/utils/array"
 import { COMPLETE, type BlockReason } from "../steps.types"
 import { findItem, findItemIndex, isItemDisabled, isItemInvalid, isItemOptional } from "./item"
 import { findNavigableIndex, getReachability, isItemLocked, type NavContext } from "./reachability"
@@ -24,7 +23,7 @@ export function getNextResult(ctx: NavContext, { skip = false }: { skip?: boolea
   const completedValues =
     skip || ctx.completedValues.includes(currentItem.value)
       ? ctx.completedValues
-      : add(ctx.completedValues, currentItem.value)
+      : [...ctx.completedValues, currentItem.value]
 
   // Skip bypasses the current step's invalid gate
   const items =

@@ -1,5 +1,4 @@
-import { getEventTarget } from "../event"
-import { addGlobalEvent } from "../global-event"
+import { addGlobalEvent, getEventTarget } from "../event"
 import { getDocument, getWindow } from "../node"
 import { AnimationFrame, raf } from "../raf"
 import { Timeout } from "../timeout"

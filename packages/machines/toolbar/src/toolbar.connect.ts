@@ -1,13 +1,6 @@
-import {
-  ariaAttr,
-  contains,
-  dataAttr,
-  getEventKey,
-  getEventTarget,
-  getFocusTarget,
-  isCaretAtEnd,
-  isCaretAtStart,
-} from "@zag-js/dom-query"
+import { ariaAttr, contains, dataAttr, getEventKey, getEventTarget } from "@zag-js/dom-query"
+import { isCaretAtEnd, isCaretAtStart } from "@zag-js/dom-query/caret"
+import { getFocusTarget } from "@zag-js/dom-query/tabbable"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./toolbar.anatomy"
 import * as dom from "./toolbar.dom"

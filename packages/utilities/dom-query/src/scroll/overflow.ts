@@ -1,4 +1,4 @@
-import { getComputedStyle } from "../computed-style"
+import { getComputedStyle } from "../style"
 import { getDocument, getParentNode, getWindow, isHTMLElement, isRootElement } from "../node"
 
 export type OverflowAncestor = Array<VisualViewport | Window | HTMLElement | null>

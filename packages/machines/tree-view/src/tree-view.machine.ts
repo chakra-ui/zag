@@ -3,7 +3,7 @@ import type { Params } from "@zag-js/core"
 import { createGuards, createMachine } from "@zag-js/core"
 import { AnimationFrame, getByTypeahead } from "@zag-js/dom-query"
 import { setElementValue } from "@zag-js/dom-query/form"
-import { addOrRemove, diff, first, last, remove, toArray, uniq } from "@zag-js/utils/array"
+import { addOrRemove, diff, toArray } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
 import { isArray } from "@zag-js/utils/guard"
 import { collection } from "./tree-view.collection"
@@ -11,6 +11,7 @@ import * as dom from "./tree-view.dom"
 import type { TreeLoadingStatusMap, TreeViewSchema } from "./tree-view.types"
 import { expandBranches } from "./utils/expand-branch"
 import { createTreeState } from "./utils/tree-state"
+import { createTypeaheadState } from "@zag-js/utils/search"
 
 const { and } = createGuards<TreeViewSchema>()
 
@@ -98,7 +99,7 @@ export const machine = createMachine<TreeViewSchema>({
   refs() {
     return {
       treeState: createTreeState(),
-      typeaheadState: { ...getByTypeahead.defaultOptions },
+      typeaheadState: createTypeaheadState(),
       pendingAborts: new Map(),
       focusNodeFrame: AnimationFrame.create(),
       renameSyncFrame: AnimationFrame.create(),
@@ -289,12 +290,12 @@ export const machine = createMachine<TreeViewSchema>({
         context.set("selectedValue", (prev) => {
           if (value == null) return prev
           if (!event.isTrusted && isArray(value)) return prev.concat(...value)
-          return [isArray(value) ? last(value) : value].filter(Boolean) as string[]
+          return [isArray(value) ? value[value.length - 1] : value].filter(Boolean) as string[]
         })
       },
       deselectNode({ context, event }) {
         const value = toArray(event.id || event.value)
-        context.set("selectedValue", (prev) => remove(prev, ...value))
+        context.set("selectedValue", (prev) => prev.filter((v) => !value.includes(v)))
       },
       setFocusedNode({ context, event }) {
         context.set("focusedValue", event.id)
@@ -313,12 +314,12 @@ export const machine = createMachine<TreeViewSchema>({
         expandBranches(params, diff(valuesToExpand, context.get("expandedValue")))
       },
       collapseBranch({ context, event }) {
-        context.set("expandedValue", (prev) => remove(prev, event.id))
+        context.set("expandedValue", (prev) => prev.filter((v) => v !== event.id))
       },
       collapseBranches(params) {
         const { context, event } = params
         const value = toArray(event.value)
-        context.set("expandedValue", (prev) => remove(prev, ...value))
+        context.set("expandedValue", (prev) => prev.filter((v) => !value.includes(v)))
       },
       setExpanded({ context, event }) {
         if (!isArray(event.value)) return
@@ -432,7 +433,7 @@ export const machine = createMachine<TreeViewSchema>({
         const { context, event, prop, computed } = params
         const collection = prop("collection")
         const firstNode = computed("visibleTree").getFirstNode()
-        const anchorValue = first(context.get("selectedValue")) || (firstNode && collection.getNodeValue(firstNode))
+        const anchorValue = context.get("selectedValue")[0] || (firstNode && collection.getNodeValue(firstNode))
         if (anchorValue == null) return
         const targetValue = event.id
 
@@ -443,7 +444,7 @@ export const machine = createMachine<TreeViewSchema>({
           if (hits === 1) values.push(nodeValue)
           if (nodeValue === anchorValue || nodeValue === targetValue) hits++
         }
-        context.set("selectedValue", uniq(values))
+        context.set("selectedValue", Array.from(new Set(values)))
       },
       extendSelectionToNextNode(params) {
         const { context, event, prop, computed } = params
@@ -484,7 +485,7 @@ export const machine = createMachine<TreeViewSchema>({
         context.set("selectedValue", Array.from(values))
       },
       extendSelectionToFirstNode({ context, computed }) {
-        const currentSelection = first(context.get("selectedValue"))
+        const currentSelection = context.get("selectedValue")[0]
         const values: string[] = []
 
         for (const nodeValue of computed("visibleTree").values()) {
@@ -495,7 +496,7 @@ export const machine = createMachine<TreeViewSchema>({
         context.set("selectedValue", values)
       },
       extendSelectionToLastNode({ context, computed }) {
-        const currentSelection = first(context.get("selectedValue"))
+        const currentSelection = context.get("selectedValue")[0]
         const values: string[] = []
         let current = false
 
