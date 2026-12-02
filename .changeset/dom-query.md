@@ -114,6 +114,9 @@
 
 - Accept a getter for the focus trap's `persistentElements`.
 
+- Fix `aria-controls` not finding an element in the controller's own shadow root, so a menu opened from inside a shadow
+  root stays usable under a modal.
+
 **Other**
 
 - Share state like the layer stack, focus traps, the scroll lock count and the input modality across copies of

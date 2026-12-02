@@ -407,6 +407,25 @@ describe("shadow DOM", () => {
     walk()
   })
 
+  test("keeps a menu controlled from inside the same shadow root", async () => {
+    document.body.innerHTML = `<main id="main"></main><div id="host"></div>`
+    const shadow = document.getElementById("host")!.attachShadow({ mode: "open" })
+    shadow.innerHTML = `<div id="panel"><button id="trigger" aria-controls="menu" aria-expanded="false"></button></div><div id="menu" role="menu"></div><p id="sibling"></p>`
+    const walk = hideOthers(shadow.getElementById("panel")!)
+    expect([isHidden(shadow.getElementById("menu")!), isHidden(shadow.getElementById("sibling")!)]).toEqual([
+      true,
+      true,
+    ])
+
+    shadow.getElementById("trigger")!.setAttribute("aria-expanded", "true")
+    await flush()
+    expect([isHidden(shadow.getElementById("menu")!), isHidden(shadow.getElementById("sibling")!)]).toEqual([
+      false,
+      true,
+    ])
+    walk()
+  })
+
   test("treats a target inside a shadow root as its host", () => {
     document.body.innerHTML = `<div id="host"></div><div id="portal"><div id="dialog-2"></div></div>`
     const host = document.getElementById("host")!
