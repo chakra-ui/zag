@@ -133,6 +133,38 @@ test.describe("slider", () => {
     await I.seeValueText("90")
   })
 
+  test("should clamp the value when max drops below it", async () => {
+    await I.mousedownAt({ x: 0.8 })
+    await I.mouseup()
+    await I.seeValueText("80")
+
+    await I.controls.num("max", "40")
+
+    await I.seeValueText("40")
+  })
+
+  test("[pointer] should respect a lower max before the drag ends", async () => {
+    await I.mousedownAt({ x: 0.8 })
+    await I.mousemoveTo({ x: 0.9 })
+    await I.seeValueText("90")
+
+    await I.controls.num("max", "40")
+    await I.mouseup()
+
+    await I.seeValueText("40")
+  })
+
+  test("[pointer] should respect a higher min before the drag ends", async () => {
+    await I.mousedownAt({ x: 0.2 })
+    await I.mousemoveTo({ x: 0.1 })
+    await I.seeValueText("10")
+
+    await I.controls.num("min", "60")
+    await I.mouseup()
+
+    await I.seeValueText("60")
+  })
+
   test("[origin] 'start' (default): fills from the left edge up to the value", async () => {
     await I.mousedownAt({ x: 0.75 })
     await I.seeValueText("75")

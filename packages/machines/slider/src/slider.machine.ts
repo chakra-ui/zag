@@ -28,7 +28,9 @@ import {
 } from "./slider.utils"
 
 const normalize = (value: number[], min: number, max: number, step: number, minStepsBetweenThumbs: number) => {
-  const ranges = getValueRanges(value, min, max, minStepsBetweenThumbs * step)
+  // Clamp first, so thumbs outside the bounds aren't held there by their neighbors
+  const clamped = value.map((v) => clampValue(v, min, max))
+  const ranges = getValueRanges(clamped, min, max, minStepsBetweenThumbs * step)
   return ranges.map((range) => {
     const snapValue = snapValueToStep(range.value, range.min, range.max, step)
     const rangeValue = clampValue(snapValue, range.min, range.max)
@@ -121,7 +123,11 @@ export const machine = createMachine<SliderSchema>({
     ),
   },
 
-  watch({ track, action, context, computed, send }) {
+  watch({ track, action, context, computed, prop, send }) {
+    track([() => prop("min"), () => prop("max")], () => {
+      send({ type: "BOUNDS.CHANGE", src: "script" })
+    })
+
     track([() => context.hash("value")], () => {
       action(["syncInputElements", "dispatchChangeEvent"])
     })
@@ -138,6 +144,9 @@ export const machine = createMachine<SliderSchema>({
   exit: ["cancelFocusFrame"],
 
   on: {
+    "BOUNDS.CHANGE": {
+      actions: ["constrainValueToBounds"],
+    },
     SET_VALUE: [
       {
         guard: "hasIndex",
@@ -271,6 +280,13 @@ export const machine = createMachine<SliderSchema>({
     },
 
     actions: {
+      constrainValueToBounds({ context, prop }) {
+        const value = context.get("value")
+        const min = prop("min")
+        const max = prop("max")
+        if (value.every((v) => isValueWithinRange(v, min, max))) return
+        context.set("value", normalize(value, min, max, prop("step"), prop("minStepsBetweenThumbs")))
+      },
       dispatchChangeEvent({ context, scope }) {
         dom.dispatchChangeEvent(scope, context.get("value"))
       },
