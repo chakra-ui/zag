@@ -2,5 +2,4 @@
 "@zag-js/menu": patch
 ---
 
-Keep disabled menu triggers closed on keyboard activation, and respect `aria-disabled="true"` for both pointer and
-keyboard input.
+- Fix Enter, Space and the arrow keys opening a disabled menu trigger.

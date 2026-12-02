@@ -15,8 +15,12 @@ export class MenuModel extends Model {
     return this.page.goto(url)
   }
 
-  get trigger() {
+  private get trigger() {
     return this.page.locator("[data-scope=menu][data-part=trigger]")
+  }
+
+  disableTrigger() {
+    return this.trigger.evaluate((el) => el.setAttribute("data-disabled", ""))
   }
 
   private get contextTrigger() {

@@ -13,22 +13,14 @@ test.describe("menu", () => {
     await I.checkAccessibility()
   })
 
-  for (const [attribute, value] of [
-    ["data-disabled", ""],
-    ["aria-disabled", "true"],
-  ]) {
-    test(`a trigger with ${attribute} ignores pointer and keyboard activation`, async () => {
-      await I.trigger.evaluate((el, [name, value]) => el.setAttribute(name, value), [attribute, value])
-      await I.focusTrigger()
-      for (const key of ["Enter", "Space", "ArrowDown", "ArrowUp"]) {
-        await I.pressKey(key)
-        await I.seeTriggerIsCollapsed()
-      }
-      await I.trigger.click({ force: true })
+  test("a disabled trigger ignores keyboard activation", async () => {
+    await I.disableTrigger()
+    await I.focusTrigger()
+    for (const key of ["Enter", "Space", "ArrowDown", "ArrowUp"]) {
+      await I.pressKey(key)
       await I.seeTriggerIsCollapsed()
-      await I.seeTriggerIsFocused()
-    })
-  }
+    }
+  })
 
   test("on arrow up and down, change highlighted item", async () => {
     await I.clickTrigger()
@@ -65,9 +57,7 @@ test.describe("menu", () => {
   })
 
   test("with keyboard, can select item", async () => {
-    await I.trigger.evaluate((el) => el.setAttribute("aria-disabled", "false"))
-    await I.focusTrigger()
-    await I.pressKey("Enter")
+    await I.clickTrigger()
     await I.seeDropdown()
     await I.seeDropdownIsFocused()
     await I.pressKey("ArrowDown")

@@ -277,7 +277,8 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
           send({ type: "TRIGGER_FOCUS" })
         },
         onKeyDown(event) {
-          if (event.defaultPrevented || dom.isTargetDisabled(event.currentTarget)) return
+          if (event.defaultPrevented) return
+          if (dom.isTargetDisabled(event.currentTarget)) return
           const keyMap: EventKeyMap = {
             ArrowDown() {
               send({ type: "ARROW_DOWN", value })
