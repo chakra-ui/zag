@@ -80,7 +80,7 @@ export const machine = createMachine<CascadeSelectSchema>({
   },
 
   computed: {
-    isInteractive: ({ prop }) => !(prop("disabled") || prop("readOnly")),
+    isInteractive: ({ context, prop }) => !(prop("disabled") || prop("readOnly") || context.get("fieldsetDisabled")),
 
     selectedItems: ({ prop, context }) => getSelectedItems(prop("collection"), context.get("value")),
     highlightedIndexPath: ({ prop, context }) => prop("collection").getIndexPath(context.get("highlightedValue")),
