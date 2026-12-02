@@ -19,6 +19,10 @@ export class SelectModel extends Model {
     return this.page.locator("[data-scope=select][data-part=trigger]")
   }
 
+  private get hiddenSelect() {
+    return this.page.locator("select[aria-hidden=true]")
+  }
+
   private get content() {
     return this.page.locator("[data-scope=select][data-part=content]")
   }
@@ -49,6 +53,21 @@ export class SelectModel extends Model {
 
   clickLabel = async () => {
     await this.label.click()
+  }
+
+  watchNativePicker = async () => {
+    await this.hiddenSelect.evaluate((select) => {
+      // `:open` (Chromium) updates after the click is dispatched, so read it on the next frame
+      document.addEventListener(
+        "click",
+        () => requestAnimationFrame(() => ((window as any).__nativePickerOpen = select.matches(":open"))),
+        { once: true },
+      )
+    })
+  }
+
+  seeNativePickerIsClosed = async () => {
+    await expect.poll(() => this.page.evaluate(() => (window as any).__nativePickerOpen)).toBe(false)
   }
 
   pointerDownTrigger = async () => {
