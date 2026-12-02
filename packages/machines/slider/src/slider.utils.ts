@@ -225,3 +225,26 @@ export function assignArray(current: number[], next: number[]) {
     current[i] = value
   }
 }
+
+export function getMarkerState(params: Pick<Ctx, "context" | "prop">, value: number) {
+  const { context, prop } = params
+  const sliderValue = context.get("value")
+
+  if (sliderValue.length > 1) {
+    if (value < sliderValue[0]) return "under-value"
+    if (value > sliderValue[sliderValue.length - 1]) return "over-value"
+    return "at-value"
+  }
+
+  const thumbValue = sliderValue[0]
+  if (value === thumbValue) return "at-value"
+
+  const origin = prop("origin")
+  const originValue =
+    origin === "center" ? (prop("min") + prop("max")) / 2 : origin === "end" ? prop("max") : prop("min")
+
+  if (originValue <= thumbValue) {
+    return value >= originValue && value < thumbValue ? "under-value" : "over-value"
+  }
+  return value > thumbValue && value <= originValue ? "under-value" : "over-value"
+}

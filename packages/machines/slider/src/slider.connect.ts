@@ -8,7 +8,7 @@ import {
   isModifierKey,
 } from "@zag-js/dom-query"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
-import { first, getPercentValue, getValuePercent, last } from "@zag-js/utils"
+import { getPercentValue, getValuePercent } from "@zag-js/utils"
 import { parts } from "./slider.anatomy"
 import * as dom from "./slider.dom"
 import {
@@ -20,7 +20,7 @@ import {
   getThumbStyle,
 } from "./slider.style"
 import type { SliderApi, SliderService } from "./slider.types"
-import { getRangeAtIndex } from "./slider.utils"
+import { getMarkerState, getRangeAtIndex } from "./slider.utils"
 
 export function connect<T extends PropTypes>(service: SliderService, normalize: NormalizeProps<T>): SliderApi<T> {
   const { state, send, context, prop, computed, scope } = service
@@ -325,15 +325,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
 
     getMarkerProps(props) {
       const style = getMarkerStyle(service, props.value)
-      let markerState: "over-value" | "under-value" | "at-value"
-
-      if (props.value < first(sliderValue)!) {
-        markerState = "under-value"
-      } else if (props.value > last(sliderValue)!) {
-        markerState = "over-value"
-      } else {
-        markerState = "at-value"
-      }
+      const markerState = getMarkerState(service, props.value)
 
       return normalize.element({
         ...parts.marker.attrs,
