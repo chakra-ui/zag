@@ -31,6 +31,7 @@ export function connect<T extends PropTypes>(
   const { context, send, prop, computed, state, scope } = service
 
   const value = context.get("value")
+  const rendered = context.get("rendered")
   const format = context.get("format")
 
   const areaValue = computed("areaValue")
@@ -158,7 +159,7 @@ export function connect<T extends PropTypes>(
         disabled: disabled,
         "aria-label": `select color. current color is ${valueAsString}`,
         "aria-controls": dom.getContentId(scope),
-        "aria-labelledby": dom.getLabelId(scope),
+        "aria-labelledby": rendered.label ? `${dom.getLabelId(scope)} ${dom.getTriggerId(scope)}` : undefined,
         "aria-haspopup": prop("inline") ? undefined : "dialog",
         "data-disabled": dataAttr(disabled),
         "data-readonly": dataAttr(readOnly),
@@ -198,7 +199,7 @@ export function connect<T extends PropTypes>(
         id: dom.getContentId(scope),
         dir: prop("dir"),
         role: prop("inline") ? undefined : "dialog",
-        "aria-labelledby": prop("inline") ? undefined : dom.getLabelId(scope),
+        "aria-labelledby": !prop("inline") && rendered.label ? dom.getLabelId(scope) : undefined,
         tabIndex: -1,
         "data-placement": currentPlacement,
         "data-side": currentPlacementSide,

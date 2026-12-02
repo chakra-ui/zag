@@ -10,19 +10,20 @@ const normalize = {
   select: (props: any) => props,
 } as any
 
-function createService(inline: boolean) {
+function setup(options: { inline?: boolean; label: boolean }) {
   const value = normalizeColor("#ff0000")
-  return {
+  const service = {
     scope: { id: "test", ids: {} },
     context: {
       get(key: string) {
         if (key === "value") return value
         if (key === "format") return "hex"
+        if (key === "rendered") return { label: options.label }
         return undefined
       },
     },
     prop(key: string) {
-      return key === "inline" ? inline : undefined
+      return key === "inline" ? !!options.inline : undefined
     },
     computed(key: string) {
       if (key === "areaValue") return value
@@ -34,21 +35,34 @@ function createService(inline: boolean) {
     state: { hasTag: () => true },
     send() {},
   } as unknown as ColorPickerService
+  return connect(service, normalize)
 }
 
-describe("color picker content", () => {
-  test("the popup dialog is named by the label element", () => {
-    const api = connect(createService(false), normalize)
-    expect(api.getContentProps()).toMatchObject({
-      role: "dialog",
-      "aria-labelledby": "color-picker:test:label",
-    })
+describe("@zag-js/color-picker labelling", () => {
+  test("the popup dialog is named by the label", () => {
+    const api = setup({ label: true })
+    expect(api.getContentProps()).toMatchObject({ role: "dialog", "aria-labelledby": "color-picker:test:label" })
   })
 
-  test("inline content is not a labelled dialog", () => {
-    const api = connect(createService(true), normalize)
-    const props = api.getContentProps()
-    expect(props.role).toBeUndefined()
-    expect(props["aria-labelledby"]).toBeUndefined()
+  test("the popup dialog has no label reference when no label is rendered", () => {
+    const api = setup({ label: false })
+    expect(api.getContentProps()["aria-labelledby"]).toBeUndefined()
+  })
+
+  test("inline content is not a dialog and has no label reference", () => {
+    const api = setup({ inline: true, label: true })
+    expect(api.getContentProps().role).toBeUndefined()
+    expect(api.getContentProps()["aria-labelledby"]).toBeUndefined()
+  })
+
+  test("the trigger is named by the label and its own text", () => {
+    const api = setup({ label: true })
+    expect(api.getTriggerProps()["aria-labelledby"]).toBe("color-picker:test:label color-picker:test:trigger")
+  })
+
+  test("the trigger keeps its own name when no label is rendered", () => {
+    const api = setup({ label: false })
+    expect(api.getTriggerProps()["aria-labelledby"]).toBeUndefined()
+    expect(api.getTriggerProps()["aria-label"]).toContain("current color is")
   })
 })

@@ -10,6 +10,7 @@ import {
   setElementValue,
   trackFormControl,
   trackPointerMove,
+  trackRenderedParts,
 } from "@zag-js/dom-query"
 import { getPlacement, type Placement } from "@zag-js/popper"
 import type { Orientation } from "@zag-js/types"
@@ -81,6 +82,7 @@ export const machine = createMachine<ColorPickerSchema>({
       activeChannel: bindable<any>(() => ({ defaultValue: null })),
       activeOrientation: bindable<Orientation | null>(() => ({ defaultValue: null })),
       fieldsetDisabled: bindable<boolean>(() => ({ defaultValue: false })),
+      rendered: bindable<{ label: boolean }>(() => ({ defaultValue: { label: true } })),
       restoreFocus: bindable<boolean>(() => ({ defaultValue: true })),
       currentPlacement: bindable<Placement | undefined>(() => ({
         defaultValue: undefined,
@@ -99,7 +101,7 @@ export const machine = createMachine<ColorPickerSchema>({
     },
   },
 
-  effects: ["trackFormControl"],
+  effects: ["trackFormControl", "trackRenderedElements"],
 
   watch({ prop, context, action, track }) {
     track([() => context.hash("value")], () => {
@@ -370,6 +372,14 @@ export const machine = createMachine<ColorPickerSchema>({
       shouldRestoreFocus: ({ context }) => !!context.get("restoreFocus"),
     },
     effects: {
+      trackRenderedElements({ context, scope }) {
+        return trackRenderedParts({
+          getContainerEl: () => dom.getRootEl(scope),
+          getRootNode: () => scope.getRootNode(),
+          parts: { label: () => dom.getLabelEl(scope) },
+          onChange: (rendered) => context.set("rendered", rendered),
+        })
+      },
       trackPositioning({ context, prop, scope }) {
         if (prop("inline")) return
 
