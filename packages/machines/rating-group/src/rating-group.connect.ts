@@ -80,6 +80,7 @@ export function connect<T extends PropTypes>(
         dir: prop("dir"),
         id: dom.getLabelId(scope),
         "data-disabled": dataAttr(disabled),
+        "data-invalid": dataAttr(invalid),
         "data-required": dataAttr(required),
         htmlFor: dom.getHiddenInputId(scope),
         onClick(event) {

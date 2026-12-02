@@ -3,5 +3,5 @@
 "@zag-js/signature-pad": patch
 ---
 
-- Add an `invalid` prop to `@zag-js/rating-group` and `@zag-js/signature-pad` that marks their parts with
-  `data-invalid`, and the interactive element with `aria-invalid="true"`, matching the other form controls.
+- Add an `invalid` prop to rating-group and signature-pad, which sets `data-invalid` on their parts and `aria-invalid`
+  on the control.

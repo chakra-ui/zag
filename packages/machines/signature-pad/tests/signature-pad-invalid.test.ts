@@ -8,11 +8,12 @@ function render(props: Record<string, any>) {
   return connect(service.service, normalizeProps)
 }
 
-describe("@zag-js/signature-pad invalid prop (#3711)", () => {
-  test("marks the root and control as invalid", () => {
+describe("@zag-js/signature-pad invalid prop", () => {
+  test("marks the root, label and control as invalid", () => {
     const api = render({ invalid: true })
 
     expect(api.getRootProps()).toHaveProperty("data-invalid", "")
+    expect(api.getLabelProps()).toHaveProperty("data-invalid", "")
     expect(api.getControlProps()).toHaveProperty("data-invalid", "")
     expect(api.getControlProps()).toHaveProperty("aria-invalid", "true")
   })
@@ -21,6 +22,7 @@ describe("@zag-js/signature-pad invalid prop (#3711)", () => {
     const api = render({})
 
     expect(api.getRootProps()).not.toHaveProperty("data-invalid")
+    expect(api.getLabelProps()).not.toHaveProperty("data-invalid")
     expect(api.getControlProps()).not.toHaveProperty("data-invalid")
     expect(api.getControlProps()).not.toHaveProperty("aria-invalid")
   })
