@@ -174,6 +174,7 @@ export type ColorPickerSchema = {
     activeChannel: Partial<ColorAxes> | null
     activeOrientation: Orientation | null
     fieldsetDisabled: boolean
+    rendered: { label: boolean }
     currentPlacement: PositioningOptions["placement"] | undefined
     restoreFocus: boolean
   }

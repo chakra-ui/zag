@@ -45,6 +45,8 @@ export const getAreaValueFromPoint = (ctx: Scope, point: Point, dir?: Direction)
 
 export const getControlEl = (ctx: Scope) => ctx.getById(getControlId(ctx))
 export const getTriggerEl = (ctx: Scope) => ctx.getById(getTriggerId(ctx))
+export const getRootEl = (ctx: Scope) => ctx.getById(getRootId(ctx))
+export const getLabelEl = (ctx: Scope) => ctx.getById(getLabelId(ctx))
 export const getPositionerEl = (ctx: Scope) => ctx.getById(getPositionerId(ctx))
 export const getChannelSliderTrackEl = (ctx: Scope, channel: ColorChannel) =>
   ctx.getById(getChannelSliderTrackId(ctx, channel))
