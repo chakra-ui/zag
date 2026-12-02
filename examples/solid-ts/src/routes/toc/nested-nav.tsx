@@ -43,7 +43,7 @@ export default function Page() {
             >
               <h5 {...api().getTitleProps()}>On this page</h5>
               <ul {...api().getListProps()}>
-                <div {...api().getIndicatorProps()} />
+                <li {...api().getIndicatorProps()} />
                 <For each={tocData}>
                   {(item) => (
                     <li {...api().getItemProps({ item })}>

@@ -26,7 +26,7 @@
     <nav {...api.getNavProps()}>
       <h5 {...api.getTitleProps()}>On this page</h5>
       <ul {...api.getListProps()}>
-        <div {...api.getIndicatorProps()}></div>
+        <li {...api.getIndicatorProps()}></li>
         {#each tocData as item}
           <li {...api.getItemProps({ item })}>
             <a href={`#${item.value}`} {...api.getLinkProps({ item })}>
