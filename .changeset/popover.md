@@ -32,3 +32,6 @@
   ```
 
 - Report `parent-close` as the `onOpenChange` reason when the popup it belongs to closes it.
+
+- **Breaking:** Remove `ids.closeTrigger`, which had no effect. Close triggers carry no `id`, so several can be
+  rendered.

@@ -40,7 +40,6 @@ export const getBackdropId = (ctx: Scope) => ctx.ids?.backdrop ?? `${ctx.id}:bac
 export const getHeaderId = (ctx: Scope) => ctx.ids?.header ?? `${ctx.id}:header`
 export const getGrabberId = (ctx: Scope) => ctx.ids?.grabber ?? `${ctx.id}:grabber`
 export const getGrabberIndicatorId = (ctx: Scope) => ctx.ids?.grabberIndicator ?? `${ctx.id}:grabber-indicator`
-export const getCloseTriggerId = (ctx: Scope) => ctx.ids?.closeTrigger ?? `${ctx.id}:close-trigger`
 export const getSwipeAreaId = (ctx: Scope) => ctx.ids?.swipeArea ?? `${ctx.id}:swipe-area`
 
 export const getContentEl = (ctx: Scope) => ctx.query(ctx.selector(parts.content))

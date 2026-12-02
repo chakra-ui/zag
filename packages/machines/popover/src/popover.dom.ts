@@ -24,7 +24,6 @@ export const getDescriptionId = (scope: Scope, value?: string | null) => {
   const id = scope.ids?.description ?? `${scope.id}:desc`
   return value != null ? `${id}:${value}` : id
 }
-export const getCloseTriggerId = (scope: Scope) => scope.ids?.closeTrigger ?? `${scope.id}:close`
 
 // Element lookups — use querySelector with merged data attributes
 export const getAnchorEl = (scope: Scope) => scope.query(scope.selector(parts.anchor))

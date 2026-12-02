@@ -58,7 +58,6 @@ export interface ElementIds {
   positioner?: string | undefined
   backdrop?: string | undefined
   content?: string | undefined
-  closeTrigger?: string | undefined
   title?: string | undefined
   description?: string | undefined
 }

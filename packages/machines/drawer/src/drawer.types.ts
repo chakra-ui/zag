@@ -118,7 +118,6 @@ export interface ElementIds {
   trigger?: (string | ((value?: string) => string)) | undefined
   grabber?: string | undefined
   grabberIndicator?: string | undefined
-  closeTrigger?: string | undefined
   swipeArea?: string | undefined
 }
 

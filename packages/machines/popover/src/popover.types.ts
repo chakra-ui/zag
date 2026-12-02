@@ -76,7 +76,6 @@ export interface ElementIds {
   content?: string | undefined
   title?: string | undefined
   description?: string | undefined
-  closeTrigger?: string | undefined
   positioner?: string | undefined
   arrow?: string | undefined
 }
