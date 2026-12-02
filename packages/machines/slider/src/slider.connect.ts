@@ -15,6 +15,7 @@ import {
   getControlStyle,
   getMarkerGroupStyle,
   getMarkerStyle,
+  getRangeBounds,
   getRangeStyle,
   getRootStyle,
   getThumbStyle,
@@ -335,6 +336,11 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         markerState = "at-value"
       }
 
+      // in the filled part of the track, which starts at the origin
+      const { start, end } = getRangeBounds(service)
+      const percent = getValuePercentFn(props.value) * 100
+      const inRange = percent >= start && percent <= end
+
       return normalize.element({
         ...parts.marker.attrs,
         id: dom.getMarkerId(scope, props.value),
@@ -344,6 +350,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         "data-value": props.value,
         "data-disabled": dataAttr(disabled),
         "data-state": markerState,
+        "data-in-range": dataAttr(inRange),
         style,
       })
     },
