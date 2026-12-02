@@ -316,6 +316,7 @@ export const machine = createMachine({
           on: {
             "CONTROLLED.OPEN": {
               target: "open.interacting",
+              actions: ["setInitialFocus"],
             },
             "TRIGGER.CLICK": [
               {
@@ -347,7 +348,7 @@ export const machine = createMachine({
               },
               {
                 target: "open.interacting",
-                actions: ["invokeOnOpen"],
+                actions: ["setInitialFocus", "invokeOnOpen"],
               },
             ],
             "VALUE.CLEAR": {
@@ -467,7 +468,6 @@ export const machine = createMachine({
 
     open: {
       tags: ["open", "focused"],
-      entry: ["setInitialFocus"],
       exit: ["cancelHighlightFrame", "cancelCreate"],
       effects: [
         "trackFocusVisible",
@@ -1181,8 +1181,8 @@ export const machine = createMachine({
           const value = navigate(params).first
           if (value) context.set("highlightedValue", value)
         }
-        // wait a frame if the content is not mounted yet
-        if (dom.getContentEl(scope)) queueMicrotask(fn)
+        // wait a frame if the options are not mounted yet
+        if (dom.getItemContainerEl(scope)) queueMicrotask(fn)
         else refs.get("highlightFrame").request(fn)
       },
       // runs after the collection changes; an explicit highlight before it runs cancels it
@@ -1196,7 +1196,7 @@ export const machine = createMachine({
           const value = navigate(params, { selectAll: false }).first
           if (value) context.set("highlightedValue", value)
         }
-        if (dom.getContentEl(scope)) queueMicrotask(fn)
+        if (dom.getItemContainerEl(scope)) queueMicrotask(fn)
         else refs.get("highlightFrame").request(fn)
       },
       cancelAutoHighlight({ refs }) {
@@ -1212,8 +1212,8 @@ export const machine = createMachine({
           const value = navigate(params).last
           if (value) context.set("highlightedValue", value)
         }
-        // wait a frame if the content is not mounted yet
-        if (dom.getContentEl(scope)) queueMicrotask(fn)
+        // wait a frame if the options are not mounted yet
+        if (dom.getItemContainerEl(scope)) queueMicrotask(fn)
         else refs.get("highlightFrame").request(fn)
       },
       highlightNextItem(params) {

@@ -519,3 +519,27 @@ test.describe("combobox [highlight frame]", () => {
     await I.dontSeeHighlightedItem()
   })
 })
+
+test.describe("combobox / inline list without content", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ComboboxModel(page)
+    await I.goto("/combobox/inline-list")
+  })
+
+  test("doesn't move focus into the input on mount", async ({ page }) => {
+    await expect(page.getByRole("combobox")).not.toBeFocused()
+  })
+
+  test("[keyboard] Enter right after typing selects the first match", async ({ page }) => {
+    await page.getByRole("combobox").focus()
+
+    // hold animation frames so the keys land before the next one, like a fast typist
+    await page.evaluate(() => {
+      window.requestAnimationFrame = () => 0
+    })
+    await page.keyboard.insertText("Japan")
+    await I.pressKey("Enter")
+
+    await expect(page.getByText("Selected: Japan")).toBeVisible()
+  })
+})

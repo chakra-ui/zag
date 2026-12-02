@@ -157,11 +157,11 @@ export const machine = createMachine({
       states: {
         idle: {
           on: {
-            "CONTROLLED.OPEN": { target: "open" },
+            "CONTROLLED.OPEN": { target: "open", actions: ["setInitialFocus"] },
             "INPUT.FOCUS": { target: "focused" },
             "INPUT.CLICK": openWith(),
             "TRIGGER.CLICK": openWith(["setInitialFocus"]),
-            OPEN: openWith(),
+            OPEN: openWith(["setInitialFocus"]),
             "VALUE.CLEAR": { target: "focused", actions: ["clearValue", "setInitialFocus"] },
           },
         },
@@ -217,7 +217,6 @@ export const machine = createMachine({
 
     open: {
       tags: ["open", "focused"],
-      entry: ["setInitialFocus"],
       exit: ["cancelHighlightFrame", "cancelResultsAnnouncement"],
       effects: [
         "trackFocusVisible",

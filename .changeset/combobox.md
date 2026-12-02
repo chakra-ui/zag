@@ -53,3 +53,9 @@
   or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.
 
 - Fix `aria-labelledby` pointing to a missing element when the label part isn't rendered.
+
+- Fix mounting open, with `defaultOpen`, a controlled `open` or `inline`, moving focus into the input. Focus only moves
+  on mount with `autoFocus`; opening from the trigger, the API or a controlled `open` still focuses the input.
+
+- Fix an inline list rendered without a content part: the highlighted option now scrolls into view, `scrollToIndexFn`
+  finds it with `getElement()`, and Enter right after typing selects the first match.

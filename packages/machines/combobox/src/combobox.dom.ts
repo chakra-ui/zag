@@ -36,10 +36,13 @@ export const getSelectAllEl = (ctx: Scope) => ctx.query(`${ctx.selector(parts.it
 
 /** Whether a pinned option is rendered and showing, so the keyboard can reach it */
 export const isShown = (el: HTMLElement | null) => !!el && !el.hidden
+/** The element holding the options: the content, or the list when an inline combobox renders no content */
+export const getItemContainerEl = (ctx: Scope) => getContentEl(ctx) ?? getListEl(ctx)
+
 export const getItemEl = (ctx: Scope, value: string | null) => {
   if (value == null) return null
   const selector = `[role=option][data-value="${escapeSelectorValue(value)}"]`
-  return query(getContentEl(ctx), selector)
+  return query(getItemContainerEl(ctx), selector)
 }
 
 export const focusInputEl = (ctx: Scope) => {
