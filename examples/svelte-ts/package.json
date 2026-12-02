@@ -98,14 +98,14 @@
   },
   "devDependencies": {
     "@sveltejs/adapter-auto": "8.0.0",
-    "@sveltejs/kit": "3.1.0",
-    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@sveltejs/kit": "3.4.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
     "@tsconfig/svelte": "5.0.8",
-    "svelte": "5.57.2",
+    "svelte": "5.59.2",
     "svelte-check": "4.4.6",
     "tslib": "2.8.1",
     "typescript": "6.0.3",
-    "vite": "8.3.5",
+    "vite": "8.4.0",
     "vite-tsconfig-paths": "6.1.1"
   }
 }

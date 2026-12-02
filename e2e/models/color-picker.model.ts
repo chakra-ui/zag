@@ -506,7 +506,4 @@ export class ColorPickerModel extends Model {
     return this.channelInput(channel).focus()
   }
 
-  releasePointer() {
-    return this.page.mouse.up()
-  }
 }
