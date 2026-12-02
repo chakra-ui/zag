@@ -45,9 +45,9 @@ function resetStack() {
     const first = layerStack.layers[0]
     if (first) layerStack.remove(first.node)
   }
-  while (layerStack.branches.length > 0) {
-    const b = layerStack.branches[0]
-    if (b) layerStack.removeBranch(b)
+  while (layerStack.persistentLayers.length > 0) {
+    const b = layerStack.persistentLayers[0]
+    if (b) layerStack.removePersistentLayer(b)
   }
 }
 
@@ -315,17 +315,17 @@ describe("layerStack", () => {
   })
 
   describe("branches", () => {
-    test("isInBranch is true when target is inside a registered branch", () => {
+    test("isInPersistentLayer is true when target is inside a registered persistent layer", () => {
       const branch = document.createElement("div")
       const inner = document.createElement("span")
       branch.append(inner)
       document.body.append(branch)
 
-      layerStack.addBranch(branch)
-      expect(layerStack.isInBranch(inner)).toBe(true)
+      layerStack.addPersistentLayer(branch)
+      expect(layerStack.isInPersistentLayer(inner)).toBe(true)
 
-      layerStack.removeBranch(branch)
-      expect(layerStack.isInBranch(inner)).toBe(false)
+      layerStack.removePersistentLayer(branch)
+      expect(layerStack.isInPersistentLayer(inner)).toBe(false)
     })
   })
 

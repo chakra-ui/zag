@@ -51,8 +51,6 @@ export function groupConnect<T extends PropTypes, O = any>(
         tabIndex: -1,
         role: "region",
         "aria-label": `${label}, ${placement} (${hotkeyLabel})`,
-        // stays usable while a modal makes the page inert
-        "data-inert-ignore": "",
         id: dom.getRegionId(placement),
         "data-placement": placement,
         "data-side": side,

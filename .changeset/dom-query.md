@@ -33,7 +33,7 @@
 | `scroll-lock`      | `lockScroll`, from the removed `@zag-js/remove-scroll`'s `preventBodyScroll`                                      |
 | `focus-trap`       | `trapFocus`, `FocusTrap`, from the removed `@zag-js/focus-trap`                                                   |
 | `focus-visible`    | `trackFocusVisible`, `isFocusVisible`, the interaction modality helpers, from the removed `@zag-js/focus-visible` |
-| `dismissable`      | `trackDismissableElement`, `trackDismissableBranch`, the layer helpers, from the removed `@zag-js/dismissable`    |
+| `dismissable`      | `trackDismissableElement`, `trackPersistentLayer`, the layer helpers, from the removed `@zag-js/dismissable`      |
 | `interact-outside` | `trackInteractOutside`, from the removed `@zag-js/interact-outside`                                               |
 | `auto-resize`      | `autoResizeInput`, `autoresizeTextarea`, from the removed `@zag-js/auto-resize`                                   |
 | `safe-area`        | `trackSafeArea` and its geometry, from the removed `@zag-js/safe-area`                                            |
@@ -105,6 +105,15 @@
 - Fix unlocking clearing the page's own inline `overflow-x` or `overflow-y`.
 
 **Popups**
+
+- **Breaking:** Rename `trackDismissableBranch` to `trackPersistentLayer`. A registered layer now stays usable under
+  modal popups too: it keeps pointer events, isn't made inert, and the focus trap lets focus reach it, with Tab entering
+  it from its root.
+
+  ```diff
+  - trackDismissableBranch(() => toaster)
+  + trackPersistentLayer(() => toaster)
+  ```
 
 - Add `id` and `parentId` to `trackDismissableElement`. A layer belongs to the layer holding its opener, or to the one
   `parentId` names, so dismissing a child keeps its owner open and closing an owner closes its children.

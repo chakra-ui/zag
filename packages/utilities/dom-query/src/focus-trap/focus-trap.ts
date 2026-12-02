@@ -156,11 +156,15 @@ export class FocusTrap {
   }
 
   private isPersistentElement(element: HTMLElement, event?: Event): boolean {
+    return !!this.getPersistentElement(element, event)
+  }
+
+  private getPersistentElement(element: HTMLElement, event?: Event) {
     const option = this.config.persistentElements
     const elements = typeof option === "function" ? option() : option?.map((getEl) => getEl())
-    if (!elements || elements.length === 0) return false
+    if (!elements || elements.length === 0) return undefined
     const composedPath = typeof event?.composedPath === "function" ? event.composedPath() : undefined
-    return elements.some((el) => contains(el, element) || (el != null && composedPath?.includes(el)))
+    return elements.find((el) => contains(el, element) || (el != null && composedPath?.includes(el))) ?? undefined
   }
 
   private updateTabbableNodes() {
@@ -734,6 +738,17 @@ export class FocusTrap {
     this.updateTabbableNodes()
 
     let destinationNode = null
+
+    // Focus on a persistent element's own root, like a toast region reached by its hotkey, enters it
+    const persistentEl =
+      isFocusable(target) && !isTabbable(target) && !this.state.containers.some((c) => c.contains(target))
+        ? this.getPersistentElement(target, event)
+        : undefined
+    if (persistentEl) {
+      const tabbables = getTabbables(persistentEl as HTMLElement, { getShadowRoot: this.config.getShadowRoot })
+      const entry = isBackward ? tabbables[tabbables.length - 1] : tabbables[0]
+      if (entry) return entry
+    }
 
     if (this.state.tabbableGroups.length > 0) {
       // The target may be the container itself when it has tabindex=-1 and got initial focus

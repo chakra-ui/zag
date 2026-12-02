@@ -18,7 +18,7 @@ import {
   type LayerSnapshot,
   type LayerType,
 } from "./layer-stack"
-import { disablePointerEventsOutside } from "./pointer-event-outside"
+import { disablePointerEventsOutside, syncPointerEvents } from "./pointer-event-outside"
 
 type MaybeElement = HTMLElement | null
 type Container = MaybeElement | Array<MaybeElement>
@@ -109,7 +109,7 @@ function trackDismissableElementImpl(
 
   function onPointerDownOutside(event: PointerDownOutsideEvent) {
     const { target } = event.detail
-    if (layerStack.isBelowPointerBlockingLayer(node) || layerStack.isInBranch(target)) return
+    if (layerStack.isBelowPointerBlockingLayer(node) || layerStack.isInPersistentLayer(target)) return
     options.onPointerDownOutside?.(event)
     options.onInteractOutside?.(event)
     if (event.defaultPrevented) return
@@ -121,7 +121,7 @@ function trackDismissableElementImpl(
 
   function onFocusOutside(event: FocusOutsideEvent) {
     const { target } = event.detail
-    if (layerStack.isInBranch(target) || layerStack.isClosingAncestor(node)) return
+    if (layerStack.isInPersistentLayer(target) || layerStack.isClosingAncestor(node)) return
     options.onFocusOutside?.(event)
     options.onInteractOutside?.(event)
     if (event.defaultPrevented) return
@@ -181,22 +181,28 @@ export function isInNestedLayer(node: HTMLElement | null | undefined, target: Ev
   return !!node && layerStack.isInNestedLayer(node, target)
 }
 
-export function trackDismissableBranch(
+/**
+ * Keeps a surface like a toast region usable over every popup: pressing or focusing it never dismisses one, and a modal
+ * popup leaves it clickable, out of its inert walk and reachable by focus.
+ */
+export function trackPersistentLayer(
   nodeOrFn: NodeOrFn,
   options: Pick<DismissableElementOptions, "defer" | "getRootNode"> = {},
 ) {
   return whenNode(
     nodeOrFn,
     (node) => {
-      layerStack.addBranch(node)
+      layerStack.addPersistentLayer(node)
+      syncPointerEvents(node)
       return () => {
-        layerStack.removeBranch(node)
+        layerStack.removePersistentLayer(node)
+        syncPointerEvents(node)
       }
     },
     {
       defer: options.defer,
       getRootNode: options.getRootNode,
-      onMissing: () => warn("[zag-js > dismissable] branch node is `null` or `undefined`"),
+      onMissing: () => warn("[zag-js > dismissable] persistent layer node is `null` or `undefined`"),
     },
   )
 }

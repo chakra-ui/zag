@@ -130,15 +130,15 @@ trackDismissableElement(dialog, {
 `persistentElements` stay interactive and never trigger a dismiss. Use them for
 toasts or other UI that sits on top of a modal.
 
-## Outside elements
+## Persistent layers
 
-Some UI lives outside every layer but shouldn't dismiss them, like a toast
-region. Register it as a branch. Interacting with a branch dismisses no layer.
+Register UI that stays usable over every layer, like a toast region. It never
+dismisses a layer, and modals leave it reachable.
 
 ```ts
-import { trackDismissableBranch } from "@zag-js/dom-query/dismissable"
+import { trackPersistentLayer } from "@zag-js/dom-query/dismissable"
 
-const cleanup = trackDismissableBranch(() => document.getElementById("toaster"))
+const cleanup = trackPersistentLayer(() => document.getElementById("toaster"))
 ```
 
 ## Layer styles
@@ -224,16 +224,16 @@ function trackDismissableElement(
   `onInteractOutside`, `onRequestDismiss`: see
   [Preventing dismissal](#prevent-dismissal)
 
-### trackDismissableBranch
+### trackPersistentLayer
 
 ```ts
-function trackDismissableBranch(
+function trackPersistentLayer(
   node: HTMLElement | null | (() => HTMLElement | null),
   options?: { defer?: boolean; getRootNode?: () => Node },
 ): () => void
 ```
 
-Marks an element outside all layers as safe to interact with.
+Keeps an element usable over every layer, modal ones included.
 
 ### getDismissableLayerAttrs
 

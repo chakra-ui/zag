@@ -1,5 +1,5 @@
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import { trackDismissableBranch } from "@zag-js/dom-query/dismissable"
+import { trackPersistentLayer } from "@zag-js/dom-query/dismissable"
 import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
 import { addDomEvent, AnimationFrame, contains, isFocusOutside, isHTMLElement } from "@zag-js/dom-query"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
@@ -250,7 +250,7 @@ export const machine = createMachine<TourSchema>({
             "trackBoundarySize",
             "trapFocus",
             "trackPlacement",
-            "trackDismissableBranch",
+            "trackPersistentLayer",
             "trackInteractOutside",
             "trackEscapeKeydown",
           ],
@@ -271,7 +271,7 @@ export const machine = createMachine<TourSchema>({
             "trackBoundarySize",
             "trapFocus",
             "trackPlacement",
-            "trackDismissableBranch",
+            "trackPersistentLayer",
             "trackInteractOutside",
             "trackEscapeKeydown",
           ],
@@ -536,11 +536,11 @@ export const machine = createMachine<TourSchema>({
         })
       },
 
-      trackDismissableBranch({ computed, scope }) {
+      trackPersistentLayer({ computed, scope }) {
         const step = computed("step")
         if (step == null) return
         const contentEl = () => dom.getContentEl(scope)
-        return trackDismissableBranch(contentEl, { defer: true, getRootNode: scope.getRootNode })
+        return trackPersistentLayer(contentEl, { defer: true, getRootNode: scope.getRootNode })
       },
 
       trapFocus({ computed, scope, context }) {

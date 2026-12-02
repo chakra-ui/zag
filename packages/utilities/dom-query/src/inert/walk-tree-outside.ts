@@ -72,7 +72,7 @@ export interface WalkTreeOutsideOptions {
   followControlledElements?: boolean
 }
 
-// live regions keep announcing; `data-inert-ignore` opts out (e.g. a toast group)
+// live regions keep announcing; `data-inert-ignore` opts out content that can't register a persistent layer
 const KEEP_SELECTOR =
   'output, status, next-route-announcer, [role="status"], [aria-live], [data-live-announcer], [data-inert-ignore]'
 const isIgnoredNode = (node: Element) => node.localName === "script" || node.matches(KEEP_SELECTOR)

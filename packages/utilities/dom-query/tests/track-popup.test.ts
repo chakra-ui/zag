@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { trackPersistentLayer } from "../src/dismissable"
 import { trackPopup, type TrackPopupOptions } from "../src/popup"
 
 let trigger: HTMLButtonElement
@@ -422,5 +423,41 @@ test("focus can move into a portalled child of a modal without being pulled back
   await settle()
   expect(document.activeElement).toBe(childInput)
   stopChild("exit")
+  stopModal("exit")
+})
+
+test("a modal leaves a persistent layer usable and lets focus reach it", async () => {
+  const toasts = document.createElement("section")
+  const action = document.createElement("button")
+  toasts.append(action)
+  document.body.append(toasts)
+  const stopPersistent = trackPersistentLayer(toasts)
+
+  const stopModal = track({ modal: true })
+  await settle()
+  expect(toasts.closest("[inert], [aria-hidden='true']")).toBeNull()
+  expect(trigger.closest("[inert], [aria-hidden='true']")).not.toBeNull()
+
+  action.focus()
+  await settle()
+  expect(document.activeElement).toBe(action)
+  stopModal("exit")
+  stopPersistent()
+})
+
+test("a persistent layer registered after a modal opened is released from inert", async () => {
+  const toasts = document.createElement("section")
+  document.body.append(toasts)
+  const stopModal = track({ modal: true })
+  await settle()
+  expect(toasts.closest("[inert], [aria-hidden='true']")).not.toBeNull()
+
+  const stopPersistent = trackPersistentLayer(toasts)
+  await settle()
+  expect(toasts.closest("[inert], [aria-hidden='true']")).toBeNull()
+
+  stopPersistent()
+  await settle()
+  expect(toasts.closest("[inert], [aria-hidden='true']")).not.toBeNull()
   stopModal("exit")
 })

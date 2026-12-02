@@ -51,7 +51,7 @@ type PendingReattach = Pick<Layer, "id" | "parentId" | "explicitParent"> & { ind
 
 const shared = globalStore("layer-stack@2", () => ({
   layers: [] as Layer[],
-  branches: [] as HTMLElement[],
+  persistentLayers: [] as HTMLElement[],
   closingAncestors: new Set<string>(),
   dismissing: new WeakSet<HTMLElement>(),
   pendingReattach: new Map<HTMLElement, PendingReattach>(),
@@ -87,8 +87,9 @@ export const layerStack = {
   get layers() {
     return shared.layers
   },
-  get branches() {
-    return shared.branches
+  /** Surfaces like a toast region that stay usable over every popup */
+  get persistentLayers() {
+    return shared.persistentLayers
   },
   /** Ids of layers whose descendant just closed */
   get closingAncestors() {
@@ -199,8 +200,8 @@ export const layerStack = {
     const id = this.layerFor(node)?.id
     return !!id && this.closingAncestors.has(id)
   },
-  isInBranch(target: HTMLElement | EventTarget | null) {
-    return Array.from(this.branches).some((branch) => contains(branch, target))
+  isInPersistentLayer(target: HTMLElement | EventTarget | null) {
+    return this.persistentLayers.some((node) => contains(node, target))
   },
   add(layer: Layer) {
     // Strict Mode can register the same node twice
@@ -247,8 +248,10 @@ export const layerStack = {
 
     this.syncLayers()
   },
-  addBranch(node: HTMLElement) {
-    this.branches.push(node)
+  addPersistentLayer(node: HTMLElement) {
+    if (this.persistentLayers.includes(node)) return
+    this.persistentLayers.push(node)
+    this.notify()
   },
   remove(node: HTMLElement, options?: { reattach?: boolean }) {
     const index = this.indexOf(node)
@@ -294,9 +297,11 @@ export const layerStack = {
 
     this.syncLayers()
   },
-  removeBranch(node: HTMLElement) {
-    const index = this.branches.indexOf(node)
-    if (index >= 0) this.branches.splice(index, 1)
+  removePersistentLayer(node: HTMLElement) {
+    const index = this.persistentLayers.indexOf(node)
+    if (index < 0) return
+    this.persistentLayers.splice(index, 1)
+    this.notify()
   },
   syncLayers() {
     // One walk per chain; per-layer lookups scaled as n^4
@@ -331,6 +336,9 @@ export const layerStack = {
       }
     })
 
+    this.notify()
+  },
+  notify() {
     shared.listeners.forEach((fn) => fn())
   },
   /** Called after every registration change */

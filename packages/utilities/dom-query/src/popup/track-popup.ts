@@ -97,9 +97,12 @@ export function trackPopup(
     }),
   )
 
-  const getOwnedEls = () => {
+  // owned child layers, and persistent layers like a toast region, stay usable under a modal
+  const getLiveEls = () => {
     const layerEl = getLayerEl()
-    return layerEl ? layerStack.getNestedLayers(layerEl).map((layer) => layer.node) : []
+    const owned = layerEl ? layerStack.getNestedLayers(layerEl).map((layer) => layer.node) : []
+    const persistent = layerStack.persistentLayers.filter((node) => node.isConnected && getDocument(node) === getDoc())
+    return [...owned, ...persistent]
   }
 
   const inert = effects.inert
@@ -107,7 +110,7 @@ export function trackPopup(
         () => [
           getLayerEl(),
           ...(read().persistentElements ?? []).map((getEl) => getEl() as HTMLElement | null),
-          ...getOwnedEls(),
+          ...getLiveEls(),
         ],
         { defer: true },
       )
@@ -120,18 +123,18 @@ export function trackPopup(
         returnFocusOnDeactivate: false,
         initialFocus: resolveInitialFocus,
         getShadowRoot: true,
-        persistentElements: () => [...(read().persistentElements ?? []).map((getEl) => getEl()), ...getOwnedEls()],
+        persistentElements: () => [...(read().persistentElements ?? []).map((getEl) => getEl()), ...getLiveEls()],
       })
     : undefined
   if (trap) cleanups.push(() => trap({ returnFocus: false }))
 
   if (inert) {
-    let owned = getOwnedEls()
+    let live = getLiveEls()
     cleanups.push(
       layerStack.subscribe(() => {
-        const next = getOwnedEls()
-        if (next.length === owned.length && next.every((el, i) => el === owned[i])) return
-        owned = next
+        const next = getLiveEls()
+        if (next.length === live.length && next.every((el, i) => el === live[i])) return
+        live = next
         inert.refresh()
       }),
     )
