@@ -1,19 +1,10 @@
-import { dispatchCustomEvent } from "../event"
 import { globalStore } from "../global-store"
 import { contains } from "../node"
 import { nextTick } from "../raf"
 import { isEqual } from "@zag-js/utils/object"
+import type { DismissDetails, LayerDismissDetails } from "./dismiss-reason"
 
 export type LayerType = "dialog" | "popover" | "menu" | "listbox" | (string & {})
-
-export type LayerDismissEventDetail = {
-  originalLayer: HTMLElement
-  targetLayer: HTMLElement | undefined
-  originalIndex: number
-  targetIndex: number
-}
-
-export type LayerDismissEvent = CustomEvent<LayerDismissEventDetail>
 
 export interface LayerSnapshot {
   active: boolean
@@ -36,16 +27,15 @@ export interface Layer {
   group?: string | undefined
   /** Elements the layer opened from. When set, it nests only in a layer containing one. */
   origins?: Array<Element | null | undefined> | undefined
-  dismiss: VoidFunction
+  /** Whether a parent closing can take it along */
+  isDismissable?: ((details: DismissDetails) => boolean) | undefined
+  dismiss: (details: LayerDismissDetails) => void
   node: HTMLElement
   type: LayerType
   pointerBlocking?: boolean | (() => boolean) | undefined
-  requestDismiss?: ((event: LayerDismissEvent) => void) | undefined
   onLayerChange?: ((snapshot: LayerSnapshot) => void) | undefined
   snapshot?: LayerSnapshot | undefined
 }
-
-const LAYER_REQUEST_DISMISS_EVENT = "layer:request-dismiss"
 
 type PendingReattach = Pick<Layer, "id" | "parentId" | "explicitParent"> & { index: number }
 
@@ -354,19 +344,14 @@ export const layerStack = {
     if (index === -1) return
 
     const layer = this.layers[index]
-    const event = dispatchCustomEvent<LayerDismissEventDetail>(node, LAYER_REQUEST_DISMISS_EVENT, {
-      cancelable: true,
-      bubbles: true,
-      detail: {
-        originalLayer: node,
-        targetLayer: parent,
-        originalIndex: index,
-        targetIndex: parent ? this.indexOf(parent) : -1,
-      },
-    })
-    layer.requestDismiss?.(event)
-    if (event.defaultPrevented) this.dismissing.delete(node)
-    else layer.dismiss()
+    const details: LayerDismissDetails = {
+      reason: "parent-close",
+      target: parent ?? null,
+      focusable: false,
+      contextmenu: false,
+    }
+    if (layer.isDismissable && !layer.isDismissable(details)) this.dismissing.delete(node)
+    else layer.dismiss(details)
     // `remove` syncs after the cascade
   },
 }

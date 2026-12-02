@@ -17,13 +17,13 @@ function ToggleTip() {
   })
 
   const id = createUniqueId()
-  const service = useMachine(popover.machine, () => ({
+  const service = useMachine(popover.machine, (): popover.Props => ({
     id,
     open: open(),
     onOpenChange(details) {
       setOpen(details.open)
     },
-    closeOnInteractOutside: false,
+    dismissable: popover.isDismissedFromInside,
     finalFocusEl: false,
   }))
 
@@ -53,9 +53,7 @@ export default function Page() {
   const service = useMachine(dialog.machine, {
     id: createUniqueId(),
     // Keep the dialog open when a sibling layer (toggle-tip) is removed
-    onRequestDismiss(event) {
-      event.preventDefault()
-    },
+    dismissable: ({ reason }) => reason !== "parent-close",
   })
   const api = createMemo(() => dialog.connect(service, normalizeProps))
 

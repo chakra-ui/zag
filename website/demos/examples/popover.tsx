@@ -89,7 +89,7 @@ export function PopoverModal() {
 }
 
 export function PopoverCloseBehavior() {
-  const api = usePopover({ closeOnInteractOutside: false })
+  const api = usePopover({ dismissable: popover.isDismissedFromInside })
   return (
     <Stack>
       <Trigger api={api} />

@@ -1,4 +1,4 @@
-export type { FocusOutsideEvent, InteractOutsideEvent, PointerDownOutsideEvent } from "@zag-js/dom-query/dismissable"
+export type { DismissDetails, Dismissable } from "@zag-js/dom-query/dismissable"
 export { anatomy } from "./hover-card.anatomy"
 export { connect } from "./hover-card.connect"
 export { machine } from "./hover-card.machine"

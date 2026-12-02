@@ -20,7 +20,7 @@ function getFrameElement(win: Window): Element | null {
   return win.parent && Object.getPrototypeOf(win.parent) ? win.frameElement : null
 }
 
-const normalizeEventPoint = (event: PointerEvent) => {
+const normalizeEventPoint = (event: MouseEvent) => {
   let clientX = event.clientX
   let clientY = event.clientY
 
@@ -43,7 +43,7 @@ const normalizeEventPoint = (event: PointerEvent) => {
   return { clientX, clientY }
 }
 
-export function isEventInRect(rect: Rect, event: PointerEvent) {
+export function isEventInRect(rect: Rect, event: MouseEvent) {
   const { clientX, clientY } = normalizeEventPoint(event)
   return rect.y <= clientY && clientY <= rect.y + rect.height && rect.x <= clientX && clientX <= rect.x + rect.width
 }

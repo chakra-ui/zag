@@ -1,5 +1,8 @@
 ---
-"@zag-js/cascade-select": patch
+"@zag-js/cascade-select": major
 ---
 
 - Speed up rendering by reusing visible rows until the collection or expanded values change.
+
+- **Breaking:** Replace `onInteractOutside`, `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a boolean,
+  or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.

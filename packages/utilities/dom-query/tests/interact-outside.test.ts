@@ -31,7 +31,7 @@ test("a deferred focus check inside a shadow root still sees the focused element
   root.append(node, sibling)
 
   const onFocusOutside = vi.fn()
-  const stop = trackInteractOutside(node, { defer: true, onFocusOutside })
+  const stop = trackInteractOutside(node, { defer: true, onInteractOutside: onFocusOutside })
   vi.advanceTimersToNextFrame()
 
   focusIn(sibling)
@@ -47,7 +47,9 @@ test("a cancelled press doesn't keep suppressing focus dismissal", () => {
   document.body.append(node, outside)
 
   const onFocusOutside = vi.fn()
-  const stop = trackInteractOutside(node, { onFocusOutside, onPointerDownOutside: () => {} })
+  const stop = trackInteractOutside(node, {
+    onInteractOutside: (details) => details.type === "focus" && onFocusOutside(details),
+  })
   vi.advanceTimersByTime(0)
 
   pointer(node, "pointerdown")
@@ -64,7 +66,10 @@ function setupPopup() {
   document.body.append(page, node)
   const onPointerDownOutside = vi.fn()
   const onFocusOutside = vi.fn()
-  const stop = trackInteractOutside(node, { onPointerDownOutside, onFocusOutside })
+  const stop = trackInteractOutside(node, {
+    onInteractOutside: (details) =>
+      details.type === "focus" ? onFocusOutside(details) : onPointerDownOutside(details),
+  })
   vi.advanceTimersByTime(0)
   return { page, onPointerDownOutside, onFocusOutside, stop }
 }

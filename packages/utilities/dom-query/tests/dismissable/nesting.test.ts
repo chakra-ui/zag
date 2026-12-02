@@ -136,7 +136,7 @@ describe("layer nesting", () => {
       const parent = el("parent")
       const child = el("child")
       layerStack.add(createLayer(parent))
-      layerStack.add({ ...createLayer(child), requestDismiss: (event) => event.preventDefault() })
+      layerStack.add({ ...createLayer(child), isDismissable: () => false })
 
       layerStack.remove(parent)
       await Promise.resolve()

@@ -67,11 +67,8 @@ export default function Page() {
     ids,
     editable: false,
     addOnPaste: false,
-    onInteractOutside(event) {
-      const { target } = event.detail.originalEvent
-      if (contains(contentRef, target)) {
-        event.preventDefault()
-      }
+    onInteractOutside(details) {
+      if (contains(contentRef, details.target)) details.preventDefault()
     },
     inputValue: comboboxApi().inputValue,
     value: value(),

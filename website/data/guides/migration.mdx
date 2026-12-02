@@ -191,6 +191,36 @@ Zag no longer sets a `z-index`. Move it from the content to the positioner.
 `--z-index` is removed. The floating panel needs the same rule to bring the
 focused panel to the front. See [Layering](/guides/styling#layering).
 
+## Dismissal
+
+One `dismissable` prop replaces the close flags and outside handlers on dialog,
+drawer, popover, menu, select, combobox, autocomplete, cascade select, hover
+card, color picker and tour. It takes a boolean, or a function asked on each
+attempt with its `reason` and `target`; return `false` to keep it open.
+
+| v1                                                             | v2                                                     |
+| -------------------------------------------------------------- | ------------------------------------------------------ |
+| `closeOnInteractOutside: false`                                | `dismissable: dialog.isDismissedFromInside`            |
+| `closeOnEscape: false`                                         | `dismissable: ({ reason }) => reason !== "escape-key"` |
+| `onEscapeKeyDown`, `onInteractOutside` with `preventDefault()` | a `dismissable` function returning `false`             |
+| `onRequestDismiss` with `preventDefault()`                     | refuse `reason === "parent-close"`                     |
+
+```diff
+  dialog.machine({
+-   onInteractOutside(event) {
+-     if (isDirty) event.preventDefault()
+-   },
+-   onEscapeKeyDown(event) {
+-     if (isDirty) event.preventDefault()
+-   },
++   dismissable: () => !isDirty,
+  })
+```
+
+`onOpenChange` reports the `reason` a dismissal closed it with. Editable and
+tags input keep only `onInteractOutside`, whose details have `target` and `type`
+directly instead of under `event.detail`.
+
 ## Accordion
 
 Arrow, `Home` and `End` navigation between triggers is removed, along with
@@ -338,8 +368,9 @@ automatically.
 + <Portal>
 ```
 
-Replace `autoFocus: false` with `initialFocusEl: false` and `restoreFocus: false` with `finalFocusEl: false`.
-A getter returning `null` still uses the default target. A fully modal popover focuses its content when
+Replace `autoFocus: false` with `initialFocusEl: false` and
+`restoreFocus: false` with `finalFocusEl: false`. A getter returning `null`
+still uses the default target. A fully modal popover focuses its content when
 `initialFocusEl` is or returns `false`.
 
 ## Radio group and tabs indicator
@@ -481,7 +512,7 @@ to turn it off.
 These compile without changes but behave differently.
 
 - **Drawer:** a non-modal drawer no longer closes on an outside click, like
-  dialog. Pass `closeOnInteractOutside: true` for the v1 behavior.
+  dialog. Pass `dismissable: true` for the v1 behavior.
 - **Hover card:** the `closing` state is now `open.closing`. `matches("open")`
   still works; only code matching `"closing"` needs updating.
 - **Number input:** `onValueInvalid` fires as the out-of-range value is entered,

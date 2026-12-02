@@ -1,8 +1,17 @@
 import type { ListCollection } from "@zag-js/collection"
 import type { Scope } from "@zag-js/core"
+import { isDismissable, type DismissDetails } from "@zag-js/dom-query/dismissable"
 import { isPointInPolygon, type Point } from "@zag-js/utils/geometry"
 import * as dom from "./menu.dom"
 import type { MenuService, OpenChangeReason } from "./menu.types"
+
+/** Whether every menu above a submenu lets this dismissal close the tree */
+export function isTreeDismissable(parent: MenuService | null | undefined, details: DismissDetails) {
+  for (let menu = parent; menu; menu = menu.refs.get("parent")) {
+    if (!isDismissable(menu.prop("dismissable"), details)) return false
+  }
+  return true
+}
 
 export function closeRootMenu(ctx: { parent: MenuService | null | undefined; src?: OpenChangeReason | undefined }) {
   let parent = ctx.parent

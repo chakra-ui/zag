@@ -3,7 +3,8 @@
 import { noop } from "@zag-js/utils/functions"
 import { compact } from "@zag-js/utils/object"
 import { afterEach, describe, expect, test, vi } from "vitest"
-import type { Layer, LayerDismissEvent, LayerSnapshot, LayerType } from "../../src/dismissable/layer-stack"
+import type { DismissDetails } from "../../src/dismissable/dismiss-reason"
+import type { Layer, LayerSnapshot, LayerType } from "../../src/dismissable/layer-stack"
 import { layerStack } from "../../src/dismissable/layer-stack"
 
 function createLayer(
@@ -12,17 +13,17 @@ function createLayer(
     type?: LayerType
     pointerBlocking?: boolean
     dismiss?: VoidFunction
-    requestDismiss?: (event: LayerDismissEvent) => void
+    isDismissable?: (details: DismissDetails) => boolean
     onLayerChange?: (snapshot: LayerSnapshot) => void
   } = {},
 ): Layer {
-  const { type = "dialog", pointerBlocking, dismiss = noop, requestDismiss, onLayerChange } = options
+  const { type = "dialog", pointerBlocking, dismiss = noop, isDismissable, onLayerChange } = options
   return compact({
     type,
     node,
     pointerBlocking,
     dismiss,
-    requestDismiss,
+    isDismissable,
     onLayerChange,
   })
 }
@@ -85,7 +86,7 @@ describe("layerStack", () => {
       layerStack.add(second)
 
       expect(layerStack.count()).toBe(1)
-      layerStack.layers[0]?.dismiss()
+      layerStack.layers[0]?.dismiss({ reason: "parent-close", target: null, focusable: false, contextmenu: false })
       expect(dismissCount).toBe(10)
     })
     test("re-adding a parent keeps it below its children", async () => {
@@ -234,7 +235,7 @@ describe("layerStack", () => {
 
       layerStack.add(createLayer(a))
       layerStack.add({ ...createLayer(b), origins: [b, bTrigger] })
-      layerStack.add({ ...createLayer(c, { requestDismiss: (e) => e.preventDefault() }), origins: [c, cTrigger] })
+      layerStack.add({ ...createLayer(c, { isDismissable: () => false }), origins: [c, cTrigger] })
 
       layerStack.remove(b)
       await Promise.resolve()
@@ -280,7 +281,7 @@ describe("layerStack", () => {
       layerStack.add(
         createLayer(node, {
           dismiss,
-          requestDismiss: (e) => e.preventDefault(),
+          isDismissable: () => false,
         }),
       )
 
@@ -471,7 +472,7 @@ describe("layerStack snapshots", () => {
   test("a nested layer that refuses to dismiss keeps an accurate snapshot", async () => {
     const parent = addLayer("dialog")
     addLayer("dialog")
-    const child = addLayer("dialog", { requestDismiss: (event) => event.preventDefault() })
+    const child = addLayer("dialog", { isDismissable: () => false })
 
     layerStack.remove(parent.node)
     await Promise.resolve()

@@ -284,6 +284,39 @@ export const NESTED_RENAMES: Record<string, { ids?: PropRule[]; translations?: P
   },
 }
 
+/** Machines whose close flags and outside handlers became one `dismissable` prop */
+export const DISMISSABLE_PKGS = [
+  "autocomplete",
+  "cascade-select",
+  "color-picker",
+  "combobox",
+  "dialog",
+  "drawer",
+  "hover-card",
+  "menu",
+  "popover",
+  "select",
+  "tour",
+]
+
+export const DISMISS_HANDLERS = [
+  "onEscapeKeyDown",
+  "onInteractOutside",
+  "onPointerDownOutside",
+  "onFocusOutside",
+  "onRequestDismiss",
+]
+
+/** `dismissable` for each combination of the v1 flags, keyed `escape,outside` */
+export const DISMISSABLE_VALUES: Record<string, string> = {
+  "true,true": "true",
+  "false,false": "false",
+  "true,false": '({ reason }) => reason !== "interact-outside" && reason !== "focus-outside"',
+  "false,true": '({ reason }) => reason !== "escape-key"',
+}
+
+export const DRAWER_SWIPE_ONLY = '({ reason }) => reason === "swipe" || reason === "parent-close"'
+
 /** Props removed without replacement. */
 export const REMOVED_PROPS: Record<string, string[]> = {
   accordion: ["loopFocus"],

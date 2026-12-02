@@ -13,13 +13,13 @@
   })
 
   const id = $props.id()
-  const service = useMachine(popover.machine, () => ({
+  const service = useMachine(popover.machine, (): popover.Props => ({
     id,
     open,
     onOpenChange(details) {
       open = details.open
     },
-    closeOnInteractOutside: false,
+    dismissable: popover.isDismissedFromInside,
     finalFocusEl: false,
   }))
 

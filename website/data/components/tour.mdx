@@ -378,8 +378,7 @@ Configure dismissal and page interaction behavior with machine props.
 
 ```tsx
 const service = useMachine(tour.machine, {
-  closeOnEscape: false,
-  closeOnInteractOutside: false,
+  dismissable: false,
   preventInteraction: true,
 })
 ```

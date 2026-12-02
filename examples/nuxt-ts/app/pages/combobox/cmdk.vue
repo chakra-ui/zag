@@ -28,12 +28,12 @@ const navigate = (next: PageListCollection<Item>, nextQuery: string) => {
 
 const service = useMachine(dialog.machine, {
   id: useId(),
-  onEscapeKeyDown(event) {
+  dismissable({ reason }) {
     // Escape goes back a page before it closes the dialog
-    if (!pages.value.canGoBack) return
-    event.preventDefault()
+    if (reason !== "escape-key" || !pages.value.canGoBack) return true
     const next = pages.value.back(query.value)
     navigate(next, next.restore.query)
+    return false
   },
   onOpenChange({ open }) {
     if (!open) navigate(pages.value.reset(), "")

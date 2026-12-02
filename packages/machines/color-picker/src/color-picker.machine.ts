@@ -1,6 +1,6 @@
 import { parseColor, toGamut, type Color } from "@zag-js/utils/color"
 import { createGuards, createMachine, type Params, type Scope, type Transition, type TransitionMap } from "@zag-js/core"
-import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import { isDismissedFromOutside, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { trackPopup } from "@zag-js/dom-query/popup"
 import { AnimationFrame, disableTextSelection, contains, getInitialFocus, isFocusOutside } from "@zag-js/dom-query"
 import { dispatchInputValueEvent, setElementValue, trackFormControl } from "@zag-js/dom-query/form"
@@ -346,15 +346,14 @@ export const machine = createMachine<ColorPickerSchema>({
             getTriggerEls: () => [dom.getTriggerEl(scope)],
             persistentElements: prop("persistentElements"),
             onLayerChange: (layer) => context.set("layer", layer),
-            onInteractOutside(event) {
-              prop("onInteractOutside")?.(event)
-              if (event.defaultPrevented) return
-              context.set("restoreFocus", !(event.detail.focusable || event.detail.contextmenu))
+            dismissable: prop("dismissable"),
+            onDismiss(details) {
+              const { reason } = details
+              if (isDismissedFromOutside(details)) {
+                context.set("restoreFocus", !(details.focusable || details.contextmenu))
+              }
+              send({ type: "INTERACT_OUTSIDE", src: reason, focusVisible: reason === "escape-key" })
             },
-            onPointerDownOutside: prop("onPointerDownOutside"),
-            onFocusOutside: prop("onFocusOutside"),
-            onDismiss: ({ reason, event }) =>
-              send({ type: "INTERACT_OUTSIDE", src: reason, focusVisible: event?.type === "keydown" }),
           }),
         )
       },

@@ -389,11 +389,9 @@ export const machine = createMachine<TagsInputSchema>({
             const itemEls = dom.getItemEls(scope)
             return itemEls.some((el) => contains(el, target))
           },
-          onFocusOutside: prop("onFocusOutside"),
-          onPointerDownOutside: prop("onPointerDownOutside"),
-          onInteractOutside(event) {
-            prop("onInteractOutside")?.(event)
-            if (event.defaultPrevented) return
+          onInteractOutside(details) {
+            prop("onInteractOutside")?.(details)
+            if (details.defaultPrevented) return
             send({ type: "BLUR", src: "interact-outside" })
           },
         })

@@ -1,5 +1,10 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { DismissableElementHandlers, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
+import type {
+  Dismissable,
+  DismissableOptions,
+  LayerSnapshot,
+  PersistentElementOptions,
+} from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { CommonProperties, DirectionProperty, MaybeElement, ModalMode, Point, PropTypes } from "@zag-js/types"
 import type { SwipeDirection as PhysicalSwipeDirection } from "@zag-js/dom-query/swipe"
@@ -23,6 +28,7 @@ export type OpenChangeReason =
   | "escape-key"
   | "interact-outside"
   | "focus-outside"
+  | "parent-close"
   | "swipe"
   | "script"
 
@@ -123,8 +129,7 @@ export interface IntlTranslations {
   grabber?: string | undefined
 }
 
-export interface DrawerProps
-  extends DirectionProperty, CommonProperties, DismissableElementHandlers, PersistentElementOptions {
+export interface DrawerProps extends DirectionProperty, CommonProperties, DismissableOptions, PersistentElementOptions {
   /**
    * Localized text
    */
@@ -190,15 +195,11 @@ export interface DrawerProps
    */
   onOpenChange?: ((details: OpenChangeDetails) => void) | undefined
   /**
-   * Whether to close the drawer when the outside is clicked
-   * @default `true`, or `false` when `modal` is `false` or the role is `alertdialog`
+   * Whether the user can dismiss the drawer with Escape, an outside press or a swipe. A function is asked on each
+   * attempt with its `reason`; return `false` to keep it open.
+   * @default `true`, or Escape and swipe only when `modal` is `false` or the role is `alertdialog`
    */
-  closeOnInteractOutside?: boolean | undefined
-  /**
-   * Whether to close the drawer when the escape key is pressed.
-   * @default true
-   */
-  closeOnEscape?: boolean | undefined
+  dismissable?: Dismissable | undefined
   /**
    * Where the drawer can rest: a viewport fraction up to 1, pixels above, or a `px`/`rem` string.
    * Capped at the content's size.
@@ -252,8 +253,7 @@ export interface DrawerProps
 }
 
 type PropsWithDefault =
-  | "closeOnInteractOutside"
-  | "closeOnEscape"
+  | "dismissable"
   | "modal"
   | "restoreFocus"
   | "snapPoints"

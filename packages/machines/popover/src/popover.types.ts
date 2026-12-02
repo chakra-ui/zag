@@ -1,5 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { DismissableElementHandlers, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
+import type { DismissableOptions, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { ViewportSize } from "./popover.style"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
@@ -40,6 +40,7 @@ export type OpenChangeReason =
   | "escape-key"
   | "interact-outside"
   | "focus-outside"
+  | "parent-close"
   | "script"
 
 export interface OpenChangeDetails {
@@ -81,7 +82,7 @@ export interface ElementIds {
 }
 
 export interface PopoverProps
-  extends CommonProperties, DirectionProperty, DismissableElementHandlers, PersistentElementOptions {
+  extends CommonProperties, DirectionProperty, DismissableOptions, PersistentElementOptions {
   /**
    * Specifies the localized strings that identifies the accessibility elements and their states
    */
@@ -115,16 +116,6 @@ export interface PopoverProps
    */
   finalFocusEl?: false | (() => MaybeElement) | undefined
   /**
-   * Whether to close the popover when the user clicks outside of the popover.
-   * @default true
-   */
-  closeOnInteractOutside?: boolean | undefined
-  /**
-   * Whether to close the popover when the escape key is pressed.
-   * @default true
-   */
-  closeOnEscape?: boolean | undefined
-  /**
    * Function invoked when the popover opens or closes
    */
   onOpenChange?: ((details: OpenChangeDetails) => void) | undefined
@@ -156,7 +147,7 @@ export interface PopoverProps
   onTriggerValueChange?: ((details: TriggerValueChangeDetails) => void) | undefined
 }
 
-type PropsWithDefault = "closeOnInteractOutside" | "closeOnEscape" | "modal" | "positioning"
+type PropsWithDefault = "dismissable" | "modal" | "positioning"
 
 interface PrivateContext {
   /**

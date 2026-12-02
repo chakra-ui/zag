@@ -226,8 +226,7 @@ const components = {
       component={Dialog}
       defaultProps={{
         modal: true,
-        closeOnInteractOutside: true,
-        closeOnEscape: true,
+        dismissable: true,
         role: { options: ["dialog", "alertdialog"], default: "dialog" },
       }}
     />
@@ -407,9 +406,7 @@ const components = {
       component={Popover}
       defaultProps={{
         modal: false,
-        autoFocus: true,
-        closeOnInteractOutside: true,
-        closeOnEscape: true,
+        dismissable: true,
       }}
     />
   ),
@@ -615,7 +612,7 @@ const components = {
       name="tour"
       component={Tour}
       defaultProps={{
-        closeOnInteractOutside: false,
+        dismissable: false,
         preventInteraction: false,
       }}
     />

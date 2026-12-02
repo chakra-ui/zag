@@ -1,6 +1,6 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { InteractOutsideHandlers } from "@zag-js/dom-query/interact-outside"
+import type { InteractOutsideDetails } from "@zag-js/dom-query/interact-outside"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
@@ -42,7 +42,11 @@ export interface ElementIds {
   editTrigger?: string | undefined
 }
 
-export interface EditableProps extends DirectionProperty, CommonProperties, InteractOutsideHandlers {
+export interface EditableProps extends DirectionProperty, CommonProperties {
+  /**
+   * Called when a press or focus happens outside, before it ends editing. Call `preventDefault()` to keep editing.
+   */
+  onInteractOutside?: ((details: InteractOutsideDetails) => void) | undefined
   /**
    * The ids of the elements in the editable. Useful for composition.
    */

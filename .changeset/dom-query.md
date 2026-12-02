@@ -126,6 +126,26 @@
 - Fix `aria-controls` not finding an element in the controller's own shadow root, so a menu opened from inside a shadow
   root stays usable under a modal.
 
+- **Breaking:** `trackDismissableElement` takes `dismissable`, a boolean or a function asked on each attempt, in place
+  of `onEscapeKeyDown`, `onInteractOutside`, `onPointerDownOutside`, `onFocusOutside` and `onRequestDismiss`.
+  `onDismiss` gets the details: `reason`, `event`, `target`, `focusable` and `contextmenu`. `trackPopup` takes the same
+  two options.
+
+  ```diff
+    trackDismissableElement(content, {
+  -   onEscapeKeyDown(event) { if (dirty) event.preventDefault() },
+  -   onInteractOutside(event) { if (dirty) event.preventDefault() },
+  +   dismissable: () => !dirty,
+      onDismiss: close,
+    })
+  ```
+
+- **Breaking:** `trackInteractOutside` takes one `onInteractOutside(details)`, with `type` (`"pointer"` or `"focus"`),
+  `event`, `target`, `focusable` and `contextmenu`, in place of `onPointerDownOutside` and `onFocusOutside`. Narrowing
+  on `type` gives the matching event.
+
+- Add `isDismissedFromOutside` and `isDismissedFromInside` to check a dismissal's reason.
+
 **Other**
 
 - Share state like the layer stack, focus traps, the scroll lock count and the input modality across copies of

@@ -13,9 +13,7 @@ export default function Page() {
     defaultValue: colorPicker.parse("#a855f7"),
     open: open(),
     onOpenChange: (details) => setOpen(details.open),
-    onInteractOutside(event) {
-      if (toggleRef?.contains(event.detail.target as Node)) event.preventDefault()
-    },
+    dismissable: ({ target }) => !toggleRef?.contains(target as Node),
   }))
 
   const api = createMemo(() => colorPicker.connect(service, normalizeProps))

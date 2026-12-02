@@ -34,3 +34,6 @@
   popup holding the trigger that opened it, so a portalled child no longer depends on render order.
 
 - Add `persistentElements`: elements that don't count as outside and stay usable while the page is blocked.
+
+- **Breaking:** Replace `onEscapeKeyDown`, `onInteractOutside`, `onPointerDownOutside`, `onFocusOutside` and
+  `onRequestDismiss` with `dismissable`: a boolean, or a function asked on each attempt with its `reason` and `target`.

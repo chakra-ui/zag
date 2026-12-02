@@ -1,6 +1,6 @@
 import type { ListCollection } from "@zag-js/collection"
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { DismissableElementHandlers, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
+import type { DismissableOptions, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame, ModifierKeys, TypeaheadState } from "@zag-js/dom-query"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { Point } from "@zag-js/utils/geometry"
@@ -45,6 +45,7 @@ export type OpenChangeReason =
   | "escape-key"
   | "interact-outside"
   | "focus-outside"
+  | "parent-close"
   | "tab-key"
   | "script"
 
@@ -120,8 +121,7 @@ export interface ElementIds {
  * Machine context
  * -----------------------------------------------------------------------------*/
 
-export interface MenuProps
-  extends DirectionProperty, CommonProperties, DismissableElementHandlers, PersistentElementOptions {
+export interface MenuProps extends DirectionProperty, CommonProperties, DismissableOptions, PersistentElementOptions {
   /**
    * The ids of the elements in the menu. Useful for composition.
    */

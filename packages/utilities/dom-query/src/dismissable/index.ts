@@ -1,9 +1,4 @@
-export type {
-  FocusOutsideEvent,
-  InteractOutsideEvent,
-  InteractOutsideHandlers,
-  PointerDownOutsideEvent,
-} from "../interact-outside"
+export type { FocusOutsideDetails, InteractOutsideDetails, PointerOutsideDetails } from "../interact-outside"
 export * from "./dismiss-reason"
 export * from "./dismissable-layer"
 export * from "./layer-props"

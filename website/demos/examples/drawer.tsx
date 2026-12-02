@@ -320,7 +320,9 @@ export function DrawerStack() {
 }
 
 export function DrawerEscape() {
-  const api = useDrawer({ closeOnEscape: false })
+  const api = useDrawer({
+    dismissable: ({ reason }) => reason !== "escape-key",
+  })
   return (
     <Stack>
       <Trigger api={api} />

@@ -9,21 +9,39 @@
       "initial": false
     },
     {
+      "id": "open.idle",
+      "label": "idle",
+      "parent": "open",
+      "initial": true
+    },
+    {
+      "id": "open.pressed",
+      "label": "pressed",
+      "parent": "open",
+      "initial": false
+    },
+    {
       "id": "closing",
       "label": "closing",
       "parent": null,
       "initial": false
     },
     {
-      "id": "swipe-area-dragging",
-      "label": "swipe-area-dragging",
+      "id": "swipeOpen",
+      "label": "swipeOpen",
       "parent": null,
       "initial": false
     },
     {
-      "id": "swiping-open",
-      "label": "swiping-open",
-      "parent": null,
+      "id": "swipeOpen.pending",
+      "label": "pending",
+      "parent": "swipeOpen",
+      "initial": true
+    },
+    {
+      "id": "swipeOpen.dragging",
+      "label": "dragging",
+      "parent": "swipeOpen",
       "initial": false
     },
     {
@@ -60,7 +78,7 @@
     },
     {
       "from": "closed",
-      "to": "swipe-area-dragging",
+      "to": "swipeOpen",
       "event": "SWIPE_AREA.START",
       "guard": null
     },
@@ -115,60 +133,6 @@
     {
       "from": "open",
       "to": null,
-      "event": "POINTER_CANCEL",
-      "guard": "isDragging"
-    },
-    {
-      "from": "open",
-      "to": null,
-      "event": "POINTER_CANCEL",
-      "guard": null
-    },
-    {
-      "from": "open",
-      "to": null,
-      "event": "POINTER_DOWN",
-      "guard": null
-    },
-    {
-      "from": "open",
-      "to": null,
-      "event": "POINTER_MOVE",
-      "guard": "isDragging"
-    },
-    {
-      "from": "open",
-      "to": null,
-      "event": "POINTER_MOVE",
-      "guard": "shouldStartDragging"
-    },
-    {
-      "from": "open",
-      "to": null,
-      "event": "POINTER_UP",
-      "guard": "shouldCloseOnSwipe && isOpenControlled"
-    },
-    {
-      "from": "open",
-      "to": "closing",
-      "event": "POINTER_UP",
-      "guard": "shouldCloseOnSwipe"
-    },
-    {
-      "from": "open",
-      "to": null,
-      "event": "POINTER_UP",
-      "guard": "isDragging"
-    },
-    {
-      "from": "open",
-      "to": null,
-      "event": "POINTER_UP",
-      "guard": null
-    },
-    {
-      "from": "open",
-      "to": null,
       "event": "SNAP_BACK",
       "guard": "isDragging"
     },
@@ -179,98 +143,170 @@
       "guard": null
     },
     {
-      "from": "swipe-area-dragging",
-      "to": "closed",
-      "event": "POINTER_CANCEL",
+      "from": "open.idle",
+      "to": "open.pressed",
+      "event": "POINTER_DOWN",
       "guard": null
     },
     {
-      "from": "swipe-area-dragging",
-      "to": "swiping-open",
-      "event": "POINTER_MOVE",
-      "guard": "hasSwipeIntent"
-    },
-    {
-      "from": "swipe-area-dragging",
-      "to": "closed",
-      "event": "POINTER_UP",
+      "from": "open.pressed",
+      "to": "open.idle",
+      "event": "SWIPE.CANCEL",
       "guard": null
     },
     {
-      "from": "swiping-open",
+      "from": "open.pressed",
+      "to": "open.idle",
+      "event": "SWIPE.END",
+      "guard": "shouldCloseOnSwipe && isSwipeDismissRefused"
+    },
+    {
+      "from": "open.pressed",
+      "to": "open.idle",
+      "event": "SWIPE.END",
+      "guard": "shouldCloseOnSwipe && isOpenControlled"
+    },
+    {
+      "from": "open.pressed",
+      "to": "closing",
+      "event": "SWIPE.END",
+      "guard": "shouldCloseOnSwipe"
+    },
+    {
+      "from": "open.pressed",
+      "to": "open.idle",
+      "event": "SWIPE.END",
+      "guard": "isDragging"
+    },
+    {
+      "from": "open.pressed",
+      "to": "open.idle",
+      "event": "SWIPE.END",
+      "guard": null
+    },
+    {
+      "from": "open.pressed",
+      "to": null,
+      "event": "SWIPE.MOVE",
+      "guard": null
+    },
+    {
+      "from": "open.pressed",
+      "to": null,
+      "event": "SWIPE.START",
+      "guard": null
+    },
+    {
+      "from": "swipeOpen.dragging",
       "to": "closed",
       "event": "CLOSE",
       "guard": null
     },
     {
-      "from": "swiping-open",
+      "from": "swipeOpen.dragging",
       "to": "open",
       "event": "CONTROLLED.OPEN",
       "guard": null
     },
     {
-      "from": "swiping-open",
+      "from": "swipeOpen.dragging",
       "to": "closed",
-      "event": "POINTER_CANCEL",
+      "event": "SWIPE.CANCEL",
       "guard": null
     },
     {
-      "from": "swiping-open",
+      "from": "swipeOpen.dragging",
       "to": null,
-      "event": "POINTER_MOVE",
-      "guard": null
-    },
-    {
-      "from": "swiping-open",
-      "to": null,
-      "event": "POINTER_UP",
+      "event": "SWIPE.END",
       "guard": "shouldOpenOnSwipe && isOpenControlled"
     },
     {
-      "from": "swiping-open",
+      "from": "swipeOpen.dragging",
       "to": "open",
-      "event": "POINTER_UP",
+      "event": "SWIPE.END",
       "guard": "shouldOpenOnSwipe"
     },
     {
-      "from": "swiping-open",
+      "from": "swipeOpen.dragging",
       "to": "closed",
-      "event": "POINTER_UP",
+      "event": "SWIPE.END",
+      "guard": null
+    },
+    {
+      "from": "swipeOpen.dragging",
+      "to": null,
+      "event": "SWIPE.MOVE",
+      "guard": null
+    },
+    {
+      "from": "swipeOpen.pending",
+      "to": "closed",
+      "event": "SWIPE.CANCEL",
+      "guard": null
+    },
+    {
+      "from": "swipeOpen.pending",
+      "to": "closed",
+      "event": "SWIPE.END",
+      "guard": null
+    },
+    {
+      "from": "swipeOpen.pending",
+      "to": "swipeOpen.dragging",
+      "event": "SWIPE.START",
       "guard": null
     }
   ],
   "layouts": {
     "right": {
-      "width": 1595,
-      "height": 435,
+      "width": 1686,
+      "height": 513,
       "states": {
         "open": {
-          "x": 1485,
-          "y": 94,
+          "x": 1251,
+          "y": 170,
+          "w": 362,
+          "h": 165
+        },
+        "open.idle": {
+          "x": 1511,
+          "y": 237,
           "w": 78,
           "h": 44
         },
-        "closing": {
-          "x": 593,
-          "y": 90,
+        "open.pressed": {
+          "x": 1275,
+          "y": 230,
           "w": 101,
           "h": 44
         },
-        "swipe-area-dragging": {
-          "x": 48,
-          "y": 220,
-          "w": 192,
+        "closing": {
+          "x": 360,
+          "y": 118,
+          "w": 101,
           "h": 44
         },
-        "swiping-open": {
-          "x": 555,
-          "y": 346,
-          "w": 139,
+        "swipeOpen": {
+          "x": 74,
+          "y": 265,
+          "w": 387,
+          "h": 128
+        },
+        "swipeOpen.pending": {
+          "x": 98,
+          "y": 321,
+          "w": 101,
+          "h": 44
+        },
+        "swipeOpen.dragging": {
+          "x": 328,
+          "y": 314,
+          "w": 109,
           "h": 44
         },
         "closed": {
-          "x": 1029,
-          "y": 232,
+          "x": 795,
+          "y": 342,
           "w": 94,
           "h": 44
         }
@@ -279,77 +315,37 @@
         {
           "from": "closed",
           "to": "open",
-          "events": [
-            "CONTROLLED.OPEN",
-            "OPEN"
-          ],
-          "lines": [
-            "CONTROLLED.OPEN",
-            "OPEN"
-          ],
+          "events": ["CONTROLLED.OPEN", "OPEN"],
+          "lines": ["CONTROLLED.OPEN", "OPEN"],
           "points": [
-            [
-              1123,
-              254
-            ],
-            [
-              1401,
-              254
-            ],
-            [
-              1401,
-              120
-            ],
-            [
-              1485,
-              120
-            ]
+            [889, 364],
+            [1167, 364],
+            [1167, 234],
+            [1251, 234]
           ],
           "label": {
-            "x": 1260,
-            "y": 261,
+            "x": 1026,
+            "y": 371,
             "w": 115,
             "h": 40
           }
         },
         {
           "from": "closed",
-          "to": "swipe-area-dragging",
-          "events": [
-            "SWIPE_AREA.START"
-          ],
-          "lines": [
-            "SWIPE_AREA.START"
-          ],
+          "to": "swipeOpen",
+          "events": ["SWIPE_AREA.START"],
+          "lines": ["SWIPE_AREA.START"],
           "points": [
-            [
-              1029,
-              250
-            ],
-            [
-              948,
-              250
-            ],
-            [
-              948,
-              225
-            ],
-            [
-              266,
-              225
-            ],
-            [
-              266,
-              231
-            ],
-            [
-              240,
-              231
-            ]
+            [795, 377],
+            [714, 377],
+            [714, 449],
+            [48, 449],
+            [48, 309],
+            [74, 309]
           ],
           "label": {
-            "x": 564,
-            "y": 194,
+            "x": 209,
+            "y": 456,
             "w": 122,
             "h": 24
           }
@@ -357,41 +353,19 @@
         {
           "from": "closing",
           "to": "closed",
-          "events": [
-            "ANIMATION_END"
-          ],
-          "lines": [
-            "ANIMATION_END"
-          ],
+          "events": ["ANIMATION_END"],
+          "lines": ["ANIMATION_END"],
           "points": [
-            [
-              694,
-              123
-            ],
-            [
-              720,
-              123
-            ],
-            [
-              720,
-              169
-            ],
-            [
-              958,
-              169
-            ],
-            [
-              958,
-              241
-            ],
-            [
-              1029,
-              241
-            ]
+            [461, 153],
+            [502, 153],
+            [502, 249],
+            [704, 249],
+            [704, 351],
+            [795, 351]
           ],
           "label": {
-            "x": 807,
-            "y": 176,
+            "x": 576,
+            "y": 256,
             "w": 102,
             "h": 24
           }
@@ -399,45 +373,17 @@
         {
           "from": "closing",
           "to": "open",
-          "events": [
-            "CONTROLLED.OPEN",
-            "OPEN",
-            "TRIGGER_VALUE.SET"
-          ],
-          "lines": [
-            "CONTROLLED.OPEN",
-            "OPEN",
-            "TRIGGER_VALUE.SET"
-          ],
+          "events": ["CONTROLLED.OPEN", "OPEN", "TRIGGER_VALUE.SET"],
+          "lines": ["CONTROLLED.OPEN", "OPEN", "TRIGGER_VALUE.SET"],
           "points": [
-            [
-              694,
-              101
-            ],
-            [
-              720,
-              101
-            ],
-            [
-              720,
-              95
-            ],
-            [
-              1401,
-              95
-            ],
-            [
-              1401,
-              103
-            ],
-            [
-              1485,
-              103
-            ]
+            [461, 144],
+            [1167, 144],
+            [1167, 214],
+            [1251, 214]
           ],
           "label": {
-            "x": 1022,
-            "y": 32,
+            "x": 788,
+            "y": 151,
             "w": 128,
             "h": 56
           }
@@ -445,218 +391,206 @@
         {
           "from": "open",
           "to": "closing",
-          "events": [
-            "CLOSE",
-            "CONTROLLED.CLOSE",
-            "POINTER_UP"
-          ],
-          "lines": [
-            "CLOSE",
-            "CONTROLLED.CLOSE",
-            "POINTER_UP"
-          ],
+          "events": ["CLOSE", "CONTROLLED.CLOSE"],
+          "lines": ["CLOSE", "CONTROLLED.CLOSE"],
           "points": [
-            [
-              1485,
-              112
-            ],
-            [
-              694,
-              112
-            ]
+            [1613, 224],
+            [1654, 224],
+            [1654, 32],
+            [492, 32],
+            [492, 127],
+            [461, 127]
           ],
           "label": {
-            "x": 1025,
-            "y": 119,
+            "x": 791,
+            "y": 39,
             "w": 122,
-            "h": 56
-          }
-        },
-        {
-          "from": "swipe-area-dragging",
-          "to": "closed",
-          "events": [
-            "POINTER_CANCEL",
-            "POINTER_UP"
-          ],
-          "lines": [
-            "POINTER_CANCEL",
-            "POINTER_UP"
-          ],
-          "points": [
-            [
-              240,
-              242
-            ],
-            [
-              938,
-              242
-            ],
-            [
-              938,
-              258
-            ],
-            [
-              1029,
-              258
-            ]
-          ],
-          "label": {
-            "x": 571,
-            "y": 249,
-            "w": 108,
             "h": 40
           }
         },
         {
-          "from": "swipe-area-dragging",
-          "to": "swiping-open",
-          "events": [
-            "POINTER_MOVE"
-          ],
-          "lines": [
-            "POINTER_MOVE"
-          ],
+          "from": "open.idle",
+          "to": "open.pressed",
+          "events": ["POINTER_DOWN"],
+          "lines": ["POINTER_DOWN"],
           "points": [
-            [
-              240,
-              253
-            ],
-            [
-              266,
-              253
-            ],
-            [
-              266,
-              368
-            ],
-            [
-              555,
-              368
-            ]
+            [1511, 252],
+            [1376, 252]
           ],
           "label": {
-            "x": 350,
-            "y": 375,
+            "x": 1396,
+            "y": 225,
             "w": 95,
             "h": 24
           }
         },
         {
-          "from": "swiping-open",
-          "to": "closed",
-          "events": [
-            "CLOSE",
-            "POINTER_CANCEL",
-            "POINTER_UP"
-          ],
-          "lines": [
-            "CLOSE",
-            "POINTER_CANCEL",
-            "POINTER_UP"
-          ],
+          "from": "open.pressed",
+          "to": "open.idle",
+          "events": ["SWIPE.CANCEL", "SWIPE.END"],
+          "lines": ["SWIPE.CANCEL", "SWIPE.END"],
           "points": [
-            [
-              694,
-              361
-            ],
-            [
-              720,
-              361
-            ],
-            [
-              720,
-              267
-            ],
-            [
-              1029,
-              267
-            ]
+            [1376, 263],
+            [1386, 263],
+            [1386, 267],
+            [1511, 267]
           ],
           "label": {
-            "x": 804,
-            "y": 274,
-            "w": 108,
+            "x": 1396,
+            "y": 270,
+            "w": 95,
+            "h": 40
+          }
+        },
+        {
+          "from": "open.pressed",
+          "to": "closing",
+          "events": ["SWIPE.END"],
+          "lines": ["SWIPE.END"],
+          "points": [
+            [1376, 241],
+            [1386, 241],
+            [1386, 214],
+            [1644, 214],
+            [1644, 96],
+            [502, 96],
+            [502, 136],
+            [461, 136]
+          ],
+          "label": {
+            "x": 815,
+            "y": 103,
+            "w": 75,
+            "h": 24
+          }
+        },
+        {
+          "from": "swipeOpen.dragging",
+          "to": "closed",
+          "events": ["CLOSE", "SWIPE.CANCEL", "SWIPE.END"],
+          "lines": ["CLOSE", "SWIPE.CANCEL", "SWIPE.END"],
+          "points": [
+            [437, 343],
+            [466, 343],
+            [492, 343],
+            [492, 360],
+            [795, 360]
+          ],
+          "label": {
+            "x": 580,
+            "y": 297,
+            "w": 95,
             "h": 56
           }
         },
         {
-          "from": "swiping-open",
+          "from": "swipeOpen.dragging",
           "to": "open",
-          "events": [
-            "CONTROLLED.OPEN",
-            "POINTER_UP"
-          ],
-          "lines": [
-            "CONTROLLED.OPEN",
-            "POINTER_UP"
-          ],
+          "events": ["CONTROLLED.OPEN", "SWIPE.END"],
+          "lines": ["CONTROLLED.OPEN", "SWIPE.END"],
           "points": [
-            [
-              694,
-              375
-            ],
-            [
-              730,
-              375
-            ],
-            [
-              730,
-              355
-            ],
-            [
-              1411,
-              355
-            ],
-            [
-              1411,
-              129
-            ],
-            [
-              1485,
-              129
-            ]
+            [437, 329],
+            [466, 329],
+            [492, 329],
+            [492, 224],
+            [1251, 224]
           ],
           "label": {
-            "x": 1029,
-            "y": 362,
+            "x": 795,
+            "y": 231,
             "w": 115,
             "h": 40
+          }
+        },
+        {
+          "from": "swipeOpen.pending",
+          "to": "closed",
+          "events": ["SWIPE.CANCEL", "SWIPE.END"],
+          "lines": ["SWIPE.CANCEL", "SWIPE.END"],
+          "points": [
+            [199, 351],
+            [209, 351],
+            [209, 368],
+            [492, 368],
+            [492, 377],
+            [704, 377],
+            [704, 368],
+            [795, 368]
+          ],
+          "label": {
+            "x": 580,
+            "y": 384,
+            "w": 95,
+            "h": 40
+          }
+        },
+        {
+          "from": "swipeOpen.pending",
+          "to": "swipeOpen.dragging",
+          "events": ["SWIPE.START"],
+          "lines": ["SWIPE.START"],
+          "points": [
+            [199, 336],
+            [328, 336]
+          ],
+          "label": {
+            "x": 219,
+            "y": 309,
+            "w": 89,
+            "h": 24
           }
         }
       ]
     },
     "down": {
-      "width": 782,
-      "height": 1032,
+      "width": 1118,
+      "height": 1184,
       "states": {
         "open": {
-          "x": 384,
-          "y": 956,
+          "x": 363,
+          "y": 875,
+          "w": 279,
+          "h": 236
+        },
+        "open.idle": {
+          "x": 468,
+          "y": 1043,
           "w": 78,
           "h": 44
         },
-        "closing": {
-          "x": 138,
-          "y": 320,
+        "open.pressed": {
+          "x": 445,
+          "y": 919,
           "w": 101,
           "h": 44
         },
-        "swipe-area-dragging": {
-          "x": 375,
-          "y": 32,
-          "w": 192,
+        "closing": {
+          "x": 234,
+          "y": 234,
+          "w": 101,
           "h": 44
         },
-        "swiping-open": {
-          "x": 611,
-          "y": 320,
-          "w": 139,
+        "swipeOpen": {
+          "x": 651,
+          "y": 58,
+          "w": 206,
+          "h": 220
+        },
+        "swipeOpen.pending": {
+          "x": 732,
+          "y": 102,
+          "w": 101,
+          "h": 44
+        },
+        "swipeOpen.dragging": {
+          "x": 712,
+          "y": 210,
+          "w": 109,
           "h": 44
         },
         "closed": {
-          "x": 384,
-          "y": 642,
+          "x": 775,
+          "y": 561,
           "w": 94,
           "h": 44
         }
@@ -665,61 +599,37 @@
         {
           "from": "closed",
           "to": "open",
-          "events": [
-            "CONTROLLED.OPEN",
-            "OPEN"
-          ],
-          "lines": [
-            "CONTROLLED.OPEN",
-            "OPEN"
-          ],
+          "events": ["CONTROLLED.OPEN", "OPEN"],
+          "lines": ["CONTROLLED.OPEN", "OPEN"],
           "points": [
-            [
-              431,
-              686
-            ],
-            [
-              431,
-              956
-            ]
+            [822, 605],
+            [822, 801],
+            [445, 801],
+            [445, 875]
           ],
           "label": {
-            "x": 310,
-            "y": 806,
+            "x": 829,
+            "y": 725,
             "w": 115,
             "h": 40
           }
         },
         {
           "from": "closed",
-          "to": "swipe-area-dragging",
-          "events": [
-            "SWIPE_AREA.START"
-          ],
-          "lines": [
-            "SWIPE_AREA.START"
-          ],
+          "to": "swipeOpen",
+          "events": ["SWIPE_AREA.START"],
+          "lines": ["SWIPE_AREA.START"],
           "points": [
-            [
-              422,
-              642
-            ],
-            [
-              422,
-              556
-            ],
-            [
-              423,
-              556
-            ],
-            [
-              423,
-              76
-            ]
+            [850, 561],
+            [850, 475],
+            [957, 475],
+            [957, 32],
+            [675, 32],
+            [675, 58]
           ],
           "label": {
-            "x": 295,
-            "y": 330,
+            "x": 964,
+            "y": 159,
             "w": 122,
             "h": 24
           }
@@ -727,41 +637,19 @@
         {
           "from": "closing",
           "to": "closed",
-          "events": [
-            "ANIMATION_END"
-          ],
-          "lines": [
-            "ANIMATION_END"
-          ],
+          "events": ["ANIMATION_END"],
+          "lines": ["ANIMATION_END"],
           "points": [
-            [
-              214,
-              364
-            ],
-            [
-              214,
-              390
-            ],
-            [
-              398,
-              390
-            ],
-            [
-              398,
-              556
-            ],
-            [
-              403,
-              556
-            ],
-            [
-              403,
-              642
-            ]
+            [315, 278],
+            [315, 309],
+            [696, 309],
+            [696, 475],
+            [794, 475],
+            [794, 561]
           ],
           "label": {
-            "x": 290,
-            "y": 490,
+            "x": 588,
+            "y": 409,
             "w": 102,
             "h": 24
           }
@@ -769,45 +657,17 @@
         {
           "from": "closing",
           "to": "open",
-          "events": [
-            "CONTROLLED.OPEN",
-            "OPEN",
-            "TRIGGER_VALUE.SET"
-          ],
-          "lines": [
-            "CONTROLLED.OPEN",
-            "OPEN",
-            "TRIGGER_VALUE.SET"
-          ],
+          "events": ["CONTROLLED.OPEN", "OPEN", "TRIGGER_VALUE.SET"],
+          "lines": ["CONTROLLED.OPEN", "OPEN", "TRIGGER_VALUE.SET"],
           "points": [
-            [
-              163,
-              364
-            ],
-            [
-              163,
-              390
-            ],
-            [
-              182,
-              390
-            ],
-            [
-              182,
-              882
-            ],
-            [
-              400,
-              882
-            ],
-            [
-              400,
-              956
-            ]
+            [295, 278],
+            [295, 319],
+            [425, 319],
+            [425, 875]
           ],
           "label": {
-            "x": 48,
-            "y": 640,
+            "x": 291,
+            "y": 559,
             "w": 128,
             "h": 56
           }
@@ -815,207 +675,152 @@
         {
           "from": "open",
           "to": "closing",
-          "events": [
-            "CLOSE",
-            "CONTROLLED.CLOSE",
-            "POINTER_UP"
-          ],
-          "lines": [
-            "CLOSE",
-            "CONTROLLED.CLOSE",
-            "POINTER_UP"
-          ],
+          "events": ["CLOSE", "CONTROLLED.CLOSE"],
+          "lines": ["CLOSE", "CONTROLLED.CLOSE"],
           "points": [
-            [
-              415,
-              956
-            ],
-            [
-              415,
-              872
-            ],
-            [
-              199,
-              872
-            ],
-            [
-              199,
-              390
-            ],
-            [
-              189,
-              390
-            ],
-            [
-              189,
-              364
-            ]
+            [407, 1111],
+            [407, 1152],
+            [176, 1152],
+            [176, 309],
+            [254, 309],
+            [254, 278]
           ],
           "label": {
-            "x": 206,
-            "y": 640,
+            "x": 48,
+            "y": 567,
             "w": 122,
-            "h": 56
-          }
-        },
-        {
-          "from": "swipe-area-dragging",
-          "to": "closed",
-          "events": [
-            "POINTER_CANCEL",
-            "POINTER_UP"
-          ],
-          "lines": [
-            "POINTER_CANCEL",
-            "POINTER_UP"
-          ],
-          "points": [
-            [
-              471,
-              76
-            ],
-            [
-              471,
-              102
-            ],
-            [
-              440,
-              102
-            ],
-            [
-              440,
-              642
-            ]
-          ],
-          "label": {
-            "x": 447,
-            "y": 322,
-            "w": 108,
             "h": 40
           }
         },
         {
-          "from": "swipe-area-dragging",
-          "to": "swiping-open",
-          "events": [
-            "POINTER_MOVE"
-          ],
-          "lines": [
-            "POINTER_MOVE"
-          ],
+          "from": "open.idle",
+          "to": "open.pressed",
+          "events": ["POINTER_DOWN"],
+          "lines": ["POINTER_DOWN"],
           "points": [
-            [
-              519,
-              76
-            ],
-            [
-              519,
-              236
-            ],
-            [
-              681,
-              236
-            ],
-            [
-              681,
-              320
-            ]
+            [494, 1043],
+            [494, 1033],
+            [495, 1033],
+            [495, 963]
           ],
           "label": {
-            "x": 526,
-            "y": 186,
+            "x": 398,
+            "y": 991,
             "w": 95,
             "h": 24
           }
         },
         {
-          "from": "swiping-open",
-          "to": "closed",
-          "events": [
-            "CLOSE",
-            "POINTER_CANCEL",
-            "POINTER_UP"
-          ],
-          "lines": [
-            "CLOSE",
-            "POINTER_CANCEL",
-            "POINTER_UP"
-          ],
+          "from": "open.pressed",
+          "to": "open.idle",
+          "events": ["SWIPE.CANCEL", "SWIPE.END"],
+          "lines": ["SWIPE.CANCEL", "SWIPE.END"],
           "points": [
-            [
-              657,
-              364
-            ],
-            [
-              657,
-              390
-            ],
-            [
-              579,
-              390
-            ],
-            [
-              579,
-              556
-            ],
-            [
-              459,
-              556
-            ],
-            [
-              459,
-              642
-            ]
+            [520, 963],
+            [520, 1043]
           ],
           "label": {
-            "x": 465,
-            "y": 474,
-            "w": 108,
+            "x": 523,
+            "y": 983,
+            "w": 95,
+            "h": 40
+          }
+        },
+        {
+          "from": "open.pressed",
+          "to": "closing",
+          "events": ["SWIPE.END"],
+          "lines": ["SWIPE.END"],
+          "points": [
+            [470, 963],
+            [470, 973],
+            [387, 973],
+            [387, 1142],
+            [274, 1142],
+            [274, 278]
+          ],
+          "label": {
+            "x": 193,
+            "y": 575,
+            "w": 75,
+            "h": 24
+          }
+        },
+        {
+          "from": "swipeOpen.dragging",
+          "to": "closed",
+          "events": ["CLOSE", "SWIPE.CANCEL", "SWIPE.END"],
+          "lines": ["CLOSE", "SWIPE.CANCEL", "SWIPE.END"],
+          "points": [
+            [784, 254],
+            [784, 283],
+            [784, 309],
+            [814, 309],
+            [814, 475],
+            [813, 475],
+            [813, 561]
+          ],
+          "label": {
+            "x": 713,
+            "y": 393,
+            "w": 95,
             "h": 56
           }
         },
         {
-          "from": "swiping-open",
+          "from": "swipeOpen.dragging",
           "to": "open",
-          "events": [
-            "CONTROLLED.OPEN",
-            "POINTER_UP"
-          ],
-          "lines": [
-            "CONTROLLED.OPEN",
-            "POINTER_UP"
-          ],
+          "events": ["CONTROLLED.OPEN", "SWIPE.END"],
+          "lines": ["CONTROLLED.OPEN", "SWIPE.END"],
           "points": [
-            [
-              704,
-              364
-            ],
-            [
-              704,
-              400
-            ],
-            [
-              604,
-              400
-            ],
-            [
-              604,
-              872
-            ],
-            [
-              446,
-              872
-            ],
-            [
-              446,
-              956
-            ]
+            [748, 254],
+            [748, 283],
+            [748, 319],
+            [563, 319],
+            [563, 791],
+            [435, 791],
+            [435, 875]
           ],
           "label": {
-            "x": 611,
-            "y": 648,
+            "x": 442,
+            "y": 567,
             "w": 115,
             "h": 40
+          }
+        },
+        {
+          "from": "swipeOpen.pending",
+          "to": "closed",
+          "events": ["SWIPE.CANCEL", "SWIPE.END"],
+          "lines": ["SWIPE.CANCEL", "SWIPE.END"],
+          "points": [
+            [800, 146],
+            [800, 156],
+            [831, 156],
+            [831, 283],
+            [831, 561]
+          ],
+          "label": {
+            "x": 838,
+            "y": 401,
+            "w": 95,
+            "h": 40
+          }
+        },
+        {
+          "from": "swipeOpen.pending",
+          "to": "swipeOpen.dragging",
+          "events": ["SWIPE.START"],
+          "lines": ["SWIPE.START"],
+          "points": [
+            [766, 146],
+            [766, 210]
+          ],
+          "label": {
+            "x": 675,
+            "y": 166,
+            "w": 89,
+            "h": 24
           }
         }
       ]

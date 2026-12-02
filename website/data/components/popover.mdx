@@ -40,7 +40,8 @@ trigger, even though the content lives elsewhere in the DOM.
 
 ### Focus management
 
-By default, focus moves to the first focusable element. Use `initialFocusEl` to choose another target.
+By default, focus moves to the first focusable element. Use `initialFocusEl` to
+choose another target.
 
 <Example id="PopoverInitialFocus">
 
@@ -48,8 +49,9 @@ By default, focus moves to the first focusable element. Use `initialFocusEl` to 
 
 </Example>
 
-Set `initialFocusEl: false` to leave focus in place. A fully modal popover focuses its content.
-Use `finalFocusEl` to choose where focus returns, or set `finalFocusEl: false` to skip restoration.
+Set `initialFocusEl: false` to leave focus in place. A fully modal popover
+focuses its content. Use `finalFocusEl` to choose where focus returns, or set
+`finalFocusEl: false` to skip restoration.
 
 ### Modality
 
@@ -78,25 +80,25 @@ const service = useMachine(popover.machine, {
 
 The popover is designed to close on blur and when the `esc` key is pressed.
 
-To prevent it from closing on blur (clicking or focusing outside), pass the
-`closeOnInteractOutside` property and set it to `false`.
+To keep it open on blur (clicking or focusing outside), set `dismissable` to
+`popover.isDismissedFromInside`.
 
 <Example id="PopoverCloseBehavior">
 
 ```tsx {2}
 const service = useMachine(popover.machine, {
-  closeOnInteractOutside: false,
+  dismissable: popover.isDismissedFromInside,
 })
 ```
 
 </Example>
 
-To prevent it from closing when the `esc` key is pressed, pass the
-`closeOnEscape` property and set it to `false`.
+`dismissable` also takes a function, asked on each attempt with its `reason`.
+Return `false` to keep the popover open, like on `Esc`:
 
 ```tsx {2}
 const service = useMachine(popover.machine, {
-  closeOnEscape: false,
+  dismissable: ({ reason }) => reason !== "escape-key",
 })
 ```
 

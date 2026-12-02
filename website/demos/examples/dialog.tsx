@@ -89,7 +89,7 @@ export function DialogNonModal() {
 }
 
 export function DialogInteractOutside() {
-  const api = useDialog({ closeOnInteractOutside: false })
+  const api = useDialog({ dismissable: dialog.isDismissedFromInside })
   return (
     <Stack>
       <Trigger api={api} />
@@ -114,7 +114,9 @@ export function DialogOpenChange() {
 }
 
 export function DialogEscape() {
-  const api = useDialog({ closeOnEscape: false })
+  const api = useDialog({
+    dismissable: ({ reason }) => reason !== "escape-key",
+  })
   return (
     <Stack>
       <Trigger api={api} />

@@ -48,3 +48,6 @@
   would be rejected.
 
 - Speed up rendering with many selected items: 10k selected items render in ~3ms instead of ~465ms.
+
+- **Breaking:** Replace `onInteractOutside`, `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a boolean,
+  or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.

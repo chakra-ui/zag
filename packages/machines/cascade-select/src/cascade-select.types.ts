@@ -3,7 +3,7 @@ import type { IndexPath, TreeCollection, TreeNode } from "@zag-js/collection"
 import type { Point } from "@zag-js/utils/geometry"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { InteractOutsideHandlers, LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import type { DismissableOptions, LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame, Timeout } from "@zag-js/dom-query"
 
 /* -----------------------------------------------------------------------------
@@ -39,6 +39,7 @@ export type OpenChangeReason =
   | "escape-key"
   | "interact-outside"
   | "focus-outside"
+  | "parent-close"
   | "script"
 
 export interface OpenChangeDetails {
@@ -77,7 +78,7 @@ export interface ElementIds {
  * Machine context
  * -----------------------------------------------------------------------------*/
 
-export interface CascadeSelectProps<T = any> extends DirectionProperty, CommonProperties, InteractOutsideHandlers {
+export interface CascadeSelectProps<T = any> extends DirectionProperty, CommonProperties, DismissableOptions {
   /**
    * The tree collection data
    */

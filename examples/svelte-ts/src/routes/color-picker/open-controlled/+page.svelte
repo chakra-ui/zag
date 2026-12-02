@@ -12,9 +12,7 @@
     defaultValue: colorPicker.parse("#a855f7"),
     open,
     onOpenChange: (details) => (open = details.open),
-    onInteractOutside(event) {
-      if (toggleEl?.contains(event.detail.target as Node)) event.preventDefault()
-    },
+    dismissable: ({ target }) => !toggleEl?.contains(target as Node),
   }))
 
   const api = $derived(colorPicker.connect(service, normalizeProps))

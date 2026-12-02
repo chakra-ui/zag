@@ -1,6 +1,6 @@
 import { createMachine, type Params } from "@zag-js/core"
 import { AnimationFrame, getPopupActivationDirection, raf, waitForAnimationEnd } from "@zag-js/dom-query"
-import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import type { DismissReason, LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { trackPopup } from "@zag-js/dom-query/popup"
 import { getPlacement } from "@zag-js/popper"
@@ -12,8 +12,7 @@ import type { InstantType, OpenChangeReason, Placement, PopoverSchema } from "./
 export const machine = createMachine<PopoverSchema>({
   props({ props }) {
     return {
-      closeOnInteractOutside: true,
-      closeOnEscape: true,
+      dismissable: true,
       modal: false,
       ...props,
       positioning: {
@@ -224,17 +223,11 @@ export const machine = createMachine<PopoverSchema>({
               getLayerEl: () => dom.getLayerEl(scope, triggerValue),
               getTriggerEls: () => dom.getTriggerEls(scope),
               persistentElements: [() => dom.getTriggerEl(scope, triggerValue), ...(prop("persistentElements") ?? [])],
-              closeOnEscape: prop("closeOnEscape"),
-              closeOnInteractOutside: prop("closeOnInteractOutside"),
+              dismissable: prop("dismissable"),
               initialFocusEl: prop("initialFocusEl"),
               finalFocusEl: prop("finalFocusEl"),
-              onEscapeKeyDown: prop("onEscapeKeyDown"),
-              onInteractOutside: prop("onInteractOutside"),
-              onPointerDownOutside: prop("onPointerDownOutside"),
-              onFocusOutside: prop("onFocusOutside"),
-              onRequestDismiss: prop("onRequestDismiss"),
               onLayerChange: (layer) => context.set("layer", layer),
-              onDismiss: ({ reason, event }) => send({ type: "CLOSE", src: reason, instant: getDismissInstant(event) }),
+              onDismiss: ({ reason }) => send({ type: "CLOSE", src: reason, instant: getDismissInstant(reason) }),
             }),
           )
         })
@@ -352,8 +345,8 @@ function getOpenChangeReason(event: PopoverSchema["event"]) {
   return event.src as OpenChangeReason | undefined
 }
 
-function getDismissInstant(event: Event | undefined): InstantType {
-  if (event?.type === "keydown") return "dismiss"
-  if (event?.type === "focus.outside") return "focus"
+function getDismissInstant(reason: DismissReason): InstantType {
+  if (reason === "escape-key") return "dismiss"
+  if (reason === "focus-outside") return "focus"
   return null
 }

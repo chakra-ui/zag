@@ -8,7 +8,6 @@ import styles from "@styles/drawer.module.css"
 const service = useMachine(drawer.machine, {
   id: useId(),
   modal: false,
-  closeOnInteractOutside: false,
   swipeDirection: "end",
 })
 

@@ -19,3 +19,16 @@
 
 - Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the
   popup holding the trigger that opened it, so a portalled child no longer depends on render order.
+
+- **Breaking:** Replace `closeOnEscape`, `closeOnInteractOutside`, `onEscapeKeyDown`, `onInteractOutside`,
+  `onPointerDownOutside`, `onFocusOutside` and `onRequestDismiss` with `dismissable`: a boolean, or a function asked on
+  each attempt with its `reason` and `target`. Return `false` to keep it open. `isDismissedFromInside` lets only Escape
+  through.
+
+  ```diff
+  - closeOnInteractOutside: false,
+  - onEscapeKeyDown(event) { if (dirty) event.preventDefault() },
+  + dismissable: (details) => !dirty && details.reason !== "interact-outside",
+  ```
+
+- Report `parent-close` as the `onOpenChange` reason when the popup it belongs to closes it.

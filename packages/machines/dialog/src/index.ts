@@ -1,4 +1,5 @@
-export type { FocusOutsideEvent, InteractOutsideEvent, PointerDownOutsideEvent } from "@zag-js/dom-query/dismissable"
+export { isDismissedFromInside } from "@zag-js/dom-query/dismissable"
+export type { DismissDetails, Dismissable } from "@zag-js/dom-query/dismissable"
 export { anatomy } from "./dialog.anatomy"
 export { connect } from "./dialog.connect"
 export { machine } from "./dialog.machine"

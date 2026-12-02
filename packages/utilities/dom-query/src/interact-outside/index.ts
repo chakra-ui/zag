@@ -1,24 +1,41 @@
 import { isControlledElement } from "../controller"
-import { addDomEvent, dispatchCustomEvent, getEventTarget, isContextMenuEvent } from "../event"
+import { addDomEvent, getEventTarget, isContextMenuEvent } from "../event"
 import { contains, getDocument, getWindow, isHTMLElement, isShadowRoot } from "../node"
 import { isTouchDevice } from "../platform"
 import { AnimationFrame, raf } from "../raf"
 import { Timeout } from "../timeout"
 import { isFocusable } from "../tabbable"
 import { getNearestOverflowAncestor } from "../scroll"
-import { callAll } from "@zag-js/utils/functions"
 import { getParentWindow, getWindowFrames } from "./frame-utils"
 
-export interface InteractOutsideHandlers {
-  /** Function called when the pointer is pressed down outside the component */
-  onPointerDownOutside?: ((event: PointerDownOutsideEvent) => void) | undefined
-  /** Function called when the focus is moved outside the component */
-  onFocusOutside?: ((event: FocusOutsideEvent) => void) | undefined
-  /** Function called when an interaction happens outside the component */
-  onInteractOutside?: ((event: InteractOutsideEvent) => void) | undefined
+interface OutsideDetails {
+  /** The element pressed or focused outside */
+  target: EventTarget | null
+  /** Whether the target takes focus itself */
+  focusable: boolean
+  /** Whether the press opens a context menu */
+  contextmenu: boolean
+  preventDefault: () => void
+  readonly defaultPrevented: boolean
 }
 
-export interface InteractOutsideOptions extends InteractOutsideHandlers {
+export interface PointerOutsideDetails extends OutsideDetails {
+  type: "pointer"
+  /** The press, or a touch's click */
+  event: PointerEvent | MouseEvent
+}
+
+export interface FocusOutsideDetails extends OutsideDetails {
+  type: "focus"
+  event: FocusEvent
+}
+
+/** Narrow on `type` to get the matching event */
+export type InteractOutsideDetails = PointerOutsideDetails | FocusOutsideDetails
+
+export interface InteractOutsideOptions {
+  /** Called when a pointer press or focus change happens outside the node */
+  onInteractOutside?: ((details: InteractOutsideDetails) => void) | undefined
   exclude?: ((target: HTMLElement) => boolean) | undefined
   defer?: boolean | undefined
   /**
@@ -28,22 +45,6 @@ export interface InteractOutsideOptions extends InteractOutsideHandlers {
    */
   followControlledElements?: boolean | undefined
 }
-
-export interface EventDetails<T> {
-  originalEvent: T
-  contextmenu: boolean
-  focusable: boolean
-  target: EventTarget
-}
-
-const POINTER_OUTSIDE_EVENT = "pointerdown.outside"
-const FOCUS_OUTSIDE_EVENT = "focus.outside"
-
-export type PointerDownOutsideEvent = CustomEvent<EventDetails<PointerEvent>>
-
-export type FocusOutsideEvent = CustomEvent<EventDetails<FocusEvent>>
-
-export type InteractOutsideEvent = PointerDownOutsideEvent | FocusOutsideEvent
 
 export type MaybeElement = HTMLElement | null | undefined
 export type NodeOrFn = MaybeElement | (() => MaybeElement)
@@ -111,14 +112,7 @@ function isEventWithinScrollbar(event: Event, ancestor: HTMLElement): boolean {
 }
 
 function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOptions) {
-  const {
-    exclude,
-    onFocusOutside,
-    onPointerDownOutside,
-    onInteractOutside,
-    defer,
-    followControlledElements = true,
-  } = options
+  const { exclude, onInteractOutside, defer, followControlledElements = true } = options
 
   if (!node) return
 
@@ -227,22 +221,10 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
 
     schedule(() => {
       if (!isEventOutside(pressEvent, target)) return
-
-      if (onPointerDownOutside || onInteractOutside) {
-        const handler = callAll(onPointerDownOutside, onInteractOutside) as EventListener
-        node!.addEventListener(POINTER_OUTSIDE_EVENT, handler, { once: true })
-      }
-
-      dispatchCustomEvent(node!, POINTER_OUTSIDE_EVENT, {
-        bubbles: false,
-        cancelable: true,
-        detail: {
-          originalEvent: evt,
-          contextmenu: isContextMenuEvent(evt),
-          focusable: isComposedPathFocusable(composedPath),
-          target,
-        },
-      })
+      const details = createDetails<PointerOutsideDetails>("pointer", evt, target)
+      details.contextmenu = isContextMenuEvent(evt)
+      details.focusable = isComposedPathFocusable(composedPath)
+      onInteractOutside?.(details)
     })
   }
 
@@ -254,22 +236,9 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
 
     schedule(() => {
       if (!isEventOutside(event, target)) return
-
-      if (onFocusOutside || onInteractOutside) {
-        const handler = callAll(onFocusOutside, onInteractOutside) as EventListener
-        node!.addEventListener(FOCUS_OUTSIDE_EVENT, handler, { once: true })
-      }
-
-      dispatchCustomEvent(node!, FOCUS_OUTSIDE_EVENT, {
-        bubbles: false,
-        cancelable: true,
-        detail: {
-          originalEvent: event,
-          contextmenu: false,
-          focusable: isFocusable(target),
-          target,
-        },
-      })
+      const details = createDetails<FocusOutsideDetails>("focus", event, target)
+      details.focusable = isFocusable(target)
+      onInteractOutside?.(details)
     })
   }
 
@@ -315,6 +284,27 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
 
 function run(fn: VoidFunction) {
   fn()
+}
+
+function createDetails<T extends InteractOutsideDetails>(
+  type: T["type"],
+  event: T["event"],
+  target: EventTarget | null,
+): T {
+  let prevented = false
+  return {
+    type,
+    event,
+    target,
+    focusable: false,
+    contextmenu: false,
+    preventDefault() {
+      prevented = true
+    },
+    get defaultPrevented() {
+      return prevented
+    },
+  } as T
 }
 
 export function trackInteractOutside(nodeOrFn: NodeOrFn, options: InteractOutsideOptions) {

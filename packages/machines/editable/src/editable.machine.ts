@@ -149,12 +149,10 @@ export const machine = createMachine<EditableSchema>({
             const ignore = [dom.getCancelTriggerEl(scope), dom.getSubmitTriggerEl(scope)]
             return ignore.some((el) => contains(el, target))
           },
-          onFocusOutside: prop("onFocusOutside"),
-          onPointerDownOutside: prop("onPointerDownOutside"),
-          onInteractOutside(event) {
-            prop("onInteractOutside")?.(event)
-            if (event.defaultPrevented) return
-            const { focusable } = event.detail
+          onInteractOutside(details) {
+            prop("onInteractOutside")?.(details)
+            if (details.defaultPrevented) return
+            const { focusable } = details
             send({
               type: computed("submitOnBlur") ? "SUBMIT" : "CANCEL",
               src: "interact-outside",

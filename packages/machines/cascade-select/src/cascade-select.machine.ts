@@ -1,6 +1,11 @@
 import type { TreeCollection } from "@zag-js/collection"
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import {
+  isDismissable,
+  isDismissedFromOutside,
+  trackDismissableElement,
+  type LayerSnapshot,
+} from "@zag-js/dom-query/dismissable"
 import { AnimationFrame, raf, Timeout } from "@zag-js/dom-query"
 import { trackFormControl, dispatchInputValueEvent, setElementValue } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
@@ -601,7 +606,6 @@ export const machine = createMachine<CascadeSelectSchema>({
       },
       trackDismissableElement({ scope, send, prop, context }) {
         const contentEl = () => dom.getContentEl(scope)
-        let restoreFocus = true
         return trackDismissableElement(contentEl, {
           onLayerChange(layer) {
             context.set("layer", layer)
@@ -609,14 +613,12 @@ export const machine = createMachine<CascadeSelectSchema>({
           defer: true,
           getRootNode: scope.getRootNode,
           exclude: [dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
-          onFocusOutside: prop("onFocusOutside"),
-          onPointerDownOutside: prop("onPointerDownOutside"),
-          onInteractOutside(event) {
-            prop("onInteractOutside")?.(event)
-            restoreFocus = !(event.detail.focusable || event.detail.contextmenu)
-          },
-          onDismiss(event) {
-            send({ type: "CLOSE", src: getDismissReason(event), restoreFocus, focusVisible: event?.type === "keydown" })
+          // read on each attempt, so a change while open applies
+          dismissable: (details) => isDismissable(prop("dismissable"), details),
+          onDismiss(details) {
+            const { reason } = details
+            const restoreFocus = isDismissedFromOutside(details) ? !(details.focusable || details.contextmenu) : true
+            send({ type: "CLOSE", src: reason, restoreFocus, focusVisible: reason === "escape-key" })
           },
         })
       },

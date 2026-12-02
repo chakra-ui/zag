@@ -96,6 +96,7 @@ export const menuControls = defineControls({
   closeOnSelect: { type: "boolean", defaultValue: true },
   loopFocus: { type: "boolean", defaultValue: false },
   modal: { type: "boolean", defaultValue: false },
+  dismissable: { type: "boolean", defaultValue: true },
 })
 
 export const hoverCardControls = defineControls({
@@ -444,8 +445,7 @@ export const clipboardControls = defineControls({
 
 export const tourControls = defineControls({
   keyboardNavigation: { type: "boolean", defaultValue: true },
-  closeOnEsc: { type: "boolean", defaultValue: true },
-  closeOnInteractOutside: { type: "boolean", defaultValue: true },
+  dismissable: { type: "boolean", defaultValue: true },
   preventInteraction: { type: "boolean", defaultValue: true },
 })
 

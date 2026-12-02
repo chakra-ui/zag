@@ -1,5 +1,5 @@
 import { createGuards, createMachine, type Params, type Transition } from "@zag-js/core"
-import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import { isDismissable, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { trackPopup } from "@zag-js/dom-query/popup"
 import {
   addDomEvent,
@@ -8,7 +8,6 @@ import {
   contains,
   getAdjacentTabbable,
   getByTypeahead,
-  getEventTarget,
   getInitialFocus,
   getModifierKeys,
   getPopupActivationDirection,
@@ -40,6 +39,7 @@ import {
   getEdgeValue,
   getPageValue,
   hasItemValue,
+  isTreeDismissable,
   isWithinPolygon,
   resolveItemId,
   setParentRoutingLock,
@@ -846,7 +846,6 @@ export const machine = createMachine<MenuSchema>({
       },
       trackInteractOutside({ refs, scope, prop, context, send, watchEffect }) {
         const getLayerEl = () => dom.getLayerEl(scope, context.get("triggerValue"))
-        let restoreFocus = true
 
         // Helper to check if target is within any context trigger
         const isWithinAnyContextTrigger = (target: EventTarget | null) => {
@@ -873,46 +872,29 @@ export const machine = createMachine<MenuSchema>({
               getLayerEl,
               getTriggerEls: () => [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)],
               persistentElements: prop("persistentElements"),
-              onInteractOutside: prop("onInteractOutside"),
-              onRequestDismiss: prop("onRequestDismiss"),
-              onFocusOutside(event) {
-                prop("onFocusOutside")?.(event)
-
-                const target = getEventTarget(event.detail.originalEvent)
-                if (isWithinAnyContextTrigger(target)) {
-                  event.preventDefault()
-                  return
+              dismissable(details) {
+                if (!isDismissable(prop("dismissable"), details)) return false
+                const { reason, target } = details
+                if (reason === "focus-outside") {
+                  return !isWithinAnyContextTrigger(target) && !dom.isTargetWithinMenuTree(target, refs.get("children"))
                 }
-                if (dom.isTargetWithinMenuTree(target, refs.get("children"))) {
-                  event.preventDefault()
-                  return
-                }
+                // a right-click on a context trigger reopens the menu there instead
+                if (reason === "interact-outside") return !(details.contextmenu && isWithinAnyContextTrigger(target))
+                return true
               },
-              onEscapeKeyDown(event) {
-                prop("onEscapeKeyDown")?.(event)
-                if (context.get("isSubmenu")) {
-                  event.preventDefault()
+              onDismiss(details) {
+                const { reason, target } = details
+                if (reason === "escape-key" && context.get("isSubmenu")) {
                   // Escape from a submenu's filter input steps back to the parent, which keeps its own query
-                  if (isEditableElement(getEventTarget(event))) {
-                    send({ type: "ARROW_LEFT", src: "escape-key" })
-                    return
+                  if (isEditableElement(target)) send({ type: "ARROW_LEFT", src: "escape-key" })
+                  // closing the root closes every menu above, so each of them decides too
+                  else if (isTreeDismissable(refs.get("parent"), details)) {
+                    closeRootMenu({ parent: refs.get("parent"), src: "escape-key" })
                   }
-                }
-                closeRootMenu({ parent: refs.get("parent"), src: "escape-key" })
-              },
-              onPointerDownOutside(event) {
-                prop("onPointerDownOutside")?.(event)
-
-                const target = getEventTarget(event.detail.originalEvent)
-                // Only prevent dismissal for right-clicks on context triggers
-                // Left-clicks should dismiss the menu normally
-                if (isWithinAnyContextTrigger(target) && event.detail.contextmenu) {
-                  event.preventDefault()
                   return
                 }
-                restoreFocus = !event.detail.focusable
-              },
-              onDismiss({ reason }) {
+                if (reason === "escape-key") closeRootMenu({ parent: refs.get("parent"), src: "escape-key" })
+                const restoreFocus = reason === "interact-outside" ? !details.focusable : true
                 send({ type: "CLOSE", src: reason, restoreFocus })
               },
             }),

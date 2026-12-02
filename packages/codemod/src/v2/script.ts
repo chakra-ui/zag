@@ -13,6 +13,10 @@ import {
   PROP_RENAMES,
   REMOVED_MEMBERS,
   REMOVED_PROPS,
+  DISMISSABLE_PKGS,
+  DISMISSABLE_VALUES,
+  DRAWER_SWIPE_ONLY,
+  DISMISS_HANDLERS,
   type MemberRule,
 } from "./rules"
 
@@ -333,6 +337,7 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
 
   const handledObjects = new Set<Node>()
   const rewrittenModals = new Set<Node>()
+  const mergedDismissFlags = new Set<Node>()
 
   const removedProps = new Set<Node>()
   const removeProperty = (obj: Node, prop: Node) => {
@@ -372,6 +377,49 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
       const rule = rules.find((r) => r.from === name)
       if (rule) renameKey(prop, rule.to)
     }
+  }
+
+  // folds the two v1 flags into one `dismissable`; anything it can't read is left for the user
+  const mergeDismissFlags = (pkg: string, obj: Node, byName: Map<string, Node>) => {
+    const escape = byName.get("closeOnEscape")
+    const outside = byName.get("closeOnInteractOutside")
+    const flag = escape ?? outside
+
+    // a computed key can be `dismissable` without the name check seeing it
+    if (byName.has("dismissable") || obj.properties.some((prop: Node) => prop.computed)) {
+      note(
+        flag,
+        `${pkg}: \`dismissable\` is or may already be set. Fold \`closeOnEscape\` and \`closeOnInteractOutside\` into it.`,
+      )
+      return
+    }
+
+    // a spread can supply or override either flag
+    if (obj.properties.some((prop: Node) => prop.type === "SpreadElement")) {
+      note(
+        flag,
+        `${pkg}: \`closeOnEscape\` and \`closeOnInteractOutside\` are replaced by \`dismissable\`. Fold the spread props' flags into it too.`,
+      )
+      return
+    }
+
+    const escapeValue = readBoolean(escape, true)
+    const outsideValue = readBoolean(outside, getOutsideDefault(pkg, obj, byName))
+
+    if (escapeValue === null || outsideValue === null) {
+      note(
+        flag,
+        `${pkg}: \`closeOnEscape\` and \`closeOnInteractOutside\` are replaced by \`dismissable\`, a boolean or a function that gets the \`reason\`.`,
+      )
+      return
+    }
+
+    const [first, second] = [escape, outside].filter(Boolean).sort((a, b) => a.start - b.start)
+    const key = `${escapeValue},${outsideValue}`
+    // v1's flags never covered a drawer's swipe, so it keeps dismissing
+    const value = pkg === "drawer" && key === "false,false" ? DRAWER_SWIPE_ONLY : DISMISSABLE_VALUES[key]
+    overwrite(first.start, first.end, `dismissable: ${value}`)
+    if (second) removeProperty(obj, second)
   }
 
   const applyProps = (pkg: string, obj: Node) => {
@@ -455,6 +503,33 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
         } else {
           note(prop, `${pkg}: \`${name}\` is removed. Use \`modal\`: \`true\`, \`"trap-focus"\` or \`false\`.`)
         }
+        continue
+      }
+
+      if (DISMISSABLE_PKGS.includes(pkg) && (name === "closeOnEscape" || name === "closeOnInteractOutside")) {
+        if (!mergedDismissFlags.has(obj)) {
+          mergedDismissFlags.add(obj)
+          mergeDismissFlags(pkg, obj, byName)
+        }
+        continue
+      }
+
+      if (DISMISSABLE_PKGS.includes(pkg) && DISMISS_HANDLERS.includes(name)) {
+        note(
+          prop,
+          `${pkg}: \`${name}\` is removed. Pass \`dismissable\` a function instead: it gets the \`reason\` and \`target\`, and returning \`false\` keeps it open.`,
+        )
+        continue
+      }
+
+      if (
+        (pkg === "editable" || pkg === "tags-input") &&
+        (name === "onPointerDownOutside" || name === "onFocusOutside")
+      ) {
+        note(
+          prop,
+          `${pkg}: \`${name}\` is removed. \`onInteractOutside\` covers it; check \`details.type\` and read \`details.target\` instead of \`event.detail\`.`,
+        )
         continue
       }
 
@@ -730,4 +805,28 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
   })
 
   return { changes, notes, pkgs, imports, parsed: true }
+}
+
+/** A flag's literal value, its default when omitted, or `null` when it can't be read */
+function readBoolean(prop: Node | undefined, fallback: boolean | null): boolean | null {
+  if (prop === undefined) return fallback
+  return prop.value?.type === "BooleanLiteral" ? prop.value.value : null
+}
+
+// non-modal and alert dialogs and drawers don't close on an outside press by default
+function getOutsideDefault(pkg: string, obj: Node, byName: Map<string, Node>): boolean | null {
+  if (pkg !== "dialog" && pkg !== "drawer") return true
+
+  const modal = byName.get("modal")
+  const role = byName.get("role")
+  const modalValue = modal === undefined ? true : readLiteral(modal)
+  const roleValue = role === undefined ? "dialog" : readLiteral(role)
+  if (modalValue === null || roleValue === null) return null
+
+  return modalValue !== false && roleValue !== "alertdialog"
+}
+
+function readLiteral(prop: Node): boolean | string | null {
+  const { value } = prop
+  return value?.type === "BooleanLiteral" || value?.type === "StringLiteral" ? value.value : null
 }

@@ -1,5 +1,5 @@
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import { isDismissable, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { AnimationFrame, addDomEvent, addGlobalEvent, getComputedStyle, whenNode } from "@zag-js/dom-query"
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import {
@@ -17,6 +17,7 @@ import { isEqual } from "@zag-js/utils/object"
 import * as dom from "./drawer.dom"
 import { drawerRegistry } from "./drawer.registry"
 import type { DrawerSchema, NestedDrawerMetrics, OpenChangeReason, ResolvedSnapPoint } from "./drawer.types"
+import { getDefaultDismissable } from "./utils/dismissable"
 import { dedupeSnapPoints, resolveSnapPoint } from "./utils/snap-point"
 
 const { and } = createGuards<DrawerSchema>()
@@ -62,8 +63,7 @@ export const machine = createMachine<DrawerSchema>({
 
     return {
       modal,
-      closeOnInteractOutside: modal !== false && !alertDialog,
-      closeOnEscape: true,
+      dismissable: getDefaultDismissable(props),
       restoreFocus: true,
       role: "dialog",
       initialFocusEl,
@@ -281,6 +281,18 @@ export const machine = createMachine<DrawerSchema>({
             },
             "SWIPE.END": [
               {
+                // asked once, before either closing branch
+                guard: and("shouldCloseOnSwipe", "isSwipeDismissRefused"),
+                target: "idle",
+                actions: [
+                  "clearRegistrySwiping",
+                  "suppressBackdropAnimation",
+                  "setSnapSwipeStrength",
+                  "clearPointerStart",
+                  "clearDragOffset",
+                ],
+              },
+              {
                 guard: and("shouldCloseOnSwipe", "isOpenControlled"),
                 target: "idle",
                 actions: [
@@ -455,6 +467,11 @@ export const machine = createMachine<DrawerSchema>({
 
       shouldCloseOnSwipe(params) {
         return settleRelease(params, params.event.velocity) === null
+      },
+
+      isSwipeDismissRefused({ prop }) {
+        const details = { reason: "swipe", target: null, focusable: false, contextmenu: false } as const
+        return !isDismissable(prop("dismissable"), details)
       },
 
       shouldOpenOnSwipe({ context, prop, event }) {
@@ -693,8 +710,7 @@ export const machine = createMachine<DrawerSchema>({
               getRootNode: scope.getRootNode,
               getTriggerEls: () => [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)],
               persistentElements: prop("persistentElements"),
-              closeOnEscape: prop("closeOnEscape"),
-              closeOnInteractOutside: prop("closeOnInteractOutside"),
+              dismissable: prop("dismissable"),
               initialFocusEl: prop("initialFocusEl"),
               finalFocusEl:
                 prop("restoreFocus") === false
@@ -704,11 +720,6 @@ export const machine = createMachine<DrawerSchema>({
                         finalFocusEl: prop("finalFocusEl"),
                         triggerValue: context.get("triggerValue"),
                       }),
-              onEscapeKeyDown: prop("onEscapeKeyDown"),
-              onInteractOutside: prop("onInteractOutside"),
-              onPointerDownOutside: prop("onPointerDownOutside"),
-              onFocusOutside: prop("onFocusOutside"),
-              onRequestDismiss: prop("onRequestDismiss"),
               onLayerChange: (layer) => context.set("layer", layer),
               onDismiss: ({ reason }) => send({ type: "CLOSE", src: reason }),
             }),

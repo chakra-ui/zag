@@ -1,6 +1,6 @@
 import type { CollectionItem, CollectionOptions, ListCollection } from "@zag-js/collection"
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { InteractOutsideHandlers, LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import type { DismissableOptions, LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame, ModifierKeys } from "@zag-js/dom-query"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
@@ -196,7 +196,7 @@ export type ElementIds = Partial<{
 }>
 
 export interface ComboboxProps<T extends CollectionItem = CollectionItem>
-  extends DirectionProperty, CommonProperties, InteractOutsideHandlers {
+  extends DirectionProperty, CommonProperties, DismissableOptions {
   /**
    * The controlled open state of the combobox
    */

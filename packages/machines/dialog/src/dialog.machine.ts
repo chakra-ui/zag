@@ -1,9 +1,9 @@
 import { createMachine } from "@zag-js/core"
 import { AnimationFrame } from "@zag-js/dom-query"
-import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import { isDismissedFromInside, type Dismissable, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { trackPopup } from "@zag-js/dom-query/popup"
 import * as dom from "./dialog.dom"
-import type { DialogSchema, OpenChangeReason } from "./dialog.types"
+import type { DialogProps, DialogSchema, OpenChangeReason } from "./dialog.types"
 
 export const machine = createMachine<DialogSchema>({
   props({ props, scope }) {
@@ -13,8 +13,7 @@ export const machine = createMachine<DialogSchema>({
     return {
       role: "dialog",
       modal,
-      closeOnInteractOutside: modal !== false && !alertDialog,
-      closeOnEscape: true,
+      dismissable: getDefaultDismissable(props),
       restoreFocus: true,
       initialFocusEl,
       ...props,
@@ -147,8 +146,7 @@ export const machine = createMachine<DialogSchema>({
               getRootNode: scope.getRootNode,
               getTriggerEls: () => [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)],
               persistentElements: prop("persistentElements"),
-              closeOnEscape: prop("closeOnEscape"),
-              closeOnInteractOutside: prop("closeOnInteractOutside"),
+              dismissable: prop("dismissable"),
               initialFocusEl: prop("initialFocusEl"),
               finalFocusEl:
                 prop("restoreFocus") === false
@@ -158,11 +156,6 @@ export const machine = createMachine<DialogSchema>({
                         finalFocusEl: prop("finalFocusEl"),
                         triggerValue: context.get("triggerValue"),
                       }),
-              onEscapeKeyDown: prop("onEscapeKeyDown"),
-              onInteractOutside: prop("onInteractOutside"),
-              onPointerDownOutside: prop("onPointerDownOutside"),
-              onFocusOutside: prop("onFocusOutside"),
-              onRequestDismiss: prop("onRequestDismiss"),
               onLayerChange: (layer) => context.set("layer", layer),
               onDismiss: ({ reason }) => send({ type: "CLOSE", src: reason }),
             }),
@@ -210,4 +203,10 @@ export const machine = createMachine<DialogSchema>({
 
 function getOpenChangeReason(event: DialogSchema["event"]) {
   return event.src as OpenChangeReason | undefined
+}
+
+// alert and non-modal dialogs ignore outside presses by default
+function getDefaultDismissable(props: Partial<DialogProps>): Dismissable {
+  const closesOnOutside = props.modal !== false && props.role !== "alertdialog"
+  return closesOnOutside ? true : isDismissedFromInside
 }

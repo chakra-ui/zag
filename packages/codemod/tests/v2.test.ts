@@ -240,6 +240,99 @@ useMachine(dialog.machine, { modal: true, preventScroll: false })
     expect(messages(code).some((m) => m.includes("`preventScroll` is removed"))).toBe(true)
   })
 
+  test("folds closeOnEscape and closeOnInteractOutside into dismissable", () => {
+    const code = `
+import * as dialog from "@zag-js/dialog"
+import * as popover from "@zag-js/popover"
+import * as drawer from "@zag-js/drawer"
+import * as tour from "@zag-js/tour"
+useMachine(dialog.machine, { closeOnInteractOutside: false })
+useMachine(popover.machine, { closeOnEscape: false, closeOnInteractOutside: false })
+useMachine(drawer.machine, { closeOnEscape: false })
+useMachine(tour.machine, { closeOnEscape: true, closeOnInteractOutside: true })
+`
+    const result = out(code)
+    expect(result).toContain(
+      `useMachine(dialog.machine, { dismissable: ({ reason }) => reason !== "interact-outside" && reason !== "focus-outside" })`,
+    )
+    expect(result).toMatch(/useMachine\(popover\.machine, \{ dismissable: false\s*\}\)/)
+    expect(result).toContain(`useMachine(drawer.machine, { dismissable: ({ reason }) => reason !== "escape-key" })`)
+    expect(result).toMatch(/useMachine\(tour\.machine, \{ dismissable: true\s*\}\)/)
+  })
+
+  test("leaves non-literal close flags and removed outside handlers for the user", () => {
+    const code = `
+import * as dialog from "@zag-js/dialog"
+import * as editable from "@zag-js/editable"
+useMachine(dialog.machine, { closeOnEscape: canClose, onInteractOutside: guard })
+useMachine(editable.machine, { onFocusOutside: track })
+`
+    expect(out(code)).toContain("closeOnEscape: canClose")
+    const notes = messages(code)
+    expect(notes.some((m) => m.includes("are replaced by `dismissable`"))).toBe(true)
+    expect(notes.some((m) => m.includes("`onInteractOutside` is removed"))).toBe(true)
+    expect(notes.some((m) => m.includes("editable: `onFocusOutside` is removed"))).toBe(true)
+  })
+
+  test("keeps the outside default of non-modal and alert dialogs when folding the close flags", () => {
+    const code = `
+import * as dialog from "@zag-js/dialog"
+import * as drawer from "@zag-js/drawer"
+useMachine(dialog.machine, { modal: false, closeOnEscape: false })
+useMachine(dialog.machine, { role: "alertdialog", closeOnEscape: true })
+useMachine(drawer.machine, { modal: "trap-focus", closeOnEscape: false })
+useMachine(dialog.machine, { ...props, closeOnEscape: false })
+`
+    const result = out(code)
+    expect(result).toMatch(/useMachine\(dialog\.machine, \{ modal: false, dismissable: false\s*\}\)/)
+    expect(result).toContain(
+      `useMachine(dialog.machine, { role: "alertdialog", dismissable: ({ reason }) => reason !== "interact-outside" && reason !== "focus-outside" })`,
+    )
+    expect(result).toContain(
+      `useMachine(drawer.machine, { modal: "trap-focus", dismissable: ({ reason }) => reason !== "escape-key" })`,
+    )
+    expect(result).toContain("{ ...props, closeOnEscape: false }")
+    expect(messages(code).some((m) => m.includes("are replaced by `dismissable`"))).toBe(true)
+  })
+
+  test("leaves the close flags for the user when spread props may set them", () => {
+    const code = `
+import * as popover from "@zag-js/popover"
+const props = { closeOnEscape: false }
+useMachine(popover.machine, { ...props, closeOnInteractOutside: false })
+`
+    expect(out(code)).toContain("{ ...props, closeOnInteractOutside: false }")
+    expect(messages(code).some((m) => m.includes("Fold the spread props' flags into it too"))).toBe(true)
+  })
+
+  test("keeps a drawer's swipe dismissal when both close flags were off", () => {
+    const code = `
+import * as drawer from "@zag-js/drawer"
+useMachine(drawer.machine, { closeOnEscape: false, closeOnInteractOutside: false })
+`
+    expect(out(code)).toContain(
+      `useMachine(drawer.machine, { dismissable: ({ reason }) => reason === "swipe" || reason === "parent-close" })`,
+    )
+  })
+
+  test("flags close flags next to an existing dismissable instead of adding a second key", () => {
+    const code = `
+import * as popover from "@zag-js/popover"
+useMachine(popover.machine, { dismissable: false, closeOnEscape: false })
+`
+    expect(out(code)).toContain("{ dismissable: false, closeOnEscape: false }")
+    expect(messages(code).some((m) => m.includes("`dismissable` is or may already be set"))).toBe(true)
+  })
+
+  test("flags close flags next to a computed key that may set dismissable", () => {
+    const code = `
+import * as popover from "@zag-js/popover"
+useMachine(popover.machine, { ["dismissable"]: false, closeOnEscape: false })
+`
+    expect(out(code)).toContain(`{ ["dismissable"]: false, closeOnEscape: false }`)
+    expect(messages(code).some((m) => m.includes("`dismissable` is or may already be set"))).toBe(true)
+  })
+
   test("turns slider label arrays into functions", () => {
     const code = `
 import * as slider from "@zag-js/slider"

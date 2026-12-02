@@ -58,6 +58,7 @@ export type OpenChangeReason =
   | "escape-key"
   | "interact-outside"
   | "focus-outside"
+  | "parent-close"
   | "script"
 
 export interface OpenChangeDetails {

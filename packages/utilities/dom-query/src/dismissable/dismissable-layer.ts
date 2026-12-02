@@ -1,50 +1,38 @@
 import { contains, isHTMLElement } from "../node"
 import { whenNode } from "../when-node"
-import {
-  trackInteractOutside,
-  type FocusOutsideEvent,
-  type InteractOutsideHandlers,
-  type PointerDownOutsideEvent,
-} from "../interact-outside"
+import { trackInteractOutside, type InteractOutsideDetails } from "../interact-outside"
 import type { TeardownReason } from "@zag-js/types"
 import type { MaybeFunction } from "@zag-js/utils/functions"
 import { warn } from "@zag-js/utils/guard"
-import { trackEscapeKeydown } from "./escape-keydown"
 import {
-  isPointerBlocking,
-  layerStack,
-  type Layer,
-  type LayerDismissEvent,
-  type LayerSnapshot,
-  type LayerType,
-} from "./layer-stack"
+  getDismissDetails,
+  getOutsideDismissDetails,
+  isDismissable,
+  type DismissableOptions,
+  type LayerDismissDetails,
+} from "./dismiss-reason"
+import { trackEscapeKeydown } from "./escape-keydown"
+import { isPointerBlocking, layerStack, type Layer, type LayerSnapshot, type LayerType } from "./layer-stack"
 import { disablePointerEventsOutside, syncPointerEvents } from "./pointer-event-outside"
 
 type MaybeElement = HTMLElement | null
 type Container = MaybeElement | Array<MaybeElement>
 type NodeOrFn = MaybeFunction<MaybeElement>
 
-export interface DismissableElementHandlers extends InteractOutsideHandlers {
-  /** Function called when the escape key is pressed */
-  onEscapeKeyDown?: ((event: KeyboardEvent) => void) | undefined
-  /** Function called when this layer is closed due to a parent layer being closed */
-  onRequestDismiss?: ((event: LayerDismissEvent) => void) | undefined
-}
-
 export interface PersistentElementOptions {
   /** Elements that keep pointer events and don't trigger a dismiss. */
   persistentElements?: Array<() => Element | null> | undefined
 }
 
-export interface DismissableElementOptions extends DismissableElementHandlers, PersistentElementOptions {
+export interface DismissableElementOptions extends DismissableOptions, PersistentElementOptions {
   /** Function called when the layer's position or nesting state changes. */
   onLayerChange: (snapshot: LayerSnapshot) => void
   /** Whether to log debug information */
   debug?: boolean | undefined
   /** Whether to block pointer events outside the dismissable element */
   pointerBlocking?: boolean | (() => boolean) | undefined
-  /** Function called when the dismissable element is dismissed, with the event that caused it */
-  onDismiss: (event?: KeyboardEvent | PointerDownOutsideEvent | FocusOutsideEvent) => void
+  /** Called when a dismissal goes through, after `dismissable` allowed it. Close the element here */
+  onDismiss: (details: LayerDismissDetails) => void
   /** Exclude containers from the interact outside event */
   exclude?: MaybeFunction<Container> | undefined
   /** Defer the interact outside event to the next frame */
@@ -72,7 +60,6 @@ function trackDismissableElementImpl(
 ) {
   const {
     onDismiss,
-    onRequestDismiss,
     pointerBlocking,
     exclude: excludeContainers,
     debug,
@@ -95,49 +82,37 @@ function trackDismissableElementImpl(
   const layer: Layer = {
     id: options.id,
     parentId: options.parentId,
+    isDismissable: (details) => isDismissable(options.dismissable, details),
     dismiss: onDismiss,
     node,
     type,
     group,
     pointerBlocking,
-    requestDismiss: onRequestDismiss,
     onLayerChange,
     origins,
   }
 
   layerStack.add(layer)
 
-  function onPointerDownOutside(event: PointerDownOutsideEvent) {
-    const { target } = event.detail
-    if (layerStack.isBelowPointerBlockingLayer(node) || layerStack.isInPersistentLayer(target)) return
-    options.onPointerDownOutside?.(event)
-    options.onInteractOutside?.(event)
-    if (event.defaultPrevented) return
-    if (debug) {
-      console.log("onPointerDownOutside:", event.detail.originalEvent)
-    }
-    onDismiss?.(event)
-  }
-
-  function onFocusOutside(event: FocusOutsideEvent) {
-    const { target } = event.detail
-    if (layerStack.isInPersistentLayer(target) || layerStack.isClosingAncestor(node)) return
-    options.onFocusOutside?.(event)
-    options.onInteractOutside?.(event)
-    if (event.defaultPrevented) return
-    if (debug) {
-      console.log("onFocusOutside:", event.detail.originalEvent)
-    }
-    onDismiss?.(event)
+  function onInteractOutside(outside: InteractOutsideDetails) {
+    const { target } = outside
+    if (layerStack.isInPersistentLayer(target)) return
+    if (outside.type === "pointer" && layerStack.isBelowPointerBlockingLayer(node)) return
+    if (outside.type === "focus" && layerStack.isClosingAncestor(node)) return
+    const details = getOutsideDismissDetails(outside)
+    if (!isDismissable(options.dismissable, details)) return
+    if (debug) console.log("[dismissable]", details.reason, details.event)
+    onDismiss(details)
   }
 
   function onEscapeKeyDown(event: KeyboardEvent) {
-    if (!layerStack.isTopMost(node)) return
-    options.onEscapeKeyDown?.(event)
-    if (!event.defaultPrevented && onDismiss) {
-      event.preventDefault()
-      onDismiss(event)
-    }
+    // a layer that already took this press may have closed, leaving this one topmost
+    if (event.defaultPrevented || !layerStack.isTopMost(node)) return
+    const details = getDismissDetails("escape-key", event)
+    if (!isDismissable(options.dismissable, details)) return
+    event.preventDefault()
+    if (debug) console.log("[dismissable]", details.reason, details.event)
+    onDismiss(details)
   }
 
   function exclude(target: Element) {
@@ -150,7 +125,7 @@ function trackDismissableElementImpl(
   const cleanups = [
     isPointerBlocking(layer) ? disablePointerEventsOutside(node, options.persistentElements) : undefined,
     trackEscapeKeydown(node, onEscapeKeyDown),
-    trackInteractOutside(node, { exclude, onFocusOutside, onPointerDownOutside, defer: options.defer }),
+    trackInteractOutside(node, { exclude, onInteractOutside, defer: options.defer }),
   ]
 
   // A "restart" re-adds the layer, keeping descendants

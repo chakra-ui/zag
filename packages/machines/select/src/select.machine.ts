@@ -1,6 +1,11 @@
 import { createSelectedItemMap, deriveSelectionState, resolveSelectedItems, toggleSelectAll } from "@zag-js/collection"
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import {
+  isDismissable,
+  isDismissedFromOutside,
+  trackDismissableElement,
+  type LayerSnapshot,
+} from "@zag-js/dom-query/dismissable"
 import {
   addDomEvent,
   AnimationFrame,
@@ -600,7 +605,6 @@ export const machine = createMachine<SelectSchema>({
 
       trackDismissableElement({ scope, send, prop, context }) {
         const contentEl = () => dom.getContentEl(scope)
-        let restoreFocus = true
         return trackDismissableElement(contentEl, {
           type: "listbox",
           onLayerChange(layer) {
@@ -609,14 +613,12 @@ export const machine = createMachine<SelectSchema>({
           defer: true,
           getRootNode: scope.getRootNode,
           exclude: [dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
-          onFocusOutside: prop("onFocusOutside"),
-          onPointerDownOutside: prop("onPointerDownOutside"),
-          onInteractOutside(event) {
-            prop("onInteractOutside")?.(event)
-            restoreFocus = !(event.detail.focusable || event.detail.contextmenu)
-          },
-          onDismiss(event) {
-            send({ type: "CLOSE", src: getDismissReason(event), restoreFocus, focusVisible: event?.type === "keydown" })
+          // read on each attempt, so a change while open applies
+          dismissable: (details) => isDismissable(prop("dismissable"), details),
+          onDismiss(details) {
+            const { reason } = details
+            const restoreFocus = isDismissedFromOutside(details) ? !(details.focusable || details.contextmenu) : true
+            send({ type: "CLOSE", src: reason, restoreFocus, focusVisible: reason === "escape-key" })
           },
         })
       },

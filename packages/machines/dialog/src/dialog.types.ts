@@ -1,6 +1,11 @@
 import type { Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { DismissableElementHandlers, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
+import type {
+  Dismissable,
+  DismissableOptions,
+  LayerSnapshot,
+  PersistentElementOptions,
+} from "@zag-js/dom-query/dismissable"
 import type { CommonProperties, DirectionProperty, MaybeElement, ModalMode, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
@@ -22,6 +27,7 @@ export type OpenChangeReason =
   | "escape-key"
   | "interact-outside"
   | "focus-outside"
+  | "parent-close"
   | "script"
 
 export interface OpenChangeDetails {
@@ -57,8 +63,7 @@ export interface ElementIds {
   description?: string | undefined
 }
 
-export interface DialogProps
-  extends DirectionProperty, CommonProperties, DismissableElementHandlers, PersistentElementOptions {
+export interface DialogProps extends DirectionProperty, CommonProperties, DismissableOptions, PersistentElementOptions {
   /**
    * The ids of the elements in the dialog. Useful for composition.
    */
@@ -90,15 +95,11 @@ export interface DialogProps
    */
   restoreFocus?: boolean | undefined
   /**
-   * Whether to close the dialog when the outside is clicked
-   * @default `true`, or `false` when `modal` is `false` or the role is `alertdialog`
+   * Whether the user can dismiss the dialog with Escape or an outside press. A function is asked on each attempt with
+   * its `reason`; return `false` to keep it open.
+   * @default `true`, or Escape only when `modal` is `false` or the role is `alertdialog`
    */
-  closeOnInteractOutside?: boolean | undefined
-  /**
-   * Whether to close the dialog when the escape key is pressed
-   * @default true
-   */
-  closeOnEscape?: boolean | undefined
+  dismissable?: Dismissable | undefined
   /**
    * Human readable label for the dialog, in event the dialog title is not rendered
    */
@@ -137,7 +138,7 @@ export interface DialogProps
   onTriggerValueChange?: ((details: TriggerValueChangeDetails) => void) | undefined
 }
 
-type PropsWithDefault = "closeOnInteractOutside" | "closeOnEscape" | "role" | "modal" | "restoreFocus"
+type PropsWithDefault = "dismissable" | "role" | "modal" | "restoreFocus"
 
 export interface DialogSchema {
   props: DialogProps

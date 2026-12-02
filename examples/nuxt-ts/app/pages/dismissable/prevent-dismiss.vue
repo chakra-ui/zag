@@ -15,15 +15,10 @@ watchEffect(
     const cleanup = trackDismissableElement(panelRef.value, {
       exclude: [triggerRef.value],
       onLayerChange: () => {},
-      onInteractOutside(event) {
-        if (!draft.value) return
-        event.preventDefault()
+      dismissable() {
+        if (!draft.value) return true
         blocked.value = true
-      },
-      onEscapeKeyDown(event) {
-        if (!draft.value) return
-        event.preventDefault()
-        blocked.value = true
+        return false
       },
       onDismiss: () => (open.value = false),
     })

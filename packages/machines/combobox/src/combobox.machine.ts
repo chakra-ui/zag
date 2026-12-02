@@ -6,7 +6,7 @@ import {
   toggleSelectAll,
 } from "@zag-js/collection"
 import { setup, type Params, type Transition } from "@zag-js/core"
-import { trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import { isDismissable, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { AnimationFrame, clickIfLink, getModifierKeys, isApple, nextTick, raf, setCaretToEnd } from "@zag-js/dom-query"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
@@ -770,20 +770,15 @@ export const machine = createMachine({
             dom.getClearTriggerEl(scope),
             dom.getChipGroupEl(scope),
           ],
-          onFocusOutside: prop("onFocusOutside"),
-          onPointerDownOutside: prop("onPointerDownOutside"),
-          onInteractOutside: prop("onInteractOutside"),
-          onEscapeKeyDown(event) {
-            event.preventDefault()
-            event.stopPropagation()
-            send({ type: "LAYER.ESCAPE", src: "escape-key" })
-          },
-          onDismiss() {
-            send({
-              type: "LAYER.INTERACT_OUTSIDE",
-              src: "interact-outside",
-              restoreFocus: false,
-            })
+          // read on each attempt, so a change while open applies
+          dismissable: (details) => isDismissable(prop("dismissable"), details),
+          onDismiss(details) {
+            if (details.reason === "escape-key") {
+              details.event?.stopPropagation()
+              send({ type: "LAYER.ESCAPE", src: "escape-key" })
+              return
+            }
+            send({ type: "LAYER.INTERACT_OUTSIDE", src: "interact-outside", restoreFocus: false })
           },
         })
       },

@@ -68,11 +68,8 @@ const tagService = useMachine(
     ids,
     editable: false,
     addOnPaste: false,
-    onInteractOutside(event: tagsInput.InteractOutsideEvent) {
-      const { target } = event.detail.originalEvent
-      if (contains(contentRef.value, target)) {
-        event.preventDefault()
-      }
+    onInteractOutside(details: tagsInput.InteractOutsideDetails) {
+      if (contains(contentRef.value, details.target)) details.preventDefault()
     },
     inputValue: comboboxApi.value.inputValue,
     value: value.value,

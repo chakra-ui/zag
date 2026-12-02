@@ -26,7 +26,7 @@ import {
   parseDateString,
   type AdjustDateReturn,
 } from "@zag-js/utils/date"
-import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import { isDismissedFromOutside, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { trackPopup } from "@zag-js/dom-query/popup"
 import { AnimationFrame, disableTextSelection, isFocusOutside, restoreTextSelection } from "@zag-js/dom-query"
 import { setElementValue } from "@zag-js/dom-query/form"
@@ -815,14 +815,17 @@ export const machine = createMachine<DatePickerSchema>({
             getTriggerEls: () => [...dom.getInputEls(scope), dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
             persistentElements: prop("persistentElements"),
             onLayerChange: (layer) => context.set("layer", layer),
-            onInteractOutside(event) {
-              context.set("restoreFocus", !(event.detail.focusable || event.detail.contextmenu))
+            onDismiss(details) {
+              const { reason } = details
+              if (reason === "escape-key") {
+                send({ type: "TABLE.ESCAPE", src: "escape-key", focusVisible: true })
+                return
+              }
+              if (isDismissedFromOutside(details)) {
+                context.set("restoreFocus", !(details.focusable || details.contextmenu))
+              }
+              send({ type: "INTERACT_OUTSIDE", src: reason })
             },
-            onEscapeKeyDown(event) {
-              event.preventDefault()
-              send({ type: "TABLE.ESCAPE", src: "escape-key", focusVisible: true })
-            },
-            onDismiss: ({ reason }) => send({ type: "INTERACT_OUTSIDE", src: reason }),
           }),
         )
       },

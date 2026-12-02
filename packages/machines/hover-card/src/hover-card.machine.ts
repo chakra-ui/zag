@@ -1,5 +1,10 @@
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import { isInNestedLayer, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import {
+  isDismissable,
+  isInNestedLayer,
+  trackDismissableElement,
+  type LayerSnapshot,
+} from "@zag-js/dom-query/dismissable"
 import {
   AnimationFrame,
   getPopupActivationDirection,
@@ -414,19 +419,10 @@ export const machine = createMachine<HoverCardSchema>({
           defer: true,
           getRootNode: scope.getRootNode,
           exclude: dom.getTriggerEls(scope),
-          onEscapeKeyDown(event) {
-            // Claim the event so the layer's own dismiss does not also fire.
-            event.preventDefault()
-            send({ type: "CLOSE", src: "escape-key" })
-          },
-          onDismiss() {
-            send({ type: "CLOSE", src: "interact-outside" })
-          },
-          onInteractOutside: prop("onInteractOutside"),
-          onPointerDownOutside: prop("onPointerDownOutside"),
-          onFocusOutside(event) {
-            event.preventDefault()
-            prop("onFocusOutside")?.(event)
+          // focus leaving never closes it; hovering away does
+          dismissable: (details) => details.reason !== "focus-outside" && isDismissable(prop("dismissable"), details),
+          onDismiss({ reason }) {
+            send({ type: "CLOSE", src: reason === "escape-key" ? "escape-key" : "interact-outside" })
           },
         })
       },

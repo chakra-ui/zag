@@ -15,15 +15,10 @@ export default function Page() {
     return trackDismissableElement(panelRef ?? null, {
       exclude: [triggerRef ?? null],
       onLayerChange: () => {},
-      onInteractOutside(event) {
-        if (!draft()) return
-        event.preventDefault()
+      dismissable() {
+        if (!draft()) return true
         setBlocked(true)
-      },
-      onEscapeKeyDown(event) {
-        if (!draft()) return
-        event.preventDefault()
-        setBlocked(true)
+        return false
       },
       onDismiss: () => setOpen(false),
     })

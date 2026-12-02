@@ -94,29 +94,28 @@ Render the backdrop only when the page is blocked:
 
 ### Close on outside click
 
-By default, the dialog closes when you click its overlay. You can set
-`closeOnInteractOutside` to `false` if you want the modal to stay visible.
+By default, the dialog closes when you click its overlay. Set `dismissable` to
+`dialog.isDismissedFromInside` to keep it open; `Esc` still closes it.
 
 <Example id="DialogInteractOutside">
 
 ```tsx {2}
 const service = useMachine(dialog.machine, {
-  closeOnInteractOutside: false,
+  dismissable: dialog.isDismissedFromInside,
 })
 ```
 
 </Example>
 
-You can also customize the behavior by passing a function to the
-`onInteractOutside` callback and calling `event.preventDefault()`.
+To decide on each attempt, pass a function. It gets the `reason` and `target`;
+return `false` to keep the dialog open.
 
-```tsx {2-7}
+```tsx {2-4}
 const service = useMachine(dialog.machine, {
-  onInteractOutside(event) {
-    const target = event.target
-    if (target?.closest("<selector>")) {
-      return event.preventDefault()
-    }
+  dismissable({ reason, target }) {
+    return !(
+      reason === "interact-outside" && (target as Element).closest("<selector>")
+    )
   },
 })
 ```
@@ -147,17 +146,20 @@ const service = useMachine(dialog.machine, {
 | `escape-key`       | The user pressed `Esc`                      |
 | `interact-outside` | The user pressed outside the dialog         |
 | `focus-outside`    | Focus moved outside                         |
+| `parent-close`     | The popup it belongs to closed              |
 | `script`           | Changed programmatically, such as `setOpen` |
 
 ### Escape to close
 
-Set `closeOnEscape` to `false` if the dialog should not close on `Esc`.
+Refuse the `escape-key` reason to keep the dialog open on `Esc`. Set
+`dismissable` to `false` to refuse every dismissal; the close trigger still
+works.
 
 <Example id="DialogEscape">
 
 ```tsx
 const service = useMachine(dialog.machine, {
-  closeOnEscape: false,
+  dismissable: ({ reason }) => reason !== "escape-key",
 })
 ```
 

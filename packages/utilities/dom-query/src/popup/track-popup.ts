@@ -1,14 +1,12 @@
 import type { TeardownReason } from "@zag-js/types"
-import { getDismissReason, trackDismissableElement } from "../dismissable"
+import { isDismissable, trackDismissableElement, type LayerDismissDetails } from "../dismissable"
 import { layerStack } from "../dismissable/layer-stack"
-import { dispatchCustomEvent } from "../event"
 import { trapFocus } from "../focus-trap"
 import { getInteractionModality } from "../focus-visible"
 import { addGlobalEvent } from "../global-event"
 import { globalStore } from "../global-store"
 import { inertOutside } from "../inert"
 import { getInitialFocus } from "../initial-focus"
-import type { FocusOutsideEvent, InteractOutsideEvent } from "../interact-outside"
 import { contains, getActiveElement, getDocument, isFocusOutside, isHTMLElement, isShadowRoot } from "../node"
 import { AnimationFrame, raf } from "../raf"
 import { lockScroll } from "../scroll-lock"
@@ -81,18 +79,10 @@ export function trackPopup(
       onLayerChange: (snapshot) => read().onLayerChange(snapshot),
       exclude: () => compact(read().getTriggerEls?.() ?? []),
       persistentElements: options.persistentElements,
-      onFocusOutside: (event) => read().onFocusOutside?.(event),
-      onPointerDownOutside: (event) => read().onPointerDownOutside?.(event),
-      onRequestDismiss: (event) => read().onRequestDismiss?.(event),
-      onEscapeKeyDown(event) {
-        const { onEscapeKeyDown, closeOnEscape = true } = read()
-        onEscapeKeyDown?.(event)
-        if (!closeOnEscape) event.preventDefault()
-      },
-      onInteractOutside,
-      onDismiss(event) {
+      dismissable: (details) => isDismissable(read().dismissable, details),
+      onDismiss(details) {
         exitedByTab = false
-        read().onDismiss({ reason: getDismissReason(event), event })
+        read().onDismiss(details)
       },
     }),
   )
@@ -180,26 +170,21 @@ export function trackPopup(
     return getActiveElement(getFocusRoot()) ?? getActiveElement(getDoc())
   }
 
-  function onInteractOutside(event: InteractOutsideEvent) {
-    const { onInteractOutside, closeOnInteractOutside = true } = read()
-    onInteractOutside?.(event)
-    if (!closeOnInteractOutside) event.preventDefault()
-  }
-
   function onTabExit(originalEvent: FocusEvent, target: HTMLElement) {
     const layerEl = getLayerEl()
     if (!layerEl || layerStack.isClosingAncestor(layerEl)) return
 
-    const event = dispatchCustomEvent<FocusOutsideEvent["detail"]>(layerEl, "focus.outside", {
-      cancelable: true,
-      detail: { originalEvent, target, focusable: false, contextmenu: false },
-    })
-    read().onFocusOutside?.(event)
-    onInteractOutside(event)
-    if (event.defaultPrevented) return
+    const details: LayerDismissDetails = {
+      reason: "focus-outside",
+      event: originalEvent,
+      target,
+      focusable: false,
+      contextmenu: false,
+    }
+    if (!isDismissable(read().dismissable, details)) return
 
     exitedByTab = true
-    read().onDismiss({ reason: "focus-outside", event })
+    read().onDismiss(details)
   }
 
   function captureFocusedBeforeOpen() {

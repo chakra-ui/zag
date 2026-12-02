@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
-import { trackPersistentLayer } from "../src/dismissable"
+import { isDismissedFromInside, trackPersistentLayer } from "../src/dismissable"
 import { trackPopup, type TrackPopupOptions } from "../src/popup"
 
 let trigger: HTMLButtonElement
@@ -118,26 +118,23 @@ test.each([
   stop("exit")
 })
 
-test.each([true, false])(
-  "honors closeOnInteractOutside=%s when Tab leaves the document",
-  async (closeOnInteractOutside) => {
-    const onDismiss = vi.fn()
-    const onFocusOutside = vi.fn()
-    const stop = track({ closeOnInteractOutside, onDismiss, onFocusOutside })
-    await settle()
-    expect(document.activeElement).toBe(inside)
+test.each([true, false])("asks dismissable when Tab leaves the document (allowed: %s)", async (closes) => {
+  const onDismiss = vi.fn()
+  const dismissable = vi.fn(() => closes)
+  const stop = track({ dismissable, onDismiss })
+  await settle()
+  expect(document.activeElement).toBe(inside)
 
-    expect(pressTab()).toBe(false)
-    inside.blur()
-    await settle()
+  expect(pressTab()).toBe(false)
+  inside.blur()
+  await settle()
 
-    expect(onFocusOutside).toHaveBeenCalledOnce()
-    expect(onDismiss).toHaveBeenCalledTimes(closeOnInteractOutside ? 1 : 0)
-    stop("exit")
-    await settle()
-    expect(document.activeElement).toBe(closeOnInteractOutside ? document.body : trigger)
-  },
-)
+  expect(dismissable).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ reason: "focus-outside" }))
+  expect(onDismiss).toHaveBeenCalledTimes(closes ? 1 : 0)
+  stop("exit")
+  await settle()
+  expect(document.activeElement).toBe(closes ? document.body : trigger)
+})
 
 test("a missing final focus target falls back to the opener", () => {
   const opener = document.createElement("button")
@@ -329,11 +326,11 @@ test("reads focus from a closed shadow root", () => {
 })
 
 test("reads dismissal settings when the event happens", async () => {
-  let closeOnEscape = false
+  let dismissable = false
   const onDismiss = vi.fn()
   const stop = trackPopup(
     () => content,
-    () => ({ type: "dialog", modal: false, closeOnEscape, onLayerChange: () => {}, onDismiss }),
+    () => ({ type: "dialog", modal: false, dismissable, onLayerChange: () => {}, onDismiss }),
   )
   await settle()
 
@@ -342,7 +339,7 @@ test("reads dismissal settings when the event happens", async () => {
   escape()
   expect(onDismiss).not.toHaveBeenCalled()
 
-  closeOnEscape = true
+  dismissable = true
   escape()
   expect(onDismiss).toHaveBeenCalledTimes(1)
   stop("exit")
@@ -460,4 +457,97 @@ test("a persistent layer registered after a modal opened is released from inert"
   await settle()
   expect(toasts.closest("[inert], [aria-hidden='true']")).not.toBeNull()
   stopModal("exit")
+})
+
+const pressEscape = () =>
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))
+
+function pressOutside(target: Element) {
+  for (const type of ["pointerdown", "pointerup"]) {
+    const event = new MouseEvent(type, { bubbles: true, composed: true, clientX: 1, clientY: 1 })
+    Object.defineProperty(event, "pointerType", { value: "mouse" })
+    target.dispatchEvent(event)
+  }
+}
+
+test("a dismissable function gets the reason and can keep it open", async () => {
+  const onDismiss = vi.fn()
+  const reasons: string[] = []
+  const stop = track({
+    onDismiss,
+    dismissable(details) {
+      reasons.push(details.reason)
+      return false
+    },
+  })
+  await settle()
+
+  pressEscape()
+  pressOutside(trigger.ownerDocument.body)
+  await settle()
+  expect(reasons).toEqual(["escape-key", "interact-outside"])
+  expect(onDismiss).not.toHaveBeenCalled()
+  stop("exit")
+})
+
+test("isDismissedFromInside lets Escape through and refuses outside presses", async () => {
+  const onDismiss = vi.fn()
+  const page = document.createElement("main")
+  document.body.append(page)
+  const stop = track({ dismissable: isDismissedFromInside, onDismiss })
+  await settle()
+
+  pressOutside(page)
+  await settle()
+  expect(onDismiss).not.toHaveBeenCalled()
+
+  pressEscape()
+  expect(onDismiss).toHaveBeenCalledWith(expect.objectContaining({ reason: "escape-key" }))
+  stop("exit")
+})
+
+function trackChild(dismissable: TrackPopupOptions["dismissable"], onDismiss: TrackPopupOptions["onDismiss"]) {
+  const child = document.createElement("div")
+  document.body.append(child)
+  return trackPopup(() => child, {
+    type: "dialog",
+    modal: false,
+    id: "child",
+    parentId: "parent",
+    dismissable,
+    onLayerChange: () => {},
+    onDismiss,
+  })
+}
+
+test("a child refuses closing with its parent through a dismissable function", async () => {
+  const stopParent = track({ id: "parent", parentId: null })
+  await settle()
+  const onChildDismiss = vi.fn()
+  const reasons: string[] = []
+  const stopChild = trackChild((details) => {
+    reasons.push(details.reason)
+    return false
+  }, onChildDismiss)
+  await settle()
+
+  stopParent("exit")
+  await settle()
+  // the parent then returns focus to its trigger, which leaves the child too
+  expect(reasons[0]).toBe("parent-close")
+  expect(onChildDismiss).not.toHaveBeenCalled()
+  stopChild("exit")
+})
+
+test("dismissable false still closes with its parent", async () => {
+  const stopParent = track({ id: "parent", parentId: null })
+  await settle()
+  const onChildDismiss = vi.fn()
+  const stopChild = trackChild(false, onChildDismiss)
+  await settle()
+
+  stopParent("exit")
+  await settle()
+  expect(onChildDismiss).toHaveBeenCalledWith(expect.objectContaining({ reason: "parent-close" }))
+  stopChild("exit")
 })

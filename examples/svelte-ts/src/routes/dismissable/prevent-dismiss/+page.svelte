@@ -14,15 +14,10 @@
     return trackDismissableElement(panelRef, {
       exclude: [triggerRef],
       onLayerChange: () => {},
-      onInteractOutside(event) {
-        if (!draft) return
-        event.preventDefault()
+      dismissable() {
+        if (!draft) return true
         blocked = true
-      },
-      onEscapeKeyDown(event) {
-        if (!draft) return
-        event.preventDefault()
-        blocked = true
+        return false
       },
       onDismiss: () => (open = false),
     })

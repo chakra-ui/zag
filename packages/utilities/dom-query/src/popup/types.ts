@@ -1,5 +1,4 @@
-import type { DismissReason, DismissableElementHandlers, LayerSnapshot, LayerType } from "../dismissable"
-import type { FocusOutsideEvent, PointerDownOutsideEvent } from "../interact-outside"
+import type { Dismissable, LayerDismissDetails, LayerSnapshot, LayerType } from "../dismissable"
 
 /**
  * - `true`: traps focus, blocks outside pointers, makes the page inert and locks scroll
@@ -8,12 +7,7 @@ import type { FocusOutsideEvent, PointerDownOutsideEvent } from "../interact-out
  */
 export type PopupModal = boolean | "trap-focus" | "pointer"
 
-export interface PopupDismissDetails {
-  reason: DismissReason
-  event?: KeyboardEvent | PointerDownOutsideEvent | FocusOutsideEvent | undefined
-}
-
-export interface TrackPopupOptions extends DismissableElementHandlers {
+export interface TrackPopupOptions {
   type: LayerType
   /** @default true */
   modal?: PopupModal | undefined
@@ -32,10 +26,8 @@ export interface TrackPopupOptions extends DismissableElementHandlers {
   parentId?: string | null | undefined
   /** The element that opened the popup; it alone decides the inferred owner */
   getOpeningElement?: (() => Element | null | undefined) | undefined
-  /** @default true */
-  closeOnEscape?: boolean | undefined
-  /** @default true */
-  closeOnInteractOutside?: boolean | undefined
+  /** Whether the user can dismiss it; a function is asked on each attempt. @default true */
+  dismissable?: Dismissable | undefined
   /** Set or return `false` to focus no control; a fully modal popup focuses its content. `null` uses the default */
   initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
   /** Where focus returns on close. `false` skips restoration; a missing target uses the trigger or previous focus */
@@ -43,5 +35,6 @@ export interface TrackPopupOptions extends DismissableElementHandlers {
   /** `false` when the caller moves focus itself: no trap, initial or return focus. @default true */
   manageFocus?: boolean | undefined
   onLayerChange: (snapshot: LayerSnapshot) => void
-  onDismiss: (details: PopupDismissDetails) => void
+  /** Called when a dismissal goes through. Close the popup here */
+  onDismiss: (details: LayerDismissDetails) => void
 }

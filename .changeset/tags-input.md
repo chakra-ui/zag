@@ -14,3 +14,6 @@
   `deleteTagTriggerLabel` and `tagDeleted` translations are `removeTagTriggerLabel` and `tagRemoved`.
 
 - **Breaking:** Rename `data-delete-intent`, set on a tag while its remove trigger is hovered, to `data-remove-intent`.
+
+- **Breaking:** Remove `onPointerDownOutside` and `onFocusOutside`. `onInteractOutside` covers both, and its details
+  hold `type`, `target` and `focusable` directly instead of under `event.detail`.

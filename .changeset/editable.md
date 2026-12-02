@@ -1,5 +1,8 @@
 ---
-"@zag-js/editable": patch
+"@zag-js/editable": major
 ---
 
 - Fix IME composition committing the value before the text is confirmed.
+
+- **Breaking:** Remove `onPointerDownOutside` and `onFocusOutside`. `onInteractOutside` covers both, and its details
+  hold `type`, `target` and `focusable` directly instead of under `event.detail`.
