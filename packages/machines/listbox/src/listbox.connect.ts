@@ -47,15 +47,12 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
   const ariaActiveDescendant = highlightedValue ? dom.getItemId(scope, highlightedValue) : undefined
 
+  // Keep the current selection (including disabled or unloaded items) and add every enabled item
   function selectAllItems() {
-    const selectedValues = new Set(context.get("value"))
-    const items = collection.items.filter((item) => {
-      if (!collection.getItemDisabled(item)) return true
-      const value = collection.getItemValue(item)
-      return value != null && selectedValues.has(value)
-    })
-
-    send({ type: "VALUE.SET", value: collection.getValues(items) })
+    const value = context.get("value")
+    const selected = new Set(value)
+    const enabled = collection.getValues(collection.items.filter((item) => !collection.getItemDisabled(item)))
+    send({ type: "VALUE.SET", value: [...value, ...enabled.filter((v) => !selected.has(v))] })
   }
 
   function getItemState(props: ItemProps): ItemState {
