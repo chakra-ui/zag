@@ -373,6 +373,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
+          if (dom.isTargetDisabled(event.currentTarget)) return
           // A character typed on the trigger of an open filterable menu lands in its input
           if (open && !isSubmenu && isPrintableKey(event) && event.key !== " " && !isModifierKey(event)) {
             dom.getInputEl(scope)?.focus({ preventScroll: true })
