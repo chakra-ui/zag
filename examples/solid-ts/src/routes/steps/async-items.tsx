@@ -20,12 +20,12 @@ export default function Page() {
     return () => clearTimeout(timer)
   })
 
-  const service = useMachine(steps.machine, {
-    id: createUniqueId(),
-    get items() {
-      return items()
-    },
-  })
+  const id = createUniqueId()
+
+  const service = useMachine(steps.machine, () => ({
+    id,
+    items: items(),
+  }))
 
   const api = createMemo(() => steps.connect(service, normalizeProps))
 

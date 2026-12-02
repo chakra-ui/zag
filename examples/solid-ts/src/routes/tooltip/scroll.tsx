@@ -11,15 +11,14 @@ interface TooltipProps {
 }
 
 function Tooltip(props: TooltipProps) {
-  const service = useMachine(tooltip.machine, {
-    id: createUniqueId(),
+  const id = createUniqueId()
+  const service = useMachine(tooltip.machine, (): tooltip.Props => ({
+    id,
     positioning: { placement: "right" },
     openDelay: 100,
     closeDelay: 100,
-    get closeOnPointerDown() {
-      return props.closeOnPointerDown
-    },
-  })
+    closeOnPointerDown: props.closeOnPointerDown,
+  }))
 
   const api = createMemo(() => tooltip.connect(service, normalizeProps))
 

@@ -19,12 +19,12 @@ export default function Page() {
     { value: "calendar", title: "Connect calendar", optional: true },
   ])
 
-  const service = useMachine(steps.machine, {
-    id: createUniqueId(),
-    get items() {
-      return items()
-    },
-  })
+  const id = createUniqueId()
+
+  const service = useMachine(steps.machine, () => ({
+    id,
+    items: items(),
+  }))
 
   const api = createMemo(() => steps.connect(service, normalizeProps))
 

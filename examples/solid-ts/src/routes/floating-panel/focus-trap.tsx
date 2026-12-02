@@ -14,11 +14,10 @@ export default function Page() {
 
   let contentRef: HTMLDivElement | undefined
 
-  useFocusTrap(() => contentRef, {
-    get enabled() {
-      return api().open
-    },
-  })
+  useFocusTrap(
+    () => contentRef,
+    () => ({ enabled: api().open }),
+  )
 
   return (
     <>

@@ -7,13 +7,13 @@ import "@styles/tooltip.css"
 export default function Page() {
   const [open, setOpen] = createSignal(false)
 
-  const service = useMachine(tooltip.machine, {
-    id: createUniqueId(),
-    get open() {
-      return open()
-    },
+  const id = createUniqueId()
+
+  const service = useMachine(tooltip.machine, () => ({
+    id,
+    open: open(),
     onOpenChange: (details) => setOpen(details.open),
-  })
+  }))
 
   const api = createMemo(() => tooltip.connect(service, normalizeProps))
 

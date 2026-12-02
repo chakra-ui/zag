@@ -35,16 +35,16 @@ export default function Page() {
     { value: "review", title: "Review" },
   ])
 
-  const service = useMachine(steps.machine, {
-    id: createUniqueId(),
-    get items() {
-      return items()
-    },
+  const id = createUniqueId()
+
+  const service = useMachine(steps.machine, () => ({
+    id,
+    items: items(),
     linear: true,
     onNavigationBlocked({ reason, blockedBy }) {
       if (reason === "invalid" && blockedBy) setTouched((prev) => [...prev, blockedBy])
     },
-  })
+  }))
 
   const api = createMemo(() => steps.connect(service, normalizeProps))
 

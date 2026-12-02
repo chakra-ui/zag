@@ -11,9 +11,7 @@
   let { id }: Props = $props()
 
   const service = useMachine(drawer.machine, () => ({
-    get id() {
-      return id
-    },
+    id,
     open: true,
   }))
 

@@ -10,18 +10,16 @@
   let undone = $state<string[]>([])
 
   const id = $props.id()
-  const service = useMachine(signaturePad.machine, {
+  const service = useMachine(signaturePad.machine, () => ({
     id,
-    get paths() {
-      return paths
-    },
+    paths,
     onDraw(details) {
       paths = details.paths
     },
     onDrawEnd() {
       undone = []
     },
-  })
+  }))
   const api = $derived(signaturePad.connect(service, normalizeProps))
 
   function undo() {

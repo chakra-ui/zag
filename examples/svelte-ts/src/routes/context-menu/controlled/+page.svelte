@@ -9,14 +9,12 @@
   let open = $state(false)
 
   const id = $props.id()
-  const service = useMachine(menu.machine, {
+  const service = useMachine(menu.machine, () => ({
     id,
-    get open() {
-      return open
-    },
+    open,
     onOpenChange: (details) => (open = details.open),
     onSelect: console.log,
-  })
+  }))
 
   const api = $derived(menu.connect(service, normalizeProps))
 </script>

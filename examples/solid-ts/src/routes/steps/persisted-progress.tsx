@@ -44,20 +44,18 @@ export default function Page() {
     })
   }
 
-  const service = useMachine(steps.machine, {
-    id: createUniqueId(),
+  const id = createUniqueId()
+
+  const service = useMachine(steps.machine, (): steps.Props => ({
+    id,
     items,
     linear: true,
     orientation: "vertical",
-    get value() {
-      return progress().value ?? undefined
-    },
-    get completedValues() {
-      return progress().completedValues
-    },
+    value: progress().value ?? undefined,
+    completedValues: progress().completedValues,
     onValueChange: ({ value }) => save({ value }),
     onCompletedChange: ({ completedValues }) => save({ completedValues }),
-  })
+  }))
 
   const api = createMemo(() => steps.connect(service, normalizeProps))
 

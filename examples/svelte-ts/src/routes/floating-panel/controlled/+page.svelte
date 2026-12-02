@@ -27,18 +27,12 @@
     observer = null
   })
 
-  const service = useMachine(floatingPanel.machine, {
+  const service = useMachine(floatingPanel.machine, () => ({
     id,
     defaultOpen: true,
-    get open() {
-      return open
-    },
-    get size() {
-      return size
-    },
-    get position() {
-      return position
-    },
+    open,
+    size,
+    position,
     onOpenChange(details) {
       open = details.open
     },
@@ -48,7 +42,7 @@
     onPositionChange(details) {
       position = details.position
     },
-  })
+  }))
 
   const api = $derived(floatingPanel.connect(service, normalizeProps))
 </script>

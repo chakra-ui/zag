@@ -27,17 +27,17 @@ export default function Page() {
     { value: "review", title: "Review" },
   ])
 
-  const service = useMachine(steps.machine, {
-    id: createUniqueId(),
-    get items() {
-      return items()
-    },
+  const id = createUniqueId()
+
+  const service = useMachine(steps.machine, () => ({
+    id,
+    items: items(),
     linear: true,
     onValueChange() {
       checkId++
       setChecking(false)
     },
-  })
+  }))
 
   const api = createMemo(() => steps.connect(service, normalizeProps))
 

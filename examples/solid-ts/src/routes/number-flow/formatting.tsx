@@ -57,20 +57,16 @@ export default function Page() {
 
   const current = () => PRESETS[preset()]
 
+  const id = createUniqueId()
+
   const service = useMachine(
     numberFlow.machine,
-    controls.mergeProps<numberFlow.Props>({
-      id: createUniqueId(),
-      get value() {
-        return value()
-      },
-      get locale() {
-        return current().locale
-      },
-      get formatOptions() {
-        return current().formatOptions
-      },
-    }),
+    controls.mergeProps<numberFlow.Props>(() => ({
+      id,
+      value: value(),
+      locale: current().locale,
+      formatOptions: current().formatOptions,
+    })),
   )
 
   const api = createMemo(() => numberFlow.connect(service, normalizeProps))

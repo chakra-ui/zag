@@ -15,19 +15,19 @@ export default function Page() {
   const [value, setValue] = createSignal<string>(items[0].value)
   const [finished, setFinished] = createSignal<string[] | null>(null)
 
-  const service = useMachine(steps.machine, {
-    id: createUniqueId(),
+  const id = createUniqueId()
+
+  const service = useMachine(steps.machine, () => ({
+    id,
     items,
-    get value() {
-      return value()
-    },
+    value: value(),
     onValueChange(details) {
       if (details.value) setValue(details.value)
     },
     onComplete(details) {
       setFinished(details.completedValues)
     },
-  })
+  }))
 
   const api = createMemo(() => steps.connect(service, normalizeProps))
 

@@ -1,6 +1,6 @@
 import * as presence from "@zag-js/presence"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createSignal, Show } from "solid-js"
+import { type Accessor, createMemo, createSignal, Show } from "solid-js"
 import type { JSX } from "@solidjs/web"
 import "@styles/presence.css"
 
@@ -13,7 +13,7 @@ interface PresenceChildProps {
 interface AnimatePresenceProps {
   present: boolean
   onExitComplete?: () => void
-  children: (props: PresenceChildProps) => JSX.Element
+  children: (props: Accessor<PresenceChildProps>) => JSX.Element
 }
 
 function AnimatePresence(props: AnimatePresenceProps) {
@@ -23,20 +23,14 @@ function AnimatePresence(props: AnimatePresenceProps) {
   }))
   const api = createMemo(() => presence.connect(service, normalizeProps))
 
+  const childProps = createMemo<PresenceChildProps>(() => ({
+    ref: (node) => api().setNode(node),
+    hidden: !api().present,
+    "data-state": api().skip ? undefined : props.present ? "open" : "closed",
+  }))
+
   // Keep rendering the child while the exit animation runs
-  return (
-    <Show when={api().present}>
-      {props.children({
-        ref: (node) => api().setNode(node),
-        get hidden() {
-          return !api().present
-        },
-        get "data-state"() {
-          return api().skip ? undefined : props.present ? "open" : "closed"
-        },
-      })}
-    </Show>
-  )
+  return <Show when={api().present}>{props.children(childProps)}</Show>
 }
 
 export default function Page() {
@@ -58,7 +52,7 @@ export default function Page() {
       </button>
       <AnimatePresence present={open()} onExitComplete={() => setUnmounted(true)}>
         {(childProps) => (
-          <div data-presence-root {...childProps}>
+          <div data-presence-root {...childProps()}>
             <div>Content</div>
           </div>
         )}

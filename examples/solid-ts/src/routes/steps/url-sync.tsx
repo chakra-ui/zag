@@ -24,20 +24,18 @@ export default function Page() {
     { value: "payment", title: "Payment" },
   ])
 
-  const service = useMachine(steps.machine, {
-    id: createUniqueId(),
-    get items() {
-      return items()
-    },
+  const id = createUniqueId()
+
+  const service = useMachine(steps.machine, () => ({
+    id,
+    items: items(),
     linear: true,
     // The URL is the source of truth, so browser Back/Forward moves between steps
-    get value() {
-      return fromSlug(searchParams.step ?? null)
-    },
+    value: fromSlug(searchParams.step ?? null),
     onValueChange({ value }) {
       setSearchParams({ step: toSlug(value) })
     },
-  })
+  }))
 
   const api = createMemo(() => steps.connect(service, normalizeProps))
 

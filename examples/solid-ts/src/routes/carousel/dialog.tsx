@@ -11,14 +11,13 @@ import "@styles/dialog.css"
 const images = Array.from({ length: 12 }, (_, index) => `https://picsum.photos/seed/zag-product-${index}/800/500`)
 
 function Lightbox(props: { page: number; onPageChange: (page: number) => void }) {
-  const service = useMachine(carousel.machine, {
-    id: createUniqueId(),
+  const id = createUniqueId()
+  const service = useMachine(carousel.machine, () => ({
+    id,
     count: images.length,
-    get page() {
-      return props.page
-    },
+    page: props.page,
     onPageChange: (details) => props.onPageChange(details.page),
-  })
+  }))
   const api = createMemo(() => carousel.connect(service, normalizeProps))
 
   return (

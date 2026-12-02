@@ -20,13 +20,13 @@ export default function Page() {
     { value: "verify", title: "Enter code", invalid: !/^\d{6}$/.test(code()), editable: !verified() },
   ])
 
-  const service = useMachine(steps.machine, {
-    id: createUniqueId(),
-    get items() {
-      return items()
-    },
+  const id = createUniqueId()
+
+  const service = useMachine(steps.machine, () => ({
+    id,
+    items: items(),
     linear: true,
-  })
+  }))
 
   const api = createMemo(() => steps.connect(service, normalizeProps))
 

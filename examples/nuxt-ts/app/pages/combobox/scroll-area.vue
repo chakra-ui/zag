@@ -21,21 +21,24 @@ const collectionRef = computed(() =>
 // The content doubles as the scroll area viewport, so both machines share one id
 const contentId = useId()
 
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  ids: { content: contentId },
-  get collection() {
-    return collectionRef.value
-  },
-  defaultValue: ["TG"],
-  onOpenChange() {
-    options.value = comboboxData
-  },
-  onInputValueChange({ inputValue }) {
-    const filtered = comboboxData.filter((item) => contains(item.label, inputValue))
-    options.value = filtered.length > 0 ? filtered : comboboxData
-  },
-})
+const id = useId()
+
+const service = useMachine(
+  combobox.machine,
+  computed(() => ({
+    id,
+    ids: { content: contentId },
+    collection: collectionRef.value,
+    defaultValue: ["TG"],
+    onOpenChange() {
+      options.value = comboboxData
+    },
+    onInputValueChange({ inputValue }) {
+      const filtered = comboboxData.filter((item) => contains(item.label, inputValue))
+      options.value = filtered.length > 0 ? filtered : comboboxData
+    },
+  })),
+)
 
 const api = computed(() => combobox.connect(service, normalizeProps))
 

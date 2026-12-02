@@ -7,14 +7,14 @@ import "@styles/tooltip.css"
 function TooltipDemo() {
   const [open, setOpen] = createSignal(false)
 
-  const service = useMachine(tooltip.machine, {
-    id: createUniqueId(),
-    get open() {
-      return open()
-    },
+  const id = createUniqueId()
+
+  const service = useMachine(tooltip.machine, (): tooltip.Props => ({
+    id,
+    open: open(),
     onOpenChange: (details) => setOpen(details.open),
     positioning: { placement: "right" },
-  })
+  }))
 
   const api = createMemo(() => tooltip.connect(service, normalizeProps))
 

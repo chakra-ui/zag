@@ -11,15 +11,15 @@ export default function Page() {
 
   const showDialog = () => searchParams["show-dialog"] === "true"
 
-  const service = useMachine(dialog.machine, {
-    id: createUniqueId(),
-    get open() {
-      return showDialog()
-    },
+  const id = createUniqueId()
+
+  const service = useMachine(dialog.machine, () => ({
+    id,
+    open: showDialog(),
     onOpenChange(details) {
       setSearchParams({ "show-dialog": String(details.open) })
     },
-  })
+  }))
 
   const api = createMemo(() => dialog.connect(service, normalizeProps))
 

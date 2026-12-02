@@ -14,12 +14,8 @@
   let open = $state(false)
 
   const service = useMachine(drawer.machine, () => ({
-    get id() {
-      return id
-    },
-    get open() {
-      return open
-    },
+    id,
+    open,
     onOpenChange({ open: next }) {
       open = next
     },

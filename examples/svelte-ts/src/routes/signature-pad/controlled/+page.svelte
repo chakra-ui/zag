@@ -11,11 +11,9 @@
   const setUrl = (value: string) => (url = value)
 
   const id = $props.id()
-  const service = useMachine(signaturePad.machine, {
+  const service = useMachine(signaturePad.machine, () => ({
     id,
-    get paths() {
-      return paths
-    },
+    paths,
     onDraw(details) {
       paths = details.paths
     },
@@ -27,7 +25,7 @@
       size: 4,
       simulatePressure: true,
     },
-  })
+  }))
 
   const api = $derived(signaturePad.connect(service, normalizeProps))
 </script>

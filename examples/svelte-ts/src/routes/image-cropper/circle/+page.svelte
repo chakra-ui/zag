@@ -16,22 +16,18 @@
   const id = $props.id()
   const service = useMachine(
     imageCropper.machine,
-    controls.mergeProps<imageCropper.Props>({
+    controls.mergeProps<imageCropper.Props>(() => ({
       id,
       cropShape: "circle",
-      get zoom() {
-        return zoom
-      },
+      zoom,
       onZoomChange(details) {
         zoom = details.zoom
       },
-      get rotation() {
-        return rotation
-      },
+      rotation,
       onRotationChange(details) {
         rotation = details.rotation
       },
-    }),
+    })),
   )
 
   const api = $derived(imageCropper.connect(service, normalizeProps))

@@ -25,12 +25,10 @@
   // The content doubles as the scroll area viewport, so both machines share one id
   const contentId = `${id}:content`
 
-  const service = useMachine(combobox.machine, {
+  const service = useMachine(combobox.machine, () => ({
     id,
     ids: { content: contentId },
-    get collection() {
-      return collection
-    },
+    collection,
     defaultValue: ["TG"],
     onOpenChange() {
       options = comboboxData
@@ -39,7 +37,7 @@
       const filtered = comboboxData.filter((item) => contains(item.label, inputValue))
       options = filtered.length > 0 ? filtered : comboboxData
     },
-  })
+  }))
 
   const api = $derived(combobox.connect(service, normalizeProps))
 

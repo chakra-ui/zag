@@ -12,11 +12,9 @@
   let secondOpen = $state(false)
   let thirdOpen = $state(false)
 
-  const firstService = useMachine(drawer.machine, {
+  const firstService = useMachine(drawer.machine, () => ({
     id: `${baseId}-root`,
-    get open() {
-      return firstOpen
-    },
+    open: firstOpen,
     onOpenChange({ open }) {
       firstOpen = open
       if (!open) {
@@ -24,28 +22,24 @@
         thirdOpen = false
       }
     },
-  })
+  }))
 
-  const secondService = useMachine(drawer.machine, {
+  const secondService = useMachine(drawer.machine, () => ({
     id: `${baseId}-second`,
-    get open() {
-      return secondOpen
-    },
+    open: secondOpen,
     onOpenChange({ open }) {
       secondOpen = open
       if (!open) thirdOpen = false
     },
-  })
+  }))
 
-  const thirdService = useMachine(drawer.machine, {
+  const thirdService = useMachine(drawer.machine, () => ({
     id: `${baseId}-third`,
-    get open() {
-      return thirdOpen
-    },
+    open: thirdOpen,
     onOpenChange({ open }) {
       thirdOpen = open
     },
-  })
+  }))
 
   const firstApi = $derived(drawer.connect(firstService, normalizeProps))
   const secondApi = $derived(drawer.connect(secondService, normalizeProps))

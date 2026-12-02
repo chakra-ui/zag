@@ -16,16 +16,14 @@ export default function Page() {
     return () => clearInterval(id)
   })
 
-  const service = useMachine(numberFlow.machine, {
-    id: createUniqueId(),
-    get value() {
-      return value()
-    },
-    get continuous() {
-      return continuous()
-    },
+  const id = createUniqueId()
+
+  const service = useMachine(numberFlow.machine, () => ({
+    id,
+    value: value(),
+    continuous: continuous(),
     spinTiming: { duration: "800ms", easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
-  })
+  }))
 
   const api = createMemo(() => numberFlow.connect(service, normalizeProps))
 
