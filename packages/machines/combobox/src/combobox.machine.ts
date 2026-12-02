@@ -73,13 +73,14 @@ export const machine = createMachine({
     return {
       liveRegion: null,
       resultsRegion: null,
+      initialFocusFrame: AnimationFrame.create(),
       finalFocusFrame: AnimationFrame.create(),
       highlightFrame: AnimationFrame.create(),
     }
   },
 
   effects: ["trackRenderedElements"],
-  exit: ["cancelFinalFocus", "cancelHighlightFrame"],
+  exit: ["cancelInitialFocus", "cancelFinalFocus", "cancelHighlightFrame"],
 
   context({ prop, bindable, getContext, getEvent }) {
     const initialValue = prop("value") ?? prop("defaultValue") ?? []
@@ -417,8 +418,8 @@ export const machine = createMachine({
 
     open: {
       tags: ["open", "focused"],
-      entry: ["setInitialFocus"],
-      exit: ["cancelHighlightFrame"],
+      entry: choose([{ guard: "hasOpeningEvent", actions: ["setInitialFocus"] }]),
+      exit: ["cancelInitialFocus", "cancelHighlightFrame"],
       effects: [
         "trackFocusVisible",
         "scrollToHighlightedItem",
@@ -690,6 +691,7 @@ export const machine = createMachine({
       },
       isChangeEvent: ({ event }) => event.previousEvent?.type === "INPUT.CHANGE",
       autoFocus: ({ prop }) => !!prop("autoFocus"),
+      hasOpeningEvent: ({ event }) => !!event.type,
       isHighlightedItemRemoved: ({ prop, context }) => !prop("collection").has(context.get("highlightedValue")),
       hasCollectionItems: ({ prop }) => prop("collection").size > 0,
     },
@@ -915,10 +917,13 @@ export const machine = createMachine({
           context.set("inputValue", inputValue)
         })
       },
-      setInitialFocus({ scope }) {
-        raf(() => {
+      setInitialFocus({ scope, refs }) {
+        refs.get("initialFocusFrame").request(() => {
           dom.focusInputEl(scope)
         })
+      },
+      cancelInitialFocus({ refs }) {
+        refs.get("initialFocusFrame").cancel()
       },
       setFinalFocus({ scope, refs }) {
         refs.get("finalFocusFrame").request(() => {
