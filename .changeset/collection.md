@@ -27,6 +27,26 @@
 
 - Fix `Selection.canSelect` allowing disabled items.
 
-- Fix `GridCollection.getRows()` keeping the old layout after `columnCount` changes.
-
 - Fix typeahead ignoring accents and jumping past the active item while typing more of its text.
+
+- **Breaking:** Replace `search(key, { state, currentValue, timeout })` with `findByText(query, { activeValue })`. It's
+  a plain lookup with no timer; keep the typed keys with `createTypeahead` from `@zag-js/utils/search`.
+
+  ```diff
+  - collection.search(event.key, { state, currentValue: highlightedValue })
+  + collection.findByText(typeahead.type(event.key), { activeValue: highlightedValue })
+  ```
+
+- **Breaking:** Replace `ListCollection.navigate({ before, after })` with
+  `createListNavigation(collection, { before, after })`.
+
+- Fix `getEnabledValues` returning grouped items out of display order.
+
+- Fix grouped `GridCollection` rows: each group now starts a new row, as it renders, so moving up and down no longer
+  lands in the wrong column across groups.
+
+- **Breaking:** `GridCollection.getNextRowValue` and `getPreviousRowValue` return `null` at the edge instead of the same
+  value, like `getNextValue`. With `loop`, they wrap to the other end in the same column.
+
+- **Breaking:** `GridCollection.columnCount` is read-only; create a new collection to change it. A count below one lays
+  out one column.

@@ -1,11 +1,11 @@
-export { createGridCollection, isGridCollection, type GridCollection, type GridCollectionOptions } from "./list/grid"
 export {
-  createListCollection,
-  isListCollection,
-  type ListCollection,
-  type ListNavigateOptions,
-  type ListNavigation,
-} from "./list/collection"
+  createGridCollection,
+  isGridCollection,
+  type GridCell,
+  type GridCollection,
+  type GridCollectionOptions,
+} from "./list/grid"
+export { createListCollection, isListCollection, type ListCollection } from "./list/collection"
 export {
   createPageListCollection,
   isPageListCollection,
@@ -13,7 +13,15 @@ export {
   type PageListCollectionOptions,
   type PageRestore,
 } from "./list/page"
-export { getSelectAllCoverage, selectAllValues, toggleSelectAll, type SelectAllCoverage } from "./list/select-all"
+export {
+  createListNavigation,
+  getSelectAllCoverage,
+  selectAllValues,
+  toggleSelectAll,
+  type ListNavigation,
+  type ListNavigationOptions,
+  type SelectAllCoverage,
+} from "./list/select-all"
 export {
   createSelectedItemMap,
   deriveSelectionState,
@@ -27,8 +35,6 @@ export type {
   CollectionItem,
   CollectionMethods,
   CollectionOptions,
-  CollectionSearchOptions,
-  CollectionSearchState,
   FilePathTreeNode,
   FlatTreeNode,
   FlatTreeNodeMeta,

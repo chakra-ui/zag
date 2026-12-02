@@ -1,8 +1,9 @@
 import {
-  isGridCollection,
   type CollectionItem,
-  type ListCollection,
+  createListNavigation,
   getSelectAllCoverage,
+  isGridCollection,
+  type ListCollection,
   selectAllValues,
 } from "@zag-js/collection"
 import type { Service } from "@zag-js/core"
@@ -71,7 +72,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
   // Keyboard order: select-all (when rendered), then the items. Grids move by rows, so they skip it.
   function navigate() {
     const hasSelectAll = computed("multiple") && !isGridCollection(collection) && dom.isShown(dom.getSelectAllEl(scope))
-    return listCollection().navigate({ before: hasSelectAll ? [SELECT_ALL_VALUE] : [] })
+    return createListNavigation(listCollection(), { before: hasSelectAll ? [SELECT_ALL_VALUE] : [] })
   }
 
   let selectAllState: SelectAllState | undefined
@@ -439,7 +440,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               if (!isGridCollection(collection) && prop("orientation") === "horizontal") return
               let nextValue: string | null = null
               if (isGridCollection(collection)) {
-                if (highlightedValue) nextValue = collection.getPreviousRowValue(highlightedValue)
+                if (highlightedValue) nextValue = collection.getPreviousRowValue(highlightedValue, loop)
                 if (!nextValue && (loop || !highlightedValue)) nextValue = collection.lastValue
               } else {
                 nextValue = navigate().prev(highlightedValue, loop)
@@ -455,7 +456,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               if (!isGridCollection(collection) && prop("orientation") === "horizontal") return
               let nextValue: string | null = null
               if (isGridCollection(collection)) {
-                if (highlightedValue) nextValue = collection.getNextRowValue(highlightedValue)
+                if (highlightedValue) nextValue = collection.getNextRowValue(highlightedValue, loop)
                 if (!nextValue && (loop || !highlightedValue)) nextValue = collection.firstValue
               } else {
                 nextValue = navigate().next(highlightedValue, loop)

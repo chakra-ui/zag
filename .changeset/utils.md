@@ -96,7 +96,10 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 
 - **Breaking:** Remove `createFuzzyMatcher` and `prepareFuzzyTarget`; use `createFuzzySearch` or `fuzzyScore`.
 
-- Add `typeahead`, `createTypeaheadState` and `isTypeaheadKey`.
+- Add `createTypeahead`, which collects typed keys and forgets them after a pause, and `findByText`, which finds the
+  next item whose text starts with them. Repeating one key cycles through the matches.
+
+- Add `isTypeaheadKey`. It ignores keys pressed with Ctrl, Meta or Alt.
 
 - Fix `highlightWord` highlighting the wrong characters after text that changes length when lowercased, like "İ".
 

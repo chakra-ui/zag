@@ -6,7 +6,7 @@ import { getInteractionModality, trackFocusVisible as trackFocusVisibleFn } from
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollIntoView } from "@zag-js/dom-query/scroll"
 import { isEqual } from "@zag-js/utils/object"
-import { createTypeaheadState } from "@zag-js/utils/search"
+import { createTypeahead } from "@zag-js/utils/search"
 import { collection } from "./gridlist.collection"
 import * as dom from "./gridlist.dom"
 import type { GridListSchema } from "./gridlist.types"
@@ -89,7 +89,7 @@ export const machine = createMachine({
 
   refs() {
     return {
-      typeahead: createTypeaheadState(),
+      typeahead: createTypeahead(),
       focusVisible: false,
       focusFrame: AnimationFrame.create(),
     }
@@ -97,7 +97,7 @@ export const machine = createMachine({
 
   computed: {
     hasSelectedItems: ({ context }) => context.get("value").length > 0,
-    isTypingAhead: ({ refs }) => refs.get("typeahead").keysSoFar !== "",
+    isTypingAhead: ({ refs }) => refs.get("typeahead").typing(),
     isInteractive: ({ prop }) => !prop("disabled"),
     selection: ({ context, prop }) => {
       const selection = new Selection(context.get("value"))
@@ -124,7 +124,7 @@ export const machine = createMachine({
 
   entry: ["applyAutoFocus"],
 
-  exit: ["cancelFocusFrame"],
+  exit: ["cancelFocusFrame", "resetTypeahead"],
 
   watch({ context, prop, track, action }) {
     track([() => context.get("focusedValue")], () => {
@@ -273,6 +273,9 @@ export const machine = createMachine({
     },
 
     actions: {
+      resetTypeahead({ refs }) {
+        refs.get("typeahead").reset()
+      },
       applyAutoFocus({ context, prop, scope, refs }) {
         const autoFocus = prop("autoFocus")
         if (!autoFocus) return
@@ -344,9 +347,8 @@ export const machine = createMachine({
       },
 
       focusMatchingItem({ context, prop, event, refs }) {
-        const value = prop("collection").search(event.key, {
-          state: refs.get("typeahead"),
-          currentValue: context.get("focusedValue"),
+        const value = prop("collection").findByText(refs.get("typeahead").type(event.key), {
+          activeValue: context.get("focusedValue"),
         })
 
         if (value == null) return

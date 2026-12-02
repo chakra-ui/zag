@@ -29,3 +29,49 @@ export function toggleSelectAll(collection: ListCollection<any>, value: string[]
   const enabledSet = new Set(enabled)
   return value.filter((v) => !enabledSet.has(v))
 }
+
+export interface ListNavigationOptions {
+  /** Values reached before the items, like a select-all option */
+  before?: string[] | undefined
+  /** Values reached after the items, like a create option */
+  after?: string[] | undefined
+}
+
+export interface ListNavigation {
+  first: string | null
+  last: string | null
+  has: (value: string | null) => boolean
+  next: (value: string | null, loop?: boolean) => string | null
+  prev: (value: string | null, loop?: boolean) => string | null
+}
+
+/** Moves through the enabled items in display order, with extra values like select-all before and create after */
+export function createListNavigation(
+  collection: ListCollection<any>,
+  options: ListNavigationOptions = {},
+): ListNavigation {
+  const { before = [], after = [] } = options
+  const values = [...before, ...collection.getEnabledValues(), ...after]
+  const first = values[0] ?? null
+  const last = values[values.length - 1] ?? null
+
+  function next(value: string | null, loop = false) {
+    const index = value == null ? -1 : values.indexOf(value)
+    if (index === -1) return first
+    if (index === values.length - 1) return loop ? first : null
+    return values[index + 1]
+  }
+
+  function prev(value: string | null, loop = false) {
+    const index = value == null ? -1 : values.indexOf(value)
+    if (index === -1) return last
+    if (index === 0) return loop ? last : null
+    return values[index - 1]
+  }
+
+  function has(value: string | null) {
+    return value != null && (values.includes(value) || collection.has(value))
+  }
+
+  return { first, last, has, next, prev }
+}

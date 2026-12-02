@@ -1,7 +1,7 @@
 import { toggleTreeChecked } from "@zag-js/collection"
 import type { Params } from "@zag-js/core"
 import { createGuards, createMachine } from "@zag-js/core"
-import { AnimationFrame, getByTypeahead } from "@zag-js/dom-query"
+import { AnimationFrame } from "@zag-js/dom-query"
 import { setElementValue } from "@zag-js/dom-query/form"
 import { addOrRemove, diff, toArray } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
@@ -11,7 +11,7 @@ import * as dom from "./tree-view.dom"
 import type { TreeLoadingStatusMap, TreeViewSchema } from "./tree-view.types"
 import { expandBranches } from "./utils/expand-branch"
 import { createTreeState } from "./utils/tree-state"
-import { createTypeaheadState } from "@zag-js/utils/search"
+import { createTypeahead, findByText } from "@zag-js/utils/search"
 
 const { and } = createGuards<TreeViewSchema>()
 
@@ -99,7 +99,7 @@ export const machine = createMachine<TreeViewSchema>({
   refs() {
     return {
       treeState: createTreeState(),
-      typeaheadState: createTypeaheadState(),
+      typeaheadState: createTypeahead(),
       pendingAborts: new Map(),
       focusNodeFrame: AnimationFrame.create(),
       renameSyncFrame: AnimationFrame.create(),
@@ -110,7 +110,7 @@ export const machine = createMachine<TreeViewSchema>({
   computed: {
     isMultipleSelection: ({ prop }) => prop("selectionMode") === "multiple",
     isCheckboxMode: ({ prop }) => prop("checkedValue") !== undefined || prop("defaultCheckedValue") !== undefined,
-    isTypingAhead: ({ refs }) => refs.get("typeaheadState").keysSoFar.length > 0,
+    isTypingAhead: ({ refs }) => refs.get("typeaheadState").typing(),
     visibleTree: ({ prop, context, refs }) =>
       refs.get("treeState").visible(prop("collection"), context.get("expandedValue")),
     visibleNodes: ({ computed }) => computed("visibleTree").nodes,
@@ -245,7 +245,7 @@ export const machine = createMachine<TreeViewSchema>({
     },
   },
 
-  exit: ["clearPendingAborts", "cancelFrames"],
+  exit: ["clearPendingAborts", "cancelFrames", "resetTypeahead"],
 
   states: {
     idle: {
@@ -285,6 +285,9 @@ export const machine = createMachine<TreeViewSchema>({
       isRenameLabelValid: ({ event }) => event.label.trim() !== "",
     },
     actions: {
+      resetTypeahead({ refs }) {
+        refs.get("typeaheadState").reset()
+      },
       selectNode({ context, event }) {
         const value = (event.id || event.value) as string | string[] | undefined
         context.set("selectedValue", (prev) => {
@@ -390,21 +393,17 @@ export const machine = createMachine<TreeViewSchema>({
       },
       focusMatchedNode(params) {
         const { context, prop, refs, event, scope, computed } = params
-        const nodes = computed("visibleNodes")
-        const elements = nodes.map(({ node }) => ({
-          textContent: prop("collection").stringifyNode(node),
-          id: prop("collection").getNodeValue(node),
-        }))
-        const node = getByTypeahead(elements, {
-          state: refs.get("typeaheadState"),
-          activeId: context.get("focusedValue"),
-          key: event.key,
+        const collection = prop("collection")
+        const values = computed("visibleNodes").map(({ node }) => collection.getNodeValue(node))
+        const value = findByText(values, refs.get("typeaheadState").type(event.key), {
+          activeIndex: values.indexOf(context.get("focusedValue")!),
+          itemToString: (value) => collection.stringifyNode(collection.findNode(value)!) ?? "",
         })
 
-        if (!node?.id) return
-        const scrolled = scrollToNode(params, node.id)
-        if (scrolled) refs.get("focusNodeFrame").request(() => dom.focusNode(scope, node.id))
-        else dom.focusNode(scope, node.id)
+        if (!value) return
+        const scrolled = scrollToNode(params, value)
+        if (scrolled) refs.get("focusNodeFrame").request(() => dom.focusNode(scope, value))
+        else dom.focusNode(scope, value)
       },
       toggleNodeSelection({ context, event }) {
         const selectedValue = addOrRemove(context.get("selectedValue"), event.id)

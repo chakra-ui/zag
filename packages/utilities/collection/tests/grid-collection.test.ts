@@ -52,7 +52,7 @@ describe("grid collection", () => {
     expect(grid.getPreviousRowValue("ts")).toMatchInlineSnapshot(`"vue"`)
     expect(grid.getPreviousRowValue("js")).toMatchInlineSnapshot(`"node"`)
     expect(grid.getPreviousRowValue("deno")).toMatchInlineSnapshot(`"angular"`)
-    expect(grid.getPreviousRowValue("vue")).toMatchInlineSnapshot(`"vue"`)
+    expect(grid.getPreviousRowValue("vue")).toBeNull()
   })
 
   test("get rows", () => {
@@ -109,9 +109,8 @@ describe("grid collection", () => {
     ).toEqual(["solid", "vue", "angular"])
   })
 
-  test("copy keeps the current column count", () => {
-    const grid = createGridCollection({ items, columnCount: 2 })
-    grid.columnCount = 4
+  test("copy keeps the column count", () => {
+    const grid = createGridCollection({ items, columnCount: 4 })
     expect(grid.copy().columnCount).toBe(4)
     expect(grid.append({ label: "Zig", value: "zig" }).columnCount).toBe(4)
   })
@@ -135,11 +134,36 @@ describe("grid collection", () => {
     expect(grouped.getNextRowValue("a1")).toBe("b1")
   })
 
-  test("rows follow a changed column count", () => {
-    const grid = createGridCollection({ items, columnCount: 2 })
-    grid.getRows()
-    grid.columnCount = 3
-    expect(grid.getRows()[0]).toHaveLength(3)
-    expect(grid.getRows()[1][0]).toBe(grid.getCell(1, 0))
+  test("each group starts a new row", () => {
+    const grouped = createGridCollection({
+      items: ["a1", "a2", "a3", "b1", "b2", "b3"].map((value) => ({ label: value, value, group: value[0] })),
+      columnCount: 2,
+      groupBy: (item) => item.group,
+    })
+    expect(grouped.getRows().map((row) => row.map((item) => item.value))).toEqual([
+      ["a1", "a2"],
+      ["a3"],
+      ["b1", "b2"],
+      ["b3"],
+    ])
+    expect(grouped.getRowCount()).toBe(4)
+    expect(grouped.getValueCell("b1")).toEqual({ row: 2, column: 0 })
+    expect(grouped.getCell(1, 1)).toBeNull()
+    expect(grouped.getCellIndex(2, 1)).toBe(4)
+    expect(grouped.getNextRowValue("a2")).toBe("a3")
+    expect(grouped.getNextRowValue("a3")).toBe("b1")
+    expect(grouped.getPreviousRowValue("b2")).toBe("a3")
+  })
+
+  test("stops at the edges unless looping, keeping the column", () => {
+    expect(grid.getNextRowValue("go")).toBeNull()
+    expect(grid.getNextRowValue("go", true)).toBe("vue")
+    expect(grid.getPreviousRowValue("react", true)).toBe("rust")
+  })
+
+  test("a column count below one still lays out one column", () => {
+    const grid = createGridCollection({ items: items.slice(0, 2), columnCount: 0 })
+    expect(grid.columnCount).toBe(1)
+    expect(grid.getRowCount()).toBe(2)
   })
 })

@@ -1,4 +1,10 @@
-import { createSelectedItemMap, deriveSelectionState, resolveSelectedItems, toggleSelectAll } from "@zag-js/collection"
+import {
+  createListNavigation,
+  createSelectedItemMap,
+  deriveSelectionState,
+  resolveSelectedItems,
+  toggleSelectAll,
+} from "@zag-js/collection"
 import { createGuards, createMachine, type Params } from "@zag-js/core"
 import {
   isDismissable,
@@ -21,7 +27,7 @@ import { collection } from "./select.collection"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
 import * as dom from "./select.dom"
 import type { CollectionItem, OpenChangeReason, SelectSchema, ValueChangeReason } from "./select.types"
-import { createTypeaheadState } from "@zag-js/utils/search"
+import { createTypeahead } from "@zag-js/utils/search"
 
 const { and, not, or } = createGuards<SelectSchema>()
 
@@ -143,7 +149,7 @@ export const machine = createMachine<SelectSchema>({
 
   refs() {
     return {
-      typeahead: createTypeaheadState(),
+      typeahead: createTypeahead(),
       openMethod: null,
       autoScrollTop: null,
       autoScrollBottom: null,
@@ -160,7 +166,7 @@ export const machine = createMachine<SelectSchema>({
 
   computed: {
     hasSelectedItems: ({ context }) => context.get("value").length > 0,
-    isTypingAhead: ({ refs }) => refs.get("typeahead").keysSoFar !== "",
+    isTypingAhead: ({ refs }) => refs.get("typeahead").typing(),
     isDisabled: ({ prop, context }) => !!prop("disabled") || !!context.get("fieldsetDisabled"),
     isInteractive: ({ prop }) => !(prop("disabled") || prop("readOnly")),
     selectedItems: ({ context, prop }) =>
@@ -179,7 +185,7 @@ export const machine = createMachine<SelectSchema>({
 
   entry: ["syncSelectElement"],
 
-  exit: ["cancelFrames"],
+  exit: ["cancelFrames", "resetTypeahead"],
 
   watch({ context, prop, track, action }) {
     track([() => context.get("value").toString()], () => {
@@ -789,6 +795,9 @@ export const machine = createMachine<SelectSchema>({
     },
 
     actions: {
+      resetTypeahead({ refs }) {
+        refs.get("typeahead").reset()
+      },
       reposition({ context, prop, scope, event }) {
         const positionerEl = () => dom.getPositionerEl(scope)
         getPlacement(dom.getTriggerEl(scope), positionerEl, {
@@ -944,9 +953,8 @@ export const machine = createMachine<SelectSchema>({
       },
 
       highlightMatchingItem({ context, prop, event, refs }) {
-        const value = prop("collection").search(event.key, {
-          state: refs.get("typeahead"),
-          currentValue: context.get("highlightedValue"),
+        const value = prop("collection").findByText(refs.get("typeahead").type(event.key), {
+          activeValue: context.get("highlightedValue"),
         })
 
         if (value == null) return
@@ -1016,9 +1024,8 @@ export const machine = createMachine<SelectSchema>({
       },
 
       selectMatchingItem({ context, prop, event, refs }) {
-        const value = prop("collection").search(event.key, {
-          state: refs.get("typeahead"),
-          currentValue: context.get("value")[0],
+        const value = prop("collection").findByText(refs.get("typeahead").type(event.key), {
+          activeValue: context.get("value")[0],
         })
         if (value == null) return
         context.set("value", [value])
@@ -1186,5 +1193,5 @@ function getReturnFocusOptions(event: Record<string, any>): FocusOptions {
 /** Keyboard order: select-all (when rendered), then the items */
 function navigate({ prop, scope }: Pick<Params<SelectSchema>, "prop" | "scope">) {
   const hasSelectAll = prop("multiple") && dom.isShown(dom.getSelectAllEl(scope))
-  return prop("collection").navigate({ before: hasSelectAll ? [SELECT_ALL_VALUE] : [] })
+  return createListNavigation(prop("collection"), { before: hasSelectAll ? [SELECT_ALL_VALUE] : [] })
 }

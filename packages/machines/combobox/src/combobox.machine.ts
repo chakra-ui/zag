@@ -1,8 +1,9 @@
 import {
+  type CollectionItem,
+  createListNavigation,
   createSelectedItemMap,
   deriveSelectionState,
   resolveSelectedItems,
-  type CollectionItem,
   toggleSelectAll,
 } from "@zag-js/collection"
 import { setup, type Params, type Transition } from "@zag-js/core"
@@ -1421,7 +1422,7 @@ type NavigateParams = Pick<Params<ComboboxSchema>, "prop" | "scope" | "computed"
 /** Keyboard order: select-all (when rendered), the items, then create (when shown) */
 function navigate({ prop, scope, computed }: NavigateParams, { selectAll = true } = {}) {
   const hasSelectAll = selectAll && prop("multiple") && dom.isShown(dom.getSelectAllEl(scope))
-  return prop("collection").navigate({
+  return createListNavigation(prop("collection"), {
     before: hasSelectAll ? [SELECT_ALL_VALUE] : [],
     after: computed("createVisible") ? [CREATE_VALUE] : [],
   })

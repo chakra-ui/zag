@@ -1,4 +1,3 @@
-import { chunk, nextIndex } from "@zag-js/utils/array"
 import { ListCollection } from "./collection"
 import type { CollectionItem, CollectionOptions } from "../types"
 
@@ -6,107 +5,149 @@ export interface GridCollectionOptions<T> extends CollectionOptions<T> {
   columnCount: number
 }
 
+export interface GridCell {
+  row: number
+  column: number
+}
+
+/** Rows for one `items` array. Each group starts a new row, matching how grouped grids render. */
+interface GridLayout<T> {
+  source: T[]
+  rows: T[][]
+  /** Row and column of each item, by its index in display order */
+  rowOf: Uint32Array
+  columnOf: Uint32Array
+}
+
 export class GridCollection<T extends CollectionItem = CollectionItem> extends ListCollection<T, GridCollection<T>> {
-  columnCount: number
-  private rows: T[][] | null = null
-  private rowsSource: T[] | null = null
-  private rowsColumnCount = 0
+  /** The number of columns. Create a new collection to change it. */
+  readonly columnCount: number
+  private layout: GridLayout<T> | null = null
 
   constructor(options: GridCollectionOptions<T>) {
-    const { columnCount } = options
     super(options)
-    this.columnCount = columnCount
+    this.columnCount = Math.max(1, Math.floor(options.columnCount) || 1)
   }
 
   protected override createCollection(items: T[]): GridCollection<T> {
     return new GridCollection({ ...this.options, items, columnCount: this.columnCount })
   }
 
-  /** Returns the row data in the grid */
-  getRows(): T[][] {
-    if (!this.rows || this.rowsSource !== this.items || this.rowsColumnCount !== this.columnCount) {
-      this.rowsSource = this.items
-      this.rowsColumnCount = this.columnCount
-      this.rows = chunk(this.getOrderedItems(), this.columnCount)
+  private getLayout(): GridLayout<T> {
+    if (this.layout?.source === this.items) return this.layout
+
+    const columnCount = this.columnCount
+    const size = this.items.length
+    const groups = this.getGroupedItems()
+
+    const rows: T[][] = []
+    const rowOf = new Uint32Array(size)
+    const columnOf = new Uint32Array(size)
+    let index = 0
+
+    for (const items of groups) {
+      for (let start = 0; start < items.length; start += columnCount) {
+        const row = items.slice(start, start + columnCount)
+        for (let column = 0; column < row.length; column++) {
+          rowOf[index] = rows.length
+          columnOf[index] = column
+          index++
+        }
+        rows.push(row)
+      }
     }
-    return this.rows
+
+    this.layout = { source: this.items, rows, rowOf, columnOf }
+    return this.layout
+  }
+
+  /** Returns the rows of the grid. Treat as immutable. */
+  getRows(): T[][] {
+    return this.getLayout().rows
   }
 
   /** Returns the number of rows in the grid */
   getRowCount(): number {
-    return Math.ceil(this.items.length / this.columnCount)
+    return this.getLayout().rows.length
   }
 
-  /** Returns the index of the specified row and column in the grid */
-  getCellIndex(row: number, column: number): number {
-    return row * this.columnCount + column
-  }
-
-  /** Returns the item at the specified row and column in the grid */
+  /** Returns the item at a row and column, or `null` when the cell is empty */
   getCell(row: number, column: number): T | null {
-    return this.at(this.getCellIndex(row, column))
+    return this.getLayout().rows[row]?.[column] ?? null
   }
 
-  /** Returns the row and column index for a given value */
-  getValueCell(value: string): { row: number; column: number } | null {
+  /** Returns the display-order index of the item at a row and column, or `-1` */
+  getCellIndex(row: number, column: number): number {
+    const item = this.getCell(row, column)
+    return item == null ? -1 : this.indexOf(this.getItemValue(item))
+  }
+
+  /** Returns the row and column of a value, or `null` when it isn't in the grid */
+  getValueCell(value: string): GridCell | null {
     const index = this.indexOf(value)
     if (index === -1) return null
-    const row = Math.floor(index / this.columnCount)
-    const column = index % this.columnCount
-    return { row, column }
+    const { rowOf, columnOf } = this.getLayout()
+    return { row: rowOf[index], column: columnOf[index] }
   }
 
-  /** Returns the value of the last enabled column in a row */
-  getLastEnabledColumnIndex(row: number): number | null {
-    for (let col = this.columnCount - 1; col >= 0; col--) {
-      const cell = this.getCell(row, col)
-      if (cell && !this.getItemDisabled(cell)) {
-        return col
-      }
-    }
-    return null
-  }
-
-  /** Returns the index of the first enabled column in a row */
+  /** Returns the index of the first enabled column in a row, or `null` */
   getFirstEnabledColumnIndex(row: number): number | null {
-    for (let col = 0; col < this.columnCount; col++) {
-      const cell = this.getCell(row, col)
-      if (cell && !this.getItemDisabled(cell)) {
-        return col
-      }
+    const cells = this.getLayout().rows[row]
+    if (!cells) return null
+    for (let column = 0; column < cells.length; column++) {
+      if (!this.getItemDisabled(cells[column])) return column
     }
     return null
   }
 
-  /** Returns the value of the previous row in the grid, based on the current value */
+  /** Returns the index of the last enabled column in a row, or `null` */
+  getLastEnabledColumnIndex(row: number): number | null {
+    const cells = this.getLayout().rows[row]
+    if (!cells) return null
+    for (let column = cells.length - 1; column >= 0; column--) {
+      if (!this.getItemDisabled(cells[column])) return column
+    }
+    return null
+  }
+
+  /** Returns the value one row up, skipping disabled cells. `null` at the top unless `loop` is set. */
   getPreviousRowValue(value: string, loop = false): string | null {
-    return this.getRowValue(value, loop, -1)
+    return this.getRowValue(value, -1, loop)
   }
 
-  /** Returns the value of the next row in the grid, based on the current value */
+  /** Returns the value one row down, skipping disabled cells. `null` at the bottom unless `loop` is set. */
   getNextRowValue(value: string, loop = false): string | null {
-    return this.getRowValue(value, loop, 1)
+    return this.getRowValue(value, 1, loop)
   }
 
-  private getRowValue(value: string, loop: boolean, step: 1 | -1): string | null {
-    const cell = this.getValueCell(value)
-    if (cell === null) return null
+  private getRowValue(value: string, step: 1 | -1, loop: boolean): string | null {
+    const index = this.indexOf(value)
+    if (index === -1) return null
 
-    const rows = this.getRows()
-    let { row, column } = cell
+    const { rows, rowOf, columnOf } = this.getLayout()
+    const count = rows.length
+    const column = columnOf[index]
+    let row = rowOf[index]
 
-    for (let i = 1; i <= rows.length; i++) {
-      row = nextIndex(rows, row, { loop, step })
-      if (!rows[row]) continue
+    for (let i = 1; i < count; i++) {
+      row += step
+      if (row < 0 || row >= count) {
+        if (!loop) return null
+        row = step === 1 ? 0 : count - 1
+      }
 
       // A shorter row has no cell in this column; use its last enabled one
-      if (!rows[row][column]) column = this.getLastEnabledColumnIndex(row) ?? column
+      const cells = rows[row]
+      let item: T | undefined = cells[column]
+      if (item === undefined) {
+        const last = this.getLastEnabledColumnIndex(row)
+        item = last == null ? undefined : cells[last]
+      }
 
-      const item = this.getCell(row, column)
-      if (!this.getItemDisabled(item)) return this.getItemValue(item)
+      if (item !== undefined && !this.getItemDisabled(item)) return this.getItemValue(item)
     }
 
-    return step === 1 ? this.lastValue : this.firstValue
+    return null
   }
 }
 

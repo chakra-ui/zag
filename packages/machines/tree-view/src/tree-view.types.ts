@@ -4,7 +4,7 @@ import type { AnimationFrame } from "@zag-js/dom-query"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { VisibleTree } from "./utils/visible-tree"
 import type { createTreeState } from "./utils/tree-state"
-import type { TypeaheadState } from "@zag-js/utils/search"
+import type { Typeahead } from "@zag-js/utils/search"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -292,7 +292,7 @@ export interface TreeViewSchema<T extends TreeNode = TreeNode> {
   }
   refs: {
     treeState: ReturnType<typeof createTreeState<T>>
-    typeaheadState: TypeaheadState
+    typeaheadState: Typeahead
     pendingAborts: Map<string, AbortController>
     focusNodeFrame: AnimationFrame
     renameSyncFrame: AnimationFrame

@@ -1,7 +1,7 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { CommonProperties, DirectionProperty, Orientation, PropTypes } from "@zag-js/types"
-import type { TypeaheadState } from "@zag-js/utils/search"
+import type { Typeahead } from "@zag-js/utils/search"
 
 /* -----------------------------------------------------------------------------
  * Coordination types
@@ -86,7 +86,7 @@ export interface MenubarSchema {
   defaultPropKey: PropsWithDefault
   context: MenubarContext
   refs: {
-    typeaheadState: TypeaheadState
+    typeaheadState: Typeahead
     focusFrame: AnimationFrame
   }
   state: "idle" | "focused" | "open"

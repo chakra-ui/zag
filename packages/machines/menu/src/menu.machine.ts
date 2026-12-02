@@ -44,7 +44,7 @@ import {
   unlockParentAfterChildClose,
   unlockParentOnSubmenuClose,
 } from "./menu.utils"
-import { createTypeaheadState } from "@zag-js/utils/search"
+import { createTypeahead } from "@zag-js/utils/search"
 
 const { not, and, or } = createGuards<MenuSchema>()
 
@@ -206,7 +206,7 @@ export const machine = createMachine<MenuSchema>({
       parent: null,
       children: {},
       pointerRoutingLocked: false,
-      typeaheadState: createTypeaheadState(),
+      typeaheadState: createTypeahead(),
       positioningOverride: {},
       menubarCloseReason: null,
       pointerType: null,
@@ -223,7 +223,7 @@ export const machine = createMachine<MenuSchema>({
 
   computed: {
     isRtl: ({ prop }) => prop("dir") === "rtl",
-    isTypingAhead: ({ refs }) => refs.get("typeaheadState").keysSoFar !== "",
+    isTypingAhead: ({ refs }) => refs.get("typeaheadState").typing(),
     highlightedId: ({ context, scope, refs }) =>
       resolveItemId(refs.get("children"), context.get("highlightedValue"), scope),
     isInMenubar: ({ prop }) => prop("menubar") != null,
@@ -231,7 +231,14 @@ export const machine = createMachine<MenuSchema>({
   },
 
   entry: ["setIsWebKit"],
-  exit: ["cancelFocusMenu", "cancelHighlightFrames", "cancelReturnFocus", "focusParentIfOrphaned", "endTriggerSwitch"],
+  exit: [
+    "cancelFocusMenu",
+    "cancelHighlightFrames",
+    "cancelReturnFocus",
+    "focusParentIfOrphaned",
+    "endTriggerSwitch",
+    "resetTypeahead",
+  ],
   effects: ["trackMenubarOpenRequest"],
 
   watch({ track, action, context, prop }) {
@@ -962,6 +969,9 @@ export const machine = createMachine<MenuSchema>({
     },
 
     actions: {
+      resetTypeahead({ refs }) {
+        refs.get("typeaheadState").reset()
+      },
       dispatchMenubarOpen({ scope, prop }) {
         const menubarEl = dom.getMenubarEl(scope, prop("menubar")?.rootId)
         if (!menubarEl) return
@@ -1107,7 +1117,7 @@ export const machine = createMachine<MenuSchema>({
       clearHighlightForNewContent({ context, scope, refs }) {
         if (!dom.getViewportEl(scope)) return
         context.set("highlightedValue", null)
-        refs.set("typeaheadState", createTypeaheadState())
+        refs.get("typeaheadState").reset()
       },
       setActivationDirection({ context, event, scope }) {
         const fromEl = dom.getActiveTriggerEl(scope, context.get("triggerValue"))
@@ -1375,9 +1385,8 @@ export const machine = createMachine<MenuSchema>({
       highlightMatchedItem({ scope, context, event, refs, prop }) {
         const collection = prop("collection")
         if (collection) {
-          const value = collection.search(event.key, {
-            state: refs.get("typeaheadState"),
-            currentValue: context.get("highlightedValue"),
+          const value = collection.findByText(refs.get("typeaheadState").type(event.key), {
+            activeValue: context.get("highlightedValue"),
           })
           if (value != null) context.set("highlightedValue", value)
           return
@@ -1385,7 +1394,7 @@ export const machine = createMachine<MenuSchema>({
         const node = dom.getElemByKey(scope, {
           key: event.key,
           value: context.get("highlightedValue"),
-          typeaheadState: refs.get("typeaheadState"),
+          typeahead: refs.get("typeaheadState"),
           triggerValue: context.get("triggerValue"),
         })
         if (!node) return

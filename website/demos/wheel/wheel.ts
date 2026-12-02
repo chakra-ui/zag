@@ -1,8 +1,8 @@
-import { getByTypeahead } from "@zag-js/dom-query"
 import {
-  createTypeaheadState,
+  createTypeahead,
+  findByText,
   isTypeaheadKey,
-  type TypeaheadState,
+  type Typeahead,
 } from "@zag-js/utils/search"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 
@@ -159,7 +159,7 @@ export function trackScrollEnd(el: HTMLElement, onEnd: () => void) {
 }
 
 // Typed characters build up across key presses, so the buffer has to outlive a render
-const typeaheads = new Map<string, TypeaheadState>()
+const typeaheads = new Map<string, Typeahead>()
 
 export function connect<T extends PropTypes>(
   props: WheelProps,
@@ -168,7 +168,7 @@ export function connect<T extends PropTypes>(
   const { id, items, value, label, name, itemHeight, visibleCount } =
     resolve(props)
   const index = items.findIndex((item) => item.value === value)
-  if (!typeaheads.has(id)) typeaheads.set(id, createTypeaheadState())
+  if (!typeaheads.has(id)) typeaheads.set(id, createTypeahead())
   const typeahead = typeaheads.get(id)!
   const pad = ((visibleCount - 1) / 2) * itemHeight
 
@@ -224,15 +224,12 @@ export function connect<T extends PropTypes>(
           let row = keyMap[event.key]?.()
 
           if (row === undefined && isTypeaheadKey(event)) {
-            const searchable = items
-              .filter((item) => !item.disabled)
-              .map((item) => ({ id: item.value, textContent: item.label }))
-            const match = getByTypeahead(searchable, {
-              state: typeahead,
-              activeId: value,
-              key: event.key,
+            const match = findByText(items, typeahead.type(event.key), {
+              activeIndex: index,
+              itemToString: (item) => item.label,
+              isItemDisabled: (item) => !!item.disabled,
             })
-            if (match) row = getRowOf(props, match.id, from)
+            if (match) row = getRowOf(props, match.value, from)
           }
 
           if (row === undefined) return

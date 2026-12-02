@@ -1,15 +1,6 @@
-import type { TypeaheadState } from "@zag-js/utils/search"
 // ==============================
 // Grid and List Collections
 // ==============================
-
-export type CollectionSearchState = TypeaheadState
-
-export interface CollectionSearchOptions {
-  state: CollectionSearchState
-  currentValue: string | null
-  timeout?: number | undefined
-}
 
 export type CollectionItem = any
 

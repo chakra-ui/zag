@@ -11,7 +11,7 @@ import type {
   PopupActivationDirection,
   PropTypes,
 } from "@zag-js/types"
-import type { TypeaheadState } from "@zag-js/utils/search"
+import type { Typeahead } from "@zag-js/utils/search"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -320,7 +320,7 @@ export interface MenuSchema {
     parent: MenuService | null
     children: Record<string, MenuService>
     pointerRoutingLocked: boolean
-    typeaheadState: TypeaheadState
+    typeaheadState: Typeahead
     positioningOverride: Partial<PositioningOptions>
     menubarCloseReason: string | null
     pointerType: string | null

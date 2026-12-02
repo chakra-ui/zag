@@ -9,6 +9,7 @@ export {
   getAncestorElements,
   getDocument,
   getDocumentElement,
+  getElementText,
   getNodeName,
   getParentElement,
   getParentNode,
@@ -71,8 +72,6 @@ export { clickIfLink, isDownloadingEvent, isOpeningInNewTab } from "./link"
 /* -----------------------------------------------------------------------------
  * Items
  * -----------------------------------------------------------------------------*/
-
-export { getByTypeahead, type SearchableItem, type TypeaheadOptions } from "./typeahead"
 
 /* -----------------------------------------------------------------------------
  * Measuring

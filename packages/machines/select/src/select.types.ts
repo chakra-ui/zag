@@ -6,7 +6,7 @@ import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { AutoScrollHandlers } from "./select.dom"
-import type { TypeaheadState } from "@zag-js/utils/search"
+import type { Typeahead } from "@zag-js/utils/search"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -293,7 +293,7 @@ export interface SelectSchema<T extends CollectionItem = CollectionItem> {
     valueAsString: string
   }
   refs: {
-    typeahead: TypeaheadState
+    typeahead: Typeahead
     openMethod: "mouse" | "touch" | "keyboard" | null
     autoScrollTop: AutoScrollHandlers | null
     autoScrollBottom: AutoScrollHandlers | null

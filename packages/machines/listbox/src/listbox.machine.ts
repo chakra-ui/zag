@@ -18,7 +18,7 @@ import { collection } from "./listbox.collection"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
 import * as dom from "./listbox.dom"
 import type { ListboxSchema, SelectionDetails } from "./listbox.types"
-import { createTypeaheadState } from "@zag-js/utils/search"
+import { createTypeahead } from "@zag-js/utils/search"
 
 const activeDescendantObserver = /* @__PURE__ */ createSharedMutationObserver({
   attributeFilter: ["data-activedescendant"],
@@ -112,7 +112,7 @@ export const machine = createMachine({
 
   refs() {
     return {
-      typeahead: createTypeaheadState(),
+      typeahead: createTypeahead(),
       focusVisible: false,
       inputState: { autoHighlight: false, focused: false },
       // range selection anchor, deliberately kept out of `highlightedValue` which hover overwrites
@@ -123,7 +123,7 @@ export const machine = createMachine({
 
   computed: {
     hasSelectedItems: ({ context }) => context.get("value").length > 0,
-    isTypingAhead: ({ refs }) => refs.get("typeahead").keysSoFar !== "",
+    isTypingAhead: ({ refs }) => refs.get("typeahead").typing(),
     isInteractive: ({ prop }) => !prop("disabled"),
     selection: ({ context, prop }) => {
       const selection = new Selection(context.get("value"))
@@ -140,6 +140,8 @@ export const machine = createMachine({
       }),
     valueAsString: ({ computed, prop }) => prop("collection").stringifyItems(computed("selectedItems")),
   },
+
+  exit: ["resetTypeahead"],
 
   initialState() {
     return "idle"
@@ -290,6 +292,9 @@ export const machine = createMachine({
     },
 
     actions: {
+      resetTypeahead({ refs }) {
+        refs.get("typeahead").reset()
+      },
       selectHighlightedItem({ context, prop, event, computed, refs }) {
         const value = event.value ?? context.get("highlightedValue")
 
@@ -349,9 +354,8 @@ export const machine = createMachine({
       },
 
       highlightMatchingItem({ context, prop, event, refs }) {
-        const value = prop("collection").search(event.key, {
-          state: refs.get("typeahead"),
-          currentValue: context.get("highlightedValue"),
+        const value = prop("collection").findByText(refs.get("typeahead").type(event.key), {
+          activeValue: context.get("highlightedValue"),
         })
 
         if (value == null) return
@@ -376,7 +380,7 @@ export const machine = createMachine({
         let nextValue: string | null = null
 
         if (isGridCollection(collection) && highlightedValue) {
-          nextValue = collection.getNextRowValue(highlightedValue)
+          nextValue = collection.getNextRowValue(highlightedValue, !!prop("loopFocus"))
         } else if (highlightedValue) {
           nextValue = collection.getNextValue(highlightedValue)
         }
@@ -395,7 +399,7 @@ export const machine = createMachine({
         let nextValue: string | null = null
 
         if (isGridCollection(collection) && highlightedValue) {
-          nextValue = collection.getPreviousRowValue(highlightedValue)
+          nextValue = collection.getPreviousRowValue(highlightedValue, !!prop("loopFocus"))
         } else if (highlightedValue) {
           nextValue = collection.getPreviousValue(highlightedValue)
         }

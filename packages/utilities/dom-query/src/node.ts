@@ -3,6 +3,7 @@ import { isObject } from "@zag-js/utils/guard"
 const ELEMENT_NODE: typeof Node.ELEMENT_NODE = 1
 const DOCUMENT_NODE: typeof Node.DOCUMENT_NODE = 9
 const DOCUMENT_FRAGMENT_NODE: typeof Node.DOCUMENT_FRAGMENT_NODE = 11
+const TEXT_NODE: typeof Node.TEXT_NODE = 3
 
 export const isElement = (el: any): el is Element =>
   isObject(el) && el.nodeType === ELEMENT_NODE && typeof el.nodeName === "string"
@@ -129,4 +130,29 @@ export function getRootNode(node: Node): Document | ShadowRoot {
   } catch {}
 
   return node.ownerDocument ?? document
+}
+
+const WHITESPACE_RE = /\s+/g
+
+const isHiddenText = (el: Element) => el.hasAttribute("hidden") || el.getAttribute("aria-hidden") === "true"
+
+function getVisibleText(node: Node): string {
+  let text = ""
+  for (let child = node.firstChild; child; child = child.nextSibling) {
+    if (child.nodeType === TEXT_NODE) text += child.nodeValue
+    else if (isElement(child) && !isHiddenText(child)) text += getVisibleText(child)
+  }
+  return text
+}
+
+/**
+ * The text a person reads on an element, for matching like typeahead: its `data-valuetext`, else its text without
+ * hidden or `aria-hidden` parts, else its `aria-label`
+ */
+export function getElementText(el: Element): string {
+  const valueText = (el as HTMLElement).dataset?.valuetext
+  if (valueText) return valueText
+  if (isHiddenText(el)) return ""
+  const text = getVisibleText(el).replace(WHITESPACE_RE, " ").trim()
+  return text || el.getAttribute("aria-label") || ""
 }

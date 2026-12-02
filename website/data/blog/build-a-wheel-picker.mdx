@@ -227,33 +227,34 @@ onKeyDown(event) {
 ### Typeahead
 
 Typing jumps to the next row whose label starts with what you typed, just like a
-native `select`. `getByTypeahead` from `@zag-js/dom-query` is the same helper
-Zag's Select, Menu and Listbox use. It buffers keys typed in quick succession,
-cycles through matches when you repeat a letter, and resets after a pause:
+native `select`. `createTypeahead` and `findByText` from `@zag-js/utils/search`
+are the same helpers Zag's Select, Menu and Listbox use. The first buffers keys
+typed in quick succession and resets after a pause; the second finds the next
+match and cycles through matches when you repeat a letter:
 
 ```ts
-import { getByTypeahead, type TypeaheadState } from "@zag-js/dom-query"
+import {
+  createTypeahead,
+  findByText,
+  isTypeaheadKey,
+  type Typeahead,
+} from "@zag-js/utils/search"
 
 // The buffer has to outlive a render, so it's kept per wheel
-const typeaheads = new Map<string, TypeaheadState>()
+const typeaheads = new Map<string, Typeahead>()
 
-if (getByTypeahead.isValidEvent(event)) {
-  const searchable = items
-    .filter((item) => !item.disabled)
-    .map((item) => ({ id: item.value, textContent: item.label }))
-
-  const match = getByTypeahead(searchable, {
-    state: typeahead,
-    activeId: value,
-    key: event.key,
+if (isTypeaheadKey(event)) {
+  const match = findByText(items, typeahead.type(event.key), {
+    activeIndex: index,
+    itemToString: (item) => item.label,
+    isItemDisabled: (item) => !!item.disabled,
   })
 
-  if (match) row = getRowOf(props, match.id, from)
+  if (match) row = getRowOf(props, match.value, from)
 }
 ```
 
-`getByTypeahead` works on anything with an `id` and `textContent`, so the items
-don't need to be DOM elements.
+`findByText` works on any array, so the items don't need to be DOM elements.
 
 ## Step 4: make it accessible
 

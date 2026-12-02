@@ -1,4 +1,4 @@
-import { createListCollection } from "../src"
+import { createListCollection, createListNavigation } from "../src"
 import { ListCollection } from "../src/list/collection"
 
 interface Item {
@@ -115,9 +115,8 @@ describe("list collection", () => {
     expect(list.has("<random>")).toMatchInlineSnapshot(`false`)
   })
 
-  test("search finds a value based on a query", () => {
-    const options = { state: { keysSoFar: "", timer: -1 }, currentValue: null, timeout: 350 }
-    expect(list.search("r", options)).toMatchInlineSnapshot(`"react"`)
+  test("findByText finds a value by the start of its text", () => {
+    expect(list.findByText("r")).toMatchInlineSnapshot(`"react"`)
   })
 
   test("insert before / valid", () => {
@@ -435,7 +434,7 @@ describe("list collection", () => {
     expect(values(list.move("node", 0))).toEqual(["node", "react", "vue", "deno", "solid"])
   })
 
-  test("search with grouped collection follows the grouped order", () => {
+  test("findByText with a grouped collection follows the grouped order", () => {
     const list = createListCollection({
       items: [
         { label: "Apple", value: "apple", type: "fruit" },
@@ -445,8 +444,7 @@ describe("list collection", () => {
       groupBy: (item) => item.type,
     })
 
-    const search = (currentValue: string | null) =>
-      list.search("a", { state: { keysSoFar: "", timer: -1 }, currentValue })
+    const search = (activeValue: string | null) => list.findByText("a", { activeValue })
 
     expect(search(null)).toBe("apple")
     expect(search("apple")).toBe("apricot")
@@ -610,13 +608,13 @@ describe("list collection", () => {
   })
 })
 
-describe("list collection / navigate", () => {
+describe("list collection / createListNavigation", () => {
   test("enabled values", () => {
     expect(list.getEnabledValues()).toEqual(["react", "vue", "angular"])
   })
 
   test("without extra values, matches the items", () => {
-    const nav = list.navigate()
+    const nav = createListNavigation(list)
     expect([nav.first, nav.last]).toEqual(["react", "angular"])
     expect(nav.next("vue")).toBe("angular")
     expect(nav.next("angular")).toBeNull()
@@ -624,7 +622,7 @@ describe("list collection / navigate", () => {
   })
 
   test("walks before, the items, then after", () => {
-    const nav = list.navigate({ before: ["all"], after: ["create"] })
+    const nav = createListNavigation(list, { before: ["all"], after: ["create"] })
     expect([nav.first, nav.last]).toEqual(["all", "create"])
 
     const forward = [nav.first]
@@ -638,19 +636,34 @@ describe("list collection / navigate", () => {
   })
 
   test("null starts at the ends", () => {
-    const nav = list.navigate({ before: ["all"] })
+    const nav = createListNavigation(list, { before: ["all"] })
     expect(nav.next(null)).toBe("all")
     expect(nav.prev(null)).toBe("angular")
   })
 
   test("empty collection still reaches the extra values", () => {
-    const nav = list.copy([]).navigate({ before: ["all"], after: ["create"] })
+    const nav = createListNavigation(list.copy([]), { before: ["all"], after: ["create"] })
     expect(nav.next("all")).toBe("create")
     expect(nav.prev("create")).toBe("all")
   })
 
+  test("follows the grouped order", () => {
+    const grouped = createListCollection({
+      items: [
+        { label: "Apple", value: "apple", type: "fruit" },
+        { label: "Carrot", value: "carrot", type: "vegetable" },
+        { label: "Banana", value: "banana", type: "fruit" },
+      ],
+      groupBy: (item) => item.type,
+    })
+    const nav = createListNavigation(grouped, { before: ["all"] })
+    expect(nav.next("all")).toBe("apple")
+    expect(nav.next("apple")).toBe("banana")
+    expect(nav.next("banana")).toBe("carrot")
+  })
+
   test("has", () => {
-    const nav = list.navigate({ after: ["create"] })
+    const nav = createListNavigation(list, { after: ["create"] })
     expect(nav.has("create")).toBe(true)
     expect(nav.has("vue")).toBe(true)
     expect(nav.has("all")).toBe(false)

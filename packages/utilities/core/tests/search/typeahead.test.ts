@@ -1,62 +1,84 @@
-import { describe, expect, test } from "vitest"
-import { createTypeaheadState, typeahead } from "../../src/search"
+import { afterEach, expect, test, vi } from "vitest"
+import { createTypeahead, findByText } from "../../src/search"
 
 const items = ["Apple", "Apricot", "Banana", "Éditer", "Blueberry", "Cherry"]
 
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+// types keys like a user, moving the highlight to each match
 function setup(activeIndex = -1) {
-  const state = createTypeaheadState()
+  const typeahead = createTypeahead()
   let active = activeIndex
   const type = (key: string) => {
-    const item = typeahead({ state, key, items, activeIndex: active, itemToString: (item) => item })
+    const query = typeahead.type(key)
+    const item = findByText(items, query, { activeIndex: active, itemToString: (item) => item })
     if (item) active = items.indexOf(item)
     return item
   }
-  return { state, type }
+  return { type, typeahead }
 }
 
-describe("typeahead", () => {
-  test("matches the start of an item, ignoring case and accents", () => {
-    expect(setup().type("b")).toBe("Banana")
-    expect(setup().type("E")).toBe("Éditer")
-  })
+test("matches the start of an item, ignoring case and accents", () => {
+  expect(setup().type("b")).toBe("Banana")
+  expect(setup().type("E")).toBe("Éditer")
+})
 
-  test("keeps the active item while the query still matches it", () => {
-    const { type } = setup()
-    expect(type("a")).toBe("Apple")
-    expect(type("p")).toBe("Apple")
-    expect(type("r")).toBe("Apricot")
-  })
+test("keeps the active item while the query still matches it", () => {
+  const { type } = setup()
+  expect(type("a")).toBe("Apple")
+  expect(type("p")).toBe("Apple")
+  expect(type("r")).toBe("Apricot")
+})
 
-  test("cycles through matches when one key is repeated", () => {
-    const { type } = setup()
-    expect(type("b")).toBe("Banana")
-    expect(type("b")).toBe("Blueberry")
-    expect(type("b")).toBe("Banana")
-  })
+test("cycles through matches when one key is repeated", () => {
+  const { type } = setup()
+  expect(type("b")).toBe("Banana")
+  expect(type("b")).toBe("Blueberry")
+  expect(type("b")).toBe("Banana")
+})
 
-  test("starts after the active item and wraps", () => {
-    expect(setup(5).type("a")).toBe("Apple")
-    expect(setup(0).type("a")).toBe("Apricot")
-  })
+test("a repeated key first tries the whole query", () => {
+  const words = ["Alpha", "Aardvark", "Apple"]
+  expect(findByText(words, "aa", { activeIndex: 0, itemToString: (word) => word })).toBe("Aardvark")
+})
 
-  test("skips disabled items", () => {
-    const state = createTypeaheadState()
-    const item = typeahead({
-      state,
-      key: "a",
-      items,
-      activeIndex: -1,
-      itemToString: (item) => item,
-      isItemDisabled: (item) => item === "Apple",
-    })
-    expect(item).toBe("Apricot")
-  })
+test("starts after the active item and wraps", () => {
+  expect(setup(5).type("a")).toBe("Apple")
+  expect(setup(0).type("a")).toBe("Apricot")
+})
 
-  test("resets the typed keys after the timeout", async () => {
-    const state = createTypeaheadState()
-    typeahead({ state, key: "a", items, activeIndex: -1, itemToString: (item) => item, timeout: 10 })
-    expect(state.keysSoFar).toBe("a")
-    await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(state.keysSoFar).toBe("")
+test("skips disabled items", () => {
+  const item = findByText(items, "a", {
+    activeIndex: -1,
+    itemToString: (item) => item,
+    isItemDisabled: (item) => item === "Apple",
   })
+  expect(item).toBe("Apricot")
+})
+
+test("ignores a space that doesn't continue a word", () => {
+  const typeahead = createTypeahead()
+  expect(typeahead.type(" ")).toBe("")
+  expect(typeahead.type("a")).toBe("a")
+  expect(typeahead.type(" ")).toBe("a ")
+})
+
+test("forgets the typed keys after the timeout", () => {
+  vi.useFakeTimers()
+  const typeahead = createTypeahead({ timeout: 10 })
+  typeahead.type("a")
+  expect(typeahead.typing()).toBe(true)
+  vi.advanceTimersByTime(20)
+  expect(typeahead.typing()).toBe(false)
+})
+
+test("reset cancels the timer and forgets the keys", () => {
+  vi.useFakeTimers()
+  const typeahead = createTypeahead({ timeout: 10 })
+  typeahead.type("a")
+  typeahead.reset()
+  expect(typeahead.typing()).toBe(false)
+  expect(vi.getTimerCount()).toBe(0)
 })

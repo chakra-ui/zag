@@ -109,31 +109,35 @@ chunks.map((chunk) => (chunk.match ? <mark>{chunk.text}</mark> : chunk.text))
 
 ## Typeahead
 
-`typeahead` finds the next item whose text starts with the keys typed so far,
-ignoring case and accents. Repeating one key cycles through the items that start
-with it. The typed keys reset after `timeout` (350ms).
+Typeahead has two parts. `createTypeahead` collects the keys typed in quick
+succession and forgets them after `timeout` (350ms). `findByText` finds the next
+item whose text starts with them, ignoring case and accents. Repeating one key
+cycles through the items that start with it.
 
 ```ts
 import {
-  createTypeaheadState,
+  createTypeahead,
+  findByText,
   isTypeaheadKey,
-  typeahead,
 } from "@zag-js/utils/search"
 
-const state = createTypeaheadState()
+const typeahead = createTypeahead()
 
 function onKeyDown(event: KeyboardEvent) {
   if (!isTypeaheadKey(event)) return
-  const item = typeahead({
-    state,
-    key: event.key,
-    items,
+  const item = findByText(items, typeahead.type(event.key), {
     activeIndex,
     itemToString: (item) => item.label,
     isItemDisabled: (item) => item.disabled,
   })
 }
+
+// when the list closes or unmounts
+typeahead.reset()
 ```
+
+`typeahead.typing()` says whether the user is mid-word, so a Space can continue
+the word instead of selecting.
 
 ## Combobox
 

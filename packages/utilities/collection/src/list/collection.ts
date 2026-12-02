@@ -1,6 +1,6 @@
 import { isEqual } from "@zag-js/utils/object"
-import { typeahead } from "@zag-js/utils/search"
-import type { CollectionItem, CollectionOptions, CollectionSearchOptions } from "../types"
+import { findByText } from "@zag-js/utils/search"
+import type { CollectionItem, CollectionOptions } from "../types"
 
 const own = Object.prototype.hasOwnProperty
 const has = (item: any, key: string) =>
@@ -20,6 +20,7 @@ type Collection<T extends CollectionItem, Self> = [Self] extends [never] ? ListC
 interface ListCache<T> {
   source: T[]
   ordered?: T[]
+  groups?: T[][]
   indexes?: Map<string, number>
   scanned: number
   text?: string
@@ -99,7 +100,14 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
   protected getOrderedItems(): T[] {
     if (!this.isGrouped()) return this.items
     const cache = this.getCache()
-    return (cache.ordered ??= this.group().flatMap(([, items]) => items))
+    return (cache.ordered ??= this.getGroupedItems().flat())
+  }
+
+  /** The items of each group, in display order. One group when there's no `groupBy`. Treat as immutable. */
+  protected getGroupedItems(): T[][] {
+    if (!this.isGrouped()) return [this.items]
+    const cache = this.getCache()
+    return (cache.groups ??= this.group().map(([, items]) => items))
   }
 
   /** Sort the values based on their index */
@@ -215,37 +223,9 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
     return this.getItemValue(this.at(index))
   }
 
-  /** Returns the values of the enabled items */
+  /** Returns the values of the enabled items, in display order */
   getEnabledValues(): string[] {
-    return this.getValues(this.items.filter((item) => !this.getItemDisabled(item)))
-  }
-
-  /** Returns keyboard navigation over the enabled items, with extra values before and after them */
-  navigate(options: ListNavigateOptions = {}): ListNavigation {
-    const { before = [], after = [] } = options
-    const firstValue = this.firstValue
-    const lastValue = this.lastValue
-    const first = before[0] ?? firstValue ?? after[0] ?? null
-    const last = after[after.length - 1] ?? lastValue ?? before[before.length - 1] ?? null
-
-    const step = (value: string, dir: 1 | -1): string | null => {
-      const head = dir === 1 ? before : [...after].reverse()
-      const tail = dir === 1 ? after : [...before].reverse()
-      const i = head.indexOf(value)
-      if (i !== -1) return head[i + 1] ?? (dir === 1 ? firstValue : lastValue) ?? tail[0] ?? null
-      const j = tail.indexOf(value)
-      if (j !== -1) return tail[j + 1] ?? null
-      const next = dir === 1 ? this.getNextValue(value) : this.getPreviousValue(value)
-      return next ?? tail[0] ?? null
-    }
-
-    return {
-      first,
-      last,
-      has: (value) => value != null && (before.includes(value) || after.includes(value) || this.has(value)),
-      next: (value, loop = false) => (value == null ? first : (step(value, 1) ?? (loop ? first : null))),
-      prev: (value, loop = false) => (value == null ? last : (step(value, -1) ?? (loop ? last : null))),
-    }
+    return this.getValues(this.getOrderedItems().filter((item) => !this.getItemDisabled(item)))
   }
 
   /** Get the index of an item based on its key. */
@@ -276,19 +256,15 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
     return this.items.findIndex((item) => this.getItemValue(item) === value)
   }
 
-  /** Search for a value based on a query */
-  search(queryString: string, options: CollectionSearchOptions): string | null {
-    const { state, currentValue, timeout } = options
-    const item = typeahead({
-      state,
-      key: queryString,
-      items: this.getOrderedItems(),
-      activeIndex: currentValue != null ? this.indexOf(currentValue) : -1,
-      timeout,
+  /** The value of the next item whose text starts with `query`, relative to the active value */
+  findByText(query: string, options: { activeValue?: string | null | undefined } = {}): string | null {
+    const { activeValue } = options
+    const item = findByText(this.getOrderedItems(), query, {
+      activeIndex: activeValue != null ? this.indexOf(activeValue) : -1,
       itemToString: (item) => this.stringifyItem(item) ?? "",
       isItemDisabled: (item) => this.getItemDisabled(item),
     })
-    return this.getItemValue(item)
+    return item ? this.getItemValue(item) : null
   }
 
   [Symbol.iterator](): Iterator<T> {
@@ -486,19 +462,4 @@ function move<T>(items: T[], indexes: number[], toIndex: number): T[] {
   let target = toIndex
   for (const index of moving) if (index < toIndex) target--
   return splice(rest, Math.max(0, target), 0, ...picked)
-}
-
-export interface ListNavigateOptions {
-  /** Values reached before the first item, such as a select-all option */
-  before?: string[] | undefined
-  /** Values reached after the last item, such as a create option */
-  after?: string[] | undefined
-}
-
-export interface ListNavigation {
-  first: string | null
-  last: string | null
-  has: (value: string | null) => boolean
-  next: (value: string | null, loop?: boolean) => string | null
-  prev: (value: string | null, loop?: boolean) => string | null
 }

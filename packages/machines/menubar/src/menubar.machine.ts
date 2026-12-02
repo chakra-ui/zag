@@ -1,10 +1,10 @@
 import type { Params, Scope } from "@zag-js/core"
 import { createMachine } from "@zag-js/core"
-import { addDomEvent, AnimationFrame, getByTypeahead, raf } from "@zag-js/dom-query"
+import { addDomEvent, AnimationFrame, getElementText, raf } from "@zag-js/dom-query"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import * as dom from "./menubar.dom"
 import type { MenubarSchema } from "./menubar.types"
-import { createTypeaheadState } from "@zag-js/utils/search"
+import { createTypeahead, findByText } from "@zag-js/utils/search"
 
 const triggerListObserver = /* @__PURE__ */ createSharedMutationObserver({ childList: true, subtree: true })
 
@@ -30,7 +30,7 @@ export const machine = createMachine<MenubarSchema>({
 
   refs() {
     return {
-      typeaheadState: createTypeaheadState(),
+      typeaheadState: createTypeahead(),
       focusFrame: AnimationFrame.create(),
     }
   },
@@ -39,7 +39,7 @@ export const machine = createMachine<MenubarSchema>({
   // menu coordination events dispatched on the root element.
   effects: ["trackTriggers", "trackMenuEvents"],
 
-  exit: ["cancelFocusFrame"],
+  exit: ["cancelFocusFrame", "resetTypeahead"],
 
   on: {
     "TRIGGER.FOCUS": {
@@ -175,6 +175,9 @@ export const machine = createMachine<MenubarSchema>({
     },
 
     actions: {
+      resetTypeahead({ refs }) {
+        refs.get("typeaheadState").reset()
+      },
       setActiveId({ context, event }) {
         if (event.id == null) return
         context.set("activeId", event.id)
@@ -204,10 +207,10 @@ export const machine = createMachine<MenubarSchema>({
         focusTrigger(context, refs, prevEl)
       },
       focusMatchingTrigger({ context, scope, event, refs }) {
-        const matched = getByTypeahead(dom.getTriggerEls(scope), {
-          state: refs.get("typeaheadState"),
-          key: event.key,
-          activeId: context.get("activeId"),
+        const triggers = dom.getTriggerEls(scope)
+        const matched = findByText(triggers, refs.get("typeaheadState").type(event.key), {
+          activeIndex: triggers.findIndex((el) => el.id === context.get("activeId")),
+          itemToString: getElementText,
         })
         focusTrigger(context, refs, matched)
       },

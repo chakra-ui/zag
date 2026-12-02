@@ -1,9 +1,9 @@
 import type { Scope } from "@zag-js/core"
-import { contains, escapeSelectorValue, getByTypeahead, getWindow, isHTMLElement } from "@zag-js/dom-query"
+import { contains, escapeSelectorValue, getElementText, getWindow, isHTMLElement } from "@zag-js/dom-query"
 import { isFunction } from "@zag-js/utils/guard"
 import { parts } from "./menu.anatomy"
 import type { MenuService } from "./menu.types"
-import type { TypeaheadState } from "@zag-js/utils/search"
+import { findByText, type Typeahead } from "@zag-js/utils/search"
 
 // ID generators — only for parts referenced by ARIA attributes
 export const getTriggerId = (ctx: Scope, value?: string) => {
@@ -99,11 +99,13 @@ const isMatch = (el: HTMLElement, value: string | null) => {
 
 export const getElemByKey = (
   ctx: Scope,
-  opts: { key: string; value: string | null; typeaheadState: TypeaheadState; triggerValue?: string | null },
+  opts: { key: string; value: string | null; typeahead: Typeahead; triggerValue?: string | null },
 ) => {
   const items = getElements(ctx, opts.triggerValue)
-  const item = items.find((el) => isMatch(el, opts.value))
-  return getByTypeahead(items, { state: opts.typeaheadState, key: opts.key, activeId: item?.id ?? null })
+  return findByText(items, opts.typeahead.type(opts.key), {
+    activeIndex: items.findIndex((el) => isMatch(el, opts.value)),
+    itemToString: getElementText,
+  })
 }
 
 export const isTargetDisabled = (v: EventTarget | null) => {

@@ -157,8 +157,8 @@
   `waitForEvent`, `trackVisualViewport` and the `aria-controls` utilities are no longer exported. `waitForElement` and
   `waitForPromise` move to tour, their only user; use `whenNode` to wait for an element. `navigate` moves to navigation
   menu, its only user. `nextById`, `prevById` and `indexOfId` are removed in favor of `next` and `prev` from
-  `@zag-js/utils/array`, and `getByTypeahead` no longer carries `defaultOptions` or `isValidEvent`; use
-  `createTypeaheadState` and `isTypeaheadKey` from `@zag-js/utils/search`.
+  `@zag-js/utils/array`. `getByTypeahead` is removed; use `createTypeahead` and `findByText` from
+  `@zag-js/utils/search`, with `getElementText` to read an element's text.
 
 - Share state like the layer stack, focus traps, the scroll lock count and the input modality across copies of
   dom-query, so a page that installs it twice still agrees.
@@ -185,6 +185,9 @@
 - Add `addGlobalEvent` to share one native listener per target and event.
 
 - Add `trackRenderedParts` to `observe`, which reports which parts are in the DOM as they mount and unmount.
+
+- Add `getElementText`, which reads the text a person sees on an element: its `data-valuetext`, else its text without
+  hidden or `aria-hidden` parts, else its `aria-label`.
 
 - Add `getElementRect`, `getWindowRect` and `getViewportRect`, moved from `@zag-js/rect-utils`.
 
