@@ -1,4 +1,4 @@
-import { dataAttr, getEventTarget, getRelativePoint, isLeftClick, isModifierKey } from "@zag-js/dom-query"
+import { ariaAttr, dataAttr, getEventTarget, getRelativePoint, isLeftClick, isModifierKey } from "@zag-js/dom-query"
 import type { NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { parts } from "./signature-pad.anatomy"
@@ -21,6 +21,7 @@ export function connect<T extends PropTypes>(
   const interactive = computed("isInteractive")
   const disabled = !!prop("disabled")
   const required = !!prop("required")
+  const invalid = !!prop("invalid")
 
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
 
@@ -29,7 +30,7 @@ export function connect<T extends PropTypes>(
   // -----------------------------------------------------------------------------
 
   function getRootState(): RootState {
-    return { disabled, required, drawing, empty }
+    return { disabled, required, invalid, drawing, empty }
   }
 
   // -----------------------------------------------------------------------------
@@ -58,6 +59,7 @@ export function connect<T extends PropTypes>(
         ...parts.label.attrs(scope.id),
         dir: prop("dir"),
         "data-disabled": dataAttr(rootState.disabled),
+        "data-invalid": dataAttr(rootState.invalid),
         "data-required": dataAttr(rootState.required),
         htmlFor: dom.getHiddenInputId(scope),
         onClick(event) {
@@ -75,6 +77,7 @@ export function connect<T extends PropTypes>(
         ...parts.root.attrs(scope.id),
         dir: prop("dir"),
         "data-disabled": dataAttr(rootState.disabled),
+        "data-invalid": dataAttr(rootState.invalid),
       })
     },
 
@@ -88,7 +91,9 @@ export function connect<T extends PropTypes>(
         "aria-roledescription": "signature pad",
         "aria-label": translations.control,
         "aria-disabled": rootState.disabled,
+        "aria-invalid": ariaAttr(rootState.invalid),
         "data-disabled": dataAttr(rootState.disabled),
+        "data-invalid": dataAttr(rootState.invalid),
         onPointerDown(event) {
           if (!isLeftClick(event)) return
           if (isModifierKey(event)) return

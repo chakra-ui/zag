@@ -10,6 +10,7 @@ export const props = createProps<SignaturePadProps>()([
   "getRootNode",
   "id",
   "ids",
+  "invalid",
   "name",
   "onDraw",
   "onDrawEnd",
