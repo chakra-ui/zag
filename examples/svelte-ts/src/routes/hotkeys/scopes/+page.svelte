@@ -11,8 +11,6 @@
 </script>
 
 <script lang="ts">
-  import type { Snippet } from "svelte"
-
   let activePanel = $state<"editor" | "terminal">("editor")
   let editorLogs = $state<string[]>([])
   let terminalLogs = $state<string[]>([])
@@ -75,7 +73,7 @@
   }
 </script>
 
-{#snippet tab(active: boolean, onClick: () => void, children: Snippet)}
+{#snippet tab(active: boolean, onClick: () => void, label: string)}
   <button
     onclick={onClick}
     style="padding: 6px 16px; font-size: 0.8rem; border: none; border-radius: 6px 6px 0 0; cursor: pointer"
@@ -83,7 +81,7 @@
     style:background-color={active ? "#1e1e1e" : "#e5e5e5"}
     style:color={active ? "#fff" : "#666"}
   >
-    {@render children()}
+    {label}
   </button>
 {/snippet}
 
@@ -110,9 +108,6 @@
   </div>
 {/snippet}
 
-{#snippet editorLabel()}Editor{/snippet}
-{#snippet terminalLabel()}Terminal{/snippet}
-
 <main style="padding: 2rem; max-width: 42rem; margin: 0 auto">
   <h1 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.5rem">Hotkey Scopes</h1>
   <p style="color: #666; margin-bottom: 1rem">
@@ -120,8 +115,8 @@
   </p>
 
   <div style="display: flex; gap: 2px; margin-bottom: 2px">
-    {@render tab(activePanel === "editor", () => switchPanel("editor"), editorLabel)}
-    {@render tab(activePanel === "terminal", () => switchPanel("terminal"), terminalLabel)}
+    {@render tab(activePanel === "editor", () => switchPanel("editor"), "Editor")}
+    {@render tab(activePanel === "terminal", () => switchPanel("terminal"), "Terminal")}
   </div>
 
   <div style="display: flex; gap: 2px; min-height: 220px">

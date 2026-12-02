@@ -1,6 +1,6 @@
 import { writeFileSync } from "fs"
 import { basename, join } from "path"
-import { ModuleResolutionKind, Node, Project, SourceFile, Symbol, TypeChecker } from "ts-morph"
+import { ModuleKind, ModuleResolutionKind, Node, Project, SourceFile, Symbol, TypeChecker } from "ts-morph"
 import { getMachinePackages } from "./get-packages"
 import { pascalCase } from "scule"
 
@@ -60,9 +60,11 @@ function getPropTypes(sourceFile: SourceFile | undefined, typeName: string, type
 }
 
 async function main() {
+  // matches the repo's tsconfig, so subpath exports like `@zag-js/dom-query/dismissable` resolve
   const project = new Project({
     compilerOptions: {
-      moduleResolution: ModuleResolutionKind.NodeNext,
+      module: ModuleKind.ESNext,
+      moduleResolution: ModuleResolutionKind.Bundler,
     },
   })
 
