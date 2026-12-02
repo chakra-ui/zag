@@ -2,4 +2,5 @@
 "@zag-js/slider": patch
 ---
 
-Fix single-thumb slider markers so `data-state` reflects the filled range when the origin is `center` or `end` (#3705).
+- Add `data-in-range` to slider markers on the filled part of the track. Unlike `data-state`, it follows `origin`, so it
+  works for `center` and `end` origins.

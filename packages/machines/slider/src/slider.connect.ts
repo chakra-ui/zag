@@ -326,25 +326,20 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
 
     getMarkerProps(props) {
       const style = getMarkerStyle(service, props.value)
-      const origin = prop("origin")
       let markerState: "over-value" | "under-value" | "at-value"
 
-      if (sliderValue.length === 1 && (origin === "center" || origin === "end")) {
-        const { start, end } = getRangeBounds(service)
-        const percent = getValuePercentFn(props.value) * 100
-        markerState =
-          props.value === sliderValue[0]
-            ? "at-value"
-            : percent >= start && percent <= end
-              ? "under-value"
-              : "over-value"
-      } else if (props.value < first(sliderValue)!) {
+      if (props.value < first(sliderValue)!) {
         markerState = "under-value"
       } else if (props.value > last(sliderValue)!) {
         markerState = "over-value"
       } else {
         markerState = "at-value"
       }
+
+      // in the filled part of the track, which starts at the origin
+      const { start, end } = getRangeBounds(service)
+      const percent = getValuePercentFn(props.value) * 100
+      const inRange = percent >= start && percent <= end
 
       return normalize.element({
         ...parts.marker.attrs,
@@ -355,6 +350,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         "data-value": props.value,
         "data-disabled": dataAttr(disabled),
         "data-state": markerState,
+        "data-in-range": dataAttr(inRange),
         style,
       })
     },
