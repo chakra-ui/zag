@@ -167,7 +167,9 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
           "--drawer-height": nestedMetrics.height > 0 ? toPx(nestedMetrics.height) : undefined,
           "--drawer-frontmost-height":
             nestedMetrics.frontmostHeight > 0 ? toPx(nestedMetrics.frontmostHeight) : undefined,
-          willChange: "transform",
+          // Only promote the content to a composited layer while it actually moves, so an idle drawer
+          // doesn't pin a layer (and Chromium doesn't skip it in full-page screenshots) — see #3719.
+          willChange: dragging || swipingOpen ? "transform" : "auto",
         }),
         onPointerDown(event) {
           if (!props.draggable) return
@@ -228,7 +230,8 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
         "data-state": open ? "open" : "closed",
         "data-swiping": dragging || swipingOpen ? "" : undefined,
         style: {
-          willChange: "opacity",
+          // Only promote the backdrop while it actually moves (swipe), see #3719.
+          willChange: dragging || swipingOpen ? "opacity" : "auto",
           pointerEvents: closing ? "none" : undefined,
           "--drawer-swipe-progress": `${swipeProgress}`,
           "--drawer-swipe-strength": `${swipeStrength}`,
