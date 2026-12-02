@@ -47,6 +47,14 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
   const ariaActiveDescendant = highlightedValue ? dom.getItemId(scope, highlightedValue) : undefined
 
+  // Keep the current selection (including disabled or unloaded items) and add every enabled item
+  function selectAllItems() {
+    const value = context.get("value")
+    const selected = new Set(value)
+    const enabled = collection.getValues(collection.items.filter((item) => !collection.getItemDisabled(item)))
+    send({ type: "VALUE.SET", value: [...value, ...enabled.filter((v) => !selected.has(v))] })
+  }
+
   function getItemState(props: ItemProps): ItemState {
     const itemDisabled = collection.getItemDisabled(props.item)
     const value = collection.getItemValue(props.item)
@@ -86,7 +94,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
       if (!computed("multiple")) {
         throw new Error("[zag-js] Cannot select all items in a single-select listbox")
       }
-      send({ type: "VALUE.SET", value: collection.getValues() })
+      selectAllItems()
     },
     highlightValue(value) {
       send({ type: "HIGHLIGHTED_VALUE.SET", value })
@@ -413,7 +421,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
             a(event) {
               if (isCtrlOrMetaKey(event) && computed("multiple") && !prop("disallowSelectAll")) {
                 event.preventDefault()
-                send({ type: "VALUE.SET", value: collection.getValues() })
+                selectAllItems()
               }
             },
             Space(event) {

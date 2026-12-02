@@ -290,7 +290,7 @@ export interface ListboxApi<T extends PropTypes = PropTypes, V extends Collectio
    */
   selectValue: (value: string) => void
   /**
-   * Function to select all values.
+   * Selects every enabled item and keeps any already selected disabled items.
    *
    * **Note**: This should only be called when the selectionMode is `multiple` or `extended`.
    * Otherwise, an exception will be thrown.
