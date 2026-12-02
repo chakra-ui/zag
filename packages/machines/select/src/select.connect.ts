@@ -572,6 +572,10 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         autoComplete: prop("autoComplete"),
         onChange: handleChange,
         onInput: handleChange,
+        onClick(event) {
+          // A label forwards its click to this select. Keep the browser's picker closed.
+          event.preventDefault()
+        },
         // Some browser extensions will focus the hidden select.
         // Let's forward the focus to the trigger.
         onFocus() {
