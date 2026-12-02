@@ -1,7 +1,7 @@
 import { createGuards, createMachine } from "@zag-js/core"
 import { AnimationFrame } from "@zag-js/dom-query"
 import { dispatchInputCheckedEvent, trackFormControl } from "@zag-js/dom-query/form"
-import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
+import { resizeObserverBorderBox, trackRenderedParts } from "@zag-js/dom-query/observe"
 import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import type { Rect } from "@zag-js/types"
 import { isEqual } from "@zag-js/utils/object"
@@ -24,6 +24,9 @@ export const machine = createMachine<RadioGroupSchema>({
 
   context({ prop, bindable }) {
     return {
+      rendered: bindable<{ label: boolean }>(() => ({
+        defaultValue: { label: true },
+      })),
       value: bindable(() => ({
         defaultValue: prop("defaultValue"),
         value: prop("value"),
@@ -74,7 +77,7 @@ export const machine = createMachine<RadioGroupSchema>({
 
   exit: ["cleanupObserver", "cancelIndicatorFrame"],
 
-  effects: ["trackFormControlState", "trackFocusVisible"],
+  effects: ["trackFormControlState", "trackFocusVisible", "trackRenderedElements"],
 
   watch({ track, action, context }) {
     track([() => context.get("value")], () => {
@@ -119,6 +122,15 @@ export const machine = createMachine<RadioGroupSchema>({
     },
 
     effects: {
+      trackRenderedElements({ context, scope }) {
+        return trackRenderedParts({
+          getContainerEl: () => dom.getRootEl(scope),
+          getRootNode: () => scope.getRootNode(),
+          parts: { label: () => dom.getLabelEl(scope) },
+          onChange: (rendered) => context.set("rendered", rendered),
+        })
+      },
+
       trackFormControlState({ context, scope }) {
         return trackFormControl(dom.getRootEl(scope), {
           onFieldsetDisabledChange(disabled) {

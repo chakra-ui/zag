@@ -51,3 +51,5 @@
 
 - **Breaking:** Replace `onInteractOutside`, `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a boolean,
   or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.
+
+- Fix `aria-labelledby` pointing to a missing element when the label part isn't rendered.
