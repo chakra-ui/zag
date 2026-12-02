@@ -8,6 +8,8 @@
 - Add `mode` to control filtering and inline completion, and `submitOnSelect` to submit the form when a suggestion is
   chosen.
 
+- Add `locale` to match inline completions with the language's rules, like Swedish "å" not completing from "a".
+
 - **Breaking:** Replace `onInteractOutside`, `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a boolean,
   or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.
 

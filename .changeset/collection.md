@@ -17,6 +17,9 @@
 
 - Add `navigate({ before, after })` to walk extra values, like a select-all option, before and after the items.
 
+- Add `findByPrefix(query, startsWith)` to find the first enabled item, in display order, whose text starts with the
+  query.
+
 - Add `getTreeCheckedStates` and `toggleTreeChecked` to compute checked states in one pass.
 
 - Speed up large collections: creating a list is up to 100x faster, filtering, `remove`, `moveBefore`, `moveAfter` and

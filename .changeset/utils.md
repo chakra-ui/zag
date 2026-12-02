@@ -101,6 +101,12 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 
 - Add `isTypeaheadKey`. It ignores keys pressed with Ctrl, Meta or Alt.
 
+- Add `prefixLength` to `createFilter`: how much of a text its matching start covers, which can differ from the query's
+  length.
+
+- Fix `startsWith` in `createFilter` missing text whose match has another length, like "Straße" for "strasse" or "ﬁ" for
+  "fi", and matching only part of an accented letter or emoji.
+
 - Fix `highlightWord` highlighting the wrong characters after text that changes length when lowercased, like "İ".
 
 - Fix `highlightWord` throwing for an array query with `matchAll: false`; it highlights the first match of any term.
@@ -116,6 +122,8 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 - Fix `parseDateString` turning a day the month doesn't have, like Feb 31, into another date.
 
 - Fix `isRTL` throwing on an invalid locale tag.
+
+- Add `createSegmenter`, which returns a cached `Intl.Segmenter`.
 
 **File**
 

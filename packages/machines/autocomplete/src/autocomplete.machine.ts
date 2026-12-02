@@ -9,9 +9,9 @@ import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { getPlacement } from "@zag-js/popper"
 import { isBoolean } from "@zag-js/utils/guard"
 import { mergeWithDefault } from "@zag-js/utils/object"
+import { createFilter } from "@zag-js/utils/search"
 import { collection } from "./autocomplete.collection"
 import * as dom from "./autocomplete.dom"
-import { findCompletion } from "./utils/completion"
 import { defaultTranslations } from "./autocomplete.translations"
 import type { AutocompleteSchema, OpenChangeReason, Placement, ValueChangeReason } from "./autocomplete.types"
 
@@ -49,6 +49,7 @@ export const machine = createMachine({
   props({ props }) {
     return {
       mode: "list",
+      locale: "en-US",
       loopFocus: true,
       pageSize: 10,
       openOnClick: false,
@@ -501,12 +502,14 @@ export const machine = createMachine({
         refs.get("highlightFrame").request(() => {
           const collection = prop("collection")
           const value = context.get("value")
-          const completion = refs.get("completing") ? findCompletion(collection, value) : null
-          if (completion) {
-            const text = value + completion.label.slice(value.length)
+          const filter = createFilter({ locale: prop("locale"), sensitivity: "base" })
+          const match = refs.get("completing") ? collection.findByPrefix(value, filter.startsWith) : null
+          if (match) {
+            const label = collection.stringify(match) ?? ""
+            const text = value + label.slice(filter.prefixLength(label, value))
             context.set("preview", text)
             dom.setInputCompletion(scope, text, value.length)
-            context.set("highlightedValue", completion.value)
+            context.set("highlightedValue", match)
             return
           }
           if (context.get("preview") != null) {

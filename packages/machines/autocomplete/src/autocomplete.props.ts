@@ -19,6 +19,7 @@ export const props = createProps<AutocompleteProps>()([
   "ids",
   "invalid",
   "loading",
+  "locale",
   "loopFocus",
   "mode",
   "name",

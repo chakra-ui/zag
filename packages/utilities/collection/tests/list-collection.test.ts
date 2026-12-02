@@ -1,5 +1,8 @@
 import { createListCollection, createListNavigation } from "../src"
 import { ListCollection } from "../src/list/collection"
+import { createFilter } from "@zag-js/utils/search"
+
+const { startsWith } = createFilter({ sensitivity: "base" })
 
 interface Item {
   label: string
@@ -117,6 +120,19 @@ describe("list collection", () => {
 
   test("findByText finds a value by the start of its text", () => {
     expect(list.findByText("r")).toMatchInlineSnapshot(`"react"`)
+  })
+
+  test("findByPrefix ignores case and accents", () => {
+    const list = createListCollection({ items: [{ label: "Café", value: "cafe" }] })
+    expect(list.findByPrefix("CAFE", startsWith)).toBe("cafe")
+  })
+
+  test("findByPrefix skips disabled items", () => {
+    expect(list.findByPrefix("so", startsWith)).toBeNull()
+  })
+
+  test("findByPrefix returns null for an empty query", () => {
+    expect(list.findByPrefix("", startsWith)).toBeNull()
   })
 
   test("insert before / valid", () => {
@@ -450,6 +466,20 @@ describe("list collection", () => {
     expect(search("apple")).toBe("apricot")
     expect(search("apricot")).toBe("avocado")
     expect(search("avocado")).toBe("apple")
+  })
+
+  test("findByPrefix with a grouped collection follows the grouped order", () => {
+    const list = createListCollection({
+      items: [
+        { label: "Avocado", value: "avocado", type: "vegetable" },
+        { label: "Apple", value: "apple", type: "fruit" },
+        { label: "Apricot", value: "apricot", type: "vegetable" },
+      ],
+      groupBy: (item) => item.type,
+      groupSort: ["fruit", "vegetable"],
+    })
+
+    expect(list.findByPrefix("a", startsWith)).toBe("apple")
   })
 
   test("grouped caches rebuild when items is reassigned", () => {

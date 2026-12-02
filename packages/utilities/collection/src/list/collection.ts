@@ -267,6 +267,15 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
     return item ? this.getItemValue(item) : null
   }
 
+  /** The value of the first enabled item whose text starts with `query`, as decided by `startsWith` */
+  findByPrefix(query: string, startsWith: (text: string, query: string) => boolean): string | null {
+    if (!query) return null
+    const item = this.getOrderedItems().find(
+      (item) => !this.getItemDisabled(item) && startsWith(this.stringifyItem(item) ?? "", query),
+    )
+    return item ? this.getItemValue(item) : null
+  }
+
   [Symbol.iterator](): Iterator<T> {
     return this.items[Symbol.iterator]()
   }
