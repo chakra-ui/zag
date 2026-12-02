@@ -26,7 +26,8 @@ import {
   parseDateString,
   type AdjustDateReturn,
 } from "@zag-js/utils/date"
-import { getDismissReason, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import { trackPopup } from "@zag-js/dom-query/popup"
 import { AnimationFrame, disableTextSelection, isFocusOutside, restoreTextSelection } from "@zag-js/dom-query"
 import { setElementValue } from "@zag-js/dom-query/form"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
@@ -432,7 +433,7 @@ export const machine = createMachine<DatePickerSchema>({
     open: {
       tags: ["open"],
       entry: ["resumeRangeSelection"],
-      effects: ["trackDismissableElement", "trackPositioning"],
+      effects: ["trackPopup", "trackPositioning"],
       exit: ["clearHoveredDate"],
       on: {
         "CONTROLLED.CLOSE": [
@@ -798,29 +799,32 @@ export const machine = createMachine<DatePickerSchema>({
         return () => refs.get("announcer")?.destroy?.()
       },
 
-      trackDismissableElement({ scope, send, context, prop }) {
+      trackPopup({ scope, send, context, prop }) {
         if (prop("inline")) return
 
-        const getContentEl = () => dom.getContentEl(scope)
-        return trackDismissableElement(getContentEl, {
-          type: "popover",
-          defer: true,
-          getRootNode: scope.getRootNode,
-          onLayerChange(layer) {
-            context.set("layer", layer)
-          },
-          exclude: [...dom.getInputEls(scope), dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
-          onInteractOutside(event) {
-            context.set("restoreFocus", !(event.detail.focusable || event.detail.contextmenu))
-          },
-          onDismiss(event) {
-            send({ type: "INTERACT_OUTSIDE", src: getDismissReason(event) })
-          },
-          onEscapeKeyDown(event) {
-            event.preventDefault()
-            send({ type: "TABLE.ESCAPE", src: "escape-key", focusVisible: true })
-          },
-        })
+        // the machine moves focus itself, so this only tracks the layer
+        return trackPopup(
+          () => dom.getContentEl(scope),
+          () => ({
+            type: "popover",
+            modal: false,
+            manageFocus: false,
+            id: scope.id,
+            parentId: prop("parentId"),
+            getRootNode: scope.getRootNode,
+            getTriggerEls: () => [...dom.getInputEls(scope), dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
+            persistentElements: prop("persistentElements"),
+            onLayerChange: (layer) => context.set("layer", layer),
+            onInteractOutside(event) {
+              context.set("restoreFocus", !(event.detail.focusable || event.detail.contextmenu))
+            },
+            onEscapeKeyDown(event) {
+              event.preventDefault()
+              send({ type: "TABLE.ESCAPE", src: "escape-key", focusVisible: true })
+            },
+            onDismiss: ({ reason }) => send({ type: "INTERACT_OUTSIDE", src: reason }),
+          }),
+        )
       },
     },
 

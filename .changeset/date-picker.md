@@ -1,5 +1,5 @@
 ---
-"@zag-js/date-picker": patch
+"@zag-js/date-picker": minor
 ---
 
 - Fix the view trigger's accessible name hiding its visible month or year. The `viewTrigger` translation is now its
@@ -10,3 +10,8 @@
 - Fix focus moving back to the trigger after a right-click outside.
 
 - Compute each day's state once per render instead of twice.
+
+- Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the
+  popup holding the trigger that opened it.
+
+- Add `persistentElements`: elements that don't count as outside, so pressing them keeps the picker open.

@@ -30,6 +30,8 @@ export const props = createProps<ColorPickerProps>()([
   "onPointerDownOutside",
   "onValueChange",
   "onValueChangeEnd",
+  "parentId",
+  "persistentElements",
   "defaultOpen",
   "open",
   "positioning",

@@ -9,7 +9,7 @@ import type {
 } from "@internationalized/date"
 import type { Machine, Service } from "@zag-js/core"
 import type { DateRangePreset, DateValue } from "@zag-js/utils/date"
-import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
+import type { LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
@@ -124,7 +124,12 @@ export interface ElementIds {
   positioner?: string | undefined
 }
 
-export interface DatePickerProps extends DirectionProperty, CommonProperties {
+export interface DatePickerProps extends DirectionProperty, CommonProperties, PersistentElementOptions {
+  /**
+   * The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger
+   * that opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id.
+   */
+  parentId?: string | null | undefined
   /**
    * The locale (BCP 47 language tag) to use when formatting the date.
    * @default "en-US"

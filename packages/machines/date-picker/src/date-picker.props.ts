@@ -38,6 +38,8 @@ export const props = createProps<DatePickerProps>()([
   "onVisibleRangeChange",
   "open",
   "openOnClick",
+  "parentId",
+  "persistentElements",
   "defaultOpen",
   "positioning",
   "readOnly",
