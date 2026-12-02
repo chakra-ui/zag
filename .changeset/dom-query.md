@@ -199,3 +199,6 @@
 - Fix `isEditableElement` treating custom elements with `select` or `textarea` in their tag name as text fields.
 
 - Fix controls inside a disabled fieldset's first legend being treated as disabled.
+
+- Fix the iOS keyboard not opening for the initially focused field when a popup mounts its content through presence. The
+  focus trap now activates as soon as its content is in the DOM and visible.

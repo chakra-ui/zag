@@ -114,6 +114,7 @@ export function trackPopup(
         returnFocusOnDeactivate: false,
         initialFocus: resolveInitialFocus,
         getShadowRoot: true,
+        getRootNode: options.getRootNode,
         persistentElements: () => [...(read().persistentElements ?? []).map((getEl) => getEl()), ...getLiveEls()],
       })
     : undefined
