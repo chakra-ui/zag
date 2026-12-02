@@ -30,6 +30,7 @@ describe("formatTime", () => {
     expect(formatTime("invalid", "en-US")).toBeNull()
     expect(formatTime("25:00", "en-US")).toBeNull()
     expect(formatTime("12:70", "en-US")).toBeNull()
+    expect(formatTime("12:30:abc", "en-US", { withSeconds: true })).toBeNull()
   })
 
   test("omits seconds when withSeconds is false", () => {

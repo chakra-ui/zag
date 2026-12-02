@@ -20,7 +20,7 @@ function splitTimeString(timeString: string) {
   return {
     hours: Number.isNaN(parsedHours) ? null : parsedHours,
     minutes: Number.isNaN(parsedMinutes) ? null : parsedMinutes,
-    seconds: Number.isNaN(parsedSeconds) ? null : parsedSeconds,
+    seconds: parsedSeconds,
   }
 }
 
@@ -39,7 +39,7 @@ function getTimeParts(value: string | Date) {
 
   if (hours === null || minutes === null) return null
   if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null
-  if (seconds !== null && (seconds < 0 || seconds > 59)) return null
+  if (seconds !== null && (Number.isNaN(seconds) || seconds < 0 || seconds > 59)) return null
 
   const date = new Date(0)
   date.setHours(hours, minutes, seconds ?? 0, 0)
