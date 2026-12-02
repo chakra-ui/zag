@@ -37,6 +37,10 @@ export function connect<T extends PropTypes>(
 
   const valueText = empty ? (placeholder?.preview ?? "") : value
 
+  // click/dblclick previews are buttons: named by their value and opened with Enter or Space
+  const activationMode = prop("activationMode")
+  const previewIsButton = activationMode === "click" || activationMode === "dblclick"
+
   return {
     editing,
     empty,
@@ -183,7 +187,8 @@ export function connect<T extends PropTypes>(
         "aria-disabled": ariaAttr(disabled),
         "aria-invalid": ariaAttr(invalid),
         "data-invalid": dataAttr(invalid),
-        "aria-label": translations?.edit,
+        role: previewIsButton ? "button" : undefined,
+        "aria-label": previewIsButton ? undefined : translations?.edit,
         "data-autoresize": dataAttr(autoResize),
         children: valueText,
         hidden: autoResize ? undefined : editing,
@@ -206,11 +211,9 @@ export function connect<T extends PropTypes>(
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
-          if (!interactive) return
+          if (!interactive || !previewIsButton) return
           if (isComposingEvent(event)) return
           if (event.key !== "Enter" && event.key !== " ") return
-          // the preview is a tab stop, so the keyboard needs a way to start editing
-          // in every activation mode (the input receives focus right after)
           event.preventDefault()
           send({ type: "EDIT", src: "keydown" })
         },

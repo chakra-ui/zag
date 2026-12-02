@@ -70,7 +70,7 @@ export interface EditableProps extends DirectionProperty, CommonProperties, Inte
    * - "click" - Enter edit mode when the preview is clicked
    * - "none" - Edit can be triggered programmatically only
    *
-   * Pressing `Enter` or `Space` on the focused preview always enters edit mode.
+   * With "click" or "dblclick", the preview is a button and `Enter` or `Space` also enter edit mode.
    *
    * @default "focus"
    */
