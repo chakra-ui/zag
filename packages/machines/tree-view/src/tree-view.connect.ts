@@ -481,6 +481,7 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
         ...parts.nodeCheckbox.attrs,
         tabIndex: -1,
         role: "checkbox",
+        "aria-label": collection.stringifyNode(props.node) || undefined,
         "data-state": checkedState === true ? "checked" : checkedState === false ? "unchecked" : "indeterminate",
         "aria-checked": checkedState === true ? "true" : checkedState === false ? "false" : "mixed",
         "data-disabled": dataAttr(nodeState.disabled),
