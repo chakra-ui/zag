@@ -5,4 +5,4 @@ export type {
   PointerDownOutsideEvent,
 } from "@zag-js/interact-outside"
 export * from "./dismissable-layer"
-export type { LayerStyleTarget, LayerType } from "./layer-stack"
+export type { LayerDismissEvent, LayerDismissEventDetail, LayerStyleTarget, LayerType } from "./layer-stack"
