@@ -8997,5 +8997,123 @@
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
     }
+  },
+  "wheel-picker": {
+    "api": {
+      "value": {
+        "type": "string | null",
+        "description": "The picked value"
+      },
+      "selectedItem": {
+        "type": "V | null",
+        "description": "The picked item"
+      },
+      "valueAsString": {
+        "type": "string",
+        "description": "The picked item's text"
+      },
+      "scrolling": {
+        "type": "boolean",
+        "description": "Whether the wheel is moving"
+      },
+      "items": {
+        "type": "WheelPickerItem<V>[]",
+        "description": "The rows to render. A looping wheel repeats its items so it never reaches an end."
+      },
+      "setValue": {
+        "type": "(value: string) => void",
+        "description": "Picks a value and scrolls the wheel to it"
+      },
+      "focus": {
+        "type": "VoidFunction",
+        "description": "Focuses the wheel"
+      },
+      "getRootState": {
+        "type": "() => RootState",
+        "description": "Returns the state of the wheel picker. Every part shares it."
+      },
+      "getItemState": {
+        "type": "(props: ItemProps<V>) => ItemState",
+        "description": "Returns the state of an item"
+      }
+    },
+    "context": {
+      "collection": {
+        "type": "ListCollection<T>",
+        "description": "The items to pick from"
+      },
+      "ids": {
+        "type": "ElementIds | undefined",
+        "description": "The ids of the elements in the wheel picker. Useful for composition."
+      },
+      "value": {
+        "type": "string | null | undefined",
+        "description": "The controlled value of the wheel picker"
+      },
+      "defaultValue": {
+        "type": "string | null | undefined",
+        "description": "The initial value of the wheel picker when rendered.\nUse when you don't need to control the value.\nDefaults to the first enabled item."
+      },
+      "onValueChange": {
+        "type": "((details: ValueChangeDetails<T>) => void) | undefined",
+        "description": "Function called when the value changes"
+      },
+      "loop": {
+        "type": "boolean | undefined",
+        "description": "Whether the wheel wraps from the last item back to the first",
+        "defaultValue": "false"
+      },
+      "itemHeight": {
+        "type": "number | undefined",
+        "description": "The height of each item, in pixels. Scrolling snaps to it.",
+        "defaultValue": "36"
+      },
+      "visibleCount": {
+        "type": "number | undefined",
+        "description": "How many items show at once. Keep it odd so one item sits in the middle.",
+        "defaultValue": "5"
+      },
+      "disabled": {
+        "type": "boolean | undefined",
+        "description": "Whether the wheel picker is disabled"
+      },
+      "readOnly": {
+        "type": "boolean | undefined",
+        "description": "Whether the wheel picker is read-only"
+      },
+      "invalid": {
+        "type": "boolean | undefined",
+        "description": "Whether the wheel picker is invalid"
+      },
+      "name": {
+        "type": "string | undefined",
+        "description": "The name of the hidden input, for form submission"
+      },
+      "form": {
+        "type": "string | undefined",
+        "description": "The id of the form the hidden input belongs to"
+      },
+      "aria-label": {
+        "type": "string | undefined",
+        "description": "The accessible name of the wheel, when there's no label part"
+      },
+      "aria-labelledby": {
+        "type": "string | undefined",
+        "description": "The id of the element that labels the wheel, when it's outside the wheel picker"
+      },
+      "dir": {
+        "type": "\"ltr\" | \"rtl\" | undefined",
+        "description": "The document's text/writing direction.",
+        "defaultValue": "\"ltr\""
+      },
+      "id": {
+        "type": "string",
+        "description": "The unique identifier of the machine."
+      },
+      "getRootNode": {
+        "type": "(() => ShadowRoot | Document | Node) | undefined",
+        "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    }
   }
 }

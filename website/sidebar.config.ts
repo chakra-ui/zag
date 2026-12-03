@@ -104,6 +104,7 @@ export const tabs: SidebarTab[] = [
           { label: "Tags Input", id: "tags-input" },
           { label: "Toggle", id: "toggle" },
           { label: "Toggle Group", id: "toggle-group" },
+          { label: "Wheel Picker", id: "wheel-picker", new: true },
         ]),
       },
       {

@@ -1,29 +1,22 @@
 @layer recipes {
-  .Demo {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    margin-block: 2rem;
-    padding: 2rem 1rem;
-    border: 1px solid var(--colors-border-subtle);
-    border-radius: 0.75rem;
-    font-size: 0.875rem;
-  }
-
   .Root {
     display: inline-flex;
     flex-direction: column;
     gap: 0.5rem;
+
+    &[data-disabled] {
+      opacity: 0.5;
+    }
   }
 
   .Label {
+    font-size: 0.8125rem;
     font-weight: 500;
+    color: var(--colors-fg-muted);
   }
 
   /* Fades the rows out toward the top and bottom edges */
-  .Frame {
-    position: relative;
+  .Control {
     isolation: isolate;
     min-width: 5rem;
     mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
@@ -45,19 +38,19 @@
     align-items: center;
     justify-content: center;
     padding-inline: 1rem;
+    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
+    color: var(--colors-fg);
     user-select: none;
 
     &[data-disabled] {
-      color: var(--colors-text-subtle);
+      color: var(--colors-fg-subtle);
       text-decoration: line-through;
     }
-  }
 
-  /* Tilts each row like a drum as it moves away from the middle */
-  @supports (animation-timeline: view()) {
-    .Item {
-      animation: wheel-tilt linear both;
+    /* Tilts each row like a drum as it moves away from the middle */
+    @supports (animation-timeline: view()) {
+      animation: wheel-picker-tilt linear both;
       animation-timeline: view();
     }
   }
@@ -65,11 +58,13 @@
   .Highlight {
     z-index: 0;
     border-radius: 0.5rem;
-    background: var(--colors-bg-bold);
-  }
+    background: var(--colors-bg-control);
 
-  .Viewport:focus-visible + .Highlight {
-    outline: 2px solid var(--colors-bg-primary-bold);
+    &[data-focus] {
+      outline: 2px solid var(--colors-accent);
+      /* The control's fade mask clips anything drawn outside it */
+      outline-offset: -2px;
+    }
   }
 
   .Group {
@@ -82,7 +77,7 @@
   }
 }
 
-@keyframes wheel-tilt {
+@keyframes wheel-picker-tilt {
   0% {
     transform: rotateX(-60deg);
     opacity: 0.4;

@@ -71,6 +71,7 @@ import { Listbox } from "./listbox"
 import { Marquee } from "./marquee"
 import { NumberFlow } from "./number-flow"
 import { PasswordInput } from "./password-input"
+import { WheelPicker } from "./wheel-picker"
 import { TimerCountdown } from "./timer-countdown"
 import { ToastGroup } from "./toast"
 import { Toggle } from "./toggle"
@@ -79,7 +80,6 @@ import { Tooltip } from "./tooltip"
 import { Tour } from "./tour"
 import { TreeView } from "./tree-view"
 import { Virtualizer } from "./virtualizer"
-import { FrameworkWheel, TimeWheel } from "./wheel/wheel-picker"
 
 const components = {
   Accordion: () => (
@@ -676,6 +676,17 @@ const components = {
       }}
     />
   ),
+  WheelPicker: () => (
+    <Playground
+      name="wheel-picker"
+      component={WheelPicker}
+      defaultProps={{
+        loop: false,
+        disabled: false,
+        readOnly: false,
+      }}
+    />
+  ),
   Marquee: () => (
     <Playground
       name="marquee"
@@ -714,9 +725,6 @@ const components = {
       hideControls
     />
   ),
-  // demos for the wheel picker guide
-  FrameworkWheel: () => <FrameworkWheel />,
-  TimeWheel: () => <TimeWheel />,
 }
 
 export const Showcase = (props: { id: keyof typeof components }) => {

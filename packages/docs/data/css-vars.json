@@ -586,5 +586,11 @@
       "--gap": "The gap between elements",
       "--first-height": "The height of the first toast"
     }
+  },
+  "wheel-picker": {
+    "Root": {
+      "--wheel-picker-item-height": "The height of the Root",
+      "--wheel-picker-visible-count": "The wheel picker visible count value for the Root"
+    }
   }
 }

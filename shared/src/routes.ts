@@ -139,6 +139,17 @@ export const componentRoutes: ComponentRoute[] = [
     ],
   },
   {
+    slug: "wheel-picker",
+    label: "Wheel Picker",
+    examples: [
+      { slug: "basic", title: "Basic" },
+      { slug: "controlled", title: "Controlled" },
+      { slug: "time-picker", title: "Time Picker" },
+      { slug: "form", title: "Form" },
+      { slug: "disabled", title: "Disabled and Read-only" },
+    ],
+  },
+  {
     slug: "gridlist",
     label: "Grid List",
     examples: [

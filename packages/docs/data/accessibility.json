@@ -1006,5 +1006,25 @@
         "description": "<span>Closes the drawer</span>"
       }
     ]
+  },
+  "wheel-picker": {
+    "keyboard": [
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "description": "<span>Moves to the next or previous enabled item</span>"
+      },
+      {
+        "keys": ["PageDown", "PageUp"],
+        "description": "<span>Moves by one page of visible items</span>"
+      },
+      {
+        "keys": ["Home", "End"],
+        "description": "<span>Moves to the first or last enabled item</span>"
+      },
+      {
+        "keys": ["A-Z", "a-z"],
+        "description": "<span>Moves to the next item whose text starts with the typed characters</span>"
+      }
+    ]
   }
 }

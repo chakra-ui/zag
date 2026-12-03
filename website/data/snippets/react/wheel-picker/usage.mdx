@@ -1,0 +1,37 @@
+```tsx
+import * as wheelPicker from "@zag-js/wheel-picker"
+import { useMachine, normalizeProps } from "@zag-js/react"
+import { useId } from "react"
+
+const collection = wheelPicker.collection({
+  items: ["Apple", "Banana", "Cherry", "Grape", "Lemon", "Mango"],
+})
+
+function WheelPicker() {
+  const service = useMachine(wheelPicker.machine, {
+    id: useId(),
+    collection,
+  })
+
+  const api = wheelPicker.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Fruit</label>
+      <div {...api.getControlProps()}>
+        <div {...api.getViewportProps()}>
+          <div {...api.getItemGroupProps()}>
+            {api.items.map((row) => (
+              <div key={row.index} {...api.getItemProps(row)}>
+                {row.item}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div {...api.getHighlightProps()} />
+      </div>
+      <input {...api.getHiddenInputProps()} />
+    </div>
+  )
+}
+```

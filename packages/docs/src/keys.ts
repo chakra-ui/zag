@@ -63,6 +63,7 @@ export type ApiDocKey =
   | "tooltip"
   | "tour"
   | "tree-view"
+  | "wheel-picker"
 
 export type AccessibilityDocKey =
   | "accordion"
@@ -101,6 +102,7 @@ export type AccessibilityDocKey =
   | "menubar"
   | "floating-panel"
   | "drawer"
+  | "wheel-picker"
 
 export type CssVarDocKey =
   | "angle-slider"
@@ -141,6 +143,7 @@ export type CssVarDocKey =
   | "number-flow"
   | "slider"
   | "toast"
+  | "wheel-picker"
 
 export type DataAttrDocKey =
   | "accordion"
@@ -205,3 +208,4 @@ export type DataAttrDocKey =
   | "tooltip"
   | "tour"
   | "tree-view"
+  | "wheel-picker"
