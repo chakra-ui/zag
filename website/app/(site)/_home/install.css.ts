@@ -24,7 +24,7 @@ export const installCmd = css({
   width: "100%",
   height: "46px",
   px: "16px",
-  rounded: "14px",
+  rounded: "surface",
   bg: "surface",
   boxShadow: "0 0 0 1px {colors.line}, 0 12px 28px -20px rgba(0, 0, 0, 0.35)",
 })

@@ -3,7 +3,7 @@ import { css } from "styled-system/css"
 export const root = css({
   position: "relative",
   my: "8",
-  rounded: "xl",
+  rounded: "surface",
   bg: "bg.code.block",
   boxShadow: "inset 0 0 0 1px {colors.line}",
   overflow: "hidden",

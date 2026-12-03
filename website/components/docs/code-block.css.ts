@@ -18,7 +18,7 @@ export const body = css({
     insetX: "1px",
     bottom: "1px",
     h: "28",
-    roundedBottom: "xl",
+    roundedBottom: "surface",
     bgGradient: "to-b",
     gradientFrom: "bg.code.block/0",
     gradientTo: "bg.code.block",
@@ -37,7 +37,7 @@ export const toggle = css({
   gap: "1",
   h: "8",
   px: "3",
-  rounded: "full",
+  rounded: "control",
   bg: "surface",
   boxShadow: "0 0 0 1px {colors.line}, 0 4px 12px -6px rgb(0 0 0 / 0.2)",
   fontSize: "13px",
@@ -59,7 +59,7 @@ export const toggle = css({
 // a titled block: the header and the code share one plate
 export const frame = css({
   my: "8",
-  rounded: "xl",
+  rounded: "surface",
   bg: "bg.code.block",
   boxShadow: "inset 0 0 0 1px {colors.line}",
   overflow: "hidden",

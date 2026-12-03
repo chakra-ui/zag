@@ -15,7 +15,7 @@ export const action = css({
   gap: "1.5",
   h: "8",
   px: "3",
-  rounded: "full",
+  rounded: "control",
   bg: "ink/5",
   fontSize: "13px",
   fontWeight: "medium",

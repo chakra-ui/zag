@@ -39,7 +39,7 @@ export const link = css({
   gap: "2",
   h: "7",
   px: "2",
-  rounded: "md",
+  rounded: "control",
   // Our font runs wider than most, so 13.5px reads like other docs' 14px
   fontSize: "13.5px",
   color: "ink/80",

@@ -8,7 +8,7 @@ export const focusRing = {
 
 export const navControl = css({
   w: "9",
-  rounded: "full",
+  rounded: "control",
   h: "full",
   flexShrink: "0",
   display: "flex",

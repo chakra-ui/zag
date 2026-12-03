@@ -23,7 +23,7 @@ export const link = css({
   _focusVisible: {
     outline: "2px solid {colors.primary}",
     outlineOffset: "4px",
-    rounded: "sm",
+    rounded: "control",
   },
 })
 

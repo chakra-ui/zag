@@ -137,7 +137,7 @@ export const legendTitle = css({
 
 export const legendItem = css({
   px: "1.5",
-  rounded: "sm",
+  rounded: "control",
   bg: "ink/5",
   fontFamily: "mono",
   fontSize: "11px",
@@ -149,7 +149,7 @@ export const zoom = css({
   right: "4",
   bottom: "4",
   display: "flex",
-  rounded: "lg",
+  rounded: "control",
   bg: "surface",
   boxShadow: "0 0 0 1px {colors.line}, 0 4px 12px -6px rgb(0 0 0 / 0.2)",
   overflow: "hidden",

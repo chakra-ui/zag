@@ -100,6 +100,11 @@ export default defineConfig({
         },
       },
       semanticTokens: {
+        // Headless docs: corners stay tight so the UI reads as a system, not a theme
+        radii: {
+          surface: { value: "6px" },
+          control: { value: "4px" },
+        },
         colors: {
           bg: {
             ...semanticColors.bg,

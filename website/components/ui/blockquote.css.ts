@@ -4,7 +4,7 @@ export const root = css({
   my: "6",
   px: "5",
   py: "4",
-  rounded: "xl",
+  rounded: "surface",
   bg: "surface",
   boxShadow: "inset 0 0 0 1px {colors.line}",
   color: "ink/80",

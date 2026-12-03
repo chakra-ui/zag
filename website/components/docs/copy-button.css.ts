@@ -5,7 +5,7 @@ export const button = css({
   placeItems: "center",
   boxSize: "7",
   flexShrink: "0",
-  rounded: "md",
+  rounded: "control",
   color: "ink.muted",
   cursor: "pointer",
   transition: "background 120ms, color 120ms",

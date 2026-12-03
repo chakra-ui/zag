@@ -98,7 +98,7 @@ export const sections = css({
   display: "grid",
   gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
   p: "1",
-  rounded: "full",
+  rounded: "control",
   bg: "ink/5",
 })
 
@@ -108,7 +108,7 @@ export const sectionTab = css({
   justifyContent: "center",
   gap: "1.5",
   h: "8",
-  rounded: "full",
+  rounded: "control",
   fontSize: "13px",
   fontWeight: "medium",
   color: "ink.muted",

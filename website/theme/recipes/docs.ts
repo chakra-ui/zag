@@ -11,7 +11,7 @@ export const docAction = defineRecipe({
     gap: "1.5",
     h: "8",
     px: "3",
-    rounded: "lg",
+    rounded: "control",
     borderWidth: "1px",
     borderColor: "border",
     bg: "transparent",
@@ -48,7 +48,7 @@ export const docAction = defineRecipe({
     "& [data-part=meta]": {
       px: "1.5",
       py: "0.5",
-      rounded: "sm",
+      rounded: "control",
       bg: "bg.control",
       fontFamily: "mono",
       fontSize: "11px",
@@ -70,7 +70,7 @@ export const docAction = defineRecipe({
     },
     size: {
       md: {},
-      sm: { h: "7", px: "2.5", fontSize: "12px", rounded: "md" },
+      sm: { h: "7", px: "2.5", fontSize: "12px", rounded: "control" },
     },
     segment: {
       true: {

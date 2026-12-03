@@ -21,7 +21,7 @@ const sponsor = css({
   gap: "1.5",
   h: "8",
   px: "2.5",
-  rounded: "full",
+  rounded: "control",
   fontSize: "13px",
   fontWeight: "medium",
   color: "ink",

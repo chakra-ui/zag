@@ -11,7 +11,7 @@ export const root = css({
   flexShrink: "0",
   alignItems: "stretch",
   h: "8",
-  rounded: "full",
+  rounded: "control",
   bg: "ink/5",
 })
 
@@ -46,7 +46,7 @@ export const positioner = css({ zIndex: "1000" })
 export const content = css({
   w: "220px",
   p: "1.5",
-  rounded: "xl",
+  rounded: "surface",
   bg: "surface",
   boxShadow: {
     base: "0 0 0 1px rgb(0 0 0 / 0.08), 0 4px 8px -4px rgb(0 0 0 / 0.04), 0 16px 24px -8px rgb(0 0 0 / 0.06)",
@@ -63,7 +63,7 @@ export const item = css({
   w: "full",
   h: "9",
   px: "2",
-  rounded: "md",
+  rounded: "control",
   fontSize: "14px",
   color: "ink",
   textDecoration: "none",

@@ -86,7 +86,7 @@ export const chip = css({
   gap: "10px",
   py: "9px",
   px: "12px",
-  rounded: "10px",
+  rounded: "control",
   font: "13px {fonts.mono}",
   whiteSpace: "nowrap",
   color: "ink.muted",
@@ -129,7 +129,7 @@ export const codeKey = css({ color: "ink" })
 
 // Re-keyed on change so the flash replays
 export const codeValue = css({
-  rounded: "4px",
+  rounded: "control",
   px: "2px",
   transition: "background 1.2s, color 0.4s",
   animation: `${flash} 1.2s ease-out`,
@@ -140,7 +140,7 @@ export const uiTrigger = css({
   alignSelf: "flex-start",
   py: "9px",
   px: "14px",
-  rounded: "10px",
+  rounded: "control",
   bg: "ink",
   color: "canvas",
   fontSize: "14px",
@@ -149,7 +149,7 @@ export const uiTrigger = css({
 
 export const uiMenu = css({
   bg: "surface",
-  rounded: "12px",
+  rounded: "surface",
   boxShadow: "0 0 0 1px {colors.line}, 0 14px 30px -18px rgba(0, 0, 0, 0.35)",
   p: "5px",
   display: "flex",
@@ -165,7 +165,7 @@ export const uiMenu = css({
 export const uiItem = css({
   py: "8px",
   px: "10px",
-  rounded: "8px",
+  rounded: "control",
   fontSize: "14px",
   transition: "background 0.35s, color 0.35s",
   _highlighted: { bg: "primary.soft", color: "primary" },

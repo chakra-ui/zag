@@ -7,7 +7,7 @@ export const kbd = css({
   minW: "6",
   h: "6",
   px: "1.5",
-  rounded: "md",
+  rounded: "control",
   bg: "surface",
   boxShadow:
     "inset 0 0 0 1px {colors.line}, inset 0 -1px 0 {colors.line.strong}",

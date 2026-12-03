@@ -40,7 +40,7 @@ export const tile = cva({
     flexDirection: "column",
     minWidth: "0",
     bg: "surface",
-    rounded: "22px",
+    rounded: "surface",
     boxShadow: "0 0 0 1px {colors.line}",
     overflow: "hidden",
   },
@@ -117,7 +117,7 @@ export const menu = cva({
     width: "240px",
     p: "6px",
     bg: "surface",
-    rounded: "14px",
+    rounded: "surface",
     boxShadow:
       "0 0 0 1px {colors.line}, 0 1px 2px rgba(0, 0, 0, 0.05), 0 20px 40px -22px rgba(0, 0, 0, 0.45)",
     fontSize: "14px",
@@ -164,14 +164,14 @@ export const menuHighlight = cva({
     insetX: "6px",
     top: "6px",
     height: "36px",
-    rounded: "9px",
+    rounded: "control",
     bg: "primary.soft",
     boxShadow: "inset 0 0 0 1px {colors.primary/45}",
     transition: "transform 0.4s",
   },
   variants: {
     mini: {
-      true: { insetX: "4px", top: "4px", height: "26px", rounded: "7px" },
+      true: { insetX: "4px", top: "4px", height: "26px", rounded: "control" },
     },
     // Static row for menus that don't animate
     selected: {
@@ -194,7 +194,7 @@ export const dialogRaw = css.raw({
   gap: "4px",
   width: "230px",
   p: "18px",
-  rounded: "16px",
+  rounded: "surface",
   bg: "surface",
   boxShadow: "0 0 0 1px {colors.line}, 0 24px 48px -24px rgba(0, 0, 0, 0.5)",
 })
@@ -205,7 +205,7 @@ export const dialogButton = cva({
     alignItems: "center",
     height: "32px",
     px: "14px",
-    rounded: "9px",
+    rounded: "control",
     fontSize: "13px",
     fontWeight: "500",
     color: "ink",

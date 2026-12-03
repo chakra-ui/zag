@@ -28,7 +28,7 @@ export const VersionSelect = () => {
         h="6"
         ps="2.5"
         pe="2"
-        rounded="full"
+        rounded="control"
         fontSize="13px"
         fontWeight="medium"
         lineHeight="1"
@@ -69,7 +69,7 @@ export const VersionSelect = () => {
               fontSize="14px"
               bg="bg.popover"
               isolation="isolate"
-              rounded="12px"
+              rounded="surface"
               p="1.5"
               boxShadow={{
                 base: "0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 1px rgb(0 0 0 / 0.02), 0 4px 8px -4px rgb(0 0 0 / 0.04), 0 16px 24px -8px rgb(0 0 0 / 0.06)",
@@ -92,7 +92,7 @@ export const VersionSelect = () => {
                       gap: "2",
                       h: "9",
                       px: "2",
-                      rounded: "6px",
+                      rounded: "control",
                       cursor: "pointer",
                       color: "text",
                       _highlighted: { bg: "bg.muted", color: "text.bold" },

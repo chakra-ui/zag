@@ -8,7 +8,7 @@ const mono = { fontFamily: "mono", fontSize: "13px" } as const
 
 export const root = css({
   my: "8",
-  rounded: "xl",
+  rounded: "surface",
   bg: "surface",
   boxShadow: "inset 0 0 0 1px {colors.line}",
   overflowX: "auto",
@@ -72,7 +72,7 @@ export const trigger = css({
   alignItems: "center",
   textAlign: "start",
   cursor: "pointer",
-  rounded: "sm",
+  rounded: "control",
   _focusVisible: focusRing,
 })
 

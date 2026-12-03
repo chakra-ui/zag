@@ -11,7 +11,7 @@ export const example = defineSlotRecipe({
     tab: {
       px: "3.5",
       py: "1.5",
-      rounded: "md",
+      rounded: "control",
       fontSize: "15px",
       fontWeight: "medium",
       color: "fg.subtle",
@@ -33,13 +33,13 @@ export const example = defineSlotRecipe({
       p: { base: "6", md: "10" },
       borderWidth: "1px",
       borderColor: "border",
-      rounded: "lg",
+      rounded: "surface",
       "& > *": { w: "full", alignItems: "flex-start" },
     },
     code: {
       borderWidth: "1px",
       borderColor: "border",
-      rounded: "lg",
+      rounded: "surface",
       overflow: "hidden",
       "& pre": {
         my: "0 !important",

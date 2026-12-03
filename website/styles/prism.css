@@ -42,7 +42,7 @@
     border-color: var(--colors-line);
     margin-top: 2em;
     overflow: auto;
-    border-radius: var(--radii-xl);
+    border-radius: var(--radii-surface);
   }
 
   [data-framework] pre {

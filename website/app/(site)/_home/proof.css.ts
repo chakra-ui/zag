@@ -70,7 +70,7 @@ export const makerTile = css({
 export const makerLogo = css({
   boxSize: "24px",
   objectFit: "contain",
-  rounded: "6px",
+  rounded: "control",
   bg: "white",
   filter: "grayscale(1)",
   opacity: "0.7",

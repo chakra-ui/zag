@@ -17,7 +17,7 @@ export const card = css({
   display: "flex",
   flexDirection: "column",
   h: "full",
-  rounded: "xl",
+  rounded: "surface",
   bg: "surface",
   boxShadow: "inset 0 0 0 1px {colors.line}",
   color: "ink",
@@ -51,7 +51,7 @@ export const title = css({
 
 export const badge = css({
   px: "1.5",
-  rounded: "sm",
+  rounded: "control",
   bg: "primary.soft",
   color: "primary",
   fontSize: "11px",

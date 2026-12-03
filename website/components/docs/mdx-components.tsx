@@ -63,7 +63,7 @@ const components: Record<string, FC<any>> = {
   },
   Image(props) {
     return (
-      <Box rounded="md" overflow="hidden" mt="6" display="inline-block">
+      <Box rounded="surface" overflow="hidden" mt="6" display="inline-block">
         <Image alt="" {...props} />
       </Box>
     )

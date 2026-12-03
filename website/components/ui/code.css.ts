@@ -4,7 +4,7 @@ export const inlineCode = css({
   py: "0.1em",
   px: "0.4em",
   mx: "0.1em",
-  rounded: "6px",
+  rounded: "control",
   bg: "bg.code.inline",
   boxShadow: "inset 0 0 0 1px {colors.line.edge}",
   fontFamily: "mono",

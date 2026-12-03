@@ -29,7 +29,7 @@ export const frameworkCard = css({
   gap: "14px",
   minWidth: "0",
   p: "22px",
-  rounded: "16px",
+  rounded: "surface",
   bg: "surface",
   color: "ink",
   boxShadow: "0 0 0 1px {colors.line}",

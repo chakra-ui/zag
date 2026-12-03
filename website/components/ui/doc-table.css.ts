@@ -3,7 +3,7 @@ import { css } from "styled-system/css"
 // API reference tables: a quiet plate with hairline rows
 export const table = css({
   my: "8",
-  rounded: "xl",
+  rounded: "surface",
   bg: "surface",
   boxShadow: "inset 0 0 0 1px {colors.line}",
   overflowX: "auto",

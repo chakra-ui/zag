@@ -8,7 +8,7 @@ export const trigger = css({
   h: "6",
   ps: "2",
   pe: "1.5",
-  rounded: "full",
+  rounded: "control",
   bg: "ink/6",
   fontSize: "13px",
   fontWeight: "medium",
@@ -31,7 +31,7 @@ export const positioner = css({ zIndex: "1000" })
 export const content = css({
   w: "200px",
   p: "1.5",
-  rounded: "xl",
+  rounded: "surface",
   bg: "surface",
   boxShadow: {
     base: "0 0 0 1px rgb(0 0 0 / 0.08), 0 4px 8px -4px rgb(0 0 0 / 0.04), 0 16px 24px -8px rgb(0 0 0 / 0.06)",
@@ -47,7 +47,7 @@ export const item = css({
   gap: "2",
   h: "9",
   px: "2",
-  rounded: "md",
+  rounded: "control",
   fontSize: "14px",
   color: "ink.muted",
   cursor: "pointer",

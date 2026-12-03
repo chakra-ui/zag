@@ -30,7 +30,7 @@ export const playground = defineSlotRecipe({
       bg: "bg.raised",
       borderWidth: "1px",
       borderColor: "border",
-      rounded: "14px",
+      rounded: "surface",
       overflow: "hidden",
     },
     top: {
@@ -153,7 +153,7 @@ export const playground = defineSlotRecipe({
     segment: {
       display: "flex",
       p: "2px",
-      rounded: "7px",
+      rounded: "control",
       bg: "bg.page",
       borderWidth: "1px",
       borderColor: "border",
@@ -161,7 +161,7 @@ export const playground = defineSlotRecipe({
     option: {
       flex: "1",
       py: "1.5",
-      rounded: "5px",
+      rounded: "control",
       fontFamily: "mono",
       fontSize: "12px",
       color: "fg.muted",
@@ -187,7 +187,7 @@ export const playground = defineSlotRecipe({
       w: "full",
       px: "3",
       py: "2",
-      rounded: "7px",
+      rounded: "control",
       bg: "bg.control",
       borderWidth: "1px",
       borderColor: "border.strong",
