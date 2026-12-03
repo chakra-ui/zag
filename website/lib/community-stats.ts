@@ -4,6 +4,8 @@ export interface CommunityStats {
   npmTotalDownloads: number
   githubStars: number
   weeklyDownloads: number
+  monthlyDownloads: number
+  yearlyDownloads: number
   contributors: number
   asOf: string
 }
@@ -62,6 +64,24 @@ export const getCommunityStats = unstable_cache(
       )
       const weekJson = weekRes.ok ? await weekRes.json() : null
 
+      const monthRes = await fetch(
+        "https://api.npmjs.org/downloads/point/last-month/@zag-js/core",
+        {
+          headers: { "User-Agent": "zag-website-community-stats" },
+          next: { revalidate: 60 * 60 * 6 },
+        },
+      )
+      const monthJson = monthRes.ok ? await monthRes.json() : null
+
+      const yearRes = await fetch(
+        "https://api.npmjs.org/downloads/point/last-year/@zag-js/core",
+        {
+          headers: { "User-Agent": "zag-website-community-stats" },
+          next: { revalidate: 60 * 60 * 6 },
+        },
+      )
+      const yearJson = yearRes.ok ? await yearRes.json() : null
+
       const contribRes = await fetch(
         "https://api.github.com/repos/chakra-ui/zag/contributors?per_page=1&anon=1",
         {
@@ -78,6 +98,8 @@ export const getCommunityStats = unstable_cache(
         !ghData ||
         typeof ghData.stargazers_count !== "number" ||
         typeof weekJson?.downloads !== "number" ||
+        typeof monthJson?.downloads !== "number" ||
+        typeof yearJson?.downloads !== "number" ||
         !lastPage
       ) {
         return null
@@ -87,6 +109,8 @@ export const getCommunityStats = unstable_cache(
         npmTotalDownloads: npmStats.downloads,
         githubStars: ghData.stargazers_count,
         weeklyDownloads: weekJson.downloads,
+        monthlyDownloads: monthJson.downloads,
+        yearlyDownloads: yearJson.downloads,
         contributors: Number(lastPage),
         asOf: new Date().toISOString().slice(0, 10),
       }
@@ -94,6 +118,6 @@ export const getCommunityStats = unstable_cache(
       return null
     }
   },
-  ["community-stats-v2"],
+  ["community-stats-v3"],
   { revalidate: 60 * 60 * 6 },
 )

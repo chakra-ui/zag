@@ -1,3 +1,4 @@
+import { getCommunityStats } from "lib/community-stats"
 import { cx } from "styled-system/css"
 import { wrap } from "./home.css"
 import {
@@ -13,12 +14,38 @@ import {
   stats,
 } from "./proof.css"
 
-const statItems = [
-  { value: "6M", label: "monthly downloads" },
-  { value: "50M+", label: "downloads in the past year" },
-  { value: "5.2K", label: "GitHub stars" },
-  { value: "148", label: "contributors" },
-] as const
+// Download counts round down, so the page never overstates them
+const floor = new Intl.NumberFormat("en", {
+  notation: "compact",
+  maximumFractionDigits: 0,
+  roundingMode: "floor",
+})
+const compact = new Intl.NumberFormat("en", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+})
+
+async function getStatItems() {
+  const stats = await getCommunityStats()
+  // Last known values, shown when a stats request fails
+  if (!stats) {
+    return [
+      { value: "10M", label: "monthly downloads" },
+      { value: "60M+", label: "downloads in the past year" },
+      { value: "5.3K", label: "GitHub stars" },
+      { value: "161", label: "contributors" },
+    ]
+  }
+  return [
+    { value: floor.format(stats.monthlyDownloads), label: "monthly downloads" },
+    {
+      value: `${floor.format(stats.yearlyDownloads)}+`,
+      label: "downloads in the past year",
+    },
+    { value: compact.format(stats.githubStars), label: "GitHub stars" },
+    { value: String(stats.contributors), label: "contributors" },
+  ]
+}
 
 const makerItems = [
   { name: "OVHcloud", logo: "ovh" },
@@ -31,7 +58,8 @@ const makerItems = [
   { name: "Skeleton", logo: "skeletonlabs" },
 ] as const
 
-export function ProofSection() {
+export async function ProofSection() {
+  const statItems = await getStatItems()
   return (
     <section className={cx(wrap, proof)} aria-label="Numbers">
       <div className={stats}>
