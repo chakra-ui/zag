@@ -312,9 +312,7 @@ const components = {
       }}
     />
   ),
-  MenuAsync: () => (
-    <Playground name="menu-async" component={MenuAsync} hideControls />
-  ),
+  MenuAsync: () => <Playground name="menu-async" component={MenuAsync} />,
   Menubar: () => (
     <Playground
       name="menubar"
@@ -715,15 +713,9 @@ const components = {
       }}
     />
   ),
-  Virtualizer: () => (
-    <Playground name="virtualizer" component={Virtualizer} hideControls />
-  ),
+  Virtualizer: () => <Playground name="virtualizer" component={Virtualizer} />,
   InfiniteScroll: () => (
-    <Playground
-      name="infinite-scroll"
-      component={InfiniteScroll}
-      hideControls
-    />
+    <Playground name="infinite-scroll" component={InfiniteScroll} />
   ),
 }
 

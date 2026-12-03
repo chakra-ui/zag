@@ -58,10 +58,11 @@ export function Example(props: ExampleProps) {
           <button
             type="button"
             className={cx(bar.action, bar.end)}
+            aria-label="Open in StackBlitz"
             onClick={() => openInStackblitz(demoName, {})}
           >
             <SiStackblitz data-brand aria-hidden />
-            Open in StackBlitz
+            StackBlitz
           </button>
         )}
       </div>

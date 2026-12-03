@@ -19,8 +19,6 @@ export const example = defineSlotRecipe({
       h: "10",
       ps: "1.5",
       pe: "2",
-      borderBottomWidth: "1px",
-      borderColor: "border",
       bg: "bg.code.block",
     },
     list: { display: "flex", alignItems: "center", gap: "0.5" },
@@ -46,11 +44,12 @@ export const example = defineSlotRecipe({
     },
     stage: {
       display: "flex",
-      alignItems: "flex-start",
-      justifyContent: "flex-start",
+      alignItems: "center",
+      justifyContent: "center",
       p: { base: "6", md: "10" },
       bg: "bg.code.block",
-      "& > *": { w: "full", alignItems: "flex-start" },
+      // centered like the top demo; a demo keeps its own max width
+      "& > *": { w: "full", maxW: "fit-content", minW: "0" },
     },
     code: {
       "& pre": {

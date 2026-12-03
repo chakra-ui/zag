@@ -1,7 +1,3 @@
-"use client"
-
-import { defaultOf, getChangedProps } from "lib/changed-props"
-import { useState } from "react"
 import { playground } from "styled-system/recipes"
 
 type OptionSet<V> = { default: V; options: V[]; required?: boolean }
@@ -10,184 +6,30 @@ type PlaygroundProps<T> = {
   name: string
   component: React.ComponentType<T>
   defaultProps?: Partial<{ [K in keyof T]: T[K] | OptionSet<T[K]> }>
-  hideControls?: boolean
 }
 
-type Values = Record<string, unknown>
-
-const isOptionSet = (value: unknown): value is OptionSet<string> =>
+const isOptionSet = (value: unknown): value is OptionSet<unknown> =>
   typeof value === "object" && value !== null && "options" in value
 
-function initialValues(defaults: Values): Values {
+function getProps(defaults: Record<string, unknown>) {
   return Object.fromEntries(
-    Object.entries(defaults).map(([key, value]) => [key, defaultOf(value)]),
+    Object.entries(defaults).map(([key, value]) => [
+      key,
+      isOptionSet(value) ? value.default : value,
+    ]),
   )
 }
 
+/** The demo at the top of a component page */
 export function Playground<T extends object>(props: PlaygroundProps<T>) {
-  const { name, component: Component, hideControls } = props
-  const defaults = (props.defaultProps ?? {}) as Values
-  const [values, setValues] = useState(() => initialValues(defaults))
+  const { component: Component } = props
+  const values = getProps((props.defaultProps ?? {}) as Record<string, unknown>)
   const styles = playground()
-
-  const keys = Object.keys(defaults)
-  const changed = getChangedProps(defaults, values)
-  const showPanel = keys.length > 0 && !hideControls
-  const set = (key: string, value: unknown) =>
-    setValues((current) => ({ ...current, [key]: value }))
 
   return (
     <div className={styles.root}>
-      <div className={styles.top}>
-        <div className={styles.stage}>
-          <Component {...(values as T)} />
-        </div>
-        {showPanel && (
-          <div className={styles.panel}>
-            <div className={styles.panelHeader}>
-              <span className={styles.panelTitle}>Props</span>
-              <button
-                type="button"
-                className={styles.reset}
-                disabled={changed.length === 0}
-                onClick={() => setValues(initialValues(defaults))}
-              >
-                Reset
-              </button>
-            </div>
-            <div className={styles.controls}>
-              {keys.map((key) => {
-                const type = defaults[key]
-                const value = values[key]
-                const id = `playground-${key}`
-                const label = (
-                  <span
-                    id={`${id}-label`}
-                    className={styles.name}
-                    data-changed={changed.includes(key) || undefined}
-                  >
-                    {key}
-                    {changed.includes(key) && (
-                      <span className={styles.changed} aria-label="changed" />
-                    )}
-                  </span>
-                )
-
-                if (typeof type === "boolean") {
-                  return (
-                    <div key={key} className={styles.control}>
-                      {label}
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={value === true}
-                        aria-labelledby={`${id}-label`}
-                        data-state={value ? "checked" : "unchecked"}
-                        className={styles.switch}
-                        onClick={() => set(key, !value)}
-                      >
-                        <span className={styles.thumb} />
-                      </button>
-                    </div>
-                  )
-                }
-
-                // short sets like ltr/rtl fit a segmented control; longer labels get a select
-                if (
-                  isOptionSet(type) &&
-                  type.options.length <= 3 &&
-                  type.options.join("").length <= 12
-                ) {
-                  return (
-                    <div key={key} className={styles.control} data-stack="">
-                      {label}
-                      <div
-                        role="radiogroup"
-                        aria-labelledby={`${id}-label`}
-                        className={styles.segment}
-                      >
-                        {type.options.map((option) => (
-                          <label
-                            key={option}
-                            data-state={
-                              value === option ? "checked" : "unchecked"
-                            }
-                            className={styles.option}
-                          >
-                            <input
-                              type="radio"
-                              name={id}
-                              value={option}
-                              checked={value === option}
-                              onChange={() => set(key, option)}
-                            />
-                            {option}
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  )
-                }
-
-                if (isOptionSet(type)) {
-                  return (
-                    <div key={key} className={styles.control}>
-                      {label}
-                      <select
-                        aria-labelledby={`${id}-label`}
-                        className={styles.field}
-                        value={(value as string) ?? ""}
-                        onChange={(e) => set(key, e.target.value || undefined)}
-                      >
-                        {!type.required && <option value="">—</option>}
-                        {type.options.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )
-                }
-
-                if (typeof type === "number") {
-                  return (
-                    <div key={key} className={styles.control}>
-                      {label}
-                      <input
-                        type="number"
-                        aria-labelledby={`${id}-label`}
-                        className={styles.field}
-                        value={value as number}
-                        onChange={(e) => {
-                          const next = e.currentTarget.valueAsNumber
-                          set(key, Number.isNaN(next) ? 0 : next)
-                        }}
-                      />
-                    </div>
-                  )
-                }
-
-                if (typeof type === "string") {
-                  return (
-                    <div key={key} className={styles.control} data-stack="">
-                      {label}
-                      <input
-                        type="text"
-                        aria-labelledby={`${id}-label`}
-                        className={styles.field}
-                        value={value as string}
-                        onChange={(e) => set(key, e.target.value)}
-                      />
-                    </div>
-                  )
-                }
-
-                return null
-              })}
-            </div>
-          </div>
-        )}
+      <div className={styles.stage}>
+        <Component {...(values as T)} />
       </div>
     </div>
   )
