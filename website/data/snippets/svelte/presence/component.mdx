@@ -1,0 +1,33 @@
+```svelte
+<script lang="ts">
+  import * as presence from "@zag-js/presence"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
+  import type { HTMLAttributes } from "svelte/elements"
+
+  interface Props extends HTMLAttributes<HTMLDivElement> {
+    /** Render nothing once the exit animation ends */
+    unmountOnExit?: boolean
+  }
+
+  let { hidden, unmountOnExit, children, ...rest }: Props = $props()
+  const present = $derived(!hidden)
+
+  const service = useMachine(presence.machine, () => ({ present }))
+  const api = $derived(presence.connect(service, normalizeProps))
+
+  function setNode(node: HTMLDivElement) {
+    api.setNode(node)
+  }
+</script>
+
+{#if api.present || !unmountOnExit}
+  <div
+    {...rest}
+    {@attach setNode}
+    hidden={!api.present}
+    data-state={api.skip ? undefined : present ? "open" : "closed"}
+  >
+    {@render children?.()}
+  </div>
+{/if}
+```

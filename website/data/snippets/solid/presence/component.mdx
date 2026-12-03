@@ -1,0 +1,29 @@
+```tsx
+import * as presence from "@zag-js/presence"
+import { normalizeProps, useMachine } from "@zag-js/solid"
+import { createMemo, Show, splitProps, type JSX } from "solid-js"
+
+interface PresenceProps extends JSX.HTMLAttributes<HTMLDivElement> {
+  /** Render nothing once the exit animation ends */
+  unmountOnExit?: boolean
+}
+
+export function Presence(props: PresenceProps) {
+  const [local, rest] = splitProps(props, ["hidden", "unmountOnExit"])
+  const present = () => !local.hidden
+
+  const service = useMachine(presence.machine, () => ({ present: present() }))
+  const api = createMemo(() => presence.connect(service, normalizeProps))
+
+  return (
+    <Show when={api().present || !local.unmountOnExit}>
+      <div
+        {...rest}
+        ref={(node) => api().setNode(node)}
+        hidden={!api().present}
+        data-state={api().skip ? undefined : present() ? "open" : "closed"}
+      />
+    </Show>
+  )
+}
+```

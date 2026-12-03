@@ -421,20 +421,19 @@ const service = useMachine(tour.machine, {
 
 ### Exit animations
 
-After the tour closes, `api.step` still references the last step so exit
-animations can keep rendering content. Drive visibility with `api.open` (or
-Presence), and read content from `api.step`.
+After the tour closes, `api.step` still references the last step, so the content
+can keep rendering while it animates out. Read content from `api.step`, and see
+the [Animation guide](/guides/animation#content-that-outlives-the-open-state) to
+keep it mounted until the animation ends.
 
 <Example id="TourPresence">
 
 ```tsx
 {
   api.step && (
-    <Presence present={api.open} unmountOnExit>
-      <div {...api.getContentProps()}>
-        <p {...api.getTitleProps()}>{api.step.title}</p>
-      </div>
-    </Presence>
+    <div {...api.getContentProps()}>
+      <p {...api.getTitleProps()}>{api.step.title}</p>
+    </div>
   )
 }
 ```

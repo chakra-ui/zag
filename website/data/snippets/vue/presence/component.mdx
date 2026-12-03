@@ -1,0 +1,38 @@
+```html
+<script setup lang="ts">
+  import * as presence from "@zag-js/presence"
+  import { normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, ref, watch } from "vue"
+
+  defineOptions({ inheritAttrs: false })
+
+  const props = defineProps<{
+    hidden?: boolean
+    /** Render nothing once the exit animation ends */
+    unmountOnExit?: boolean
+  }>()
+
+  const present = computed(() => !props.hidden)
+
+  const service = useMachine(
+    presence.machine,
+    computed(() => ({ present: present.value })),
+  )
+  const api = computed(() => presence.connect(service, normalizeProps))
+
+  const node = ref<HTMLElement | null>(null)
+  watch(node, (el) => api.value.setNode(el))
+</script>
+
+<template>
+  <div
+    v-if="api.present || !props.unmountOnExit"
+    v-bind="$attrs"
+    ref="node"
+    :hidden="!api.present"
+    :data-state="api.skip ? undefined : present ? 'open' : 'closed'"
+  >
+    <slot />
+  </div>
+</template>
+```

@@ -81,6 +81,7 @@ export const tabs: SidebarTab[] = [
         items: docs("guides", [
           { label: "Styling", id: "styling" },
           { label: "Composition", id: "composition" },
+          { label: "Animation", id: "animation", new: true },
           { label: "Programmatic control", id: "programmatic-control" },
           { label: "TypeScript", id: "typescript", new: true },
         ]),

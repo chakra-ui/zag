@@ -205,24 +205,22 @@ without closing. `aria-describedby` is scoped to the active trigger.
 ### Animating between triggers
 
 To animate the switch from one trigger to another, render a content per trigger
-inside the viewport, and wrap the viewport and each content in
-[Presence](/components/presence). Keep the arrow next to the viewport.
+inside the viewport. Keep the arrow next to the viewport. To keep the previous
+content mounted while it animates out, see the
+[Animation guide](/guides/animation#switching-between-triggers).
 
 ```tsx
 <div {...api.getPositionerProps()}>
   <div {...api.getArrowProps()}>
     <div {...api.getArrowTipProps()} />
   </div>
-  <Presence {...api.getViewportProps()}>
+  <div {...api.getViewportProps()}>
     {items.map((item) => (
-      <Presence
-        key={item.value}
-        {...api.getContentProps({ value: item.value })}
-      >
+      <div key={item.value} {...api.getContentProps({ value: item.value })}>
         {item.label}
-      </Presence>
+      </div>
     ))}
-  </Presence>
+  </div>
 </div>
 ```
 

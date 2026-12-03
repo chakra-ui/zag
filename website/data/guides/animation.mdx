@@ -1,0 +1,159 @@
+---
+title: Animation
+description:
+  Animate components as they open and close, with CSS and a small Presence
+  component
+---
+
+Zag components don't animate on their own. Every part reflects its state in
+`data-*` attributes, so CSS can animate it. Opening needs only CSS. Closing
+needs the part to stay on the page until its animation ends, which is what a
+Presence component is for.
+
+## Animating in
+
+A part that opens gets `data-state="open"`. Run a keyframe animation on it:
+
+```css
+[data-popover-content][data-state="open"] {
+  animation: scale-in 150ms ease-out;
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+```
+
+Popups that are positioned next to a trigger get `--transform-origin` from the
+positioner, and `data-side` and `data-align` on the content. Use them to grow
+from the trigger or slide in from its side:
+
+```css
+[data-popover-content] {
+  transform-origin: var(--transform-origin);
+}
+
+[data-popover-content][data-side="top"] {
+  --slide-y: 4px;
+}
+```
+
+## Animating out
+
+A part that closes gets the `hidden` attribute at once, so a closing animation
+never shows. To animate it out, keep it mounted and visible until the animation
+ends. The `@zag-js/presence` machine does this.
+
+<CodeSnippet id="presence/installation.mdx" />
+
+### Building a Presence component
+
+Make a component that takes a part's props, reads `hidden` from them, and lets
+the presence machine decide when the part is really hidden:
+
+<CodeSnippet id="presence/component.mdx" />
+
+- `present` follows the part: it's `true` while the part is open.
+- `api.present` stays `true` after the part closes, until its exit animation
+  ends.
+- `api.skip` is `true` on the first render, so a part that starts open doesn't
+  animate in.
+
+The presence machine listens for `animationend`, so use CSS animations for the
+exit, not transitions.
+
+### Using it with a component
+
+Render the part through `Presence` instead of a `div`, and give it a closing
+animation:
+
+```tsx
+<div {...api.getPositionerProps()}>
+  <Presence {...api.getContentProps()}>{/* ... */}</Presence>
+</div>
+```
+
+```css
+[data-popover-content][data-state="closed"] {
+  animation: scale-out 100ms ease-in;
+}
+
+@keyframes scale-out {
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+```
+
+The same works for any part that opens and closes, such as a dialog's content
+and backdrop, a menu's content, or a collapsible's content.
+
+### Unmounting closed content
+
+Pass `unmountOnExit` to remove the part from the page once it has animated out.
+Leave it off when the closed content still matters, for example when it holds
+form fields or should be found with the browser's find-in-page.
+
+## Switching between tabs
+
+Wrap each tab panel in `Presence`, so the previous panel stays while it animates
+out. Stack the panels in one grid cell so they overlap while switching:
+
+```tsx
+{
+  items.map((item) => (
+    <Presence key={item.value} {...api.getContentProps({ value: item.value })}>
+      {item.content}
+    </Presence>
+  ))
+}
+```
+
+Each panel gets `data-activation-direction`, so the CSS can slide it in the
+direction of the selected tab. The [Tabs](/components/tabs) page shows the CSS.
+
+## Switching between triggers
+
+A popover or tooltip with several triggers can render one content per trigger
+inside a viewport. Wrap the viewport and each content in `Presence`, so the
+popup animates closed and the previous content animates out while the next one
+comes in:
+
+```tsx
+<div {...api.getPositionerProps()}>
+  <Presence {...api.getViewportProps()}>
+    {items.map((item) => (
+      <Presence
+        key={item.value}
+        {...api.getContentProps({ value: item.value })}
+      >
+        {item.label}
+      </Presence>
+    ))}
+  </Presence>
+</div>
+```
+
+The [Popover](/components/popover) and [Tooltip](/components/tooltip) pages show
+the CSS for the resize and slide.
+
+## Content that outlives the open state
+
+Some components keep the data the content shows after they close. A tour keeps
+`api.step` after it ends, so the last step can render while it animates out.
+Show the content while there is a step, and let `Presence` follow the content's
+`hidden`:
+
+```tsx
+{
+  api.step && (
+    <Presence {...api.getContentProps()} unmountOnExit>
+      <p {...api.getTitleProps()}>{api.step.title}</p>
+    </Presence>
+  )
+}
+```
