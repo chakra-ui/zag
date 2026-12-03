@@ -25,9 +25,33 @@ declare global {
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What changed the color:
+ * - `area-drag`: the pointer was pressed or dragged on the area
+ * - `channel-drag`: the pointer was pressed or dragged on a channel slider
+ * - `keyboard`: an arrow, Page Up/Down, Home or End key moved a thumb
+ * - `channel-input`: a channel input was committed
+ * - `item-select`: a swatch was chosen
+ * - `eyedropper`: a color was picked with the eyedropper
+ * - `format-change`: the format changed and the color was converted
+ * - `form-reset`: the parent form was reset
+ * - `script`: `setValue`, `setChannelValue` or `setAlpha` was called
+ */
+export type ValueChangeReason =
+  | "area-drag"
+  | "channel-drag"
+  | "keyboard"
+  | "channel-input"
+  | "item-select"
+  | "eyedropper"
+  | "format-change"
+  | "form-reset"
+  | "script"
+
 export interface ValueChangeDetails {
   value: Color
   valueAsString: string
+  reason?: ValueChangeReason | undefined
 }
 
 /**
@@ -57,8 +81,17 @@ export interface OpenChangeDetails {
   reason?: OpenChangeReason | undefined
 }
 
+/**
+ * What changed the format:
+ * - `format-trigger`: the format trigger was pressed
+ * - `format-select`: an option was picked in the format select
+ * - `script`: `setFormat` was called
+ */
+export type FormatChangeReason = "format-trigger" | "format-select" | "script"
+
 export interface FormatChangeDetails {
   format: ColorFormat
+  reason?: FormatChangeReason | undefined
 }
 
 /* -----------------------------------------------------------------------------
@@ -262,6 +295,8 @@ export type ColorPickerSchema = {
     platform: Platform
   }
   refs: {
+    /** Why a change made outside an event happened, for the change callbacks */
+    valueReason: ValueChangeReason | undefined
     focusFrame: AnimationFrame
     inputSyncFrame: AnimationFrame
     formatSyncFrame: AnimationFrame

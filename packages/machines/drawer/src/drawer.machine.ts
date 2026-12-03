@@ -16,7 +16,13 @@ import { trackPopup } from "@zag-js/dom-query/popup"
 import { isEqual } from "@zag-js/utils/object"
 import * as dom from "./drawer.dom"
 import { drawerRegistry } from "./drawer.registry"
-import type { DrawerSchema, NestedDrawerMetrics, OpenChangeReason, ResolvedSnapPoint } from "./drawer.types"
+import type {
+  DrawerSchema,
+  NestedDrawerMetrics,
+  OpenChangeReason,
+  ResolvedSnapPoint,
+  SnapPointChangeReason,
+} from "./drawer.types"
 import { getDefaultDismissable } from "./utils/dismissable"
 import { dedupeSnapPoints, resolveSnapPoint } from "./utils/snap-point"
 
@@ -78,7 +84,7 @@ export const machine = createMachine<DrawerSchema>({
     }
   },
 
-  context({ bindable, prop, scope }) {
+  context({ bindable, prop, scope, getEvent }) {
     return {
       layer: bindable<LayerSnapshot | null>(() => ({
         defaultValue: null,
@@ -100,7 +106,8 @@ export const machine = createMachine<DrawerSchema>({
         defaultValue: prop("defaultSnapPoint"),
         value: prop("snapPoint"),
         onChange(snapPoint) {
-          return prop("onSnapPointChange")?.({ snapPoint })
+          const reason = getEvent().src as SnapPointChangeReason | undefined
+          return prop("onSnapPointChange")?.({ snapPoint, reason })
         },
       })),
       resolvedActiveSnapPoint: bindable<ResolvedSnapPoint | null>(() => ({

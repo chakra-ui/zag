@@ -14,6 +14,7 @@ export type {
   ItemProps,
   ItemState,
   PageChangeDetails,
+  PageChangeReason,
   PageSizeChangeDetails,
   PageUrlDetails,
   Pages,

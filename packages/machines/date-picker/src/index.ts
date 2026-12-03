@@ -41,6 +41,7 @@ export type {
   Time,
   TriggerState,
   ValueChangeDetails,
+  ValueChangeReason,
   ViewChangeDetails,
   ViewProps,
   VisibleRangeChangeDetails,

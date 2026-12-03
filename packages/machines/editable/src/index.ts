@@ -14,5 +14,7 @@ export type {
   RootState,
   SubmitMode,
   EditChangeDetails,
+  EditChangeReason,
   ValueChangeDetails,
+  ValueChangeReason,
 } from "./editable.types"

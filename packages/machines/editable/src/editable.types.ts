@@ -7,12 +7,53 @@ import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/typ
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What changed, committed or reverted the value:
+ * - `input-change`: the user typed
+ * - `enter-key`: Enter submitted the edit
+ * - `escape-key`: Escape cancelled the edit
+ * - `submit-trigger` / `cancel-trigger`: the submit or cancel trigger was pressed
+ * - `interact-outside`: the pointer or focus left the input
+ * - `script`: `setValue`, `clearValue`, `submit` or `cancel` was called
+ */
+export type ValueChangeReason =
+  | "input-change"
+  | "enter-key"
+  | "escape-key"
+  | "submit-trigger"
+  | "cancel-trigger"
+  | "interact-outside"
+  | "script"
+
 export interface ValueChangeDetails {
   value: string
+  reason?: ValueChangeReason | undefined
 }
+
+/**
+ * What started or ended editing:
+ * - `preview-click` / `preview-focus` / `preview-dblclick`: the preview was activated, per `activationMode`
+ * - `preview-keydown`: Enter or Space was pressed on the preview
+ * - `edit-trigger`: the edit trigger was pressed
+ * - `enter-key`, `escape-key`, `submit-trigger`, `cancel-trigger`, `interact-outside`: editing ended
+ * - `script`: `edit`, `submit` or `cancel` was called
+ */
+export type EditChangeReason =
+  | "preview-click"
+  | "preview-focus"
+  | "preview-dblclick"
+  | "preview-keydown"
+  | "edit-trigger"
+  | "enter-key"
+  | "escape-key"
+  | "submit-trigger"
+  | "cancel-trigger"
+  | "interact-outside"
+  | "script"
 
 export interface EditChangeDetails {
   edit: boolean
+  reason?: EditChangeReason | undefined
 }
 
 /* -----------------------------------------------------------------------------

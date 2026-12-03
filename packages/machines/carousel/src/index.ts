@@ -17,5 +17,6 @@ export type {
   ItemState,
   Orientation,
   PageChangeDetails,
+  PageChangeReason,
   ProgressTextDetails,
 } from "./carousel.types"

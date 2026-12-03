@@ -64,3 +64,5 @@
 
 - **Breaking:** Remove `ids.closeTrigger`, which had no effect. Close triggers carry no `id`, so several can be
   rendered.
+
+- Add `reason` to `onSnapPointChange` details: `swipe`, `grabber-click`, `keyboard` or `script`.

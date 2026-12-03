@@ -34,7 +34,7 @@ import { setElementValue } from "@zag-js/dom-query/form"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { getPlacement, type Placement } from "@zag-js/popper"
 import * as dom from "./date-picker.dom"
-import type { DatePickerSchema, DateValue, DateView, OpenChangeReason } from "./date-picker.types"
+import type { DatePickerSchema, DateValue, DateView, OpenChangeReason, ValueChangeReason } from "./date-picker.types"
 import {
   adjustStartAndEndDate,
   clampView,
@@ -161,7 +161,7 @@ export const machine = createMachine<DatePickerSchema>({
     }
   },
 
-  context({ prop, bindable, getContext }) {
+  context({ prop, bindable, getContext, getEvent }) {
     return {
       layer: bindable<LayerSnapshot | null>(() => ({
         defaultValue: null,
@@ -188,7 +188,8 @@ export const machine = createMachine<DatePickerSchema>({
         onChange(value) {
           const context = getContext()
           const valueAsString = getValueAsString(value, prop)
-          prop("onValueChange")?.({ value, valueAsString, view: context.get("view") })
+          const reason = getEvent().src as ValueChangeReason | undefined
+          prop("onValueChange")?.({ value, valueAsString, view: context.get("view"), reason })
         },
       })),
       inputValue: bindable<DatePickerSchema["context"]["inputValue"]>(() => ({

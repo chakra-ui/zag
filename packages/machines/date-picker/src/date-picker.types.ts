@@ -21,13 +21,25 @@ import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/typ
 
 export type DateView = "day" | "month" | "year"
 
+/**
+ * What changed the date picker value:
+ * - `item-select`: a date cell or preset was chosen by pointer or Enter
+ * - `input-change`: the input was emptied
+ * - `enter-key`: Enter in the input selected the typed date
+ * - `input-blur`: leaving the input selected the typed date
+ * - `clear-trigger`: the clear trigger was pressed
+ * - `script`: `setValue`, `selectToday`, `setTime` or `clearValue` was called
+ */
+export type ValueChangeReason = "item-select" | "input-change" | "enter-key" | "input-blur" | "clear-trigger" | "script"
+
 export interface ValueChangeDetails {
   value: DateValue[]
   valueAsString: string[]
   view: DateView
+  reason?: ValueChangeReason | undefined
 }
 
-export interface FocusChangeDetails extends ValueChangeDetails {
+export interface FocusChangeDetails extends Omit<ValueChangeDetails, "reason"> {
   focusedValue: DateValue
   view: DateView
 }

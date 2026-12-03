@@ -18,8 +18,10 @@ import type {
   ColorFormat,
   ColorPickerSchema,
   ExtendedColorChannel,
+  FormatChangeReason,
   OpenChangeReason,
   Platform,
+  ValueChangeReason,
 } from "./color-picker.types"
 import { getChannelValue } from "./utils/get-channel-input-value"
 import { prefixHex } from "./utils/is-valid-hex"
@@ -69,6 +71,7 @@ export const machine = createMachine<ColorPickerSchema>({
 
   refs() {
     return {
+      valueReason: undefined,
       focusFrame: AnimationFrame.create(),
       inputSyncFrame: AnimationFrame.create(),
       formatSyncFrame: AnimationFrame.create(),
@@ -76,7 +79,7 @@ export const machine = createMachine<ColorPickerSchema>({
     }
   },
 
-  context({ prop, bindable, getContext }) {
+  context({ prop, bindable, getContext, getEvent, getRefs }) {
     return {
       layer: bindable<LayerSnapshot | null>(() => ({
         defaultValue: null,
@@ -95,14 +98,16 @@ export const machine = createMachine<ColorPickerSchema>({
           const format = ctx.get("format")
           // Pass value as-is to preserve channel info (e.g., HSB saturation at black)
           // valueAsString is converted to the desired format for display
-          prop("onValueChange")?.({ value, valueAsString: value.toString(format) })
+          const reason = getRefs().get("valueReason") ?? getValueChangeReason(getEvent())
+          prop("onValueChange")?.({ value, valueAsString: value.toString(format), reason })
         },
       })),
       format: bindable<ColorFormat>(() => ({
         defaultValue: prop("defaultFormat"),
         value: prop("format"),
         onChange(format) {
-          prop("onFormatChange")?.({ format })
+          const reason = getEvent().src as FormatChangeReason | undefined
+          prop("onFormatChange")?.({ format, reason })
         },
       })),
       activeId: bindable<string | null>(() => ({ defaultValue: null })),
@@ -379,7 +384,7 @@ export const machine = createMachine<ColorPickerSchema>({
             context.set("fieldsetDisabled", disabled)
           },
           onFormReset() {
-            send({ type: "VALUE.SET", value: context.initial("value"), src: "form.reset" })
+            send({ type: "VALUE.SET", value: context.initial("value"), src: "form-reset" })
           },
         })
       },
@@ -388,10 +393,10 @@ export const machine = createMachine<ColorPickerSchema>({
           startPoint: event.point,
           pointerId: event.pointerId,
           onMove({ point }) {
-            send({ type: "POINTER_MOVE", point, format: event.format })
+            send({ type: "POINTER_MOVE", point, format: event.format, src: event.src })
           },
           onEnd() {
-            send({ type: "POINTER_UP" })
+            send({ type: "POINTER_UP", src: event.src })
           },
         })
       },
@@ -403,7 +408,7 @@ export const machine = createMachine<ColorPickerSchema>({
       },
     },
     actions: {
-      openEyeDropper({ scope, context, prop }) {
+      openEyeDropper({ scope, context, prop, refs }) {
         const win = scope.getWin()
         const isSupported = "EyeDropper" in win
         if (!isSupported) return
@@ -413,13 +418,14 @@ export const machine = createMachine<ColorPickerSchema>({
           .then(({ sRGBHex }) => {
             const format = context.get("value").getFormat()
             const color = parseColor(sRGBHex).toFormat(format) as Color
-            context.set("value", color)
+            setValueWithReason({ context, refs }, color, "eyedropper")
             return color
           })
           .then((value) => {
             prop("onValueChangeEnd")?.({
               value,
               valueAsString: value.toString(context.get("format")),
+              reason: "eyedropper",
             })
           })
           .catch(() => void 0)
@@ -480,10 +486,11 @@ export const machine = createMachine<ColorPickerSchema>({
       syncInputElements({ context, scope, refs }) {
         syncChannelInputs(refs, scope, context.get("value"))
       },
-      invokeOnChangeEnd({ context, prop, computed }) {
+      invokeOnChangeEnd({ context, prop, computed, event }) {
         prop("onValueChangeEnd")?.({
           value: context.get("value"),
           valueAsString: computed("valueAsString"),
+          reason: getValueChangeReason(event),
         })
       },
       setChannelColorFromInput({ context, event, scope, prop, refs }) {
@@ -512,7 +519,11 @@ export const machine = createMachine<ColorPickerSchema>({
         color = fitGamut(prop, color)
         syncChannelInputs(refs, scope, current, color)
         context.set("value", color)
-        prop("onValueChangeEnd")?.({ value: color, valueAsString: color.toString(format) })
+        prop("onValueChangeEnd")?.({
+          value: color,
+          valueAsString: color.toString(format),
+          reason: getValueChangeReason(event),
+        })
       },
       stepChannel(params) {
         const { channel, format, step, bound } = params.event
@@ -557,11 +568,11 @@ export const machine = createMachine<ColorPickerSchema>({
         refs.get("inputSyncFrame").cancel()
         refs.get("formatSyncFrame").cancel()
       },
-      syncValueWithFormat({ context }) {
+      syncValueWithFormat({ context, refs }) {
         const value = context.get("value")
         const newValue = value.toFormat(context.get("format"))
         if (newValue.isEqual(value)) return
-        context.set("value", newValue)
+        setValueWithReason({ context, refs }, newValue, "format-change")
       },
       invokeOnOpen({ prop, context, event }) {
         if (prop("inline")) return
@@ -625,4 +636,19 @@ function editColor(
   const next = edit(color)
   context.set("editedColor", next)
   context.set("value", fitGamut(prop, next.toFormat(context.get("format"))))
+}
+
+function getValueChangeReason(event: ColorPickerSchema["event"]) {
+  return event.src as ValueChangeReason | undefined
+}
+
+/** Sets the color outside an event and records why, for `onValueChange` */
+function setValueWithReason(
+  { context, refs }: Pick<Params<ColorPickerSchema>, "context" | "refs">,
+  value: Color,
+  reason: ValueChangeReason,
+) {
+  refs.set("valueReason", reason)
+  context.set("value", value)
+  refs.set("valueReason", undefined)
 }

@@ -24,6 +24,7 @@ export type {
   DrawerService as Service,
   SnapPoint,
   SnapPointChangeDetails,
+  SnapPointChangeReason,
   SwipeAreaProps,
   SwipeAreaState,
   SwipeDirection,

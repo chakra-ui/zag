@@ -17,3 +17,6 @@
 - Add `persistentElements`: elements that don't count as outside, so pressing them keeps the picker open.
 
 - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+- Add `reason` to `onValueChange` details: `item-select`, `input-change`, `enter-key`, `input-blur`, `clear-trigger` or
+  `script`.

@@ -83,22 +83,22 @@ export function connect<T extends PropTypes>(
       return data.slice(pageRange.start, pageRange.end)
     },
     setPageSize(size) {
-      send({ type: "SET_PAGE_SIZE", size })
+      send({ type: "SET_PAGE_SIZE", size, src: "script" })
     },
     setPage(page) {
-      send({ type: "SET_PAGE", page })
+      send({ type: "SET_PAGE", page, src: "script" })
     },
     goToNextPage() {
-      send({ type: "NEXT_PAGE" })
+      send({ type: "NEXT_PAGE", src: "script" })
     },
     goToPreviousPage() {
-      send({ type: "PREVIOUS_PAGE" })
+      send({ type: "PREVIOUS_PAGE", src: "script" })
     },
     goToFirstPage() {
-      send({ type: "FIRST_PAGE" })
+      send({ type: "FIRST_PAGE", src: "script" })
     },
     goToLastPage() {
-      send({ type: "LAST_PAGE" })
+      send({ type: "LAST_PAGE", src: "script" })
     },
 
     getRootProps() {
@@ -131,7 +131,7 @@ export function connect<T extends PropTypes>(
         "aria-current": itemState.current ? "page" : undefined,
         "aria-label": translations.itemLabel?.({ page: index, totalPages }),
         onClick() {
-          send({ type: "SET_PAGE", page: index })
+          send({ type: "SET_PAGE", page: index, src: "item-click" })
         },
         ...(type === "button" && { type: "button" }),
         ...(type === "link" &&
@@ -148,7 +148,7 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(isFirstPage),
         "aria-label": translations.previousTriggerLabel,
         onClick() {
-          send({ type: "PREVIOUS_PAGE" })
+          send({ type: "PREVIOUS_PAGE", src: "prev-trigger" })
         },
         ...(type === "button" && { disabled: isFirstPage, type: "button" }),
         ...getTriggerLinkProps(previousPage, isFirstPage),
@@ -162,7 +162,7 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(isFirstPage),
         "aria-label": translations.firstTriggerLabel,
         onClick() {
-          send({ type: "FIRST_PAGE" })
+          send({ type: "FIRST_PAGE", src: "first-trigger" })
         },
         ...(type === "button" && { disabled: isFirstPage, type: "button" }),
         ...getTriggerLinkProps(1, isFirstPage),
@@ -176,7 +176,7 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(isLastPage),
         "aria-label": translations.nextTriggerLabel,
         onClick() {
-          send({ type: "NEXT_PAGE" })
+          send({ type: "NEXT_PAGE", src: "next-trigger" })
         },
         ...(type === "button" && { disabled: isLastPage, type: "button" }),
         ...getTriggerLinkProps(nextPage, isLastPage),
@@ -190,7 +190,7 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(isLastPage),
         "aria-label": translations.lastTriggerLabel,
         onClick() {
-          send({ type: "LAST_PAGE" })
+          send({ type: "LAST_PAGE", src: "last-trigger" })
         },
         ...(type === "button" && { disabled: isLastPage, type: "button" }),
         ...getTriggerLinkProps(totalPages, isLastPage),

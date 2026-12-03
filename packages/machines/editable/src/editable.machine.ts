@@ -2,7 +2,7 @@ import { createMachine } from "@zag-js/core"
 import { AnimationFrame, contains } from "@zag-js/dom-query"
 import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
 import * as dom from "./editable.dom"
-import type { EditableSchema } from "./editable.types"
+import type { EditableSchema, EditChangeReason, ValueChangeReason } from "./editable.types"
 
 export const machine = createMachine<EditableSchema>({
   props({ props }) {
@@ -31,13 +31,14 @@ export const machine = createMachine<EditableSchema>({
     }
   },
 
-  context: ({ bindable, prop }) => {
+  context: ({ bindable, prop, getEvent }) => {
     return {
       value: bindable(() => ({
         defaultValue: prop("defaultValue"),
         value: prop("value"),
         onChange(value) {
-          return prop("onValueChange")?.({ value })
+          const reason = getReason(getEvent()) as ValueChangeReason | undefined
+          return prop("onValueChange")?.({ value, reason })
         },
       })),
       previousValue: bindable(() => ({
@@ -194,19 +195,19 @@ export const machine = createMachine<EditableSchema>({
           }
         })
       },
-      invokeOnCancel({ prop, context }) {
+      invokeOnCancel({ prop, context, event }) {
         const prev = context.get("previousValue")
-        prop("onValueRevert")?.({ value: prev })
+        prop("onValueRevert")?.({ value: prev, reason: getReason(event) as ValueChangeReason | undefined })
       },
-      invokeOnSubmit({ prop, context }) {
+      invokeOnSubmit({ prop, context, event }) {
         const value = context.get("value")
-        prop("onValueCommit")?.({ value })
+        prop("onValueCommit")?.({ value, reason: getReason(event) as ValueChangeReason | undefined })
       },
-      invokeOnEdit({ prop }) {
-        prop("onEditChange")?.({ edit: true })
+      invokeOnEdit({ prop, event }) {
+        prop("onEditChange")?.({ edit: true, reason: getReason(event) as EditChangeReason | undefined })
       },
-      invokeOnPreview({ prop }) {
-        prop("onEditChange")?.({ edit: false })
+      invokeOnPreview({ prop, event }) {
+        prop("onEditChange")?.({ edit: false, reason: getReason(event) as EditChangeReason | undefined })
       },
       toggleEditing({ prop, send, event }) {
         send({
@@ -239,3 +240,8 @@ export const machine = createMachine<EditableSchema>({
     },
   },
 })
+
+/** Controlled `edit` changes carry the user's event as `previousEvent` */
+function getReason(event: EditableSchema["event"]) {
+  return (event.previousEvent ?? event).src
+}

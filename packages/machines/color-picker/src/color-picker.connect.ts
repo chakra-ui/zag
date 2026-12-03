@@ -201,7 +201,7 @@ export function connect<T extends PropTypes>(
       send({ type: nextOpen ? "OPEN" : "CLOSE", src: reason, replaces: "open" })
     },
     setValue(value) {
-      send({ type: "VALUE.SET", value: normalizeColor(value), src: "set-color" })
+      send({ type: "VALUE.SET", value: normalizeColor(value), src: "script" })
     },
     getChannelValue(channel) {
       return getChannelValue(value, channel)
@@ -212,16 +212,16 @@ export function connect<T extends PropTypes>(
     },
     setChannelValue(channel, channelValue) {
       const color = value.withChannelValue(channel, channelValue)
-      send({ type: "VALUE.SET", value: color, src: "set-channel" })
+      send({ type: "VALUE.SET", value: color, src: "script" })
     },
     format: context.get("format"),
     setFormat(format) {
-      send({ type: "FORMAT.SET", format, src: "set-format" })
+      send({ type: "FORMAT.SET", format, src: "script" })
     },
     alpha: value.getChannelValue("alpha"),
     setAlpha(alphaValue) {
       const color = value.withChannelValue("alpha", alphaValue)
-      send({ type: "VALUE.SET", value: color, src: "set-alpha" })
+      send({ type: "VALUE.SET", value: color, src: "script" })
     },
 
     getRootState,
@@ -356,7 +356,7 @@ export function connect<T extends PropTypes>(
           const point = getEventPoint(event)
           const channel = { xChannel, yChannel }
 
-          send({ type: "POINTER_DOWN", point, channel, id: "area", pointerId: event.pointerId })
+          send({ type: "POINTER_DOWN", point, channel, id: "area", pointerId: event.pointerId, src: "area-drag" })
           event.preventDefault()
         },
         style: {
@@ -458,7 +458,12 @@ export function connect<T extends PropTypes>(
           if (move) {
             const isX = move.axis === "x"
             const step = move.page ? (isX ? xRange : yRange).pageSize : getEventStep(event)
-            send({ type: "CHANNEL.STEP", channel: isX ? xChannel : yChannel, step: move.direction * step })
+            send({
+              type: "CHANNEL.STEP",
+              channel: isX ? xChannel : yChannel,
+              step: move.direction * step,
+              src: "keyboard",
+            })
           } else if (key !== "Escape") return
           event.preventDefault()
         },
@@ -497,7 +502,16 @@ export function connect<T extends PropTypes>(
           if (isModifierKey(event)) return
 
           const point = getEventPoint(event)
-          send({ type: "POINTER_DOWN", channel, format, point, id: channel, orientation, pointerId: event.pointerId })
+          send({
+            type: "POINTER_DOWN",
+            channel,
+            format,
+            point,
+            id: channel,
+            orientation,
+            pointerId: event.pointerId,
+            src: "channel-drag",
+          })
 
           event.preventDefault()
         },
@@ -607,12 +621,12 @@ export function connect<T extends PropTypes>(
           if (!move) return
 
           if ("bound" in move) {
-            send({ type: "CHANNEL.STEP", channel, format, bound: move.bound })
+            send({ type: "CHANNEL.STEP", channel, format, bound: move.bound, src: "keyboard" })
           } else {
             // Page keys move a page; Shift moves ten steps
             const { pageSize, step } = channelRange
             const size = event.key.startsWith("Page") ? pageSize : move.size === "large" ? step * 10 : step
-            send({ type: "CHANNEL.STEP", channel, format, step: move.direction * size })
+            send({ type: "CHANNEL.STEP", channel, format, step: move.direction * size, src: "keyboard" })
           }
           event.preventDefault()
         },
@@ -663,7 +677,7 @@ export function connect<T extends PropTypes>(
           if (!interactive) return
           refs.set("channelDraft", null)
           const value = isTextField ? event.currentTarget.value : event.currentTarget.valueAsNumber
-          send({ type: "CHANNEL_INPUT.BLUR", channel, value, isTextField })
+          send({ type: "CHANNEL_INPUT.BLUR", channel, value, isTextField, src: "channel-input" })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
@@ -673,7 +687,7 @@ export function connect<T extends PropTypes>(
           const inputEl = event.currentTarget
           const commit = (value: string | number) => {
             refs.set("channelDraft", null)
-            send({ type: "CHANNEL_INPUT.CHANGE", channel, value, isTextField })
+            send({ type: "CHANNEL_INPUT.CHANGE", channel, value, isTextField, src: "channel-input" })
           }
           const stepBy = (direction: number) => {
             const count = getEventStep(event)

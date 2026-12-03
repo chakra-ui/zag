@@ -33,3 +33,5 @@
 - Fix the trigger referencing a missing label when none is rendered.
 
 - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+- Add `reason` to `onValueChange`, `onValueChangeEnd` and `onFormatChange` details.

@@ -60,22 +60,22 @@ export function connect<T extends PropTypes>(
     value,
     valueText,
     setValue(value) {
-      send({ type: "VALUE.SET", value, src: "setValue" })
+      send({ type: "VALUE.SET", value, src: "script" })
     },
     clearValue() {
-      send({ type: "VALUE.SET", value: "", src: "clearValue" })
+      send({ type: "VALUE.SET", value: "", src: "script" })
     },
     edit() {
       if (!interactive) return
-      send({ type: "EDIT" })
+      send({ type: "EDIT", src: "script" })
     },
     cancel() {
       if (!interactive) return
-      send({ type: "CANCEL" })
+      send({ type: "CANCEL", src: "script" })
     },
     submit() {
       if (!interactive) return
-      send({ type: "SUBMIT" })
+      send({ type: "SUBMIT", src: "script" })
     },
 
     getRootState,
@@ -147,7 +147,7 @@ export function connect<T extends PropTypes>(
         onChange(event) {
           send({
             type: "VALUE.SET",
-            src: "input.change",
+            src: "input-change",
             value: event.currentTarget.value,
             selection: recordCursor(event.currentTarget),
             // Some Android keyboards report every edit as composing
@@ -158,7 +158,7 @@ export function connect<T extends PropTypes>(
           if (isAndroid()) return
           send({
             type: "VALUE.SET",
-            src: "input.change",
+            src: "input-change",
             value: event.currentTarget.value,
             selection: recordCursor(event.currentTarget),
           })
@@ -169,7 +169,7 @@ export function connect<T extends PropTypes>(
 
           const keyMap: EventKeyMap = {
             Escape() {
-              send({ type: "CANCEL" })
+              send({ type: "CANCEL", src: "escape-key" })
               event.preventDefault()
             },
             Enter(event) {
@@ -180,13 +180,13 @@ export function connect<T extends PropTypes>(
               if (localName === "textarea") {
                 const submitMod = isApple() ? event.metaKey : event.ctrlKey
                 if (!submitMod) return
-                send({ type: "SUBMIT", src: "keydown.enter" })
+                send({ type: "SUBMIT", src: "enter-key" })
                 return
               }
 
               // when used as an input, we want to submit the form
               if (localName === "input" && !event.shiftKey && !event.metaKey) {
-                send({ type: "SUBMIT", src: "keydown.enter" })
+                send({ type: "SUBMIT", src: "enter-key" })
                 event.preventDefault()
               }
             },
@@ -229,18 +229,18 @@ export function connect<T extends PropTypes>(
         onClick() {
           if (!interactive) return
           if (prop("activationMode") !== "click") return
-          send({ type: "EDIT", src: "click" })
+          send({ type: "EDIT", src: "preview-click" })
         },
         onFocus() {
           if (!interactive) return
           if (prop("activationMode") !== "focus") return
-          send({ type: "EDIT", src: "focus" })
+          send({ type: "EDIT", src: "preview-focus" })
         },
         onDoubleClick(event) {
           if (event.defaultPrevented) return
           if (!interactive) return
           if (prop("activationMode") !== "dblclick") return
-          send({ type: "EDIT", src: "dblclick" })
+          send({ type: "EDIT", src: "preview-dblclick" })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
@@ -248,7 +248,7 @@ export function connect<T extends PropTypes>(
           if (isComposingEvent(event)) return
           if (event.key !== "Enter" && event.key !== " ") return
           event.preventDefault()
-          send({ type: "EDIT", src: "keydown" })
+          send({ type: "EDIT", src: "preview-keydown" })
         },
         style: autoResize
           ? {
@@ -275,7 +275,7 @@ export function connect<T extends PropTypes>(
         onClick(event) {
           if (event.defaultPrevented) return
           if (!interactive) return
-          send({ type: "EDIT", src: "edit.click" })
+          send({ type: "EDIT", src: "edit-trigger" })
         },
       })
     },
@@ -299,7 +299,7 @@ export function connect<T extends PropTypes>(
         onClick(event) {
           if (event.defaultPrevented) return
           if (!interactive) return
-          send({ type: "SUBMIT", src: "submit.click" })
+          send({ type: "SUBMIT", src: "submit-trigger" })
         },
       })
     },
@@ -316,7 +316,7 @@ export function connect<T extends PropTypes>(
         onClick(event) {
           if (event.defaultPrevented) return
           if (!interactive) return
-          send({ type: "CANCEL", src: "cancel.click" })
+          send({ type: "CANCEL", src: "cancel-trigger" })
         },
       })
     },

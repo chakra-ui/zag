@@ -58,8 +58,19 @@ export interface ResolvedSnapPoint {
   offset: number
 }
 
+/**
+ * What changed the snap point:
+ * - `swipe`: a swipe settled on a snap point
+ * - `grabber-click`: the grabber was pressed to step to the next snap point
+ * - `keyboard`: an arrow, Home or End key on the grabber
+ * - `script`: `setSnapPoint` was called
+ */
+export type SnapPointChangeReason = "swipe" | "grabber-click" | "keyboard" | "script"
+
 export interface SnapPointChangeDetails {
   snapPoint: SnapPoint | null
+  /** Undefined when the snap point resets on close or follows a change to `snapPoints` */
+  reason?: SnapPointChangeReason | undefined
 }
 
 // zag-ignore-export

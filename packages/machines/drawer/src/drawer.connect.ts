@@ -20,6 +20,7 @@ import type {
   DrawerService,
   PositionerState,
   ResolvedSnapPoint,
+  SnapPointChangeReason,
   SwipeAreaProps,
   SwipeAreaState,
   TriggerProps,
@@ -192,9 +193,9 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
     stack: nestedMetrics.count,
   })
 
-  function setSnapStep(index: number) {
+  function setSnapStep(index: number, src: SnapPointChangeReason) {
     const point = snapSteps[index]
-    if (point) send({ type: "SNAP_POINT.SET", snapPoint: point.value })
+    if (point) send({ type: "SNAP_POINT.SET", snapPoint: point.value, src })
   }
 
   return {
@@ -209,7 +210,7 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
     swipeDirection,
     snapPoint,
     setSnapPoint(snapPoint) {
-      send({ type: "SNAP_POINT.SET", snapPoint, replaces: "snapPoint" })
+      send({ type: "SNAP_POINT.SET", snapPoint, replaces: "snapPoint", src: "script" })
     },
 
     getOpenPercentage() {
@@ -376,13 +377,13 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
         },
         onClick(event) {
           if (!steps || event.defaultPrevented) return
-          setSnapStep(getNextSnapStep(currentStep, 1, snapSteps.length, true))
+          setSnapStep(getNextSnapStep(currentStep, 1, snapSteps.length, true), "grabber-click")
         },
         onKeyDown(event) {
           if (!steps || event.defaultPrevented) return
           const index = getKeyboardSnapStep(event.key, physicalDirection, currentStep, snapSteps.length)
           if (index === undefined) return
-          setSnapStep(index)
+          setSnapStep(index, "keyboard")
           event.preventDefault()
         },
         style: {

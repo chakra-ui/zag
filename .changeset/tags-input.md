@@ -17,3 +17,5 @@
 
 - **Breaking:** Remove `onPointerDownOutside` and `onFocusOutside`. `onInteractOutside` covers both, and its details
   hold `type`, `target` and `focusable` directly instead of under `event.detail`.
+
+- Add `reason` to `onValueChange`, `onInputValueChange` and `onHighlightChange` details.

@@ -5,9 +5,25 @@ import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/typ
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What changed the page:
+ * - `item-click`: a page item was pressed
+ * - `prev-trigger` / `next-trigger` / `first-trigger` / `last-trigger`: a navigation trigger was pressed
+ * - `script`: `setPage`, `goToNextPage`, `goToPrevPage`, `goToFirstPage`, `goToLastPage`
+ *   or `setPageSize` (which resets an out-of-range page) was called
+ */
+export type PageChangeReason =
+  | "item-click"
+  | "prev-trigger"
+  | "next-trigger"
+  | "first-trigger"
+  | "last-trigger"
+  | "script"
+
 export interface PageChangeDetails {
   page: number
   pageSize: number
+  reason?: PageChangeReason | undefined
 }
 
 export interface PageSizeChangeDetails {

@@ -1,6 +1,6 @@
 import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
-import { createGuards, createMachine } from "@zag-js/core"
+import { createGuards, createMachine, type Params } from "@zag-js/core"
 import { AnimationFrame, contains } from "@zag-js/dom-query"
 import { isCaretAtStart } from "@zag-js/dom-query/caret"
 import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
@@ -9,7 +9,12 @@ import { isEqual, mergeWithDefault } from "@zag-js/utils/object"
 import { warn } from "@zag-js/utils/guard"
 import * as dom from "./tags-input.dom"
 import { defaultTranslations } from "./tags-input.translations"
-import type { TagsInputSchema } from "./tags-input.types"
+import type {
+  HighlightChangeReason,
+  InputValueChangeReason,
+  TagsInputSchema,
+  ValueChangeReason,
+} from "./tags-input.types"
 import { getPastedTags } from "./tags-input.utils"
 
 const { and, not, or } = createGuards<TagsInputSchema>()
@@ -38,6 +43,8 @@ export const machine = createMachine<TagsInputSchema>({
   refs() {
     return {
       liveRegion: null,
+      pasteReason: undefined,
+      highlightReason: undefined,
       log: { current: null, prev: null },
       highlightFrame: AnimationFrame.create(),
       focusInputFrame: AnimationFrame.create(),
@@ -46,7 +53,7 @@ export const machine = createMachine<TagsInputSchema>({
     }
   },
 
-  context({ bindable, prop, scope, getContext }) {
+  context({ bindable, prop, scope, getContext, getEvent, getRefs }) {
     return {
       value: bindable(() => ({
         defaultValue: prop("defaultValue"),
@@ -56,7 +63,8 @@ export const machine = createMachine<TagsInputSchema>({
           return value.join(", ")
         },
         onChange(value) {
-          prop("onValueChange")?.({ value })
+          const reason = getRefs().get("pasteReason") ?? getEvent().src
+          prop("onValueChange")?.({ value, reason: reason as ValueChangeReason | undefined })
         },
       })),
       inputValue: bindable(() => ({
@@ -64,7 +72,8 @@ export const machine = createMachine<TagsInputSchema>({
         defaultValue: prop("defaultInputValue"),
         value: prop("inputValue"),
         onChange(value) {
-          prop("onInputValueChange")?.({ inputValue: value })
+          const reason = getRefs().get("pasteReason") ?? getEvent().src
+          prop("onInputValueChange")?.({ inputValue: value, reason: reason as InputValueChangeReason | undefined })
         },
       })),
       fieldsetDisabled: bindable(() => ({ defaultValue: false })),
@@ -80,6 +89,7 @@ export const machine = createMachine<TagsInputSchema>({
         onChange(id) {
           prop("onHighlightChange")?.({
             highlightedValue: dom.getValueOfItemId(scope, getContext().get("value"), id),
+            reason: getRefs().get("highlightReason"),
           })
         },
       })),
@@ -392,7 +402,7 @@ export const machine = createMachine<TagsInputSchema>({
           onInteractOutside(details) {
             prop("onInteractOutside")?.(details)
             if (details.defaultPrevented) return
-            send({ type: "BLUR", src: "interact-outside" })
+            send({ type: "BLUR", src: "input-blur" })
           },
         })
       },
@@ -439,41 +449,41 @@ export const machine = createMachine<TagsInputSchema>({
     },
 
     actions: {
-      raiseInsertTagEvent({ send }) {
-        send({ type: "INSERT_TAG" })
+      raiseInsertTagEvent({ send, event }) {
+        send({ type: "INSERT_TAG", src: event.src })
       },
       raiseExternalBlurEvent({ send, event }) {
-        send({ type: "EXTERNAL_BLUR", id: event.id })
+        send({ type: "EXTERNAL_BLUR", id: event.id, src: "input-blur" })
       },
       dispatchChangeEvent({ scope, computed }) {
         queueMicrotask(() => {
           dom.dispatchInputEvent(scope, computed("valueAsString"))
         })
       },
-      highlightNextTag({ context, scope }) {
+      highlightNextTag({ context, scope, refs }) {
         const highlightedTagId = context.get("highlightedTagId")
         if (highlightedTagId == null) return
         const next = dom.getNextEl(scope, highlightedTagId)
-        context.set("highlightedTagId", next?.id ?? null)
+        setHighlight({ context, refs }, next?.id ?? null, "keyboard")
       },
       highlightFirstTag({ context, scope, refs }) {
         refs.get("highlightFrame").request(() => {
           const first = dom.getFirstEl(scope)
-          context.set("highlightedTagId", first?.id ?? null)
+          setHighlight({ context, refs }, first?.id ?? null, "keyboard")
         })
       },
-      highlightLastTag({ context, scope }) {
+      highlightLastTag({ context, scope, refs }) {
         const last = dom.getLastEl(scope)
-        context.set("highlightedTagId", last?.id ?? null)
+        setHighlight({ context, refs }, last?.id ?? null, "keyboard")
       },
-      highlightPrevTag({ context, scope }) {
+      highlightPrevTag({ context, scope, refs }) {
         const highlightedTagId = context.get("highlightedTagId")
         if (highlightedTagId == null) return
         const prev = dom.getPrevEl(scope, highlightedTagId)
-        context.set("highlightedTagId", prev?.id ?? null)
+        setHighlight({ context, refs }, prev?.id ?? null, "keyboard")
       },
-      highlightTag({ context, event }) {
-        context.set("highlightedTagId", event.id)
+      highlightTag({ context, event, refs }) {
+        setHighlight({ context, refs }, event.id, "pointer")
       },
       highlightTagAtIndex({ context, scope, refs }) {
         refs.get("highlightFrame").request(() => {
@@ -483,7 +493,7 @@ export const machine = createMachine<TagsInputSchema>({
           const tagEl = dom.getTagElAtIndex(scope, idx)
           if (tagEl == null) return
 
-          context.set("highlightedTagId", tagEl.id)
+          setHighlight({ context, refs }, tagEl.id, "keyboard")
           context.set("editedTagIndex", null)
         })
       },
@@ -676,6 +686,7 @@ export const machine = createMachine<TagsInputSchema>({
           })
 
           if (added.length) {
+            refs.set("pasteReason", "paste")
             context.set("value", value)
             const prevLog = refs.get("log")
             refs.set("log", {
@@ -683,6 +694,7 @@ export const machine = createMachine<TagsInputSchema>({
               current: { type: "paste", values: added },
             })
             context.set("inputValue", "")
+            refs.set("pasteReason", undefined)
           }
 
           if (invalid.length) {
@@ -776,3 +788,14 @@ export const machine = createMachine<TagsInputSchema>({
     },
   },
 })
+
+/** Moves the highlight and records why, for `onHighlightChange` */
+function setHighlight(
+  { context, refs }: Pick<Params<TagsInputSchema>, "context" | "refs">,
+  id: string | null,
+  reason: HighlightChangeReason,
+) {
+  refs.set("highlightReason", reason)
+  context.set("highlightedTagId", id)
+  refs.set("highlightReason", undefined)
+}

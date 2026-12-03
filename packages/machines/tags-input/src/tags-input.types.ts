@@ -8,16 +8,70 @@ import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/typ
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What changed the tags:
+ * - `enter-key`: Enter added the typed tag
+ * - `delimiter`: typing the delimiter added the typed tag
+ * - `paste`: pasted text was added as tags
+ * - `input-blur`: leaving the input added the typed tag
+ * - `remove-trigger`: a tag's remove trigger was pressed
+ * - `backspace-key` / `delete-key`: the highlighted tag was removed with Backspace or Delete
+ * - `edit-commit`: an edited tag was submitted with Enter
+ * - `clear-trigger`: the clear trigger was pressed
+ * - `form-reset`: the parent form was reset
+ * - `script`: `setValue`, `addValue`, `clearValue` or `setValueAtIndex` was called
+ */
+export type ValueChangeReason =
+  | "enter-key"
+  | "delimiter"
+  | "paste"
+  | "input-blur"
+  | "remove-trigger"
+  | "backspace-key"
+  | "delete-key"
+  | "edit-commit"
+  | "clear-trigger"
+  | "form-reset"
+  | "script"
+
 export interface ValueChangeDetails {
   value: string[]
+  reason?: ValueChangeReason | undefined
 }
+
+/**
+ * What changed the input text:
+ * - `input-change`: the user typed
+ * - `paste`: text was pasted
+ * - `enter-key` / `delimiter` / `input-blur`: the text was cleared after it became a tag
+ * - `clear-trigger`: the clear trigger was pressed
+ * - `script`: `setInputValue` or `clearInputValue` was called
+ */
+export type InputValueChangeReason =
+  | "input-change"
+  | "paste"
+  | "enter-key"
+  | "delimiter"
+  | "input-blur"
+  | "clear-trigger"
+  | "script"
 
 export interface InputValueChangeDetails {
   inputValue: string
+  reason?: InputValueChangeReason | undefined
 }
+
+/**
+ * The reason for the highlight change
+ * - `pointer`: a tag was pressed
+ * - `keyboard`: an arrow key, Backspace or Delete moved the highlight
+ */
+export type HighlightChangeReason = "pointer" | "keyboard"
 
 export interface HighlightChangeDetails {
   highlightedValue: string | null
+  /** Undefined when the highlight is cleared by focus or editing */
+  reason?: HighlightChangeReason | undefined
 }
 
 export type ValidityState = "rangeOverflow" | "invalidTag"
@@ -243,6 +297,9 @@ export interface TagsInputSchema {
     fieldsetDisabled: boolean
   }
   refs: {
+    /** Why a change made inside an animation frame happened, for the change callbacks */
+    pasteReason: "paste" | undefined
+    highlightReason: HighlightChangeReason | undefined
     log: { current: Log | null; prev: Log | null }
     liveRegion: LiveRegion | null
     highlightFrame: AnimationFrame

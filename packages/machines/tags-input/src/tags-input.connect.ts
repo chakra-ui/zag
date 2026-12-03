@@ -59,26 +59,26 @@ export function connect<T extends PropTypes>(
     atMax: computed("isAtMax"),
     highlightedValue: computed("highlightedValue"),
     setValue(value) {
-      send({ type: "SET_VALUE", value })
+      send({ type: "SET_VALUE", value, src: "script" })
     },
     clearValue(id) {
       if (id) {
-        send({ type: "CLEAR_TAG", id })
+        send({ type: "CLEAR_TAG", id, src: "script" })
       } else {
-        send({ type: "CLEAR_VALUE" })
+        send({ type: "CLEAR_VALUE", src: "script" })
       }
     },
     addValue(value) {
-      send({ type: "ADD_TAG", value })
+      send({ type: "ADD_TAG", value, src: "script" })
     },
     setValueAtIndex(index, value) {
-      send({ type: "SET_VALUE_AT_INDEX", index, value })
+      send({ type: "SET_VALUE_AT_INDEX", index, value, src: "script" })
     },
     setInputValue(value) {
-      send({ type: "SET_INPUT_VALUE", value })
+      send({ type: "SET_INPUT_VALUE", value, src: "script" })
     },
     clearInputValue() {
-      send({ type: "SET_INPUT_VALUE", value: "" })
+      send({ type: "SET_INPUT_VALUE", value: "", src: "script" })
     },
     focus() {
       dom.getInputEl(scope)?.focus()
@@ -149,18 +149,18 @@ export function connect<T extends PropTypes>(
           const value = event.currentTarget.value
 
           if (evt.inputType === "insertFromPaste") {
-            send({ type: "PASTE", value })
+            send({ type: "PASTE", value, src: "paste" })
             return
           }
 
           const valueBeforeDelimiter = trimTrailingDelimiter(value, prop("delimiter"))
           if (valueBeforeDelimiter != null) {
-            send({ type: "TYPE", value: valueBeforeDelimiter, key: evt.inputType })
-            send({ type: "DELIMITER_KEY" })
+            send({ type: "TYPE", value: valueBeforeDelimiter, key: evt.inputType, src: "input-change" })
+            send({ type: "DELIMITER_KEY", src: "delimiter" })
             return
           }
 
-          send({ type: "TYPE", value, key: evt.inputType })
+          send({ type: "TYPE", value, key: evt.inputType, src: "input-change" })
         },
         onFocus() {
           queueMicrotask(() => {
@@ -196,15 +196,15 @@ export function connect<T extends PropTypes>(
               send({ type: "ESCAPE" })
             },
             Backspace() {
-              send({ type: "BACKSPACE" })
+              send({ type: "BACKSPACE", src: "backspace-key" })
             },
             Delete() {
-              send({ type: "DELETE" })
+              send({ type: "DELETE", src: "delete-key" })
             },
             Enter(event) {
               const hasHighlightedItem = target.getAttribute("aria-activedescendant")
               if (isCombobox && isExpanded && hasHighlightedItem) return
-              send({ type: "ENTER" })
+              send({ type: "ENTER", src: "enter-key" })
               event.preventDefault()
             },
           }
@@ -302,7 +302,7 @@ export function connect<T extends PropTypes>(
 
           const keyMap: EventKeyMap = {
             Enter() {
-              send({ type: "TAG_INPUT_ENTER" })
+              send({ type: "TAG_INPUT_ENTER", src: "edit-commit" })
             },
             Escape() {
               send({ type: "TAG_INPUT_ESCAPE" })
@@ -348,7 +348,7 @@ export function connect<T extends PropTypes>(
         onClick(event) {
           if (event.defaultPrevented) return
           if (!interactive) return
-          send({ type: "CLICK_REMOVE_TAG", id: itemState.id })
+          send({ type: "CLICK_REMOVE_TAG", id: itemState.id, src: "remove-trigger" })
         },
       })
     },
@@ -364,7 +364,7 @@ export function connect<T extends PropTypes>(
         hidden: empty,
         onClick() {
           if (!interactive) return
-          send({ type: "CLEAR_VALUE" })
+          send({ type: "CLEAR_VALUE", src: "clear-trigger" })
         },
       })
     },

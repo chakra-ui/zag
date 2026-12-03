@@ -10,7 +10,9 @@ export type {
   TagsInputService as Service,
   ElementIds,
   HighlightChangeDetails,
+  HighlightChangeReason,
   InputValueChangeDetails,
+  InputValueChangeReason,
   IntlTranslations,
   ItemProps,
   ItemState,
@@ -18,5 +20,6 @@ export type {
   ValidateArgs,
   ValidityChangeDetails,
   ValueChangeDetails,
+  ValueChangeReason,
   ValidityState,
 } from "./tags-input.types"

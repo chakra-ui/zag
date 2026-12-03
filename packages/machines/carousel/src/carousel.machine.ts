@@ -19,7 +19,7 @@ import { isObject, ensureProps } from "@zag-js/utils/guard"
 import { clampValue } from "@zag-js/utils/number"
 import * as dom from "./carousel.dom"
 import { getPageForIndex, getPageSnapPoints, getFlickVelocity, getSlidesPerMove } from "./carousel.utils"
-import type { CarouselSchema } from "./carousel.types"
+import type { CarouselSchema, PageChangeReason } from "./carousel.types"
 
 const slideListObserver = /* @__PURE__ */ createSharedMutationObserver({ childList: true, subtree: true })
 
@@ -57,7 +57,7 @@ export const machine = createMachine<CarouselSchema>({
     return prop("autoPlay") ? "autoplay" : "idle"
   },
 
-  context({ prop, bindable, getContext }) {
+  context({ prop, bindable, getContext, getEvent }) {
     return {
       page: bindable<number>(() => ({
         defaultValue: prop("defaultPage"),
@@ -65,7 +65,8 @@ export const machine = createMachine<CarouselSchema>({
         onChange(page) {
           const ctx = getContext()
           const pageSnapPoints = ctx.get("pageSnapPoints")
-          prop("onPageChange")?.({ page: page, pageSnapPoint: pageSnapPoints[page] })
+          const reason = getEvent().src as PageChangeReason | undefined
+          prop("onPageChange")?.({ page: page, pageSnapPoint: pageSnapPoints[page], reason })
         },
       })),
       pageSnapPoints: bindable(() => {
@@ -109,7 +110,7 @@ export const machine = createMachine<CarouselSchema>({
       send({ type: "SNAP.CHANGE" })
     })
     track([() => prop("count")], () => {
-      send({ type: "SNAP.REFRESH", src: "slide.count" })
+      send({ type: "SNAP.REFRESH" })
     })
     track([() => !!prop("autoPlay")], () => {
       send({ type: prop("autoPlay") ? "AUTOPLAY.START" : "AUTOPLAY.PAUSE", src: "autoplay.prop.change" })
@@ -283,7 +284,7 @@ export const machine = createMachine<CarouselSchema>({
         const id = setInterval(() => {
           send({
             type: computed("canScrollNext") ? "AUTOPLAY.TICK" : "AUTOPLAY.PAUSE",
-            src: "autoplay.interval",
+            src: "autoplay",
           })
         }, computed("autoplayInterval"))
         return () => clearInterval(id)
@@ -293,7 +294,7 @@ export const machine = createMachine<CarouselSchema>({
         if (!el) return
         dom.syncTabIndex(scope)
         return slideListObserver.observe(el, () => {
-          send({ type: "SNAP.REFRESH", src: "slide.mutation" })
+          send({ type: "SNAP.REFRESH" })
           dom.syncTabIndex(scope)
         })
       },
@@ -302,7 +303,7 @@ export const machine = createMachine<CarouselSchema>({
         const el = dom.getItemGroupEl(scope)
         if (!el) return
         const exec = () => {
-          send({ type: "SNAP.REFRESH", src: "slide.resize" })
+          send({ type: "SNAP.REFRESH" })
         }
         const cancelInitialSync = raf(() => {
           exec()
@@ -346,14 +347,16 @@ export const machine = createMachine<CarouselSchema>({
         const el = dom.getItemGroupEl(scope)
         if (!el) return
 
-        return trackScrollEnd(el, () => send({ type: "SCROLL.END" }), { timeout: refs.get("scrollEndTimeout") })
+        return trackScrollEnd(el, () => send({ type: "SCROLL.END", src: "scroll" }), {
+          timeout: refs.get("scrollEndTimeout"),
+        })
       },
 
       trackSettlingScroll({ send, refs, scope }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
 
-        return trackScrollEnd(el, () => send({ type: "SCROLL.END" }), {
+        return trackScrollEnd(el, () => send({ type: "SCROLL.END", src: "drag" }), {
           delay: 200,
           immediate: true,
           timeout: refs.get("scrollEndTimeout"),
@@ -390,19 +393,19 @@ export const machine = createMachine<CarouselSchema>({
           switch (event.key) {
             case "ArrowRight":
               event.preventDefault()
-              send({ type: "PAGE.NEXT" })
+              send({ type: "PAGE.NEXT", src: "keyboard" })
               break
             case "ArrowLeft":
               event.preventDefault()
-              send({ type: "PAGE.PREV" })
+              send({ type: "PAGE.PREV", src: "keyboard" })
               break
             case "Home":
               event.preventDefault()
-              send({ type: "PAGE.SET", index: 0 })
+              send({ type: "PAGE.SET", index: 0, src: "keyboard" })
               break
             case "End":
               event.preventDefault()
-              send({ type: "PAGE.SET", index: context.get("pageSnapPoints").length - 1 })
+              send({ type: "PAGE.SET", index: context.get("pageSnapPoints").length - 1, src: "keyboard" })
           }
         }
         return addDomEvent(win, "keydown", onKeyDown, { capture: true })
@@ -520,7 +523,7 @@ export const machine = createMachine<CarouselSchema>({
         })
       },
       focusIndicatorEl({ context, event, scope, refs }) {
-        if (event.src !== "indicator") return
+        if (!event.focusIndicator) return
         const el = dom.getIndicatorEl(scope, context.get("page"))
         if (!el) return
         refs.get("focusFrame").request(() => el.focus({ preventScroll: true }))

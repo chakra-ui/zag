@@ -86,16 +86,16 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
       return translations.progressText?.(details) ?? ""
     },
     scrollToIndex(index, instant) {
-      send({ type: "INDEX.SET", index, instant })
+      send({ type: "INDEX.SET", index, instant, src: "script" })
     },
     scrollTo(index, instant) {
-      send({ type: "PAGE.SET", index, instant })
+      send({ type: "PAGE.SET", index, instant, src: "script" })
     },
     scrollNext(instant) {
-      send({ type: "PAGE.NEXT", instant })
+      send({ type: "PAGE.NEXT", instant, src: "script" })
     },
     scrollPrevious(instant) {
-      send({ type: "PAGE.PREV", instant })
+      send({ type: "PAGE.PREV", instant, src: "script" })
     },
     play() {
       send({ type: "AUTOPLAY.START" })
@@ -226,7 +226,7 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         "aria-controls": dom.getItemGroupId(scope),
         onClick(event) {
           if (event.defaultPrevented) return
-          send({ type: "PAGE.PREV", src: "trigger" })
+          send({ type: "PAGE.PREV", src: "trigger-click" })
         },
       })
     },
@@ -243,7 +243,7 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         disabled: !canScrollNext,
         onClick(event) {
           if (event.defaultPrevented) return
-          send({ type: "PAGE.NEXT", src: "trigger" })
+          send({ type: "PAGE.NEXT", src: "trigger-click" })
         },
       })
     },
@@ -255,34 +255,34 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         "data-orientation": prop("orientation"),
         onKeyDown(event) {
           if (event.defaultPrevented) return
-          const src = "indicator"
+          const src = "keyboard"
           const keyMap: EventKeyMap = {
             ArrowDown(event) {
               if (horizontal) return
-              send({ type: "PAGE.NEXT", src })
+              send({ type: "PAGE.NEXT", src, focusIndicator: true })
               event.preventDefault()
             },
             ArrowUp(event) {
               if (horizontal) return
-              send({ type: "PAGE.PREV", src })
+              send({ type: "PAGE.PREV", src, focusIndicator: true })
               event.preventDefault()
             },
             ArrowRight(event) {
               if (!horizontal) return
-              send({ type: "PAGE.NEXT", src })
+              send({ type: "PAGE.NEXT", src, focusIndicator: true })
               event.preventDefault()
             },
             ArrowLeft(event) {
               if (!horizontal) return
-              send({ type: "PAGE.PREV", src })
+              send({ type: "PAGE.PREV", src, focusIndicator: true })
               event.preventDefault()
             },
             Home(event) {
-              send({ type: "PAGE.SET", index: 0, src })
+              send({ type: "PAGE.SET", index: 0, src, focusIndicator: true })
               event.preventDefault()
             },
             End(event) {
-              send({ type: "PAGE.SET", index: pageSnapPoints.length - 1, src })
+              send({ type: "PAGE.SET", index: pageSnapPoints.length - 1, src, focusIndicator: true })
               event.preventDefault()
             },
           }
@@ -313,7 +313,7 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         onClick(event) {
           if (event.defaultPrevented) return
           if (indicatorState.readOnly) return
-          send({ type: "PAGE.SET", index: props.index, src: "indicator" })
+          send({ type: "PAGE.SET", index: props.index, src: "indicator-click", focusIndicator: true })
         },
       })
     },

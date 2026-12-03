@@ -6,9 +6,30 @@ import type { CommonProperties, DirectionProperty, OrientationProperty, PropType
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What changed the page:
+ * - `trigger-click`: the previous or next trigger was pressed
+ * - `indicator-click`: an indicator was pressed
+ * - `keyboard`: an arrow, Home or End key on the viewport or indicators
+ * - `drag`: a pointer drag settled on a page
+ * - `scroll`: a wheel, touch or scrollbar scroll settled on a page
+ * - `autoplay`: autoplay advanced the page
+ * - `script`: `scrollTo`, `scrollToIndex`, `scrollNext` or `scrollPrev` was called
+ */
+export type PageChangeReason =
+  | "trigger-click"
+  | "indicator-click"
+  | "keyboard"
+  | "drag"
+  | "scroll"
+  | "autoplay"
+  | "script"
+
 export interface PageChangeDetails {
   page: number
   pageSnapPoint: number
+  /** Undefined when the page is clamped after the slides or layout change */
+  reason?: PageChangeReason | undefined
 }
 
 export interface DragStatusDetails {

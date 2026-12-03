@@ -380,11 +380,11 @@ export function connect<T extends PropTypes>(
     visibleRange: computed("visibleRange"),
     selectToday() {
       const value = constrainValue(getTodayDate(timeZone, focusedValue.calendar), min, max)
-      send({ type: "VALUE.SET", value: [value] })
+      send({ type: "VALUE.SET", value: [value], src: "script" })
     },
     setValue(values) {
       const computedValue = values.map((date) => constrainValue(date, min, max))
-      send({ type: "VALUE.SET", value: computedValue })
+      send({ type: "VALUE.SET", value: computedValue, src: "script" })
     },
     setTime(time, index = 0) {
       const values = Array.from(selectedValue)
@@ -407,11 +407,11 @@ export function connect<T extends PropTypes>(
       })
 
       values[index] = constrainValue(dateValue, min, max)
-      send({ type: "VALUE.SET", value: values })
+      send({ type: "VALUE.SET", value: values, src: "script" })
     },
     clearValue(options = {}) {
       const { focus = true } = options
-      send({ type: "VALUE.CLEAR", focus })
+      send({ type: "VALUE.CLEAR", focus, src: "script" })
     },
     setFocusedValue(value) {
       send({ type: "FOCUS.SET", value })
@@ -912,7 +912,7 @@ export function connect<T extends PropTypes>(
         onClick(event) {
           if (event.defaultPrevented) return
           if (!interactive) return
-          send({ type: "VALUE.CLEAR" })
+          send({ type: "VALUE.CLEAR", src: "clear-trigger" })
         },
       })
     },
@@ -1023,7 +1023,7 @@ export function connect<T extends PropTypes>(
         },
         onBlur(event) {
           const value = event.currentTarget.value.trim()
-          send({ type: "INPUT.BLUR", value, index, fixOnBlur })
+          send({ type: "INPUT.BLUR", value, index, fixOnBlur, src: "input-blur" })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
@@ -1034,7 +1034,7 @@ export function connect<T extends PropTypes>(
               if (isComposingEvent(event)) return
               if (isUnavailable(focusedValue)) return
               if (event.currentTarget.value.trim() === "") return
-              send({ type: "INPUT.ENTER", value: event.currentTarget.value, index })
+              send({ type: "INPUT.ENTER", value: event.currentTarget.value, index, src: "enter-key" })
             },
           }
 
@@ -1046,7 +1046,12 @@ export function connect<T extends PropTypes>(
         },
         onInput(event) {
           const value = event.currentTarget.value
-          send({ type: "INPUT.CHANGE", value: ensureValidCharacters(value, separator, locale), index })
+          send({
+            type: "INPUT.CHANGE",
+            value: ensureValidCharacters(value, separator, locale),
+            index,
+            src: "input-change",
+          })
         },
       })
     },

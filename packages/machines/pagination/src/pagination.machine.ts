@@ -1,5 +1,5 @@
 import { createMachine, memo } from "@zag-js/core"
-import type { PaginationSchema } from "./pagination.types"
+import type { PageChangeReason, PaginationSchema } from "./pagination.types"
 
 export const machine = createMachine<PaginationSchema>({
   props({ props }) {
@@ -18,14 +18,15 @@ export const machine = createMachine<PaginationSchema>({
     return "idle"
   },
 
-  context({ prop, bindable, getContext }) {
+  context({ prop, bindable, getContext, getEvent }) {
     return {
       page: bindable(() => ({
         value: prop("page"),
         defaultValue: prop("defaultPage"),
         onChange(value) {
           const context = getContext()
-          prop("onPageChange")?.({ page: value, pageSize: context.get("pageSize") })
+          const reason = getEvent().src as PageChangeReason | undefined
+          prop("onPageChange")?.({ page: value, pageSize: context.get("pageSize"), reason })
         },
       })),
       pageSize: bindable(() => ({
