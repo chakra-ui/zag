@@ -225,9 +225,6 @@ export const machine = createMachine({
         "ITEM.POINTER_MOVE": {
           actions: ["highlightItem"],
         },
-        "ITEM.POINTER_LEAVE": {
-          actions: ["clearHighlightedItem"],
-        },
         NAVIGATE: {
           actions: ["setFocused", "highlightNavigatedItem", "selectWithKeyboard"],
         },

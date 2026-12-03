@@ -118,9 +118,6 @@ export const machine = createMachine<ToastSchema>({
         actions: ["resetCloseTimer"],
       },
     ],
-    MEASURE: {
-      actions: ["measureHeight"],
-    },
   },
 
   entry: ["setMounted", "measureHeight", "invokeOnVisible"],

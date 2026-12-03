@@ -233,10 +233,6 @@ export const machine = createMachine({
           context.set("value", setValueAtIndex(computed("_value"), focusedIndex, value))
         })
       },
-      revertInputValue({ context, computed, scope }) {
-        const inputEl = dom.getInputElAtIndex(scope, context.get("focusedIndex"))
-        dom.setInputValue(inputEl, computed("focusedValue"))
-      },
       syncInputValue({ context, event, scope }) {
         const value = context.get("value")
         const inputEl = dom.getInputElAtIndex(scope, event.index)

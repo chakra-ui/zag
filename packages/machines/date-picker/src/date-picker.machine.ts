@@ -747,7 +747,6 @@ export const machine = createMachine<DatePickerSchema>({
   implementations: {
     guards: {
       isAboveMinView: ({ context, prop }) => isAboveMinView(context.get("view"), prop("minView")),
-      isDayView: ({ context, event }) => (event.view || context.get("view")) === "day",
       isMonthView: ({ context, event }) => (event.view || context.get("view")) === "month",
       isYearView: ({ context, event }) => (event.view || context.get("view")) === "year",
       isRangePicker: ({ prop }) => prop("selectionMode") === "range",

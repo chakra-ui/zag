@@ -94,7 +94,6 @@ export const machine = createMachine<PaginationSchema>({
   implementations: {
     guards: {
       isValidPage: ({ event, computed }) => event.page >= 1 && event.page <= computed("totalPages"),
-      isValidCount: ({ context, event }) => context.get("page") > event.count,
       canGoToNextPage: ({ context, computed }) => context.get("page") < computed("totalPages"),
       canGoToPrevPage: ({ context }) => context.get("page") > 1,
     },

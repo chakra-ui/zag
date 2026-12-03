@@ -69,6 +69,9 @@ export const machine = createMachine<RatingGroupSchema>({
     SET_VALUE: {
       actions: ["setValue"],
     },
+    CLICK: {
+      actions: ["setValue", "focusActiveRadio"],
+    },
     CLEAR_VALUE: {
       actions: ["clearValue"],
     },
@@ -91,9 +94,6 @@ export const machine = createMachine<RatingGroupSchema>({
         FOCUS: {
           target: "focus",
         },
-        CLICK: {
-          actions: ["setValue", "focusActiveRadio"],
-        },
       },
     },
 
@@ -112,9 +112,6 @@ export const machine = createMachine<RatingGroupSchema>({
         SPACE: {
           guard: "isValueEmpty",
           actions: ["setValue"],
-        },
-        CLICK: {
-          actions: ["setValue", "focusActiveRadio"],
         },
         ARROW_LEFT: {
           actions: ["setPrevValue", "focusActiveRadio"],
@@ -147,9 +144,6 @@ export const machine = createMachine<RatingGroupSchema>({
             actions: ["clearHoveredValue"],
           },
         ],
-        CLICK: {
-          actions: ["setValue", "focusActiveRadio"],
-        },
       },
     },
   },
@@ -157,7 +151,6 @@ export const machine = createMachine<RatingGroupSchema>({
   implementations: {
     guards: {
       isInteractive: ({ prop }) => !(prop("disabled") || prop("readOnly")),
-      isHoveredValueEmpty: ({ context }) => context.get("hoveredValue") === -1,
       isValueEmpty: ({ context }) => context.get("value") <= 0,
       isRadioFocused: ({ scope }) => !!dom.getControlEl(scope)?.contains(scope.getActiveElement()),
     },

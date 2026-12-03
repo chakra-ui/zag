@@ -403,12 +403,6 @@ export const machine = createMachine<CascadeSelectSchema>({
             actions: ["clearGraceArea"],
           },
         ],
-        "GRACE_AREA.CLEAR": [
-          {
-            guard: "isHoverHighlight",
-            actions: ["clearGraceArea"],
-          },
-        ],
         "CONTENT.HOME": {
           actions: ["highlightFirstItem"],
         },
@@ -495,7 +489,6 @@ export const machine = createMachine<CascadeSelectSchema>({
       isTriggerArrowUpEvent: ({ event }) => event.previousEvent?.type === "TRIGGER.ARROW_UP",
       isTriggerArrowDownEvent: ({ event }) => event.previousEvent?.type === "TRIGGER.ARROW_DOWN",
       isTriggerEnterEvent: ({ event }) => event.previousEvent?.type === "TRIGGER.ENTER",
-      isTriggerArrowRightEvent: ({ event }) => event.previousEvent?.type === "TRIGGER.ARROW_RIGHT",
       hasHighlightedValue: ({ context }) => context.get("highlightedValue").length > 0,
       isHighlightedFirstItem: ({ computed }) => computed("highlightedIndexPath").at(-1) === 0,
       isHighlightedLastItem: ({ prop, computed }) => {
@@ -550,43 +543,6 @@ export const machine = createMachine<CascadeSelectSchema>({
         const node = collection.at(event.indexPath)
         // Only highlight on hover if the item has children (is a parent)
         return node && collection.isBranchNode(node)
-      },
-      shouldUpdateHighlightedIndexPath: ({ prop, computed, event }) => {
-        const collection = prop("collection")
-        const currentHighlightedIndexPath = computed("highlightedIndexPath")
-
-        if (!currentHighlightedIndexPath || currentHighlightedIndexPath.length === 0) {
-          return false // No current highlighting
-        }
-
-        const node = collection.at(event.indexPath)
-
-        // Only for leaf items (non-parent items)
-        if (!node || collection.isBranchNode(node)) {
-          return false
-        }
-
-        // Get the full path to the hovered item
-        const indexPath = event.indexPath
-        if (!indexPath) return false
-
-        // Check if paths share a common prefix but diverge
-        const minLength = Math.min(indexPath.length, currentHighlightedIndexPath.length)
-        let commonPrefixLength = 0
-
-        for (let i = 0; i < minLength; i++) {
-          if (indexPath[i] === currentHighlightedIndexPath[i]) {
-            commonPrefixLength = i + 1
-          } else {
-            break
-          }
-        }
-
-        // If we have a common prefix and the paths diverge, we should update
-        return (
-          commonPrefixLength > 0 &&
-          (commonPrefixLength < currentHighlightedIndexPath.length || commonPrefixLength < indexPath.length)
-        )
       },
       hasGraceArea: ({ context }) => {
         return context.get("graceArea") != null

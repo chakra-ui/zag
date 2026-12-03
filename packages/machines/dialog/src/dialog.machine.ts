@@ -60,6 +60,12 @@ export const machine = createMachine<DialogSchema>({
     })
   },
 
+  on: {
+    "TRIGGER_VALUE.SET": {
+      actions: ["setTriggerValue"],
+    },
+  },
+
   states: {
     open: {
       entry: ["checkRenderedElements"],
@@ -88,9 +94,6 @@ export const machine = createMachine<DialogSchema>({
             actions: ["invokeOnClose"],
           },
         ],
-        "TRIGGER_VALUE.SET": {
-          actions: ["setTriggerValue"],
-        },
       },
     },
 
@@ -119,9 +122,6 @@ export const machine = createMachine<DialogSchema>({
             actions: ["invokeOnOpen", "setTriggerValue"],
           },
         ],
-        "TRIGGER_VALUE.SET": {
-          actions: ["setTriggerValue"],
-        },
       },
     },
   },

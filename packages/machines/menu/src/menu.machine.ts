@@ -371,7 +371,6 @@ export const machine = createMachine<MenuSchema>({
           target: "closed",
           actions: ["focusTrigger"],
         },
-        BLUR: cancelOpenTransition,
         TRIGGER_POINTERLEAVE: cancelOpenTransition,
         "DELAY.OPEN": [
           {

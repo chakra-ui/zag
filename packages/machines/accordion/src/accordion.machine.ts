@@ -1,6 +1,5 @@
 import { createGuards, createMachine } from "@zag-js/core"
 import { addDomEvent, AnimationFrame, getEventTarget, raf, Timeout } from "@zag-js/dom-query"
-import { warn } from "@zag-js/utils/guard"
 import { parts } from "./accordion.anatomy"
 import * as dom from "./accordion.dom"
 import type { AccordionSchema, ValueChangeReason } from "./accordion.types"
@@ -168,12 +167,6 @@ export const machine = createMachine<AccordionSchema>({
       },
       cancelSyncFrame({ refs }) {
         refs.get("syncFrame").cancel()
-      },
-      coarseValue({ context, prop }) {
-        if (!prop("multiple") && context.get("value").length > 1) {
-          warn(`The value of accordion should be a single value when multiple is false.`)
-          context.set("value", [context.get("value")[0]])
-        }
       },
     },
   },
