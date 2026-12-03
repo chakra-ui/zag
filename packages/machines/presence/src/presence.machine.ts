@@ -199,17 +199,22 @@ export const machine = createMachine<PresenceSchema>({
               return
             }
 
-            const onEnd = (event: AnimationEvent) => {
+            const cleanup = () => {
+              node.removeEventListener("animationend", onSettle)
+              node.removeEventListener("animationcancel", onSettle)
+            }
+
+            // the enter is complete once every animation has ended or been cancelled
+            const onSettle = (event: AnimationEvent) => {
               const target = getEventTarget(event)
-              if (target !== node || !prop("present")) return
-              node.removeEventListener("animationend", onEnd)
+              if (target !== node || !prop("present") || hasRunningCssAnimation(node)) return
+              cleanup()
               prop("onEnterComplete")?.()
             }
 
-            node.addEventListener("animationend", onEnd)
-            return () => {
-              node.removeEventListener("animationend", onEnd)
-            }
+            node.addEventListener("animationend", onSettle)
+            node.addEventListener("animationcancel", onSettle)
+            return cleanup
           })
         }
 
@@ -223,7 +228,7 @@ export const machine = createMachine<PresenceSchema>({
         if (!node) return
 
         const onStart = (event: AnimationEvent) => {
-          const target = event.composedPath?.()?.[0] ?? event.target
+          const target = getEventTarget(event)
           if (target === node) {
             context.set("prevAnimationName", getAnimationName(refs.get("styles")))
           }
@@ -232,7 +237,13 @@ export const machine = createMachine<PresenceSchema>({
         const onEnd = (event: AnimationEvent) => {
           const animationName = getAnimationName(refs.get("styles"))
           const target = getEventTarget(event)
-          if (target === node && animationName === context.get("unmountAnimationName") && !prop("present")) {
+          // with several exit animations, wait for the longest
+          if (
+            target === node &&
+            animationName === context.get("unmountAnimationName") &&
+            !prop("present") &&
+            !hasRunningCssAnimation(node)
+          ) {
             send({ type: "UNMOUNT", src: "animationend" })
           }
         }
@@ -243,6 +254,15 @@ export const machine = createMachine<PresenceSchema>({
             send({ type: "UNMOUNT", src: "animationcancel" })
           }
         }
+
+        // an animation removed before its first frame fires no `animationcancel`, but its Animation still cancels
+        const onAnimationCancel = () => {
+          if (!prop("present") && !hasRunningCssAnimation(node)) {
+            send({ type: "UNMOUNT", src: "animationcancel" })
+          }
+        }
+        const animations = getCssAnimations(node)
+        animations.forEach((animation) => animation.addEventListener("cancel", onAnimationCancel))
 
         node.addEventListener("animationstart", onStart)
         node.addEventListener("animationcancel", onCancel)
@@ -256,6 +276,7 @@ export const machine = createMachine<PresenceSchema>({
 
         return () => {
           exitTimeout.cancel()
+          animations.forEach((animation) => animation.removeEventListener("cancel", onAnimationCancel))
           node.removeEventListener("animationstart", onStart)
           node.removeEventListener("animationcancel", onCancel)
           node.removeEventListener("animationend", onEnd)
@@ -270,18 +291,34 @@ function getAnimationName(styles?: CSSStyleDeclaration | null) {
   return styles?.animationName || "none"
 }
 
+function supportsAnimations(node: HTMLElement) {
+  return typeof node.getAnimations === "function"
+}
+
+function isCssAnimation(animation: Animation): animation is CSSAnimation {
+  return "animationName" in animation
+}
+
+function isRunning(animation: Animation) {
+  return animation.playState === "running"
+}
+
+function getCssAnimations(node: HTMLElement) {
+  if (!supportsAnimations(node)) return []
+  return node.getAnimations().filter(isCssAnimation)
+}
+
 function hasRunningCssAnimation(node: HTMLElement) {
-  if (typeof node.getAnimations !== "function") return false
-  return node.getAnimations().some((animation) => "animationName" in animation && animation.playState === "running")
+  return getCssAnimations(node).some(isRunning)
 }
 
 function hasRunningAnimation(node: HTMLElement | null, animationName: string) {
   // assume it is running where the Web Animations API is unavailable
-  if (!node || typeof node.getAnimations !== "function") return true
+  if (!node || !supportsAnimations(node)) return true
   const names = animationName.split(",").map((name) => name.trim())
   return node.getAnimations().some((animation) => {
-    const name = (animation as CSSAnimation).animationName
-    return animation.playState === "running" && (name == null || names.includes(name))
+    if (!isRunning(animation)) return false
+    return !isCssAnimation(animation) || names.includes(animation.animationName)
   })
 }
 

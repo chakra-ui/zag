@@ -3,7 +3,14 @@ import { Model } from "./model"
 
 const selector = "[data-presence-root]"
 
-type PresenceEvent = "enter:start" | "enter:cancel" | "exit:start" | "exit:end" | "exit:cancel" | "unmount"
+type PresenceEvent =
+  | "enter:start"
+  | "enter:cancel"
+  | "enter:complete"
+  | "exit:start"
+  | "exit:end"
+  | "exit:cancel"
+  | "unmount"
 
 declare global {
   interface Window {
@@ -17,6 +24,10 @@ export class PresenceModel extends Model {
   }
 
   async goto(url = "/presence/basic") {
+    this.page.on("console", (message) => {
+      if (message.text() !== "enter complete") return
+      return this.page.evaluate(() => window.__presenceEvents.push("enter:complete")).catch(() => {})
+    })
     await this.page.goto(url)
     await this.trackEvents()
   }
@@ -61,6 +72,29 @@ export class PresenceModel extends Model {
       }
       document.addEventListener("animationstart", onStart, true)
     }, selector)
+  }
+
+  /** Removes the enter animation shortly after it starts, which cancels it */
+  cancelContentEnter() {
+    return this.page.evaluate((selector) => {
+      const onStart = (event: AnimationEvent) => {
+        const node = event.target as HTMLElement
+        if (!node.matches(`${selector}[data-state=open]`)) return
+        document.removeEventListener("animationstart", onStart, true)
+        setTimeout(() => (node.style.animation = "none"), 30)
+      }
+      document.addEventListener("animationstart", onStart, true)
+    }, selector)
+  }
+
+  /** Gives the exit a second, longer animation alongside the 100ms one */
+  addLongerExitAnimation() {
+    return this.page.addStyleTag({
+      content: `
+        @keyframes slowFade { to { opacity: 0 } }
+        ${selector}[data-state="closed"] { animation: scaleFadeOut 100ms ease-in, slowFade 400ms linear }
+      `,
+    })
   }
 
   toggleRapidly(count: number, interval = 20) {
@@ -121,6 +155,19 @@ export class PresenceModel extends Model {
     const events = await this.getEvents()
     expect(events).toContain("exit:end")
     expect(events.indexOf("exit:end")).toBeLessThan(events.indexOf("unmount"))
+  }
+
+  async seeEnterCompleted() {
+    await expect.poll(() => this.getEvents()).toContain("enter:complete")
+  }
+
+  /** Every exit animation ended before the node was removed */
+  async seeAllExitAnimationsCompleted(count: number) {
+    await this.seeContentIsUnmounted()
+    const events = await this.getEvents()
+    const unmountIndex = events.indexOf("unmount")
+    const endsBeforeUnmount = events.slice(0, unmountIndex).filter((event) => event === "exit:end")
+    expect(endsBeforeUnmount).toHaveLength(count)
   }
 
   /** The exit animation started but was cancelled, and the node was still removed */

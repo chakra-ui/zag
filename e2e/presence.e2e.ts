@@ -17,6 +17,22 @@ test.describe("presence", () => {
     await I.seeContentExitCompleted()
   })
 
+  test("should complete the enter when the enter animation is cancelled", async () => {
+    await I.cancelContentEnter()
+    await I.clickToggle()
+    await I.seeContentIsOpen()
+    await I.seeEnterCompleted()
+  })
+
+  test("should wait for every exit animation before unmounting", async () => {
+    await I.addLongerExitAnimation()
+    await I.clickToggle()
+    await I.seeContentIsOpen()
+
+    await I.clickToggle()
+    await I.seeAllExitAnimationsCompleted(2)
+  })
+
   test("should play the exit animation when closed during the enter animation", async () => {
     await I.closeContentDuringEnter()
     await I.seeContentExitCompleted()
