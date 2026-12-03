@@ -12,3 +12,5 @@
 - Fix `Home` and `End` landing off the step grid when `max - min` isn't a multiple of `step`.
 
 - Follow only the pointer that started a drag, and end drags when the window loses focus or a context menu opens.
+
+- Hide the focus ring when a click or drag focuses a thumb.

@@ -90,7 +90,7 @@ export function connect<T extends PropTypes>(
         onClick(event) {
           if (!interactive) return
           event.preventDefault()
-          dom.getThumbEl(scope)?.focus()
+          dom.getThumbEl(scope)?.focus({ focusVisible: false })
         },
       })
     },

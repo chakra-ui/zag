@@ -184,7 +184,8 @@ export const machine = createMachine<AngleSliderSchema>({
       },
       focusThumb({ scope, refs }) {
         refs.get("focusFrame").request(() => {
-          dom.getThumbEl(scope)?.focus({ preventScroll: true })
+          // Pointer focus, so no focus ring in browsers that would show one
+          dom.getThumbEl(scope)?.focus({ preventScroll: true, focusVisible: false })
         })
       },
       cancelFocusFrame({ refs }) {

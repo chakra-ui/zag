@@ -169,29 +169,28 @@ export const machine = createMachine<SliderSchema>({
       on: {
         POINTER_DOWN: {
           target: "dragging",
-          actions: ["setClosestThumbIndex", "setStartValue", "setPointerValue", "focusActiveThumb"],
+          actions: ["setClosestThumbIndex", "setStartValue", "setPointerValue", "focusThumbFromPointer"],
         },
         FOCUS: {
           target: "focus",
-          actions: ["setFocusedIndex"],
+          actions: ["setFocusedIndex", "focusActiveThumb"],
         },
         THUMB_POINTER_DOWN: {
           target: "dragging",
-          actions: ["setFocusedIndex", "setThumbDragOffset", "setStartValue", "focusActiveThumb"],
+          actions: ["setFocusedIndex", "setThumbDragOffset", "setStartValue", "focusThumbFromPointer"],
         },
       },
     },
 
     focus: {
-      entry: ["focusActiveThumb"],
       on: {
         POINTER_DOWN: {
           target: "dragging",
-          actions: ["setClosestThumbIndex", "setStartValue", "setPointerValue", "focusActiveThumb"],
+          actions: ["setClosestThumbIndex", "setStartValue", "setPointerValue", "focusThumbFromPointer"],
         },
         THUMB_POINTER_DOWN: {
           target: "dragging",
-          actions: ["setFocusedIndex", "setThumbDragOffset", "setStartValue", "focusActiveThumb"],
+          actions: ["setFocusedIndex", "setThumbDragOffset", "setStartValue", "focusThumbFromPointer"],
         },
         ARROW_DEC: {
           actions: ["setStartValue", "decrementThumbAtIndex", "invokeOnChangeEnd"],
@@ -213,7 +212,7 @@ export const machine = createMachine<SliderSchema>({
     },
 
     dragging: {
-      entry: ["focusActiveThumb"],
+      entry: ["focusThumbFromPointer"],
       effects: ["trackDrag"],
       on: {
         POINTER_UP: {
@@ -375,13 +374,22 @@ export const machine = createMachine<SliderSchema>({
           context.set("value", result.values)
 
           // focus after the value is set: the thumb's FOCUS event would replace the current event's `src`
-          if (stackedIndex != null) dom.getThumbEl(scope, stackedIndex)?.focus({ preventScroll: true })
+          if (stackedIndex != null) {
+            dom.getThumbEl(scope, stackedIndex)?.focus({ preventScroll: true, focusVisible: false })
+          }
         })
       },
       focusActiveThumb({ scope, context, refs }) {
         refs.get("focusFrame").request(() => {
           const thumbEl = dom.getThumbEl(scope, context.get("focusedIndex"))
           thumbEl?.focus({ preventScroll: true })
+        })
+      },
+      // Pointer focus, so no focus ring in browsers that would show one
+      focusThumbFromPointer({ scope, context, refs }) {
+        refs.get("focusFrame").request(() => {
+          const thumbEl = dom.getThumbEl(scope, context.get("focusedIndex"))
+          thumbEl?.focus({ preventScroll: true, focusVisible: false })
         })
       },
       cancelFocusFrame({ refs }) {

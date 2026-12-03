@@ -143,7 +143,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         onClick(event) {
           if (!interactive) return
           event.preventDefault()
-          dom.getFirstEnabledThumbEl(scope)?.focus()
+          dom.getFirstEnabledThumbEl(scope)?.focus({ focusVisible: false })
         },
         style: {
           userSelect: "none",
