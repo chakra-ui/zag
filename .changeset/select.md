@@ -32,3 +32,10 @@
 
 - Add `maxSelected` to cap how many items `multiple` can select. Once reached, the other items and select-all are
   disabled. Read it with `api.isMaxSelected`.
+
+- Add a `reason` to `onHighlightChange` details: `pointer`, `keyboard`, `typeahead` or `script`.
+
+- Add `select-all` and `form-reset` value change reasons. A form reset no longer reports the reason of the previous
+  change.
+
+- Add `data-align` to the trigger and content, and `align` to the content state.

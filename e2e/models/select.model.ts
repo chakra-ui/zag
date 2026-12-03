@@ -11,8 +11,25 @@ export class SelectModel extends Model {
     return a11y(this.page, ".select")
   }
 
+  private reasons: Record<string, unknown[]> = {}
+
   goto(url = "/select/basic") {
+    this.reasons = {}
+    this.page.on("console", async (message) => {
+      const [label, details] = await Promise.all(message.args().map((arg) => arg.jsonValue().catch(() => null)))
+      if (typeof label !== "string" || !details) return
+      ;(this.reasons[label] ??= []).push((details as { reason?: unknown }).reason)
+    })
     return this.page.goto(url)
+  }
+
+  /** The reason of the latest call to the callback the page logs under `label` */
+  seeLastReason = async (label: "onHighlightChange" | "onChange", reason: string | undefined) => {
+    await expect.poll(() => this.reasons[label]?.at(-1)).toBe(reason)
+  }
+
+  resetForm() {
+    return this.page.evaluate(() => document.querySelector("form")?.reset())
   }
 
   private get trigger() {

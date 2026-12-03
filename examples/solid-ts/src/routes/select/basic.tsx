@@ -19,6 +19,15 @@ export default function Page() {
     controls.mergeProps<select.Props>(() => ({
       collection: select.collection({ items: selectData }),
       id,
+      onHighlightChange(details) {
+        console.log("onHighlightChange", details)
+      },
+      onValueChange(details) {
+        console.log("onChange", details)
+      },
+      onOpenChange(details) {
+        console.log("onOpenChange", details)
+      },
     })),
   )
 

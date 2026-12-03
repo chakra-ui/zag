@@ -132,6 +132,7 @@
       "data-state": "\"open\" | \"closed\"",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
+      "data-align": "The alignment of the content",
       "data-empty": "Present when the content is empty",
       "data-loading": "Present when loading",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
@@ -244,6 +245,7 @@
       "data-focus": "Present when focused",
       "data-placement": "The placement of the trigger",
       "data-side": "The side of the trigger that the trigger is positioned on",
+      "data-align": "The alignment of the trigger",
       "data-placeholder-shown": "Present when placeholder is shown"
     },
     "ClearTrigger": {
@@ -434,6 +436,7 @@
       "data-invalid": "Present when invalid",
       "data-placement": "The placement of the trigger",
       "data-side": "The side of the trigger that the trigger is positioned on",
+      "data-align": "The alignment of the trigger",
       "data-state": "\"open\" | \"closed\"",
       "data-focus": "Present when focused"
     },
@@ -446,6 +449,7 @@
       "data-color-picker-content": "<uid>",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
+      "data-align": "The alignment of the content",
       "data-state": "\"open\" | \"closed\"",
       "data-nested": "popover",
       "data-has-nested": "popover"
@@ -574,6 +578,7 @@
       "data-state": "\"open\" | \"closed\"",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
+      "data-align": "The alignment of the content",
       "data-empty": "Present when the content is empty",
       "data-inline": "Present when the content is inline",
       "data-loading": "Present when loading",
@@ -708,6 +713,7 @@
       "data-state": "\"open\" | \"closed\"",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
+      "data-align": "The alignment of the content",
       "data-inline": "Present when the content is inline",
       "data-nested": "popover",
       "data-has-nested": "popover"
@@ -827,6 +833,7 @@
       "data-date-picker-trigger": "<uid>",
       "data-placement": "The placement of the trigger",
       "data-side": "The side of the trigger that the trigger is positioned on",
+      "data-align": "The alignment of the trigger",
       "data-state": "\"open\" | \"closed\"",
       "data-placeholder-shown": "Present when placeholder is shown"
     },
@@ -1220,6 +1227,7 @@
       "data-hover-card-trigger": "<uid>",
       "data-placement": "The placement of the trigger",
       "data-side": "The side of the trigger that the trigger is positioned on",
+      "data-align": "The alignment of the trigger",
       "data-value": "The value of the item",
       "data-current": "Present when current",
       "data-state": "\"open\" | \"closed\""
@@ -1236,6 +1244,7 @@
       "data-state": "\"open\" | \"closed\"",
       "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-side": "The side of the trigger that the viewport is positioned on",
+      "data-align": "The alignment of the viewport",
       "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-transitioning": "",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
@@ -1247,6 +1256,7 @@
       "data-state": "\"open\" | \"closed\"",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
+      "data-align": "The alignment of the content",
       "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-nested": "popover",
@@ -1408,6 +1418,7 @@
       "data-disabled": "Present when disabled",
       "data-placement": "The placement of the trigger",
       "data-side": "The side of the trigger that the trigger is positioned on",
+      "data-align": "The alignment of the trigger",
       "data-value": "The value of the item",
       "data-current": "Present when current",
       "data-controls": "",
@@ -1433,6 +1444,7 @@
       "data-state": "\"open\" | \"closed\"",
       "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-side": "The side of the trigger that the viewport is positioned on",
+      "data-align": "The alignment of the viewport",
       "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-transitioning": "",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
@@ -1445,6 +1457,7 @@
       "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
+      "data-align": "The alignment of the content",
       "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-nested": "menu",
       "data-has-nested": "menu"
@@ -1776,6 +1789,7 @@
       "data-popover-trigger": "<uid>",
       "data-placement": "The placement of the trigger",
       "data-side": "The side of the trigger that the trigger is positioned on",
+      "data-align": "The alignment of the trigger",
       "data-value": "The value of the item",
       "data-current": "Present when current",
       "data-state": "\"open\" | \"closed\""
@@ -1798,6 +1812,7 @@
       "data-expanded": "Present when expanded",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
+      "data-align": "The alignment of the content",
       "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-nested": "popover",
@@ -1807,6 +1822,7 @@
       "data-popover-viewport": "<uid>",
       "data-state": "\"open\" | \"closed\"",
       "data-side": "The side of the trigger that the viewport is positioned on",
+      "data-align": "The alignment of the viewport",
       "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-transitioning": "",
@@ -2146,6 +2162,7 @@
       "data-placement": "The placement of the trigger",
       "data-align-with-trigger": "",
       "data-side": "The side of the trigger that the trigger is positioned on",
+      "data-align": "The alignment of the trigger",
       "data-placeholder-shown": "Present when placeholder is shown"
     },
     "Indicator": {
@@ -2205,6 +2222,7 @@
       "data-placement": "The placement of the content",
       "data-align-with-trigger": "",
       "data-side": "The side of the trigger that the content is positioned on",
+      "data-align": "The alignment of the content",
       "data-nested": "listbox",
       "data-has-nested": "listbox"
     },
@@ -2701,6 +2719,7 @@
       "data-state": "\"open\" | \"closed\"",
       "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-side": "The side of the trigger that the viewport is positioned on",
+      "data-align": "The alignment of the viewport",
       "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-transitioning": ""
     },
@@ -2711,6 +2730,7 @@
       "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
+      "data-align": "The alignment of the content",
       "data-activation-direction": "Where the active trigger sits relative to the previous one"
     }
   },
@@ -2730,6 +2750,7 @@
       "data-type": "The type of the item",
       "data-placement": "The placement of the positioner",
       "data-side": "The side of the trigger that the positioner is positioned on",
+      "data-align": "The alignment of the positioner",
       "data-instant": "Present when transitions should be skipped, like on a fresh open"
     },
     "Content": {
@@ -2738,6 +2759,7 @@
       "data-type": "The type of the item",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
+      "data-align": "The alignment of the content",
       "data-step": "",
       "data-nested": "popover",
       "data-has-nested": "popover"
@@ -2745,12 +2767,14 @@
     "Title": {
       "data-tour-title": "<uid>",
       "data-placement": "The placement of the title",
-      "data-side": "The side of the trigger that the title is positioned on"
+      "data-side": "The side of the trigger that the title is positioned on",
+      "data-align": "The alignment of the title"
     },
     "Description": {
       "data-tour-description": "<uid>",
       "data-placement": "The placement of the description",
-      "data-side": "The side of the trigger that the description is positioned on"
+      "data-side": "The side of the trigger that the description is positioned on",
+      "data-align": "The alignment of the description"
     },
     "CloseTrigger": {
       "data-tour-close-trigger": "<uid>",

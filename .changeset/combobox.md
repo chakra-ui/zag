@@ -62,3 +62,11 @@
 
 - Add `maxSelected` to cap how many items `multiple` can select. Once reached, the other items, select-all and the
   create option are disabled, and a blocked selection is announced. Read it with `api.isMaxSelected`.
+
+- Restore the initial value when the parent form is reset, and disable the combobox inside a disabled fieldset.
+
+- Add a `reason` to `onHighlightChange` details: `pointer`, `keyboard` or `script`.
+
+- Add `select-all` and `form-reset` value change reasons.
+
+- Add `data-align` to the content, and `align` to the content state.

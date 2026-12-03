@@ -23,6 +23,7 @@ export type {
   ElementIds,
   HiddenInputProps,
   HighlightChangeDetails,
+  HighlightChangeReason,
   HighlightedItemDetails,
   InputValueChangeDetails,
   InputValueChangeReason,

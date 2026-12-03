@@ -11,6 +11,7 @@ import { setup, type Params, type Transition } from "@zag-js/core"
 import { isDismissable, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { AnimationFrame, clickIfLink, getModifierKeys, isApple, nextTick, raf } from "@zag-js/dom-query"
 import { setCaretToEnd } from "@zag-js/dom-query/caret"
+import { trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver, trackRenderedParts } from "@zag-js/dom-query/observe"
 import { scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
@@ -25,6 +26,7 @@ import * as dom from "./combobox.dom"
 import { defaultTranslations } from "./combobox.translations"
 import type {
   ComboboxSchema,
+  HighlightChangeReason,
   InputValueChangeReason,
   OpenChangeReason,
   Placement,
@@ -93,6 +95,7 @@ export const machine = createMachine({
 
   refs() {
     return {
+      highlightReason: undefined,
       liveRegion: null,
       resultsRegion: null,
       chipRegion: null,
@@ -109,9 +112,9 @@ export const machine = createMachine({
 
   exit: ["cancelFinalFocus", "cancelHighlightFrame", "cancelAutoHighlight", "cancelFrames", "cancelCreate"],
 
-  effects: ["trackChipRegion", "trackRenderedElements"],
+  effects: ["trackChipRegion", "trackRenderedElements", "trackFormControlState"],
 
-  context({ prop, bindable, getContext, getEvent }) {
+  context({ prop, bindable, getContext, getEvent, getRefs }) {
     const initialValue = prop("value") ?? prop("defaultValue") ?? []
     const initialSelectedItems = prop("collection").findMany(initialValue)
 
@@ -121,6 +124,9 @@ export const machine = createMachine({
       })),
       layer: bindable<LayerSnapshot | null>(() => ({
         defaultValue: null,
+      })),
+      fieldsetDisabled: bindable<boolean>(() => ({
+        defaultValue: false,
       })),
       currentPlacement: bindable<Placement | undefined>(() => ({
         defaultValue: undefined,
@@ -173,6 +179,7 @@ export const machine = createMachine({
           prop("onHighlightChange")?.({
             highlightedValue: value,
             highlightedItem: item,
+            reason: getRefs().get("highlightReason"),
           })
         },
       })),
@@ -223,7 +230,7 @@ export const machine = createMachine({
 
   computed: {
     isInputValueEmpty: ({ context }) => context.get("inputValue").length === 0,
-    isInteractive: ({ prop }) => !(prop("readOnly") || prop("disabled")),
+    isInteractive: ({ prop, context }) => !(prop("readOnly") || prop("disabled") || context.get("fieldsetDisabled")),
     hasSelectedItems: ({ context }) => context.get("value").length > 0,
     isMaxSelected: ({ context, prop }) => {
       const max = prop("maxSelected")
@@ -663,10 +670,10 @@ export const machine = createMachine({
               ],
             },
             "ITEM.POINTER_MOVE": {
-              actions: ["setHighlightedValue"],
+              actions: ["highlightItem"],
             },
             "ITEM.POINTER_LEAVE": {
-              actions: ["clearHighlightedValue"],
+              actions: ["unhighlightItem"],
             },
             "LAYER.ESCAPE": escapeWith(["invokeOnClose", "setFinalFocus"]),
           },
@@ -719,10 +726,10 @@ export const machine = createMachine({
             "LAYER.ESCAPE": escapeWith(["invokeOnClose"]),
             "ITEM.POINTER_MOVE": {
               target: "interacting",
-              actions: ["setHighlightedValue"],
+              actions: ["highlightItem"],
             },
             "ITEM.POINTER_LEAVE": {
-              actions: ["clearHighlightedValue"],
+              actions: ["unhighlightItem"],
             },
           },
         },
@@ -803,6 +810,16 @@ export const machine = createMachine({
         })
       },
       // Chips can be removed while the list is closed, so their region lives as long as the combobox
+      trackFormControlState({ context, scope, send }) {
+        return trackFormControl(dom.getHiddenInputEl(scope), {
+          onFieldsetDisabledChange(disabled) {
+            context.set("fieldsetDisabled", disabled)
+          },
+          onFormReset() {
+            send({ type: "VALUE.SET", value: context.initial("value"), src: "form-reset" })
+          },
+        })
+      },
       trackChipRegion({ refs, scope }) {
         const chipRegion = createLiveRegion({ level: "polite", document: scope.getDoc() })
         refs.set("chipRegion", chipRegion)
@@ -913,8 +930,14 @@ export const machine = createMachine({
           },
         })
       },
-      setHighlightedValue({ context, event }) {
-        context.set("highlightedValue", event.value ?? null)
+      setHighlightedValue(params) {
+        setHighlight(params, params.event.value ?? null, "script")
+      },
+      highlightItem(params) {
+        setHighlight(params, params.event.value ?? null, "pointer")
+      },
+      unhighlightItem(params) {
+        setHighlight(params, null, "pointer")
       },
       clearHighlightedValue({ context }) {
         context.set("highlightedValue", null)
@@ -1184,10 +1207,10 @@ export const machine = createMachine({
         })
       },
       highlightFirstItem(params) {
-        const { context, scope, refs } = params
+        const { scope, refs } = params
         const fn = () => {
           const value = navigate(params).first
-          if (value) context.set("highlightedValue", value)
+          if (value) setHighlight(params, value, "keyboard")
         }
         // wait a frame if the options are not mounted yet
         if (dom.getItemContainerEl(scope)) queueMicrotask(fn)
@@ -1215,10 +1238,10 @@ export const machine = createMachine({
         action(["autoHighlightFirstItem"])
       },
       highlightLastItem(params) {
-        const { context, scope, refs } = params
+        const { scope, refs } = params
         const fn = () => {
           const value = navigate(params).last
-          if (value) context.set("highlightedValue", value)
+          if (value) setHighlight(params, value, "keyboard")
         }
         // wait a frame if the options are not mounted yet
         if (dom.getItemContainerEl(scope)) queueMicrotask(fn)
@@ -1227,28 +1250,30 @@ export const machine = createMachine({
       highlightNextItem(params) {
         const { context, prop } = params
         const value = navigate(params).next(context.get("highlightedValue"), !!prop("loopFocus"))
-        if (value) context.set("highlightedValue", value)
+        if (value) setHighlight(params, value, "keyboard")
       },
       highlightPrevItem(params) {
         const { context, prop } = params
         const value = navigate(params).prev(context.get("highlightedValue"), !!prop("loopFocus"))
-        if (value) context.set("highlightedValue", value)
+        if (value) setHighlight(params, value, "keyboard")
       },
-      highlightNextPage({ context, prop }) {
+      highlightNextPage(params) {
+        const { context, prop } = params
         const collection = prop("collection")
         const highlightedValue = context.get("highlightedValue")
         const value = collection.has(highlightedValue)
           ? (collection.getNextValue(highlightedValue, prop("pageSize"), true) ?? collection.lastValue)
           : collection.firstValue
-        if (value) context.set("highlightedValue", value)
+        if (value) setHighlight(params, value, "keyboard")
       },
-      highlightPrevPage({ context, prop }) {
+      highlightPrevPage(params) {
+        const { context, prop } = params
         const collection = prop("collection")
         const highlightedValue = context.get("highlightedValue")
         const value = collection.has(highlightedValue)
           ? (collection.getPreviousValue(highlightedValue, prop("pageSize"), true) ?? collection.firstValue)
           : collection.lastValue
-        if (value) context.set("highlightedValue", value)
+        if (value) setHighlight(params, value, "keyboard")
       },
       highlightFirstSelectedItem({ context, prop, refs }) {
         refs.get("highlightFrame").request(() => {
@@ -1477,6 +1502,17 @@ function blockOverMax(
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
   announce(refs.get("liveRegion"), translations.maxSelectedReached(max!))
   return true
+}
+
+/** Moves the highlight and records why, for `onHighlightChange` */
+function setHighlight(
+  { context, refs }: Pick<Params<ComboboxSchema>, "context" | "refs">,
+  value: string | null,
+  reason: HighlightChangeReason,
+) {
+  refs.set("highlightReason", reason)
+  context.set("highlightedValue", value)
+  refs.set("highlightReason", undefined)
 }
 
 function announce(region: LiveRegion | null, message: string) {

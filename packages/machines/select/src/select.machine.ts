@@ -27,7 +27,13 @@ import { trackAlignItemWithTrigger } from "./align-with-trigger"
 import { collection } from "./select.collection"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
 import * as dom from "./select.dom"
-import type { CollectionItem, OpenChangeReason, SelectSchema, ValueChangeReason } from "./select.types"
+import type {
+  CollectionItem,
+  HighlightChangeReason,
+  OpenChangeReason,
+  SelectSchema,
+  ValueChangeReason,
+} from "./select.types"
 import { createTypeahead } from "@zag-js/utils/search"
 
 const { and, not, or } = createGuards<SelectSchema>()
@@ -60,7 +66,7 @@ export const machine = createMachine<SelectSchema>({
     }
   },
 
-  context({ prop, bindable, getContext, getEvent }) {
+  context({ prop, bindable, getContext, getEvent, getRefs }) {
     const initialValue = prop("value") ?? prop("defaultValue") ?? []
     const initialSelectedItems = prop("collection").findMany(initialValue)
 
@@ -113,6 +119,7 @@ export const machine = createMachine<SelectSchema>({
             highlightedValue: value,
             highlightedItem: prop("collection").find(value),
             highlightedIndex: prop("collection").indexOf(value),
+            reason: getRefs().get("highlightReason"),
           })
         },
       })),
@@ -151,6 +158,7 @@ export const machine = createMachine<SelectSchema>({
   refs() {
     return {
       typeahead: createTypeahead(),
+      highlightReason: undefined,
       openMethod: null,
       autoScrollTop: null,
       autoScrollBottom: null,
@@ -550,7 +558,7 @@ export const machine = createMachine<SelectSchema>({
           actions: ["highlightItem"],
         },
         "ITEM.POINTER_LEAVE": {
-          actions: ["clearHighlightedItem"],
+          actions: ["unhighlightItem"],
         },
         "POSITIONING.SET": {
           actions: ["reposition"],
@@ -606,14 +614,13 @@ export const machine = createMachine<SelectSchema>({
       trackFocusVisible({ scope }) {
         return trackFocusVisible({ root: scope.getRootNode?.() })
       },
-      trackFormControlState({ context, scope }) {
+      trackFormControlState({ context, scope, send }) {
         return trackFormControl(dom.getHiddenSelectEl(scope), {
           onFieldsetDisabledChange(disabled) {
             context.set("fieldsetDisabled", disabled)
           },
           onFormReset() {
-            const value = context.initial("value")
-            context.set("value", value)
+            send({ type: "VALUE.SET", value: context.initial("value"), src: "form-reset" })
           },
         })
       },
@@ -826,7 +833,7 @@ export const machine = createMachine<SelectSchema>({
         if (highlightedValue == null) return
         const value = navigate(params).prev(highlightedValue, !!prop("loopFocus"))
         if (value == null) return
-        context.set("highlightedValue", value)
+        setHighlight(params, value, "keyboard")
       },
 
       highlightNextItem(params) {
@@ -835,33 +842,35 @@ export const machine = createMachine<SelectSchema>({
         if (highlightedValue == null) return
         const value = navigate(params).next(highlightedValue, !!prop("loopFocus"))
         if (value == null) return
-        context.set("highlightedValue", value)
+        setHighlight(params, value, "keyboard")
       },
 
-      highlightNextPage({ context, prop }) {
+      highlightNextPage(params) {
+        const { context, prop } = params
         const collection = prop("collection")
         const highlightedValue = context.get("highlightedValue")
         const value = collection.has(highlightedValue)
           ? (collection.getNextValue(highlightedValue, prop("pageSize"), true) ?? collection.lastValue)
           : collection.firstValue
-        if (value) context.set("highlightedValue", value)
+        if (value) setHighlight(params, value, "keyboard")
       },
 
-      highlightPrevPage({ context, prop }) {
+      highlightPrevPage(params) {
+        const { context, prop } = params
         const collection = prop("collection")
         const highlightedValue = context.get("highlightedValue")
         const value = collection.has(highlightedValue)
           ? (collection.getPreviousValue(highlightedValue, prop("pageSize"), true) ?? collection.firstValue)
           : collection.lastValue
-        if (value) context.set("highlightedValue", value)
+        if (value) setHighlight(params, value, "keyboard")
       },
 
       highlightFirstItem(params) {
-        params.context.set("highlightedValue", navigate(params).first)
+        setHighlight(params, navigate(params).first, "keyboard")
       },
 
       highlightLastItem(params) {
-        params.context.set("highlightedValue", navigate(params).last)
+        setHighlight(params, navigate(params).last, "keyboard")
       },
 
       setInitialFocus({ prop, scope, refs }) {
@@ -957,21 +966,26 @@ export const machine = createMachine<SelectSchema>({
         context.set("highlightedValue", value)
       },
 
-      highlightItem({ context, event }) {
-        context.set("highlightedValue", event.value)
+      highlightItem(params) {
+        setHighlight(params, params.event.value, "pointer")
       },
 
-      highlightMatchingItem({ context, prop, event, refs }) {
+      unhighlightItem(params) {
+        setHighlight(params, null, "pointer")
+      },
+
+      highlightMatchingItem(params) {
+        const { context, prop, event, refs } = params
         const value = prop("collection").findByText(refs.get("typeahead").type(event.key), {
           activeValue: context.get("highlightedValue"),
         })
 
         if (value == null) return
-        context.set("highlightedValue", value)
+        setHighlight(params, value, "typeahead")
       },
 
-      setHighlightedItem({ context, event }) {
-        context.set("highlightedValue", event.value)
+      setHighlightedItem(params) {
+        setHighlight(params, params.event.value, "script")
       },
 
       clearHighlightedItem({ context }) {
@@ -1183,6 +1197,17 @@ export const machine = createMachine<SelectSchema>({
 
 function getOpenChangeReason(event: SelectSchema["event"]) {
   return event.src as OpenChangeReason | undefined
+}
+
+/** Moves the highlight and records why, for `onHighlightChange` */
+function setHighlight(
+  { context, refs }: Pick<Params<SelectSchema>, "context" | "refs">,
+  value: string | null,
+  reason: HighlightChangeReason,
+) {
+  refs.set("highlightReason", reason)
+  context.set("highlightedValue", value)
+  refs.set("highlightReason", undefined)
 }
 
 function getValueChangeReason(event: SelectSchema["event"]) {

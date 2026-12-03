@@ -13,7 +13,7 @@ import {
 } from "@zag-js/dom-query"
 import { recordCursor } from "@zag-js/dom-query/caret"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
-import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
+import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, JSX, NormalizeProps, PropTypes } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { ensure } from "@zag-js/utils/guard"
@@ -50,7 +50,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
   const isMaxSelected = computed("isMaxSelected")
   const collection = prop("collection")
 
-  const disabled = !!prop("disabled")
+  const disabled = !!prop("disabled") || context.get("fieldsetDisabled")
   const interactive = computed("isInteractive")
   const invalid = !!prop("invalid")
   const required = !!prop("required")
@@ -64,7 +64,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
   const isDialogPopup = popupType === "dialog"
 
   const currentPlacement = context.get("currentPlacement")
-  const currentPlacementSide = currentPlacement ? getPlacementSide(currentPlacement) : undefined
+  const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
 
   const popperStyles = getPlacementStyles({
     ...prop("positioning"),
@@ -134,6 +134,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
       hasNested: !!layer?.hasNested,
       placement: currentPlacement,
       side: currentPlacementSide,
+      align: currentPlacementAlign,
       empty: collection.size === 0,
       loading,
     }
@@ -179,7 +180,8 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
       },
       onClick(event: JSX.MouseEvent<HTMLElement>) {
         if (isContextMenuEvent(event) || optionDisabled) return
-        send({ type: "ITEM.CLICK", src: "item-select", value, modifiers: getModifierKeys(event) })
+        const src = value === SELECT_ALL_VALUE ? "select-all" : "item-select"
+        send({ type: "ITEM.CLICK", src, value, modifiers: getModifierKeys(event) })
       },
     }
   }
@@ -439,7 +441,8 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
               const hasHighlight = highlightedValue != null
               const willBeRejected = computed("isCustomValue") && !prop("allowCustomValue")
 
-              send({ type: "INPUT.ENTER", keypress, src: "item-select", modifiers: getModifierKeys(event) })
+              const src = highlightedValue === SELECT_ALL_VALUE ? "select-all" : "item-select"
+              send({ type: "INPUT.ENTER", keypress, src, modifiers: getModifierKeys(event) })
 
               if (open && (hasHighlight || willBeRejected)) {
                 event.preventDefault()
@@ -546,6 +549,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         "data-state": contentState.open ? "open" : "closed",
         "data-placement": contentState.placement,
         "data-side": contentState.side,
+        "data-align": contentState.align,
         "aria-labelledby": isDialogPopup && rendered.label ? dom.getLabelId(scope) : undefined,
         "data-empty": dataAttr(contentState.empty),
         "data-inline": dataAttr(contentState.inline),

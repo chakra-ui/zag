@@ -507,3 +507,33 @@ test.describe("select / grouped", () => {
     }
   })
 })
+
+test.describe("select / change reasons", () => {
+  test("reports pointer when hovering an item", async () => {
+    await I.clickTrigger()
+    await I.hoverItem("Albania")
+    await I.seeLastReason("onHighlightChange", "pointer")
+  })
+
+  test("reports keyboard when moving with the arrow keys", async () => {
+    await I.focusTrigger()
+    await I.pressKey("Enter")
+    await I.pressKey("ArrowDown")
+    await I.seeLastReason("onHighlightChange", "keyboard")
+  })
+
+  test("reports typeahead when typing in the open list", async () => {
+    await I.clickTrigger()
+    await I.type("Can")
+    await I.seeLastReason("onHighlightChange", "typeahead")
+  })
+
+  test("reports form-reset when the form is reset", async () => {
+    await I.clickTrigger()
+    await I.clickItem("Albania")
+    await I.seeLastReason("onChange", "item-select")
+
+    await I.resetForm()
+    await I.seeLastReason("onChange", "form-reset")
+  })
+})

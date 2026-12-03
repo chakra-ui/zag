@@ -2,7 +2,7 @@ import type { CollectionItem, CollectionOptions, ListCollection } from "@zag-js/
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DismissableOptions, LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame, ModifierKeys } from "@zag-js/dom-query"
-import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
+import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 
@@ -18,10 +18,12 @@ import type { LiveRegion } from "@zag-js/dom-query/live-region"
  */
 export type ValueChangeReason =
   | "item-select"
+  | "select-all"
   | "clear-trigger"
   | "chip-remove"
   | "input-clear" // Emptying the text cleared a single selection
   | "escape-key" // Escape brought back a value cleared by emptying the text
+  | "form-reset"
   | "script"
 
 export interface ValueChangeDetails<T extends CollectionItem = CollectionItem> {
@@ -33,9 +35,19 @@ export interface ValueChangeDetails<T extends CollectionItem = CollectionItem> {
   reason?: ValueChangeReason | undefined
 }
 
+/**
+ * What moved the highlight:
+ * - `pointer`: the pointer moved over or left an item
+ * - `keyboard`: an arrow key, Home, End, PageUp or PageDown
+ * - `script`: `setHighlightedValue` was called
+ */
+export type HighlightChangeReason = "pointer" | "keyboard" | "script"
+
 export interface HighlightChangeDetails<T extends CollectionItem = CollectionItem> {
   highlightedValue: string | null
   highlightedItem: T | null
+  /** Undefined when the highlight follows typing, opening, closing or a collection change */
+  reason?: HighlightChangeReason | undefined
 }
 
 /**
@@ -47,6 +59,7 @@ export type InputValueChangeReason =
   | "clear-trigger" // Clear button was clicked
   | "script" // Programmatically changed
   | "interact-outside" // User clicked outside or blurred the input
+  | "form-reset" // The parent form was reset
 
 export interface InputValueChangeDetails {
   inputValue: string
@@ -65,6 +78,7 @@ export type OpenChangeReason =
   | "interact-outside" // User clicked outside
   | "escape-key" // User pressed escape
   | "item-select" // User selected an item
+  | "select-all" // User chose the select-all option
   | "clear-trigger" // User clicked clear button
 
 export interface OpenChangeDetails {
@@ -430,6 +444,7 @@ export interface ComboboxSchema<T extends CollectionItem = CollectionItem> {
   state: "closed.idle" | "closed.focused" | "open.suggesting" | "open.interacting"
   tag: "open" | "focused" | "idle" | "closed"
   context: {
+    fieldsetDisabled: boolean
     /**
      * The computed layer stack state used for declarative styles and attributes.
      */
@@ -445,6 +460,7 @@ export interface ComboboxSchema<T extends CollectionItem = CollectionItem> {
     createError: Error | undefined
   }
   refs: {
+    highlightReason: HighlightChangeReason | undefined
     liveRegion: LiveRegion | null
     chipRegion: LiveRegion | null
     resultsRegion: LiveRegion | null
@@ -578,6 +594,10 @@ export interface ContentState {
    * The side of the trigger the content is placed on
    */
   side: PlacementSide | undefined
+  /**
+   * How the content aligns with the trigger
+   */
+  align: PlacementAlign | undefined
   /**
    * Whether the combobox has no items to show
    */

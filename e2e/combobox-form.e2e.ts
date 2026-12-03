@@ -112,4 +112,16 @@ test.describe("combobox / form", () => {
     await I.pressKey("Enter")
     await I.seeLastSubmit("Atlantis")
   })
+
+  test("resetting the form restores the initial value", async () => {
+    await I.focusInput()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Enter")
+    await I.seeInputHasValue("Zambia")
+    await I.seeHiddenInputHasValue("ZA")
+
+    await I.resetForm()
+    await I.seeInputHasValue("")
+    await I.seeHiddenInputHasValue("")
+  })
 })

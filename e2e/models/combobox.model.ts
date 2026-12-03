@@ -151,6 +151,14 @@ export class ComboboxModel extends Model {
     return this.page.locator("[data-combobox-item][data-type=select-all]")
   }
 
+  resetForm = async () => {
+    await this.page.evaluate(() => document.querySelector("form")?.reset())
+  }
+
+  seeHiddenInputHasValue = async (value: string) => {
+    await expect(this.page.locator("form input[name]").first()).toHaveValue(value)
+  }
+
   seeAnnouncement = async (text: string) => {
     await expect(this.liveRegion("assertive").filter({ hasText: text })).toHaveCount(1)
   }

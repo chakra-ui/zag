@@ -15,7 +15,7 @@ import {
 import { isValidTabEvent } from "@zag-js/dom-query/tabbable"
 import { isInternalChangeEvent } from "@zag-js/dom-query/form"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
-import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
+import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { ensure } from "@zag-js/utils/guard"
@@ -78,7 +78,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
   const currentPlacement = context.get("currentPlacement")
   const aligned = context.get("aligned")
   const alignStyles = context.get("alignStyles")
-  const currentPlacementSide = currentPlacement ? getPlacementSide(currentPlacement) : undefined
+  const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
 
   const isTypingAhead = computed("isTypingAhead")
   const interactive = computed("isInteractive")
@@ -142,6 +142,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
       hasNested: !!layer?.hasNested,
       placement: currentPlacement,
       side: currentPlacementSide,
+      align: currentPlacementAlign,
     }
   }
 
@@ -279,6 +280,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-placement": currentPlacement,
         "data-align-with-trigger": dataAttr(aligned),
         "data-side": currentPlacementSide,
+        "data-align": currentPlacementAlign,
         "data-placeholder-shown": dataAttr(triggerState.placeholderShown),
         onPointerDown(event) {
           refs.set("triggerPointerType", event.pointerType)
@@ -463,7 +465,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         },
         onClick(event) {
           if (event.defaultPrevented || selectAllState.disabled) return
-          send({ type: "ITEM.CLICK", src: "item-select", value: SELECT_ALL_VALUE })
+          send({ type: "ITEM.CLICK", src: "select-all", value: SELECT_ALL_VALUE })
         },
         onPointerLeave(event) {
           if (selectAllState.disabled || event.pointerType !== "mouse") return
@@ -621,6 +623,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-placement": contentState.placement,
         "data-align-with-trigger": dataAttr(aligned),
         "data-side": contentState.side,
+        "data-align": contentState.align,
         "aria-labelledby": isDialogPopup && rendered.label ? dom.getLabelId(scope) : undefined,
         ...getDismissableLayerAttrs(layer),
         style: getDismissableLayerStyle(layer, { pointerEvents: true }),
@@ -667,7 +670,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
             },
             Enter(event) {
               event.preventDefault()
-              send({ type: "ITEM.CLICK", src: "item-select" })
+              send({ type: "ITEM.CLICK", src: getItemClickSrc(highlightedValue) })
             },
             Space(event) {
               if (isEditableElement(target)) return
@@ -675,7 +678,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               if (isTypingAhead) {
                 send({ type: "CONTENT.TYPEAHEAD", key: event.key })
               } else {
-                send({ type: "ITEM.CLICK", src: "item-select" })
+                send({ type: "ITEM.CLICK", src: getItemClickSrc(highlightedValue) })
               }
             },
           }
@@ -775,4 +778,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
 const getSelectedValues = (el: HTMLSelectElement) => {
   return el.multiple ? Array.from(el.selectedOptions, (o) => o.value) : el.value ? [el.value] : []
+}
+
+function getItemClickSrc(highlightedValue: string | null) {
+  return highlightedValue === SELECT_ALL_VALUE ? "select-all" : "item-select"
 }

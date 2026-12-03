@@ -3,7 +3,7 @@ import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DismissableOptions, LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
-import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
+import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { AutoScrollHandlers } from "./select.dom"
 import type { Typeahead } from "@zag-js/utils/search"
@@ -15,13 +15,23 @@ import type { Typeahead } from "@zag-js/utils/search"
 /**
  * What changed the select value:
  * - `item-select`: an item was clicked, pressed with Enter, or released after press-and-drag
+ * - `select-all`: the select-all option was chosen
  * - `keyboard`: an arrow, Home or End key on the closed trigger selected an item
  * - `typeahead`: typing on the closed trigger selected a matching item
  * - `clear-trigger`: the clear trigger was pressed
  * - `autofill`: the browser autofilled the hidden select
+ * - `form-reset`: the parent form was reset
  * - `script`: `setValue`, `selectValue`, `selectAll` or `clearValue` was called
  */
-export type ValueChangeReason = "item-select" | "keyboard" | "typeahead" | "clear-trigger" | "autofill" | "script"
+export type ValueChangeReason =
+  | "item-select"
+  | "select-all"
+  | "keyboard"
+  | "typeahead"
+  | "clear-trigger"
+  | "autofill"
+  | "form-reset"
+  | "script"
 
 export interface ValueChangeDetails<T extends CollectionItem = CollectionItem> {
   value: string[]
@@ -32,10 +42,21 @@ export interface ValueChangeDetails<T extends CollectionItem = CollectionItem> {
   reason?: ValueChangeReason | undefined
 }
 
+/**
+ * What moved the highlight:
+ * - `pointer`: the pointer moved over or left an item
+ * - `keyboard`: an arrow key, Home, End, PageUp or PageDown
+ * - `typeahead`: typing jumped to a matching item
+ * - `script`: `setHighlightedValue` was called
+ */
+export type HighlightChangeReason = "pointer" | "keyboard" | "typeahead" | "script"
+
 export interface HighlightChangeDetails<T extends CollectionItem = CollectionItem> {
   highlightedValue: string | null
   highlightedItem: T | null
   highlightedIndex: number
+  /** Undefined when the highlight follows opening, closing or a collection change */
+  reason?: HighlightChangeReason | undefined
 }
 
 /**
@@ -43,6 +64,7 @@ export interface HighlightChangeDetails<T extends CollectionItem = CollectionIte
  * - `trigger-click`: the trigger was pressed by pointer or Enter/Space
  * - `arrow-key`: an arrow key on the trigger opened the select
  * - `item-select`: an item was selected
+ * - `select-all`: the select-all option was chosen
  * - `escape-key`: Escape was pressed
  * - `interact-outside`: the pointer was pressed outside
  * - `focus-outside`: focus moved outside
@@ -53,6 +75,7 @@ export type OpenChangeReason =
   | "trigger-click"
   | "arrow-key"
   | "item-select"
+  | "select-all"
   | "escape-key"
   | "interact-outside"
   | "focus-outside"
@@ -300,6 +323,7 @@ export interface SelectSchema<T extends CollectionItem = CollectionItem> {
   }
   refs: {
     typeahead: Typeahead
+    highlightReason: HighlightChangeReason | undefined
     openMethod: "mouse" | "touch" | "keyboard" | null
     autoScrollTop: AutoScrollHandlers | null
     autoScrollBottom: AutoScrollHandlers | null
@@ -411,6 +435,10 @@ export interface ContentState {
    * The side of the trigger the content is placed on
    */
   side: PlacementSide | undefined
+  /**
+   * How the content aligns with the trigger
+   */
+  align: PlacementAlign | undefined
 }
 
 export interface SelectAllState {
