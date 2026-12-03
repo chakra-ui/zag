@@ -1,0 +1,55 @@
+---
+title: Skills
+description:
+  Teach coding agents like Claude Code, Cursor and Codex how to build with Zag.
+---
+
+Zag ships an agent skill: instructions your coding agent loads when a project
+uses `@zag-js/*`.
+
+It teaches the pattern every component shares and points the agent at the docs
+for your installed version, so it wires machines correctly instead of guessing.
+
+## Install
+
+If your agent supports skills, add it with the [skills](https://skills.sh) CLI.
+It detects the agents you use and installs the skill for each one.
+
+```bash
+npx skills@latest add chakra-ui/zag --skill zag
+```
+
+To install it by hand, copy the
+[`skills/zag`](https://github.com/chakra-ui/zag/tree/main/skills/zag) folder
+into your agent's skills folder, such as `.claude/skills/zag` for Claude Code.
+
+## Use it
+
+Name the skill, your framework and the interaction you want:
+
+```text
+Use the zag skill to build a combobox in React.
+Filter the list as I type, select with Enter, and clear with Escape.
+Use our existing styles and test it with the keyboard.
+```
+
+The agent finds the component, reads its docs for your version, wires the
+machine, and checks the result with a typecheck and the keyboard. It works with
+React, Vue, Svelte, Solid and Preact.
+
+## What it covers
+
+- Picking the right component for a pattern
+- Wiring a machine with `useMachine`, `connect` and the prop getters
+- Controlled and default state
+- Styling parts by data attribute
+- Overlays and layering
+- Forms and collections
+- Upgrading from Zag v1
+
+## Report a bug
+
+When the agent finds what looks like a bug in Zag, it works around it and offers
+to report it. If you agree, it searches the existing issues, writes a minimal
+repro with none of your app's code, and shows you the issue before opening it on
+[GitHub](https://github.com/chakra-ui/zag/issues).

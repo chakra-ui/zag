@@ -1,55 +1,34 @@
 ---
 title: LLMs.txt
-description:
-  How to get tools like Cursor, Windsurf, GitHub Copilot, ChatGPT, and Claude to
-  understand Zag JS.
+description: Give AI coding tools the Zag docs as plain text.
 ---
 
-Zag publishes its docs as LLMs.txt files so AI coding tools can read the
-component APIs and examples
+Zag publishes its docs as [LLMs.txt](https://llmstxt.org/) files, so AI tools
+can read the component APIs and examples without scraping the site.
 
-## About LLMs.txt
+## Routes
 
-We support [LLMs.txt](https://llmstxt.org/) files for making the Zag JS
-documentation available to large language models (LLMs). This feature helps AI
-tools better understand our component library, its APIs, and usage patterns.
+- <LLMsTxtLink href="/llms.txt" /> - an index of every page, with links
+- <LLMsTxtLink href="/llms-full.txt" /> - the full docs, including examples, in
+  one file
+- <LLMsTxtLink href="/llms-react.txt" /> - React docs and examples
+- <LLMsTxtLink href="/llms-solid.txt" /> - Solid docs and examples
+- <LLMsTxtLink href="/llms-vue.txt" /> - Vue docs and examples
+- <LLMsTxtLink href="/llms-svelte.txt" /> - Svelte docs and examples
 
-## Available Routes
+Pick the route for your framework to keep the context small.
 
-We provide several LLMs.txt routes to help AI tools access our documentation:
-
-- <LLMsTxtLink href="/llms.txt" /> - Contains a structured overview of all
-  components and their documentation links
-- <LLMsTxtLink href="/llms-full.txt" /> - Provides comprehensive documentation
-  including implementation details and examples
-- <LLMsTxtLink href="/llms-react.txt" /> - React-specific documentation and
-  implementation details
-- <LLMsTxtLink href="/llms-solid.txt" /> - SolidJS-specific documentation and
-  implementation details
-- <LLMsTxtLink href="/llms-vue.txt" /> - Vue-specific documentation and
-  implementation details
-- <LLMsTxtLink href="/llms-svelte.txt" /> - Svelte-specific documentation and
-  implementation details
-
-## AI tools
+## Usage
 
 ### Cursor
 
-Use the `@Docs` feature in Cursor to include the LLMs.txt files in your project.
-This helps Cursor provide more accurate code suggestions and documentation for
-Zag JS components.
-
-[Read more about @Docs in Cursor](https://docs.cursor.com/context/@-symbols/@-docs)
+Add a route with the [`@Docs`](https://docs.cursor.com/context/@-symbols/@-docs)
+feature, then reference it in chat for Zag-aware suggestions.
 
 ### Windsurf
 
-Reference the LLMs.txt files using `@` or in your `.windsurfrules` files to
-enhance Windsurf's understanding of Zag JS components.
+Reference a route with `@`, or add it to your `.windsurfrules` file.
 
-[Read more about Windsurf Memories](https://docs.codeium.com/windsurf/memories#memories-and-rules)
+### Other tools
 
-### Other AI Tools
-
-Any AI tool that supports LLMs.txt can use these routes to better understand Zag
-JS. Simply point your tool to any of the routes above based on your framework of
-choice.
+Any tool that reads LLMs.txt works: point it at the route for your framework.

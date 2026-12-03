@@ -57,8 +57,11 @@ export const tabs: SidebarTab[] = [
         ],
       },
       {
-        label: "AI agents",
-        items: docs("overview", [{ label: "LLMs.txt", id: "llms-txt" }]),
+        label: "Agents",
+        items: docs("overview", [
+          { label: "Skills", id: "skills" },
+          { label: "LLMs.txt", id: "llms-txt" },
+        ]),
       },
     ],
   },

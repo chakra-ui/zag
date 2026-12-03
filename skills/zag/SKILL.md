@@ -79,3 +79,13 @@ Vue, Svelte, Solid or Preact.
    lands where you'd expect after opening and closing.
 3. **Report** each command you ran and its result, anything you couldn't check, and anything the docs got wrong or left
    out.
+
+## If Zag looks broken
+
+When a component misbehaves and the docs say it shouldn't:
+
+1. **Work around it** so the user's task still gets done, and say what you changed.
+2. **Offer to report it.** Don't open an issue unless the user agrees.
+3. **If they agree**, search [the issues](https://github.com/chakra-ui/zag/issues) for a match first. Otherwise write a
+   minimal repro with only Zag and the framework, none of the user's code, and show the user the issue before you open
+   it.

@@ -36,7 +36,7 @@ export const scroll = css({
 export const main = css({
   minW: "0",
   w: "full",
-  maxW: "780px",
+  maxW: "690px",
   mx: "auto",
   pt: "14",
   pb: "24",
