@@ -534,7 +534,12 @@ These compile without changes but behave differently.
   state in your render output.
 - `@zag-js/utils/geometry` (was `@zag-js/rect-utils`): `resizeRect`,
   `AffineTransform`, `compassDirectionMap`, `oppositeDirectionMap` and
-  `ScalingOptions` are removed.
+  `ScalingOptions` are removed, along with the rect helpers no component used:
+  `alignRect`, `closest`, `closestSideToRect`, `collisions`, `contains`,
+  `containsRect`, `distanceBtwEdges`, `distanceFromRect`, `expand`,
+  `getRectCenters`, `getRectEdges`, `getRectFromPoints`, `getRotationRect`,
+  `inset`, `intersection`, `intersects`, `isPoint`, `isRect`, `isSymmetric`,
+  `rotate`, `shift`, `shrink`, `toRad` and `union`.
 - `@zag-js/dom-query`: `getDataUrl` moved to `@zag-js/dom-query/image` as
   `svgToDataUrl`.
 - `@zag-js/dom-query`: `trackPointerMove` is removed. Use `trackDrag` from

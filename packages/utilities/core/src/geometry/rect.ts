@@ -1,4 +1,4 @@
-import type { Point, Rect, RectEdge, RectInit, Size } from "./types"
+import type { Point, Rect, RectInit, Size } from "./types"
 
 /* -----------------------------------------------------------------------------
  * Point
@@ -19,10 +19,6 @@ export const getMidpoint = (a: Point, b: Point, offset?: Point): Point => ({
   x: (a.x + b.x) / 2 - (offset?.x ?? 0),
   y: (a.y + b.y) / 2 - (offset?.y ?? 0),
 })
-
-export function isPoint(v: any): v is Point {
-  return Reflect.has(v, "x") && Reflect.has(v, "y")
-}
 
 /* -----------------------------------------------------------------------------
  * Rect
@@ -47,32 +43,11 @@ export function createRect(r: RectInit): Rect {
   }
 }
 
-export function isRect(v: any): v is Rect {
-  return Reflect.has(v, "x") && Reflect.has(v, "y") && Reflect.has(v, "width") && Reflect.has(v, "height")
-}
-
-export function getRectCenters(v: Rect) {
-  const top = createPoint(v.midX, v.minY)
-  const right = createPoint(v.maxX, v.midY)
-  const bottom = createPoint(v.midX, v.maxY)
-  const left = createPoint(v.minX, v.midY)
-  return { top, right, bottom, left }
-}
-
 export function getRectCorners(v: Rect) {
   const top = createPoint(v.minX, v.minY)
   const right = createPoint(v.maxX, v.minY)
   const bottom = createPoint(v.maxX, v.maxY)
   const left = createPoint(v.minX, v.maxY)
-  return { top, right, bottom, left }
-}
-
-export function getRectEdges(v: Rect) {
-  const c = getRectCorners(v)
-  const top: RectEdge = [c.top, c.right]
-  const right: RectEdge = [c.right, c.bottom]
-  const bottom: RectEdge = [c.left, c.bottom]
-  const left: RectEdge = [c.top, c.left]
   return { top, right, bottom, left }
 }
 

@@ -65,6 +65,13 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
   an end and shifts the later ranges, and `checkRangeChanges` checks any edit you build, like a roll. Also `stackRanges`
   for overlapping ranges, `getRangeTicks` for axis labels and `getNearestTrack`.
 
+**Geometry**
+
+- **Breaking:** Remove the unused rect helpers: `alignRect`, `closest`, `closestSideToRect`, `collisions`, `contains`,
+  `containsRect`, `distanceBtwEdges`, `distanceFromRect`, `expand`, `getRectCenters`, `getRectEdges`,
+  `getRectFromPoints`, `getRotationRect`, `inset`, `intersection`, `intersects`, `isPoint`, `isRect`, `isSymmetric`,
+  `rotate`, `shift`, `shrink`, `toRad` and `union`, and the types only they used.
+
 **Interaction** (`@zag-js/utils/interaction`, for moving and resizing a box)
 
 - **Breaking:** Rename rect-utils' helpers.
