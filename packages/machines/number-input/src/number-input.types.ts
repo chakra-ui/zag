@@ -1,5 +1,5 @@
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { NumberParser } from "./number-parser"
+import type { NumberParser } from "@zag-js/utils/i18n"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { CommonProperties, LocaleProperties, Point, PropTypes } from "@zag-js/types"
 

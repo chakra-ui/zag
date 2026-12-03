@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest"
-import { createFormatter, createParser, formatNumber, formatValue, parseValue } from "../src/number-input.utils"
+import {
+  createFormatter,
+  createParser,
+  formatNumber,
+  formatValue,
+  normalizeNumberText,
+  parseValue,
+} from "../src/number-input.utils"
 
 const setup = (locale: string, formatOptions?: Intl.NumberFormatOptions) => {
   const formatter = createFormatter(locale, formatOptions)
@@ -51,4 +58,12 @@ describe("createFormatter / step decimals", () => {
   test("keeps a maximum of your own", () => {
     expect(show(1.23456, { maximumFractionDigits: 1 }, 0.0001)).toBe("1.2")
   })
+})
+
+test("accepts Unicode minus signs through number input", () => {
+  const parser = createParser("en-US")
+
+  for (const input of ["−1234", "‒123", "–123", "—123", "－123", "﹣123"]) {
+    expect(parser.parse(normalizeNumberText(input)), input).toBe(-Number(input.slice(1)))
+  }
 })

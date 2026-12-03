@@ -1,7 +1,7 @@
+import { createNumberParser } from "@zag-js/utils/i18n"
 import { decimalsOf } from "@zag-js/utils/number"
 import type { Params } from "@zag-js/core"
 import type { NumberInputSchema } from "./number-input.types"
-import { createNumberParser } from "./number-parser"
 
 /**
  * Intl shows at most 3 decimals by default, so a 0.0001 step would show as 0. Without a maximum of
@@ -64,8 +64,3 @@ export const getDefaultStep = (step: number | undefined, formatOptions: Intl.Num
   }
   return defaultStep
 }
-
-/**
- * Snaps a stepped value onto the step grid, rounding toward where it came from,
- * so 5.5 + 1 lands on 6 rather than 7.
- */

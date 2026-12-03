@@ -1,6 +1,5 @@
 import { expect, test } from "vitest"
-import { createNumberParser } from "../src/number-parser"
-import { normalizeNumberText } from "../src/number-input.utils"
+import { createNumberParser } from "../../src/i18n"
 
 const locales = [
   "en-US",
@@ -1255,13 +1254,6 @@ test("reads scientific notation and localized exponent separators", () => {
   checkExamples("de-CH", { notation: "compact" }, [["10'001", 10001]])
 })
 
-test("accepts Unicode minus signs through number input", () => {
-  const parser = createNumberParser("en-US")
-
-  for (const input of ["−1234", "‒123", "–123", "—123", "－123", "﹣123"]) {
-    expect(parser.parse(normalizeNumberText(input)), input).toBe(-Number(input.slice(1)))
-  }
-})
 test("derives locale separators and numeral values without accepting unrelated symbols", () => {
   const parser = createNumberParser("en-US")
   expect(parser.parse("1,234.5")).toBe(1234.5)
