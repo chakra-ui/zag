@@ -1,8 +1,15 @@
 <script lang="ts" setup>
+import { createCookieStorage } from "@zag-js/dom-query/storage"
 import * as splitter from "@zag-js/splitter"
-import { isEqual } from "@zag-js/utils"
-import { normalizeProps, useMachine } from "@zag-js/vue"
+import { normalizeProps, useMachine, useSyncExternalStore } from "@zag-js/vue"
 import "@styles/splitter.css"
+
+// A cookie, so the server renders the saved sizes on the first paint. One entry per set of panels.
+const layouts = createCookieStorage<Record<string, number[]>>({ key: "splitter-layouts", defaultValue: {} })
+
+// The request's cookie header on the server; undefined in the browser, which reads document.cookie
+const cookie = useRequestHeaders(["cookie"]).cookie
+const saved = useSyncExternalStore(layouts.subscribe, layouts.get, () => layouts.read(cookie))
 
 const showInspector = ref(true)
 
@@ -15,34 +22,25 @@ const panels = computed(
     ].filter(Boolean) as splitter.PanelData[],
 )
 
-const {
-  value: size,
-  setValue: setSize,
-  hydrated,
-} = usePersistentMapState<number[]>({
-  storageKey: "zag:splitter:persistent-layout",
-  key: () => splitter.layout(panels.value),
-  defaultValue: [],
-})
-
 const id = useId()
 const service = useMachine(
   splitter.machine,
-  computed(() => ({
-    id,
-    panels: panels.value,
-    size: size.value,
-    onResize: (details: splitter.ResizeDetails) => setSize(details.size),
-  })),
+  computed(() => {
+    const layout = splitter.layout(panels.value)
+    return {
+      id,
+      panels: panels.value,
+      defaultSize: saved.value[layout],
+      onResizeEnd: (details: splitter.ResizeEndDetails) => layouts.set({ ...layouts.get(), [layout]: details.size }),
+    }
+  }),
 )
 
 const api = computed(() => splitter.connect(service, normalizeProps))
-
-const ready = computed(() => hydrated.value && (size.value.length === 0 || isEqual(api.value.getSizes(), size.value)))
 </script>
 
 <template>
-  <main class="splitter" :style="{ visibility: ready ? 'visible' : 'hidden' }">
+  <main class="splitter">
     <pre>{{ JSON.stringify(api.getSizes()) }}</pre>
     <button @click="showInspector = !showInspector">
       {{ showInspector ? "Hide Inspector" : "Show Inspector" }}

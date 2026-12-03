@@ -1,11 +1,16 @@
-import { normalizeProps, useMachine } from "@zag-js/solid"
+import { createCookieStorage } from "@zag-js/dom-query/storage"
+import { normalizeProps, useMachine, useSyncExternalStore } from "@zag-js/solid"
 import * as splitter from "@zag-js/splitter"
-import { isEqual } from "@zag-js/utils"
 import { createMemo, createSignal, createUniqueId, Show } from "solid-js"
-import { usePersistentMapState } from "~/hooks/use-persistent-state"
 import "@styles/splitter.css"
 
+// A cookie, so a server-rendered app could read it with `layouts.read()`. One entry per set of panels.
+const layouts = createCookieStorage<Record<string, number[]>>({ key: "splitter-layouts", defaultValue: {} })
+
 export default function Page() {
+  // This app renders only in the browser, so it reads the cookie directly
+  const saved = useSyncExternalStore(layouts.subscribe, layouts.get)
+
   const [showInspector, setShowInspector] = createSignal(true)
 
   const panels = createMemo(
@@ -17,26 +22,20 @@ export default function Page() {
       ].filter(Boolean) as splitter.PanelData[],
   )
 
-  const [size, setSize, hydrated] = usePersistentMapState<number[]>({
-    storageKey: "zag:splitter:persistent-layout",
-    key: () => splitter.layout(panels()),
-    defaultValue: [],
-  })
+  const layout = createMemo(() => splitter.layout(panels()))
 
   const id = createUniqueId()
   const service = useMachine(splitter.machine, () => ({
     id,
     panels: panels(),
-    size: size(),
-    onResize: (details) => setSize(details.size),
+    defaultSize: saved()[layout()],
+    onResizeEnd: (details) => layouts.set({ ...layouts.get(), [layout()]: details.size }),
   }))
 
   const api = createMemo(() => splitter.connect(service, normalizeProps))
 
-  const ready = createMemo(() => hydrated() && (size().length === 0 || isEqual(api().getSizes(), size())))
-
   return (
-    <main class="splitter" style={{ visibility: ready() ? "visible" : "hidden" }}>
+    <main class="splitter">
       <pre>{JSON.stringify(api().getSizes())}</pre>
       <button onClick={() => setShowInspector((value) => !value)}>
         {showInspector() ? "Hide Inspector" : "Show Inspector"}

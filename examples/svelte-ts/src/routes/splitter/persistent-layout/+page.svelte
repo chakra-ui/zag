@@ -1,9 +1,13 @@
 <script lang="ts">
-  import { usePersistentMapState } from "#lib/use-persistent-state.svelte.ts"
   import * as splitter from "@zag-js/splitter"
-  import { normalizeProps, useMachine } from "@zag-js/svelte"
-  import { isEqual } from "@zag-js/utils"
+  import { normalizeProps, useMachine, useSyncExternalStore } from "@zag-js/svelte"
   import "@styles/splitter.css"
+  import { layouts } from "./layouts"
+
+  const { data } = $props()
+
+  // The server's value during hydration, then the cookie
+  const saved = useSyncExternalStore(layouts.subscribe, layouts.get, () => data.initial)
 
   let showInspector = $state(true)
 
@@ -15,28 +19,20 @@
     ].filter(Boolean) as splitter.PanelData[],
   )
 
-  const persisted = usePersistentMapState<number[]>({
-    storageKey: "zag:splitter:persistent-layout",
-    key: () => splitter.layout(panels),
-    defaultValue: [],
-  })
+  const layout = $derived(splitter.layout(panels))
 
   const id = $props.id()
   const service = useMachine(splitter.machine, () => ({
     id,
     panels,
-    size: persisted.value,
-    onResize: (details: splitter.ResizeDetails) => persisted.setValue(details.size),
+    defaultSize: saved()[layout],
+    onResizeEnd: (details: splitter.ResizeEndDetails) => layouts.set({ ...layouts.get(), [layout]: details.size }),
   }))
 
   const api = $derived(splitter.connect(service, normalizeProps))
-
-  const ready = $derived(
-    persisted.hydrated && (persisted.value.length === 0 || isEqual(api.getSizes(), persisted.value)),
-  )
 </script>
 
-<main class="splitter" style:visibility={ready ? "visible" : "hidden"}>
+<main class="splitter">
   <pre>{JSON.stringify(api.getSizes())}</pre>
   <button onclick={() => (showInspector = !showInspector)}>
     {showInspector ? "Hide Inspector" : "Show Inspector"}

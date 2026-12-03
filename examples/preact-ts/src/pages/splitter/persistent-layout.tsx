@@ -1,11 +1,16 @@
-import { normalizeProps, useMachine } from "@zag-js/preact"
+import { createCookieStorage } from "@zag-js/dom-query/storage"
+import { normalizeProps, useMachine, useSyncExternalStore } from "@zag-js/preact"
 import * as splitter from "@zag-js/splitter"
-import { isEqual } from "@zag-js/utils"
 import { useId, useMemo, useState } from "preact/hooks"
-import { usePersistentMapState } from "../../hooks/use-persistent-state"
 import "@styles/splitter.css"
 
+// A cookie, so a server-rendered app could read it with `layouts.read()`. One entry per set of panels.
+const layouts = createCookieStorage<Record<string, number[]>>({ key: "splitter-layouts", defaultValue: {} })
+
 export default function Page() {
+  // This app renders only in the browser, so it reads the cookie directly
+  const saved = useSyncExternalStore(layouts.subscribe, layouts.get)
+
   const [showInspector, setShowInspector] = useState(true)
 
   const panels = useMemo(
@@ -18,26 +23,19 @@ export default function Page() {
     [showInspector],
   )
 
-  const [size, setSize, hydrated] = usePersistentMapState<number[]>({
-    storageKey: "zag:splitter:persistent-layout",
-    key: splitter.layout(panels),
-    defaultValue: [],
-  })
+  const layout = splitter.layout(panels)
 
   const service = useMachine(splitter.machine, {
     id: useId(),
     panels,
-    size,
-    onResize: (details) => setSize(details.size),
+    defaultSize: saved[layout],
+    onResizeEnd: (details) => layouts.set({ ...layouts.get(), [layout]: details.size }),
   })
 
   const api = splitter.connect(service, normalizeProps)
 
-  const machineSizes = api.getSizes()
-  const ready = hydrated && (size.length === 0 || isEqual(machineSizes, size))
-
   return (
-    <main className="splitter" style={{ visibility: ready ? "visible" : "hidden" }}>
+    <main className="splitter">
       <pre>{JSON.stringify(api.getSizes())}</pre>
       <button onClick={() => setShowInspector((value) => !value)}>
         {showInspector ? "Hide Inspector" : "Show Inspector"}
