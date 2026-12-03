@@ -2,9 +2,9 @@ import { Blockquote } from "components/ui/blockquote"
 import { Code } from "components/ui/code"
 import {
   components as allComponents,
-  getSnippetBody,
   snippets as allSnippets,
   utilities as allUtilities,
+  getSnippetBody,
   type Snippet,
 } from "lib/source"
 import Image from "next/image"
@@ -12,27 +12,30 @@ import Link from "next/link"
 import { type FC } from "react"
 import { cx } from "styled-system/css"
 import { Box, styled } from "styled-system/jsx"
-import { token } from "styled-system/tokens"
 import { Showcase } from "../../demos"
 import { FRAMEWORKS } from "../../lib/framework-utils"
+import { parseInstallBlock } from "../../lib/package-manager"
+import { CodeBlock } from "./code-block"
 import { CodeSnippet, type SnippetPanel } from "./code-snippet"
 import { CssVarTable } from "./css-var-table"
 import { DataAttrTable } from "./data-attr-table"
+import { Example } from "./example"
+import { GuideCards } from "./guide-cards"
+import { InstallTabs } from "./install-tabs"
 import { KeyboardTable } from "./keyboard-table"
+import * as styles from "./mdx.css"
 import { ResourceLinkGroup } from "./mdx/resource-link"
 import { Steps } from "./mdx/steps"
-import { GuideCards } from "./guide-cards"
-import { Example } from "./example"
-import { CodeBlock } from "./code-block"
 import { PropTable } from "./prop-table"
 import * as table from "./prop-table.css"
-import * as styles from "./mdx.css"
 import { TabIndex } from "./tab-index"
 
 function snippetPanel(snippet: Snippet): SnippetPanel {
   const Body = getSnippetBody(snippet.key)
+  const code = snippet.body.raw.split("\n").slice(1, -1).join("\n")
   return {
-    code: snippet.body.raw.split("\n").slice(1, -1).join("\n"),
+    code,
+    bare: parseInstallBlock(code) !== null,
     node: (
       <div className="prose" data-framework={snippet.framework}>
         {Body ? <Body components={components} /> : null}
@@ -55,6 +58,7 @@ const components: Record<string, FC<any>> = {
   },
   Showcase,
   Example,
+  InstallTabs,
   TabIndex,
   Steps,
   GuideCards,

@@ -3,6 +3,7 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings"
 import remarkDirective from "remark-directive"
 import { z } from "zod"
 import { rehypeCodeTitle } from "./lib/rehype-code-title"
+import { remarkInstall } from "./lib/remark-install"
 import { remarkAdmonition } from "./lib/remark-utils"
 import { rehypeSvelte } from "./lib/svelte-highlight"
 
@@ -67,7 +68,12 @@ export default defineConfig({
     remarkImageOptions: false,
     remarkNpmOptions: false,
     remarkCodeTabOptions: false,
-    remarkPlugins: (v) => [remarkDirective, remarkAdmonition, ...v],
+    remarkPlugins: (v) => [
+      remarkDirective,
+      remarkAdmonition,
+      remarkInstall,
+      ...v,
+    ],
     rehypePlugins: (v) => [
       rehypeCodeTitle,
       [rehypeSvelte, { ignoreMissing: true }],

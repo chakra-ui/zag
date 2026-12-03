@@ -10,6 +10,8 @@ export interface SnippetPanel {
   node: ReactNode
   /** raw source, for the copy button */
   code: string
+  /** the node brings its own frame, like install tabs */
+  bare?: boolean
 }
 
 interface CodeSnippetProps {
@@ -21,6 +23,8 @@ interface CodeSnippetProps {
 export function CodeSnippet(props: CodeSnippetProps) {
   const { framework } = useFramework()
   const current = props.panels[framework]
+
+  if (current?.bare) return <>{current.node}</>
 
   return (
     <div className={styles.root}>

@@ -3692,6 +3692,9 @@ importers:
       '@zag-js/docs':
         specifier: workspace:*
         version: link:../packages/docs
+      '@zag-js/dom-query':
+        specifier: workspace:*
+        version: link:../packages/utilities/dom-query
       '@zag-js/drawer':
         specifier: workspace:*
         version: link:../packages/machines/drawer
