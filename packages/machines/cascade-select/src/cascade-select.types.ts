@@ -10,16 +10,36 @@ import type { AnimationFrame, Timeout } from "@zag-js/dom-query"
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What changed the cascade select value:
+ * - `item-select`: an item was clicked or pressed with Enter
+ * - `clear-trigger`: the clear trigger was pressed
+ * - `form-reset`: the parent form was reset
+ * - `script`: `setValue`, `selectValue` or `clearValue` was called
+ */
+export type ValueChangeReason = "item-select" | "clear-trigger" | "form-reset" | "script"
+
 export interface ValueChangeDetails<T = TreeNode> {
   value: string[][]
   items: T[][]
+  reason?: ValueChangeReason | undefined
 }
+
+/**
+ * The reason for the highlight change
+ * - `pointer`: the pointer moved over or clicked an item
+ * - `keyboard`: an arrow key, Home or End
+ * - `script`: `setHighlightedValue` was called
+ */
+export type HighlightChangeReason = "pointer" | "keyboard" | "script"
 
 export interface HighlightChangeDetails<T = TreeNode> {
   /** The value path of the highlighted item */
   highlightedValue: string[]
   /** The items along the highlighted path */
   highlightedItems: T[]
+  /** Undefined when the highlight follows opening, closing or selecting a branch */
+  reason?: HighlightChangeReason | undefined
 }
 
 /**
@@ -212,6 +232,7 @@ export interface CascadeSelectSchema<T extends TreeNode = TreeNode> {
     valueAsString: string
   }
   refs: {
+    highlightReason: HighlightChangeReason | undefined
     initialFocusFrame: AnimationFrame
     triggerFocusFrame: AnimationFrame
     scrollToTopFrame: AnimationFrame

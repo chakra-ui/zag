@@ -10,3 +10,7 @@
 - Fix selecting an item in an open cascade select after its enclosing fieldset becomes disabled.
 
 - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+- Add `reason` to `onValueChange` and `onHighlightChange` details.
+- Call `onValueChange` and `onHighlightChange` only when the value changes, and call `onValueChange` when the parent
+  form is reset.

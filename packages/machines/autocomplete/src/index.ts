@@ -15,6 +15,7 @@ export type {
   ContentState,
   ElementIds,
   HighlightChangeDetails,
+  HighlightChangeReason,
   HighlightedItemDetails,
   IntlTranslations,
   ItemGroupLabelProps,

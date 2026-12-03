@@ -16,7 +16,14 @@ import type { Point } from "@zag-js/utils/geometry"
 import { isEqual } from "@zag-js/utils/object"
 import { dom } from "./cascade-select.dom"
 import { createGraceArea, isPointerInGraceArea } from "./cascade-select.utils"
-import type { CascadeSelectSchema, IndexPath, OpenChangeReason, TreeNode } from "./cascade-select.types"
+import type {
+  CascadeSelectSchema,
+  HighlightChangeReason,
+  IndexPath,
+  OpenChangeReason,
+  TreeNode,
+  ValueChangeReason,
+} from "./cascade-select.types"
 import { collection as cascadeSelectCollection } from "./cascade-select.collection"
 
 const { or, and, not } = createGuards<CascadeSelectSchema>()
@@ -46,7 +53,7 @@ export const machine = createMachine<CascadeSelectSchema>({
     }
   },
 
-  context({ prop, bindable }) {
+  context({ prop, bindable, getEvent, getRefs }) {
     return {
       layer: bindable<LayerSnapshot | null>(() => ({
         defaultValue: null,
@@ -58,11 +65,24 @@ export const machine = createMachine<CascadeSelectSchema>({
         hash(value) {
           return value.join(", ")
         },
+        onChange(value) {
+          const items = getSelectedItems(prop("collection"), value)
+          prop("onValueChange")?.({ value, items, reason: getValueChangeReason(getEvent()) })
+        },
       })),
       highlightedValue: bindable<string[]>(() => ({
         defaultValue: prop("defaultHighlightedValue"),
         value: prop("highlightedValue"),
         isEqual: isEqual,
+        onChange(value) {
+          const collection = prop("collection")
+          const highlightedItems = getPathItems(collection, collection.getIndexPath(value))
+          prop("onHighlightChange")?.({
+            highlightedValue: value,
+            highlightedItems,
+            reason: getRefs().get("highlightReason"),
+          })
+        },
       })),
       currentPlacement: bindable<Placement | undefined>(() => ({
         defaultValue: undefined,
@@ -146,6 +166,7 @@ export const machine = createMachine<CascadeSelectSchema>({
 
   refs() {
     return {
+      highlightReason: undefined,
       initialFocusFrame: AnimationFrame.create(),
       triggerFocusFrame: AnimationFrame.create(),
       scrollToTopFrame: AnimationFrame.create(),
@@ -355,7 +376,7 @@ export const machine = createMachine<CascadeSelectSchema>({
           },
           {
             // If can't select, at least highlight for click-based highlighting
-            actions: ["setHighlightedValue"],
+            actions: ["highlightClickedItem"],
           },
         ],
         "ITEM.POINTER_ENTER": [
@@ -590,13 +611,13 @@ export const machine = createMachine<CascadeSelectSchema>({
     },
 
     effects: {
-      trackFormControlState({ context, scope, prop }) {
+      trackFormControlState({ context, scope, prop, send }) {
         return trackFormControl(dom.getTriggerEl(scope), {
           onFieldsetDisabledChange(disabled: boolean) {
             context.set("fieldsetDisabled", disabled)
           },
           onFormReset() {
-            context.set("value", prop("defaultValue") ?? [])
+            send({ type: "VALUE.SET", value: prop("defaultValue") ?? [], src: "form-reset" })
           },
         })
       },
@@ -695,7 +716,10 @@ export const machine = createMachine<CascadeSelectSchema>({
       },
       setHighlightedValue(params) {
         const { event } = params
-        set.highlightedValue(params, event.value ?? [])
+        set.highlightedValue(params, event.value ?? [], "script")
+      },
+      highlightClickedItem(params) {
+        set.highlightedValue(params, params.event.value ?? [], "pointer")
       },
       clearHighlightedValue(params) {
         set.highlightedValue(params, [])
@@ -785,11 +809,11 @@ export const machine = createMachine<CascadeSelectSchema>({
         const newValue = value.filter((v) => !isEqual(v, event.value))
         set.value(params, newValue)
       },
-      selectHighlightedItem({ context, computed, send }) {
+      selectHighlightedItem({ context, computed, send, event }) {
         const indexPath = computed("highlightedIndexPath")
         const value = context.get("highlightedValue")
         if (value) {
-          send({ type: "ITEM.SELECT", value, indexPath })
+          send({ type: "ITEM.SELECT", value, indexPath, src: event.src })
         }
       },
 
@@ -817,11 +841,11 @@ export const machine = createMachine<CascadeSelectSchema>({
         // Build the new highlighted value
         if (!highlightedValue.length) {
           // No current highlight - highlight first root item
-          set.highlightedValue(params, [firstValue])
+          set.highlightedValue(params, [firstValue], "keyboard")
         } else {
           // Current highlight exists - replace last segment
           const parentPath = highlightedValue.slice(0, -1)
-          set.highlightedValue(params, [...parentPath, firstValue])
+          set.highlightedValue(params, [...parentPath, firstValue], "keyboard")
         }
       },
       highlightLastItem(params) {
@@ -848,11 +872,11 @@ export const machine = createMachine<CascadeSelectSchema>({
         // Build the new highlighted value
         if (!highlightedValue.length) {
           // No current highlight - highlight last root item
-          set.highlightedValue(params, [lastValue])
+          set.highlightedValue(params, [lastValue], "keyboard")
         } else {
           // Current highlight exists - replace last segment
           const parentPath = highlightedValue.slice(0, -1)
-          set.highlightedValue(params, [...parentPath, lastValue])
+          set.highlightedValue(params, [...parentPath, lastValue], "keyboard")
         }
       },
       highlightNextItem(params) {
@@ -869,11 +893,11 @@ export const machine = createMachine<CascadeSelectSchema>({
 
         if (highlightedValue.length === 1) {
           // Root level - just use the next value
-          set.highlightedValue(params, [nextValue])
+          set.highlightedValue(params, [nextValue], "keyboard")
         } else {
           // Nested level - replace last segment
           const parentPath = highlightedValue.slice(0, -1)
-          set.highlightedValue(params, [...parentPath, nextValue])
+          set.highlightedValue(params, [...parentPath, nextValue], "keyboard")
         }
       },
       highlightPreviousItem(params) {
@@ -891,11 +915,11 @@ export const machine = createMachine<CascadeSelectSchema>({
 
         if (highlightedValue.length === 1) {
           // Root level - just use the previous value
-          set.highlightedValue(params, [prevValue])
+          set.highlightedValue(params, [prevValue], "keyboard")
         } else {
           // Nested level - replace last segment
           const parentPath = highlightedValue.slice(0, -1)
-          set.highlightedValue(params, [...parentPath, prevValue])
+          set.highlightedValue(params, [...parentPath, prevValue], "keyboard")
         }
       },
       highlightFirstChild(params) {
@@ -910,7 +934,7 @@ export const machine = createMachine<CascadeSelectSchema>({
         if (!node) return
 
         const childValue = collection.getNodeValue(node)
-        set.highlightedValue(params, [...highlightedValue, childValue])
+        set.highlightedValue(params, [...highlightedValue, childValue], "keyboard")
       },
       highlightParent(params) {
         const { context } = params
@@ -918,7 +942,7 @@ export const machine = createMachine<CascadeSelectSchema>({
         if (!highlightedValue.length) return
 
         const parentPath = highlightedValue.slice(0, -1)
-        set.highlightedValue(params, parentPath)
+        set.highlightedValue(params, parentPath, "keyboard")
       },
 
       setInitialFocus({ scope, refs }) {
@@ -1014,7 +1038,7 @@ export const machine = createMachine<CascadeSelectSchema>({
           newHighlightedValue = event.value.slice(0, -1)
         }
 
-        set.highlightedValue(params, newHighlightedValue)
+        set.highlightedValue(params, newHighlightedValue, "pointer")
       },
       syncInputValue({ context, scope }) {
         const inputEl = dom.getHiddenInputEl(scope)
@@ -1044,26 +1068,24 @@ export const machine = createMachine<CascadeSelectSchema>({
 })
 
 const set = {
-  value({ context, prop }: Params<CascadeSelectSchema>, value: CascadeSelectSchema["context"]["value"]) {
-    const collection = prop("collection")
-
-    // Set Value
+  value({ context }: Params<CascadeSelectSchema>, value: CascadeSelectSchema["context"]["value"]) {
     context.set("value", value)
-
-    // Invoke onValueChange
-    prop("onValueChange")?.({ value, items: getSelectedItems(collection, value) })
   },
 
+  /** Moves the highlight and records why, for `onHighlightChange` */
   highlightedValue(
-    { context, prop }: Params<CascadeSelectSchema>,
+    { context, refs }: Params<CascadeSelectSchema>,
     value: CascadeSelectSchema["context"]["highlightedValue"],
+    reason?: HighlightChangeReason,
   ) {
-    const collection = prop("collection")
-
+    refs.set("highlightReason", reason)
     context.set("highlightedValue", value)
-    const highlightedItems = getPathItems(collection, collection.getIndexPath(value))
-    prop("onHighlightChange")?.({ highlightedValue: value, highlightedItems })
+    refs.set("highlightReason", undefined)
   },
+}
+
+function getValueChangeReason(event: CascadeSelectSchema["event"]) {
+  return (event.previousEvent ?? event).src as ValueChangeReason | undefined
 }
 
 function getOpenChangeReason(event: Params<CascadeSelectSchema>["event"]) {

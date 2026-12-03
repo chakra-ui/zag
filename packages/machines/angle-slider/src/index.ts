@@ -12,4 +12,5 @@ export type {
   MarkerState,
   RootState,
   ValueChangeDetails,
+  ValueChangeReason,
 } from "./angle-slider.types"

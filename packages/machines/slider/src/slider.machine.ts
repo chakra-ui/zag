@@ -248,7 +248,7 @@ export const machine = createMachine<SliderSchema>({
         })
       },
 
-      trackDrag({ scope, send, event }) {
+      trackDrag({ scope, send, event, refs }) {
         return trackDrag(scope.getDoc(), {
           startPoint: event.point,
           pointerId: event.pointerId,
@@ -256,7 +256,7 @@ export const machine = createMachine<SliderSchema>({
             send({ type: "POINTER_MOVE", point, src: "drag" })
           },
           onEnd() {
-            send({ type: "POINTER_UP" })
+            send({ type: "POINTER_UP", src: refs.get("pointerReason") })
           },
         })
       },
@@ -298,9 +298,7 @@ export const machine = createMachine<SliderSchema>({
       },
       invokeOnChangeEnd({ prop, context, refs, event }) {
         const startValue = refs.get("startValue")
-        const reason = (event.type === "POINTER_UP" ? refs.get("pointerReason") : event.src) as
-          | ValueChangeReason
-          | undefined
+        const reason = event.src as ValueChangeReason | undefined
         queueMicrotask(() => {
           const value = context.get("value")
           if (startValue && isEqual(startValue, value)) return

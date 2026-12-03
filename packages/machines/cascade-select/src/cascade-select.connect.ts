@@ -128,22 +128,22 @@ export function connect<T extends PropTypes, V = TreeNode>(
     },
 
     setHighlightedValue(value) {
-      send({ type: "HIGHLIGHTED_VALUE.SET", value })
+      send({ type: "HIGHLIGHTED_VALUE.SET", value, src: "script" })
     },
 
     setValue(value) {
-      send({ type: "VALUE.SET", value })
+      send({ type: "VALUE.SET", value, src: "script" })
     },
 
     selectValue(value) {
-      send({ type: "ITEM.SELECT", value })
+      send({ type: "ITEM.SELECT", value, src: "script" })
     },
 
     clearValue(value) {
       if (value) {
-        send({ type: "ITEM.CLEAR", value })
+        send({ type: "ITEM.CLEAR", value, src: "script" })
       } else {
-        send({ type: "VALUE.CLEAR" })
+        send({ type: "VALUE.CLEAR", src: "script" })
       }
     },
 
@@ -273,7 +273,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
         disabled,
         onClick(event) {
           if (event.defaultPrevented) return
-          send({ type: "CLEAR_TRIGGER.CLICK" })
+          send({ type: "CLEAR_TRIGGER.CLICK", src: "clear-trigger" })
         },
       })
     },

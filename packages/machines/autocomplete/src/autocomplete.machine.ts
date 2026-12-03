@@ -13,7 +13,13 @@ import { createFilter } from "@zag-js/utils/search"
 import { collection } from "./autocomplete.collection"
 import * as dom from "./autocomplete.dom"
 import { defaultTranslations } from "./autocomplete.translations"
-import type { AutocompleteSchema, OpenChangeReason, Placement, ValueChangeReason } from "./autocomplete.types"
+import type {
+  AutocompleteSchema,
+  HighlightChangeReason,
+  OpenChangeReason,
+  Placement,
+  ValueChangeReason,
+} from "./autocomplete.types"
 
 const { guards, createMachine, choose } = setup<AutocompleteSchema>()
 
@@ -75,6 +81,7 @@ export const machine = createMachine({
 
   refs() {
     return {
+      highlightReason: undefined,
       liveRegion: null,
       resultsRegion: null,
       suggesting: false,
@@ -88,7 +95,7 @@ export const machine = createMachine({
 
   exit: ["cancelFrames"],
 
-  context({ prop, bindable, getEvent }) {
+  context({ prop, bindable, getEvent, getRefs }) {
     return {
       layer: bindable<LayerSnapshot | null>(() => ({ defaultValue: null })),
       currentPlacement: bindable<Placement | undefined>(() => ({ defaultValue: undefined })),
@@ -106,7 +113,11 @@ export const machine = createMachine({
         value: prop("highlightedValue"),
         onChange(value) {
           const highlightedItem = prop("collection").find(value)
-          prop("onHighlightChange")?.({ highlightedValue: value, highlightedItem })
+          prop("onHighlightChange")?.({
+            highlightedValue: value,
+            highlightedItem,
+            reason: getRefs().get("highlightReason"),
+          })
         },
       })),
       preview: bindable<string | null>(() => ({ defaultValue: null })),
@@ -255,22 +266,22 @@ export const machine = createMachine({
         "INPUT.ARROW_DOWN": [
           {
             guard: and("inlineCompletion", "isLastItemHighlighted"),
-            actions: ["stopSuggesting", "clearHighlightedValue", "scrollToTop"],
+            actions: ["stopSuggesting", "unhighlightWithKeyboard", "scrollToTop"],
           },
           { actions: ["stopSuggesting", "highlightNextItem"] },
         ],
         "INPUT.ARROW_UP": [
           {
             guard: and("inlineCompletion", "isFirstItemHighlighted"),
-            actions: ["stopSuggesting", "clearHighlightedValue"],
+            actions: ["stopSuggesting", "unhighlightWithKeyboard"],
           },
           { actions: ["stopSuggesting", "highlightPrevItem"] },
         ],
         "PREVIEW.COMMIT": { guard: "hasPreview", actions: ["commitPreview", "stopSuggesting"] },
         "INPUT.PAGE_DOWN": { actions: ["stopSuggesting", "highlightNextPage"] },
         "INPUT.PAGE_UP": { actions: ["stopSuggesting", "highlightPrevPage"] },
-        "ITEM.POINTER_MOVE": { actions: ["stopSuggesting", "setHighlightedValue"] },
-        "ITEM.POINTER_LEAVE": { actions: ["clearHighlightedValue"] },
+        "ITEM.POINTER_MOVE": { actions: ["stopSuggesting", "highlightItem"] },
+        "ITEM.POINTER_LEAVE": { actions: ["unhighlightItem"] },
         "INPUT.ENTER": [
           {
             guard: and("hasHighlightedItem", "isOpenControlled"),
@@ -475,8 +486,17 @@ export const machine = createMachine({
         context.set("preview", null)
         dom.setInputText(scope, context.get("value"))
       },
-      setHighlightedValue({ context, event }) {
-        context.set("highlightedValue", event.value ?? null)
+      setHighlightedValue({ context, refs, event }) {
+        setHighlight({ context, refs }, event.value ?? null, "script")
+      },
+      highlightItem({ context, refs, event }) {
+        setHighlight({ context, refs }, event.value, "pointer")
+      },
+      unhighlightItem({ context, refs }) {
+        setHighlight({ context, refs }, null, "pointer")
+      },
+      unhighlightWithKeyboard({ context, refs }) {
+        setHighlight({ context, refs }, null, "keyboard")
       },
       clearHighlightedValue({ context }) {
         context.set("highlightedValue", null)
@@ -524,35 +544,35 @@ export const machine = createMachine({
           context.set("highlightedValue", prop("collection").lastValue)
         })
       },
-      highlightNextItem({ context, prop }) {
+      highlightNextItem({ context, prop, refs }) {
         const collection = prop("collection")
         const current = context.get("highlightedValue")
         let value = current ? collection.getNextValue(current) : collection.firstValue
         if (!value && prop("loopFocus")) value = collection.firstValue
-        if (value) context.set("highlightedValue", value)
+        if (value) setHighlight({ context, refs }, value, "keyboard")
       },
-      highlightPrevItem({ context, prop }) {
+      highlightPrevItem({ context, prop, refs }) {
         const collection = prop("collection")
         const current = context.get("highlightedValue")
         let value = current ? collection.getPreviousValue(current) : collection.lastValue
         if (!value && prop("loopFocus")) value = collection.lastValue
-        if (value) context.set("highlightedValue", value)
+        if (value) setHighlight({ context, refs }, value, "keyboard")
       },
-      highlightNextPage({ context, prop }) {
+      highlightNextPage({ context, prop, refs }) {
         const collection = prop("collection")
         const current = context.get("highlightedValue")
         const value = collection.has(current)
           ? (collection.getNextValue(current, prop("pageSize"), true) ?? collection.lastValue)
           : collection.firstValue
-        if (value) context.set("highlightedValue", value)
+        if (value) setHighlight({ context, refs }, value, "keyboard")
       },
-      highlightPrevPage({ context, prop }) {
+      highlightPrevPage({ context, prop, refs }) {
         const collection = prop("collection")
         const current = context.get("highlightedValue")
         const value = collection.has(current)
           ? (collection.getPreviousValue(current, prop("pageSize"), true) ?? collection.firstValue)
           : collection.lastValue
-        if (value) context.set("highlightedValue", value)
+        if (value) setHighlight({ context, refs }, value, "keyboard")
       },
       scrollToTop({ prop, scope }) {
         const scrollToIndexFn = prop("scrollToIndexFn")
@@ -631,6 +651,17 @@ function select({ context, prop, scope }: SelectParams, itemValue: string | null
   context.set("value", value)
   // the value may not change while the input shows another suggestion
   dom.setInputText(scope, context.get("value"))
+}
+
+/** Moves the highlight and records why, for `onHighlightChange` */
+function setHighlight(
+  { context, refs }: Pick<Params<AutocompleteSchema>, "context" | "refs">,
+  value: string | null,
+  reason: HighlightChangeReason,
+) {
+  refs.set("highlightReason", reason)
+  context.set("highlightedValue", value)
+  refs.set("highlightReason", undefined)
 }
 
 function getOpenChangeReason(event: AutocompleteSchema["event"]): OpenChangeReason | undefined {

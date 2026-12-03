@@ -6,9 +6,19 @@ import type { AnimationFrame } from "@zag-js/dom-query"
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What changed the angle slider value:
+ * - `track-click`: the pointer was pressed on the control and the thumb jumped there
+ * - `drag`: the thumb was dragged
+ * - `keyboard`: an arrow, Page Up/Down, Home or End key was pressed
+ * - `script`: `setValue` was called
+ */
+export type ValueChangeReason = "track-click" | "drag" | "keyboard" | "script"
+
 export interface ValueChangeDetails {
   value: number
   valueAsDegree: string
+  reason?: ValueChangeReason | undefined
 }
 
 /* -----------------------------------------------------------------------------
@@ -94,6 +104,8 @@ export interface AngleSliderSchema {
   }
   refs: {
     thumbDragOffset: number | null
+    /** How the current pointer interaction changed the value, for `onValueChangeEnd` */
+    pointerReason: ValueChangeReason | undefined
     focusFrame: AnimationFrame
   }
   action: string

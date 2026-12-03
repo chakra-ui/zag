@@ -25,9 +25,19 @@ export interface ValueChangeDetails {
   reason?: ValueChangeReason | undefined
 }
 
+/**
+ * The reason for the highlight change
+ * - `pointer`: the pointer moved over or left an item
+ * - `keyboard`: an arrow key, PageUp or PageDown
+ * - `script`: `setHighlightedValue` was called
+ */
+export type HighlightChangeReason = "pointer" | "keyboard" | "script"
+
 export interface HighlightChangeDetails<T extends CollectionItem = CollectionItem> {
   highlightedValue: string | null
   highlightedItem: T | null
+  /** Undefined when the highlight follows typing, opening, closing or a collection change */
+  reason?: HighlightChangeReason | undefined
 }
 
 export type OpenChangeReason =
@@ -284,6 +294,7 @@ export interface AutocompleteSchema<T extends CollectionItem = CollectionItem> {
     currentPlacement: Placement | undefined
   }
   refs: {
+    highlightReason: HighlightChangeReason | undefined
     liveRegion: LiveRegion | null
     resultsRegion: LiveRegion | null
     /** Whether the highlight should follow the first suggestion as the list changes */

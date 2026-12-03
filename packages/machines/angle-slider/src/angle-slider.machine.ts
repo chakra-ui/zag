@@ -3,7 +3,7 @@ import { setElementValue } from "@zag-js/dom-query/form"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import { createMachine } from "@zag-js/core"
 import * as dom from "./angle-slider.dom"
-import type { AngleSliderSchema } from "./angle-slider.types"
+import type { AngleSliderSchema, ValueChangeReason } from "./angle-slider.types"
 import {
   clampAngle,
   constrainAngle,
@@ -22,13 +22,14 @@ export const machine = createMachine<AngleSliderSchema>({
     }
   },
 
-  context({ prop, bindable }) {
+  context({ prop, bindable, getEvent }) {
     return {
       value: bindable(() => ({
         defaultValue: prop("defaultValue"),
         value: prop("value"),
         onChange(value) {
-          prop("onValueChange")?.({ value, valueAsDegree: `${value}deg` })
+          const reason = getEvent().src as ValueChangeReason | undefined
+          prop("onValueChange")?.({ value, valueAsDegree: `${value}deg`, reason })
         },
       })),
     }
@@ -37,6 +38,7 @@ export const machine = createMachine<AngleSliderSchema>({
   refs() {
     return {
       thumbDragOffset: null,
+      pointerReason: undefined,
       focusFrame: AnimationFrame.create(),
     }
   },
@@ -69,7 +71,7 @@ export const machine = createMachine<AngleSliderSchema>({
       on: {
         "CONTROL.POINTER_DOWN": {
           target: "dragging",
-          actions: ["setThumbDragOffset", "setPointerValue", "focusThumb"],
+          actions: ["setThumbDragOffset", "setPointerReason", "setPointerValue", "focusThumb"],
         },
         "THUMB.FOCUS": {
           target: "focused",
@@ -81,7 +83,7 @@ export const machine = createMachine<AngleSliderSchema>({
       on: {
         "CONTROL.POINTER_DOWN": {
           target: "dragging",
-          actions: ["setThumbDragOffset", "setPointerValue", "focusThumb"],
+          actions: ["setThumbDragOffset", "setPointerReason", "setPointerValue", "focusThumb"],
         },
         "THUMB.ARROW_DEC": {
           actions: ["decrementValue", "invokeOnChangeEnd"],
@@ -107,10 +109,10 @@ export const machine = createMachine<AngleSliderSchema>({
       on: {
         "DOC.POINTER_UP": {
           target: "focused",
-          actions: ["invokeOnChangeEnd", "clearThumbDragOffset"],
+          actions: ["invokeOnChangeEnd", "clearThumbDragOffset", "clearPointerReason"],
         },
         "DOC.POINTER_MOVE": {
-          actions: ["setPointerValue"],
+          actions: ["setDragReason", "setPointerValue"],
         },
       },
     },
@@ -118,15 +120,15 @@ export const machine = createMachine<AngleSliderSchema>({
 
   implementations: {
     effects: {
-      trackDrag({ scope, send, event }) {
+      trackDrag({ scope, send, event, refs }) {
         return trackDrag(scope.getDoc(), {
           startPoint: event.point,
           pointerId: event.pointerId,
           onMove({ point }) {
-            send({ type: "DOC.POINTER_MOVE", point })
+            send({ type: "DOC.POINTER_MOVE", point, src: "drag" })
           },
           onEnd() {
-            send({ type: "DOC.POINTER_UP" })
+            send({ type: "DOC.POINTER_UP", src: refs.get("pointerReason") })
           },
         })
       },
@@ -137,11 +139,23 @@ export const machine = createMachine<AngleSliderSchema>({
         const inputEl = dom.getHiddenInputEl(scope)
         setElementValue(inputEl, context.get("value").toString())
       },
-      invokeOnChangeEnd({ context, prop, computed }) {
+      invokeOnChangeEnd({ context, prop, computed, event }) {
+        const reason = event.src as ValueChangeReason | undefined
         prop("onValueChangeEnd")?.({
           value: context.get("value"),
           valueAsDegree: computed("valueAsDegree"),
+          reason,
         })
+      },
+      setPointerReason({ refs, event }) {
+        refs.set("pointerReason", event.src as ValueChangeReason)
+      },
+      // Moving after a press on the control turns it into a drag
+      setDragReason({ refs }) {
+        refs.set("pointerReason", "drag")
+      },
+      clearPointerReason({ refs }) {
+        refs.set("pointerReason", undefined)
       },
       setPointerValue({ scope, event, context, prop, refs }) {
         const controlEl = dom.getControlEl(scope)

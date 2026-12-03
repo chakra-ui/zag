@@ -17,3 +17,5 @@
   with `autoFocus`; opening from the trigger, the API or a controlled `open` still focuses the input.
 
 - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+- Add `reason` to `onHighlightChange` details: `pointer`, `keyboard` or `script`.

@@ -11,6 +11,7 @@ export type {
   ContentState,
   ElementIds,
   HighlightChangeDetails,
+  HighlightChangeReason,
   IndexPath,
   ItemProps,
   ItemState,
@@ -23,4 +24,5 @@ export type {
   Placement,
   TriggerState,
   ValueChangeDetails,
+  ValueChangeReason,
 } from "./cascade-select.types"

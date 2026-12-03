@@ -7,3 +7,5 @@
 - Fix large steps leaving the step grid.
 
 - Follow only the pointer that started a drag, and end drags when the window loses focus or a context menu opens.
+
+- Add `reason` to `onValueChange` and `onValueChangeEnd` details: `track-click`, `drag`, `keyboard` or `script`.

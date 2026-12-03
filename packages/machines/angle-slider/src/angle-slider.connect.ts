@@ -58,7 +58,7 @@ export function connect<T extends PropTypes>(
     valueAsDegree,
     dragging,
     setValue(value) {
-      send({ type: "VALUE.SET", value })
+      send({ type: "VALUE.SET", value, src: "script" })
     },
 
     getRootState,
@@ -134,7 +134,13 @@ export function connect<T extends PropTypes>(
             angularOffset = clickAngle - value
           }
 
-          send({ type: "CONTROL.POINTER_DOWN", point, angularOffset, pointerId: event.pointerId })
+          send({
+            type: "CONTROL.POINTER_DOWN",
+            point,
+            angularOffset,
+            pointerId: event.pointerId,
+            src: isOverThumb ? "drag" : "track-click",
+          })
           event.stopPropagation()
         },
         style: {
@@ -174,10 +180,10 @@ export function connect<T extends PropTypes>(
           if (!move) return
 
           if ("bound" in move) {
-            send({ type: move.bound === "min" ? "THUMB.HOME" : "THUMB.END" })
+            send({ type: move.bound === "min" ? "THUMB.HOME" : "THUMB.END", src: "keyboard" })
           } else {
             const step = move.size === "large" ? prop("step") * 10 : prop("step")
-            send({ type: move.direction > 0 ? "THUMB.ARROW_INC" : "THUMB.ARROW_DEC", step })
+            send({ type: move.direction > 0 ? "THUMB.ARROW_INC" : "THUMB.ARROW_DEC", step, src: "keyboard" })
           }
           event.preventDefault()
         },
