@@ -13,7 +13,12 @@ import type { LiveRegion } from "@zag-js/dom-query/live-region"
 /**
  * What changed the combobox value:
  * - `item-select`: an item was clicked or selected with Enter
+ * - `select-all`: the select-all item was chosen
  * - `clear-trigger`: the clear trigger was pressed
+ * - `chip-remove`: a chip was removed
+ * - `input-clear`: emptying the text cleared a single selection
+ * - `escape-key`: Escape brought back a value cleared by emptying the text
+ * - `form-reset`: the parent form was reset
  * - `script`: `setValue`, `selectValue` or `clearValue` was called
  */
 export type ValueChangeReason =
@@ -21,8 +26,8 @@ export type ValueChangeReason =
   | "select-all"
   | "clear-trigger"
   | "chip-remove"
-  | "input-clear" // Emptying the text cleared a single selection
-  | "escape-key" // Escape brought back a value cleared by emptying the text
+  | "input-clear"
+  | "escape-key"
   | "form-reset"
   | "script"
 
@@ -332,7 +337,7 @@ export interface ComboboxProps<T extends CollectionItem = CollectionItem>
   pageSize?: number | undefined
   /**
    * The positioning options to dynamically position the menu
-   * @default { placement: "bottom-start" }
+   * @default { placement: "bottom", sameWidth: true }
    */
   positioning?: PositioningOptions | undefined
   /**
