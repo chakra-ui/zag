@@ -77,7 +77,17 @@ Identify:
 
 ### Step 3: Rewrite with scenario-first structure
 
-Use concrete headings such as:
+Keep the top-level sections in this order, skipping any a page doesn't need:
+
+1. `## Installation`
+2. `## Anatomy`
+3. `## Usage`, with every scenario as a `###` under it
+4. `## Creating a component`
+5. `## Styling`, right above the data attributes it refers to
+6. `## Methods and Properties`
+7. `## Accessibility`, always last
+
+Use concrete headings for the scenarios, such as:
 
 - `### Controlled <thing>`
 - `### Listening for <event>`
@@ -91,7 +101,27 @@ Avoid generic headings like:
 - `### Advanced composition`
 - `### Misc`
 
-### Step 4: Enforce phrasing consistency
+### Step 4: Choose a live demo or a code snippet
+
+Each scenario gets either a live demo (`<Example id="...">` wrapping its code) or a plain code block. Give it a live
+demo only when there's something to try inside the component.
+
+Use a live demo when:
+
+- The reader can interact and see a result, like opening several items, a disabled item next to enabled ones, or a
+  different layout.
+- A callback is the point, and a `Log` under the demo shows its payload, like value-change reasons.
+
+Use a code snippet when:
+
+- The result is a static picture, like `defaultValue` or the whole component disabled.
+- The effect happens outside the component, like the URL, scrolling, storage or a server.
+- The demo would change the docs page itself, like rewriting its URL.
+- Another demo on the page already shows the same thing.
+
+When a scenario moves to a snippet, delete its demo component and its registration in `website/demos/examples`.
+
+### Step 5: Enforce phrasing consistency
 
 In usage export blocks, prefer:
 
@@ -100,7 +130,7 @@ In usage export blocks, prefer:
 
 Only mention extra exports when they materially affect usage (for example `collection`, `createStore`, `parse`).
 
-### Step 5: Verify and format
+### Step 6: Verify and format
 
 Before finalizing:
 
