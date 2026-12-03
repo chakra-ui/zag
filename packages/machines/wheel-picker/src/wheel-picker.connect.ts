@@ -48,6 +48,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
       scrolling: !state.matches("idle"),
       dragging: state.matches("dragging"),
       focused: context.get("focused"),
+      focusVisible: context.get("focusVisible"),
     }
   }
 
@@ -68,6 +69,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
       "data-scrolling": dataAttr(rootState.scrolling),
       "data-dragging": dataAttr(rootState.dragging),
       "data-focus": dataAttr(rootState.focused),
+      "data-focus-visible": dataAttr(rootState.focusVisible),
     }
   }
 

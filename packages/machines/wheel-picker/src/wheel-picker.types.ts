@@ -175,6 +175,8 @@ export interface RootState {
   dragging: boolean
   /** Whether the viewport has focus */
   focused: boolean
+  /** Whether the viewport has keyboard focus */
+  focusVisible: boolean
 }
 
 export interface WheelPickerApi<T extends PropTypes = PropTypes, V extends CollectionItem = CollectionItem> {

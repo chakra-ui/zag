@@ -68,7 +68,7 @@
   border-radius: var(--z-radius-sm);
   background: var(--z-bg-muted);
 
-  &[data-focus] {
+  &[data-focus-visible] {
     outline: 2px solid var(--z-accent);
     /* The control's fade mask clips anything drawn outside it */
     outline-offset: -2px;

@@ -98,20 +98,20 @@ export const machine = createMachine({
     },
     STEP: {
       guard: "isInteractive",
-      actions: ["moveByStep"],
+      actions: ["setFocusVisible", "moveByStep"],
     },
     BOUNDARY: {
       guard: "isInteractive",
-      actions: ["moveToBoundary"],
+      actions: ["setFocusVisible", "moveToBoundary"],
     },
     TYPEAHEAD: {
       guard: "isInteractive",
-      actions: ["moveToTypeaheadMatch"],
+      actions: ["setFocusVisible", "moveToTypeaheadMatch"],
     },
     "VIEWPORT.POINTER_DOWN": {
       guard: "isInteractive",
       target: "dragging",
-      actions: ["setDragStart", "focusViewport"],
+      actions: ["setDragStart", "clearFocusVisible", "focusViewport"],
     },
     "ITEM.CLICK": {
       guard: "isInteractive",
@@ -119,9 +119,6 @@ export const machine = createMachine({
     },
     "VALUE.SET": {
       actions: ["setValue"],
-    },
-    "VALUE.FOLLOW": {
-      actions: ["scrollToValue"],
     },
     "SETTLE.START": {
       target: "settling",
@@ -176,15 +173,19 @@ export const machine = createMachine({
     },
 
     effects: {
-      trackScroll({ scope, prop, context, send }) {
+      trackScroll({ scope, prop, context, state, send }) {
         const viewportEl = dom.getViewportEl(scope)
         if (!viewportEl) return
 
-        const row = getRowOf(getRowOptions(prop), context.get("value"))
-        if (row !== -1) viewportEl.scrollTop = row * prop("itemHeight")
+        jumpToValue({ scope, prop, context })
+
+        function onScroll() {
+          if (!state.matches("idle")) return
+          send({ type: "SCROLL" })
+        }
 
         return callAll(
-          addDomEvent(viewportEl, "scroll", () => send({ type: "SCROLL" }), { passive: true }),
+          addDomEvent(viewportEl, "scroll", onScroll, { passive: true }),
           trackScrollEnd(viewportEl, () => send({ type: "SCROLL.END" })),
         )
       },
@@ -237,6 +238,13 @@ export const machine = createMachine({
         context.set("focused", false)
         context.set("focusVisible", false)
         refs.get("typeahead").reset()
+      },
+
+      setFocusVisible({ context }) {
+        context.set("focusVisible", true)
+      },
+      clearFocusVisible({ context }) {
+        context.set("focusVisible", false)
       },
 
       setDragStart({ refs, scope }) {
@@ -298,17 +306,17 @@ export const machine = createMachine({
         setValue(params, event.value, (event.src ?? "script") as ValueChangeReason)
       },
 
-      followValue({ context, prop, refs, scope, send }) {
-        const value = context.get("value")
-        const fromRow = refs.get("targetRow") ?? getCenterRow(scope, prop)
-        const item = getRowItem(getRowOptions(prop), fromRow)
-        if (prop("collection").getItemValue(item) === value) return
-        send({ type: "VALUE.FOLLOW" })
-      },
-      scrollToValue(params) {
+      // Scrolls to a value set from outside, unless the wheel is already there or heading there
+      followValue(params) {
         const { context, prop, scope } = params
-        const row = getRowOf(getRowOptions(prop), context.get("value"), getCenterRow(scope, prop))
+        const value = context.get("value")
+
+        const item = getRowItem(getRowOptions(prop), getFromRow(params))
+        if (prop("collection").getItemValue(item) === value) return
+
+        const row = getRowOf(getRowOptions(prop), value, getCenterRow(scope, prop))
         if (row === -1) return
+
         scrollToRow(params, row)
       },
 
@@ -321,23 +329,12 @@ export const machine = createMachine({
       },
       // Copies look identical, so the jump is invisible
       recenterLoop({ context, prop, scope }) {
-        const viewportEl = dom.getViewportEl(scope)
-        const options = getRowOptions(prop)
-        if (!viewportEl) return
-        if (!shouldRecenter(options, getCenterRow(scope, prop))) return
-        viewportEl.scrollTop = getRowOf(options, context.get("value")) * prop("itemHeight")
+        if (!shouldRecenter(getRowOptions(prop), getCenterRow(scope, prop))) return
+        jumpToValue({ scope, prop, context })
       },
       // Waits a frame for the rows to render at their new count or height
       syncScrollPosition({ context, prop, scope }) {
-        return raf(() => {
-          const viewportEl = dom.getViewportEl(scope)
-          if (!viewportEl) return
-
-          const row = getRowOf(getRowOptions(prop), context.get("value"))
-          if (row === -1) return
-
-          viewportEl.scrollTop = row * prop("itemHeight")
-        })
+        return raf(() => jumpToValue({ scope, prop, context }))
       },
       clearTargetRow({ refs }) {
         refs.set("targetRow", null)
@@ -370,6 +367,17 @@ function getCenterRow(scope: Ctx["scope"], prop: Ctx["prop"]) {
   const viewportEl = dom.getViewportEl(scope)
   if (!viewportEl) return 0
   return Math.round(viewportEl.scrollTop / prop("itemHeight"))
+}
+
+/** Jumps, without animating, to the value's row in the middle copy */
+function jumpToValue({ scope, prop, context }: Pick<Ctx, "scope" | "prop" | "context">) {
+  const viewportEl = dom.getViewportEl(scope)
+  if (!viewportEl) return
+
+  const row = getRowOf(getRowOptions(prop), context.get("value"))
+  if (row === -1) return
+
+  viewportEl.scrollTop = row * prop("itemHeight")
 }
 
 function getFromRow({ refs, scope, prop }: Ctx) {

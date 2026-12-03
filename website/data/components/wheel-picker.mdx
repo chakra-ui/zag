@@ -257,7 +257,8 @@ The item in the middle has `data-selected`.
 ### Highlight
 
 The highlight sits behind the middle item. It has `data-focus` while the wheel
-has focus.
+has focus, and `data-focus-visible` when that focus came from the keyboard. Use
+`data-focus-visible` for a focus ring, so clicking or dragging doesn't show one.
 
 ```css
 [data-wheel-picker-highlight] {
@@ -265,7 +266,7 @@ has focus.
   background: #f4f4f5;
 }
 
-[data-wheel-picker-highlight][data-focus] {
+[data-wheel-picker-highlight][data-focus-visible] {
   outline: 2px solid royalblue;
   /* The control's mask clips anything drawn outside it */
   outline-offset: -2px;
