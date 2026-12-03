@@ -27,7 +27,7 @@ export function connect<T extends PropTypes>(
     return {
       expanded: value.includes(props.value),
       focused: focusedValue === props.value,
-      disabled: Boolean(props.disabled ?? prop("disabled")),
+      disabled: Boolean(props.disabled || prop("disabled")),
     }
   }
 
