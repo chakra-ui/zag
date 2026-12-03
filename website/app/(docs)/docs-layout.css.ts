@@ -26,6 +26,8 @@ export const sidebar = css({ ...stickyColumn, hideBelow: "lg" })
 export const toc = css({ ...stickyColumn, hideBelow: "xl" })
 
 export const scroll = css({
+  // Clips the sr-only labels, which would otherwise stretch the page
+  position: "relative",
   h: "full",
   overflowY: "auto",
   overscrollBehavior: "contain",
@@ -39,7 +41,18 @@ export const main = css({
   mx: "auto",
   pt: "10",
   pb: "24",
-  "& > p:first-of-type": { textStyle: "lead", color: "ink", mt: "0" },
+  // Prose reads lighter than headings and code, which keep full ink
+  "& :is(p, li:not([role]))": {
+    textStyle: "body",
+    color: "ink/80",
+  },
+  "& :is(p, li) strong": { color: "ink" },
+  // The page subtitle
+  "& > p:first-of-type": {
+    fontSize: "16px",
+    lineHeight: "1.6",
+    mt: "0",
+  },
 })
 
 export const header = css({
@@ -47,15 +60,6 @@ export const header = css({
   flexDirection: "column",
   gap: "3",
   mb: "4",
-})
-
-export const crumb = css({
-  display: "flex",
-  alignItems: "center",
-  gap: "1.5",
-  fontSize: "13px",
-  color: "ink.muted",
-  "& [aria-current]": { color: "ink" },
 })
 
 export const titleRow = css({
@@ -67,10 +71,7 @@ export const titleRow = css({
 
 export const title = css({
   flex: "1",
-  fontSize: "32px",
-  lineHeight: "1.15",
-  fontWeight: "semibold",
-  letterSpacing: "-0.035em",
+  textStyle: "docTitle",
   color: "ink",
 })
 

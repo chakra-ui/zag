@@ -101,6 +101,7 @@ export const prose = css({
     textWrap: "balance",
   },
   "& h2": { fontSize: "26px", mt: "12" },
+  "& h3": { fontSize: "20px" },
   "& li::marker": { color: "ink.muted" },
   "& hr": { my: "10", borderColor: "line" },
   "& img": { maxW: "100%", h: "auto", rounded: "xl" },

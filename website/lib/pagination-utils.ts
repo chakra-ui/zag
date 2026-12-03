@@ -25,9 +25,9 @@ const itemKey = (item: SidebarDoc) => `${item.section}/${item.id}`
 export const tabItems = (tab: SidebarTab) =>
   tab.groups.flatMap((group) => group.items)
 
-/** A tab opens on its first docs page */
+/** A tab opens on its index page, or its first docs page */
 export function tabHref(tab: SidebarTab, framework?: string) {
-  const first = tabItems(tab).find((item) => !item.href)
+  const first = tab.index ?? tabItems(tab).find((item) => !item.href)
   return first ? docHref(first, framework) : "/"
 }
 

@@ -30,7 +30,7 @@ import { CodeBlock } from "./code-block"
 import { PropTable } from "./prop-table"
 import * as table from "./prop-table.css"
 import * as styles from "./mdx.css"
-import { SectionIndex } from "./section-index"
+import { TabIndex } from "./tab-index"
 
 function snippetPanel(snippet: Snippet): SnippetPanel {
   const Body = getSnippetBody(snippet.key)
@@ -58,7 +58,7 @@ const components: Record<string, FC<any>> = {
   },
   Showcase,
   Example,
-  SectionIndex,
+  TabIndex,
   Steps,
   GuideCards,
   Admonition(props) {
@@ -82,48 +82,16 @@ const components: Record<string, FC<any>> = {
     return <Blockquote {...props} />
   },
   h1(props) {
-    return (
-      <styled.h1
-        textStyle="display.lg"
-        fontWeight="medium"
-        mb="5"
-        maxW="85ch"
-        {...props}
-      />
-    )
+    return <styled.h1 textStyle="docTitle" mb="5" maxW="85ch" {...props} />
   },
   h2(props) {
-    return (
-      <styled.h2
-        textStyle="display.md"
-        fontWeight="medium"
-        mt="12"
-        mb="3"
-        {...props}
-      />
-    )
+    return <styled.h2 textStyle="h2Doc" mt="12" mb="3" {...props} />
   },
   h3(props) {
-    return (
-      <styled.h3
-        textStyle="display.sm"
-        fontWeight="medium"
-        mt="6"
-        mb="4"
-        {...props}
-      />
-    )
+    return <styled.h3 textStyle="h3Doc" mt="6" mb="4" {...props} />
   },
   h4(props) {
-    return (
-      <styled.h4
-        textStyle="display.xs"
-        fontWeight="medium"
-        mt="6"
-        mb="2"
-        {...props}
-      />
-    )
+    return <styled.h4 textStyle="h4Doc" mt="6" mb="2" {...props} />
   },
   pre: CodeBlock,
   li(props) {

@@ -5,7 +5,7 @@ const linkStyles = css({
   display: "inline-flex",
   alignItems: "center",
   gap: "2",
-  textStyle: "sm",
+  textStyle: "small",
   color: "text.muted",
   transition: "color 0.15s",
   _hover: { color: "text" },

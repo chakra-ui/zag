@@ -59,8 +59,8 @@ export function Sidebar(props: { tabId?: string }) {
       <nav aria-label={`${tab.label} navigation`}>
         <ul className={styles.groups}>
           {tab.groups.map((group) => (
-            <li key={group.label} className={styles.group}>
-              <h5 className={styles.heading}>{group.label}</h5>
+            <li key={group.label ?? "all"} className={styles.group}>
+              {group.label && <h5 className={styles.heading}>{group.label}</h5>}
               <ul className={styles.list}>
                 {group.items.map((item) => (
                   <DocLink

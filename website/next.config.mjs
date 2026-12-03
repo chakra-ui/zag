@@ -50,6 +50,16 @@ const nextConfig = {
       permanent: true,
     },
     {
+      source: "/overview/components",
+      destination: "/components",
+      permanent: true,
+    },
+    {
+      source: "/overview/utilities",
+      destination: "/utilities",
+      permanent: true,
+    },
+    {
       source: "/overview/whats-a-machine",
       destination: "/guides/custom-machine-concepts",
       permanent: true,

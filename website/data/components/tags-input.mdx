@@ -1,8 +1,8 @@
 ---
 title: Tags Input
 description:
-  A tags input that turns typed text into removable tags, with paste splitting,
-  validation, max tags and keyboard editing.
+  Turn typed text into a list of removable tags, with paste splitting and
+  validation.
 package: "@zag-js/tags-input"
 ---
 
@@ -162,9 +162,9 @@ const service = useMachine(tagsInput.machine, {
 Before a tag is added, the machine provides a `validate` function you can use to
 determine whether to accept or reject a tag.
 
-> **Note:** Duplicate tags are prevented by default. Set `allowDuplicates: true`
-> to allow repeatable tags (e.g. sentence builders). Use `validate` for custom
-> rules like format or length.
+> Duplicate tags are prevented by default. Set `allowDuplicates: true` to allow
+> repeatable tags (e.g. sentence builders). Use `validate` for custom rules like
+> format or length.
 
 Common use-cases for validating tags include enforcing format, length, or
 content rules.

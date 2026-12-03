@@ -8,7 +8,6 @@ import { SkipNavContent, SkipNavLink } from "components/docs/skip-nav"
 import { TableOfContents } from "components/docs/toc"
 import { FooterCredits } from "components/footer"
 import { TopNav } from "components/nav/top-nav"
-import { getActiveTab, isCurrentDoc } from "lib/pagination-utils"
 import { usePathname } from "next/navigation"
 import * as styles from "./docs-layout.css"
 
@@ -27,10 +26,6 @@ export default function DocsLayout(props: DocsLayoutProps) {
   const tableOfContent = toc?.data ?? doc.frontmatter?.toc ?? []
   const hideToc = tableOfContent.length < 2
   const pathname = usePathname()
-  const tab = getActiveTab(pathname)
-  const group = tab.groups.find((g) =>
-    g.items.some((item) => isCurrentDoc(item, pathname)),
-  )
 
   return (
     <>
@@ -49,15 +44,6 @@ export default function DocsLayout(props: DocsLayoutProps) {
         <main className={`mdx-content ${styles.main}`}>
           {doc?.title && (
             <div className={styles.header}>
-              <p className={styles.crumb}>
-                <span>{tab.label}</span>
-                {group && (
-                  <>
-                    <span aria-hidden>/</span>
-                    <span aria-current="page">{group.label}</span>
-                  </>
-                )}
-              </p>
               <div className={styles.titleRow}>
                 <h1 className={styles.title}>{doc.title}</h1>
                 {doc?.body?.raw && (

@@ -15,8 +15,8 @@ interface DocPageProps {
 
 // sections with an index page get a breadcrumb; a crumb needs a URL
 const sectionCrumbs: Partial<Record<DocPageProps["category"], Crumb>> = {
-  components: { name: "Components", url: "/overview/components" },
-  utilities: { name: "Utilities", url: "/overview/utilities" },
+  components: { name: "Components", url: "/components" },
+  utilities: { name: "Utilities", url: "/utilities" },
 }
 
 type Crumb = { name: string; url: string }

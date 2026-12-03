@@ -1,8 +1,8 @@
 ---
 title: Color Picker
 description:
-  An accessible color picker with a 2D color area, hue and alpha sliders,
-  channel inputs, swatches and an eye dropper.
+  Pick a color from a 2D area, sliders, inputs or swatches, or sample one from
+  the screen.
 package: "@zag-js/color-picker"
 ---
 
@@ -62,8 +62,8 @@ const [current, send] = useMachine(colorPicker.machine, {
 
 Use `value` and `onValueChange` to control color externally.
 
-> **Note:** We recommend preserving the value as a `Color` object rather than a
-> string to prevent calculation errors by converting back and forth.
+> We recommend preserving the value as a `Color` object rather than a string to
+> prevent calculation errors by converting back and forth.
 
 <Example id="ColorPickerControlled">
 
@@ -298,8 +298,8 @@ element, or both.
 
 To support this, use the `getChannelInputProps(...)` to show the channel inputs.
 
-> Note: Make sure you only render the channel inputs that match the `format` of
-> the color picker.
+> Make sure you only render the channel inputs that match the `format` of the
+> color picker.
 
 <Example id="ColorPickerChannelInputs">
 
@@ -357,7 +357,7 @@ The eye dropper tool is a native browser feature that lets users pick a color
 from a current page's canvas. To support this, use the
 `getEyeDropperTriggerProps(...)`.
 
-> **Note:** The eye dropper tool only works in Chrome and Edge browsers
+> The eye dropper tool only works in Chrome and Edge browsers
 
 <Example id="ColorPickerEyeDropper">
 

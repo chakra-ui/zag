@@ -8,6 +8,9 @@ import {
 import type { MetadataRoute } from "next"
 import siteConfig from "site.config"
 
+// served at /components and /utilities
+const sectionIndexes = ["components", "utilities"]
+
 export default function sitemap(): MetadataRoute.Sitemap {
   if (siteConfig.noindex) return []
 
@@ -33,7 +36,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }))
 
   const overviewRoutes = getOverviewPaths().map(({ slug }) => ({
-    url: `${siteConfig.url}/overview/${slug}`,
+    url: sectionIndexes.includes(slug)
+      ? `${siteConfig.url}/${slug}`
+      : `${siteConfig.url}/overview/${slug}`,
   }))
 
   const guideRoutes = getGuidePaths().map(({ slug }) => ({

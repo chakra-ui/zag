@@ -11,7 +11,7 @@ import { SearchTrigger } from "./search-trigger"
 
 const sectionLabels: Record<string, string> = {
   overview: "Overview",
-  guides: "Developer",
+  guides: "Guides",
   components: "Components",
   utilities: "Utilities",
   blog: "Blog",

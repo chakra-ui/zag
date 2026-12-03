@@ -257,28 +257,37 @@ export default defineConfig({
         docTitle: {
           value: {
             fontFamily: "body",
-            fontSize: "40px",
-            lineHeight: "1.1",
-            letterSpacing: "-0.035em",
+            fontSize: "26px",
+            lineHeight: "1.2",
+            letterSpacing: "-0.025em",
             fontWeight: "600",
           },
         },
         h2Doc: {
           value: {
             fontFamily: "body",
-            fontSize: "24px",
-            lineHeight: "1.3",
-            letterSpacing: "-0.02em",
-            fontWeight: "600",
+            fontSize: "20px",
+            lineHeight: "1.35",
+            letterSpacing: "-0.015em",
+            fontWeight: "500",
           },
         },
         h3Doc: {
           value: {
             fontFamily: "body",
-            fontSize: "17px",
-            lineHeight: "1.4",
+            fontSize: "16px",
+            lineHeight: "1.5",
+            letterSpacing: "-0.005em",
+            fontWeight: "500",
+          },
+        },
+        h4Doc: {
+          value: {
+            fontFamily: "body",
+            fontSize: "15px",
+            lineHeight: "1.5",
             letterSpacing: "0",
-            fontWeight: "600",
+            fontWeight: "500",
           },
         },
         lead: {
@@ -318,81 +327,6 @@ export default defineConfig({
             textTransform: "uppercase",
           },
         },
-        "display.2xl": {
-          value: {
-            fontSize: { base: "4xl", md: "5xl" },
-            fontWeight: "semibold",
-            lineHeight: "1.25",
-            letterSpacing: "-0.025em",
-          },
-        },
-        "display.xl": {
-          value: {
-            fontSize: { base: "3xl", md: "4xl" },
-            fontWeight: "semibold",
-            lineHeight: "1.25",
-            letterSpacing: "-0.025em",
-          },
-        },
-        "display.lg": {
-          value: {
-            fontSize: { base: "2xl", md: "3xl" },
-            fontWeight: "semibold",
-            letterSpacing: "-0.025em",
-            lineHeight: "1.2",
-          },
-        },
-        "display.md": {
-          value: {
-            fontSize: { base: "xl", md: "2xl" },
-            fontWeight: "semibold",
-            lineHeight: "1.4",
-            letterSpacing: "-0.025em",
-          },
-        },
-        "display.sm": {
-          value: {
-            fontSize: "xl",
-            fontWeight: "semibold",
-            lineHeight: "1.5",
-          },
-        },
-        "display.xs": {
-          value: {
-            fontWeight: "semibold",
-            lineHeight: "1.5",
-          },
-        },
-        "text.xl": {
-          value: {
-            fontSize: { base: "lg", md: "xl" },
-            lineHeight: "1.625",
-          },
-        },
-        "text.lg": {
-          value: {
-            fontSize: "lg",
-            lineHeight: "1.625",
-          },
-        },
-        "text.md": {
-          value: {
-            fontSize: "16px",
-            lineHeight: "24px",
-          },
-        },
-        "text.sm": {
-          value: {
-            fontSize: "14px",
-            lineHeight: "20px",
-          },
-        },
-        "text.xs": {
-          value: {
-            fontSize: "12px",
-            lineHeight: "18px",
-          },
-        },
       },
     },
   },
@@ -418,6 +352,7 @@ export default defineConfig({
       textSizeAdjust: "100%",
       WebkitFontSmoothing: "antialiased",
       bg: "canvas",
+      color: "ink",
     },
 
     "*": {

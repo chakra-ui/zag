@@ -16,7 +16,7 @@ export interface SidebarDoc {
 }
 
 export interface SidebarGroup {
-  label: string
+  label?: string
   items: SidebarDoc[]
 }
 
@@ -24,6 +24,8 @@ export interface SidebarTab {
   id: string
   label: string
   icon: IconType
+  /** The page the tab link opens; defaults to the tab's first page */
+  index?: SidebarDoc
   groups: SidebarGroup[]
 }
 
@@ -55,15 +57,6 @@ export const tabs: SidebarTab[] = [
         ],
       },
       {
-        label: "Essentials",
-        items: docs("guides", [
-          { label: "Styling", id: "styling" },
-          { label: "Composition", id: "composition" },
-          { label: "Programmatic control", id: "programmatic-control" },
-          { label: "TypeScript", id: "typescript", new: true },
-        ]),
-      },
-      {
         label: "AI agents",
         items: docs("overview", [{ label: "LLMs.txt", id: "llms-txt" }]),
       },
@@ -73,87 +66,82 @@ export const tabs: SidebarTab[] = [
     id: "components",
     label: "Components",
     icon: LuBlocks,
+    index: {
+      label: "Components",
+      id: "components",
+      section: "overview",
+      href: "/components",
+    },
     groups: [
       {
-        label: "Forms & Inputs",
+        label: "Using components",
+        items: docs("guides", [
+          { label: "Styling", id: "styling" },
+          { label: "Composition", id: "composition" },
+          { label: "Programmatic control", id: "programmatic-control" },
+          { label: "TypeScript", id: "typescript", new: true },
+        ]),
+      },
+      {
+        label: "Components",
         items: docs("components", [
+          { label: "Accordion", id: "accordion" },
           { label: "Angle Slider", id: "angle-slider" },
           { label: "Autocomplete", id: "autocomplete", new: true },
+          { label: "Avatar", id: "avatar" },
+          { label: "Carousel", id: "carousel" },
           { label: "Cascade Select", id: "cascade-select" },
           { label: "Checkbox", id: "checkbox" },
+          { label: "Clipboard", id: "clipboard" },
+          { label: "Collapsible", id: "collapsible" },
           { label: "Color Picker", id: "color-picker" },
           { label: "Combobox", id: "combobox" },
+          { label: "Context Menu", id: "context-menu" },
           { label: "Date Input", id: "date-input" },
           { label: "Date Picker", id: "date-picker" },
+          { label: "Dialog", id: "dialog" },
+          { label: "Drawer", id: "drawer" },
           { label: "Editable", id: "editable" },
           { label: "Field", id: "field", new: true },
           { label: "Fieldset", id: "fieldset", new: true },
           { label: "File Upload", id: "file-upload" },
+          { label: "Floating Panel", id: "floating-panel" },
+          { label: "Hover Card", id: "hover-card" },
           { label: "Image Cropper", id: "image-cropper" },
           { label: "Listbox", id: "listbox" },
+          { label: "Marquee", id: "marquee" },
+          { label: "Menu", id: "menu" },
+          { label: "Menubar", id: "menubar", new: true },
+          { label: "Meter", id: "meter", new: true },
+          { label: "Navigation Menu", id: "navigation-menu" },
+          { label: "Number Flow", id: "number-flow", new: true },
           { label: "Number Input", id: "number-input" },
+          { label: "Pagination", id: "pagination" },
           { label: "Password Input", id: "password-input" },
           { label: "Pin Input", id: "pin-input" },
+          { label: "Popover", id: "popover" },
+          { label: "Progress", id: "progress" },
+          { label: "QR Code", id: "qr-code" },
           { label: "Radio Group", id: "radio-group" },
           { label: "Rating Group", id: "rating-group" },
+          { label: "Scroll Area", id: "scroll-area" },
           { label: "Segmented Control", id: "segmented-control" },
           { label: "Select", id: "select" },
           { label: "Signature Pad", id: "signature-pad" },
           { label: "Slider", id: "slider" },
+          { label: "Splitter", id: "splitter" },
+          { label: "Steps", id: "steps" },
           { label: "Switch", id: "switch" },
+          { label: "Tabs", id: "tabs" },
           { label: "Tags Input", id: "tags-input" },
+          { label: "Timer", id: "timer" },
+          { label: "Toast", id: "toast" },
           { label: "Toggle", id: "toggle" },
           { label: "Toggle Group", id: "toggle-group" },
-          { label: "Wheel Picker", id: "wheel-picker", new: true },
-        ]),
-      },
-      {
-        label: "Data Display",
-        items: docs("components", [
-          { label: "Avatar", id: "avatar" },
-          { label: "Carousel", id: "carousel" },
-          { label: "Clipboard", id: "clipboard" },
-          { label: "Marquee", id: "marquee" },
-          { label: "Meter", id: "meter", new: true },
-          { label: "Number Flow", id: "number-flow", new: true },
-          { label: "QR Code", id: "qr-code" },
-          { label: "Scroll Area", id: "scroll-area" },
-          { label: "Splitter", id: "splitter" },
-          { label: "Timer", id: "timer" },
-        ]),
-      },
-      {
-        label: "Overlays",
-        items: docs("components", [
-          { label: "Context Menu", id: "context-menu" },
-          { label: "Dialog", id: "dialog" },
-          { label: "Drawer", id: "drawer" },
-          { label: "Floating Panel", id: "floating-panel" },
-          { label: "Hover Card", id: "hover-card" },
-          { label: "Menu", id: "menu" },
-          { label: "Popover", id: "popover" },
           { label: "Tooltip", id: "tooltip" },
           { label: "Tour", id: "tour" },
-        ]),
-      },
-      {
-        label: "Navigation",
-        items: docs("components", [
-          { label: "Accordion", id: "accordion" },
-          { label: "Collapsible", id: "collapsible" },
-          { label: "Menubar", id: "menubar", new: true },
-          { label: "Navigation Menu", id: "navigation-menu" },
-          { label: "Pagination", id: "pagination" },
-          { label: "Steps", id: "steps" },
-          { label: "Tabs", id: "tabs" },
           { label: "Tree View", id: "tree-view" },
-        ]),
-      },
-      {
-        label: "Feedback",
-        items: docs("components", [
-          { label: "Progress", id: "progress" },
-          { label: "Toast", id: "toast" },
+          { label: "Wheel Picker", id: "wheel-picker", new: true },
         ]),
       },
     ],
@@ -162,6 +150,12 @@ export const tabs: SidebarTab[] = [
     id: "utilities",
     label: "Utilities",
     icon: LuWrench,
+    index: {
+      label: "Utilities",
+      id: "utilities",
+      section: "overview",
+      href: "/utilities",
+    },
     groups: [
       {
         label: "Data",
@@ -209,7 +203,7 @@ export const tabs: SidebarTab[] = [
   },
   {
     id: "guides",
-    label: "Developer",
+    label: "Guides",
     icon: LuCode,
     groups: [
       {
@@ -243,7 +237,7 @@ export const tabs: SidebarTab[] = [
 
 const sectionLabels: Record<Section, string> = {
   overview: "Overview",
-  guides: "Developer",
+  guides: "Guides",
   components: "Components",
   utilities: "Utilities",
 }

@@ -17,8 +17,8 @@ const columns: FooterColumn[] = [
     links: [
       { title: "Introduction", href: "/overview/introduction" },
       { title: "Installation", href: "/overview/installation" },
-      { title: "All components", href: "/overview/components" },
-      { title: "All utilities", href: "/overview/utilities" },
+      { title: "All components", href: "/components" },
+      { title: "All utilities", href: "/utilities" },
     ],
   },
   {

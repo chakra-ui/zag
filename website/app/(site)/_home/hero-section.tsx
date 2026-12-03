@@ -45,7 +45,7 @@ export function HeroSection() {
         <Link className={buttonSolid} href="/overview/introduction">
           Get started
         </Link>
-        <Link className={cx(button, buttonGhost)} href="/overview/components">
+        <Link className={cx(button, buttonGhost)} href="/components">
           Browse components
         </Link>
       </div>

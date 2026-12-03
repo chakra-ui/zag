@@ -84,7 +84,7 @@ export function StartSection() {
             Install a component and your framework's adapter, then spread the
             props.
           </p>
-          <Link className={styles.finaleCta} href="/overview/components">
+          <Link className={styles.finaleCta} href="/components">
             Browse components
           </Link>
         </div>
