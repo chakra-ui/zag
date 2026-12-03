@@ -206,6 +206,8 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
           closeOnSelect,
           modifiers: getModifierKeys(event),
           src: "item-select",
+          // Enter clicks the item too, so check how the user is interacting
+          pointer: getInteractionModality() === "pointer",
         })
       },
     })

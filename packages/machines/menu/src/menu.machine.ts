@@ -1373,9 +1373,11 @@ export const machine = createMachine<MenuSchema>({
           return
         }
 
+        // A pointer choice shouldn't draw a focus ring on the trigger
+        const pointer = !!(event.pointer ?? event.previousEvent?.pointer)
         queueMicrotask(() => {
           const el = getFinalFocusEl() || dom.getActiveTriggerEl(scope, context.get("triggerValue"))
-          el?.focus({ preventScroll: true })
+          el?.focus({ preventScroll: true, focusVisible: !pointer })
         })
       },
       cancelReturnFocus({ refs }) {

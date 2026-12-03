@@ -39,3 +39,5 @@
   `onRequestDismiss` with `dismissable`: a boolean, or a function asked on each attempt with its `reason` and `target`.
 
 - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+- Fix the trigger showing a focus ring after an item is clicked with a pointer.
