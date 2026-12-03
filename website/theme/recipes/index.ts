@@ -5,7 +5,6 @@ import { codePanel } from "./code-panel"
 import { twoToneHeading } from "./heading"
 import { docAction } from "./docs"
 import { example } from "./example"
-import { explorer } from "./explorer"
 import { steps } from "./guide"
 import { siteFooter } from "./footer"
 import { inspector } from "./inspector"
@@ -28,7 +27,6 @@ export const slotRecipes = {
   inspector,
   siteFooter,
   playground,
-  explorer,
   example,
   pageHeader,
   showcaseCard,

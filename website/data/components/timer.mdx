@@ -12,22 +12,28 @@ The timer machine tracks elapsed or remaining time
 
 <Showcase id="TimerCountdown" />
 
-**Features**
-
-- Countdown from a specified time
-- Use as stopwatch to record the time elapsed
-- Control the timer with start, pause, resume, reset, and restart actions
-- Set the tick interval for the timer
-
 ## Installation
-
-Install the timer package:
 
 <CodeSnippet id="timer/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="timer" />
+The timer is made of these parts:
+
+```txt
+Root
+├── Area
+│   ├── Item
+│   │   ├── Item Value
+│   │   └── Item Label
+│   └── Separator
+└── Control
+    └── Action Trigger
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Action Trigger uses `api.getActionTriggerProps()` and is styled with
+`[data-timer-action-trigger]`.
 
 ## Usage
 

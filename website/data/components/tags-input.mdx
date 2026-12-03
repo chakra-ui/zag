@@ -13,29 +13,31 @@ while focus stays in the input
 
 <Showcase id="TagsInput" />
 
-**Features**
-
-- Typing in the input and pressing Enter adds new tags
-- Clear trigger to remove all tags
-- Add tags by pasting into the input
-- Remove tags with Backspace or Delete
-- Edit tags after creation
-- Limit the number of tags
-- Navigate tags with keyboard
-- Custom validation to accept/reject tags
-
 ## Installation
-
-Install the tags input package:
 
 <CodeSnippet id="tags-input/installation.mdx" />
 
 ## Anatomy
 
-To set up the tags input correctly, you'll need to understand its anatomy and
-how we name its parts.
+The tags input is made of these parts:
 
-<Anatomy id="tags-input" />
+```txt
+Root
+├── Label
+├── Control
+│   ├── Item
+│   │   ├── Item Preview
+│   │   │   ├── Item Text
+│   │   │   └── Item Remove Trigger
+│   │   └── Item Input
+│   ├── Input
+│   └── Clear Trigger
+└── Hidden Input
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Item Remove Trigger uses `api.getItemRemoveTriggerProps()` and is styled with
+`[data-tags-input-item-remove-trigger]`.
 
 ## Usage
 

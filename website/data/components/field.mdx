@@ -13,33 +13,27 @@ textarea or select, and runs browser and custom validation for you
 
 <Showcase id="Field" />
 
-**Features**
-
-- Wires label, helper text, and error text to a native input, textarea, or
-  select
-- Reads the browser
-  [constraint validation API](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#the-constraint-validation-api)
-  (`ValidityState`)
-- Supports sync and async custom validation
-- Three validation modes: `onSubmit` (default), `onBlur`, `onChange`
-- Suppresses the native browser error bubble and surfaces your own UI
-- Tracks `touched`, `dirty`, `filled`, and `focused` from the control
-- Lets a form library own those flags when you pass them as props
-- Inherits `disabled` from a parent `<fieldset disabled>`
-- Supports multi-control fields (amount + currency) via `target` and `item`
-
 ## Installation
-
-Install the field package:
 
 <CodeSnippet id="field/installation.mdx" />
 
 ## Anatomy
 
-To set up the field correctly, you'll need to understand its anatomy and how we
-name its parts.
+The field is made of these parts:
 
-<Anatomy id="field" />
+```txt
+Root
+├── Label
+│   └── Indicator
+├── Control
+│   └── Input
+├── Helper Text
+└── Error Text
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Error Text uses `api.getErrorTextProps()` and is styled with
+`[data-field-error-text]`.
 
 ## Usage
 

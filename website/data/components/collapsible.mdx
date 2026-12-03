@@ -12,22 +12,24 @@ A collapsible is a component which expands and collapses a panel
 
 <Showcase id="Collapsible" />
 
-**Features**
-
-- Can be controlled or uncontrolled
-- Works for width and height collapsibles
-
 ## Installation
-
-Install the collapsible package:
 
 <CodeSnippet id="collapsible/installation.mdx" />
 
 ## Anatomy
 
-> Each part includes a `data-part` attribute to help identify them in the DOM.
+The collapsible is made of these parts:
 
-<Anatomy id="collapsible" />
+```txt
+Root
+├── Trigger
+│   └── Indicator
+└── Content
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Trigger uses `api.getTriggerProps()` and is styled with
+`[data-collapsible-trigger]`.
 
 ## Usage
 

@@ -1,7 +1,6 @@
 "use client"
 
 import { CopyPageWidget } from "components/docs/copy-page-widget"
-import { DocsSubnav } from "components/docs/docs-subnav"
 import { MdxFooter } from "components/docs/mdx-footer"
 import { Sidebar } from "components/docs/sidebar"
 import { SkipNavContent, SkipNavLink } from "components/docs/skip-nav"
@@ -30,9 +29,7 @@ export default function DocsLayout(props: DocsLayoutProps) {
   return (
     <>
       <SkipNavLink>Skip to main content</SkipNavLink>
-      <TopNav wide>
-        <DocsSubnav />
-      </TopNav>
+      <TopNav bordered />
       <SkipNavContent />
       <div className={styles.shell}>
         <aside className={styles.sidebar}>

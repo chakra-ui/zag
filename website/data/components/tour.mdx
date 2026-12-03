@@ -12,25 +12,31 @@ A tour guides users through product features with step-by-step overlays
 
 <Showcase id="Tour" />
 
-**Features**
-
-- Supports different step types such as "dialog", "floating", "tooltip" or
-  "wait".
-- Supports customizable content per step.
-- Wait steps for waiting for a specific selector to appear on the page before
-  showing the next step.
-- Flexible positioning of the tour dialog per step.
-- Progress tracking shows users their progress through the tour.
-
 ## Installation
-
-Install the tour package:
 
 <CodeSnippet id="tour/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="tour" />
+The tour is made of these parts:
+
+```txt
+Backdrop
+Spotlight
+Positioner
+└── Content
+    ├── Arrow
+    │   └── Arrow Tip
+    ├── Title
+    ├── Description
+    ├── Progress Text
+    ├── Action Trigger
+    └── Close Trigger
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Action Trigger uses `api.getActionTriggerProps()` and is styled with
+`[data-tour-action-trigger]`.
 
 ## Usage
 

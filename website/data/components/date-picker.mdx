@@ -17,26 +17,45 @@ calendar
 
 <Showcase id="DatePicker" />
 
-**Features**
-
-- Displays a calendar view for date selection
-- Supports `single`, `multiple`, and `range` selection modes
-- Supports disabling specific dates
-- Supports date range presets
-- Supports week numbers
-- Supports custom format and parse logic
-- Works with localization, timezone, and custom calendar systems
-- Provides keyboard accessibility for navigating the calendar.
-
 ## Installation
-
-Install the date-picker package:
 
 <CodeSnippet id="date-picker/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="date-picker" />
+The date picker is made of these parts:
+
+```txt
+Root
+├── Label
+├── Control
+│   ├── Input
+│   ├── Trigger
+│   └── Clear Trigger
+└── Positioner
+    └── Content
+        ├── Preset Trigger
+        └── View
+            ├── View Control
+            │   ├── Previous Trigger
+            │   ├── View Trigger
+            │   │   └── Range Text
+            │   ├── Month Select
+            │   ├── Year Select
+            │   └── Next Trigger
+            └── Table
+                ├── Table Header
+                │   └── Table Row
+                │       └── Table Head
+                └── Table Body
+                    └── Table Row
+                        └── Table Cell
+                            └── Table Cell Trigger
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Clear Trigger uses `api.getClearTriggerProps()` and is styled with
+`[data-date-picker-clear-trigger]`.
 
 ## Usage
 

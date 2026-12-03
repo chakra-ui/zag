@@ -12,23 +12,24 @@ A marquee auto-scrolls content like logos, announcements, or featured items
 
 <Showcase id="Marquee" />
 
-**Features**
-
-- Horizontal and vertical scrolling with RTL support
-- Pause on hover and keyboard focus
-- Customizable speed, spacing, delay, and loop count
-- Auto-fill mode to prevent visible gaps
-- Respects `prefers-reduced-motion`
-
 ## Installation
-
-Install the marquee package:
 
 <CodeSnippet id="marquee/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="marquee" />
+The marquee is made of these parts:
+
+```txt
+Root
+├── Edge
+└── Viewport
+    └── Content
+        └── Item
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Item uses `api.getItemProps()` and is styled with `[data-marquee-item]`.
 
 ## Usage
 

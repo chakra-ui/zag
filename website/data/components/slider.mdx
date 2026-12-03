@@ -13,25 +13,30 @@ A slider lets users pick a value or range along a track, like a fully stylable
 
 <Showcase id="Slider" />
 
-**Features**
-
-- Supports centered origin (slider starting at center, instead of start
-  position)
-- Fully managed keyboard navigation
-- Supports touch or click on track to update value
-- Supports Right-to-Left directionality
-- Supports horizontal and vertical orientations
-- Prevents text selection while dragging
-
 ## Installation
-
-Install the slider package:
 
 <CodeSnippet id="slider/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="slider" />
+The slider is made of these parts:
+
+```txt
+Root
+├── Label
+├── Value Text
+├── Control
+│   ├── Track
+│   │   └── Range
+│   └── Thumb
+│       ├── Dragging Indicator
+│       └── Hidden Input
+└── Marker Group
+    └── Marker
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Marker uses `api.getMarkerProps()` and is styled with `[data-slider-marker]`.
 
 ## Usage
 

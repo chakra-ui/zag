@@ -58,7 +58,7 @@ export const bar = css({
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
-  h: "60px",
+  h: "64px",
   px: gutter,
   bg: "canvas/72",
   backdropFilter: "blur(12px) saturate(1.4)",

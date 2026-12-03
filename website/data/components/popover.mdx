@@ -13,22 +13,30 @@ for contextual content and actions
 
 <Showcase id="Popover" />
 
-**Features**
-
-- Focus is managed and can be customized
-- Supports modal and non-modal modes
-- Ensures correct DOM order after tabbing out of the popover
-- Supports multiple triggers sharing a single popover instance
-
 ## Installation
-
-Install the popover package:
 
 <CodeSnippet id="popover/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="popover" />
+The popover is made of these parts:
+
+```txt
+Anchor
+Trigger
+└── Indicator
+Positioner
+└── Content
+    ├── Arrow
+    │   └── Arrow Tip
+    ├── Title
+    ├── Description
+    └── Close Trigger
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Close Trigger uses `api.getCloseTriggerProps()` and is styled with
+`[data-popover-close-trigger]`.
 
 ## Usage
 

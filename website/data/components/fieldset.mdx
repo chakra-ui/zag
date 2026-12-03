@@ -13,26 +13,24 @@ helper text and group errors apply to all of them at once
 
 <Showcase id="Fieldset" />
 
-**Features**
-
-- Renders a native `<fieldset>` with a stylable legend
-- Supports helper text and group-level error text
-- `disabled` cascades to descendant form controls (including `@zag-js/field`)
-- `invalid` stays on the fieldset. Nested fields keep their own validity
-- Wires `aria-labelledby` and `aria-describedby` for you
-
 ## Installation
-
-Install the fieldset package:
 
 <CodeSnippet id="fieldset/installation.mdx" />
 
 ## Anatomy
 
-To set up the fieldset correctly, you'll need to understand its anatomy and how
-we name its parts.
+The fieldset is made of these parts:
 
-<Anatomy id="fieldset" />
+```txt
+Root
+├── Legend
+├── Helper Text
+└── Error Text
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Error Text uses `api.getErrorTextProps()` and is styled with
+`[data-fieldset-error-text]`.
 
 ## Usage
 

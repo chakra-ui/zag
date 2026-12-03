@@ -18,13 +18,21 @@ no image is provided.
 
 ## Installation
 
-Install the avatar package:
-
 <CodeSnippet id="avatar/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="avatar" />
+The avatar is made of these parts:
+
+```txt
+Root
+├── Image
+└── Fallback
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Fallback uses `api.getFallbackProps()` and is styled with
+`[data-avatar-fallback]`.
 
 ## Usage
 

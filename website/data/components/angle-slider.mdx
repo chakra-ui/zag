@@ -13,24 +13,29 @@ rotation or direction
 
 <Showcase id="AngleSlider" />
 
-**Features**
-
-- Fully managed keyboard navigation
-- Supports touch or click on the track to update value
-- Supports right-to-left direction
-
 ## Installation
-
-Install the angle slider package:
 
 <CodeSnippet id="angle-slider/installation.mdx" />
 
 ## Anatomy
 
-To set up the angle slider correctly, you'll need to understand its anatomy and
-how we name its parts.
+The angle slider is made of these parts:
 
-<Anatomy id="angle-slider" />
+```txt
+Root
+├── Label
+├── Control
+│   ├── Track
+│   ├── Thumb
+│   └── Marker Group
+│       └── Marker
+├── Value Text
+└── Hidden Input
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Value Text uses `api.getValueTextProps()` and is styled with
+`[data-angle-slider-value-text]`.
 
 ## Usage
 

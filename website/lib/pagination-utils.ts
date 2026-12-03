@@ -31,11 +31,6 @@ export function tabHref(tab: SidebarTab, framework?: string) {
   return first ? docHref(first, framework) : "/"
 }
 
-export const componentsHref = tabHref(
-  tabs.find((tab) => tab.id === "components")!,
-  "react",
-)
-
 export function isCurrentDoc(item: SidebarDoc, pathname: string) {
   return !item.href && itemKey(item) === pageKey(pathname)
 }

@@ -12,29 +12,25 @@ A hover card lets sighted users preview content behind a link
 
 <Showcase id="HoverCard" />
 
-**Features**
-
-- Customize side, alignment, offsets
-- Optionally render a pointing arrow
-- Supports custom open and close delays
-- Opens on hover or keyboard focus
-- Stays open while the pointer travels from the trigger to the content
-- Anchors to the hovered line when the trigger wraps across lines
-- Ignored by screen readers
-- Supports multiple triggers sharing a single hover card instance
-
 ## Installation
-
-Install the hover card package:
 
 <CodeSnippet id="hover-card/installation.mdx" />
 
 ## Anatomy
 
-To set up the hover card correctly, you'll need to understand its anatomy and
-how we name its parts.
+The hover card is made of these parts:
 
-<Anatomy id="hover-card" />
+```txt
+Trigger
+Positioner
+└── Content
+    └── Arrow
+        └── Arrow Tip
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Trigger uses `api.getTriggerProps()` and is styled with
+`[data-hover-card-trigger]`.
 
 ## Usage
 

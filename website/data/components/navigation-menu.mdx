@@ -12,26 +12,32 @@ A navigation menu displays links with optional dropdown content
 
 <Showcase id="NavigationMenu" />
 
-**Features**
-
-- Supports basic (inline content) and viewport (shared viewport) patterns
-- Hover and click trigger support with configurable delays
-- Keyboard navigation with arrow keys, Tab, Home/End
-- Animated indicator that follows the active trigger
-- Smooth content animations with viewport positioning
-- Horizontal and vertical orientation
-- RTL (right-to-left) support
-- Dismissible with click outside or Escape key
-
 ## Installation
-
-Install the navigation menu package:
 
 <CodeSnippet id="navigation-menu/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="navigation-menu" />
+The navigation menu is made of these parts:
+
+```txt
+Root
+├── List
+│   ├── Item
+│   │   ├── Trigger
+│   │   │   └── Item Indicator
+│   │   ├── Content
+│   │   │   └── Link
+│   │   └── Link
+│   └── Indicator
+│       └── Arrow
+└── Viewport Positioner
+    └── Viewport
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Trigger uses `api.getTriggerProps()` and is styled with
+`[data-navigation-menu-trigger]`.
 
 ## Usage
 

@@ -12,23 +12,24 @@ Tabs organize related content into selectable panels
 
 <Showcase id="Tabs" />
 
-**Features**
-
-- Supports mouse, touch, and keyboard interactions on tabs
-- Supports LTR and RTL keyboard navigation
-- Follows the tabs ARIA pattern, semantically linking tabs and their associated
-  tab panels
-- Focus management for tab panels without any focusable children
-
 ## Installation
-
-Install the tabs package:
 
 <CodeSnippet id="tabs/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="tabs" />
+The tabs component is made of these parts:
+
+```txt
+Root
+├── List
+│   ├── Trigger
+│   └── Indicator
+└── Content
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Trigger uses `api.getTriggerProps()` and is styled with `[data-tabs-trigger]`.
 
 ## Usage
 

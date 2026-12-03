@@ -12,28 +12,24 @@ A splitter creates resizable layouts with horizontal or vertical panels
 
 <Showcase id="Splitter" />
 
-**Features**
-
-- Built with flexbox for flexible layout and SSR
-- Supports horizontal and vertical panels
-- Supports multiple panels and resize handles
-- Supports collapsible panels
-- Supports panel constraints like min and max sizes
-- Programmatic control of panel sizes
-- Implements the
-  [Window Splitter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/)
-  for accessibility and keyboard controls
-- Supports multi-drag at handle intersections via a shared registry
-
 ## Installation
-
-Install the splitter package:
 
 <CodeSnippet id="splitter/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="splitter" />
+The splitter is made of these parts:
+
+```txt
+Root
+├── Panel
+└── Resize Trigger
+    └── Resize Trigger Indicator
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Resize Trigger uses `api.getResizeTriggerProps()` and is styled with
+`[data-splitter-resize-trigger]`.
 
 ## Usage
 

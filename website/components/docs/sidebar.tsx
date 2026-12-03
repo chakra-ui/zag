@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation"
 import { useLayoutEffect, useRef } from "react"
 import { tabs } from "sidebar.config"
 import { useFramework } from "./framework"
+import { FrameworkSelect } from "./framework-select"
 import * as styles from "./sidebar.css"
 
 interface DocLinkProps {
@@ -56,6 +57,12 @@ export function Sidebar(props: { tabId?: string }) {
 
   return (
     <div className={styles.root}>
+      {standalone && tab.id === "components" && (
+        <div className={styles.framework}>
+          <span>Framework</span>
+          <FrameworkSelect />
+        </div>
+      )}
       <nav aria-label={`${tab.label} navigation`}>
         <ul className={styles.groups}>
           {tab.groups.map((group) => (

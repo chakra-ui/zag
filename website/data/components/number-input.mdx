@@ -13,28 +13,29 @@ numeric values using the keyboard or pointer
 
 <Showcase id="NumberInput" />
 
-**Features**
-
-- Supports using the scroll wheel to increment and decrement the value
-- Handles floating point rounding errors when incrementing, decrementing, and
-  snapping to step
-- Supports pressing and holding the spin buttons to continuously increment or
-  decrement
-- Supports rounding value to specific number of fraction digits
-- Supports scrubbing interaction
-
 ## Installation
-
-Install the number input package:
 
 <CodeSnippet id="number-input/installation.mdx" />
 
 ## Anatomy
 
-To set up the number input correctly, you'll need to understand its anatomy and
-how we name its parts.
+The number input is made of these parts:
 
-<Anatomy id="number-input" />
+```txt
+Root
+├── Label
+├── Scrubber
+├── Value Text
+├── Control
+│   ├── Decrement Trigger
+│   ├── Input
+│   └── Increment Trigger
+└── Scrubber Cursor
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Decrement Trigger uses `api.getDecrementTriggerProps()` and is styled with
+`[data-number-input-decrement-trigger]`.
 
 ## Usage
 

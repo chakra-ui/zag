@@ -13,24 +13,30 @@ performant scrolling between slides
 
 <Showcase id="Carousel" />
 
-**Features**
-
-- Uses native CSS Scroll Snap
-- Supports horizontal and vertical orientations
-- Supports slide alignment (`start`, `center`, `end`)
-- Supports showing multiple slides at a time
-- Supports looping and auto-playing
-- Supports custom spacing between slides
-
 ## Installation
-
-Install the carousel package:
 
 <CodeSnippet id="carousel/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="carousel" />
+The carousel is made of these parts:
+
+```txt
+Root
+├── Control
+│   ├── Previous Trigger
+│   ├── Next Trigger
+│   └── Autoplay Trigger
+├── Item Group
+│   └── Item
+├── Indicator Group
+│   └── Indicator
+└── Progress Text
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Previous Trigger uses `api.getPreviousTriggerProps()` and is styled with
+`[data-carousel-previous-trigger]`.
 
 ## Usage
 

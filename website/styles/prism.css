@@ -36,7 +36,8 @@
 
   /* Code blocks */
   pre[class*="language-"] {
-    padding: 1em 0;
+    /* Matches the note card's padding */
+    padding: 16px 0;
     border-width: 1px;
     border-color: var(--colors-line);
     margin-top: 2em;
@@ -355,7 +356,7 @@
 
   .code-line {
     display: block;
-    padding: 0 1em;
+    padding: 0 20px;
   }
 
   @keyframes toast-in {

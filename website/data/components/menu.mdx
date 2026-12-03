@@ -13,23 +13,36 @@ actions or options that a user can choose
 
 <Showcase id="Menu" />
 
-**Features**
-
-- Supports items, labels, groups of items
-- Focus is fully managed using `aria-activedescendant` pattern
-- Typeahead to allow focusing items by typing text
-- Keyboard navigation support including arrow keys, home/end, page up/down
-- Supports multiple triggers sharing a single menu instance
-
 ## Installation
-
-Install the menu package:
 
 <CodeSnippet id="menu/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="menu" />
+The menu is made of these parts:
+
+```txt
+Trigger
+└── Indicator
+Positioner
+└── Content
+    ├── Arrow
+    │   └── Arrow Tip
+    ├── Input
+    ├── Empty
+    └── List
+        ├── Item Group
+        │   ├── Item Group Label
+        │   └── Item
+        │       ├── Item Indicator
+        │       └── Item Text
+        ├── Trigger Item
+        └── Separator
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Trigger Item uses `api.getTriggerItemProps()` and is styled with
+`[data-menu-trigger-item]`.
 
 Render the items, groups and separators inside `api.getListProps()`, within the
 content. Keep a filter input or arrow in the content, outside the list.

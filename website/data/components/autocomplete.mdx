@@ -17,23 +17,35 @@ An autocomplete is a text input that suggests completions as the user types
 
 <Showcase id="Autocomplete" />
 
-**Features**
-
-- Supports list, inline and combined completion modes
-- Supports grouped, disabled and link suggestions
-- Supports async suggestions with loading announcements
-- Supports native form submission, including search forms
-- Supports mouse, touch, and keyboard interactions
-
 ## Installation
-
-Install the autocomplete package:
 
 <CodeSnippet id="autocomplete/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="autocomplete" />
+The autocomplete is made of these parts:
+
+```txt
+Root
+├── Label
+├── Control
+│   ├── Input
+│   ├── Trigger
+│   └── Clear Trigger
+└── Positioner
+    └── Content
+        ├── Empty
+        └── List
+            ├── Item Group
+            │   ├── Item Group Label
+            │   └── Item
+            │       └── Item Text
+            └── Separator
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Clear Trigger uses `api.getClearTriggerProps()` and is styled with
+`[data-autocomplete-clear-trigger]`.
 
 ## Usage
 

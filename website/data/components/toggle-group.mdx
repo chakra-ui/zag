@@ -12,27 +12,21 @@ A toggle group lets users toggle one or more related options
 
 <Showcase id="ToggleGroup" />
 
-**Features**
-
-- Fully managed keyboard navigation
-- Supports horizontal and vertical orientation
-- Supports multiple selection
-
 ## Installation
-
-Install the toggle group package:
 
 <CodeSnippet id="toggle-group/installation.mdx" />
 
 ## Anatomy
 
-To set up the toggle group correctly, you'll need to understand its anatomy and
-how we name its parts.
+The toggle group is made of these parts:
 
-> Each part includes a component-specific data attribute to help identify it in
-> the DOM.
+```txt
+Root
+└── Item
+```
 
-<Anatomy id="toggle-group" />
+Each part has a props getter and a data attribute named after it. For example,
+Item uses `api.getItemProps()` and is styled with `[data-toggle-group-item]`.
 
 ## Usage
 

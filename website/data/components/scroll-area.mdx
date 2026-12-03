@@ -12,25 +12,26 @@ A scroll area provides a custom-scrollbar viewport for overflow content
 
 <Showcase id="ScrollArea" />
 
-**Features**
-
-- Programmatic scrolling to edges or coordinates
-- Scroll position and overflow state helpers
-- Scrollbar state for styling (`hovering`, `scrolling`, `hidden`)
-- Horizontal and vertical scrollbar support
-
 ## Installation
-
-Install the scroll area package:
 
 <CodeSnippet id="scroll-area/installation.mdx" />
 
 ## Anatomy
 
-To set up the scroll area correctly, you'll need to understand its anatomy and
-how we name its parts.
+The scroll area is made of these parts:
 
-<Anatomy id="scroll-area" />
+```txt
+Root
+├── Viewport
+│   └── Content
+├── Scrollbar
+│   └── Thumb
+└── Corner
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Corner uses `api.getCornerProps()` and is styled with
+`[data-scroll-area-corner]`.
 
 ## Usage
 

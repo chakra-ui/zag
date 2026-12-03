@@ -13,24 +13,26 @@ live metrics
 
 <Showcase id="NumberFlow" />
 
-**Features**
-
-- Locale-aware formatting through `Intl.NumberFormat`, including currency,
-  percent, and non-Latin numeral systems.
-- Digits keyed by decimal place, so `999` to `1000` adds one digit instead of
-  re-keying the rest mid-roll.
-- Each digit takes its own shortest path, or rolls in a direction you force.
-- Spins through every intermediate value when you want the count to read as
-  motion rather than a jump.
-- Driven by CSS transitions, with one shared `requestAnimationFrame` write per
-  frame across every instance on the page.
-- Snaps straight to the value when the user prefers reduced motion.
-
 ## Installation
 
-Install the number-flow package:
-
 <CodeSnippet id="number-flow/installation.mdx" />
+
+## Anatomy
+
+The number flow is made of these parts:
+
+```txt
+Root
+├── Digit
+│   └── Digit Track
+│       └── Digit Cell
+├── Symbol
+└── Value Text
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Digit Track uses `api.getDigitTrackProps()` and is styled with
+`[data-number-flow-digit-track]`.
 
 ## Usage
 

@@ -3647,9 +3647,6 @@ importers:
       '@zag-js/accordion':
         specifier: workspace:*
         version: link:../packages/machines/accordion
-      '@zag-js/anatomy-icons':
-        specifier: workspace:*
-        version: link:../packages/anatomy-icons
       '@zag-js/angle-slider':
         specifier: workspace:*
         version: link:../packages/machines/angle-slider

@@ -5,48 +5,48 @@ const focusRing = {
   outlineOffset: "-2px",
 }
 
-export const root = css({ pt: "8", pb: "10" })
+export const root = css({ pt: "12", pb: "10" })
+
+export const framework = css({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  mb: "7",
+  px: "2",
+  "& > span": { textStyle: "eyebrow", color: "ink.muted" },
+})
 
 export const groups = css({
   display: "flex",
   flexDirection: "column",
-  gap: "6",
+  gap: "7",
 })
 
-export const group = css({ display: "flex", flexDirection: "column", gap: "1" })
+export const group = css({ display: "flex", flexDirection: "column" })
 
 export const heading = css({
-  px: "2.5",
-  pb: "1",
-  fontSize: "13px",
-  fontWeight: "medium",
-  color: "ink",
+  px: "2",
+  pb: "2",
+  textStyle: "eyebrow",
+  color: "ink.muted",
 })
 
-export const list = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "1px",
-})
+export const list = css({ display: "flex", flexDirection: "column" })
 
 export const link = css({
   display: "flex",
   alignItems: "center",
   gap: "2",
-  h: "8",
-  px: "2.5",
-  rounded: "lg",
-  fontSize: "14px",
+  h: "7",
+  px: "2",
+  rounded: "md",
+  // Our font runs wider than most, so 13.5px reads like other docs' 14px
+  fontSize: "13.5px",
   color: "ink/80",
-  transition: "color 120ms, background 120ms",
-  _hover: { color: "ink", bg: "ink/4" },
+  transition: "color 120ms",
+  _hover: { color: "ink" },
   _focusVisible: focusRing,
-  _currentPage: {
-    color: "ink",
-    bg: { base: "primary/10", _dark: "primary/12" },
-    fontWeight: "medium",
-    _hover: { bg: { base: "primary/14", _dark: "primary/16" } },
-  },
+  _currentPage: { color: "ink", fontWeight: "semibold" },
 })
 
 export const badge = css({

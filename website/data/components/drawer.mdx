@@ -13,28 +13,30 @@ mobile applications to present additional content or actions
 
 <Showcase id="Drawer" />
 
-**Features**
-
-- Supports modal, focus-trapping, and non-modal modes
-- Supports customizable snap points for partial or full expansion
-- Allows dragging to adjust the sheet's height or swipe to dismiss
-- Provides screen reader announcements via rendered title
-- Pressing `Esc` closes the drawer
-- Supports touch gestures for smooth interaction on mobile devices
-- Supports multiple triggers sharing a single drawer instance
-
 ## Installation
-
-Install the drawer package:
 
 <CodeSnippet id="drawer/installation.mdx" />
 
 ## Anatomy
 
-To use the drawer component correctly, you'll need to understand its anatomy and
-how we name its parts.
+The drawer is made of these parts:
 
-<Anatomy id="drawer" />
+```txt
+Trigger
+Backdrop
+Swipe Area
+Positioner
+└── Content
+    ├── Grabber
+    │   └── Grabber Indicator
+    ├── Title
+    ├── Description
+    └── Close Trigger
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Close Trigger uses `api.getCloseTriggerProps()` and is styled with
+`[data-drawer-close-trigger]`.
 
 ## Usage
 

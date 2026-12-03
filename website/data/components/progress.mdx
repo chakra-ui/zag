@@ -13,27 +13,38 @@ circle
 
 <Showcase id="LinearProgress" />
 
-**Features**
-
-- Linear and circular shapes from one machine
-- Supports minimum and maximum values
-- Supports indeterminate progress
-
 ## Installation
-
-Install the progress package:
 
 <CodeSnippet id="progress/installation.mdx" />
 
 ## Anatomy
 
+A progress indicator comes in two shapes, each made of these parts:
+
 The linear bar:
 
-<Anatomy id="linear-progress" />
+```txt
+Root
+├── Label
+├── Value Text
+└── Track
+    └── Range
+```
 
 The circle:
 
-<Anatomy id="circular-progress" />
+```txt
+Root
+├── Label
+├── Value Text
+└── Circle
+    ├── Circle Track
+    └── Circle Range
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Circle Range uses `api.getCircleRangeProps()` and is styled with
+`[data-progress-circle-range]`.
 
 ## Usage
 

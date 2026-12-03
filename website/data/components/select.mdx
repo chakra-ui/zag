@@ -12,22 +12,39 @@ A select component lets you pick a value from predefined options
 
 <Showcase id="Select" />
 
-**Features**
-
-- Supports single and multiple selection
-- Supports typeahead, keyboard navigation, and RTL
-- Supports controlled open, value, and highlight state
-- Supports form submission and browser autofill
-
 ## Installation
-
-Install the select package:
 
 <CodeSnippet id="select/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="select" />
+The select is made of these parts:
+
+```txt
+Root
+├── Label
+├── Control
+│   ├── Trigger
+│   │   ├── Value Text
+│   │   └── Indicator
+│   └── Clear Trigger
+├── Hidden Select
+└── Positioner
+    └── Content
+        ├── Input
+        ├── Empty
+        ├── Scroll Arrow
+        └── List
+            └── Item Group
+                ├── Item Group Label
+                └── Item
+                    ├── Item Text
+                    └── Item Indicator
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Clear Trigger uses `api.getClearTriggerProps()` and is styled with
+`[data-select-clear-trigger]`.
 
 ## Usage
 

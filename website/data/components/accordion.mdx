@@ -13,22 +13,26 @@ title, content snippet, or thumbnail representing a section of content
 
 <Showcase id="Accordion" />
 
-**Features**
-
-- Full keyboard navigation
-- Supports single and multiple expanded items
-- Supports keeping one item always open
-- Supports horizontal and vertical orientation
-
 ## Installation
-
-Install the accordion package:
 
 <CodeSnippet id="accordion/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="accordion" />
+The accordion is made of these parts:
+
+```txt
+Root
+└── Item
+    ├── Item Header
+    │   └── Item Trigger
+    │       └── Item Indicator
+    └── Item Content
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Item Trigger uses `api.getItemTriggerProps()` and is styled with
+`[data-accordion-item-trigger]`.
 
 ## Usage
 

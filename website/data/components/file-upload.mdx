@@ -16,26 +16,33 @@ list
 
 <Showcase id="FileUpload" />
 
-**Features**
-
-- Supports a button to open the file dialog
-- Supports drag and drop to upload files
-- Set the maximum number of files that can be uploaded
-- Set the maximum size of the files that can be uploaded
-- Set the accepted file types
-
 ## Installation
-
-Install the file upload package:
 
 <CodeSnippet id="file-upload/installation.mdx" />
 
 ## Anatomy
 
-To set up the file upload correctly, you'll need to understand its anatomy and
-how we name its parts.
+The file upload is made of these parts:
 
-<Anatomy id="file-upload" />
+```txt
+Root
+├── Label
+├── Dropzone
+│   └── Trigger
+├── Item Group
+│   └── Item
+│       ├── Item Preview
+│       │   └── Item Preview Image
+│       ├── Item Name
+│       ├── Item Size Text
+│       └── Item Remove Trigger
+├── Clear Trigger
+└── Hidden Input
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Item Remove Trigger uses `api.getItemRemoveTriggerProps()` and is styled with
+`[data-file-upload-item-remove-trigger]`.
 
 ## Usage
 

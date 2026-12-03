@@ -13,22 +13,24 @@ indeterminate state
 
 <Showcase id="Checkbox" />
 
-**Features**
-
-- Tri-state checkbox (`indeterminate` state)
-- Syncs with `disabled` state of fieldset
-- Syncs with form `reset` events
-- Can be toggled programmatically
-
 ## Installation
-
-Install the checkbox package:
 
 <CodeSnippet id="checkbox/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="checkbox" />
+The checkbox is made of these parts:
+
+```txt
+Root
+├── Control
+│   └── Indicator
+├── Label
+└── Hidden Input
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Label uses `api.getLabelProps()` and is styled with `[data-checkbox-label]`.
 
 ## Usage
 

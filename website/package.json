@@ -17,7 +17,6 @@
     "@internationalized/date": "3.12.4",
     "@stackblitz/sdk": "^1.11.0",
     "@zag-js/accordion": "workspace:*",
-    "@zag-js/anatomy-icons": "workspace:*",
     "@zag-js/angle-slider": "workspace:*",
     "@zag-js/async-list": "workspace:*",
     "@zag-js/autocomplete": "workspace:*",

@@ -17,24 +17,39 @@ collection.
 
 <Showcase id="Combobox" />
 
-**Features**
-
-- Single or multiple selection, with removable chips
-- Groups, separators, and select-all options
-- Creating items from the typed text, synchronously or on a server
-- Custom values, disabled items, and links as items
-- Works with virtualized lists and async results
-- Announces result counts and loading to screen readers
-
 ## Installation
-
-Install the combobox package:
 
 <CodeSnippet id="combobox/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="combobox" />
+The combobox is made of these parts:
+
+```txt
+Root
+├── Label
+├── Control
+│   ├── Chip Group
+│   │   └── Chip
+│   │       └── Chip Remove Trigger
+│   ├── Input
+│   ├── Trigger
+│   └── Clear Trigger
+└── Positioner
+    └── Content
+        ├── Empty
+        └── List
+            ├── Item Group
+            │   ├── Item Group Label
+            │   └── Item
+            │       ├── Item Text
+            │       └── Item Indicator
+            └── Separator
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Chip Remove Trigger uses `api.getChipRemoveTriggerProps()` and is styled with
+`[data-combobox-chip-remove-trigger]`.
 
 ## Usage
 

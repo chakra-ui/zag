@@ -1,4 +1,3 @@
-import { allComponents as Anatomies } from "@zag-js/anatomy-icons"
 import { Blockquote } from "components/ui/blockquote"
 import { Code } from "components/ui/code"
 import {
@@ -16,16 +15,14 @@ import { Box, styled } from "styled-system/jsx"
 import { token } from "styled-system/tokens"
 import { Showcase } from "../../demos"
 import { FRAMEWORKS } from "../../lib/framework-utils"
-import { CodeSnippetTabs, type SnippetPanel } from "./code-snippet-tabs"
+import { CodeSnippet, type SnippetPanel } from "./code-snippet"
 import { CssVarTable } from "./css-var-table"
 import { DataAttrTable } from "./data-attr-table"
 import { KeyboardTable } from "./keyboard-table"
 import { ResourceLinkGroup } from "./mdx/resource-link"
 import { Steps } from "./mdx/steps"
 import { GuideCards } from "./guide-cards"
-import { Explorer } from "./explorer"
 import { Example } from "./example"
-import { explorerDemos } from "../../demos/explorer"
 import { CodeBlock } from "./code-block"
 import { PropTable } from "./prop-table"
 import * as table from "./prop-table.css"
@@ -178,7 +175,7 @@ const components: Record<string, FC<any>> = {
         return [framework, snippet ? snippetPanel(snippet) : null]
       }),
     )
-    return <CodeSnippetTabs id={props.id} panels={panels} />
+    return <CodeSnippet panels={panels} />
   },
   a(props) {
     const href = props.href
@@ -194,31 +191,6 @@ const components: Record<string, FC<any>> = {
     }
 
     return <Anchor target="_blank" rel="noopener" {...props} />
-  },
-  Anatomy: ({ id }: { id: string }) => {
-    if (!(id in Anatomies)) return <Box>No anatomy available for {id}</Box>
-    const Anatomy = Anatomies[id as keyof typeof Anatomies]
-    return (
-      <>
-        <Box
-          my="8"
-          bg={{ base: "gray.900", _dark: "gray.950" }}
-          borderWidth="1px"
-          borderColor="border"
-          rounded="md"
-          overflow="hidden"
-          css={{
-            "& > svg": {
-              maxW: "100%",
-              h: "auto",
-            },
-          }}
-        >
-          <Anatomy accentColor={token("colors.gray.400")} />
-        </Box>
-        {id in explorerDemos && <Explorer id={id} />}
-      </>
-    )
   },
 }
 

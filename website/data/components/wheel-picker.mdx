@@ -14,26 +14,28 @@ as hours, minutes, months or sizes.
 
 <Showcase id="WheelPicker" />
 
-**Features**
-
-- Native scroll snapping does the motion, so touch, trackpad and mouse wheel
-  feel like the platform
-- Mouse dragging with a fling that settles on an item
-- Optional looping, for values that wrap around like hours
-- Keyboard navigation and typeahead
-- Skips disabled items
-- Form support through a hidden input
-- Reports why the value changed
-
 ## Installation
-
-Install the wheel picker package:
 
 <CodeSnippet id="wheel-picker/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="wheel-picker" />
+The wheel picker is made of these parts:
+
+```txt
+Root
+├── Label
+├── Control
+│   ├── Viewport
+│   │   └── Item Group
+│   │       └── Item
+│   └── Highlight
+└── Hidden Input
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Highlight uses `api.getHighlightProps()` and is styled with
+`[data-wheel-picker-highlight]`.
 
 ## Usage
 

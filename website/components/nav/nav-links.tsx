@@ -1,8 +1,9 @@
 "use client"
 
-import { componentsHref } from "lib/pagination-utils"
+import { getActiveTab, tabHref } from "lib/pagination-utils"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { tabs } from "sidebar.config"
 import { css } from "styled-system/css"
 
 export function NavLinks() {
@@ -47,25 +48,24 @@ export interface NavLink {
   isActive: (pathname: string) => boolean
 }
 
-export const navLinks: NavLink[] = [
-  {
-    href: "/overview/introduction",
-    label: "Docs",
+const docsSections = ["overview", "guides", "components", "utilities"]
+
+function docsLink(tabId: string, label: string): NavLink {
+  const tab = tabs.find((tab) => tab.id === tabId)!
+  return {
+    href: tabHref(tab),
+    label,
     isActive: (pathname) =>
-      pathname.startsWith("/overview") ||
-      pathname.startsWith("/guides") ||
-      pathname.startsWith("/utilities"),
-  },
-  {
-    href: componentsHref,
-    label: "Components",
-    isActive: (pathname) => pathname.startsWith("/components"),
-  },
-  {
-    href: "/showcase",
-    label: "Showcase",
-    isActive: (pathname) => pathname.startsWith("/showcase"),
-  },
+      docsSections.includes(pathname.split("/")[1]) &&
+      getActiveTab(pathname).id === tabId,
+  }
+}
+
+export const navLinks: NavLink[] = [
+  docsLink("overview", "Docs"),
+  docsLink("components", "Components"),
+  docsLink("utilities", "Utilities"),
+  docsLink("guides", "Guides"),
   {
     href: "/blog",
     label: "Blog",

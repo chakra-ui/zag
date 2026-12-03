@@ -18,28 +18,26 @@ day, year, etc.) with validation and keyboard navigation
 
 <Showcase id="DateInput" />
 
-**Features**
-
-- Segmented input fields for each date part (month, day, year, hour, minute,
-  second)
-- Supports `single` and `range` selection modes
-- Keyboard navigation and auto-advance between segments
-- Placeholder management with visual distinction
-- Customizable granularity (day, hour, minute, second)
-- Optional leading zeros in numeric fields
-- Works with localization and timezone
-- Full accessibility with keyboard and screen reader support
-- Form integration with hidden input element
-
 ## Installation
-
-Install the date-input package:
 
 <CodeSnippet id="date-input/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="date-input" />
+The date input is made of these parts:
+
+```txt
+Root
+├── Label
+├── Control
+│   └── Segment Group
+│       └── Segment
+└── Hidden Input
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Segment uses `api.getSegmentProps()` and is styled with
+`[data-date-input-segment]`.
 
 ## Usage
 

@@ -12,21 +12,24 @@ A switch allows users to turn an individual option on or off
 
 <Showcase id="Switch" />
 
-**Features**
-
-- Sync with `disabled` state of fieldset
-- Sync with form `reset` events
-- Can be toggled programmatically
-
 ## Installation
-
-Install the switch package:
 
 <CodeSnippet id="switch/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="switch" />
+The switch is made of these parts:
+
+```txt
+Root
+├── Control
+│   └── Thumb
+├── Label
+└── Hidden Input
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Label uses `api.getLabelProps()` and is styled with `[data-switch-label]`.
 
 ## Usage
 

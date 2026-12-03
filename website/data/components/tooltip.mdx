@@ -12,26 +12,25 @@ element
 
 <Showcase id="Tooltip" />
 
-**Features**
-
-- Show tooltip on hover and focus
-- Hide tooltip on Esc, click, pointer down, or scroll
-- Only one tooltip shows at a time
-- Labeling support for screen readers via `aria-describedby`
-- Custom show and hide delay support
-- Matches native tooltip behavior with delay on hover of first tooltip and no
-  delay on subsequent tooltips
-- Supports multiple triggers sharing a single tooltip instance
-
 ## Installation
-
-Install the tooltip package:
 
 <CodeSnippet id="tooltip/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="tooltip" />
+The tooltip is made of these parts:
+
+```txt
+Trigger
+Positioner
+└── Content
+    └── Arrow
+        └── Arrow Tip
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Trigger uses `api.getTriggerProps()` and is styled with
+`[data-tooltip-trigger]`.
 
 ## Usage
 

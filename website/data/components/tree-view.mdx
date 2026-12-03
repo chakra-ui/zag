@@ -13,24 +13,34 @@ selection and keyboard navigation
 
 <Showcase id="TreeView" />
 
-**Features**
-
-- Display hierarchical data in a tree structure
-- Expand or collapse nodes
-- Supports keyboard navigation
-- Select single or multiple nodes (depending on the selection mode)
-- Perform actions on the nodes, such as deleting them or performing some other
-  operation
-
 ## Installation
-
-Install the tree view package:
 
 <CodeSnippet id="tree-view/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="tree-view" />
+The tree view is made of these parts:
+
+```txt
+Root
+├── Label
+└── Tree
+    ├── Node Group
+    │   ├── Node
+    │   │   ├── Node Expand Trigger
+    │   │   ├── Node Checkbox
+    │   │   ├── Node Text
+    │   │   ├── Node Rename Input
+    │   │   └── Node Indicator
+    │   └── Node Group Content
+    │       ├── Indent Guide
+    │       └── Node
+    └── Node
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Node Expand Trigger uses `api.getNodeExpandTriggerProps()` and is styled with
+`[data-tree-view-node-expand-trigger]`.
 
 ## Usage
 

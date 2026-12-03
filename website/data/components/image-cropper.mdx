@@ -13,28 +13,26 @@ rotation, and flip controls
 
 <Showcase id="ImageCropper" />
 
-**Features**
-
-- Pan, zoom, rotate, and flip with pointer, wheel, and pinch gestures
-- Rectangle or circle crops with optional fixed area and aspect ratio
-- Min/max crop dimensions and keyboard nudging
-- Controlled zoom/rotation/flip with change callbacks
-- Programmatic helpers like `api.resize`, `api.setCrop`, and
-  `api.getCroppedImage`
-- Accessibility labels, translations, and styling data attributes
-
 ## Installation
-
-Install the image cropper package:
 
 <CodeSnippet id="image-cropper/installation.mdx" />
 
 ## Anatomy
 
-To set up the image cropper correctly, you'll need to understand its anatomy and
-how we name its parts.
+The image cropper is made of these parts:
 
-<Anatomy id="image-cropper" />
+```txt
+Root
+└── Viewport
+    ├── Image
+    └── Selection
+        ├── Grid
+        └── Handle
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Handle uses `api.getHandleProps()` and is styled with
+`[data-image-cropper-handle]`.
 
 ## Usage
 

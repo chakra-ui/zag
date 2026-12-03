@@ -1,21 +1,20 @@
 import { css } from "styled-system/css"
 import { wideContainer } from "theme/layout"
 
-// header row (60px) + sections row (44px + 1px border)
-const headerHeight = "105px"
+const headerHeight = "64px"
 
 const stickyColumn = {
   position: "sticky",
-  top: { base: "60px", lg: headerHeight },
-  h: { base: "calc(100dvh - 60px)", lg: `calc(100dvh - ${headerHeight})` },
+  top: headerHeight,
+  h: `calc(100dvh - ${headerHeight})`,
 } as const
 
 export const shell = css({
   display: "grid",
   gridTemplateColumns: {
     base: "minmax(0, 1fr)",
-    lg: "260px minmax(0, 1fr)",
-    xl: "260px minmax(0, 1fr) 232px",
+    lg: "220px minmax(0, 1fr)",
+    xl: "220px minmax(0, 1fr) 232px",
   },
   columnGap: { lg: "10", xl: "12" },
   ...wideContainer,
@@ -39,7 +38,7 @@ export const main = css({
   w: "full",
   maxW: "780px",
   mx: "auto",
-  pt: "10",
+  pt: "14",
   pb: "24",
   // Prose reads lighter than headings and code, which keep full ink
   "& :is(p, li:not([role]))": {

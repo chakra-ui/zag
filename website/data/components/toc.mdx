@@ -11,24 +11,27 @@ sidebar
 
 <Resources pkg="@zag-js/toc" />
 
-**Features**
-
-- Tracks visible headings with `IntersectionObserver`
-- Optionally marks every visible heading as active
-- Auto-scrolls the TOC sidebar to keep the active item visible
-- Animated indicator for the active item
-- Custom scroll container support
-- Controlled and uncontrolled active state
-
 ## Installation
-
-Install the table of contents package:
 
 <CodeSnippet id="toc/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="toc" />
+The table of contents is made of these parts:
+
+```txt
+Root
+└── Nav
+    ├── Title
+    └── List
+        ├── Item
+        │   └── Link
+        └── Indicator
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Indicator uses `api.getIndicatorProps()` and is styled with
+`[data-toc-indicator]`.
 
 ## Usage
 

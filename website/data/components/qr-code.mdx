@@ -15,22 +15,25 @@ A QR code encodes information or links that can be scanned with a phone or app
 
 <Showcase id="QRCode" />
 
-**Features**
-
-- Renders an SVG element (good for SSR)
-- Customize the size of the QR code in pixels
-- Set the error correction level
-- Customize the background and foreground color
-
 ## Installation
-
-Install the QR code package:
 
 <CodeSnippet id="qr-code/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="qr-code" />
+The QR code is made of these parts:
+
+```txt
+Root
+├── Frame
+│   └── Pattern
+├── Overlay
+└── Download Trigger
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Download Trigger uses `api.getDownloadTriggerProps()` and is styled with
+`[data-qr-code-download-trigger]`.
 
 ## Usage
 

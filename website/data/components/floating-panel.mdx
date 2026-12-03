@@ -15,26 +15,31 @@ repositioned, like a settings panel
 
 <Showcase id="FloatingPanel" />
 
-**Features**
-
-- Allows interaction with the main content
-- Supports dragging and resizing
-- Supports minimizing and maximizing the panel
-- Controlled and uncontrolled size and position
-- Supports snapping to a grid
-- Supports locking the aspect ratio
-- Supports closing on escape key
-- Supports persisting size and position when closed
-
 ## Installation
-
-Install the floating panel package:
 
 <CodeSnippet id="floating-panel/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="floating-panel" />
+The floating panel is made of these parts:
+
+```txt
+Trigger
+Positioner
+└── Content
+    ├── Drag Trigger
+    │   └── Header
+    │       ├── Title
+    │       └── Control
+    │           ├── Stage Trigger
+    │           └── Close Trigger
+    ├── Body
+    └── Resize Trigger
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Drag Trigger uses `api.getDragTriggerProps()` and is styled with
+`[data-floating-panel-drag-trigger]`.
 
 ## Usage
 

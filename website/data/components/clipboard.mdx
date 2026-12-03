@@ -14,13 +14,24 @@ The clipboard machine lets users quickly copy content to the clipboard
 
 ## Installation
 
-Install the clipboard package:
-
 <CodeSnippet id="clipboard/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="clipboard" />
+The clipboard is made of these parts:
+
+```txt
+Root
+├── Label
+└── Control
+    ├── Input
+    └── Trigger
+        └── Indicator
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Trigger uses `api.getTriggerProps()` and is styled with
+`[data-clipboard-trigger]`.
 
 ## Usage
 

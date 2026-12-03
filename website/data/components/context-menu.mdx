@@ -14,22 +14,35 @@ element
 
 <Showcase id="ContextMenu" />
 
-**Features**
-
-- Supports items, labels, groups of items
-- Focus is fully managed using `aria-activedescendant` pattern
-- Typeahead to allow focusing items by typing text
-- Keyboard navigation support including arrow keys, home/end, page up/down
-
 ## Installation
-
-Install the menu package:
 
 <CodeSnippet id="menu/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="menu" />
+The context menu is made of these parts:
+
+```txt
+Context Trigger
+Positioner
+└── Content
+    ├── Arrow
+    │   └── Arrow Tip
+    ├── Input
+    ├── Empty
+    └── List
+        ├── Item Group
+        │   ├── Item Group Label
+        │   └── Item
+        │       ├── Item Indicator
+        │       └── Item Text
+        ├── Trigger Item
+        └── Separator
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Context Trigger uses `api.getContextTriggerProps()` and is styled with
+`[data-menu-context-trigger]`.
 
 Render the items, groups and separators inside `api.getListProps()`, within the
 content.

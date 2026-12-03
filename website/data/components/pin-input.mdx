@@ -13,24 +13,24 @@ field as the user types
 
 <Showcase id="PinInput" />
 
-**Features**
-
-- Automatically focuses the next field on typing and focuses the previous field
-  on deletion
-- Supports numeric and alphanumeric values
-- Supports masking value (for sensitive data)
-- Supports copy/paste to autofill all fields
-- Supports fast paste SMS-code
-
 ## Installation
-
-Install the pin input package:
 
 <CodeSnippet id="pin-input/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="pin-input" />
+The pin input is made of these parts:
+
+```txt
+Root
+├── Label
+├── Control
+│   └── Input
+└── Hidden Input
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Input uses `api.getInputProps()` and is styled with `[data-pin-input-input]`.
 
 ## Usage
 

@@ -12,20 +12,24 @@ Rating group lets users assign a rating value to an item
 
 <Showcase id="Rating" />
 
-**Features**
-
-- Syncs with `disabled` state of `fieldset`
-- Supports form `reset` events
-
 ## Installation
-
-Install the rating group package:
 
 <CodeSnippet id="rating-group/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="rating-group" />
+The rating group is made of these parts:
+
+```txt
+Root
+├── Label
+├── Control
+│   └── Item
+└── Hidden Input
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Item uses `api.getItemProps()` and is styled with `[data-rating-group-item]`.
 
 ## Usage
 

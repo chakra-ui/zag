@@ -12,22 +12,26 @@ A segmented control lets users pick one option from a small set
 
 <Showcase id="SegmentedControl" />
 
-**Features**
-
-- Syncs with `disabled` state of fieldset
-- Syncs with form `reset` events
-- Can programmatically set segmented control value
-- Can programmatically focus segmented control items
-
 ## Installation
-
-Install the radio group package:
 
 <CodeSnippet id="segmented-control/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="segmented-control" />
+The segmented control is made of these parts:
+
+```txt
+Root
+├── Label
+├── Indicator
+└── Item
+    ├── Item Text
+    └── Item Hidden Input
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Item Text uses `api.getItemTextProps()` and is styled with
+`[data-radio-group-item-text]`.
 
 ## Usage
 

@@ -12,21 +12,32 @@ Steps guide users through a multi-step process
 
 <Showcase id="Steps" />
 
-**Features**
-
-- Supports horizontal and vertical orientations
-- Supports changing the active step with the keyboard and pointer
-- Supports linear and non-linear steps
-
 ## Installation
-
-Install the steps package:
 
 <CodeSnippet id="steps/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="steps" />
+The steps component is made of these parts:
+
+```txt
+Root
+├── List
+│   └── Item
+│       ├── Trigger
+│       │   └── Indicator
+│       └── Separator
+├── Progress
+├── Content
+├── Completed Content
+├── Previous Trigger
+├── Next Trigger
+└── Skip Trigger
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Previous Trigger uses `api.getPreviousTriggerProps()` and is styled with
+`[data-steps-previous-trigger]`.
 
 ## Usage
 

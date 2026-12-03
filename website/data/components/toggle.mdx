@@ -12,27 +12,22 @@ options, use [Toggle Group](/components/toggle-group)
 
 <Showcase id="Toggle" />
 
-**Features**
-
-- Controlled and uncontrolled pressed state
-- Optional indicator part for icons or labels
-- `aria-pressed` for assistive technology
-
 ## Installation
-
-Install the toggle package:
 
 <CodeSnippet id="toggle/installation.mdx" />
 
 ## Anatomy
 
-To set up the toggle correctly, you'll need to understand its anatomy and how we
-name its parts.
+The toggle is made of these parts:
 
-> Each part includes a component-specific data attribute to help identify it in
-> the DOM.
+```txt
+Root
+└── Indicator
+```
 
-<Anatomy id="toggle" />
+Each part has a props getter and a data attribute named after it. For example,
+Indicator uses `api.getIndicatorProps()` and is styled with
+`[data-toggle-indicator]`.
 
 ## Usage
 

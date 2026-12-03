@@ -13,29 +13,41 @@ full control over the UI
 
 <Showcase id="ColorPicker" />
 
-**Features**
-
-- Supports custom color area
-- Supports RGBA, HSLA, HEX, HSBA, **OKLab**, and **OKLCH** formats
-- Optional **sRGB gamut overlay** on the 2D area when using OKLab/OKLCH
-  (`getGamutOverlay`, `getGamutOverlayProps`, anatomy part `gamutOverlay`)
-- Supports channel inputs and sliders
-- Supports mouse, touch, and keyboard interactions
-- Supports form submission and reset events
-- Supports named CSS colors
-
 ## Installation
-
-Install the color picker package:
 
 <CodeSnippet id="color-picker/installation.mdx" />
 
 ## Anatomy
 
-To set up the color picker correctly, you'll need to understand its anatomy and
-how we name its parts.
+The color picker is made of these parts:
 
-<Anatomy id="color-picker" />
+```txt
+Root
+├── Label
+├── Control
+│   ├── Trigger
+│   │   ├── Transparency Grid
+│   │   └── Swatch
+│   └── Channel Input
+├── Positioner
+│   └── Content
+│       ├── Area
+│       │   ├── Area Background
+│       │   └── Area Thumb
+│       ├── Channel Slider
+│       │   ├── Channel Slider Track
+│       │   └── Channel Slider Thumb
+│       ├── Eye Dropper Trigger
+│       └── Swatch Group
+│           └── Swatch Trigger
+│               ├── Swatch
+│               └── Swatch Indicator
+└── Hidden Input
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Eye Dropper Trigger uses `api.getEyeDropperTriggerProps()` and is styled with
+`[data-color-picker-eye-dropper-trigger]`.
 
 ## Usage
 

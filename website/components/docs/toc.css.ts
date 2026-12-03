@@ -1,14 +1,13 @@
 import { css } from "styled-system/css"
 
-export const root = css({ pt: "10", pb: "10" })
+export const root = css({ pt: "14", pb: "10" })
 
 export const track = css({ position: "relative" })
 
 export const heading = css({
   mb: "3",
-  fontSize: "13px",
-  fontWeight: "medium",
-  color: "ink",
+  textStyle: "eyebrow",
+  color: "ink.muted",
 })
 
 // the rail; the indicator slides along it to the active link

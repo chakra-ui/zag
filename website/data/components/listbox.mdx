@@ -12,25 +12,32 @@ A listbox displays selectable options in single or multiple selection modes
 
 <Showcase id="Listbox" />
 
-**Features**
-
-- Supports single, multiple, or no selection
-- Can be controlled or uncontrolled
-- Fully managed keyboard navigation (arrow keys, home, end, etc.)
-- Vertical and horizontal orientation
-- Typeahead to allow focusing the matching item
-- Supports items, labels, groups of items
-- Supports grid and list layouts
-
 ## Installation
-
-Install the listbox package:
 
 <CodeSnippet id="listbox/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="listbox" />
+The listbox is made of these parts:
+
+```txt
+Root
+├── Label
+├── Value Text
+├── Input
+└── Content
+    ├── Empty
+    └── List
+        └── Item Group
+            ├── Item Group Label
+            └── Item
+                ├── Item Text
+                └── Item Indicator
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Item Indicator uses `api.getItemIndicatorProps()` and is styled with
+`[data-listbox-item-indicator]`.
 
 ## Usage
 

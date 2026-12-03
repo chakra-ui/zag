@@ -12,24 +12,27 @@ Toast provides brief feedback after an action
 
 <Showcase id="Toast" />
 
-**Features**
-
-- Supports screen readers
-- Limits the number of visible toasts
-- Handles promise lifecycles
-- Pauses on hover, focus, or page idle
-- Supports programmatic update/remove
-- Priority-based queue system for ordering queued toasts
-
 ## Installation
-
-Install the toast package:
 
 <CodeSnippet id="toast/installation.mdx" />
 
 ## Anatomy
 
-<Anatomy id="toast" />
+The toast is made of these parts:
+
+```txt
+Group
+└── Root
+    ├── Content
+    │   ├── Title
+    │   └── Description
+    ├── Action Trigger
+    └── Close Trigger
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Action Trigger uses `api.getActionTriggerProps()` and is styled with
+`[data-toast-action-trigger]`.
 
 ## Usage
 

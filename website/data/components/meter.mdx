@@ -13,19 +13,25 @@ task progress, use [`progress`](/components/progress)
 
 <Showcase id="Meter" />
 
-**Features**
-
-- Supports controlled and uncontrolled values
-- Supports minimum and maximum values
-- Computes HTML `low` / `high` / `optimum` regions
-- Supports horizontal and vertical orientation
-- Localized value formatting
-
 ## Installation
 
-Install the meter package:
-
 <CodeSnippet id="meter/installation.mdx" />
+
+## Anatomy
+
+The meter is made of these parts:
+
+```txt
+Root
+├── Label
+├── Value Text
+└── Track
+    └── Indicator
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Indicator uses `api.getIndicatorProps()` and is styled with
+`[data-meter-indicator]`.
 
 ## Usage
 
