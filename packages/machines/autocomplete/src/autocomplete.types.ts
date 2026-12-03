@@ -128,8 +128,9 @@ export type ElementIds = Partial<{
 /**
  * How suggestions relate to the text (`aria-autocomplete`):
  * - `list`: the list shows suggestions that match the text
- * - `both`: like `list`, and the highlighted suggestion is shown in the input
- * - `inline`: the list is not filtered; the highlighted suggestion is shown in the input
+ * - `both`: like `list`, and the input completes the text inline: typing fills in the first
+ *   suggestion that starts with it, and arrow keys show the highlighted suggestion
+ * - `inline`: the list is not filtered; the input completes the text inline, like `both`
  * - `none`: the list is not filtered and the input only changes on choice
  */
 export type AutocompleteMode = "list" | "both" | "inline" | "none"
@@ -207,7 +208,8 @@ export interface AutocompleteProps<T extends CollectionItem = CollectionItem>
    */
   defaultHighlightedValue?: string | null | undefined
   /**
-   * Called when a suggestion is highlighted with the pointer or keyboard
+   * Called when the highlighted suggestion changes, by pointer, keyboard or code, and when it
+   * follows typing, opening or closing (then `reason` is undefined)
    */
   onHighlightChange?: ((details: HighlightChangeDetails<T>) => void) | undefined
   /**

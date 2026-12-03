@@ -19,3 +19,5 @@
 - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
 
 - Add `reason` to `onHighlightChange` details: `pointer`, `keyboard` or `script`.
+
+- Add `data-disabled` and `data-readonly` to the input.

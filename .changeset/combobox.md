@@ -70,3 +70,5 @@
 - Add `select-all` and `form-reset` value change reasons.
 
 - Add `data-align` to the content, and `align` to the content state.
+
+- Add `data-disabled` and `data-readonly` to the input.

@@ -177,6 +177,8 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         "aria-activedescendant": highlightedValue ? dom.getItemId(scope, highlightedValue) : undefined,
         "aria-invalid": ariaAttr(invalid),
         "data-invalid": dataAttr(invalid),
+        "data-disabled": dataAttr(disabled),
+        "data-readonly": dataAttr(readOnly),
         "data-state": open ? "open" : "closed",
         "data-autofocus": dataAttr(prop("autoFocus")),
         onFocus() {

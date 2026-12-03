@@ -321,6 +321,8 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         dir: prop("dir"),
         "aria-invalid": ariaAttr(invalid),
         "data-invalid": dataAttr(invalid),
+        "data-disabled": dataAttr(disabled),
+        "data-readonly": dataAttr(readOnly),
         "data-autofocus": dataAttr(prop("autoFocus")),
         disabled: disabled,
         required: prop("required"),
