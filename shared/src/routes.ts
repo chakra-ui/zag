@@ -187,6 +187,7 @@ export const componentRoutes: ComponentRoute[] = [
     examples: [
       { slug: "basic", title: "Basic" },
       { slug: "viewport", title: "Viewport" },
+      { slug: "portalled", title: "Portalled" },
       { slug: "default-value", title: "Default Value" },
       { slug: "links", title: "Links" },
       { slug: "vertical", title: "Vertical" },

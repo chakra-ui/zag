@@ -207,71 +207,71 @@
     padding: 0.5rem;
     will-change: transform, opacity;
 
-    &[data-motion="from-start"] {
-      animation: nav-menu-from-left 250ms ease;
-    }
-
-    &[data-motion="from-end"] {
+    /* the incoming panel slides in from the side the pointer came from; the outgoing one slides away */
+    &[data-state="open"]:is(
+        [data-activation-direction="right"],
+        [data-activation-direction="down"]
+      ) {
       animation: nav-menu-from-right 250ms ease;
     }
 
-    &[data-motion="to-start"] {
+    &[data-state="open"]:is(
+        [data-activation-direction="left"],
+        [data-activation-direction="up"]
+      ) {
+      animation: nav-menu-from-left 250ms ease;
+    }
+
+    &[data-state="closed"]:is(
+        [data-activation-direction="right"],
+        [data-activation-direction="down"]
+      ) {
       animation: nav-menu-to-left 250ms ease;
     }
 
-    &[data-motion="to-end"] {
+    &[data-state="closed"]:is(
+        [data-activation-direction="left"],
+        [data-activation-direction="up"]
+      ) {
       animation: nav-menu-to-right 250ms ease;
     }
   }
 
   .ViewportPositioner {
     z-index: calc(var(--layer-index, 0) + 50);
-    position: absolute;
-    display: flex;
-    justify-content: center;
+    transition: transform 300ms ease;
 
-    &[data-orientation="horizontal"] {
-      top: 100%;
-      inset-inline: 0;
+    &[data-side="top"] > .Viewport {
+      top: auto;
+      bottom: 0;
     }
 
-    &[data-orientation="vertical"] {
-      top: 0;
-      inset-inline-start: 100%;
+    &[data-side="left"] > .Viewport {
+      left: auto;
+      right: 0;
+    }
+
+    &[data-instant] {
+      transition: none;
     }
   }
 
   .Viewport {
     position: absolute;
     top: 0;
-    inset-inline-start: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: var(--viewport-width);
+    height: var(--viewport-height);
     background-color: var(--colors-bg-raised);
     border: 1px solid var(--colors-border);
     transition:
       width 300ms ease,
-      height 300ms ease,
-      translate 300ms ease;
-    width: var(--viewport-width);
-    height: var(--viewport-height);
+      height 300ms ease;
     transform-origin: top center;
     overflow: hidden;
     border-radius: 10px;
     box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.25);
-    box-sizing: content-box;
-
-    &[dir="rtl"] {
-      inset-inline-start: auto;
-      inset-inline-end: 0;
-    }
-
-    &[data-orientation="horizontal"] {
-      margin-top: 0.75rem;
-      translate: var(--viewport-x) 0;
-    }
-
-    &[data-orientation="vertical"] {
-      margin-inline-start: 0.75rem;
-    }
 
     &[data-state="open"] {
       animation: nav-menu-scale-in 200ms ease;
@@ -280,11 +280,10 @@
     &[data-state="closed"] {
       animation: nav-menu-scale-out 200ms ease;
     }
-  }
 
-  .ViewportPositioner[data-orientation="vertical"] .Viewport[dir="rtl"] {
-    inset-inline-end: auto;
-    inset-inline-start: 0;
+    &[data-instant] {
+      transition: none;
+    }
   }
 
   .Indicator {
@@ -329,6 +328,10 @@
 
     &[data-state="closed"] {
       animation: nav-menu-fade-out 250ms ease;
+    }
+
+    &[data-instant] {
+      transition: none;
     }
   }
 
@@ -411,7 +414,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .Content[data-motion],
+    .Content[data-activation-direction],
     .Viewport[data-state],
     .Indicator[data-state] {
       animation: none;

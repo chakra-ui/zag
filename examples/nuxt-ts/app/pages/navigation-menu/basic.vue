@@ -19,7 +19,7 @@ const api = computed(() => navigationMenu.connect(service, normalizeProps))
 
 <template>
   <main class="navigation-menu basic">
-    <div v-bind="api.getRootProps()">
+    <nav v-bind="api.getRootProps()">
       <div v-bind="api.getListProps()">
         <div v-bind="api.getItemProps({ value: 'products' })">
           <button v-bind="api.getTriggerProps({ value: 'products' })">
@@ -92,7 +92,7 @@ const api = computed(() => navigationMenu.connect(service, normalizeProps))
           <a href="#" v-bind="api.getLinkProps({ value: 'pricing' })"> Pricing </a>
         </div>
       </div>
-    </div>
+    </nav>
   </main>
 
   <Toolbar viz>

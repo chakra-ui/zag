@@ -373,6 +373,7 @@ export const routes: RouteDefinition[] = [
   { path: "/meter/storage-quota", component: lazy(() => import("./pages/meter/storage-quota")) },
   { path: "/navigation-menu/basic", component: lazy(() => import("./pages/navigation-menu/basic")) },
   { path: "/navigation-menu/viewport", component: lazy(() => import("./pages/navigation-menu/viewport")) },
+  { path: "/navigation-menu/portalled", component: lazy(() => import("./pages/navigation-menu/portalled")) },
   { path: "/navigation-menu/default-value", component: lazy(() => import("./pages/navigation-menu/default-value")) },
   { path: "/navigation-menu/links", component: lazy(() => import("./pages/navigation-menu/links")) },
   { path: "/navigation-menu/vertical", component: lazy(() => import("./pages/navigation-menu/vertical")) },

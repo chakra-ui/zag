@@ -46,6 +46,7 @@ interface NavigationMenuProps extends Omit<navigationMenu.Props, "id"> {}
 export function NavigationMenu(props: NavigationMenuProps) {
   const service = useMachine(navigationMenu.machine, {
     id: useId(),
+    positioning: { gutter: 12 },
     ...props,
   })
 

@@ -30,7 +30,11 @@ const menus = [
 ]
 
 function useNav(props: Partial<navigationMenu.Props> = {}) {
-  const service = useMachine(navigationMenu.machine, { id: useId(), ...props })
+  const service = useMachine(navigationMenu.machine, {
+    id: useId(),
+    positioning: { gutter: 12 },
+    ...props,
+  })
   return navigationMenu.connect(service, normalizeProps)
 }
 

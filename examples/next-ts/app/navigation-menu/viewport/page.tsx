@@ -17,6 +17,7 @@ export default function Page() {
 
   const service = useMachine(navigationMenu.machine, {
     id: useId(),
+    positioning: { gutter: 15 },
     ...controls.context,
   })
 
@@ -48,7 +49,7 @@ export default function Page() {
           }}
         >
           <button>Logo</button>
-          <div {...api.getRootProps()}>
+          <nav {...api.getRootProps()}>
             <div {...api.getListProps()}>
               <div {...api.getItemProps({ value: "products" })}>
                 <button {...api.getTriggerProps({ value: "products" })}>
@@ -158,7 +159,7 @@ export default function Page() {
                 </Presence>
               </Presence>
             </div>
-          </div>
+          </nav>
           <button>Login</button>
         </div>
 

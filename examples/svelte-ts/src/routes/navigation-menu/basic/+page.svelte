@@ -24,7 +24,7 @@
 {/snippet}
 
 <main class="navigation-menu basic">
-  <div {...api.getRootProps()}>
+  <nav {...api.getRootProps()}>
     <div {...api.getListProps()}>
       <div {...api.getItemProps({ value: "products" })}>
         <button {...api.getTriggerProps({ value: "products" })}>
@@ -76,7 +76,7 @@
         <a href="#" {...api.getLinkProps({ value: "pricing" })}>Pricing</a>
       </div>
     </div>
-  </div>
+  </nav>
 </main>
 
 <Toolbar {controls} viz>

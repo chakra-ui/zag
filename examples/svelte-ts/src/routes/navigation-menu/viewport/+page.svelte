@@ -29,7 +29,7 @@
     style="position: relative; display: flex; box-sizing: border-box; align-items: center; padding: 15px 20px; justify-content: space-between; width: 100%; background-color: white; box-shadow: 0 50px 100px -20px rgba(50,50,93,0.1),0 30px 60px -30px rgba(0,0,0,0.2)"
   >
     <button>Logo</button>
-    <div {...api.getRootProps()}>
+    <nav {...api.getRootProps()}>
       <div {...api.getListProps()}>
         <div {...api.getItemProps({ value: "products" })}>
           <button {...api.getTriggerProps({ value: "products" })}>
@@ -118,7 +118,7 @@
           </Presence>
         </Presence>
       </div>
-    </div>
+    </nav>
     <button>Login</button>
   </div>
 

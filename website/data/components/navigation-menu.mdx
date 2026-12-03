@@ -120,7 +120,25 @@ const service = useMachine(navigationMenu.machine, {
 | `escape-key`       | Escape was pressed                                                |
 | `interact-outside` | The pointer was pressed outside                                   |
 | `focus-outside`    | Focus moved outside                                               |
-| `script`           | `setValue` was called                                             |
+| `script`           | `setValue` or `clearValue` was called                             |
+
+### Opening and closing from code
+
+Use `api.setValue` to open an item and `api.clearValue` to close the menu.
+Closing moves focus back to the trigger when focus was inside the panel. Both
+take an optional reason, passed on to `onValueChange`.
+
+```tsx
+api.setValue("products")
+api.clearValue()
+```
+
+Use `api.focus` to focus a trigger: the given item's, else the open one's, else
+the first enabled one.
+
+```tsx
+api.focus("products")
+```
 
 ### Animated indicator
 
@@ -144,8 +162,8 @@ You can customize the delay before opening and closing on hover:
 
 ```tsx {2-3}
 const service = useMachine(navigationMenu.machine, {
-  openDelay: 300, // Delay before opening on hover (default: 200ms)
-  closeDelay: 400, // Delay before closing on pointer leave (default: 300ms)
+  openDelay: 300, // How long the pointer rests on a trigger before opening (default: 50ms)
+  closeDelay: 400, // Delay before closing on pointer leave (default: 50ms)
 })
 ```
 
@@ -245,8 +263,9 @@ Use `closeOnClick` in `getLinkProps` to keep content open after link click.
 
 ### Shared viewport
 
-When using the viewport pattern, set `align` on `getViewportProps` or
-`getViewportPositionerProps`.
+The viewport sits below the open trigger, or beside it in a vertical menu, and
+stays on screen. Set `align` on `getViewportProps` to align it with the
+trigger's start or end.
 
 <Example id="NavigationMenuAlign">
 
@@ -259,6 +278,15 @@ When using the viewport pattern, set `align` on `getViewportProps` or
 ```
 
 </Example>
+
+Use `positioning` to change the placement or the gap. Its `placement` takes
+precedence over `align`.
+
+```tsx
+const service = useMachine(navigationMenu.machine, {
+  positioning: { placement: "bottom-start", gutter: 12 },
+})
+```
 
 ### RTL support
 
@@ -321,20 +349,50 @@ The indicator uses CSS variables for positioning and sizing:
   translate: 0 var(--trigger-y);
   height: var(--trigger-height);
 }
+
+/* a fresh open jumps to the trigger */
+[data-navigation-menu-indicator][data-instant] {
+  transition: none;
+}
 ```
 
 ### Viewport styling
 
-The viewport uses CSS variables for positioning and sizing:
+The positioner sets `--viewport-width` and `--viewport-height` to the active
+content's size. Transition its `transform` to glide between triggers, and pin
+the viewport to the trigger's side with `data-side`. `data-instant` marks a
+fresh open, which should appear in place rather than glide.
 
 ```css
+[data-navigation-menu-viewport-positioner] {
+  transition: transform 300ms ease;
+}
+
 [data-navigation-menu-viewport] {
   position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
   width: var(--viewport-width);
   height: var(--viewport-height);
   transition:
     width 300ms ease,
     height 300ms ease;
+}
+
+[data-side="top"] > [data-navigation-menu-viewport] {
+  top: auto;
+  bottom: 0;
+}
+
+[data-side="left"] > [data-navigation-menu-viewport] {
+  left: auto;
+  right: 0;
+}
+
+[data-navigation-menu-viewport-positioner][data-instant],
+[data-navigation-menu-viewport][data-instant] {
+  transition: none;
 }
 ```
 
@@ -357,25 +415,29 @@ The arrow can be styled using CSS variables:
 
 ### Content animation
 
-Content and the viewport carry `data-state="open"` or `"closed"`. The viewport
-also sets `--viewport-width` and `--viewport-height` to the size of the active
-content, so it can animate between items.
+Content and the viewport carry `data-state="open"` or `"closed"`.
 
 ```css
-[data-navigation-menu-viewport] {
-  width: var(--viewport-width);
-  height: var(--viewport-height);
-  transition:
-    width 250ms ease,
-    height 250ms ease;
-}
-
 [data-navigation-menu-content][data-state="open"] {
   animation: fadeIn 200ms ease;
 }
 
 [data-navigation-menu-content][data-state="closed"] {
   animation: fadeOut 200ms ease;
+}
+```
+
+When the viewport switches items, content carries `data-activation-direction`:
+where the new trigger sits relative to the previous one. Slide the incoming
+content in from that side and the outgoing content away from it.
+
+```css
+[data-navigation-menu-content][data-state="open"][data-activation-direction="right"] {
+  animation: slideFromRight 250ms ease;
+}
+
+[data-navigation-menu-content][data-state="closed"][data-activation-direction="right"] {
+  animation: slideToLeft 250ms ease;
 }
 ```
 

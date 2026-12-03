@@ -127,6 +127,10 @@
     &[data-state="closed"] {
       animation: nav-menu-fade-out 250ms ease;
     }
+
+    &[data-instant] {
+      transition: none;
+    }
   }
 }
 

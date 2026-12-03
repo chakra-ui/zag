@@ -37,7 +37,7 @@ export default function Page() {
   return (
     <>
       <main class="navigation-menu basic">
-        <div {...api().getRootProps()}>
+        <nav {...api().getRootProps()}>
           <div {...api().getListProps()}>
             <div {...api().getItemProps({ value: "products" })}>
               <button {...api().getTriggerProps({ value: "products" })}>
@@ -100,7 +100,7 @@ export default function Page() {
               </a>
             </div>
           </div>
-        </div>
+        </nav>
       </main>
 
       <Toolbar controls={controls} viz>

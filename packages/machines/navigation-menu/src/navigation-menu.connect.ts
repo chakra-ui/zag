@@ -1,6 +1,16 @@
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
-import { contains, dataAttr, getWindow, isSelfTarget, visuallyHiddenStyle } from "@zag-js/dom-query"
+import {
+  contains,
+  dataAttr,
+  getWindow,
+  getEventTarget,
+  getNativeEvent,
+  isSelfTarget,
+  isVirtualClick,
+  visuallyHiddenStyle,
+} from "@zag-js/dom-query"
 import { getTabbables } from "@zag-js/dom-query/tabbable"
+import { getPlacementSide, getPlacementStyles, type PlacementSide } from "@zag-js/popper"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { toPx } from "@zag-js/utils/number"
 import { parts } from "./navigation-menu.anatomy"
@@ -8,7 +18,6 @@ import * as dom from "./navigation-menu.dom"
 import { navigate } from "./navigation-menu.utils"
 import type {
   ContentProps,
-  ContentMotion,
   ContentState,
   ItemProps,
   ItemState,
@@ -30,16 +39,19 @@ export function connect<T extends PropTypes>(
   const triggerRect = context.get("triggerRect")
 
   const viewportSize = context.get("viewportSize")
-  const viewportPosition = context.get("viewportPosition")
+  const currentPlacement = context.get("currentPlacement")
 
   const value = context.get("value")
   const previousValue = context.get("previousValue")
   const open = Boolean(value)
 
-  const isViewportRendered = context.get("isViewportRendered")
+  const hasViewport = context.get("hasViewport")
+  const viewportLayer = hasViewport ? layer : null
   const direction = context.get("activationDirection")
   const activationDirection = direction === "none" ? null : direction
-  const preventTransition = value && !previousValue
+  const isFreshOpen = value && !previousValue
+  // transitions wait for the first placement, so a fresh open appears in place and only switches glide
+  const isViewportPlaced = context.get("isViewportPlaced")
 
   // -----------------------------------------------------------------------------
   // State getters: pure, serializable per-part state, independent of `normalize`
@@ -67,16 +79,13 @@ export function connect<T extends PropTypes>(
   function getContentState(props: ContentProps): ContentState {
     const itemState = getItemState(props)
     const currentValue = context.get("value") || context.get("previousValue")
-    const selected = isViewportRendered ? currentValue === props.value : itemState.selected
-    const contentLayer = !isViewportRendered && selected ? layer : null
+    const selected = hasViewport ? currentValue === props.value : itemState.selected
+    const contentLayer = !hasViewport && selected ? layer : null
     return {
       open: selected,
       nested: !!contentLayer?.nested,
       hasNested: !!contentLayer?.hasNested,
       activationDirection,
-      motion: isViewportRendered
-        ? getContentMotion({ value: props.value, selectedValue: value, previousValue, activationDirection })
-        : null,
     }
   }
 
@@ -88,13 +97,27 @@ export function connect<T extends PropTypes>(
     open,
     value,
     orientation: prop("orientation"),
-    isViewportRendered,
+    hasViewport,
     activationDirection,
     getViewportNode() {
       return dom.getViewportEl(scope)
     },
     setValue(value, reason = "script") {
+      if (!value) {
+        send({ type: "CLOSE", value: context.get("value"), src: reason })
+        return
+      }
       send({ type: "VALUE.SET", value, src: reason })
+    },
+    clearValue(reason = "script") {
+      send({ type: "CLOSE", value: context.get("value"), src: reason })
+    },
+    focus(value) {
+      const triggerValue = value ?? context.get("value")
+      const triggerEl = triggerValue
+        ? dom.getTriggerEl(scope, triggerValue)
+        : dom.getTriggerEls(scope).find((el) => !el.hasAttribute("data-disabled"))
+      triggerEl?.focus()
     },
     reposition() {
       send({ type: "VIEWPORT.POSITION" })
@@ -105,18 +128,13 @@ export function connect<T extends PropTypes>(
       const rootState = getRootState()
       return normalize.element({
         ...parts.root.attrs(scope.id),
+        id: dom.getRootId(scope),
         "aria-label": translations?.rootLabel,
         "data-orientation": rootState.orientation,
         dir: prop("dir"),
         style: {
-          "--trigger-width": toPx(triggerRect?.width),
-          "--trigger-height": toPx(triggerRect?.height),
-          "--trigger-x": toPx(triggerRect?.x),
-          "--trigger-y": toPx(triggerRect?.y),
           "--viewport-width": toPx(viewportSize?.width),
           "--viewport-height": toPx(viewportSize?.height),
-          "--viewport-x": toPx(viewportPosition?.x),
-          "--viewport-y": toPx(viewportPosition?.y),
         },
       })
     },
@@ -125,6 +143,7 @@ export function connect<T extends PropTypes>(
       const rootState = getRootState()
       return normalize.element({
         ...parts.list.attrs(scope.id),
+        id: dom.getListId(scope),
         dir: prop("dir"),
         "data-orientation": rootState.orientation,
         style: { position: "relative" },
@@ -170,9 +189,13 @@ export function connect<T extends PropTypes>(
         hidden: !rootState.open,
         "data-state": rootState.open ? "open" : "closed",
         "data-orientation": rootState.orientation,
+        "data-instant": dataAttr(!!isFreshOpen),
         style: {
           position: "absolute",
-          transition: preventTransition ? "none" : undefined,
+          "--trigger-width": toPx(triggerRect?.width),
+          "--trigger-height": toPx(triggerRect?.height),
+          "--trigger-x": toPx(triggerRect?.x),
+          "--trigger-y": toPx(triggerRect?.y),
         },
       })
     },
@@ -195,10 +218,9 @@ export function connect<T extends PropTypes>(
         ...parts.trigger.attrs(scope.id),
         id: dom.getTriggerId(scope, props.value),
         type: "button",
-        "data-uid": prop("id"),
-        "data-trigger-proxy-id": dom.getTriggerProxyId(scope, props.value),
         dir: prop("dir"),
         disabled: triggerState.disabled,
+        "data-orientation": prop("orientation"),
         "data-value": props.value,
         "data-state": triggerState.open ? "open" : "closed",
         "data-disabled": dataAttr(triggerState.disabled),
@@ -206,19 +228,30 @@ export function connect<T extends PropTypes>(
         "aria-expanded": triggerState.open,
         onPointerEnter(event) {
           if (prop("disableHoverTrigger")) return
-          if (event.pointerType !== "mouse") return
+          if (event.pointerType === "touch") return
           if (itemState.disabled) return
-          send({ type: "TRIGGER.POINTERENTER", value: props.value })
+          send({ type: "TRIGGER.POINTERENTER", value: props.value, point: [event.clientX, event.clientY] })
+        },
+        onPointerMove(event) {
+          if (prop("disableHoverTrigger")) return
+          if (event.pointerType === "touch") return
+          if (itemState.disabled) return
+          send({ type: "TRIGGER.POINTERMOVE", value: props.value, point: [event.clientX, event.clientY] })
         },
         onPointerLeave(event) {
           if (prop("disableHoverTrigger")) return
-          if (event.pointerType !== "mouse") return
+          if (event.pointerType === "touch") return
           if (itemState.disabled) return
-          send({ type: "TRIGGER.POINTERLEAVE", value: props.value })
+          send({ type: "TRIGGER.POINTERLEAVE", value: props.value, point: [event.clientX, event.clientY] })
         },
-        onClick() {
+        onClick(event) {
           if (prop("disableClickTrigger")) return
-          send({ type: "TRIGGER.CLICK", value: props.value, src: "trigger-click" })
+          send({
+            type: "TRIGGER.CLICK",
+            value: props.value,
+            src: "trigger-click",
+            pointer: !isVirtualClick(getNativeEvent(event)),
+          })
         },
         onKeyDown(event) {
           const verticalEntryKey = prop("dir") === "rtl" ? "ArrowLeft" : "ArrowRight"
@@ -236,7 +269,7 @@ export function connect<T extends PropTypes>(
           }
 
           // Handle arrow key navigation between triggers
-          const elements = dom.getElements(scope)
+          const elements = dom.getNavigableEls(scope)
           const currentElement = event.currentTarget as HTMLElement
 
           const nextElement = navigate(elements, currentElement, {
@@ -263,7 +296,6 @@ export function connect<T extends PropTypes>(
         tabIndex: 0,
         "data-trigger-proxy": "",
         id: dom.getTriggerProxyId(scope, props.value),
-        "data-trigger-id": dom.getTriggerId(scope, props.value),
         hidden: !itemState.selected,
         style: visuallyHiddenStyle,
         onFocus(event) {
@@ -285,7 +317,7 @@ export function connect<T extends PropTypes>(
       const itemState = getItemState(props)
 
       // Only render when item is open and viewport is used
-      if (!itemState.selected || !isViewportRendered) {
+      if (!itemState.selected || !hasViewport) {
         return { hidden: true }
       }
 
@@ -299,6 +331,7 @@ export function connect<T extends PropTypes>(
       return normalize.element({
         ...parts.link.attrs(scope.id),
         dir: prop("dir"),
+        "data-orientation": prop("orientation"),
         "data-value": props.value,
         "data-current": dataAttr(props.current),
         "aria-current": props.current ? "page" : undefined,
@@ -330,7 +363,7 @@ export function connect<T extends PropTypes>(
 
           // If link is inside content, navigate among content links
           // Otherwise, navigate among top-level elements (triggers and direct child links)
-          const elements = contentEl ? dom.getLinkEls(scope, props.value) : dom.getElements(scope)
+          const elements = contentEl ? dom.getLinkEls(scope, props.value) : dom.getNavigableEls(scope)
 
           const nextElement = navigate(elements, currentElement, {
             key: event.key,
@@ -352,7 +385,7 @@ export function connect<T extends PropTypes>(
     getContentProps(props) {
       const contentState = getContentState(props)
 
-      const contentLayer = !isViewportRendered && contentState.open ? layer : null
+      const contentLayer = !hasViewport && contentState.open ? layer : null
 
       return normalize.element({
         ...parts.content.attrs(scope.id),
@@ -363,23 +396,23 @@ export function connect<T extends PropTypes>(
         "data-state": contentState.open ? "open" : "closed",
         "data-orientation": prop("orientation"),
         "data-activation-direction": contentState.activationDirection ?? undefined,
-        "data-motion": contentState.motion ?? undefined,
         "data-value": props.value,
         ...getDismissableLayerAttrs(contentLayer),
         style: getDismissableLayerStyle(contentLayer, { pointerEvents: true }),
         onPointerEnter(event) {
-          if (event.pointerType !== "mouse") return
+          if (event.pointerType === "touch") return
           send({ type: "CONTENT.POINTERENTER", value: props.value })
         },
         onPointerLeave(event) {
-          if (event.pointerType !== "mouse") return
-          send({ type: "CONTENT.POINTERLEAVE", value: props.value })
+          if (event.pointerType === "touch") return
+          send({ type: "CONTENT.POINTERLEAVE", value: props.value, point: [event.clientX, event.clientY] })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
 
-          // prevent parent menu triggering keydown event
-          if (event.currentTarget.closest("[data-navigation-menu-root]") !== dom.getRootEl(scope)) return
+          // a nested menu's keys belong to it; the panel itself may be portaled out of the root
+          const targetRootEl = getEventTarget<HTMLElement>(event)?.closest("[data-navigation-menu-root]")
+          if (targetRootEl && contains(event.currentTarget, targetRootEl)) return
 
           const isMetaKey = event.altKey || event.ctrlKey || event.metaKey
           const isTabKey = event.key === "Tab" && !isMetaKey
@@ -423,52 +456,59 @@ export function connect<T extends PropTypes>(
     },
 
     getViewportPositionerProps(props = {}) {
-      const { align = "center" } = props
       const rootState = getRootState()
+      const positioning = prop("positioning")
+      const popperStyles = getPlacementStyles({ ...positioning, placement: currentPlacement })
+      const side = currentPlacement ? getPlacementSide(currentPlacement) : undefined
       return normalize.element({
         ...parts.viewportPositioner.attrs(scope.id),
         dir: prop("dir"),
         "data-orientation": rootState.orientation,
-        "data-align": align,
+        "data-align": props.align,
+        "data-placement": currentPlacement,
+        "data-side": side,
+        // a fresh open appears in place; only switches glide
+        "data-instant": dataAttr(!isViewportPlaced),
+        style: {
+          ...popperStyles.floating,
+          ...getTriggerEdgeStyle(side),
+          ...getDismissableLayerStyle(viewportLayer),
+          "--viewport-width": toPx(viewportSize?.width),
+          "--viewport-height": toPx(viewportSize?.height),
+          width: positioning?.sameWidth ? popperStyles.floating.width : "var(--viewport-width)",
+          height: "var(--viewport-height)",
+          // the box can outgrow the viewport while it resizes, so only the viewport takes the pointer
+          pointerEvents: "none",
+          visibility: isViewportPlaced ? undefined : "hidden",
+        },
       })
     },
 
     getViewportState,
     getViewportProps(props = {}) {
-      const { align = "center" } = props
       const viewportState = getViewportState()
-      const viewportLayer = isViewportRendered ? layer : null
+      const blocked = viewportLayer?.active && viewportLayer.blocked
       return normalize.element({
         ...parts.viewport.attrs(scope.id),
+        id: dom.getViewportId(scope),
         dir: prop("dir"),
         hidden: !viewportState.open,
         "data-state": viewportState.open ? "open" : "closed",
         "data-orientation": viewportState.orientation,
         "data-activation-direction": viewportState.activationDirection ?? undefined,
-        "data-align": align,
+        "data-align": props.align,
+        "data-instant": dataAttr(!isViewportPlaced),
         ...getDismissableLayerAttrs(viewportLayer),
         style: {
-          ...getDismissableLayerStyle(viewportLayer),
-          transition: preventTransition ? "none" : undefined,
-          "--viewport-width": toPx(viewportSize?.width),
-          "--viewport-height": toPx(viewportSize?.height),
-          "--viewport-x": toPx(viewportPosition?.x),
-          "--viewport-y": toPx(viewportPosition?.y),
-          pointerEvents: !viewportState.open
-            ? "none"
-            : viewportLayer?.active
-              ? viewportLayer.blocked
-                ? "none"
-                : "auto"
-              : undefined,
+          pointerEvents: !viewportState.open || blocked ? "none" : "auto",
         },
         onPointerEnter() {
           send({ type: "CONTENT.POINTERENTER" })
         },
         onPointerLeave(event) {
           if (prop("disablePointerLeaveClose")) return
-          if (event.pointerType !== "mouse") return
-          send({ type: "CONTENT.POINTERLEAVE" })
+          if (event.pointerType === "touch") return
+          send({ type: "CONTENT.POINTERLEAVE", point: [event.clientX, event.clientY] })
         },
       })
     },
@@ -490,18 +530,15 @@ export function connect<T extends PropTypes>(
   }
 }
 
-interface ContentMotionParams {
-  value: string
-  selectedValue: string | null
-  previousValue: string | null
-  activationDirection: ContentState["activationDirection"]
-}
-
-function getContentMotion(params: ContentMotionParams): ContentMotion | null {
-  const { value, selectedValue, previousValue, activationDirection } = params
-  if (!activationDirection) return null
-  const forward = activationDirection === "right" || activationDirection === "down"
-  if (value === selectedValue) return forward ? "from-end" : "from-start"
-  if (value === previousValue) return forward ? "to-start" : "to-end"
-  return null
+/**
+ * On the top and left sides, the glide moves the edge facing the trigger and the size changes behind it.
+ * Otherwise that edge would jump when the size snaps while the position transitions.
+ */
+function getTriggerEdgeStyle(side: PlacementSide | undefined) {
+  if (side === "left") {
+    return { transform: "translate3d(calc(var(--x) + var(--viewport-width)), var(--y), 0)", translate: "-100% 0" }
+  }
+  if (side === "top") {
+    return { transform: "translate3d(var(--x), calc(var(--y) + var(--viewport-height)), 0)", translate: "0 -100%" }
+  }
 }

@@ -1,60 +1,18 @@
-import type { BindableContext, BindableRefs, PropFn } from "@zag-js/core"
 import { nextIndex, prevIndex } from "@zag-js/utils/array"
-import type { NavigationMenuSchema } from "./navigation-menu.types"
-
-export function setCloseTimeout(
-  refs: BindableRefs<NavigationMenuSchema>,
-  context: BindableContext<NavigationMenuSchema>,
-  prop: PropFn<NavigationMenuSchema>,
-) {
-  clearCloseTimeout(refs)
-
-  const closeTimeoutId = window.setTimeout(() => {
-    refs.set("valueChangeReason", "trigger-hover")
-    context.set("value", "")
-    context.set("activationDirection", "none")
-  }, prop("closeDelay"))
-
-  refs.set("closeTimeoutId", closeTimeoutId)
-}
-
-export function clearCloseTimeout(refs: BindableRefs<NavigationMenuSchema>) {
-  const closeTimeoutId = refs.get("closeTimeoutId")
-  if (closeTimeoutId) {
-    clearTimeout(closeTimeoutId)
-    refs.set("closeTimeoutId", null)
-  }
-}
-
-export function setOpenTimeout(refs: BindableRefs<NavigationMenuSchema>, value: string, timeoutId: number) {
-  const openTimeoutIds = refs.get("openTimeoutIds")
-  refs.set("openTimeoutIds", {
-    ...openTimeoutIds,
-    [value]: timeoutId,
-  })
-}
-
-export function clearOpenTimeout(refs: BindableRefs<NavigationMenuSchema>, value: string) {
-  const openTimeoutIds = refs.get("openTimeoutIds")
-  const timeoutId = openTimeoutIds[value]
-  if (timeoutId) {
-    clearTimeout(timeoutId)
-    // Remove the property by destructuring
-    const { [value]: _, ...rest } = openTimeoutIds
-    refs.set("openTimeoutIds", rest)
-  }
-}
-
-export function clearAllOpenTimeouts(refs: BindableRefs<NavigationMenuSchema>) {
-  const openTimeoutIds = refs.get("openTimeoutIds")
-  Object.values(openTimeoutIds).forEach((timeoutId) => {
-    if (timeoutId) clearTimeout(timeoutId)
-  })
-  refs.set("openTimeoutIds", {})
-}
+import { isNode } from "@zag-js/dom-query"
+import {
+  getConvexHull,
+  getRectCorners,
+  getSafeAreaPolygon,
+  isPointInPolygon,
+  type Point,
+} from "@zag-js/dom-query/safe-area"
+import type { Direction, Orientation } from "@zag-js/types"
+import type { PositioningOptions } from "@zag-js/popper"
+import type { Placement, ViewportProps } from "./navigation-menu.types"
 
 /** Moves between elements with the arrow keys, Home and End */
-export interface NavigateOptions {
+interface NavigateOptions {
   key?: string
   orientation?: "both" | "vertical" | "horizontal"
   loop?: boolean
@@ -88,4 +46,60 @@ export function navigate<T extends HTMLElement>(
 
   const nextIdx = isForward ? nextIndex(items, idx, { loop }) : prevIndex(items, idx, { loop })
   return items[nextIdx] || null
+}
+
+interface ViewportPlacementOptions {
+  placement: Placement | undefined
+  orientation: Orientation
+  dir: Direction | undefined
+  align: ViewportProps["align"]
+}
+
+/** Below the trigger in a horizontal menu, on its inline-end side in a vertical one */
+export function getViewportPlacement(options: ViewportPlacementOptions): Placement {
+  const { placement, orientation, dir, align } = options
+  if (placement) return placement
+  const side = orientation === "horizontal" ? "bottom" : dir === "rtl" ? "left" : "right"
+  return align && align !== "center" ? `${side}-${align}` : side
+}
+
+/** Where the pointer left the open trigger, and where it was at the last check */
+export interface ViewportPath {
+  exitPoint: Point
+  lastPoint: Point
+}
+
+/** A move mostly along the list heads for the next trigger, not the viewport */
+/** A key that changes only when positioning options do; skips elements, which may hold circular framework props */
+export function getPositioningKey(options: PositioningOptions | undefined) {
+  return JSON.stringify(options ?? {}, (_key, value) => (isNode(value) ? undefined : value))
+}
+
+export function isAlongList(from: Point | null, to: Point, orientation: Orientation) {
+  if (!from) return false
+  const dx = Math.abs(to[0] - from[0])
+  const dy = Math.abs(to[1] - from[1])
+  return orientation === "horizontal" ? dx > dy * 3 : dy > dx * 3
+}
+
+/** Whether the point is in the corridor from the exit point to the viewport, and still closing in on it */
+export function isInSafeArea(path: ViewportPath, point: Point, rect: DOMRect, orientation: Orientation) {
+  const axis = orientation === "horizontal" ? 1 : 0
+  const [start, end] = axis === 1 ? [rect.top, rect.bottom] : [rect.left, rect.right]
+  const near = start >= path.exitPoint[axis] ? start : end
+  const closingIn = Math.abs(near - point[axis]) <= Math.abs(near - path.lastPoint[axis]) + 1
+  if (!closingIn) return false
+
+  const polygon = getSafeAreaPolygon({
+    exitPoint: path.exitPoint,
+    contentRect: [rect.x, rect.y, rect.width, rect.height],
+  })
+  return isPointInPolygon(polygon, point)
+}
+
+/** Whether the point is on the trigger, the viewport, or anywhere between them */
+export function isInBridge(triggerRect: DOMRect, panelRect: DOMRect, point: Point) {
+  const trigger = getRectCorners([triggerRect.x, triggerRect.y, triggerRect.width, triggerRect.height], 4)
+  const panel = getRectCorners([panelRect.x, panelRect.y, panelRect.width, panelRect.height], 4)
+  return isPointInPolygon(getConvexHull(trigger.concat(panel)), point)
 }

@@ -54,65 +54,60 @@
     padding: 40px;
     will-change: transform, opacity;
 
-    &[data-motion="from-start"] {
-      animation: nav-menu-from-left 250ms ease;
-    }
-
-    &[data-motion="from-end"] {
+    /* the incoming panel slides in from the side the pointer came from; the outgoing one slides away */
+    &[data-state="open"]:is([data-activation-direction="right"], [data-activation-direction="down"]) {
       animation: nav-menu-from-right 250ms ease;
     }
 
-    &[data-motion="to-start"] {
+    &[data-state="open"]:is([data-activation-direction="left"], [data-activation-direction="up"]) {
+      animation: nav-menu-from-left 250ms ease;
+    }
+
+    &[data-state="closed"]:is([data-activation-direction="right"], [data-activation-direction="down"]) {
       animation: nav-menu-to-left 250ms ease;
     }
 
-    &[data-motion="to-end"] {
+    &[data-state="closed"]:is([data-activation-direction="left"], [data-activation-direction="up"]) {
       animation: nav-menu-to-right 250ms ease;
     }
   }
 
   [data-navigation-menu-viewport-positioner] {
-    position: absolute;
-    display: flex;
-    justify-content: center;
+    z-index: calc(var(--layer-index, 0) + 50);
+    transition: transform 300ms ease;
 
-    &[data-orientation="horizontal"] {
-      width: 100%;
-      top: 100%;
-      left: 0;
+    &[data-side="top"] > [data-navigation-menu-viewport] {
+      top: auto;
+      bottom: 0;
     }
 
-    &[data-orientation="vertical"] {
-      height: 100%;
-      top: 0;
-      left: 100%;
+    &[data-side="left"] > [data-navigation-menu-viewport] {
+      left: auto;
+      right: 0;
+    }
+
+    &[data-instant] {
+      transition: none;
     }
   }
 
   [data-navigation-menu-viewport] {
-    position: relative;
+    position: absolute;
     top: 0;
     left: 0;
-    display: grid;
-    gap: 20px;
-    padding: 40px;
+    box-sizing: border-box;
+    width: var(--viewport-width);
+    height: var(--viewport-height);
     background-color: white;
     transition:
       width 300ms ease,
       height 300ms ease;
-    width: 100%;
-    height: var(--viewport-height);
     transform-origin: top center;
     overflow: hidden;
-    margin-top: 15px;
     border-radius: 8px;
     box-shadow:
       hsl(206 22% 7% / 35%) 0px 10px 38px -10px,
       hsl(206 22% 7% / 20%) 0px 10px 20px -15px;
-
-    @media (min-width: 600px) {
-      width: var(--viewport-width);
-    }
 
     &[data-state="open"] {
       animation: nav-menu-scale-in 200ms ease;
@@ -120,6 +115,10 @@
 
     &[data-state="closed"] {
       animation: nav-menu-scale-out 200ms ease;
+    }
+
+    &[data-instant] {
+      transition: none;
     }
   }
 
@@ -152,6 +151,10 @@
 
     &[data-state="closed"] {
       animation: nav-menu-fade-out 250ms ease;
+    }
+
+    &[data-instant] {
+      transition: none;
     }
   }
 }

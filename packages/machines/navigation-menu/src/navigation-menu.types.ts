@@ -1,13 +1,15 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
-import type { AnimationFrame } from "@zag-js/dom-query"
+import type { AnimationFrame, Timeout } from "@zag-js/dom-query"
+import type { Placement, PlacementSession, PositioningOptions } from "@zag-js/popper"
+import type { Point } from "@zag-js/dom-query/safe-area"
+import type { ViewportPath } from "./navigation-menu.utils"
 import type {
   ActivationDirection,
   CommonProperties,
   DirectionProperty,
   Orientation,
   OrientationProperty,
-  Point,
   PropTypes,
   Rect,
   Size,
@@ -25,7 +27,7 @@ import type {
  * - `escape-key`: Escape was pressed
  * - `interact-outside`: the pointer was pressed outside
  * - `focus-outside`: focus moved outside
- * - `script`: `setValue` was called
+ * - `script`: `setValue` or `clearValue` was called
  */
 export type ValueChangeReason =
   | "trigger-click"
@@ -84,13 +86,13 @@ export interface NavigationMenuProps extends DirectionProperty, CommonProperties
    */
   onValueChange?: ((details: ValueChangeDetails) => void) | undefined
   /**
-   * The delay before the menu opens
-   * @default 200
+   * How long the pointer rests on a trigger before the menu opens
+   * @default 50
    */
   openDelay?: number | undefined
   /**
    * The delay before the menu closes
-   * @default 300
+   * @default 50
    */
   closeDelay?: number | undefined
   /**
@@ -105,6 +107,11 @@ export interface NavigationMenuProps extends DirectionProperty, CommonProperties
    * Whether to disable the pointer leave close
    */
   disablePointerLeaveClose?: boolean | undefined
+  /**
+   * How the shared viewport is placed against the open item's trigger.
+   * Defaults to below the trigger in a horizontal menu, and beside it in a vertical menu.
+   */
+  positioning?: PositioningOptions | undefined
 }
 
 type PropsWithDefault = "openDelay" | "closeDelay" | "dir" | "id" | "orientation"
@@ -113,20 +120,30 @@ export interface NavigationMenuSchema {
   props: NavigationMenuProps
   defaultPropKey: PropsWithDefault
   state: "idle"
-  computed: {
-    open: boolean
-  }
   refs: {
-    restoreContentTabOrder: VoidFunction | undefined
-    contentResizeObserverCleanup: VoidFunction | undefined
-    contentDismissableCleanup: VoidFunction | undefined
-    triggerResizeObserverCleanup: VoidFunction | undefined
-    contentExitCompleteCleanup: VoidFunction | undefined
+    tabOrderCleanup: VoidFunction | undefined
+    dismissCleanup: VoidFunction | undefined
+    triggerRectCleanup: VoidFunction | undefined
+    exitCompleteCleanup: VoidFunction | undefined
 
-    closeTimeoutId: number | null
-    openTimeoutIds: Record<string, number>
+    closeTimeout: Timeout
+    openTimeout: Timeout
+    /** Set while the pointer may be crossing other triggers on its way to the viewport */
+    viewportPath: ViewportPath | null
+    /** The pointer's last two positions over the triggers */
+    pointer: { from: Point | null; at: Point | null }
+    /** Stops watching the pointer cross between the open trigger and the viewport */
+    bridgeCleanup: VoidFunction | undefined
+    /** When the menu last closed, so moving straight back reopens it at once */
+    closedAt: number
     valueChangeReason: ValueChangeReason | undefined
+    /** A menu opened by hover closes when the pointer leaves; one opened by a press or by script stays until dismissed */
+    openedBy: "hover" | "press" | "script" | undefined
     focusFrame: AnimationFrame
+    exitFrame: AnimationFrame
+    placementSession: PlacementSession | undefined
+    /** Focus requested before the viewport's first placement */
+    pendingFocus: VoidFunction | undefined
   }
   context: {
     /**
@@ -141,18 +158,25 @@ export interface NavigationMenuSchema {
     activationDirection: ActivationDirection
 
     viewportSize: Size | null
-    viewportPosition: Point | null
-    isViewportRendered: boolean
+    /**
+     * Where the viewport was last placed
+     */
+    currentPlacement: Placement | undefined
+    /**
+     * Whether the viewport is placed for the current open
+     */
+    isViewportPlaced: boolean
+    hasViewport: boolean
 
-    contentNode: HTMLElement | null
     triggerRect: Rect | null
-    triggerNode: HTMLElement | null
   }
   action: string
   effect: string
   guard: string
   event: EventObject
 }
+
+export type { Placement, PositioningOptions }
 
 export type NavigationMenuMachine = Machine<NavigationMenuSchema>
 
@@ -246,10 +270,10 @@ export interface LinkProps {
 
 export interface ViewportProps {
   /**
-   * Placement of the viewport for css variables `(--viewport-x, --viewport-y)`.
+   * How the viewport aligns with the trigger. `positioning.placement` takes precedence.
    * @defaultValue 'center'
    */
-  align?: "start" | "center" | "end"
+  align?: "start" | "center" | "end" | undefined
 }
 
 export interface TriggerState {
@@ -262,8 +286,6 @@ export interface TriggerState {
    */
   open: boolean
 }
-
-export type ContentMotion = "from-start" | "from-end" | "to-start" | "to-end"
 
 export interface ContentState {
   /**
@@ -282,10 +304,6 @@ export interface ContentState {
    * Where the open item's trigger sits relative to the previous one. `null` when opened from closed.
    */
   activationDirection: Exclude<ActivationDirection, "none"> | null
-  /**
-   * Which way the content slides when the viewport switches items. `null` outside a viewport switch.
-   */
-  motion: ContentMotion | null
 }
 
 export interface NavigationMenuApi<T extends PropTypes = PropTypes> {
@@ -294,9 +312,17 @@ export interface NavigationMenuApi<T extends PropTypes = PropTypes> {
    */
   value: string | null
   /**
-   * Sets the value of the menu
+   * Opens the item with the given value. An empty value closes the menu, like `clearValue`.
    */
   setValue: (value: string, reason?: ValueChangeReason) => void
+  /**
+   * Closes the menu. Focus inside the open panel returns to its trigger.
+   */
+  clearValue: (reason?: ValueChangeReason) => void
+  /**
+   * Focuses an item's trigger: the given one, else the open one, else the first enabled one.
+   */
+  focus: (value?: string) => void
   /**
    * Whether the menu is open
    */
@@ -304,7 +330,7 @@ export interface NavigationMenuApi<T extends PropTypes = PropTypes> {
   /**
    * Whether the viewport is rendered
    */
-  isViewportRendered: boolean
+  hasViewport: boolean
   /**
    * Where the open item's trigger sits relative to the previous one: `left`, `right`, `up` or `down`.
    * `null` when opened from closed.

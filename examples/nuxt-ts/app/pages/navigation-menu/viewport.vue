@@ -34,7 +34,7 @@ const api = computed(() => navigationMenu.connect(service, normalizeProps))
       }"
     >
       <button>Logo</button>
-      <div v-bind="api.getRootProps()">
+      <nav v-bind="api.getRootProps()">
         <div v-bind="api.getListProps()">
           <div v-bind="api.getItemProps({ value: 'products' })">
             <button v-bind="api.getTriggerProps({ value: 'products' })">
@@ -160,7 +160,7 @@ const api = computed(() => navigationMenu.connect(service, normalizeProps))
             </Presence>
           </Presence>
         </div>
-      </div>
+      </nav>
       <button>Login</button>
     </div>
 

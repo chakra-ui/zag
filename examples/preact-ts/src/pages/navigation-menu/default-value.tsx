@@ -48,7 +48,7 @@ export default function Page() {
           }}
         >
           <button>Logo</button>
-          <div {...api.getRootProps()}>
+          <nav {...api.getRootProps()}>
             <div {...api.getListProps()}>
               <div {...api.getItemProps({ value: "products" })}>
                 <button {...api.getTriggerProps({ value: "products" })}>
@@ -158,7 +158,7 @@ export default function Page() {
                 </Presence>
               </Presence>
             </div>
-          </div>
+          </nav>
           <button>Login</button>
         </div>
       </main>

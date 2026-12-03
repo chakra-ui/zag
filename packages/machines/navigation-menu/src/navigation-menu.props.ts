@@ -17,6 +17,7 @@ export const props = createProps<NavigationMenuProps>()([
   "disableHoverTrigger",
   "disablePointerLeaveClose",
   "translations",
+  "positioning",
 ])
 
 export const splitProps = createSplitProps<Partial<NavigationMenuProps>>(props)

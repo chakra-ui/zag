@@ -500,8 +500,8 @@ export const angleSliderControls = defineControls({
 
 export const navigationMenuControls = defineControls({
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
-  openDelay: { type: "number", defaultValue: 200 },
-  closeDelay: { type: "number", defaultValue: 300 },
+  openDelay: { type: "number", defaultValue: 50 },
+  closeDelay: { type: "number", defaultValue: 50 },
 })
 
 export const passwordInputControls = defineControls({
