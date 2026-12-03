@@ -53,3 +53,5 @@
 
 - **Breaking:** `GridCollection.columnCount` is read-only; create a new collection to change it. A count below one lays
   out one column.
+
+- Add `exceedsMaxSelected` to check whether a selection change adds past a maximum.

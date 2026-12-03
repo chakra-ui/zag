@@ -214,6 +214,11 @@ export interface SelectProps<T extends CollectionItem = CollectionItem>
    */
   multiple?: boolean | undefined
   /**
+   * With `multiple`, the most items that can be selected.
+   * Once reached, the other items are disabled until one is deselected.
+   */
+  maxSelected?: number | undefined
+  /**
    * Whether the select menu is open
    */
   open?: boolean | undefined
@@ -286,6 +291,7 @@ export interface SelectSchema<T extends CollectionItem = CollectionItem> {
   }
   computed: {
     hasSelectedItems: boolean
+    isMaxSelected: boolean
     isTypingAhead: boolean
     isInteractive: boolean
     isDisabled: boolean
@@ -484,6 +490,10 @@ export interface SelectApi<T extends PropTypes = PropTypes, V extends Collection
    * Whether there's a selected option
    */
   hasSelectedItems: boolean
+  /**
+   * Whether `maxSelected` items are selected
+   */
+  isMaxSelected: boolean
   /**
    * The selected item keys
    */

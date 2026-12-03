@@ -30,6 +30,11 @@ export function toggleSelectAll(collection: ListCollection<any>, value: string[]
   return value.filter((v) => !enabledSet.has(v))
 }
 
+/** Whether going from `prev` to `next` adds values past `max`. Removing values is always allowed. */
+export function exceedsMaxSelected(prev: string[], next: string[], max: number | undefined) {
+  return max != null && next.length > prev.length && next.length > max
+}
+
 export interface ListNavigationOptions {
   /** Values reached before the items, like a select-all option */
   before?: string[] | undefined

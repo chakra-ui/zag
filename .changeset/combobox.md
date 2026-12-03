@@ -59,3 +59,6 @@
 
 - Fix an inline list rendered without a content part: the highlighted option now scrolls into view, `scrollToIndexFn`
   finds it with `getElement()`, and Enter right after typing selects the first match.
+
+- Add `maxSelected` to cap how many items `multiple` can select. Once reached, the other items, select-all and the
+  create option are disabled, and a blocked selection is announced. Read it with `api.isMaxSelected`.

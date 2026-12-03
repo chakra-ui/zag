@@ -139,6 +139,22 @@ export class ComboboxModel extends Model {
     await expect(item).not.toHaveAttribute("data-state", "checked")
   }
 
+  seeItemIsDisabled = async (text: string) => {
+    await expect(this.getItem(text)).toHaveAttribute("aria-disabled", "true")
+  }
+
+  seeItemIsEnabled = async (text: string) => {
+    await expect(this.getItem(text)).not.toHaveAttribute("aria-disabled", "true")
+  }
+
+  get selectAll() {
+    return this.page.locator("[data-combobox-item][data-type=select-all]")
+  }
+
+  seeAnnouncement = async (text: string) => {
+    await expect(this.liveRegion("assertive").filter({ hasText: text })).toHaveCount(1)
+  }
+
   seeItemIsSelected = async (text: string) => {
     await expect(this.getItem(text)).toHaveAttribute("aria-selected", "true")
   }

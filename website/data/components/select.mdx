@@ -80,6 +80,23 @@ const service = useMachine(select.machine, {
 
 </Example>
 
+### Limiting the selection
+
+With `multiple`, set `maxSelected` to cap how many items can be selected. Once
+reached, the other items are disabled until one is deselected, and select-all is
+disabled when it would pass the limit.
+
+```tsx {5}
+const service = useMachine(select.machine, {
+  id: useId(),
+  collection,
+  multiple: true,
+  maxSelected: 3,
+})
+```
+
+Use `api.isMaxSelected` to show a hint.
+
 ### Select all
 
 With `multiple`, render `getSelectAllProps` before the items. It comes first in

@@ -15,6 +15,7 @@ export {
 } from "./list/page"
 export {
   createListNavigation,
+  exceedsMaxSelected,
   getSelectAllCoverage,
   selectAllValues,
   toggleSelectAll,

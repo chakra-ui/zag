@@ -29,3 +29,6 @@
   or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.
 
 - Fix `aria-labelledby` pointing to a missing element when the label part isn't rendered.
+
+- Add `maxSelected` to cap how many items `multiple` can select. Once reached, the other items and select-all are
+  disabled. Read it with `api.isMaxSelected`.

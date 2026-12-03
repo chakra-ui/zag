@@ -43,6 +43,18 @@ export class SelectModel extends Model {
     return this.page.locator(`[data-select-item]`, { hasText: text })
   }
 
+  seeItemIsDisabled = async (text: string) => {
+    await expect(this.getItem(text)).toHaveAttribute("aria-disabled", "true")
+  }
+
+  seeItemIsEnabled = async (text: string) => {
+    await expect(this.getItem(text)).not.toHaveAttribute("aria-disabled", "true")
+  }
+
+  get selectAll() {
+    return this.page.locator("[data-select-item][data-type=select-all]")
+  }
+
   get highlightedItem() {
     return this.page.locator("[data-select-item][data-highlighted]")
   }

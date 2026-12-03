@@ -169,6 +169,11 @@ export interface IntlTranslations {
    * The message announced when an async create fails
    */
   createItemFailed?: ((details: CreateItemFailedDetails) => string) | undefined
+  /**
+   * The message announced when selecting another item would pass `maxSelected`.
+   * Return an empty string to disable the announcement.
+   */
+  maxSelectedReached?: ((max: number) => string) | undefined
 }
 
 export interface HiddenInputProps {
@@ -358,6 +363,11 @@ export interface ComboboxProps<T extends CollectionItem = CollectionItem>
    */
   multiple?: boolean | undefined
   /**
+   * With `multiple`, the most items that can be selected.
+   * Once reached, the other items are disabled until one is deselected.
+   */
+  maxSelected?: number | undefined
+  /**
    * Whether to close the combobox when an item is selected.
    */
   closeOnSelect?: boolean | undefined
@@ -452,6 +462,7 @@ export interface ComboboxSchema<T extends CollectionItem = CollectionItem> {
     isInputValueEmpty: boolean
     isInteractive: boolean
     hasSelectedItems: boolean
+    isMaxSelected: boolean
     selectedItems: T[]
     valueAsString: string
     hiddenInputValue: string
@@ -691,6 +702,10 @@ export interface ComboboxApi<T extends PropTypes = PropTypes, V extends Collecti
    * Whether there's a selected item
    */
   hasSelectedItems: boolean
+  /**
+   * Whether `maxSelected` items are selected
+   */
+  isMaxSelected: boolean
   /**
    * The selected item keys
    */

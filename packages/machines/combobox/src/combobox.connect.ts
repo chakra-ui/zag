@@ -1,4 +1,4 @@
-import { getSelectAllCoverage, selectAllValues } from "@zag-js/collection"
+import { exceedsMaxSelected, getSelectAllCoverage, selectAllValues } from "@zag-js/collection"
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import {
   ariaAttr,
@@ -47,6 +47,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
   const layer = context.get("layer")
 
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
+  const isMaxSelected = computed("isMaxSelected")
   const collection = prop("collection")
 
   const disabled = !!prop("disabled")
@@ -105,11 +106,13 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
     const itemDisabled = collection.getItemDisabled(props.item)
     const value = collection.getItemValue(props.item)
     ensure(value, () => `[zag-js] No value found for item ${JSON.stringify(props.item)}`)
+    const selected = (selectedValues ??= new Set(context.get("value"))).has(value)
     const state: ItemState = {
       value,
-      disabled: Boolean(disabled || itemDisabled),
+      // at the max, only the selected items can be toggled
+      disabled: Boolean(disabled || itemDisabled || (isMaxSelected && !selected)),
       highlighted: highlightedValue === value,
-      selected: (selectedValues ??= new Set(context.get("value"))).has(value),
+      selected,
     }
     itemStates.set(props.item, state)
     return state
@@ -139,12 +142,14 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
   let selectAllState: SelectAllState | undefined
   function getSelectAllState(): SelectAllState {
     if (selectAllState) return selectAllState
-    const { enabled, checked, indeterminate } = getSelectAllCoverage(collection, context.get("value"))
+    const value = context.get("value")
+    const { enabled, checked, indeterminate } = getSelectAllCoverage(collection, value)
+    const overMax = !checked && exceedsMaxSelected(value, selectAllValues(collection, value), prop("maxSelected"))
     selectAllState = {
       checked,
       indeterminate,
       highlighted: highlightedValue === SELECT_ALL_VALUE,
-      disabled: disabled || enabled.length === 0,
+      disabled: disabled || enabled.length === 0 || overMax,
     }
     return selectAllState
   }
@@ -197,6 +202,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
     selectedItems: computed("selectedItems"),
     collection: prop("collection"),
     multiple: !!prop("multiple"),
+    isMaxSelected,
     disabled: !!disabled,
     syncSelectedItems() {
       send({ type: "SELECTED_ITEMS.SYNC" })
@@ -218,7 +224,10 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
     },
     selectAll() {
       if (!prop("multiple")) return
-      send({ type: "VALUE.SET", value: selectAllValues(collection, context.get("value")), src: "script" })
+      const value = context.get("value")
+      const next = selectAllValues(collection, value)
+      if (exceedsMaxSelected(value, next, prop("maxSelected"))) return
+      send({ type: "VALUE.SET", value: next, src: "script" })
     },
     clearValue(value) {
       if (value != null) {

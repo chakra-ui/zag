@@ -3,6 +3,7 @@ import {
   createSelectedItemMap,
   deriveSelectionState,
   resolveSelectedItems,
+  exceedsMaxSelected,
   toggleSelectAll,
 } from "@zag-js/collection"
 import { createGuards, createMachine, type Params } from "@zag-js/core"
@@ -166,6 +167,10 @@ export const machine = createMachine<SelectSchema>({
 
   computed: {
     hasSelectedItems: ({ context }) => context.get("value").length > 0,
+    isMaxSelected: ({ context, prop }) => {
+      const max = prop("maxSelected")
+      return !!prop("multiple") && max != null && context.get("value").length >= max
+    },
     isTypingAhead: ({ refs }) => refs.get("typeahead").typing(),
     isDisabled: ({ prop, context }) => !!prop("disabled") || !!context.get("fieldsetDisabled"),
     isInteractive: ({ prop }) => !(prop("disabled") || prop("readOnly")),
@@ -910,10 +915,14 @@ export const machine = createMachine<SelectSchema>({
       selectHighlightedItem({ context, prop, event }) {
         let value = event.value ?? context.get("highlightedValue")
         if (value === SELECT_ALL_VALUE) {
-          context.set("value", toggleSelectAll(prop("collection"), context.get("value")))
+          const prev = context.get("value")
+          const next = toggleSelectAll(prop("collection"), prev)
+          if (exceedsMaxSelected(prev, next, prop("maxSelected"))) return
+          context.set("value", next)
           return
         }
         if (value == null || !prop("collection").has(value)) return
+        if (isOverMax(context.get("value"), value, prop)) return
 
         prop("onSelect")?.({ value })
 
@@ -978,6 +987,7 @@ export const machine = createMachine<SelectSchema>({
       },
 
       selectItem({ context, prop, event }) {
+        if (isOverMax(context.get("value"), event.value, prop)) return
         prop("onSelect")?.({ value: event.value })
 
         const nullable = prop("deselectable") && !prop("multiple") && context.get("value").includes(event.value)
@@ -1194,4 +1204,10 @@ function getReturnFocusOptions(event: Record<string, any>): FocusOptions {
 function navigate({ prop, scope }: Pick<Params<SelectSchema>, "prop" | "scope">) {
   const hasSelectAll = prop("multiple") && dom.isShown(dom.getSelectAllEl(scope))
   return createListNavigation(prop("collection"), { before: hasSelectAll ? [SELECT_ALL_VALUE] : [] })
+}
+
+/** Whether selecting `value` would add past `maxSelected` */
+function isOverMax(prev: string[], value: string, prop: Params<SelectSchema>["prop"]) {
+  if (!prop("multiple")) return false
+  return exceedsMaxSelected(prev, addOrRemove(prev, value), prop("maxSelected"))
 }

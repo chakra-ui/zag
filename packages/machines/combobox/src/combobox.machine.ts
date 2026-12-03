@@ -3,6 +3,7 @@ import {
   createListNavigation,
   createSelectedItemMap,
   deriveSelectionState,
+  exceedsMaxSelected,
   resolveSelectedItems,
   toggleSelectAll,
 } from "@zag-js/collection"
@@ -224,6 +225,10 @@ export const machine = createMachine({
     isInputValueEmpty: ({ context }) => context.get("inputValue").length === 0,
     isInteractive: ({ prop }) => !(prop("readOnly") || prop("disabled")),
     hasSelectedItems: ({ context }) => context.get("value").length > 0,
+    isMaxSelected: ({ context, prop }) => {
+      const max = prop("maxSelected")
+      return !!prop("multiple") && max != null && context.get("value").length >= max
+    },
     selectedItems: ({ context, prop }) =>
       resolveSelectedItems({
         values: context.get("value"),
@@ -240,6 +245,7 @@ export const machine = createMachine({
     createVisible: ({ context, computed, prop }) => {
       if (!prop("onCreate") || !computed("isInteractive")) return false
       if (context.get("createPending")) return true
+      if (computed("isMaxSelected")) return false
       const text = context.get("inputValue").trim()
       if (!text || text === computed("valueAsString")) return false
       return !isItemLabel(prop("collection"), text)
@@ -928,6 +934,7 @@ export const machine = createMachine({
 
         // select item
         const nextValue = prop("multiple") ? addOrRemove(context.get("value"), highlightedValue) : [highlightedValue]
+        if (blockOverMax(params, nextValue)) return
         prop("onSelect")?.({
           value: nextValue,
           itemValue: highlightedValue,
@@ -974,6 +981,7 @@ export const machine = createMachine({
         }
         flush(() => {
           const nextValue = prop("multiple") ? addOrRemove(context.get("value"), event.value) : [event.value]
+          if (blockOverMax(params, nextValue)) return
           prop("onSelect")?.({
             value: nextValue,
             itemValue: event.value,
@@ -1350,13 +1358,15 @@ export const machine = createMachine({
           }),
         )
       },
-      selectCreatedItem({ context, prop, event }) {
+      selectCreatedItem(params) {
+        const { context, prop, event } = params
         const created = event.value as string | undefined
         if (created == null) return
         const collection = prop("collection")
         const value = context.get("value")
         const multiple = prop("multiple")
         const nextValue = multiple ? (value.includes(created) ? value : [...value, created]) : [created]
+        if (blockOverMax(params, nextValue)) return
         prop("onSelect")?.({
           value: nextValue,
           itemValue: created,
@@ -1429,10 +1439,12 @@ function navigate({ prop, scope, computed }: NavigateParams, { selectAll = true 
 }
 
 /** Chooses the select-all option. The create option goes through `createItem`. */
-function choosePinned({ context, prop }: Pick<Params<ComboboxSchema>, "context" | "prop">, pinned: string) {
+function choosePinned(params: Pick<Params<ComboboxSchema>, "context" | "prop" | "refs">, pinned: string) {
+  const { context, prop } = params
   if (pinned !== SELECT_ALL_VALUE) return
   const collection = prop("collection")
   const nextValue = toggleSelectAll(collection, context.get("value"))
+  if (blockOverMax(params, nextValue)) return
   context.set("value", nextValue)
   context.set(
     "inputValue",
@@ -1453,6 +1465,18 @@ function getResultsMessage(prop: Params<ComboboxSchema>["prop"]) {
   if (prop("loading")) return translations.loading
   const count = prop("collection").size
   return count === 0 ? translations.noResults : translations.resultsCount(count)
+}
+
+/** Rejects a selection that adds past `maxSelected`, and says why */
+function blockOverMax(
+  { context, prop, refs }: Pick<Params<ComboboxSchema>, "context" | "prop" | "refs">,
+  next: string[],
+) {
+  const max = prop("maxSelected")
+  if (!prop("multiple") || !exceedsMaxSelected(context.get("value"), next, max)) return false
+  const translations = mergeWithDefault(defaultTranslations, prop("translations"))
+  announce(refs.get("liveRegion"), translations.maxSelectedReached(max!))
+  return true
 }
 
 function announce(region: LiveRegion | null, message: string) {

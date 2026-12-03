@@ -208,6 +208,24 @@ const service = useMachine(combobox.machine, {
 
 </Example>
 
+### Limiting the selection
+
+With `multiple`, set `maxSelected` to cap how many items can be selected. Once
+reached, the other items are disabled until one is deselected. Select-all and
+the create option are unavailable when they would pass the limit.
+
+```tsx {5}
+const service = useMachine(combobox.machine, {
+  id: useId(),
+  collection,
+  multiple: true,
+  maxSelected: 3,
+})
+```
+
+Use `api.isMaxSelected` to show a hint. A blocked selection is announced to
+screen readers; change the message with `translations.maxSelectedReached`.
+
 ### Custom object format
 
 By default, the collection expects items with `label` and `value` properties.
