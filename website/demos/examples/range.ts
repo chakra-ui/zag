@@ -16,11 +16,9 @@ import {
   SliderRangeMinSteps,
 } from "./slider"
 import {
-  AngleSliderInitialValue,
   AngleSliderControlled,
   AngleSliderStep,
   AngleSliderValueChange,
-  AngleSliderReadOnly,
   AngleSliderMarks,
 } from "./angle-slider"
 import {
@@ -97,11 +95,9 @@ export const rangeExamples = {
   SliderRangeInitial,
   SliderRangeControlled,
   SliderRangeMinSteps,
-  AngleSliderInitialValue,
   AngleSliderControlled,
   AngleSliderStep,
   AngleSliderValueChange,
-  AngleSliderReadOnly,
   AngleSliderMarks,
   RatingInitialValue,
   RatingControlled,

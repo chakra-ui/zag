@@ -2,7 +2,7 @@ import * as angleSlider from "@zag-js/angle-slider"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
 import styles from "../../styles/machines/angle-slider.module.css"
-import { Button, Log, Row, Stack, show } from "./shared"
+import { Ghost, Log, Logs, Row, Stack, show } from "./shared"
 
 const marks = [0, 45, 90, 135, 180, 225, 270, 315]
 
@@ -11,11 +11,7 @@ function useAngleSlider(props: Partial<angleSlider.Props> = {}) {
   return angleSlider.connect(service, normalizeProps)
 }
 
-function AngleSliderView(props: {
-  api: angleSlider.Api
-  marks?: number[]
-  valueText?: string
-}) {
+function AngleSliderView(props: { api: angleSlider.Api; marks?: number[] }) {
   const { api } = props
   return (
     <div className={styles.Root} {...api.getRootProps()}>
@@ -35,17 +31,19 @@ function AngleSliderView(props: {
         </div>
       </div>
       <div className={styles.ValueText} {...api.getValueTextProps()}>
-        {props.valueText ?? api.valueAsDegree}
+        {api.valueAsDegree}
       </div>
       <input {...api.getHiddenInputProps()} />
     </div>
   )
 }
 
-export function AngleSliderInitialValue() {
-  const api = useAngleSlider({ defaultValue: 45 })
-  return <AngleSliderView api={api} />
-}
+const directions = [
+  { label: "N", value: 0 },
+  { label: "E", value: 90 },
+  { label: "S", value: 180 },
+  { label: "W", value: 270 },
+]
 
 export function AngleSliderControlled() {
   const [value, setValue] = useState(90)
@@ -54,41 +52,44 @@ export function AngleSliderControlled() {
     onValueChange: (details) => setValue(details.value),
   })
   return (
-    <Stack>
-      <AngleSliderView api={api} />
+    <Stack align="center">
       <Row>
-        <Button onClick={() => setValue(0)}>North</Button>
-        <Button onClick={() => setValue(90)}>East</Button>
-        <Button onClick={() => setValue(180)}>South</Button>
+        {directions.map((direction) => (
+          <Ghost
+            key={direction.label}
+            onClick={() => setValue(direction.value)}
+          >
+            {direction.label}
+          </Ghost>
+        ))}
       </Row>
+      <AngleSliderView api={api} />
     </Stack>
   )
 }
 
 export function AngleSliderStep() {
   const api = useAngleSlider({ step: 0.01, defaultValue: 120.25 })
-  return <AngleSliderView api={api} valueText={`${api.value.toFixed(2)}°`} />
+  return <AngleSliderView api={api} />
 }
 
 export function AngleSliderValueChange() {
-  const [changing, setChanging] = useState<string>()
-  const [changed, setChanged] = useState<number>()
+  const [change, setChange] = useState<angleSlider.ValueChangeDetails>()
+  const [end, setEnd] = useState<number>()
   const api = useAngleSlider({
-    onValueChange: (details) => setChanging(details.valueAsDegree),
-    onValueChangeEnd: (details) => setChanged(details.value),
+    onValueChange: setChange,
+    onValueChangeEnd: (details) => setEnd(details.value),
   })
   return (
-    <Stack>
+    <Stack align="center">
       <AngleSliderView api={api} />
-      <Log label="valueAsDegree" value={show(changing)} />
-      <Log label="onValueChangeEnd" value={show(changed)} />
+      <Logs>
+        <Log label="onValueChange" value={show(change?.valueAsDegree)} />
+        <Log label="reason" value={show(change?.reason)} />
+        <Log label="onValueChangeEnd" value={show(end)} />
+      </Logs>
     </Stack>
   )
-}
-
-export function AngleSliderReadOnly() {
-  const api = useAngleSlider({ readOnly: true, defaultValue: 135 })
-  return <AngleSliderView api={api} />
 }
 
 export function AngleSliderMarks() {

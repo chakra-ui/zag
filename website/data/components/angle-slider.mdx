@@ -6,8 +6,8 @@ description:
 package: "@zag-js/angle-slider"
 ---
 
-A circular dial for picking an angle from 0 to 360 degrees, for controls like
-rotation or direction
+A circular dial for picking an angle in degrees, for controls like rotation or
+direction.
 
 <Resources pkg="@zag-js/angle-slider" />
 
@@ -25,7 +25,6 @@ The angle slider is made of these parts:
 Root
 ├── Label
 ├── Control
-│   ├── Track
 │   ├── Thumb
 │   └── Marker Group
 │       └── Marker
@@ -43,17 +42,13 @@ Value Text uses `api.getValueTextProps()` and is styled with
 
 ### Initial value
 
-Set `defaultValue` to define the initial slider value.
-
-<Example id="AngleSliderInitialValue">
+Set `defaultValue` to define the initial angle. It defaults to `0`.
 
 ```tsx {2}
 const service = useMachine(angleSlider.machine, {
   defaultValue: 45,
 })
 ```
-
-</Example>
 
 ### Controlled value
 
@@ -65,12 +60,10 @@ Use `value` and `onValueChange` to control the value externally.
 
 </Example>
 
-### Granularity
+### Step size
 
-By default, `step` is `1`, so values move in whole-number increments. Set `step`
-to control granularity.
-
-For example, set `step` to `0.01` for two-decimal precision:
+`step` defaults to `1`, so the value moves in whole degrees. Set `step` to snap
+to coarser or finer increments, like `0.01` for two-decimal precision.
 
 <Example id="AngleSliderStep">
 
@@ -84,8 +77,9 @@ const service = useMachine(angleSlider.machine, {
 
 ### Value changes
 
-When the angle slider value changes, the `onValueChange` and `onValueChangeEnd`
-callbacks are invoked.
+`onValueChange` fires while the value changes, and `onValueChangeEnd` fires once
+the drag or key press ends. `details.reason` says what changed it:
+`track-click`, `drag`, `keyboard` or `script`.
 
 <Example id="AngleSliderValueChange">
 
@@ -94,6 +88,7 @@ const service = useMachine(angleSlider.machine, {
   onValueChange(details) {
     console.log("value:", details.value)
     console.log("as degree:", details.valueAsDegree)
+    console.log("reason:", details.reason)
   },
   onValueChangeEnd(details) {
     console.log("final value:", details.value)
@@ -103,11 +98,18 @@ const service = useMachine(angleSlider.machine, {
 
 </Example>
 
+### Set the value from code
+
+Call `api.setValue` to change the angle from outside the slider, like a reset
+button. The change reports `reason: "script"`.
+
+```tsx
+<button onClick={() => api.setValue(0)}>Reset</button>
+```
+
 ### Read-only state
 
-Set `readOnly` to prevent updates while preserving focus and form semantics.
-
-<Example id="AngleSliderReadOnly">
+Set `readOnly` to block changes while keeping the thumb focusable.
 
 ```tsx {2}
 const service = useMachine(angleSlider.machine, {
@@ -115,16 +117,11 @@ const service = useMachine(angleSlider.machine, {
 })
 ```
 
-</Example>
+### Usage within forms
 
-### Form usage
-
-To submit the value with a form:
-
-- Set `name` on the machine.
-- Render the hidden input from `api.getHiddenInputProps()`.
-
-<Example>
+Set `name` and render the hidden input from `api.getHiddenInputProps()` to
+submit the value with a form. When `disabled` is set, the input is disabled and
+left out of the submission.
 
 ```tsx {2}
 const service = useMachine(angleSlider.machine, {
@@ -132,13 +129,10 @@ const service = useMachine(angleSlider.machine, {
 })
 ```
 
-</Example>
+### Labeling without a visible label
 
-### Thumb labels
-
-Use `aria-label` or `aria-labelledby` when you need custom labeling.
-
-<Example>
+The thumb is labelled by the Label part by default. Without a visible label, set
+`aria-label`, or point `aria-labelledby` at another element.
 
 ```tsx {2}
 const service = useMachine(angleSlider.machine, {
@@ -146,19 +140,133 @@ const service = useMachine(angleSlider.machine, {
 })
 ```
 
-</Example>
+### Tick marks
 
-### Slider marks
-
-To show marks or ticks along the angle slider track, use the exposed
-`api.getMarkerProps()` method to position the angle slider marks at desired
-angles.
+Render markers inside the marker group with `api.getMarkerProps({ value })`.
+Each marker is rotated to its angle, so you only style one tick.
 
 <Example id="AngleSliderMarks">
 
 <CodeSnippet id="angle-slider/tick-marks.mdx" />
 
 </Example>
+
+### Right-to-left
+
+Set `dir` to `rtl` to mirror the dial, so the value increases counterclockwise.
+
+```tsx {2}
+const service = useMachine(angleSlider.machine, {
+  dir: "rtl",
+})
+```
+
+## Styling
+
+Each part renders a `data-angle-slider-*` attribute, like
+`data-angle-slider-thumb`, and reflects its state with `data-*` attributes.
+Target them to style the angle slider.
+
+### Rotating the thumb
+
+The root sets `--angle` to the current angle, like `45deg`, and the thumb
+applies it as `rotate: var(--angle)`. Make the thumb span the control's height
+and draw the handle at its top, so it rotates around the center:
+
+```css
+[data-angle-slider-control] {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 9999px;
+}
+
+[data-angle-slider-thumb] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - 1.5px);
+  width: 3px;
+}
+
+[data-angle-slider-thumb]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 40px;
+  background: currentColor;
+}
+```
+
+The root also sets `--value` to the raw number, for use in `calc()`.
+
+### Positioning markers
+
+Each marker sets `--marker-value` and rotates itself with
+`--marker-display-value`. Lay markers out like the thumb, then draw the tick:
+
+```css
+[data-angle-slider-marker] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - 1px);
+  width: 2px;
+}
+
+[data-angle-slider-marker]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 8px;
+  background: currentColor;
+}
+```
+
+### Marker state
+
+Markers get `data-state` relative to the value: `under-value`, `at-value` or
+`over-value`. Highlight the ones the thumb has passed:
+
+```css
+[data-angle-slider-marker]:is(
+  [data-state="under-value"],
+  [data-state="at-value"]
+) {
+  color: #2563eb;
+}
+```
+
+### Disabled, read-only and invalid
+
+The root, label, control and thumb get `data-disabled`, `data-readonly` and
+`data-invalid`. Markers get `data-disabled`.
+
+```css
+[data-angle-slider-control][data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-angle-slider-control][data-readonly] {
+  border-style: dashed;
+}
+
+[data-angle-slider-control][data-invalid] {
+  border-color: #dc2626;
+}
+```
+
+### Focus and dragging
+
+The thumb is focusable, so use `:focus-visible` for its focus ring. There is no
+dragging attribute; read `api.dragging` if you need it.
+
+```css
+[data-angle-slider-thumb]:focus-visible::before {
+  box-shadow: 0 0 0 3px #bfdbfe;
+}
+```
 
 ## Methods and Properties
 
@@ -184,6 +292,8 @@ attributes below to style each state.
 ### CSS variables
 
 <CssVarTable name="angle-slider" />
+
+## Accessibility
 
 ### Keyboard interactions
 

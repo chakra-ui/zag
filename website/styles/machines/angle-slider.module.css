@@ -2,118 +2,128 @@
   .Root {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
     align-items: center;
+    gap: 0.75rem;
     color: var(--colors-fg);
   }
 
+  .Label {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
   .Control {
-    --size: 120px;
-    --thumb-size: 40px;
-    --thumb-indicator-size: min(var(--thumb-size), calc(var(--size) / 2));
+    --size: 96px;
+    position: relative;
     width: var(--size);
     height: var(--size);
-    border-radius: 100%;
-    background-color: var(--colors-bg-control);
+    border-radius: 50%;
+    background: var(--colors-bg-raised);
     border: 1px solid var(--colors-border-strong);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
     user-select: none;
-    position: relative;
-
+    touch-action: none;
     cursor: grab;
 
     &:active {
       cursor: grabbing;
     }
 
+    /* Pivot */
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--colors-fg);
+      translate: -50% -50%;
+    }
+
     &[data-readonly] {
       cursor: default;
-      border-style: dashed;
     }
 
     &[data-disabled] {
       cursor: not-allowed;
       opacity: 0.5;
-      filter: grayscale(100%);
     }
   }
 
+  /* A full-height strip that rotates around the center; the hand is drawn on its top half */
   .Thumb {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    --thumb-width: 3px;
-    inset-inline-start: calc(50% - var(--thumb-width) / 2);
-    height: 100%;
-    width: var(--thumb-width);
+    inset-block: 0;
+    inset-inline-start: calc(50% - 1px);
+    width: 2px;
     outline: 0;
+    z-index: 1;
 
     &::before {
       content: "";
       position: absolute;
-      inset-inline-end: 0;
-      top: 0;
-      height: var(--thumb-indicator-size);
-      background: var(--colors-accent);
-      width: var(--thumb-width);
-      border-radius: 9999px;
+      top: 14px;
+      bottom: 50%;
+      left: 0;
+      width: 2px;
+      border-radius: 1px;
+      background: var(--colors-fg);
     }
 
-    &:focus-visible::before {
-      box-shadow: 0 0 0 3px var(--colors-accent-tint);
+    /* Knob */
+    &::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--colors-bg-raised);
+      border: 2px solid var(--colors-fg);
+      translate: -50% 0;
     }
-  }
 
-  .Label {
-    font-size: 0.875rem;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .ValueText {
-    font-family: var(--fonts-mono);
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--colors-fg-muted);
+    &:focus-visible::after {
+      outline: 2px solid var(--colors-accent);
+      outline-offset: 2px;
+    }
   }
 
   .MarkerGroup {
     position: absolute;
-    inset: 1px;
-    border-radius: var(--size);
+    inset: 0;
     pointer-events: none;
   }
 
   .Marker {
-    width: 2px;
     position: absolute;
-    top: 0;
-    bottom: 0;
-    inset-inline-start: calc(50% - 1px);
+    inset-block: 0;
+    inset-inline-start: calc(50% - 0.5px);
+    width: 1px;
     --marker-color: var(--colors-border-strong);
 
     &::before {
       content: "";
       position: absolute;
-      top: calc(var(--thumb-size) / 3);
-      inset-inline-start: 0.5px;
+      top: 3px;
+      left: 0;
       width: 1px;
-      height: calc(var(--thumb-size) / 1.5);
-      transform: translate(-50%, -50%);
-      background-color: var(--marker-color);
+      height: 4px;
+      background: var(--marker-color);
     }
 
     &[data-state="under-value"],
     &[data-state="at-value"] {
-      --marker-color: var(--colors-accent);
+      --marker-color: var(--colors-fg-subtle);
     }
+  }
 
-    &[data-state="over-value"] {
-      --marker-color: var(--colors-border-strong);
-    }
+  .ValueText {
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--colors-fg-muted);
   }
 }

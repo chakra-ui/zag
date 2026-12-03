@@ -9,8 +9,17 @@ export function Log(props: { label: string; value: React.ReactNode }) {
   )
 }
 
-export function Stack(props: { children: React.ReactNode }) {
-  return <div className={styles.Stack}>{props.children}</div>
+/** Groups several Logs */
+export function Logs(props: { children: React.ReactNode }) {
+  return <div className={styles.Logs}>{props.children}</div>
+}
+
+export function Stack(props: { children: React.ReactNode; align?: "center" }) {
+  return (
+    <div className={styles.Stack} data-align={props.align}>
+      {props.children}
+    </div>
+  )
 }
 
 export function Row(props: { children: React.ReactNode }) {

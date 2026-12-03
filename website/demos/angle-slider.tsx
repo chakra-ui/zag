@@ -30,7 +30,9 @@ export function AngleSlider(props: AngleSliderProps) {
           ))}
         </div>
       </div>
-      <div {...api.getValueTextProps()}>{api.value} degrees</div>
+      <div className={styles.ValueText} {...api.getValueTextProps()}>
+        {api.valueAsDegree}
+      </div>
       <input {...api.getHiddenInputProps()} />
     </div>
   )

@@ -4,6 +4,11 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.875rem;
+
+    /* For compact components, like a dial or a switch */
+    &[data-align="center"] {
+      align-items: center;
+    }
   }
 
   .Row {
@@ -56,6 +61,12 @@
   /* Quieter, for secondary actions beside a Button */
   .Ghost {
     background: transparent;
+  }
+
+  .Logs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
   .Log {
