@@ -82,10 +82,12 @@ Keep the top-level sections in this order, skipping any a page doesn't need:
 1. `## Installation`
 2. `## Anatomy`
 3. `## Usage`, with every scenario as a `###` under it
-4. `## Creating a component`
-5. `## Styling`, right above the data attributes it refers to
-6. `## Methods and Properties`
-7. `## Accessibility`, always last
+4. `## Styling`, right above the data attributes it refers to
+5. `## Methods and Properties`
+6. `## Accessibility`, always last
+
+Don't add a "Creating a component" section. Wrapping a machine in a reusable component is covered once, in the
+[Creating components](/guides/design-system-components) guide.
 
 Use short, concrete headings for the scenarios, one to three words naming the feature, not a sentence about it:
 

@@ -4,13 +4,60 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 64px;
-    height: 64px;
+    width: 48px;
+    height: 48px;
     flex-shrink: 0;
-    border-radius: 9999px;
+    border-radius: 6px;
     overflow: hidden;
     background: var(--colors-bg-control);
-    box-shadow: 0 0 0 1px var(--colors-border);
+    box-shadow: inset 0 0 0 1px var(--colors-border);
+  }
+
+  .Root[data-size="sm"] {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+
+    & .Fallback {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* resets the button an avatar sits in */
+  .Trigger {
+    display: inline-flex;
+    padding: 0;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--colors-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  /* overlap, with a ring in the page color between avatars */
+  .Group {
+    display: flex;
+
+    & .Trigger + .Trigger {
+      margin-inline-start: -6px;
+    }
+
+    & .Trigger {
+      position: relative;
+
+      &:hover,
+      &:focus-visible {
+        z-index: 1;
+      }
+    }
+
+    & .Root {
+      box-shadow:
+        inset 0 0 0 1px var(--colors-border),
+        0 0 0 2px var(--colors-bg-code-block);
+    }
   }
 
   .Fallback {
@@ -21,23 +68,12 @@
     height: 100%;
     font-size: 1rem;
     line-height: 1;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--colors-accent);
-    background: var(--colors-accent-tint);
-    border-radius: 9999px;
+    font-weight: 500;
+    color: var(--colors-fg-muted);
+    user-select: none;
 
     &[hidden] {
       display: none;
-    }
-
-    & > div {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100% !important;
-      height: 100% !important;
-      border-radius: 9999px !important;
     }
   }
 
@@ -45,6 +81,102 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 9999px;
+  }
+
+  /* One tooltip for the whole group: the box resizes and the name slides */
+  .TooltipPositioner {
+    z-index: 50;
+
+    &[data-transitioning] {
+      transition: transform 250ms ease;
+    }
+  }
+
+  .TooltipViewport {
+    position: relative;
+    width: var(--viewport-width);
+    height: var(--viewport-height);
+    overflow: clip;
+    border-radius: 4px;
+    background: var(--colors-fg);
+    color: var(--colors-bg);
+
+    /* one animation for the whole open, so switching doesn't restart it */
+    &[data-state="open"]:not([data-instant]) {
+      animation: avatar-tooltip-in 120ms ease-out;
+    }
+
+    &[data-transitioning] {
+      transition:
+        width 250ms ease,
+        height 250ms ease;
+    }
+  }
+
+  .TooltipContent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    --slide: 0.75rem;
+
+    &[data-activation-direction~="left"] {
+      --slide: -0.75rem;
+    }
+
+    [data-transitioning] > &[data-state="open"] {
+      animation:
+        avatar-slide-in 250ms ease,
+        avatar-fade-in 150ms ease;
+    }
+
+    [data-transitioning] > &[data-state="closed"] {
+      animation:
+        avatar-slide-out 250ms ease forwards,
+        avatar-fade-out 150ms ease forwards;
+    }
+  }
+}
+
+@keyframes avatar-tooltip-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes avatar-slide-in {
+  from {
+    translate: var(--slide) 0;
+  }
+}
+
+@keyframes avatar-slide-out {
+  to {
+    translate: calc(var(--slide) * -1) 0;
+  }
+}
+
+@keyframes avatar-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes avatar-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .TooltipPositioner,
+  .TooltipViewport,
+  .TooltipContent {
+    transition: none !important;
+    animation: none !important;
   }
 }

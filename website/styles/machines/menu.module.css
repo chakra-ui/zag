@@ -52,14 +52,14 @@
   }
 
   .Content {
-    background: var(--colors-bg-raised);
-    width: 12rem;
-    padding: 0.3125rem;
+    background: var(--colors-bg-code-block);
+    min-width: 10rem;
+    padding: 0.25rem;
     border: 1px solid var(--colors-border);
-    border-radius: 10px;
+    border-radius: 6px;
     isolation: isolate;
     list-style-type: none;
-    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.25);
+    box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.18);
     font-size: 0.875rem;
     transform-origin: var(--transform-origin);
 
@@ -97,15 +97,14 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding-inline: 0.625rem;
-    padding-block: 0.4375rem;
-    border-radius: 6px;
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    border-radius: 3px;
     color: var(--colors-fg);
     cursor: pointer;
 
     &[data-highlighted] {
-      background: var(--colors-accent-tint);
-      color: var(--colors-accent);
+      background: var(--colors-bg-control);
     }
 
     &[data-disabled] {
@@ -117,7 +116,7 @@
   .Check {
     width: 0.875rem;
     font-size: 0.75rem;
-    color: var(--colors-accent);
+    color: var(--colors-fg);
     visibility: hidden;
 
     &[data-state="checked"] {
@@ -126,17 +125,15 @@
   }
 
   .Separator {
-    margin: 0.25rem 0.375rem;
+    margin: 0.25rem -0.25rem;
     border: 0;
     border-top: 1px solid var(--colors-border);
   }
 
   .GroupLabel {
-    padding: 0.375rem 0.625rem 0.25rem;
-    font-family: var(--fonts-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    padding: 0.375rem 0.5rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
     color: var(--colors-fg-subtle);
   }
 

@@ -27,7 +27,7 @@ export function Avatar(props: AvatarProps) {
   return (
     <div className={styles.Root} {...api.getRootProps()}>
       <div className={styles.Fallback} {...api.getFallbackProps()}>
-        <div>{initial}</div>
+        {initial}
       </div>
       <img
         alt={name}

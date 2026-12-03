@@ -6,11 +6,8 @@ description:
 package: "@zag-js/avatar"
 ---
 
-An avatar shows a user's profile image, with fallback content while it loads or
-if it fails
-
-Avatar supports fallback text or elements when the image fails to load or when
-no image is provided.
+An avatar shows a user's image, with fallback content while it loads or if it
+fails.
 
 <Resources pkg="@zag-js/avatar" />
 
@@ -22,26 +19,20 @@ no image is provided.
 
 ## Anatomy
 
-The avatar is made of these parts:
-
 ```txt
 Root
 ├── Image
 └── Fallback
 ```
 
-Each part has a props getter and a data attribute named after it. For example,
-Fallback uses `api.getFallbackProps()` and is styled with
-`[data-avatar-fallback]`.
-
 ## Usage
 
 <CodeSnippet id="avatar/usage.mdx" />
 
-### Loading status
+### Status changes
 
-The image loading status is `loading`, `loaded`, or `error`. Read the current
-value from `api.status`, or react to changes with `onStatusChange`.
+The status is `loading`, `loaded` or `error`. Read it from `api.status`, or
+listen with `onStatusChange`. Changing the image `src` starts over at `loading`.
 
 <Example id="AvatarStatus">
 
@@ -55,58 +46,97 @@ const service = useMachine(avatar.machine, {
 
 </Example>
 
-The root carries the status as `data-status`, so you can style the whole avatar
-by it:
+The machine watches the image element, so `srcSet` and `<picture>` work too. A
+cached image and a retried URL that failed before are both handled.
 
-```css
-[data-avatar-root][data-status="error"] {
-  border-color: red;
-}
-```
+### Icon fallback
 
-### Image source
-
-You own the image `src`; the machine observes the rendered image and owns its
-loading lifecycle. Update `src` however you normally would and the machine
-reacts, resetting to `loading` and then to `loaded` or `error`.
-
-This holds for `srcSet` and `<picture>` too, since the machine watches the
-element rather than a value you hand it.
-
-<Example id="AvatarSource">
+The fallback renders anything. Show an icon when there are no initials:
 
 ```tsx
-const [src, setSrc] = useState(initialSrc)
+<span {...api.getFallbackProps()}>{initials || <UserIcon />}</span>
+```
 
-<img alt="" src={src} {...api.getImageProps()} />
+### Avatar stack
+
+Overlap avatars with a negative margin, and a ring in the page color to separate
+them. Put each one in a [Tooltip](/components/tooltip) trigger to show the name
+on hover or focus.
+
+<Example id="AvatarStack">
+
+```tsx
+<div className="avatar-group">
+  {team.map((member) => (
+    <button key={member.name} {...tooltipApi.getTriggerProps()}>
+      <Avatar src={member.src} name={member.name} />
+    </button>
+  ))}
+</div>
+```
+
+```css
+.avatar-group > * + * {
+  margin-inline-start: -6px;
+}
+
+.avatar-group [data-avatar-root] {
+  box-shadow: 0 0 0 2px white;
+}
 ```
 
 </Example>
 
-Two cases the machine already covers, so you don't have to:
+### Account menu
 
-- An image served from cache can finish loading before the `load` handler is
-  attached. The machine checks whether the image is already complete.
-- Setting `src` to a URL that previously failed retries it, rather than staying
-  in the error state.
+Put the avatar in a button when clicking it does something, like opening a
+[Menu](/components/menu). Give the button a name, since the image may not be
+loaded yet.
 
-If the image is loaded by something that doesn't fire `load` and `error` on the
-element itself, drive the lifecycle with `api.setLoaded()` and `api.setError()`.
+<Example id="AvatarMenu">
 
-## Creating a component
+```tsx
+<button aria-label="Account" {...menuApi.getTriggerProps()}>
+  <Avatar src={user.src} name={user.name} />
+</button>
+```
 
-Create your avatar component by abstracting the machine into your own component.
+</Example>
 
-### Usage
+### Lazy loading
 
-<CodeSnippet id="avatar/component.usage.mdx" />
+Pass image attributes like `loading`, `srcSet` and `referrerPolicy` to the image
+as usual:
 
-### Implementation
+```tsx
+<img alt="" loading="lazy" {...api.getImageProps()} src={src} />
+```
 
-Use the `splitProps` utility to separate the machine's props from the
-component's props.
+## Styling
 
-<CodeSnippet id="avatar/component.api.mdx" />
+Each part renders a `data-avatar-*` attribute, like `data-avatar-image`.
+
+### Status
+
+The root gets `data-status` with the loading status:
+
+```css
+[data-avatar-root][data-status="error"] {
+  background: #fee2e2;
+}
+```
+
+### Image and fallback
+
+The image is `hidden` until it loads, and the fallback is `hidden` once it does.
+Both also get `data-state="visible"` or `"hidden"`. A `display` rule overrides
+`hidden`, so restore it:
+
+```css
+[data-avatar-fallback][hidden] {
+  display: none;
+}
+```
 
 ## Methods and Properties
 

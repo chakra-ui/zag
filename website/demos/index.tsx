@@ -108,7 +108,7 @@ const components = {
       name="avatar"
       component={Avatar}
       defaultProps={{
-        name: "Segun Adebayo",
+        name: "Jordan Miles",
         src: "https://randomuser.me/api/portraits/men/32.jpg",
       }}
     />
