@@ -1,46 +1,32 @@
 import * as combobox from "@zag-js/combobox"
-import { Portal, mergeProps, normalizeProps, useMachine } from "@zag-js/react"
-import { useId, useMemo, useState } from "react"
+import { Portal, normalizeProps, useMachine } from "@zag-js/react"
 import { createFilter } from "@zag-js/utils/search"
+import { useId, useState } from "react"
+import { LuCheck, LuChevronDown, LuX } from "react-icons/lu"
 import styles from "../styles/machines/combobox.module.css"
+
+const { contains } = createFilter({ sensitivity: "base" })
 
 interface ComboboxProps extends Omit<combobox.Props, "id" | "collection"> {}
 
 export function Combobox(props: ComboboxProps) {
-  const [options, setOptions] = useState(comboboxData)
-
-  const filter = createFilter({ sensitivity: "base" })
-
-  const collection = useMemo(
-    () =>
-      combobox.collection({
-        items: options,
-        itemToValue: (item) => item.code,
-        itemToString: (item) => item.label,
-      }),
-    [options],
-  )
+  const [inputValue, setInputValue] = useState("")
+  const items = comboboxData.filter((item) => contains(item.label, inputValue))
 
   const service = useMachine(combobox.machine, {
     id: useId(),
-    collection,
-    onInputValueChange({ inputValue }) {
-      const filtered = comboboxData.filter((item) =>
-        filter.contains(item.label, inputValue),
-      )
-      setOptions(filtered.length > 0 ? filtered : comboboxData)
-    },
+    collection: combobox.collection({
+      items,
+      itemToValue: (item) => item.code,
+      itemToString: (item) => item.label,
+    }),
     placeholder: "Type or select country",
+    inputValue,
+    onInputValueChange: (details) => setInputValue(details.inputValue),
     ...props,
   })
 
   const api = combobox.connect(service, normalizeProps)
-
-  const triggerProps = mergeProps(api.getTriggerProps(), {
-    onClick() {
-      setOptions(comboboxData)
-    },
-  })
 
   return (
     <>
@@ -50,28 +36,38 @@ export function Combobox(props: ComboboxProps) {
         </label>
         <div className={styles.Control} {...api.getControlProps()}>
           <input className={styles.Input} {...api.getInputProps()} />
-          <button {...triggerProps}>
-            <CaretIcon />
+          <button {...api.getClearTriggerProps()}>
+            <LuX />
+          </button>
+          <button className={styles.Trigger} {...api.getTriggerProps()}>
+            <LuChevronDown />
           </button>
         </div>
       </div>
       <Portal>
         <div className={styles.Positioner} {...api.getPositionerProps()}>
-          {options.length > 0 && (
-            <div className={styles.Content} {...api.getContentProps()}>
-              <ul className={styles.List} {...api.getListProps()}>
-                {options.map((item, index) => (
-                  <li
-                    className={styles.Item}
-                    key={`${item.code}:${index}`}
-                    {...api.getItemProps({ item })}
-                  >
-                    {item.label}
-                  </li>
-                ))}
-              </ul>
+          <div className={styles.Content} {...api.getContentProps()}>
+            <div className={styles.Empty} {...api.getEmptyProps()}>
+              {items.length === 0 && "No countries found"}
             </div>
-          )}
+            <ul className={styles.List} {...api.getListProps()}>
+              {items.map((item) => (
+                <li
+                  className={styles.Item}
+                  key={item.code}
+                  {...api.getItemProps({ item })}
+                >
+                  <span className={styles.ItemText}>{item.label}</span>
+                  <span
+                    className={styles.ItemIndicator}
+                    {...api.getItemIndicatorProps({ item })}
+                  >
+                    <LuCheck />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </Portal>
     </>
@@ -109,17 +105,3 @@ const comboboxData = [
   { label: "Trinidad and Tobago", code: "TT" },
   { label: "Tunisia", code: "TN" },
 ]
-
-const CaretIcon = () => (
-  <svg
-    stroke="currentColor"
-    fill="currentColor"
-    strokeWidth="0"
-    viewBox="0 0 1024 1024"
-    height="1em"
-    width="1em"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z"></path>
-  </svg>
-)

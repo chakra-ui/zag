@@ -6,12 +6,9 @@ description:
 package: "@zag-js/combobox"
 ---
 
-A combobox is an input with a popup that lets you select a value from a
-collection.
-
-> The value is an item from the list, and the text only searches it. If the
-> value is the text itself, like a search box, use
-> [Autocomplete](/components/react/autocomplete).
+A combobox is an input with a popup list to pick from. The value is one or more
+items from the list, and the text only searches it. When the value is the text
+itself, like a search box, use [Autocomplete](/components/react/autocomplete).
 
 <Resources pkg="@zag-js/combobox" />
 
@@ -47,36 +44,21 @@ Root
             └── Separator
 ```
 
-Each part has a props getter and a data attribute named after it. For example,
-Chip Remove Trigger uses `api.getChipRemoveTriggerProps()` and is styled with
-`[data-combobox-chip-remove-trigger]`.
+Each part has a props getter, like `api.getChipRemoveTriggerProps()`.
 
 ## Usage
 
-Use `combobox.collection` to create a
-[list collection](/utilities/list-collection) from your items.
+The machine doesn't filter. Filter your items in `onInputValueChange` and pass
+the result as the [collection](/utilities/list-collection).
 
 <CodeSnippet id="combobox/usage.mdx" />
 
-The combobox doesn't filter items itself. Filter them in `onInputValueChange`
-and pass the result as the collection.
-
 ### Initial value
 
-Set `defaultValue` to define the initial combobox value.
+Set `defaultValue` to the values of the initially selected items.
+`defaultInputValue` prefills the text.
 
-<Example id="ComboboxInitialValue">
-
-```tsx {13}
-const collection = combobox.collection({
-  items: [
-    { label: "Nigeria", value: "ng" },
-    { label: "Ghana", value: "gh" },
-    { label: "Kenya", value: "ke" },
-    //...
-  ],
-})
-
+```tsx {4}
 const service = useMachine(combobox.machine, {
   id: useId(),
   collection,
@@ -84,11 +66,9 @@ const service = useMachine(combobox.machine, {
 })
 ```
 
-</Example>
+### Controlled value
 
-### Controlled combobox
-
-Use `value` and `onValueChange` to control the value programmatically.
+Use `value` and `onValueChange` to control the selection.
 
 <Example id="ComboboxControlled">
 
@@ -96,25 +76,52 @@ Use `value` and `onValueChange` to control the value programmatically.
 
 </Example>
 
-### Initial input value
+### Value changes
 
-Use `defaultInputValue` to prefill the input on first render.
+`details.reason` says what changed the value.
 
-<Example id="ComboboxInitialInputValue">
+<Example id="ComboboxValueChange">
 
 ```tsx
 const service = useMachine(combobox.machine, {
   id: useId(),
   collection,
-  defaultInputValue: "Nig",
+  onValueChange(details) {
+    // details => { value: string[]; items: CollectionItem[]; reason?: ValueChangeReason }
+    console.log(details.value, details.reason)
+  },
 })
 ```
 
 </Example>
 
+| Reason          | Meaning                                                    |
+| --------------- | ---------------------------------------------------------- |
+| `item-select`   | An item was clicked or selected with `Enter`               |
+| `select-all`    | The select-all option was chosen                           |
+| `clear-trigger` | The clear trigger was pressed                              |
+| `chip-remove`   | A chip was removed                                         |
+| `input-clear`   | Emptying the text cleared a single selection               |
+| `escape-key`    | `Escape` brought back a value cleared by emptying text     |
+| `form-reset`    | The parent form was reset                                  |
+| `script`        | Changed with `api.setValue`, `selectValue` or `clearValue` |
+
+`onSelect` fires for each chosen item, with its `itemValue`.
+
+```tsx
+const service = useMachine(combobox.machine, {
+  id: useId(),
+  collection,
+  onSelect(details) {
+    // details => { value: string[]; itemValue: string; modifiers: ModifierKeys }
+    console.log(details.itemValue)
+  },
+})
+```
+
 ### Controlled input
 
-Use `inputValue` and `onInputValueChange` to control the text in the input.
+Use `inputValue` and `onInputValueChange` to control the text.
 
 <Example id="ComboboxFiltering">
 
@@ -123,35 +130,35 @@ const service = useMachine(combobox.machine, {
   id: useId(),
   collection,
   inputValue,
-  onInputValueChange({ inputValue }) {
-    setInputValue(inputValue)
+  onInputValueChange(details) {
+    // details => { inputValue: string; reason?: InputValueChangeReason }
+    setInputValue(details.inputValue)
   },
 })
 ```
 
 </Example>
 
-### Filtering items
+### Filtering
 
-Filter in `onInputValueChange`. Check `reason`: selecting an item fills the
-input with its label, which isn't a query.
-
-Use `createFilter` from `@zag-js/utils/search` to match with the user's locale,
-ignoring case and accents. To match text that isn't in the label, like a local
-name or a username, test extra keywords too.
+Use `createFilter` from `@zag-js/utils/search` for locale-aware matching that
+ignores case and accents. Filter only on `input-change`: selecting an item fills
+the input with its label, which isn't a query.
 
 <Example id="ComboboxFilter">
 
 ```tsx
 import { createFilter } from "@zag-js/utils/search"
 
-const { contains } = createFilter({ sensitivity: "base" })
+const { contains, startsWith } = createFilter({ sensitivity: "base" })
 
 const [query, setQuery] = useState("")
 
 const collection = combobox.collection({
-  items: countries.filter((item) =>
-    [item.label, ...item.keywords].some((text) => contains(text, query)),
+  items: countries.filter(
+    (item) =>
+      contains(item.label, query) ||
+      item.keywords.some((keyword) => startsWith(keyword, query)),
   ),
 })
 
@@ -166,13 +173,10 @@ const service = useMachine(combobox.machine, {
 
 </Example>
 
-`createFilter` also returns `startsWith` and `endsWith`.
+### Highlight matches
 
-### Highlighting matches
-
-Mark the part of each label that matches the query. Use
-[`highlightWord`](/utilities/search#highlighting) to split the label into
-chunks.
+Use [`highlightWord`](/utilities/search#highlighting) to mark the query inside
+each label.
 
 <Example id="ComboboxHighlightMatches">
 
@@ -189,18 +193,20 @@ import { highlightWord } from "@zag-js/utils/search"
 
 </Example>
 
-### Auto highlight
+### Custom objects
 
-Set `autoHighlight` to highlight the first item as the user types, so `Enter`
-selects it right away.
+For items without `label` and `value`, pass `itemToString`, `itemToValue` and
+`isItemDisabled`. `value` holds the item values; read the objects from
+`api.selectedItems` or `details.items`.
 
-<Example id="ComboboxAutoHighlight">
+<Example id="ComboboxCustomObject">
 
-```tsx {4}
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  autoHighlight: true,
+```tsx
+const collection = combobox.collection({
+  items: fruits,
+  itemToString: (item) => item.fruit,
+  itemToValue: (item) => String(item.id),
+  isItemDisabled: (item) => !item.available,
 })
 ```
 
@@ -208,8 +214,8 @@ const service = useMachine(combobox.machine, {
 
 ### Multiple selection
 
-Set `multiple` to `true` to allow selecting multiple values. The input clears
-after each selection.
+Set `multiple` to select several items. The input clears after each selection
+and the list stays open.
 
 <Example id="ComboboxMultiple">
 
@@ -223,11 +229,76 @@ const service = useMachine(combobox.machine, {
 
 </Example>
 
-### Limiting the selection
+### Chips
 
-With `multiple`, set `maxSelected` to cap how many items can be selected. Once
-reached, the other items are disabled until one is deselected. Select-all and
-the create option are unavailable when they would pass the limit.
+With `multiple`, show each selected item as a removable chip. Put the chips and
+the input inside `getChipGroupProps`.
+
+<Example id="ComboboxChips">
+
+```tsx
+<div {...api.getControlProps()}>
+  <div {...api.getChipGroupProps()}>
+    {api.selectedItems.map((item) => (
+      <span key={item.value} {...api.getChipProps({ item })}>
+        {item.label}
+        <button {...api.getChipRemoveTriggerProps({ item })}>✕</button>
+      </span>
+    ))}
+    <input {...api.getInputProps()} />
+  </div>
+</div>
+```
+
+</Example>
+
+| Key                                | Action                                       |
+| ---------------------------------- | -------------------------------------------- |
+| `ArrowLeft` at the start of input  | Focuses the last chip                        |
+| `Backspace` in an empty input      | Focuses the last chip; press again to remove |
+| `ArrowLeft` / `ArrowRight`         | Moves between chips                          |
+| `Home` / `End`                     | Focuses the first or last chip               |
+| `Backspace` / `Delete` on a chip   | Removes it and focuses a neighbor            |
+| `Escape`, `Enter`, `Space`, typing | Returns to the input                         |
+| `ArrowDown` / `ArrowUp` on a chip  | Returns to the input and opens the list      |
+
+For free-form tags that aren't in a list, use the
+[tags input](/components/react/tags-input).
+
+### Select all
+
+With `multiple`, render `getSelectAllProps` before the items. It selects every
+enabled item in the collection, so only the matches while filtering, and
+unselects them once they're all selected.
+
+<Example id="ComboboxSelectAll">
+
+```tsx
+const selectAll = api.getSelectAllState()
+
+<div {...api.getListProps()}>
+  <div {...api.getSelectAllProps()}>
+    {selectAll.indeterminate ? "–" : selectAll.checked ? "✓" : ""}
+    {selectAll.checked ? "Unselect all" : "Select all"}
+  </div>
+  {items.map((item) => (
+    <div key={item.value} {...api.getItemProps({ item })}>
+      {item.label}
+    </div>
+  ))}
+</div>
+```
+
+</Example>
+
+Call `api.selectAll()` to select everything from outside the list.
+
+### Max selected
+
+With `multiple`, set `maxSelected` to cap the selection. Once reached, the other
+items are disabled until one is removed. `api.isMaxSelected` tells you when.
+
+<Example id="ComboboxMaxSelected">
 
 ```tsx {5}
 const service = useMachine(combobox.machine, {
@@ -238,44 +309,29 @@ const service = useMachine(combobox.machine, {
 })
 ```
 
-Use `api.isMaxSelected` to show a hint. A blocked selection is announced to
-screen readers; change the message with `translations.maxSelectedReached`.
+</Example>
 
-### Custom object format
+### Selection behavior
 
-By default, the collection expects items with `label` and `value` properties.
-For other shapes, pass these to the collection:
+`selectionBehavior` sets what happens to the text after a selection:
 
-- `itemToString` — the item's label, used for the input and announcements.
-- `itemToValue` — the item's unique value, used for `value` and form submission.
-- `isItemDisabled` — whether the item is disabled.
+- `replace` (default): show the item's label.
+- `clear` (default with `multiple`): empty the input.
+- `preserve`: keep the typed text, to pick several matches without retyping.
 
-<Example id="ComboboxCustomObject">
-
-```tsx
-const collection = combobox.collection({
-  items: [
-    { id: 1, fruit: "Banana", available: true, quantity: 10 },
-    { id: 2, fruit: "Apple", available: false, quantity: 5 },
-    { id: 3, fruit: "Orange", available: true, quantity: 3 },
-    //...
-  ],
-  itemToString: (item) => item.fruit,
-  itemToValue: (item) => String(item.id),
-  isItemDisabled: (item) => !item.available || item.quantity === 0,
+```tsx {4}
+const service = useMachine(combobox.machine, {
+  id: useId(),
+  collection,
+  selectionBehavior: "preserve",
+  multiple: true,
 })
 ```
 
-</Example>
+### Groups
 
-`value` holds the item values (here, the IDs). Read the full objects from
-`api.selectedItems` or `details.items` in `onValueChange`.
-
-### Groups and separators
-
-Pass `groupBy` to the collection and render `collection.group()`. Wrap each
-group in `getItemGroupProps` and label it with `getItemGroupLabelProps`, using
-the same id. Use `getSeparatorProps` to divide them.
+Pass `groupBy` to the collection and render each group with `getItemGroupProps`
+and `getItemGroupLabelProps`. Use `getSeparatorProps` between groups.
 
 <Example id="ComboboxGroups">
 
@@ -304,13 +360,12 @@ const collection = combobox.collection({
 
 </Example>
 
-Groups with no matching items drop out of `collection.group()` as you filter.
+Filter before grouping, so empty groups drop out.
 
 ### Empty state
 
-Render `getEmptyProps` inside the content and fill it when there are no items.
-Keep the element rendered: it's a live region, so its text is announced. The
-content and list also get `data-empty`.
+Keep `getEmptyProps` rendered and fill it when there are no items. It's a live
+region, so its text is announced.
 
 ```tsx
 <div {...api.getContentProps()}>
@@ -321,224 +376,98 @@ content and list also get `data-empty`.
 </div>
 ```
 
-### Selected values display
+### Auto highlight
 
-By default, the selected label is shown in the input. With `multiple`, render
-the selected values outside the input instead, using `api.selectedItems`.
+Set `autoHighlight` to highlight the first item as the user types, so `Enter`
+selects it right away.
 
-<Example id="ComboboxSelectedOutside">
-
-```tsx {4-5}
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  selectionBehavior: "clear",
-  multiple: true,
-})
-```
-
-</Example>
-
-### Keep the text after choosing
-
-Set `selectionBehavior` to `"preserve"` to keep the typed text when an item is
-chosen. With `multiple`, users can choose several matches without retyping.
+<Example id="ComboboxAutoHighlight">
 
 ```tsx {4}
 const service = useMachine(combobox.machine, {
   id: useId(),
   collection,
-  selectionBehavior: "preserve",
-  multiple: true,
+  autoHighlight: true,
 })
-```
-
-> With single selection, the text can differ from the value. When the text is
-> the value, use [Autocomplete](/components/react/autocomplete).
-
-### Chips
-
-With `multiple`, show each selected item as a removable chip. Put the chips and
-the input inside `getChipGroupProps`.
-
-<Example id="ComboboxChips">
-
-```tsx
-<div {...api.getControlProps()}>
-  <div {...api.getChipGroupProps()}>
-    {api.selectedItems.map((item) => (
-      <span key={item.value} {...api.getChipProps({ item })}>
-        {item.label}
-        <button {...api.getChipRemoveTriggerProps({ item })}>✕</button>
-      </span>
-    ))}
-    <input {...api.getInputProps()} />
-  </div>
-</div>
 ```
 
 </Example>
 
-Removing a chip calls `onValueChange` with `reason: "chip-remove"`. Clicking the
-empty space in the chip group focuses the input.
+### Highlight changes
 
-| Key                                | Action                                       |
-| ---------------------------------- | -------------------------------------------- |
-| `ArrowLeft` at the start of input  | Focuses the last chip                        |
-| `Backspace` in an empty input      | Focuses the last chip; press again to remove |
-| `ArrowLeft` / `ArrowRight`         | Moves between chips                          |
-| `Home` / `End`                     | Focuses the first or last chip               |
-| `Backspace` / `Delete` on a chip   | Removes it and focuses a neighbor            |
-| `Escape`, `Enter`, `Space`, typing | Returns to the input                         |
-| `ArrowDown` / `ArrowUp` on a chip  | Returns to the input and opens the list      |
+`details.reason` is `pointer`, `keyboard` or `script`, and is unset when the
+highlight follows typing, opening or closing. Use `highlightedValue` and
+`defaultHighlightedValue` to control it.
 
-For free-form tags that aren't in a list, use the
-[tags input](/components/react/tags-input) instead.
-
-### Select all
-
-With `multiple`, render `getSelectAllProps` before the items. It's first in
-keyboard order, selects every enabled item in the collection (so only the
-matches while filtering), and unselects them once they all are. Use
-`getSelectAllState` for its checked or indeterminate state. It renders as an
-item with `data-type="select-all"`, so item styles apply.
-
-<Example id="ComboboxSelectAll">
+<Example id="ComboboxHighlight">
 
 ```tsx
-const selectAll = api.getSelectAllState()
-
-<div {...api.getListProps()}>
-  <div {...api.getSelectAllProps()}>
-    {selectAll.indeterminate ? "–" : selectAll.checked ? "✓" : ""}
-    {selectAll.checked ? "Unselect all" : "Select all"}
-  </div>
-  {items.map((item) => (
-    <div key={item.value} {...api.getItemProps({ item })}>
-      {item.label}
-    </div>
-  ))}
-</div>
-```
-
-</Example>
-
-To select everything from outside the list, call `api.selectAll()`. While the
-option is highlighted, `highlightedValue` is `combobox.SELECT_ALL_VALUE`.
-
-### Limiting selections
-
-To cap a multiple selection, control `value` and disable the unselected items
-once the limit is reached. Selected items stay enabled so they can be removed.
-
-<Example id="ComboboxMaxSelected">
-
-```tsx
-const [value, setValue] = useState<string[]>([])
-const full = value.length >= 3
-
-const collection = combobox.collection({
-  items,
-  isItemDisabled: (item) => full && !value.includes(item.value),
-})
-
 const service = useMachine(combobox.machine, {
   id: useId(),
   collection,
-  multiple: true,
-  value,
-  onValueChange: (details) => setValue(details.value),
+  onHighlightChange(details) {
+    // details => { highlightedValue: string | null; highlightedItem: CollectionItem | null; reason?: HighlightChangeReason }
+    console.log(details.highlightedValue, details.reason)
+  },
 })
 ```
 
 </Example>
 
-### Disabled state
+### Disabled and read-only
 
-Set `disabled` to `true` to disable the combobox.
+`disabled` blocks focus, changes and form submission. `readOnly` blocks changes
+but keeps the input focusable and submitted.
 
-<Example id="ComboboxDisabled">
-
-```tsx {2}
+```tsx {4}
 const service = useMachine(combobox.machine, {
+  id: useId(),
+  collection,
   disabled: true,
 })
 ```
 
-</Example>
-
 ### Disabled items
 
-Pass `isItemDisabled` to the collection to disable specific items. The keyboard
-skips them and they can't be selected.
+Pass `isItemDisabled` to the collection. Disabled items are skipped by the arrow
+keys and can't be selected.
 
 <Example id="ComboboxDisabledItem">
 
-```tsx {6-8}
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection: combobox.collection({
-    items: countries,
-    isItemDisabled(item) {
-      return item.disabled
-    },
-  }),
+```tsx {3}
+const collection = combobox.collection({
+  items: countries,
+  isItemDisabled: (item) => item.disabled,
 })
 ```
 
 </Example>
 
-### Read-only state
+### Open behavior
 
-Set `readOnly` to `true` to make the combobox read-only. It stays focusable and
-submits its value, but doesn't open or change.
+The list opens on typing or an arrow key. Set `openOnClick` to also open it on
+click. `openOnChange` takes a function, for example to wait for a few
+characters.
 
-<Example id="ComboboxReadOnly">
-
-```tsx {2}
-const service = useMachine(combobox.machine, {
-  readOnly: true,
-})
-```
-
-</Example>
-
-### Required and invalid
-
-Set `required` and `invalid` for form validation and UI state.
-
-<Example id="ComboboxInvalid">
+<Example id="ComboboxOpenBehavior">
 
 ```tsx
 const service = useMachine(combobox.machine, {
   id: useId(),
   collection,
-  required: true,
-  invalid: false,
+  openOnClick: true,
+  openOnChange: ({ inputValue }) => inputValue.length >= 2,
 })
 ```
 
 </Example>
 
-### Close on select
-
-The popup closes after a selection, except with `multiple`. Set `closeOnSelect`
-to change that.
-
-<Example id="ComboboxKeepOpen">
-
-```tsx {2}
-const service = useMachine(combobox.machine, {
-  closeOnSelect: false,
-})
-```
-
-</Example>
+Set `openOnChange` or `openOnKeyPress` to `false` to turn those off.
 
 ### Controlled open
 
-Use `open` and `onOpenChange` for controlled popup state, or `defaultOpen` for
-an uncontrolled initial state.
+Use `open` and `onOpenChange` to control the list, or `defaultOpen` for an
+uncontrolled initial state.
 
 <Example id="ComboboxControlledOpen">
 
@@ -556,32 +485,23 @@ const service = useMachine(combobox.machine, {
 
 </Example>
 
-### Trigger behavior
+### Close on select
 
-Use these props to fine-tune when the popup opens:
+The list closes after a selection, except with `multiple`. Set `closeOnSelect`
+to change that.
 
-- `openOnClick` opens it when the input is clicked (default `false`)
-- `openOnChange` opens it as the user types (default `true`); pass a function to
-  decide per change
-- `openOnKeyPress` opens it on `ArrowDown` / `ArrowUp` (default `true`)
-
-<Example id="ComboboxOpenBehavior">
-
-```tsx
+```tsx {4}
 const service = useMachine(combobox.machine, {
   id: useId(),
   collection,
-  openOnClick: true,
-  // Wait for two characters before suggesting
-  openOnChange: ({ inputValue }) => inputValue.length >= 2,
+  closeOnSelect: false,
 })
 ```
 
-</Example>
-
 ### Positioning
 
-Use `positioning` to control how the popup is placed.
+Use `positioning` to control where the list appears. It matches the control's
+width and opens below it by default.
 
 <Example id="ComboboxPositioning">
 
@@ -595,128 +515,46 @@ const service = useMachine(combobox.machine, {
 
 </Example>
 
+Call `api.reposition()` when the anchor moves without a scroll or resize.
+
 ### Inline list
 
-Set `inline` to keep the list always open and render it in place, like a command
-menu. The list isn't positioned or dismissed on outside interaction, and
-`onOpenChange` doesn't fire.
+Set `inline` to render the list in place and keep it open, like a command menu.
+It isn't positioned or dismissed, and `onOpenChange` doesn't fire.
 
 <Example id="ComboboxInline">
 
 ```tsx
 const service = useMachine(combobox.machine, {
+  id: useId(),
+  collection,
   inline: true,
 })
 ```
 
 </Example>
 
-### Highlight changes
+### Forms
 
-Use `onHighlightChange` to listen for highlighted option changes.
-
-<Example id="ComboboxHighlight">
-
-```tsx {3-6}
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  onHighlightChange(details) {
-    // details => { highlightedValue: string | null; highlightedItem: CollectionItem | null }
-    console.log(details)
-  },
-})
-```
-
-</Example>
-
-### Initial highlight
-
-Use `defaultHighlightedValue` to set which option is highlighted when the popup
-opens.
-
-<Example id="ComboboxInitialHighlight">
+Set `name` and render the hidden input. The form submits the item's value, not
+its label. Set `required` to block an empty submit, and `invalid` to mark the
+field.
 
 ```tsx
 const service = useMachine(combobox.machine, {
   id: useId(),
-  collection,
-  defaultHighlightedValue: "ng",
-})
-```
-
-</Example>
-
-### Item selection
-
-Use `onSelect` to react to each selected item.
-
-<Example id="ComboboxSelection">
-
-```tsx
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  onSelect(details) {
-    // details => { value: string[]; itemValue: string; modifiers: ModifierKeys }
-    console.log(details.itemValue)
-  },
-})
-```
-
-</Example>
-
-### Value changes
-
-Use `onValueChange` to listen for selected value changes.
-
-<Example id="ComboboxValueChange">
-
-```tsx {3-6}
-const service = useMachine(combobox.machine, {
-  onValueChange(details) {
-    // details => { value: string[]; items: CollectionItem[]; reason?: ValueChangeReason }
-    console.log(details)
-  },
-})
-```
-
-</Example>
-
-`details.reason` says what caused the change.
-
-| Reason          | Meaning                                                      |
-| --------------- | ------------------------------------------------------------ |
-| `item-select`   | An item was clicked or selected with `Enter`                 |
-| `clear-trigger` | The clear trigger was pressed                                |
-| `chip-remove`   | A chip was removed                                           |
-| `input-clear`   | The text of a single selection was emptied                   |
-| `escape-key`    | `Escape` brought back the value emptying the text cleared    |
-| `script`        | Changed programmatically, such as `setValue` or `clearValue` |
-
-With a single selection, emptying the text clears the value, and `Escape` brings
-it back while the list is open.
-
-### Form usage
-
-Set `name` and render the hidden input. The form submits each selected item's
-value, not its label.
-
-```tsx {3,9}
-const service = useMachine(combobox.machine, {
   collection,
   name: "country",
+  required: true,
 })
 
-return (
-  <div {...api.getRootProps()}>
-    <input {...api.getInputProps()} />
-    <input {...api.getHiddenInputProps()} />
-  </div>
-)
+<div {...api.getRootProps()}>
+  <input {...api.getInputProps()} />
+  <input {...api.getHiddenInputProps()} />
+</div>
 ```
 
-With `multiple`, render one hidden input per value, so the form gets one entry
-per item.
+With `multiple`, render one hidden input per value:
 
 ```tsx
 {
@@ -728,23 +566,17 @@ per item.
 
 If the combobox sits outside the form element, set `form` to the form's id.
 
-```tsx
-const service = useMachine(combobox.machine, {
-  collection,
-  name: "country",
-  form: "checkout-form",
-})
-```
-
 ### Custom values
 
-By default, text that doesn't match an item is discarded when the popup closes.
-Set `allowCustomValue` to keep it as the value, and submit it as is in a form.
+Text that matches no item is discarded when the list closes. Set
+`allowCustomValue` to keep it.
 
 <Example id="ComboboxCustomValue">
 
-```tsx {2}
+```tsx {4}
 const service = useMachine(combobox.machine, {
+  id: useId(),
+  collection,
   allowCustomValue: true,
 })
 ```
@@ -753,10 +585,8 @@ const service = useMachine(combobox.machine, {
 
 ### Creating items
 
-Pass `onCreate` and render `getCreateItemProps` at the end of the list. The
-option shows while the input has text that no item is labelled with, and the
-arrow keys reach it after the items. It renders as an item with
-`data-type="create"`. Add the item to your collection in `onCreate` and return
+Pass `onCreate` and render `getCreateItemProps` at the end of the list. It shows
+while the text matches no item's label. Add the item in `onCreate` and return
 its value to select it.
 
 <Example id="ComboboxCreate">
@@ -772,7 +602,6 @@ const service = useMachine(combobox.machine, {
   },
 })
 
-const api = combobox.connect(service, normalizeProps)
 const create = api.getCreateItemState()
 
 <div {...api.getListProps()}>
@@ -787,15 +616,11 @@ const create = api.getCreateItemState()
 
 </Example>
 
-While the option is highlighted, `highlightedValue` is `combobox.CREATE_VALUE`.
-
-### Creating items on a server
+### Async create
 
 Return a Promise from `onCreate`. While it runs, `getCreateItemState().pending`
-is `true` and the option gets `data-loading`. If it rejects, `error` holds the
-reason until the text changes.
-
-Closing the list or editing the text aborts `signal`, and the result is ignored.
+is `true`; if it rejects, `error` holds the reason until the text changes.
+Closing the list or editing the text aborts `signal`.
 
 <Example id="ComboboxCreateAsync">
 
@@ -822,42 +647,31 @@ const create = api.getCreateItemState()
 
 </Example>
 
-### Items as links
+### Links
 
-Render items as `<a>` elements to navigate. Pressing `Enter` on a highlighted
-link clicks it. With a client-side router, pass `navigate` to handle it instead.
+Render items as anchors to navigate. `Enter` on a highlighted link follows it.
+Pass `navigate` to route with your framework's router instead.
 
 ```tsx
 const service = useMachine(combobox.machine, {
   id: useId(),
   collection,
-  navigate({ href }) {
-    router.push(href)
+  navigate(details) {
+    // details => { value: string; node: HTMLAnchorElement; href: string; modifiers: ModifierKeys }
+    router.push(details.href)
   },
 })
 
-{
-  items.map((item) => (
-    <a key={item.href} href={item.href} {...api.getItemProps({ item })}>
-      {item.label}
-    </a>
-  ))
-}
+<a href={item.href} {...api.getItemProps({ item })}>
+  {item.label}
+</a>
 ```
 
-### List wrapper
+### Input in popup
 
-Render the items inside `getListProps()`. The list carries the `listbox` role
-and is the scroll container; the content is only a container.
-
-### Input inside the popup
-
-To build a searchable select, open the combobox from a trigger and move the
-input into the content:
-
-- Set `popupType` to `"dialog"`, so the content becomes a `dialog`.
-- Pass `focusable: true` to `getTriggerProps`, so the trigger stays in the tab
-  order and shows the value.
+To build a searchable select, set `popupType` to `"dialog"`, move the input into
+the content, and pass `focusable: true` to `getTriggerProps` so the trigger
+stays in the tab order.
 
 <Example id="ComboboxInputInPopup">
 
@@ -878,34 +692,22 @@ const service = useMachine(combobox.machine, {
 <div {...api.getPositionerProps()}>
   <div {...api.getContentProps()}>
     <input {...api.getInputProps()} />
-    <div {...api.getListProps()}>
-      {collection.items.map((item) => (
-        <div key={item.value} {...api.getItemProps({ item })}>
-          {item.label}
-        </div>
-      ))}
-    </div>
+    <div {...api.getListProps()}>{/* items */}</div>
   </div>
 </div>
 ```
 
 </Example>
 
-### Virtualizing long lists
+### Virtualization
 
 For thousands of items, render only the visible rows with the
-[virtualizer](/utilities/virtualizer). Pass `scrollToIndexFn` so keyboard
-navigation scrolls to rows that aren't rendered, and merge the virtualizer's
-props with the list and item props.
+[virtualizer](/utilities/virtualizer) and pass `scrollToIndexFn`, so keyboard
+navigation scrolls rows that aren't mounted into view.
 
 <Example id="ComboboxVirtualized">
 
 ```tsx
-const { virtualizer, ref } = useListVirtualizer({
-  count: items.length,
-  itemSize: 32,
-})
-
 const service = useMachine(combobox.machine, {
   id: useId(),
   collection,
@@ -935,13 +737,26 @@ const service = useMachine(combobox.machine, {
 
 </Example>
 
-`useListVirtualizer` is the hook from the
-[virtualizer docs](/utilities/virtualizer). Select-all and create options aren't
-virtualized rows; they scroll like any other element.
+Select-all and create options aren't virtualized rows.
 
-### Accessibility labels
+### Programmatic control
 
-Use `translations` to customize the labels of the trigger, clear trigger, and
+Use the `api` methods:
+
+```tsx
+api.setValue(["ng", "gh"]) // replace the selection
+api.selectValue("ke") // select an item by its value
+api.clearValue() // clear the selection, or pass a value to remove one
+api.selectAll() // select every enabled item (multiple)
+api.setInputValue("Ken") // set the text
+api.setHighlightedValue("ke") // highlight an item, or `null` to clear
+api.setOpen(true) // open or close the list
+api.focus() // focus the input
+```
+
+### Button labels
+
+Use `translations` to set the `aria-label` of the trigger, clear trigger and
 chip remove triggers.
 
 ```tsx
@@ -958,13 +773,9 @@ const service = useMachine(combobox.machine, {
 
 ### Announcements
 
-When the user types, the combobox announces the number of results to screen
-readers once the input and results settle ("3 results", "1 result", or "No
-results").
-
-When results load asynchronously, pass `loading` while the request is in flight.
-The listbox gets `aria-busy="true"`, the loading message is announced instead of
-the count, and "No results" is never announced until loading ends.
+Screen readers hear the result count once typing settles. Set `loading` while
+fetching to announce the loading message instead. Use `translations` to change
+the messages:
 
 ```tsx
 const service = useMachine(combobox.machine, {
@@ -979,23 +790,93 @@ const service = useMachine(combobox.machine, {
 })
 ```
 
-Other messages you can customize:
+`chipRemoved`, `creatingItem`, `createItemFailed`, `maxSelectedReached` and
+`highlightedItem` (Apple platforms only) can be changed too. An empty string
+turns a message off.
 
-- `chipRemoved(label)` — when a chip is removed
-- `creatingItem(inputValue)` — when an async create starts
-- `createItemFailed({ inputValue, error })` — when an async create fails
-- `highlightedItem({ label, selected })` — when an option is highlighted, on
-  Apple platforms
+### Async suggestions
 
-> Set a message to an empty string (or return `""` from a function) to turn that
-> announcement off.
+Pair the combobox with the [async list](/utilities/async-list) to fetch items as
+the user types. The async list aborts stale requests and tracks loading.
 
-## Recipes
+```tsx
+import * as asyncList from "@zag-js/async-list"
+
+const listService = useMachine(asyncList.machine, {
+  autoReload: true,
+  // keep the last results while the next query loads
+  keepPreviousItems: true,
+  async load({ signal, filter }) {
+    const res = await fetch(`/api/people?search=${filter ?? ""}`, { signal })
+    const json = await res.json()
+    return { items: json.results }
+  },
+})
+
+const list = asyncList.connect(listService)
+
+const collection = useMemo(
+  () => combobox.collection({ items: list.items }),
+  [list.items],
+)
+
+const service = useMachine(combobox.machine, {
+  id: useId(),
+  collection,
+  loading: list.isLoading,
+  onInputValueChange({ inputValue, reason }) {
+    // selecting an item fills the input; that shouldn't search again
+    if (reason === "item-select") return
+    list.setFilter(inputValue)
+  },
+})
+```
+
+Show the empty message only once the search settles, with
+`list.isEmpty && !list.isLoading`. Selected items stay in `api.selectedItems`
+after they drop out of the results.
+
+### Load more
+
+Return a `cursor` from `load` and put an
+[infinite scroll](/utilities/infinite-scroll) sentinel at the end of the list.
+Set `loopFocus` to `false` so `ArrowDown` stops at the last item.
+
+```tsx
+import * as infiniteScroll from "@zag-js/infinite-scroll"
+
+const scrollService = useMachine(infiniteScroll.machine, {
+  id: useId(),
+  count: list.items.length,
+  hasMore: list.hasMore,
+  loading: list.isLoading,
+  onLoadMore: () => list.loadMore(),
+})
+
+const scroll = infiniteScroll.connect(scrollService, normalizeProps)
+
+const service = useMachine(combobox.machine, {
+  id: useId(),
+  collection,
+  loopFocus: false,
+  // only the first page counts as a search
+  loading: list.isLoading && !list.isLoadingMore,
+})
+
+<div {...api.getListProps()}>
+  {list.items.map((item) => (
+    <div key={item.id} {...api.getItemProps({ item })}>
+      {item.name}
+    </div>
+  ))}
+  <div {...scroll.getSentinelProps()} />
+</div>
+```
 
 ### Recent items
 
-Show a short list while the input is empty, and search everything once the user
-types. Set `openOnClick` so the recent items appear on focus.
+Show a short list while the input is empty and search everything once the user
+types. Add `openOnClick` so the recent items show on click.
 
 <Example id="ComboboxRecentItems">
 
@@ -1022,12 +903,9 @@ const service = useMachine(combobox.machine, {
 
 ### Command palette
 
-Render an inline combobox inside a dialog to build a command palette. Each item
-runs an action instead of holding a value:
-
-- `value: []` keeps nothing selected
-- `selectionBehavior: "clear"` empties the input after each command
-- `onSelect` looks up the item by `itemValue` and runs it
+Render an inline combobox in a dialog, and run an action on select instead of
+keeping a value. `value: []` keeps nothing selected, and
+`selectionBehavior: "clear"` empties the input after each command.
 
 ```tsx
 const collection = combobox.collection({
@@ -1050,91 +928,159 @@ const service = useMachine(combobox.machine, {
 })
 ```
 
-### Async combobox
+## Styling
 
-Pair the combobox with the [async list](/utilities/async-list) to fetch items as
-the user types. The async list aborts stale requests and tracks loading state.
+Each part renders a `data-combobox-*` attribute, like `data-combobox-input`, and
+reflects its state with `data-*` attributes.
 
-```tsx
-import * as asyncList from "@zag-js/async-list"
+### Open state
 
-const listService = useMachine(asyncList.machine, {
-  autoReload: true,
-  // Keep showing the last results while the next query loads
-  keepPreviousItems: true,
-  async load({ signal, filter }) {
-    const res = await fetch(`/api/people?search=${filter ?? ""}`, { signal })
-    const json = await res.json()
-    return { items: json.results }
-  },
-})
+The root, control, input, trigger and content get `data-state="open"` or
+`data-state="closed"`. Rotate the trigger's chevron when the list opens:
 
-const list = asyncList.connect(listService)
+```css
+[data-combobox-trigger] {
+  transition: rotate 150ms ease-out;
+}
 
-const collection = useMemo(
-  () => combobox.collection({ items: list.items }),
-  [list.items],
-)
-
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  loading: list.isLoading,
-  onInputValueChange({ inputValue, reason }) {
-    // Selecting an item fills the input; that shouldn't trigger a search
-    if (reason === "item-select") return
-    list.setFilter(inputValue)
-  },
-})
+[data-combobox-trigger][data-state="open"] {
+  rotate: 180deg;
+}
 ```
 
-Only show the empty message once the search has settled.
+### Animation
 
-```tsx
-<div {...api.getEmptyProps()}>
-  {list.isEmpty && !list.isLoading && "No results"}
-</div>
+The positioner sets `--transform-origin`, so the content can scale from the
+control:
+
+```css
+[data-combobox-content] {
+  transform-origin: var(--transform-origin);
+}
+
+[data-combobox-content][data-state="open"] {
+  animation: scale-in 150ms ease-out;
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
 ```
 
-This works with `multiple` too: selected items stay in `api.selectedItems` after
-they drop out of the results.
+The content also gets `data-side` and `data-align`, to slide in from the
+control's side.
 
-### Loading more results
+The content is `hidden` as soon as it closes. To animate the close too, see the
+[Animation guide](/guides/animation#animating-out).
 
-To paginate, return a `cursor` from `load` and put an
-[infinite scroll](/utilities/infinite-scroll) sentinel at the end of the list.
-Set `loopFocus: false` so `ArrowDown` on the last item doesn't wrap past the
-next page.
+### Sizing
 
-```tsx
-import * as infiniteScroll from "@zag-js/infinite-scroll"
+The positioner matches the control's width through `--reference-width` and sets
+`--available-height` to the space left in the viewport. The list is the scroll
+container, so cap its height:
 
-const scrollService = useMachine(infiniteScroll.machine, {
-  id: useId(),
-  count: list.items.length,
-  hasMore: list.hasMore,
-  loading: list.isLoading,
-  onLoadMore: () => list.loadMore(),
-})
+```css
+[data-combobox-list] {
+  max-height: min(320px, var(--available-height));
+  overflow-y: auto;
+}
+```
 
-const scroll = infiniteScroll.connect(scrollService, normalizeProps)
+Set `positioning.sameWidth` to `false` to size the content yourself, and use
+`--reference-width` as a minimum:
 
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  loopFocus: false,
-  // Only the first page counts as a search
-  loading: list.isLoading && !list.isLoadingMore,
-})
+```css
+[data-combobox-content] {
+  min-width: var(--reference-width);
+}
+```
 
-<div {...api.getListProps()}>
-  {list.items.map((item) => (
-    <div key={item.id} {...api.getItemProps({ item })}>
-      {item.name}
-    </div>
-  ))}
-  <div {...scroll.getSentinelProps()} />
-</div>
+### Item states
+
+The highlighted item gets `data-highlighted`, a selected item gets
+`data-state="checked"`, and a disabled item gets `data-disabled`. Item text gets
+all three as well. The item indicator is `hidden` unless the item is selected.
+
+```css
+[data-combobox-item][data-highlighted] {
+  background: #f4f4f5;
+}
+
+[data-combobox-item][data-state="checked"] {
+  font-weight: 500;
+}
+
+[data-combobox-item][data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+```
+
+The select-all and create options are items too, with `data-type="select-all"`
+and `data-type="create"`. Select all gets `data-state="indeterminate"` when some
+items are selected. The create option gets `data-loading` while an async create
+runs and `data-invalid` when it fails.
+
+### Empty and loading
+
+The content and list get `data-empty` when the collection is empty and
+`data-loading` while `loading` is set. An item group gets `data-empty` when it
+has no items.
+
+```css
+[data-combobox-list][data-loading] {
+  opacity: 0.6;
+}
+```
+
+### Field states
+
+The root, label, input and trigger get `data-invalid`, `data-disabled` and
+`data-readonly`. The control gets `data-invalid` and `data-disabled`. The label
+gets `data-required` when `required` is set.
+
+```css
+[data-combobox-control][data-invalid] {
+  border-color: #dc2626;
+}
+
+[data-combobox-control][data-disabled] {
+  opacity: 0.5;
+}
+
+[data-combobox-label][data-required]::after {
+  content: " *";
+}
+```
+
+### Focus
+
+The label and control get `data-focus` while the input has focus. Use it to draw
+the focus ring on the control:
+
+```css
+[data-combobox-control][data-focus] {
+  outline: 2px solid #2563eb;
+}
+```
+
+### Trigger and clear trigger
+
+The trigger gets `data-focusable` when it's in the tab order. The clear trigger
+gets the `hidden` attribute while nothing is selected. A `display` rule on the
+button overrides it, so restore it:
+
+```css
+[data-combobox-clear-trigger] {
+  display: inline-flex;
+}
+
+[data-combobox-clear-trigger][hidden] {
+  display: none;
+}
 ```
 
 ## Methods and Properties

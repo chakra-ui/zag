@@ -7,9 +7,9 @@
   }
 
   .Label {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 500;
-    color: var(--colors-fg-muted);
+    color: var(--colors-fg);
 
     &[data-disabled] {
       opacity: 0.5;
@@ -21,21 +21,23 @@
     align-items: center;
     gap: 0.125rem;
     width: 100%;
-    height: 2.25rem;
-    padding-inline: 0.75rem 0.25rem;
-    border: 1px solid var(--colors-border-strong);
-    border-radius: 8px;
-    background: var(--colors-bg-control);
+    height: 2rem;
+    padding-inline: 0.625rem 0.125rem;
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
+    border-radius: 4px;
+    background: var(--colors-bg-code-block);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
     color: var(--colors-fg);
     transition: border-color 150ms ease-out;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--colors-border-strong);
     }
 
     &:focus-within {
       outline: 2px solid var(--colors-accent);
-      outline-offset: 2px;
+      outline-offset: -1px;
     }
 
     &[data-invalid] {
@@ -52,15 +54,15 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      width: 1.75rem;
-      height: 1.75rem;
-      border-radius: 6px;
+      width: 1.625rem;
+      height: 1.625rem;
+      border-radius: 3px;
       color: var(--colors-fg-subtle);
       cursor: pointer;
 
       &:hover {
         color: var(--colors-fg);
-        background: var(--colors-bg-raised);
+        background: var(--colors-bg-control);
       }
 
       &[hidden] {
@@ -91,16 +93,11 @@
   }
 
   .Trigger {
-    font-size: 0.75rem;
     transition: rotate 150ms ease-out;
 
     &[data-state="open"] {
       rotate: 180deg;
     }
-  }
-
-  .ClearTrigger {
-    font-size: 1rem;
   }
 
   .Positioner {
@@ -112,11 +109,11 @@
     flex-direction: column;
     width: var(--reference-width, 16rem);
     margin: 0;
-    padding: 0.3125rem;
+    padding: 0.25rem;
     border: 1px solid var(--colors-border);
-    border-radius: 10px;
-    background: var(--colors-bg-raised);
-    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.25);
+    border-radius: 6px;
+    background: var(--colors-bg-code-block);
+    box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.18);
     font-size: 0.875rem;
     list-style-type: none;
     isolation: isolate;
@@ -165,15 +162,14 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding-inline: 0.625rem;
-    padding-block: 0.4375rem;
-    border-radius: 6px;
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    border-radius: 3px;
     color: var(--colors-fg);
     cursor: pointer;
 
     &[data-highlighted] {
-      background: var(--colors-accent-tint);
-      color: var(--colors-accent);
+      background: var(--colors-bg-control);
     }
 
     &[data-disabled] {
@@ -208,13 +204,15 @@
     justify-content: center;
     width: 1rem;
     height: 1rem;
-    border: 1px solid var(--colors-border-strong);
-    border-radius: 4px;
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
+    border-radius: 3px;
     font-size: 0.75rem;
+    color: var(--colors-fg);
   }
 
   .ItemGroupLabel {
-    padding: 0.375rem 0.625rem 0.25rem;
+    padding: 0.375rem 0.5rem 0.25rem;
     color: var(--colors-fg-subtle);
     font-size: 0.75rem;
     font-weight: 500;
@@ -222,7 +220,7 @@
   }
 
   .Separator {
-    margin-block: 0.25rem;
+    margin: 0.25rem -0.25rem;
     border: 0;
     border-top: 1px solid var(--colors-border);
   }
@@ -231,8 +229,6 @@
     background: transparent;
     color: inherit;
     font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
   }
 
   .ChipGroup {
@@ -242,11 +238,12 @@
     align-items: center;
     gap: 0.25rem;
     min-width: 0;
-    padding-block: 0.25rem;
+    padding-block: 0.1875rem;
 
     & > input {
-      min-width: 5rem;
-      height: 1.5rem;
+      flex: 1;
+      min-width: 4rem;
+      height: 1.375rem;
     }
   }
 
@@ -254,68 +251,91 @@
     display: inline-flex;
     align-items: center;
     gap: 0.125rem;
-    height: 1.5rem;
-    padding-inline: 0.5rem 0.125rem;
-    border-radius: 6px;
-    background: var(--colors-accent-tint);
-    color: var(--colors-accent);
-    font-size: 0.75rem;
-    font-weight: 500;
+    height: 1.375rem;
+    padding-inline: 0.375rem 0.125rem;
+    border: 1px solid var(--colors-border);
+    border-radius: 3px;
+    background: var(--colors-bg-control);
+    color: var(--colors-fg);
+    font-size: 0.8125rem;
     outline: none;
 
     &:focus-visible {
-      box-shadow: 0 0 0 2px var(--colors-accent);
+      border-color: transparent;
+      background: color-mix(
+        in oklab,
+        var(--colors-fg) 14%,
+        var(--colors-bg-control)
+      );
     }
 
     &[data-disabled] {
-      padding-inline-end: 0.5rem;
+      padding-inline-end: 0.375rem;
     }
   }
 
   .Control .ChipRemoveTrigger {
-    width: 1.125rem;
-    height: 1.125rem;
-    border-radius: 4px;
-    color: inherit;
-    font-size: 0.875rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 2px;
+    color: var(--colors-fg-subtle);
+    font-size: 0.75rem;
+
+    &:hover {
+      color: var(--colors-fg);
+      background: transparent;
+    }
 
     &[data-disabled] {
       display: none;
     }
   }
 
+  /* room for a few chips before they wrap */
+  .Root:has(.ChipGroup) {
+    width: 20rem;
+  }
+
   .Control:has(.ChipGroup) {
     height: auto;
-    min-height: 2.25rem;
+    min-height: 2rem;
+    padding-inline-start: 0.1875rem;
   }
 
   .SelectTrigger {
     display: flex;
+    gap: 0.5rem;
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    height: 2.25rem;
-    padding-inline: 0.75rem;
-    border: 1px solid var(--colors-border-strong);
-    border-radius: 8px;
-    background: var(--colors-bg-control);
+    height: 2rem;
+    padding-inline: 0.625rem;
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
+    border-radius: 4px;
+    background: var(--colors-bg-code-block);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
     color: var(--colors-fg);
     font-size: 0.875rem;
     cursor: pointer;
 
+    &:hover {
+      border-color: var(--colors-border-strong);
+    }
+
     &:focus-visible {
       outline: 2px solid var(--colors-accent);
-      outline-offset: 2px;
+      outline-offset: -1px;
     }
   }
 
   .PopupInput {
     height: 2rem;
-    margin-bottom: 0.3125rem;
+    margin-bottom: 0.25rem;
     padding-inline: 0.5rem;
     border: 1px solid var(--colors-border);
-    border-radius: 6px;
-    background: var(--colors-bg-control);
+    border-radius: 4px;
+    background: transparent;
     color: var(--colors-fg);
     font-size: 0.875rem;
 
@@ -330,12 +350,12 @@
   }
 
   .ItemIndicator {
-    font-size: 0.75rem;
-    color: var(--colors-accent);
+    display: inline-flex;
+    color: var(--colors-fg);
   }
 
   .Empty:not(:empty) {
-    padding: 0.4375rem 0.625rem;
+    padding: 0.375rem 0.5rem;
     color: var(--colors-fg-subtle);
   }
 
@@ -355,9 +375,9 @@
     gap: 0.25rem;
     height: 1.5rem;
     padding-inline: 0.5rem 0.25rem;
-    border-radius: 6px;
-    background: var(--colors-accent-tint);
-    color: var(--colors-accent);
+    border-radius: 3px;
+    background: var(--colors-bg-control);
+    color: var(--colors-fg);
     font-size: 0.75rem;
     font-weight: 500;
 

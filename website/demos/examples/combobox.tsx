@@ -19,6 +19,7 @@ import {
 } from "react"
 import styles from "../../styles/machines/combobox.module.css"
 import { Ghost, Log, Row, Stack, show } from "./shared"
+import { LuCheck, LuChevronDown, LuMinus, LuX } from "react-icons/lu"
 
 interface Country {
   label: string
@@ -99,11 +100,11 @@ function Control(props: { api: combobox.Api; label?: string }) {
       </label>
       <div className={styles.Control} {...api.getControlProps()}>
         <input className={styles.Input} {...api.getInputProps()} />
-        <button className={styles.ClearTrigger} {...api.getClearTriggerProps()}>
-          ×
+        <button {...api.getClearTriggerProps()}>
+          <LuX />
         </button>
         <button className={styles.Trigger} {...api.getTriggerProps()}>
-          ▾
+          <LuChevronDown />
         </button>
       </div>
     </>
@@ -125,7 +126,7 @@ function Item(props: {
         className={styles.ItemIndicator}
         {...api.getItemIndicatorProps({ item })}
       >
-        ✓
+        <LuCheck />
       </span>
     </div>
   )
@@ -177,11 +178,6 @@ function Field(props: {
   )
 }
 
-export function ComboboxInitialValue() {
-  const api = useCombobox({ defaultValue: ["NG"] })
-  return <Field api={api} />
-}
-
 export function ComboboxControlled() {
   const [value, setValue] = useState(["NG"])
   const api = useCombobox({
@@ -198,11 +194,6 @@ export function ComboboxControlled() {
       <Log label="value" value={show(value)} />
     </Stack>
   )
-}
-
-export function ComboboxInitialInputValue() {
-  const api = useCombobox({ defaultInputValue: "Ma" })
-  return <Field api={api} />
 }
 
 export function ComboboxFiltering() {
@@ -268,33 +259,6 @@ export function ComboboxCustomObject() {
   )
 }
 
-export function ComboboxSelectedOutside() {
-  const api = useCombobox({ selectionBehavior: "clear", multiple: true })
-  return (
-    <Field api={api} label="Countries">
-      <div className={styles.Tags}>
-        {api.selectedItems.map((item: Country) => (
-          <span key={item.code} className={styles.Tag}>
-            {item.label}
-            <button
-              type="button"
-              aria-label={`Remove ${item.label}`}
-              onClick={() => api.clearValue(item.code)}
-            >
-              ×
-            </button>
-          </span>
-        ))}
-      </div>
-    </Field>
-  )
-}
-
-export function ComboboxDisabled() {
-  const api = useCombobox({ disabled: true })
-  return <Field api={api} />
-}
-
 const withDisabled = countries.map((item) => ({
   ...item,
   disabled: item.code === "GH" || item.code === "JP",
@@ -303,16 +267,6 @@ const withDisabled = countries.map((item) => ({
 export function ComboboxDisabledItem() {
   const api = useCombobox({}, { items: withDisabled })
   return <Field api={api} />
-}
-
-export function ComboboxKeepOpen() {
-  const api = useCombobox({ closeOnSelect: false, multiple: true })
-  return (
-    <Stack>
-      <Field api={api} label="Countries" />
-      <Log label="value" value={show(api.value)} />
-    </Stack>
-  )
 }
 
 export function ComboboxControlledOpen() {
@@ -364,24 +318,6 @@ export function ComboboxInline() {
   )
 }
 
-export function ComboboxReadOnly() {
-  const api = useCombobox({ readOnly: true, defaultValue: ["KE"] })
-  return <Field api={api} />
-}
-
-export function ComboboxInvalid() {
-  const [invalid, setInvalid] = useState(true)
-  const api = useCombobox({ required: true, invalid })
-  return (
-    <Stack>
-      <Field api={api} />
-      <Ghost onClick={() => setInvalid((current) => !current)}>
-        invalid: {String(invalid)}
-      </Ghost>
-    </Stack>
-  )
-}
-
 export function ComboboxHighlight() {
   const [value, setValue] = useState<string | null>(null)
   const api = useCombobox({
@@ -395,37 +331,16 @@ export function ComboboxHighlight() {
   )
 }
 
-export function ComboboxInitialHighlight() {
-  const api = useCombobox({ defaultHighlightedValue: "KE" })
-  return <Field api={api} />
-}
-
-export function ComboboxSelection() {
-  const [value, setValue] = useState<string>()
-  const api = useCombobox({
-    onSelect: (details) => setValue(details.itemValue),
-  })
-  return (
-    <Stack>
-      <Field api={api} />
-      <Log label="onSelect" value={show(value)} />
-    </Stack>
-  )
-}
-
 export function ComboboxValueChange() {
-  const [value, setValue] = useState<unknown>(null)
+  const [change, setChange] = useState<string>()
   const api = useCombobox({
     onValueChange: (details) =>
-      setValue({
-        value: details.value,
-        items: details.items.map((item: Country) => item.label),
-      }),
+      setChange(`${show(details.value)} (${details.reason ?? "—"})`),
   })
   return (
     <Stack>
       <Field api={api} />
-      <Log label="onValueChange" value={show(value)} />
+      <Log label="onValueChange" value={show(change)} />
     </Stack>
   )
 }
@@ -640,7 +555,7 @@ function ChipsField(props: { api: combobox.Api; label?: string }) {
                 className={styles.ChipRemoveTrigger}
                 {...api.getChipRemoveTriggerProps({ item })}
               >
-                ×
+                <LuX />
               </button>
             </span>
           ))}
@@ -691,7 +606,11 @@ export function ComboboxSelectAll() {
             <div className={styles.List} {...api.getListProps()}>
               <div className={styles.Item} {...api.getSelectAllProps()}>
                 <span className={styles.Check}>
-                  {selectAll.checked ? "✓" : selectAll.indeterminate ? "–" : ""}
+                  {selectAll.checked ? (
+                    <LuCheck />
+                  ) : selectAll.indeterminate ? (
+                    <LuMinus />
+                  ) : null}
                 </span>
                 {selectAll.checked ? "Unselect all" : "Select all"}
               </div>
@@ -715,31 +634,14 @@ export function ComboboxSelectAll() {
 const MAX_SELECTED = 3
 
 export function ComboboxMaxSelected() {
-  const [value, setValue] = useState<string[]>([])
-  const limitReached = value.length >= MAX_SELECTED
-  const toCollection = useCallback(
-    (items: Country[]) =>
-      combobox.collection({
-        items,
-        itemToValue: (item) => item.code,
-        itemToString: (item) => item.label,
-        // Once full, only selected items stay enabled so they can be removed
-        isItemDisabled: (item) => limitReached && !value.includes(item.code),
-      }),
-    [limitReached, value],
-  )
-  const api = useCombobox(
-    {
-      multiple: true,
-      value,
-      onValueChange: (details) => setValue(details.value),
-    },
-    { toCollection },
-  )
+  const api = useCombobox({ multiple: true, maxSelected: MAX_SELECTED })
   return (
     <Stack>
       <ChipsField api={api} />
-      <Log label="selected" value={`${value.length} / ${MAX_SELECTED}`} />
+      <Log
+        label="selected"
+        value={`${api.value.length} / ${MAX_SELECTED}${api.isMaxSelected ? " (max)" : ""}`}
+      />
     </Stack>
   )
 }
@@ -854,7 +756,7 @@ export function ComboboxInputInPopup() {
           {...api.getTriggerProps({ focusable: true })}
         >
           {api.valueAsString || "Select a country"}
-          <span aria-hidden>▾</span>
+          <LuChevronDown aria-hidden />
         </button>
       </div>
       <Portal>
@@ -954,7 +856,7 @@ export function ComboboxVirtualized() {
                       className={styles.ItemIndicator}
                       {...api.getItemIndicatorProps({ item })}
                     >
-                      ✓
+                      <LuCheck />
                     </span>
                   </div>
                 )
