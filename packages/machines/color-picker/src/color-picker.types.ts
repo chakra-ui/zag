@@ -3,7 +3,7 @@ import type { SrgbGamutPath as GamutOverlayData } from "@zag-js/utils/color"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DismissableOptions, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
+import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, LocaleProperties, Orientation, PropTypes } from "@zag-js/types"
 
 export type ExtendedColorChannel = ColorChannel | "hex" | "css"
@@ -374,6 +374,10 @@ export interface TriggerState {
    * The side of the trigger the content is placed on
    */
   side: PlacementSide | undefined
+  /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
 }
 
 export interface ContentState {
@@ -397,6 +401,10 @@ export interface ContentState {
    * The side of the trigger the content is placed on
    */
   side: PlacementSide | undefined
+  /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
 }
 
 export interface SwatchProps {

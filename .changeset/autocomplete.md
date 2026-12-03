@@ -15,3 +15,5 @@
 
 - Fix mounting open, with `defaultOpen` or a controlled `open`, moving focus into the input. Focus only moves on mount
   with `autoFocus`; opening from the trigger, the API or a controlled `open` still focuses the input.
+
+- Add `data-align` next to `data-side`, and `align` to the part states that have `side`.

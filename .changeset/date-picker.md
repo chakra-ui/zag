@@ -15,3 +15,5 @@
   popup holding the trigger that opened it.
 
 - Add `persistentElements`: elements that don't count as outside, so pressing them keeps the picker open.
+
+- Add `data-align` next to `data-side`, and `align` to the part states that have `side`.

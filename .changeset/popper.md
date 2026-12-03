@@ -9,3 +9,5 @@
   styles, including when `onComplete` cleans up or starts a newer one.
 
 - Fix a custom `updatePosition` that settles after cleanup reporting `placed: true`.
+
+- Export `getPlacementDetails`, which reads the side and alignment from a placement (or none when it is undefined).

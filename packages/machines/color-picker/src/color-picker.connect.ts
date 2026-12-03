@@ -18,7 +18,7 @@ import {
 } from "@zag-js/dom-query"
 import { ariaAttr, dataAttr, query, visuallyHiddenStyle } from "@zag-js/dom-query"
 import { mergeWithDefault } from "@zag-js/utils/object"
-import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
+import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./color-picker.anatomy"
 import * as dom from "./color-picker.dom"
@@ -134,7 +134,7 @@ export function connect<T extends PropTypes>(
   const getAreaGradient = (props: AreaProps) => getColorAreaGradient(areaValue, { ...getAreaChannels(props), dir })
 
   const currentPlacement = context.get("currentPlacement")
-  const currentPlacementSide = currentPlacement ? getPlacementSide(currentPlacement) : undefined
+  const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
   const popperStyles = getPlacementStyles({
     ...prop("positioning"),
     placement: currentPlacement,
@@ -167,6 +167,7 @@ export function connect<T extends PropTypes>(
       readOnly,
       placement: currentPlacement,
       side: currentPlacementSide,
+      align: currentPlacementAlign,
     }
   }
 
@@ -177,6 +178,7 @@ export function connect<T extends PropTypes>(
       hasNested: !!layer?.hasNested,
       placement: currentPlacement,
       side: currentPlacementSide,
+      align: currentPlacementAlign,
     }
   }
 
@@ -278,6 +280,7 @@ export function connect<T extends PropTypes>(
         "data-invalid": dataAttr(triggerState.invalid),
         "data-placement": triggerState.placement,
         "data-side": triggerState.side,
+        "data-align": triggerState.align,
         "aria-expanded": triggerState.open,
         "data-state": triggerState.open ? "open" : "closed",
         "data-focus": dataAttr(triggerState.focused),
@@ -320,6 +323,7 @@ export function connect<T extends PropTypes>(
         tabIndex: -1,
         "data-placement": contentState.placement,
         "data-side": contentState.side,
+        "data-align": contentState.align,
         "data-state": contentState.open ? "open" : "closed",
         hidden: !contentState.open,
         ...getDismissableLayerAttrs(layer),

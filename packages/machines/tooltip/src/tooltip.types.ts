@@ -1,5 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
+import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PopupActivationDirection, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
@@ -253,6 +253,10 @@ export interface ContentState {
    */
   side: PlacementSide | undefined
   /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
+  /**
    * Where the current trigger sits relative to the previous one, e.g. `"right"` or `"left down"`.
    * `null` until the tooltip switches triggers while open.
    */
@@ -272,6 +276,10 @@ export interface ViewportState {
    * The side of the trigger the viewport is placed on
    */
   side: PlacementSide | undefined
+  /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
   /**
    * Where the current trigger sits relative to the previous one, e.g. `"right"` or `"left down"`.
    * `null` until the tooltip switches triggers while open.

@@ -31,7 +31,7 @@ import {
 } from "@zag-js/utils/date"
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import { ariaAttr, dataAttr, getEventKey, getNativeEvent, isComposingEvent } from "@zag-js/dom-query"
-import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
+import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { chunk } from "@zag-js/utils/array"
 import { mergeWithDefault } from "@zag-js/utils/object"
@@ -99,7 +99,7 @@ export function connect<T extends PropTypes>(
   const isMaxSelected = isMultiPicker && maxSelectedDates != null && selectedValue.length >= maxSelectedDates
 
   const currentPlacement = context.get("currentPlacement")
-  const currentPlacementSide = currentPlacement ? getPlacementSide(currentPlacement) : undefined
+  const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
   const popperStyles = getPlacementStyles({
     ...prop("positioning"),
     placement: currentPlacement,
@@ -306,7 +306,7 @@ export function connect<T extends PropTypes>(
   }
 
   function getTriggerState(): TriggerState {
-    return { ...getRootState(), placement: currentPlacement, side: currentPlacementSide }
+    return { ...getRootState(), placement: currentPlacement, side: currentPlacementSide, align: currentPlacementAlign }
   }
 
   function getContentState(): ContentState {
@@ -317,6 +317,7 @@ export function connect<T extends PropTypes>(
       inline: !!prop("inline"),
       placement: currentPlacement,
       side: currentPlacementSide,
+      align: currentPlacementAlign,
     }
   }
 
@@ -514,6 +515,7 @@ export function connect<T extends PropTypes>(
         "data-state": contentState.open ? "open" : "closed",
         "data-placement": contentState.placement,
         "data-side": contentState.side,
+        "data-align": contentState.align,
         "data-inline": dataAttr(contentState.inline),
         id: dom.getContentId(scope),
         tabIndex: -1,
@@ -925,6 +927,7 @@ export function connect<T extends PropTypes>(
         type: "button",
         "data-placement": triggerState.placement,
         "data-side": triggerState.side,
+        "data-align": triggerState.align,
         "aria-label": translations.trigger(triggerState.open),
         "aria-controls": dom.getContentId(scope),
         "aria-expanded": triggerState.open,

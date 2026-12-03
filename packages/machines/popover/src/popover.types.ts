@@ -2,7 +2,7 @@ import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DismissableOptions, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { ViewportSize } from "./popover.style"
-import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
+import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type {
   CommonProperties,
   DirectionProperty,
@@ -292,6 +292,10 @@ export interface ContentState {
    */
   side: PlacementSide | undefined
   /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
+  /**
    * Where the current trigger sits relative to the previous one, e.g. `"right"` or `"left down"`.
    * `null` until the popover switches triggers while open.
    */
@@ -311,6 +315,10 @@ export interface ViewportState {
    * The side of the trigger the viewport is placed on
    */
   side: PlacementSide | undefined
+  /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
   /**
    * Where the current trigger sits relative to the previous one, e.g. `"right"` or `"left down"`.
    * `null` until the popover switches triggers while open.

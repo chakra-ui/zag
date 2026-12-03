@@ -35,3 +35,5 @@
 
 - **Breaking:** Remove `ids.closeTrigger`, which had no effect. Close triggers carry no `id`, so several can be
   rendered.
+
+- Add `data-align` next to `data-side`, and `align` to the part states that have `side`.

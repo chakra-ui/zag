@@ -31,3 +31,5 @@
 - Fix the popup having no accessible name. It is now named by the label when the label is rendered.
 
 - Fix the trigger referencing a missing label when none is rendered.
+
+- Add `data-align` next to `data-side`, and `align` to the part states that have `side`.

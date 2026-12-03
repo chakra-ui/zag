@@ -12,7 +12,7 @@ import {
 } from "@zag-js/dom-query"
 import { recordCursor } from "@zag-js/dom-query/caret"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
-import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
+import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { ensure } from "@zag-js/utils/guard"
@@ -58,13 +58,16 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
     return { open, focused, disabled, invalid, readOnly, required }
   }
 
+  const placementDetails = getPlacementDetails(currentPlacement)
+
   function getContentState(): ContentState {
     return {
       open,
       nested: !!layer?.nested,
       hasNested: !!layer?.hasNested,
       placement: currentPlacement,
-      side: currentPlacement ? getPlacementSide(currentPlacement) : undefined,
+      side: placementDetails.side,
+      align: placementDetails.align,
       empty: collection.size === 0,
       loading,
     }
@@ -339,6 +342,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         "data-state": contentState.open ? "open" : "closed",
         "data-placement": contentState.placement,
         "data-side": contentState.side,
+        "data-align": contentState.align,
         "data-empty": dataAttr(contentState.empty),
         "data-loading": dataAttr(contentState.loading),
         ...getDismissableLayerAttrs(layer),

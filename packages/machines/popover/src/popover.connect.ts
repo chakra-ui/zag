@@ -1,6 +1,6 @@
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import { ariaAttr, dataAttr, isLeftClick, isSafari } from "@zag-js/dom-query"
-import { getPlacementSide, getPlacementStyles, type PlacementSide } from "@zag-js/popper"
+import { getPlacementDetails, getPlacementStyles, type PlacementSide } from "@zag-js/popper"
 import type { NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { parts } from "./popover.anatomy"
@@ -29,7 +29,7 @@ export function connect<T extends PropTypes>(service: PopoverService, normalize:
   const open = state.matches("open")
 
   const currentPlacement = context.get("currentPlacement")
-  const currentPlacementSide = currentPlacement ? getPlacementSide(currentPlacement) : undefined
+  const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
   const rendered = context.get("renderedElements")
   const triggerValue = context.get("triggerValue")
   const transitioning = context.get("transitioning")
@@ -65,13 +65,21 @@ export function connect<T extends PropTypes>(service: PopoverService, normalize:
       hasNested: !!layer?.hasNested,
       placement: currentPlacement,
       side: currentPlacementSide,
+      align: currentPlacementAlign,
       activationDirection,
       instant,
     }
   }
 
   function getViewportState(): ViewportState {
-    return { open, instant, side: currentPlacementSide, activationDirection, transitioning }
+    return {
+      open,
+      instant,
+      side: currentPlacementSide,
+      align: currentPlacementAlign,
+      activationDirection,
+      transitioning,
+    }
   }
 
   // -----------------------------------------------------------------------------
@@ -136,6 +144,7 @@ export function connect<T extends PropTypes>(service: PopoverService, normalize:
         type: "button",
         "data-placement": currentPlacement,
         "data-side": currentPlacementSide,
+        "data-align": currentPlacementAlign,
         "data-value": value,
         "data-current": dataAttr(current),
         "aria-haspopup": "dialog",
@@ -205,6 +214,7 @@ export function connect<T extends PropTypes>(service: PopoverService, normalize:
         "aria-describedby": rendered.description ? dom.getDescriptionId(scope, value) : undefined,
         "data-placement": contentState.placement,
         "data-side": contentState.side,
+        "data-align": contentState.align,
         "data-activation-direction": contentState.activationDirection ?? undefined,
         "data-instant": contentState.instant ?? undefined,
         ...getDismissableLayerAttrs(contentLayer),
@@ -221,6 +231,7 @@ export function connect<T extends PropTypes>(service: PopoverService, normalize:
         hidden: !viewportState.open,
         "data-state": viewportState.open ? "open" : "closed",
         "data-side": viewportState.side,
+        "data-align": viewportState.align,
         "data-instant": viewportState.instant ?? undefined,
         "data-activation-direction": viewportState.activationDirection ?? undefined,
         "data-transitioning": dataAttr(viewportState.transitioning),

@@ -2,7 +2,7 @@ import type { ListCollection } from "@zag-js/collection"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DismissableOptions, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame, ModifierKeys } from "@zag-js/dom-query"
-import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
+import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { Point } from "@zag-js/utils/geometry"
 import type {
   CommonProperties,
@@ -526,6 +526,10 @@ export interface ContentState {
    */
   side: PlacementSide | undefined
   /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
+  /**
    * Whether the menu skips its animation, e.g. when switching between menubar menus
    */
   instant: boolean
@@ -549,6 +553,10 @@ export interface ViewportState {
    * The side of the trigger the viewport is placed on
    */
   side: PlacementSide | undefined
+  /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
   /**
    * Where the current trigger sits relative to the previous one, e.g. `"right"` or `"left down"`.
    * `null` until the menu switches triggers while open.

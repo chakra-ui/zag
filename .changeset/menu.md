@@ -37,3 +37,5 @@
 
 - **Breaking:** Replace `onEscapeKeyDown`, `onInteractOutside`, `onPointerDownOutside`, `onFocusOutside` and
   `onRequestDismiss` with `dismissable`: a boolean, or a function asked on each attempt with its `reason` and `target`.
+
+- Add `data-align` next to `data-side`, and `align` to the part states that have `side`.

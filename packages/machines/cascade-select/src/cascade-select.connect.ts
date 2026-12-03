@@ -2,7 +2,7 @@ import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-
 import { ariaAttr, dataAttr, getEventKey, isEditableElement, isSelfTarget } from "@zag-js/dom-query"
 import { isValidTabEvent } from "@zag-js/dom-query/tabbable"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
-import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
+import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import type { Service } from "@zag-js/core"
 import { isEqual } from "@zag-js/utils/object"
@@ -33,7 +33,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
   const highlightedIndexPath = computed("highlightedIndexPath")
   const highlightedValue = context.get("highlightedValue")
   const currentPlacement = context.get("currentPlacement")
-  const currentPlacementSide = currentPlacement ? getPlacementSide(currentPlacement) : undefined
+  const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
   const disabled = prop("disabled") || context.get("fieldsetDisabled")
   const interactive = computed("isInteractive")
   const valueAsString = computed("valueAsString")
@@ -89,6 +89,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
       placeholderShown: !hasSelectedItems,
       placement: currentPlacement,
       side: currentPlacementSide,
+      align: currentPlacementAlign,
     }
   }
 
@@ -211,6 +212,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
         "data-focus": dataAttr(triggerState.focused),
         "data-placement": triggerState.placement,
         "data-side": triggerState.side,
+        "data-align": triggerState.align,
         "data-placeholder-shown": dataAttr(triggerState.placeholderShown),
         disabled: triggerState.disabled,
         onClick(event) {

@@ -8,3 +8,5 @@
   or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.
 
 - Fix selecting an item in an open cascade select after its enclosing fieldset becomes disabled.
+
+- Add `data-align` next to `data-side`, and `align` to the part states that have `side`.

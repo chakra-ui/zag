@@ -1,7 +1,7 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { DismissableOptions } from "@zag-js/dom-query/dismissable"
-import type { Placement, PlacementSide } from "@zag-js/popper"
+import type { Placement, PlacementAlign, PlacementSide } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { Point, Rect, Size } from "./utils/rect"
 
@@ -391,6 +391,10 @@ export interface PositionerState {
    * The side of the target the content is placed on
    */
   side: PlacementSide | undefined
+  /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
 }
 
 export interface ContentState {
@@ -410,6 +414,10 @@ export interface ContentState {
    * The side of the target the content is placed on
    */
   side: PlacementSide | undefined
+  /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
   /**
    * The id of the current step
    */

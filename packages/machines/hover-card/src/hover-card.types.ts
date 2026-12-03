@@ -1,6 +1,13 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DismissableOptions, LayerSnapshot } from "@zag-js/dom-query/dismissable"
-import type { InlineRectCoords, Placement, PlacementSide, PositioningOptions, RectLike } from "@zag-js/popper"
+import type {
+  InlineRectCoords,
+  Placement,
+  PlacementAlign,
+  PlacementSide,
+  PositioningOptions,
+  RectLike,
+} from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PopupActivationDirection, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
@@ -260,6 +267,10 @@ export interface ContentState {
    */
   side: PlacementSide | undefined
   /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
+  /**
    * Why the content should skip its animation, if it should
    */
   instant: InstantType
@@ -283,6 +294,10 @@ export interface ViewportState {
    * The side of the trigger the viewport is placed on
    */
   side: PlacementSide | undefined
+  /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
   /**
    * Where the current trigger sits relative to the previous one, e.g. `"right"` or `"left down"`.
    * `null` until the hover card switches triggers while open.

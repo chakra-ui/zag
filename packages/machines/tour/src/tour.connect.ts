@@ -1,6 +1,6 @@
 import { mergeProps } from "@zag-js/core"
 import { dataAttr, getEventTarget, isEditableElement } from "@zag-js/dom-query"
-import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
+import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { toPx } from "@zag-js/utils/number"
 import { mergeWithDefault } from "@zag-js/utils/object"
@@ -44,7 +44,9 @@ export function connect<T extends PropTypes>(service: TourService, normalize: No
   const lastStep = computed("isLastStep")
 
   const placement = context.get("currentPlacement")
-  const placementSide = isTooltipPlacement(placement) ? getPlacementSide(placement) : undefined
+  const { side: placementSide, align: placementAlign } = getPlacementDetails(
+    isTooltipPlacement(placement) ? placement : undefined,
+  )
   const targetRect = context.get("targetRect")
   // No visible previous step to move from (first open, reopen, same step), so parts should snap instead of animate
   const instant = context.get("suppressSpotlightTransition")
@@ -64,11 +66,11 @@ export function connect<T extends PropTypes>(service: TourService, normalize: No
   }
 
   function getPositionerState(): PositionerState {
-    return { type: step?.type, placement, side: placementSide }
+    return { type: step?.type, placement, side: placementSide, align: placementAlign }
   }
 
   function getContentState(): ContentState {
-    return { open, type: step?.type, placement, side: placementSide, stepId: step?.id ?? null }
+    return { open, type: step?.type, placement, side: placementSide, align: placementAlign, stepId: step?.id ?? null }
   }
 
   // -----------------------------------------------------------------------------
@@ -220,6 +222,7 @@ export function connect<T extends PropTypes>(service: TourService, normalize: No
         "data-type": positionerState.type,
         "data-placement": positionerState.placement,
         "data-side": positionerState.side,
+        "data-align": positionerState.align,
         "data-instant": dataAttr(instant),
         style: {
           "--tour-layer": 2,
@@ -271,6 +274,7 @@ export function connect<T extends PropTypes>(service: TourService, normalize: No
         "data-type": contentState.type,
         "data-placement": contentState.placement,
         "data-side": contentState.side,
+        "data-align": contentState.align,
         "data-step": contentState.stepId,
         "aria-labelledby": dom.getTitleId(scope),
         "aria-describedby": dom.getDescriptionId(scope),
@@ -303,6 +307,7 @@ export function connect<T extends PropTypes>(service: TourService, normalize: No
         id: dom.getTitleId(scope),
         "data-placement": hasTarget ? placement : "center",
         "data-side": hasTarget ? placementSide : undefined,
+        "data-align": hasTarget ? placementAlign : undefined,
       })
     },
 
@@ -312,6 +317,7 @@ export function connect<T extends PropTypes>(service: TourService, normalize: No
         id: dom.getDescriptionId(scope),
         "data-placement": hasTarget ? placement : "center",
         "data-side": hasTarget ? placementSide : undefined,
+        "data-align": hasTarget ? placementAlign : undefined,
       })
     },
 

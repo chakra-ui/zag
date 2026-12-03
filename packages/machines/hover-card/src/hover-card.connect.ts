@@ -1,7 +1,7 @@
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import { dataAttr, getEventTarget } from "@zag-js/dom-query"
 import { isFocusRestoredByWindow, isFocusVisible } from "@zag-js/dom-query/focus-visible"
-import { getInlineRectCoords, getLineRects, getPlacementSide, getPlacementStyles } from "@zag-js/popper"
+import { getInlineRectCoords, getLineRects, getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./hover-card.anatomy"
 import * as dom from "./hover-card.dom"
@@ -27,7 +27,7 @@ export function connect<T extends PropTypes>(service: HoverCardService, normaliz
   const transitioning = context.get("transitioning")
   const viewportRendered = context.get("viewportRendered")
   const currentPlacement = context.get("currentPlacement")
-  const currentPlacementSide = currentPlacement ? getPlacementSide(currentPlacement) : undefined
+  const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
 
   const popperStyles = getPlacementStyles({
     ...prop("positioning"),
@@ -66,13 +66,21 @@ export function connect<T extends PropTypes>(service: HoverCardService, normaliz
       hasNested: !!layer?.hasNested,
       placement: currentPlacement,
       side: currentPlacementSide,
+      align: currentPlacementAlign,
       instant: context.get("instant"),
       activationDirection,
     }
   }
 
   function getViewportState(): ViewportState {
-    return { open, instant: context.get("instant"), side: currentPlacementSide, activationDirection, transitioning }
+    return {
+      open,
+      instant: context.get("instant"),
+      side: currentPlacementSide,
+      align: currentPlacementAlign,
+      activationDirection,
+      transitioning,
+    }
   }
 
   const popupHandlers = {
@@ -141,6 +149,7 @@ export function connect<T extends PropTypes>(service: HoverCardService, normaliz
         dir: prop("dir"),
         "data-placement": currentPlacement,
         "data-side": currentPlacementSide,
+        "data-align": currentPlacementAlign,
         "data-value": value,
         "data-current": dataAttr(current),
         "data-state": open ? "open" : "closed",
@@ -214,6 +223,7 @@ export function connect<T extends PropTypes>(service: HoverCardService, normaliz
         "data-state": viewportState.open ? "open" : "closed",
         "data-instant": viewportState.instant ?? undefined,
         "data-side": viewportState.side,
+        "data-align": viewportState.align,
         "data-activation-direction": viewportState.activationDirection ?? undefined,
         "data-transitioning": dataAttr(viewportState.transitioning),
         ...getDismissableLayerAttrs(layer),
@@ -240,6 +250,7 @@ export function connect<T extends PropTypes>(service: HoverCardService, normaliz
         "data-state": contentState.open ? "open" : "closed",
         "data-placement": contentState.placement,
         "data-side": contentState.side,
+        "data-align": contentState.align,
         "data-instant": contentState.instant ?? undefined,
         "data-activation-direction": contentState.activationDirection ?? undefined,
         ...getDismissableLayerAttrs(contentLayer),

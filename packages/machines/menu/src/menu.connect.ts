@@ -20,7 +20,7 @@ import {
 import { isValidTabEvent } from "@zag-js/dom-query/tabbable"
 import { LONG_PRESS_STYLE } from "@zag-js/dom-query/press"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
-import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
+import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { cast } from "@zag-js/utils/functions"
 import { hasProp } from "@zag-js/utils/guard"
@@ -62,7 +62,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
   const isDialog = prop("popupType") === "dialog"
 
   const currentPlacement = context.get("currentPlacement")
-  const currentPlacementSide = currentPlacement ? getPlacementSide(currentPlacement) : undefined
+  const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
   const anchorPoint = context.get("anchorPoint")
   const highlightedValue = context.get("highlightedValue")
   const triggerValue = context.get("triggerValue")
@@ -113,13 +113,21 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
       hasNested: !!layer?.hasNested,
       placement: currentPlacement,
       side: currentPlacementSide,
+      align: currentPlacementAlign,
       instant,
       activationDirection,
     }
   }
 
   function getViewportState(): ViewportState {
-    return { open, instant, side: currentPlacementSide, activationDirection, transitioning }
+    return {
+      open,
+      instant,
+      side: currentPlacementSide,
+      align: currentPlacementAlign,
+      activationDirection,
+      transitioning,
+    }
   }
 
   // -----------------------------------------------------------------------------
@@ -303,6 +311,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
         "data-disabled": triggerState.disabled ? "" : undefined,
         "data-placement": currentPlacement,
         "data-side": currentPlacementSide,
+        "data-align": currentPlacementAlign,
         type: "button",
         dir: prop("dir"),
         id: triggerId,
@@ -457,6 +466,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
         "data-state": viewportState.open ? "open" : "closed",
         "data-instant": dataAttr(viewportState.instant),
         "data-side": viewportState.side,
+        "data-align": viewportState.align,
         "data-activation-direction": viewportState.activationDirection ?? undefined,
         "data-transitioning": dataAttr(viewportState.transitioning),
         ...getDismissableLayerAttrs(viewportLayer),
@@ -495,6 +505,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
         "aria-labelledby": prop("aria-label") ? undefined : labelledBy,
         "data-placement": contentState.placement,
         "data-side": contentState.side,
+        "data-align": contentState.align,
         "data-activation-direction": contentState.activationDirection ?? undefined,
         ...getDismissableLayerAttrs(contentLayer),
         style: {

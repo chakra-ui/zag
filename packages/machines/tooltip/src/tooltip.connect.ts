@@ -1,7 +1,7 @@
 import type { Service } from "@zag-js/core"
 import { dataAttr, escapeSelectorValue, isLeftClick } from "@zag-js/dom-query"
 import { isFocusRestoredByWindow, isFocusVisible } from "@zag-js/dom-query/focus-visible"
-import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
+import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./tooltip.anatomy"
 import * as dom from "./tooltip.dom"
@@ -27,7 +27,7 @@ export function connect<P extends PropTypes>(
   const open = state.matches("open", "closing")
   const triggerValue = context.get("triggerValue")
   const currentPlacement = context.get("currentPlacement")
-  const currentPlacementSide = currentPlacement ? getPlacementSide(currentPlacement) : undefined
+  const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
 
   const activationDirection = context.get("activationDirection")
   const transitioning = context.get("transitioning")
@@ -61,12 +61,20 @@ export function connect<P extends PropTypes>(
       instant,
       placement: currentPlacement,
       side: currentPlacementSide,
+      align: currentPlacementAlign,
       activationDirection,
     }
   }
 
   function getViewportState(): ViewportState {
-    return { open, instant, side: currentPlacementSide, activationDirection, transitioning }
+    return {
+      open,
+      instant,
+      side: currentPlacementSide,
+      align: currentPlacementAlign,
+      activationDirection,
+      transitioning,
+    }
   }
 
   const popupPointerProps = {
@@ -216,6 +224,7 @@ export function connect<P extends PropTypes>(
         "data-state": viewportState.open ? "open" : "closed",
         "data-instant": dataAttr(viewportState.instant),
         "data-side": viewportState.side,
+        "data-align": viewportState.align,
         "data-activation-direction": viewportState.activationDirection ?? undefined,
         "data-transitioning": dataAttr(viewportState.transitioning),
         onPointerEnter: popupPointerProps.onPointerEnter,
@@ -243,6 +252,7 @@ export function connect<P extends PropTypes>(
         "aria-label": prop("aria-label"),
         "data-placement": contentState.placement,
         "data-side": contentState.side,
+        "data-align": contentState.align,
         "data-activation-direction": contentState.activationDirection ?? undefined,
         ...(viewportRendered ? { style: popupPointerProps.style } : popupPointerProps),
       })

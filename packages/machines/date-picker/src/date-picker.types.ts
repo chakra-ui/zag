@@ -12,7 +12,7 @@ import type { DateRangePreset, DateValue } from "@zag-js/utils/date"
 import type { LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
-import type { Placement, PlacementSide, PositioningOptions } from "@zag-js/popper"
+import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
@@ -618,6 +618,10 @@ export interface TriggerState extends RootState {
    * The side of the trigger the content is placed on.
    */
   side: PlacementSide | undefined
+  /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
 }
 
 export interface ContentState {
@@ -645,6 +649,10 @@ export interface ContentState {
    * The side of the trigger the content is placed on.
    */
   side: PlacementSide | undefined
+  /**
+   * How the content aligns with its anchor
+   */
+  align: PlacementAlign | undefined
 }
 
 export interface InputState extends RootState {

@@ -12,7 +12,7 @@ export {
   type RectLike,
 } from "./inline"
 export { getPlacementStyles, type GetPlacementStylesOptions } from "./get-styles"
-export { getPlacementSide, isValidPlacement } from "./placement"
+export { getPlacementDetails, getPlacementSide, isValidPlacement } from "./placement"
 export type {
   AnchorRect,
   AutoUpdateOptions,
