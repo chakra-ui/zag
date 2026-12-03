@@ -1,171 +1,431 @@
-interface Symbols {
-  minus: string
-  plus: string | undefined
-  decimal: string | undefined
-  group: string | undefined
-  /** Text that carries no value: currency, percent and unit signs, spaces and format characters */
-  literals: RegExp
-  /** The locale's digits, mapped to 0-9 */
-  digits: Map<string, string>
-  digit: RegExp
-  /** Units some locales write as a word alone, like "يومان" for 2 days */
-  words: Map<string, number>
-  options: Intl.ResolvedNumberFormatOptions
-}
-
-// Numbering systems a typed value may use besides the locale's own
 const NUMBERING_SYSTEMS = ["latn", "arab", "arabext", "hanidec", "deva", "beng", "fullwide"]
-const VALUE_PARTS = new Set(["decimal", "fraction", "integer", "minusSign", "plusSign", "group"])
 const PLURAL_SAMPLES = [0, 4, 2, 1, 11, 20, 3, 7, 100, 21, 0.1, 1.1]
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+const DIGIT = /[\p{Nd}〇零一二三四五六七八九]/u
+const TRAILING_DIGIT = /[\p{Nd}〇零一二三四五六七八九]$/u
+const SPACE = /\p{White_Space}/u
+const LITERAL_PADDING = /[()\p{White_Space}\p{Cf}]/gu
+const REGEXP_SPECIAL = /[.*+?^${}()|[\]\\]/g
+const NUMBER = /^([+-]?)([0-9,]*)(\.[0-9]*)?(?:[eE]([+-]?[0-9]*))?$/
+const COMPACT = /~([0-9]+)(?:\/([0-9.]+))?~/
+const EXPONENT_MARK = /[eE]$/
 
-const cache = new Map<string, Symbols>()
+const digitMaps = new Map<string, Map<string, string>>([
+  ["latn", new Map(Array.from("0123456789", (digit) => [digit, digit]))],
+])
 
-// Learns what a locale's formatted numbers are made of, from Intl itself
-function getSymbols(locale: string, options: Intl.NumberFormatOptions): Symbols {
-  const key = locale + JSON.stringify(options)
-  let symbols = cache.get(key)
-  if (symbols) return symbols
+export interface NumberParser {
+  parse(value: string): number
+  isValidPartialNumber(value: string, min?: number, max?: number): boolean
+}
 
-  const resolved = new Intl.NumberFormat(locale, options).resolvedOptions()
-  const full = new Intl.NumberFormat(locale, {
-    ...resolved,
+interface Profile {
+  options: Intl.ResolvedNumberFormatOptions
+  accounting: boolean
+  digits: Map<string, string>
+  words: Map<string, string>
+  replacements: Map<string, string>
+  tokens: RegExp
+  scientific: boolean
+  exponent: string | undefined
+  asciiExponent: string | undefined
+  exponentMinus: string | undefined
+  trailingSigns: string
+  spaceGroup: string | undefined
+  allowPlus: boolean
+}
+
+interface NumberToken {
+  sign: string
+  integer: string
+  fraction: string | undefined
+  power: string | undefined
+  complete: boolean
+}
+
+function getDigits(numberingSystem: string) {
+  let digits = digitMaps.get(numberingSystem)
+
+  if (!digits) {
+    const fmt = new Intl.NumberFormat("en", { numberingSystem, useGrouping: false })
+    const numerals = [...fmt.format(9876543210)].reverse()
+    digits = new Map(numerals.map((digit, index) => [digit, String(index)]))
+    if (numberingSystem === "hanidec") digits.set("零", "0")
+    digitMaps.set(numberingSystem, digits)
+  }
+
+  return digits
+}
+
+function findPart(parts: Intl.NumberFormatPart[], type: Intl.NumberFormatPartTypes) {
+  return parts.find((part) => part.type === type)?.value
+}
+
+function hasTrailingSign(parts: Intl.NumberFormatPart[], type: "minusSign" | "plusSign") {
+  const sign = parts.findIndex((part) => part.type === type)
+  const integer = parts.findIndex((part) => part.type === "integer")
+  return integer >= 0 && sign > integer
+}
+
+function createTokenPattern(replacements: Map<string, string>) {
+  const tokens = [...replacements.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map((token) => token.replace(REGEXP_SPECIAL, "\\$&"))
+
+  tokens.push("\\p{White_Space}", "\\p{Cf}")
+  return new RegExp(tokens.join("|"), "gu")
+}
+
+interface CompactLabel {
+  power: number
+  impliedDigits?: string | undefined
+}
+
+function getCompactLabels(locale: string, options: Intl.NumberFormatOptions) {
+  const labels = new Map<string, CompactLabel>()
+  const formatter = new Intl.NumberFormat(locale, options)
+  const adjust = options.style === "percent" ? 2 : 0
+
+  // Sample singular and plural labels. Some locales use powers of 10,000.
+  for (let power = 3; power <= 15; power++) {
+    for (const factor of [1, 1.2, 2, 3, 5]) {
+      const parts = formatter.formatToParts(factor * 10 ** (power - adjust))
+      const label = findPart(parts, "compact")
+      if (!label) continue
+
+      const integer = parts
+        .filter((part) => part.type === "integer")
+        .map((part) => part.value)
+        .join("")
+      if (integer) {
+        const magnitude = power - ([...integer].length - 1)
+        labels.set(label, { power: magnitude, impliedDigits: labels.get(label)?.impliedDigits })
+      } else {
+        // Formats such as French "mille" can omit the coefficient.
+        labels.set(label, { power, impliedDigits: String(factor) })
+      }
+    }
+  }
+
+  return labels
+}
+
+function collectAffixes(
+  options: Intl.ResolvedNumberFormatOptions,
+  probeOptions: Intl.NumberFormatOptions,
+  samples: Intl.NumberFormatPart[][],
+) {
+  const { locale, style, currencyDisplay } = options
+  const words = new Map<string, string>()
+  const replacements = new Map<string, string>()
+
+  if (style === "unit" || (style === "currency" && currencyDisplay === "name")) {
+    // Normal sign display lets us recognize units that Intl writes as a word alone.
+    const probe = new Intl.NumberFormat(locale, { ...probeOptions, notation: "standard", signDisplay: "auto" })
+
+    for (const value of PLURAL_SAMPLES) {
+      const parts = probe.formatToParts(value)
+      const unit = findPart(parts, "unit")
+      if (unit && !findPart(parts, "integer") && !findPart(parts, "fraction")) words.set(unit, String(value))
+      samples.push(parts)
+    }
+  }
+
+  for (const parts of samples) {
+    for (const { type, value } of parts) {
+      if (type === "currency" || type === "unit" || type === "percentSign") replacements.set(value, "")
+
+      if (type === "literal") {
+        // Accounting parentheses and grouping spaces have their own rules.
+        const literal = value.replace(LITERAL_PADDING, "")
+        if (literal) replacements.set(literal, "")
+      }
+    }
+  }
+
+  return { words, replacements }
+}
+
+function createProfile(options: Intl.ResolvedNumberFormatOptions): Profile {
+  const { locale, numberingSystem, notation, style, unit, useGrouping } = options
+  const digits = getDigits(numberingSystem)
+  const probeOptions: Intl.NumberFormatOptions = {
+    ...options,
+    minimumIntegerDigits: 1,
     minimumSignificantDigits: 1,
     maximumSignificantDigits: 21,
     roundingIncrement: 1,
     roundingPriority: "auto",
     roundingMode: "halfExpand",
     useGrouping: true,
-  } as Intl.NumberFormatOptions)
-
-  // Some locales only group from the ten thousands
-  const negative = full.formatToParts(-10000.111)
-  const positive = full.formatToParts(10000.111)
-  const plurals = PLURAL_SAMPLES.map((n) => full.formatToParts(n))
-  const find = (parts: Intl.NumberFormatPart[], type: string) => parts.find((p) => p.type === type)?.value
-
-  const words = new Map<string, number>()
-  plurals.forEach((parts, i) => {
-    const unit = find(parts, "unit")
-    if (unit && !parts.some((p) => p.type === "integer" || p.type === "fraction")) words.set(unit, PLURAL_SAMPLES[i])
-  })
-
-  let plus = find(positive, "plusSign")
-  if (!plus && (options.signDisplay === "exceptZero" || options.signDisplay === "always")) plus = "+"
-
-  // Percent and one significant digit show no decimals, so read it from a format that does
-  const decimal = find(
-    new Intl.NumberFormat(locale, { ...resolved, minimumFractionDigits: 2, maximumFractionDigits: 2 }).formatToParts(
-      0.001,
-    ),
-    "decimal",
-  )
-
-  const literals = [
-    ...new Set([...negative, ...plurals.flat()].filter((p) => !VALUE_PARTS.has(p.type)).map((p) => escape(p.value))),
-  ].sort((a, b) => b.length - a.length)
-  literals.push("\\p{White_Space}", "\\p{Cf}")
-
-  const numerals = [...new Intl.NumberFormat(resolved.locale, { useGrouping: false }).format(9876543210)].reverse()
-
-  symbols = {
-    minus: find(negative, "minusSign") ?? "-",
-    plus,
-    decimal,
-    group: find(negative, "group"),
-    literals: new RegExp(literals.join("|"), "gu"),
-    digits: new Map(numerals.map((d, i) => [d, String(i)])),
-    digit: new RegExp(`[${numerals.join("")}]`, "g"),
-    words,
-    options: resolved,
-  }
-  cache.set(key, symbols)
-  return symbols
-}
-
-function sanitize(value: string, s: Symbols): string {
-  const word = s.words.get(value)
-  if (word != null) return String(word)
-
-  value = value.replace(s.literals, "").replaceAll("-", s.minus)
-  const grouping = s.options.useGrouping
-  if (s.options.numberingSystem === "arab" && s.decimal) {
-    // Arabic text is typed with either the Arabic or the Latin separators
-    value = value.replaceAll(",", s.decimal).replaceAll("،", s.decimal)
-    if (s.group && grouping) value = value.replaceAll(".", s.group)
-  }
-  // Swiss grouping is written with either apostrophe
-  if (s.group && grouping && (s.group === "'" || s.group === "’")) value = value.replace(/['’]/g, s.group)
-  return value
-}
-
-function isPartial(value: string, s: Symbols, min = -Infinity, max = Infinity): boolean {
-  value = sanitize(value, s)
-  if (value.startsWith(s.minus) && min < 0) value = value.slice(s.minus.length)
-  else if (s.plus && value.startsWith(s.plus) && max > 0) value = value.slice(s.plus.length)
-  if (s.decimal && value.includes(s.decimal) && s.options.maximumFractionDigits === 0) return false
-  if (s.group && s.options.useGrouping) value = value.replaceAll(s.group, "")
-  value = value.replace(s.digit, "")
-  if (s.decimal) value = value.replace(s.decimal, "")
-  return value.length === 0
-}
-
-function parse(text: string, s: Symbols): number {
-  let value = sanitize(text, s)
-  if (s.group) {
-    if (!s.options.useGrouping && value.includes(s.group)) return Number.NaN
-    value = value.replaceAll(s.group, "")
-  }
-  if (s.decimal) value = value.replace(s.decimal, ".")
-  value = value.replace(s.minus, "-").replace(s.digit, (d) => s.digits.get(d)!)
-
-  const { style, currencySign, maximumFractionDigits = 0 } = s.options
-  if (style === "percent") {
-    // Shift the decimal point in the text, so 1.1% reads as 0.011 without float noise
-    const negative = value.includes("-")
-    value = value.replace("-", "").replace("+", "")
-    const [int = "", frac = "", extra] = value.split(".")
-    if ((!int && !frac) || extra != null) return Number.NaN
-    value = `${negative ? "-" : ""}${int.slice(0, -2) || "0"}.${int.slice(-2).padStart(2, "0")}${frac}`
-    const n = Number(value)
-    return Number.isNaN(n) ? n : roundHalfExpand(n, Math.min(maximumFractionDigits + 2, 20))
+    signDisplay: "always",
   }
 
-  const n = value ? Number(value) : Number.NaN
-  if (Number.isNaN(n)) return n
-  return currencySign === "accounting" && /\(.*\)/.test(text) ? -n : n
-}
+  const probe = new Intl.NumberFormat(locale, { ...probeOptions, notation: "standard" })
+  const sample = 1000000.125
+  const negative = probe.formatToParts(-sample)
+  const positive = probe.formatToParts(sample)
+  const minus = findPart(negative, "minusSign")
+  const plus = findPart(positive, "plusSign")
+  const decimal = findPart(positive, "decimal")
+  const group = findPart(positive, "group")
+  const accounting = negative.some(({ type, value }) => type === "literal" && value.includes("("))
+  const trailingMinus = hasTrailingSign(negative, "minusSign") ? "-" : ""
+  const trailingPlus = hasTrailingSign(positive, "plusSign") ? "+" : ""
 
-const rounders = new Map<number, Intl.NumberFormat>()
+  const scientific = notation === "scientific" || notation === "engineering"
+  const exponentParts = scientific ? new Intl.NumberFormat(locale, probeOptions).formatToParts(0.00000125) : []
+  const exponent = findPart(exponentParts, "exponentSeparator")
+  const asciiExponent = exponent && Array.from(exponent, (char) => digits.get(char) ?? char).join("")
+  const exponentMinus = findPart(exponentParts, "exponentMinusSign")
+  const { words, replacements } = collectAffixes(options, probeOptions, [negative, positive, exponentParts])
 
-// Rounds the way Intl does, so a parsed percent matches what it shows
-function roundHalfExpand(n: number, decimals: number) {
-  let fmt = rounders.get(decimals)
-  if (!fmt)
-    rounders.set(
-      decimals,
-      (fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: decimals, useGrouping: false })),
-    )
-  return Number(fmt.format(n))
-}
+  // ASCII punctuation must also pass through the locale's separator rules.
+  replacements.set(".", "\0")
+  replacements.set(",", "\0")
+  if (decimal) replacements.set(decimal, ".")
+  if (group && !SPACE.test(group)) replacements.set(group, useGrouping ? "," : "\0")
 
-/** Reads numbers typed in a locale's format, in its own digits or a few common others */
-export function createNumberParser(locale: string, options: Intl.NumberFormatOptions = {}) {
-  const symbolsFor = (value: string) => {
-    const s = getSymbols(locale, options)
-    if (locale.includes("-nu-") || isPartial(value, s)) return s
-    for (const system of NUMBERING_SYSTEMS) {
-      if (system === s.options.numberingSystem) continue
-      const other = getSymbols(locale + (locale.includes("-u-") ? "-nu-" : "-u-nu-") + system, options)
-      if (isPartial(value, other)) return other
+  if (group === "'" || group === "’") {
+    for (const char of ["'", "’"]) replacements.set(char, useGrouping ? "," : "\0")
+  }
+
+  if (numberingSystem === "arab" && decimal === "٫") {
+    replacements.set(",", ".")
+    replacements.set("،", ".")
+    replacements.set(".", useGrouping ? "," : "\0")
+  }
+
+  if (numberingSystem === "latn") {
+    replacements.set("٫", ".")
+    replacements.set("٬", useGrouping ? "," : "\0")
+  }
+
+  if (numberingSystem === "fullwide") {
+    if (decimal) replacements.set("．", ".")
+    if (group) replacements.set("，", useGrouping ? "," : "\0")
+  }
+
+  if (minus && minus !== "-") replacements.set(minus, "-")
+  if (plus && plus !== "+") replacements.set(plus, "+")
+  if (exponent) replacements.set(exponent, "e")
+  if (exponentMinus) replacements.set(exponentMinus, "-")
+
+  if (style === "percent" || (style === "unit" && unit === "percent")) {
+    for (const sign of ["%", "٪", "％", "﹪"]) replacements.set(sign, "")
+  }
+
+  for (const [digit, ascii] of digits) {
+    if (digit !== ascii) replacements.set(digit, ascii)
+  }
+
+  if (numberingSystem !== "latn") {
+    for (const digit of "0123456789") {
+      if (!digits.has(digit)) replacements.set(digit, "\0")
     }
-    return s
   }
+
+  if (notation === "compact") {
+    replacements.set("~", "\0")
+
+    for (const [label, { power, impliedDigits }] of getCompactLabels(locale, probeOptions)) {
+      const coefficient = impliedDigits == null ? "" : `/${impliedDigits}`
+      replacements.set(label, `~${power}${coefficient}~`)
+    }
+  }
+
   return {
-    parse: (value: string) => parse(value, symbolsFor(value)),
-    isValidPartialNumber: (value: string, min?: number, max?: number) => isPartial(value, symbolsFor(value), min, max),
+    options,
+    accounting,
+    digits,
+    words,
+    replacements,
+    tokens: createTokenPattern(replacements),
+    scientific,
+    exponent,
+    asciiExponent,
+    exponentMinus,
+    trailingSigns: trailingMinus + trailingPlus,
+    spaceGroup: group && SPACE.test(group) ? group : undefined,
+    allowPlus: options.signDisplay === "always" || options.signDisplay === "exceptZero",
   }
 }
 
-export type NumberParser = ReturnType<typeof createNumberParser>
+function tokenize(text: string, profile: Profile): NumberToken | undefined {
+  const word = profile.words.get(text.trim())
+  let value =
+    word ??
+    text.replace(profile.tokens, (token: string, index: number) => {
+      // A grouping space between digits carries a different meaning from padding around an affix.
+      if (
+        token === profile.spaceGroup &&
+        TRAILING_DIGIT.test(text.slice(Math.max(0, index - 2), index)) &&
+        DIGIT.test(String.fromCodePoint(text.codePointAt(index + token.length) ?? 0))
+      ) {
+        return profile.options.useGrouping ? "," : "\0"
+      }
+
+      return profile.replacements.get(token) ?? ""
+    })
+
+  const trailingSign = value.at(-1)
+  if (trailingSign && profile.trailingSigns.includes(trailingSign)) {
+    const body = value.slice(0, -1)
+    if (!EXPONENT_MARK.test(body)) value = trailingSign + body
+  }
+
+  const parenthesized = profile.accounting && value.startsWith("(")
+  const open = parenthesized && !value.endsWith(")")
+
+  if (parenthesized) {
+    value = value.slice(1, open ? undefined : -1)
+    if (value.startsWith("-") || value.startsWith("+")) return
+  }
+
+  let compactPower: string | undefined
+
+  if (profile.options.notation === "compact" && value.includes("~")) {
+    const compact = COMPACT.exec(value)
+    if (!compact) return
+
+    const before = value.slice(0, compact.index)
+    const after = value.slice(compact.index + compact[0].length)
+    const hasDigitsBefore = before !== "" && before !== "+" && before !== "-"
+    if (hasDigitsBefore && after) return
+
+    const [, power, impliedDigits] = compact
+    compactPower = power
+    value = before + (after || (hasDigitsBefore ? "" : (impliedDigits ?? "")))
+  }
+
+  const match = NUMBER.exec(value)
+  if (!match) return
+
+  const [, sign, whole, fraction, exponent] = match
+  if (exponent != null && compactPower != null) return
+
+  const power = exponent ?? compactPower
+  const integer = whole.replaceAll(",", "")
+  const hasDigits = integer.length > 0 || (fraction?.length ?? 0) > 1
+  if (power != null && !hasDigits) return
+
+  return {
+    sign: parenthesized ? "-" : sign,
+    integer,
+    fraction,
+    power,
+    complete: !open && hasDigits && power !== "" && power !== "-" && power !== "+",
+  }
+}
+
+function selectNumberingSystem(text: string, profile: Profile) {
+  let system: string | undefined
+
+  for (const char of text) {
+    if (!DIGIT.test(char) || profile.digits.has(char)) continue
+    const alternate = NUMBERING_SYSTEMS.find((candidate) => getDigits(candidate).has(char))
+    if (!alternate || (system && alternate !== system)) return
+    system = alternate
+  }
+
+  return system
+}
+
+export function createNumberParser(locale: string, options: Intl.NumberFormatOptions = {}): NumberParser {
+  let primary: Profile | undefined
+  let roundPercent: Intl.NumberFormat | undefined
+  const alternates = new Map<string, Profile>()
+
+  function readNumber(text: string) {
+    primary ??= createProfile(new Intl.NumberFormat(locale, options).resolvedOptions())
+
+    const token = tokenize(text, primary)
+    if (token) return { token, profile: primary }
+
+    const system = selectNumberingSystem(text, primary)
+    if (!system) return
+
+    let profile = alternates.get(system)
+
+    if (!profile) {
+      const alternate = new Intl.NumberFormat(primary.options.locale, { ...options, numberingSystem: system })
+      profile = createProfile(alternate.resolvedOptions())
+      alternates.set(system, profile)
+    }
+
+    const { exponent, asciiExponent, exponentMinus } = primary
+    let alternateText = exponent ? text.replaceAll(exponent, "e") : text
+    if (asciiExponent && asciiExponent !== exponent) alternateText = alternateText.replaceAll(asciiExponent, "e")
+    if (exponentMinus && exponentMinus !== "-") alternateText = alternateText.replaceAll(exponentMinus, "-")
+
+    const alternateToken = tokenize(alternateText, profile)
+    if (alternateToken) return { token: alternateToken, profile }
+  }
+
+  let lastText: string | undefined
+  let lastResult: ReturnType<typeof readNumber>
+
+  function read(text: string) {
+    // Beforeinput validates the same text that input then parses.
+    if (text !== lastText) {
+      lastResult = readNumber(text)
+      lastText = text
+    }
+    return lastResult
+  }
+
+  return {
+    parse(value: string) {
+      const result = read(value)
+      if (!result?.token.complete) return Number.NaN
+
+      const { token, profile } = result
+      const { style, notation, maximumFractionDigits, maximumSignificantDigits, roundingIncrement } = profile.options
+      const power = Number(token.power ?? 0)
+      let mantissa = `${token.sign}${token.integer || "0"}${token.fraction ?? ""}`
+
+      if (
+        style === "percent" &&
+        notation === "standard" &&
+        token.power == null &&
+        ((token.fraction?.length ?? 1) - 1 > (maximumFractionDigits ?? 0) ||
+          maximumSignificantDigits != null ||
+          (roundingIncrement ?? 1) > 1)
+      ) {
+        roundPercent ??= new Intl.NumberFormat("en-US", {
+          ...profile.options,
+          style: "decimal",
+          numberingSystem: "latn",
+          useGrouping: false,
+          signDisplay: "auto",
+        })
+        // ECMA-402 accepts decimal strings and can round them without an intermediate binary conversion.
+        mantissa = roundPercent.format(mantissa as unknown as number)
+      }
+
+      const n =
+        style === "percent"
+          ? Number(`${mantissa}e${power - 2}`)
+          : token.power == null
+            ? Number(mantissa)
+            : Number(`${mantissa}e${power}`)
+      return Number.isFinite(n) ? n : Number.NaN
+    },
+    isValidPartialNumber(value: string, min = -Infinity, max = Infinity) {
+      const result = read(value)
+      if (!result) return false
+
+      const { token, profile } = result
+      if (token.sign === "-" && min >= 0) return false
+      if (token.sign === "+" && (!profile.allowPlus || max <= 0)) return false
+      if (
+        token.fraction &&
+        profile.options.maximumFractionDigits === 0 &&
+        profile.options.roundingPriority !== "morePrecision"
+      ) {
+        return false
+      }
+      return token.power == null || profile.scientific || profile.options.notation === "compact"
+    },
+  }
+}

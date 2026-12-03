@@ -2859,9 +2859,6 @@ importers:
         specifier: workspace:*
         version: link:../../utilities/core
     devDependencies:
-      '@internationalized/number':
-        specifier: 3.6.9
-        version: 3.6.9
       clean-package:
         specifier: 2.2.0
         version: 2.2.0
@@ -4872,9 +4869,6 @@ packages:
 
   '@internationalized/date@3.12.4':
     resolution: {integrity: sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ==}
-
-  '@internationalized/number@3.6.9':
-    resolution: {integrity: sha512-GgWy2caO/+hV9sT/oCTWGHvbjmJMPT9kkXzoKRLnkEq7adghhR7UprhvY9sXrKfrp3NcDfhF6QQHXR1KfQbB8g==}
 
   '@ioredis/commands@1.5.1':
     resolution: {integrity: sha512-JH8ZL/ywcJyR9MmJ5BNqZllXNZQqQbnVZOqpPQqE1vHiFgAw4NHbvE0FOduNU8IX9babitBT46571OnPTT0Zcw==}
@@ -12694,10 +12688,6 @@ snapshots:
   '@inquirer/figures@1.0.15': {}
 
   '@internationalized/date@3.12.4':
-    dependencies:
-      '@swc/helpers': 0.5.23
-
-  '@internationalized/number@3.6.9':
     dependencies:
       '@swc/helpers': 0.5.23
 
