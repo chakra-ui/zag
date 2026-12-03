@@ -202,3 +202,18 @@
 
 - Fix the iOS keyboard not opening for the initially focused field when a popup mounts its content through presence. The
   focus trap now activates as soon as its content is in the DOM and visible.
+
+- Add `@zag-js/dom-query/storage` to save a value in localStorage, sessionStorage or a cookie, follow its changes across
+  the page and other tabs, and read a cookie's value on the server.
+
+```ts
+import { createCookieStorage } from "@zag-js/dom-query/storage"
+
+const layouts = createCookieStorage({ key: "layouts", defaultValue: {} as Record<string, number[]> })
+
+// server: the request's Cookie header, or the framework's cookie object
+const initial = layouts.read(await cookies())
+
+// client
+const saved = useSyncExternalStore(layouts.subscribe, layouts.get, () => initial)
+```

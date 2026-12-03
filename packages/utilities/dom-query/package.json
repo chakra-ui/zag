@@ -37,6 +37,7 @@
     "./image": "./src/image/index.ts",
     "./popup": "./src/popup/index.ts",
     "./press": "./src/press/index.ts",
+    "./storage": "./src/storage/index.ts",
     "./swipe": "./src/swipe/index.ts",
     "./tabbable": "./src/tabbable/index.ts",
     "./scroll": "./src/scroll/index.ts",

@@ -54,6 +54,16 @@
           "default": "./dist/press/index.js"
         }
       },
+      "./storage": {
+        "import": {
+          "types": "./dist/storage/index.d.mts",
+          "default": "./dist/storage/index.mjs"
+        },
+        "require": {
+          "types": "./dist/storage/index.d.ts",
+          "default": "./dist/storage/index.js"
+        }
+      },
       "./swipe": {
         "import": {
           "types": "./dist/swipe/index.d.mts",
