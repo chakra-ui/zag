@@ -3,9 +3,11 @@ import { onMounted, onUnmounted, readonly, shallowRef, type ShallowRef } from "v
 export function useSyncExternalStore<T>(
   subscribe: (listener: () => void) => () => void,
   getSnapshot: () => T,
-  _getServerSnapshot?: () => T,
+  getServerSnapshot?: () => T,
 ): Readonly<ShallowRef<T>> {
-  const snapshot = shallowRef(getSnapshot()) as ShallowRef<T>
+  const isServer = typeof window === "undefined"
+  const initial = isServer && getServerSnapshot ? getServerSnapshot() : getSnapshot()
+  const snapshot = shallowRef(initial) as ShallowRef<T>
   let unsubscribe: (() => void) | undefined
 
   onMounted(() => {
