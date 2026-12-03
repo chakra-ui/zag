@@ -13,6 +13,7 @@ export type {
   ContentState,
   ElementIds,
   FocusChangeDetails,
+  FocusChangeReason,
   ItemCheckboxProps,
   ItemGroupLabelProps,
   ItemGroupProps,
@@ -21,6 +22,7 @@ export type {
   NavigateDetails,
   ScrollToIndexDetails,
   ValueChangeDetails,
+  ValueChangeReason,
 } from "./gridlist.types"
 
 export type {

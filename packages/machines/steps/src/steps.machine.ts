@@ -3,7 +3,7 @@ import { AnimationFrame } from "@zag-js/dom-query"
 import { isEqual } from "@zag-js/utils/object"
 import { warn } from "@zag-js/utils/guard"
 import * as dom from "./steps.dom"
-import { COMPLETE, type StepsSchema } from "./steps.types"
+import { COMPLETE, type StepsSchema, type ValueChangeReason } from "./steps.types"
 import {
   findEffectiveIndex,
   findItem,
@@ -41,7 +41,7 @@ export const machine = createMachine<StepsSchema>({
     }
   },
 
-  context({ prop, bindable }) {
+  context({ prop, bindable, getEvent }) {
     return {
       value: bindable<string | null>(() => ({
         defaultValue: prop("defaultValue") ?? getFirstNavigableValue(prop("items")),
@@ -51,6 +51,7 @@ export const machine = createMachine<StepsSchema>({
             value,
             index: findEffectiveIndex(prop("items"), value),
             previousValue: prev ?? null,
+            reason: getEvent().src as ValueChangeReason | undefined,
           })
         },
       })),

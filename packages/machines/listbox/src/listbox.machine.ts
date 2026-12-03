@@ -8,7 +8,7 @@ import {
   type ListCollection,
   toggleSelectAll,
 } from "@zag-js/collection"
-import { setup } from "@zag-js/core"
+import { setup, type Params } from "@zag-js/core"
 import { raf, whenNode } from "@zag-js/dom-query"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
@@ -17,7 +17,7 @@ import { isEqual } from "@zag-js/utils/object"
 import { collection } from "./listbox.collection"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
 import * as dom from "./listbox.dom"
-import type { ListboxSchema, SelectionDetails } from "./listbox.types"
+import type { HighlightChangeReason, ListboxSchema, SelectionDetails, ValueChangeReason } from "./listbox.types"
 import { createTypeahead } from "@zag-js/utils/search"
 
 const activeDescendantObserver = /* @__PURE__ */ createSharedMutationObserver({
@@ -41,7 +41,7 @@ export const machine = createMachine({
     }
   },
 
-  context({ prop, bindable, getContext }) {
+  context({ prop, bindable, getContext, getEvent, getRefs }) {
     const initialValue = prop("value") ?? prop("defaultValue") ?? []
     const initialSelectedItems = prop("collection").findMany(initialValue)
 
@@ -73,7 +73,8 @@ export const machine = createMachine({
                 })
 
           context.set("selectedItemMap", effective.nextSelectedItemMap)
-          return prop("onValueChange")?.({ value, items: proposed.selectedItems })
+          const reason = getEvent().src as ValueChangeReason | undefined
+          return prop("onValueChange")?.({ value, items: proposed.selectedItems, reason })
         },
       })),
 
@@ -86,6 +87,7 @@ export const machine = createMachine({
             highlightedValue: value,
             highlightedItem: prop("collection").find(value),
             highlightedIndex: prop("collection").indexOf(value),
+            reason: getRefs().get("highlightReason"),
           })
         },
       })),
@@ -112,6 +114,7 @@ export const machine = createMachine({
 
   refs() {
     return {
+      highlightReason: undefined,
       typeahead: createTypeahead(),
       focusVisible: false,
       inputState: { autoHighlight: false, focused: false },
@@ -165,6 +168,9 @@ export const machine = createMachine({
     "HIGHLIGHTED_VALUE.SET": {
       actions: ["setHighlightedItem"],
     },
+    "HIGHLIGHT.CLEAR": {
+      actions: ["clearHighlightedItem"],
+    },
     "ITEM.SELECT": {
       actions: ["selectItem"],
     },
@@ -211,7 +217,7 @@ export const machine = createMachine({
           actions: ["clearFocused", "clearInputState"],
         },
         "ITEM.CLICK": {
-          actions: ["setHighlightedItem", "selectHighlightedItem"],
+          actions: ["highlightItem", "selectHighlightedItem"],
         },
         "CONTENT.TYPEAHEAD": {
           actions: ["setFocused", "highlightMatchingItem"],
@@ -223,7 +229,7 @@ export const machine = createMachine({
           actions: ["clearHighlightedItem"],
         },
         NAVIGATE: {
-          actions: ["setFocused", "setHighlightedItem", "selectWithKeyboard"],
+          actions: ["setFocused", "highlightNavigatedItem", "selectWithKeyboard"],
         },
       },
     },
@@ -349,8 +355,12 @@ export const machine = createMachine({
         }
       },
 
-      highlightItem({ context, event }) {
-        context.set("highlightedValue", event.value)
+      highlightItem({ context, event, refs }) {
+        setHighlight({ context, refs }, event.value, "pointer")
+      },
+
+      highlightNavigatedItem({ context, event, refs }) {
+        setHighlight({ context, refs }, event.value, "keyboard")
       },
 
       highlightMatchingItem({ context, prop, event, refs }) {
@@ -359,22 +369,22 @@ export const machine = createMachine({
         })
 
         if (value == null) return
-        context.set("highlightedValue", value)
+        setHighlight({ context, refs }, value, "typeahead")
       },
 
-      setHighlightedItem({ context, event }) {
-        context.set("highlightedValue", event.value)
+      setHighlightedItem({ context, event, refs }) {
+        setHighlight({ context, refs }, event.value, "script")
       },
 
-      highlightFirstValue({ context, prop }) {
-        context.set("highlightedValue", prop("collection").firstValue ?? null)
+      highlightFirstValue({ context, prop, refs }) {
+        setHighlight({ context, refs }, prop("collection").firstValue ?? null, "script")
       },
 
-      highlightLastValue({ context, prop }) {
-        context.set("highlightedValue", prop("collection").lastValue ?? null)
+      highlightLastValue({ context, prop, refs }) {
+        setHighlight({ context, refs }, prop("collection").lastValue ?? null, "script")
       },
 
-      highlightNextValue({ context, prop }) {
+      highlightNextValue({ context, prop, refs }) {
         const collection = prop("collection")
         const highlightedValue = context.get("highlightedValue")
         let nextValue: string | null = null
@@ -390,10 +400,10 @@ export const machine = createMachine({
         }
 
         if (!nextValue) return
-        context.set("highlightedValue", nextValue)
+        setHighlight({ context, refs }, nextValue, "script")
       },
 
-      highlightPreviousValue({ context, prop }) {
+      highlightPreviousValue({ context, prop, refs }) {
         const collection = prop("collection")
         const highlightedValue = context.get("highlightedValue")
         let nextValue: string | null = null
@@ -409,7 +419,7 @@ export const machine = createMachine({
         }
 
         if (!nextValue) return
-        context.set("highlightedValue", nextValue)
+        setHighlight({ context, refs }, nextValue, "script")
       },
 
       clearHighlightedItem({ context }) {
@@ -528,4 +538,15 @@ function invokeOnSelect(current: Set<string>, next: Set<string>, onSelect?: (det
   for (const item of added) {
     onSelect?.({ value: item })
   }
+}
+
+/** Moves the highlight and records why, for `onHighlightChange` */
+function setHighlight(
+  { context, refs }: Pick<Params<ListboxSchema>, "context" | "refs">,
+  value: string | null,
+  reason: HighlightChangeReason,
+) {
+  refs.set("highlightReason", reason)
+  context.set("highlightedValue", value)
+  refs.set("highlightReason", undefined)
 }

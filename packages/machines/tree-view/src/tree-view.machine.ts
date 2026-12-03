@@ -8,7 +8,13 @@ import { isEqual } from "@zag-js/utils/object"
 import { isArray } from "@zag-js/utils/guard"
 import { collection } from "./tree-view.collection"
 import * as dom from "./tree-view.dom"
-import type { TreeLoadingStatusMap, TreeViewSchema } from "./tree-view.types"
+import type {
+  CheckedChangeReason,
+  ExpandedChangeReason,
+  SelectionChangeReason,
+  TreeLoadingStatusMap,
+  TreeViewSchema,
+} from "./tree-view.types"
 import { expandBranches } from "./utils/expand-branch"
 import { createTreeState } from "./utils/tree-state"
 import { createTypeahead, findByText } from "@zag-js/utils/search"
@@ -32,7 +38,7 @@ export const machine = createMachine<TreeViewSchema>({
     return "idle"
   },
 
-  context({ prop, bindable, getContext }) {
+  context({ prop, bindable, getContext, getEvent, getRefs }) {
     return {
       expandedValue: bindable(() => ({
         defaultValue: prop("defaultExpandedValue"),
@@ -41,9 +47,11 @@ export const machine = createMachine<TreeViewSchema>({
         onChange(expandedValue) {
           const ctx = getContext()
           const focusedValue = ctx.get("focusedValue")
+          const reason = getRefs().get("expandReason") ?? getEvent().src
           prop("onExpandedChange")?.({
             expandedValue,
             focusedValue,
+            reason: reason as ExpandedChangeReason | undefined,
             get expandedNodes() {
               return prop("collection").findNodes(expandedValue)
             },
@@ -60,6 +68,7 @@ export const machine = createMachine<TreeViewSchema>({
           prop("onSelectionChange")?.({
             selectedValue,
             focusedValue,
+            reason: getEvent().src as SelectionChangeReason | undefined,
             get selectedNodes() {
               return prop("collection").findNodes(selectedValue)
             },
@@ -86,7 +95,8 @@ export const machine = createMachine<TreeViewSchema>({
         value: prop("checkedValue"),
         isEqual,
         onChange(value) {
-          prop("onCheckedChange")?.({ checkedValue: value })
+          const reason = getEvent().src as CheckedChangeReason | undefined
+          prop("onCheckedChange")?.({ checkedValue: value, reason })
         },
       })),
       renamingValue: bindable<string | null>(() => ({
@@ -98,6 +108,7 @@ export const machine = createMachine<TreeViewSchema>({
 
   refs() {
     return {
+      expandReason: undefined,
       treeState: createTreeState(),
       typeaheadState: createTypeahead(),
       pendingAborts: new Map(),

@@ -15,20 +15,49 @@ export interface FocusChangeDetails<T extends TreeNode = TreeNode> {
   focusedNode: T | null
 }
 
+/**
+ * What expanded or collapsed branches:
+ * - `node-click`: a branch was clicked with `expandOnClick`
+ * - `expand-trigger`: a branch's expand trigger was pressed
+ * - `keyboard`: Enter, an arrow key or `*` (expand siblings)
+ * - `script`: `expand`, `collapse`, `expandParent` or `setExpandedValue` was called
+ */
+export type ExpandedChangeReason = "node-click" | "expand-trigger" | "keyboard" | "script"
+
 export interface ExpandedChangeDetails<T extends TreeNode = TreeNode> {
   focusedValue: string | null
   expandedValue: string[]
   expandedNodes: T[]
+  reason?: ExpandedChangeReason | undefined
 }
+
+/**
+ * What changed the selection:
+ * - `node-click`: a node was clicked
+ * - `keyboard`: Enter, or Shift with an arrow, Home or End key
+ * - `select-all`: Ctrl/Cmd+A selected every node
+ * - `script`: `select`, `deselect`, `selectParent` or `setSelectedValue` was called
+ */
+export type SelectionChangeReason = "node-click" | "keyboard" | "select-all" | "script"
 
 export interface SelectionChangeDetails<T extends TreeNode = TreeNode> {
   focusedValue: string | null
   selectedValue: string[]
   selectedNodes: T[]
+  reason?: SelectionChangeReason | undefined
 }
+
+/**
+ * What changed the checked nodes:
+ * - `checkbox-click`: a node checkbox was clicked
+ * - `keyboard`: Space on a node, or Space or Enter on its checkbox
+ * - `script`: `toggleChecked`, `setChecked` or `clearChecked` was called
+ */
+export type CheckedChangeReason = "checkbox-click" | "keyboard" | "script"
 
 export interface CheckedChangeDetails {
   checkedValue: string[]
+  reason?: CheckedChangeReason | undefined
 }
 
 export interface RenameStartDetails<T extends TreeNode = TreeNode> {
@@ -291,6 +320,8 @@ export interface TreeViewSchema<T extends TreeNode = TreeNode> {
     renamingValue: string | null
   }
   refs: {
+    /** Why children loaded asynchronously are expanded, for `onExpandedChange` */
+    expandReason: ExpandedChangeReason | undefined
     treeState: ReturnType<typeof createTreeState<T>>
     typeaheadState: Typeahead
     pendingAborts: Map<string, AbortController>

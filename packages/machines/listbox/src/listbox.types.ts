@@ -7,15 +7,37 @@ import type { Typeahead } from "@zag-js/utils/search"
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What changed the selection:
+ * - `item-select`: an item was clicked or pressed with Enter or Space
+ * - `select-all`: the select-all item or Ctrl/Cmd+A selected every item
+ * - `keyboard`: arrow-key navigation moved the selection
+ * - `escape-key`: Escape cleared the selection
+ * - `script`: `selectValue`, `setValue`, `selectAll` or `clearValue` was called
+ */
+export type ValueChangeReason = "item-select" | "select-all" | "keyboard" | "escape-key" | "script"
+
 export interface ValueChangeDetails<T extends CollectionItem = CollectionItem> {
   value: string[]
   items: T[]
+  reason?: ValueChangeReason | undefined
 }
+
+/**
+ * The reason for the highlight change
+ * - `pointer`: the pointer moved over or clicked an item
+ * - `keyboard`: an arrow, Home, End, PageUp or PageDown key
+ * - `typeahead`: typing matched an item
+ * - `script`: `setHighlightedValue`, `highlightFirst`, `highlightLast`, `highlightNext` or `highlightPrevious` was called
+ */
+export type HighlightChangeReason = "pointer" | "keyboard" | "typeahead" | "script"
 
 export interface HighlightChangeDetails<T extends CollectionItem = CollectionItem> {
   highlightedValue: string | null
   highlightedItem: T | null
   highlightedIndex: number
+  /** Undefined when the highlight follows focus, typing in the input or a collection change */
+  reason?: HighlightChangeReason | undefined
 }
 
 export interface ScrollToIndexDetails {
@@ -157,6 +179,7 @@ export interface ListboxSchema<T extends CollectionItem = CollectionItem> {
     valueAsString: string
   }
   refs: {
+    highlightReason: HighlightChangeReason | undefined
     typeahead: Typeahead
     focusVisible: boolean
     inputState: { autoHighlight: boolean; focused: boolean }

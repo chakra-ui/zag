@@ -12,6 +12,7 @@ import {
   type StepItem,
   type StepsApi,
   type StepsService,
+  type ValueChangeReason,
 } from "./steps.types"
 import {
   findEffectiveIndex,
@@ -104,19 +105,19 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
   }
 
   const setValue = (value: string) => {
-    send({ type: "VALUE.SET", value, src: "api.setValue" })
+    send({ type: "VALUE.SET", value, src: "script" })
   }
 
-  const goToNextStep = () => {
-    send({ type: "STEP.NEXT", src: "next.trigger.click" })
+  const goToNextStep = (src: ValueChangeReason = "script") => {
+    send({ type: "STEP.NEXT", src })
   }
 
-  const goToPreviousStep = () => {
-    send({ type: "STEP.PREV", src: "prev.trigger.click" })
+  const goToPreviousStep = (src: ValueChangeReason = "script") => {
+    send({ type: "STEP.PREV", src })
   }
 
-  const skipStep = () => {
-    send({ type: "STEP.SKIP", src: "skip.trigger.click" })
+  const skipStep = (src: ValueChangeReason = "script") => {
+    send({ type: "STEP.SKIP", src })
   }
 
   return {
@@ -134,14 +135,14 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
     canComplete,
     getItemState,
     setValue,
-    goToNextStep,
-    goToPreviousStep,
-    skipStep,
+    goToNextStep: () => goToNextStep(),
+    goToPreviousStep: () => goToPreviousStep(),
+    skipStep: () => skipStep(),
     resetStep() {
-      send({ type: "STEP.RESET", src: "api.resetStep" })
+      send({ type: "STEP.RESET", src: "script" })
     },
     setCompletedValues(values) {
-      send({ type: "COMPLETED.SET", value: values, src: "api.setCompletedValues" })
+      send({ type: "COMPLETED.SET", value: values, src: "script" })
     },
 
     getRootState,
@@ -203,7 +204,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
         onClick(event) {
           if (event.defaultPrevented) return
           if (unreachable) return
-          send({ type: "VALUE.SET", value: props.value, src: "trigger.click" })
+          send({ type: "VALUE.SET", value: props.value, src: "trigger-click" })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
@@ -313,7 +314,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
         disabled: !hasNextStep,
         onClick(event) {
           if (event.defaultPrevented) return
-          goToNextStep()
+          goToNextStep("next-trigger")
         },
       })
     },
@@ -326,7 +327,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
         disabled: !hasPreviousStep,
         onClick(event) {
           if (event.defaultPrevented) return
-          goToPreviousStep()
+          goToPreviousStep("prev-trigger")
         },
       })
     },
@@ -340,7 +341,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
         disabled: !canSkip,
         onClick(event) {
           if (event.defaultPrevented) return
-          skipStep()
+          skipStep("skip-trigger")
         },
       })
     },

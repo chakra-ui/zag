@@ -65,10 +65,10 @@ export function connect<T extends PropTypes>(
     items: Array.from({ length: prop("count") }).map((_, index) => index + 1),
 
     setValue(value) {
-      send({ type: "SET_VALUE", value })
+      send({ type: "SET_VALUE", value, src: "script" })
     },
     clearValue() {
-      send({ type: "CLEAR_VALUE" })
+      send({ type: "CLEAR_VALUE", src: "script" })
     },
 
     getRootState,
@@ -197,25 +197,25 @@ export function connect<T extends PropTypes>(
 
           const keyMap: EventKeyMap = {
             ArrowLeft() {
-              send({ type: "ARROW_LEFT" })
+              send({ type: "ARROW_LEFT", src: "keyboard" })
             },
             ArrowRight() {
-              send({ type: "ARROW_RIGHT" })
+              send({ type: "ARROW_RIGHT", src: "keyboard" })
             },
             ArrowUp() {
-              send({ type: "ARROW_LEFT" })
+              send({ type: "ARROW_LEFT", src: "keyboard" })
             },
             ArrowDown() {
-              send({ type: "ARROW_RIGHT" })
+              send({ type: "ARROW_RIGHT", src: "keyboard" })
             },
             Space() {
-              send({ type: "SPACE", value: index })
+              send({ type: "SPACE", value: index, src: "keyboard" })
             },
             Home() {
-              send({ type: "HOME" })
+              send({ type: "HOME", src: "keyboard" })
             },
             End() {
-              send({ type: "END" })
+              send({ type: "END", src: "keyboard" })
             },
           }
 
@@ -229,7 +229,7 @@ export function connect<T extends PropTypes>(
         },
         onClick() {
           if (!interactive) return
-          send({ type: "CLICK", value: index })
+          send({ type: "CLICK", value: index, src: "item-click" })
         },
         onFocus() {
           if (!interactive) return

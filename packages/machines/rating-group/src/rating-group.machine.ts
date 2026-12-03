@@ -2,7 +2,7 @@ import { createMachine } from "@zag-js/core"
 import { AnimationFrame } from "@zag-js/dom-query"
 import { trackFormControl } from "@zag-js/dom-query/form"
 import * as dom from "./rating-group.dom"
-import type { RatingGroupSchema } from "./rating-group.types"
+import type { RatingGroupSchema, ValueChangeReason } from "./rating-group.types"
 
 export const machine = createMachine<RatingGroupSchema>({
   props({ props }) {
@@ -19,13 +19,14 @@ export const machine = createMachine<RatingGroupSchema>({
     return "idle"
   },
 
-  context({ prop, bindable }) {
+  context({ prop, bindable, getEvent }) {
     return {
       value: bindable(() => ({
         defaultValue: prop("defaultValue"),
         value: prop("value"),
         onChange(value) {
-          prop("onValueChange")?.({ value })
+          const reason = getEvent().src as ValueChangeReason | undefined
+          prop("onValueChange")?.({ value, reason })
         },
       })),
       hoveredValue: bindable(() => ({
@@ -70,6 +71,9 @@ export const machine = createMachine<RatingGroupSchema>({
     },
     CLEAR_VALUE: {
       actions: ["clearValue"],
+    },
+    FORM_RESET: {
+      actions: ["resetValue"],
     },
   },
 
@@ -159,13 +163,13 @@ export const machine = createMachine<RatingGroupSchema>({
     },
 
     effects: {
-      trackFormControlState({ context, scope }) {
+      trackFormControlState({ context, scope, send }) {
         return trackFormControl(dom.getHiddenInputEl(scope), {
           onFieldsetDisabledChange(disabled) {
             context.set("fieldsetDisabled", disabled)
           },
           onFormReset() {
-            context.set("value", context.initial("value"))
+            send({ type: "FORM_RESET", src: "form-reset" })
           },
         })
       },
@@ -200,6 +204,9 @@ export const machine = createMachine<RatingGroupSchema>({
         const hoveredValue = context.get("hoveredValue")
         const value = hoveredValue === -1 ? event.value : hoveredValue
         context.set("value", value)
+      },
+      resetValue({ context }) {
+        context.set("value", context.initial("value"))
       },
       clearValue({ context }) {
         context.set("value", -1)

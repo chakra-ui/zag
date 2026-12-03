@@ -1,10 +1,10 @@
 import { type Params } from "@zag-js/core"
 import { partition } from "@zag-js/utils/array"
 import { ensure } from "@zag-js/utils/guard"
-import type { NodeWithError, TreeViewSchema } from "../tree-view.types"
+import type { ExpandedChangeReason, NodeWithError, TreeViewSchema } from "../tree-view.types"
 
 export function expandBranches(params: Params<TreeViewSchema>, values: string[]) {
-  const { context, prop, refs } = params
+  const { context, prop, refs, event } = params
 
   if (!prop("loadChildren")) {
     context.set("expandedValue", (prev) => Array.from(new Set([...prev, ...values])))
@@ -93,7 +93,9 @@ export function expandBranches(params: Params<TreeViewSchema>, values: string[])
     context.set("loadingStatus", nextLoadingStatus)
 
     if (loadedValues.length) {
+      refs.set("expandReason", event.src as ExpandedChangeReason | undefined)
       context.set("expandedValue", (prev) => Array.from(new Set([...prev, ...loadedValues])))
+      refs.set("expandReason", undefined)
       prop("onLoadChildrenComplete")?.({ collection })
     }
 

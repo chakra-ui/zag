@@ -146,19 +146,19 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
     collection,
     disabled: !!disabled,
     selectValue(value) {
-      send({ type: "ITEM.SELECT", value })
+      send({ type: "ITEM.SELECT", value, src: "script" })
     },
     setValue(value) {
-      send({ type: "VALUE.SET", value })
+      send({ type: "VALUE.SET", value, src: "script" })
     },
     selectAll() {
       if (!computed("multiple")) {
         throw new Error("[zag-js] Cannot select all items in a single-select listbox")
       }
-      send({ type: "VALUE.SET", value: selectAllValues(listCollection(), value) })
+      send({ type: "VALUE.SET", value: selectAllValues(listCollection(), value), src: "script" })
     },
     setHighlightedValue(value) {
-      send({ type: "HIGHLIGHTED_VALUE.SET", value })
+      send({ type: "HIGHLIGHTED_VALUE.SET", value, src: "script" })
     },
     highlightFirst() {
       send({ type: "HIGHLIGHT.FIRST" })
@@ -174,9 +174,9 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
     },
     clearValue(value) {
       if (value) {
-        send({ type: "ITEM.CLEAR", value })
+        send({ type: "ITEM.CLEAR", value, src: "script" })
       } else {
-        send({ type: "VALUE.CLEAR" })
+        send({ type: "VALUE.CLEAR", src: "script" })
       }
     },
 
@@ -218,7 +218,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           if (!props?.autoHighlight) return
           if (event.currentTarget.value.trim()) return
           queueMicrotask(() => {
-            send({ type: "HIGHLIGHTED_VALUE.SET", value: null })
+            send({ type: "HIGHLIGHT.CLEAR" })
           })
         },
         onKeyDown(event) {
@@ -260,7 +260,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
             case "Enter":
               if (highlightedValue != null) {
                 event.preventDefault()
-                send({ type: "ITEM.CLICK", value: highlightedValue })
+                send({ type: "ITEM.CLICK", value: highlightedValue, src: getItemClickSrc(highlightedValue) })
               }
               break
             default:
@@ -325,6 +325,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           send({
             type: "ITEM.CLICK",
             value: itemState.value,
+            src: "item-select",
             shiftKey: event.shiftKey,
             metaKey: isCtrlOrMetaKey(event),
           })
@@ -366,7 +367,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         },
         onClick(event) {
           if (event.defaultPrevented || selectAllState.disabled) return
-          send({ type: "ITEM.CLICK", value: SELECT_ALL_VALUE })
+          send({ type: "ITEM.CLICK", value: SELECT_ALL_VALUE, src: "select-all" })
         },
       })
     },
@@ -449,7 +450,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               if (!nextValue) return
 
               event.preventDefault()
-              send({ type: "NAVIGATE", value: nextValue, shiftKey })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, src: "keyboard" })
             },
 
             ArrowDown(event) {
@@ -464,7 +465,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
               if (!nextValue) return
               event.preventDefault()
-              send({ type: "NAVIGATE", value: nextValue, shiftKey })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, src: "keyboard" })
             },
 
             ArrowLeft() {
@@ -472,7 +473,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               const nextValue = navigate().prev(highlightedValue, loop)
               if (!nextValue) return
               event.preventDefault()
-              send({ type: "NAVIGATE", value: nextValue, shiftKey })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, src: "keyboard" })
             },
 
             ArrowRight() {
@@ -480,20 +481,20 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               const nextValue = navigate().next(highlightedValue, loop)
               if (!nextValue) return
               event.preventDefault()
-              send({ type: "NAVIGATE", value: nextValue, shiftKey })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, src: "keyboard" })
             },
 
             Home(event) {
               if (isEditableElement(target)) return
               event.preventDefault()
               const nextValue = navigate().first
-              send({ type: "NAVIGATE", value: nextValue, shiftKey })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, src: "keyboard" })
             },
             End(event) {
               if (isEditableElement(target)) return
               event.preventDefault()
               const nextValue = navigate().last
-              send({ type: "NAVIGATE", value: nextValue, shiftKey })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, src: "keyboard" })
             },
             PageDown(event) {
               event.preventDefault()
@@ -502,7 +503,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
                 ? (collection.getNextValue(highlightedValue, step, true) ?? collection.lastValue)
                 : collection.firstValue
               if (!nextValue) return
-              send({ type: "NAVIGATE", value: nextValue, shiftKey })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, src: "keyboard" })
             },
             PageUp(event) {
               event.preventDefault()
@@ -511,15 +512,15 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
                 ? (collection.getPreviousValue(highlightedValue, step, true) ?? collection.firstValue)
                 : collection.lastValue
               if (!nextValue) return
-              send({ type: "NAVIGATE", value: nextValue, shiftKey })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, src: "keyboard" })
             },
             Enter() {
-              send({ type: "ITEM.CLICK", value: highlightedValue })
+              send({ type: "ITEM.CLICK", value: highlightedValue, src: getItemClickSrc(highlightedValue) })
             },
             a(event) {
               if (isCtrlOrMetaKey(event) && computed("multiple") && !prop("disallowSelectAll")) {
                 event.preventDefault()
-                send({ type: "VALUE.SET", value: selectAllValues(listCollection(), value) })
+                send({ type: "VALUE.SET", value: selectAllValues(listCollection(), value), src: "select-all" })
               }
             },
             Space(event) {
@@ -533,7 +534,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               if (prop("deselectable") && value.length > 0) {
                 event.preventDefault()
                 event.stopPropagation()
-                send({ type: "VALUE.CLEAR" })
+                send({ type: "VALUE.CLEAR", src: "escape-key" })
               }
             },
           }
@@ -595,4 +596,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
       })
     },
   }
+}
+
+function getItemClickSrc(highlightedValue: string | null) {
+  return highlightedValue === SELECT_ALL_VALUE ? "select-all" : "item-select"
 }

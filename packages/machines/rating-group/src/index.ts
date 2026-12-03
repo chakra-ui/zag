@@ -14,4 +14,5 @@ export type {
   ItemState,
   RootState,
   ValueChangeDetails,
+  ValueChangeReason,
 } from "./rating-group.types"

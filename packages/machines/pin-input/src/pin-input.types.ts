@@ -6,9 +6,19 @@ import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/typ
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What changed the value:
+ * - `input-change`: a character was typed
+ * - `paste`: text was pasted
+ * - `backspace-key` / `delete-key`: a character was removed with Backspace or Delete
+ * - `script`: `setValue`, `setValueAtIndex` or `clearValue` was called
+ */
+export type ValueChangeReason = "input-change" | "paste" | "backspace-key" | "delete-key" | "script"
+
 export interface ValueChangeDetails {
   value: string[]
   valueAsString: string
+  reason?: ValueChangeReason | undefined
 }
 
 export interface ValueInvalidDetails {
@@ -148,6 +158,8 @@ export interface PinInputSchema {
     focusedValue: string
   }
   refs: {
+    /** Set while a paste applies its value in a later frame, for `onValueChange` */
+    pasting: boolean
     pasteFrame: AnimationFrame
     pasteFocusFrame: AnimationFrame
     selectFrame: AnimationFrame

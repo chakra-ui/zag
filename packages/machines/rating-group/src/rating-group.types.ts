@@ -6,8 +6,19 @@ import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/typ
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What changed the rating:
+ * - `item-click`: an item was clicked
+ * - `keyboard`: an arrow, Home, End or Space key
+ * - `form-reset`: the parent form was reset
+ * - `script`: `setValue` or `clearValue` was called
+ */
+export type ValueChangeReason = "item-click" | "keyboard" | "form-reset" | "script"
+
 export interface ValueChangeDetails {
   value: number
+  /** Undefined when the value is rounded after `allowHalf` changes */
+  reason?: ValueChangeReason | undefined
 }
 
 export interface HoverChangeDetails {

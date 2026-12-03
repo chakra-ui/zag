@@ -8,14 +8,37 @@ import type { Typeahead } from "@zag-js/utils/search"
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What changed the selection:
+ * - `item-select`: an item or its checkbox was clicked, or pressed with Enter or Space
+ * - `select-all`: Ctrl/Cmd+A selected every item
+ * - `keyboard`: arrow-key navigation moved the selection
+ * - `escape-key`: Escape cleared the selection
+ * - `script`: `selectValue`, `setValue`, `selectAll` or `clearValue` was called
+ */
+export type ValueChangeReason = "item-select" | "select-all" | "keyboard" | "escape-key" | "script"
+
 export interface ValueChangeDetails<T extends CollectionItem = CollectionItem> {
   value: string[]
   items: T[]
+  reason?: ValueChangeReason | undefined
 }
+
+/**
+ * What moved the focused item:
+ * - `pointer`: the pointer clicked an item, or hovered it with `focusOnHover`
+ * - `keyboard`: an arrow, Home, End, PageUp or PageDown key
+ * - `typeahead`: typing matched an item
+ * - `focus`: an item received DOM focus, e.g. by Tab or a nested control
+ * - `script`: `setFocusedValue` was called
+ */
+export type FocusChangeReason = "pointer" | "keyboard" | "typeahead" | "focus" | "script"
 
 export interface FocusChangeDetails<T extends CollectionItem = CollectionItem> {
   focusedValue: string | null
   focusedItem: T | null
+  /** Undefined when focus follows entering the grid, autoFocus or a collection change */
+  reason?: FocusChangeReason | undefined
 }
 
 export interface ActionDetails<T extends CollectionItem = CollectionItem> {
@@ -219,6 +242,7 @@ export interface GridListSchema<T extends CollectionItem = CollectionItem> {
     hasCheckbox: boolean
   }
   refs: {
+    focusReason: FocusChangeReason | undefined
     typeahead: Typeahead
     focusVisible: boolean
     focusFrame: AnimationFrame

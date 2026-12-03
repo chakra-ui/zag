@@ -106,7 +106,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
     focusedItem,
     focusedValue,
     setFocusedValue(value) {
-      send({ type: "FOCUSED_VALUE.SET", value })
+      send({ type: "FOCUSED_VALUE.SET", value, src: "script" })
     },
     selectedItems,
     hasSelectedItems: computed("hasSelectedItems"),
@@ -116,22 +116,22 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
     disabled: !!disabled,
     hasCheckbox: computed("hasCheckbox"),
     selectValue(value) {
-      send({ type: "ITEM.SELECT", value })
+      send({ type: "ITEM.SELECT", value, src: "script" })
     },
     setValue(value) {
-      send({ type: "VALUE.SET", value })
+      send({ type: "VALUE.SET", value, src: "script" })
     },
     selectAll() {
       if (!multiple) {
         throw new Error("[zag-js] Cannot select all items when selectionMode is not 'multiple'")
       }
-      send({ type: "VALUE.SET", value: collection.getValues() })
+      send({ type: "VALUE.SET", value: collection.getValues(), src: "script" })
     },
     clearValue(value?) {
       if (value) {
-        send({ type: "VALUE.CLEAR", value })
+        send({ type: "VALUE.CLEAR", value, src: "script" })
       } else {
-        send({ type: "VALUE.CLEAR" })
+        send({ type: "VALUE.CLEAR", src: "script" })
       }
     },
 
@@ -201,7 +201,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               }
 
               if (!nextValue) return
-              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current, src: "keyboard" })
             },
 
             ArrowDown(event) {
@@ -221,7 +221,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               }
 
               if (!nextValue) return
-              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current, src: "keyboard" })
             },
 
             ArrowLeft(event) {
@@ -233,7 +233,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
                 nextValue = collection.lastValue
               }
               if (!nextValue) return
-              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current, src: "keyboard" })
             },
 
             ArrowRight(event) {
@@ -245,7 +245,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
                 nextValue = collection.firstValue
               }
               if (!nextValue) return
-              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current, src: "keyboard" })
             },
 
             Home(event) {
@@ -253,28 +253,28 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               const current = context.get("focusedValue")
               const nextValue = collection.firstValue
               if (!nextValue) return
-              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current, src: "keyboard" })
             },
             End(event) {
               event.preventDefault()
               const current = context.get("focusedValue")
               const nextValue = collection.lastValue
               if (!nextValue) return
-              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current, src: "keyboard" })
             },
             PageUp(event) {
               event.preventDefault()
               const current = context.get("focusedValue")
               const nextValue = collection.getPreviousValue(current, prop("pageSize"), true) ?? collection.firstValue
               if (!nextValue) return
-              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current, src: "keyboard" })
             },
             PageDown(event) {
               event.preventDefault()
               const current = context.get("focusedValue")
               const nextValue = collection.getNextValue(current, prop("pageSize"), true) ?? collection.lastValue
               if (!nextValue) return
-              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current })
+              send({ type: "NAVIGATE", value: nextValue, shiftKey, anchorValue: current, src: "keyboard" })
             },
             Enter(event) {
               const target = getEventTarget<HTMLElement>(event)
@@ -300,7 +300,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
               const selectionBehavior = prop("selectionBehavior")
               if (selectionBehavior === "toggle") {
-                send({ type: "ITEM.CLICK", value: current })
+                send({ type: "ITEM.CLICK", value: current, src: "item-select" })
               } else {
                 send({ type: "ITEM.DOUBLE_CLICK", value: current })
               }
@@ -321,13 +321,13 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
                 send({ type: "TYPEAHEAD", key: event.key })
               } else if (current && prop("selectionMode") !== "none") {
                 event.preventDefault()
-                send({ type: "ITEM.CLICK", value: current })
+                send({ type: "ITEM.CLICK", value: current, src: "item-select" })
               }
             },
             a(event) {
               if (isCtrlOrMetaKey(event) && multiple) {
                 event.preventDefault()
-                send({ type: "VALUE.SET", value: collection.getValues() })
+                send({ type: "VALUE.SET", value: collection.getValues(), src: "select-all" })
               }
             },
             Escape(event) {
@@ -335,7 +335,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               if (context.get("value").length === 0) return
               event.preventDefault()
               event.stopPropagation()
-              send({ type: "ESCAPE.KEY" })
+              send({ type: "ESCAPE.KEY", src: "escape-key" })
             },
           }
 
@@ -441,6 +441,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           send({
             type: "ITEM.CLICK",
             value: itemState.value,
+            src: "item-select",
             shiftKey: event.shiftKey,
             anchorValue: focusedValue,
             metaKey: isCtrlOrMetaKey(event),
@@ -544,13 +545,13 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           // Prevent the parent item's onClick from double-firing ITEM.CLICK.
           // The item handler bails early on event.defaultPrevented.
           event.preventDefault()
-          send({ type: "ITEM.CLICK", value: itemState.value })
+          send({ type: "ITEM.CLICK", value: itemState.value, src: "item-select" })
         },
         onKeyDown(event) {
           if (itemState.disabled) return
           if (event.key !== " ") return
           event.preventDefault()
-          send({ type: "ITEM.CLICK", value: itemState.value })
+          send({ type: "ITEM.CLICK", value: itemState.value, src: "item-select" })
         },
       })
     },

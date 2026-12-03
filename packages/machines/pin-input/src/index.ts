@@ -13,5 +13,6 @@ export type {
   IntlTranslations,
   RootState,
   ValueChangeDetails,
+  ValueChangeReason,
   ValueInvalidDetails,
 } from "./pin-input.types"

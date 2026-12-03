@@ -45,7 +45,17 @@ export interface StepItem {
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What changed the current step:
+ * - `trigger-click`: a step trigger was pressed
+ * - `next-trigger` / `prev-trigger` / `skip-trigger`: a navigation trigger was pressed
+ * - `script`: `setValue`, `goToNextStep`, `goToPreviousStep`, `skipStep` or `resetStep` was called
+ */
+export type ValueChangeReason = "trigger-click" | "next-trigger" | "prev-trigger" | "skip-trigger" | "script"
+
 export interface ValueChangeDetails {
+  /** Undefined when the step moves because `items` changed */
+  reason?: ValueChangeReason | undefined
   value: string | null
   /** The position of the step in the flow, excluding disabled steps */
   index: number

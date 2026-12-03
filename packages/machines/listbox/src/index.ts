@@ -12,6 +12,7 @@ export type {
   ContentState,
   ElementIds,
   HighlightChangeDetails,
+  HighlightChangeReason,
   InputProps,
   ItemGroupLabelProps,
   ItemGroupProps,
@@ -22,6 +23,7 @@ export type {
   ScrollToIndexDetails,
   SelectionDetails,
   ValueChangeDetails,
+  ValueChangeReason,
 } from "./listbox.types"
 
 export type {

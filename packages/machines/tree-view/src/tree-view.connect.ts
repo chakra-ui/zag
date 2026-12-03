@@ -102,13 +102,13 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
     selectedValue,
     checkedValue,
     toggleChecked(value, isBranch) {
-      send({ type: "CHECKED.TOGGLE", value, isBranch })
+      send({ type: "CHECKED.TOGGLE", value, isBranch, src: "script" })
     },
     setChecked(value) {
-      send({ type: "CHECKED.SET", value })
+      send({ type: "CHECKED.SET", value, src: "script" })
     },
     clearChecked() {
-      send({ type: "CHECKED.CLEAR" })
+      send({ type: "CHECKED.CLEAR", src: "script" })
     },
     getCheckedMap() {
       const states = getCheckedStates()
@@ -125,16 +125,16 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
       return map
     },
     expand(value) {
-      send({ type: value ? "BRANCH.EXPAND" : "EXPANDED.ALL", value })
+      send({ type: value ? "BRANCH.EXPAND" : "EXPANDED.ALL", value, src: "script" })
     },
     collapse(value) {
-      send({ type: value ? "BRANCH.COLLAPSE" : "EXPANDED.CLEAR", value })
+      send({ type: value ? "BRANCH.COLLAPSE" : "EXPANDED.CLEAR", value, src: "script" })
     },
     deselect(value) {
-      send({ type: value ? "NODE.DESELECT" : "SELECTED.CLEAR", value })
+      send({ type: value ? "NODE.DESELECT" : "SELECTED.CLEAR", value, src: "script" })
     },
     select(value) {
-      send({ type: value ? "NODE.SELECT" : "SELECTED.ALL", value, isTrusted: false })
+      send({ type: value ? "NODE.SELECT" : "SELECTED.ALL", value, isTrusted: false, src: "script" })
     },
     getVisibleNodes() {
       return computed("visibleNodes")
@@ -146,21 +146,21 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
       const parentNode = collection.getParentNode(value)
       if (!parentNode) return
       const _selectedValue = [...selectedValue, collection.getNodeValue(parentNode)]
-      send({ type: "SELECTED.SET", value: _selectedValue, src: "select.parent" })
+      send({ type: "SELECTED.SET", value: _selectedValue, src: "script" })
     },
     expandParent(value) {
       const parentNode = collection.getParentNode(value)
       if (!parentNode) return
       const _expandedValue = [...expandedValue, collection.getNodeValue(parentNode)]
-      send({ type: "EXPANDED.SET", value: _expandedValue, src: "expand.parent" })
+      send({ type: "EXPANDED.SET", value: _expandedValue, src: "script" })
     },
     setExpandedValue(value) {
       const _expandedValue = Array.from(new Set(value))
-      send({ type: "EXPANDED.SET", value: _expandedValue })
+      send({ type: "EXPANDED.SET", value: _expandedValue, src: "script" })
     },
     setSelectedValue(value) {
       const _selectedValue = Array.from(new Set(value))
-      send({ type: "SELECTED.SET", value: _selectedValue })
+      send({ type: "SELECTED.SET", value: _selectedValue, src: "script" })
     },
     startRenaming(value) {
       send({ type: "NODE.RENAME", value })
@@ -239,14 +239,14 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
                 event.preventDefault()
                 if (nodeId) {
                   row.focus()
-                  send({ type: "NODE.ARROW_UP", id: nodeId, shiftKey: event.shiftKey })
+                  send({ type: "NODE.ARROW_UP", id: nodeId, shiftKey: event.shiftKey, src: "keyboard" })
                 }
               },
               ArrowDown(event) {
                 event.preventDefault()
                 if (nodeId) {
                   row.focus()
-                  send({ type: "NODE.ARROW_DOWN", id: nodeId, shiftKey: event.shiftKey })
+                  send({ type: "NODE.ARROW_DOWN", id: nodeId, shiftKey: event.shiftKey, src: "keyboard" })
                 }
               },
               Home(event) {
@@ -290,17 +290,17 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
             ArrowDown(event) {
               if (isModifierKey(event)) return
               event.preventDefault()
-              send({ type: "NODE.ARROW_DOWN", id: nodeId, shiftKey: event.shiftKey })
+              send({ type: "NODE.ARROW_DOWN", id: nodeId, shiftKey: event.shiftKey, src: "keyboard" })
             },
             ArrowUp(event) {
               if (isModifierKey(event)) return
               event.preventDefault()
-              send({ type: "NODE.ARROW_UP", id: nodeId, shiftKey: event.shiftKey })
+              send({ type: "NODE.ARROW_UP", id: nodeId, shiftKey: event.shiftKey, src: "keyboard" })
             },
             ArrowLeft(event) {
               if (isModifierKey(event) || node.dataset.disabled) return
               event.preventDefault()
-              send({ type: "NODE.ARROW_LEFT", id: nodeId, isBranch: isBranchNode })
+              send({ type: "NODE.ARROW_LEFT", id: nodeId, isBranch: isBranchNode, src: "keyboard" })
             },
             ArrowRight(event) {
               if (node.dataset.disabled) return
@@ -308,7 +308,7 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
 
               // Collapsed branch → expand
               if (isBranchNode && node.getAttribute("aria-expanded") === "false") {
-                send({ type: "NODE.ARROW_RIGHT", id: nodeId, isBranch: true })
+                send({ type: "NODE.ARROW_RIGHT", id: nodeId, isBranch: true, src: "keyboard" })
                 return
               }
 
@@ -321,12 +321,12 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
             Home(event) {
               if (isModifierKey(event)) return
               event.preventDefault()
-              send({ type: "NODE.HOME", id: nodeId, shiftKey: event.shiftKey })
+              send({ type: "NODE.HOME", id: nodeId, shiftKey: event.shiftKey, src: "keyboard" })
             },
             End(event) {
               if (isModifierKey(event)) return
               event.preventDefault()
-              send({ type: "NODE.END", id: nodeId, shiftKey: event.shiftKey })
+              send({ type: "NODE.END", id: nodeId, shiftKey: event.shiftKey, src: "keyboard" })
             },
             Space(event) {
               if (node.dataset.disabled) return
@@ -339,7 +339,7 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
               event.preventDefault()
 
               if (isCheckboxMode) {
-                send({ type: "CHECKED.TOGGLE", value: nodeId, isBranch: isBranchNode })
+                send({ type: "CHECKED.TOGGLE", value: nodeId, isBranch: isBranchNode, src: "keyboard" })
               } else {
                 keyMap.Enter?.(event)
               }
@@ -357,12 +357,12 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
             "*"(event) {
               if (node.dataset.disabled) return
               event.preventDefault()
-              send({ type: "SIBLINGS.EXPAND", id: nodeId })
+              send({ type: "SIBLINGS.EXPAND", id: nodeId, src: "keyboard" })
             },
             a(event) {
               if (!event.metaKey || node.dataset.disabled) return
               event.preventDefault()
-              send({ type: "SELECTED.ALL", moveFocus: true })
+              send({ type: "SELECTED.ALL", moveFocus: true, src: "select-all" })
             },
             F2(event) {
               if (node.dataset.disabled) return
@@ -471,6 +471,7 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
             type: "NODE.CLICK",
             id: nodeState.value,
             isBranch: nodeState.isBranch,
+            src: "node-click",
             shiftKey: event.shiftKey,
             ctrlKey: isMetaKey,
           })
@@ -498,7 +499,7 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
         disabled: nodeState.loading,
         onClick(event) {
           if (nodeState.disabled || nodeState.loading) return
-          send({ type: "EXPAND_TRIGGER.CLICK", id: nodeState.value })
+          send({ type: "EXPAND_TRIGGER.CLICK", id: nodeState.value, src: "expand-trigger" })
           event.stopPropagation()
         },
       })
@@ -579,14 +580,14 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
           if (nodeState.disabled) return
           if (!isLeftClick(event)) return
 
-          send({ type: "CHECKED.TOGGLE", value: nodeState.value, isBranch: nodeState.isBranch })
+          send({ type: "CHECKED.TOGGLE", value: nodeState.value, isBranch: nodeState.isBranch, src: "checkbox-click" })
           event.stopPropagation()
         },
         onKeyDown(event) {
           if (event.key === " " || event.key === "Enter") {
             event.preventDefault()
             event.stopPropagation()
-            send({ type: "CHECKED.TOGGLE", value: nodeState.value, isBranch: nodeState.isBranch })
+            send({ type: "CHECKED.TOGGLE", value: nodeState.value, isBranch: nodeState.isBranch, src: "keyboard" })
           }
         },
       })

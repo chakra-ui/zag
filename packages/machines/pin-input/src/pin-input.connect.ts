@@ -86,13 +86,13 @@ export function connect<T extends PropTypes>(
       if (!Array.isArray(value)) {
         invariant("[pin-input/setValue] value must be an array")
       }
-      send({ type: "VALUE.SET", value })
+      send({ type: "VALUE.SET", value, src: "script" })
     },
     clearValue() {
-      send({ type: "VALUE.CLEAR" })
+      send({ type: "VALUE.CLEAR", src: "script" })
     },
     setValueAtIndex(index, value) {
-      send({ type: "VALUE.SET", value, index })
+      send({ type: "VALUE.SET", value, index, src: "script" })
     },
 
     getRootState,
@@ -235,17 +235,17 @@ export function connect<T extends PropTypes>(
           }
 
           if (evt.inputType === "deleteContentBackward") {
-            send({ type: "INPUT.BACKSPACE" })
+            send({ type: "INPUT.BACKSPACE", src: "backspace-key" })
             return
           }
           if (evt.inputType === "deleteByCut") {
-            send({ type: "INPUT.DELETE" })
+            send({ type: "INPUT.DELETE", src: "delete-key" })
             return
           }
           const nextValue = normalizeText(service, value)
           if (nextValue === slotValue) return
 
-          send({ type: "INPUT.CHANGE", value: nextValue, index })
+          send({ type: "INPUT.CHANGE", value: nextValue, index, src: "input-change" })
         },
         onCompositionEnd(event) {
           const slotValue = computed("_value")[index] || ""
@@ -257,7 +257,7 @@ export function connect<T extends PropTypes>(
             send({ type: "VALUE.INVALID", value: event.data })
             return
           }
-          send({ type: "INPUT.CHANGE", value, index })
+          send({ type: "INPUT.CHANGE", value, index, src: "input-change" })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
@@ -275,7 +275,7 @@ export function connect<T extends PropTypes>(
 
           if (key === "Backspace" && (event.metaKey || event.ctrlKey || event.altKey)) {
             event.preventDefault()
-            if (!readOnly) send({ type: "INPUT.DELETE_TO_START" })
+            if (!readOnly) send({ type: "INPUT.DELETE_TO_START", src: "backspace-key" })
             return
           }
 
@@ -290,10 +290,10 @@ export function connect<T extends PropTypes>(
 
           const keyMap: EventKeyMap = {
             Backspace() {
-              if (!readOnly) send({ type: "INPUT.BACKSPACE" })
+              if (!readOnly) send({ type: "INPUT.BACKSPACE", src: "backspace-key" })
             },
             Delete() {
-              if (!readOnly) send({ type: "INPUT.DELETE" })
+              if (!readOnly) send({ type: "INPUT.DELETE", src: "delete-key" })
             },
             ArrowLeft() {
               send({ type: "INPUT.ARROW_LEFT" })
@@ -347,7 +347,7 @@ function pasteValue(service: Service<PinInputSchema>, text: string) {
   const { prop, send } = service
   const { value, rejected } = filterValue(normalizeText(service, text), prop("type"), prop("pattern"))
   if (rejected) send({ type: "VALUE.INVALID", value: text })
-  if (value) send({ type: "INPUT.PASTE", value })
+  if (value) send({ type: "INPUT.PASTE", value, src: "paste" })
 }
 
 function isMultiCharInsert(value: string, slotValue: string) {

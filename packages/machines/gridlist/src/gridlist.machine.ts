@@ -1,6 +1,6 @@
 import type { CollectionItem } from "@zag-js/collection"
 import { Selection, createSelectedItemMap, deriveSelectionState, resolveSelectedItems } from "@zag-js/collection"
-import { setup } from "@zag-js/core"
+import { setup, type Params } from "@zag-js/core"
 import { AnimationFrame, contains, tryFocusElement, whenNode } from "@zag-js/dom-query"
 import { getInteractionModality, trackFocusVisible as trackFocusVisibleFn } from "@zag-js/dom-query/focus-visible"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
@@ -9,7 +9,7 @@ import { isEqual } from "@zag-js/utils/object"
 import { createTypeahead } from "@zag-js/utils/search"
 import { collection } from "./gridlist.collection"
 import * as dom from "./gridlist.dom"
-import type { GridListSchema } from "./gridlist.types"
+import type { FocusChangeReason, GridListSchema, ValueChangeReason } from "./gridlist.types"
 
 const focusedValueObserver = /* @__PURE__ */ createSharedMutationObserver({ attributeFilter: ["data-focusedvalue"] })
 
@@ -34,7 +34,7 @@ export const machine = createMachine({
     }
   },
 
-  context({ prop, bindable, getContext }) {
+  context({ prop, bindable, getContext, getEvent, getRefs }) {
     const initialValue = prop("value") ?? prop("defaultValue") ?? []
     const initialSelectedItems = prop("collection").findMany(initialValue)
 
@@ -53,7 +53,8 @@ export const machine = createMachine({
             selectedItemMap,
           })
           context.set("selectedItemMap", nextSelectedItemMap)
-          return prop("onValueChange")?.({ value, items: selectedItems })
+          const reason = getEvent().src as ValueChangeReason | undefined
+          return prop("onValueChange")?.({ value, items: selectedItems, reason })
         },
       })),
 
@@ -65,6 +66,7 @@ export const machine = createMachine({
           prop("onFocusChange")?.({
             focusedValue: value,
             focusedItem: prop("collection").find(value),
+            reason: getRefs().get("focusReason"),
           })
         },
       })),
@@ -89,6 +91,7 @@ export const machine = createMachine({
 
   refs() {
     return {
+      focusReason: undefined,
       typeahead: createTypeahead(),
       focusVisible: false,
       focusFrame: AnimationFrame.create(),
@@ -173,10 +176,10 @@ export const machine = createMachine({
           actions: ["clearFocused"],
         },
         "ITEM.FOCUS": {
-          actions: ["setFocused", "setFocusedItem"],
+          actions: ["setFocused", "focusItemFromDom"],
         },
         "ITEM.CLICK": {
-          actions: ["setFocusedItem", "selectFocusedItem"],
+          actions: ["focusClickedItem", "selectFocusedItem"],
         },
         "ITEM.DOUBLE_CLICK": {
           actions: ["invokeOnAction"],
@@ -191,7 +194,7 @@ export const machine = createMachine({
           actions: ["clearFocusedItem"],
         },
         NAVIGATE: {
-          actions: ["setFocused", "setFocusedItem", "selectWithKeyboard"],
+          actions: ["setFocused", "focusNavigatedItem", "selectWithKeyboard"],
         },
         "ESCAPE.KEY": {
           actions: ["handleEscape"],
@@ -342,8 +345,8 @@ export const machine = createMachine({
         }
       },
 
-      focusItem({ context, event }) {
-        context.set("focusedValue", event.value)
+      focusItem({ context, event, refs }) {
+        setFocusedValue({ context, refs }, event.value, "pointer")
       },
 
       focusMatchingItem({ context, prop, event, refs }) {
@@ -352,33 +355,27 @@ export const machine = createMachine({
         })
 
         if (value == null) return
-        context.set("focusedValue", value)
+        setFocusedValue({ context, refs }, value, "typeahead")
       },
 
-      setFocusedItem({ context, event, scope, refs }) {
-        context.set("focusedValue", event.value)
-
-        if (event.value) {
-          refs.get("focusFrame").request(() => {
-            const itemEl = dom.getItemEl(scope, event.value)
-            if (!itemEl) return
-
-            const activeElement = scope.getActiveElement()
-
-            // Don't move focus if it's already on an interactive child within this item
-            if (activeElement && activeElement !== itemEl && contains(itemEl, activeElement)) {
-              return
-            }
-
-            if (scope.getDoc().activeElement !== itemEl) {
-              itemEl.focus({ preventScroll: true })
-            }
-          })
-        }
+      setFocusedItem(params) {
+        focusItemEl(params, "script")
       },
 
-      clearFocusedItem({ context }) {
-        context.set("focusedValue", null)
+      focusClickedItem(params) {
+        focusItemEl(params, "pointer")
+      },
+
+      focusNavigatedItem(params) {
+        focusItemEl(params, "keyboard")
+      },
+
+      focusItemFromDom(params) {
+        focusItemEl(params, "focus")
+      },
+
+      clearFocusedItem({ context, refs }) {
+        setFocusedValue({ context, refs }, null, "pointer")
       },
 
       selectItem({ context, prop, event, computed }) {
@@ -478,3 +475,33 @@ export const machine = createMachine({
     },
   },
 })
+
+/** Moves the focused item and records why, for `onFocusChange` */
+function setFocusedValue(
+  { context, refs }: Pick<Params<GridListSchema>, "context" | "refs">,
+  value: string | null,
+  reason: FocusChangeReason,
+) {
+  refs.set("focusReason", reason)
+  context.set("focusedValue", value)
+  refs.set("focusReason", undefined)
+}
+
+/** Focuses the event's item, unless focus is already on an interactive child of it */
+function focusItemEl(params: Params<GridListSchema>, reason: FocusChangeReason) {
+  const { context, event, scope, refs } = params
+  setFocusedValue({ context, refs }, event.value, reason)
+  if (!event.value) return
+
+  refs.get("focusFrame").request(() => {
+    const itemEl = dom.getItemEl(scope, event.value)
+    if (!itemEl) return
+
+    const activeElement = scope.getActiveElement()
+    if (activeElement && activeElement !== itemEl && contains(itemEl, activeElement)) return
+
+    if (scope.getDoc().activeElement !== itemEl) {
+      itemEl.focus({ preventScroll: true })
+    }
+  })
+}

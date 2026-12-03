@@ -5,7 +5,7 @@ import { isEqual } from "@zag-js/utils/object"
 import { ensureProps, warn } from "@zag-js/utils/guard"
 import { setValueAtIndex } from "@zag-js/utils/number"
 import * as dom from "./pin-input.dom"
-import type { PinInputSchema } from "./pin-input.types"
+import type { PinInputSchema, ValueChangeReason } from "./pin-input.types"
 
 const { choose, createMachine } = setup<PinInputSchema>()
 
@@ -25,14 +25,15 @@ export const machine = createMachine({
     return "idle"
   },
 
-  context({ prop, bindable }) {
+  context({ prop, bindable, getEvent, getRefs }) {
     return {
       value: bindable<string[]>(() => ({
         value: prop("value") ? fill(prop("value")!, prop("count")) : undefined,
         defaultValue: fill(prop("defaultValue") ?? [], prop("count")),
         isEqual,
         onChange(value) {
-          prop("onValueChange")?.({ value, valueAsString: value.join("") })
+          const reason = getRefs().get("pasting") ? "paste" : (getEvent().src as ValueChangeReason | undefined)
+          prop("onValueChange")?.({ value, valueAsString: value.join(""), reason })
         },
       })),
       focusedIndex: bindable(() => ({
@@ -44,6 +45,7 @@ export const machine = createMachine({
 
   refs() {
     return {
+      pasting: false,
       pasteFrame: AnimationFrame.create(),
       pasteFocusFrame: AnimationFrame.create(),
       selectFrame: AnimationFrame.create(),
@@ -259,9 +261,11 @@ export const machine = createMachine({
           const chars = Array.from<string>(event.value).slice(0, value.length - startIndex)
           value.splice(startIndex, chars.length, ...chars)
           const wasComplete = computed("isValueComplete")
+          refs.set("pasting", true)
           flush(() => {
             context.set("value", value)
           })
+          refs.set("pasting", false)
           if (wasComplete && computed("isValueComplete")) send({ type: "VALUE.COMPLETE" })
         })
       },
