@@ -1,14 +1,8 @@
 "use client"
 
-import { CodePanel } from "components/ui/code-panel"
 import { defaultOf, getChangedProps } from "lib/changed-props"
-import { openInStackblitz } from "lib/open-in-stackblitz"
 import { useState } from "react"
-import { SiStackblitz } from "react-icons/si"
 import { playground } from "styled-system/recipes"
-import * as bar from "./code-bar.css"
-import { CopyButton } from "./copy-button"
-import { FileIcon } from "./file-icon"
 
 type OptionSet<V> = { default: V; options: V[]; required?: boolean }
 
@@ -23,27 +17,6 @@ type Values = Record<string, unknown>
 
 const isOptionSet = (value: unknown): value is OptionSet<string> =>
   typeof value === "object" && value !== null && "options" in value
-
-const camel = (name: string) =>
-  name.replace(/-([a-z])/g, (_, char: string) => char.toUpperCase())
-
-function getCode(name: string, values: Values, defaults: Values) {
-  const machine = camel(name)
-  const lines = [
-    `const service = useMachine(${machine}.machine, {`,
-    "  id: useId(),",
-  ]
-  const highlight: number[] = []
-  const notes: Record<number, string> = {}
-  for (const key of getChangedProps(defaults, values)) {
-    lines.push(`  ${key}: ${JSON.stringify(values[key])},`)
-    highlight.push(lines.length)
-    notes[lines.length] =
-      `changed · default ${JSON.stringify(defaultOf(defaults[key]))}`
-  }
-  lines.push("})", `const api = ${machine}.connect(service, normalizeProps)`)
-  return { code: lines.join("\n"), highlight, notes }
-}
 
 function initialValues(defaults: Values): Values {
   return Object.fromEntries(
@@ -60,7 +33,6 @@ export function Playground<T extends object>(props: PlaygroundProps<T>) {
   const keys = Object.keys(defaults)
   const changed = getChangedProps(defaults, values)
   const showPanel = keys.length > 0 && !hideControls
-  const { code, highlight, notes } = getCode(name, values, defaults)
   const set = (key: string, value: unknown) =>
     setValues((current) => ({ ...current, [key]: value }))
 
@@ -217,29 +189,6 @@ export function Playground<T extends object>(props: PlaygroundProps<T>) {
           </div>
         )}
       </div>
-      <div className={bar.bar}>
-        <span className={bar.file}>
-          <FileIcon name={`${name}.tsx`} />
-          {name}.tsx
-        </span>
-        <div className={bar.actions}>
-          <button
-            type="button"
-            className={bar.action}
-            onClick={() => openInStackblitz(name, values)}
-          >
-            <SiStackblitz data-brand aria-hidden />
-            Open in StackBlitz
-          </button>
-          <CopyButton content={code} />
-        </div>
-      </div>
-      <CodePanel
-        language="tsx"
-        code={code}
-        highlight={highlight}
-        notes={notes}
-      />
     </div>
   )
 }

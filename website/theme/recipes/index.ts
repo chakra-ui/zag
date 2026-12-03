@@ -1,7 +1,6 @@
 import { brand } from "./brand"
 import { button } from "./button"
 import { chip } from "./chip"
-import { codePanel } from "./code-panel"
 import { twoToneHeading } from "./heading"
 import { docAction } from "./docs"
 import { example } from "./example"
@@ -23,7 +22,6 @@ export const slotRecipes = {
   packageList,
   brand,
   twoToneHeading,
-  codePanel,
   inspector,
   siteFooter,
   playground,

@@ -10,7 +10,7 @@ export const root = css({
   display: "inline-flex",
   flexShrink: "0",
   alignItems: "stretch",
-  h: "8",
+  h: "7",
   rounded: "control",
   bg: "ink/5",
 })
@@ -19,7 +19,7 @@ const segment = {
   display: "inline-flex",
   alignItems: "center",
   gap: "1.5",
-  fontSize: "13px",
+  fontSize: "12.5px",
   fontWeight: "medium",
   color: "ink",
   cursor: "pointer",
@@ -29,12 +29,17 @@ const segment = {
   "& svg": { boxSize: "3.5", color: "ink.muted" },
 } as const
 
-export const copy = css({ ...segment, ps: "3", pe: "2.5", roundedLeft: "full" })
+export const copy = css({
+  ...segment,
+  ps: "2.5",
+  pe: "2",
+  roundedLeft: "control",
+})
 
 export const trigger = css({
   ...segment,
-  px: "2",
-  roundedRight: "full",
+  px: "1.5",
+  roundedRight: "control",
   boxShadow: "inset 1px 0 0 {colors.ink/10}",
   _open: { bg: "ink/6" },
   "& svg": { boxSize: "3.5", color: "ink.muted", transition: "rotate 120ms" },

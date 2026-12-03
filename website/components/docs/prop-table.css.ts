@@ -4,7 +4,11 @@ const focusRing = {
   outline: "2px solid {colors.primary}",
   outlineOffset: "2px",
 }
-const mono = { fontFamily: "mono", fontSize: "13px" } as const
+const mono = {
+  fontFamily: "mono",
+  fontSize: "12.5px",
+  fontWeight: "normal",
+} as const
 
 export const root = css({
   my: "8",
@@ -78,7 +82,6 @@ export const trigger = css({
 
 export const key = css({
   ...mono,
-  fontWeight: "medium",
   color: "ink",
   whiteSpace: "nowrap",
 })
@@ -91,7 +94,7 @@ export const type = css({
 
 export const defaultValue = css({
   ...mono,
-  color: "primary",
+  color: "ink.muted",
   whiteSpace: "nowrap",
 })
 

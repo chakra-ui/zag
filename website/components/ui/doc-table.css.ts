@@ -50,8 +50,7 @@ export const row = css({
 
 export const key = css({
   fontFamily: "mono",
-  fontSize: "13px",
-  fontWeight: "medium",
+  fontSize: "12.5px",
   color: "ink",
   overflowWrap: "anywhere",
 })

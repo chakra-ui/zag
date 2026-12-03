@@ -20,14 +20,11 @@ export const playground = defineSlotRecipe({
     "segment",
     "option",
     "field",
-    "bar",
-    "file",
-    "actions",
   ],
   base: {
     root: {
       my: "12",
-      bg: "bg.raised",
+      bg: "bg.code.block",
       borderWidth: "1px",
       borderColor: "border",
       rounded: "surface",
@@ -37,8 +34,6 @@ export const playground = defineSlotRecipe({
       display: "grid",
       gridTemplateColumns: { base: "1fr", md: "minmax(0, 1fr) auto" },
       minH: { md: "340px" },
-      borderBottomWidth: "1px",
-      borderColor: "border",
     },
     stage: {
       display: "flex",
@@ -46,10 +41,7 @@ export const playground = defineSlotRecipe({
       justifyContent: "center",
       minH: "260px",
       p: "10",
-      bg: "bg.inset",
-      backgroundImage:
-        "radial-gradient(circle at 1px 1px, {colors.border} 1px, transparent 0)",
-      backgroundSize: "16px 16px",
+      bg: "bg.code.block",
       minW: "0",
     },
     panel: {
@@ -200,26 +192,5 @@ export const playground = defineSlotRecipe({
       // inline beside its label, sized to the longest option
       "&:is(select)": { w: "auto", maxW: "60%", cursor: "pointer" },
     },
-    bar: {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: "2",
-      ps: "5",
-      pe: "3",
-      py: "2",
-      borderBottomWidth: "1px",
-      borderColor: "border",
-    },
-    file: {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "2",
-      fontFamily: "mono",
-      fontSize: "12px",
-      color: "fg.muted",
-      "& svg": { boxSize: "3.5", color: "brand.typescript" },
-    },
-    actions: { display: "flex", alignItems: "center", gap: "1.5" },
   },
 })

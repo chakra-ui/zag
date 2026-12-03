@@ -48,6 +48,7 @@ export const main = css({
   "& :is(p, li) strong": { color: "ink" },
   // The page subtitle
   "& > p:first-of-type": {
+    maxW: "60ch",
     fontSize: "16px",
     lineHeight: "1.6",
     mt: "0",
