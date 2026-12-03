@@ -1,9 +1,12 @@
-import type { Middleware } from "@floating-ui/dom"
+import type { Middleware, MiddlewareState } from "@floating-ui/dom"
 import type { PlacementSide } from "./types"
 
 /* -----------------------------------------------------------------------------
  * Shared middleware utils
  * -----------------------------------------------------------------------------*/
+
+/** Whether a newer computation, or teardown, has replaced the one this state belongs to */
+export type IsStale = (state: MiddlewareState) => boolean
 
 const toVar = (value: string) => ({ variable: value, reference: `var(${value})` })
 
@@ -32,6 +35,7 @@ export function createTransformOriginMiddleware(
     overlap?: boolean | undefined
   },
   arrowEl: HTMLElement | null,
+  isStale?: IsStale,
 ): Middleware {
   return {
     name: "transformOrigin",
@@ -69,10 +73,12 @@ export function createTransformOriginMiddleware(
 
       const useOverlap = Boolean(opts.overlap) && axis === "y" && isOverlappingAnchor
 
-      elements.floating.style.setProperty(
-        cssVars.transformOrigin.variable,
-        useOverlap ? overlapTransformOrigin : adjacentTransformOrigin,
-      )
+      if (!isStale?.(state)) {
+        elements.floating.style.setProperty(
+          cssVars.transformOrigin.variable,
+          useOverlap ? overlapTransformOrigin : adjacentTransformOrigin,
+        )
+      }
 
       return {
         data: {
@@ -100,12 +106,13 @@ export const rectMiddleware: Middleware = {
  * Arrow Middleware
  * -----------------------------------------------------------------------------*/
 
-export const shiftArrowMiddleware = (arrowEl: HTMLElement | null): Middleware | undefined => {
+export const shiftArrowMiddleware = (arrowEl: HTMLElement | null, isStale?: IsStale): Middleware | undefined => {
   if (!arrowEl) return
   return {
     name: "shiftArrow",
-    fn({ placement, middlewareData }) {
-      if (!middlewareData.arrow) return {}
+    fn(state) {
+      const { placement, middlewareData } = state
+      if (!middlewareData.arrow || isStale?.(state)) return {}
       const { x, y } = middlewareData.arrow
       const dir = placement.split("-")[0] as PlacementSide
 

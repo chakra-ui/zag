@@ -20,6 +20,7 @@ export type {
   ComputePositionReturn,
   Placement,
   PlacementAlign,
+  PlacementSession,
   PlacementSide,
   PositioningOptions,
 } from "./types"

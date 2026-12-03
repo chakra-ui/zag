@@ -1,13 +1,13 @@
-import type { AutoUpdateOptions, Middleware, Placement } from "@floating-ui/dom"
+import type { AutoUpdateOptions, Middleware, MiddlewareState, Placement } from "@floating-ui/dom"
 import { arrow, autoUpdate, computePosition, flip, hide, limitShift, offset, shift, size } from "@floating-ui/dom"
 import { getWindow, isHTMLElement, raf } from "@zag-js/dom-query"
 import { noop } from "@zag-js/utils/functions"
 import { isNull } from "@zag-js/utils/guard"
 import { compact } from "@zag-js/utils/object"
 import { getAnchorElement } from "./get-anchor"
-import { createTransformOriginMiddleware, rectMiddleware, shiftArrowMiddleware } from "./middleware"
+import { createTransformOriginMiddleware, rectMiddleware, shiftArrowMiddleware, type IsStale } from "./middleware"
 import { getPlacementDetails } from "./placement"
-import type { MaybeElement, MaybeFn, MaybeRectElement, PositioningOptions } from "./types"
+import type { MaybeElement, MaybeFn, MaybeRectElement, PlacementSession, PositioningOptions } from "./types"
 
 const defaultOptions: PositioningOptions = {
   strategy: "absolute",
@@ -109,7 +109,7 @@ function getShiftMiddleware(opts: Options) {
   })
 }
 
-function getSizeMiddleware(opts: Options) {
+function getSizeMiddleware(opts: Options, isStale: IsStale) {
   // Skip when explicitly disabled, unless sameWidth or fitViewport require it
   if (opts.sizeMiddleware === false && !opts.sameWidth && !opts.fitViewport) return
 
@@ -123,7 +123,10 @@ function getSizeMiddleware(opts: Options) {
     return {
       padding: opts.overflowPadding,
       ...(boundary ? { boundary } : undefined),
-      apply({ elements, rects, availableHeight, availableWidth }) {
+      apply(state) {
+        if (isStale(state)) return
+        const { elements, rects } = state
+        let { availableHeight, availableWidth } = state
         const floating = elements.floating
 
         const referenceWidth = Math.round(rects.reference.width)
@@ -242,6 +245,11 @@ function getPlacementImpl(
   let restoreFloatingStyles: VoidFunction | undefined
   let restoreArrowStyles: VoidFunction | undefined
 
+  // A newer computation or teardown makes an older one stale: it must not write to the elements
+  let currentRequest = 0
+  let disposed = false
+  const isStale: IsStale = (state: MiddlewareState) => disposed || state.middlewareData.request?.id !== currentRequest
+
   function rebuildMiddlewareForFloating(floating: HTMLElement, arrowEl: HTMLElement | null) {
     restoreFloatingStyles?.()
     restoreArrowStyles?.()
@@ -257,12 +265,13 @@ function getPlacementImpl(
       getFlipMiddleware(options),
       getShiftMiddleware(options),
       getArrowMiddleware(arrowEl, floating.ownerDocument, options),
-      shiftArrowMiddleware(arrowEl),
+      shiftArrowMiddleware(arrowEl, isStale),
       createTransformOriginMiddleware(
         { gutter: options.gutter, offset: options.offset, overlap: options.overlap },
         arrowEl,
+        isStale,
       ),
-      getSizeMiddleware(options),
+      getSizeMiddleware(options, isStale),
       hideWhenDetachedMiddleware(options),
       rectMiddleware,
     ]
@@ -300,6 +309,8 @@ function getPlacementImpl(
   }
 
   async function updatePosition() {
+    if (disposed) return
+    const request = ++currentRequest
     syncAutoUpdateObservers()
 
     const floating = resolveFloating()
@@ -315,15 +326,19 @@ function getPlacementImpl(
 
     const pos = await computePosition(reference, floating, {
       placement,
-      middleware,
+      middleware: [{ name: "request", fn: () => ({ data: { id: request } }) }, ...middleware],
       strategy,
     })
+
+    if (disposed || request !== currentRequest) return
 
     const win = getWindow(floating)
     const x = roundByDpr(win, pos.x)
     const y = roundByDpr(win, pos.y)
     onComplete?.({ ...pos, x, y })
 
+    // onComplete can clean up the session or start a newer computation
+    if (disposed || request !== currentRequest) return
     if (options.applyStyles === false) return
 
     if (!isApproximatelyEqual(lastX, x)) {
@@ -348,8 +363,11 @@ function getPlacementImpl(
   }
 
   async function runUpdate() {
+    if (disposed) return
     if (opts.updatePosition) {
       await opts.updatePosition({ updatePosition, floatingElement: resolveFloating() })
+      // cleanup already reported placed: false
+      if (disposed) return
       onPositioned?.({ placed: true })
     } else {
       await updatePosition()
@@ -358,12 +376,16 @@ function getPlacementImpl(
 
   runUpdate()
 
-  return () => {
+  const cleanup = () => {
+    if (disposed) return
+    disposed = true
     cancelAutoUpdate()
     restoreArrowStyles?.()
     restoreFloatingStyles?.()
     onPositioned?.({ placed: false })
   }
+
+  return Object.assign(cleanup, { update: runUpdate })
 }
 
 export function getPlacement(
@@ -374,12 +396,19 @@ export function getPlacement(
   const { defer, ...options } = opts
   const func = defer ? raf : (v: any) => v()
   const cleanups: (VoidFunction | undefined)[] = []
+  let session: ReturnType<typeof getPlacementImpl> | undefined
   cleanups.push(
     func(() => {
-      cleanups.push(getPlacementImpl(referenceOrFn, floatingOrFn, options))
+      session = getPlacementImpl(referenceOrFn, floatingOrFn, options)
+      cleanups.push(session)
     }),
   )
-  return () => {
+  const cleanup = () => {
     cleanups.forEach((fn) => fn?.())
   }
+  // before a deferred session starts, its first update is still to come
+  const update = async () => {
+    await session?.update()
+  }
+  return Object.assign(cleanup, { update }) as PlacementSession
 }

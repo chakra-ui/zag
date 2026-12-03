@@ -142,4 +142,12 @@ export interface PositioningOptions {
     | undefined
 }
 
+/**
+ * Stops positioning. Call `update` to compute the position again, in order with the automatic updates.
+ */
+export interface PlacementSession {
+  (): void
+  update: () => Promise<void>
+}
+
 export type { AutoUpdateOptions, Boundary, ComputePositionReturn, Placement }
