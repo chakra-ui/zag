@@ -190,15 +190,15 @@
     },
     "PreviousTrigger": {
       "data-carousel-previous-trigger": "<uid>",
-      "data-orientation": "The orientation of the previoustrigger"
+      "data-orientation": "The orientation of the previous trigger"
     },
     "NextTrigger": {
       "data-carousel-next-trigger": "<uid>",
-      "data-orientation": "The orientation of the nexttrigger"
+      "data-orientation": "The orientation of the next trigger"
     },
     "IndicatorGroup": {
       "data-carousel-indicator-group": "<uid>",
-      "data-orientation": "The orientation of the indicatorgroup"
+      "data-orientation": "The orientation of the indicator group"
     },
     "Indicator": {
       "data-carousel-indicator": "<uid>",
@@ -209,7 +209,7 @@
     },
     "AutoplayTrigger": {
       "data-carousel-autoplay-trigger": "<uid>",
-      "data-orientation": "The orientation of the autoplaytrigger",
+      "data-orientation": "The orientation of the autoplay trigger",
       "data-pressed": "Present when pressed"
     }
   },
@@ -413,19 +413,19 @@
     },
     "Label": {
       "data-color-picker-label": "<uid>",
+      "data-required": "Present when required",
+      "data-focus": "Present when focused",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
-      "data-invalid": "Present when invalid",
-      "data-required": "Present when required",
-      "data-focus": "Present when focused"
+      "data-invalid": "Present when invalid"
     },
     "Control": {
       "data-color-picker-control": "<uid>",
+      "data-state": "\"open\" | \"closed\"",
+      "data-focus": "Present when focused",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
-      "data-invalid": "Present when invalid",
-      "data-state": "\"open\" | \"closed\"",
-      "data-focus": "Present when focused"
+      "data-invalid": "Present when invalid"
     },
     "Trigger": {
       "data-color-picker-trigger": "<uid>",
@@ -457,15 +457,15 @@
     },
     "Area": {
       "data-color-picker-area": "<uid>",
-      "data-invalid": "Present when invalid",
       "data-disabled": "Present when disabled",
-      "data-readonly": "Present when read-only"
+      "data-readonly": "Present when read-only",
+      "data-invalid": "Present when invalid"
     },
     "AreaBackground": {
       "data-color-picker-area-background": "<uid>",
-      "data-invalid": "Present when invalid",
       "data-disabled": "Present when disabled",
-      "data-readonly": "Present when read-only"
+      "data-readonly": "Present when read-only",
+      "data-invalid": "Present when invalid"
     },
     "GamutOverlay": {
       "data-color-picker-gamut-overlay": "<uid>",
@@ -474,45 +474,46 @@
     "AreaThumb": {
       "data-color-picker-area-thumb": "<uid>",
       "data-disabled": "Present when disabled",
-      "data-invalid": "Present when invalid",
-      "data-readonly": "Present when read-only"
+      "data-readonly": "Present when read-only",
+      "data-invalid": "Present when invalid"
     },
     "ChannelSlider": {
       "data-color-picker-channel-slider": "<uid>",
-      "data-channel": "The color channel of the channelslider",
-      "data-orientation": "The orientation of the channelslider"
+      "data-channel": "The color channel of the channel slider",
+      "data-orientation": "The orientation of the channel slider"
     },
     "ChannelSliderTrack": {
       "data-color-picker-channel-slider-track": "<uid>",
-      "data-channel": "The color channel of the channelslidertrack",
-      "data-orientation": "The orientation of the channelslidertrack"
+      "data-channel": "The color channel of the channel slider track",
+      "data-orientation": "The orientation of the channel slider track"
     },
     "ChannelSliderLabel": {
       "data-color-picker-channel-slider-label": "<uid>",
-      "data-channel": "The color channel of the channelsliderlabel"
+      "data-channel": "The color channel of the channel slider label"
     },
     "ChannelSliderValueText": {
       "data-color-picker-channel-slider-value-text": "<uid>",
-      "data-channel": "The color channel of the channelslidervaluetext"
+      "data-channel": "The color channel of the channel slider value text"
     },
     "ChannelSliderThumb": {
       "data-color-picker-channel-slider-thumb": "<uid>",
-      "data-channel": "The color channel of the channelsliderthumb",
+      "data-channel": "The color channel of the channel slider thumb",
       "data-disabled": "Present when disabled",
-      "data-orientation": "The orientation of the channelsliderthumb"
+      "data-orientation": "The orientation of the channel slider thumb"
     },
     "ChannelInput": {
       "data-color-picker-channel-input": "<uid>",
-      "data-channel": "The color channel of the channelinput",
+      "data-channel": "The color channel of the channel input",
       "data-disabled": "Present when disabled",
-      "data-invalid": "Present when invalid",
-      "data-readonly": "Present when read-only"
+      "data-readonly": "Present when read-only",
+      "data-invalid": "Present when invalid"
     },
     "EyeDropperTrigger": {
       "data-color-picker-eye-dropper-trigger": "<uid>",
       "data-disabled": "Present when disabled",
-      "data-invalid": "Present when invalid",
-      "data-readonly": "Present when read-only"
+      "data-unsupported": "",
+      "data-readonly": "Present when read-only",
+      "data-invalid": "Present when invalid"
     },
     "SwatchTrigger": {
       "data-color-picker-swatch-trigger": "<uid>",
@@ -718,33 +719,33 @@
     },
     "TableHead": {
       "data-date-picker-table-head": "<uid>",
-      "data-view": "The view of the tablehead",
+      "data-view": "The view of the table head",
       "data-disabled": "Present when disabled"
     },
     "TableHeader": {
       "data-date-picker-table-header": "<uid>",
-      "data-view": "The view of the tableheader",
+      "data-view": "The view of the table header",
       "data-disabled": "Present when disabled"
     },
     "TableBody": {
       "data-date-picker-table-body": "<uid>",
-      "data-view": "The view of the tablebody",
+      "data-view": "The view of the table body",
       "data-disabled": "Present when disabled"
     },
     "TableRow": {
       "data-date-picker-table-row": "<uid>",
       "data-disabled": "Present when disabled",
-      "data-view": "The view of the tablerow"
+      "data-view": "The view of the table row"
     },
     "WeekNumberHeaderCell": {
       "data-date-picker-table-cell": "<uid>",
-      "data-view": "The view of the weeknumberheadercell",
+      "data-view": "The view of the week number header cell",
       "data-type": "\"week-number\"",
       "data-disabled": "Present when disabled"
     },
     "WeekNumberCell": {
       "data-date-picker-table-cell": "<uid>",
-      "data-view": "The view of the weeknumbercell",
+      "data-view": "The view of the week number cell",
       "data-week-index": "",
       "data-type": "\"week-number\"",
       "data-disabled": "Present when disabled"
@@ -759,7 +760,7 @@
       "data-selectable": "",
       "data-selected": "Present when selected",
       "data-value": "The value of the item",
-      "data-view": "The view of the daytablecelltrigger",
+      "data-view": "The view of the day table cell trigger",
       "data-today": "Present when the date represents today",
       "data-focus": "Present when focused",
       "data-unavailable": "Present when the date is unavailable based on the min and max date",
@@ -783,7 +784,7 @@
       "data-selectable": "",
       "data-selected": "Present when selected",
       "data-value": "The value of the item",
-      "data-view": "The view of the monthtablecelltrigger",
+      "data-view": "The view of the month table cell trigger",
       "data-focus": "Present when focused",
       "data-outside-range": "Present when is outside the range",
       "data-range-start": "Present when is the start of a range",
@@ -804,7 +805,7 @@
       "data-selectable": "",
       "data-selected": "Present when selected",
       "data-value": "The value of the item",
-      "data-view": "The view of the yeartablecelltrigger",
+      "data-view": "The view of the year table cell trigger",
       "data-focus": "Present when focused",
       "data-outside-range": "Present when is outside the range",
       "data-range-start": "Present when is the start of a range",
@@ -835,12 +836,12 @@
     },
     "ViewTrigger": {
       "data-date-picker-view-trigger": "<uid>",
-      "data-view": "The view of the viewtrigger",
+      "data-view": "The view of the view trigger",
       "data-disabled": "Present when disabled"
     },
     "ViewControl": {
       "data-date-picker-view-control": "<uid>",
-      "data-view": "The view of the viewcontrol"
+      "data-view": "The view of the view control"
     },
     "Input": {
       "data-date-picker-input": "<uid>",
@@ -908,7 +909,7 @@
     "DropIndicator": {
       "data-dnd-drop-indicator": "<uid>",
       "data-value": "The value of the item",
-      "data-placement": "The placement of the dropindicator",
+      "data-placement": "The placement of the drop indicator",
       "data-active": "Present when active or pressed"
     },
     "DragPreview": {
@@ -927,7 +928,7 @@
     "Content": {
       "data-drawer-content": "<uid>",
       "data-state": "\"open\" | \"closed\"",
-      "data-expanded": "Present when expanded",
+      "data-expanded": "Present at the largest snap point",
       "data-swipe-direction": "",
       "data-snap-point": "The current snap point",
       "data-swiping": "",
@@ -950,17 +951,17 @@
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
     },
+    "Grabber": {
+      "data-drawer-grabber": "<uid>",
+      "data-snap-point": "The current snap point",
+      "data-expanded": "Present at the largest snap point"
+    },
     "SwipeArea": {
       "data-drawer-swipe-area": "<uid>",
       "data-state": "\"open\" | \"closed\"",
       "data-swiping": "",
       "data-swipe-direction": "",
       "data-disabled": "Present when disabled"
-    },
-    "Grabber": {
-      "data-drawer-grabber": "<uid>",
-      "data-snap-point": "The current snap point",
-      "data-expanded": "Present at the largest snap point"
     }
   },
   "editable": {
@@ -1027,14 +1028,18 @@
       "data-file-upload-root": "<uid>",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
-      "data-dragging": "Present when in the dragging state"
+      "data-dragging": "Present when in the dragging state",
+      "data-drag-accept": "",
+      "data-drag-reject": ""
     },
     "Dropzone": {
       "data-file-upload-dropzone": "<uid>",
-      "data-invalid": "Present when invalid",
       "data-disabled": "Present when disabled",
-      "data-readonly": "Present when read-only",
-      "data-dragging": "Present when in the dragging state"
+      "data-dragging": "Present when in the dragging state",
+      "data-drag-accept": "",
+      "data-drag-reject": "",
+      "data-invalid": "Present when invalid",
+      "data-readonly": "Present when read-only"
     },
     "Trigger": {
       "data-file-upload-trigger": "<uid>",
@@ -1108,12 +1113,12 @@
     },
     "StageTrigger": {
       "data-floating-panel-stage-trigger": "<uid>",
-      "data-stage": "The stage of the stagetrigger"
+      "data-stage": "The stage of the stage trigger"
     },
     "ResizeTrigger": {
       "data-floating-panel-resize-trigger": "<uid>",
       "data-disabled": "Present when disabled",
-      "data-placement": "The placement of the resizetrigger"
+      "data-placement": "The placement of the resize trigger"
     },
     "DragTrigger": {
       "data-floating-panel-drag-trigger": "<uid>",
@@ -1222,16 +1227,16 @@
     "Positioner": {
       "data-hover-card-positioner": "<uid>",
       "data-transitioning": "",
-      "data-instant": "",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
     },
     "Viewport": {
       "data-hover-card-viewport": "<uid>",
       "data-state": "\"open\" | \"closed\"",
-      "data-instant": "",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-side": "The side of the trigger that the viewport is positioned on",
-      "data-activation-direction": "",
+      "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-transitioning": "",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
@@ -1242,8 +1247,8 @@
       "data-state": "\"open\" | \"closed\"",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
-      "data-instant": "",
-      "data-activation-direction": "",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
+      "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-nested": "popover",
       "data-has-nested": "popover"
     }
@@ -1414,7 +1419,7 @@
     },
     "Positioner": {
       "data-menu-positioner": "<uid>",
-      "data-instant": "",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-transitioning": "",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
@@ -1426,9 +1431,9 @@
     "Viewport": {
       "data-menu-viewport": "<uid>",
       "data-state": "\"open\" | \"closed\"",
-      "data-instant": "",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-side": "The side of the trigger that the viewport is positioned on",
-      "data-activation-direction": "",
+      "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-transitioning": "",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
@@ -1437,10 +1442,10 @@
       "data-menu-content": "<uid>",
       "data-value": "The value of the item",
       "data-state": "\"open\" | \"closed\"",
-      "data-instant": "",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
-      "data-activation-direction": "",
+      "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-nested": "menu",
       "data-has-nested": "menu"
     },
@@ -1528,7 +1533,8 @@
     "Indicator": {
       "data-navigation-menu-indicator": "<uid>",
       "data-state": "\"open\" | \"closed\"",
-      "data-orientation": "The orientation of the indicator"
+      "data-orientation": "The orientation of the indicator",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open"
     },
     "Arrow": {
       "data-navigation-menu-arrow": "<uid>",
@@ -1536,19 +1542,18 @@
     },
     "Trigger": {
       "data-navigation-menu-trigger": "<uid>",
-      "data-uid": "",
-      "data-trigger-proxy-id": "",
+      "data-orientation": "The orientation of the trigger",
       "data-value": "The value of the item",
       "data-state": "\"open\" | \"closed\"",
       "data-disabled": "Present when disabled"
     },
     "TriggerProxy": {
       "data-navigation-menu-trigger-proxy": "<uid>",
-      "data-trigger-proxy": "",
-      "data-trigger-id": ""
+      "data-trigger-proxy": "Present on the hidden element that moves focus into the open content"
     },
     "Link": {
       "data-navigation-menu-link": "<uid>",
+      "data-orientation": "The orientation of the link",
       "data-value": "The value of the item",
       "data-current": "Present when current"
     },
@@ -1556,23 +1561,26 @@
       "data-navigation-menu-content": "<uid>",
       "data-state": "\"open\" | \"closed\"",
       "data-orientation": "The orientation of the content",
-      "data-activation-direction": "",
-      "data-motion": "",
+      "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-value": "The value of the item",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
     },
     "ViewportPositioner": {
       "data-navigation-menu-viewport-positioner": "<uid>",
-      "data-orientation": "The orientation of the viewportpositioner",
-      "data-align": ""
+      "data-orientation": "The orientation of the viewport positioner",
+      "data-align": "The alignment of the viewport positioner",
+      "data-placement": "The placement of the viewport positioner",
+      "data-side": "The side of the trigger that the viewport positioner is positioned on",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open"
     },
     "Viewport": {
       "data-navigation-menu-viewport": "<uid>",
       "data-state": "\"open\" | \"closed\"",
       "data-orientation": "The orientation of the viewport",
-      "data-activation-direction": "",
-      "data-align": "",
+      "data-activation-direction": "Where the active trigger sits relative to the previous one",
+      "data-align": "The alignment of the viewport",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
     },
@@ -1779,7 +1787,7 @@
     "Positioner": {
       "data-popover-positioner": "<uid>",
       "data-transitioning": "",
-      "data-instant": "",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
     },
@@ -1790,8 +1798,8 @@
       "data-expanded": "Present when expanded",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
-      "data-activation-direction": "",
-      "data-instant": "",
+      "data-activation-direction": "Where the active trigger sits relative to the previous one",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-nested": "popover",
       "data-has-nested": "popover"
     },
@@ -1799,8 +1807,8 @@
       "data-popover-viewport": "<uid>",
       "data-state": "\"open\" | \"closed\"",
       "data-side": "The side of the trigger that the viewport is positioned on",
-      "data-instant": "",
-      "data-activation-direction": "",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
+      "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-transitioning": "",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
@@ -1838,7 +1846,7 @@
     },
     "CircleTrack": {
       "data-progress-circle-track": "<uid>",
-      "data-orientation": "The orientation of the circletrack"
+      "data-orientation": "The orientation of the circle track"
     },
     "CircleRange": {
       "data-progress-circle-range": "<uid>",
@@ -1906,28 +1914,32 @@
       "data-radio-group-indicator": "<uid>",
       "data-disabled": "Present when disabled",
       "data-orientation": "The orientation of the indicator",
-      "data-instant": ""
+      "data-instant": "Present when transitions should be skipped, like on a fresh open"
     }
   },
   "rating-group": {
     "Root": {
       "data-rating-group-root": "<uid>",
       "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
       "data-readonly": "Present when read-only"
     },
     "Label": {
       "data-rating-group-label": "<uid>",
       "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
       "data-required": "Present when required"
     },
     "Control": {
       "data-rating-group-control": "<uid>",
       "data-readonly": "Present when read-only",
-      "data-disabled": "Present when disabled"
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid"
     },
     "Item": {
       "data-rating-group-item": "<uid>",
       "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
       "data-readonly": "Present when read-only",
       "data-checked": "Present when checked",
       "data-highlighted": "Present when highlighted",
@@ -1936,7 +1948,7 @@
   },
   "scheduler": {
     "SelectedSlot": {
-      "data-scheduler-slot-highlight": "<uid>",
+      "data-scheduler-selected-slot": "<uid>",
       "data-active": "Present when active or pressed",
       "data-pending": ""
     },
@@ -1951,7 +1963,7 @@
     "ViewItem": {
       "data-scheduler-view-item": "<uid>",
       "data-active": "Present when active or pressed",
-      "data-view": "The view of the viewitem"
+      "data-view": "The view of the view item"
     },
     "ColumnHeader": {
       "data-scheduler-column-header": "<uid>",
@@ -1981,7 +1993,8 @@
     },
     "TimelineTrack": {
       "data-scheduler-timeline-track": "<uid>",
-      "data-resource": ""
+      "data-resource": "",
+      "data-disabled": "Present when disabled"
     },
     "HourLabel": {
       "data-scheduler-hour-label": "<uid>",
@@ -2178,7 +2191,7 @@
     },
     "ScrollArrow": {
       "data-select-scroll-arrow": "<uid>",
-      "data-placement": "The placement of the scrollarrow",
+      "data-placement": "The placement of the scroll arrow",
       "data-state": "\"visible\" | \"hidden\""
     },
     "Positioner": {
@@ -2204,15 +2217,18 @@
     "Label": {
       "data-signature-pad-label": "<uid>",
       "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
       "data-required": "Present when required"
     },
     "Root": {
       "data-signature-pad-root": "<uid>",
-      "data-disabled": "Present when disabled"
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid"
     },
     "Control": {
       "data-signature-pad-control": "<uid>",
-      "data-disabled": "Present when disabled"
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid"
     },
     "Guide": {
       "data-signature-pad-guide": "<uid>",
@@ -2239,7 +2255,7 @@
     "ValueText": {
       "data-slider-value-text": "<uid>",
       "data-disabled": "Present when disabled",
-      "data-orientation": "The orientation of the valuetext",
+      "data-orientation": "The orientation of the value text",
       "data-dragging": "Present when in the dragging state",
       "data-invalid": "Present when invalid",
       "data-focus": "Present when focused"
@@ -2280,7 +2296,7 @@
     },
     "MarkerGroup": {
       "data-slider-marker-group": "<uid>",
-      "data-orientation": "The orientation of the markergroup"
+      "data-orientation": "The orientation of the marker group"
     },
     "Marker": {
       "data-slider-marker": "<uid>",
@@ -2292,7 +2308,7 @@
     },
     "DraggingIndicator": {
       "data-slider-dragging-indicator": "<uid>",
-      "data-orientation": "The orientation of the draggingindicator",
+      "data-orientation": "The orientation of the dragging indicator",
       "data-state": "\"open\" | \"closed\""
     }
   },
@@ -2312,7 +2328,7 @@
     "ResizeTrigger": {
       "data-splitter-resize-trigger": "<uid>",
       "data-id": "",
-      "data-orientation": "The orientation of the resizetrigger",
+      "data-orientation": "The orientation of the resize trigger",
       "data-focus": "Present when focused",
       "data-dragging": "Present when in the dragging state",
       "data-disabled": "Present when disabled"
@@ -2367,7 +2383,7 @@
       "data-steps-content": "<uid>",
       "data-type": "\"complete\"",
       "data-state": "\"open\" | \"closed\"",
-      "data-orientation": "The orientation of the completedcontent"
+      "data-orientation": "The orientation of the completed content"
     },
     "Indicator": {
       "data-steps-indicator": "<uid>",
@@ -2455,13 +2471,13 @@
       "data-tabs-root": "<uid>",
       "data-orientation": "The orientation of the tabs",
       "data-focus": "Present when focused",
-      "data-activation-direction": ""
+      "data-activation-direction": "Where the active trigger sits relative to the previous one"
     },
     "List": {
       "data-tabs-list": "<uid>",
       "data-focus": "Present when focused",
       "data-orientation": "The orientation of the list",
-      "data-activation-direction": ""
+      "data-activation-direction": "Where the active trigger sits relative to the previous one"
     },
     "Trigger": {
       "data-tabs-trigger": "<uid>",
@@ -2471,19 +2487,19 @@
       "data-selected": "Present when selected",
       "data-focus": "Present when focused",
       "data-indicator-pending": "Present while the indicator isn't in place yet (server render or not measured)",
-      "data-activation-direction": ""
+      "data-activation-direction": "Where the active trigger sits relative to the previous one"
     },
     "Content": {
       "data-tabs-content": "<uid>",
       "data-selected": "Present when selected",
       "data-orientation": "The orientation of the content",
-      "data-activation-direction": ""
+      "data-activation-direction": "Where the active trigger sits relative to the previous one"
     },
     "Indicator": {
       "data-tabs-indicator": "<uid>",
       "data-orientation": "The orientation of the indicator",
-      "data-instant": "",
-      "data-activation-direction": ""
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
+      "data-activation-direction": "Where the active trigger sits relative to the previous one"
     }
   },
   "tags-input": {
@@ -2561,7 +2577,7 @@
       "data-state": "\"open\" | \"closed\"",
       "data-type": "The type of the item",
       "data-placement": "The placement of the toast",
-      "data-align": "",
+      "data-align": "The alignment of the toast",
       "data-side": "The side of the trigger that the toast is positioned on",
       "data-mounted": "Present when mounted",
       "data-paused": "Present when paused",
@@ -2683,19 +2699,19 @@
     "Viewport": {
       "data-tooltip-viewport": "<uid>",
       "data-state": "\"open\" | \"closed\"",
-      "data-instant": "",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-side": "The side of the trigger that the viewport is positioned on",
-      "data-activation-direction": "",
+      "data-activation-direction": "Where the active trigger sits relative to the previous one",
       "data-transitioning": ""
     },
     "Content": {
       "data-tooltip-content": "<uid>",
       "data-value": "The value of the item",
       "data-state": "\"open\" | \"closed\"",
-      "data-instant": "",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open",
       "data-placement": "The placement of the content",
       "data-side": "The side of the trigger that the content is positioned on",
-      "data-activation-direction": ""
+      "data-activation-direction": "Where the active trigger sits relative to the previous one"
     }
   },
   "tour": {
@@ -2703,18 +2719,18 @@
       "data-tour-backdrop": "<uid>",
       "data-state": "\"open\" | \"closed\"",
       "data-type": "The type of the item",
-      "data-instant": ""
+      "data-instant": "Present when transitions should be skipped, like on a fresh open"
     },
     "Spotlight": {
       "data-tour-spotlight": "<uid>",
-      "data-instant": ""
+      "data-instant": "Present when transitions should be skipped, like on a fresh open"
     },
     "Positioner": {
       "data-tour-positioner": "<uid>",
       "data-type": "The type of the item",
       "data-placement": "The placement of the positioner",
       "data-side": "The side of the trigger that the positioner is positioned on",
-      "data-instant": ""
+      "data-instant": "Present when transitions should be skipped, like on a fresh open"
     },
     "Content": {
       "data-tour-content": "<uid>",

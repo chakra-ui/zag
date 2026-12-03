@@ -75,6 +75,18 @@ const docsMap = {
   "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
   "data-has-nested": "Present when a layer of the same type is open inside this one",
   "data-has-collapsed-size": "Present when the {{widget}} has collapsed width or height",
+  "data-activation-direction": "Where the active trigger sits relative to the previous one",
+  "data-align": "The alignment of the {{widget}}",
+  "data-instant": "Present when transitions should be skipped, like on a fresh open",
+  "data-snap-point": "The current snap point",
+  "data-trigger-proxy": "Present on the hidden element that moves focus into the open content",
+}
+
+/** Where an attribute means something more specific in one widget */
+const widgetDocsMap: Record<string, Record<string, string>> = {
+  drawer: {
+    "data-expanded": "Present at the largest snap point",
+  },
 }
 
 const skipAttrs: string[] = []
@@ -229,8 +241,11 @@ function extractDataAttrs(node: Node, opts: ExtractOptions) {
     const name = literal.getLiteralValue()
     if (!name.startsWith("data-") || skipAttrs.includes(name)) return
 
-    const rep = part === "Root" ? widget : part.startsWith("Item") ? "Item" : part
-    let desc = docsMap[name as keyof typeof docsMap]?.replace("{{widget}}", rep.toLowerCase()) ?? ""
+    const rep = part === "Root" ? widget : part.startsWith("Item") ? "item" : dashCase(part).replace(/-/g, " ")
+    let desc =
+      widgetDocsMap[widget]?.[name] ??
+      docsMap[name as keyof typeof docsMap]?.replace("{{widget}}", rep.toLowerCase()) ??
+      ""
 
     if (name === "data-state") {
       const values = getTenaryValues(literal)

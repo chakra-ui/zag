@@ -9,11 +9,45 @@
       "--marker-display-value": "The rotation angle for display (mirrored in RTL)"
     }
   },
+  "autocomplete": {
+    "Positioner": {
+      "--transform-origin": "The transform origin for animations",
+      "--reference-width": "The width of the reference element",
+      "--reference-height": "The height of the reference element",
+      "--available-width": "The available width in viewport",
+      "--available-height": "The available height in viewport",
+      "--x": "The x position for transform",
+      "--y": "The y position for transform",
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested autocompletes"
+    },
+    "Content": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested autocompletes"
+    }
+  },
   "carousel": {
     "Root": {
       "--slides-per-page": "The number of slides visible per page",
       "--slide-spacing": "The spacing between slides",
       "--slide-item-size": "The calculated size of each slide item"
+    }
+  },
+  "cascade-select": {
+    "Positioner": {
+      "--transform-origin": "The transform origin for animations",
+      "--reference-width": "The width of the reference element",
+      "--reference-height": "The height of the reference element",
+      "--available-width": "The available width in viewport",
+      "--available-height": "The available height in viewport",
+      "--x": "The x position for transform",
+      "--y": "The y position for transform",
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested cascade-selects"
+    },
+    "Content": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested cascade-selects"
     }
   },
   "collapsible": {
@@ -28,6 +62,21 @@
     "Root": {
       "--value": "The current value"
     },
+    "Positioner": {
+      "--transform-origin": "The transform origin for animations",
+      "--reference-width": "The width of the reference element",
+      "--reference-height": "The height of the reference element",
+      "--available-width": "The available width in viewport",
+      "--available-height": "The available height in viewport",
+      "--x": "The x position for transform",
+      "--y": "The y position for transform",
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested color-pickers"
+    },
+    "Content": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested color-pickers"
+    },
     "AreaThumb": {
       "--color": "The text color"
     },
@@ -39,37 +88,70 @@
     },
     "Swatch": {
       "--color": "The text color"
-    },
-    "Arrow": {
-      "--arrow-size": "The size of the arrow",
-      "--arrow-size-half": "Half the size of the arrow",
-      "--arrow-background": "Use this variable to style the arrow background",
-      "--arrow-offset": "The offset position of the arrow"
-    },
+    }
+  },
+  "combobox": {
     "Positioner": {
+      "--transform-origin": "The transform origin for animations",
       "--reference-width": "The width of the reference element",
-      "--reference-height": "The height of the root",
+      "--reference-height": "The height of the reference element",
       "--available-width": "The available width in viewport",
       "--available-height": "The available height in viewport",
       "--x": "The x position for transform",
       "--y": "The y position for transform",
-      "--transform-origin": "The transform origin for animations"
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested comboboxs"
     },
     "Content": {
       "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested color-pickers"
+      "--nested-layer-count": "The number of nested comboboxs"
+    }
+  },
+  "date-picker": {
+    "Content": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested date-pickers"
     },
+    "Positioner": {
+      "--transform-origin": "The transform origin for animations",
+      "--reference-width": "The width of the reference element",
+      "--reference-height": "The height of the reference element",
+      "--available-width": "The available width in viewport",
+      "--available-height": "The available height in viewport",
+      "--x": "The x position for transform",
+      "--y": "The y position for transform",
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested date-pickers"
+    }
+  },
+  "dialog": {
     "Backdrop": {
-      "--layer-index": "The index of the dismissable in the layer stack"
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested dialogs"
+    },
+    "Positioner": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested dialogs"
+    },
+    "Content": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested dialogs"
     }
   },
   "dnd": {
+    "Root": {
+      "--column-count": "The column count value for the Root"
+    },
     "DragPreview": {
       "--drag-preview-width": "The width of the DragPreview",
       "--drag-preview-height": "The height of the DragPreview"
     }
   },
   "drawer": {
+    "Positioner": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested drawers"
+    },
     "Content": {
       "--drawer-translate": "The drawer translate value for the Content",
       "--drawer-translate-x": "The drawer translate x value for the Content",
@@ -82,21 +164,22 @@
       "--nested-drawers": "The nested drawers value for the Content",
       "--drawer-height": "The height of the Content",
       "--drawer-frontmost-height": "The height of the Content",
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested drawers",
       "--drawer-progress": "0 closed, 1 at the largest snap point",
       "--drawer-dim": "Backdrop dimming: 1 at rest, 0 swiped closed",
       "--drawer-expand": "0 at the second-largest snap point, 1 at the largest",
-      "--drawer-stack": "Drawers open on top of this one"
+      "--drawer-stack": "Drawers open on top of this one",
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested drawers"
     },
     "Backdrop": {
       "--drawer-swipe-progress": "Swipe toward closed, 0 to 1",
       "--drawer-swipe-strength": "The drawer swipe strength value for the Backdrop",
-      "--layer-index": "The index of the dismissable in the layer stack",
       "--drawer-progress": "0 closed, 1 at the largest snap point",
       "--drawer-dim": "Backdrop dimming: 1 at rest, 0 swiped closed",
       "--drawer-expand": "0 at the second-largest snap point, 1 at the largest",
-      "--drawer-stack": "Drawers open on top of this one"
+      "--drawer-stack": "Drawers open on top of this one",
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested drawers"
     }
   },
   "floating-panel": {
@@ -106,6 +189,44 @@
       "--x": "The x position for transform",
       "--y": "The y position for transform",
       "--layer-index": "The index of the dismissable in the layer stack"
+    }
+  },
+  "gridlist": {
+    "Content": {
+      "--column-count": "The column count value for the Content"
+    }
+  },
+  "hover-card": {
+    "Arrow": {
+      "--arrow-size": "The size of the arrow",
+      "--arrow-size-half": "Half the size of the arrow",
+      "--arrow-offset": "The offset position of the arrow"
+    },
+    "ArrowTip": {
+      "--arrow-background": "Use this variable to style the arrow background"
+    },
+    "Positioner": {
+      "--transform-origin": "The transform origin for animations",
+      "--reference-width": "The width of the reference element",
+      "--reference-height": "The height of the reference element",
+      "--available-width": "The available width in viewport",
+      "--available-height": "The available height in viewport",
+      "--x": "The x position for transform",
+      "--y": "The y position for transform",
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested hover-cards"
+    },
+    "Viewport": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested hover-cards"
+    },
+    "Content": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested hover-cards"
+    },
+    "Root": {
+      "--viewport-width": "The width of the root",
+      "--viewport-height": "The height of the root"
     }
   },
   "image-cropper": {
@@ -134,6 +255,39 @@
       "--marquee-translate": "The marquee translate value for the Root"
     }
   },
+  "menu": {
+    "Positioner": {
+      "--transform-origin": "The transform origin for animations",
+      "--reference-width": "The width of the reference element",
+      "--reference-height": "The height of the reference element",
+      "--available-width": "The available width in viewport",
+      "--available-height": "The available height in viewport",
+      "--x": "The x position for transform",
+      "--y": "The y position for transform",
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested menus"
+    },
+    "Arrow": {
+      "--arrow-size": "The size of the arrow",
+      "--arrow-size-half": "Half the size of the arrow",
+      "--arrow-offset": "The offset position of the arrow"
+    },
+    "Viewport": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested menus"
+    },
+    "ArrowTip": {
+      "--arrow-background": "Use this variable to style the arrow background"
+    },
+    "Content": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested menus"
+    },
+    "Root": {
+      "--viewport-width": "The width of the root",
+      "--viewport-height": "The height of the root"
+    }
+  },
   "meter": {
     "Root": {
       "--percent": "The percent value for the Root"
@@ -141,27 +295,31 @@
   },
   "navigation-menu": {
     "Root": {
-      "--trigger-width": "The width of the Root",
-      "--trigger-height": "The height of the Root",
-      "--trigger-x": "The trigger x value for the Root",
-      "--trigger-y": "The trigger y value for the Root",
-      "--viewport-width": "The width of the Root",
-      "--viewport-height": "The height of the Root",
-      "--viewport-x": "The viewport x value for the Root",
-      "--viewport-y": "The viewport y value for the Root"
+      "--viewport-width": "The width of the active content, plus the viewport's border",
+      "--viewport-height": "The height of the active content, plus the viewport's border"
     },
-    "Viewport": {
-      "--viewport-width": "The width of the Viewport",
-      "--viewport-height": "The height of the Viewport",
-      "--viewport-x": "The viewport x value for the Viewport",
-      "--viewport-y": "The viewport y value for the Viewport"
+    "Indicator": {
+      "--trigger-width": "The width of the open item's trigger",
+      "--trigger-height": "The height of the open item's trigger",
+      "--trigger-x": "The trigger's x offset within the indicator's positioned parent",
+      "--trigger-y": "The trigger's y offset within the indicator's positioned parent"
     },
     "Content": {
       "--layer-index": "The index of the dismissable in the layer stack",
       "--nested-layer-count": "The number of nested navigation-menus"
     },
-    "Backdrop": {
-      "--layer-index": "The index of the dismissable in the layer stack"
+    "ViewportPositioner": {
+      "--viewport-width": "The width of the active content, plus the viewport's border",
+      "--viewport-height": "The height of the active content, plus the viewport's border",
+      "--transform-origin": "The transform origin for animations",
+      "--reference-width": "The width of the open item's trigger",
+      "--reference-height": "The height of the open item's trigger",
+      "--available-width": "The available width in viewport",
+      "--available-height": "The available height in viewport",
+      "--x": "The x position for transform",
+      "--y": "The y position for transform",
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested navigation-menus"
     }
   },
   "number-input": {
@@ -171,12 +329,60 @@
       "--scrubber-scale": "The scrubber scale value for the Scrubber"
     }
   },
+  "popover": {
+    "Arrow": {
+      "--arrow-size": "The size of the arrow",
+      "--arrow-size-half": "Half the size of the arrow",
+      "--arrow-offset": "The offset position of the arrow"
+    },
+    "ArrowTip": {
+      "--arrow-background": "Use this variable to style the arrow background"
+    },
+    "Positioner": {
+      "--transform-origin": "The transform origin for animations",
+      "--reference-width": "The width of the reference element",
+      "--reference-height": "The height of the reference element",
+      "--available-width": "The available width in viewport",
+      "--available-height": "The available height in viewport",
+      "--x": "The x position for transform",
+      "--y": "The y position for transform",
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested popovers"
+    },
+    "Content": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested popovers"
+    },
+    "Viewport": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested popovers"
+    },
+    "Root": {
+      "--viewport-width": "The width of the root",
+      "--viewport-height": "The height of the root"
+    }
+  },
   "progress": {
     "Root": {
-      "--percent": "The percent value for the root",
-      "--radius": "The border radius value",
-      "--circumference": "The circumference value for the root",
-      "--offset": "The offset position of the element"
+      "--percent": "The percent value for the Root"
+    },
+    "Circle": {
+      "--percent": "The percent value for the Circle",
+      "--circumference": "The circumference value for the Circle",
+      "--offset": "The offset position of the element",
+      "--radius": "The border radius value"
+    },
+    "CircleTrack": {
+      "--percent": "The percent value for the CircleTrack",
+      "--circumference": "The circumference value for the CircleTrack",
+      "--offset": "The offset position of the element",
+      "--radius": "The border radius value"
+    },
+    "CircleRange": {
+      "--percent": "The percent value for the CircleRange",
+      "--circumference": "The circumference value for the CircleRange",
+      "--offset": "The offset position of the element",
+      "--radius": "The border radius value"
     }
   },
   "qr-code": {
@@ -207,12 +413,26 @@
       "--scheduler-columns": "The scheduler columns value for the Root",
       "--scheduler-hour-count": "The scheduler hour count value for the Root"
     },
+    "ColumnHeader": {
+      "--resource-color": "The color of the ColumnHeader"
+    },
     "Timeline": {
       "--scheduler-timeline-slots": "The scheduler timeline slots value for the Timeline",
       "--scheduler-timeline-rows": "The scheduler timeline rows value for the Timeline"
     },
+    "TimelineRow": {
+      "--resource-color": "The color of the TimelineRow"
+    },
     "AllDayRow": {
       "--scheduler-all-day-rows": "The scheduler all day rows value for the AllDayRow"
+    },
+    "DayColumn": {
+      "--resource-color": "The color of the DayColumn"
+    },
+    "Event": {
+      "--event-color": "The color of the Event",
+      "--scheduler-event-lane": "The scheduler event lane value for the Event",
+      "--scheduler-event-lanes": "The scheduler event lanes value for the Event"
     }
   },
   "scroll-area": {
@@ -227,6 +447,23 @@
       "--scroll-area-overflow-x-end": "The distance from the horizontal end edge in pixels",
       "--scroll-area-overflow-y-start": "The distance from the vertical start edge in pixels",
       "--scroll-area-overflow-y-end": "The distance from the vertical end edge in pixels"
+    }
+  },
+  "select": {
+    "Positioner": {
+      "--transform-origin": "The transform origin for animations",
+      "--reference-width": "The width of the reference element",
+      "--reference-height": "The height of the reference element",
+      "--available-width": "The available width in viewport",
+      "--available-height": "The available height in viewport",
+      "--x": "The x position for transform",
+      "--y": "The y position for transform",
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested selects"
+    },
+    "Content": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested selects"
     }
   },
   "steps": {
@@ -258,10 +495,32 @@
       "--depth": "The depth value for the Item"
     }
   },
+  "tooltip": {
+    "Arrow": {
+      "--arrow-size": "The size of the arrow",
+      "--arrow-size-half": "Half the size of the arrow",
+      "--arrow-offset": "The offset position of the arrow"
+    },
+    "ArrowTip": {
+      "--arrow-background": "Use this variable to style the arrow background"
+    },
+    "Positioner": {
+      "--transform-origin": "The transform origin for animations",
+      "--reference-width": "The width of the reference element",
+      "--reference-height": "The height of the reference element",
+      "--available-width": "The available width in viewport",
+      "--available-height": "The available height in viewport",
+      "--x": "The x position for transform",
+      "--y": "The y position for transform"
+    },
+    "Root": {
+      "--viewport-width": "The width of the root",
+      "--viewport-height": "The height of the root"
+    }
+  },
   "tour": {
     "Backdrop": {
-      "--tour-layer": "The tour layer value for the Backdrop",
-      "--layer-index": "The index of the dismissable in the layer stack"
+      "--tour-layer": "The tour layer value for the Backdrop"
     },
     "Spotlight": {
       "--tour-layer": "The tour layer value for the Spotlight",
@@ -272,23 +531,21 @@
     },
     "Positioner": {
       "--tour-layer": "The tour layer value for the Positioner",
-      "--reference-width": "The width of the reference element",
-      "--reference-height": "The height of the root",
-      "--available-width": "The available width in viewport",
-      "--available-height": "The available height in viewport",
       "--x": "The x position for transform",
       "--y": "The y position for transform",
-      "--transform-origin": "The transform origin for animations"
+      "--transform-origin": "The transform origin for animations",
+      "--reference-width": "The width of the reference element",
+      "--reference-height": "The height of the reference element",
+      "--available-width": "The available width in viewport",
+      "--available-height": "The available height in viewport"
     },
     "Arrow": {
       "--arrow-size": "The size of the arrow",
       "--arrow-size-half": "Half the size of the arrow",
-      "--arrow-background": "Use this variable to style the arrow background",
       "--arrow-offset": "The offset position of the arrow"
     },
-    "Content": {
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested tours"
+    "ArrowTip": {
+      "--arrow-background": "Use this variable to style the arrow background"
     }
   },
   "tree-view": {
@@ -299,62 +556,6 @@
       "--depth": "The depth value for the Node"
     }
   },
-  "hover-card": {
-    "Root": {
-      "--viewport-width": "The width of the root",
-      "--viewport-height": "The height of the root"
-    },
-    "Arrow": {
-      "--arrow-size": "The size of the arrow",
-      "--arrow-size-half": "Half the size of the arrow",
-      "--arrow-background": "Use this variable to style the arrow background",
-      "--arrow-offset": "The offset position of the arrow"
-    },
-    "Positioner": {
-      "--reference-width": "The width of the reference element",
-      "--reference-height": "The height of the root",
-      "--available-width": "The available width in viewport",
-      "--available-height": "The available height in viewport",
-      "--x": "The x position for transform",
-      "--y": "The y position for transform",
-      "--transform-origin": "The transform origin for animations"
-    },
-    "Content": {
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested hover-cards"
-    },
-    "Backdrop": {
-      "--layer-index": "The index of the dismissable in the layer stack"
-    }
-  },
-  "menu": {
-    "Root": {
-      "--viewport-width": "The width of the root",
-      "--viewport-height": "The height of the root"
-    },
-    "Arrow": {
-      "--arrow-size": "The size of the arrow",
-      "--arrow-size-half": "Half the size of the arrow",
-      "--arrow-background": "Use this variable to style the arrow background",
-      "--arrow-offset": "The offset position of the arrow"
-    },
-    "Positioner": {
-      "--reference-width": "The width of the reference element",
-      "--reference-height": "The height of the root",
-      "--available-width": "The available width in viewport",
-      "--available-height": "The available height in viewport",
-      "--x": "The x position for transform",
-      "--y": "The y position for transform",
-      "--transform-origin": "The transform origin for animations"
-    },
-    "Content": {
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested menus"
-    },
-    "Backdrop": {
-      "--layer-index": "The index of the dismissable in the layer stack"
-    }
-  },
   "number-flow": {
     "Root": {
       "--spin-duration": "The spin duration value for the root",
@@ -363,34 +564,6 @@
       "--transform-easing": "The transform easing value for the root",
       "--stagger": "The stagger value for the root",
       "--place-index": "The place index value for the root"
-    }
-  },
-  "popover": {
-    "Root": {
-      "--viewport-width": "The width of the root",
-      "--viewport-height": "The height of the root"
-    },
-    "Arrow": {
-      "--arrow-size": "The size of the arrow",
-      "--arrow-size-half": "Half the size of the arrow",
-      "--arrow-background": "Use this variable to style the arrow background",
-      "--arrow-offset": "The offset position of the arrow"
-    },
-    "Positioner": {
-      "--reference-width": "The width of the reference element",
-      "--reference-height": "The height of the root",
-      "--available-width": "The available width in viewport",
-      "--available-height": "The available height in viewport",
-      "--x": "The x position for transform",
-      "--y": "The y position for transform",
-      "--transform-origin": "The transform origin for animations"
-    },
-    "Content": {
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested popovers"
-    },
-    "Backdrop": {
-      "--layer-index": "The index of the dismissable in the layer stack"
     }
   },
   "slider": {
@@ -404,164 +577,7 @@
       "--translate-y": "The vertical translation value"
     }
   },
-  "tooltip": {
-    "Root": {
-      "--viewport-width": "The width of the root",
-      "--viewport-height": "The height of the root"
-    },
-    "Arrow": {
-      "--arrow-size": "The size of the arrow",
-      "--arrow-size-half": "Half the size of the arrow",
-      "--arrow-background": "Use this variable to style the arrow background",
-      "--arrow-offset": "The offset position of the arrow"
-    },
-    "Positioner": {
-      "--reference-width": "The width of the reference element",
-      "--reference-height": "The height of the root",
-      "--available-width": "The available width in viewport",
-      "--available-height": "The available height in viewport",
-      "--x": "The x position for transform",
-      "--y": "The y position for transform",
-      "--transform-origin": "The transform origin for animations"
-    }
-  },
-  "autocomplete": {
-    "Arrow": {
-      "--arrow-size": "The size of the arrow",
-      "--arrow-size-half": "Half the size of the arrow",
-      "--arrow-background": "Use this variable to style the arrow background",
-      "--arrow-offset": "The offset position of the arrow"
-    },
-    "Positioner": {
-      "--reference-width": "The width of the reference element",
-      "--reference-height": "The height of the root",
-      "--available-width": "The available width in viewport",
-      "--available-height": "The available height in viewport",
-      "--x": "The x position for transform",
-      "--y": "The y position for transform",
-      "--transform-origin": "The transform origin for animations"
-    },
-    "Content": {
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested autocompletes"
-    },
-    "Backdrop": {
-      "--layer-index": "The index of the dismissable in the layer stack"
-    }
-  },
-  "cascade-select": {
-    "Arrow": {
-      "--arrow-size": "The size of the arrow",
-      "--arrow-size-half": "Half the size of the arrow",
-      "--arrow-background": "Use this variable to style the arrow background",
-      "--arrow-offset": "The offset position of the arrow"
-    },
-    "Positioner": {
-      "--reference-width": "The width of the reference element",
-      "--reference-height": "The height of the root",
-      "--available-width": "The available width in viewport",
-      "--available-height": "The available height in viewport",
-      "--x": "The x position for transform",
-      "--y": "The y position for transform",
-      "--transform-origin": "The transform origin for animations"
-    },
-    "Content": {
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested cascade-selects"
-    },
-    "Backdrop": {
-      "--layer-index": "The index of the dismissable in the layer stack"
-    }
-  },
-  "combobox": {
-    "Arrow": {
-      "--arrow-size": "The size of the arrow",
-      "--arrow-size-half": "Half the size of the arrow",
-      "--arrow-background": "Use this variable to style the arrow background",
-      "--arrow-offset": "The offset position of the arrow"
-    },
-    "Positioner": {
-      "--reference-width": "The width of the reference element",
-      "--reference-height": "The height of the root",
-      "--available-width": "The available width in viewport",
-      "--available-height": "The available height in viewport",
-      "--x": "The x position for transform",
-      "--y": "The y position for transform",
-      "--transform-origin": "The transform origin for animations"
-    },
-    "Content": {
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested comboboxs"
-    },
-    "Backdrop": {
-      "--layer-index": "The index of the dismissable in the layer stack"
-    }
-  },
-  "date-picker": {
-    "Arrow": {
-      "--arrow-size": "The size of the arrow",
-      "--arrow-size-half": "Half the size of the arrow",
-      "--arrow-background": "Use this variable to style the arrow background",
-      "--arrow-offset": "The offset position of the arrow"
-    },
-    "Positioner": {
-      "--reference-width": "The width of the reference element",
-      "--reference-height": "The height of the root",
-      "--available-width": "The available width in viewport",
-      "--available-height": "The available height in viewport",
-      "--x": "The x position for transform",
-      "--y": "The y position for transform",
-      "--transform-origin": "The transform origin for animations"
-    },
-    "Content": {
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested date-pickers"
-    },
-    "Backdrop": {
-      "--layer-index": "The index of the dismissable in the layer stack"
-    }
-  },
-  "select": {
-    "Arrow": {
-      "--arrow-size": "The size of the arrow",
-      "--arrow-size-half": "Half the size of the arrow",
-      "--arrow-background": "Use this variable to style the arrow background",
-      "--arrow-offset": "The offset position of the arrow"
-    },
-    "Positioner": {
-      "--reference-width": "The width of the reference element",
-      "--reference-height": "The height of the root",
-      "--available-width": "The available width in viewport",
-      "--available-height": "The available height in viewport",
-      "--x": "The x position for transform",
-      "--y": "The y position for transform",
-      "--transform-origin": "The transform origin for animations"
-    },
-    "Content": {
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested selects"
-    },
-    "Backdrop": {
-      "--layer-index": "The index of the dismissable in the layer stack"
-    }
-  },
-  "dialog": {
-    "Content": {
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested dialogs"
-    },
-    "Backdrop": {
-      "--layer-index": "The index of the dismissable in the layer stack"
-    }
-  },
   "toast": {
-    "Content": {
-      "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested toasts"
-    },
-    "Backdrop": {
-      "--layer-index": "The index of the dismissable in the layer stack"
-    },
     "Group": {
       "--viewport-offset-left": "The left offset from the viewport",
       "--viewport-offset-right": "The right offset from the viewport",

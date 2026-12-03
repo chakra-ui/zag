@@ -1,7 +1,7 @@
 import { basename, dirname, resolve } from "node:path"
-import { writeFileSync, readFileSync } from "node:fs"
+import { writeFileSync } from "node:fs"
 import { glob } from "fast-glob"
-import { Project, Node, SyntaxKind } from "ts-morph"
+import { Project, Node, SyntaxKind, type SourceFile } from "ts-morph"
 
 interface CSSVariable {
   name: string
@@ -106,6 +106,7 @@ const cssVarDescriptions: Record<string, string> = {
   "--arrow-offset": "The offset position of the arrow",
   "--transform-origin": "The transform origin for animations",
   "--reference-width": "The width of the reference element",
+  "--reference-height": "The height of the reference element",
   "--available-width": "The available width in viewport",
   "--available-height": "The available height in viewport",
   "--x": "The x position for transform",
@@ -156,10 +157,34 @@ const cssVarDescriptions: Record<string, string> = {
   "--grid-gap": "The gap in grid layout",
 }
 
+/** Where a variable means something more specific in one component */
+const componentDescriptions: Record<string, Record<string, string>> = {
+  drawer: {
+    "--drawer-swipe-progress": "Swipe toward closed, 0 to 1",
+    "--drawer-progress": "0 closed, 1 at the largest snap point",
+    "--drawer-dim": "Backdrop dimming: 1 at rest, 0 swiped closed",
+    "--drawer-expand": "0 at the second-largest snap point, 1 at the largest",
+    "--drawer-stack": "Drawers open on top of this one",
+  },
+  "navigation-menu": {
+    "--viewport-width": "The width of the active content, plus the viewport's border",
+    "--viewport-height": "The height of the active content, plus the viewport's border",
+    "--trigger-width": "The width of the open item's trigger",
+    "--trigger-height": "The height of the open item's trigger",
+    "--trigger-x": "The trigger's x offset within the indicator's positioned parent",
+    "--trigger-y": "The trigger's y offset within the indicator's positioned parent",
+    "--reference-width": "The width of the open item's trigger",
+    "--reference-height": "The height of the open item's trigger",
+  },
+}
+
 function generateDescription(varName: string, component: string, part: string): string {
+  const override = componentDescriptions[component]?.[varName]
+  if (override) return override
+
   // Check exact match first
   if (cssVarDescriptions[varName]) {
-    return cssVarDescriptions[varName]
+    return cssVarDescriptions[varName].replace("{{widget}}", component)
   }
 
   // Generate contextual descriptions based on component and variable name
@@ -218,6 +243,77 @@ function generateDescription(varName: string, component: string, part: string): 
   return `The ${cleanVarName} value for the ${part}`
 }
 
+/** Variables popper sets on the element that spreads each `getPlacementStyles` key */
+const popperPartVariables = {
+  floating: [
+    "--transform-origin",
+    "--reference-width",
+    "--reference-height",
+    "--available-width",
+    "--available-height",
+    "--x",
+    "--y",
+  ],
+  arrow: ["--arrow-size", "--arrow-size-half", "--arrow-offset"],
+  arrowTip: ["--arrow-background"],
+}
+
+const layerVariables = ["--layer-index", "--nested-layer-count"]
+
+/** Each `get*Props` getter on the object `connect` returns, with the node that holds its body */
+function getPropGetters(sourceFile: SourceFile) {
+  const getters: { part: string; node: Node }[] = []
+  const body = sourceFile.getFunction("connect")?.getBody()
+  if (!body || !Node.isBlock(body)) return getters
+
+  body.getChildrenOfKind(SyntaxKind.ReturnStatement).forEach((returnStatement) => {
+    returnStatement.getChildrenOfKind(SyntaxKind.ObjectLiteralExpression).forEach((obj) => {
+      obj.getProperties().forEach((property) => {
+        if (
+          !Node.isMethodDeclaration(property) &&
+          !Node.isPropertyAssignment(property) &&
+          !Node.isShorthandPropertyAssignment(property)
+        ) {
+          return
+        }
+
+        const name = property.getName()
+        if (!/^get\w+Props$/.test(name)) return
+
+        const part = name.replace(/^get/, "").replace(/Props$/, "")
+        const node = Node.isMethodDeclaration(property)
+          ? (property.getBody() ?? property)
+          : Node.isPropertyAssignment(property)
+            ? property.getInitializerOrThrow()
+            : property.getNameNode()
+        getters.push({ part, node })
+      })
+    })
+  })
+
+  return getters
+}
+
+/** The node and the bodies of same-file functions it calls or references, so helpers' styles count too */
+function collectWithHelpers(node: Node, sourceFile: SourceFile, seen = new Set<Node>()): Node[] {
+  if (seen.has(node)) return []
+  seen.add(node)
+  const nodes = [node]
+
+  const identifiers = Node.isIdentifier(node) ? [node] : node.getDescendantsOfKind(SyntaxKind.Identifier)
+  for (const identifier of identifiers) {
+    for (const definition of identifier.getDefinitionNodes()) {
+      if (definition.getSourceFile() !== sourceFile) continue
+      // a helper, or a value built by one, like `const motionVars = getMotionVars(...)`
+      const target = Node.isVariableDeclaration(definition) ? definition.getInitializer() : definition
+      if (!target || Node.isParameterDeclaration(target) || Node.isImportSpecifier(target)) continue
+      nodes.push(...collectWithHelpers(target, sourceFile, seen))
+    }
+  }
+
+  return nodes
+}
+
 function extractCSSVariablesFromConnect(filePath: string, project: Project): CSSVariable[] {
   const sourceFile = project.getSourceFile(filePath)
   if (!sourceFile) return []
@@ -225,56 +321,38 @@ function extractCSSVariablesFromConnect(filePath: string, project: Project): CSS
   const variables: CSSVariable[] = []
   const component = basename(dirname(dirname(filePath)))
 
-  sourceFile.forEachDescendant((node) => {
-    if (Node.isPropertyAssignment(node) && node.getName() === "style") {
-      let initializer = node.getInitializer()
-      // Unwrap function calls like compact({...})
-      if (Node.isCallExpression(initializer)) {
-        const firstArg = initializer.getArguments()[0]
-        if (firstArg && Node.isObjectLiteralExpression(firstArg)) initializer = firstArg
-      }
-      if (Node.isObjectLiteralExpression(initializer)) {
-        initializer.getProperties().forEach((prop) => {
-          if (Node.isPropertyAssignment(prop)) {
-            let name = prop.getName()
+  const add = (name: string, part: string) => {
+    if (variables.some((v) => v.name === name && v.part === part)) return
+    variables.push({
+      name,
+      description: generateDescription(name, component, part),
+      component,
+      part,
+      type: "dynamic",
+      source: "connect",
+    })
+  }
 
-            // Clean up the property name - remove surrounding quotes if they exist
-            if (name?.startsWith('"') && name?.endsWith('"')) {
-              name = name.slice(1, -1)
-            }
+  for (const { part, node } of getPropGetters(sourceFile)) {
+    const nodes = collectWithHelpers(node, sourceFile)
 
-            // Alternative approach: get from string literal value
-            const nameNode = prop.getNameNode()
-            if (Node.isStringLiteral(nameNode)) {
-              name = nameNode.getLiteralValue()
-            }
-
-            if (name?.startsWith("--")) {
-              // Try to determine the part from the containing function
-              let part = "root"
-              const containingFunction = node.getFirstAncestorByKind(SyntaxKind.MethodDeclaration)
-              if (containingFunction) {
-                const functionName = containingFunction.getName()
-                if (functionName?.includes("get") && functionName?.includes("Props")) {
-                  part = functionName.replace("get", "").replace("Props", "")
-                  if (part === "") part = "root"
-                }
-              }
-
-              variables.push({
-                name: name,
-                description: generateDescription(name, component, part),
-                component,
-                part,
-                type: "dynamic",
-                source: "connect",
-              })
-            }
-          }
-        })
+    for (const scanned of nodes) {
+      const assignments = scanned.getDescendantsOfKind(SyntaxKind.PropertyAssignment)
+      if (Node.isPropertyAssignment(scanned)) assignments.unshift(scanned)
+      for (const assignment of assignments) {
+        const nameNode = assignment.getNameNode()
+        if (Node.isStringLiteral(nameNode) && nameNode.getLiteralValue().startsWith("--")) {
+          add(nameNode.getLiteralValue(), part)
+        }
       }
     }
-  })
+
+    const text = nodes.map((n) => n.getText()).join("\n")
+    if (/\bpopperStyles\.floating\b/.test(text)) popperPartVariables.floating.forEach((name) => add(name, part))
+    if (/\bpopperStyles\.arrow\b(?!Tip)/.test(text)) popperPartVariables.arrow.forEach((name) => add(name, part))
+    if (/\bpopperStyles\.arrowTip\b/.test(text)) popperPartVariables.arrowTip.forEach((name) => add(name, part))
+    if (/\bgetDismissableLayerStyle\(/.test(text)) layerVariables.forEach((name) => add(name, part))
+  }
 
   return variables
 }
@@ -428,41 +506,6 @@ function formatPartName(part: string): string {
     .join("")
 }
 
-async function findComponentsImporting(specifier: string): Promise<string[]> {
-  const files = await glob("packages/machines/*/src/*.ts")
-  const components = new Set<string>()
-  for (const file of files) {
-    if (readFileSync(resolve(file), "utf-8").includes(`"${specifier}"`)) components.add(file.split("/")[2])
-  }
-  return [...components].sort()
-}
-
-async function findComponentsUsingDependency(dependencyName: string): Promise<string[]> {
-  const packageFiles = (await glob("packages/machines/*/package.json")).sort()
-  const components: string[] = []
-
-  for (const packageFile of packageFiles) {
-    try {
-      const packagePath = resolve(packageFile)
-      const packageJson = JSON.parse(readFileSync(packagePath, "utf-8"))
-
-      // Check if the package has the dependency
-      const hasDependency = packageJson.dependencies?.[dependencyName] || packageJson.devDependencies?.[dependencyName]
-
-      if (hasDependency) {
-        // Extract component name from path: packages/machines/COMPONENT-NAME/package.json
-        const componentName = packageFile.split("/").slice(-2, -1)[0]
-        components.push(componentName)
-      }
-    } catch {
-      // Skip packages with invalid JSON
-      continue
-    }
-  }
-
-  return components
-}
-
 async function extractAllCSSVariables(): Promise<AllCSSVars> {
   const project = new Project({
     tsConfigFilePath: resolve("tsconfig.json"),
@@ -495,10 +538,6 @@ async function extractAllCSSVariables(): Promise<AllCSSVars> {
     tempVariables.push(...variables)
   }
 
-  // Dynamically find components that use popper and dismissable utilities
-  const popperComponents = await findComponentsUsingDependency("@zag-js/popper")
-  const dismissableComponents = await findComponentsImporting("@zag-js/dom-query/dismissable")
-
   // Transform to match data-attr.json structure
   const allVariables: AllCSSVars = {}
 
@@ -517,64 +556,15 @@ async function extractAllCSSVariables(): Promise<AllCSSVars> {
     allVariables[component][partName][variable.name] = variable.description
   }
 
-  // Add popper CSS variables to components that use popper utility
-  const popperVariables = tempVariables.filter((v) => v.component === "popper")
-  const arrowVariables = ["--arrow-size", "--arrow-size-half", "--arrow-background", "--arrow-offset"]
-  const positionerVariables = [
-    "--transform-origin",
-    "--reference-width",
-    "--reference-height",
-    "--available-width",
-    "--available-height",
-    "--x",
-    "--y",
-    "--z-index",
-  ]
-
-  for (const popperComponent of popperComponents) {
-    allVariables[popperComponent] ||= {}
-
-    // Add arrow-related variables to Arrow part
-    allVariables[popperComponent]["Arrow"] ||= {}
-
-    // Add positioning variables to Positioner part
-    allVariables[popperComponent]["Positioner"] ||= {}
-
-    for (const popperVar of popperVariables) {
-      if (arrowVariables.includes(popperVar.name)) {
-        allVariables[popperComponent]["Arrow"][popperVar.name] = popperVar.description
-      } else if (positionerVariables.includes(popperVar.name)) {
-        allVariables[popperComponent]["Positioner"][popperVar.name] = popperVar.description
-      }
-    }
-  }
-
-  // Add dismissable CSS variables to components that use dismissable utility
-  for (const dismissableComponent of dismissableComponents) {
-    allVariables[dismissableComponent] ||= {}
-
-    // Add --layer-index and --nested-layer-count to the Content part (these are set dynamically by the dismissable layer stack)
-    allVariables[dismissableComponent]["Content"] ||= {}
-    allVariables[dismissableComponent]["Content"]["--layer-index"] = "The index of the dismissable in the layer stack"
-    allVariables[dismissableComponent]["Content"]["--nested-layer-count"] = cssVarDescriptions[
-      "--nested-layer-count"
-    ].replace("{{widget}}", dismissableComponent)
-
-    // Also add --layer-index to Backdrop part if the component has one
-    allVariables[dismissableComponent]["Backdrop"] ||= {}
-    allVariables[dismissableComponent]["Backdrop"]["--layer-index"] = "The index of the dismissable in the layer stack"
-  }
-
   // Add toast group CSS variables (these are set in getGroupPlacementStyle function)
-  if (allVariables["toast"]) {
-    allVariables["toast"]["Group"] ||= {}
-    allVariables["toast"]["Group"]["--viewport-offset-left"] = cssVarDescriptions["--viewport-offset-left"]
-    allVariables["toast"]["Group"]["--viewport-offset-right"] = cssVarDescriptions["--viewport-offset-right"]
-    allVariables["toast"]["Group"]["--viewport-offset-top"] = cssVarDescriptions["--viewport-offset-top"]
-    allVariables["toast"]["Group"]["--viewport-offset-bottom"] = cssVarDescriptions["--viewport-offset-bottom"]
-    allVariables["toast"]["Group"]["--gap"] = cssVarDescriptions["--gap"]
-    allVariables["toast"]["Group"]["--first-height"] = "The height of the first toast"
-  }
+  allVariables["toast"] ||= {}
+  allVariables["toast"]["Group"] ||= {}
+  allVariables["toast"]["Group"]["--viewport-offset-left"] = cssVarDescriptions["--viewport-offset-left"]
+  allVariables["toast"]["Group"]["--viewport-offset-right"] = cssVarDescriptions["--viewport-offset-right"]
+  allVariables["toast"]["Group"]["--viewport-offset-top"] = cssVarDescriptions["--viewport-offset-top"]
+  allVariables["toast"]["Group"]["--viewport-offset-bottom"] = cssVarDescriptions["--viewport-offset-bottom"]
+  allVariables["toast"]["Group"]["--gap"] = cssVarDescriptions["--gap"]
+  allVariables["toast"]["Group"]["--first-height"] = "The height of the first toast"
 
   // Add scroll-area viewport CSS variables (these are set directly on the element in the machine)
   allVariables["scroll-area"] ||= {}
