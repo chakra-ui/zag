@@ -48,6 +48,7 @@ export default function Page() {
           onSubmit={(event) => {
             event.preventDefault()
             const query = String(new FormData(event.currentTarget).get("q"))
+            if (!query.trim()) return
             setSearches((prev) => [query, ...prev])
           }}
         >

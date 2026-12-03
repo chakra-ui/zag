@@ -6,12 +6,9 @@ description:
 package: "@zag-js/autocomplete"
 ---
 
-An autocomplete is a text input that suggests completions as the user types
-
-> The value is the text. Suggestions only help fill it in, anything typed is
-> valid, and a form submits the text. When the value must be an item from the
-> list (a country, an assignee, a set of labels), use
-> [Combobox](/components/react/combobox).
+An autocomplete is a text input that suggests completions as the user types. The
+value is the text, so anything typed is valid. When the value must be an item
+from the list, use [Combobox](/components/react/combobox).
 
 <Resources pkg="@zag-js/autocomplete" />
 
@@ -43,27 +40,18 @@ Root
             └── Separator
 ```
 
-Each part has a props getter and a data attribute named after it. For example,
-Clear Trigger uses `api.getClearTriggerProps()` and is styled with
-`[data-autocomplete-clear-trigger]`.
+Each part has a props getter, like `api.getClearTriggerProps()`.
 
 ## Usage
 
-The autocomplete package exports these functions:
-
-- `machine` - State machine logic.
-- `connect` - Maps machine state to JSX props and event handlers.
-- `collection` - Creates a [list collection](/utilities/list-collection) from
-  your suggestions.
-
 The machine doesn't filter. Keep the text in state, filter your items with it,
-and pass the result as the collection.
+and pass the result as the [collection](/utilities/list-collection).
 
 <CodeSnippet id="autocomplete/usage.mdx" />
 
 ### Autocomplete or combobox
 
-Both show a list as the user types. They differ in what the value is.
+Both show a list as the user types. They differ in the value:
 
 | Autocomplete                                    | Combobox                                        |
 | ----------------------------------------------- | ----------------------------------------------- |
@@ -77,8 +65,6 @@ Both show a list as the user types. They differ in what the value is.
 
 Set `defaultValue` to prefill the input.
 
-<Example id="AutocompleteInitialValue">
-
 ```tsx {4}
 const service = useMachine(autocomplete.machine, {
   id: useId(),
@@ -87,9 +73,7 @@ const service = useMachine(autocomplete.machine, {
 })
 ```
 
-</Example>
-
-### Controlled autocomplete
+### Controlled value
 
 Use `value` and `onValueChange` to control the text. Ignoring a change keeps the
 previous text in the input.
@@ -113,7 +97,7 @@ const service = useMachine(autocomplete.machine, {
 
 </Example>
 
-### Listening for value changes
+### Value changes
 
 `details.reason` says what changed the text.
 
@@ -139,7 +123,7 @@ const service = useMachine(autocomplete.machine, {
 | `clear-trigger`    | The clear trigger was pressed                        |
 | `script`           | Changed with `api.setValue` or `api.clearValue`      |
 
-### Filtering suggestions
+### Filtering
 
 Use `createFilter` from `@zag-js/utils/search` for locale-aware matching that
 ignores case and accents.
@@ -152,8 +136,8 @@ const { contains, startsWith } = createFilter({ sensitivity: "base" })
 const items = fruits.filter((fruit) => contains(fruit, value))
 ```
 
-To match on extra terms without changing the text written to the input, check
-them in your filter. Choosing an item still writes its label.
+To match on extra terms, check them in your filter. Choosing an item still
+writes its label.
 
 ```tsx
 const items = labels.filter(
@@ -163,11 +147,10 @@ const items = labels.filter(
 )
 ```
 
-### Custom object format
+### Custom objects
 
-By default, the collection expects items with `label` and `value` properties.
-For other shapes, pass `itemToString`, `itemToValue` and `isItemDisabled`.
-`itemToString` is the text written to the input when the item is chosen.
+For items without `label` and `value`, pass `itemToString`, `itemToValue` and
+`isItemDisabled`. `itemToString` is the text written to the input.
 
 ```tsx
 const collection = autocomplete.collection({
@@ -180,16 +163,12 @@ const collection = autocomplete.collection({
 
 ### Completion modes
 
-Set `mode` to choose how suggestions relate to the text. It maps to
-`aria-autocomplete` on the input.
+`mode` sets how suggestions follow the text (it maps to `aria-autocomplete`):
 
-- `list` (default): the list shows suggestions that match the text.
-- `both`: like `list`, and typing fills in the rest of the first suggestion that
-  starts with the text, with the added part selected.
-- `inline`: typing fills in the rest of the first match, and the list isn't
-  filtered.
-- `none`: the list isn't filtered, and the input only changes when a suggestion
-  is chosen.
+- `list` (default): filter the list.
+- `both`: filter the list and complete the text inline.
+- `inline`: complete the text inline, show every item.
+- `none`: show every item, no completion.
 
 <Example id="AutocompleteModes">
 
@@ -203,13 +182,8 @@ const service = useMachine(autocomplete.machine, {
 
 </Example>
 
-With `both` and `inline`, the filled-in text isn't the value yet. Keep typing to
-replace it, or press `Backspace` to remove it. `End`, `ArrowRight`, `Enter` or
-clicking outside accepts it, and `Escape` restores the typed text. The arrow
-keys show the highlighted suggestion in the input the same way.
-
-> With `inline` and `none`, pass every item to the collection instead of
-> filtering by the text.
+The completed part stays selected until `Enter`, `ArrowRight` or `End` accepts
+it. `Escape` restores the typed text.
 
 ### Auto highlight
 
@@ -230,11 +204,10 @@ const service = useMachine(autocomplete.machine, {
 
 </Example>
 
-### Opening on click
+### Open on click
 
-By default, suggestions open when the user types or presses an arrow key. Set
-`openOnClick` to also open them when the input is clicked, which is useful when
-there are suggestions to show before typing.
+Suggestions open on typing or an arrow key. Set `openOnClick` to also open them
+on click, when there's something to show before typing.
 
 <Example id="AutocompleteOpenOnClick">
 
@@ -252,9 +225,9 @@ const service = useMachine(autocomplete.machine, {
 
 </Example>
 
-Use `openOnChange` and `openOnKeyPress` to turn off opening on typing or on the
-arrow keys. `openOnChange` also takes a function, so you can open only once the
-text is long enough.
+Set `openOnChange` or `openOnKeyPress` to `false` to turn those off.
+`openOnChange` also takes a function, for example to open only after a few
+characters.
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
@@ -284,11 +257,10 @@ const service = useMachine(autocomplete.machine, {
 
 </Example>
 
-### Clear and trigger buttons
+### Clear and trigger
 
-Render `getClearTriggerProps` to empty the input. It is hidden while the input
-is empty and returns focus to the input. Render `getTriggerProps` to open the
-suggestions without typing.
+The clear trigger empties the input and returns focus to it. It's hidden while
+the input is empty. The trigger opens the suggestions.
 
 <Example id="AutocompleteClearTrigger">
 
@@ -302,15 +274,12 @@ suggestions without typing.
 
 </Example>
 
-Both buttons are skipped by `Tab`, since the keyboard reaches the same actions
-from the input.
+`Tab` skips both buttons, since the input's keys do the same.
 
 ### Disabled and read-only
 
-Set `disabled` to prevent focus and changes. A disabled input submits nothing.
-Set `readOnly` to keep the input focusable and submitted while blocking changes.
-
-<Example id="AutocompleteDisabled">
+`disabled` blocks focus, changes and form submission. `readOnly` blocks changes
+but keeps the input focusable and submitted.
 
 ```tsx {4}
 const service = useMachine(autocomplete.machine, {
@@ -319,8 +288,6 @@ const service = useMachine(autocomplete.machine, {
   disabled: true,
 })
 ```
-
-</Example>
 
 ### Disabled suggestions
 
@@ -338,11 +305,12 @@ const collection = autocomplete.collection({
 
 </Example>
 
-### Listening for highlight changes
+### Highlight changes
 
-Use `onHighlightChange` to react when a suggestion is highlighted with the
-pointer or keyboard. Use `highlightedValue` and `defaultHighlightedValue` to
-control it.
+`onHighlightChange` fires when the highlighted suggestion changes.
+`details.reason` is `pointer`, `keyboard` or `script`, and is unset when the
+highlight follows typing, opening or closing. Use `highlightedValue` and
+`defaultHighlightedValue` to control it.
 
 <Example id="AutocompleteHighlight">
 
@@ -351,17 +319,17 @@ const service = useMachine(autocomplete.machine, {
   id: useId(),
   collection,
   onHighlightChange(details) {
-    // details => { highlightedValue: string | null; highlightedItem: CollectionItem | null }
-    console.log(details.highlightedValue)
+    // details => { highlightedValue: string | null; highlightedItem: CollectionItem | null; reason?: HighlightChangeReason }
+    console.log(details.highlightedValue, details.reason)
   },
 })
 ```
 
 </Example>
 
-### Listening for selection
+### Selection
 
-Use `onSelect` to react when a suggestion is chosen. `itemValue` tells apart
+`onSelect` fires when a suggestion is chosen. `itemValue` tells apart
 suggestions that share a label.
 
 <Example id="AutocompleteSelection">
@@ -379,7 +347,7 @@ const service = useMachine(autocomplete.machine, {
 
 </Example>
 
-### Grouping suggestions
+### Groups
 
 Pass `groupBy` to the collection and render each group with `getItemGroupProps`
 and `getItemGroupLabelProps`. Use `getSeparatorProps` between groups.
@@ -411,7 +379,7 @@ const collection = autocomplete.collection({
 
 </Example>
 
-Filter the items before grouping, so groups with no matches drop out.
+Filter before grouping, so empty groups drop out.
 
 ### Icons and descriptions
 
@@ -434,7 +402,7 @@ markup.
 ### Positioning
 
 Use `positioning` to control where the suggestions appear. They match the
-input's width and open below it by default.
+control's width and open below it (`bottom-start`) by default.
 
 <Example id="AutocompletePositioning">
 
@@ -450,26 +418,9 @@ const service = useMachine(autocomplete.machine, {
 
 Call `api.reposition()` when the anchor moves without a scroll or resize.
 
-### Animating the suggestions
+### Forms
 
-The content has `data-state="open"` while shown and is `hidden` when closed, so
-animate the entry with a keyframe. Use `--transform-origin` to scale from the
-input.
-
-```css
-[data-autocomplete-content] {
-  transform-origin: var(--transform-origin);
-
-  &[data-state="open"] {
-    animation: fade-in 150ms ease-out;
-  }
-}
-```
-
-### Usage within forms
-
-The input is the form control. Set `name` so the form submits the text, and
-`required` to block an empty submit. Text doesn't have to match a suggestion.
+Set `name` to submit the text, and `required` to block an empty submit.
 
 <Example id="AutocompleteForm">
 
@@ -498,7 +449,7 @@ const service = useMachine(autocomplete.machine, {
 })
 ```
 
-### Search forms
+### Submit on select
 
 Set `submitOnSelect` to submit the form as soon as a suggestion is chosen, as a
 search box does. `Enter` on the typed text submits it as well.
@@ -525,7 +476,7 @@ const service = useMachine(autocomplete.machine, {
 
 </Example>
 
-### Linking suggestions
+### Links
 
 Render suggestions as anchors to build a jump-to menu. `Enter` on a highlighted
 link follows it. Pass `navigate` to route with your framework's router instead.
@@ -547,7 +498,7 @@ const service = useMachine(autocomplete.machine, {
 
 ### Programmatic control
 
-The `api` exposes methods to drive the autocomplete from outside.
+Use the `api` methods:
 
 ```tsx
 api.setValue("Mango") // set the text
@@ -558,9 +509,10 @@ api.setOpen(true) // show or hide the suggestions
 api.focus() // focus the input
 ```
 
-### Accessibility labels
+### Button labels
 
-Use `translations` to customize the trigger and clear button labels.
+Use `translations` to set the `aria-label` of the trigger and clear trigger.
+They default to "Show suggestions" and "Clear".
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
@@ -575,13 +527,9 @@ const service = useMachine(autocomplete.machine, {
 
 ### Announcements
 
-Once the text and suggestions settle, the autocomplete announces the count to
-screen readers ("3 suggestions", "1 suggestion", or "No suggestions"). On Apple
-platforms it also announces the highlighted suggestion.
-
-Pass `loading` while suggestions load. The list gets `aria-busy="true"`, the
-loading message is announced instead of the count, and "No suggestions" waits
-until loading ends.
+Screen readers hear the suggestion count as it changes. Set `loading` while
+fetching to announce the loading message instead. Use `translations` to change
+the messages:
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
@@ -597,13 +545,7 @@ const service = useMachine(autocomplete.machine, {
 })
 ```
 
-> Set a message to an empty string (or return `""` from a function) to turn that
-> announcement off.
-
-Render `getEmptyProps` inside the content for a visible empty message. It hides
-itself while there are suggestions or while `loading` is set.
-
-## Recipes
+An empty string turns a message off.
 
 ### Async suggestions
 
@@ -667,7 +609,7 @@ const service = useMachine(autocomplete.machine, {
 Wrap the recent list in `getItemGroupProps` with a "Recent searches" label so
 screen readers hear why the suggestions differ.
 
-### Highlighting matches
+### Highlight matches
 
 Use [`highlightWord`](/utilities/search#highlighting) to mark the typed text
 inside each suggestion.
@@ -693,6 +635,8 @@ Use [fuzzy search](/utilities/search#fuzzy-search) to match suggestions even
 when the text skips letters, ranked best first. Keywords let a suggestion match
 terms it doesn't show.
 
+<Example id="AutocompleteFuzzy">
+
 ```tsx
 import { createFuzzySearch } from "@zag-js/utils/search"
 
@@ -704,13 +648,14 @@ const fuzzy = createFuzzySearch({
 const items = value ? fuzzy.search(docs, value) : docs
 ```
 
+</Example>
+
 Pair it with `getFuzzyMatchRanges` and `highlightRanges` to highlight the
 matched letters.
 
-### Limiting results
+### Limit results
 
-Slice the matches before building the collection, and tell the user how many are
-hidden.
+Slice the matches before building the collection, and say how many are hidden.
 
 <Example id="AutocompleteLimit">
 
@@ -727,11 +672,13 @@ const hidden = matches.length - items.length
 
 </Example>
 
-### Large lists
+### Virtualization
 
 For thousands of suggestions, render only the visible rows with the
 [virtualizer](/utilities/virtualizer) and pass `scrollToIndexFn`, so keyboard
 navigation scrolls rows that aren't mounted into view.
+
+<Example id="AutocompleteVirtualized">
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
@@ -745,36 +692,151 @@ const service = useMachine(autocomplete.machine, {
 })
 ```
 
-### Completing inside a textarea
+</Example>
 
-To suggest completions after a trigger character (such as `@`), spread
-`getInputProps` on a textarea and drive the suggestions yourself:
+## Styling
 
-- Set `openOnChange` and `openOnKeyPress` to `false`, and call `api.setOpen`
-  when the trigger is typed.
-- Filter by the text after the trigger, not the whole value.
-- Anchor the suggestions to the caret with `positioning.getAnchorRect`.
-- In `onSelect`, replace the query with the chosen label and call `api.setValue`
-  with the full text.
+Each part renders a `data-autocomplete-*` attribute, like
+`data-autocomplete-input`, and reflects its state with `data-*` attributes.
 
-```tsx
-const service = useMachine(autocomplete.machine, {
-  id: useId(),
-  collection,
-  autoHighlight: true,
-  openOnChange: false,
-  openOnKeyPress: false,
-  positioning: {
-    placement: "bottom-start",
-    sameWidth: false,
-    getAnchorRect: () => getCaretRect(textareaRef.current),
-  },
-  onSelect(details) {
-    const next = replaceQuery(textareaRef.current, details.value)
-    // the label is written first; swap in the full text after
-    requestAnimationFrame(() => api.setValue(next))
-  },
-})
+### Open state
+
+The root, label, control, input, trigger, clear trigger and content get
+`data-state="open"` or `data-state="closed"`. Rotate the trigger's chevron when
+the suggestions open:
+
+```css
+[data-autocomplete-trigger] {
+  transition: rotate 150ms ease-out;
+}
+
+[data-autocomplete-trigger][data-state="open"] {
+  rotate: 180deg;
+}
+```
+
+### Animation
+
+The positioner sets `--transform-origin`, so the content can scale from the
+control:
+
+```css
+[data-autocomplete-content] {
+  transform-origin: var(--transform-origin);
+}
+
+[data-autocomplete-content][data-state="open"] {
+  animation: scale-in 150ms ease-out;
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+```
+
+The content also gets `data-side` and `data-align`, to slide in from the
+control's side.
+
+The content is `hidden` as soon as it closes. To animate the close too, see the
+[Animation guide](/guides/animation#animating-out).
+
+### Sizing
+
+The positioner matches the control's width through `--reference-width` and sets
+`--available-height` to the space left in the viewport. Cap the list height with
+it:
+
+```css
+[data-autocomplete-content] {
+  max-height: min(320px, var(--available-height));
+  overflow-y: auto;
+}
+```
+
+Set `positioning.sameWidth` to `false` to size the content yourself, and use
+`--reference-width` as a minimum:
+
+```css
+[data-autocomplete-content] {
+  min-width: var(--reference-width);
+}
+```
+
+### Item states
+
+The highlighted item gets `data-highlighted`, and a disabled item gets
+`data-disabled`. Item text gets both as well.
+
+```css
+[data-autocomplete-item][data-highlighted] {
+  background: #f4f4f5;
+}
+
+[data-autocomplete-item][data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+```
+
+### Empty and loading
+
+The content and list get `data-empty` when the collection is empty and
+`data-loading` while `loading` is set. The empty part is `hidden` while there
+are suggestions or while loading.
+
+```css
+[data-autocomplete-list][data-loading] {
+  opacity: 0.6;
+}
+```
+
+### Field states
+
+The root, label, control, input and both triggers get `data-invalid`,
+`data-disabled` and `data-readonly`. The label gets `data-required` when
+`required` is set.
+
+```css
+[data-autocomplete-control][data-invalid] {
+  border-color: #dc2626;
+}
+
+[data-autocomplete-control][data-disabled] {
+  opacity: 0.5;
+}
+
+[data-autocomplete-label][data-required]::after {
+  content: " *";
+}
+```
+
+### Focus
+
+The root, label, control and both triggers get `data-focus` while the input has
+focus. Use it to draw the focus ring on the control:
+
+```css
+[data-autocomplete-control][data-focus] {
+  outline: 2px solid #2563eb;
+}
+```
+
+### Clear trigger
+
+The clear trigger gets the `hidden` attribute while the input is empty. A
+`display` rule on the button overrides it, so restore it:
+
+```css
+[data-autocomplete-clear-trigger] {
+  display: inline-flex;
+}
+
+[data-autocomplete-clear-trigger][hidden] {
+  display: none;
+}
 ```
 
 ## Methods and Properties

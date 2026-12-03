@@ -48,8 +48,8 @@ export const example = defineSlotRecipe({
       justifyContent: "center",
       p: { base: "6", md: "10" },
       bg: "bg.code.block",
-      // centered like the top demo; a demo keeps its own max width
-      "& > *": { w: "full", maxW: "fit-content", minW: "0" },
+      // centered; a demo keeps its own width
+      "& > *": { maxW: "full", minW: "0" },
     },
     code: {
       "& pre": {

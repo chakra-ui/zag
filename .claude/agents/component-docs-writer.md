@@ -87,13 +87,13 @@ Keep the top-level sections in this order, skipping any a page doesn't need:
 6. `## Methods and Properties`
 7. `## Accessibility`, always last
 
-Use concrete headings for the scenarios, such as:
+Use short, concrete headings for the scenarios, one to three words naming the feature, not a sentence about it:
 
-- `### Controlled <thing>`
-- `### Listening for <event>`
-- `### Programmatic <action>`
-- `### Usage within forms`
-- `### Customizing <a11y/i18n/formatting>`
+- `### Controlled value`, not `### Controlled autocomplete`
+- `### Value changes`, not `### Listening for value changes`
+- `### Forms`, not `### Usage within forms`
+- `### Announcements`, not `### Customizing announcements`
+- `### Virtualization`, not `### Virtualizing large lists`
 
 Avoid generic headings like:
 
@@ -121,14 +121,11 @@ Use a code snippet when:
 
 When a scenario moves to a snippet, delete its demo component and its registration in `website/demos/examples`.
 
-### Step 5: Enforce phrasing consistency
+### Step 5: Keep the Usage intro short
 
-In usage export blocks, prefer:
-
-- `machine - State machine logic.`
-- `connect - Maps machine state to JSX props and event handlers.`
-
-Only mention extra exports when they materially affect usage (for example `collection`, `createStore`, `parse`).
+Don't list the package's exports; the usage snippet already shows the imports. Mention an extra export only where it
+changes how the component is used, in a sentence (for example, the machine doesn't filter, so pass the filtered items as
+the `collection`).
 
 ### Step 6: Verify and format
 

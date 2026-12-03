@@ -1,8 +1,30 @@
 import * as asyncList from "@zag-js/async-list"
 import * as autocomplete from "@zag-js/autocomplete"
-import { createFilter } from "@zag-js/utils/search"
-import { normalizeProps, Portal, useMachine } from "@zag-js/react"
-import { Fragment, useId, useMemo, useState } from "react"
+import {
+  createFilter,
+  createFuzzySearch,
+  getFuzzyMatchRanges,
+  highlightRanges,
+} from "@zag-js/utils/search"
+import { ListVirtualizer } from "@zag-js/virtualizer"
+import {
+  mergeProps,
+  normalizeProps,
+  Portal,
+  useMachine,
+  type PropTypes,
+} from "@zag-js/react"
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react"
+import { LuChevronDown, LuX } from "react-icons/lu"
 import styles from "../../styles/machines/autocomplete.module.css"
 import { Button, Ghost, Log, Row, Stack, show } from "./shared"
 
@@ -82,10 +104,10 @@ function Control(props: { api: autocomplete.Api; label?: string }) {
       <div className={styles.Control} {...api.getControlProps()}>
         <input className={styles.Input} {...api.getInputProps()} />
         <button className={styles.ClearTrigger} {...api.getClearTriggerProps()}>
-          ×
+          <LuX />
         </button>
         <button className={styles.Trigger} {...api.getTriggerProps()}>
-          ▾
+          <LuChevronDown />
         </button>
       </div>
     </>
@@ -140,11 +162,6 @@ function Field(props: {
   )
 }
 
-export function AutocompleteInitialValue() {
-  const api = useAutocomplete({ defaultValue: "Ma" })
-  return <Field api={api} />
-}
-
 export function AutocompleteControlled() {
   const [value, setValue] = useState("")
   const api = useAutocomplete({
@@ -157,12 +174,12 @@ export function AutocompleteControlled() {
   })
   return (
     <Stack>
-      <Field api={api} label="Country (12 characters at most)" />
       <Row>
         <Ghost onClick={() => setValue("Japan")}>Set to Japan</Ghost>
         <Ghost onClick={() => setValue("")}>Clear</Ghost>
       </Row>
-      <Log label="value" value={show(value)} />
+      <Field api={api} />
+      <Log label="value (12 characters at most)" value={show(value)} />
     </Stack>
   )
 }
@@ -188,7 +205,6 @@ export function AutocompleteModes() {
   const api = useAutocomplete({ mode })
   return (
     <Stack>
-      <Field api={api} />
       <Row>
         {modes.map((item) => (
           <Ghost
@@ -200,7 +216,7 @@ export function AutocompleteModes() {
           </Ghost>
         ))}
       </Row>
-      <Log label="mode" value={mode} />
+      <Field api={api} />
     </Stack>
   )
 }
@@ -233,21 +249,16 @@ export function AutocompleteControlledOpen() {
   })
   return (
     <Stack>
-      <Field api={api} />
       <Ghost onClick={() => setOpen((current) => !current)}>
         {open ? "Close" : "Open"} from outside
       </Ghost>
+      <Field api={api} />
     </Stack>
   )
 }
 
 export function AutocompleteClearTrigger() {
   const api = useAutocomplete({ defaultValue: "Kenya" })
-  return <Field api={api} />
-}
-
-export function AutocompleteDisabled() {
-  const api = useAutocomplete({ disabled: true, defaultValue: "Ghana" })
   return <Field api={api} />
 }
 
@@ -508,8 +519,9 @@ export function AutocompleteSearch() {
         className={styles.Form}
         onSubmit={(event) => {
           event.preventDefault()
-          const query = new FormData(event.currentTarget).get("q")
-          setSearches((prev) => [String(query), ...prev].slice(0, 3))
+          const query = String(new FormData(event.currentTarget).get("q"))
+          if (!query.trim()) return
+          setSearches((prev) => [query, ...prev].slice(0, 3))
         }}
       >
         <div className={styles.Root} {...api.getRootProps()}>
@@ -682,6 +694,153 @@ export function AutocompleteAsync() {
       status={
         list.isLoading &&
         list.isEmpty && <div className={styles.Status}>Searching…</div>
+      }
+    />
+  )
+}
+
+interface Doc {
+  title: string
+  category: string
+}
+
+const docs: Doc[] = [
+  { title: "Getting started", category: "Overview" },
+  { title: "Installation", category: "Overview" },
+  { title: "Accordion", category: "Components" },
+  { title: "Color picker", category: "Components" },
+  { title: "Date picker", category: "Components" },
+  { title: "Number input", category: "Components" },
+  { title: "Animation", category: "Guides" },
+  { title: "Programmatic control", category: "Guides" },
+  { title: "Styling", category: "Guides" },
+]
+
+const fuzzy = createFuzzySearch<Doc>({
+  itemToString: (item) => item.title,
+  itemToKeywords: (item) => [item.category],
+})
+
+const toDocs = (items: Doc[]) =>
+  autocomplete.collection({
+    items,
+    itemToValue: (item) => item.title,
+    itemToString: (item) => item.title,
+  })
+
+function fuzzyHighlight(text: string, query: string) {
+  const ranges = getFuzzyMatchRanges(text, query)
+  return highlightRanges({ text, ranges }).map((chunk, index) =>
+    chunk.match ? <mark key={index}>{chunk.text}</mark> : chunk.text,
+  )
+}
+
+export function AutocompleteFuzzy() {
+  const [value, setValue] = useState("")
+  const items = value ? fuzzy.search(docs, value) : docs
+  const service = useMachine(autocomplete.machine, {
+    id: useId(),
+    collection: toDocs(items),
+    placeholder: "e.g. dtpkr or guides",
+    value,
+    onValueChange: (details) => setValue(details.value),
+  })
+  const api = autocomplete.connect(service, normalizeProps)
+  return (
+    <Field
+      api={api}
+      label="Docs"
+      list={
+        <Items
+          api={api}
+          render={(item: Doc) => fuzzyHighlight(item.title, value)}
+        />
+      }
+    />
+  )
+}
+
+const manyItems = Array.from(
+  { length: 5000 },
+  (_, index) => `Item ${index + 1}`,
+)
+
+function useListVirtualizer(count: number) {
+  const id = useId()
+  const [virtualizer] = useState(
+    () =>
+      new ListVirtualizer<PropTypes>({
+        id,
+        normalizeProps,
+        count,
+        itemSize: 32,
+        overscan: 6,
+        observeScrollElementSize: true,
+      }),
+  )
+  useSyncExternalStore(
+    virtualizer.subscribe,
+    virtualizer.getSnapshot,
+    virtualizer.getSnapshot,
+  )
+  useLayoutEffect(() => virtualizer.updateOptions({ count }))
+  const ref = useCallback(
+    (element: HTMLElement | null) => {
+      if (element) virtualizer.init(element)
+    },
+    [virtualizer],
+  )
+  useEffect(() => () => virtualizer.destroy(), [virtualizer])
+  return { virtualizer, ref }
+}
+
+export function AutocompleteVirtualized() {
+  const [value, setValue] = useState("")
+  const items = manyItems.filter((item) => contains(item, value))
+  const { virtualizer, ref } = useListVirtualizer(items.length)
+  const service = useMachine(autocomplete.machine, {
+    id: useId(),
+    collection: autocomplete.collection({ items }),
+    placeholder: "Search 5,000 items",
+    value,
+    onValueChange: (details) => setValue(details.value),
+    scrollToIndexFn(details) {
+      virtualizer.scrollToIndex(details.index, {
+        align: details.immediate ? "center" : "auto",
+      })
+    },
+  })
+  const api = autocomplete.connect(service, normalizeProps)
+  return (
+    <Field
+      api={api}
+      label="Item"
+      list={
+        <div
+          className={styles.VirtualList}
+          ref={ref}
+          {...mergeProps(virtualizer.getRootProps(), api.getListProps())}
+        >
+          <div {...virtualizer.getContentProps()}>
+            {virtualizer.getVirtualItems().map((virtualItem) => {
+              const item = items[virtualItem.index]
+              // the count syncs before paint; skip rows from the previous one
+              if (!item) return null
+              return (
+                <div
+                  key={item}
+                  className={styles.Item}
+                  {...mergeProps(
+                    virtualizer.getItemProps(virtualItem),
+                    api.getItemProps({ item }),
+                  )}
+                >
+                  <span {...api.getItemTextProps({ item })}>{item}</span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
       }
     />
   )

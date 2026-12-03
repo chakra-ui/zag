@@ -3,6 +3,7 @@ import { createFilter } from "@zag-js/utils/search"
 import { Portal, normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useMemo, useState } from "react"
 import styles from "../styles/machines/autocomplete.module.css"
+import { LuChevronDown, LuX } from "react-icons/lu"
 
 interface AutocompleteProps extends Omit<
   autocomplete.Props,
@@ -52,10 +53,10 @@ export function Autocomplete(props: AutocompleteProps) {
             className={styles.ClearTrigger}
             {...api.getClearTriggerProps()}
           >
-            ×
+            <LuX />
           </button>
           <button className={styles.Trigger} {...api.getTriggerProps()}>
-            ▾
+            <LuChevronDown />
           </button>
         </div>
       </div>

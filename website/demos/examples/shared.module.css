@@ -27,7 +27,8 @@
     gap: 0.375rem;
     height: 2rem;
     padding-inline: 0.75rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
     border-radius: 4px;
     font-size: 0.875rem;
     font-weight: 500;
@@ -40,6 +41,7 @@
 
     &:hover {
       background: var(--colors-bg-control);
+      border-color: var(--colors-border-strong);
     }
 
     &:focus-visible {
@@ -51,10 +53,15 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
+
+    &[aria-pressed="true"] {
+      background: var(--colors-bg-control);
+      border-color: var(--colors-border-strong);
+    }
   }
 
   .Button {
-    background: var(--colors-bg-raised);
+    background: var(--colors-bg-code-block);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
   }
 
