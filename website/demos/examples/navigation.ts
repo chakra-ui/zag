@@ -1,13 +1,14 @@
 import {
   AccordionMultiple,
-  AccordionInitialValue,
   AccordionControlled,
   AccordionKeepOpen,
   AccordionValueChange,
   AccordionFocusChange,
-  AccordionHorizontal,
   AccordionDisabled,
   AccordionHiddenUntilFound,
+  AccordionItemState,
+  AccordionSetValue,
+  AccordionNested,
 } from "./accordion"
 import {
   CollapsibleInitialOpen,
@@ -107,14 +108,15 @@ import {
 
 export const navigationExamples = {
   AccordionMultiple,
-  AccordionInitialValue,
   AccordionControlled,
   AccordionKeepOpen,
   AccordionValueChange,
   AccordionFocusChange,
-  AccordionHorizontal,
   AccordionDisabled,
   AccordionHiddenUntilFound,
+  AccordionItemState,
+  AccordionSetValue,
+  AccordionNested,
   CollapsibleInitialOpen,
   CollapsibleControlled,
   CollapsibleOpenChange,

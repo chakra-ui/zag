@@ -6,8 +6,7 @@ description:
 package: "@zag-js/accordion"
 ---
 
-An accordion is a vertically stacked set of interactive headings containing a
-title, content snippet, or thumbnail representing a section of content
+An accordion is a stack of headings that each show or hide a section of content.
 
 <Resources pkg="@zag-js/accordion" />
 
@@ -62,8 +61,6 @@ const service = useMachine(accordion.machine, {
 
 Set `defaultValue` to define expanded items on first render.
 
-<Example id="AccordionInitialValue">
-
 ```tsx
 // multiple mode
 const service = useMachine(accordion.machine, {
@@ -76,8 +73,6 @@ const service = useMachine(accordion.machine, {
   defaultValue: ["home"],
 })
 ```
-
-</Example>
 
 ### Controlled value
 
@@ -102,6 +97,19 @@ always keep one item open.
 const service = useMachine(accordion.machine, {
   collapsible: false,
 })
+```
+
+</Example>
+
+### Open from code
+
+Call `api.setValue` to open items from outside the accordion, like a button or a
+keyboard shortcut. The change reports `reason: "script"`.
+
+<Example id="AccordionSetValue">
+
+```tsx
+<button onClick={() => api.setValue(["returns"])}>Open returns</button>
 ```
 
 </Example>
@@ -150,17 +158,14 @@ const service = useMachine(accordion.machine, {
 
 ### Horizontal orientation
 
-Set `orientation` to `horizontal` when rendering items side by side.
-
-<Example id="AccordionHorizontal">
+Set `orientation` to `horizontal` when items sit side by side. It sets
+`data-orientation` on every part, so your CSS can lay them out in a row.
 
 ```tsx {2}
 const service = useMachine(accordion.machine, {
   orientation: "horizontal",
 })
 ```
-
-</Example>
 
 ### Disabled items
 
@@ -189,11 +194,69 @@ can't be interacted with.
 
 </Example>
 
-You can also disable the entire accordion by setting `disabled` on the machine.
+### Disable the whole accordion
+
+Set `disabled` on the machine to disable every item at once.
 
 ```tsx {2}
 const service = useMachine(accordion.machine, {
   disabled: true,
+})
+```
+
+### Item state
+
+Use `api.getItemState` to render something different for open, focused or
+disabled items, like a text label in place of the chevron.
+
+<Example id="AccordionItemState">
+
+```tsx
+const state = api.getItemState({ value: item.value })
+
+<span {...api.getItemIndicatorProps({ value: item.value })}>
+  {state.expanded ? "Hide" : "Show"}
+</span>
+```
+
+</Example>
+
+### Nested accordions
+
+Put an accordion inside another item's content. Each accordion has its own
+machine, so opening a nested item doesn't affect its parent.
+
+<Example id="AccordionNested">
+
+```tsx
+<div {...api.getItemContentProps({ value: "billing" })}>
+  <BillingAccordion />
+</div>
+```
+
+</Example>
+
+### Open from a link
+
+Control `value` and keep it in step with the URL hash, so a link like
+`#faq-returns` opens that item and the address updates as items open.
+
+```tsx
+const [value, setValue] = useState<string[]>([])
+
+useEffect(() => {
+  const open = () => setValue([location.hash.slice(1)])
+  open()
+  window.addEventListener("hashchange", open)
+  return () => window.removeEventListener("hashchange", open)
+}, [])
+
+const service = useMachine(accordion.machine, {
+  value,
+  onValueChange(details) {
+    setValue(details.value)
+    history.replaceState(null, "", `#${details.value[0] ?? ""}`)
+  },
 })
 ```
 
@@ -220,20 +283,6 @@ updated, the item is hidden again.
 > boolean, so closed content ships as `hidden=""` and only becomes searchable
 > after hydration.
 
-## Styling
-
-### Find-in-page and CSS resets
-
-`hiddenUntilFound` renders closed content with `hidden="until-found"`. A reset
-like `[hidden] { display: none }` overrides it and stops find-in-page from
-searching closed items. Exclude `until-found` from the rule:
-
-```css
-[hidden]:not([hidden="until-found"]) {
-  display: none;
-}
-```
-
 ## Creating a component
 
 Create your accordion component by abstracting the machine into your own
@@ -249,6 +298,87 @@ Use the `splitProps` utility to separate the machine's props from the
 component's props.
 
 <CodeSnippet id="accordion/component.api.mdx" />
+
+## Styling
+
+Each part renders a `data-accordion-*` attribute, like
+`data-accordion-item-trigger`, and reflects its state with `data-*` attributes.
+Target them to style the accordion.
+
+### Open and closed items
+
+The item, trigger, content and indicator get `data-state="open"` or
+`data-state="closed"`:
+
+```css
+[data-accordion-item-trigger][data-state="open"] {
+  font-weight: 600;
+}
+```
+
+### Rotating the indicator
+
+Turn a chevron when its item opens:
+
+```css
+[data-accordion-item-indicator] {
+  transition: rotate 150ms ease-out;
+}
+
+[data-accordion-item-indicator][data-state="open"] {
+  rotate: 180deg;
+}
+```
+
+### Disabled items
+
+A disabled item gets `data-disabled` on the item, content and indicator. The
+trigger gets the native `disabled` attribute, so use `:disabled` on it:
+
+```css
+[data-accordion-item-trigger]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+```
+
+### Focused items
+
+The item whose trigger has focus gets `data-focus`. Use it to highlight the
+whole item, and `:focus-visible` for the trigger's focus ring:
+
+```css
+[data-accordion-item][data-focus] {
+  background: #f4f4f5;
+}
+
+[data-accordion-item-trigger]:focus-visible {
+  outline: 2px solid #2563eb;
+}
+```
+
+### Horizontal orientation
+
+Every part gets `data-orientation`. Lay the items out in a row when it's
+`horizontal`:
+
+```css
+[data-accordion-root][data-orientation="horizontal"] {
+  display: flex;
+}
+```
+
+### Find-in-page and CSS resets
+
+`hiddenUntilFound` renders closed content with `hidden="until-found"`. A reset
+like `[hidden] { display: none }` overrides it and stops find-in-page from
+searching closed items. Exclude `until-found` from the rule:
+
+```css
+[hidden]:not([hidden="until-found"]) {
+  display: none;
+}
+```
 
 ## Methods and Properties
 
