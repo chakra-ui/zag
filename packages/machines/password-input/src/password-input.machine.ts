@@ -23,6 +23,9 @@ export const machine = createMachine<PasswordInputSchema>({
           prop("onVisibilityChange")?.({ visible: value })
         },
       })),
+      capsLock: bindable(() => ({
+        defaultValue: false,
+      })),
     }
   },
 
@@ -37,6 +40,9 @@ export const machine = createMachine<PasswordInputSchema>({
       on: {
         "VISIBILITY.SET": {
           actions: ["setVisibility"],
+        },
+        "CAPS_LOCK.SET": {
+          actions: ["setCapsLock"],
         },
         "TRIGGER.CLICK": [
           {
@@ -59,6 +65,9 @@ export const machine = createMachine<PasswordInputSchema>({
     actions: {
       setVisibility({ context, event }) {
         context.set("visible", event.value)
+      },
+      setCapsLock({ context, event }) {
+        context.set("capsLock", event.value)
       },
       toggleVisibility({ context }) {
         context.set("visible", (c) => !c)

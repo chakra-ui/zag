@@ -75,6 +75,7 @@ export interface PasswordInputSchema {
   defaultPropKey: never
   context: {
     visible: boolean
+    capsLock: boolean
   }
   event: EventObject
   action: string
@@ -107,6 +108,10 @@ export interface RootState {
    * Whether the password input value is visible.
    */
   visible: boolean
+  /**
+   * Whether Caps Lock is on while the input has focus.
+   */
+  capsLock: boolean
 }
 
 export interface PasswordInputApi<T extends PropTypes = PropTypes> {
@@ -114,6 +119,10 @@ export interface PasswordInputApi<T extends PropTypes = PropTypes> {
    * Whether the password input is visible.
    */
   visible: boolean
+  /**
+   * Whether Caps Lock is on while the input has focus.
+   */
+  capsLock: boolean
   /**
    * Whether the password input is disabled.
    */

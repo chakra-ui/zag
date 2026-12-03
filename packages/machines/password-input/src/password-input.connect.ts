@@ -13,9 +13,10 @@ export function connect<T extends PropTypes>(
   service: PasswordInputService,
   normalize: NormalizeProps<T>,
 ): PasswordInputApi<T> {
-  const { scope, prop, context } = service
+  const { scope, prop, context, send } = service
 
   const visible = context.get("visible")
+  const capsLock = context.get("capsLock")
   const disabled = !!prop("disabled")
   const invalid = !!prop("invalid")
   const readOnly = !!prop("readOnly")
@@ -28,25 +29,32 @@ export function connect<T extends PropTypes>(
   // -----------------------------------------------------------------------------
 
   function getRootState(): RootState {
-    return { disabled, invalid, readOnly, required, visible }
+    return { disabled, invalid, readOnly, required, visible, capsLock }
   }
 
   // -----------------------------------------------------------------------------
   // Prop getters
   // -----------------------------------------------------------------------------
 
+  // Pointer events carry modifier state too, so a click into the input shows it before any key
+  function syncCapsLock(event: { getModifierState?: (key: string) => boolean }) {
+    const next = !!event.getModifierState?.("CapsLock")
+    if (next !== capsLock) send({ type: "CAPS_LOCK.SET", value: next })
+  }
+
   return {
     visible,
+    capsLock,
     disabled,
     invalid,
     focus() {
       dom.getInputEl(scope)?.focus()
     },
     setVisible(value) {
-      service.send({ type: "VISIBILITY.SET", value })
+      send({ type: "VISIBILITY.SET", value })
     },
     toggleVisible() {
-      service.send({ type: "VISIBILITY.SET", value: !visible })
+      send({ type: "VISIBILITY.SET", value: !visible })
     },
 
     getRootState,
@@ -57,6 +65,7 @@ export function connect<T extends PropTypes>(
         dir: prop("dir"),
         "data-disabled": dataAttr(rootState.disabled),
         "data-invalid": dataAttr(rootState.invalid),
+        "data-capslock": dataAttr(rootState.capsLock),
         "data-readonly": dataAttr(rootState.readOnly),
       })
     },
@@ -68,6 +77,7 @@ export function connect<T extends PropTypes>(
         htmlFor: dom.getInputId(scope),
         "data-disabled": dataAttr(rootState.disabled),
         "data-invalid": dataAttr(rootState.invalid),
+        "data-capslock": dataAttr(rootState.capsLock),
         "data-readonly": dataAttr(rootState.readOnly),
         "data-required": dataAttr(rootState.required),
       })
@@ -90,8 +100,15 @@ export function connect<T extends PropTypes>(
         "aria-invalid": ariaAttr(rootState.invalid),
         "data-disabled": dataAttr(rootState.disabled),
         "data-invalid": dataAttr(rootState.invalid),
+        "data-capslock": dataAttr(rootState.capsLock),
         "data-readonly": dataAttr(rootState.readOnly),
         ...(prop("ignorePasswordManagers") ? passwordManagerProps : {}),
+        onKeyDown: syncCapsLock,
+        onKeyUp: syncCapsLock,
+        onPointerDown: syncCapsLock,
+        onBlur() {
+          if (capsLock) send({ type: "CAPS_LOCK.SET", value: false })
+        },
       })
     },
 
@@ -105,18 +122,19 @@ export function connect<T extends PropTypes>(
         disabled: rootState.disabled,
         "data-disabled": dataAttr(rootState.disabled),
         "data-state": rootState.visible ? "visible" : "hidden",
+        "data-capslock": dataAttr(rootState.capsLock),
         "aria-label": translations?.visibilityTrigger?.(rootState.visible),
         onPointerDown(event) {
           if (!isLeftClick(event)) return
           if (!interactive) return
           event.preventDefault()
-          service.send({ type: "TRIGGER.CLICK", src: "pointer" })
+          send({ type: "TRIGGER.CLICK", src: "pointer" })
         },
         onClick(event) {
           // pointer clicks are handled on pointerdown
           if (!isVirtualClick(getNativeEvent(event))) return
           if (!interactive) return
-          service.send({ type: "TRIGGER.CLICK", src: "keyboard" })
+          send({ type: "TRIGGER.CLICK", src: "keyboard" })
         },
       })
     },
@@ -129,6 +147,7 @@ export function connect<T extends PropTypes>(
         "data-state": rootState.visible ? "visible" : "hidden",
         "data-disabled": dataAttr(rootState.disabled),
         "data-invalid": dataAttr(rootState.invalid),
+        "data-capslock": dataAttr(rootState.capsLock),
         "data-readonly": dataAttr(rootState.readOnly),
       })
     },
@@ -139,6 +158,7 @@ export function connect<T extends PropTypes>(
         ...parts.control.attrs(scope.id),
         "data-disabled": dataAttr(rootState.disabled),
         "data-invalid": dataAttr(rootState.invalid),
+        "data-capslock": dataAttr(rootState.capsLock),
         "data-readonly": dataAttr(rootState.readOnly),
       })
     },

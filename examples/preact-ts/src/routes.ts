@@ -397,6 +397,7 @@ export const routes: RouteDefinition[] = [
     path: "/password-input/confirm-password",
     component: lazy(() => import("./pages/password-input/confirm-password")),
   },
+  { path: "/password-input/caps-lock", component: lazy(() => import("./pages/password-input/caps-lock")) },
   { path: "/password-input/form", component: lazy(() => import("./pages/password-input/form")) },
   { path: "/pin-input/basic", component: lazy(() => import("./pages/pin-input/basic")) },
   { path: "/pin-input/controlled", component: lazy(() => import("./pages/pin-input/controlled")) },

@@ -134,6 +134,7 @@ export const componentRoutes: ComponentRoute[] = [
     examples: [
       { slug: "basic", title: "Basic" },
       { slug: "confirm-password", title: "Confirm Password" },
+      { slug: "caps-lock", title: "Caps Lock" },
       { slug: "form", title: "Form" },
     ],
   },
