@@ -25,14 +25,15 @@ export const table = css({
 })
 
 export const th = css({
-  h: "10",
   px: "4",
+  py: "2",
   textAlign: "start",
+  bg: "ink/3",
   borderBottomWidth: "1px",
   borderColor: "line",
   fontSize: "13px",
   fontWeight: "medium",
-  color: "ink.muted",
+  color: "ink",
   whiteSpace: "nowrap",
 })
 
@@ -56,7 +57,6 @@ export const summary = css({
   cursor: "pointer",
   transition: "background 120ms",
   _hover: { bg: "ink/3" },
-  "[data-state=open] > &": { bg: "ink/3" },
 })
 
 // markdown and value tables
@@ -115,7 +115,6 @@ export const details = css({
   px: "4",
   pt: "1",
   pb: "4",
-  bg: "ink/3",
 })
 
 export const description = css({

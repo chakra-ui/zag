@@ -343,28 +343,21 @@ It holds `up`, `down`, or `none`, and stays set for the whole roll.
 }
 ```
 
-## Methods and Properties
+## API Reference
 
-### Machine context
-
-The number-flow machine exposes the following context properties:
+### Machine props
 
 <ContextTable name="number-flow" />
 
 ### Machine API
 
-The number-flow `api` exposes the following methods:
-
 <ApiTable name="number-flow" />
 
-### Data attributes
-
-Each part has a `data-number-flow-<part>` attribute. Combine it with the state
-attributes below to style each state.
+### Parts
 
 `data-entering` and `data-exiting` mark a digit or symbol that is being added or
 removed. Each digit has `data-place`, its decimal place counted from the decimal
 point. Symbols have `data-type`, their `Intl` part type such as `currency`.
 `data-reduced-motion` is present when animations are suppressed.
 
-<DataAttrTable name="number-flow" />
+<PartsTable name="number-flow" />

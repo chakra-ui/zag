@@ -549,30 +549,19 @@ const service = useMachine(dateInput.machine, {
 
 </Example>
 
-## Methods and Properties
+## API Reference
 
-### Machine context
-
-The date input machine exposes the following context properties:
+### Machine props
 
 <ContextTable name="date-input" />
 
 ### Machine API
 
-The date input `api` exposes the following methods:
-
 <ApiTable name="date-input" />
 
-### Data attributes
-
-Each part has a `data-date-input-<part>` attribute. Combine it with the state
-attributes below to style each state.
+### Parts
 
 Segments get `data-type` set to their date part, such as `month`, `day`, `year`,
 or `hour`.
 
-<DataAttrTable name="date-input" />
-
-### CSS variables
-
-<CssVarTable name="date-input" />
+<PartsTable name="date-input" />

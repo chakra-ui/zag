@@ -349,31 +349,24 @@ const service = useMachine(numberInput.machine, {
 
 </Example>
 
-## Methods and Properties
+## API Reference
 
-### Machine context
-
-The number input machine exposes the following context properties:
+### Machine props
 
 <ContextTable name="number-input" />
 
 ### Machine API
 
-The number input `api` exposes the following methods:
-
 <ApiTable name="number-input" />
 
-### Data attributes
-
-Each part has a `data-number-input-<part>` attribute. Combine it with the state
-attributes below to style each state.
+### Parts
 
 The increment and decrement triggers get `data-disabled` when the input is
 disabled or the min or max is reached. `data-invalid` is also set when the value
 is typed outside the range and `allowOutOfRange` is `true`. The input gets
 `data-readonly` when read-only.
 
-<DataAttrTable name="number-input" />
+<PartsTable name="number-input" />
 
 ## Accessibility
 

@@ -477,34 +477,23 @@ const service = useMachine(tree.machine, {
 - IME composition events are properly handled
 - `data-renaming` attribute added for styling
 
-## Methods and Properties
+## API Reference
 
-### Machine context
-
-The tree view machine exposes the following context properties:
+### Machine props
 
 <ContextTable name="tree-view" />
 
 ### Machine API
 
-The tree view `api` exposes the following methods:
-
 <ApiTable name="tree-view" />
 
-### Data attributes
-
-Each part has a `data-tree-view-<part>` attribute. Combine it with the state
-attributes below to style each state.
+### Parts
 
 With checkbox selection, nodes get `data-checked`, or `data-indeterminate` when
 only some children are checked. Node checkboxes get `data-state` set to
 `checked`, `unchecked`, or `indeterminate`.
 
-<DataAttrTable name="tree-view" />
-
-### CSS variables
-
-<CssVarTable name="tree-view" />
+<PartsTable name="tree-view" />
 
 ## Accessibility
 

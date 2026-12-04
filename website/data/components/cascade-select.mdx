@@ -472,33 +472,22 @@ const service = useMachine(cascadeSelect.machine, {
 
 </Example>
 
-## Methods and Properties
+## API Reference
 
-### Machine context
-
-The cascade select machine exposes the following context properties:
+### Machine props
 
 <ContextTable name="cascade-select" />
 
 ### Machine API
 
-The cascade select `api` exposes the following methods:
-
 <ApiTable name="cascade-select" />
 
-### Data attributes
-
-Each part has a `data-cascade-select-<part>` attribute. Combine it with the
-state attributes below to style each state.
+### Parts
 
 Items get `data-type` set to `branch` when they have children, and `leaf`
 otherwise.
 
-<DataAttrTable name="cascade-select" />
-
-### CSS variables
-
-<CssVarTable name="cascade-select" />
+<PartsTable name="cascade-select" />
 
 ## Accessibility
 

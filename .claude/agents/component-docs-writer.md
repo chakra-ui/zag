@@ -83,8 +83,27 @@ Keep the top-level sections in this order, skipping any a page doesn't need:
 2. `## Anatomy`
 3. `## Usage`, with every scenario as a `###` under it
 4. `## Styling`, right above the data attributes it refers to
-5. `## Methods and Properties`
+5. `## API Reference`
 6. `## Accessibility`, always last
+
+`## API Reference` always holds the same three subsections, with no prose of their own:
+
+```mdx
+### Machine props
+
+<ContextTable name="carousel" />
+
+### Machine API
+
+<ApiTable name="carousel" />
+
+### Parts
+
+<PartsTable name="carousel" />
+```
+
+`PartsTable` lists each part's props getter, its options, data attributes and CSS variables. Above it, keep only notes
+the tables can't say, like what values a `data-type` takes.
 
 Don't add a "Creating a component" section. Wrapping a machine in a reusable component is covered once, in the
 [Creating components](/guides/design-system-components) guide.

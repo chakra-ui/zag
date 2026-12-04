@@ -242,23 +242,16 @@ const service = useMachine(fieldset.machine, {
 disabled. The native `disabled` attribute is only set from this fieldset's own
 `disabled` prop, which is what the HTML spec expects for nested fieldsets.
 
-## Methods and Properties
+## API Reference
 
-### Machine context
-
-The fieldset machine exposes the following context properties:
+### Machine props
 
 <ContextTable name="fieldset" />
 
 ### Machine API
 
-The fieldset `api` exposes the following methods:
-
 <ApiTable name="fieldset" />
 
-### Data attributes
+### Parts
 
-Each part has a `data-fieldset-<part>` attribute. Combine it with the state
-attributes below to style each state.
-
-<DataAttrTable name="fieldset" />
+<PartsTable name="fieldset" />

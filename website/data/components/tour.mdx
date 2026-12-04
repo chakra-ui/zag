@@ -545,26 +545,19 @@ These parts get `data-instant` when there's no visible previous step to move
 from (open, reopen, or after a step without a target). Turning transitions off
 for it makes them snap into place instead of animating from their last position.
 
-## Methods and Properties
+## API Reference
 
-### Machine context
-
-The tour machine exposes the following context properties:
+### Machine props
 
 <ContextTable name="tour" />
 
 ### Machine API
 
-The tour `api` exposes the following methods:
-
 <ApiTable name="tour" />
 
-### Data attributes
-
-Each part has a `data-tour-<part>` attribute. Combine it with the state
-attributes below to style each state.
+### Parts
 
 The content and positioner get `data-type` set to `tooltip`, `dialog`, or
 `floating`. Floating steps also get `data-placement`.
 
-<DataAttrTable name="tour" />
+<PartsTable name="tour" />

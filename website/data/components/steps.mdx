@@ -391,30 +391,19 @@ const service = useMachine(steps.machine, {
 
 </Example>
 
-## Methods and Properties
+## API Reference
 
-### Machine context
-
-The steps machine exposes the following context properties:
+### Machine props
 
 <ContextTable name="steps" />
 
 ### Machine API
 
-The steps `api` exposes the following methods:
-
 <ApiTable name="steps" />
 
-### Data attributes
-
-Each part has a `data-steps-<part>` attribute. Combine it with the state
-attributes below to style each state.
+### Parts
 
 The step state attributes are independent. A step can be completed and invalid,
 or current and invalid.
 
-<DataAttrTable name="steps" />
-
-### CSS variables
-
-<CssVarTable name="steps" />
+<PartsTable name="steps" />

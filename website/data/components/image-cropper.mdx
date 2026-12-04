@@ -411,33 +411,22 @@ const service = useMachine(imageCropper.machine, {
 
 </Example>
 
-## Methods and Properties
+## API Reference
 
-### Machine context
-
-The image cropper machine exposes the following context properties:
+### Machine props
 
 <ContextTable name="image-cropper" />
 
 ### Machine API
 
-The image cropper `api` exposes the following methods:
-
 <ApiTable name="image-cropper" />
 
-### Data attributes
-
-Each part has a `data-image-cropper-<part>` attribute. Combine it with the state
-attributes below to style each state.
+### Parts
 
 `data-shape` is `circle` or `rectangle`. `data-fixed` is present when the crop
 area is fixed.
 
-<DataAttrTable name="image-cropper" />
-
-### CSS variables
-
-<CssVarTable name="image-cropper" />
+<PartsTable name="image-cropper" />
 
 ## Accessibility
 

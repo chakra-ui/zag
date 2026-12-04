@@ -19,6 +19,7 @@ import { CodeBlock } from "./code-block"
 import { CodeSnippet, type SnippetPanel } from "./code-snippet"
 import { CssVarTable } from "./css-var-table"
 import { DataAttrTable } from "./data-attr-table"
+import { PartsTable } from "./parts-table"
 import { Example } from "./example"
 import { GuideCards } from "./guide-cards"
 import { InstallTabs } from "./install-tabs"
@@ -119,6 +120,7 @@ const components: Record<string, FC<any>> = {
     return <PropTable type="context" {...props} />
   },
   CssVarTable,
+  PartsTable,
   PropValueTable: (props: {
     items: { headings: string[]; data: Array<[string, string]> }
   }) => {

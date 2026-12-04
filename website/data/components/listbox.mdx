@@ -269,33 +269,22 @@ const service = useMachine(listbox.machine, {
 
 </Example>
 
-## Methods and Properties
+## API Reference
 
-### Machine context
-
-The listbox machine exposes the following context properties:
+### Machine props
 
 <ContextTable name="listbox" />
 
 ### Machine API
 
-The listbox `api` exposes the following methods:
-
 <ApiTable name="listbox" />
 
-### Data attributes
-
-Each part has a `data-listbox-<part>` attribute. Combine it with the state
-attributes below to style each state.
+### Parts
 
 The list keeps focus and uses `aria-activedescendant`, so style the current item
 with `data-highlighted`, not `:focus`.
 
-<DataAttrTable name="listbox" />
-
-### CSS variables
-
-<CssVarTable name="listbox" />
+<PartsTable name="listbox" />
 
 ## Accessibility
 

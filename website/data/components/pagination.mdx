@@ -192,25 +192,18 @@ const service = useMachine(pagination.machine, {
 
 </Example>
 
-## Methods and Properties
+## API Reference
 
-### Machine context
-
-The pagination machine exposes the following context properties:
+### Machine props
 
 <ContextTable name="pagination" />
 
 ### Machine API
 
-The pagination `api` exposes the following methods:
-
 <ApiTable name="pagination" />
 
-### Data attributes
-
-Each part has a `data-pagination-<part>` attribute. Combine it with the state
-attributes below to style each state.
+### Parts
 
 The previous and next triggers get `data-disabled` on the first and last page.
 
-<DataAttrTable name="pagination" />
+<PartsTable name="pagination" />

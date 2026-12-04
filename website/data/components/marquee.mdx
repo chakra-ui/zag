@@ -409,34 +409,23 @@ The machine automatically sets these CSS variables:
 - `--marquee-loop-count` — Number of iterations (or "infinite")
 - `--marquee-translate` — Transform value for animations
 
-## Methods and Properties
+## API Reference
 
-### Machine context
-
-The marquee machine exposes the following context properties:
+### Machine props
 
 <ContextTable name="marquee" />
 
 ### Machine API
 
-The marquee `api` exposes the following methods:
-
 <ApiTable name="marquee" />
 
-### Data attributes
-
-Each part has a `data-marquee-<part>` attribute. Combine it with the state
-attributes below to style each state.
+### Parts
 
 Cloned content gets `data-clone`. On content, `data-side` is the scroll
 direction: `start` scrolls toward the inline end, `end` toward the inline start,
 and `top` and `bottom` scroll up and down.
 
-<DataAttrTable name="marquee" />
-
-### CSS Variables
-
-<CssVarTable name="marquee" />
+<PartsTable name="marquee" />
 
 ## Accessibility
 
