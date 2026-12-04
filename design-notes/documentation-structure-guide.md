@@ -67,8 +67,8 @@ export const parts = anatomy.build()
 **Generated Attributes:**
 
 ```typescript
-parts.content.attrs
-// => { "data-scope": "drawer", "data-part": "content" }
+parts.content.attrs(scope.id)
+// => { "data-drawer-content": "<machine id>" }
 ```
 
 ### 2. DOM File (`{component}.dom.ts`)

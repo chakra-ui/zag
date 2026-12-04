@@ -88,7 +88,7 @@ export class DrawerModel extends Model {
 
   // Accessibility
   checkAccessibility() {
-    return a11y(this.page, "[data-part=content]", ["scrollable-region-focusable"])
+    return a11y(this.page, "[data-menu-content]", ["scrollable-region-focusable"])
   }
 
   // Locators (private getters)
@@ -141,13 +141,14 @@ Use descriptive, action-oriented names:
 
 ### Part Selector
 
-The `part()` helper creates selectors for component parts (from anatomy):
+Parts carry a `data-<scope>-<part>` attribute, like `data-menu-trigger`. There is no `data-part` or `data-scope`. The
+`part()` helper builds the selector:
 
 ```typescript
 import { part } from "../_utils"
 
-const content = part("content") // => "[data-part=content]"
-const trigger = part("trigger") // => "[data-part=trigger]"
+const content = part("menu", "content") // => "[data-menu-content]"
+const trigger = part("menu", "trigger") // => "[data-menu-trigger]"
 ```
 
 ### Accessibility Testing
@@ -158,10 +159,10 @@ The `a11y()` function runs axe-core accessibility checks:
 import { a11y } from "../_utils"
 
 // Check accessibility of element
-await a11y(page, "[data-part=content]")
+await a11y(page, "[data-menu-content]")
 
 // Disable specific rules
-await a11y(page, "[data-part=content]", ["scrollable-region-focusable"])
+await a11y(page, "[data-menu-content]", ["scrollable-region-focusable"])
 ```
 
 **Common disabled rules:**
@@ -579,8 +580,8 @@ await I.clickTrigger()
 await I.seeContent()
 
 // Bad
-await page.locator("[data-part=trigger]").click()
-await expect(page.locator("[data-part=content]")).toBeVisible()
+await page.locator("[data-menu-trigger]").click()
+await expect(page.locator("[data-menu-content]")).toBeVisible()
 ```
 
 ### 2. Wait for Animations
@@ -595,11 +596,11 @@ await I.seeContent()
 
 ### 3. Use Specific Selectors
 
-Prefer `data-part` over CSS classes or text content:
+Prefer part attributes (`data-<scope>-<part>`) over CSS classes or text content:
 
 ```typescript
 // Good
-part("content")
+part("menu", "content")
 
 // Avoid
 ;(".content-class")

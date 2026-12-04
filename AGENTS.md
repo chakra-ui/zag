@@ -27,6 +27,9 @@ See `CLAUDE.md` and `design-notes/commands.md` for the full reference. Summary:
 
 ### Non-obvious caveats
 
+- **Part selectors**: Parts carry a `data-<scope>-<part>` attribute, like `data-menu-trigger` or
+  `data-color-picker-content`, whose value is the machine id. There is no `data-part` or `data-scope`. In e2e, use
+  `part(scope, name)` from `e2e/_utils.ts`.
 - **Always record before and after**: When fixing a bug or adding a user-visible feature, record the same interaction
   twice: once before the change, once after. Drive the real UI (keyboard/mouse), not a static screenshot. Save H.264
   `.mp4` files (not `.webm`) under `e2e/evidence/<issue-or-feature>/` as `before-*.mp4` and `after-*.mp4`. Playwright
