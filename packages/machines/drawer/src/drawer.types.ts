@@ -6,7 +6,7 @@ import type {
   PersistentElementOptions,
 } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { CommonProperties, DirectionProperty, MaybeElement, ModalMode, Point, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, ModalMode, Point, PropTypes } from "@zag-js/types"
 import type { SwipeDirection as PhysicalSwipeDirection } from "@zag-js/dom-query/swipe"
 
 export type SwipeDirection = "up" | "down" | "start" | "end"

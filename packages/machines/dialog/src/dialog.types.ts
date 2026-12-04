@@ -6,7 +6,7 @@ import type {
   LayerSnapshot,
   PersistentElementOptions,
 } from "@zag-js/dom-query/dismissable"
-import type { CommonProperties, DirectionProperty, MaybeElement, ModalMode, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, ModalMode, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Callback details
