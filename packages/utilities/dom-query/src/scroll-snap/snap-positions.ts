@@ -82,7 +82,18 @@ function resolveScrollSnapPositions(element: HTMLElement): Record<ScrollAxis, Re
 
 export function getScrollSnapPositions(element: HTMLElement): Record<ScrollAxis, number[]> {
   const { x, y } = resolveScrollSnapPositions(element)
-  return { x: Array.from(new Set(x.map((v) => v.position))), y: Array.from(new Set(y.map((v) => v.position))) }
+  return { x: dedupePositions(x), y: dedupePositions(y) }
+}
+
+// Subpixel layout can put two snap positions a fraction apart, e.g. one clamped to the scroll end
+function dedupePositions(list: ResolvedSnapPosition[]) {
+  const positions: number[] = []
+  for (const { position } of list) {
+    if (positions.some((p) => Math.abs(p - position) < 1)) continue
+    // RTL negation can produce -0
+    positions.push(position === 0 ? 0 : position)
+  }
+  return positions
 }
 
 export function findSnapPoint(

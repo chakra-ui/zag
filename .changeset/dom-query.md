@@ -217,3 +217,5 @@ const initial = layouts.read(await cookies())
 // client
 const saved = useSyncExternalStore(layouts.subscribe, layouts.get, () => initial)
 ```
+
+- Fix `getScrollSnapPositions` returning two positions a fraction of a pixel apart, which gave a carousel an extra page.
