@@ -6,8 +6,8 @@ description:
 package: "@zag-js/carousel"
 ---
 
-A carousel component that leverages native CSS Scroll Snap for smooth,
-performant scrolling between slides
+A carousel shows a page of slides at a time and moves between pages with native
+CSS scroll snap.
 
 <Resources pkg="@zag-js/carousel" />
 
@@ -34,20 +34,18 @@ Root
 └── Progress Text
 ```
 
-Each part has a props getter and a data attribute named after it. For example,
-Previous Trigger uses `api.getPreviousTriggerProps()` and is styled with
-`[data-carousel-previous-trigger]`.
+Each part has a props getter, like `api.getPreviousTriggerProps()`.
 
 ## Usage
 
-> The carousel requires that you provide a `count` property in the machine
-> context. This is the total number of slides.
+Set `count` to the number of slides.
 
 <CodeSnippet id="carousel/usage.mdx" />
 
-### Vertical orientation
+### Orientation
 
-Set `orientation` to `vertical` to render a vertical carousel.
+Set `orientation` to `vertical` to scroll the slides up and down. Give the item
+group a fixed height.
 
 <Example id="CarouselVertical">
 
@@ -59,15 +57,10 @@ const service = useMachine(carousel.machine, {
 
 </Example>
 
-### Initial slide
+### Initial page
 
-Set `defaultPage` to define the initial page.
-
-> The `defaultPage` corresponds to the scroll snap position index based on the
-> layout. It does not necessarily correspond to the index of the slide in the
-> carousel.
-
-<Example id="CarouselInitialPage">
+Set `defaultPage` to the page shown first. A page is a snap position, so with
+`slidesPerPage` above 1 it isn't the slide index.
 
 ```tsx {2}
 const service = useMachine(carousel.machine, {
@@ -75,15 +68,15 @@ const service = useMachine(carousel.machine, {
 })
 ```
 
-</Example>
-
 ### Controlled page
 
-Use `page` and `onPageChange` for controlled navigation.
+Use `page` and `onPageChange` to control the page.
 
 <Example id="CarouselControlled">
 
 ```tsx
+const [page, setPage] = useState(0)
+
 const service = useMachine(carousel.machine, {
   count: 8,
   page,
@@ -95,15 +88,43 @@ const service = useMachine(carousel.machine, {
 
 </Example>
 
+### Page changes
+
+`details.reason` says what changed the page.
+
+```tsx
+const service = useMachine(carousel.machine, {
+  onPageChange(details) {
+    // details => { page: number; pageSnapPoint: number; reason?: PageChangeReason }
+    console.log(details.page, details.reason)
+  },
+})
+```
+
+| Reason            | Meaning                                                                    |
+| ----------------- | -------------------------------------------------------------------------- |
+| `trigger-click`   | The previous or next trigger was pressed                                   |
+| `indicator-click` | An indicator was pressed                                                   |
+| `keyboard`        | An arrow key, `Home` or `End` was pressed                                  |
+| `drag`            | A mouse drag settled on a page                                             |
+| `scroll`          | A wheel, touch or scrollbar scroll settled on a page                       |
+| `autoplay`        | Autoplay moved to the next page                                            |
+| `script`          | Changed with `scrollTo`, `scrollToIndex`, `scrollNext` or `scrollPrevious` |
+
+`reason` is `undefined` when the page is clamped after the slides or layout
+change.
+
 ### Slides per page
 
-Set `slidesPerPage` to control how many slides are visible per page.
+Set `slidesPerPage` to show several slides at once, and `spacing` for the space
+between them.
 
 <Example id="CarouselSlidesPerPage">
 
-```tsx {2}
+```tsx {2-3}
 const service = useMachine(carousel.machine, {
   slidesPerPage: 2,
+  spacing: "8px",
 })
 ```
 
@@ -111,31 +132,26 @@ const service = useMachine(carousel.machine, {
 
 ### Slides per move
 
-Set `slidesPerMove` to control how many slides advance on next/previous.
+Set `slidesPerMove` to the number of slides the triggers move. It defaults to
+`auto`, which moves by `slidesPerPage`.
 
 <Example id="CarouselSlidesPerMove">
 
-```tsx {2}
+```tsx {2-3}
 const service = useMachine(carousel.machine, {
+  slidesPerPage: 3,
   slidesPerMove: 2,
 })
 ```
 
 </Example>
 
-**Considerations**
+Keep `slidesPerMove` at or below `slidesPerPage`, or slides get skipped. Touch
+swipes follow native scroll snapping and ignore it.
 
-- If the value is `auto`, the carousel will move the number of slides equal to
-  the number of slides per page.
-- Ensure the `slidesPerMove` is less than or equal to the `slidesPerPage` to
-  avoid skipping slides.
-- On touch devices, `slidesPerMove` is not enforced during active swiping. The
-  browser's native scrolling and CSS Scroll Snap determine slide movement for
-  optimal performance and UX.
+### Loop
 
-### Loop pages
-
-Set `loop` to `true` to wrap around from last to first page.
+Set `loop` to `true` to go from the last page to the first and back.
 
 <Example id="CarouselLoop">
 
@@ -147,37 +163,10 @@ const service = useMachine(carousel.machine, {
 
 </Example>
 
-### Slide gap
+### Auto size
 
-Set `spacing` to control the gap between slides.
-
-<Example id="CarouselSpacing">
-
-```tsx {2}
-const service = useMachine(carousel.machine, {
-  spacing: "16px",
-})
-```
-
-</Example>
-
-### Viewport padding
-
-Set `itemSpacing` to keep neighboring slides partially visible.
-
-<Example id="CarouselItemSpacing">
-
-```tsx {2}
-const service = useMachine(carousel.machine, {
-  itemSpacing: "16px",
-})
-```
-
-</Example>
-
-### Variable-width slides
-
-Set `autoSize` to `true` when slides have different widths.
+Set `autoSize` to `true` for slides of different widths. Each slide then sizes
+to its content, or to a width you set.
 
 <Example id="CarouselAutoSize">
 
@@ -189,51 +178,39 @@ const service = useMachine(carousel.machine, {
 
 </Example>
 
-### Page changes
+### Snap alignment
 
-When the carousel page changes, the `onPageChange` callback is invoked.
+Pass `snapAlign` to `getItemProps` to snap slides to the `start`, `center` or
+`end`. Set `snapType` to `proximity` to let a scroll stop between slides.
 
-<Example id="CarouselPageChange">
-
-```tsx {2-5}
-const service = useMachine(carousel.machine, {
-  onPageChange(details) {
-    // details => { page: number }
-    console.log("selected page:", details.page)
-  },
-})
-```
-
-</Example>
-
-### Drag and autoplay status
-
-Use status callbacks to react to dragging and autoplay lifecycle changes.
-
-<Example id="CarouselStatus">
+<Example id="CarouselSnapAlign">
 
 ```tsx
 const service = useMachine(carousel.machine, {
-  onDragStatusChange(details) {
-    console.log(details.type, details.isDragging)
-  },
-  onAutoplayStatusChange(details) {
-    console.log(details.type, details.isPlaying)
-  },
+  snapType: "proximity",
 })
+
+// ...
+<div {...api.getItemProps({ index, snapAlign: "center" })} />
 ```
 
 </Example>
 
 ### Dragging
 
-Set `allowMouseDrag` to `true` to drag the carousel with a mouse.
+Set `allowMouseDrag` to `true` to drag the slides with a mouse. Touch and
+trackpad scrolling work without it. `onDragStatusChange` reports a mouse drag as
+it starts, moves and ends.
 
 <Example id="CarouselMouseDrag">
 
-```tsx {2}
+```tsx
 const service = useMachine(carousel.machine, {
   allowMouseDrag: true,
+  onDragStatusChange(details) {
+    // details => { type: "dragging.start" | "dragging" | "dragging.end"; page: number; isDragging: boolean }
+    console.log(details.type)
+  },
 })
 ```
 
@@ -241,32 +218,94 @@ const service = useMachine(carousel.machine, {
 
 ### Autoplay
 
-Set `autoPlay` to `true` to start automatic slide movement.
-
-```tsx {2}
-const service = useMachine(carousel.machine, {
-  autoPlay: true,
-})
-```
-
-Alternatively, you can configure the autoplay interval by setting the `delay`
-property.
+Set `autoPlay` to `true` to move to the next page every 4 seconds, or pass
+`{ delay }` in milliseconds. It stops on the last page unless `loop` is set,
+when the tab is hidden, and when the user drags or presses a trigger or
+indicator.
 
 <Example id="CarouselAutoplay">
 
-```tsx {2}
+```tsx
 const service = useMachine(carousel.machine, {
   autoPlay: { delay: 2000 },
+  loop: true,
+  onAutoplayStatusChange(details) {
+    // details => { type: "autoplay.start" | "autoplay" | "autoplay.stop"; page: number; isPlaying: boolean }
+    console.log(details.type)
+  },
 })
 ```
 
 </Example>
 
-### Accessibility messages
+Render the autoplay trigger to let users pause and resume it, or call
+`api.play()` and `api.pause()`. `api.isPlaying` tells you which.
 
-Use `translations` to customize localized trigger, item, and progress text.
+```tsx
+<button {...api.getAutoplayTriggerProps()}>
+  {api.isPlaying ? "Pause" : "Play"}
+</button>
+```
 
-<Example>
+### Programmatic control
+
+Use the `api` to move the carousel from your own code. Pass `true` as the last
+argument to jump without the smooth scroll.
+
+<Example id="CarouselProgrammatic">
+
+```tsx
+api.scrollTo(2) // go to the third page
+api.scrollToIndex(5) // go to the page that holds the sixth slide
+api.scrollNext()
+api.scrollPrevious(true) // jump instantly
+```
+
+</Example>
+
+Call `api.refresh()` to measure the snap points again after a layout change the
+carousel can't detect.
+
+### Progress
+
+Render `api.getProgressText()` in the progress text part. It reads `1 / 5` by
+default. Use `api.page` and `api.pageSnapPoints.length` to draw a bar.
+
+<Example id="CarouselProgress">
+
+```tsx
+<span {...api.getProgressTextProps()}>{api.getProgressText()}</span>
+```
+
+</Example>
+
+### Thumbnails
+
+Render your own buttons that call `api.scrollToIndex`, and mark the one for
+`api.page` as current.
+
+<Example id="CarouselThumbnails">
+
+```tsx
+{
+  items.map((item, index) => (
+    <button
+      key={index}
+      aria-current={api.page === index || undefined}
+      onClick={() => api.scrollToIndex(index)}
+    >
+      <img src={item.thumb} alt="" />
+    </button>
+  ))
+}
+```
+
+</Example>
+
+### Announcements
+
+Use `translations` to localize the trigger, indicator and slide labels, and the
+progress text. `progressText` gets a 1-based `page`.
 
 ```tsx
 const service = useMachine(carousel.machine, {
@@ -278,16 +317,100 @@ const service = useMachine(carousel.machine, {
     item: (index, count) => `Slide ${index + 1} of ${count}`,
     autoplayStart: "Start autoplay",
     autoplayStop: "Stop autoplay",
-    progressText: ({ page, totalPages }) => `Page ${page + 1} of ${totalPages}`,
+    progressText: ({ page, totalPages }) => `Page ${page} of ${totalPages}`,
   },
 })
 ```
 
-</Example>
+## Styling
+
+Each part renders a `data-carousel-*` attribute, like `data-carousel-item`, and
+every part except the progress text gets `data-orientation`.
+
+### Layout
+
+The item group sets its own grid and scroll snapping from `--slides-per-page`,
+`--slide-spacing` and `--slide-item-size` on the root. A vertical carousel needs
+a fixed height on the item group:
+
+```css
+[data-carousel-item-group][data-orientation="vertical"] {
+  height: 320px;
+}
+```
+
+### Peeking slides
+
+Pad the item group so the neighboring slides peek in. Set `scroll-padding` to
+the same value, so slides still snap clear of the padding.
+
+```css
+[data-carousel-item-group] {
+  padding-inline: 48px;
+  scroll-padding-inline: 48px;
+}
+```
+
+### Slides in view
+
+Slides in view get `data-inview`. The rest get `aria-hidden`.
+
+```css
+[data-carousel-item] {
+  opacity: 0.4;
+  transition: opacity 200ms;
+}
+
+[data-carousel-item][data-inview] {
+  opacity: 1;
+}
+```
+
+### Indicators
+
+The indicator for the current page gets `data-current`. A read-only indicator
+gets `data-readonly`.
+
+```css
+[data-carousel-indicator] {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #d4d4d8;
+}
+
+[data-carousel-indicator][data-current] {
+  background: #18181b;
+}
+```
+
+### Triggers
+
+The previous and next triggers are `disabled` at either end, unless `loop` is
+set. The autoplay trigger gets `data-pressed` while playing.
+
+```css
+[data-carousel-previous-trigger]:disabled,
+[data-carousel-next-trigger]:disabled {
+  opacity: 0.4;
+}
+```
+
+### Dragging
+
+The item group gets `data-dragging` while dragged with a mouse.
+
+```css
+[data-carousel-item-group] {
+  cursor: grab;
+}
+
+[data-carousel-item-group][data-dragging] {
+  cursor: grabbing;
+}
+```
 
 ## Methods and Properties
-
-The carousel's `api` exposes the following methods and properties:
 
 ### Machine context
 
@@ -311,3 +434,22 @@ attributes below to style each state.
 ### CSS variables
 
 <CssVarTable name="carousel" />
+
+## Accessibility
+
+Adheres to the
+[Carousel WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/).
+
+The root is a region with `aria-roledescription="carousel"`; give it an
+`aria-label`. Each slide is a group labelled by `translations.item`. The item
+group announces page changes politely, and stops while autoplay runs.
+
+### Keyboard interactions
+
+The item group is focusable when its slides hold nothing focusable.
+
+| Key                        | Description                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `ArrowRight` / `ArrowLeft` | With focus in the item group, or on an indicator of a horizontal carousel, moves to the next or previous page |
+| `ArrowDown` / `ArrowUp`    | With focus on an indicator of a vertical carousel, moves to the next or previous page                         |
+| `Home` / `End`             | With focus in the item group or on an indicator, moves to the first or last page                              |

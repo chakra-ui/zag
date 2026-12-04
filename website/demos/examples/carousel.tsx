@@ -1,17 +1,19 @@
 import * as carousel from "@zag-js/carousel"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
-import { HiChevronLeft, HiChevronRight, HiPause, HiPlay } from "react-icons/hi"
+import { LuChevronLeft, LuChevronRight, LuPause, LuPlay } from "react-icons/lu"
 import styles from "../../styles/machines/carousel.module.css"
 import { Button, Log, Row, Stack } from "./shared"
 
-const items = [
-  "https://tinyurl.com/5b6ka8jd",
-  "https://tinyurl.com/7rmccdn5",
-  "https://tinyurl.com/59jxz9uu",
-  "https://tinyurl.com/6jurv23t",
-  "https://tinyurl.com/yp4rfum7",
-]
+const photo = (id: number, w = 600, h = 400) =>
+  `https://picsum.photos/id/${id}/${w}/${h}`
+
+const items = [1015, 1016, 1018, 1036, 1039].map((id, index) => ({
+  id,
+  src: photo(id),
+  thumb: photo(id, 120, 80),
+  alt: `Landscape ${index + 1}`,
+}))
 
 function useCarousel(props: Partial<carousel.Props> = {}) {
   const service = useMachine(carousel.machine, {
@@ -25,14 +27,23 @@ function useCarousel(props: Partial<carousel.Props> = {}) {
 function Slides(props: {
   api: carousel.Api
   autoplay?: boolean
+  indicators?: boolean
   widths?: string[]
+  snapAlign?: "start" | "center" | "end"
+  footer?: React.ReactNode
 }) {
-  const { api, widths } = props
+  const { api, widths, indicators = true } = props
   return (
     <div className={styles.Root} {...api.getRootProps()}>
+      <button className={styles.PrevTrigger} {...api.getPreviousTriggerProps()}>
+        <LuChevronLeft />
+      </button>
       <div className={styles.ItemGroup} {...api.getItemGroupProps()}>
-        {items.map((image, index) => {
-          const itemProps = api.getItemProps({ index })
+        {items.map((item, index) => {
+          const itemProps = api.getItemProps({
+            index,
+            snapAlign: props.snapAlign,
+          })
           return (
             <div
               key={index}
@@ -40,53 +51,47 @@ function Slides(props: {
               {...itemProps}
               style={{ ...itemProps.style, width: widths?.[index] }}
             >
-              <img src={image} alt={`Slide ${index + 1}`} draggable={false} />
+              <img src={item.src} alt={item.alt} draggable={false} />
             </div>
           )
         })}
       </div>
-      <div className={styles.Control} {...api.getControlProps()}>
-        <button
-          className={styles.PrevTrigger}
-          {...api.getPreviousTriggerProps()}
-        >
-          <HiChevronLeft />
-        </button>
-        <div
-          className={styles.IndicatorGroup}
-          {...api.getIndicatorGroupProps()}
-        >
-          {api.pageSnapPoints.map((_, index) => (
+      <button className={styles.NextTrigger} {...api.getNextTriggerProps()}>
+        <LuChevronRight />
+      </button>
+      {(indicators || props.autoplay) && (
+        <div className={styles.Control} {...api.getControlProps()}>
+          {indicators && (
+            <div
+              className={styles.IndicatorGroup}
+              {...api.getIndicatorGroupProps()}
+            >
+              {api.pageSnapPoints.map((_, index) => (
+                <button
+                  key={index}
+                  className={styles.Indicator}
+                  {...api.getIndicatorProps({ index })}
+                />
+              ))}
+            </div>
+          )}
+          {props.autoplay && (
             <button
-              key={index}
-              className={styles.Indicator}
-              {...api.getIndicatorProps({ index })}
-            />
-          ))}
+              className={styles.AutoplayTrigger}
+              {...api.getAutoplayTriggerProps()}
+            >
+              {api.isPlaying ? <LuPause /> : <LuPlay />}
+            </button>
+          )}
         </div>
-        <button className={styles.NextTrigger} {...api.getNextTriggerProps()}>
-          <HiChevronRight />
-        </button>
-        {props.autoplay && (
-          <button
-            className={styles.AutoplayTrigger}
-            {...api.getAutoplayTriggerProps()}
-          >
-            {api.isPlaying ? <HiPause /> : <HiPlay />}
-          </button>
-        )}
-      </div>
+      )}
+      {props.footer}
     </div>
   )
 }
 
 export function CarouselVertical() {
   const api = useCarousel({ orientation: "vertical" })
-  return <Slides api={api} />
-}
-
-export function CarouselInitialPage() {
-  const api = useCarousel({ defaultPage: 2 })
   return <Slides api={api} />
 }
 
@@ -99,7 +104,7 @@ export function CarouselControlled() {
     },
   })
   return (
-    <Stack>
+    <Stack align="center">
       <Slides api={api} />
       <Row>
         <Button onClick={() => setPage(0)}>First</Button>
@@ -129,80 +134,160 @@ export function CarouselLoop() {
   return <Slides api={api} />
 }
 
-export function CarouselSpacing() {
-  const api = useCarousel({ slidesPerPage: 2, spacing: "16px" })
-  return <Slides api={api} />
-}
-
-export function CarouselItemSpacing() {
-  const api = useCarousel({ itemSpacing: "16px", spacing: "8px" })
-  return <Slides api={api} />
-}
-
 export function CarouselAutoSize() {
   const api = useCarousel({ autoSize: true, spacing: "8px" })
   return <Slides api={api} widths={["60%", "35%", "80%", "45%", "55%"]} />
 }
 
-export function CarouselPageChange() {
-  const [page, setPage] = useState(0)
-  const api = useCarousel({
-    onPageChange(details) {
-      setPage(details.page)
-    },
-  })
-  return (
-    <Stack>
-      <Slides api={api} />
-      <Log label="onPageChange" value={`page ${page}`} />
-    </Stack>
-  )
-}
-
-export function CarouselStatus() {
-  const [drag, setDrag] = useState("—")
-  const [autoplay, setAutoplay] = useState("—")
+export function CarouselMouseDrag() {
+  const [status, setStatus] = useState("—")
   const api = useCarousel({
     allowMouseDrag: true,
-    autoPlay: { delay: 2000 },
     onDragStatusChange(details) {
-      setDrag(`${details.type} ${details.isDragging}`)
-    },
-    onAutoplayStatusChange(details) {
-      setAutoplay(`${details.type} ${details.isPlaying}`)
+      setStatus(details.type)
     },
   })
   return (
-    <Stack>
-      <Slides api={api} autoplay />
-      <Log label="drag" value={drag} />
-      <Log label="autoplay" value={autoplay} />
+    <Stack align="center">
+      <Slides api={api} />
+      <Log label="onDragStatusChange" value={status} />
     </Stack>
   )
-}
-
-export function CarouselMouseDrag() {
-  const api = useCarousel({ allowMouseDrag: true })
-  return <Slides api={api} />
 }
 
 export function CarouselAutoplay() {
-  const api = useCarousel({ autoPlay: { delay: 2000 }, loop: true })
-  return <Slides api={api} autoplay />
+  const [status, setStatus] = useState("—")
+  const api = useCarousel({
+    autoPlay: { delay: 2000 },
+    loop: true,
+    onAutoplayStatusChange(details) {
+      setStatus(details.type)
+    },
+  })
+  return (
+    <Stack align="center">
+      <Slides api={api} autoplay />
+      <Log label="onAutoplayStatusChange" value={status} />
+    </Stack>
+  )
+}
+
+export function CarouselSnapAlign() {
+  const [align, setAlign] = useState<"start" | "center" | "end">("center")
+  const api = useCarousel({ autoSize: true, spacing: "8px" })
+  return (
+    <Stack align="center">
+      <Row>
+        {(["start", "center", "end"] as const).map((value) => (
+          <Button
+            key={value}
+            aria-pressed={align === value}
+            onClick={() => setAlign(value)}
+          >
+            {value}
+          </Button>
+        ))}
+      </Row>
+      <Slides
+        api={api}
+        snapAlign={align}
+        widths={["75%", "75%", "75%", "75%", "75%"]}
+      />
+    </Stack>
+  )
+}
+
+export function CarouselThumbnails() {
+  const api = useCarousel()
+  return (
+    <div className={styles.Root} {...api.getRootProps()}>
+      <button className={styles.PrevTrigger} {...api.getPreviousTriggerProps()}>
+        <LuChevronLeft />
+      </button>
+      <div className={styles.ItemGroup} {...api.getItemGroupProps()}>
+        {items.map((item, index) => (
+          <div
+            key={index}
+            className={styles.Item}
+            {...api.getItemProps({ index })}
+          >
+            <img src={item.src} alt={item.alt} draggable={false} />
+          </div>
+        ))}
+      </div>
+      <button className={styles.NextTrigger} {...api.getNextTriggerProps()}>
+        <LuChevronRight />
+      </button>
+      <div className={styles.Thumbnails}>
+        {items.map((item, index) => (
+          <button
+            key={index}
+            className={styles.Thumbnail}
+            aria-label={`Show ${item.alt}`}
+            aria-current={api.page === index || undefined}
+            onClick={() => api.scrollToIndex(index)}
+          >
+            <img src={item.thumb} alt="" draggable={false} />
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function CarouselProgress() {
+  const api = useCarousel()
+  const progress = (api.page + 1) / api.pageSnapPoints.length
+  return (
+    <Slides
+      indicators={false}
+      api={api}
+      footer={
+        <div className={styles.Progress}>
+          <div className={styles.ProgressTrack}>
+            <div
+              className={styles.ProgressBar}
+              style={{ width: `${progress * 100}%` }}
+            />
+          </div>
+          <span className={styles.ProgressText} {...api.getProgressTextProps()}>
+            {api.getProgressText()}
+          </span>
+        </div>
+      }
+    />
+  )
+}
+
+export function CarouselProgrammatic() {
+  const api = useCarousel()
+  return (
+    <Stack align="center">
+      <Slides api={api} />
+      <Row>
+        <Button onClick={() => api.scrollTo(0)}>First</Button>
+        <Button onClick={() => api.scrollToIndex(2)}>Slide 3</Button>
+        <Button
+          onClick={() => api.scrollTo(api.pageSnapPoints.length - 1, true)}
+        >
+          Last, instantly
+        </Button>
+      </Row>
+    </Stack>
+  )
 }
 
 export const carouselExamples = {
+  CarouselSnapAlign,
+  CarouselThumbnails,
+  CarouselProgress,
+  CarouselProgrammatic,
   CarouselVertical,
-  CarouselInitialPage,
   CarouselControlled,
   CarouselSlidesPerPage,
   CarouselSlidesPerMove,
   CarouselLoop,
-  CarouselSpacing,
-  CarouselItemSpacing,
   CarouselAutoSize,
-  CarouselPageChange,
-  CarouselStatus,
   CarouselMouseDrag,
   CarouselAutoplay,
 }
