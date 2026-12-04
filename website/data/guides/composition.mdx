@@ -5,47 +5,63 @@ description:
   iframes or shadow DOM
 ---
 
-## Event handlers
-
-Use `mergeProps` to add your own handlers. Both yours and Zag's run.
-
-<CodeSnippet id="composition/events.mdx" />
+Zag gives you props to spread on your elements. Here's how to combine them with
+your own code.
 
 ## Unique ids
 
-Every machine needs a unique `id`. Use your framework's id helper.
+Every machine needs a unique `id`, because each part's id is built from it. Use
+your framework's id helper.
 
 <CodeSnippet id="composition/id.mdx" />
 
-## Reactive props
-
-Pass your component's props to `useMachine` so the machine follows them. Vue,
-Solid and Svelte need a computed or a function to stay reactive.
-
-<CodeSnippet id="composition/reactive.mdx" />
-
 ## Custom ids
 
-Set a part's id with `ids`, not on the element, so the ARIA references that
-point to it stay in sync.
+Sometimes a part needs a specific id, for example to match a label that already
+exists in your page.
+
+Don't set the id on the element. The input's `aria-labelledby` still points to
+the generated id:
 
 ```tsx
-// ❌ the input's aria-labelledby still points to the generated id
-;<label {...api.getLabelProps()} id="terms-label">
+<label {...api.getLabelProps()} id="terms-label">
   Terms
 </label>
+```
 
-// ✅
+Set it with `ids` instead:
+
+```tsx
 const service = useMachine(checkbox.machine, {
   id: useId(),
   ids: { label: "terms-label" },
 })
 ```
 
+The input's `aria-labelledby` then uses your id too.
+
+## Reactive props
+
+When your component takes props like `checked` from its parent, pass them to
+`useMachine` so the machine updates when they change.
+
+Vue, Solid and Svelte only read the values once unless you pass a computed or a
+function.
+
+<CodeSnippet id="composition/reactive.mdx" />
+
+## Event handlers
+
+If you spread the props and then add your own `onPointerEnter`, it replaces the
+component's handler and breaks it. Combine them with `mergeProps` instead, and
+both handlers run.
+
+<CodeSnippet id="composition/events.mdx" />
+
 ## Sharing an element
 
-Spread two machines' props on one element with `mergeProps`, like a button that
-opens a popover and shows a tooltip.
+One element can belong to two components, like a button that opens a popover and
+also shows a tooltip. Combine both sets of props with `mergeProps`.
 
 ```tsx
 const tooltipApi = tooltip.connect(tooltipService, normalizeProps)
@@ -60,12 +76,14 @@ return (
 )
 ```
 
-The last props win the `id`. Put a menu's last, since its content is labelled by
-the trigger's id.
+Both components set an `id` on the button, and the last props passed win. Put a
+menu's props last, because the menu's content is labelled by its trigger's `id`.
 
 ## Iframes and shadow DOM
 
-Pass `getRootNode` so Zag finds its elements in the right document.
+The machine looks up its elements in the page's `document`. Inside an iframe or
+a shadow root, they live somewhere else, so it can't find them. Pass
+`getRootNode` to tell it where to look:
 
 ```tsx
 import Frame, { useFrame } from "react-frame-component"
