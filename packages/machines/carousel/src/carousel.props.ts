@@ -16,7 +16,6 @@ export const props = createProps<CarouselProps>()([
   "slidesPerPage",
   "slidesPerMove",
   "spacing",
-  "itemSpacing",
   "autoPlay",
   "allowMouseDrag",
   "inViewThreshold",

@@ -18,6 +18,10 @@
 }
 
 [data-carousel-item-group] {
+  /* raise to let the neighboring slides peek in; scroll-padding keeps snapping clear of it */
+  --item-group-padding: 0px;
+  padding-inline: var(--item-group-padding);
+  scroll-padding-inline: var(--item-group-padding);
   border-radius: var(--z-radius-lg);
   scrollbar-width: none;
 
@@ -27,6 +31,10 @@
 
   &[data-orientation="vertical"] {
     height: 320px;
+    padding-inline: 0;
+    padding-block: var(--item-group-padding);
+    scroll-padding-inline: 0;
+    scroll-padding-block: var(--item-group-padding);
   }
 
   &[data-dragging] {

@@ -179,7 +179,6 @@ export const PROP_RENAMES: Record<string, PropRule[]> = {
   carousel: [
     { from: "slideCount", to: "count" },
     { from: "autoplay", to: "autoPlay" },
-    { from: "padding", to: "itemSpacing" },
   ],
   "pin-input": [{ from: "sanitizeValue", to: "normalizeValue" }],
   "async-list": [

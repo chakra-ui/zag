@@ -6,3 +6,5 @@
 
 - Add `reason` to `onPageChange` details: `trigger-click`, `indicator-click`, `keyboard`, `drag`, `scroll`, `autoplay`
   or `script`.
+
+- Remove `itemSpacing`. Set `padding` and `scroll-padding` on the item group in CSS instead.

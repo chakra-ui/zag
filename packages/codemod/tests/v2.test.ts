@@ -192,9 +192,17 @@ useMachine(popover.machine, { ...options, restoreFocus: true })
   test("renames carousel props in useMachine", () => {
     const code = `
 import * as carousel from "@zag-js/carousel"
-const service = useMachine(carousel.machine, { id: "1", slideCount: 5, autoplay: true, padding: "8px" })
+const service = useMachine(carousel.machine, { id: "1", slideCount: 5, autoplay: true })
 `
-    expect(out(code)).toContain(`{ id: "1", count: 5, autoPlay: true, itemSpacing: "8px" }`)
+    expect(out(code)).toContain(`{ id: "1", count: 5, autoPlay: true }`)
+  })
+
+  test("notes the removed carousel padding prop", () => {
+    const code = `
+import * as carousel from "@zag-js/carousel"
+const service = useMachine(carousel.machine, { count: 5, padding: "8px" })
+`
+    expect(messages(code).some((m) => m.includes("carousel: `padding` is removed"))).toBe(true)
   })
 
   test("expands shorthand props when renaming", () => {

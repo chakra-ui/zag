@@ -413,7 +413,7 @@
       },
       "onHighlightChange": {
         "type": "((details: HighlightChangeDetails<T>) => void) | undefined",
-        "description": "Called when a suggestion is highlighted with the pointer or keyboard"
+        "description": "Called when the highlighted suggestion changes, by pointer, keyboard or code, and when it\nfollows typing, opening or closing (then `reason` is undefined)"
       },
       "onSelect": {
         "type": "((details: SelectionDetails) => void) | undefined",
@@ -465,6 +465,11 @@
       "navigate": {
         "type": "((details: NavigateDetails) => void) | null | undefined",
         "description": "Function to navigate when a link suggestion is chosen"
+      },
+      "locale": {
+        "type": "string | undefined",
+        "description": "The current locale. Based on the BCP 47 definition.",
+        "defaultValue": "\"en-US\""
       },
       "dir": {
         "type": "\"ltr\" | \"rtl\" | undefined",
@@ -660,10 +665,6 @@
         "type": "string | undefined",
         "description": "The amount of space between items.",
         "defaultValue": "\"0px\""
-      },
-      "itemSpacing": {
-        "type": "string | undefined",
-        "description": "Defines the extra space added around the scrollable area,\nenabling nearby items to remain partially in view."
       },
       "onPageChange": {
         "type": "((details: PageChangeDetails) => void) | undefined",
@@ -1437,6 +1438,10 @@
         "type": "boolean",
         "description": "Whether there's a selected item"
       },
+      "isMaxSelected": {
+        "type": "boolean",
+        "description": "Whether `maxSelected` items are selected"
+      },
       "value": {
         "type": "string[]",
         "description": "The selected item keys"
@@ -1650,7 +1655,7 @@
       "positioning": {
         "type": "PositioningOptions | undefined",
         "description": "The positioning options to dynamically position the menu",
-        "defaultValue": "{ placement: \"bottom-start\" }"
+        "defaultValue": "{ placement: \"bottom\", sameWidth: true }"
       },
       "onInputValueChange": {
         "type": "((details: InputValueChangeDetails) => void) | undefined",
@@ -1687,6 +1692,10 @@
       "multiple": {
         "type": "boolean | undefined",
         "description": "Whether to allow multiple selection.\n\n**Good to know:** When `multiple` is `true`, the `selectionBehavior` is automatically set to `clear`.\nIt is recommended to render the selected items in a separate container."
+      },
+      "maxSelected": {
+        "type": "number | undefined",
+        "description": "With `multiple`, the most items that can be selected.\nOnce reached, the other items are disabled until one is deselected."
       },
       "closeOnSelect": {
         "type": "boolean | undefined",
@@ -2927,7 +2936,7 @@
       },
       "activationMode": {
         "type": "ActivationMode | undefined",
-        "description": "The activation mode for the preview element.\n\n- \"focus\" - Enter edit mode when the preview is focused\n- \"dblclick\" - Enter edit mode when the preview is double-clicked\n- \"click\" - Enter edit mode when the preview is clicked\n- \"none\" - Edit can be triggered programmatically only",
+        "description": "The activation mode for the preview element.\n\n- \"focus\" - Enter edit mode when the preview is focused\n- \"dblclick\" - Enter edit mode when the preview is double-clicked\n- \"click\" - Enter edit mode when the preview is clicked\n- \"none\" - Edit can be triggered programmatically only\n\nWith \"click\" or \"dblclick\", the preview is a button and `Enter` or `Space` also enter edit mode.",
         "defaultValue": "\"focus\""
       },
       "submitMode": {
@@ -4857,13 +4866,21 @@
       },
       "setValue": {
         "type": "(value: string, reason?: ValueChangeReason) => void",
-        "description": "Sets the value of the menu"
+        "description": "Opens the item with the given value. An empty value closes the menu, like `clearValue`."
+      },
+      "clearValue": {
+        "type": "(reason?: ValueChangeReason) => void",
+        "description": "Closes the menu. Focus inside the open panel returns to its trigger."
+      },
+      "focus": {
+        "type": "(value?: string) => void",
+        "description": "Focuses an item's trigger: the given one, else the open one, else the first enabled one."
       },
       "open": {
         "type": "boolean",
         "description": "Whether the menu is open"
       },
-      "isViewportRendered": {
+      "hasViewport": {
         "type": "boolean",
         "description": "Whether the viewport is rendered"
       },
@@ -4927,13 +4944,13 @@
       },
       "openDelay": {
         "type": "number | undefined",
-        "description": "The delay before the menu opens",
-        "defaultValue": "200"
+        "description": "How long the pointer rests on a trigger before the menu opens",
+        "defaultValue": "50"
       },
       "closeDelay": {
         "type": "number | undefined",
         "description": "The delay before the menu closes",
-        "defaultValue": "300"
+        "defaultValue": "50"
       },
       "disableClickTrigger": {
         "type": "boolean | undefined",
@@ -4946,6 +4963,10 @@
       "disablePointerLeaveClose": {
         "type": "boolean | undefined",
         "description": "Whether to disable the pointer leave close"
+      },
+      "positioning": {
+        "type": "PositioningOptions | undefined",
+        "description": "How the shared viewport is placed against the open item's trigger.\nDefaults to below the trigger in a horizontal menu, and beside it in a vertical menu."
       },
       "dir": {
         "type": "\"ltr\" | \"rtl\" | undefined",
@@ -5474,6 +5495,10 @@
       "visible": {
         "type": "boolean",
         "description": "Whether the password input is visible."
+      },
+      "capsLock": {
+        "type": "boolean",
+        "description": "Whether Caps Lock is on while the input has focus."
       },
       "disabled": {
         "type": "boolean",
@@ -6225,6 +6250,10 @@
         "type": "boolean | undefined",
         "description": "Whether the rating is required."
       },
+      "invalid": {
+        "type": "boolean | undefined",
+        "description": "Whether the rating is invalid."
+      },
       "allowHalf": {
         "type": "boolean | undefined",
         "description": "Whether to allow half stars."
@@ -6753,6 +6782,10 @@
         "type": "boolean",
         "description": "Whether there's a selected option"
       },
+      "isMaxSelected": {
+        "type": "boolean",
+        "description": "Whether `maxSelected` items are selected"
+      },
       "value": {
         "type": "string[]",
         "description": "The selected item keys"
@@ -6922,6 +6955,10 @@
         "type": "boolean | undefined",
         "description": "Whether to allow multiple selection"
       },
+      "maxSelected": {
+        "type": "number | undefined",
+        "description": "With `multiple`, the most items that can be selected.\nOnce reached, the other items are disabled until one is deselected."
+      },
       "open": {
         "type": "boolean | undefined",
         "description": "Whether the select menu is open"
@@ -7032,6 +7069,10 @@
       "required": {
         "type": "boolean | undefined",
         "description": "Whether the signature pad is required."
+      },
+      "invalid": {
+        "type": "boolean | undefined",
+        "description": "Whether the signature pad is invalid."
       },
       "readOnly": {
         "type": "boolean | undefined",

@@ -457,6 +457,14 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
         continue
       }
 
+      if (pkg === "carousel" && name === "padding") {
+        note(
+          prop,
+          "carousel: `padding` is removed. Set `padding` and `scroll-padding` on the item group in CSS instead.",
+        )
+        continue
+      }
+
       const rename = PROP_RENAMES[pkg]?.find((r) => r.from === name)
       if (rename) {
         renameKey(prop, rename.to)

@@ -132,11 +132,6 @@ export interface CarouselProps extends DirectionProperty, CommonProperties, Orie
    */
   spacing?: string | undefined
   /**
-   * Defines the extra space added around the scrollable area,
-   * enabling nearby items to remain partially in view.
-   */
-  itemSpacing?: string | undefined
-  /**
    * Function called when the page changes.
    */
   onPageChange?: ((details: PageChangeDetails) => void) | undefined
