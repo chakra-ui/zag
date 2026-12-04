@@ -1,0 +1,17 @@
+```svelte
+<!-- +layout.svelte -->
+<script lang="ts">
+  import { stack } from "./stack"
+
+  let { children } = $props()
+
+  let snapshot = $state(stack.getSnapshot())
+  $effect(() => stack.subscribe(() => (snapshot = stack.getSnapshot())))
+  const stackApi = $derived(drawer.connectStack(snapshot, normalizeProps))
+</script>
+
+<div class="indent-background" {...stackApi.getIndentBackgroundProps()}></div>
+<div class="indent" {...stackApi.getIndentProps()}>
+  {@render children()}
+</div>
+```

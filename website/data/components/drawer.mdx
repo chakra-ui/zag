@@ -6,8 +6,8 @@ description:
 package: "@zag-js/drawer"
 ---
 
-A drawer is a panel that slides up from the bottom of the screen, often used in
-mobile applications to present additional content or actions
+A drawer is a panel that slides in from an edge of the screen. Swipe it away, or
+drag it between snap points.
 
 <Resources pkg="@zag-js/drawer" />
 
@@ -42,10 +42,36 @@ Close Trigger uses `api.getCloseTriggerProps()` and is styled with
 
 <CodeSnippet id="drawer/usage.mdx" />
 
+### Open state changes
+
+`onOpenChange` reports every open and close, with the reason.
+
+<Example id="DrawerOpenChange">
+
+```tsx
+const service = useMachine(drawer.machine, {
+  onOpenChange({ open, reason }) {
+    console.log(open, reason)
+  },
+})
+```
+
+</Example>
+
+| Reason             | Meaning                         |
+| ------------------ | ------------------------------- |
+| `trigger-click`    | The trigger was pressed         |
+| `close-trigger`    | The close trigger was pressed   |
+| `escape-key`       | The user pressed `Esc`          |
+| `interact-outside` | The user pressed outside        |
+| `focus-outside`    | Focus moved outside             |
+| `swipe`            | The drawer was swiped           |
+| `parent-close`     | The drawer it belongs to closed |
+| `script`           | Your code called `setOpen`      |
+
 ### Controlled open
 
-To control the drawer's open state, pass the `open` and `onOpenChange`
-properties.
+Pass `open` and `onOpenChange` to own the open state.
 
 <Example id="DrawerControlled">
 
@@ -53,313 +79,43 @@ properties.
 
 </Example>
 
-### Open state changes
-
-When the drawer state changes, the `onOpenChange` callback is invoked.
-
-<Example id="DrawerOpenChange">
-
-```tsx {3-7}
-const service = useMachine(drawer.machine, {
-  id: useId(),
-  onOpenChange(details) {
-    // details => { open: boolean, reason?: OpenChangeReason }
-    console.log("drawer open:", details.open)
-  },
-})
-```
-
-</Example>
-
-`details.reason` says what caused the change.
-
-| Reason             | Meaning                                     |
-| ------------------ | ------------------------------------------- |
-| `trigger-click`    | The trigger was pressed                     |
-| `close-trigger`    | The close trigger was pressed               |
-| `escape-key`       | The user pressed `Esc`                      |
-| `interact-outside` | The user pressed outside the drawer         |
-| `focus-outside`    | Focus moved outside                         |
-| `swipe`            | The drawer was swiped open or closed        |
-| `script`           | Changed programmatically, such as `setOpen` |
-
-### Snap points
-
-Snap points set where the sheet can rest. A number up to `1` is a fraction of
-the viewport, a larger number is pixels, and strings take `px` or `rem`. Each is
-capped at the content's size, so the default `1` fits short content.
-
-<Example id="DrawerSnapPoints">
-
-```tsx
-const service = useMachine(drawer.machine, {
-  id: useId(),
-  snapPoints: [0.3, 0.5, 1], // 30%, 50%, and 100% of the viewport height
-  defaultSnapPoint: 0.5, // Start at 50% height
-  onSnapPointChange: ({ snapPoint }) => {
-    console.log("Active snap point:", snapPoint)
-  },
-})
-```
-
-</Example>
-
-With several snap points, the grabber steps between them on press or with the
-arrow keys, `Home`, and `End`. Label it with `translations.grabber`.
-
-### Controlled snap point
-
-Use `snapPoint` and `onSnapPointChange` to control the active snap point.
-
-<Example id="DrawerControlledSnapPoint">
-
-```tsx
-const service = useMachine(drawer.machine, {
-  id: useId(),
-  snapPoints: [0.3, 0.5, 1],
-  snapPoint,
-  onSnapPointChange(details) {
-    setSnapPoint(details.snapPoint)
-  },
-})
-```
-
-</Example>
-
-### Swipe to dismiss
-
-The drawer can be dismissed by swiping it down quickly or dragging it below a
-threshold. Customize this behavior with the following properties:
-
-- `swipeVelocityThreshold`: The minimum velocity (in pixels per second) required
-  to dismiss on swipe (default: `500`).
-- `closeThreshold`: The percentage of content height below which the sheet
-  closes when dragged (default: `0.5`).
-
-<Example id="DrawerSwipeDismiss">
-
-```tsx {3-4}
-const service = useMachine(drawer.machine, {
-  id: useId(),
-  swipeVelocityThreshold: 800,
-  closeThreshold: 0.3,
-})
-```
-
-</Example>
-
 ### Swipe direction
 
-Set `swipeDirection` to control where the drawer can be dismissed.
+`swipeDirection` sets the edge the drawer slides from and is swiped back to:
+`"down"` (default), `"up"`, `"start"` or `"end"`. `start` and `end` follow the
+text direction.
 
 <Example id="DrawerSwipeDirection">
 
 ```tsx
 const service = useMachine(drawer.machine, {
-  id: useId(),
-  swipeDirection: "down",
+  swipeDirection: "end",
 })
 ```
 
 </Example>
 
-### Sequential snap points
+### Modal
 
-Set `snapToSequentialPoints` to force dragging through snap points in order.
-
-<Example id="DrawerSequentialSnapPoints">
-
-```tsx
-const service = useMachine(drawer.machine, {
-  id: useId(),
-  snapPoints: [0.25, 0.5, 1],
-  snapToSequentialPoints: true,
-})
-```
-
-</Example>
-
-### Drag during scroll
-
-By default, dragging is prevented if the content inside the drawer is scrollable
-and not at the top or bottom. To allow dragging even during scrolling, set
-`preventDragOnScroll` to `false`:
-
-<Example id="DrawerDragOnScroll">
-
-```tsx {3}
-const service = useMachine(drawer.machine, {
-  id: useId(),
-  preventDragOnScroll: false,
-})
-```
-
-</Example>
-
-### Non-modal drawer
-
-Set `modal` to `false` to allow interaction behind the drawer, or to
-`"trap-focus"` to keep focus in the drawer while the page stays usable.
+`modal` sets how much of the page the drawer blocks, as it does for a dialog:
+`true` (default) blocks it, `"trap-focus"` only keeps focus inside, and `false`
+blocks nothing.
 
 <Example id="DrawerNonModal">
 
 ```tsx
 const service = useMachine(drawer.machine, {
-  id: useId(),
   modal: false,
 })
 ```
 
 </Example>
 
-Render the backdrop only when the page is blocked:
+Render the backdrop only when `modal` is `true`:
 
-```tsx
-{
-  api.modal === true && <div {...api.getBackdropProps()} />
-}
-```
+<CodeSnippet id="drawer/modal-backdrop.mdx" />
 
-### Swipe area
-
-Use `getSwipeAreaProps` to render a region outside the drawer that users can
-swipe to open it (for example, an edge swipe gesture on mobile). The swipe area
-is automatically disabled while the drawer is already open.
-
-<Example id="DrawerSwipeArea">
-
-```tsx
-<div {...api.getSwipeAreaProps()}>
-  {/* invisible hit area along the screen edge */}
-</div>
-```
-
-</Example>
-
-You can customize the swipe area's direction and disabled state:
-
-```tsx
-// Disable the swipe area
-api.getSwipeAreaProps({ disabled: true })
-
-// Override the open direction (defaults to opposite of drawer's swipeDirection)
-api.getSwipeAreaProps({ swipeDirection: "up" })
-```
-
-### Multiple triggers
-
-A single drawer instance can be shared across multiple trigger elements. Pass a
-`value` to `getTriggerProps` to identify each trigger.
-
-<Example id="DrawerMultipleTriggers">
-
-```tsx
-const service = useMachine(drawer.machine, {
-  id: useId(),
-  onTriggerValueChange({ value }) {
-    // value is the id of the trigger that activated the drawer
-    console.log("active trigger:", value)
-  },
-})
-
-const api = drawer.connect(service, normalizeProps)
-
-return (
-  <>
-    <button {...api.getTriggerProps({ value: "settings" })}>Settings</button>
-    <button {...api.getTriggerProps({ value: "profile" })}>Profile</button>
-    {/* single shared drawer */}
-    <div {...api.getBackdropProps()} />
-    <div {...api.getPositionerProps()}>
-      <div {...api.getContentProps()}>{/* ... */}</div>
-    </div>
-  </>
-)
-```
-
-</Example>
-
-When the drawer is open and a different trigger is activated, it switches
-without closing. Focus returns to the correct trigger on close.
-
-### Content draggable
-
-By default the drawer content itself can be dragged to dismiss or snap. To
-restrict dragging to only the grabber, pass `draggable: false` to
-`getContentProps`.
-
-<Example id="DrawerContentDraggable">
-
-```tsx
-<div {...api.getContentProps({ draggable: false })}>
-  <div {...api.getGrabberProps()}>
-    <div {...api.getGrabberIndicatorProps()} />
-  </div>
-  {/* Content here is not draggable */}
-</div>
-```
-
-</Example>
-
-### Drag exclusions
-
-Add `data-no-drag` to an element to stop drags that start on it from moving the
-drawer. Set it to `x` or `y` to block only drawers that swipe along that axis.
-For example, a horizontal carousel marked `x` won't start a drag in a left or
-right drawer, but vertical drags on it still move a bottom sheet.
-
-```tsx
-<div {...api.getContentProps()}>
-  <div data-no-drag>Never starts a drag</div>
-  <div data-no-drag="x">Carousel</div>
-</div>
-```
-
-### Drawer stack
-
-When your app shows multiple drawers that stack on top of each other (with
-indent and background effects), use `createStack` and `connectStack` to
-coordinate them.
-
-```tsx
-import * as drawer from "@zag-js/drawer"
-
-// Create a shared stack (once, at the app level)
-const stack = drawer.createStack()
-```
-
-Pass the `stack` to each drawer machine:
-
-```tsx
-const service = useMachine(drawer.machine, {
-  id: useId(),
-  stack,
-})
-```
-
-Subscribe to the stack snapshot and connect it to render indent layers:
-
-<Example id="DrawerStack">
-
-```tsx
-const snapshot = useSyncExternalStore(stack.subscribe, stack.getSnapshot)
-const stackApi = drawer.connectStack(snapshot, normalizeProps)
-
-return (
-  <div {...stackApi.getIndentProps()}>
-    <div {...stackApi.getIndentBackgroundProps()} />
-    {/* drawer instances */}
-  </div>
-)
-```
-
-</Example>
-
-The indent element exposes `data-active` / `data-inactive` attributes and the
-CSS variables `--drawer-swipe-progress` and `--drawer-frontmost-height` for
-styling.
-
-### Escape to close
+### Close on Escape
 
 Refuse the `escape-key` reason to keep the drawer open on `Esc`. `dismissable`
 also decides outside presses and swipes; set it to `false` to refuse all of
@@ -369,23 +125,223 @@ them.
 
 ```tsx
 const service = useMachine(drawer.machine, {
-  id: useId(),
   dismissable: ({ reason }) => reason !== "escape-key",
 })
 ```
 
 </Example>
 
-### Drawer state
+### Snap points
 
-The `api` provides methods to read the drawer's current position:
+Snap points are the heights a sheet can rest at. A number up to `1` is a
+fraction of the viewport, a larger one is pixels, and strings take `px` or
+`rem`. Each is capped at the content's height.
 
-- `api.getOpenPercentage()` — returns a value between `0` (fully closed) and `1`
-  (fully open at the current snap point).
-- `api.getSnapPointIndex()` — returns the index of the active snap point in the
-  `snapPoints` array, or `-1` if none matches.
-- `api.getContentSize()` — returns the drawer content size in pixels (along the
-  swipe axis), or `null` if not yet measured.
+<Example id="DrawerSnapPoints">
+
+```tsx
+const service = useMachine(drawer.machine, {
+  snapPoints: [0.3, 0.5, 1],
+  defaultSnapPoint: 0.5,
+  onSnapPointChange({ snapPoint }) {
+    console.log(snapPoint)
+  },
+})
+```
+
+</Example>
+
+The grabber steps through them on press, or with the arrow keys, `Home` and
+`End`. Label it with `translations.grabber`.
+
+### Controlled snap point
+
+Pass `snapPoint` and `onSnapPointChange` to own the active snap point, for
+example to set it from your own buttons.
+
+<Example id="DrawerControlledSnapPoint">
+
+```tsx
+const service = useMachine(drawer.machine, {
+  snapPoints: [0.3, 0.5, 1],
+  snapPoint,
+  onSnapPointChange: (details) => setSnapPoint(details.snapPoint),
+})
+```
+
+</Example>
+
+### Sequential snap points
+
+A fast flick can skip snap points. Set `snapToSequentialPoints` to stop at the
+next one instead.
+
+<Example id="DrawerSequentialSnapPoints">
+
+```tsx
+const service = useMachine(drawer.machine, {
+  snapPoints: [0.25, 0.5, 1],
+  snapToSequentialPoints: true,
+})
+```
+
+</Example>
+
+### Swipe to dismiss
+
+A swipe closes the drawer when it's fast enough or goes far enough:
+
+- `swipeVelocityThreshold`: the speed, in pixels per second (default `500`)
+- `closeThreshold`: the share of the height dragged (default `0.5`)
+
+<Example id="DrawerSwipeDismiss">
+
+```tsx
+const service = useMachine(drawer.machine, {
+  swipeVelocityThreshold: 800,
+  closeThreshold: 0.3,
+})
+```
+
+</Example>
+
+### Scrollable content
+
+While the content is scrolled away from the top, dragging it doesn't move the
+drawer. On touch, the drag scrolls the content instead. Set
+`preventDragOnScroll` to `false` to move the drawer anyway.
+
+<Example id="DrawerDragOnScroll">
+
+```tsx
+const service = useMachine(drawer.machine, {
+  preventDragOnScroll: false,
+})
+```
+
+</Example>
+
+### Grabber only
+
+Pass `draggable: false` to `getContentProps` so only the grabber moves the
+drawer.
+
+<Example id="DrawerContentDraggable">
+
+<CodeSnippet id="drawer/grabber-only.mdx" />
+
+</Example>
+
+### Drag exclusions
+
+Add `data-no-drag` to an element so drags that start on it don't move the
+drawer. Set it to `x` or `y` to block one axis only: a carousel marked `x`
+doesn't drag a side drawer, but still drags a bottom sheet.
+
+<CodeSnippet id="drawer/drag-exclusions.mdx" />
+
+### Swipe area
+
+`getSwipeAreaProps` makes a region outside the drawer that opens it with a
+swipe, such as a strip along the screen edge. It turns off while the drawer is
+open.
+
+<Example id="DrawerSwipeArea">
+
+<CodeSnippet id="drawer/swipe-area.mdx" />
+
+</Example>
+
+It swipes away from the drawer's edge by default. Pass `swipeDirection` or
+`disabled` to change that:
+
+```tsx
+api.getSwipeAreaProps({ swipeDirection: "up", disabled: false })
+```
+
+### Multiple triggers
+
+One drawer can serve several triggers. Give each a `value` in `getTriggerProps`,
+and read `api.triggerValue` to see which one opened it.
+
+<Example id="DrawerMultipleTriggers">
+
+<CodeSnippet id="drawer/multiple-triggers.mdx" />
+
+</Example>
+
+Pressing another trigger while open switches in place, and focus returns to
+whichever trigger is active.
+
+### Nested drawers
+
+A drawer opened from inside another belongs to it. `Esc` closes the top one, and
+closing the outer one closes both with the `parent-close` reason. Set `parentId`
+to choose the owner, or `null` to keep a drawer top-level.
+
+<Example id="DrawerNested">
+
+```tsx
+const parent = useMachine(drawer.machine, { id: "settings" })
+const child = useMachine(drawer.machine, { id: "notifications" })
+// Render the child's trigger inside the parent's content
+```
+
+</Example>
+
+See [Nested depth](#nested-depth) to step the parent back.
+
+### Stack
+
+To push the page back while a drawer is open, create one stack for the app with
+`createStack` and pass it to each drawer.
+
+<Example id="DrawerStack">
+
+<CodeSnippet id="drawer/stack.mdx" />
+
+</Example>
+
+Then wrap your app in the stack's indent parts. The indent is the page that
+recedes, and the indent background shows behind it:
+
+<CodeSnippet id="drawer/stack-app.mdx" />
+
+The indent gets `data-active` while a drawer is open, and
+`--drawer-swipe-progress` as it's swiped closed, so the page can follow the
+swipe:
+
+```css
+.indent {
+  min-height: 100dvh;
+  background: white;
+  transform-origin: center top;
+  transition: transform 400ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.indent[data-active] {
+  --progress: var(--drawer-swipe-progress, 0);
+  transform: scale(calc(0.94 + 0.06 * var(--progress)));
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.indent-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: black;
+}
+```
+
+### Reading state
+
+Read the drawer's position from the `api`:
+
+- `getOpenPercentage()`: `0` closed to `1` open at the current snap point
+- `getSnapPointIndex()`: the active snap point's index, or `-1`
+- `getContentSize()`: the content's size along the swipe axis, in pixels, or
+  `null` before it's measured
 
 <Example id="DrawerReadState">
 
@@ -401,31 +357,22 @@ const size = api.getContentSize()
 
 ### Animation
 
-The content element uses
-`transform: translate3d(var(--drawer-translate-x, 0px), var(--drawer-translate-y, 0px), 0)`
-by default. Reference these variables in your keyframes:
+Zag moves the content with `--drawer-translate-x` and `--drawer-translate-y`.
+Slide your keyframes to and from those values:
 
 ```css
-@keyframes slideIn {
+@keyframes slide-in {
   from {
     transform: translate3d(0, 100%, 0);
   }
   to {
-    transform: translate3d(
-      var(--drawer-translate-x, 0px),
-      var(--drawer-translate-y, 0px),
-      0
-    );
+    transform: translate3d(0, var(--drawer-translate-y, 0px), 0);
   }
 }
 
-@keyframes slideOut {
+@keyframes slide-out {
   from {
-    transform: translate3d(
-      var(--drawer-translate-x, 0px),
-      var(--drawer-translate-y, 0px),
-      0
-    );
+    transform: translate3d(0, var(--drawer-translate-y, 0px), 0);
   }
   to {
     transform: translate3d(0, 100%, 0);
@@ -433,42 +380,137 @@ by default. Reference these variables in your keyframes:
 }
 
 [data-drawer-content][data-state="open"] {
-  animation: slideIn 500ms cubic-bezier(0.32, 0.72, 0, 1);
+  animation: slide-in 400ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 [data-drawer-content][data-state="closed"] {
-  animation: slideOut 500ms cubic-bezier(0.32, 0.72, 0, 1);
+  animation: slide-out 400ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 ```
 
-### Animation CSS variables
+### Direction
 
-The following CSS variables are set on the content element:
+The positioner and content get `data-swipe-direction` with the physical edge:
+`up`, `down`, `left` or `right`. `start` and `end` resolve by text direction, so
+one stylesheet covers every `swipeDirection`:
 
-| Variable                       | Description                      |
-| ------------------------------ | -------------------------------- |
-| `--drawer-translate-x`         | Horizontal translate value       |
-| `--drawer-translate-y`         | Vertical translate value         |
-| `--drawer-snap-point-offset-x` | Snap point offset on the x-axis  |
-| `--drawer-snap-point-offset-y` | Snap point offset on the y-axis  |
-| `--drawer-swipe-movement-x`    | Current swipe movement on x-axis |
-| `--drawer-swipe-movement-y`    | Current swipe movement on y-axis |
-| `--drawer-swipe-strength`      | Numeric swipe strength           |
+```css
+[data-drawer-positioner] {
+  position: fixed;
+  inset: 0;
+  display: flex;
+}
 
-The content and backdrop also get these:
+[data-drawer-positioner][data-swipe-direction="down"] {
+  align-items: flex-end;
+}
 
-| Variable                  | Description                                          |
-| ------------------------- | ---------------------------------------------------- |
-| `--drawer-progress`       | 0 closed, 1 at the largest snap point                |
-| `--drawer-dim`            | Backdrop dimming: 1 at rest, 0 swiped closed         |
-| `--drawer-expand`         | 0 at the second-largest snap point, 1 at the largest |
-| `--drawer-stack`          | Drawers open on top of this one                      |
-| `--drawer-swipe-progress` | Swipe toward closed, 0 to 1 (backdrop only)          |
-| `--drawer-swipe-strength` | Release speed, scales animation length (backdrop)    |
+[data-drawer-positioner][data-swipe-direction="right"] {
+  justify-content: flex-end;
+}
+
+[data-drawer-content][data-swipe-direction="down"] {
+  border-radius: 12px 12px 0 0;
+}
+
+[data-drawer-content][data-swipe-direction="right"] {
+  width: 20rem;
+  border-radius: 12px 0 0 12px;
+}
+```
+
+Pick the keyframes the same way, sliding along the matching axis.
+
+### Edge bleed and safe area
+
+Dragging a sheet past open lifts it off the screen edge. Extend its background
+past the edge so no gap shows, and pad it clear of the phone's home indicator:
+
+```css
+[data-drawer-content][data-swipe-direction="down"] {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 4rem;
+    background: inherit;
+  }
+}
+```
+
+> `env(safe-area-inset-bottom)` is `0` unless the page's viewport meta sets
+> `viewport-fit=cover`.
+
+A modal drawer also keeps the scrollbar's space on the right, and nothing fixed
+can paint there. Give sheets a `max-width` and side drawers a margin so they
+don't touch it.
+
+### Snap point states
+
+The content gets `data-snap-point` with the active snap point, and
+`data-expanded` at the largest one. Style by size, such as square corners and a
+scrolling list only when the sheet is fully open:
+
+```css
+[data-drawer-content][data-expanded] {
+  border-radius: 0;
+}
+
+[data-drawer-content]:not([data-expanded]) .list {
+  overflow: hidden;
+}
+```
+
+### Nested depth
+
+While a drawer is open above, the parent's content gets
+`data-nested-drawer-open`, and `--nested-drawers` holds how many are open above.
+Scale it back and dim it:
+
+```css
+[data-drawer-content][data-nested-drawer-open] {
+  scale: calc(1 - var(--nested-drawers) * 0.04);
+  translate: 0 calc(var(--nested-drawers) * -0.75rem);
+  filter: brightness(0.95);
+  transition:
+    scale 400ms,
+    translate 400ms,
+    filter 400ms;
+}
+```
+
+### Motion variables
+
+The content gets these while it moves:
+
+| Variable                       | Description                     |
+| ------------------------------ | ------------------------------- |
+| `--drawer-translate-x`         | Horizontal offset               |
+| `--drawer-translate-y`         | Vertical offset                 |
+| `--drawer-snap-point-offset-x` | Snap point offset on the x axis |
+| `--drawer-snap-point-offset-y` | Snap point offset on the y axis |
+| `--drawer-swipe-movement-x`    | Swipe distance on the x axis    |
+| `--drawer-swipe-movement-y`    | Swipe distance on the y axis    |
+| `--drawer-swipe-strength`      | How hard it was flicked         |
+
+The content and backdrop also get these, from `0` to `1`:
+
+| Variable                  | Description                                              |
+| ------------------------- | -------------------------------------------------------- |
+| `--drawer-progress`       | `0` closed, `1` at the largest snap point                |
+| `--drawer-dim`            | Backdrop dimming: `1` at rest, `0` swiped closed         |
+| `--drawer-expand`         | `0` at the second-largest snap point, `1` at the largest |
+| `--drawer-stack`          | Drawers open on top of this one                          |
+| `--drawer-swipe-progress` | How far it's swiped toward closed (backdrop only)        |
+
+Fade the backdrop with the swipe:
 
 ```css
 [data-drawer-backdrop] {
-  opacity: calc(0.5 * var(--drawer-dim, 1));
+  opacity: var(--drawer-dim, 1);
 }
 ```
 
@@ -483,10 +525,6 @@ The content and backdrop also get these:
 <ApiTable name="drawer" />
 
 ### Parts
-
-`data-swiping` is present during any swipe or drag. `data-dragging` is present
-only during a drag, not a swipe to open. `data-swipe-direction` holds the
-physical direction: `up`, `down`, `left`, or `right`.
 
 <PartsTable name="drawer" />
 

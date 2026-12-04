@@ -1,0 +1,22 @@
+```svelte
+<script lang="ts">
+  const orders = [
+    { id: "1042", item: "Desk lamp" },
+    { id: "1043", item: "Bookshelf" },
+  ]
+
+  const id = $props.id()
+  const service = useMachine(drawer.machine, { id })
+  const api = $derived(drawer.connect(service, normalizeProps))
+  const order = $derived(orders.find((item) => item.id === api.triggerValue))
+</script>
+
+{#each orders as item (item.id)}
+  <button {...api.getTriggerProps({ value: item.id })}>Track {item.item}</button>
+{/each}
+<div {...api.getPositionerProps()}>
+  <div {...api.getContentProps()}>
+    <h2 {...api.getTitleProps()}>{order?.item}</h2>
+  </div>
+</div>
+```

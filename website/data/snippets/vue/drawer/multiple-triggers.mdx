@@ -1,0 +1,29 @@
+```html
+<script setup lang="ts">
+  const orders = [
+    { id: "1042", item: "Desk lamp" },
+    { id: "1043", item: "Bookshelf" },
+  ]
+
+  const service = useMachine(drawer.machine, { id: useId() })
+  const api = computed(() => drawer.connect(service, normalizeProps))
+  const order = computed(() =>
+    orders.find((item) => item.id === api.value.triggerValue),
+  )
+</script>
+
+<template>
+  <button
+    v-for="item in orders"
+    :key="item.id"
+    v-bind="api.getTriggerProps({ value: item.id })"
+  >
+    Track {{ item.item }}
+  </button>
+  <div v-bind="api.getPositionerProps()">
+    <div v-bind="api.getContentProps()">
+      <h2 v-bind="api.getTitleProps()">{{ order?.item }}</h2>
+    </div>
+  </div>
+</template>
+```

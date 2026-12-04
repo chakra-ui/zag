@@ -1,7 +1,7 @@
 import * as drawer from "@zag-js/drawer"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId } from "react"
-import { HiX } from "react-icons/hi"
+import { LuX } from "react-icons/lu"
 import { Presence } from "../components/docs/presence"
 import styles from "../styles/machines/drawer.module.css"
 
@@ -20,7 +20,7 @@ export function Drawer(props: DrawerProps) {
   return (
     <>
       <button className={styles.trigger} {...api.getTriggerProps()}>
-        Open Drawer
+        Add address
       </button>
       <Presence className={styles.backdrop} {...api.getBackdropProps()} />
       <div className={styles.positioner} {...api.getPositionerProps()}>
@@ -32,27 +32,46 @@ export function Drawer(props: DrawerProps) {
             />
           </div>
           <div className={styles.contentInner}>
-            <div className={styles.title} {...api.getTitleProps()}>
-              Add New Contact
+            <div className={styles.header}>
+              <h2 className={styles.title} {...api.getTitleProps()}>
+                Delivery address
+              </h2>
+              <p className={styles.description} {...api.getDescriptionProps()}>
+                Where should we send your order?
+              </p>
             </div>
-            <label>
-              <span>Name</span>
-              <input type="text" />
-            </label>
-            <label>
-              <span>Email</span>
-              <input type="email" />
-            </label>
-            <div className={styles.contentButtons}>
-              <button>Add Contact</button>
-              <button onClick={() => api.setOpen(false)}>Cancel</button>
+            <div className={styles.fields}>
+              <label className={styles.field}>
+                <span className={styles.label}>Street</span>
+                <input className={styles.input} defaultValue="12 Harbor Lane" />
+              </label>
+              <label className={styles.field}>
+                <span className={styles.label}>City</span>
+                <input className={styles.input} defaultValue="Lagos" />
+              </label>
+            </div>
+            <div className={styles.footer}>
+              <button
+                className={styles.button}
+                onClick={() => api.setOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className={styles.button}
+                data-variant="solid"
+                onClick={() => api.setOpen(false)}
+              >
+                Save
+              </button>
             </div>
           </div>
           <button
             className={styles.closeTrigger}
+            aria-label="Close"
             {...api.getCloseTriggerProps()}
           >
-            <HiX />
+            <LuX />
           </button>
         </Presence>
       </div>

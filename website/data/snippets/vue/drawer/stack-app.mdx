@@ -1,0 +1,19 @@
+```html
+<!-- App.vue -->
+<script setup lang="ts">
+  import { stack } from "./stack"
+
+  const snapshot = shallowRef(stack.getSnapshot())
+  onUnmounted(stack.subscribe(() => (snapshot.value = stack.getSnapshot())))
+  const stackApi = computed(() =>
+    drawer.connectStack(snapshot.value, normalizeProps),
+  )
+</script>
+
+<template>
+  <div class="indent-background" v-bind="stackApi.getIndentBackgroundProps()" />
+  <div class="indent" v-bind="stackApi.getIndentProps()">
+    <RouterView />
+  </div>
+</template>
+```

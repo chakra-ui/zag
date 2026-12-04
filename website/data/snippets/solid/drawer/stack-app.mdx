@@ -1,0 +1,23 @@
+```tsx
+import { stack } from "./stack"
+
+export function App() {
+  const [snapshot, setSnapshot] = createSignal(stack.getSnapshot())
+  onCleanup(stack.subscribe(() => setSnapshot(stack.getSnapshot())))
+  const stackApi = createMemo(() =>
+    drawer.connectStack(snapshot(), normalizeProps),
+  )
+
+  return (
+    <>
+      <div
+        class="indent-background"
+        {...stackApi().getIndentBackgroundProps()}
+      />
+      <div class="indent" {...stackApi().getIndentProps()}>
+        <Routes />
+      </div>
+    </>
+  )
+}
+```

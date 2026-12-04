@@ -1,0 +1,7 @@
+```tsx
+// stack.ts: one stack for the whole app
+export const stack = drawer.createStack()
+
+// Each drawer that should push the page back
+const service = useMachine(drawer.machine, { id: createUniqueId(), stack })
+```

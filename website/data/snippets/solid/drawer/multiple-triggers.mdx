@@ -1,0 +1,27 @@
+```tsx
+const orders = [
+  { id: "1042", item: "Desk lamp" },
+  { id: "1043", item: "Bookshelf" },
+]
+
+const service = useMachine(drawer.machine, { id: createUniqueId() })
+const api = createMemo(() => drawer.connect(service, normalizeProps))
+const order = () => orders.find((item) => item.id === api().triggerValue)
+
+return (
+  <>
+    <For each={orders}>
+      {(item) => (
+        <button {...api().getTriggerProps({ value: item.id })}>
+          Track {item.item}
+        </button>
+      )}
+    </For>
+    <div {...api().getPositionerProps()}>
+      <div {...api().getContentProps()}>
+        <h2 {...api().getTitleProps()}>{order()?.item}</h2>
+      </div>
+    </div>
+  </>
+)
+```
