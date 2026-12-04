@@ -33,15 +33,20 @@ Each part has a props getter and a data attribute named after it. For example,
 Item Trigger uses `api.getItemTriggerProps()` and is styled with
 `[data-accordion-item-trigger]`.
 
+<Image
+  src="/anatomy/accordion.svg"
+  alt="Accordion anatomy: a root holding items. Each item has a header that wraps a trigger with an indicator inside it, and content below the header."
+  width={800}
+  height={440}
+/>
+
 ## Usage
 
 <CodeSnippet id="accordion/usage.mdx" />
 
-You may have noticed we wrapped each accordion trigger within an `h3`. This is
-recommended by the
-[WAI-ARIA](https://www.w3.org/TR/wai-aria-practices-1.1/#wai-aria-roles-states-and-properties)
-design pattern to ensure the accordion has the appropriate hierarchy on the
-page.
+Render each Item Header as a heading, like `h3`, so the accordion fits the
+page's heading structure. See the
+[WAI-ARIA accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/).
 
 ### Multiple open
 
@@ -169,20 +174,21 @@ const service = useMachine(accordion.machine, {
 
 ### Disabled items
 
-To disable a specific accordion item, pass the `disabled: true` property to the
-`getItemProps`, `getItemTriggerProps` and `getItemContentProps`.
-
-When an accordion item is disabled, it is skipped from keyboard navigation and
-can't be interacted with.
+To disable one item, pass `disabled: true` to every getter for that item: item,
+header, trigger, content and indicator. A disabled item is skipped in keyboard
+navigation and can't be opened or closed.
 
 <Example id="AccordionDisabled">
 
 ```tsx
 //...
 <div {...api.getItemProps({ value: "item", disabled: true })}>
-  <h3>
+  <h3 {...api.getItemHeaderProps({ value: "item", disabled: true })}>
     <button {...api.getItemTriggerProps({ value: "item", disabled: true })}>
       Trigger
+      <span {...api.getItemIndicatorProps({ value: "item", disabled: true })}>
+        ▾
+      </span>
     </button>
   </h3>
   <div {...api.getItemContentProps({ value: "item", disabled: true })}>
@@ -291,7 +297,7 @@ Target them to style the accordion.
 
 ### Open and closed items
 
-The item, trigger, content and indicator get `data-state="open"` or
+The item, header, trigger, content and indicator get `data-state="open"` or
 `data-state="closed"`:
 
 ```css
@@ -316,8 +322,8 @@ Turn a chevron when its item opens:
 
 ### Disabled items
 
-A disabled item gets `data-disabled` on the item, content and indicator. The
-trigger gets the native `disabled` attribute, so use `:disabled` on it:
+A disabled item gets `data-disabled` on the item, header, content and indicator.
+The trigger gets the native `disabled` attribute, so use `:disabled` on it:
 
 ```css
 [data-accordion-item-trigger]:disabled {

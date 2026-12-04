@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" width="800" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Accordion anatomy</title>
+  <desc id="desc">An accordion root holding two items. Each item has a header that wraps a trigger, an indicator inside the trigger, and content below the header.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="440" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="140" y="100" width="520" height="262" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Item 1 -->
+    <rect x="160" y="118" width="480" height="64" fill="#3b7052"/>
+    <rect x="166" y="124" width="468" height="52" rx="3" fill="#4b8763"/>
+    <text x="186" y="158" font-size="22" fill="#ffffff">Section 1</text>
+    <path d="M589 155 L600 144 L611 155" fill="none" stroke="#e8f2ec" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="160" y="182" width="480" height="92" fill="#2a4e3a"/>
+    <text x="186" y="234" font-size="20" fill="#e8f2ec">Content for section 1</text>
+
+    <!-- Item 2 -->
+    <rect x="160" y="280" width="480" height="64" fill="#3b7052"/>
+    <rect x="166" y="286" width="468" height="52" rx="3" fill="#4b8763"/>
+    <text x="186" y="320" font-size="22" fill="#ffffff">Section 2</text>
+    <path d="M589 307 L600 318 L611 307" fill="none" stroke="#e8f2ec" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- root -->
+      <path d="M240 80 V100"/>
+      <!-- item trigger -->
+      <path d="M420 62 V150"/>
+      <!-- item (bracket around item 1) -->
+      <path d="M134 118 H120 V274 H134"/>
+      <path d="M120 196 H100"/>
+      <!-- item header (points at the header's edge, outside the trigger) -->
+      <path d="M637 128 H680"/>
+      <!-- item content -->
+      <path d="M560 228 H680"/>
+      <!-- item indicator -->
+      <path d="M600 326 V404 H560"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="240" y="72" text-anchor="middle">root</text>
+      <text x="420" y="54" text-anchor="middle">item trigger</text>
+      <text x="92" y="201" text-anchor="end">item</text>
+      <text x="688" y="133">item header</text>
+      <text x="688" y="233">item content</text>
+      <text x="552" y="409" text-anchor="end">item indicator</text>
+    </g>
+  </g>
+</svg>

@@ -19,9 +19,12 @@ function Accordion() {
       <For each={data}>
         {(item) => (
           <div {...api().getItemProps({ value: item.title })}>
-            <h3>
+            <h3 {...api().getItemHeaderProps({ value: item.title })}>
               <button {...api().getItemTriggerProps({ value: item.title })}>
                 {item.title}
+                <span {...api().getItemIndicatorProps({ value: item.title })}>
+                  ▾
+                </span>
               </button>
             </h3>
             <div {...api().getItemContentProps({ value: item.title })}>

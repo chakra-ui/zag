@@ -19,12 +19,15 @@
   <div ref="ref" v-bind="api.getRootProps()">
     <div
       v-for="item in data"
-      :key="item.id"
+      :key="item.title"
       v-bind="api.getItemProps({ value: item.title })"
     >
-      <h3>
+      <h3 v-bind="api.getItemHeaderProps({ value: item.title })">
         <button v-bind="api.getItemTriggerProps({ value: item.title })">
           {{ item.title }}
+          <span v-bind="api.getItemIndicatorProps({ value: item.title })">
+            ▾
+          </span>
         </button>
       </h3>
       <div v-bind="api.getItemContentProps({ value: item.title })">
