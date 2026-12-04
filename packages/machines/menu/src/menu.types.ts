@@ -323,6 +323,7 @@ export interface MenuSchema {
     returnFocusEl: HTMLElement | null
     autoHighlightFrame: AnimationFrame
     syncHighlightFrame: AnimationFrame
+    cancelEdgeHighlight: VoidFunction | null
     cancelTriggerSwitch: VoidFunction | null
     awaitingViewportSize: boolean
     longPress: { pointerId: number; target: HTMLElement | null } | null

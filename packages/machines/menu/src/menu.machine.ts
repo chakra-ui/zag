@@ -215,6 +215,7 @@ export const machine = createMachine<MenuSchema>({
       returnFocusEl: null,
       autoHighlightFrame: AnimationFrame.create(),
       syncHighlightFrame: AnimationFrame.create(),
+      cancelEdgeHighlight: null,
       cancelTriggerSwitch: null,
       awaitingViewportSize: false,
       longPress: null,
@@ -1301,33 +1302,18 @@ export const machine = createMachine<MenuSchema>({
       cancelHighlightFrames({ refs }) {
         refs.get("autoHighlightFrame").cancel()
         refs.get("syncHighlightFrame").cancel()
+        refs.get("cancelEdgeHighlight")?.()
+        refs.set("cancelEdgeHighlight", null)
       },
-      highlightFirstItem({ context, scope, prop }) {
-        // use raf in event content is lazy mounted
-        const fn = dom.getContentEl(scope, context.get("triggerValue")) ? queueMicrotask : raf
-        fn(() => {
-          const first = getEdgeValue(scope, context.get("triggerValue"), prop("collection"), "first")
-          if (first == null) return
-          context.set("highlightedValue", first)
-        })
+      highlightFirstItem(params) {
+        highlightEdgeItem(params, "first")
       },
-      highlightFirstItemFromKeyboard({ context, scope, prop, event }) {
-        if (!event.keyboard) return
-        const fn = dom.getContentEl(scope, context.get("triggerValue")) ? queueMicrotask : raf
-        fn(() => {
-          const first = getEdgeValue(scope, context.get("triggerValue"), prop("collection"), "first")
-          if (first == null) return
-          context.set("highlightedValue", first)
-        })
+      highlightFirstItemFromKeyboard(params) {
+        if (!params.event.keyboard) return
+        highlightEdgeItem(params, "first")
       },
-      highlightLastItem({ context, scope, prop }) {
-        // use raf in event content is lazy mounted
-        const fn = dom.getContentEl(scope, context.get("triggerValue")) ? queueMicrotask : raf
-        fn(() => {
-          const last = getEdgeValue(scope, context.get("triggerValue"), prop("collection"), "last")
-          if (last == null) return
-          context.set("highlightedValue", last)
-        })
+      highlightLastItem(params) {
+        highlightEdgeItem(params, "last")
       },
       highlightNextItem({ context, scope, event, prop }) {
         const collection = prop("collection")
@@ -1529,4 +1515,20 @@ function setViewportSize(params: Params<MenuSchema>, size: ViewportSize) {
   if (!refs.get("awaitingViewportSize")) return
   refs.set("awaitingViewportSize", false)
   send({ type: "POSITIONING.SET" })
+}
+
+// Waits for lazy-mounted content before reading its items
+function highlightEdgeItem(params: Params<MenuSchema>, edge: "first" | "last") {
+  const { context, scope, prop, refs } = params
+  refs.get("cancelEdgeHighlight")?.()
+  const cancel = whenNode(
+    () => dom.getContentEl(scope, context.get("triggerValue")),
+    () => {
+      const value = getEdgeValue(scope, context.get("triggerValue"), prop("collection"), edge)
+      if (value == null) return
+      context.set("highlightedValue", value)
+    },
+    { defer: true, getRootNode: scope.getRootNode },
+  )
+  refs.set("cancelEdgeHighlight", cancel)
 }
