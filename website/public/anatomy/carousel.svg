@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">Carousel anatomy</title>
+  <desc id="desc">A carousel root holding a control with previous, autoplay and next triggers, an item group of slides, an indicator group of dots and a progress text.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+    <clipPath id="group">
+      <rect x="250" y="126" width="400" height="210"/>
+    </clipPath>
+  </defs>
+
+  <rect width="900" height="470" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="230" y="50" width="440" height="372" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Control -->
+    <rect x="250" y="66" width="400" height="44" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <!-- Previous trigger -->
+    <circle cx="282" cy="88" r="16" fill="#3b7052"/>
+    <path d="M285 81 L278 88 L285 95" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Autoplay trigger (pause) -->
+    <circle cx="576" cy="88" r="16" fill="#3b7052"/>
+    <rect x="570" y="81" width="4" height="14" rx="1" fill="#ffffff"/>
+    <rect x="578" y="81" width="4" height="14" rx="1" fill="#ffffff"/>
+    <!-- Next trigger -->
+    <circle cx="618" cy="88" r="16" fill="#3b7052"/>
+    <path d="M615 81 L622 88 L615 95" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Item group -->
+    <rect x="250" y="126" width="400" height="210" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <g clip-path="url(#group)">
+      <!-- Item 1, in view -->
+      <rect x="262" y="138" width="316" height="186" rx="4" fill="#2a4e3a"/>
+      <circle cx="510" cy="180" r="16" fill="#cfe5d8"/>
+      <path d="M290 300 L370 214 L420 262 L460 228 L550 300 Z" fill="#4b8763"/>
+      <!-- Item 2, next slide -->
+      <rect x="590" y="138" width="316" height="186" rx="4" fill="#3b7052" fill-opacity="0.7"/>
+    </g>
+
+    <!-- Indicator group -->
+    <rect x="402" y="352" width="96" height="34" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <circle cx="420" cy="369" r="5" fill="#ffffff"/>
+    <circle cx="440" cy="369" r="5" fill="#ffffff" fill-opacity="0.4"/>
+    <circle cx="460" cy="369" r="5" fill="#ffffff" fill-opacity="0.4"/>
+    <circle cx="480" cy="369" r="5" fill="#ffffff" fill-opacity="0.4"/>
+
+    <!-- Progress text -->
+    <text x="650" y="375" font-size="16" fill="#ffffff" text-anchor="end">1 / 4</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M230 60 H180"/>
+      <path d="M266 88 H180"/>
+      <path d="M250 150 H180"/>
+      <path d="M262 260 H180"/>
+      <path d="M402 380 H180"/>
+      <!-- top -->
+      <path d="M450 66 V36"/>
+      <path d="M576 72 V36"/>
+      <!-- right -->
+      <path d="M634 88 H720"/>
+      <path d="M654 369 H720"/>
+      <!-- bottom: one indicator -->
+      <path d="M440 376 V404 H520"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="172" y="65" text-anchor="end">root</text>
+      <text x="172" y="93" text-anchor="end">previous trigger</text>
+      <text x="172" y="155" text-anchor="end">item group</text>
+      <text x="172" y="265" text-anchor="end">item</text>
+      <text x="172" y="385" text-anchor="end">indicator group</text>
+      <text x="450" y="28" text-anchor="middle">control</text>
+      <text x="576" y="28" text-anchor="middle">autoplay trigger</text>
+      <text x="728" y="93">next trigger</text>
+      <text x="728" y="374">progress text</text>
+      <text x="528" y="409">indicator</text>
+    </g>
+  </g>
+</svg>

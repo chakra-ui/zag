@@ -21,6 +21,13 @@ CSS scroll snap.
 
 The carousel is made of these parts:
 
+<AnatomyTabs
+  src="/anatomy/carousel.svg"
+  alt="Carousel anatomy: a root holding a control with previous, autoplay and next triggers, an item group of slides, an indicator group of dots and a progress text."
+  width={900}
+  height={470}
+>
+
 ```txt
 Root
 ├── Control
@@ -33,6 +40,8 @@ Root
 │   └── Indicator
 └── Progress Text
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter, like `api.getPreviousTriggerProps()`.
 
@@ -219,16 +228,16 @@ const service = useMachine(carousel.machine, {
 ### Autoplay
 
 Set `autoPlay` to `true` to move to the next page every 4 seconds, or pass
-`{ delay }` in milliseconds. It stops on the last page unless `loop` is set,
-when the tab is hidden, and when the user drags or presses a trigger or
-indicator.
+`{ delay }` in milliseconds. It loops back to the first page, since `loop`
+defaults to `true` with autoplay; set `loop: false` to stop on the last page. It
+also stops when the tab is hidden, and when the user drags or presses a trigger
+or indicator.
 
 <Example id="CarouselAutoplay">
 
 ```tsx
 const service = useMachine(carousel.machine, {
   autoPlay: { delay: 2000 },
-  loop: true,
   onAutoplayStatusChange(details) {
     // details => { type: "autoplay.start" | "autoplay" | "autoplay.stop"; page: number; isPlaying: boolean }
     console.log(details.type)
