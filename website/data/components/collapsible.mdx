@@ -6,7 +6,7 @@ description:
 package: "@zag-js/collapsible"
 ---
 
-A collapsible is a component which expands and collapses a panel
+A collapsible shows and hides a panel of content behind a trigger.
 
 <Resources pkg="@zag-js/collapsible" />
 
@@ -18,8 +18,6 @@ A collapsible is a component which expands and collapses a panel
 
 ## Anatomy
 
-The collapsible is made of these parts:
-
 ```txt
 Root
 ├── Trigger
@@ -27,31 +25,24 @@ Root
 └── Content
 ```
 
-Each part has a props getter and a data attribute named after it. For example,
-Trigger uses `api.getTriggerProps()` and is styled with
-`[data-collapsible-trigger]`.
-
 ## Usage
 
 <CodeSnippet id="collapsible/usage.mdx" />
 
 ### Initial state
 
-Set `defaultOpen` to control the initial open state.
+Set `defaultOpen` to start open.
 
-<Example id="CollapsibleInitialOpen">
-
-```tsx
+```tsx {2}
 const service = useMachine(collapsible.machine, {
   defaultOpen: true,
 })
 ```
 
-</Example>
+### Controlled
 
-### Controlled open
-
-Use `open` and `onOpenChange` to control the open state externally.
+Use `open` and `onOpenChange` to own the state. `details.reason` says what
+caused the change: `trigger-click`, `find-in-page` or `script`.
 
 <Example id="CollapsibleControlled">
 
@@ -59,36 +50,9 @@ Use `open` and `onOpenChange` to control the open state externally.
 
 </Example>
 
-### Value changes
+### Disabled
 
-When the collapsible state changes, the `onOpenChange` callback is invoked.
-
-<Example id="CollapsibleOpenChange">
-
-```tsx {2-5}
-const service = useMachine(collapsible.machine, {
-  onOpenChange(details) {
-    // details => { open: boolean, reason?: OpenChangeReason }
-    console.log("collapsible open:", details.open)
-  },
-})
-```
-
-</Example>
-
-`details.reason` says what caused the change.
-
-| Reason          | Meaning                                                    |
-| --------------- | ---------------------------------------------------------- |
-| `trigger-click` | The trigger was pressed                                    |
-| `find-in-page`  | The browser's find-in-page revealed a match in the content |
-| `script`        | Changed programmatically, such as `setOpen`                |
-
-### Disabled state
-
-Set `disabled` to `true` to disable interaction.
-
-<Example id="CollapsibleDisabled">
+Set `disabled` to stop the trigger from opening or closing the content.
 
 ```tsx {2}
 const service = useMachine(collapsible.machine, {
@@ -96,13 +60,10 @@ const service = useMachine(collapsible.machine, {
 })
 ```
 
-</Example>
+### Find in page
 
-### Find-in-page
-
-Set `hiddenUntilFound` to keep the closed content searchable with the browser's
-find-in-page. When a match is found inside it, the collapsible opens and the
-match shows without the open animation.
+Set `hiddenUntilFound` so the browser's find-in-page can search the closed
+content. A match opens the collapsible without the open animation.
 
 <Example id="CollapsibleHiddenUntilFound">
 
@@ -114,57 +75,72 @@ const service = useMachine(collapsible.machine, {
 
 </Example>
 
-In controlled mode, the open goes through `onOpenChange`. If `open` isn't
-updated, the content is hidden again.
-
-> With server-side rendering, frameworks like React render `hidden` as a
-> boolean, so closed content ships as `hidden=""` and only becomes searchable
-> after hydration.
+When controlled, the match goes through `onOpenChange`; if `open` isn't updated,
+the content hides again.
 
 ### Partial collapse
 
-Use `collapsedHeight` or `collapsedWidth` to create a "partially collapsed"
-state. When collapsed, the content keeps the specified minimum size instead of
-collapsing to `0px`.
+Set `collapsedHeight` or `collapsedWidth` to keep part of the content visible
+while closed, as in a "Show more" section.
 
 <Example id="CollapsiblePartial">
 
-```tsx {3}
+```tsx {2}
 const service = useMachine(collapsible.machine, {
-  // Content shows 100px height when collapsed
-  collapsedHeight: "100px",
+  collapsedHeight: "4.5rem",
 })
 ```
 
 </Example>
 
-This is useful for creating "show more/less" content sections or preview states
-where a portion of the content shows even when collapsed.
+### Horizontal collapse
 
-### After close animation
+`collapsedWidth` works the same way sideways, for example to shrink a sidebar to
+its icons. Animate `width` with `--width` and `--collapsed-width`.
 
-Use `onExitComplete` to run code when the close animation finishes.
+<Example id="CollapsibleHorizontal">
 
-<Example id="CollapsibleExitComplete">
+```tsx {2}
+const service = useMachine(collapsible.machine, {
+  collapsedWidth: "2rem",
+})
+```
 
-```tsx
+</Example>
+
+### Exit complete
+
+`onExitComplete` runs once the close animation ends.
+
+```tsx {2-4}
 const service = useMachine(collapsible.machine, {
   onExitComplete() {
-    console.log("Collapsible is fully closed")
+    // the content is fully closed
   },
 })
 ```
 
-</Example>
+## Styling
 
 ### Animation
 
-Use CSS animations to animate the collapsible when it expands and collapses. The
-`--height` and `--width` custom properties are attached to the content part.
-
-<Example id="CollapsibleAnimation">
+The content measures itself and sets `--height` and `--width`, plus
+`--collapsed-height` and `--collapsed-width` for a partial collapse. Animate
+between them with keyframes:
 
 ```css
+[data-collapsible-content] {
+  overflow: hidden;
+}
+
+[data-collapsible-content][data-state="open"] {
+  animation: expand 160ms ease-out;
+}
+
+[data-collapsible-content][data-state="closed"] {
+  animation: collapse 160ms ease-out;
+}
+
 @keyframes expand {
   from {
     height: var(--collapsed-height, 0);
@@ -182,69 +158,16 @@ Use CSS animations to animate the collapsible when it expands and collapses. The
     height: var(--collapsed-height, 0);
   }
 }
-
-[data-collapsible-content] {
-  overflow: hidden;
-  max-width: 400px;
-}
-
-[data-collapsible-content][data-state="open"] {
-  animation: expand 110ms cubic-bezier(0, 0, 0.38, 0.9);
-}
-
-[data-collapsible-content][data-state="closed"] {
-  animation: collapse 110ms cubic-bezier(0, 0, 0.38, 0.9);
-}
 ```
 
-</Example>
+Content with a collapsed size also gets `data-has-collapsed-size`, for example
+to fade its bottom edge while closed.
 
-## Styling
+### CSS resets
 
-### Collapse animation
-
-The collapsible content provides `--width`, `--height`, `--collapsed-width`, and
-`--collapsed-height` CSS variables that can be used to create smooth animations.
-These variables are automatically calculated and updated based on the content's
-dimensions.
-
-```css
-[data-collapsible-content][data-state="open"] {
-  animation: slideDown 200ms ease;
-}
-
-[data-collapsible-content][data-state="closed"] {
-  animation: slideUp 200ms ease;
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0.01;
-    height: 0;
-  }
-  to {
-    opacity: 1;
-    height: var(--height);
-  }
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 1;
-    height: var(--height);
-  }
-  to {
-    opacity: 0.01;
-    height: 0;
-  }
-}
-```
-
-### Find-in-page and CSS resets
-
-`hiddenUntilFound` renders the closed content with `hidden="until-found"`. A
-reset like `[hidden] { display: none }` overrides it and stops find-in-page from
-searching the content. Exclude `until-found` from the rule:
+`hiddenUntilFound` renders closed content with `hidden="until-found"`. A reset
+like `[hidden] { display: none }` overrides it and hides the content from
+find-in-page, so exclude it:
 
 ```css
 [hidden]:not([hidden="until-found"]) {

@@ -11,14 +11,10 @@ import {
   AccordionNested,
 } from "./accordion"
 import {
-  CollapsibleInitialOpen,
   CollapsibleControlled,
-  CollapsibleOpenChange,
-  CollapsibleDisabled,
   CollapsibleHiddenUntilFound,
   CollapsiblePartial,
-  CollapsibleExitComplete,
-  CollapsibleAnimation,
+  CollapsibleHorizontal,
 } from "./collapsible"
 import {
   TabsInitialValue,
@@ -117,14 +113,10 @@ export const navigationExamples = {
   AccordionItemState,
   AccordionSetValue,
   AccordionNested,
-  CollapsibleInitialOpen,
   CollapsibleControlled,
-  CollapsibleOpenChange,
-  CollapsibleDisabled,
   CollapsibleHiddenUntilFound,
   CollapsiblePartial,
-  CollapsibleExitComplete,
-  CollapsibleAnimation,
+  CollapsibleHorizontal,
   TabsInitialValue,
   TabsControlled,
   TabsVertical,

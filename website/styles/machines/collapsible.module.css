@@ -1,34 +1,32 @@
 @layer recipes {
   .Root {
     display: flex;
-    align-items: stretch;
     flex-direction: column;
-    gap: 0.5rem;
-    width: 100%;
-    max-width: 400px;
+    gap: 0.375rem;
+    width: 18rem;
   }
 
   .Trigger {
-    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+    width: 100%;
+    height: 2rem;
+    padding-inline: 0.75rem 0.5rem;
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
+    border-radius: 4px;
+    background: var(--colors-bg-code-block);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    color: var(--colors-fg);
+    font-size: 0.875rem;
+    font-weight: 500;
     text-align: start;
     cursor: pointer;
-    font-weight: 500;
-    font-size: 0.875rem;
-    height: 2.5rem;
-    padding-inline: 1rem 0.875rem;
-    border: 1px solid var(--colors-border-strong);
-    border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
-    transition: border-color 150ms ease-out;
 
-    &:hover,
-    &[data-state="open"] {
-      border-color: var(--colors-fg-subtle);
+    &:hover {
+      border-color: var(--colors-border-strong);
     }
 
     &:focus-visible {
@@ -37,17 +35,13 @@
     }
 
     &[data-disabled] {
-      opacity: 0.45;
+      opacity: 0.5;
       cursor: not-allowed;
-
-      &:hover {
-        border-color: var(--colors-border-strong);
-      }
     }
   }
 
   .Indicator {
-    font-size: 0.75em;
+    display: inline-flex;
     color: var(--colors-fg-subtle);
     transition: rotate 150ms ease-out;
 
@@ -57,92 +51,237 @@
   }
 
   .Content {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
     overflow: hidden;
     font-size: 0.875rem;
     line-height: 1.6;
     color: var(--colors-fg-muted);
 
-    & p {
-      padding: 0.75rem 1rem;
-      border: 1px solid var(--colors-border);
-      border-radius: 8px;
-      background: var(--colors-bg-raised);
-    }
-
-    a {
-      color: var(--colors-accent);
-      text-decoration: underline;
-    }
-
-    &[data-has-collapsed-size] p {
-      border: 0;
-      padding: 0;
-      background: transparent;
-    }
-
-    &[data-has-collapsed-size][data-state="closed"] {
-      mask-image: linear-gradient(to bottom, black 40%, transparent);
-    }
-
     &[data-state="open"] {
-      animation: open 160ms cubic-bezier(0, 0, 0.38, 0.9);
+      animation: collapsible-open 160ms ease-out;
     }
 
     &[data-state="closed"] {
-      animation: close 160ms cubic-bezier(0, 0, 0.38, 0.9);
+      animation: collapsible-close 160ms ease-out;
     }
 
-    &[data-has-collapsed-size] {
-      animation-name: resize;
-
-      &[data-state="closed"] {
-        animation-direction: reverse;
-      }
+    &[data-has-collapsed-size][data-state="closed"] {
+      mask-image: linear-gradient(to bottom, black 30%, transparent);
     }
   }
 
-  @keyframes resize {
-    from {
-      height: var(--collapsed-height);
-    }
-    to {
-      height: var(--height);
+  .Body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--colors-border);
+    border-radius: 4px;
+  }
+
+  .Files {
+    display: flex;
+    flex-direction: column;
+    padding: 0.25rem;
+    border: 1px solid var(--colors-border);
+    border-radius: 4px;
+    background: var(--colors-bg-code-block);
+  }
+
+  .File {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2rem;
+    padding-inline: 0.5rem;
+    border-radius: 3px;
+    font-size: 0.8125rem;
+
+    &:hover {
+      background: var(--colors-bg-control);
     }
   }
 
-  @keyframes open {
-    from {
-      height: var(--collapsed-height, 0);
-      opacity: 0.01;
-    }
-    to {
-      height: var(--height);
-      opacity: 1;
+  .FileIcon {
+    flex-shrink: 0;
+    color: var(--colors-fg-subtle);
+  }
+
+  .FileName {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--colors-fg);
+    font-family: var(--fonts-mono);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .Added,
+  .Removed {
+    min-width: 3ch;
+    font-family: var(--fonts-mono);
+    font-size: 0.75rem;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .Added {
+    color: var(--colors-green-600, #16a34a);
+  }
+
+  .Removed {
+    color: var(--colors-red-500, #ef4444);
+  }
+
+  .Hint {
+    margin: 0;
+    color: var(--colors-fg-muted);
+    font-size: 0.8125rem;
+
+    & kbd {
+      padding: 0.0625rem 0.3125rem;
+      border: 1px solid var(--colors-border);
+      border-radius: 3px;
+      background: var(--colors-bg-code-block);
+      color: var(--colors-fg);
+      font-family: var(--fonts-mono);
+      font-size: 0.75rem;
     }
   }
 
-  @keyframes close {
-    from {
-      height: var(--height);
-      opacity: 1;
-    }
-    to {
-      height: var(--collapsed-height, 0);
-      opacity: 0.01;
+  .Excerpt {
+    margin: 0;
+  }
+
+  .Link {
+    align-self: flex-start;
+    color: var(--colors-fg);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--colors-accent);
+      outline-offset: 2px;
+      border-radius: 2px;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .Content[data-state="open"],
-    .Content[data-state="closed"] {
-      animation: none;
+  .Sidebar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+    padding: 0.375rem;
+    border: 1px solid var(--colors-border);
+    border-radius: 6px;
+    background: var(--colors-bg-code-block);
+  }
+
+  .SidebarTrigger {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 4px;
+    color: var(--colors-fg-subtle);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--colors-bg-control);
+      color: var(--colors-fg);
     }
 
-    .Indicator {
-      transition: none;
+    &:focus-visible {
+      outline: 2px solid var(--colors-accent);
+      outline-offset: 2px;
     }
+  }
+
+  .SidebarContent {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    overflow: hidden;
+
+    &[data-state="open"] {
+      animation: collapsible-expand 160ms ease-out;
+    }
+
+    &[data-state="closed"] {
+      animation: collapsible-shrink 160ms ease-out;
+    }
+  }
+
+  .SidebarLink {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    height: 2rem;
+    padding-inline: 0.5rem 2.5rem;
+    border-radius: 4px;
+    color: var(--colors-fg);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    text-decoration: none;
+
+    & svg {
+      flex-shrink: 0;
+      color: var(--colors-fg-subtle);
+    }
+
+    &:hover {
+      background: var(--colors-bg-control);
+    }
+  }
+}
+
+@keyframes collapsible-open {
+  from {
+    height: var(--collapsed-height, 0);
+  }
+  to {
+    height: var(--height);
+  }
+}
+
+@keyframes collapsible-close {
+  from {
+    height: var(--height);
+  }
+  to {
+    height: var(--collapsed-height, 0);
+  }
+}
+
+@keyframes collapsible-expand {
+  from {
+    width: var(--collapsed-width);
+  }
+  to {
+    width: var(--width);
+  }
+}
+
+@keyframes collapsible-shrink {
+  from {
+    width: var(--width);
+  }
+  to {
+    width: var(--collapsed-width);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Content[data-state],
+  .SidebarContent[data-state] {
+    animation: none;
+  }
+
+  .Indicator {
+    transition: none;
   }
 }

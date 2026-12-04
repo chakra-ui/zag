@@ -1,10 +1,16 @@
 import * as collapsible from "@zag-js/collapsible"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId } from "react"
+import { LuChevronDown, LuFileText } from "react-icons/lu"
 import styles from "../styles/machines/collapsible.module.css"
-import { LuChevronsUpDown } from "react-icons/lu"
 
 interface CollapsibleProps extends Omit<collapsible.Props, "id"> {}
+
+const files = [
+  { name: "src/button.tsx", added: 12, removed: 4 },
+  { name: "src/theme.css", added: 3, removed: 9 },
+  { name: "README.md", added: 21, removed: 2 },
+]
 
 export function Collapsible(props: CollapsibleProps) {
   const service = useMachine(collapsible.machine, {
@@ -17,17 +23,22 @@ export function Collapsible(props: CollapsibleProps) {
   return (
     <div className={styles.Root} {...api.getRootProps()}>
       <button className={styles.Trigger} {...api.getTriggerProps()}>
-        Click to Toggle
-        <LuChevronsUpDown />
+        {files.length} files changed
+        <span className={styles.Indicator} {...api.getIndicatorProps()}>
+          <LuChevronDown />
+        </span>
       </button>
       <div className={styles.Content} {...api.getContentProps()}>
-        <p>
-          Lorem dfd dolor sit amet, consectetur adipiscing elit, sed do eiusmod
-          tempor incididunt ut labore et dolore magna sfsd. Ut enim ad minimdfd
-          v eniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
-          sunt in culpa qui officia deserunt mollit anim id est laborum.{" "}
-          <a href="https://zagjs.com">Some Link</a>
-        </p>
+        <div className={styles.Files}>
+          {files.map((file) => (
+            <div key={file.name} className={styles.File}>
+              <LuFileText className={styles.FileIcon} aria-hidden />
+              <span className={styles.FileName}>{file.name}</span>
+              <span className={styles.Added}>+{file.added}</span>
+              <span className={styles.Removed}>−{file.removed}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )
