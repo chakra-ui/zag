@@ -291,7 +291,7 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
           willChange: swiping ? "transform" : "auto",
         },
         onPointerDown(event) {
-          if (!props.draggable) return
+          if (props.draggable === false) return
           onContentPointerDown(event)
         },
       })

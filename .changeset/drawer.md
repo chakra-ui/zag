@@ -69,3 +69,5 @@
 
 - **Breaking:** Remove `restoreFocus`. Use `finalFocusEl: false` instead.
 - Allow `false` for `initialFocusEl` and `finalFocusEl` to leave focus where it is.
+
+- Fix `getContentProps({ draggable: undefined })` turning off content dragging; only `false` does.
