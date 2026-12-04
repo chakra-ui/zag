@@ -22,6 +22,13 @@ from the list, use [Combobox](/components/react/combobox).
 
 The autocomplete is made of these parts:
 
+<AnatomyTabs
+  src="/anatomy/autocomplete.svg"
+  alt="Autocomplete anatomy: a root holding a label and a control with an input, a clear trigger and a trigger, and a positioner whose content holds an empty message and a list of item groups, items and a separator."
+  width={900}
+  height={510}
+>
+
 ```txt
 Root
 ├── Label
@@ -39,6 +46,8 @@ Root
             │       └── Item Text
             └── Separator
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter, like `api.getClearTriggerProps()`.
 
@@ -115,13 +124,13 @@ const service = useMachine(autocomplete.machine, {
 
 </Example>
 
-| Reason             | Meaning                                              |
-| ------------------ | ---------------------------------------------------- |
-| `input-change`     | The user typed                                       |
-| `item-select`      | A suggestion was clicked or chosen with `Enter`      |
-| `interact-outside` | Focus left while a suggestion was shown in the input |
-| `clear-trigger`    | The clear trigger was pressed                        |
-| `script`           | Changed with `api.setValue` or `api.clearValue`      |
+| Reason             | Meaning                                                                     |
+| ------------------ | --------------------------------------------------------------------------- |
+| `input-change`     | The user typed, or accepted an inline completion with `ArrowRight` or `End` |
+| `item-select`      | A suggestion was clicked or chosen with `Enter`                             |
+| `interact-outside` | Focus left while a suggestion was shown in the input                        |
+| `clear-trigger`    | The clear trigger was pressed                                               |
+| `script`           | Changed with `api.setValue`, `api.clearValue` or `api.selectValue`          |
 
 ### Filtering
 
@@ -437,7 +446,8 @@ const service = useMachine(autocomplete.machine, {
 </Example>
 
 `Enter` with no suggestion highlighted closes the list and lets the form submit.
-`Enter` on a highlighted suggestion only chooses it.
+`Enter` on a highlighted suggestion chooses it without submitting, unless
+`submitOnSelect` is set.
 
 If the input sits outside the form element, set `form` to the form's id.
 
@@ -546,7 +556,8 @@ const service = useMachine(autocomplete.machine, {
 })
 ```
 
-An empty string turns a message off.
+An empty string turns a message off. `highlightedItem` is only announced on
+Apple platforms.
 
 ### Async suggestions
 
@@ -621,7 +632,7 @@ inside each suggestion.
 import { highlightWord } from "@zag-js/utils/search"
 
 ;<span {...api.getItemTextProps({ item })}>
-  {highlightWord({ text: item, query: api.value, ignoreCase: true }).map(
+  {highlightWord({ text: item.label, query: api.value, ignoreCase: true }).map(
     (chunk, index) =>
       chunk.match ? <mark key={index}>{chunk.text}</mark> : chunk.text,
   )}

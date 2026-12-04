@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 510" width="900" height="510" role="img" aria-labelledby="title desc">
+  <title id="title">Autocomplete anatomy</title>
+  <desc id="desc">An autocomplete root holding a label, a control with an input, a clear trigger and a trigger, and a positioner whose content holds a list of item groups and a separator, plus an empty part shown when nothing matches.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="510" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="250" y="50" width="400" height="424" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <text x="270" y="92" font-size="18" fill="#ffffff">Fruit</text>
+
+    <!-- Control: input, clear trigger, trigger -->
+    <rect x="270" y="105" width="360" height="56" rx="4" fill="#3b7052"/>
+    <rect x="278" y="113" width="272" height="40" rx="3" fill="#4b8763"/>
+    <text x="292" y="140" font-size="18" fill="#ffffff">Ma</text>
+    <line x1="317" y1="122" x2="317" y2="144" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="578" y="140" font-size="16" fill="#e8f2ec" text-anchor="middle">✕</text>
+    <path d="M600 128 L607 135 L614 128" fill="none" stroke="#e8f2ec" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Positioner -->
+    <rect x="266" y="171" width="368" height="289" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <!-- Content -->
+    <rect x="270" y="175" width="360" height="281" rx="4" fill="#2a4e3a"/>
+    <!-- List -->
+    <rect x="280" y="185" width="340" height="215" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3 3"/>
+
+    <!-- Item group 1 -->
+    <rect x="286" y="191" width="328" height="110" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2 3"/>
+    <text x="300" y="212" font-size="12" fill="#cfe5d8" letter-spacing="1">FRUIT</text>
+    <rect x="292" y="220" width="316" height="34" rx="3" fill="#4b8763"/>
+    <rect x="300" y="226" width="56" height="22" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="306" y="242" font-size="16" fill="#ffffff">Mango</text>
+    <text x="306" y="280" font-size="16" fill="#e8f2ec">Mandarin</text>
+
+    <!-- Separator -->
+    <line x1="292" y1="311" x2="608" y2="311" stroke="#e8f2ec" stroke-opacity="0.6" stroke-width="1.5"/>
+
+    <!-- Item group 2 -->
+    <rect x="286" y="321" width="328" height="69" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2 3"/>
+    <text x="300" y="342" font-size="12" fill="#cfe5d8" letter-spacing="1">DRINKS</text>
+    <text x="306" y="374" font-size="16" fill="#e8f2ec">Mango lassi</text>
+
+    <!-- Empty: shown only when nothing matches -->
+    <rect x="280" y="410" width="340" height="36" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="450" y="433" font-size="14" font-style="italic" fill="#cfe5d8" fill-opacity="0.8" text-anchor="middle">No suggestions</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M250 60 H200"/>
+      <path d="M268 87 H200"/>
+      <path d="M270 133 H200"/>
+      <path d="M266 182 H200"/>
+      <path d="M298 207 H200"/>
+      <path d="M300 237 H200"/>
+      <path d="M292 311 H200"/>
+      <path d="M280 428 H200"/>
+      <!-- top -->
+      <path d="M420 113 V36"/>
+      <!-- right -->
+      <path d="M607 127 V86 H690"/>
+      <path d="M578 146 V165 H690"/>
+      <path d="M614 205 H690"/>
+      <path d="M608 237 H690"/>
+      <path d="M618 395 H690"/>
+      <path d="M628 451 H690"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="192" y="65" text-anchor="end">root</text>
+      <text x="192" y="92" text-anchor="end">label</text>
+      <text x="192" y="138" text-anchor="end">control</text>
+      <text x="192" y="187" text-anchor="end">positioner</text>
+      <text x="192" y="212" text-anchor="end">item group label</text>
+      <text x="192" y="242" text-anchor="end">item text</text>
+      <text x="192" y="316" text-anchor="end">separator</text>
+      <text x="192" y="433" text-anchor="end">empty</text>
+      <text x="192" y="452" text-anchor="end" font-size="13" fill-opacity="0.85">only when nothing matches</text>
+      <text x="420" y="28" text-anchor="middle">input</text>
+      <text x="698" y="91">trigger</text>
+      <text x="698" y="170">clear trigger</text>
+      <text x="698" y="210">item group</text>
+      <text x="698" y="242">item</text>
+      <text x="698" y="400">list</text>
+      <text x="698" y="456">content</text>
+    </g>
+  </g>
+</svg>
