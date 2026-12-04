@@ -351,6 +351,79 @@ dialog still leaves focus where it was.
 `restoreFocus` is removed. Replace `restoreFocus: false` with
 `finalFocusEl: false`.
 
+## Editable
+
+Editable no longer holds the text. It reads it with `getValueText` and hands
+back the new text in `onCommit`, so keep the text in your state.
+
+```diff
++ const [title, setTitle] = useState("Quarterly report")
+  editable.machine({
+-   defaultValue: "Quarterly report",
+-   onValueCommit: (details) => save(details.value),
++   getValueText: () => title,
++   onCommit: (details) => {
++     setTitle(details.text)
++     save(details.text)
++   },
+  })
+```
+
+| v1                                                                      | v2                                                                                                                                                         |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`, `defaultValue`                                                 | `getValueText`                                                                                                                                             |
+| `onValueCommit({ value })`                                              | `onCommit({ text })`, only when the text changed                                                                                                           |
+| `onValueRevert`                                                         | `onCancel`                                                                                                                                                 |
+| `onValueChange`, `api.value`                                            | `api.inputValue`, the text in the input while editing                                                                                                      |
+| `api.setValue`                                                          | `api.setInputValue`                                                                                                                                        |
+| `api.valueText`                                                         | Removed; render your own text                                                                                                                              |
+| `edit`, `defaultEdit`, `onEditChange`                                   | `editingValue`, `defaultEditingValue`, `onEditingValueChange` (`""` while editing, `null` otherwise)                                                       |
+| `submitMode`                                                            | Removed; leaving the input saves and `Enter` always saves. To discard on click outside, return early from `onCommit` when `reason` is `"interact-outside"` |
+| `getLabelProps`                                                         | Removed; set `aria-label` on the input                                                                                                                     |
+| `translations.input`                                                    | Removed; set `aria-label` on the input                                                                                                                     |
+| `maxLength`                                                             | Removed; set `maxLength` on the input                                                                                                                      |
+| `getAreaProps`                                                          | Removed; wrap the input and preview in your own element                                                                                                    |
+| `data-placeholder-shown`                                                | Removed; mark your own fallback text                                                                                                                       |
+| `getRootProps`, `getRootState`                                          | Removed; render your own wrapper                                                                                                                           |
+| `getControlProps`                                                       | Removed; in `onInteractOutside`, call `preventDefault()` when the target is your Save or Cancel button                                                     |
+| `placeholder`                                                           | Removed; render your own fallback (`{title \|\| "Add a title"}`) and set `placeholder` on the input                                                        |
+| `readOnly`                                                              | `canEdit: () => false`                                                                                                                                     |
+| `required`, `invalid`                                                   | Removed; set `aria-required` and `aria-invalid` on your input                                                                                              |
+| `name`, `form`                                                          | Removed; render `<input type="hidden" name="title" value={title} />`                                                                                       |
+| `api.submit`                                                            | `api.commit`                                                                                                                                               |
+| `getEditTriggerProps`, `getSubmitTriggerProps`, `getCancelTriggerProps` | Removed; render your own buttons calling `api.edit()`, `api.commit()` and `api.cancel()`                                                                   |
+| `translations.edit`, `submit`, `cancel`                                 | Removed with the triggers                                                                                                                                  |
+| `selectOnFocus`                                                         | Removed; starting an edit always selects the text                                                                                                          |
+| `activationMode: "focus"`                                               | Removed; the default is now `"click"`                                                                                                                      |
+| `activationMode: "none"`                                                | `activationMode: "manual"`                                                                                                                                 |
+| `autoResize`                                                            | Removed; add `field-sizing: content` to the input (fallback: `autoResizeInput` from `@zag-js/dom-query/auto-resize`)                                       |
+
+Render your own Save and Cancel buttons, and keep the edit open when they're
+pressed:
+
+```diff
+  editable.machine({
++   onInteractOutside(details) {
++     if (actionsRef.current?.contains(details.target as Node)) details.preventDefault()
++   },
+  })
+
+- <div {...api.getControlProps()}>
+-   <button {...api.getSubmitTriggerProps()}>Save</button>
+-   <button {...api.getCancelTriggerProps()}>Cancel</button>
++ <div ref={actionsRef}>
++   <button onClick={() => api.commit()}>Save</button>
++   <button onClick={() => api.cancel()}>Cancel</button>
+  </div>
+```
+
+Render it to submit the text with a form.
+
+```diff
+  <input {...api.getInputProps()} />
++ <input {...api.getHiddenInputProps()} />
+```
+
 ## Floating panel
 
 `restoreFocus` is removed. Replace `restoreFocus: false` with

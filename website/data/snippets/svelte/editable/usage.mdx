@@ -4,14 +4,19 @@
   import { useMachine, normalizeProps } from "@zag-js/svelte"
 
   const id = $props.id()
-  const service = useMachine(editable.machine, { id })
+  let title = $state("Quarterly report")
+  const service = useMachine(editable.machine, {
+    id,
+    getValueText: () => title,
+    onCommit: (details) => {
+      title = details.text
+    },
+  })
   const api = $derived(editable.connect(service, normalizeProps))
 </script>
 
-<div {...api.getRootProps()}>
-  <div {...api.getAreaProps()}>
-    <input {...api.getInputProps()} />
-    <span {...api.getPreviewProps()}>{api.valueText}</span>
-  </div>
+<div>
+  <input {...api.getInputProps()} aria-label="Document title" />
+  <span {...api.getPreviewProps()}>{title}</span>
 </div>
 ```

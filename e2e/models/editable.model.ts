@@ -23,7 +23,7 @@ export class EditableModel extends Model {
     return this.page.locator("[data-testid=input]")
   }
 
-  get submitTrigger() {
+  get commitTrigger() {
     return this.page.locator("[data-testid=save-button]")
   }
 
@@ -35,9 +35,13 @@ export class EditableModel extends Model {
     return this.page.locator("[data-testid=cancel-button]")
   }
 
-  async focusPreview() {
-    await this.preview.focus()
-    await this.page.waitForSelector("input:focus")
+  async clickPreview() {
+    await this.preview.click()
+    await expect(this.input).toBeFocused()
+  }
+
+  focusPreview() {
+    return this.preview.focus()
   }
 
   typeSequentially(value: string) {
@@ -49,7 +53,7 @@ export class EditableModel extends Model {
   }
 
   clickSubmit() {
-    return this.submitTrigger.click()
+    return this.commitTrigger.click()
   }
 
   clickCancel() {
@@ -78,6 +82,10 @@ export class EditableModel extends Model {
 
   seeInputHasAccessibleName(name: string) {
     return expect(this.input).toHaveAccessibleName(name)
+  }
+
+  seePreviewIsFocused() {
+    return expect(this.preview).toBeFocused()
   }
 
   seePreviewHasText(text: string) {

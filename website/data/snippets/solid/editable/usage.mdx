@@ -1,19 +1,22 @@
 ```jsx
 import * as editable from "@zag-js/editable"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId } from "solid-js"
+import { createMemo, createSignal, createUniqueId } from "solid-js"
 
 export default function Editable() {
-  const service = useMachine(editable.machine, { id: createUniqueId() })
+  const [title, setTitle] = createSignal("Quarterly report")
+  const service = useMachine(editable.machine, {
+    id: createUniqueId(),
+    getValueText: () => title(),
+    onCommit: (details) => setTitle(details.text),
+  })
 
   const api = createMemo(() => editable.connect(service, normalizeProps))
 
   return (
-    <div {...api().getRootProps()}>
-      <div {...api().getAreaProps()}>
-        <input {...api().getInputProps()} />
-        <span {...api().getPreviewProps()} />
-      </div>
+    <div>
+      <input {...api().getInputProps()} aria-label="Document title" />
+      <span {...api().getPreviewProps()}>{title()}</span>
     </div>
   )
 }

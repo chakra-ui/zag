@@ -4,14 +4,22 @@ import { useId, useState } from "preact/hooks"
 import "@styles/editable.css"
 
 export default function Page() {
-  const [edit, setEdit] = useState(false)
+  const [text, setText] = useState("Hello World")
+  const [editingValue, setEditingValue] = useState<string | null>(null)
 
   const service = useMachine(editable.machine, {
     id: useId(),
-    value: "Hello World",
-    edit,
-    onEditChange(details) {
-      setEdit(details.edit)
+    getValueText: () => text,
+    // Save and Cancel keep the edit open until pressed
+    onInteractOutside(details) {
+      if (details.target instanceof Element && details.target.closest(".editable-actions")) {
+        details.preventDefault()
+      }
+    },
+    onCommit: (details) => setText(details.text),
+    editingValue,
+    onEditingValueChange(details) {
+      setEditingValue(details.editingValue)
     },
   })
 
@@ -20,23 +28,25 @@ export default function Page() {
   return (
     <>
       <main className="editable">
-        <div {...api.getRootProps()}>
-          <div {...api.getAreaProps()}>
+        <div>
+          <div>
             <input data-testid="input" {...api.getInputProps()} />
-            <span data-testid="preview" {...api.getPreviewProps()} />
+            <span data-testid="preview" {...api.getPreviewProps()}>
+              {text}
+            </span>
           </div>
-          <div {...api.getControlProps()}>
+          <div className="editable-actions">
             {!api.editing && (
-              <button data-testid="edit-button" {...api.getEditTriggerProps()}>
+              <button data-testid="edit-button" type="button" onClick={() => api.edit()}>
                 Edit
               </button>
             )}
             {api.editing && (
               <>
-                <button data-testid="save-button" {...api.getSubmitTriggerProps()}>
+                <button data-testid="save-button" type="button" onClick={() => api.commit()}>
                   Save
                 </button>
-                <button data-testid="cancel-button" {...api.getCancelTriggerProps()}>
+                <button data-testid="cancel-button" type="button" onClick={() => api.cancel()}>
                   Cancel
                 </button>
               </>

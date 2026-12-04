@@ -724,6 +724,19 @@ const s = '[data-scope="menu"][data-part="item"]'
   expect(out(once)).toBe(once)
 })
 
+describe("editable submit becomes commit", () => {
+  test("renames submit and reports the removed triggers", () => {
+    const code = `
+import * as editable from "@zag-js/editable"
+const api = editable.connect(service, normalizeProps)
+const save = <button {...api.getSubmitTriggerProps()} />
+api.submit()
+`
+    expect(out(code)).toContain("api.commit()")
+    expect(messages(code).some((m) => m.includes("`api.getSubmitTriggerProps` is removed"))).toBe(true)
+  })
+})
+
 describe("delete triggers become remove triggers", () => {
   test("renames the part in selectors", () => {
     expect(out(`[data-scope="tags-input"][data-part="item-delete-trigger"] {}`, "a.css")).toMatchInlineSnapshot(

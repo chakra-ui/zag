@@ -15,25 +15,21 @@ function NameCell(props: { row: number; defaultName: string; onLog: (entry: stri
 
   const service = useMachine(editable.machine, {
     id: useId(),
-    defaultValue: defaultName,
+    getValueText: () => name,
     activationMode: "dblclick",
-    translations: { edit: `Rename row ${row}` },
-    onValueCommit: (details) => {
-      if (details.value !== name) onLog(`Renamed ${name} to ${details.value}`)
-      setName(details.value)
+    onCommit: (details) => {
+      onLog(`Renamed ${name} to ${details.text}`)
+      setName(details.text)
     },
-    onValueRevert: (details) => onLog(`Kept ${details.value}`),
+    onCancel: () => onLog(`Kept ${name}`),
   })
   const api = editable.connect(service, normalizeProps)
 
   return (
-    <div {...api.getRootProps()}>
-      <label className="visually-hidden" {...api.getLabelProps()}>
-        Name, row {row}
-      </label>
-      <div {...api.getAreaProps()}>
-        <input {...api.getInputProps()} />
-        <span {...api.getPreviewProps()} />
+    <div>
+      <div>
+        <input {...api.getInputProps()} aria-label={`Name, row ${row}`} />
+        <span {...api.getPreviewProps()}>{name}</span>
       </div>
     </div>
   )

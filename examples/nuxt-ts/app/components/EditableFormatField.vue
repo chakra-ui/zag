@@ -15,9 +15,9 @@ const service = useMachine(
   editable.machine,
   computed<editable.Props>(() => ({
     id,
-    value: value.value,
-    onValueChange(details) {
-      value.value = props.format(details.value)
+    getValueText: () => value.value,
+    onCommit(details) {
+      value.value = props.format(details.text)
     },
   })),
 )
@@ -26,11 +26,10 @@ const api = computed(() => editable.connect(service, normalizeProps))
 </script>
 
 <template>
-  <div :data-testid="name" v-bind="api.getRootProps()">
-    <label v-bind="api.getLabelProps()">{{ name }}</label>
-    <div v-bind="api.getAreaProps()">
-      <input data-testid="input" v-bind="api.getInputProps()" />
-      <span data-testid="preview" v-bind="api.getPreviewProps()">{{ api.valueText }}</span>
+  <div :data-testid="name">
+    <div>
+      <input data-testid="input" v-bind="api.getInputProps()" :aria-label="name" />
+      <span data-testid="preview" v-bind="api.getPreviewProps()">{{ value }}</span>
     </div>
     <output data-testid="value">{{ value }}</output>
   </div>

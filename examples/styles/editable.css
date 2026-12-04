@@ -1,23 +1,9 @@
-[data-editable-area] {
-  display: inline-block;
-  margin-right: 0.5em;
-  margin-bottom: 1em;
-}
-
 [data-editable-input] {
   width: auto;
   background: transparent;
-
-  &[data-autoresize] {
-    all: unset;
-  }
 }
 
-[data-editable-preview][data-empty] {
-  opacity: 0.7;
-}
-
-[data-editable-control] {
+.editable-actions {
   display: flex;
   gap: 0.5em;
 }
@@ -44,11 +30,6 @@
     padding: 6px 8px;
     border-bottom: 1px solid var(--z-border);
     text-align: start;
-  }
-
-  [data-editable-area] {
-    display: block;
-    margin: 0;
   }
 
   [data-editable-input] {

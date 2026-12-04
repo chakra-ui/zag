@@ -2,7 +2,7 @@
 
 import * as editable from "@zag-js/editable"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import { useId } from "react"
+import { useId, useState } from "react"
 import { editableControls } from "@zag-js/shared"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
@@ -11,10 +11,18 @@ import "@styles/editable.css"
 
 export default function Page() {
   const controls = useControls(editableControls)
+  const [text, setText] = useState("Hello World")
 
   const service = useMachine(editable.machine, {
     id: useId(),
-    defaultValue: "Hello World",
+    getValueText: () => text,
+    // Save and Cancel keep the edit open until pressed
+    onInteractOutside(details) {
+      if (details.target instanceof Element && details.target.closest(".editable-actions")) {
+        details.preventDefault()
+      }
+    },
+    onCommit: (details) => setText(details.text),
     ...controls.context,
   })
 
@@ -23,24 +31,25 @@ export default function Page() {
   return (
     <>
       <main className="editable">
-        <div {...api.getRootProps()}>
-          <label {...api.getLabelProps()}>Display name</label>
-          <div {...api.getAreaProps()}>
-            <input data-testid="input" {...api.getInputProps()} />
-            <span data-testid="preview" {...api.getPreviewProps()} />
+        <div>
+          <div>
+            <input data-testid="input" {...api.getInputProps()} aria-label="Display name" />
+            <span data-testid="preview" {...api.getPreviewProps()}>
+              {text}
+            </span>
           </div>
-          <div {...api.getControlProps()}>
+          <div className="editable-actions">
             {!api.editing && (
-              <button data-testid="edit-button" {...api.getEditTriggerProps()}>
+              <button data-testid="edit-button" type="button" onClick={() => api.edit()}>
                 Edit
               </button>
             )}
             {api.editing && (
               <>
-                <button data-testid="save-button" {...api.getSubmitTriggerProps()}>
+                <button data-testid="save-button" type="button" onClick={() => api.commit()}>
                   Save
                 </button>
-                <button data-testid="cancel-button" {...api.getCancelTriggerProps()}>
+                <button data-testid="cancel-button" type="button" onClick={() => api.cancel()}>
                   Cancel
                 </button>
               </>

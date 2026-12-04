@@ -8,216 +8,147 @@ import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/typ
  * -----------------------------------------------------------------------------*/
 
 /**
- * What changed, committed or reverted the value:
- * - `input-change`: the user typed
- * - `enter-key`: Enter submitted the edit
+ * What started or ended an edit:
+ * - `preview-click` / `preview-dblclick`: the preview was activated, per `activationMode`
+ * - `preview-keydown`: Enter, Space or F2 was pressed on the preview
+ * - `enter-key`: Enter committed the edit
  * - `escape-key`: Escape cancelled the edit
- * - `submit-trigger` / `cancel-trigger`: the submit or cancel trigger was pressed
+ * - `tab-key`: Tab moved focus out of the input
  * - `interact-outside`: the pointer or focus left the input
- * - `script`: `setValue`, `clearValue`, `submit` or `cancel` was called
+ * - `script`: `edit`, `commit` or `cancel` was called
  */
-export type ValueChangeReason =
-  | "input-change"
-  | "enter-key"
-  | "escape-key"
-  | "submit-trigger"
-  | "cancel-trigger"
-  | "interact-outside"
-  | "script"
-
-export interface ValueChangeDetails {
-  value: string
-  reason?: ValueChangeReason | undefined
-}
-
-/**
- * What started or ended editing:
- * - `preview-click` / `preview-focus` / `preview-dblclick`: the preview was activated, per `activationMode`
- * - `preview-keydown`: Enter or Space was pressed on the preview
- * - `edit-trigger`: the edit trigger was pressed
- * - `enter-key`, `escape-key`, `submit-trigger`, `cancel-trigger`, `interact-outside`: editing ended
- * - `script`: `edit`, `submit` or `cancel` was called
- */
-export type EditChangeReason =
+export type EditReason =
   | "preview-click"
-  | "preview-focus"
   | "preview-dblclick"
   | "preview-keydown"
-  | "edit-trigger"
   | "enter-key"
   | "escape-key"
-  | "submit-trigger"
-  | "cancel-trigger"
+  | "tab-key"
   | "interact-outside"
   | "script"
 
-export interface EditChangeDetails {
-  edit: boolean
-  reason?: EditChangeReason | undefined
+export interface EditingValueChangeDetails {
+  /** The item being edited, or `null` when the edit ended */
+  editingValue: string | null
+  reason?: EditReason | undefined
+}
+
+export interface CommitDetails {
+  /** The item that was edited */
+  value: string
+  /** The new text */
+  text: string
+  reason?: EditReason | undefined
+}
+
+export interface CancelDetails {
+  /** The item that was edited */
+  value: string
+  reason?: EditReason | undefined
+}
+
+export interface ValidateDetails {
+  /** The item being edited */
+  value: string
+  /** The text about to be committed */
+  text: string
+  reason?: EditReason | undefined
 }
 
 /* -----------------------------------------------------------------------------
  * Machine context
  * -----------------------------------------------------------------------------*/
 
-export type ActivationMode = "focus" | "dblclick" | "click" | "none"
-
-export type SubmitMode = "enter" | "blur" | "both" | "none"
-
-export interface IntlTranslations {
-  edit?: string | undefined
-  submit?: string | undefined
-  cancel?: string | undefined
-  input?: string | undefined
-}
+export type ActivationMode = "click" | "dblclick" | "manual"
 
 export interface ElementIds {
-  root?: string | undefined
-  area?: string | undefined
-  label?: string | undefined
   preview?: string | undefined
   input?: string | undefined
-  control?: string | undefined
-  submitTrigger?: string | undefined
-  cancelTrigger?: string | undefined
-  editTrigger?: string | undefined
 }
 
 export interface EditableProps extends DirectionProperty, CommonProperties {
-  /**
-   * Called when a press or focus happens outside, before it ends editing. Call `preventDefault()` to keep editing.
-   */
-  onInteractOutside?: ((details: InteractOutsideDetails) => void) | undefined
   /**
    * The ids of the elements in the editable. Useful for composition.
    */
   ids?: ElementIds | undefined
   /**
-   * Whether the input's value is invalid.
+   * Returns an item's text: what its preview shows and what fills the input when editing starts.
+   * Parts without a `value` belong to the item `""`, so a single field can ignore the argument.
    */
-  invalid?: boolean | undefined
+  getValueText: (value: string) => string
   /**
-   * The name attribute of the editable component. Used for form submission.
+   * Called when an edit commits text that changed.
    */
-  name?: string | undefined
+  onCommit?: ((details: CommitDetails) => void) | undefined
   /**
-   * The associate form of the underlying input.
+   * Called when an edit is cancelled.
    */
-  form?: string | undefined
+  onCancel?: ((details: CancelDetails) => void) | undefined
   /**
-   * Whether the editable should auto-resize to fit the content.
+   * Whether the text can be committed. Return `false` to keep editing, with the text as typed.
    */
-  autoResize?: boolean | undefined
+  validate?: ((details: ValidateDetails) => boolean) | undefined
   /**
-   * The activation mode for the preview element.
+   * The item being edited, or `null`. A single field uses `""`.
+   */
+  editingValue?: string | null | undefined
+  /**
+   * The item being edited when rendered. A single field uses `""`.
+   */
+  defaultEditingValue?: string | null | undefined
+  /**
+   * Called when an edit starts or ends.
+   */
+  onEditingValueChange?: ((details: EditingValueChangeDetails) => void) | undefined
+  /**
+   * Whether an item can be edited. An item that can't shows plain text.
+   */
+  canEdit?: ((value: string) => boolean) | undefined
+  /**
+   * How the preview starts editing. The preview is a button, so `Enter`, `Space` and `F2` also start it.
    *
-   * - "focus" - Enter edit mode when the preview is focused
-   * - "dblclick" - Enter edit mode when the preview is double-clicked
-   * - "click" - Enter edit mode when the preview is clicked
-   * - "none" - Edit can be triggered programmatically only
+   * - "click": a click
+   * - "dblclick": a double-click
+   * - "manual": the preview is plain text; only `api.edit()` or `editingValue` start editing
    *
-   * With "click" or "dblclick", the preview is a button and `Enter` or `Space` also enter edit mode.
-   *
-   * @default "focus"
+   * @default "click"
    */
   activationMode?: ActivationMode | undefined
   /**
-   * The action that triggers submit in the edit mode:
-   *
-   * - "enter" - Trigger submit when the enter key is pressed
-   * - "blur" - Trigger submit when the editable is blurred
-   * - "none" - No action will trigger submit. You need to use the submit button
-   * - "both" - Pressing `Enter` and blurring the input will trigger submit
-   *
-   * @default "both"
+   * Called when a press or focus happens outside the input, before it ends editing. Call `preventDefault()` to keep
+   * editing, for example when the target is your own Save or Cancel button.
    */
-  submitMode?: SubmitMode | undefined
-  /**
-   * Whether to select the text in the input when it is focused.
-   * @default true
-   */
-  selectOnFocus?: boolean | undefined
-  /**
-   * Whether the editable is in edit mode.
-   */
-  edit?: boolean | undefined
-  /**
-   * Whether the editable is in edit mode by default.
-   */
-  defaultEdit?: boolean | undefined
-  /**
-   * Function to call when the edit mode changes.
-   */
-  onEditChange?: ((details: EditChangeDetails) => void) | undefined
-  /**
-   * The maximum number of characters allowed in the editable
-   */
-  maxLength?: number | undefined
+  onInteractOutside?: ((details: InteractOutsideDetails) => void) | undefined
   /**
    * Whether the editable is disabled.
    */
   disabled?: boolean | undefined
   /**
-   * Whether the editable is read-only.
-   */
-  readOnly?: boolean | undefined
-  /**
-   * Whether the editable is required.
-   */
-  required?: boolean | undefined
-  /**
-   * The placeholder text for the editable.
-   */
-  placeholder?: string | { edit: string; preview: string } | undefined
-  /**
-   * The translations for the editable.
-   */
-  translations?: IntlTranslations | undefined
-  /**
-   * The element to receive focus when the editable is closed.
+   * The element to receive focus when an edit ends. By default, focus returns to the element that started the
+   * edit, or the item's preview.
    */
   finalFocusEl?: (() => HTMLElement | null) | undefined
-  /**
-   * The controlled value of the editable.
-   */
-  value?: string | undefined
-  /**
-   * The initial value of the editable when rendered.
-   * Use when you don't need to control the value of the editable.
-   */
-  defaultValue?: string | undefined
-  /**
-   * Function to call when the value changes.
-   */
-  onValueChange?: ((details: ValueChangeDetails) => void) | undefined
-  /**
-   * Function to call when the value is reverted.
-   */
-  onValueRevert?: ((details: ValueChangeDetails) => void) | undefined
-  /**
-   * Function to call when the value is committed.
-   */
-  onValueCommit?: ((details: ValueChangeDetails) => void) | undefined
 }
 
-type PropsWithDefault = "activationMode" | "submitMode" | "selectOnFocus"
+type PropsWithDefault = "activationMode" | "getValueText"
 
 export interface EditableSchema {
   props: EditableProps
   defaultPropKey: PropsWithDefault
   state: "edit" | "preview"
   context: {
-    value: string
-    previousValue: string
-  }
-  computed: {
-    isInteractive: boolean
-    submitOnEnter: boolean
-    submitOnBlur: boolean
+    editingValue: string | null
+    inputValue: string
   }
   refs: {
     focusFrame: AnimationFrame
     syncFrame: AnimationFrame
+    /** The edit's item; `editingValue` can be cleared or switched before its callbacks run */
+    lastEditingValue: string
+    /** The element focused when the edit started */
+    originEl: HTMLElement | null
+    /** Whether the last key in the input was Tab */
+    isTabKey: boolean
   }
   action: string
   effect: string
@@ -233,86 +164,56 @@ export type EditableMachine = Machine<EditableSchema>
  * Component API
  * -----------------------------------------------------------------------------*/
 
-export interface RootState {
-  /**
-   * Whether the editable is in edit mode
-   */
-  editing: boolean
-  /**
-   * Whether the editable is disabled
-   */
-  disabled: boolean
-  /**
-   * Whether the editable is read-only
-   */
-  readOnly: boolean
-  /**
-   * Whether the editable value is invalid
-   */
-  invalid: boolean
-  /**
-   * Whether the editable is required
-   */
-  required: boolean
-  /**
-   * Whether the editable value is empty
-   */
-  empty: boolean
-  /**
-   * Whether the editable auto-resizes to fit the content
-   */
-  autoResize: boolean
+export interface ItemProps {
+  /** The item this part belongs to. Leave it out for a single field. */
+  value?: string | undefined
+}
+
+export interface EditOptions {
+  /** The item to edit. Leave it out for a single field. */
+  value?: string | undefined
+  /** Start with this text instead of the item's */
+  text?: string | undefined
 }
 
 export interface EditableApi<T extends PropTypes = PropTypes> {
   /**
-   * Whether the editable is in edit mode
+   * Whether an item is being edited
    */
   editing: boolean
   /**
-   * Whether the editable value is empty
+   * The item being edited, or `null`
    */
-  empty: boolean
+  editingValue: string | null
   /**
-   * The current value of the editable
+   * The text in the input
    */
-  value: string
+  inputValue: string
   /**
-   * The current value of the editable, or the placeholder if the value is empty
+   * Sets the text in the input while editing
    */
-  valueText: string
+  setInputValue: (text: string) => void
   /**
-   * Function to set the value of the editable
+   * Starts editing. Pass `value` to edit an item, and `text` to start with other text.
+   * Returns whether the item can be edited.
    */
-  setValue: (value: string) => void
+  edit: (options?: EditOptions) => boolean
   /**
-   * Function to clear the value of the editable
-   */
-  clearValue: VoidFunction
-  /**
-   * Function to enter edit mode
-   */
-  edit: VoidFunction
-  /**
-   * Function to exit edit mode, and discard any changes
+   * Ends the edit and discards the text
    */
   cancel: VoidFunction
   /**
-   * Function to exit edit mode, and submit any changes
+   * Ends the edit and commits the text
    */
-  submit: VoidFunction
-
+  commit: VoidFunction
   /**
-   * Returns the state of the root
+   * Whether an item is being edited. A single field uses `""`.
    */
-  getRootState: () => RootState
-  getRootProps: () => T["element"]
-  getAreaProps: () => T["element"]
-  getLabelProps: () => T["label"]
+  isEditing: (value: string) => boolean
+  /**
+   * Whether an item can be edited now: the editable isn't disabled and `canEdit` allows it. A single field uses `""`.
+   */
+  isEditable: (value: string) => boolean
   getInputProps: () => T["input"]
-  getPreviewProps: () => T["element"]
-  getEditTriggerProps: () => T["button"]
-  getControlProps: () => T["element"]
-  getSubmitTriggerProps: () => T["button"]
-  getCancelTriggerProps: () => T["button"]
+  getPreviewProps: (props?: ItemProps) => T["element"]
 }

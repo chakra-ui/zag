@@ -10,29 +10,25 @@ const people = [
 ]
 
 function NameCell(props: { row: number; defaultName: string; onLog: (entry: string) => void }) {
-  let name = props.defaultName
+  const [name, setName] = createSignal(props.defaultName)
 
   const service = useMachine(editable.machine, {
     id: createUniqueId(),
-    defaultValue: props.defaultName,
+    getValueText: () => name(),
     activationMode: "dblclick",
-    translations: { edit: `Rename row ${props.row}` },
-    onValueCommit: (details) => {
-      if (details.value !== name) props.onLog(`Renamed ${name} to ${details.value}`)
-      name = details.value
+    onCommit: (details) => {
+      props.onLog(`Renamed ${name()} to ${details.text}`)
+      setName(details.text)
     },
-    onValueRevert: (details) => props.onLog(`Kept ${details.value}`),
+    onCancel: () => props.onLog(`Kept ${name()}`),
   })
   const api = createMemo(() => editable.connect(service, normalizeProps))
 
   return (
-    <div {...api().getRootProps()}>
-      <label class="visually-hidden" {...api().getLabelProps()}>
-        Name, row {props.row}
-      </label>
-      <div {...api().getAreaProps()}>
-        <input {...api().getInputProps()} />
-        <span {...api().getPreviewProps()} />
+    <div>
+      <div>
+        <input {...api().getInputProps()} aria-label={`Name, row ${props.row}`} />
+        <span {...api().getPreviewProps()}>{name()}</span>
       </div>
     </div>
   )

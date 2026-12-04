@@ -11,28 +11,26 @@
 
   const { row, defaultName, onLog }: Props = $props()
 
-  let name = untrack(() => defaultName)
+  let name = $state(untrack(() => defaultName))
 
   const id = $props.id()
   const service = useMachine(editable.machine, (): editable.Props => ({
     id,
-    defaultValue: defaultName,
+    getValueText: () => name,
     activationMode: "dblclick",
-    translations: { edit: `Rename row ${row}` },
-    onValueCommit: (details) => {
-      if (details.value !== name) onLog(`Renamed ${name} to ${details.value}`)
-      name = details.value
+    onCommit: (details) => {
+      onLog(`Renamed ${name} to ${details.text}`)
+      name = details.text
     },
-    onValueRevert: (details) => onLog(`Kept ${details.value}`),
+    onCancel: () => onLog(`Kept ${name}`),
   }))
   const api = $derived(editable.connect(service, normalizeProps))
 </script>
 
-<div {...api.getRootProps()}>
+<div>
   <!-- svelte-ignore a11y_label_has_associated_control -->
-  <label class="visually-hidden" {...api.getLabelProps()}>Name, row {row}</label>
-  <div {...api.getAreaProps()}>
-    <input {...api.getInputProps()} />
-    <span {...api.getPreviewProps()}>{api.valueText}</span>
+  <div>
+    <input {...api.getInputProps()} aria-label="Name, row {row}" />
+    <span {...api.getPreviewProps()}>{name}</span>
   </div>
 </div>

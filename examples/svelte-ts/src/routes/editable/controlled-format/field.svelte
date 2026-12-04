@@ -14,20 +14,19 @@
   const id = $props.id()
   const service = useMachine(editable.machine, () => ({
     id,
-    value,
-    onValueChange(details) {
-      value = format(details.value)
+    getValueText: () => value,
+    onCommit(details) {
+      value = format(details.text)
     },
   }))
 
   const api = $derived(editable.connect(service, normalizeProps))
 </script>
 
-<div data-testid={name} {...api.getRootProps()}>
-  <label {...api.getLabelProps()}>{name}</label>
-  <div {...api.getAreaProps()}>
-    <input data-testid="input" {...api.getInputProps()} />
-    <span data-testid="preview" {...api.getPreviewProps()}>{api.valueText}</span>
+<div data-testid={name}>
+  <div>
+    <input data-testid="input" {...api.getInputProps()} aria-label={name} />
+    <span data-testid="preview" {...api.getPreviewProps()}>{value}</span>
   </div>
   <output data-testid="value">{value}</output>
 </div>

@@ -236,16 +236,9 @@ const components = {
       name="editable"
       component={Editable}
       defaultProps={{
-        autoResize: false,
-        selectOnFocus: true,
-        placeholder: "Enter text...",
         activationMode: {
-          options: ["focus", "click", "dblclick", "none"],
-          default: "focus",
-        },
-        submitMode: {
-          options: ["enter", "blur", "none", "both"],
-          default: "enter",
+          options: ["click", "dblclick", "manual"],
+          default: "click",
         },
       }}
     />

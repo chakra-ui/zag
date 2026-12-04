@@ -95,6 +95,8 @@ export const MEMBER_RULES: MemberRule[] = [
     unique: true,
   },
   { pkgs: ["file-upload"], from: "deleteFile", to: "removeFile", generic: true },
+  { pkgs: ["editable"], from: "submit", to: "commit", generic: true },
+  { pkgs: ["editable"], from: "setValue", to: "setInputValue", generic: true },
   { pkgs: PREVIOUS_TRIGGER_SCOPES, from: "getPrevTriggerProps", to: "getPreviousTriggerProps", unique: true },
   { pkgs: ["carousel"], from: "scrollPrev", to: "scrollPrevious" },
   { pkgs: ["carousel"], from: "canScrollPrev", to: "canScrollPrevious" },
@@ -145,6 +147,11 @@ export const MEMBER_RULES: MemberRule[] = [
 
 /** Members that were removed and need a manual change. */
 export const REMOVED_MEMBERS: Array<{ pkgs: string[]; name: string; message: string }> = [
+  ...["getEditTriggerProps", "getSubmitTriggerProps", "getCancelTriggerProps"].map((name) => ({
+    pkgs: ["editable"],
+    name,
+    message: `editable: \`api.${name}\` is removed. Render your own button in the control part calling \`api.edit()\`, \`api.commit()\` or \`api.cancel()\`.`,
+  })),
   {
     pkgs: ["avatar"],
     name: "setSrc",

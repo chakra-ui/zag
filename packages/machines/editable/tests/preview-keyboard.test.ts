@@ -10,7 +10,7 @@ import type { EditableProps } from "../src/editable.types"
 const normalizeProps = createNormalizer((props) => props) as any
 
 function setup(props: Partial<EditableProps> = {}) {
-  const service = new VanillaMachine(machine, { id: "editable", defaultValue: "Jane Doe", ...props })
+  const service = new VanillaMachine(machine, { id: "editable", getValueText: () => "Jane Doe", ...props })
   service.start()
   const getPreviewProps = () => connect(service.service, normalizeProps).getPreviewProps() as Record<string, any>
   const press = async (key: string) => {
@@ -22,18 +22,16 @@ function setup(props: Partial<EditableProps> = {}) {
 }
 
 describe("@zag-js/editable preview keyboard", () => {
-  test("click mode: preview is a button named by its value", () => {
+  test("click mode: preview is a button", () => {
     const { getPreviewProps } = setup({ activationMode: "click" })
     expect(getPreviewProps().role).toBe("button")
     expect(getPreviewProps()["aria-label"]).toBeUndefined()
-    expect(getPreviewProps().children).toBe("Jane Doe")
   })
 
-  test("dblclick mode: preview is a button named by its value", () => {
+  test("dblclick mode: preview is a button", () => {
     const { getPreviewProps } = setup({ activationMode: "dblclick" })
     expect(getPreviewProps().role).toBe("button")
     expect(getPreviewProps()["aria-label"]).toBeUndefined()
-    expect(getPreviewProps().children).toBe("Jane Doe")
   })
 
   test("click mode: Enter starts editing", async () => {
@@ -60,30 +58,30 @@ describe("@zag-js/editable preview keyboard", () => {
     expect(getState()).toBe("edit")
   })
 
-  test("focus mode: preview keeps its label and ignores Enter", async () => {
-    const { getPreviewProps, press, getState } = setup({ activationMode: "focus" })
-    expect(getPreviewProps().role).toBeUndefined()
-    expect(getPreviewProps()["aria-label"]).toBe("edit")
-    await press("Enter")
-    expect(getState()).toBe("preview")
+  test("default mode: preview is a button that starts editing on click", async () => {
+    const { getPreviewProps, getState } = setup()
+    expect(getPreviewProps().role).toBe("button")
+    getPreviewProps().onClick()
+    await Promise.resolve()
+    expect(getState()).toBe("edit")
   })
 
-  test("none mode: preview keeps its label and ignores Enter", async () => {
-    const { getPreviewProps, press, getState } = setup({ activationMode: "none" })
+  test("F2 starts editing", async () => {
+    const { press, getState } = setup({ activationMode: "dblclick" })
+    await press("F2")
+    expect(getState()).toBe("edit")
+  })
+
+  test("manual mode: preview is plain text and ignores Enter", async () => {
+    const { getPreviewProps, press, getState } = setup({ activationMode: "manual" })
     expect(getPreviewProps().role).toBeUndefined()
-    expect(getPreviewProps()["aria-label"]).toBe("edit")
+    expect(getPreviewProps().tabIndex).toBeUndefined()
     await press("Enter")
     expect(getState()).toBe("preview")
   })
 
   test("disabled: Enter does not start editing", async () => {
     const { press, getState } = setup({ activationMode: "click", disabled: true })
-    await press("Enter")
-    expect(getState()).toBe("preview")
-  })
-
-  test("read-only: Enter does not start editing", async () => {
-    const { press, getState } = setup({ activationMode: "click", readOnly: true })
     await press("Enter")
     expect(getState()).toBe("preview")
   })

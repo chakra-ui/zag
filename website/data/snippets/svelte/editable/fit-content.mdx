@@ -1,0 +1,16 @@
+```svelte
+<script lang="ts">
+  import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
+
+  let inputEl = $state<HTMLInputElement | null>(null)
+
+  // re-measure when editing starts, since the input gets new text
+  $effect(() => {
+    if (!api.editing) return
+    if (CSS.supports("field-sizing", "content")) return
+    return autoResizeInput(inputEl)
+  })
+</script>
+
+<input bind:this={inputEl} {...api.getInputProps()} />
+```

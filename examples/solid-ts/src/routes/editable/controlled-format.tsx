@@ -14,20 +14,21 @@ function Field(props: FieldProps) {
   const id = createUniqueId()
   const service = useMachine(editable.machine, () => ({
     id,
-    value: value(),
-    onValueChange(details) {
-      setValue(props.format(details.value))
+    getValueText: () => value(),
+    onCommit(details) {
+      setValue(props.format(details.text))
     },
   }))
 
   const api = createMemo(() => editable.connect(service, normalizeProps))
 
   return (
-    <div data-testid={props.name} {...api().getRootProps()}>
-      <label {...api().getLabelProps()}>{props.name}</label>
-      <div {...api().getAreaProps()}>
-        <input data-testid="input" {...api().getInputProps()} />
-        <span data-testid="preview" {...api().getPreviewProps()} />
+    <div data-testid={props.name}>
+      <div>
+        <input data-testid="input" {...api().getInputProps()} aria-label={props.name} />
+        <span data-testid="preview" {...api().getPreviewProps()}>
+          {value()}
+        </span>
       </div>
       <output data-testid="value">{value()}</output>
     </div>

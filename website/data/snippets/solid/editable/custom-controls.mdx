@@ -1,28 +1,34 @@
 ```jsx
 import * as editable from "@zag-js/editable"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId, Show } from "solid-js"
+import { createMemo, createSignal, createUniqueId, Show } from "solid-js"
 
 export default function Editable() {
-  const service = useMachine(editable.machine, { id: createUniqueId() })
+  const [title, setTitle] = createSignal("Quarterly report")
+  let actionsEl
+  const service = useMachine(editable.machine, {
+    id: createUniqueId(),
+    getValueText: () => title(),
+    onCommit: (details) => setTitle(details.text),
+    // Save and Cancel keep the edit open until pressed
+    onInteractOutside(details) {
+      if (actionsEl?.contains(details.target)) details.preventDefault()
+    },
+  })
 
   const api = createMemo(() => editable.connect(service, normalizeProps))
 
   return (
-    <div {...api().getRootProps()}>
-      <div {...api().getAreaProps()}>
-        <input {...api().getInputProps()} />
-        <span {...api().getPreviewProps()} />
-      </div>
-      <div>
-        <Show when={!api().editing}>
-          <button {...api().getEditTriggerProps()}>Edit</button>{" "}
-        </Show>
-        <Show when={api().editing}>
-          <div>
-            <button {...api().getSubmitTriggerProps()}>Save</button>
-            <button {...api().getCancelTriggerProps()}>Cancel</button>
-          </div>
+    <div>
+      <input {...api().getInputProps()} aria-label="Document title" />
+      <span {...api().getPreviewProps()}>{title()}</span>
+      <div ref={actionsEl}>
+        <Show
+          when={api().editing}
+          fallback={<button onClick={() => api().edit()}>Edit</button>}
+        >
+          <button onClick={() => api().commit()}>Save</button>
+          <button onClick={() => api().cancel()}>Cancel</button>
         </Show>
       </div>
     </div>

@@ -2,18 +2,23 @@
 <script setup>
   import * as editable from "@zag-js/editable"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, ref } from "vue"
 
-  const service = useMachine(editable.machine, { id: "1" })
+  const title = ref("Quarterly report")
+  const service = useMachine(editable.machine, {
+    id: "1",
+    getValueText: () => title.value,
+    onCommit: (details) => {
+      title.value = details.text
+    },
+  })
   const api = computed(() => editable.connect(service, normalizeProps))
 </script>
 
 <template>
-  <div ref="ref" v-bind="api.getRootProps()">
-    <div v-bind="api.getAreaProps()">
-      <input v-bind="api.getInputProps()" />
-      <span v-bind="api.getPreviewProps()" />
-    </div>
+  <div>
+    <input v-bind="api.getInputProps()" aria-label="Document title" />
+    <span v-bind="api.getPreviewProps()">{{ title }}</span>
   </div>
 </template>
 ```

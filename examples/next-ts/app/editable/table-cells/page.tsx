@@ -5,50 +5,36 @@ import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
 import "@styles/editable.css"
 
-const people = [
-  { name: "Ada Lovelace", role: "Engineering" },
-  { name: "Grace Hopper", role: "Platform" },
-  { name: "Alan Turing", role: "Research" },
+const initialPeople = [
+  { id: "1", name: "Ada Lovelace", role: "Engineering" },
+  { id: "2", name: "Grace Hopper", role: "Platform" },
+  { id: "3", name: "Alan Turing", role: "Research" },
 ]
 
-function NameCell(props: { row: number; defaultName: string; onLog: (entry: string) => void }) {
-  const { row, defaultName, onLog } = props
-  const [name, setName] = useState(defaultName)
+export default function Page() {
+  const [people, setPeople] = useState(initialPeople)
+  const [activity, setActivity] = useState<string[]>([])
+  const log = (entry: string) => setActivity((prev) => [entry, ...prev])
+  const nameOf = (id: string) => people.find((person) => person.id === id)?.name ?? ""
 
   const service = useMachine(editable.machine, {
     id: useId(),
-    defaultValue: defaultName,
     activationMode: "dblclick",
-    translations: { edit: `Rename row ${row}` },
-    onValueCommit: (details) => {
-      if (details.value !== name) onLog(`Renamed ${name} to ${details.value}`)
-      setName(details.value)
+    getValueText: nameOf,
+    validate: ({ value, text }) =>
+      text.trim() !== "" && !people.some((person) => person.id !== value && person.name === text.trim()),
+    onCommit({ value, text }) {
+      log(`Renamed ${nameOf(value)} to ${text.trim()}`)
+      setPeople((prev) => prev.map((person) => (person.id === value ? { ...person, name: text.trim() } : person)))
     },
-    onValueRevert: (details) => onLog(`Kept ${details.value}`),
+    onCancel: ({ value }) => log(`Kept ${nameOf(value)}`),
   })
   const api = editable.connect(service, normalizeProps)
 
   return (
-    <div {...api.getRootProps()}>
-      <label className="visually-hidden" {...api.getLabelProps()}>
-        Name, row {row}
-      </label>
-      <div {...api.getAreaProps()}>
-        <input {...api.getInputProps()} />
-        <span {...api.getPreviewProps()} />
-      </div>
-    </div>
-  )
-}
-
-export default function Page() {
-  const [activity, setActivity] = useState<string[]>([])
-  const log = (entry: string) => setActivity((prev) => [entry, ...prev])
-
-  return (
     <main>
       <div className="editable-table-cells">
-        <p className="hint">Double-click a name to rename it</p>
+        <p className="hint">Double-click a name, or focus it and press Enter or F2, to rename it</p>
         <table>
           <thead>
             <tr>
@@ -57,10 +43,14 @@ export default function Page() {
             </tr>
           </thead>
           <tbody>
-            {people.map((person, index) => (
-              <tr key={person.name}>
+            {people.map((person) => (
+              <tr key={person.id}>
                 <td>
-                  <NameCell row={index + 1} defaultName={person.name} onLog={log} />
+                  {api.isEditing(person.id) ? (
+                    <input {...api.getInputProps()} aria-label={`Name of ${person.name}`} />
+                  ) : (
+                    <span {...api.getPreviewProps({ value: person.id })}>{person.name}</span>
+                  )}
                 </td>
                 <td>{person.role}</td>
               </tr>

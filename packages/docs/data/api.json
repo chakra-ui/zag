@@ -3626,144 +3626,94 @@
     "api": {
       "editing": {
         "type": "boolean",
-        "description": "Whether the editable is in edit mode"
+        "description": "Whether an item is being edited"
       },
-      "empty": {
-        "type": "boolean",
-        "description": "Whether the editable value is empty"
+      "editingValue": {
+        "type": "string | null",
+        "description": "The item being edited, or `null`"
       },
-      "value": {
+      "inputValue": {
         "type": "string",
-        "description": "The current value of the editable"
+        "description": "The text in the input"
       },
-      "valueText": {
-        "type": "string",
-        "description": "The current value of the editable, or the placeholder if the value is empty"
-      },
-      "setValue": {
-        "type": "(value: string) => void",
-        "description": "Function to set the value of the editable"
-      },
-      "clearValue": {
-        "type": "VoidFunction",
-        "description": "Function to clear the value of the editable"
+      "setInputValue": {
+        "type": "(text: string) => void",
+        "description": "Sets the text in the input while editing"
       },
       "edit": {
-        "type": "VoidFunction",
-        "description": "Function to enter edit mode"
+        "type": "(options?: EditOptions) => boolean",
+        "description": "Starts editing. Pass `value` to edit an item, and `text` to start with other text.\nReturns whether the item can be edited."
       },
       "cancel": {
         "type": "VoidFunction",
-        "description": "Function to exit edit mode, and discard any changes"
+        "description": "Ends the edit and discards the text"
       },
-      "submit": {
+      "commit": {
         "type": "VoidFunction",
-        "description": "Function to exit edit mode, and submit any changes"
+        "description": "Ends the edit and commits the text"
       },
-      "getRootState": {
-        "type": "() => RootState",
-        "description": "Returns the state of the root"
+      "isEditing": {
+        "type": "(value: string) => boolean",
+        "description": "Whether an item is being edited. A single field uses `\"\"`."
+      },
+      "isEditable": {
+        "type": "(value: string) => boolean",
+        "description": "Whether an item can be edited now: the editable isn't disabled and `canEdit` allows it. A single field uses `\"\"`."
       }
     },
     "context": {
-      "onInteractOutside": {
-        "type": "((details: InteractOutsideDetails) => void) | undefined",
-        "description": "Called when a press or focus happens outside, before it ends editing. Call `preventDefault()` to keep editing."
-      },
       "ids": {
         "type": "ElementIds | undefined",
         "description": "The ids of the elements in the editable. Useful for composition."
       },
-      "invalid": {
-        "type": "boolean | undefined",
-        "description": "Whether the input's value is invalid."
+      "getValueText": {
+        "type": "(value: string) => string",
+        "description": "Returns an item's text: what its preview shows and what fills the input when editing starts.\nParts without a `value` belong to the item `\"\"`, so a single field can ignore the argument."
       },
-      "name": {
-        "type": "string | undefined",
-        "description": "The name attribute of the editable component. Used for form submission."
+      "onCommit": {
+        "type": "((details: CommitDetails) => void) | undefined",
+        "description": "Called when an edit commits text that changed."
       },
-      "form": {
-        "type": "string | undefined",
-        "description": "The associate form of the underlying input."
+      "onCancel": {
+        "type": "((details: CancelDetails) => void) | undefined",
+        "description": "Called when an edit is cancelled."
       },
-      "autoResize": {
-        "type": "boolean | undefined",
-        "description": "Whether the editable should auto-resize to fit the content."
+      "validate": {
+        "type": "((details: ValidateDetails) => boolean) | undefined",
+        "description": "Whether the text can be committed. Return `false` to keep editing, with the text as typed."
+      },
+      "editingValue": {
+        "type": "string | null | undefined",
+        "description": "The item being edited, or `null`. A single field uses `\"\"`."
+      },
+      "defaultEditingValue": {
+        "type": "string | null | undefined",
+        "description": "The item being edited when rendered. A single field uses `\"\"`."
+      },
+      "onEditingValueChange": {
+        "type": "((details: EditingValueChangeDetails) => void) | undefined",
+        "description": "Called when an edit starts or ends."
+      },
+      "canEdit": {
+        "type": "((value: string) => boolean) | undefined",
+        "description": "Whether an item can be edited. An item that can't shows plain text."
       },
       "activationMode": {
         "type": "ActivationMode | undefined",
-        "description": "The activation mode for the preview element.\n\n- \"focus\" - Enter edit mode when the preview is focused\n- \"dblclick\" - Enter edit mode when the preview is double-clicked\n- \"click\" - Enter edit mode when the preview is clicked\n- \"none\" - Edit can be triggered programmatically only\n\nWith \"click\" or \"dblclick\", the preview is a button and `Enter` or `Space` also enter edit mode.",
-        "defaultValue": "\"focus\""
+        "description": "How the preview starts editing. The preview is a button, so `Enter`, `Space` and `F2` also start it.\n\n- \"click\": a click\n- \"dblclick\": a double-click\n- \"manual\": the preview is plain text; only `api.edit()` or `editingValue` start editing",
+        "defaultValue": "\"click\""
       },
-      "submitMode": {
-        "type": "SubmitMode | undefined",
-        "description": "The action that triggers submit in the edit mode:\n\n- \"enter\" - Trigger submit when the enter key is pressed\n- \"blur\" - Trigger submit when the editable is blurred\n- \"none\" - No action will trigger submit. You need to use the submit button\n- \"both\" - Pressing `Enter` and blurring the input will trigger submit",
-        "defaultValue": "\"both\""
-      },
-      "selectOnFocus": {
-        "type": "boolean | undefined",
-        "description": "Whether to select the text in the input when it is focused.",
-        "defaultValue": "true"
-      },
-      "edit": {
-        "type": "boolean | undefined",
-        "description": "Whether the editable is in edit mode."
-      },
-      "defaultEdit": {
-        "type": "boolean | undefined",
-        "description": "Whether the editable is in edit mode by default."
-      },
-      "onEditChange": {
-        "type": "((details: EditChangeDetails) => void) | undefined",
-        "description": "Function to call when the edit mode changes."
-      },
-      "maxLength": {
-        "type": "number | undefined",
-        "description": "The maximum number of characters allowed in the editable"
+      "onInteractOutside": {
+        "type": "((details: InteractOutsideDetails) => void) | undefined",
+        "description": "Called when a press or focus happens outside the input, before it ends editing. Call `preventDefault()` to keep\nediting, for example when the target is your own Save or Cancel button."
       },
       "disabled": {
         "type": "boolean | undefined",
         "description": "Whether the editable is disabled."
       },
-      "readOnly": {
-        "type": "boolean | undefined",
-        "description": "Whether the editable is read-only."
-      },
-      "required": {
-        "type": "boolean | undefined",
-        "description": "Whether the editable is required."
-      },
-      "placeholder": {
-        "type": "string | { edit: string; preview: string } | undefined",
-        "description": "The placeholder text for the editable."
-      },
-      "translations": {
-        "type": "IntlTranslations | undefined",
-        "description": "The translations for the editable."
-      },
       "finalFocusEl": {
         "type": "(() => HTMLElement | null) | undefined",
-        "description": "The element to receive focus when the editable is closed."
-      },
-      "value": {
-        "type": "string | undefined",
-        "description": "The controlled value of the editable."
-      },
-      "defaultValue": {
-        "type": "string | undefined",
-        "description": "The initial value of the editable when rendered.\nUse when you don't need to control the value of the editable."
-      },
-      "onValueChange": {
-        "type": "((details: ValueChangeDetails) => void) | undefined",
-        "description": "Function to call when the value changes."
-      },
-      "onValueRevert": {
-        "type": "((details: ValueChangeDetails) => void) | undefined",
-        "description": "Function to call when the value is reverted."
-      },
-      "onValueCommit": {
-        "type": "((details: ValueChangeDetails) => void) | undefined",
-        "description": "Function to call when the value is committed."
+        "description": "The element to receive focus when an edit ends. By default, focus returns to the element that started the\nedit, or the item's preview."
       },
       "dir": {
         "type": "\"ltr\" | \"rtl\" | undefined",
@@ -3780,31 +3730,10 @@
       }
     },
     "parts": {
-      "Root": {
-        "options": {}
-      },
-      "Area": {
-        "options": {}
-      },
-      "Label": {
-        "options": {}
-      },
       "Input": {
         "options": {}
       },
       "Preview": {
-        "options": {}
-      },
-      "EditTrigger": {
-        "options": {}
-      },
-      "Control": {
-        "options": {}
-      },
-      "SubmitTrigger": {
-        "options": {}
-      },
-      "CancelTrigger": {
         "options": {}
       }
     }

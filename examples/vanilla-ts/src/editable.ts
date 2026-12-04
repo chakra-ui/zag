@@ -3,9 +3,20 @@ import { Component } from "./component"
 import { normalizeProps, VanillaMachine } from "@zag-js/vanilla"
 
 export class Editable extends Component<editable.Props, editable.Api> {
+  text = "Hello World"
+
   initMachine(props: editable.Props) {
     return new VanillaMachine(editable.machine, {
-      defaultValue: "Hello World",
+      getValueText: () => this.text,
+      // Save and Cancel keep the edit open until pressed
+      onInteractOutside(details) {
+        if (details.target instanceof Element && details.target.closest(".editable-actions")) {
+          details.preventDefault()
+        }
+      },
+      onCommit: (details) => {
+        this.text = details.text
+      },
       ...props,
     })
   }
@@ -15,38 +26,30 @@ export class Editable extends Component<editable.Props, editable.Api> {
   }
 
   render() {
-    this.spreadProps(this.rootEl, this.api.getRootProps())
-
-    const area = this.rootEl.querySelector<HTMLElement>(".editable-area")
-    if (area) this.spreadProps(area, this.api.getAreaProps())
-
     const input = this.rootEl.querySelector<HTMLInputElement>(".editable-input")
     if (input) this.spreadProps(input, this.api.getInputProps())
 
     const preview = this.rootEl.querySelector<HTMLElement>(".editable-preview")
     if (preview) {
       this.spreadProps(preview, this.api.getPreviewProps())
-      preview.textContent = this.api.value
+      preview.textContent = this.text
     }
-
-    const control = this.rootEl.querySelector<HTMLElement>(".editable-control")
-    if (control) this.spreadProps(control, this.api.getControlProps())
 
     const editBtn = this.rootEl.querySelector<HTMLElement>(".editable-edit")
     if (editBtn) {
-      this.spreadProps(editBtn, this.api.getEditTriggerProps())
+      editBtn.onclick = () => this.api.edit()
       editBtn.style.display = this.api.editing ? "none" : "inline-block"
     }
 
     const saveBtn = this.rootEl.querySelector<HTMLElement>(".editable-save")
     if (saveBtn) {
-      this.spreadProps(saveBtn, this.api.getSubmitTriggerProps())
+      saveBtn.onclick = () => this.api.commit()
       saveBtn.style.display = this.api.editing ? "inline-block" : "none"
     }
 
     const cancelBtn = this.rootEl.querySelector<HTMLElement>(".editable-cancel")
     if (cancelBtn) {
-      this.spreadProps(cancelBtn, this.api.getCancelTriggerProps())
+      cancelBtn.onclick = () => this.api.cancel()
       cancelBtn.style.display = this.api.editing ? "inline-block" : "none"
     }
   }

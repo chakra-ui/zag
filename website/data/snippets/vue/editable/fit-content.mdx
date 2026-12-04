@@ -1,0 +1,20 @@
+```html
+<script setup>
+  import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
+  import { ref, watchEffect } from "vue"
+
+  const inputRef = ref(null)
+
+  // re-measure when editing starts, since the input gets new text
+  watchEffect((onCleanup) => {
+    if (!api.value.editing) return
+    if (CSS.supports("field-sizing", "content")) return
+    const cleanup = autoResizeInput(inputRef.value)
+    onCleanup(() => cleanup?.())
+  })
+</script>
+
+<template>
+  <input ref="inputRef" v-bind="api.getInputProps()" />
+</template>
+```

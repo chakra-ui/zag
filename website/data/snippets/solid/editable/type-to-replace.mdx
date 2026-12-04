@@ -1,0 +1,20 @@
+```jsx
+function FileName(props) {
+  // a printable key starts a rename with that key
+  function onKeyDown(event) {
+    if (event.key.length !== 1 || event.key === " ") return
+    event.preventDefault()
+    props.api.edit({ value: props.file.id, text: event.key })
+  }
+
+  return (
+    <span
+      {...mergeProps(props.api.getPreviewProps({ value: props.file.id }), {
+        onKeyDown,
+      })}
+    >
+      {props.file.name}
+    </span>
+  )
+}
+```

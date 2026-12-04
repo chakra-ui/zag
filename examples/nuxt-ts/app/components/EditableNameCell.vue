@@ -9,24 +9,22 @@ const name = ref(props.defaultName)
 
 const service = useMachine(editable.machine, {
   id: useId(),
-  defaultValue: props.defaultName,
+  getValueText: () => name.value,
   activationMode: "dblclick",
-  translations: { edit: `Rename row ${props.row}` },
-  onValueCommit: (details) => {
-    if (details.value !== name.value) emit("log", `Renamed ${name.value} to ${details.value}`)
-    name.value = details.value
+  onCommit: (details) => {
+    emit("log", `Renamed ${name.value} to ${details.text}`)
+    name.value = details.text
   },
-  onValueRevert: (details) => emit("log", `Kept ${details.value}`),
+  onCancel: () => emit("log", `Kept ${name.value}`),
 })
 const api = computed(() => editable.connect(service, normalizeProps))
 </script>
 
 <template>
-  <div v-bind="api.getRootProps()">
-    <label class="visually-hidden" v-bind="api.getLabelProps()">Name, row {{ props.row }}</label>
-    <div v-bind="api.getAreaProps()">
-      <input v-bind="api.getInputProps()" />
-      <span v-bind="api.getPreviewProps()">{{ api.valueText }}</span>
+  <div>
+    <div>
+      <input v-bind="api.getInputProps()" :aria-label="`Name, row ${props.row}`" />
+      <span v-bind="api.getPreviewProps()">{{ name }}</span>
     </div>
   </div>
 </template>

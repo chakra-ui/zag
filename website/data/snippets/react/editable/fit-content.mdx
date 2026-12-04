@@ -1,0 +1,15 @@
+```tsx
+import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
+import { useEffect, useRef } from "react"
+
+const inputRef = useRef<HTMLInputElement>(null)
+
+// re-measure when editing starts, since the input gets new text
+useEffect(() => {
+  if (!api.editing) return
+  if (CSS.supports("field-sizing", "content")) return
+  return autoResizeInput(inputRef.current)
+}, [api.editing])
+
+<input ref={inputRef} {...api.getInputProps()} />
+```

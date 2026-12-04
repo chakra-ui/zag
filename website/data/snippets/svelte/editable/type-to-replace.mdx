@@ -1,0 +1,18 @@
+```svelte
+<script lang="ts">
+  // a printable key starts a rename with that key
+  function onkeydown(event: KeyboardEvent, value: string) {
+    if (event.key.length !== 1 || event.key === " ") return
+    event.preventDefault()
+    api.edit({ value, text: event.key })
+  }
+</script>
+
+<span
+  {...mergeProps(api.getPreviewProps({ value: file.id }), {
+    onkeydown: (event: KeyboardEvent) => onkeydown(event, file.id),
+  })}
+>
+  {file.name}
+</span>
+```

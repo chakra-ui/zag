@@ -3,15 +3,25 @@
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import "@styles/editable.css"
 
-  let edit = $state(false)
+  let text = $state("Hello World")
+  let editingValue = $state<string | null>(null)
 
   const id = $props.id()
   const service = useMachine(editable.machine, () => ({
     id,
-    value: "Hello World",
-    edit,
-    onEditChange(details) {
-      edit = details.edit
+    getValueText: () => text,
+    // Save and Cancel keep the edit open until pressed
+    onInteractOutside(details) {
+      if (details.target instanceof Element && details.target.closest(".editable-actions")) {
+        details.preventDefault()
+      }
+    },
+    onCommit: (details) => {
+      text = details.text
+    },
+    editingValue,
+    onEditingValueChange(details) {
+      editingValue = details.editingValue
     },
   }))
 
@@ -19,18 +29,18 @@
 </script>
 
 <main class="editable">
-  <div {...api.getRootProps()}>
-    <div {...api.getAreaProps()}>
+  <div>
+    <div>
       <input data-testid="input" {...api.getInputProps()} />
-      <span data-testid="preview" {...api.getPreviewProps()}>{api.valueText}</span>
+      <span data-testid="preview" {...api.getPreviewProps()}>{text}</span>
     </div>
-    <div {...api.getControlProps()}>
+    <div class="editable-actions">
       {#if !api.editing}
-        <button data-testid="edit-button" {...api.getEditTriggerProps()}>Edit</button>
+        <button data-testid="edit-button" type="button" onclick={() => api.edit()}>Edit</button>
       {/if}
       {#if api.editing}
-        <button data-testid="save-button" {...api.getSubmitTriggerProps()}>Save</button>
-        <button data-testid="cancel-button" {...api.getCancelTriggerProps()}>Cancel</button>
+        <button data-testid="save-button" type="button" onclick={() => api.commit()}>Save</button>
+        <button data-testid="cancel-button" type="button" onclick={() => api.cancel()}>Cancel</button>
       {/if}
     </div>
   </div>

@@ -76,19 +76,11 @@ export const autocompleteControls = defineControls({
 })
 
 export const editableControls = defineControls({
-  readOnly: { type: "boolean", defaultValue: false },
   disabled: { type: "boolean", defaultValue: false },
-  autoResize: { type: "boolean", defaultValue: false },
-  maxLength: { type: "number", defaultValue: 1000 },
-  submitMode: {
-    type: "select",
-    options: ["enter", "blur", "both", "none"] as const,
-    defaultValue: "both",
-  },
   activationMode: {
     type: "select",
-    options: ["focus", "dblclick", "click"] as const,
-    defaultValue: "focus",
+    options: ["click", "dblclick", "manual"] as const,
+    defaultValue: "click",
   },
 })
 

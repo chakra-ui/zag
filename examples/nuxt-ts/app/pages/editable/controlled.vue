@@ -4,16 +4,26 @@ import { normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/editable.css"
 
 const id = useId()
-const edit = ref(false)
+const text = ref("Hello World")
+const editingValue = ref<string | null>(null)
 
 const service = useMachine(
   editable.machine,
   computed<editable.Props>(() => ({
     id,
-    value: "Hello World",
-    edit: edit.value,
-    onEditChange(details) {
-      edit.value = details.edit
+    getValueText: () => text.value,
+    // Save and Cancel keep the edit open until pressed
+    onInteractOutside(details) {
+      if (details.target instanceof Element && details.target.closest(".editable-actions")) {
+        details.preventDefault()
+      }
+    },
+    onCommit: (details) => {
+      text.value = details.text
+    },
+    editingValue: editingValue.value,
+    onEditingValueChange(details) {
+      editingValue.value = details.editingValue
     },
   })),
 )
@@ -23,16 +33,16 @@ const api = computed(() => editable.connect(service, normalizeProps))
 
 <template>
   <main class="editable">
-    <div v-bind="api.getRootProps()">
-      <div v-bind="api.getAreaProps()">
+    <div>
+      <div>
         <input data-testid="input" v-bind="api.getInputProps()" />
-        <span data-testid="preview" v-bind="api.getPreviewProps()" />
+        <span data-testid="preview" v-bind="api.getPreviewProps()">{{ text }}</span>
       </div>
-      <div v-bind="api.getControlProps()">
-        <button v-if="!api.editing" data-testid="edit-button" v-bind="api.getEditTriggerProps()">Edit</button>
+      <div class="editable-actions">
+        <button v-if="!api.editing" data-testid="edit-button" type="button" @click="api.edit()">Edit</button>
         <template v-else>
-          <button data-testid="save-button" v-bind="api.getSubmitTriggerProps()">Save</button>
-          <button data-testid="cancel-button" v-bind="api.getCancelTriggerProps()">Cancel</button>
+          <button data-testid="save-button" type="button" @click="api.commit()">Save</button>
+          <button data-testid="cancel-button" type="button" @click="api.cancel()">Cancel</button>
         </template>
       </div>
     </div>

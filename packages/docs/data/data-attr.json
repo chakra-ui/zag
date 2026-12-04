@@ -974,39 +974,15 @@
     }
   },
   "editable": {
-    "Root": {
-      "data-editable-root": "<uid>",
-      "data-focus": "Present when focused",
-      "data-disabled": "Present when disabled",
-      "data-readonly": "Present when read-only",
-      "data-invalid": "Present when invalid"
-    },
-    "Area": {
-      "data-editable-area": "<uid>",
-      "data-focus": "Present when focused",
-      "data-disabled": "Present when disabled",
-      "data-placeholder-shown": "Present when placeholder is shown"
-    },
-    "Label": {
-      "data-editable-label": "<uid>",
-      "data-focus": "Present when focused",
-      "data-invalid": "Present when invalid",
-      "data-required": "Present when required"
-    },
     "Input": {
       "data-editable-input": "<uid>",
-      "data-disabled": "Present when disabled",
-      "data-readonly": "Present when read-only",
-      "data-invalid": "Present when invalid",
-      "data-autoresize": ""
+      "data-disabled": "Present when disabled"
     },
     "Preview": {
       "data-editable-preview": "<uid>",
-      "data-placeholder-shown": "Present when placeholder is shown",
+      "data-value": "The value of the item",
       "data-readonly": "Present when read-only",
-      "data-disabled": "Present when disabled",
-      "data-invalid": "Present when invalid",
-      "data-autoresize": ""
+      "data-disabled": "Present when disabled"
     }
   },
   "field": {},

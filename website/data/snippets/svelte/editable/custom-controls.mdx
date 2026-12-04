@@ -4,24 +4,31 @@
   import { useMachine, normalizeProps } from "@zag-js/svelte"
 
   const id = $props.id()
-  const service = useMachine(editable.machine, { id })
+  let title = $state("Quarterly report")
+  let actionsEl = $state<HTMLElement | null>(null)
+  const service = useMachine(editable.machine, {
+    id,
+    getValueText: () => title,
+    onCommit: (details) => {
+      title = details.text
+    },
+    // Save and Cancel keep the edit open until pressed
+    onInteractOutside(details) {
+      if (actionsEl?.contains(details.target as Node)) details.preventDefault()
+    },
+  })
   const api = $derived(editable.connect(service, normalizeProps))
 </script>
 
-<div {...api.getRootProps()}>
-  <div {...api.getAreaProps()}>
-    <input {...api.getInputProps()} />
-    <span {...api.getPreviewProps()}>{api.valueText}</span>
-  </div>
-  <div>
-    {#if !api.editing}
-      <button {...api.getEditTriggerProps()}>Edit</button>
-    {/if}
+<div>
+  <input {...api.getInputProps()} aria-label="Document title" />
+  <span {...api.getPreviewProps()}>{title}</span>
+  <div bind:this={actionsEl}>
     {#if api.editing}
-      <div>
-        <button {...api.getSubmitTriggerProps()}>Save</button>
-        <button {...api.getCancelTriggerProps()}>Cancel</button>
-      </div>
+      <button onclick={() => api.commit()}>Save</button>
+      <button onclick={() => api.cancel()}>Cancel</button>
+    {:else}
+      <button onclick={() => api.edit()}>Edit</button>
     {/if}
   </div>
 </div>
