@@ -6,8 +6,8 @@ description:
 package: "@zag-js/checkbox"
 ---
 
-A checkbox lets users turn a single option on or off, with an optional
-indeterminate state
+A checkbox turns a single option on or off, with an optional indeterminate
+state.
 
 <Resources pkg="@zag-js/checkbox" />
 
@@ -19,8 +19,6 @@ indeterminate state
 
 ## Anatomy
 
-The checkbox is made of these parts:
-
 ```txt
 Root
 ├── Control
@@ -29,18 +27,13 @@ Root
 └── Hidden Input
 ```
 
-Each part has a props getter and a data attribute named after it. For example,
-Label uses `api.getLabelProps()` and is styled with `[data-checkbox-label]`.
-
 ## Usage
 
 <CodeSnippet id="checkbox/usage.mdx" />
 
-### Initial checked
+### Initial state
 
-Set `defaultChecked` to `true` to start checked.
-
-<Example id="CheckboxDefaultChecked">
+Set `defaultChecked` to start checked.
 
 ```tsx {2}
 const service = useMachine(checkbox.machine, {
@@ -48,11 +41,10 @@ const service = useMachine(checkbox.machine, {
 })
 ```
 
-</Example>
+### Indeterminate
 
-### Indeterminate checkboxes
-
-Set `defaultChecked` or `checked` to `"indeterminate"` for a tri-state checkbox.
+Pass `"indeterminate"` to `checked` or `defaultChecked` for a partly checked
+state. Pressing it checks it.
 
 <Example id="CheckboxIndeterminate">
 
@@ -64,9 +56,9 @@ const service = useMachine(checkbox.machine, {
 
 </Example>
 
-### Controlled checked
+### Controlled
 
-Use `checked` and `onCheckedChange` to control state externally.
+Use `checked` and `onCheckedChange` to own the state.
 
 <Example id="CheckboxControlled">
 
@@ -74,42 +66,31 @@ Use `checked` and `onCheckedChange` to control state externally.
 
 </Example>
 
-### Disabled state
+### Parent checkbox
 
-Set `disabled` to `true` to prevent interaction.
+Derive a parent's state from its children: checked when all are, indeterminate
+when some are. Pressing it checks or clears them all.
 
-<Example id="CheckboxDisabled">
+<Example id="CheckboxParent">
 
-```tsx {2}
-const service = useMachine(checkbox.machine, {
-  disabled: true,
-})
-```
+```tsx
+const all = value.length === items.length
+const parentChecked = all ? true : value.length ? "indeterminate" : false
 
-</Example>
-
-### Value changes
-
-When the checked state changes, `onCheckedChange` is invoked.
-
-<Example id="CheckboxCheckedChange">
-
-```tsx {2-5}
-const service = useMachine(checkbox.machine, {
-  onCheckedChange(details) {
-    // details => { checked: boolean | "indeterminate" }
-    console.log("checkbox is:", details.checked)
+const parent = useMachine(checkbox.machine, {
+  checked: parentChecked,
+  onCheckedChange() {
+    setValue(all ? [] : items.map((item) => item.value))
   },
 })
 ```
 
 </Example>
 
-### Read-only state
+### Disabled and read-only
 
-Set `readOnly` to keep the checkbox focusable but prevent toggling.
-
-<Example id="CheckboxReadOnly">
+`disabled` blocks focus, changes and form submission. `readOnly` blocks changes
+but keeps the checkbox focusable and submitted.
 
 ```tsx {2}
 const service = useMachine(checkbox.machine, {
@@ -117,58 +98,46 @@ const service = useMachine(checkbox.machine, {
 })
 ```
 
-</Example>
+### Forms
 
-### Form usage
+Set `name` and render the hidden input. A checked checkbox submits `value`,
+which defaults to `"on"`; an unchecked one submits nothing. Set `form` if the
+form element is elsewhere.
 
-To use checkbox within forms, set `name` and render `api.getHiddenInputProps()`.
-
-<Example>
-
-```tsx {2}
-const service = useMachine(checkbox.machine, {
-  name: "fruits",
-})
-```
-
-</Example>
-
-Next, render the hidden input and ensure the value changes get propagated to the
-form correctly.
-
-```tsx
-<input {...api.getHiddenInputProps()} />
-```
-
-### Submitted value
-
-Set `value` to customize the submitted form value when checked.
-
-<Example>
-
-```tsx
+```tsx {2-3}
 const service = useMachine(checkbox.machine, {
   name: "newsletter",
   value: "subscribed",
 })
+
+<input {...api.getHiddenInputProps()} />
 ```
 
-</Example>
+## Styling
 
-### External form
+Each part renders a `data-checkbox-*` attribute, like `data-checkbox-control`.
 
-If the input belongs to a different form element, set `form`.
+### Checked state
 
-<Example>
+The root, control, indicator and label get `data-state`: `checked`, `unchecked`
+or `indeterminate`. The indicator is `hidden` while unchecked.
 
-```tsx
-const service = useMachine(checkbox.machine, {
-  name: "newsletter",
-  form: "settings-form",
-})
+```css
+[data-checkbox-control][data-state="checked"] {
+  background: black;
+}
 ```
 
-</Example>
+### Interaction
+
+The same parts get `data-hover`, `data-active`, `data-focus` and
+`data-focus-visible`. Use `data-focus-visible` for the focus ring, so pointer
+presses don't show it.
+
+### Field states
+
+They also get `data-disabled`, `data-readonly`, `data-invalid` and
+`data-required`.
 
 ## Methods and Properties
 

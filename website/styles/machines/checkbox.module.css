@@ -2,15 +2,14 @@
   .Root {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.5rem;
     user-select: none;
     font-size: 0.875rem;
-    font-weight: 500;
     color: var(--colors-fg);
     cursor: pointer;
 
     &[data-disabled] {
-      opacity: 0.45;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
@@ -23,19 +22,30 @@
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 1.125rem;
-    height: 1.125rem;
-    border: 1px solid var(--colors-border-strong);
-    border-radius: 5px;
-    background: var(--colors-bg-control);
-    color: var(--colors-bg-page);
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 70%, var(--colors-border));
+    border-radius: 3px;
+    background: var(--colors-bg-code-block);
+    color: var(--colors-bg-code-block);
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.04);
     transition:
-      background 150ms ease-out,
-      border-color 150ms ease-out;
+      background 120ms ease-out,
+      border-color 120ms ease-out;
+
+    & > [hidden] {
+      display: none;
+    }
+
+    & > span {
+      display: grid;
+    }
 
     & svg {
       width: 0.75rem;
       height: 0.75rem;
+      stroke-width: 3;
     }
 
     &[data-hover] {
@@ -49,19 +59,26 @@
 
     &[data-state="checked"],
     &[data-state="indeterminate"] {
-      background: var(--colors-accent);
-      border-color: var(--colors-accent);
+      border-color: var(--colors-fg);
+      background: var(--colors-fg);
     }
 
     &[data-invalid] {
       border-color: var(--colors-border-error);
     }
+  }
 
-    &[data-disabled] {
-      background: var(--colors-bg-control);
-      border-color: var(--colors-border-strong);
-      color: var(--colors-fg-subtle);
-    }
+  .Group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .Children {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-inline-start: 1.5rem;
   }
 }
 

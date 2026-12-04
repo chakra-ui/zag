@@ -1,91 +1,92 @@
 import * as checkbox from "@zag-js/checkbox"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
+import { LuCheck, LuMinus } from "react-icons/lu"
 import styles from "../../styles/machines/checkbox.module.css"
-import { Ghost, Log, Row, Stack, show } from "./shared"
+import { Button, Log, Row, Stack, show } from "./shared"
 
-function useCheckbox(props: Partial<checkbox.Props> = {}) {
-  const service = useMachine(checkbox.machine, { id: useId(), ...props })
-  return checkbox.connect(service, normalizeProps)
-}
-
-function Checkbox(props: { api: checkbox.Api; label?: string }) {
-  const { api } = props
+function Checkbox(props: Partial<checkbox.Props> & { label: string }) {
+  const { label, ...machineProps } = props
+  const service = useMachine(checkbox.machine, { id: useId(), ...machineProps })
+  const api = checkbox.connect(service, normalizeProps)
   return (
     <label className={styles.Root} {...api.getRootProps()}>
       <div className={styles.Control} {...api.getControlProps()}>
-        {api.checkedState === true && (
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3.5"
-          >
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
-        )}
-        {api.checkedState === "indeterminate" && (
-          <svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3.5">
-            <line x1="6" x2="18" y1="12" y2="12" />
-          </svg>
-        )}
+        <span {...api.getIndicatorProps()}>
+          {api.indeterminate ? <LuMinus /> : <LuCheck />}
+        </span>
       </div>
-      <span {...api.getLabelProps()}>{props.label ?? "Accept terms"}</span>
+      <span {...api.getLabelProps()}>{label}</span>
       <input {...api.getHiddenInputProps()} />
     </label>
   )
 }
 
-export function CheckboxDefaultChecked() {
-  const api = useCheckbox({ defaultChecked: true })
-  return <Checkbox api={api} />
-}
-
 export function CheckboxIndeterminate() {
-  const api = useCheckbox({ defaultChecked: "indeterminate" })
-  return <Checkbox api={api} label="Select all" />
+  return <Checkbox label="Select all" defaultChecked="indeterminate" />
 }
 
 export function CheckboxControlled() {
   const [checked, setChecked] = useState<checkbox.CheckedState>(false)
-  const api = useCheckbox({
-    checked,
-    onCheckedChange: (details) => setChecked(details.checked),
-  })
   return (
-    <Stack>
-      <Checkbox api={api} />
+    <Stack align="center">
+      <Checkbox
+        label="Accept terms"
+        checked={checked}
+        onCheckedChange={(details) => setChecked(details.checked)}
+      />
       <Row>
-        <Ghost onClick={() => setChecked((c) => c !== true)}>
-          Toggle from outside
-        </Ghost>
-        <Ghost onClick={() => setChecked("indeterminate")}>
-          Set indeterminate
-        </Ghost>
+        <Button onClick={() => setChecked((value) => value !== true)}>
+          Toggle
+        </Button>
+        <Button onClick={() => setChecked("indeterminate")}>
+          Indeterminate
+        </Button>
       </Row>
+      <Log label="checked" value={show(checked)} />
     </Stack>
   )
 }
 
-export function CheckboxDisabled() {
-  const api = useCheckbox({ disabled: true })
-  return <Checkbox api={api} />
-}
+const toppings = [
+  { label: "Cheese", value: "cheese" },
+  { label: "Mushrooms", value: "mushrooms" },
+  { label: "Olives", value: "olives" },
+]
 
-export function CheckboxCheckedChange() {
-  const [value, setValue] = useState<checkbox.CheckedState>(false)
-  const api = useCheckbox({
-    onCheckedChange: (details) => setValue(details.checked),
-  })
+export function CheckboxParent() {
+  const [value, setValue] = useState<string[]>(["cheese"])
+  const all = value.length === toppings.length
+  const parent: checkbox.CheckedState = all
+    ? true
+    : value.length
+      ? "indeterminate"
+      : false
   return (
-    <Stack>
-      <Checkbox api={api} />
-      <Log label="checked" value={show(value)} />
-    </Stack>
+    <div className={styles.Group}>
+      <Checkbox
+        label="All toppings"
+        checked={parent}
+        onCheckedChange={() =>
+          setValue(all ? [] : toppings.map((item) => item.value))
+        }
+      />
+      <div className={styles.Children}>
+        {toppings.map((item) => (
+          <Checkbox
+            key={item.value}
+            label={item.label}
+            checked={value.includes(item.value)}
+            onCheckedChange={(details) =>
+              setValue((prev) =>
+                details.checked
+                  ? [...prev, item.value]
+                  : prev.filter((v) => v !== item.value),
+              )
+            }
+          />
+        ))}
+      </div>
+    </div>
   )
-}
-
-export function CheckboxReadOnly() {
-  const api = useCheckbox({ readOnly: true, defaultChecked: true })
-  return <Checkbox api={api} label="Read-only" />
 }
