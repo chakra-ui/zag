@@ -12,7 +12,11 @@
 <template>
   <div v-bind="api.getRootProps()">
     <span v-bind="api.getFallbackProps()">PA</span>
-    <img alt="PA" :src="src" v-bind="api.getImageProps()" />
+    <img
+      alt="PA"
+      src="https://avatars.githubusercontent.com/u/139426"
+      v-bind="api.getImageProps()"
+    />
   </div>
 </template>
 ```

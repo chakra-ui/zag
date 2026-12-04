@@ -11,7 +11,11 @@ function Avatar() {
   return (
     <div {...api.getRootProps()}>
       <span {...api.getFallbackProps()}>PA</span>
-      <img alt="PA" src={src} {...api.getImageProps()} />
+      <img
+        alt="PA"
+        src="https://avatars.githubusercontent.com/u/139426"
+        {...api.getImageProps()}
+      />
     </div>
   )
 }

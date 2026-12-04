@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" width="800" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">Avatar anatomy</title>
+  <desc id="desc">Two avatars. Each has a root. The first shows the image once it has loaded. The second shows the fallback initials while the image is loading or after it fails.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+    <clipPath id="photo">
+      <circle cx="300" cy="180" r="66"/>
+    </clipPath>
+  </defs>
+
+  <rect width="800" height="340" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Avatar 1: image loaded -->
+    <circle cx="300" cy="180" r="78" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <g clip-path="url(#photo)">
+      <rect x="230" y="110" width="140" height="140" fill="#6fb58c"/>
+      <circle cx="300" cy="162" r="24" fill="#e8f2ec"/>
+      <ellipse cx="300" cy="236" rx="50" ry="38" fill="#e8f2ec"/>
+    </g>
+
+    <!-- Avatar 2: fallback -->
+    <circle cx="500" cy="180" r="78" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <circle cx="500" cy="180" r="66" fill="#2a4e3a"/>
+    <text x="500" y="192" font-size="34" font-weight="600" fill="#ffffff" text-anchor="middle">PA</text>
+
+    <!-- Captions -->
+    <g font-size="14" fill="#cfe5d8" text-anchor="middle">
+      <text x="300" y="292">loaded</text>
+      <text x="500" y="292">loading or failed</text>
+    </g>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- root, to both avatars -->
+      <path d="M300 102 V70 H500 V102"/>
+      <path d="M400 70 V60"/>
+      <!-- image -->
+      <path d="M234 180 H160"/>
+      <!-- fallback -->
+      <path d="M566 180 H640"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="400" y="50" text-anchor="middle">root</text>
+      <text x="152" y="185" text-anchor="end">image</text>
+      <text x="648" y="185">fallback</text>
+    </g>
+  </g>
+</svg>
