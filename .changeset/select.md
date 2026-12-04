@@ -39,3 +39,8 @@
   change.
 
 - Add `data-align` to the trigger and content, and `align` to the content state.
+
+- Fix the trigger showing a focus ring after the popup closes from an outside click.
+
+- Add `finalFocusEl` to choose where focus goes when the select closes.
+- Allow `false` for `initialFocusEl` to leave focus where it is.

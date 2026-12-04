@@ -20,6 +20,7 @@ export const props = createProps<SelectProps>()([
   "id",
   "ids",
   "initialFocusEl",
+  "finalFocusEl",
   "invalid",
   "loopFocus",
   "multiple",

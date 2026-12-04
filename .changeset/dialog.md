@@ -42,3 +42,6 @@
 
 - **Breaking:** Remove `ids.closeTrigger`, which had no effect. Close triggers carry no `id`, so several can be
   rendered.
+
+- **Breaking:** Remove `restoreFocus`. Use `finalFocusEl: false` instead.
+- Allow `false` for `initialFocusEl` and `finalFocusEl` to leave focus where it is.

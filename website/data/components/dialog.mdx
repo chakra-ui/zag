@@ -66,7 +66,8 @@ const service = useMachine(dialog.machine, {
 > Use it for dialogs that appear without user intent, and prefer
 > `data-autofocus` on an element inside when you only want to redirect focus.
 
-To control what receives focus when the dialog closes, pass `finalFocusEl`.
+To control what receives focus when the dialog closes, pass `finalFocusEl`, or
+`false` to leave focus where it is.
 
 ### Modal vs non-modal
 

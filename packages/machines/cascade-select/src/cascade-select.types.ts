@@ -182,6 +182,16 @@ export interface CascadeSelectProps<T = any> extends DirectionProperty, CommonPr
    */
   positioning?: PositioningOptions | undefined
   /**
+   * The element to focus when the cascade select opens. Set or return `false` to leave focus where it is, or return
+   * `null` to focus the content.
+   */
+  initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
+  /**
+   * The element to focus when the cascade select closes. Set `false` to leave focus where it is, or return `null` to
+   * focus the trigger.
+   */
+  finalFocusEl?: false | (() => HTMLElement | null) | undefined
+  /**
    * Function to scroll to a specific index in a list
    */
   scrollToIndexFn?: ((details: ScrollToIndexDetails) => void) | undefined

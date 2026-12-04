@@ -35,3 +35,10 @@
 - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
 
 - Add `reason` to `onValueChange`, `onValueChangeEnd` and `onFormatChange` details.
+
+- Fix the trigger showing a focus ring after the popup closes from an outside click.
+
+- **Breaking:** Remove `openAutoFocus`. Use `initialFocusEl: false` instead.
+- Add `finalFocusEl` to choose where focus goes when the picker closes.
+- Allow `false` for `initialFocusEl`.
+- Add `--color` to the channel slider thumb, matching the area thumb and swatches.

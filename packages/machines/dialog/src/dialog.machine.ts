@@ -14,7 +14,6 @@ export const machine = createMachine<DialogSchema>({
       role: "dialog",
       modal,
       dismissable: getDefaultDismissable(props),
-      restoreFocus: true,
       initialFocusEl,
       ...props,
     }
@@ -149,11 +148,11 @@ export const machine = createMachine<DialogSchema>({
               dismissable: prop("dismissable"),
               initialFocusEl: prop("initialFocusEl"),
               finalFocusEl:
-                prop("restoreFocus") === false
+                prop("finalFocusEl") === false
                   ? false
                   : () =>
                       dom.getReturnFocusEl(scope, {
-                        finalFocusEl: prop("finalFocusEl"),
+                        finalFocusEl: prop("finalFocusEl") || undefined,
                         triggerValue: context.get("triggerValue"),
                       }),
               onLayerChange: (layer) => context.set("layer", layer),

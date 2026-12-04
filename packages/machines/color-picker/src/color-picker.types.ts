@@ -215,10 +215,15 @@ export interface ColorPickerProps
    */
   positioning?: PositioningOptions | undefined
   /**
-   * The initial focus element when the color picker is opened.
-   * Return `false` to skip moving focus, or `null` to use the default.
+   * The element to focus when the color picker opens. Set or return `false` to leave focus where it is, or return
+   * `null` to focus the first tabbable element in the content.
    */
-  initialFocusEl?: (() => HTMLElement | null | false) | null | undefined
+  initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
+  /**
+   * The element to focus when the color picker closes. Set `false` to leave focus where it is, or return `null` to
+   * focus the trigger.
+   */
+  finalFocusEl?: false | (() => HTMLElement | null) | undefined
   /**
    * The controlled open state of the color picker
    */
@@ -248,17 +253,12 @@ export interface ColorPickerProps
    */
   closeOnSelect?: boolean | undefined
   /**
-   * Whether to auto focus the color picker when it is opened
-   * @default true
-   */
-  openAutoFocus?: boolean | undefined
-  /**
    * Whether to render the color picker inline
    */
   inline?: boolean | undefined
 }
 
-type PropsWithDefault = "defaultFormat" | "defaultValue" | "openAutoFocus" | "dir" | "locale" | "positioning"
+type PropsWithDefault = "defaultFormat" | "defaultValue" | "dir" | "locale" | "positioning"
 
 export type ColorPickerSchema = {
   tag: "open" | "closed" | "dragging" | "focused"

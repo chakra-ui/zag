@@ -70,7 +70,6 @@ export const machine = createMachine<DrawerSchema>({
     return {
       modal,
       dismissable: getDefaultDismissable(props),
-      restoreFocus: true,
       role: "dialog",
       initialFocusEl,
       snapPoints,
@@ -720,11 +719,11 @@ export const machine = createMachine<DrawerSchema>({
               dismissable: prop("dismissable"),
               initialFocusEl: prop("initialFocusEl"),
               finalFocusEl:
-                prop("restoreFocus") === false
+                prop("finalFocusEl") === false
                   ? false
                   : () =>
                       dom.getReturnFocusEl(scope, {
-                        finalFocusEl: prop("finalFocusEl"),
+                        finalFocusEl: prop("finalFocusEl") || undefined,
                         triggerValue: context.get("triggerValue"),
                       }),
               onLayerChange: (layer) => context.set("layer", layer),

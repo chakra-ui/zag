@@ -901,10 +901,13 @@ export const machine = createMachine<CascadeSelectSchema>({
         set.highlightedValue(params, parentPath, "keyboard")
       },
 
-      setInitialFocus({ scope, refs }) {
+      setInitialFocus({ scope, refs, prop }) {
+        const initialFocusEl = prop("initialFocusEl")
         refs.get("initialFocusFrame").request(() => {
-          const contentEl = dom.getContentEl(scope)
-          contentEl?.focus({ preventScroll: true })
+          const initialEl = typeof initialFocusEl === "function" ? initialFocusEl() : initialFocusEl
+          if (initialEl === false) return
+          const element = initialEl ?? dom.getContentEl(scope)
+          element?.focus({ preventScroll: true })
         })
       },
       cancelInitialFocus({ refs }) {
@@ -914,12 +917,13 @@ export const machine = createMachine<CascadeSelectSchema>({
         refs.get("triggerFocusFrame").cancel()
         refs.get("scrollToTopFrame").cancel()
       },
-      focusTriggerEl({ event, scope, refs }) {
-        if (!restoreFocusFn(event)) return
+      focusTriggerEl({ event, scope, refs, prop }) {
+        const finalFocusEl = prop("finalFocusEl")
+        if (!restoreFocusFn(event) || finalFocusEl === false) return
         const focusOptions = getReturnFocusOptions(event)
         refs.get("triggerFocusFrame").request(() => {
-          const triggerEl = dom.getTriggerEl(scope)
-          triggerEl?.focus(focusOptions)
+          const element = finalFocusEl?.() ?? dom.getTriggerEl(scope)
+          element?.focus(focusOptions)
         })
       },
       invokeOnOpen({ prop, context, event }) {
@@ -1053,10 +1057,9 @@ function restoreFocusFn(event: Record<string, any>) {
   return v == null || !!v
 }
 
-// Show the focus ring when closed from the keyboard; leave it to the browser otherwise
 function getReturnFocusOptions(event: Record<string, any>): FocusOptions {
   const focusVisible = event.focusVisible ?? event.previousEvent?.focusVisible
-  return focusVisible ? { preventScroll: true, focusVisible: true } : { preventScroll: true }
+  return focusVisible == null ? { preventScroll: true } : { preventScroll: true, focusVisible }
 }
 
 function getPathItems(collection: TreeCollection<TreeNode>, indexPath: IndexPath): TreeNode[] {

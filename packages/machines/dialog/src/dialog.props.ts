@@ -20,7 +20,6 @@ export const props = createProps<DialogProps>()([
   "onOpenChange",
   "open",
   "persistentElements",
-  "restoreFocus",
   "role",
 ])
 

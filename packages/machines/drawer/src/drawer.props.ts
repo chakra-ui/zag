@@ -25,7 +25,6 @@ export const props = createProps<DrawerProps>()([
   "dismissable",
   "onOpenChange",
   "onTriggerValueChange",
-  "restoreFocus",
   "role",
   "defaultSnapPoint",
   "snapPoint",

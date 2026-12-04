@@ -42,6 +42,8 @@ export const props = createProps<DatePickerProps>()([
   "persistentElements",
   "defaultOpen",
   "positioning",
+  "initialFocusEl",
+  "finalFocusEl",
   "readOnly",
   "required",
   "selectionMode",

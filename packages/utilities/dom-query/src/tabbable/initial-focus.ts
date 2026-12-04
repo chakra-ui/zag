@@ -3,7 +3,7 @@ import { getTabbableEdges, getTabbables } from "./tabbable"
 
 export interface InitialFocusOptions {
   root: HTMLElement | null
-  getInitialEl?: (() => HTMLElement | null | false) | null | undefined
+  getInitialEl?: false | (() => HTMLElement | null | false) | null | undefined
   enabled?: boolean | undefined
   filter?: ((el: HTMLElement) => boolean) | undefined
 }

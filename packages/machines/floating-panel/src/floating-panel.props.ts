@@ -33,7 +33,6 @@ export const props = createProps<FloatingPanelProps>()([
   "persistRect",
   "position",
   "resizable",
-  "restoreFocus",
   "size",
   "strategy",
   "translations",

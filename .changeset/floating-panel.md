@@ -1,5 +1,5 @@
 ---
-"@zag-js/floating-panel": minor
+"@zag-js/floating-panel": major
 ---
 
 - Resize the panel with the arrow keys from its `se` resize trigger; Shift resizes ten times as far.
@@ -16,3 +16,6 @@
 - Fix arrow keys moving the panel the wrong way in RTL, and a click on the title bar nudging the panel.
 
 - Follow only the pointer that started a drag.
+
+- **Breaking:** Remove `restoreFocus`. Use `finalFocusEl: false` instead.
+- Allow `false` for `initialFocusEl` and `finalFocusEl` to leave focus where it is.

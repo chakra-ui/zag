@@ -884,11 +884,12 @@ export const machine = createMachine<SelectSchema>({
         })
       },
 
-      focusTriggerEl({ event, scope, refs }) {
-        if (!restoreFocusFn(event)) return
+      focusTriggerEl({ event, scope, refs, prop }) {
+        const finalFocusEl = prop("finalFocusEl")
+        if (!restoreFocusFn(event) || finalFocusEl === false) return
         const focusOptions = getReturnFocusOptions(event)
         refs.get("triggerFocusFrame").request(() => {
-          const element = dom.getTriggerEl(scope)
+          const element = finalFocusEl?.() ?? dom.getTriggerEl(scope)
           element?.focus(focusOptions)
         })
       },
@@ -1219,10 +1220,9 @@ function restoreFocusFn(event: Record<string, any>) {
   return v == null || !!v
 }
 
-// Show the focus ring when closed from the keyboard; leave it to the browser otherwise
 function getReturnFocusOptions(event: Record<string, any>): FocusOptions {
   const focusVisible = event.focusVisible ?? event.previousEvent?.focusVisible
-  return focusVisible ? { preventScroll: true, focusVisible: true } : { preventScroll: true }
+  return focusVisible == null ? { preventScroll: true } : { preventScroll: true, focusVisible }
 }
 
 /** Keyboard order: select-all (when rendered), then the items */

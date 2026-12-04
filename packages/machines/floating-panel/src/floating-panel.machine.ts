@@ -697,16 +697,18 @@ export const machine = createMachine<FloatingPanelSchema>({
       },
 
       setFinalFocus({ scope, prop, refs }) {
-        if (prop("restoreFocus") === false) return
+        const finalFocusEl = prop("finalFocusEl")
+        if (finalFocusEl === false) return
         refs.get("focusFrame").request(() => {
-          const element = prop("finalFocusEl")?.() ?? dom.getTriggerEl(scope)
+          const element = finalFocusEl?.() ?? dom.getTriggerEl(scope)
           element?.focus({ preventScroll: true })
         })
       },
 
       setInitialFocus({ scope, prop, refs }) {
         refs.get("focusFrame").request(() => {
-          const initialEl = prop("initialFocusEl")?.()
+          const initialFocusEl = prop("initialFocusEl")
+          const initialEl = typeof initialFocusEl === "function" ? initialFocusEl() : initialFocusEl
           if (initialEl === false) return
           const element = initialEl ?? dom.getContentEl(scope)
           element?.focus({ preventScroll: true })

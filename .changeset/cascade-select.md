@@ -14,3 +14,7 @@
 - Add `reason` to `onValueChange` and `onHighlightChange` details.
 - Call `onValueChange` and `onHighlightChange` only when the value changes, and call `onValueChange` when the parent
   form is reset.
+
+- Fix the trigger showing a focus ring after the popup closes from an outside click.
+
+- Add `initialFocusEl` and `finalFocusEl` to choose where focus goes when the popup opens and closes.

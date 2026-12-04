@@ -66,3 +66,6 @@
   rendered.
 
 - Add `reason` to `onSnapPointChange` details: `swipe`, `grabber-click`, `keyboard` or `script`.
+
+- **Breaking:** Remove `restoreFocus`. Use `finalFocusEl: false` instead.
+- Allow `false` for `initialFocusEl` and `finalFocusEl` to leave focus where it is.

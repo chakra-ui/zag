@@ -81,18 +81,15 @@ export interface DialogProps extends DirectionProperty, CommonProperties, Dismis
    */
   parentId?: string | null | undefined
   /**
-   * Element to receive focus when the dialog is opened.
-   * Return `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default.
+   * The element to focus when the dialog opens. Set or return `false` to leave focus where it is, or return `null` to
+   * focus the first tabbable element in the content. A modal dialog focuses its content instead.
    */
-  initialFocusEl?: (() => MaybeElement | false) | null | undefined
+  initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
   /**
-   * Element to receive focus when the dialog is closed
+   * The element to focus when the dialog closes. Set `false` to leave focus where it is, or return `null` to focus
+   * the trigger.
    */
-  finalFocusEl?: (() => MaybeElement) | undefined
-  /**
-   * Whether to restore focus to the element that had focus before the dialog was opened
-   */
-  restoreFocus?: boolean | undefined
+  finalFocusEl?: false | (() => HTMLElement | null) | undefined
   /**
    * Whether the user can dismiss the dialog with Escape or an outside press. A function is asked on each attempt with
    * its `reason`; return `false` to keep it open.
@@ -137,7 +134,7 @@ export interface DialogProps extends DirectionProperty, CommonProperties, Dismis
   onTriggerValueChange?: ((details: TriggerValueChangeDetails) => void) | undefined
 }
 
-type PropsWithDefault = "dismissable" | "role" | "modal" | "restoreFocus"
+type PropsWithDefault = "dismissable" | "role" | "modal"
 
 export interface DialogSchema {
   props: DialogProps

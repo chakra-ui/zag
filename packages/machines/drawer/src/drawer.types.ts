@@ -162,19 +162,15 @@ export interface DrawerProps extends DirectionProperty, CommonProperties, Dismis
    */
   parentId?: string | null | undefined
   /**
-   * Element to receive focus when the sheet is opened.
-   * Return `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default.
+   * The element to focus when the drawer opens. Set or return `false` to leave focus where it is, or return `null` to
+   * focus the first tabbable element in the content. A modal drawer focuses its content instead.
    */
-  initialFocusEl?: (() => MaybeElement | false) | null | undefined
+  initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
   /**
-   * Element to receive focus when the sheet is closed.
+   * The element to focus when the drawer closes. Set `false` to leave focus where it is, or return `null` to focus
+   * the trigger.
    */
-  finalFocusEl?: (() => MaybeElement) | undefined
-  /**
-   * Whether to restore focus to the element that had focus before the sheet was opened.
-   * @default true
-   */
-  restoreFocus?: boolean | undefined
+  finalFocusEl?: false | (() => HTMLElement | null) | undefined
   /**
    * The sheet's role
    * @default "dialog"
@@ -265,7 +261,6 @@ export interface DrawerProps extends DirectionProperty, CommonProperties, Dismis
 type PropsWithDefault =
   | "dismissable"
   | "modal"
-  | "restoreFocus"
   | "snapPoints"
   | "swipeDirection"
   | "snapToSequentialPoints"

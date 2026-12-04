@@ -133,17 +133,24 @@ describe("selectors", () => {
 })
 
 describe("machine props", () => {
-  test("migrates Popover focus opt-outs without touching other components", () => {
+  test("migrates focus opt-outs without touching other components", () => {
     const code = `
 import * as popover from "@zag-js/popover"
 import * as dialog from "@zag-js/dialog"
+import * as colorPicker from "@zag-js/color-picker"
+import * as menu from "@zag-js/menu"
 useMachine(popover.machine, { autoFocus: false, restoreFocus: false })
 useMachine(dialog.machine, { restoreFocus: false })
+useMachine(colorPicker.machine, { openAutoFocus: false })
+useMachine(menu.machine, { restoreFocus: false })
 const input = <input autoFocus />
 `
     const result = run(code)
     expect(result.code).toBe(
-      code.replace("{ autoFocus: false, restoreFocus: false }", "{ initialFocusEl: false, finalFocusEl: false }"),
+      code
+        .replace("{ autoFocus: false, restoreFocus: false }", "{ initialFocusEl: false, finalFocusEl: false }")
+        .replace("{ restoreFocus: false }", "{ finalFocusEl: false }")
+        .replace("{ openAutoFocus: false }", "{ initialFocusEl: false }"),
     )
     expect(result.notes).toEqual([])
     expect(run(result.code).changes).toBe(0)

@@ -158,20 +158,15 @@ export interface FloatingPanelProps extends DirectionProperty, CommonProperties 
    */
   getBoundaryEl?: (() => HTMLElement | null) | undefined
   /**
-   * Element to receive focus when the panel is opened. Defaults to the panel content.
-   * Return `false` to skip moving focus, or `null` to use the default.
+   * The element to focus when the panel opens. Set or return `false` to leave focus where it is, or return `null` to
+   * focus the content.
    */
-  initialFocusEl?: (() => HTMLElement | null | false) | null | undefined
+  initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
   /**
-   * Element to receive focus when the panel is closed.
-   * By default, the trigger element is focused.
+   * The element to focus when the panel closes. Set `false` to leave focus where it is, or return `null` to focus the
+   * trigger.
    */
-  finalFocusEl?: (() => HTMLElement | null) | undefined
-  /**
-   * Whether to restore focus to the trigger when the panel is closed.
-   * @default true
-   */
-  restoreFocus?: boolean | undefined
+  finalFocusEl?: false | (() => HTMLElement | null) | undefined
   /**
    *  Whether the panel is disabled
    */

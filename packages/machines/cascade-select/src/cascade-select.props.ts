@@ -28,6 +28,8 @@ export const props = createProps<CascadeSelectProps>()([
   "onValueChange",
   "open",
   "positioning",
+  "initialFocusEl",
+  "finalFocusEl",
   "readOnly",
   "required",
   "scrollToIndexFn",

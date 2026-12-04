@@ -900,7 +900,7 @@ export const machine = createMachine<MenuSchema>({
                 }
                 if (reason === "escape-key") closeRootMenu({ parent: refs.get("parent"), src: "escape-key" })
                 const restoreFocus = reason === "interact-outside" ? !details.focusable : true
-                send({ type: "CLOSE", src: reason, restoreFocus })
+                send({ type: "CLOSE", src: reason, restoreFocus, pointer: reason === "interact-outside" })
               },
             }),
           )
@@ -1359,9 +1359,10 @@ export const machine = createMachine<MenuSchema>({
       },
       focusTrigger({ scope, context, event, refs, prop }) {
         const restoreFocus = event.restoreFocus ?? event.previousEvent?.restoreFocus
-        if (context.get("isSubmenu") || restoreFocus === false) return
+        const finalFocusEl = prop("finalFocusEl")
+        if (context.get("isSubmenu") || restoreFocus === false || finalFocusEl === false) return
 
-        const getFinalFocusEl = () => prop("finalFocusEl")?.()
+        const getFinalFocusEl = () => finalFocusEl?.()
 
         // Context menus return focus to whatever was focused when they opened
         if (context.get("anchorPoint")) {

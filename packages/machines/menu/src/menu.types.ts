@@ -178,15 +178,15 @@ export interface MenuProps extends DirectionProperty, CommonProperties, Dismissa
    */
   pageSize?: number | undefined
   /**
-   * The element to focus when the menu opens.
-   * Return `false` to skip moving focus, or `null` to use the default.
+   * The element to focus when the menu opens. Set or return `false` to leave focus where it is, or return `null` to
+   * focus the content.
    */
-  initialFocusEl?: (() => MaybeElement | false) | undefined
+  initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
   /**
-   * The element to focus when the menu closes.
-   * Return `null` to use the default (the trigger, or the element focused before a context menu opened).
+   * The element to focus when the menu closes. Set `false` to leave focus where it is, or return `null` to focus the
+   * trigger, or the element focused before a context menu opened.
    */
-  finalFocusEl?: (() => MaybeElement) | undefined
+  finalFocusEl?: false | (() => HTMLElement | null) | undefined
   /**
    * The options used to dynamically position the menu
    */

@@ -377,7 +377,7 @@ export const machine = createMachine<DatePickerSchema>({
       on: {
         "CONTROLLED.OPEN": {
           target: "open",
-          actions: ["resetView", "focusFirstSelectedDate", "focusActiveCell"],
+          actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus"],
         },
         "TRIGGER.CLICK": [
           {
@@ -386,7 +386,7 @@ export const machine = createMachine<DatePickerSchema>({
           },
           {
             target: "open",
-            actions: ["resetView", "focusFirstSelectedDate", "focusActiveCell", "invokeOnOpen"],
+            actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus", "invokeOnOpen"],
           },
         ],
         OPEN: [
@@ -396,7 +396,7 @@ export const machine = createMachine<DatePickerSchema>({
           },
           {
             target: "open",
-            actions: ["resetView", "focusFirstSelectedDate", "focusActiveCell", "invokeOnOpen"],
+            actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus", "invokeOnOpen"],
           },
         ],
       },
@@ -407,7 +407,7 @@ export const machine = createMachine<DatePickerSchema>({
       on: {
         "CONTROLLED.OPEN": {
           target: "open",
-          actions: ["resetView", "focusFirstSelectedDate", "focusActiveCell"],
+          actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus"],
         },
         "TRIGGER.CLICK": [
           {
@@ -416,7 +416,7 @@ export const machine = createMachine<DatePickerSchema>({
           },
           {
             target: "open",
-            actions: ["resetView", "focusFirstSelectedDate", "focusActiveCell", "invokeOnOpen"],
+            actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus", "invokeOnOpen"],
           },
         ],
         OPEN: [
@@ -426,7 +426,7 @@ export const machine = createMachine<DatePickerSchema>({
           },
           {
             target: "open",
-            actions: ["resetView", "focusFirstSelectedDate", "focusActiveCell", "invokeOnOpen"],
+            actions: ["resetView", "focusFirstSelectedDate", "setInitialFocus", "invokeOnOpen"],
           },
         ],
       },
@@ -825,7 +825,7 @@ export const machine = createMachine<DatePickerSchema>({
               if (isDismissedFromOutside(details)) {
                 context.set("restoreFocus", !(details.focusable || details.contextmenu))
               }
-              send({ type: "INTERACT_OUTSIDE", src: reason })
+              send({ type: "INTERACT_OUTSIDE", src: reason, focusVisible: false })
             },
           }),
         )
@@ -1138,6 +1138,16 @@ export const machine = createMachine<DatePickerSchema>({
           context.set("activeIndex", 1)
         }
       },
+      setInitialFocus({ scope, context, event, refs, prop }) {
+        if (event.src === "input-click") return
+        const initialFocusEl = prop("initialFocusEl")
+        refs.get("cellFocusFrame").request(() => {
+          const initialEl = typeof initialFocusEl === "function" ? initialFocusEl() : initialFocusEl
+          if (initialEl === false) return
+          const element = initialEl ?? dom.getFocusedCell(scope, context.get("view"))
+          element?.focus({ preventScroll: true })
+        })
+      },
       focusActiveCell({ scope, context, event, refs }) {
         if (event.src === "input-click") return
         refs.get("cellFocusFrame").request(() => {
@@ -1159,13 +1169,16 @@ export const machine = createMachine<DatePickerSchema>({
         if (!isKeyboardNavigation || prop("selectionMode") !== "range" || context.get("activeIndex") === 0) return
         context.set("hoveredValue", context.get("focusedValue").copy())
       },
-      restoreFocusToTrigger({ scope, event, refs }) {
+      restoreFocusToTrigger({ scope, event, refs, prop }) {
+        const finalFocusEl = prop("finalFocusEl")
+        if (finalFocusEl === false) return
         const contentEl = dom.getContentEl(scope)
         const focusOptions = getReturnFocusOptions(event)
         refs.get("focusFrame").request(() => {
           // Keep focus that moved elsewhere (e.g. from `onValueChange`)
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
-          dom.getTriggerEl(scope)?.focus(focusOptions)
+          const element = finalFocusEl?.() ?? dom.getTriggerEl(scope)
+          element?.focus(focusOptions)
         })
       },
       focusFirstInputElement({ scope, event, refs }) {
@@ -1185,12 +1198,16 @@ export const machine = createMachine<DatePickerSchema>({
         refs.get("focusFrame").cancel()
         refs.get("cellFocusFrame").cancel()
       },
-      restoreFocusToInput({ scope, refs }) {
+      restoreFocusToInput({ scope, refs, prop }) {
+        const finalFocusEl = prop("finalFocusEl")
+        if (finalFocusEl === false) return
         const contentEl = dom.getContentEl(scope)
         refs.get("focusFrame").request(() => {
           // Keep focus that moved elsewhere (e.g. from `onValueChange`)
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
-          dom.focusInputEl(scope)
+          const element = finalFocusEl?.()
+          if (element) element.focus({ preventScroll: true })
+          else dom.focusInputEl(scope)
         })
       },
 
@@ -1372,8 +1389,7 @@ function setAdjustedValue(ctx: Params<DatePickerSchema>, value: AdjustDateReturn
   context.set("focusedValue", value.focusedDate)
 }
 
-// Show the focus ring when closed from the keyboard; leave it to the browser otherwise
 function getReturnFocusOptions(event: Record<string, any>): FocusOptions {
   const focusVisible = event.focusVisible ?? event.previousEvent?.focusVisible
-  return focusVisible ? { preventScroll: true, focusVisible: true } : { preventScroll: true }
+  return focusVisible == null ? { preventScroll: true } : { preventScroll: true, focusVisible }
 }

@@ -20,3 +20,7 @@
 
 - Add `reason` to `onValueChange` details: `item-select`, `input-change`, `enter-key`, `input-blur`, `clear-trigger` or
   `script`.
+
+- Fix the trigger showing a focus ring after the popup closes from an outside click.
+
+- Add `initialFocusEl` and `finalFocusEl` to choose where focus goes when the calendar opens and closes.

@@ -1110,6 +1110,14 @@
         "type": "PositioningOptions | undefined",
         "description": "The positioning options for the cascade-select content"
       },
+      "initialFocusEl": {
+        "type": "false | (() => HTMLElement | null | false) | null | undefined",
+        "description": "The element to focus when the cascade select opens. Set or return `false` to leave focus where it is, or return\n`null` to focus the content."
+      },
+      "finalFocusEl": {
+        "type": "false | (() => HTMLElement | null) | undefined",
+        "description": "The element to focus when the cascade select closes. Set `false` to leave focus where it is, or return `null` to\nfocus the trigger."
+      },
       "scrollToIndexFn": {
         "type": "((details: ScrollToIndexDetails) => void) | undefined",
         "description": "Function to scroll to a specific index in a list"
@@ -1690,8 +1698,12 @@
         "description": "The positioning options for the color picker"
       },
       "initialFocusEl": {
-        "type": "(() => HTMLElement | null | false) | null | undefined",
-        "description": "The initial focus element when the color picker is opened.\nReturn `false` to skip moving focus, or `null` to use the default."
+        "type": "false | (() => HTMLElement | null | false) | null | undefined",
+        "description": "The element to focus when the color picker opens. Set or return `false` to leave focus where it is, or return\n`null` to focus the first tabbable element in the content."
+      },
+      "finalFocusEl": {
+        "type": "false | (() => HTMLElement | null) | undefined",
+        "description": "The element to focus when the color picker closes. Set `false` to leave focus where it is, or return `null` to\nfocus the trigger."
       },
       "open": {
         "type": "boolean | undefined",
@@ -1718,11 +1730,6 @@
         "type": "boolean | undefined",
         "description": "Whether to close the color picker when a swatch is selected",
         "defaultValue": "false"
-      },
-      "openAutoFocus": {
-        "type": "boolean | undefined",
-        "description": "Whether to auto focus the color picker when it is opened",
-        "defaultValue": "true"
       },
       "inline": {
         "type": "boolean | undefined",
@@ -2914,6 +2921,14 @@
         "type": "PositioningOptions | undefined",
         "description": "The user provided options used to position the date picker content"
       },
+      "initialFocusEl": {
+        "type": "false | (() => HTMLElement | null | false) | null | undefined",
+        "description": "The element to focus when the date picker opens. Set or return `false` to leave focus where it is, or return\n`null` to focus the focused date's cell."
+      },
+      "finalFocusEl": {
+        "type": "false | (() => HTMLElement | null) | undefined",
+        "description": "The element to focus when the date picker closes. Set `false` to leave focus where it is, or return `null` to\nfocus the trigger or input."
+      },
       "open": {
         "type": "boolean | undefined",
         "description": "The controlled open state of the date picker"
@@ -3091,16 +3106,12 @@
         "description": "The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger\nthat opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id."
       },
       "initialFocusEl": {
-        "type": "(() => MaybeElement | false) | null | undefined",
-        "description": "Element to receive focus when the dialog is opened.\nReturn `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default."
+        "type": "false | (() => HTMLElement | null | false) | null | undefined",
+        "description": "The element to focus when the dialog opens. Set or return `false` to leave focus where it is, or return `null` to\nfocus the first tabbable element in the content. A modal dialog focuses its content instead."
       },
       "finalFocusEl": {
-        "type": "(() => MaybeElement) | undefined",
-        "description": "Element to receive focus when the dialog is closed"
-      },
-      "restoreFocus": {
-        "type": "boolean | undefined",
-        "description": "Whether to restore focus to the element that had focus before the dialog was opened"
+        "type": "false | (() => HTMLElement | null) | undefined",
+        "description": "The element to focus when the dialog closes. Set `false` to leave focus where it is, or return `null` to focus\nthe trigger."
       },
       "dismissable": {
         "type": "Dismissable | undefined",
@@ -3469,17 +3480,12 @@
         "description": "The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger\nthat opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id."
       },
       "initialFocusEl": {
-        "type": "(() => MaybeElement | false) | null | undefined",
-        "description": "Element to receive focus when the sheet is opened.\nReturn `false` to focus no control: a modal focuses its content, otherwise focus stays. `null` uses the default."
+        "type": "false | (() => HTMLElement | null | false) | null | undefined",
+        "description": "The element to focus when the drawer opens. Set or return `false` to leave focus where it is, or return `null` to\nfocus the first tabbable element in the content. A modal drawer focuses its content instead."
       },
       "finalFocusEl": {
-        "type": "(() => MaybeElement) | undefined",
-        "description": "Element to receive focus when the sheet is closed."
-      },
-      "restoreFocus": {
-        "type": "boolean | undefined",
-        "description": "Whether to restore focus to the element that had focus before the sheet was opened.",
-        "defaultValue": "true"
+        "type": "false | (() => HTMLElement | null) | undefined",
+        "description": "The element to focus when the drawer closes. Set `false` to leave focus where it is, or return `null` to focus\nthe trigger."
       },
       "role": {
         "type": "\"dialog\" | \"alertdialog\" | undefined",
@@ -4477,17 +4483,12 @@
         "description": "The boundary of the panel. Useful for recalculating the boundary rect when\nthe it is resized."
       },
       "initialFocusEl": {
-        "type": "(() => HTMLElement | null | false) | null | undefined",
-        "description": "Element to receive focus when the panel is opened. Defaults to the panel content.\nReturn `false` to skip moving focus, or `null` to use the default."
+        "type": "false | (() => HTMLElement | null | false) | null | undefined",
+        "description": "The element to focus when the panel opens. Set or return `false` to leave focus where it is, or return `null` to\nfocus the content."
       },
       "finalFocusEl": {
-        "type": "(() => HTMLElement | null) | undefined",
-        "description": "Element to receive focus when the panel is closed.\nBy default, the trigger element is focused."
-      },
-      "restoreFocus": {
-        "type": "boolean | undefined",
-        "description": "Whether to restore focus to the trigger when the panel is closed.",
-        "defaultValue": "true"
+        "type": "false | (() => HTMLElement | null) | undefined",
+        "description": "The element to focus when the panel closes. Set `false` to leave focus where it is, or return `null` to focus the\ntrigger."
       },
       "disabled": {
         "type": "boolean | undefined",
@@ -5937,12 +5938,12 @@
         "defaultValue": "10"
       },
       "initialFocusEl": {
-        "type": "(() => MaybeElement | false) | undefined",
-        "description": "The element to focus when the menu opens.\nReturn `false` to skip moving focus, or `null` to use the default."
+        "type": "false | (() => HTMLElement | null | false) | null | undefined",
+        "description": "The element to focus when the menu opens. Set or return `false` to leave focus where it is, or return `null` to\nfocus the content."
       },
       "finalFocusEl": {
-        "type": "(() => MaybeElement) | undefined",
-        "description": "The element to focus when the menu closes.\nReturn `null` to use the default (the trigger, or the element focused before a context menu opened)."
+        "type": "false | (() => HTMLElement | null) | undefined",
+        "description": "The element to focus when the menu closes. Set `false` to leave focus where it is, or return `null` to focus the\ntrigger, or the element focused before a context menu opened."
       },
       "positioning": {
         "type": "PositioningOptions | undefined",
@@ -7516,11 +7517,11 @@
       },
       "initialFocusEl": {
         "type": "false | (() => HTMLElement | null | false) | null | undefined",
-        "description": "The element to focus on when the popover is opened.\nSet or return `false` to leave focus where it is. A fully modal popover focuses its content instead.\nA getter returning `null` uses the default target."
+        "description": "The element to focus when the popover opens. Set or return `false` to leave focus where it is, or return `null`\nto focus the first tabbable element in the content. The content is focused instead in a fully modal popover."
       },
       "finalFocusEl": {
         "type": "false | (() => MaybeElement) | undefined",
-        "description": "Element to receive focus when the popover is closed.\nSet to `false` to skip focus restoration. A getter returning `null` uses the default target."
+        "description": "The element to focus when the popover closes. Set `false` to leave focus where it is, or return `null` to focus\nthe trigger."
       },
       "onOpenChange": {
         "type": "((details: OpenChangeDetails) => void) | undefined",
@@ -9047,8 +9048,12 @@
         "defaultValue": "false"
       },
       "initialFocusEl": {
-        "type": "(() => HTMLElement | null) | null | undefined",
-        "description": "Element to receive focus when the select is opened. Defaults to the first\ntabbable element inside the content (typically the list)."
+        "type": "false | (() => HTMLElement | null | false) | null | undefined",
+        "description": "The element to focus when the select opens. Set or return `false` to leave focus where it is, or return\n`null` to focus the first tabbable element in the content, usually the list."
+      },
+      "finalFocusEl": {
+        "type": "false | (() => HTMLElement | null) | undefined",
+        "description": "The element to focus when the select closes. Set `false` to leave focus where it is, or return `null` to\nfocus the trigger."
       },
       "popupType": {
         "type": "\"listbox\" | \"dialog\" | undefined",

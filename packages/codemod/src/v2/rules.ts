@@ -175,6 +175,14 @@ export interface PropRule {
 }
 
 /** Machine prop key renames, by package. */
+export const FOCUS_MERGES: Record<string, Record<string, string>> = {
+  popover: { autoFocus: "initialFocusEl", restoreFocus: "finalFocusEl" },
+  dialog: { restoreFocus: "finalFocusEl" },
+  drawer: { restoreFocus: "finalFocusEl" },
+  "floating-panel": { restoreFocus: "finalFocusEl" },
+  "color-picker": { openAutoFocus: "initialFocusEl" },
+}
+
 export const PROP_RENAMES: Record<string, PropRule[]> = {
   carousel: [
     { from: "slideCount", to: "count" },

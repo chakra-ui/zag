@@ -104,14 +104,13 @@ export interface PopoverProps
    */
   parentId?: string | null | undefined
   /**
-   * The element to focus on when the popover is opened.
-   * Set or return `false` to leave focus where it is. A fully modal popover focuses its content instead.
-   * A getter returning `null` uses the default target.
+   * The element to focus when the popover opens. Set or return `false` to leave focus where it is, or return `null`
+   * to focus the first tabbable element in the content. The content is focused instead in a fully modal popover.
    */
   initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
   /**
-   * Element to receive focus when the popover is closed.
-   * Set to `false` to skip focus restoration. A getter returning `null` uses the default target.
+   * The element to focus when the popover closes. Set `false` to leave focus where it is, or return `null` to focus
+   * the trigger.
    */
   finalFocusEl?: false | (() => MaybeElement) | undefined
   /**

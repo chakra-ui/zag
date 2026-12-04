@@ -55,7 +55,6 @@ export const machine = createMachine<ColorPickerSchema>({
       locale: "en-US",
       defaultValue: DEFAULT_COLOR,
       defaultFormat: color.getFormat(),
-      openAutoFocus: true,
       ...props,
       positioning: {
         placement: "bottom",
@@ -541,7 +540,6 @@ export const machine = createMachine<ColorPickerSchema>({
         })
       },
       setInitialFocus({ prop, scope, refs }) {
-        if (!prop("openAutoFocus")) return
         refs.get("focusFrame").request(() => {
           const element = getInitialFocus({
             root: dom.getContentEl(scope),
@@ -551,13 +549,16 @@ export const machine = createMachine<ColorPickerSchema>({
           element.focus({ preventScroll: true })
         })
       },
-      setReturnFocus({ scope, event, refs }) {
+      setReturnFocus({ scope, event, refs, prop }) {
+        const finalFocusEl = prop("finalFocusEl")
+        if (finalFocusEl === false) return
         const contentEl = dom.getContentEl(scope)
         const focusOptions = getReturnFocusOptions(event)
         refs.get("focusFrame").request(() => {
           // Keep focus that moved elsewhere (e.g. from `onValueChange`)
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
-          dom.getTriggerEl(scope)?.focus(focusOptions)
+          const element = finalFocusEl?.() ?? dom.getTriggerEl(scope)
+          element?.focus(focusOptions)
         })
       },
       syncFormatSelectElement({ context, scope, refs }) {
@@ -616,10 +617,9 @@ function getOpenChangeReason(event: Params<ColorPickerSchema>["event"]) {
   return event.src as OpenChangeReason | undefined
 }
 
-// Show the focus ring when closed from the keyboard; leave it to the browser otherwise
 function getReturnFocusOptions(event: Record<string, any>): FocusOptions {
   const focusVisible = event.focusVisible ?? event.previousEvent?.focusVisible
-  return focusVisible ? { preventScroll: true, focusVisible: true } : { preventScroll: true }
+  return focusVisible == null ? { preventScroll: true } : { preventScroll: true, focusVisible }
 }
 
 function fitGamut(prop: Params<ColorPickerSchema>["prop"], color: Color) {

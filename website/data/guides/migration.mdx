@@ -189,7 +189,7 @@ Zag no longer sets a `z-index`. Move it from the content to the positioner.
 ```
 
 `--z-index` is removed. The floating panel needs the same rule to bring the
-focused panel to the front. See [Layering](/guides/styling#layering).
+focused panel to the front. See [Stacking](/guides/layer-positioning#stacking).
 
 ## Dismissal
 
@@ -258,6 +258,11 @@ of two. See [Renames](#renames) for the props and API.
 + setSrc(nextSrc) // your own state, passed to <img src={src} />
 ```
 
+## Color picker
+
+`openAutoFocus` is removed. Replace `openAutoFocus: false` with
+`initialFocusEl: false`.
+
 ## Combobox
 
 `role="listbox"` moves from the content part to a new `list` part, and
@@ -307,6 +312,14 @@ With `modal: true`, the page behind is now `inert` instead of `aria-hidden`.
 When `initialFocusEl` returns `false`, focus moves to the content instead of
 staying where it was, since the element that had focus is now inert. A non-modal
 dialog still leaves focus where it was.
+
+`restoreFocus` is removed. Replace `restoreFocus: false` with
+`finalFocusEl: false`.
+
+## Floating panel
+
+`restoreFocus` is removed. Replace `restoreFocus: false` with
+`finalFocusEl: false`.
 
 ## Listbox
 

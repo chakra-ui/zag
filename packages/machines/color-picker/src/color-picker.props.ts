@@ -20,6 +20,7 @@ export const props = createProps<ColorPickerProps>()([
   "id",
   "ids",
   "initialFocusEl",
+  "finalFocusEl",
   "inline",
   "name",
   "positioning",
@@ -40,7 +41,6 @@ export const props = createProps<ColorPickerProps>()([
   "invalid",
   "translations",
   "gamut",
-  "openAutoFocus",
 ])
 
 export const splitProps = createSplitProps<Partial<ColorPickerProps>>(props)

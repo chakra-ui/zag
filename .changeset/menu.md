@@ -41,3 +41,7 @@
 - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
 
 - Fix the trigger showing a focus ring after an item is clicked with a pointer.
+
+- Fix the trigger showing a focus ring after the popup closes from an outside click.
+
+- Allow `false` for `initialFocusEl` and `finalFocusEl` to leave focus where it is.

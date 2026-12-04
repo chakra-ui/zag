@@ -267,10 +267,15 @@ export interface SelectProps<T extends CollectionItem = CollectionItem>
    */
   alignItemWithTrigger?: boolean | undefined
   /**
-   * Element to receive focus when the select is opened. Defaults to the first
-   * tabbable element inside the content (typically the list).
+   * The element to focus when the select opens. Set or return `false` to leave focus where it is, or return
+   * `null` to focus the first tabbable element in the content, usually the list.
    */
-  initialFocusEl?: (() => HTMLElement | null) | null | undefined
+  initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
+  /**
+   * The element to focus when the select closes. Set `false` to leave focus where it is, or return `null` to
+   * focus the trigger.
+   */
+  finalFocusEl?: false | (() => HTMLElement | null) | undefined
   /**
    * The ARIA pattern of the popup. Drives `aria-haspopup` on the trigger and
    * the `role` of the content element.

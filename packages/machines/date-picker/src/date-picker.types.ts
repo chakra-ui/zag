@@ -331,6 +331,16 @@ export interface DatePickerProps extends DirectionProperty, CommonProperties, Pe
    */
   positioning?: PositioningOptions | undefined
   /**
+   * The element to focus when the date picker opens. Set or return `false` to leave focus where it is, or return
+   * `null` to focus the focused date's cell.
+   */
+  initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
+  /**
+   * The element to focus when the date picker closes. Set `false` to leave focus where it is, or return `null` to
+   * focus the trigger or input.
+   */
+  finalFocusEl?: false | (() => HTMLElement | null) | undefined
+  /**
    * The controlled open state of the date picker
    */
   open?: boolean | undefined
