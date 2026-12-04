@@ -555,9 +555,11 @@ const service = useMachine(combobox.machine, {
 </div>
 ```
 
-With `multiple`, render one hidden input per value:
+With `multiple`, keep that input and add one per value. The first checks
+`required`, and the others submit the values:
 
 ```tsx
+;<input {...api.getHiddenInputProps()} />
 {
   api.value.map((value) => (
     <input key={value} {...api.getHiddenInputProps({ value })} />

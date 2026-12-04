@@ -7,7 +7,8 @@ package: "@zag-js/field"
 ---
 
 Field connects a label, helper text and error message to a native input,
-textarea or select, and runs browser and custom validation for you
+textarea or select, or to any Zag form component, and runs browser and custom
+validation for you.
 
 <Resources pkg="@zag-js/field" />
 
@@ -349,9 +350,9 @@ const service = useMachine(field.machine, {
 <input {...api.getInputProps({ item: "amount" })} name="amount" />
 ```
 
-Only the tracked control gets focus, blur, and change listeners. Sibling
-controls still share `aria-invalid` and `disabled` when the field is invalid or
-disabled. Changing a sibling does not mark the field dirty.
+Focus on any control counts for `touched`, but only the tracked control decides
+dirty, filled and validity. Sibling controls still share `aria-invalid` and
+`disabled`.
 
 ### Controlled field states
 
@@ -483,56 +484,57 @@ function UsernameField({ formField }) {
 
 </Example>
 
-### Composing machines
+### Inside other components
 
-Field is a wrapper around a control, not a parent context other machines
-subscribe to. For a Zag checkbox, switch, or select:
-
-1. Keep the field's label, helper text, and error text.
-2. Pass `api.ids.control` to the other machine's `ids` (for a checkbox,
-   `ids.hiddenInput`) so the label's `htmlFor` points at its input.
-3. Mirror `disabled`, `invalid`, and `required` onto the other machine as props
-   when you need matching data attributes.
+Pass the field's api as `field` to any Zag form component: select, combobox,
+checkbox, switch, radio group, date picker, date input, slider, number input,
+pin input, tags input, file upload and the rest. The component takes the field's
+label and descriptions, and its disabled, invalid, required and read-only state.
 
 <Example id="FieldWithCheckbox">
 
 ```tsx
-const fieldApi = field.connect(fieldService, normalizeProps)
-
-// the checkbox reads its input by id, so hand it the field's control id
 const checkboxService = useMachine(checkbox.machine, {
   id: useId(),
-  ids: { hiddenInput: fieldApi.ids.control },
+  field: fieldApi,
 })
-const checkboxApi = checkbox.connect(checkboxService, normalizeProps)
 
 <div {...fieldApi.getRootProps()}>
-  <label {...fieldApi.getLabelProps()}>Accept terms</label>
-  <label>
-    <div {...checkboxApi.getRootProps()}>
-      <input
-        {...checkboxApi.getHiddenInputProps()}
-        aria-describedby={fieldApi.ariaDescribedby}
-      />
-      <div {...checkboxApi.getControlProps()}>
-        <span {...checkboxApi.getIndicatorProps()}>
-          <CheckIcon />
-        </span>
-      </div>
-    </div>
+  <label {...fieldApi.getLabelProps()}>Terms</label>
+  <label {...checkboxApi.getRootProps()}>
+    <input {...checkboxApi.getHiddenInputProps()} />
+    <div {...checkboxApi.getControlProps()} />
+    <span {...checkboxApi.getLabelProps()}>I accept the terms</span>
   </label>
-  <span {...fieldApi.getHelperTextProps()}>Required to continue</span>
   <span {...fieldApi.getErrorTextProps()}>{fieldApi.errors[0]}</span>
 </div>
 ```
 
 </Example>
 
-For a plain custom control that is not another Zag machine, prefer
-`api.getControlProps()` on the focusable element. It names the control with
-`aria-labelledby` and uses `aria-disabled`, `aria-required`, and
-`aria-readonly`. A custom control has no native validity, so drive it with
-`invalid` or `errors`.
+The field listens to every control inside its root, so a component's hidden
+input validates, marks the field dirty, filled and touched, and blocks submit
+like a native input. Keep the component, and its hidden input, inside the
+field's root. Opening a select or date picker popup doesn't count as leaving the
+field.
+
+A checkbox or switch keeps its own label as its name and uses the field's label
+only when it has none.
+
+For a group of checkboxes, give each one `field` and check the group in
+`validate`; a `required` on each checkbox would require all of them.
+
+```tsx
+const service = useMachine(field.machine, {
+  id: useId(),
+  validate: ({ formValues }) =>
+    formValues.toppings ? null : "Pick a topping.",
+})
+```
+
+For a custom control that isn't a Zag component, put `api.getControlProps()` on
+its focusable element. It has no native validity, so drive it with `invalid` or
+`errors`.
 
 ### Programmatic validation
 

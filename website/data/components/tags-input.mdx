@@ -117,28 +117,26 @@ all tags, use the provided `clearTriggerProps` function from the `api`.
 
 To programmatically remove all tags, use `api.clearValue()`.
 
-### Form usage
+### Forms
 
-The tags input works when placed within a form and the form is submitted. We
-achieve this by:
+Set `name`, then render the hidden input and one more per tag. The first checks
+`required` and resets with the form; the others submit each tag under `name`.
 
-- ensuring we emit the input event as the value changes.
-- adding a `name` and `value` attribute to a hidden input so the tags can be
-  accessed in the `FormData`.
-
-To get this feature working you need to pass a `name` option to the context and
-render the hidden input with `api.getHiddenInputProps()`.
-
-<Example>
-
-```tsx {2}
+```tsx
 const service = useMachine(tagsInput.machine, {
+  id: useId(),
   name: "tags",
-  defaultValue: ["React", "Redux", "TypeScript"],
+  required: true,
 })
+
+<input {...api.getHiddenInputProps()} />
+{api.value.map((value, index) => (
+  <input key={index} {...api.getHiddenInputProps({ value })} />
+))}
 ```
 
-</Example>
+The form receives each tag separately: `formData.getAll("tags")` returns
+`["React", "Vue"]`.
 
 ### Max tags
 

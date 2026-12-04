@@ -199,8 +199,10 @@ function Option(props: { name: string; value: string; label: string }) {
 ```
 
 The same pattern works with `@zag-js/radio-group` or `@zag-js/checkbox` as the
-controls inside the fieldset. Put the group label on the legend, not on a field
-label, when the accessible name applies to the whole set.
+controls inside the fieldset: pass each field's api as the component's `field`
+prop (see [Field](/components/field#inside-other-components)), and it picks up
+the fieldset's disabled state and error text too. Put the group label on the
+legend, not on a field label, when the accessible name applies to the whole set.
 
 ### Form libraries
 

@@ -310,9 +310,7 @@ export function FieldWithCheckbox() {
   const fieldApi = useField({ required: true })
   const checkboxService = useMachine(checkbox.machine, {
     id: useId(),
-    ids: { hiddenInput: fieldApi.ids.control },
-    required: true,
-    invalid: fieldApi.invalid,
+    field: fieldApi,
   })
   const checkboxApi = checkbox.connect(checkboxService, normalizeProps)
   return (
@@ -321,11 +319,7 @@ export function FieldWithCheckbox() {
         Terms
       </label>
       <label className={checkboxStyles.Root} {...checkboxApi.getRootProps()}>
-        <input
-          {...mergeProps(checkboxApi.getHiddenInputProps(), {
-            "aria-describedby": fieldApi.ariaDescribedby,
-          })}
-        />
+        <input {...checkboxApi.getHiddenInputProps()} />
         <div
           className={checkboxStyles.Control}
           {...checkboxApi.getControlProps()}
@@ -341,7 +335,7 @@ export function FieldWithCheckbox() {
             </svg>
           </span>
         </div>
-        <span>I accept the terms</span>
+        <span {...checkboxApi.getLabelProps()}>I accept the terms</span>
       </label>
       <span className={styles.HelperText} {...fieldApi.getHelperTextProps()}>
         Required to continue
