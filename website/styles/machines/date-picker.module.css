@@ -31,7 +31,7 @@
 
     &:focus-visible {
       outline: 2px solid var(--colors-accent);
-      outline-offset: 2px;
+      outline-offset: -1px;
     }
 
     &[data-invalid] {
@@ -71,7 +71,7 @@
 
     &:focus-visible {
       outline: 2px solid var(--colors-accent);
-      outline-offset: 2px;
+      outline-offset: -1px;
     }
 
     &[data-disabled] {
@@ -312,7 +312,7 @@
 
     &:focus-visible {
       outline: 2px solid var(--colors-accent);
-      outline-offset: 2px;
+      outline-offset: -1px;
     }
   }
 
@@ -332,7 +332,7 @@
 
     &:focus-visible {
       outline: 2px solid var(--colors-accent);
-      outline-offset: 2px;
+      outline-offset: -1px;
     }
   }
 }
