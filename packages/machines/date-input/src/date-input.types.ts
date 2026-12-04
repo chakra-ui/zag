@@ -32,6 +32,18 @@ export interface FocusChangeDetails {
   focused: boolean
 }
 
+export interface FocusOptions {
+  /**
+   * The segment to focus, like `"year"`.
+   */
+  segment?: EditableSegmentType | undefined
+  /**
+   * The date to focus in range mode: `0` for the start, `1` for the end.
+   * @default 0
+   */
+  index?: number | undefined
+}
+
 export interface FormatDateDetails {
   locale: string
   timeZone: string
@@ -220,6 +232,10 @@ type PropsWithDefault =
   | "format"
 
 interface PrivateContext {
+  /**
+   * Whether a parent fieldset is disabled.
+   */
+  fieldsetDisabled: boolean
   /**
    * The index of the currently active date (for range mode).
    */
@@ -447,9 +463,9 @@ export interface DateInputApi<T extends PropTypes = PropTypes> {
    */
   displayValues: IncompleteDate[]
   /**
-   * Focuses the first segment.
+   * Focuses a segment, or the first one when none is given.
    */
-  focus: VoidFunction
+  focus: (options?: FocusOptions | undefined) => void
   /**
    * Sets the selected date(s) to the given values.
    */

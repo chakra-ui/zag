@@ -18,9 +18,13 @@
 
 - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
 
-- Add `reason` to `onValueChange` details: `item-select`, `input-change`, `enter-key`, `input-blur`, `clear-trigger` or
-  `script`.
+- Add `reason` to `onValueChange` details: `item-select`, `input-change`, `enter-key`, `input-blur`, `clear-trigger`,
+  `script` or `form-reset`.
 
 - Fix the trigger showing a focus ring after the popup closes from an outside click.
 
 - Add `initialFocusEl` and `finalFocusEl` to choose where focus goes when the calendar opens and closes.
+
+- Fix the value not resetting with its form. It now goes back to `defaultValue`.
+
+- Disable the picker inside a disabled `fieldset`.

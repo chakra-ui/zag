@@ -30,7 +30,7 @@ import { isDismissedFromOutside, type LayerSnapshot } from "@zag-js/dom-query/di
 import { trackPopup } from "@zag-js/dom-query/popup"
 import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { disableTextSelection, restoreTextSelection } from "@zag-js/dom-query/drag"
-import { setElementValue } from "@zag-js/dom-query/form"
+import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { getPlacement, type Placement } from "@zag-js/popper"
 import * as dom from "./date-picker.dom"
@@ -180,6 +180,9 @@ export const machine = createMachine<DatePickerSchema>({
           prop("onFocusChange")?.({ value, valueAsString, view, focusedValue })
         },
       })),
+      fieldsetDisabled: bindable(() => ({
+        defaultValue: false,
+      })),
       value: bindable(() => ({
         defaultValue: prop("defaultValue"),
         value: prop("value"),
@@ -230,7 +233,7 @@ export const machine = createMachine<DatePickerSchema>({
   },
 
   computed: {
-    isInteractive: ({ prop }) => !prop("disabled") && !prop("readOnly"),
+    isInteractive: ({ prop, context }) => !prop("disabled") && !context.get("fieldsetDisabled") && !prop("readOnly"),
     visibleDuration: ({ prop }) => ({ months: prop("numOfMonths") }),
     endValue: ({ context, computed }) => getEndDate(context.get("startValue"), computed("visibleDuration")),
     visibleRange: ({ context, computed }) => ({ start: context.get("startValue"), end: computed("endValue") }),
@@ -250,7 +253,7 @@ export const machine = createMachine<DatePickerSchema>({
     valueAsString: ({ context, prop }) => getValueAsString(context.get("value"), prop),
   },
 
-  effects: ["setupLiveRegion"],
+  effects: ["setupLiveRegion", "trackFormControl"],
 
   exit: ["cancelFrames"],
 
@@ -298,6 +301,9 @@ export const machine = createMachine<DatePickerSchema>({
     },
     "FOCUS.SET": {
       actions: ["setFocusedDate"],
+    },
+    "VALUE.RESET": {
+      actions: ["setInitialValue", "syncInputElement"],
     },
     "VALUE.CLEAR": {
       actions: [
@@ -800,6 +806,17 @@ export const machine = createMachine<DatePickerSchema>({
         return () => refs.get("announcer")?.destroy?.()
       },
 
+      trackFormControl({ context, scope, send }) {
+        return trackFormControl(dom.getInputEls(scope)[0], {
+          onFieldsetDisabledChange(disabled) {
+            context.set("fieldsetDisabled", disabled)
+          },
+          onFormReset() {
+            send({ type: "VALUE.RESET", src: "form-reset" })
+          },
+        })
+      },
+
       trackPopup({ scope, send, context, prop }) {
         if (prop("inline")) return
 
@@ -920,6 +937,9 @@ export const machine = createMachine<DatePickerSchema>({
       },
       clearDateValue({ context }) {
         context.set("value", [])
+      },
+      setInitialValue({ context }) {
+        context.set("value", context.initial("value") ?? [])
       },
       setSelectedDate(params) {
         const { context, event } = params

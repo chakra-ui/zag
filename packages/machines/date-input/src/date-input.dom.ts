@@ -11,4 +11,9 @@ export const getHiddenInputId = (ctx: Scope, index: number) =>
   ctx.ids?.hiddenInput?.(index) ?? `${ctx.id}:hidden-input:${index}`
 
 export const getControlEl = (ctx: Scope) => ctx.query(ctx.selector(parts.control))
+export const getSegmentGroupEl = (ctx: Scope, index: number) => ctx.getById(getSegmentGroupId(ctx, index))
+export const getFocusableSegmentEls = (groupEl: HTMLElement | null) =>
+  queryAll<HTMLElement>(groupEl, `[${parts.segment.attr}][role="spinbutton"]`)
+export const getSegmentEl = (groupEl: HTMLElement | null, type: string) =>
+  groupEl?.querySelector<HTMLElement>(`[${parts.segment.attr}][data-type="${type}"]`)
 export const getSegmentEls = (ctx: Scope) => queryAll<HTMLInputElement>(getControlEl(ctx), `[${parts.segment.attr}]`)

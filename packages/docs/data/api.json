@@ -2349,8 +2349,8 @@
         "description": "Per-group editing state. Each IncompleteDate tracks which segments have been\nfilled in by the user (non-null = entered, null = placeholder)."
       },
       "focus": {
-        "type": "VoidFunction",
-        "description": "Focuses the first segment."
+        "type": "(options?: FocusOptions | undefined) => void",
+        "description": "Focuses a segment, or the first one when none is given."
       },
       "setValue": {
         "type": "(values: DateValue[]) => void",

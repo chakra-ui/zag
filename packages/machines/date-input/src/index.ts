@@ -18,6 +18,7 @@ export type {
   EditableSegmentType,
   ElementIds,
   FocusChangeDetails,
+  FocusOptions,
   FormatDateDetails,
   HiddenInputProps,
   HourCycle,

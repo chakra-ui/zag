@@ -26,7 +26,7 @@ import { getGroupOffset } from "./utils/validity"
 export function connect<T extends PropTypes>(service: DateInputService, normalize: NormalizeProps<T>): DateInputApi<T> {
   const { state, context, prop, send, computed, scope } = service
 
-  const disabled = Boolean(prop("disabled"))
+  const disabled = Boolean(prop("disabled")) || context.get("fieldsetDisabled")
   const readOnly = Boolean(prop("readOnly"))
   const isDateUnavailableFn = prop("isDateUnavailable")
 
@@ -82,8 +82,11 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
     placeholderValue: context.get("placeholderValue"),
     displayValues: context.get("displayValues"),
 
-    focus() {
-      dom.getSegmentEls(scope)[0]?.focus()
+    focus(options = {}) {
+      const { segment, index = 0 } = options
+      const groupEl = dom.getSegmentGroupEl(scope, index)
+      const segmentEl = segment ? dom.getSegmentEl(groupEl, segment) : dom.getFocusableSegmentEls(groupEl)[0]
+      segmentEl?.focus()
     },
     setValue(values) {
       send({ type: "VALUE.SET", value: values })

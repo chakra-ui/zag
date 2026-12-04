@@ -29,8 +29,16 @@ export type DateView = "day" | "month" | "year"
  * - `input-blur`: leaving the input selected the typed date
  * - `clear-trigger`: the clear trigger was pressed
  * - `script`: `setValue`, `selectToday`, `setTime` or `clearValue` was called
+ * - `form-reset`: the parent form was reset
  */
-export type ValueChangeReason = "item-select" | "input-change" | "enter-key" | "input-blur" | "clear-trigger" | "script"
+export type ValueChangeReason =
+  | "item-select"
+  | "input-change"
+  | "enter-key"
+  | "input-blur"
+  | "clear-trigger"
+  | "script"
+  | "form-reset"
 
 export interface ValueChangeDetails {
   value: DateValue[]
@@ -376,6 +384,10 @@ interface InputValue {
 }
 
 interface PrivateContext {
+  /**
+   * Whether a parent fieldset is disabled.
+   */
+  fieldsetDisabled: boolean
   /**
    * The computed layer stack state used for declarative styles and attributes.
    */

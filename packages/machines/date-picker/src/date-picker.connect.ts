@@ -76,7 +76,7 @@ export function connect<T extends PropTypes>(
   const hoveredValue = context.get("hoveredValue")
   const hoveredRangeValue = hoveredValue ? adjustStartAndEndDate([selectedValue[0], hoveredValue]) : []
 
-  const disabled = Boolean(prop("disabled"))
+  const disabled = Boolean(prop("disabled")) || context.get("fieldsetDisabled")
   const readOnly = Boolean(prop("readOnly"))
   const invalid = Boolean(prop("invalid"))
   const interactive = computed("isInteractive")

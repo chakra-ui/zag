@@ -3,6 +3,7 @@ import { createMachine, memo, type Params } from "@zag-js/core"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { constrainSegments, getTodayDate, isDateEqual } from "@zag-js/utils/date"
 import { AnimationFrame } from "@zag-js/dom-query"
+import { trackFormControl } from "@zag-js/dom-query/form"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import * as dom from "./date-input.dom"
 import type { DateInputSchema, DateSegment, DateValue, SegmentType } from "./date-input.types"
@@ -109,7 +110,7 @@ export const machine = createMachine<DateInputSchema>({
 
   exit: ["cancelFocusActiveSegment"],
 
-  effects: ["setupLiveRegion"],
+  effects: ["setupLiveRegion", "trackFormControl"],
 
   context({ prop, bindable }) {
     const formatter = prop("formatter")
@@ -135,6 +136,9 @@ export const machine = createMachine<DateInputSchema>({
           const valueAsString = getValueAsString(value, prop)
           prop("onValueChange")?.({ value, valueAsString })
         },
+      })),
+      fieldsetDisabled: bindable(() => ({
+        defaultValue: false,
       })),
       activeIndex: bindable(() => ({
         defaultValue: 0,
@@ -170,7 +174,7 @@ export const machine = createMachine<DateInputSchema>({
   },
 
   computed: {
-    isInteractive: ({ prop }) => !prop("disabled") && !prop("readOnly"),
+    isInteractive: ({ prop, context }) => !prop("disabled") && !context.get("fieldsetDisabled") && !prop("readOnly"),
     groupCount: ({ prop }) => getGroupCount(prop("selectionMode")),
     valueAsString: ({ context, prop }) => getValueAsString(context.get("value"), prop),
     segments: memo(
@@ -259,6 +263,9 @@ export const machine = createMachine<DateInputSchema>({
     "VALUE.CLEAR": {
       actions: ["clearDateValue", "clearDisplayValues", "clearEnteredKeys"],
     },
+    "VALUE.RESET": {
+      actions: ["setInitialValue", "syncDisplayValues", "clearEnteredKeys"],
+    },
   },
 
   states: {
@@ -331,6 +338,18 @@ export const machine = createMachine<DateInputSchema>({
         })
         refs.set("announcer", liveRegion)
         return () => liveRegion.destroy()
+      },
+
+      trackFormControl({ context, scope, send }) {
+        const inputEl = scope.getById<HTMLInputElement>(dom.getHiddenInputId(scope, 0))
+        return trackFormControl(inputEl, {
+          onFieldsetDisabledChange(disabled) {
+            context.set("fieldsetDisabled", disabled)
+          },
+          onFormReset() {
+            send({ type: "VALUE.RESET" })
+          },
+        })
       },
     },
 
@@ -521,6 +540,10 @@ export const machine = createMachine<DateInputSchema>({
 
       clearDateValue({ context }) {
         context.set("value", [])
+      },
+
+      setInitialValue({ context }) {
+        context.set("value", context.initial("value") ?? [])
       },
 
       setPastedValue({ context, event, prop }) {
