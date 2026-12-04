@@ -7,6 +7,7 @@ import {
   LuDot,
   LuFileText,
   LuFolder,
+  LuMouse,
 } from "react-icons/lu"
 import styles from "../../styles/machines/context-menu.module.css"
 import { Ghost, Log, Stack } from "./shared"
@@ -30,6 +31,7 @@ function Area(props: { api: menu.Api }) {
       tabIndex={0}
       {...props.api.getContextTriggerProps()}
     >
+      <LuMouse />
       Right-click or long-press here
     </div>
   )
@@ -107,7 +109,10 @@ export function ContextMenuMultipleTriggers() {
   })
   return (
     <Stack align="center">
-      <div className={styles.Hint}>Right-click or long-press a file</div>
+      <div className={styles.Hint}>
+        <LuMouse />
+        Right-click or long-press a file
+      </div>
       <div className={styles.Files}>
         {files.map((file) => (
           <div

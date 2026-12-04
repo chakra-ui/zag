@@ -5,6 +5,7 @@ import {
   LuChevronRight,
   LuClipboard,
   LuCopy,
+  LuMouse,
   LuScissors,
   LuShare2,
   LuTrash2,
@@ -34,6 +35,7 @@ export function ContextMenu(props: ContextMenuProps) {
         tabIndex={0}
         {...api.getContextTriggerProps()}
       >
+        <LuMouse />
         Right-click or long-press here
       </div>
 
