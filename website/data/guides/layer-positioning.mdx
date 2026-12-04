@@ -13,7 +13,8 @@ Dialogs and drawers share everything but positioning.
 
 ### Place it
 
-Pass `placement`, and `gutter` for the gap from the trigger. It defaults to `8`.
+Pass `placement` for where the popup opens, and `gutter` for its gap from the
+trigger. The gap defaults to `8`.
 
 ```tsx
 const service = useMachine(popover.machine, {
@@ -53,6 +54,9 @@ Or set a minimum, so the popup can still grow:
 ```
 
 ### Scroll a long list instead of overflowing
+
+`fitViewport` keeps the popup within the space left in the viewport. Let the
+content scroll inside it:
 
 ```tsx
 positioning: {
@@ -129,8 +133,8 @@ positioning: {
 
 ### Reposition after a layout change
 
-The popup follows scrolling and resizing on its own. Call `api.reposition()`
-when the trigger moves another way, where the API has it.
+The popup follows scrolling and resizing on its own. When the trigger moves for
+another reason, such as a sidebar opening, call `api.reposition()`.
 
 ```tsx
 useEffect(() => {
@@ -157,6 +161,9 @@ See [Styling & Animations](/guides/styling#animating-in) to animate in from the
 trigger's side.
 
 ## Arrow
+
+Render the arrow inside the content. Size and color it with `--arrow-size` and
+`--arrow-background`:
 
 ```tsx
 <div {...api.getContentProps()}>
@@ -219,8 +226,8 @@ type.
 
 ### Portals
 
-Portalling is optional and detected on its own. A popup opened from another one
-is its child, even in a portal: closing the parent closes it, and pressing
+Portals are optional, and they don't break nesting. A popup opened from another
+one is its child, even in a portal: closing the parent closes it, and pressing
 inside it doesn't close the parent.
 
 ```tsx
@@ -231,7 +238,9 @@ inside it doesn't close the parent.
 </Portal>
 ```
 
-Set `parentId` when a portal hides the parent, or `null` to keep it top-level.
+The parent is the popup that contains the trigger. If the trigger isn't inside
+it, set `parentId` to the parent popup's id, or `null` to keep the popup
+top-level.
 
 ```tsx
 const service = useMachine(popover.machine, {
@@ -252,6 +261,8 @@ const service = useMachine(dialog.machine, {
 ```
 
 ### Ignore outside presses
+
+Close on Escape or swipe, but not when the user presses or focuses outside:
 
 ```tsx
 import { isDismissedFromInside } from "@zag-js/dialog"
@@ -284,8 +295,9 @@ const service = useMachine(popover.machine, {
 
 ### Keep other elements from closing it
 
-Presses in these don't count as outside, like a toast or a widget in its own
-portal.
+Pressing elements outside the popup closes it, even ones that feel part of it,
+like a toast or a widget in its own portal. List them in `persistentElements` so
+they don't:
 
 ```tsx
 const service = useMachine(popover.machine, {
