@@ -1,0 +1,11 @@
+```tsx
+function Checkbox(props) {
+  const id = createUniqueId()
+  const service = useMachine(checkbox.machine, () => ({
+    id,
+    checked: props.checked,
+    onCheckedChange: props.onCheckedChange,
+  }))
+  // ...
+}
+```

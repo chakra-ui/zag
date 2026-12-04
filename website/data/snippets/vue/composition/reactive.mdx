@@ -1,0 +1,16 @@
+```html
+<script setup lang="ts">
+  const props = defineProps<{ checked?: boolean }>()
+  const emit = defineEmits(["checked-change"])
+  const id = useId()
+
+  const service = useMachine(
+    checkbox.machine,
+    computed(() => ({
+      id,
+      checked: props.checked,
+      onCheckedChange: (details) => emit("checked-change", details),
+    })),
+  )
+</script>
+```

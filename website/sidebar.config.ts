@@ -82,7 +82,6 @@ export const tabs: SidebarTab[] = [
           { label: "Styling & Animations", id: "styling" },
           { label: "Composition", id: "composition" },
           { label: "Layer & Positioning", id: "layer-positioning", new: true },
-          { label: "Programmatic control", id: "programmatic-control" },
           { label: "TypeScript", id: "typescript", new: true },
         ]),
       },

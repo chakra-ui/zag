@@ -17,6 +17,13 @@ Every machine needs a unique `id`. Use your framework's id helper.
 
 <CodeSnippet id="composition/id.mdx" />
 
+## Reactive props
+
+Pass your component's props to `useMachine` so the machine follows them. Vue,
+Solid and Svelte need a computed or a function to stay reactive.
+
+<CodeSnippet id="composition/reactive.mdx" />
+
 ## Custom ids
 
 Set a part's id with `ids`, not on the element, so the ARIA references that
