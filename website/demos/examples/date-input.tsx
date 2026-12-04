@@ -1,9 +1,9 @@
-import { getLocalTimeZone, isWeekend, today } from "@internationalized/date"
+import { getLocalTimeZone, today } from "@internationalized/date"
 import * as dateInput from "@zag-js/date-input"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
 import styles from "../../styles/machines/date-input.module.css"
-import { Button, Ghost, Log, Row, show, Stack } from "./shared"
+import { Button, Ghost, Log, Logs, Row, show, Stack } from "./shared"
 
 function useDateInput(props: Partial<dateInput.Props> = {}) {
   const service = useMachine(dateInput.machine, {
@@ -103,12 +103,15 @@ export function DateInputMinMax() {
 export function DateInputUnavailable() {
   const api = useDateInput({
     defaultValue: [dateInput.parse("2024-11-02")],
-    isDateUnavailable: (date, locale) => isWeekend(date, locale),
+    unavailable: { weekday: [0, 6] },
   })
   return (
     <Stack align="center">
       <Field api={api} label="Delivery date" />
-      <Log label="invalid" value={String(api.invalid)} />
+      <Logs>
+        <Log label="unavailable" value="weekends" />
+        <Log label="invalid" value={String(api.invalid)} />
+      </Logs>
     </Stack>
   )
 }

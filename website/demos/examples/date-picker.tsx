@@ -1,6 +1,5 @@
 import {
   getLocalTimeZone,
-  isWeekend,
   PersianCalendar,
   today,
   type CalendarIdentifier,
@@ -8,11 +7,16 @@ import {
 import * as datePicker from "@zag-js/date-picker"
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
-import { BiCalendar, BiChevronLeft, BiChevronRight } from "react-icons/bi"
+import { LuCalendar, LuChevronLeft, LuChevronRight, LuX } from "react-icons/lu"
 import styles from "../../styles/machines/date-picker.module.css"
-import { Ghost, Log, Row, show, Stack } from "./shared"
+import { Button, Ghost, Log, Logs, Row, show, Stack } from "./shared"
 
 const now = () => today(getLocalTimeZone())
+
+const short = (date: datePicker.DateValue) =>
+  date
+    .toDate(getLocalTimeZone())
+    .toLocaleDateString("en-US", { month: "short", day: "numeric" })
 
 function useDatePicker(props: Partial<datePicker.Props> = {}) {
   const service = useMachine(datePicker.machine, {
@@ -23,19 +27,40 @@ function useDatePicker(props: Partial<datePicker.Props> = {}) {
   return datePicker.connect(service, normalizeProps)
 }
 
-function Field(props: { api: datePicker.Api }) {
+export function Field(props: { api: datePicker.Api; label?: string }) {
   const { api } = props
+  const range = api.selectionMode === "range"
   return (
-    <div className={styles.Control} {...api.getControlProps()}>
-      <input className={styles.Input} {...api.getInputProps()} />
-      <button className={styles.Trigger} {...api.getTriggerProps()}>
-        <BiCalendar />
-      </button>
+    <div className={styles.Root} {...api.getRootProps()}>
+      <label className={styles.Label} {...api.getLabelProps()}>
+        {props.label ?? "Date"}
+      </label>
+      <div className={styles.Control} {...api.getControlProps()}>
+        <input className={styles.Input} {...api.getInputProps({ index: 0 })} />
+        {range && (
+          <>
+            <span className={styles.RangeSeparator}>–</span>
+            <input
+              className={styles.Input}
+              {...api.getInputProps({ index: 1 })}
+            />
+          </>
+        )}
+        <button className={styles.ClearTrigger} {...api.getClearTriggerProps()}>
+          <LuX />
+        </button>
+        <button className={styles.Trigger} {...api.getTriggerProps()}>
+          <LuCalendar />
+        </button>
+      </div>
     </div>
   )
 }
 
-function Popover(props: { api: datePicker.Api; children?: React.ReactNode }) {
+export function Popover(props: {
+  api: datePicker.Api
+  children?: React.ReactNode
+}) {
   const { api } = props
   return (
     <Portal>
@@ -71,7 +96,7 @@ function Header(props: { api: datePicker.Api; view: datePicker.DateView }) {
         className={styles.PrevTrigger}
         {...api.getPreviousTriggerProps({ view })}
       >
-        <BiChevronLeft />
+        <LuChevronLeft />
       </button>
       <button
         className={styles.ViewTrigger}
@@ -83,7 +108,7 @@ function Header(props: { api: datePicker.Api; view: datePicker.DateView }) {
         className={styles.NextTrigger}
         {...api.getNextTriggerProps({ view })}
       >
-        <BiChevronRight />
+        <LuChevronRight />
       </button>
     </div>
   )
@@ -155,23 +180,23 @@ function MonthView(props: { api: datePicker.Api }) {
       <Header api={api} view="month" />
       <table
         className={styles.Table}
-        {...api.getTableProps({ view: "month", columns: 4 })}
+        {...api.getTableProps({ view: "month", columns: 3 })}
       >
         <tbody {...api.getTableBodyProps({ view: "month" })}>
           {api
-            .getMonthsGrid({ columns: 4, format: "short" })
+            .getMonthsGrid({ columns: 3, format: "short" })
             .map((months, row) => (
               <tr key={row} {...api.getTableRowProps({ view: "month" })}>
                 {months.map((month, i) => (
                   <td
                     key={i}
-                    {...api.getMonthTableCellProps({ ...month, columns: 4 })}
+                    {...api.getMonthTableCellProps({ ...month, columns: 3 })}
                   >
                     <div
                       className={styles.TableCellTrigger}
                       {...api.getMonthTableCellTriggerProps({
                         ...month,
-                        columns: 4,
+                        columns: 3,
                       })}
                     >
                       {month.label}
@@ -193,21 +218,21 @@ function YearView(props: { api: datePicker.Api }) {
       <Header api={api} view="year" />
       <table
         className={styles.Table}
-        {...api.getTableProps({ view: "year", columns: 4 })}
+        {...api.getTableProps({ view: "year", columns: 3 })}
       >
         <tbody {...api.getTableBodyProps({ view: "year" })}>
-          {api.getYearsGrid({ columns: 4 }).map((years, row) => (
+          {api.getYearsGrid({ columns: 3 }).map((years, row) => (
             <tr key={row} {...api.getTableRowProps({ view: "year" })}>
               {years.map((year, i) => (
                 <td
                   key={i}
-                  {...api.getYearTableCellProps({ ...year, columns: 4 })}
+                  {...api.getYearTableCellProps({ ...year, columns: 3 })}
                 >
                   <div
                     className={styles.TableCellTrigger}
                     {...api.getYearTableCellTriggerProps({
                       ...year,
-                      columns: 4,
+                      columns: 3,
                     })}
                   >
                     {year.label}
@@ -222,7 +247,7 @@ function YearView(props: { api: datePicker.Api }) {
   )
 }
 
-function Calendar(props: { api: datePicker.Api }) {
+export function Calendar(props: { api: datePicker.Api }) {
   return (
     <>
       <DayView api={props.api} />
@@ -232,32 +257,70 @@ function Calendar(props: { api: datePicker.Api }) {
   )
 }
 
-export function DatePickerInitialValue() {
-  const api = useDatePicker({
-    inline: true,
-    defaultValue: [datePicker.parse("2022-01-01")],
-  })
-  return <Inline api={api} />
+function TwoMonths(props: { api: datePicker.Api }) {
+  const { api } = props
+  const offset = api.getOffset({ months: 1 })
+  return (
+    <div {...api.getViewProps({ view: "day" })}>
+      <div className={styles.ViewControl}>
+        <button
+          className={styles.PrevTrigger}
+          {...api.getPreviousTriggerProps()}
+        >
+          <LuChevronLeft />
+        </button>
+        <span className={styles.RangeText}>
+          {api.visibleRangeText.formatted}
+        </span>
+        <button className={styles.NextTrigger} {...api.getNextTriggerProps()}>
+          <LuChevronRight />
+        </button>
+      </div>
+      <div className={styles.Months}>
+        <DayGrid api={api} />
+        <DayGrid api={api} offset={offset} />
+      </div>
+    </div>
+  )
 }
 
 export function DatePickerControlled() {
   const [value, setValue] = useState<datePicker.DateValue[]>([now()])
+  const [reason, setReason] = useState("—")
   const api = useDatePicker({
     value,
-    onValueChange: (details) => setValue(details.value),
+    onValueChange: (details) => {
+      setValue(details.value)
+      setReason(show(details.reason))
+    },
   })
   return (
-    <Stack>
+    <Stack align="center">
+      <Field api={api} />
+      <Popover api={api} />
       <Row>
-        <Field api={api} />
         <Ghost onClick={() => setValue([now()])}>Today</Ghost>
         <Ghost onClick={() => setValue([now().add({ weeks: 1 })])}>
           Next week
         </Ghost>
-        <Ghost onClick={() => setValue([])}>Clear</Ghost>
       </Row>
-      <Popover api={api} />
       <Log label="value" value={show(value.map((date) => date.toString()))} />
+      <Log label="reason" value={reason} />
+    </Stack>
+  )
+}
+
+export function DatePickerToday() {
+  const api = useDatePicker()
+  return (
+    <Stack align="center">
+      <Field api={api} />
+      <Popover api={api}>
+        <Calendar api={api} />
+        <div className={styles.Footer}>
+          <Ghost onClick={() => api.selectToday()}>Today</Ghost>
+        </div>
+      </Popover>
     </Stack>
   )
 }
@@ -269,40 +332,199 @@ export function DatePickerControlledOpen() {
     onOpenChange: (details) => setOpen(details.open),
   })
   return (
-    <Stack>
-      <Row>
-        <Field api={api} />
-        <Ghost onClick={() => setOpen((current) => !current)}>
-          {open ? "Close" : "Open"} from outside
-        </Ghost>
-      </Row>
+    <Stack align="center">
+      <Field api={api} />
       <Popover api={api} />
+      <Ghost onClick={() => setOpen((current) => !current)}>
+        {open ? "Close" : "Open"}
+      </Ghost>
       <Log label="open" value={String(open)} />
     </Stack>
   )
 }
 
-export function DatePickerMinMax() {
-  const api = useDatePicker({
-    inline: true,
-    min: now().subtract({ days: 3 }),
-    max: now().add({ days: 10 }),
-  })
-  return <Inline api={api} />
-}
-
-export function DatePickerStartOfWeek() {
-  const api = useDatePicker({ inline: true, startOfWeek: 1 })
-  return <Inline api={api} />
-}
-
-export function DatePickerDisabled() {
-  const api = useDatePicker({ disabled: true, defaultValue: [now()] })
+export function DatePickerButtonTrigger() {
+  const api = useDatePicker()
   return (
-    <Stack>
-      <Field api={api} />
+    <Stack align="center">
+      <div className={styles.Root} {...api.getRootProps()}>
+        <span className={styles.Label} {...api.getLabelProps()}>
+          Due date
+        </span>
+        <div {...api.getControlProps()}>
+          <button className={styles.ButtonTrigger} {...api.getTriggerProps()}>
+            <LuCalendar />
+            <span data-placeholder={api.valueAsString[0] ? undefined : ""}>
+              {api.valueAsString[0] || "Pick a date"}
+            </span>
+          </button>
+        </div>
+      </div>
       <Popover api={api} />
     </Stack>
+  )
+}
+
+export function DatePickerInline() {
+  const api = useDatePicker({ inline: true })
+  return <Inline api={api} />
+}
+
+export function DatePickerOpenOnClick() {
+  const api = useDatePicker({
+    selectionMode: "multiple",
+    openOnClick: true,
+    closeOnSelect: false,
+  })
+  return (
+    <Stack align="center">
+      <Field api={api} label="Dates" />
+      <Popover api={api} />
+      <Logs>
+        <Log label="openOnClick" value="true" />
+        <Log label="closeOnSelect" value="false" />
+      </Logs>
+    </Stack>
+  )
+}
+
+export function DatePickerMinMax() {
+  const min = now().subtract({ days: 3 })
+  const max = now().add({ days: 10 })
+  const api = useDatePicker({ inline: true, min, max })
+  return (
+    <Stack align="center">
+      <Inline api={api} />
+      <Logs>
+        <Log label="min" value={short(min)} />
+        <Log label="max" value={short(max)} />
+      </Logs>
+    </Stack>
+  )
+}
+
+export function DatePickerUnavailable() {
+  const start = now().add({ days: 8 })
+  const end = now().add({ days: 10 })
+  const api = useDatePicker({
+    inline: true,
+    unavailable: [{ weekday: [0, 6] }, { start, end }],
+  })
+  return (
+    <Stack align="center">
+      <Inline api={api} />
+      <Log
+        label="unavailable"
+        value={`weekends, ${short(start)} – ${short(end)}`}
+      />
+    </Stack>
+  )
+}
+
+export function DatePickerUnavailableRange() {
+  const [allow, setAllow] = useState(false)
+  const api = useDatePicker({
+    inline: true,
+    selectionMode: "range",
+    unavailable: { weekday: [0, 6] },
+    allowUnavailableInRange: allow,
+  })
+  return (
+    <Stack align="center">
+      <Inline api={api} />
+      <Ghost onClick={() => setAllow((current) => !current)}>
+        {allow ? "Disallow" : "Allow"} unavailable in range
+      </Ghost>
+      <Logs>
+        <Log label="unavailable" value="weekends" />
+        <Log label="allowUnavailableInRange" value={String(allow)} />
+      </Logs>
+    </Stack>
+  )
+}
+
+export function DatePickerRange() {
+  const api = useDatePicker({ selectionMode: "range", numOfMonths: 2 })
+  return (
+    <Stack align="center">
+      <Field api={api} label="Trip dates" />
+      <Popover api={api}>
+        <TwoMonths api={api} />
+      </Popover>
+    </Stack>
+  )
+}
+
+export function DatePickerMonthRange() {
+  const api = useDatePicker({
+    inline: true,
+    selectionMode: "range",
+    minView: "month",
+    defaultView: "month",
+  })
+  return (
+    <Stack align="center">
+      <Inline api={api} />
+      <Log label="minView" value="month" />
+    </Stack>
+  )
+}
+
+export function DatePickerMultiple() {
+  const [value, setValue] = useState<string[]>([])
+  const api = useDatePicker({
+    inline: true,
+    selectionMode: "multiple",
+    maxSelectedDates: 3,
+    onValueChange: (details) => setValue(details.valueAsString),
+  })
+  return (
+    <Stack align="center">
+      <Inline api={api} />
+      <Logs>
+        <Log label="maxSelectedDates" value="3" />
+        <Log label="value" value={show(value)} />
+      </Logs>
+    </Stack>
+  )
+}
+
+export function DatePickerPresets() {
+  const api = useDatePicker({ inline: true, selectionMode: "range" })
+  return (
+    <Inline api={api}>
+      <div className={styles.WithPresets}>
+        <div className={styles.Presets}>
+          <button
+            className={styles.Preset}
+            {...api.getPresetTriggerProps({ value: "last7Days" })}
+          >
+            Last 7 days
+          </button>
+          <button
+            className={styles.Preset}
+            {...api.getPresetTriggerProps({ value: "last30Days" })}
+          >
+            Last 30 days
+          </button>
+          <button
+            className={styles.Preset}
+            {...api.getPresetTriggerProps({ value: "thisMonth" })}
+          >
+            This month
+          </button>
+          <button
+            className={styles.Preset}
+            {...api.getPresetTriggerProps({ value: "lastMonth" })}
+          >
+            Last month
+          </button>
+        </div>
+        <div>
+          <Calendar api={api} />
+        </div>
+      </div>
+    </Inline>
   )
 }
 
@@ -333,121 +555,129 @@ export function DatePickerSelects() {
   )
 }
 
-export function DatePickerUnavailable() {
+export function DatePickerMonthPicker() {
+  const [view, setView] = useState<datePicker.DateView>("month")
   const api = useDatePicker({
     inline: true,
-    isDateUnavailable: (date, locale) => isWeekend(date, locale),
+    minView: "month",
+    defaultView: "month",
+    onViewChange: (details) => setView(details.view),
   })
-  return <Inline api={api} />
-}
-
-export function DatePickerStartingView() {
-  const api = useDatePicker({ inline: true, defaultView: "month" })
-  return <Inline api={api} />
-}
-
-export function DatePickerReadOnly() {
-  const api = useDatePicker({ readOnly: true, defaultValue: [now()] })
   return (
-    <Stack>
-      <Field api={api} />
-      <Popover api={api} />
+    <Stack align="center">
+      <Inline api={api} />
+      <Logs>
+        <Log label="minView" value="month" />
+        <Log label="view" value={view} />
+      </Logs>
     </Stack>
   )
 }
 
-export function DatePickerInvalid() {
-  const [value, setValue] = useState<datePicker.DateValue[]>([])
+export function DatePickerYearPicker() {
   const api = useDatePicker({
-    required: true,
-    invalid: value.length === 0,
-    value,
-    onValueChange: (details) => setValue(details.value),
+    inline: true,
+    minView: "year",
+    defaultView: "year",
   })
   return (
-    <Stack>
-      <Field api={api} />
-      <Popover api={api} />
-      <Log label="invalid" value={String(api.invalid)} />
+    <Stack align="center">
+      <Inline api={api} />
+      <Log label="minView" value="year" />
     </Stack>
   )
 }
 
 export function DatePickerFocusedDate() {
+  const [focusedValue, setFocusedValue] = useState<datePicker.DateValue>(now())
   const api = useDatePicker({
     inline: true,
-    defaultFocusedValue: datePicker.parse("2022-01-01"),
-  })
-  return <Inline api={api} />
-}
-
-export function DatePickerInline() {
-  const api = useDatePicker({ inline: true })
-  return <Inline api={api} />
-}
-
-export function DatePickerFixedWeeks() {
-  const api = useDatePicker({ inline: true, fixedWeeks: true })
-  return <Inline api={api} />
-}
-
-export function DatePickerWeekNumbers() {
-  const api = useDatePicker({ inline: true, showWeekNumbers: true })
-  return <Inline api={api} />
-}
-
-export function DatePickerMultiple() {
-  const [value, setValue] = useState<string[]>([])
-  const api = useDatePicker({
-    inline: true,
-    selectionMode: "multiple",
-    maxSelectedDates: 3,
-    onValueChange: (details) => setValue(details.valueAsString),
+    focusedValue,
+    onFocusChange: (details) => setFocusedValue(details.focusedValue),
   })
   return (
-    <Stack>
+    <Stack align="center">
       <Inline api={api} />
-      <Log label="value" value={show(value)} />
+      <Row>
+        <Ghost onClick={() => setFocusedValue(now())}>Today</Ghost>
+        <Ghost onClick={() => setFocusedValue(focusedValue.add({ months: 1 }))}>
+          Next month
+        </Ghost>
+        <Ghost onClick={() => setFocusedValue(focusedValue.add({ years: 1 }))}>
+          Next year
+        </Ghost>
+      </Row>
+      <Log label="focused" value={focusedValue.toString()} />
     </Stack>
   )
 }
 
-export function DatePickerPresets() {
-  const [value, setValue] = useState<string[]>([])
+export function DatePickerOutsideDays() {
   const api = useDatePicker({
     inline: true,
-    selectionMode: "range",
-    onValueChange: (details) => setValue(details.valueAsString),
+    fixedWeeks: true,
+    allowOutsideDaySelection: true,
   })
   return (
-    <Stack>
-      <Row>
-        <button
-          className={styles.Preset}
-          {...api.getPresetTriggerProps({ value: "last7Days" })}
-        >
-          Last 7 days
-        </button>
-        <button
-          className={styles.Preset}
-          {...api.getPresetTriggerProps({ value: "last30Days" })}
-        >
-          Last 30 days
-        </button>
-        <button
-          className={styles.Preset}
-          {...api.getPresetTriggerProps({
-            value: [
-              datePicker.parse("2024-01-01"),
-              datePicker.parse("2024-01-15"),
-            ],
-          })}
-        >
-          First half of Jan
-        </button>
-      </Row>
+    <Stack align="center">
       <Inline api={api} />
-      <Log label="value" value={show(value)} />
+      <Log label="allowOutsideDaySelection" value="true" />
+    </Stack>
+  )
+}
+
+export function DatePickerFixedWeeks() {
+  const api = useDatePicker({ inline: true, fixedWeeks: true })
+  return (
+    <Stack align="center">
+      <Inline api={api} />
+      <Log label="fixedWeeks" value="true" />
+    </Stack>
+  )
+}
+
+export function DatePickerWeekNumbers() {
+  const api = useDatePicker({ inline: true, showWeekNumbers: true })
+  return (
+    <Stack align="center">
+      <Inline api={api} />
+      <Log label="showWeekNumbers" value="true" />
+    </Stack>
+  )
+}
+
+export function DatePickerLocale() {
+  const api = useDatePicker({
+    inline: true,
+    locale: "de-DE",
+    defaultValue: [now()],
+  })
+  return (
+    <Stack align="center">
+      <Inline api={api} />
+      <Log label="locale" value="de-DE" />
+    </Stack>
+  )
+}
+
+function createPersianCalendar(identifier: CalendarIdentifier) {
+  if (identifier === "persian") return new PersianCalendar()
+  throw new Error(`Unsupported calendar: ${identifier}`)
+}
+
+export function DatePickerCalendarSystem() {
+  const api = useDatePicker({
+    inline: true,
+    locale: "fa-IR",
+    createCalendar: createPersianCalendar,
+  })
+  return (
+    <Stack align="center">
+      <Inline api={api} />
+      <Logs>
+        <Log label="locale" value="fa-IR" />
+        <Log label="calendar" value="persian" />
+      </Logs>
     </Stack>
   )
 }
@@ -465,181 +695,54 @@ export function DatePickerFormat() {
     },
   })
   return (
-    <Stack>
+    <Stack align="center">
       <Field api={api} />
       <Popover api={api} />
+      <Log label="format" value='dateStyle: "medium"' />
     </Stack>
   )
 }
 
-export function DatePickerLocale() {
-  const api = useDatePicker({
-    inline: true,
-    locale: "en-GB",
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    defaultValue: [now()],
-  })
+export function DatePickerStates() {
+  const value = [now()]
+  const disabled = useDatePicker({ disabled: true, defaultValue: value })
+  const readOnly = useDatePicker({ readOnly: true, defaultValue: value })
+  const invalid = useDatePicker({ invalid: true, defaultValue: value })
   return (
-    <Stack>
-      <Field api={api} />
-      <Inline api={api} />
-    </Stack>
+    <div className={styles.Fields}>
+      <Field api={disabled} label="Disabled" />
+      <Field api={readOnly} label="Read-only" />
+      <Field api={invalid} label="Invalid" />
+      <Popover api={readOnly} />
+      <Popover api={invalid} />
+    </div>
   )
 }
 
-function createPersianCalendar(identifier: CalendarIdentifier) {
-  if (identifier === "persian") return new PersianCalendar()
-  throw new Error(`Unsupported calendar: ${identifier}`)
-}
-
-export function DatePickerCalendarSystem() {
+export function DatePickerForm() {
+  const [submitted, setSubmitted] = useState("—")
   const api = useDatePicker({
-    inline: true,
-    locale: "fa-IR",
-    createCalendar: createPersianCalendar,
-  })
-  return <Inline api={api} />
-}
-
-export function DatePickerViews() {
-  const api = useDatePicker({
-    inline: true,
-    minView: "month",
-    maxView: "year",
-    defaultView: "month",
-  })
-  return <Inline api={api} />
-}
-
-export function DatePickerOpenBehavior() {
-  const api = useDatePicker({
-    selectionMode: "multiple",
-    openOnClick: true,
-    closeOnSelect: false,
+    name: "dueDate",
+    defaultValue: [datePicker.parse("2024-07-04")],
   })
   return (
-    <Stack>
-      <Field api={api} />
-      <Popover api={api} />
-    </Stack>
-  )
-}
-
-export function DatePickerOutsideDays() {
-  const api = useDatePicker({ inline: true, outsideDaySelectable: true })
-  return <Inline api={api} />
-}
-
-export function DatePickerValueChange() {
-  const [value, setValue] = useState<string[]>([])
-  const api = useDatePicker({
-    inline: true,
-    onValueChange: (details) => setValue(details.valueAsString),
-  })
-  return (
-    <Stack>
-      <Inline api={api} />
-      <Log label="valueAsString" value={show(value)} />
-    </Stack>
-  )
-}
-
-export function DatePickerViewChange() {
-  const [view, setView] = useState<datePicker.DateView>("day")
-  const api = useDatePicker({
-    inline: true,
-    onViewChange: (details) => setView(details.view),
-  })
-  return (
-    <Stack>
-      <Inline api={api} />
-      <Log label="view" value={view} />
-    </Stack>
-  )
-}
-
-export function DatePickerControlledFocus() {
-  const [focused, setFocused] = useState<datePicker.DateValue>(
-    datePicker.parse("2022-01-01"),
-  )
-  const api = useDatePicker({
-    inline: true,
-    focusedValue: focused,
-    onFocusChange: (details) => setFocused(details.focusedValue),
-  })
-  return (
-    <Stack>
-      <Row>
-        <Ghost onClick={() => setFocused(datePicker.parse("2022-01-01"))}>
-          Jan 1, 2022
-        </Ghost>
-        <Ghost onClick={() => setFocused(now())}>Today</Ghost>
-      </Row>
-      <Inline api={api} />
-      <Log label="focusedValue" value={focused.toString()} />
-    </Stack>
-  )
-}
-
-export function DatePickerVisibleRange() {
-  const [focused, setFocused] = useState("—")
-  const [range, setRange] = useState("—")
-  const api = useDatePicker({
-    inline: true,
-    onFocusChange: (details) => setFocused(details.focusedValue.toString()),
-    onVisibleRangeChange: (details) =>
-      setRange(
-        `${details.visibleRange.start.toString()} → ${details.visibleRange.end.toString()}`,
-      ),
-  })
-  return (
-    <Stack>
-      <Inline api={api} />
-      <Log label="focused" value={focused} />
-      <Log label="visibleRange" value={range} />
-    </Stack>
-  )
-}
-
-export function DatePickerMultipleMonths() {
-  const api = useDatePicker({
-    inline: true,
-    selectionMode: "range",
-    numOfMonths: 2,
-  })
-  const offset = api.getOffset({ months: 1 })
-  return (
-    <Inline api={api}>
-      <div {...api.getViewProps({ view: "day" })}>
-        <div className={styles.ViewControl}>
-          <button
-            className={styles.PrevTrigger}
-            {...api.getPreviousTriggerProps()}
-          >
-            <BiChevronLeft />
-          </button>
-          <span className={styles.RangeText}>
-            {api.visibleRangeText.formatted}
-          </span>
-          <button className={styles.NextTrigger} {...api.getNextTriggerProps()}>
-            <BiChevronRight />
-          </button>
-        </div>
-        <div className={styles.Months}>
-          <DayGrid api={api} />
-          <DayGrid api={api} offset={offset} />
-        </div>
-      </div>
-    </Inline>
-  )
-}
-
-export function DatePickerPositioning() {
-  const api = useDatePicker({ positioning: { placement: "right-start" } })
-  return (
-    <Stack>
-      <Field api={api} />
-      <Popover api={api} />
-    </Stack>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        const formData = new FormData(event.currentTarget)
+        setSubmitted(show(formData.get("dueDate")))
+      }}
+      onReset={() => setSubmitted("—")}
+    >
+      <Stack align="center">
+        <Field api={api} label="Due date" />
+        <Popover api={api} />
+        <Row>
+          <Ghost type="reset">Reset</Ghost>
+          <Button type="submit">Submit</Button>
+        </Row>
+        <Log label="dueDate" value={submitted} />
+      </Stack>
+    </form>
   )
 }

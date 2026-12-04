@@ -6,12 +6,10 @@ description:
 package: "@zag-js/date-picker"
 ---
 
-A date picker lets you enter a date through text input or pick one from a
-calendar
-
-> The date picker is built on top of the
-> [`@internationalized/date`](https://react-spectrum.adobe.com/internationalized/date/CalendarDate.html)
-> library.
+A date picker lets users type a date or pick one from a calendar, as a single
+date, several dates or a range. Dates are
+[`@internationalized/date`](https://react-spectrum.adobe.com/internationalized/date/CalendarDate.html)
+values.
 
 <Resources pkg="@zag-js/date-picker" />
 
@@ -59,536 +57,79 @@ Clear Trigger uses `api.getClearTriggerProps()` and is styled with
 
 ## Usage
 
-Import the package:
-
-```tsx
-import * as datepicker from "@zag-js/date-picker"
-```
-
-The package also exports `parse`, which turns an ISO 8601 string into a date
-value.
-
 <CodeSnippet id="date-picker/usage.mdx" />
 
-### Initial date
-
-To set the initial value rendered by the date picker, set `defaultValue`.
-
-<Example id="DatePickerInitialValue">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  defaultValue: [datepicker.parse("2022-01-01")],
-})
-```
-
-</Example>
+`datePicker.parse` turns an ISO 8601 string into a date value.
 
 ### Controlled value
 
-Use the `value` and `onValueChange` properties to programmatically control the
-selected date.
+Use `value` and `onValueChange` to control the dates, or `defaultValue` to set
+the first ones. `details.reason` says what changed the value.
 
 <Example id="DatePickerControlled">
 
 ```tsx
-const service = useMachine(datepicker.machine, {
-  value: [datepicker.parse("2022-01-01")],
+const service = useMachine(datePicker.machine, {
+  value,
   onValueChange(details) {
-    // details => { value: DateValue[], valueAsString: string[], view: "day" | "month" | "year" }
-    console.log("selected date:", details.valueAsString)
+    // details => { value, valueAsString, view, reason }
+    setValue(details.value)
   },
 })
 ```
 
 </Example>
 
-You can also set it with `api.setValue`.
+| Reason          | When                                   |
+| --------------- | -------------------------------------- |
+| `item-select`   | A day, month, year or preset is chosen |
+| `input-change`  | The input is emptied                   |
+| `enter-key`     | Enter commits the typed date           |
+| `input-blur`    | Leaving the input commits it           |
+| `clear-trigger` | The clear trigger is pressed           |
+| `form-reset`    | The parent form resets                 |
+| `script`        | An API method changes it               |
+
+### Today button
+
+Call `api.selectToday()` from a footer button to pick today.
+
+<Example id="DatePickerToday">
 
 ```tsx
-const nextValue = datepicker.parse("2022-01-01")
-api.setValue([nextValue])
+<button onClick={() => api.selectToday()}>Today</button>
 ```
+
+</Example>
 
 ### Controlled open
 
-Use `open` and `onOpenChange` to control the popup state.
+Use `open` and `onOpenChange` to control the popup, or `defaultOpen` to start
+open.
 
 <Example id="DatePickerControlledOpen">
 
 ```tsx
-const service = useMachine(datepicker.machine, {
-  open: true,
+const service = useMachine(datePicker.machine, {
+  open,
   onOpenChange(details) {
-    // details => { open: boolean, value: DateValue[], reason?: OpenChangeReason }
-    console.log("open state changed to:", details.open)
+    setOpen(details.open)
   },
 })
 ```
 
 </Example>
 
-`details.reason` says what caused the change.
+### Open on click
 
-| Reason             | Meaning                                     |
-| ------------------ | ------------------------------------------- |
-| `trigger-click`    | The trigger was pressed                     |
-| `input-click`      | The input was clicked (with `openOnClick`)  |
-| `item-select`      | A date or preset was selected               |
-| `escape-key`       | The user pressed `Esc`                      |
-| `interact-outside` | The user pressed outside the date picker    |
-| `focus-outside`    | Focus moved outside                         |
-| `script`           | Changed programmatically, such as `setOpen` |
+Set `openOnClick` to open it when the input is clicked, and
+`closeOnSelect: false` to keep it open while picking several dates.
 
-You can also manage it with `api.setOpen`.
+<Example id="DatePickerOpenOnClick">
 
 ```tsx
-// open the date picker
-api.setOpen(true)
-
-// close the date picker
-api.setOpen(false)
-```
-
-### Min and max dates
-
-To constrain the date range that can be selected by the user, set the `min` and
-`max` properties.
-
-<Example id="DatePickerMinMax">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  min: datepicker.parse("2022-01-01"),
-  max: datepicker.parse("2022-12-31"),
-})
-```
-
-</Example>
-
-When min or max is reached, previous/next triggers are disabled.
-
-### Week start
-
-Set `startOfWeek` from `0` to `6` (`0` is Sunday, `6` is Saturday).
-
-<Example id="DatePickerStartOfWeek">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  startOfWeek: 1, // Monday
-})
-```
-
-</Example>
-
-### Disabled state
-
-Set `disabled` to `true` to disable the picker.
-
-<Example id="DatePickerDisabled">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  disabled: true,
-})
-```
-
-</Example>
-
-### Month and year pickers
-
-Render month and year selects with `api.getMonthSelectProps` and
-`api.getYearSelectProps`.
-
-<Example id="DatePickerSelects">
-
-```tsx
-<div>
-  <select {...api.getMonthSelectProps()}>
-    {api.getMonths().map((month, i) => (
-      <option key={i} value={month.value}>
-        {month.label}
-      </option>
-    ))}
-  </select>
-
-  <select {...api.getYearSelectProps()}>
-    {getYearsRange({ from: 1_000, to: 4_000 }).map((year, i) => (
-      <option key={i} value={year}>
-        {year}
-      </option>
-    ))}
-  </select>
-</div>
-```
-
-</Example>
-
-### Unavailable dates
-
-Set `isDateUnavailable` and return `true` for blocked dates.
-
-<Example id="DatePickerUnavailable">
-
-```tsx
-import { isWeekend } from "@internationalized/date"
-
-const service = useMachine(datepicker.machine, {
-  isDateUnavailable: (date, locale) => {
-    // mark weekends as unavailable
-    return isWeekend(date, locale)
-  },
-})
-```
-
-</Example>
-
-### Starting view
-
-The default view is `day`. Set `defaultView` to `day`, `month`, or `year` to
-change it.
-
-<Example id="DatePickerStartingView">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  defaultView: "month",
-})
-```
-
-</Example>
-
-### Read-only state
-
-Set `readOnly` to `true` to prevent value changes.
-
-<Example id="DatePickerReadOnly">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  readOnly: true,
-})
-```
-
-</Example>
-
-### Required and invalid
-
-Use `required` and `invalid` for form validation and UI state.
-
-<Example id="DatePickerInvalid">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  required: true,
-  invalid: false,
-})
-```
-
-</Example>
-
-### Focused date
-
-By default, focused date is the first selected date or today. Set
-`defaultFocusedValue` to override it.
-
-<Example id="DatePickerFocusedDate">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  defaultFocusedValue: datepicker.parse("2022-01-01"),
-})
-```
-
-</Example>
-
-### Inline calendar
-
-To render the calendar inline, set `inline` to `true`.
-
-<Example id="DatePickerInline">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  inline: true,
-})
-```
-
-</Example>
-
-### Form usage
-
-Set `name` to include the picker in form data.
-
-<Example>
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  name: "date",
-})
-```
-
-</Example>
-
-### Fixed weeks
-
-Set `fixedWeeks` to `true` to always render 6 weeks and avoid layout jumps
-between months.
-
-<Example id="DatePickerFixedWeeks">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  fixedWeeks: true,
-})
-```
-
-</Example>
-
-### Week numbers
-
-Set `showWeekNumbers` to `true` to enable a week-number column in day view.
-
-<Example id="DatePickerWeekNumbers">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  showWeekNumbers: true,
-})
-```
-
-</Example>
-
-Then render the week-number header and cells in your day table.
-
-```tsx
-<table {...api.getTableProps({ view: "day" })}>
-  <thead {...api.getTableHeaderProps({ view: "day" })}>
-    <tr {...api.getTableRowProps({ view: "day" })}>
-      {api.showWeekNumbers && (
-        <th {...api.getWeekNumberHeaderCellProps({ view: "day" })}>Wk</th>
-      )}
-      {api.weekDays.map((day, i) => (
-        <th scope="col" key={i} aria-label={day.long}>
-          {day.narrow}
-        </th>
-      ))}
-    </tr>
-  </thead>
-  <tbody {...api.getTableBodyProps({ view: "day" })}>
-    {api.weeks.map((week, weekIndex) => (
-      <tr key={weekIndex} {...api.getTableRowProps({ view: "day" })}>
-        {api.showWeekNumbers && (
-          <td {...api.getWeekNumberCellProps({ weekIndex, week })}>
-            {api.getWeekNumber(week)}
-          </td>
-        )}
-        {week.map((value, i) => (
-          <td key={i} {...api.getDayTableCellProps({ value })}>
-            <div {...api.getDayTableCellTriggerProps({ value })}>
-              {value.day}
-            </div>
-          </td>
-        ))}
-      </tr>
-    ))}
-  </tbody>
-</table>
-```
-
-### Selection mode
-
-Use `selectionMode` to switch between `single`, `multiple`, and `range`.
-
-```tsx
-const service = useMachine(datepicker.machine, {
+const service = useMachine(datePicker.machine, {
   selectionMode: "multiple",
-})
-```
-
-If you use `multiple`, you can cap selections with `maxSelectedDates`.
-
-<Example id="DatePickerMultiple">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  selectionMode: "multiple",
-  maxSelectedDates: 3,
-})
-```
-
-</Example>
-
-### Range presets
-
-In range mode, `api.getPresetTriggerProps` accepts a preset key like
-`"last7Days"` or a custom `DateValue[]`.
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  selectionMode: "range",
-})
-```
-
-<Example id="DatePickerPresets">
-
-```tsx
-<button {...api.getPresetTriggerProps({ value: "last7Days" })}>
-  Last 7 days
-</button>
-<button {...api.getPresetTriggerProps({ value: "last30Days" })}>
-  Last 30 days
-</button>
-```
-
-</Example>
-
-```tsx
-<button
-  {...api.getPresetTriggerProps({
-    value: [datepicker.parse("2024-01-01"), datepicker.parse("2024-01-15")],
-  })}
->
-  First half of Jan
-</button>
-```
-
-### Format and parse
-
-Use `format` and `parse` to control how input text is displayed and parsed.
-
-<Example id="DatePickerFormat">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  format: (date, details) =>
-    date
-      .toDate(details.timeZone)
-      .toLocaleDateString(details.locale, { dateStyle: "short" }),
-  parse: (value) => datepicker.parse(value),
-})
-```
-
-</Example>
-
-You can also build specialized pickers:
-
-- Month-year picker: use `minView: "month"` and `placeholder: "mm/yyyy"`
-- Year picker: use `minView: "year"`, `defaultView: "year"`, and
-  `placeholder: "yyyy"`
-
-```tsx
-import { CalendarDate } from "@internationalized/date"
-
-const service = useMachine(datepicker.machine, {
-  minView: "month",
-  view: "month",
-  placeholder: "mm/yyyy",
-  format: (date) => `${String(date.month).padStart(2, "0")}/${date.year}`,
-  parse: (value) => {
-    const match = value.match(/^(\d{1,2})\/(\d{4})$/)
-    if (!match) return undefined
-    const [_, month, year] = match.map(Number)
-    return new CalendarDate(year, month, 1)
-  },
-})
-```
-
-```tsx
-import { CalendarDate } from "@internationalized/date"
-
-const service = useMachine(datepicker.machine, {
-  selectionMode: "range",
-  minView: "year",
-  defaultView: "year",
-  placeholder: "yyyy",
-  format: (date) => String(date.year),
-  parse: (value) => {
-    const match = value.match(/^(\d{4})$/)
-    if (!match) return undefined
-    const [_, year] = match.map(Number)
-    return new CalendarDate(year, 1, 1)
-  },
-})
-```
-
-### Locale and timezone
-
-Set `locale` and `timeZone` to control date rendering.
-
-<Example id="DatePickerLocale">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  locale: "en-GB",
-  timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-})
-```
-
-</Example>
-
-### Calendar systems
-
-Pass a dedicated `createCalendar` function so you only ship the calendar your
-locale needs.
-
-<Example id="DatePickerCalendarSystem">
-
-```tsx
-import { PersianCalendar } from "@internationalized/date"
-
-function createPersianCalendar(identifier: string) {
-  if (identifier === "persian") return new PersianCalendar()
-  throw new Error(`Unsupported calendar: ${identifier}`)
-}
-
-const service = useMachine(datepicker.machine, {
-  locale: "fa-IR",
-  createCalendar: createPersianCalendar,
-})
-```
-
-</Example>
-
-```tsx
-import { BuddhistCalendar } from "@internationalized/date"
-
-function createBuddhistCalendar(identifier: string) {
-  if (identifier === "buddhist") return new BuddhistCalendar()
-  throw new Error(`Unsupported calendar: ${identifier}`)
-}
-
-const service = useMachine(datepicker.machine, {
-  locale: "th-TH",
-  createCalendar: createBuddhistCalendar,
-})
-```
-
-### Available views
-
-Use `minView` and `maxView` to limit view navigation.
-
-<Example id="DatePickerViews">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  minView: "month",
-  maxView: "year",
-})
-```
-
-</Example>
-
-### Open behavior
-
-By default, the picker closes after selection and does not open on input click.
-You can change both behaviors.
-
-<Example id="DatePickerOpenBehavior">
-
-```tsx
-const service = useMachine(datepicker.machine, {
   openOnClick: true,
   closeOnSelect: false,
 })
@@ -596,160 +137,311 @@ const service = useMachine(datepicker.machine, {
 
 </Example>
 
-Use `defaultOpen` if you want the calendar to start open in uncontrolled mode.
+### Button trigger
+
+Leave out the input and let the trigger show the value. Keep it inside the
+control, which the calendar is placed against.
+
+<Example id="DatePickerButtonTrigger">
 
 ```tsx
-const service = useMachine(datepicker.machine, {
-  defaultOpen: true,
-})
+<div {...api.getRootProps()}>
+  <span {...api.getLabelProps()}>Due date</span>
+  <div {...api.getControlProps()}>
+    <button {...api.getTriggerProps()}>
+      {api.valueAsString[0] || "Pick a date"}
+    </button>
+  </div>
+</div>
 ```
 
-### Outside days
+</Example>
 
-Days outside the visible month are disabled by default. Set
-`outsideDaySelectable` to `true` if you want them selectable.
+### Inline
 
-<Example id="DatePickerOutsideDays">
+Set `inline: true` to render the calendar on the page, without an input or
+popup. Most demos below use it.
+
+<Example id="DatePickerInline">
 
 ```tsx
-const service = useMachine(datepicker.machine, {
-  outsideDaySelectable: true,
+const service = useMachine(datePicker.machine, {
+  inline: true,
 })
 ```
 
 </Example>
 
-### Date changes
+### Placement
 
-Use `onValueChange` to listen for date changes.
-
-<Example id="DatePickerValueChange">
+Use `positioning` to place the popup. See
+[Layer & Positioning](/guides/layer-positioning#positioning) for every option.
 
 ```tsx
-const service = useMachine(datepicker.machine, {
-  onValueChange(details) {
-    // details => { value: DateValue[], valueAsString: string[], view: "day" | "month" | "year" }
-    console.log("selected date:", details.valueAsString)
-  },
+const service = useMachine(datePicker.machine, {
+  positioning: { placement: "bottom-end" },
+})
+```
+
+### Min and max
+
+Set `min` and `max` to limit the dates. Days outside the range are disabled, and
+navigation stops at the edges.
+
+<Example id="DatePickerMinMax">
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  min: today(getLocalTimeZone()).subtract({ days: 3 }),
+  max: today(getLocalTimeZone()).add({ days: 10 }),
 })
 ```
 
 </Example>
 
-### View changes
+### Unavailable dates
 
-Use `onViewChange` to listen for view changes.
+Block dates with `unavailable`. They stay focusable, but can't be picked, typed
+or set.
 
-<Example id="DatePickerViewChange">
+<Example id="DatePickerUnavailable">
 
 ```tsx
-const service = useMachine(datepicker.machine, {
-  onViewChange(details) {
-    // details => { view: "day" | "month" | "year" }
-    console.log("view changed to:", details.view)
-  },
+const service = useMachine(datePicker.machine, {
+  unavailable: [
+    datePicker.parse("2026-12-25"), // a date
+    {
+      start: datePicker.parse("2026-12-24"),
+      end: datePicker.parse("2026-12-26"),
+    }, // a span
+    { weekday: [0, 6] }, // weekends, 0 is Sunday
+    (date) => holidays.has(date.toString()), // a function
+  ],
 })
 ```
 
 </Example>
 
-### Controlled focus
+A range can't span an unavailable date unless `allowUnavailableInRange` is set.
+Its ends can never be unavailable.
 
-Use `focusedValue` and `onFocusChange` to control keyboard focus in the
-calendar.
-
-<Example id="DatePickerControlledFocus">
+<Example id="DatePickerUnavailableRange">
 
 ```tsx
-const service = useMachine(datepicker.machine, {
-  focusedValue: datepicker.parse("2022-01-01"),
-  onFocusChange(details) {
-    console.log("focused date:", details.focusedValue)
-  },
+const service = useMachine(datePicker.machine, {
+  selectionMode: "range",
+  unavailable: { weekday: [0, 6] },
+  allowUnavailableInRange: true,
 })
 ```
 
 </Example>
 
-### Focus and range changes
+### Range selection
 
-Use `onFocusChange` for focused-date changes and `onVisibleRangeChange` for
-visible-range changes.
+Set `selectionMode: "range"` and render an input for each end. Set `numOfMonths`
+and render the next month with `api.getOffset()` to show two months.
 
-<Example id="DatePickerVisibleRange">
-
-```tsx
-const service = useMachine(datepicker.machine, {
-  onFocusChange(details) {
-    console.log("focused date:", details.focusedValue)
-  },
-  onVisibleRangeChange(details) {
-    console.log("visible range:", details.visibleRange)
-  },
-})
-```
-
-</Example>
-
-### Multiple months
-
-To display multiple months:
-
-- set the `numOfMonths` prop to the desired number of months
-- generate the weeks for the offset months using `api.getOffset({ months: 1 })`
-
-<Example id="DatePickerMultipleMonths">
+<Example id="DatePickerRange">
 
 ```tsx
-const service = useMachine(datepicker.machine, {
-  // ...
+const service = useMachine(datePicker.machine, {
+  selectionMode: "range",
   numOfMonths: 2,
 })
 
 const offset = api.getOffset({ months: 1 })
+
+<div {...api.getControlProps()}>
+  <input {...api.getInputProps({ index: 0 })} />
+  <input {...api.getInputProps({ index: 1 })} />
+</div>
+
+// Render the second month's weeks with its visible range
+{offset.weeks.map((week) =>
+  week.map((value) => (
+    <td {...api.getDayTableCellProps({ value, visibleRange: offset.visibleRange })}>
+      {/* ... */}
+    </td>
+  )),
+)}
 ```
 
 </Example>
 
-Then render the offset months.
+Combine range mode with `minView: "month"` to pick a range of months.
+
+<Example id="DatePickerMonthRange">
 
 ```tsx
-<tbody {...api.getTableBodyProps({ view: "day" })}>
-  {offset.weeks.map((week, i) => (
-    <tr key={i} {...api.getTableRowProps({ view: "day" })}>
-      {week.map((value, i) => (
-        <td
-          key={i}
-          {...api.getDayTableCellProps({
-            value,
-            visibleRange: offset.visibleRange,
-          })}
-        >
-          <div
-            {...api.getDayTableCellTriggerProps({
-              value,
-              visibleRange: offset.visibleRange,
-            })}
-          >
-            {value.day}
-          </div>
-        </td>
-      ))}
-    </tr>
-  ))}
-</tbody>
+const service = useMachine(datePicker.machine, {
+  selectionMode: "range",
+  minView: "month",
+  defaultView: "month",
+})
 ```
 
-### Positioning
+</Example>
 
-Use `positioning` to customize popup placement. See
-[Layer & Positioning](/guides/layer-positioning#positioning) for every option.
+### Presets
 
-<Example id="DatePickerPositioning">
+`api.getPresetTriggerProps()` takes a preset like `"last7Days"` or
+`"thisMonth"`, or your own `DateValue[]`.
+
+<Example id="DatePickerPresets">
 
 ```tsx
-const service = useMachine(datepicker.machine, {
-  positioning: { placement: "bottom-start" },
+<button {...api.getPresetTriggerProps({ value: "last7Days" })}>
+  Last 7 days
+</button>
+<button
+  {...api.getPresetTriggerProps({
+    value: [datePicker.parse("2024-01-01"), datePicker.parse("2024-01-15")],
+  })}
+>
+  First half of January
+</button>
+```
+
+</Example>
+
+### Multiple selection
+
+Set `selectionMode: "multiple"` to pick several dates. `maxSelectedDates` caps
+how many.
+
+<Example id="DatePickerMultiple">
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  selectionMode: "multiple",
+  maxSelectedDates: 3,
+})
+```
+
+</Example>
+
+### Month and year views
+
+Render `api.getMonthSelectProps()` and `api.getYearSelectProps()` to jump
+straight to a month or year.
+
+<Example id="DatePickerSelects">
+
+```tsx
+<select {...api.getMonthSelectProps()}>
+  {api.getMonths().map((month) => (
+    <option key={month.value} value={month.value}>
+      {month.label}
+    </option>
+  ))}
+</select>
+<select {...api.getYearSelectProps()}>
+  {api.getYears().map((year) => (
+    <option key={year.value} value={year.value} disabled={year.disabled}>
+      {year.label}
+    </option>
+  ))}
+</select>
+```
+
+</Example>
+
+Set `minView` to `"month"` or `"year"` to pick a month or a year instead of a
+day. Pair it with `format` and `parse` so the input shows `07/2024` or `2024`.
+
+<Example id="DatePickerMonthPicker">
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  minView: "month",
+  defaultView: "month",
+  onViewChange(details) {
+    console.log(details.view)
+  },
+})
+```
+
+</Example>
+
+Set `minView: "year"` for a year picker.
+
+<Example id="DatePickerYearPicker">
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  minView: "year",
+  defaultView: "year",
+})
+```
+
+</Example>
+
+### Focused date
+
+The focused date sets the visible month. Control it with `focusedValue` and
+`onFocusChange` to move the calendar from outside, and follow the visible range
+with `onVisibleRangeChange`.
+
+<Example id="DatePickerFocusedDate">
+
+```tsx
+const [focusedValue, setFocusedValue] = useState(today(getLocalTimeZone()))
+
+const service = useMachine(datePicker.machine, {
+  focusedValue,
+  onFocusChange: (details) => setFocusedValue(details.focusedValue),
+})
+```
+
+</Example>
+
+### Week numbers
+
+Set `showWeekNumbers` and render a week-number column.
+
+<Example id="DatePickerWeekNumbers">
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  showWeekNumbers: true,
+})
+
+<th {...api.getWeekNumberHeaderCellProps({ view: "day" })}>Wk</th>
+<td {...api.getWeekNumberCellProps({ weekIndex, week })}>
+  {api.getWeekNumber(week)}
+</td>
+```
+
+</Example>
+
+### Fixed weeks
+
+Set `fixedWeeks` to always render six weeks, so the calendar keeps its height
+from month to month.
+
+<Example id="DatePickerFixedWeeks">
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  fixedWeeks: true,
+})
+```
+
+</Example>
+
+### Outside days
+
+Days from the months around the visible one fill the first and last weeks. They
+can't be picked unless `allowOutsideDaySelection` is set; picking one moves the
+calendar to its month.
+
+<Example id="DatePickerOutsideDays">
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  fixedWeeks: true,
+  allowOutsideDaySelection: true,
 })
 ```
 
@@ -757,19 +449,207 @@ const service = useMachine(datepicker.machine, {
 
 ### Localization
 
-Use `translations` to customize accessibility labels and messages.
+The `locale` sets the month names, weekday order and input format. Set
+`startOfWeek` to override the first day.
 
-<Example>
+<Example id="DatePickerLocale">
 
 ```tsx
-const service = useMachine(datepicker.machine, {
-  translations: {
-    clearTrigger: "Clear date",
+const service = useMachine(datePicker.machine, {
+  locale: "de-DE",
+  startOfWeek: 1,
+})
+```
+
+</Example>
+
+Pass `createCalendar` to support calendars like Persian or Buddhist. Return only
+the ones you need, so the others aren't bundled.
+
+<Example id="DatePickerCalendarSystem">
+
+```tsx
+import { PersianCalendar } from "@internationalized/date"
+
+const service = useMachine(datePicker.machine, {
+  locale: "fa-IR",
+  createCalendar(identifier) {
+    if (identifier === "persian") return new PersianCalendar()
+    throw new Error(`Unsupported calendar: ${identifier}`)
   },
 })
 ```
 
 </Example>
+
+Use `format` and `parse` to control the input text. Return `undefined` from
+`parse` when the text isn't a date.
+
+<Example id="DatePickerFormat">
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  format: (date, { locale, timeZone }) =>
+    date.toDate(timeZone).toLocaleDateString(locale, { dateStyle: "medium" }),
+  parse: (value) => {
+    const date = new Date(value)
+    return Number.isNaN(date.getTime()) ? undefined : datePicker.parse(date)
+  },
+})
+```
+
+</Example>
+
+### Time zone
+
+Today follows the browser's time zone, marked once the picker mounts. When
+rendering on the server, pass the reader's `timeZone`, from a cookie for
+example, so today is in the server HTML too. Don't pass `getLocalTimeZone()`
+there: on the server it's the server's zone.
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  timeZone: "America/New_York",
+})
+```
+
+### Labels
+
+Use `translations` to change the accessible labels.
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  translations: { clearTrigger: "Clear date" },
+})
+```
+
+### Disabled, read-only and invalid
+
+Set `disabled`, `readOnly` or `invalid`. A read-only picker can be focused but
+not opened or changed.
+
+<Example id="DatePickerStates">
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  disabled: true,
+  // readOnly: true,
+  // invalid: true,
+})
+```
+
+</Example>
+
+### Form
+
+Set `name` to submit the input's text. The picker goes back to `defaultValue`
+when the form resets, and is disabled inside a disabled `fieldset`.
+
+<Example id="DatePickerForm">
+
+```tsx
+const service = useMachine(datePicker.machine, {
+  name: "dueDate",
+  defaultValue: [datePicker.parse("2024-07-04")],
+})
+```
+
+</Example>
+
+## Styling
+
+### Day states
+
+Day cells get `data-selected`, `data-today` and `data-outside-range`. Days
+outside `min` and `max` get `data-disabled`; days blocked by `unavailable` get
+`data-unavailable`. Style them apart: a disabled day isn't part of the calendar,
+an unavailable one is there but taken.
+
+```css
+[data-date-picker-table-cell-trigger][data-selected] {
+  background: var(--accent);
+  color: white;
+}
+
+[data-date-picker-table-cell-trigger][data-disabled] {
+  opacity: 0.4;
+}
+
+[data-date-picker-table-cell-trigger][data-unavailable] {
+  color: var(--muted);
+  text-decoration: line-through;
+  cursor: default;
+}
+
+[data-date-picker-table-cell-trigger][data-outside-range][data-disabled] {
+  visibility: hidden;
+}
+```
+
+### Range days
+
+A range is a band of days with a solid day at each end. These attributes are on
+`[data-date-picker-table-cell-trigger]`, and follow the hover preview while the
+end is picked:
+
+| Attribute             | Present on                                       |
+| --------------------- | ------------------------------------------------ |
+| `data-in-range`       | Every day from start to end, both ends included  |
+| `data-range-start`    | The first day of the range                       |
+| `data-range-end`      | The last day of the range                        |
+| `data-selected`       | The picked days                                  |
+| `data-in-hover-range` | Every day of the range while it's only a preview |
+
+Lay the table out without gaps between columns, then draw the band and round it
+at its ends, where a week wraps, and beside unavailable days:
+
+```css
+[data-date-picker-table] {
+  border-collapse: separate;
+  border-spacing: 0 2px;
+}
+
+[data-date-picker-table-cell-trigger][data-in-range] {
+  border-radius: 0;
+  background: var(--neutral-subtle);
+
+  &:is(
+    [data-range-start],
+    td:first-child > *,
+    td:has([data-unavailable]) + td > *
+  ) {
+    border-start-start-radius: 4px;
+    border-end-start-radius: 4px;
+  }
+
+  &:is(
+    [data-range-end],
+    td:last-child > *,
+    td:has(+ td [data-unavailable]) > *
+  ) {
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
+  }
+}
+```
+
+Style `data-selected` after the band so the picked ends stay solid. With week
+numbers, the first day isn't the first `td`; match
+`[data-type="week-number"] + td > *` as well.
+
+### Month and year cells
+
+Views and tables get `data-view` set to `day`, `month` or `year`, so month and
+year cells can be sized apart from days.
+
+```css
+[data-date-picker-table-cell-trigger]:is(
+  [data-view="month"],
+  [data-view="year"]
+) {
+  height: 2.5rem;
+}
+```
 
 ## API Reference
 
@@ -784,3 +664,12 @@ const service = useMachine(datepicker.machine, {
 ### Parts
 
 <PartsTable name="date-picker" />
+
+## Accessibility
+
+The calendar is a grid of buttons. Arrow keys move the focused date, and the
+grid announces the visible month.
+
+### Keyboard interactions
+
+<KeyboardTable name="date-picker" />

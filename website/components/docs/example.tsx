@@ -5,7 +5,7 @@ import { normalizeProps, useMachine } from "@zag-js/react"
 import { examples } from "demos/examples"
 import { openInStackblitz } from "lib/open-in-stackblitz"
 import { usePathname } from "next/navigation"
-import { useId } from "react"
+import { useId, useSyncExternalStore } from "react"
 import { SiStackblitz } from "react-icons/si"
 import { cx } from "styled-system/css"
 import { example } from "styled-system/recipes"
@@ -17,6 +17,16 @@ const demoNames: Record<string, string | null> = {
   "rating-group": "rating",
   timer: "timer-countdown",
   toc: null,
+}
+
+// Demos read today's date and the time zone, which differ from the build
+const emptySubscribe = () => () => {}
+function useIsClient() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  )
 }
 
 interface ExampleProps {
@@ -34,6 +44,7 @@ export function Example(props: ExampleProps) {
   const styles = example()
   const slug = usePathname().split("/").pop() ?? ""
   const demoName = slug in demoNames ? demoNames[slug] : slug
+  const isClient = useIsClient()
 
   if (!Demo) return <>{props.children}</>
 
@@ -70,7 +81,7 @@ export function Example(props: ExampleProps) {
         {...api.getContentProps({ value: "preview" })}
         className={styles.stage}
       >
-        <Demo />
+        {isClient && <Demo />}
       </div>
       <div {...api.getContentProps({ value: "code" })} className={styles.code}>
         {props.children}

@@ -97,16 +97,15 @@ const service = useMachine(dateInput.machine, {
 
 ### Unavailable dates
 
-Use `isDateUnavailable` to reject dates like weekends or holidays. An
-unavailable date marks the input invalid.
+Set `unavailable` to reject dates. It takes a date, a `{ start, end }` span,
+`{ weekday: [0, 6] }` for weekends (0 is Sunday), a function, or a list of
+these. A matching date marks the input invalid.
 
 <Example id="DateInputUnavailable">
 
 ```tsx
-import { isWeekend } from "@internationalized/date"
-
 const service = useMachine(dateInput.machine, {
-  isDateUnavailable: (date, locale) => isWeekend(date, locale),
+  unavailable: { weekday: [0, 6] },
 })
 ```
 
@@ -174,8 +173,8 @@ const service = useMachine(dateInput.machine, {
 
 ### Locale and time zone
 
-The `locale` sets the segment order and separators. Set `timeZone` for dates
-with a time.
+The `locale` sets the segment order and separators. `timeZone` defaults to the
+browser's; set it for dates with a time in another zone.
 
 <Example id="DateInputLocale">
 
