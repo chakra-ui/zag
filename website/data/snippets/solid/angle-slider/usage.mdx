@@ -10,10 +10,7 @@ export function AngleSlider() {
 
   return (
     <div {...api().getRootProps()}>
-      <label {...api().getLabelProps()}>
-        Angle Slider:
-        <div {...api().getValueTextProps()}>{api().valueAsDegree}</div>
-      </label>
+      <label {...api().getLabelProps()}>Wind direction</label>
       <div {...api().getControlProps()}>
         <div {...api().getThumbProps()}></div>
         <div {...api().getMarkerGroupProps()}>
@@ -24,6 +21,7 @@ export function AngleSlider() {
           </Index>
         </div>
       </div>
+      <div {...api().getValueTextProps()}>{api().value} degrees</div>
       <input {...api().getHiddenInputProps()} />
     </div>
   )

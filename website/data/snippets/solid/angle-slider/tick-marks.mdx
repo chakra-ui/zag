@@ -6,9 +6,9 @@
   <div {...api().getControlProps()}>
     <div {...api().getThumbProps()}></div>
     <div {...api().getMarkerGroupProps()}>
-      {[0, 45, 90, 135, 180, 225, 270, 315].map((value) => (
-        <div key={value} {...api().getMarkerProps({ value })}></div>
-      ))}
+      <Index each={[0, 45, 90, 135, 180, 225, 270, 315]}>
+        {(value) => <div {...api().getMarkerProps({ value: value() })}></div>}
+      </Index>
     </div>
   </div>
   <div {...api().getValueTextProps()}>{api().value} degrees</div>

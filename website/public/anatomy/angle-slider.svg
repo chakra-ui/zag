@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">Angle slider anatomy</title>
+  <desc id="desc">An angle slider root holding a label, a circular control with a thumb and a marker group of tick marks, a value text and a hidden input.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="480" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="240" y="60" width="320" height="390" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <text x="400" y="102" font-size="20" fill="#ffffff" text-anchor="middle">Wind direction</text>
+
+    <!-- Control -->
+    <circle cx="400" cy="240" r="95" fill="#3b7052"/>
+
+    <!-- Marker group -->
+    <circle cx="400" cy="240" r="86" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Markers: 0, 45, ..., 315 degrees, clockwise from the top -->
+    <g stroke="#e8f2ec" stroke-width="3" stroke-linecap="round">
+      <line x1="400" y1="160" x2="400" y2="150"/>
+      <line x1="456.6" y1="183.4" x2="463.6" y2="176.4"/>
+      <line x1="480" y1="240" x2="490" y2="240"/>
+      <line x1="456.6" y1="296.6" x2="463.6" y2="303.6"/>
+      <line x1="400" y1="320" x2="400" y2="330"/>
+      <line x1="343.4" y1="296.6" x2="336.4" y2="303.6"/>
+      <line x1="320" y1="240" x2="310" y2="240"/>
+      <line x1="343.4" y1="183.4" x2="336.4" y2="176.4"/>
+    </g>
+
+    <!-- Thumb, rotated to 45 degrees -->
+    <line x1="400" y1="240" x2="452.3" y2="187.7" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+    <line x1="431.1" y1="208.9" x2="452.3" y2="187.7" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="400" cy="240" r="4" fill="#ffffff"/>
+
+    <!-- Value text -->
+    <text x="400" y="380" font-size="20" fill="#ffffff" text-anchor="middle">45 degrees</text>
+
+    <!-- Hidden input: rendered but not visible -->
+    <rect x="345" y="404" width="110" height="28" rx="4" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- root -->
+      <path d="M560 80 H610"/>
+      <!-- label -->
+      <path d="M322 96 H210"/>
+      <!-- control -->
+      <path d="M308 262 H210"/>
+      <!-- value text -->
+      <path d="M340 374 H210"/>
+      <!-- hidden input -->
+      <path d="M345 418 H210"/>
+      <!-- thumb -->
+      <path d="M446 194 V140 H610"/>
+      <!-- marker (the 90 degree tick) -->
+      <path d="M492 240 H610"/>
+      <!-- marker group (the dashed ring) -->
+      <path d="M433 320 V352 H610"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="618" y="85">root</text>
+      <text x="202" y="101" text-anchor="end">label</text>
+      <text x="202" y="267" text-anchor="end">control</text>
+      <text x="202" y="379" text-anchor="end">value text</text>
+      <text x="202" y="423" text-anchor="end">hidden input</text>
+      <text x="618" y="145">thumb</text>
+      <text x="618" y="245">marker</text>
+      <text x="618" y="357">marker group</text>
+    </g>
+  </g>
+</svg>

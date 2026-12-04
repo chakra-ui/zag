@@ -32,9 +32,17 @@ Root
 └── Hidden Input
 ```
 
-Each part has a props getter and a data attribute named after it. For example,
-Value Text uses `api.getValueTextProps()` and is styled with
-`[data-angle-slider-value-text]`.
+Each part has a props getter, and every visible part has a data attribute named
+after it. For example, Value Text uses `api.getValueTextProps()` and is styled
+with `[data-angle-slider-value-text]`. Hidden Input only carries the value for
+forms, so it has no data attribute.
+
+<Image
+  src="/anatomy/angle-slider.svg"
+  alt="Angle slider anatomy: a root holding a label, a circular control with a thumb and a marker group of tick marks, a value text and a hidden input."
+  width={800}
+  height={480}
+/>
 
 ## Usage
 
@@ -117,6 +125,25 @@ const service = useMachine(angleSlider.machine, {
 })
 ```
 
+### Disabled and invalid
+
+Set `disabled` to turn the slider off. The thumb can't be focused or moved.
+
+```tsx {2}
+const service = useMachine(angleSlider.machine, {
+  disabled: true,
+})
+```
+
+Set `invalid` to mark the value as invalid. It only adds `data-invalid` for
+styling, so show your own error message.
+
+```tsx {2}
+const service = useMachine(angleSlider.machine, {
+  invalid: true,
+})
+```
+
 ### Usage within forms
 
 Set `name` and render the hidden input from `api.getHiddenInputProps()` to
@@ -163,9 +190,8 @@ const service = useMachine(angleSlider.machine, {
 
 ## Styling
 
-Each part renders a `data-angle-slider-*` attribute, like
-`data-angle-slider-thumb`, and reflects its state with `data-*` attributes.
-Target them to style the angle slider.
+Each part's state is on `data-*` attributes. Target them to style the angle
+slider.
 
 ### Rotating the thumb
 
