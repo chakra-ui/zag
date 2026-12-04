@@ -106,6 +106,7 @@ export interface CollapsibleSchema {
     | "invokeOnClose"
     | "invokeOnExitComplete"
     | "toggleVisibility"
+    | "measureSizeOnMount"
 
   effect: "trackEnterAnimation" | "trackExitAnimation" | "trackTabbableElements" | "trackBeforeMatch"
 }

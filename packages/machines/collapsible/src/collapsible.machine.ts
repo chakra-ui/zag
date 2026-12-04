@@ -1,4 +1,4 @@
-import { createMachine } from "@zag-js/core"
+import { createMachine, type Params } from "@zag-js/core"
 import {
   addDomEvent,
   AnimationFrame,
@@ -10,8 +10,8 @@ import {
   setStyle,
   Timeout,
 } from "@zag-js/dom-query"
-import { getTabbables } from "@zag-js/dom-query/tabbable"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
+import { getTabbables } from "@zag-js/dom-query/tabbable"
 import * as dom from "./collapsible.dom"
 import type { CollapsibleSchema, OpenChangeReason } from "./collapsible.types"
 
@@ -48,6 +48,8 @@ export const machine = createMachine<CollapsibleSchema>({
       action(["setInitial", "computeSize", "toggleVisibility"])
     })
   },
+
+  entry: ["measureSizeOnMount"],
 
   exit: ["cleanupNode"],
 
@@ -300,12 +302,12 @@ export const machine = createMachine<CollapsibleSchema>({
         refs.set("stylesRef", null)
       },
 
-      measureSize: ({ context, scope }) => {
-        const contentEl = dom.getContentEl(scope)
-        if (!contentEl) return
-        const { height, width } = contentEl.getBoundingClientRect()
-        context.set("size", { height, width })
+      measureSizeOnMount: ({ prop, context, scope }) => {
+        if (!(prop("open") ?? prop("defaultOpen"))) return
+        setMeasuredSize({ context, scope })
       },
+
+      measureSize: setMeasuredSize,
 
       computeSize: ({ refs, scope, context }) => {
         refs.get("cleanup")?.()
@@ -357,4 +359,11 @@ export const machine = createMachine<CollapsibleSchema>({
 
 function getOpenChangeReason(event: CollapsibleSchema["event"]): OpenChangeReason | undefined {
   return "src" in event ? event.src : undefined
+}
+
+function setMeasuredSize({ context, scope }: Pick<Params<CollapsibleSchema>, "context" | "scope">) {
+  const contentEl = dom.getContentEl(scope)
+  if (!contentEl) return
+  const { height, width } = contentEl.getBoundingClientRect()
+  context.set("size", { height, width })
 }
