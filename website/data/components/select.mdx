@@ -355,7 +355,8 @@ const service = useMachine(select.machine, {
 
 ### Positioning
 
-Use `positioning` to control popup placement and behavior.
+Use `positioning` to control popup placement and behavior. See
+[Layer & Positioning](/guides/layer-positioning#positioning) for every option.
 
 <Example id="SelectPositioning">
 
@@ -666,8 +667,9 @@ inside it can't take every keystroke.
 
 ### Inside a dialog
 
-When using select in a dialog, avoid rendering it in a `Portal` or `Teleport`
-outside the dialog focus scope.
+A select opened from a dialog stays interactive, even in a portal, and Escape
+closes it before the dialog. See
+[Layer & Positioning](/guides/layer-positioning#inside-a-dialog).
 
 ### Composition
 

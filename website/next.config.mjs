@@ -75,6 +75,16 @@ const nextConfig = {
       permanent: true,
     })),
     {
+      source: "/guides/popups",
+      destination: "/guides/layer-positioning",
+      permanent: true,
+    },
+    {
+      source: "/guides/animation",
+      destination: "/guides/styling",
+      permanent: true,
+    },
+    {
       source: "/discord",
       destination: "https://discord.gg/ww6HE5xaZ2",
       permanent: true,

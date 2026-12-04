@@ -1,0 +1,24 @@
+```jsx
+import * as hoverCard from "@zag-js/hover-card"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/solid"
+import { createMemo, createUniqueId } from "solid-js"
+
+export function HoverCard() {
+  const service = useMachine(hoverCard.machine, { id: createUniqueId() })
+  const api = createMemo(() => hoverCard.connect(service, normalizeProps))
+
+  const triggerProps = createMemo(() =>
+    mergeProps(api().getTriggerProps(), {
+      onPointerEnter() {
+        console.log("hovered")
+      },
+    }),
+  )
+
+  return (
+    <a href="https://x.com/zag_js" {...triggerProps()}>
+      Zag
+    </a>
+  )
+}
+```

@@ -1,298 +1,91 @@
 ---
 title: Composition
 description:
-  How to merge your own event handlers and props with Zag's props, and compose
-  multiple machines together.
+  Merge your own props with Zag's, share elements between machines, and run in
+  iframes or shadow DOM
 ---
 
-Zag components expose spread props, and this guide shows how to add your own
-handlers and combine machines safely
+## Event handlers
 
-## Event composition
+Use `mergeProps` to add your own handlers. Both yours and Zag's run.
 
-Zag encourages the use of spread props to ensure we automatically attach all the
-event handlers and properties to elements.
+<CodeSnippet id="composition/events.mdx" />
 
-Sometimes, you may want to attach your own event handlers to the elements. To do
-that, import the `mergeProps` utility provided by zag for your framework.
+## Unique ids
 
-```jsx
-// 1. import mergeProps utility
-import { useMachine, mergeProps } from "@zag-js/react"
-import * as hoverCard from "@zag-js/hover-card"
+Every machine needs a unique `id`. Use your framework's id helper.
 
-export function Toggle() {
-  const service = useMachine(hoverCard.machine, {
-    id: "1",
-  })
-  const api = hoverCard.connect(service)
+<CodeSnippet id="composition/id.mdx" />
 
-  // 2. write your custom event handlers
-  const handleHover = () => {
-    // do something
-  }
+## Custom ids
 
-  // 3. merge the props
-  const triggerProps = mergeProps(api.getTriggerProps(), {
-    onPointerEnter: handleHover,
-  })
-
-  return (
-    // 4. spread the new props
-    <a href="https://twitter.com/zag_js" target="_blank" {...triggerProps}>
-      {api.open ? "Open" : "Close"}
-    </a>
-  )
-}
-```
-
-## Id composition
-
-Zag depends heavily on pure DOM queries to identify elements. This means every
-element part needs to have a unique id.
-
-Each time you initiate the machine with the `useMachine` hook, you'll need to
-ensure that you provide a unique id.
-
-In most cases, you can rely on the framework providing a unique id for each
-machine.
-
-### React
-
-```jsx
-import * as accordion from "@zag-js/accordion"
-import { useMachine, normalizeProps } from "@zag-js/framework"
-import { useId } from "react"
-
-function Component() {
-  const service = useMachine(accordion.machine, { id: useId() })
-  const api = machine.connect(service, normalizeProps)
-
-  // ...
-}
-```
-
-See [useId](https://react.dev/reference/react/useId).
-
-### Solid
-
-```jsx
-import * as accordion from "@zag-js/accordion"
-import { useMachine, normalizeProps } from "@zag-js/solid"
-import { createUniqueId } from "solid-js"
-
-function Component() {
-  const service = useMachine(accordion.machine, { id: createUniqueId() })
-  const api = machine.connect(service, normalizeProps)
-
-  // ...
-}
-```
-
-See
-[createUniqueId](https://docs.solidjs.com/reference/component-apis/create-unique-id).
-
-### Vue
-
-```html
-<script setup>
-  import * as accordion from "@zag-js/accordion"
-  import { useMachine, normalizeProps } from "@zag-js/vue"
-  import { useId } from "vue"
-
-  const service = useMachine(accordion.machine, { id: useId() })
-  const api = machine.connect(service, normalizeProps)
-</script>
-
-<template>
-  <!-- ... -->
-</template>
-```
-
-See [useId](https://vuejs.org/api/composition-api-helpers#useid).
-
-### Svelte
-
-```html
-<script>
-  import * as accordion from "@zag-js/accordion"
-  import { useMachine, normalizeProps } from "@zag-js/svelte"
-
-  const id = $props.id()
-  const service = useMachine(accordion.machine, { id })
-  const api = machine.connect(service, normalizeProps)
-</script>
-
-<!-- ... -->
-```
-
-See [$props.id](<https://svelte.dev/docs/svelte/$props#$props.id()>).
-
-Internally, Zag maps the unique id provided to each component parts needed for
-the widget to work.
-
-In some cases, you might want to compose different machines together in a single
-component. For example, you want to use the same trigger as a popover and
-tooltip trigger at the same time.
-
-To achieve this, you will need to pass custom `ids` to the machine's context.
-This will ensure that calling `document.getElementById(...)` within the tooltip
-and/or popover will return the same element.
-
-```tsx {6,10}
-import * as tooltip from "@zag-js/tooltip"
-import * as popover from "@zag-js/popover"
-
-function Example() {
-  const tooltipService = useMachine(tooltip.machine, {
-    ids: { trigger: "id-1" },
-  })
-
-  const popoverService = useMachine(popover.machine, {
-    ids: { trigger: "id-1" },
-  })
-
-  // ...
-}
-```
-
-In the example above, you will notice that the popover and tooltip trigger share
-the same id. That's how to compose machines together.
-
-### Custom IDs and ARIA
-
-#### Use the ids option
-
-When customizing element IDs, always use the `ids` option in the machine
-context. Never manually set the `id` attribute on elements using the prop
-functions.
+Set a part's id with `ids`, not on the element, so the ARIA references that
+point to it stay in sync.
 
 ```tsx
-// ❌ Wrong: Manually setting id on the element
-const api = checkbox.connect(service, normalizeProps)
-return (
-  <label {...api.getLabelProps()} id="my-custom-id">
-    Label
-  </label>
-)
+// ❌ the input's aria-labelledby still points to the generated id
+;<label {...api.getLabelProps()} id="terms-label">
+  Terms
+</label>
 
-// ✓ Correct: Use the ids option in machine context
+// ✅
 const service = useMachine(checkbox.machine, {
-  ids: { label: "my-custom-id" },
+  id: useId(),
+  ids: { label: "terms-label" },
 })
-const api = checkbox.connect(service, normalizeProps)
-return <label {...api.getLabelProps()}>Label</label>
 ```
 
-**Why?** Zag needs to know about custom IDs to properly generate ARIA reference
-attributes across all related elements. When you set IDs manually, the machine
-can't update the corresponding `aria-labelledby`, `aria-describedby`, and other
-reference attributes.
+## Sharing an element
 
-#### Custom IDs pitfall
-
-When you configure custom IDs via the `ids` option, Zag generates ARIA reference
-attributes (like `aria-labelledby`) based on those IDs, regardless of whether
-the elements exist in the DOM. This can break accessibility if you configure IDs
-for elements you don't render.
+Spread two machines' props on one element with `mergeProps`, like a button that
+opens a popover and shows a tooltip.
 
 ```tsx
-// ❌ Wrong: Configuring label ID but not rendering the label
-const service = useMachine(checkbox.machine, {
-  ids: { label: "custom-label-id" },
-})
-return (
-  <div {...api.getControlProps()}>
-    {/* Control has aria-labelledby="custom-label-id" but label doesn't exist */}
-    <input {...api.getHiddenInputProps()} />
-  </div>
-)
+const tooltipApi = tooltip.connect(tooltipService, normalizeProps)
+const popoverApi = popover.connect(popoverService, normalizeProps)
 
-// ✓ Correct: Only configure IDs for elements you render
-const service = useMachine(checkbox.machine, {
-  ids: { control: "custom-control-id" },
-  // Don't set label ID if you're not rendering it
-})
 return (
-  <div {...api.getControlProps()} aria-label="Checkbox">
-    <input {...api.getHiddenInputProps()} />
-  </div>
-)
-
-// ✓ Better: Keep the label but hide it visually
-return (
-  <div>
-    <label {...api.getLabelProps()} className="visually-hidden">
-      Checkbox
-    </label>
-    <div {...api.getControlProps()}>
-      <input {...api.getHiddenInputProps()} />
-    </div>
-  </div>
+  <button
+    {...mergeProps(tooltipApi.getTriggerProps(), popoverApi.getTriggerProps())}
+  >
+    Share
+  </button>
 )
 ```
 
-## Custom window
+The last props win the `id`. Put a menu's last, since its content is labelled by
+the trigger's id.
 
-Internally, we use DOM query methods like `document.querySelectorAll` and
-`document.getElementById` to locate elements within the machine.
+## Iframes and shadow DOM
 
-In custom environments like iframe, Shadow DOM, Electron, etc., the machine
-might not work as expected because `document` may not be available.
+Pass `getRootNode` so Zag finds its elements in the right document.
 
-To provide the correct reference to root node or document, you can pass
-`getRootNode` function it to the machine's context.
-
-> In shadow DOM, the root node can be derived from calling
-> `element.getRootNode()` method on any element.
-
-```jsx {12,16,42}
-import * as accordion from "@zag-js/accordion"
-import { useMachine, normalizeProps } from "@zag-js/react"
+```tsx
 import Frame, { useFrame } from "react-frame-component"
 
-const data = [
-  { title: "Watercraft", content: "Sample accordion content" },
-  { title: "Automobiles", content: "Sample accordion content" },
-  { title: "Aircraft", content: "Sample accordion content" },
-]
-
-function Accordion({ id }) {
+function Accordion() {
   const { document } = useFrame()
-
   const service = useMachine(accordion.machine, {
-    id,
+    id: useId(),
     getRootNode: () => document,
   })
-
-  const api = accordion.connect(service, normalizeProps)
-
-  return (
-    <div {...api.getRootProps()}>
-      {data.map((item, index) => (
-        <div key={index} {...api.getItemProps({ value: item.title })}>
-          <h3>
-            <button {...api.getTriggerProps({ value: item.title })}>
-              {item.title}
-            </button>
-          </h3>
-          <div {...api.getContentProps({ value: item.title })}>
-            {item.content}
-          </div>
-        </div>
-      ))}
-    </div>
-  )
+  // ...
 }
 
-export default function App() {
+export function App() {
   return (
-    <div className="App">
-      <h1>ZagJs in Iframe</h1>
-      <Frame height="200px" width="100%">
-        <Accordion id="2" />
-      </Frame>
-    </div>
+    <Frame>
+      <Accordion />
+    </Frame>
   )
 }
+```
+
+In shadow DOM, return the shadow root:
+
+```tsx
+const service = useMachine(accordion.machine, {
+  id: useId(),
+  getRootNode: () => hostRef.current?.shadowRoot ?? document,
+})
 ```

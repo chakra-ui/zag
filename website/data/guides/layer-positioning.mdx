@@ -1,0 +1,345 @@
+---
+title: Layer & Positioning
+description:
+  Position, stack, dismiss and focus popups like popovers, menus, selects and
+  dialogs
+---
+
+Popovers, menus, selects, color pickers and other popups share the same options
+for where they open, how they stack, how they close and where focus goes.
+Dialogs and drawers share everything but positioning.
+
+## Positioning
+
+### Place it
+
+Pass `placement`, and `gutter` for the gap from the trigger. It defaults to `8`.
+
+```tsx
+const service = useMachine(popover.machine, {
+  positioning: { placement: "bottom-start", gutter: 8 },
+})
+```
+
+Placements are a side, optionally with an alignment: `top`, `top-start`,
+`right-end` and so on.
+
+### Nudge it
+
+`offset` moves the popup along its side (`crossAxis`) or away from the trigger
+(`mainAxis`).
+
+```tsx
+positioning: {
+  placement: "right-start",
+  offset: { mainAxis: 4, crossAxis: -8 },
+}
+```
+
+### Match the trigger's width
+
+```tsx
+positioning: {
+  sameWidth: true
+}
+```
+
+Or set a minimum, so the popup can still grow:
+
+```css
+[data-select-content] {
+  min-width: var(--reference-width);
+}
+```
+
+### Scroll a long list instead of overflowing
+
+```tsx
+positioning: {
+  fitViewport: true
+}
+```
+
+```css
+[data-select-content] {
+  max-height: min(24rem, var(--available-height));
+  overflow: auto;
+}
+```
+
+### Flip when there's no room
+
+Popups flip to the opposite side by default. List the placements to try them in
+order, or pass `false` to stay put.
+
+```tsx
+positioning: {
+  placement: "bottom",
+  flip: ["top", "right", "left"],
+}
+```
+
+### Stay inside the viewport
+
+Popups slide along their side to stay in view by default. `overflowPadding` sets
+the margin they keep from the edges.
+
+```tsx
+positioning: {
+  overflowPadding: 16
+}
+```
+
+### Anchor to another element
+
+```tsx
+positioning: {
+  getAnchorElement: () => document.getElementById("toolbar"),
+}
+```
+
+### Anchor to a point
+
+Return a rect, like the caret or a text selection.
+
+```tsx
+positioning: {
+  getAnchorRect: () => {
+    const rect = window.getSelection()?.getRangeAt(0).getBoundingClientRect()
+    return rect ?? null
+  },
+}
+```
+
+### Inside a sticky or fixed header
+
+```tsx
+positioning: {
+  strategy: "fixed"
+}
+```
+
+### Hide it when the trigger scrolls away
+
+```tsx
+positioning: {
+  hideWhenDetached: true
+}
+```
+
+### Reposition after a layout change
+
+The popup follows scrolling and resizing on its own. Call `api.reposition()`
+when the trigger moves another way, where the API has it.
+
+```tsx
+useEffect(() => {
+  api.reposition()
+}, [sidebarOpen])
+```
+
+## Placement styling
+
+After flipping, the content gets `data-side`, `data-align` and `data-placement`,
+and the positioner sets `--transform-origin` toward the trigger.
+
+```css
+[data-popover-content] {
+  transform-origin: var(--transform-origin);
+}
+
+[data-popover-content][data-side="left"] {
+  border-right: 2px solid var(--accent);
+}
+```
+
+See [Styling & Animations](/guides/styling#animating-in) to animate in from the
+trigger's side.
+
+## Arrow
+
+```tsx
+<div {...api.getContentProps()}>
+  <div {...api.getArrowProps()}>
+    <div {...api.getArrowTipProps()} />
+  </div>
+  {/* ... */}
+</div>
+```
+
+```css
+[data-popover-arrow] {
+  --arrow-size: 8px;
+  --arrow-background: white;
+}
+
+[data-popover-arrow-tip] {
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+```
+
+Keep the arrow off the corners with `arrowPadding`:
+
+```tsx
+positioning: {
+  arrowPadding: 8
+}
+```
+
+## Stacking
+
+### Set a z-index
+
+Zag doesn't set one. Put it on the positioner, and add `--layer-index` so a
+popup opened from another stacks above it.
+
+```css
+[data-popover-positioner],
+[data-dialog-positioner] {
+  z-index: calc(1400 + var(--layer-index));
+}
+
+[data-dialog-backdrop] {
+  z-index: calc(1399 + var(--layer-index));
+}
+```
+
+### Step back a dialog under a nested one
+
+```css
+[data-dialog-content][data-has-nested] {
+  scale: calc(1 - var(--nested-layer-count) * 0.05);
+  filter: brightness(0.9);
+}
+```
+
+`data-nested` and `data-has-nested` are only set between popups of the same
+type.
+
+### Portals
+
+Portalling is optional and detected on its own. A popup opened from another one
+is its child, even in a portal: closing the parent closes it, and pressing
+inside it doesn't close the parent.
+
+```tsx
+<Portal>
+  <div {...api.getPositionerProps()}>
+    <div {...api.getContentProps()}>{/* ... */}</div>
+  </div>
+</Portal>
+```
+
+Set `parentId` when a portal hides the parent, or `null` to keep it top-level.
+
+```tsx
+const service = useMachine(popover.machine, {
+  parentId: null,
+})
+```
+
+## Dismissal
+
+### Confirm before closing
+
+`dismissable` is asked on every attempt to close. Return `false` to stay open.
+
+```tsx
+const service = useMachine(dialog.machine, {
+  dismissable: () => !isDirty || confirm("Discard changes?"),
+})
+```
+
+### Ignore outside presses
+
+```tsx
+import { isDismissedFromInside } from "@zag-js/dialog"
+
+const service = useMachine(dialog.machine, {
+  dismissable: isDismissedFromInside,
+})
+```
+
+### Ignore Escape
+
+```tsx
+const service = useMachine(popover.machine, {
+  dismissable: ({ reason }) => reason !== "escape-key",
+})
+```
+
+The reasons are `escape-key`, `interact-outside`, `focus-outside`, `swipe` and
+`parent-close`.
+
+### Know why it closed
+
+```tsx
+const service = useMachine(popover.machine, {
+  onOpenChange({ open, reason }) {
+    if (!open && reason === "interact-outside") track("popover-dismissed")
+  },
+})
+```
+
+### Keep other elements from closing it
+
+Presses in these don't count as outside, like a toast or a widget in its own
+portal.
+
+```tsx
+const service = useMachine(popover.machine, {
+  persistentElements: [() => document.getElementById("toast-region")],
+})
+```
+
+## Focus
+
+Opening focuses the first tabbable element inside, and closing returns focus to
+the trigger. Pressing outside on something focusable leaves focus there.
+
+### Focus a field when it opens
+
+```tsx
+const service = useMachine(popover.machine, {
+  initialFocusEl: () => document.getElementById("search"),
+})
+```
+
+`data-autofocus` on an element inside does the same without a prop.
+
+```tsx
+<input data-autofocus placeholder="Search" />
+```
+
+### Leave focus where it is
+
+```tsx
+const service = useMachine(popover.machine, {
+  initialFocusEl: false,
+  finalFocusEl: false,
+})
+```
+
+### Return focus somewhere else
+
+```tsx
+const service = useMachine(menu.machine, {
+  finalFocusEl: () => document.getElementById("editor"),
+})
+```
+
+## Inside a dialog
+
+A popup opened from a dialog is its child, even in a portal. It stays
+interactive while the dialog is modal, pressing inside it doesn't close the
+dialog, and Escape closes the popup first.
+
+```tsx
+<div {...dialogApi.getContentProps()}>
+  <button {...selectApi.getTriggerProps()}>Choose</button>
+  <Portal>
+    <div {...selectApi.getPositionerProps()}>{/* ... */}</div>
+  </Portal>
+</div>
+```

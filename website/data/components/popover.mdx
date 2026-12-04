@@ -237,7 +237,7 @@ without closing. Focus returns to the correct trigger on close.
 To animate the switch from one trigger to another, render a content per trigger
 inside the viewport. Keep the arrow next to the viewport. To keep the previous
 content mounted while it animates out, see the
-[Animation guide](/guides/animation#switching-between-triggers).
+[Styling & Animations guide](/guides/styling#switching-between-triggers).
 
 ```tsx
 <div {...api.getPositionerProps()}>
@@ -333,9 +333,9 @@ also available as `api.activationDirection`.
 
 ### Inside a dialog
 
-When using the popover within a dialog, avoid rendering the popover in a
-`Portal` or `Teleport`. This is because the dialog will trap focus within it,
-and the popover will be rendered outside the dialog.
+A popover opened from a dialog stays interactive, even in a portal, and Escape
+closes it before the dialog. See
+[Layer & Positioning](/guides/layer-positioning#inside-a-dialog).
 
 ## Styling
 
