@@ -31,6 +31,7 @@ export type OpenChangeReason =
   | "parent-close"
   | "swipe"
   | "script"
+  | "agent"
 
 export interface OpenChangeDetails {
   open: boolean

@@ -29,6 +29,7 @@ export type OpenChangeReason =
   | "focus-outside"
   | "parent-close"
   | "script"
+  | "agent"
 
 export interface OpenChangeDetails {
   open: boolean
