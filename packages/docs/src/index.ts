@@ -92,6 +92,10 @@ export interface ApiDoc {
   context: {
     [key: string]: Prop
   }
+  /** Each part's props getter, keyed by part name, with the options it takes */
+  parts: {
+    [part: string]: { description?: string; options: { [key: string]: Prop } }
+  }
 }
 
 const apiJson: Record<ApiDocKey, ApiDoc> = apiData
@@ -106,6 +110,6 @@ export function getApiDoc(key: ApiDocKey): ApiDoc {
   return data
 }
 
-export { accessibilityJson, apiJson, cssVarsJson }
+export { accessibilityJson, apiJson, cssVarsJson, dataAttrJson }
 
 export default apiJson

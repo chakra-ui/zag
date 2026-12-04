@@ -218,15 +218,13 @@
     },
     "Viewport": {
       "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested hover-cards"
+      "--nested-layer-count": "The number of nested hover-cards",
+      "--viewport-width": "The width of the viewport",
+      "--viewport-height": "The height of the viewport"
     },
     "Content": {
       "--layer-index": "The index of the dismissable in the layer stack",
       "--nested-layer-count": "The number of nested hover-cards"
-    },
-    "Root": {
-      "--viewport-width": "The width of the root",
-      "--viewport-height": "The height of the root"
     }
   },
   "image-cropper": {
@@ -274,7 +272,9 @@
     },
     "Viewport": {
       "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested menus"
+      "--nested-layer-count": "The number of nested menus",
+      "--viewport-width": "The width of the viewport",
+      "--viewport-height": "The height of the viewport"
     },
     "ArrowTip": {
       "--arrow-background": "Use this variable to style the arrow background"
@@ -282,10 +282,6 @@
     "Content": {
       "--layer-index": "The index of the dismissable in the layer stack",
       "--nested-layer-count": "The number of nested menus"
-    },
-    "Root": {
-      "--viewport-width": "The width of the root",
-      "--viewport-height": "The height of the root"
     }
   },
   "meter": {
@@ -355,11 +351,9 @@
     },
     "Viewport": {
       "--layer-index": "The index of the dismissable in the layer stack",
-      "--nested-layer-count": "The number of nested popovers"
-    },
-    "Root": {
-      "--viewport-width": "The width of the root",
-      "--viewport-height": "The height of the root"
+      "--nested-layer-count": "The number of nested popovers",
+      "--viewport-width": "The width of the viewport",
+      "--viewport-height": "The height of the viewport"
     }
   },
   "progress": {
@@ -513,9 +507,9 @@
       "--x": "The x position for transform",
       "--y": "The y position for transform"
     },
-    "Root": {
-      "--viewport-width": "The width of the root",
-      "--viewport-height": "The height of the root"
+    "Viewport": {
+      "--viewport-width": "The width of the viewport",
+      "--viewport-height": "The height of the viewport"
     }
   },
   "tour": {
@@ -556,14 +550,22 @@
       "--depth": "The depth value for the Node"
     }
   },
+  "wheel-picker": {
+    "Root": {
+      "--wheel-picker-item-height": "The height of the Root",
+      "--wheel-picker-visible-count": "The wheel picker visible count value for the Root"
+    }
+  },
   "number-flow": {
     "Root": {
       "--spin-duration": "The spin duration value for the root",
       "--spin-easing": "The spin easing value for the root",
       "--transform-duration": "The transform duration value for the root",
       "--transform-easing": "The transform easing value for the root",
-      "--stagger": "The stagger value for the root",
-      "--place-index": "The place index value for the root"
+      "--stagger": "The stagger value for the root"
+    },
+    "DigitTrack": {
+      "--place-index": "The place index value for the digit track"
     }
   },
   "slider": {
@@ -572,7 +574,9 @@
       "--slider-thumb-height": "The thumb height of the slider",
       "--slider-thumb-transform": "The thumb transform of the slider",
       "--slider-range-start": "The range start of the slider",
-      "--slider-range-end": "The range end of the slider",
+      "--slider-range-end": "The range end of the slider"
+    },
+    "Marker": {
       "--translate-x": "The horizontal translation value",
       "--translate-y": "The vertical translation value"
     }
@@ -585,12 +589,6 @@
       "--viewport-offset-bottom": "The bottom offset from the viewport",
       "--gap": "The gap between elements",
       "--first-height": "The height of the first toast"
-    }
-  },
-  "wheel-picker": {
-    "Root": {
-      "--wheel-picker-item-height": "The height of the Root",
-      "--wheel-picker-visible-count": "The wheel picker visible count value for the Root"
     }
   }
 }

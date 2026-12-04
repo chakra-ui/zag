@@ -1,7 +1,11 @@
 import { basename, dirname, resolve } from "node:path"
-import { writeFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import { glob } from "fast-glob"
 import { Project, Node, SyntaxKind, type SourceFile } from "ts-morph"
+
+const dataAttrParts: Record<string, Record<string, unknown>> = JSON.parse(
+  readFileSync(resolve("packages/docs/data/data-attr.json"), "utf8"),
+)
 
 interface CSSVariable {
   name: string
@@ -357,6 +361,15 @@ function extractCSSVariablesFromConnect(filePath: string, project: Project): CSS
   return variables
 }
 
+// `getViewportSizeStyle` → "Viewport": the longest known part the enclosing function is named after
+function getStylePart(node: Node, component: string): string {
+  const fn = node.getFirstAncestor((n) => Node.isFunctionDeclaration(n))
+  const name = fn && Node.isFunctionDeclaration(fn) ? (fn.getName() ?? "") : ""
+  const parts = Object.keys(dataAttrParts[component] ?? {})
+  const match = parts.filter((part) => name.startsWith(`get${part}`)).sort((a, b) => b.length - a.length)[0]
+  return match ?? "root"
+}
+
 function extractCSSVariablesFromStyle(filePath: string, project: Project): CSSVariable[] {
   const sourceFile = project.getSourceFile(filePath)
   if (!sourceFile) return []
@@ -382,11 +395,12 @@ function extractCSSVariablesFromStyle(filePath: string, project: Project): CSSVa
           }
 
           if (name?.startsWith("--")) {
+            const part = getStylePart(prop, component)
             variables.push({
               name: name,
-              description: generateDescription(name, component, "root"),
+              description: generateDescription(name, component, part.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase()),
               component,
-              part: "root",
+              part,
               type: "calculated",
               source: "style",
             })

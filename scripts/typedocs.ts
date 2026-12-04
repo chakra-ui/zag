@@ -1,6 +1,6 @@
 import { writeFileSync } from "fs"
 import { basename, join } from "path"
-import { ModuleKind, ModuleResolutionKind, Node, Project, SourceFile, Symbol, TypeChecker } from "ts-morph"
+import { ModuleKind, ModuleResolutionKind, Node, Project, SourceFile, Symbol, Type, TypeChecker } from "ts-morph"
 import { getMachinePackages } from "./get-packages"
 import { pascalCase } from "scule"
 
@@ -23,12 +23,15 @@ function getDescription(property: Symbol, typeChecker?: TypeChecker) {
   return description?.text
 }
 
+type PropDoc = { type: string; description: string; defaultValue: string | null }
+
 function getPropTypes(sourceFile: SourceFile | undefined, typeName: string, typeChecker?: TypeChecker) {
   if (!sourceFile) return {}
+  return getTypeProps(sourceFile.getInterface(typeName)?.getType(), typeChecker)
+}
 
-  const result: Record<string, { type: string; description: string; defaultValue: string | null }> = {}
-
-  const contextType = sourceFile.getInterface(typeName)?.getType()
+function getTypeProps(contextType: Type | undefined, typeChecker?: TypeChecker) {
+  const result: Record<string, PropDoc> = {}
 
   contextType?.getProperties().forEach((property) => {
     const name = property.getName()
@@ -59,6 +62,35 @@ function getPropTypes(sourceFile: SourceFile | undefined, typeName: string, type
   return result
 }
 
+// `getItemProps(props: ItemProps)` → { Item: { options } }, in the order the api declares them
+function getParts(sourceFile: SourceFile | undefined, apiName: string, typeChecker?: TypeChecker) {
+  const parts: Record<string, { description?: string; options: Record<string, PropDoc> }> = {}
+
+  sourceFile
+    ?.getInterface(apiName)
+    ?.getType()
+    .getProperties()
+    .forEach((property) => {
+      const match = property.getName().match(/^get(\w+)Props$/)
+      if (!match) return
+
+      const declaration = property.getValueDeclaration()
+      const typeNode = declaration && Node.isPropertySignature(declaration) ? declaration.getTypeNode() : undefined
+      const signature = Node.isMethodSignature(declaration) ? declaration : typeNode
+      const params =
+        signature && (Node.isFunctionTypeNode(signature) || Node.isMethodSignature(signature))
+          ? signature.getParameters()
+          : []
+
+      parts[match[1]] = {
+        description: getDescription(property, typeChecker),
+        options: getTypeProps(params[0]?.getType(), typeChecker),
+      }
+    })
+
+  return parts
+}
+
 async function main() {
   // matches the repo's tsconfig, so subpath exports like `@zag-js/dom-query/dismissable` resolve
   const project = new Project({
@@ -86,13 +118,28 @@ async function main() {
     const sourceFile = project.getSourceFile(typesFilePath)
 
     try {
-      const ctxName = baseDir === "toast" ? "ToastStore" : `${pascalCase(baseDir)}Props`
+      // the type names can case words differently than the folder, like `GridListApi` in `gridlist`
+      const findName = (suffix: string) =>
+        sourceFile
+          ?.getInterfaces()
+          .find((i) => i.getName().toLowerCase() === `${baseDir.replace(/-/g, "")}${suffix}`)
+          ?.getName() ?? `${pascalCase(baseDir)}${suffix === "api" ? "Api" : "Props"}`
+
+      const ctxName = baseDir === "toast" ? "ToastStore" : findName("props")
       const propTypes = getPropTypes(sourceFile, ctxName, typeChecker)
 
-      const apiName = baseDir === "toast" ? "ToastGroupApi" : `${pascalCase(baseDir)}Api`
+      const apiName = baseDir === "toast" ? "ToastGroupApi" : findName("api")
       const apiTypes = getPropTypes(sourceFile, apiName, typeChecker)
+      const parts = getParts(sourceFile, apiName, typeChecker)
+      // a toast's own parts live on the per-toast api
+      if (baseDir === "toast") Object.assign(parts, getParts(sourceFile, "ToastApi", typeChecker))
 
-      result[baseDir] = { api: apiTypes, context: propTypes }
+      // props getters are documented per part
+      for (const key of Object.keys(apiTypes)) {
+        if (/^get\w+Props$/.test(key)) delete apiTypes[key]
+      }
+
+      result[baseDir] = { api: apiTypes, context: propTypes, parts }
     } catch {
       console.error("failed --------->", dir)
     }

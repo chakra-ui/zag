@@ -16,10 +16,6 @@
       "getItemState": {
         "type": "(props: ItemProps) => ItemState",
         "description": "Returns the state of an accordion item."
-      },
-      "getItemHeaderProps": {
-        "type": "(props: ItemProps) => T[\"element\"]",
-        "description": "Returns props for the item heading wrapper around the trigger.\nRender this as a heading element (e.g. `h3`) per the WAI-ARIA accordion pattern."
       }
     },
     "context": {
@@ -78,6 +74,72 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the accordion item."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the accordion item is disabled."
+          }
+        }
+      },
+      "ItemHeader": {
+        "description": "Returns props for the item heading wrapper around the trigger.\nRender this as a heading element (e.g. `h3`) per the WAI-ARIA accordion pattern.",
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the accordion item."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the accordion item is disabled."
+          }
+        }
+      },
+      "ItemContent": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the accordion item."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the accordion item is disabled."
+          }
+        }
+      },
+      "ItemTrigger": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the accordion item."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the accordion item is disabled."
+          }
+        }
+      },
+      "ItemIndicator": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the accordion item."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the accordion item is disabled."
+          }
+        }
       }
     }
   },
@@ -171,6 +233,37 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Thumb": {
+        "options": {}
+      },
+      "ValueText": {
+        "options": {}
+      },
+      "MarkerGroup": {
+        "options": {}
+      },
+      "Marker": {
+        "options": {
+          "value": {
+            "type": "number",
+            "description": "The value of the marker"
+          }
+        }
       }
     }
   },
@@ -283,7 +376,8 @@
         "type": "((details: { error: Error }) => void | undefined) | undefined",
         "description": "The function to call when the list fails to load"
       }
-    }
+    },
+    "parts": {}
   },
   "autocomplete": {
     "api": {
@@ -489,6 +583,71 @@
         "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Input": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "ClearTrigger": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "List": {
+        "options": {}
+      },
+      "Empty": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "item": {
+            "type": "CollectionItem",
+            "description": "The item to render"
+          },
+          "persistFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether leaving the item keeps it highlighted"
+          }
+        }
+      },
+      "ItemText": {
+        "options": {
+          "item": {
+            "type": "CollectionItem",
+            "description": "The item to render"
+          },
+          "persistFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether leaving the item keeps it highlighted"
+          }
+        }
+      },
+      "ItemGroup": {
+        "options": {}
+      },
+      "ItemGroupLabel": {
+        "options": {}
+      },
+      "Separator": {
+        "options": {}
+      }
     }
   },
   "avatar": {
@@ -535,6 +694,17 @@
         "type": "\"ltr\" | \"rtl\" | undefined",
         "description": "The document's text/writing direction.",
         "defaultValue": "\"ltr\""
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Image": {
+        "options": {}
+      },
+      "Fallback": {
+        "options": {}
       }
     }
   },
@@ -709,6 +879,58 @@
         "type": "\"horizontal\" | \"vertical\" | undefined",
         "description": "The orientation of the element.",
         "defaultValue": "\"horizontal\""
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "ItemGroup": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "index": {
+            "type": "number",
+            "description": "The index of the item."
+          },
+          "snapAlign": {
+            "type": "\"start\" | \"end\" | \"center\" | undefined",
+            "description": "The snap alignment of the item.",
+            "defaultValue": "\"start\""
+          }
+        }
+      },
+      "PreviousTrigger": {
+        "options": {}
+      },
+      "NextTrigger": {
+        "options": {}
+      },
+      "AutoplayTrigger": {
+        "options": {}
+      },
+      "IndicatorGroup": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {
+          "index": {
+            "type": "number",
+            "description": "The index of the indicator."
+          },
+          "readOnly": {
+            "type": "boolean | undefined",
+            "description": "Whether the indicator is read only.",
+            "defaultValue": "false"
+          }
+        }
+      },
+      "ProgressText": {
+        "options": {}
       }
     }
   },
@@ -930,6 +1152,102 @@
         "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {}
+      },
+      "ClearTrigger": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "List": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The item to render"
+          },
+          "indexPath": {
+            "type": "IndexPath",
+            "description": "The index path of the item"
+          },
+          "value": {
+            "type": "string[]",
+            "description": "The value path of the item"
+          }
+        }
+      },
+      "Item": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The item to render"
+          },
+          "indexPath": {
+            "type": "IndexPath",
+            "description": "The index path of the item"
+          },
+          "value": {
+            "type": "string[]",
+            "description": "The value path of the item"
+          }
+        }
+      },
+      "ItemText": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The item to render"
+          },
+          "indexPath": {
+            "type": "IndexPath",
+            "description": "The index path of the item"
+          },
+          "value": {
+            "type": "string[]",
+            "description": "The value path of the item"
+          }
+        }
+      },
+      "ItemIndicator": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The item to render"
+          },
+          "indexPath": {
+            "type": "IndexPath",
+            "description": "The index path of the item"
+          },
+          "value": {
+            "type": "string[]",
+            "description": "The value path of the item"
+          }
+        }
+      },
+      "ValueText": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
+      }
     }
   },
   "checkbox": {
@@ -1026,6 +1344,23 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {}
+      }
     }
   },
   "clipboard": {
@@ -1092,6 +1427,26 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "Input": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {}
       }
     }
   },
@@ -1176,6 +1531,20 @@
         "description": "The document's text/writing direction.",
         "defaultValue": "\"ltr\""
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {}
+      }
     }
   },
   "color-picker": {
@@ -1255,10 +1624,6 @@
       "getGamutOverlay": {
         "type": "(props?: GamutOverlayProps) => GamutOverlayData | null",
         "description": "SVG path + label position for the sRGB gamut boundary (oklch/oklab + HSB area only); `null` when not shown.\nUse the **same** `props` as "
-      },
-      "getGamutOverlayProps": {
-        "type": "(props?: GamutOverlayProps) => T[\"svg\"]",
-        "description": "Props for an `<svg>` gamut overlay; pair with "
       }
     },
     "context": {
@@ -1390,6 +1755,114 @@
         "type": "Array<() => Element | null> | undefined",
         "description": "Elements that keep pointer events and don't trigger a dismiss."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
+      },
+      "ValueText": {
+        "options": {}
+      },
+      "Area": {
+        "options": {}
+      },
+      "AreaBackground": {
+        "options": {}
+      },
+      "GamutOverlay": {
+        "description": "Props for an `<svg>` gamut overlay; pair with ",
+        "options": {}
+      },
+      "AreaThumb": {
+        "options": {}
+      },
+      "ChannelInput": {
+        "options": {}
+      },
+      "ChannelSlider": {
+        "options": {}
+      },
+      "ChannelSliderTrack": {
+        "options": {}
+      },
+      "ChannelSliderThumb": {
+        "options": {}
+      },
+      "ChannelSliderLabel": {
+        "options": {}
+      },
+      "ChannelSliderValueText": {
+        "options": {}
+      },
+      "TransparencyGrid": {
+        "options": {}
+      },
+      "EyeDropperTrigger": {
+        "options": {}
+      },
+      "SwatchGroup": {
+        "options": {}
+      },
+      "SwatchTrigger": {
+        "options": {
+          "value": {
+            "type": "string | Color",
+            "description": "The color value"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the swatch trigger is disabled"
+          }
+        }
+      },
+      "Swatch": {
+        "options": {
+          "value": {
+            "type": "string | Color",
+            "description": "The color value"
+          },
+          "respectAlpha": {
+            "type": "boolean | undefined",
+            "description": "Whether to include the alpha channel in the color"
+          }
+        }
+      },
+      "SwatchIndicator": {
+        "options": {
+          "value": {
+            "type": "string | Color",
+            "description": "The color value"
+          },
+          "respectAlpha": {
+            "type": "boolean | undefined",
+            "description": "Whether to include the alpha channel in the color"
+          }
+        }
+      },
+      "FormatSelect": {
+        "options": {}
+      },
+      "FormatTrigger": {
+        "options": {}
+      }
     }
   },
   "combobox": {
@@ -1502,10 +1975,6 @@
         "type": "() => RootState",
         "description": "Returns the state of the root"
       },
-      "getHiddenInputProps": {
-        "type": "(props?: HiddenInputProps) => T[\"input\"]",
-        "description": "Props for a hidden input that submits the value in a form.\nRender one with no `value` for a single combobox, or one per item in `value` with `multiple`."
-      },
       "getContentState": {
         "type": "() => ContentState",
         "description": "Returns the state of the content"
@@ -1518,33 +1987,13 @@
         "type": "() => SelectAllState",
         "description": "Returns the state of the select-all option"
       },
-      "getSelectAllProps": {
-        "type": "() => T[\"element\"]",
-        "description": "Props for an option that selects every item, or unselects them all. Requires `multiple`."
-      },
       "getCreateItemState": {
         "type": "() => CreateItemState",
         "description": "Returns the state of the create option"
       },
-      "getCreateItemProps": {
-        "type": "() => T[\"element\"]",
-        "description": "Props for an option that creates an item from the typed text. Requires `onCreate`."
-      },
-      "getChipGroupProps": {
-        "type": "() => T[\"element\"]",
-        "description": "Props for the element around the chips. With `multiple`, render one chip per selected item."
-      },
       "getChipState": {
         "type": "(props: ChipProps) => ChipState",
         "description": "Returns the state of a chip"
-      },
-      "getChipProps": {
-        "type": "(props: ChipProps) => T[\"element\"]",
-        "description": "Props for a chip showing a selected item"
-      },
-      "getChipRemoveTriggerProps": {
-        "type": "(props: ChipProps) => T[\"button\"]",
-        "description": "Props for the button that removes a chip"
       }
     },
     "context": {
@@ -1744,6 +2193,117 @@
         "type": "Dismissable | undefined",
         "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "Input": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "description": "Props for a hidden input that submits the value in a form.\nRender one with no `value` for a single combobox, or one per item in `value` with `multiple`.",
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "ClearTrigger": {
+        "options": {}
+      },
+      "List": {
+        "options": {}
+      },
+      "Empty": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "persistFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether hovering outside should clear the highlighted state"
+          },
+          "item": {
+            "type": "CollectionItem",
+            "description": "The item to render"
+          }
+        }
+      },
+      "ItemText": {
+        "options": {
+          "persistFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether hovering outside should clear the highlighted state"
+          },
+          "item": {
+            "type": "CollectionItem",
+            "description": "The item to render"
+          }
+        }
+      },
+      "ItemIndicator": {
+        "options": {
+          "persistFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether hovering outside should clear the highlighted state"
+          },
+          "item": {
+            "type": "CollectionItem",
+            "description": "The item to render"
+          }
+        }
+      },
+      "ItemGroup": {
+        "options": {}
+      },
+      "ItemGroupLabel": {
+        "options": {}
+      },
+      "Separator": {
+        "options": {}
+      },
+      "SelectAll": {
+        "description": "Props for an option that selects every item, or unselects them all. Requires `multiple`.",
+        "options": {}
+      },
+      "CreateItem": {
+        "description": "Props for an option that creates an item from the typed text. Requires `onCreate`.",
+        "options": {}
+      },
+      "ChipGroup": {
+        "description": "Props for the element around the chips. With `multiple`, render one chip per selected item.",
+        "options": {}
+      },
+      "Chip": {
+        "description": "Props for a chip showing a selected item",
+        "options": {
+          "item": {
+            "type": "CollectionItem",
+            "description": "The selected item the chip shows"
+          }
+        }
+      },
+      "ChipRemoveTrigger": {
+        "description": "Props for the button that removes a chip",
+        "options": {
+          "item": {
+            "type": "CollectionItem",
+            "description": "The selected item the chip shows"
+          }
+        }
       }
     }
   },
@@ -1950,6 +2510,26 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "SegmentGroup": {
+        "options": {}
+      },
+      "Segment": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
       }
     }
   },
@@ -2363,6 +2943,98 @@
         "type": "Array<() => Element | null> | undefined",
         "description": "Elements that keep pointer events and don't trigger a dismiss."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "RangeText": {
+        "options": {}
+      },
+      "Table": {
+        "options": {}
+      },
+      "TableHead": {
+        "options": {}
+      },
+      "TableHeader": {
+        "options": {}
+      },
+      "TableBody": {
+        "options": {}
+      },
+      "TableRow": {
+        "options": {}
+      },
+      "WeekNumberHeaderCell": {
+        "options": {}
+      },
+      "WeekNumberCell": {
+        "options": {}
+      },
+      "DayTableCell": {
+        "options": {}
+      },
+      "DayTableCellTrigger": {
+        "options": {}
+      },
+      "MonthTableCell": {
+        "options": {}
+      },
+      "MonthTableCellTrigger": {
+        "options": {}
+      },
+      "YearTableCell": {
+        "options": {}
+      },
+      "YearTableCellTrigger": {
+        "options": {}
+      },
+      "NextTrigger": {
+        "options": {}
+      },
+      "PreviousTrigger": {
+        "options": {}
+      },
+      "ClearTrigger": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "PresetTrigger": {
+        "options": {}
+      },
+      "View": {
+        "options": {}
+      },
+      "ViewTrigger": {
+        "options": {}
+      },
+      "ViewControl": {
+        "options": {}
+      },
+      "Input": {
+        "options": {}
+      },
+      "MonthSelect": {
+        "options": {}
+      },
+      "YearSelect": {
+        "options": {}
+      }
     }
   },
   "dialog": {
@@ -2485,6 +3157,29 @@
       "persistentElements": {
         "type": "Array<() => Element | null> | undefined",
         "description": "Elements that keep pointer events and don't trigger a dismiss."
+      }
+    },
+    "parts": {
+      "Trigger": {
+        "options": {}
+      },
+      "Backdrop": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Title": {
+        "options": {}
+      },
+      "Description": {
+        "options": {}
+      },
+      "CloseTrigger": {
+        "options": {}
       }
     }
   },
@@ -2657,6 +3352,26 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Draggable": {
+        "options": {}
+      },
+      "DragHandle": {
+        "options": {}
+      },
+      "DropTarget": {
+        "options": {}
+      },
+      "DropIndicator": {
+        "options": {}
+      },
+      "DragPreview": {
+        "options": {}
       }
     }
   },
@@ -2864,6 +3579,38 @@
         "type": "Array<() => Element | null> | undefined",
         "description": "Elements that keep pointer events and don't trigger a dismiss."
       }
+    },
+    "parts": {
+      "Positioner": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Title": {
+        "options": {}
+      },
+      "Description": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "Backdrop": {
+        "options": {}
+      },
+      "Grabber": {
+        "options": {}
+      },
+      "GrabberIndicator": {
+        "options": {}
+      },
+      "CloseTrigger": {
+        "options": {}
+      },
+      "SwipeArea": {
+        "options": {}
+      }
     }
   },
   "editable": {
@@ -3022,6 +3769,35 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Area": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Input": {
+        "options": {}
+      },
+      "Preview": {
+        "options": {}
+      },
+      "EditTrigger": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "SubmitTrigger": {
+        "options": {}
+      },
+      "CancelTrigger": {
+        "options": {}
+      }
     }
   },
   "field": {
@@ -3177,6 +3953,40 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Input": {
+        "options": {}
+      },
+      "Textarea": {
+        "options": {}
+      },
+      "Select": {
+        "options": {}
+      },
+      "HelperText": {
+        "options": {}
+      },
+      "ErrorText": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {
+          "type": {
+            "type": "IndicatorType",
+            "description": "The state the indicator reflects. Hidden (not unmounted) unless the state\nmatches, so CSS transitions survive:\n- `required`: the field is required (e.g. an asterisk)\n- `invalid`: committed validity is invalid\n- `valid`: committed validity is valid — a pristine field shows neither\n- `validating`: an async validation is in flight (e.g. a spinner)"
+          }
+        }
+      }
     }
   },
   "fieldset": {
@@ -3225,6 +4035,20 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Legend": {
+        "options": {}
+      },
+      "HelperText": {
+        "options": {}
+      },
+      "ErrorText": {
+        "options": {}
       }
     }
   },
@@ -3456,6 +4280,47 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Label": {
+        "options": {}
+      },
+      "Root": {
+        "options": {}
+      },
+      "Dropzone": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
+      },
+      "ItemGroup": {
+        "options": {}
+      },
+      "Item": {
+        "options": {}
+      },
+      "ItemName": {
+        "options": {}
+      },
+      "ItemPreview": {
+        "options": {}
+      },
+      "ItemPreviewImage": {
+        "options": {}
+      },
+      "ItemSizeText": {
+        "options": {}
+      },
+      "ItemRemoveTrigger": {
+        "options": {}
+      },
+      "ClearTrigger": {
+        "options": {}
+      }
     }
   },
   "floating-panel": {
@@ -3674,11 +4539,351 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "DragTrigger": {
+        "options": {}
+      },
+      "ResizeTrigger": {
+        "options": {
+          "placement": {
+            "type": "HandlePlacement",
+            "description": "The placement of the resize handle"
+          }
+        }
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Title": {
+        "options": {}
+      },
+      "Header": {
+        "options": {}
+      },
+      "Body": {
+        "options": {}
+      },
+      "CloseTrigger": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "StageTrigger": {
+        "options": {
+          "stage": {
+            "type": "Stage",
+            "description": "The stage of the panel"
+          }
+        }
+      }
     }
   },
   "gridlist": {
-    "api": {},
-    "context": {}
+    "api": {
+      "empty": {
+        "type": "boolean",
+        "description": "Whether the gridlist has no selected items"
+      },
+      "focusedValue": {
+        "type": "string | null",
+        "description": "The value of the focused item"
+      },
+      "focusedItem": {
+        "type": "V | null",
+        "description": "The focused item"
+      },
+      "selectedItems": {
+        "type": "V[]",
+        "description": "The selected items"
+      },
+      "hasSelectedItems": {
+        "type": "boolean",
+        "description": "Whether there are selected items"
+      },
+      "value": {
+        "type": "string[]",
+        "description": "The selected item keys"
+      },
+      "valueAsString": {
+        "type": "string",
+        "description": "The string representation of the selected items"
+      },
+      "collection": {
+        "type": "ListCollection<V> | GridCollection<V>",
+        "description": "The item collection"
+      },
+      "disabled": {
+        "type": "boolean",
+        "description": "Whether the gridlist is disabled"
+      },
+      "hasCheckbox": {
+        "type": "boolean",
+        "description": "Whether the gridlist surfaces a per-item checkbox affordance.\nTrue when `selectionMode` is not `none` and `selectionBehavior` is `toggle`."
+      },
+      "selectValue": {
+        "type": "(value: string) => void",
+        "description": "Function to select an item by value"
+      },
+      "setValue": {
+        "type": "(value: string[]) => void",
+        "description": "Function to set the selected items"
+      },
+      "selectAll": {
+        "type": "VoidFunction",
+        "description": "Function to select all items\n\n**Note**: Only valid when `selectionMode` is `multiple`."
+      },
+      "clearValue": {
+        "type": "(value?: string) => void",
+        "description": "Function to clear the selection.\nIf a value is provided, only that item will be deselected."
+      },
+      "setFocusedValue": {
+        "type": "(value: string | null) => void",
+        "description": "Function to set the focused item"
+      },
+      "getItemState": {
+        "type": "(props: ItemProps) => ItemState",
+        "description": "Returns the state of an item"
+      },
+      "getContentState": {
+        "type": "() => ContentState",
+        "description": "Returns the state of the content"
+      }
+    },
+    "context": {
+      "collection": {
+        "type": "ListCollection<T> | GridCollection<T>",
+        "description": "The item collection.\n\nPass a `gridCollection({ items, columnCount })` to render the rows in a 2D\ngrid layout. Arrow Left/Right then move between columns on the same row, and\nArrow Up/Down jump by `columnCount` rows. Interactive-children keyboard walking\ninside rows is disabled in grid mode — use `keyboardNavigationBehavior: \"tab\"`\nif you need focusable children."
+      },
+      "ids": {
+        "type": "ElementIds | undefined",
+        "description": "The ids of the elements in the gridlist. Useful for composition."
+      },
+      "disabled": {
+        "type": "boolean | undefined",
+        "description": "Whether the gridlist is disabled"
+      },
+      "loopFocus": {
+        "type": "boolean | undefined",
+        "description": "Whether to loop the keyboard navigation through the items",
+        "defaultValue": "false"
+      },
+      "selectionMode": {
+        "type": "SelectionMode | undefined",
+        "description": "How multiple selection should behave in the gridlist.\n\n- `none`: No selection allowed\n- `single`: Only one item can be selected\n- `multiple`: Multiple items can be selected using modifier keys",
+        "defaultValue": "\"none\""
+      },
+      "selectionBehavior": {
+        "type": "\"toggle\" | \"replace\" | undefined",
+        "description": "The selection behavior of the gridlist.\n\n- `toggle`: Clicking an item toggles its selection (checkbox mode)\n- `replace`: Clicking an item replaces the selection (highlight mode)",
+        "defaultValue": "\"toggle\""
+      },
+      "value": {
+        "type": "string[] | undefined",
+        "description": "The controlled keys of the selected items"
+      },
+      "defaultValue": {
+        "type": "string[] | undefined",
+        "description": "The initial selected keys when the gridlist is first rendered.\nUse when you don't need to control the selection state.",
+        "defaultValue": "[]"
+      },
+      "onValueChange": {
+        "type": "((details: ValueChangeDetails<T>) => void) | undefined",
+        "description": "Callback fired when the selection changes"
+      },
+      "focusedValue": {
+        "type": "string | null | undefined",
+        "description": "The controlled key of the focused item"
+      },
+      "defaultFocusedValue": {
+        "type": "string | null | undefined",
+        "description": "The initial focused key when the gridlist is first rendered.\nUse when you don't need to control the focused state."
+      },
+      "onFocusChange": {
+        "type": "((details: FocusChangeDetails<T>) => void) | undefined",
+        "description": "Callback fired when the focused item changes"
+      },
+      "autoFocus": {
+        "type": "boolean | \"first\" | \"last\" | undefined",
+        "description": "Whether to auto-focus the gridlist on mount.\n- `true` / `\"first\"`: focus the first item\n- `\"last\"`: focus the last item",
+        "defaultValue": "false"
+      },
+      "disallowEmptySelection": {
+        "type": "boolean | undefined",
+        "description": "Whether to disallow empty selection",
+        "defaultValue": "false"
+      },
+      "deselectable": {
+        "type": "boolean | undefined",
+        "description": "Whether to allow deselecting the selected item",
+        "defaultValue": "true"
+      },
+      "disabledBehavior": {
+        "type": "\"all\" | \"selection\" | undefined",
+        "description": "Whether disabled items should be completely inaccessible or only non-selectable\n- `all`: Disabled items cannot be focused or selected\n- `selection`: Disabled items can be focused but not selected",
+        "defaultValue": "\"all\""
+      },
+      "onAction": {
+        "type": "((details: ActionDetails<T>) => void) | undefined",
+        "description": "Handler called when an item action is triggered (e.g., Enter key, double-click, or click in replace mode).\nNot called for items with an `href` — `onNavigate` fires instead."
+      },
+      "onNavigate": {
+        "type": "((details: NavigateDetails) => void) | undefined",
+        "description": "Handler called when an item with an `href` is activated.\nCall `details.preventDefault()` to cancel the navigation."
+      },
+      "typeahead": {
+        "type": "boolean | undefined",
+        "description": "Whether typeahead is enabled for the gridlist",
+        "defaultValue": "true"
+      },
+      "keyboardNavigationBehavior": {
+        "type": "\"arrow\" | \"tab\" | undefined",
+        "description": "Whether keyboard navigation to focusable elements within items is\nvia arrow keys or tab key.\n\n- `arrow`: Use arrow left/right to navigate interactive children\n- `tab`: Use tab to navigate interactive children",
+        "defaultValue": "\"arrow\""
+      },
+      "escapeKeyBehavior": {
+        "type": "\"clearSelection\" | \"none\" | undefined",
+        "description": "Behavior of the Escape key.\n- `clearSelection`: Clear the current selection\n- `none`: Do nothing (handle externally)",
+        "defaultValue": "\"clearSelection\""
+      },
+      "scrollToIndexFn": {
+        "type": "((details: ScrollToIndexDetails) => void) | undefined",
+        "description": "Function called to scroll an item at a given index into view.\nUsed to integrate with virtualization libraries (e.g."
+      },
+      "pageSize": {
+        "type": "number | undefined",
+        "description": "Number of items to skip when the user presses Page Up / Page Down.\n\nPer the WAI-ARIA grid pattern, this is \"an author-determined number of items\".\nPick a value that matches your visible viewport (or whatever feels right for\nyour design — Finder uses one viewport, Outlook uses ~10, etc.).",
+        "defaultValue": "10"
+      },
+      "dir": {
+        "type": "\"ltr\" | \"rtl\" | undefined",
+        "description": "The document's text/writing direction.",
+        "defaultValue": "\"ltr\""
+      },
+      "id": {
+        "type": "string",
+        "description": "The unique identifier of the machine."
+      },
+      "getRootNode": {
+        "type": "(() => ShadowRoot | Document | Node) | undefined",
+        "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "ItemGroup": {
+        "options": {}
+      },
+      "ItemGroupLabel": {
+        "options": {
+          "htmlFor": {
+            "type": "string",
+            "description": "The id of the parent itemGroup. Used to wire `aria-labelledby`."
+          }
+        }
+      },
+      "Item": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The collection item"
+          },
+          "href": {
+            "type": "string | undefined",
+            "description": "A URL the item links to. When present, activating the item triggers navigation."
+          },
+          "target": {
+            "type": "string | undefined",
+            "description": "The link target (when `href` is set)"
+          },
+          "rel": {
+            "type": "string | undefined",
+            "description": "The link rel (when `href` is set)"
+          },
+          "focusOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether to focus the item on hover"
+          }
+        }
+      },
+      "Cell": {
+        "options": {}
+      },
+      "ItemCheckbox": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The collection item"
+          }
+        }
+      },
+      "ItemText": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The collection item"
+          },
+          "href": {
+            "type": "string | undefined",
+            "description": "A URL the item links to. When present, activating the item triggers navigation."
+          },
+          "target": {
+            "type": "string | undefined",
+            "description": "The link target (when `href` is set)"
+          },
+          "rel": {
+            "type": "string | undefined",
+            "description": "The link rel (when `href` is set)"
+          },
+          "focusOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether to focus the item on hover"
+          }
+        }
+      },
+      "ItemIndicator": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The collection item"
+          },
+          "href": {
+            "type": "string | undefined",
+            "description": "A URL the item links to. When present, activating the item triggers navigation."
+          },
+          "target": {
+            "type": "string | undefined",
+            "description": "The link target (when `href` is set)"
+          },
+          "rel": {
+            "type": "string | undefined",
+            "description": "The link rel (when `href` is set)"
+          },
+          "focusOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether to focus the item on hover"
+          }
+        }
+      },
+      "Empty": {
+        "options": {}
+      }
+    }
   },
   "hover-card": {
     "api": {
@@ -3791,6 +4996,26 @@
         "type": "Dismissable | undefined",
         "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
+      }
+    },
+    "parts": {
+      "Arrow": {
+        "options": {}
+      },
+      "ArrowTip": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Viewport": {
+        "options": {}
       }
     }
   },
@@ -4031,6 +5256,36 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Viewport": {
+        "options": {}
+      },
+      "Image": {
+        "options": {}
+      },
+      "Selection": {
+        "options": {}
+      },
+      "Handle": {
+        "options": {
+          "placement": {
+            "type": "HandlePlacement",
+            "description": "The placement of the handle"
+          }
+        }
+      },
+      "Grid": {
+        "options": {
+          "axis": {
+            "type": "\"horizontal\" | \"vertical\"",
+            "description": "The axis of the grid lines to display"
+          }
+        }
+      }
     }
   },
   "infinite-scroll": {
@@ -4118,6 +5373,19 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Sentinel": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {
+          "type": {
+            "type": "Exclude<Status, \"idle\">",
+            "description": "Which status this indicator renders for."
+          }
+        }
       }
     }
   },
@@ -4210,10 +5478,6 @@
       "getSelectAllState": {
         "type": "() => SelectAllState",
         "description": "Returns the state of the select-all option"
-      },
-      "getSelectAllProps": {
-        "type": "() => T[\"element\"]",
-        "description": "Props for an option that selects every enabled item, or unselects them all.\nRequires `multiple` or `extended` selection and a list layout."
       }
     },
     "context": {
@@ -4310,6 +5574,75 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Input": {
+        "options": {}
+      },
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "ValueText": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "List": {
+        "options": {}
+      },
+      "Empty": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The item to render"
+          },
+          "highlightOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether to highlight the item on hover"
+          }
+        }
+      },
+      "ItemText": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The item to render"
+          },
+          "highlightOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether to highlight the item on hover"
+          }
+        }
+      },
+      "ItemIndicator": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The item to render"
+          },
+          "highlightOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether to highlight the item on hover"
+          }
+        }
+      },
+      "ItemGroup": {
+        "options": {}
+      },
+      "ItemGroupLabel": {
+        "options": {}
+      },
+      "SelectAll": {
+        "description": "Props for an option that selects every enabled item, or unselects them all.\nRequires `multiple` or `extended` selection and a list layout.",
+        "options": {}
       }
     }
   },
@@ -4442,6 +5775,33 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Viewport": {
+        "options": {}
+      },
+      "Content": {
+        "options": {
+          "index": {
+            "type": "number",
+            "description": "The index of the content instance (0 for original, 1+ for duplicates)."
+          }
+        }
+      },
+      "Edge": {
+        "options": {
+          "side": {
+            "type": "Side",
+            "description": "The side where the edge gradient should appear."
+          }
+        }
+      },
+      "Item": {
+        "options": {}
       }
     }
   },
@@ -4666,6 +6026,109 @@
         "type": "Array<() => Element | null> | undefined",
         "description": "Elements that keep pointer events and don't trigger a dismiss."
       }
+    },
+    "parts": {
+      "ContextTrigger": {
+        "options": {}
+      },
+      "TriggerItem": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "Arrow": {
+        "options": {}
+      },
+      "ArrowTip": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Viewport": {
+        "options": {}
+      },
+      "Separator": {
+        "options": {}
+      },
+      "Input": {
+        "options": {}
+      },
+      "List": {
+        "options": {}
+      },
+      "Empty": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The unique value of the menu item option."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the menu item is disabled"
+          },
+          "valueText": {
+            "type": "string | undefined",
+            "description": "The textual value of the option. Used in typeahead navigation of the menu.\nIf not provided, the text content of the menu item will be used."
+          },
+          "closeOnSelect": {
+            "type": "boolean | undefined",
+            "description": "Whether the menu should be closed when the option is selected."
+          }
+        }
+      },
+      "OptionItem": {
+        "options": {
+          "checked": {
+            "type": "boolean",
+            "description": "Whether the option is checked"
+          },
+          "type": {
+            "type": "\"radio\" | \"checkbox\"",
+            "description": "Whether the option is a radio or a checkbox"
+          },
+          "value": {
+            "type": "string",
+            "description": "The value of the option"
+          },
+          "onCheckedChange": {
+            "type": "((checked: boolean) => void) | undefined",
+            "description": "Function called when the option state is changed"
+          }
+        }
+      },
+      "ItemIndicator": {
+        "options": {}
+      },
+      "ItemText": {
+        "options": {}
+      },
+      "ItemGroupLabel": {
+        "options": {
+          "htmlFor": {
+            "type": "string",
+            "description": "The `id` of the group this refers to"
+          }
+        }
+      },
+      "ItemGroup": {
+        "options": {
+          "id": {
+            "type": "string",
+            "description": "The `id` of the element that provides accessibility label to the option group"
+          }
+        }
+      }
     }
   },
   "menubar": {
@@ -4723,6 +6186,11 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
       }
     }
   },
@@ -4856,6 +6324,23 @@
         "description": "The orientation of the element.",
         "defaultValue": "\"horizontal\""
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Track": {
+        "options": {}
+      },
+      "ValueText": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {}
+      }
     }
   },
   "navigation-menu": {
@@ -4985,6 +6470,115 @@
         "type": "\"horizontal\" | \"vertical\" | undefined",
         "description": "The orientation of the element.",
         "defaultValue": "\"horizontal\""
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "List": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the item"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled"
+          }
+        }
+      },
+      "Indicator": {
+        "options": {}
+      },
+      "ItemIndicator": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the item"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled"
+          }
+        }
+      },
+      "Arrow": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the item"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled"
+          }
+        }
+      },
+      "TriggerProxy": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the item"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled"
+          }
+        }
+      },
+      "ViewportProxy": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the item"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled"
+          }
+        }
+      },
+      "Link": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the item this link belongs to"
+          },
+          "current": {
+            "type": "boolean | undefined",
+            "description": "Whether the link is the current link"
+          },
+          "onSelect": {
+            "type": "((event: CustomEvent) => void) | undefined",
+            "description": "Function called when the link is selected"
+          },
+          "closeOnClick": {
+            "type": "boolean | undefined",
+            "description": "Whether to close the navigation menu when the link is clicked.",
+            "defaultValue": "true"
+          }
+        }
+      },
+      "Content": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the item this content belongs to"
+          }
+        }
+      },
+      "ViewportPositioner": {
+        "options": {}
+      },
+      "Viewport": {
+        "options": {}
       }
     }
   },
@@ -5117,6 +6711,26 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "ValueText": {
+        "options": {}
+      },
+      "Symbol": {
+        "options": {}
+      },
+      "Digit": {
+        "options": {}
+      },
+      "DigitTrack": {
+        "options": {}
+      },
+      "DigitCell": {
+        "options": {}
       }
     }
   },
@@ -5340,6 +6954,38 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "ValueText": {
+        "options": {}
+      },
+      "Input": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
+      },
+      "DecrementTrigger": {
+        "options": {}
+      },
+      "IncrementTrigger": {
+        "options": {}
+      },
+      "Scrubber": {
+        "options": {}
+      },
+      "ScrubberCursor": {
+        "options": {}
+      }
     }
   },
   "pagination": {
@@ -5488,6 +7134,29 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Ellipsis": {
+        "options": {}
+      },
+      "Item": {
+        "options": {}
+      },
+      "FirstTrigger": {
+        "options": {}
+      },
+      "PreviousTrigger": {
+        "options": {}
+      },
+      "NextTrigger": {
+        "options": {}
+      },
+      "LastTrigger": {
+        "options": {}
+      }
     }
   },
   "password-input": {
@@ -5587,6 +7256,26 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Input": {
+        "options": {}
+      },
+      "VisibilityTrigger": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
       }
     }
   },
@@ -5741,6 +7430,23 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Input": {
+        "options": {}
+      }
     }
   },
   "popover": {
@@ -5788,14 +7494,6 @@
       "getViewportState": {
         "type": "() => ViewportState",
         "description": "Returns the state of the viewport"
-      },
-      "getTitleProps": {
-        "type": "(props?: ContentProps) => T[\"element\"]",
-        "description": "Pass the content's `value` when there's one content per trigger"
-      },
-      "getDescriptionProps": {
-        "type": "(props?: ContentProps) => T[\"element\"]",
-        "description": "Pass the content's `value` when there's one content per trigger"
       }
     },
     "context": {
@@ -5874,6 +7572,43 @@
         "type": "Array<() => Element | null> | undefined",
         "description": "Elements that keep pointer events and don't trigger a dismiss."
       }
+    },
+    "parts": {
+      "Arrow": {
+        "options": {}
+      },
+      "ArrowTip": {
+        "options": {}
+      },
+      "Anchor": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Viewport": {
+        "options": {}
+      },
+      "Title": {
+        "description": "Pass the content's `value` when there's one content per trigger",
+        "options": {}
+      },
+      "Description": {
+        "description": "Pass the content's `value` when there's one content per trigger",
+        "options": {}
+      },
+      "CloseTrigger": {
+        "options": {}
+      }
     }
   },
   "presence": {
@@ -5912,7 +7647,8 @@
         "type": "boolean | undefined",
         "description": "Whether to synchronize the present change immediately or defer it to the next frame"
       }
-    }
+    },
+    "parts": {}
   },
   "progress": {
     "api": {
@@ -6025,6 +7761,35 @@
         "description": "The orientation of the element.",
         "defaultValue": "\"horizontal\""
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Track": {
+        "options": {}
+      },
+      "ValueText": {
+        "options": {}
+      },
+      "Range": {
+        "options": {}
+      },
+      "View": {
+        "options": {}
+      },
+      "Circle": {
+        "options": {}
+      },
+      "CircleTrack": {
+        "options": {}
+      },
+      "CircleRange": {
+        "options": {}
+      }
     }
   },
   "qr-code": {
@@ -6079,6 +7844,36 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Frame": {
+        "options": {}
+      },
+      "Pattern": {
+        "options": {}
+      },
+      "Overlay": {
+        "options": {}
+      },
+      "DownloadTrigger": {
+        "options": {
+          "mimeType": {
+            "type": "DataUrlType",
+            "description": "The mime type of the image."
+          },
+          "quality": {
+            "type": "number | undefined",
+            "description": "The quality of the image."
+          },
+          "fileName": {
+            "type": "string",
+            "description": "The name of the file."
+          }
+        }
       }
     }
   },
@@ -6166,6 +7961,29 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Item": {
+        "options": {}
+      },
+      "ItemText": {
+        "options": {}
+      },
+      "ItemControl": {
+        "options": {}
+      },
+      "ItemHiddenInput": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {}
       }
     }
   },
@@ -6282,6 +8100,23 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Item": {
+        "options": {}
       }
     }
   },
@@ -6667,6 +8502,221 @@
         "description": "The document's text/writing direction.",
         "defaultValue": "\"ltr\""
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Header": {
+        "options": {}
+      },
+      "HeaderTitle": {
+        "options": {}
+      },
+      "PreviousTrigger": {
+        "options": {}
+      },
+      "NextTrigger": {
+        "options": {}
+      },
+      "TodayTrigger": {
+        "options": {}
+      },
+      "ViewSelect": {
+        "options": {}
+      },
+      "ViewItem": {
+        "options": {
+          "view": {
+            "type": "ViewType",
+            "description": "The view type to render."
+          }
+        }
+      },
+      "ColumnHeaders": {
+        "options": {}
+      },
+      "ColumnHeader": {
+        "options": {
+          "resource": {
+            "type": "SchedulerResource<T> | undefined",
+            "description": "The resource this column represents."
+          }
+        }
+      },
+      "Grid": {
+        "options": {}
+      },
+      "GridRow": {
+        "options": {}
+      },
+      "Timeline": {
+        "options": {}
+      },
+      "TimelineHeader": {
+        "options": {}
+      },
+      "TimelineSlot": {
+        "options": {}
+      },
+      "TimelineRow": {
+        "options": {}
+      },
+      "TimelineRowHeader": {
+        "options": {}
+      },
+      "TimelineTrack": {
+        "options": {}
+      },
+      "AllDayRow": {
+        "options": {}
+      },
+      "AllDayLabel": {
+        "options": {}
+      },
+      "TimeSlot": {
+        "options": {}
+      },
+      "TimeGutter": {
+        "options": {}
+      },
+      "HourLabel": {
+        "options": {
+          "hour": {
+            "type": "HourEntry",
+            "description": "A single hour entry from `api.hourRange.hours`."
+          }
+        }
+      },
+      "HourLine": {
+        "options": {
+          "hour": {
+            "type": "HourEntry",
+            "description": "A single hour entry from `api.hourRange.hours`."
+          }
+        }
+      },
+      "DayColumn": {
+        "options": {
+          "resource": {
+            "type": "SchedulerResource<T> | undefined",
+            "description": "The resource this column represents."
+          }
+        }
+      },
+      "DayCell": {
+        "options": {
+          "referenceDate": {
+            "type": "CalendarDateTime | undefined",
+            "description": "Reference date for month-based layouts — used to decide whether the cell is \"outside\" the current month (greys it out)."
+          },
+          "allDay": {
+            "type": "boolean | undefined",
+            "description": "Marks the cell as part of the all-day row.",
+            "defaultValue": "false"
+          }
+        }
+      },
+      "DayCellTrigger": {
+        "options": {
+          "referenceDate": {
+            "type": "CalendarDateTime | undefined",
+            "description": "Reference date for the containing month grid."
+          }
+        }
+      },
+      "MonthGrid": {
+        "options": {
+          "date": {
+            "type": "CalendarDateTime",
+            "description": "Reference date whose month the grid represents."
+          }
+        }
+      },
+      "WeekRow": {
+        "options": {}
+      },
+      "WeekdayHeaderRow": {
+        "options": {}
+      },
+      "WeekdayHeaderCell": {
+        "options": {
+          "day": {
+            "type": "WeekDay",
+            "description": "Weekday entry from `api.getWeekDays()`."
+          }
+        }
+      },
+      "Event": {
+        "options": {
+          "layout": {
+            "type": "\"grid\" | \"list\" | \"timeline\" | \"all-day\" | undefined",
+            "description": "Rendering context for the event."
+          },
+          "segment": {
+            "type": "AllDaySegment<T> | undefined",
+            "description": "The bar to place, from `getAllDaySegments()`."
+          }
+        }
+      },
+      "EventResizeHandle": {
+        "options": {
+          "event": {
+            "type": "SchedulerEvent<T>",
+            "description": "The event to resize."
+          },
+          "edge": {
+            "type": "\"start\" | \"end\"",
+            "description": "The edge of the event to resize."
+          }
+        }
+      },
+      "CurrentTimeIndicator": {
+        "options": {
+          "resource": {
+            "type": "SchedulerResource<T> | undefined",
+            "description": "The resource this column represents."
+          }
+        }
+      },
+      "MoreEvents": {
+        "options": {
+          "count": {
+            "type": "number",
+            "description": "The number of events to show."
+          }
+        }
+      },
+      "DragPreview": {
+        "options": {
+          "resource": {
+            "type": "SchedulerResource<T> | undefined",
+            "description": "The resource this column represents."
+          }
+        }
+      },
+      "DragOrigin": {
+        "options": {
+          "resource": {
+            "type": "SchedulerResource<T> | undefined",
+            "description": "The resource this column represents."
+          }
+        }
+      },
+      "SelectedSlot": {
+        "options": {
+          "resource": {
+            "type": "SchedulerResource<T> | undefined",
+            "description": "The resource this column represents."
+          }
+        }
+      },
+      "AgendaGroup": {
+        "options": {}
+      },
+      "AgendaGroupTitle": {
+        "options": {}
+      }
     }
   },
   "scroll-area": {
@@ -6741,6 +8791,26 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Viewport": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Scrollbar": {
+        "options": {}
+      },
+      "Thumb": {
+        "options": {}
+      },
+      "Corner": {
+        "options": {}
       }
     }
   },
@@ -6853,10 +8923,6 @@
       "getSelectAllState": {
         "type": "() => SelectAllState",
         "description": "Returns the state of the select-all option"
-      },
-      "getSelectAllProps": {
-        "type": "() => T[\"element\"]",
-        "description": "Props for an option that selects every enabled item, or unselects them all. Requires `multiple`."
       }
     },
     "context": {
@@ -7007,6 +9073,101 @@
         "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Trigger": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {}
+      },
+      "ClearTrigger": {
+        "options": {}
+      },
+      "ValueText": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "List": {
+        "options": {}
+      },
+      "Input": {
+        "options": {}
+      },
+      "Empty": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The item to render"
+          },
+          "persistFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether hovering outside should clear the highlighted state"
+          }
+        }
+      },
+      "ItemText": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The item to render"
+          },
+          "persistFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether hovering outside should clear the highlighted state"
+          }
+        }
+      },
+      "ItemIndicator": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The item to render"
+          },
+          "persistFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether hovering outside should clear the highlighted state"
+          }
+        }
+      },
+      "ItemGroup": {
+        "options": {}
+      },
+      "ItemGroupLabel": {
+        "options": {}
+      },
+      "SelectAll": {
+        "description": "Props for an option that selects every enabled item, or unselects them all. Requires `multiple`.",
+        "options": {}
+      },
+      "ScrollArrow": {
+        "options": {
+          "placement": {
+            "type": "\"top\" | \"bottom\"",
+            "description": "Where the scroll arrow is placed.\n- `\"top\"`: the arrow shown at the top of the popup (scrolls content up)\n- `\"bottom\"`: the arrow shown at the bottom of the popup (scrolls content down)"
+          }
+        }
+      },
+      "HiddenSelect": {
+        "options": {}
+      }
     }
   },
   "signature-pad": {
@@ -7102,6 +9263,32 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Label": {
+        "options": {}
+      },
+      "Root": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Segment": {
+        "options": {}
+      },
+      "SegmentPath": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
+      },
+      "Guide": {
+        "options": {}
+      },
+      "ClearTrigger": {
+        "options": {}
       }
     }
   },
@@ -7304,6 +9491,41 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Label": {
+        "options": {}
+      },
+      "Root": {
+        "options": {}
+      },
+      "ValueText": {
+        "options": {}
+      },
+      "Track": {
+        "options": {}
+      },
+      "Thumb": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
+      },
+      "Range": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "MarkerGroup": {
+        "options": {}
+      },
+      "Marker": {
+        "options": {}
+      },
+      "DraggingIndicator": {
+        "options": {}
+      }
     }
   },
   "splitter": {
@@ -7449,6 +9671,17 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Panel": {
+        "options": {}
+      },
+      "ResizeTrigger": {
+        "options": {}
+      }
     }
   },
   "steps": {
@@ -7532,10 +9765,6 @@
       "getRootState": {
         "type": "() => RootState",
         "description": "Returns the state of the root"
-      },
-      "getCompletedContentProps": {
-        "type": "() => T[\"element\"]",
-        "description": "Returns the props for the content shown once the flow is complete"
       }
     },
     "context": {
@@ -7604,6 +9833,70 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "List": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the step item"
+          }
+        }
+      },
+      "Trigger": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the step item"
+          }
+        }
+      },
+      "Content": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the step item"
+          }
+        }
+      },
+      "CompletedContent": {
+        "description": "Returns the props for the content shown once the flow is complete",
+        "options": {}
+      },
+      "NextTrigger": {
+        "options": {}
+      },
+      "PreviousTrigger": {
+        "options": {}
+      },
+      "SkipTrigger": {
+        "options": {}
+      },
+      "Progress": {
+        "options": {}
+      },
+      "Indicator": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the step item"
+          }
+        }
+      },
+      "Separator": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the step item"
+          }
+        }
       }
     }
   },
@@ -7696,6 +9989,23 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Thumb": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
       }
     }
   },
@@ -7823,6 +10133,37 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Trigger": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the tab"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the tab is disabled"
+          }
+        }
+      },
+      "Root": {
+        "options": {}
+      },
+      "List": {
+        "options": {}
+      },
+      "Content": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the tab"
+          }
+        }
+      },
+      "Indicator": {
+        "options": {}
       }
     }
   },
@@ -8029,6 +10370,41 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Input": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
+      },
+      "ClearTrigger": {
+        "options": {}
+      },
+      "Item": {
+        "options": {}
+      },
+      "ItemPreview": {
+        "options": {}
+      },
+      "ItemText": {
+        "options": {}
+      },
+      "ItemInput": {
+        "options": {}
+      },
+      "ItemRemoveTrigger": {
+        "options": {}
+      }
     }
   },
   "timer": {
@@ -8123,6 +10499,32 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Area": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Item": {
+        "options": {}
+      },
+      "ItemValue": {
+        "options": {}
+      },
+      "ItemLabel": {
+        "options": {}
+      },
+      "Separator": {
+        "options": {}
+      },
+      "ActionTrigger": {
+        "options": {}
       }
     }
   },
@@ -8226,6 +10628,35 @@
         "type": "VoidFunction",
         "description": "Collapse all toasts to their compact state (overlap mode)"
       }
+    },
+    "parts": {
+      "Group": {
+        "options": {}
+      },
+      "Root": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Title": {
+        "options": {}
+      },
+      "GhostBefore": {
+        "options": {}
+      },
+      "GhostAfter": {
+        "options": {}
+      },
+      "Description": {
+        "options": {}
+      },
+      "CloseTrigger": {
+        "options": {}
+      },
+      "ActionTrigger": {
+        "options": {}
+      }
     }
   },
   "toc": {
@@ -8322,6 +10753,39 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Nav": {
+        "options": {}
+      },
+      "Title": {
+        "options": {}
+      },
+      "List": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "item": {
+            "type": "TocItem",
+            "description": "The TOC item"
+          }
+        }
+      },
+      "Link": {
+        "options": {
+          "item": {
+            "type": "TocItem",
+            "description": "The TOC item"
+          }
+        }
+      },
+      "Indicator": {
+        "options": {}
+      }
     }
   },
   "toggle": {
@@ -8341,14 +10805,6 @@
       "getRootState": {
         "type": "() => RootState",
         "description": "Returns the state of the toggle"
-      },
-      "getRootProps": {
-        "type": "() => T[\"element\"]",
-        "description": "Props for the root `button` element."
-      },
-      "getIndicatorProps": {
-        "type": "() => T[\"element\"]",
-        "description": "Props for the optional visual indicator (e.g. icon) element."
       }
     },
     "context": {
@@ -8375,6 +10831,16 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "description": "Props for the root `button` element.",
+        "options": {}
+      },
+      "Indicator": {
+        "description": "Props for the optional visual indicator (e.g. icon) element.",
+        "options": {}
       }
     }
   },
@@ -8455,6 +10921,14 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Item": {
+        "options": {}
+      }
     }
   },
   "toolbar": {
@@ -8511,6 +10985,68 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Group": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The unique value of the group."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the group is disabled. This is a purely visual/ARIA concern —\nit does not automatically cascade into the disabled state of items\nrendered inside it. Thread it into each item's own `disabled` prop, e.g.\n`api.getItemProps({ value, disabled: groupDisabled || itemDisabled })`."
+          }
+        }
+      },
+      "Separator": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The unique value of the item."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled."
+          },
+          "focusableWhenDisabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item remains focusable (and reachable via arrow keys) while disabled.\nKeeping disabled controls in the roving tabindex sequence makes them discoverable.",
+            "defaultValue": "true"
+          }
+        }
+      },
+      "Link": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The unique value of the link."
+          }
+        }
+      },
+      "Input": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The unique value of the item."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled."
+          },
+          "focusableWhenDisabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item remains focusable (and reachable via arrow keys) while disabled.\nKeeping disabled controls in the roving tabindex sequence makes them discoverable.",
+            "defaultValue": "true"
+          }
+        }
       }
     }
   },
@@ -8645,6 +11181,26 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Trigger": {
+        "options": {}
+      },
+      "Arrow": {
+        "options": {}
+      },
+      "ArrowTip": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Viewport": {
+        "options": {}
       }
     }
   },
@@ -8822,6 +11378,41 @@
         "type": "Dismissable | undefined",
         "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
+      }
+    },
+    "parts": {
+      "Backdrop": {
+        "options": {}
+      },
+      "Spotlight": {
+        "options": {}
+      },
+      "ProgressText": {
+        "options": {}
+      },
+      "Positioner": {
+        "options": {}
+      },
+      "Arrow": {
+        "options": {}
+      },
+      "ArrowTip": {
+        "options": {}
+      },
+      "Content": {
+        "options": {}
+      },
+      "Title": {
+        "options": {}
+      },
+      "Description": {
+        "options": {}
+      },
+      "CloseTrigger": {
+        "options": {}
+      },
+      "ActionTrigger": {
+        "options": {}
       }
     }
   },
@@ -9037,6 +11628,141 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Tree": {
+        "options": {}
+      },
+      "NodeGroup": {
+        "options": {
+          "node": {
+            "type": "TreeNode",
+            "description": "The tree node"
+          },
+          "indexPath": {
+            "type": "number[]",
+            "description": "The index path of the tree node"
+          }
+        }
+      },
+      "NodeGroupContent": {
+        "options": {
+          "node": {
+            "type": "TreeNode",
+            "description": "The tree node"
+          },
+          "indexPath": {
+            "type": "number[]",
+            "description": "The index path of the tree node"
+          }
+        }
+      },
+      "Node": {
+        "options": {
+          "node": {
+            "type": "TreeNode",
+            "description": "The tree node"
+          },
+          "indexPath": {
+            "type": "number[]",
+            "description": "The index path of the tree node"
+          }
+        }
+      },
+      "NodeExpandTrigger": {
+        "options": {
+          "node": {
+            "type": "TreeNode",
+            "description": "The tree node"
+          },
+          "indexPath": {
+            "type": "number[]",
+            "description": "The index path of the tree node"
+          }
+        }
+      },
+      "NodeText": {
+        "options": {
+          "node": {
+            "type": "TreeNode",
+            "description": "The tree node"
+          },
+          "indexPath": {
+            "type": "number[]",
+            "description": "The index path of the tree node"
+          }
+        }
+      },
+      "NodeIndicator": {
+        "options": {
+          "type": {
+            "type": "NodeIndicatorType",
+            "description": "The type of indicator\n- \"expanded\": always visible, reflects open/closed state\n- \"selected\": shown when the node is selected\n- \"checked\": shown when the node is checked\n- \"indeterminate\": shown when the node is indeterminate (partially checked)"
+          },
+          "node": {
+            "type": "TreeNode",
+            "description": "The tree node"
+          },
+          "indexPath": {
+            "type": "number[]",
+            "description": "The index path of the tree node"
+          }
+        }
+      },
+      "IndentGuide": {
+        "options": {
+          "node": {
+            "type": "TreeNode",
+            "description": "The tree node"
+          },
+          "indexPath": {
+            "type": "number[]",
+            "description": "The index path of the tree node"
+          }
+        }
+      },
+      "NodeCheckbox": {
+        "options": {
+          "node": {
+            "type": "TreeNode",
+            "description": "The tree node"
+          },
+          "indexPath": {
+            "type": "number[]",
+            "description": "The index path of the tree node"
+          }
+        }
+      },
+      "NodeRenameInput": {
+        "options": {
+          "node": {
+            "type": "TreeNode",
+            "description": "The tree node"
+          },
+          "indexPath": {
+            "type": "number[]",
+            "description": "The index path of the tree node"
+          }
+        }
+      },
+      "NodeCell": {
+        "options": {
+          "node": {
+            "type": "TreeNode",
+            "description": "The tree node"
+          },
+          "indexPath": {
+            "type": "number[]",
+            "description": "The index path of the tree node"
+          }
+        }
+      }
     }
   },
   "wheel-picker": {
@@ -9154,6 +11880,41 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Control": {
+        "options": {}
+      },
+      "Viewport": {
+        "options": {}
+      },
+      "ItemGroup": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "item": {
+            "type": "T",
+            "description": "The collection item this row shows"
+          },
+          "index": {
+            "type": "number",
+            "description": "The row's position in `api.items`. A looping wheel repeats each item on several rows"
+          }
+        }
+      },
+      "Highlight": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
       }
     }
   }

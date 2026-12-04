@@ -140,10 +140,10 @@ export type CssVarDocKey =
   | "tooltip"
   | "tour"
   | "tree-view"
+  | "wheel-picker"
   | "number-flow"
   | "slider"
   | "toast"
-  | "wheel-picker"
 
 export type DataAttrDocKey =
   | "accordion"
