@@ -3630,7 +3630,7 @@
       },
       "editingValue": {
         "type": "string | null",
-        "description": "The item being edited, or `null`"
+        "description": "The item being edited, or `null`. A single field uses `\"\"`."
       },
       "inputValue": {
         "type": "string",
@@ -3642,7 +3642,7 @@
       },
       "edit": {
         "type": "(options?: EditOptions) => boolean",
-        "description": "Starts editing. Pass `value` to edit an item, and `text` to start with other text.\nReturns whether the item can be edited."
+        "description": "Starts editing. Pass `value` to edit an item, and `text` to start with other text.\nReturns whether editing started."
       },
       "cancel": {
         "type": "VoidFunction",
@@ -3700,7 +3700,7 @@
       },
       "activationMode": {
         "type": "ActivationMode | undefined",
-        "description": "How the preview starts editing. The preview is a button, so `Enter`, `Space` and `F2` also start it.\n\n- \"click\": a click\n- \"dblclick\": a double-click\n- \"manual\": the preview is plain text; only `api.edit()` or `editingValue` start editing",
+        "description": "How the preview starts editing. With `\"click\"` or `\"dblclick\"`, the preview is a button, so `Enter`, `Space`\nand `F2` also start it.\n\n- `\"click\"`: a click\n- `\"dblclick\"`: a double-click\n- `\"manual\"`: the preview is plain text; only `api.edit()` or `editingValue` start editing",
         "defaultValue": "\"click\""
       },
       "onInteractOutside": {

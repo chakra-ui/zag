@@ -4,6 +4,7 @@ import * as collapsible from "@zag-js/collapsible"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
 import { HiChevronDown } from "react-icons/hi"
+import { PropDescription } from "./prop-description"
 import * as styles from "./prop-table.css"
 
 export interface PropRow {
@@ -127,7 +128,7 @@ function Row(props: RowProps) {
       </tr>
       <tr {...api.getContentProps()}>
         <td className={styles.details} colSpan={columns}>
-          <p className={styles.description}>{row.description}</p>
+          <PropDescription text={row.description} />
           {trimmed && (
             <dl className={styles.meta}>
               <dt>Type</dt>

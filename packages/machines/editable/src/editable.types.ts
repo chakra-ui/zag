@@ -105,11 +105,12 @@ export interface EditableProps extends DirectionProperty, CommonProperties {
    */
   canEdit?: ((value: string) => boolean) | undefined
   /**
-   * How the preview starts editing. The preview is a button, so `Enter`, `Space` and `F2` also start it.
+   * How the preview starts editing. With `"click"` or `"dblclick"`, the preview is a button, so `Enter`, `Space`
+   * and `F2` also start it.
    *
-   * - "click": a click
-   * - "dblclick": a double-click
-   * - "manual": the preview is plain text; only `api.edit()` or `editingValue` start editing
+   * - `"click"`: a click
+   * - `"dblclick"`: a double-click
+   * - `"manual"`: the preview is plain text; only `api.edit()` or `editingValue` start editing
    *
    * @default "click"
    */
@@ -182,7 +183,7 @@ export interface EditableApi<T extends PropTypes = PropTypes> {
    */
   editing: boolean
   /**
-   * The item being edited, or `null`
+   * The item being edited, or `null`. A single field uses `""`.
    */
   editingValue: string | null
   /**
@@ -195,7 +196,7 @@ export interface EditableApi<T extends PropTypes = PropTypes> {
   setInputValue: (text: string) => void
   /**
    * Starts editing. Pass `value` to edit an item, and `text` to start with other text.
-   * Returns whether the item can be edited.
+   * Returns whether editing started.
    */
   edit: (options?: EditOptions) => boolean
   /**

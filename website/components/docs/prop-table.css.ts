@@ -120,8 +120,24 @@ export const details = css({
 export const description = css({
   maxW: "72ch",
   color: "ink.muted",
+  fontSize: "sm",
   lineHeight: "1.6",
   textWrap: "pretty",
+  // the page's prose styles size p and li; keep the table's size
+  "& :is(p, li)": { fontSize: "inherit", lineHeight: "inherit", my: "0" },
+  "& > * + *": { mt: "2" },
+  "& ul": { listStyle: "disc", ps: "5" },
+  "& li + li": { mt: "1" },
+})
+
+export const inlineCode = css({
+  ...mono,
+  fontSize: "0.92em",
+  px: "1",
+  py: "0.5",
+  rounded: "control",
+  bg: "ink/6",
+  color: "ink",
 })
 
 export const meta = css({

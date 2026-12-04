@@ -730,12 +730,28 @@
   "editable": {
     "keyboard": [
       {
+        "keys": ["Enter", "Space"],
+        "description": "When focus is on the preview, starts editing."
+      },
+      {
+        "keys": ["F2"],
+        "description": "When focus is on the preview, starts editing."
+      },
+      {
         "keys": ["Enter"],
-        "description": "Saves the edited content and exits edit mode."
+        "description": "When editing, saves the text and ends the edit. In a textarea, adds a line."
+      },
+      {
+        "keys": ["Cmd/Ctrl + Enter"],
+        "description": "When editing in a textarea, saves the text and ends the edit."
       },
       {
         "keys": ["Escape"],
-        "description": "Discards the changes and exits edit mode."
+        "description": "When editing, discards the text and ends the edit."
+      },
+      {
+        "keys": ["Tab"],
+        "description": "When editing, saves the text and moves focus to the next element."
       }
     ]
   },
