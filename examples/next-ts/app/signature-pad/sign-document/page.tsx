@@ -4,6 +4,7 @@ import { normalizeProps, useMachine } from "@zag-js/react"
 import * as signaturePad from "@zag-js/signature-pad"
 import { RotateCcw } from "lucide-react"
 import { useId, useState } from "react"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
 import "@styles/signature-pad.css"
@@ -36,12 +37,9 @@ export default function Page() {
                 setShowError(true)
                 return
               }
-              const data = new FormData(event.currentTarget)
-              setOutput(
-                [...data.entries()]
-                  .map(([key, value]) => `${key}=${String(value).slice(0, key === "signature" ? 32 : undefined)}`)
-                  .join("\n"),
-              )
+              const values = serializeForm(event.currentTarget)
+              const signature = String(values.signature ?? "").slice(0, 32)
+              setOutput(`signer=${values.signer ?? ""}\nsignature=${signature}`)
             }}
             onReset={() => {
               api.clear()

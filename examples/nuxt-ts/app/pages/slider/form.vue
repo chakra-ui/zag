@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import * as slider from "@zag-js/slider"
 import { normalizeProps, useMachine } from "@zag-js/vue"
+import { serializeForm, type FormValue } from "@zag-js/dom-query/form"
 import "@styles/slider.css"
 
 const minBudget = 50
 
 const invalid = ref(false)
-const submitted = ref<Record<string, FormDataEntryValue> | null>(null)
+const submitted = ref<Record<string, FormValue | FormValue[]> | null>(null)
 
 const id = useId()
 const service = useMachine(
@@ -26,12 +27,12 @@ const service = useMachine(
 const api = computed(() => slider.connect(service, normalizeProps))
 
 function onSubmit(event: Event) {
-  const data = Object.fromEntries(new FormData(event.currentTarget as HTMLFormElement))
-  if (Number(data.budget) < minBudget) {
+  const values = serializeForm(event.currentTarget as HTMLFormElement)
+  if (Number(values.budget) < minBudget) {
     invalid.value = true
     return
   }
-  submitted.value = data
+  submitted.value = values
 }
 
 function onReset() {

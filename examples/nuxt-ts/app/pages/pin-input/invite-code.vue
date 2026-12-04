@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import * as pinInput from "@zag-js/pin-input"
 import { normalizeProps, useMachine } from "@zag-js/vue"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/pin-input.css"
 
 const rejected = ref(false)
@@ -20,8 +21,8 @@ const service = useMachine(pinInput.machine, {
 const api = computed(() => pinInput.connect(service, normalizeProps))
 
 function onSubmit(event: Event) {
-  const data = new FormData(event.currentTarget as HTMLFormElement)
-  output.value = [...data.entries()].map(([key, value]) => `${key}=${value}`).join("\n")
+  const values = serializeForm(event.currentTarget as HTMLFormElement)
+  output.value = `invite=${values.invite ?? ""}`
 }
 </script>
 

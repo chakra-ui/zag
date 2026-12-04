@@ -3,6 +3,7 @@
 import * as colorPicker from "@zag-js/color-picker"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/color-picker.css"
 
 export default function Page() {
@@ -22,8 +23,8 @@ export default function Page() {
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          const formData = new FormData(event.currentTarget)
-          setSubmitted(String(formData.get("color")))
+          const values = serializeForm(event.currentTarget)
+          setSubmitted(String(values.color ?? ""))
         }}
         onReset={() => setSubmitted("")}
       >

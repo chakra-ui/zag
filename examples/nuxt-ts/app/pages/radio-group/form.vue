@@ -3,6 +3,7 @@ import * as radio from "@zag-js/radio-group"
 import { contactMethods } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { useId } from "vue"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/radio-group.css"
 
 const id = useId()
@@ -30,8 +31,8 @@ const api = computed(() => radio.connect(service, normalizeProps))
 
 function onSubmit(e: Event) {
   submitted.value = true
-  const data = Object.fromEntries(new FormData(e.currentTarget as HTMLFormElement))
-  output.value = "contact" in data ? JSON.stringify(data, null, 2) : ""
+  const values = serializeForm(e.currentTarget as HTMLFormElement)
+  output.value = "contact" in values ? JSON.stringify(values, null, 2) : ""
 }
 
 function onReset() {

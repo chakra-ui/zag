@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import * as field from "@zag-js/field"
 import { normalizeProps, useMachine } from "@zag-js/vue"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/field.css"
 
 const id = useId()
@@ -17,7 +18,8 @@ const service = useMachine(
 const api = computed(() => field.connect(service, normalizeProps))
 
 function onSubmit(e: Event) {
-  console.log(Object.fromEntries(new FormData(e.target as HTMLFormElement)))
+  const values = serializeForm(e.target as HTMLFormElement)
+  console.log(values)
 }
 </script>
 

@@ -3,6 +3,7 @@
 import * as field from "@zag-js/field"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId } from "react"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
 import "@styles/field.css"
@@ -23,7 +24,8 @@ export default function Page() {
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            console.log(Object.fromEntries(new FormData(e.currentTarget)))
+            const values = serializeForm(e.currentTarget)
+            console.log(values)
           }}
         >
           <div {...api.getRootProps()}>

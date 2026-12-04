@@ -15,6 +15,7 @@ import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import * as select from "@zag-js/select"
 import { ChevronsUpDownIcon } from "lucide-react"
 import { useId } from "react"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/select.css"
 
 const US_STATES = [
@@ -46,7 +47,8 @@ export default function SelectAutofillPage() {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          console.log("Form submitted", Object.fromEntries(new FormData(e.currentTarget)))
+          const values = serializeForm(e.currentTarget)
+          console.log("Form submitted", values)
         }}
       >
         <div style={{ marginBottom: "1rem" }}>

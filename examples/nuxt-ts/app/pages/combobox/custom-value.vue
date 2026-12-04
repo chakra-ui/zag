@@ -4,6 +4,7 @@ import { createFilter } from "@zag-js/utils/search"
 import { comboboxData } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { XIcon } from "lucide-vue-next"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/combobox.css"
 
 interface Item {
@@ -40,8 +41,8 @@ const service = useMachine(
 const api = computed(() => combobox.connect(service, normalizeProps))
 
 const onSubmit = (e: Event) => {
-  const data = new FormData(e.currentTarget as HTMLFormElement)
-  console.log(data.get("country"))
+  const values = serializeForm(e.currentTarget as HTMLFormElement)
+  console.log(values.country)
 }
 </script>
 

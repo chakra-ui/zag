@@ -30,6 +30,10 @@
   color: var(--z-border-emphasis);
   outline: none;
 
+  &[data-invalid] {
+    color: var(--z-danger);
+  }
+
   & svg {
     width: 100%;
     height: 100%;

@@ -6,6 +6,7 @@
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import * as tagsInput from "@zag-js/tags-input"
   import { XIcon } from "lucide-svelte"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/tags-input.css"
 
   function toDashCase(str: string) {
@@ -34,8 +35,8 @@
   <form
     onsubmit={(e) => {
       e.preventDefault()
-      const data = new FormData(e.currentTarget)
-      const value = String(data.get("tags") ?? "")
+      const values = serializeForm(e.currentTarget)
+      const value = [values.tags ?? []].flat().join(", ")
       submitCount++
       lastSubmit = value
     }}
@@ -66,6 +67,9 @@
         </button>
       </div>
       <input {...api.getHiddenInputProps()} />
+      {#each api.value as value, index (index)}
+        <input {...api.getHiddenInputProps({ value })} />
+      {/each}
     </div>
 
     <div style="margin-top: 16px">

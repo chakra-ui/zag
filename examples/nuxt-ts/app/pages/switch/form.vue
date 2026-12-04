@@ -2,6 +2,7 @@
 import * as zagSwitch from "@zag-js/switch"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { useId } from "vue"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/switch.css"
 
 const output = ref<string | null>(null)
@@ -16,9 +17,8 @@ const service = useMachine(zagSwitch.machine, {
 const api = computed(() => zagSwitch.connect(service, normalizeProps))
 
 function onSubmit(e: Event) {
-  const params = new URLSearchParams(
-    new FormData(e.currentTarget as HTMLFormElement) as unknown as Record<string, string>,
-  )
+  const values = serializeForm(e.currentTarget as HTMLFormElement)
+  const params = new URLSearchParams(values as Record<string, string>)
   output.value = params.toString() || "(no fields sent)"
 }
 </script>

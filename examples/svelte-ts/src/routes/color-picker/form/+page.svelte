@@ -1,6 +1,7 @@
 <script lang="ts">
   import * as colorPicker from "@zag-js/color-picker"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/color-picker.css"
 
   let submitted = $state("")
@@ -17,8 +18,8 @@
 
   function onsubmit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault()
-    const formData = new FormData(event.currentTarget)
-    submitted = String(formData.get("color"))
+    const values = serializeForm(event.currentTarget)
+    submitted = String(values.color ?? "")
   }
 </script>
 

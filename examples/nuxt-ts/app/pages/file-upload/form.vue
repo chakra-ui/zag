@@ -2,6 +2,7 @@
 import * as fileUpload from "@zag-js/file-upload"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { XIcon } from "lucide-vue-next"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/file-upload-form.css"
 
 const coverLetter = () => new File(["Dear team"], "cover-letter.txt", { type: "text/plain" })
@@ -20,7 +21,8 @@ const api = computed(() => fileUpload.connect(service, normalizeProps))
 
 const onSubmit = (event: Event) => {
   event.preventDefault()
-  const files = new FormData(event.currentTarget as HTMLFormElement).getAll("attachments") as File[]
+  const values = serializeForm(event.currentTarget as HTMLFormElement)
+  const files = [values.attachments ?? []].flat() as File[]
   submitted.value = files.map((file) => file.name).join(",")
 }
 </script>

@@ -1,6 +1,7 @@
 import * as slider from "@zag-js/slider"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { For, Show, createMemo, createSignal, createUniqueId } from "solid-js"
+import { serializeForm, type FormValue } from "@zag-js/dom-query/form"
 import { Output } from "~/components/output"
 import "@styles/slider.css"
 
@@ -8,7 +9,7 @@ const minBudget = 50
 
 export default function Page() {
   const [invalid, setInvalid] = createSignal(false)
-  const [submitted, setSubmitted] = createSignal<Record<string, FormDataEntryValue> | null>(null)
+  const [submitted, setSubmitted] = createSignal<Record<string, FormValue | FormValue[]> | null>(null)
 
   const id = createUniqueId()
   const service = useMachine(slider.machine, () => ({
@@ -30,9 +31,9 @@ export default function Page() {
         class="vstack gap-4"
         onSubmit={(event) => {
           event.preventDefault()
-          const data = Object.fromEntries(new FormData(event.currentTarget))
-          if (Number(data.budget) < minBudget) return setInvalid(true)
-          setSubmitted(data)
+          const values = serializeForm(event.currentTarget)
+          if (Number(values.budget) < minBudget) return setInvalid(true)
+          setSubmitted(values)
         }}
         onReset={() => {
           setInvalid(false)

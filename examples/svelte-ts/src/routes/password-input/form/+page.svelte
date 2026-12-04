@@ -4,6 +4,7 @@
   import * as passwordInput from "@zag-js/password-input"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import { EyeIcon, EyeOffIcon } from "lucide-svelte"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/password-input.css"
 
   let output = $state("")
@@ -25,9 +26,9 @@
     <form
       onsubmit={(e) => {
         e.preventDefault()
-        const data = Object.fromEntries(new FormData(e.currentTarget))
+        const values = serializeForm(e.currentTarget)
         // never print a real password, even in a demo
-        const masked = { ...data, password: `•••• (${String(data.password).length} characters)` }
+        const masked = { ...values, password: `•••• (${String(values.password ?? "").length} characters)` }
         output = JSON.stringify(masked, null, 2)
       }}
       onreset={() => (output = "")}

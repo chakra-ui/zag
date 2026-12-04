@@ -14,6 +14,7 @@ import { ChevronsUpDownIcon } from "lucide-preact"
  * 6. The State select should update to show the autofilled value
  */
 import { useId } from "preact/hooks"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/select.css"
 
 const US_STATES = [
@@ -45,7 +46,8 @@ export default function SelectAutofillPage() {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          console.log("Form submitted", Object.fromEntries(new FormData(e.currentTarget)))
+          const values = serializeForm(e.currentTarget)
+          console.log("Form submitted", values)
         }}
       >
         <div style={{ marginBottom: "1rem" }}>

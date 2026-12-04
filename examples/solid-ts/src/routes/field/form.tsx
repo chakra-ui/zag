@@ -1,6 +1,7 @@
 import * as field from "@zag-js/field"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createSignal, createUniqueId } from "solid-js"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/field.css"
 
 const submitToServer = (email: string) =>
@@ -37,7 +38,8 @@ export default function Page() {
           event.preventDefault()
           setServerErrors({})
           setStatus("Submitting…")
-          const errors = await submitToServer(String(new FormData(event.currentTarget).get("email")))
+          const values = serializeForm(event.currentTarget)
+          const errors = await submitToServer(String(values.email ?? ""))
           setServerErrors(errors)
           setStatus(Object.keys(errors).length > 0 ? "" : "Submitted!")
         }}

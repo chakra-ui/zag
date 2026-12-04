@@ -4,6 +4,7 @@ import { autocompleteControls, comboboxData } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { XIcon } from "lucide-solid"
 import { For, createMemo, createSignal, createUniqueId } from "solid-js"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
 import { useControls } from "~/hooks/use-controls"
@@ -58,7 +59,8 @@ export default function Page() {
           class="autocomplete-form"
           onSubmit={(event) => {
             event.preventDefault()
-            setSubmitted(String(new FormData(event.currentTarget).get("country")))
+            const values = serializeForm(event.currentTarget)
+            setSubmitted(String(values.country ?? ""))
           }}
         >
           <div {...api().getRootProps()}>

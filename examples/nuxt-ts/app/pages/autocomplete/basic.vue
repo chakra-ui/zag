@@ -4,6 +4,7 @@ import { createFilter } from "@zag-js/utils/search"
 import { autocompleteControls, comboboxData } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { XIcon } from "lucide-vue-next"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/autocomplete.css"
 
 interface Item {
@@ -54,7 +55,8 @@ const service = useMachine(
 const api = computed(() => autocomplete.connect(service, normalizeProps))
 
 const onSubmit = (event: Event) => {
-  submitted.value = String(new FormData(event.currentTarget as HTMLFormElement).get("country"))
+  const values = serializeForm(event.currentTarget as HTMLFormElement)
+  submitted.value = String(values.country ?? "")
 }
 </script>
 

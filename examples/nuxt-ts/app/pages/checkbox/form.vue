@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/checkbox.css"
 
 const accepted = ref(false)
@@ -15,7 +16,8 @@ const onSubmit = (event: Event) => {
   }
   // The hidden input posts `name=value` like a native checkbox
   const form = event.currentTarget as HTMLFormElement
-  result.value = JSON.stringify(Object.fromEntries(new FormData(form)))
+  const values = serializeForm(form)
+  result.value = JSON.stringify(values)
 }
 </script>
 

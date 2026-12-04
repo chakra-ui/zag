@@ -4,6 +4,7 @@ import * as autocomplete from "@zag-js/autocomplete"
 import { createFilter } from "@zag-js/utils/search"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
 import "@styles/autocomplete.css"
@@ -47,7 +48,8 @@ export default function Page() {
           className="autocomplete-form"
           onSubmit={(event) => {
             event.preventDefault()
-            const query = String(new FormData(event.currentTarget).get("q"))
+            const values = serializeForm(event.currentTarget)
+            const query = String(values.q ?? "")
             if (!query.trim()) return
             setSearches((prev) => [query, ...prev])
           }}

@@ -1,6 +1,7 @@
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import * as zagSwitch from "@zag-js/switch"
 import { createMemo, createSignal, createUniqueId, Show } from "solid-js"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
 import "@styles/switch.css"
@@ -26,7 +27,8 @@ export default function Page() {
             novalidate
             onSubmit={(e) => {
               e.preventDefault()
-              const params = new URLSearchParams(new FormData(e.currentTarget) as unknown as Record<string, string>)
+              const values = serializeForm(e.currentTarget)
+              const params = new URLSearchParams(values as Record<string, string>)
               setOutput(params.toString() || "(no fields sent)")
             }}
             onReset={() => setOutput(null)}

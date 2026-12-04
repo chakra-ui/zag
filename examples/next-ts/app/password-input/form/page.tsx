@@ -4,6 +4,7 @@ import * as passwordInput from "@zag-js/password-input"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { EyeIcon, EyeOffIcon } from "lucide-react"
 import { useId, useState } from "react"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
 import "@styles/password-input.css"
@@ -28,9 +29,9 @@ export default function Page() {
           <form
             onSubmit={(e) => {
               e.preventDefault()
-              const data = Object.fromEntries(new FormData(e.currentTarget))
+              const values = serializeForm(e.currentTarget)
               // never print a real password, even in a demo
-              const masked = { ...data, password: `•••• (${String(data.password).length} characters)` }
+              const masked = { ...values, password: `•••• (${String(values.password ?? "").length} characters)` }
               setOutput(JSON.stringify(masked, null, 2))
             }}
             onReset={() => setOutput("")}

@@ -5,6 +5,7 @@ import { cascadeSelectData } from "@zag-js/shared"
 import * as cascadeSelect from "@zag-js/cascade-select"
 import { ChevronRightIcon, ChevronsUpDownIcon } from "lucide-react"
 import { JSX, useId, useState } from "react"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
 import "@styles/cascade-select.css"
@@ -103,8 +104,12 @@ export default function Page() {
               event.preventDefault()
               setSubmitted(true)
               if (value.length === 0) return
-              const data = new FormData(event.currentTarget)
-              setOutput([...data.entries()].map(([key, entry]) => `${key}=${entry}`).join("\n"))
+              const values = serializeForm(event.currentTarget)
+              setOutput(
+                Object.entries(values)
+                  .map(([key, entry]) => `${key}=${entry}`)
+                  .join("\n"),
+              )
             }}
             onReset={() => {
               api.clearValue()

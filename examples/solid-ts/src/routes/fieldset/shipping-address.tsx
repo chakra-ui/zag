@@ -2,6 +2,7 @@ import * as field from "@zag-js/field"
 import * as fieldset from "@zag-js/fieldset"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createSignal, createUniqueId, Show } from "solid-js"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
 import "@styles/field.css"
@@ -35,7 +36,11 @@ export default function Page() {
           <form
             onSubmit={(e) => {
               e.preventDefault()
-              setOutput(JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)), null, 2))
+              const values = serializeForm(e.currentTarget)
+              const address = sameAsBilling()
+                ? { sameAsBilling: values.sameAsBilling }
+                : { street: values.street ?? "", postalCode: values.postalCode ?? "" }
+              setOutput(JSON.stringify(address, null, 2))
             }}
             onReset={() => {
               setSameAsBilling(false)

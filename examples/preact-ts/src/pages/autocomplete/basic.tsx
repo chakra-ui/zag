@@ -4,6 +4,7 @@ import { normalizeProps, useMachine } from "@zag-js/preact"
 import { autocompleteControls, comboboxData } from "@zag-js/shared"
 import { XIcon } from "lucide-preact"
 import { useId, useState } from "preact/hooks"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
 import { useControls } from "../../hooks/use-controls"
@@ -50,7 +51,8 @@ export default function Page() {
           className="autocomplete-form"
           onSubmit={(event) => {
             event.preventDefault()
-            setSubmitted(String(new FormData(event.currentTarget).get("country")))
+            const values = serializeForm(event.currentTarget)
+            setSubmitted(String(values.country ?? ""))
           }}
         >
           <div {...api.getRootProps()}>

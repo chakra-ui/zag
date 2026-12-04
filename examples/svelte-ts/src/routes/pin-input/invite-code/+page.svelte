@@ -3,6 +3,7 @@
   import Toolbar from "#lib/components/toolbar.svelte"
   import * as pinInput from "@zag-js/pin-input"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/pin-input.css"
 
   let rejected = $state(false)
@@ -24,8 +25,8 @@
 
   function onsubmit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    output = [...data.entries()].map(([key, value]) => `${key}=${value}`).join("\n")
+    const values = serializeForm(event.currentTarget)
+    output = `invite=${values.invite ?? ""}`
   }
 </script>
 

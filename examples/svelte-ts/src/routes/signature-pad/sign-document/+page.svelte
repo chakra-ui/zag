@@ -4,6 +4,7 @@
   import * as signaturePad from "@zag-js/signature-pad"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import { RotateCcwIcon } from "lucide-svelte"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/signature-pad.css"
 
   let dataUrl = $state("")
@@ -28,10 +29,9 @@
       showError = true
       return
     }
-    const data = new FormData(event.currentTarget)
-    output = [...data.entries()]
-      .map(([key, value]) => `${key}=${String(value).slice(0, key === "signature" ? 32 : undefined)}`)
-      .join("\n")
+    const values = serializeForm(event.currentTarget)
+    const signature = String(values.signature ?? "").slice(0, 32)
+    output = `signer=${values.signer ?? ""}\nsignature=${signature}`
   }
 
   function onreset() {

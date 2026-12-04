@@ -79,6 +79,12 @@
   margin-bottom: 16px;
 }
 
+[data-date-picker-input] {
+  &[data-invalid] {
+    border-color: var(--z-danger);
+  }
+}
+
 [data-date-picker-content] {
   border: 1px solid gray;
   padding: 1.5rem;

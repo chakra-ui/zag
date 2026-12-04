@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import * as field from "@zag-js/field"
 import { normalizeProps, useMachine } from "@zag-js/vue"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/field.css"
 
 const submitToServer = (email: string) =>
@@ -33,7 +34,8 @@ async function onSubmit(event: Event) {
   const form = event.currentTarget as HTMLFormElement
   serverErrors.value = {}
   status.value = "Submitting…"
-  const errors = await submitToServer(String(new FormData(form).get("email")))
+  const values = serializeForm(form)
+  const errors = await submitToServer(String(values.email ?? ""))
   serverErrors.value = errors
   status.value = Object.keys(errors).length > 0 ? "" : "Submitted!"
 }

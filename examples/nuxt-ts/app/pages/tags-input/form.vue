@@ -3,6 +3,7 @@ import { tagsInputControls } from "@zag-js/shared"
 import * as tagsInput from "@zag-js/tags-input"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { XIcon } from "lucide-vue-next"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/tags-input.css"
 
 function toDashCase(str: string) {
@@ -26,9 +27,9 @@ const service = useMachine(
 const api = computed(() => tagsInput.connect(service, normalizeProps))
 
 const onSubmit = (e: Event) => {
-  const data = new FormData(e.currentTarget as HTMLFormElement)
+  const values = serializeForm(e.currentTarget as HTMLFormElement)
   submitCount.value++
-  lastSubmit.value = String(data.get("tags") ?? "")
+  lastSubmit.value = [values.tags ?? []].flat().join(", ")
 }
 </script>
 
@@ -62,6 +63,7 @@ const onSubmit = (e: Event) => {
           </button>
         </div>
         <input v-bind="api.getHiddenInputProps()" />
+        <input v-for="(value, index) in api.value" :key="index" v-bind="api.getHiddenInputProps({ value })" />
       </div>
 
       <div style="margin-top: 16px">

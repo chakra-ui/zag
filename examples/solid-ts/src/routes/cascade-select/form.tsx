@@ -8,6 +8,7 @@ import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
 import "@styles/cascade-select.css"
 import { ChevronsUpDownIcon } from "lucide-solid"
+import { serializeForm } from "@zag-js/dom-query/form"
 
 interface Node {
   label: string
@@ -103,8 +104,12 @@ export default function Page() {
               event.preventDefault()
               setSubmitted(true)
               if (value().length === 0) return
-              const data = new FormData(event.currentTarget)
-              setOutput([...data.entries()].map(([key, entry]) => `${key}=${entry}`).join("\n"))
+              const values = serializeForm(event.currentTarget)
+              setOutput(
+                Object.entries(values)
+                  .map(([key, entry]) => `${key}=${entry}`)
+                  .join("\n"),
+              )
             }}
             onReset={() => {
               api().clearValue()

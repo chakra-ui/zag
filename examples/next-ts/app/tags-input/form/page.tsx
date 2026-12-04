@@ -5,6 +5,7 @@ import { tagsInputControls } from "@zag-js/shared"
 import * as tagsInput from "@zag-js/tags-input"
 import { XIcon } from "lucide-react"
 import { useId, useState } from "react"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
 import { useControls } from "@/hooks/use-controls"
@@ -35,8 +36,8 @@ export default function Page() {
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            const data = new FormData(e.currentTarget)
-            const value = String(data.get("tags") ?? "")
+            const values = serializeForm(e.currentTarget)
+            const value = [values.tags ?? []].flat().join(", ")
             setSubmitCount((c) => c + 1)
             setLastSubmit(value)
           }}
@@ -66,6 +67,9 @@ export default function Page() {
               </button>
             </div>
             <input {...api.getHiddenInputProps()} />
+            {api.value.map((value, index) => (
+              <input key={index} {...api.getHiddenInputProps({ value })} />
+            ))}
           </div>
 
           <div style={{ marginTop: 16 }}>

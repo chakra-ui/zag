@@ -8,6 +8,7 @@ import { normalizeProps, useMachine } from "@zag-js/solid"
 import { ChevronsUpDownIcon } from "lucide-solid"
 import { createMemo, createUniqueId, For, Show } from "solid-js"
 import { Portal } from "@solidjs/web"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/select.css"
 
 const US_STATES = [
@@ -38,7 +39,8 @@ export default function Page() {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          console.log("Form submitted", Object.fromEntries(new FormData(e.currentTarget)))
+          const values = serializeForm(e.currentTarget)
+          console.log("Form submitted", values)
         }}
       >
         <div style={{ "margin-bottom": "1rem" }}>

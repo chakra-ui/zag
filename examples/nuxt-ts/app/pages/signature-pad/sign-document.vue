@@ -2,6 +2,7 @@
 import * as signaturePad from "@zag-js/signature-pad"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { RotateCcw } from "lucide-vue-next"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/signature-pad.css"
 
 const id = useId()
@@ -28,10 +29,9 @@ function onSubmit(event: Event) {
     showError.value = true
     return
   }
-  const data = new FormData(event.currentTarget as HTMLFormElement)
-  output.value = [...data.entries()]
-    .map(([key, value]) => `${key}=${String(value).slice(0, key === "signature" ? 32 : undefined)}`)
-    .join("\n")
+  const values = serializeForm(event.currentTarget as HTMLFormElement)
+  const signature = String(values.signature ?? "").slice(0, 32)
+  output.value = `signer=${values.signer ?? ""}\nsignature=${signature}`
 }
 
 function onReset() {

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { Checkbox } from "@/components/checkbox"
 import "@styles/checkbox.css"
 
@@ -21,7 +22,8 @@ export default function Page() {
           setSubmitted(true)
           if (!accepted) return setResult(null)
           // The hidden input posts `name=value` like a native checkbox
-          setResult(JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))))
+          const values = serializeForm(event.currentTarget)
+          setResult(JSON.stringify(values))
         }}
       >
         <Checkbox name="newsletter" value="weekly" label="Subscribe to the weekly newsletter" defaultChecked />

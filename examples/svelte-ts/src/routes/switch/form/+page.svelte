@@ -3,6 +3,7 @@
   import Toolbar from "#lib/components/toolbar.svelte"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import * as zagSwitch from "@zag-js/switch"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/switch.css"
 
   let output = $state<string | null>(null)
@@ -25,7 +26,8 @@
       novalidate
       onsubmit={(e) => {
         e.preventDefault()
-        const params = new URLSearchParams(new FormData(e.currentTarget) as unknown as Record<string, string>)
+        const values = serializeForm(e.currentTarget)
+        const params = new URLSearchParams(values as Record<string, string>)
         output = params.toString() || "(no fields sent)"
       }}
       onreset={() => (output = null)}

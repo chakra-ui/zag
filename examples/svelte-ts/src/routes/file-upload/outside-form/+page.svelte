@@ -2,6 +2,7 @@
   import * as fileUpload from "@zag-js/file-upload"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import { UploadIcon, XIcon } from "lucide-svelte"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/file-upload-form.css"
 
   let disabled = $state(false)
@@ -13,7 +14,8 @@
 
   function onsubmit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault()
-    const files = new FormData(event.currentTarget).getAll("attachments") as File[]
+    const values = serializeForm(event.currentTarget)
+    const files = [values.attachments ?? []].flat() as File[]
     submitted = files.map((file) => file.name).join(",")
   }
 </script>

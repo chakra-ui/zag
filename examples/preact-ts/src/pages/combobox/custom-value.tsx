@@ -4,6 +4,7 @@ import { normalizeProps, useMachine } from "@zag-js/preact"
 import { comboboxData } from "@zag-js/shared"
 import { XIcon } from "lucide-preact"
 import { useId, useState } from "preact/hooks"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/combobox.css"
 
 interface Item {
@@ -40,8 +41,8 @@ export default function Page() {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          const data = new FormData(e.currentTarget)
-          console.log(data.get("country"))
+          const values = serializeForm(e.currentTarget)
+          console.log(values.country)
         }}
       >
         <div {...api.getRootProps()}>

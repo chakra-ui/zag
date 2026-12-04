@@ -7,6 +7,7 @@
   import { autocompleteControls, comboboxData } from "@zag-js/shared"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import { XIcon } from "lucide-svelte"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/autocomplete.css"
 
   interface Item {
@@ -59,7 +60,8 @@
     class="autocomplete-form"
     onsubmit={(event) => {
       event.preventDefault()
-      submitted = String(new FormData(event.currentTarget).get("country"))
+      const values = serializeForm(event.currentTarget)
+      submitted = String(values.country ?? "")
     }}
   >
     <div {...api.getRootProps()}>

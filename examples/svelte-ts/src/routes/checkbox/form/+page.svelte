@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { serializeForm } from "@zag-js/dom-query/form"
   import Checkbox from "#lib/components/checkbox.svelte"
   import "@styles/checkbox.css"
 
@@ -21,7 +22,8 @@
         return
       }
       // The hidden input posts `name=value` like a native checkbox
-      result = JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)))
+      const values = serializeForm(event.currentTarget)
+      result = JSON.stringify(values)
     }}
   >
     <Checkbox name="newsletter" value="weekly" label="Subscribe to the weekly newsletter" defaultChecked />

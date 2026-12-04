@@ -4,6 +4,7 @@ import * as fieldset from "@zag-js/fieldset"
 import { normalizeProps, useMachine } from "@zag-js/preact"
 import type { ComponentChildren } from "preact"
 import { useId, useState } from "preact/hooks"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/field.css"
 
 interface OptionProps {
@@ -51,8 +52,8 @@ export default function Page() {
         onSubmit={(event) => {
           event.preventDefault()
           const form = event.currentTarget
-          const data = new FormData(form)
-          const next = { plan: !data.get("plan"), notify: data.getAll("notify").length === 0 }
+          const values = serializeForm(form)
+          const next = { plan: !values.plan, notify: !values.notify }
           setErrors(next)
           const firstInvalid = next.plan ? "plan" : next.notify ? "notify" : null
           if (firstInvalid) form.querySelector<HTMLInputElement>(`input[name="${firstInvalid}"]`)?.focus()

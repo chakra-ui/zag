@@ -3,6 +3,7 @@ import * as passwordInput from "@zag-js/password-input"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { useId } from "vue"
 import { EyeIcon, EyeOffIcon } from "lucide-vue-next"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/password-input.css"
 
 const output = ref("")
@@ -17,9 +18,9 @@ const service = useMachine(passwordInput.machine, {
 const api = computed(() => passwordInput.connect(service, normalizeProps))
 
 function onSubmit(e: Event) {
-  const data = Object.fromEntries(new FormData(e.currentTarget as HTMLFormElement))
+  const values = serializeForm(e.currentTarget as HTMLFormElement)
   // never print a real password, even in a demo
-  const masked = { ...data, password: `•••• (${String(data.password).length} characters)` }
+  const masked = { ...values, password: `•••• (${String(values.password ?? "").length} characters)` }
   output.value = JSON.stringify(masked, null, 2)
 }
 

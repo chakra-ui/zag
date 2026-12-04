@@ -3,6 +3,7 @@
   import * as field from "@zag-js/field"
   import * as fieldsetMachine from "@zag-js/fieldset"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/field.css"
 
   type GroupName = "plan" | "notify"
@@ -57,8 +58,8 @@
   const onSubmit = (event: SubmitEvent) => {
     event.preventDefault()
     const form = event.currentTarget as HTMLFormElement
-    const data = new FormData(form)
-    const next = { plan: !data.get("plan"), notify: data.getAll("notify").length === 0 }
+    const values = serializeForm(form)
+    const next = { plan: !values.plan, notify: !values.notify }
     errors = next
     const firstInvalid = next.plan ? "plan" : next.notify ? "notify" : null
     if (firstInvalid) form.querySelector<HTMLInputElement>(`input[name="${firstInvalid}"]`)?.focus()

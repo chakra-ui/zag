@@ -3,6 +3,7 @@
 import * as select from "@zag-js/select"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { ChevronsUpDownIcon } from "lucide-vue-next"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/select.css"
 
 const US_STATES = [
@@ -23,7 +24,8 @@ const service = useMachine(select.machine, {
 const api = computed(() => select.connect(service, normalizeProps))
 
 function onSubmit(e: Event) {
-  console.log("Form submitted", Object.fromEntries(new FormData(e.currentTarget as HTMLFormElement)))
+  const values = serializeForm(e.currentTarget as HTMLFormElement)
+  console.log("Form submitted", values)
 }
 </script>
 

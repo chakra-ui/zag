@@ -7,6 +7,7 @@
   import { cascadeSelectData } from "@zag-js/shared"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import { ChevronsUpDownIcon } from "lucide-svelte"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/cascade-select.css"
 
   const collection = cascadeSelect.collection<CascadeNode>({
@@ -37,8 +38,10 @@
     event.preventDefault()
     submitted = true
     if (value.length === 0) return
-    const data = new FormData(event.currentTarget)
-    output = [...data.entries()].map(([key, entry]) => `${key}=${entry}`).join("\n")
+    const values = serializeForm(event.currentTarget)
+    output = Object.entries(values)
+      .map(([key, entry]) => `${key}=${entry}`)
+      .join("\n")
   }
 
   function onreset() {

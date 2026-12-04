@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import * as colorPicker from "@zag-js/color-picker"
 import { normalizeProps, useMachine } from "@zag-js/vue"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/color-picker.css"
 
 const submitted = ref("")
@@ -15,8 +16,8 @@ const service = useMachine(colorPicker.machine, {
 const api = computed(() => colorPicker.connect(service, normalizeProps))
 
 const onSubmit = (event: Event) => {
-  const formData = new FormData(event.currentTarget as HTMLFormElement)
-  submitted.value = String(formData.get("color"))
+  const values = serializeForm(event.currentTarget as HTMLFormElement)
+  submitted.value = String(values.color ?? "")
 }
 </script>
 
@@ -57,9 +58,7 @@ const onSubmit = (event: Event) => {
         <button type="reset">Reset</button>
       </div>
 
-      <p>
-        Submitted: <output aria-label="Submitted value">{{ submitted }}</output>
-      </p>
+      <p>Submitted: <output aria-label="Submitted value">{{ submitted }}</output></p>
     </form>
   </main>
 </template>

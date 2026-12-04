@@ -4,6 +4,7 @@
   import { comboboxData } from "@zag-js/shared"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import { XIcon } from "lucide-svelte"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/combobox.css"
 
   interface Item {
@@ -42,8 +43,8 @@
   <form
     onsubmit={(e) => {
       e.preventDefault()
-      const data = new FormData(e.currentTarget)
-      console.log(data.get("country"))
+      const values = serializeForm(e.currentTarget)
+      console.log(values.country)
     }}
   >
     <div {...api.getRootProps()}>

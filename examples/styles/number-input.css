@@ -19,6 +19,10 @@
   padding: 0 8px;
   text-align: center;
   font-size: 16px;
+
+  &[data-invalid] {
+    border-color: var(--z-danger);
+  }
 }
 
 [data-number-input-increment-trigger],

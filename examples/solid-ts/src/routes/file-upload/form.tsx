@@ -2,6 +2,7 @@ import * as fileUpload from "@zag-js/file-upload"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { XIcon } from "lucide-solid"
 import { For, createMemo, createSignal, createUniqueId } from "solid-js"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/file-upload-form.css"
 
 const coverLetter = () => new File(["Dear team"], "cover-letter.txt", { type: "text/plain" })
@@ -25,7 +26,8 @@ export default function Page() {
         class="vstack gap-4"
         onSubmit={(event) => {
           event.preventDefault()
-          const files = new FormData(event.currentTarget).getAll("attachments") as File[]
+          const values = serializeForm(event.currentTarget)
+          const files = [values.attachments ?? []].flat() as File[]
           setSubmitted(files.map((file) => file.name).join(","))
         }}
       >

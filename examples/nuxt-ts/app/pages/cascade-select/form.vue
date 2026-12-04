@@ -3,6 +3,7 @@ import * as cascadeSelect from "@zag-js/cascade-select"
 import { cascadeSelectData } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { ChevronsUpDownIcon } from "lucide-vue-next"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/cascade-select.css"
 
 interface Node {
@@ -44,8 +45,10 @@ const api = computed(() => cascadeSelect.connect(service, normalizeProps))
 function onSubmit(event: Event) {
   submitted.value = true
   if (value.value.length === 0) return
-  const data = new FormData(event.currentTarget as HTMLFormElement)
-  output.value = [...data.entries()].map(([key, entry]) => `${key}=${entry}`).join("\n")
+  const values = serializeForm(event.currentTarget as HTMLFormElement)
+  output.value = Object.entries(values)
+    .map(([key, entry]) => `${key}=${entry}`)
+    .join("\n")
 }
 
 function onReset() {

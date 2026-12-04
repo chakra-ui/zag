@@ -2,6 +2,7 @@ import * as radio from "@zag-js/radio-group"
 import { normalizeProps, useMachine } from "@zag-js/preact"
 import { contactMethods } from "@zag-js/shared"
 import { useId, useState } from "preact/hooks"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
 import "@styles/radio-group.css"
@@ -34,8 +35,8 @@ export default function Page() {
             onSubmit={(e) => {
               e.preventDefault()
               setSubmitted(true)
-              const data = Object.fromEntries(new FormData(e.currentTarget))
-              setOutput("contact" in data ? JSON.stringify(data, null, 2) : "")
+              const values = serializeForm(e.currentTarget)
+              setOutput("contact" in values ? JSON.stringify(values, null, 2) : "")
             }}
             onReset={() => {
               setSubmitted(false)

@@ -2,6 +2,7 @@ import * as pinInput from "@zag-js/pin-input"
 import { normalizeProps, useMachine } from "@zag-js/preact"
 import { Fragment } from "preact"
 import { useId, useState } from "preact/hooks"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
 import "@styles/pin-input.css"
@@ -30,8 +31,8 @@ export default function Page() {
           <form
             onSubmit={(event) => {
               event.preventDefault()
-              const data = new FormData(event.currentTarget)
-              setOutput([...data.entries()].map(([key, value]) => `${key}=${value}`).join("\n"))
+              const values = serializeForm(event.currentTarget)
+              setOutput(`invite=${values.invite ?? ""}`)
             }}
           >
             <div {...api.getRootProps()}>

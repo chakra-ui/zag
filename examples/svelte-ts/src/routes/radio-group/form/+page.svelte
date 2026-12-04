@@ -4,6 +4,7 @@
   import * as radio from "@zag-js/radio-group"
   import { contactMethods } from "@zag-js/shared"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
+  import { serializeForm } from "@zag-js/dom-query/form"
   import "@styles/radio-group.css"
 
   let value = $state<string | null>(null)
@@ -35,8 +36,8 @@
       onsubmit={(e) => {
         e.preventDefault()
         submitted = true
-        const data = Object.fromEntries(new FormData(e.currentTarget))
-        output = "contact" in data ? JSON.stringify(data, null, 2) : ""
+        const values = serializeForm(e.currentTarget)
+        output = "contact" in values ? JSON.stringify(values, null, 2) : ""
       }}
       onreset={() => {
         submitted = false

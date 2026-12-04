@@ -2,6 +2,7 @@
 import * as field from "@zag-js/field"
 import * as fieldsetMachine from "@zag-js/fieldset"
 import { normalizeProps, useMachine } from "@zag-js/vue"
+import { serializeForm } from "@zag-js/dom-query/form"
 import "@styles/field.css"
 import "@styles/fieldset.css"
 
@@ -26,7 +27,11 @@ const postalService = useMachine(field.machine, { id: useId() })
 const postalApi = computed(() => field.connect(postalService, normalizeProps))
 
 function onSubmit(e: Event) {
-  output.value = JSON.stringify(Object.fromEntries(new FormData(e.currentTarget as HTMLFormElement)), null, 2)
+  const values = serializeForm(e.currentTarget as HTMLFormElement)
+  const address = sameAsBilling.value
+    ? { sameAsBilling: values.sameAsBilling }
+    : { street: values.street ?? "", postalCode: values.postalCode ?? "" }
+  output.value = JSON.stringify(address, null, 2)
 }
 
 function onReset() {

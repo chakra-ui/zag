@@ -4,6 +4,7 @@ import { normalizeProps, useMachine } from "@zag-js/preact"
 import { comboboxControls, comboboxData } from "@zag-js/shared"
 import { XIcon } from "lucide-preact"
 import { useId, useState } from "preact/hooks"
+import { serializeForm } from "@zag-js/dom-query/form"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
 import { useControls } from "../../hooks/use-controls"
@@ -51,8 +52,8 @@ export default function Page() {
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            const data = new FormData(e.currentTarget)
-            const value = String(data.get("country") ?? "")
+            const values = serializeForm(e.currentTarget)
+            const value = String(values.country ?? "")
             setSubmitCount((c) => c + 1)
             setLastSubmit(value)
           }}
