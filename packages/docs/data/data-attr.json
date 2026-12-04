@@ -930,7 +930,7 @@
     "Positioner": {
       "data-drawer-positioner": "<uid>",
       "data-state": "\"open\" | \"closed\"",
-      "data-swipe-direction": "",
+      "data-swipe-direction": "The physical swipe direction: up, down, left or right",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
     },
@@ -938,12 +938,12 @@
       "data-drawer-content": "<uid>",
       "data-state": "\"open\" | \"closed\"",
       "data-expanded": "Present at the largest snap point",
-      "data-swipe-direction": "",
+      "data-swipe-direction": "The physical swipe direction: up, down, left or right",
       "data-snap-point": "The current snap point",
-      "data-swiping": "",
+      "data-swiping": "Present during a swipe or drag",
       "data-dragging": "Present when in the dragging state",
-      "data-nested-drawer-open": "",
-      "data-nested-drawer-swiping": "",
+      "data-nested-drawer-open": "Present while a nested drawer is open above",
+      "data-nested-drawer-swiping": "Present while a nested drawer above is swiped",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
     },
@@ -956,7 +956,7 @@
     "Backdrop": {
       "data-drawer-backdrop": "<uid>",
       "data-state": "\"open\" | \"closed\"",
-      "data-swiping": "",
+      "data-swiping": "Present during a swipe or drag",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
     },
@@ -968,8 +968,8 @@
     "SwipeArea": {
       "data-drawer-swipe-area": "<uid>",
       "data-state": "\"open\" | \"closed\"",
-      "data-swiping": "",
-      "data-swipe-direction": "",
+      "data-swiping": "Present during a swipe or drag",
+      "data-swipe-direction": "The physical swipe direction: up, down, left or right",
       "data-disabled": "Present when disabled"
     }
   },
@@ -2611,8 +2611,8 @@
       "data-sibling": "",
       "data-stack": "",
       "data-overlap": "Present when overlapping",
-      "data-swiping": "",
-      "data-swipe-direction": ""
+      "data-swiping": "Present during a swipe or drag",
+      "data-swipe-direction": "The physical swipe direction: up, down, left or right"
     },
     "Content": {
       "data-toast-content": "<uid>",
