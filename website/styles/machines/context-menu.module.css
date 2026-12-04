@@ -25,7 +25,7 @@
 
     &:focus-visible {
       outline: 2px solid var(--colors-accent);
-      outline-offset: 2px;
+      outline-offset: -1px;
     }
   }
 
@@ -97,15 +97,19 @@
     margin-inline-start: auto;
   }
 
-  .Indicator {
+  .Slot {
     display: grid;
     place-items: center;
+    flex-shrink: 0;
     width: 1rem;
+  }
 
-    &[hidden] {
-      display: grid;
-      visibility: hidden;
-    }
+  .Dot {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
   }
 
   .Separator {
@@ -154,6 +158,11 @@
 
     &[data-current][data-state="open"] {
       background: var(--colors-bg-control);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--colors-accent);
+      outline-offset: -2px;
     }
   }
 }

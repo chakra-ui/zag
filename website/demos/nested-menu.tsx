@@ -1,94 +1,84 @@
 import * as menu from "@zag-js/menu"
-import { normalizeProps, useMachine, Portal } from "@zag-js/react"
-import { useEffect } from "react"
+import { normalizeProps, Portal, useMachine } from "@zag-js/react"
+import { useEffect, useId } from "react"
+import { LuChevronDown, LuChevronRight } from "react-icons/lu"
 import styles from "../styles/machines/menu.module.css"
 
-const data = [
+const fileItems = [
   { label: "New tab", value: "new-tab" },
   { label: "New window", value: "new-window" },
-  { label: "Print ...", value: "print" },
-  { label: "Help", value: "help" },
+  { label: "Print…", value: "print" },
 ]
 
-const shareMenuData = [
+const shareItems = [
+  { label: "Copy link", value: "copy-link" },
+  { label: "Email", value: "email" },
   { label: "Messages", value: "messages" },
-  { label: "Airdrop", value: "airdrop" },
-  { label: "WhatsApp", value: "whatsapp" },
 ]
 
 export function NestedMenu() {
-  // Level 1 - File Menu
-  const fileMenuService = useMachine(menu.machine, {
-    id: "1",
-    "aria-label": "File",
-  })
+  const fileService = useMachine(menu.machine, { id: useId() })
+  const file = menu.connect(fileService, normalizeProps)
 
-  const fileMenu = menu.connect(fileMenuService, normalizeProps)
-
-  // Level 2 - Share Menu
-  const shareMenuService = useMachine(menu.machine, {
-    id: "2",
-    "aria-label": "Share",
-  })
-
-  const shareMenu = menu.connect(shareMenuService, normalizeProps)
+  const shareService = useMachine(menu.machine, { id: useId() })
+  const share = menu.connect(shareService, normalizeProps)
 
   useEffect(() => {
-    setTimeout(() => {
-      fileMenu.setChild(shareMenuService)
-      shareMenu.setParent(fileMenuService)
-    })
+    file.setChild(shareService)
+    share.setParent(fileService)
   }, [])
 
-  // Share menu trigger
-  const shareMenuTriggerProps = fileMenu.getTriggerItemProps(shareMenu)
-
   return (
-    <div>
-      <button className={styles.Trigger} {...fileMenu.getTriggerProps()}>
-        Click me
-        <span {...fileMenu.getIndicatorProps()}>▾</span>
+    <>
+      <button className={styles.Trigger} {...file.getTriggerProps()}>
+        File
+        <span className={styles.Indicator} {...file.getIndicatorProps()}>
+          <LuChevronDown />
+        </span>
       </button>
 
       <Portal>
-        <div className={styles.Positioner} {...fileMenu.getPositionerProps()}>
-          <div className={styles.Content} {...fileMenu.getContentProps()}>
-            <ul {...fileMenu.getListProps()}>
-              {data.map((item) => (
-                <li
-                  className={styles.Item}
+        <div className={styles.Positioner} {...file.getPositionerProps()}>
+          <div className={styles.Content} {...file.getContentProps()}>
+            <div {...file.getListProps()}>
+              {fileItems.map((item) => (
+                <div
                   key={item.value}
-                  {...fileMenu.getItemProps({ value: item.value })}
+                  className={styles.Item}
+                  {...file.getItemProps({ value: item.value })}
                 >
                   {item.label}
-                </li>
+                </div>
               ))}
-              <li className={styles.TriggerItem} {...shareMenuTriggerProps}>
+              <div
+                className={styles.TriggerItem}
+                {...file.getTriggerItemProps(share)}
+              >
                 Share
-                <span {...shareMenu.getIndicatorProps()}>»</span>
-              </li>
-            </ul>
+                <LuChevronRight className={styles.Chevron} />
+              </div>
+            </div>
           </div>
         </div>
       </Portal>
 
       <Portal>
-        <div className={styles.Positioner} {...shareMenu.getPositionerProps()}>
-          <div className={styles.Content} {...shareMenu.getContentProps()}>
-            <ul {...shareMenu.getListProps()}>
-              {shareMenuData.map((item) => (
-                <li
-                  className={styles.Item}
+        <div className={styles.Positioner} {...share.getPositionerProps()}>
+          <div className={styles.Content} {...share.getContentProps()}>
+            <div {...share.getListProps()}>
+              {shareItems.map((item) => (
+                <div
                   key={item.value}
-                  {...shareMenu.getItemProps({ value: item.value })}
+                  className={styles.Item}
+                  {...share.getItemProps({ value: item.value })}
                 >
                   {item.label}
-                </li>
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
         </div>
       </Portal>
-    </div>
+    </>
   )
 }

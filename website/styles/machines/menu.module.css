@@ -3,42 +3,35 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-align: start;
-    cursor: pointer;
-    font-weight: 500;
     gap: 0.375rem;
-    height: 2.25rem;
-    padding-inline: 0.875rem 0.75rem;
-    border: 1px solid var(--colors-border-strong);
-    border-radius: 8px;
-    background: var(--colors-bg-control);
+    height: 2rem;
+    padding-inline: 0.75rem 0.625rem;
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
+    border-radius: 4px;
     color: var(--colors-fg);
-    font-size: 0.875rem;
-    transition:
-      background 150ms ease-out,
-      border-color 150ms ease-out;
-
-    &:focus-visible {
-      outline: 2px solid var(--colors-accent);
-      outline-offset: 2px;
-    }
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
 
     &:hover,
     &[data-state="open"] {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--colors-border-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--colors-accent);
+      outline-offset: -1px;
+    }
+
+    &[data-disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
   }
 
-  .ContextTrigger {
-    background: var(--colors-bg-subtle);
-    padding: 1rem;
-    border-width: 2px;
-    border-style: dashed;
-    border-color: var(--colors-border-bold);
-  }
-
   .Indicator {
-    font-size: 0.75em;
+    display: grid;
     color: var(--colors-fg-subtle);
     transition: rotate 150ms ease-out;
 
@@ -52,43 +45,22 @@
   }
 
   .Content {
-    background: var(--colors-bg-code-block);
-    min-width: 10rem;
+    min-width: 12rem;
     padding: 0.25rem;
     border: 1px solid var(--colors-border);
     border-radius: 6px;
-    isolation: isolate;
-    list-style-type: none;
+    background: var(--colors-bg-code-block);
     box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.18);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    list-style: none;
     transform-origin: var(--transform-origin);
 
     &[data-state="open"] {
-      animation: menu-in 140ms ease-out;
+      animation: menu-in 120ms ease-out;
     }
 
-    &:is(:focus, [data-focus]) {
+    &:focus-visible {
       outline: none;
-    }
-  }
-
-  .ScrollableContent {
-    width: 14rem;
-  }
-
-  .ScrollableList {
-    max-height: 15rem;
-    overflow-y: auto;
-  }
-
-  .Status {
-    padding-inline: 0.5rem;
-    padding-block: 0.35rem;
-    font-size: 0.8125rem;
-    opacity: 0.7;
-
-    & output {
-      display: block;
     }
   }
 
@@ -97,11 +69,18 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    height: 2rem;
     padding-inline: 0.5rem;
-    padding-block: 0.375rem;
-    border-radius: 3px;
+    border-radius: 4px;
     color: var(--colors-fg);
-    cursor: pointer;
+    text-decoration: none;
+    cursor: default;
+    user-select: none;
+
+    & svg {
+      flex-shrink: 0;
+      color: var(--colors-fg-muted);
+    }
 
     &[data-highlighted] {
       background: var(--colors-bg-control);
@@ -109,19 +88,42 @@
 
     &[data-disabled] {
       opacity: 0.45;
-      cursor: not-allowed;
+    }
+
+    &[data-tone="danger"] {
+      color: var(--colors-red-500);
+
+      & svg {
+        color: inherit;
+      }
     }
   }
 
-  .Check {
-    width: 0.875rem;
+  .Shortcut {
+    margin-inline-start: auto;
+    padding-inline-start: 1rem;
+    color: var(--colors-fg-subtle);
     font-size: 0.75rem;
-    color: var(--colors-fg);
-    visibility: hidden;
+    letter-spacing: 0.04em;
+  }
 
-    &[data-state="checked"] {
-      visibility: visible;
-    }
+  .Chevron {
+    margin-inline-start: auto;
+  }
+
+  .Slot {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1rem;
+  }
+
+  .Dot {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
   }
 
   .Separator {
@@ -132,45 +134,54 @@
 
   .GroupLabel {
     padding: 0.375rem 0.5rem 0.25rem;
+    color: var(--colors-fg-subtle);
     font-size: 0.75rem;
     font-weight: 500;
-    color: var(--colors-fg-subtle);
   }
 
-  .Example {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.875rem;
-  }
+  .Input {
+    width: 100%;
+    height: 2rem;
+    margin-bottom: 0.25rem;
+    padding-inline: 0.5rem;
+    border: 0;
+    border-bottom: 1px solid var(--colors-border);
+    background: transparent;
+    color: var(--colors-fg);
+    font-size: 0.8125rem;
 
-  .Row {
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  .Ghost {
-    height: 2.25rem;
-    padding-inline: 0.875rem;
-    border-radius: 8px;
-    font-size: 0.875rem;
-    color: var(--colors-fg-muted);
-    cursor: pointer;
-
-    &:hover {
-      color: var(--colors-fg);
-      background: var(--colors-bg-control);
+    &:focus-visible {
+      outline: none;
     }
   }
 
-  .Log {
-    font-family: var(--fonts-mono);
-    font-size: 0.75rem;
+  .Empty {
+    padding: 0.5rem;
     color: var(--colors-fg-subtle);
 
-    & strong {
-      font-weight: 500;
-      color: var(--colors-fg);
+    &:empty {
+      display: none;
+    }
+  }
+
+  .ScrollableContent {
+    width: 14rem;
+  }
+
+  .ScrollableList {
+    max-height: 15rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+
+  .Status {
+    padding: 0.375rem 0.5rem;
+    color: var(--colors-fg-subtle);
+    font-size: 0.75rem;
+
+    & output {
+      display: block;
     }
   }
 }
@@ -179,10 +190,6 @@
   from {
     opacity: 0;
     scale: 0.97;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
   }
 }
 

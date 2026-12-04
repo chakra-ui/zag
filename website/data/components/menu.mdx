@@ -6,8 +6,7 @@ description:
 package: "@zag-js/menu"
 ---
 
-An accessible dropdown and context menu that is used to display a list of
-actions or options that a user can choose
+A list of actions or options that opens from a button
 
 <Resources pkg="@zag-js/menu" />
 
@@ -53,15 +52,16 @@ content. Keep a filter input or arrow in the content, outside the list.
 
 ### Item selection
 
-When a menu item is clicked, the `onSelect` callback is invoked.
+Use `onSelect` to run the chosen action. Pass `disabled: true` to
+`api.getItemProps()` to skip an item.
 
 <Example id="MenuSelection">
 
-```tsx {3-6}
+```tsx
 const service = useMachine(menu.machine, {
   onSelect(details) {
     // details => { value: string }
-    console.log("selected value is ", details.value)
+    console.log(details.value)
   },
 })
 ```
@@ -70,22 +70,21 @@ const service = useMachine(menu.machine, {
 
 ### Open state changes
 
-When a menu is opened or closed, the `onOpenChange` callback is invoked.
+Use `onOpenChange` to react when the menu opens or closes. `details.reason` says
+why.
 
 <Example id="MenuOpenChange">
 
-```tsx {3-6}
+```tsx
 const service = useMachine(menu.machine, {
   onOpenChange(details) {
     // details => { open: boolean, reason?: OpenChangeReason }
-    console.log("open state is ", details.open)
+    console.log(details.open, details.reason)
   },
 })
 ```
 
 </Example>
-
-`details.reason` says what caused the change.
 
 | Reason             | Meaning                                               |
 | ------------------ | ----------------------------------------------------- |
@@ -101,25 +100,10 @@ const service = useMachine(menu.machine, {
 | `tab-key`          | `Tab` moved focus out of the menu                     |
 | `script`           | Changed programmatically, such as `setOpen`           |
 
-### Opening on hover
-
-A menu opens by click or keyboard. To open it on hover yourself, pass
-`trigger-hover` to `setOpen`. The menu then opens and closes without moving
-focus, so a user typing elsewhere isn't interrupted.
-
-```tsx
-<div
-  onPointerEnter={() => api.setOpen(true, "trigger-hover")}
-  onPointerLeave={() => api.setOpen(false, "trigger-hover")}
->
-  <button {...api.getTriggerProps()}>Actions</button>
-  <div {...api.getPositionerProps()}>{/* content */}</div>
-</div>
-```
-
 ### Controlled open
 
-Use `open` and `onOpenChange` to control visibility externally.
+Use `open` and `onOpenChange` to control the open state, or `defaultOpen` to
+start open without controlling it.
 
 <Example id="MenuControlled">
 
@@ -134,80 +118,31 @@ const service = useMachine(menu.machine, {
 
 </Example>
 
-### Highlight changes
-
-Use `onHighlightChange` to react when highlighted item changes.
-
-<Example id="MenuHighlight">
-
-```tsx
-const service = useMachine(menu.machine, {
-  onHighlightChange(details) {
-    // details => { highlightedValue: string | null }
-    console.log(details.highlightedValue)
-  },
-})
-```
-
-</Example>
-
-### Initial highlight
-
-Use `defaultHighlightedValue` to set the initially highlighted item.
-
-<Example id="MenuInitialHighlight">
-
-```tsx
-const service = useMachine(menu.machine, {
-  defaultHighlightedValue: "settings",
-})
-```
-
-</Example>
-
 ### Item groups
 
-When you have many menu items, it can help to group related options:
-
-- Wrap the menu items within an element.
-- Spread `api.getItemGroupProps(...)` props on the group element, providing an
-  `id`.
-- Render a label for the menu group, providing the `id` of the group element.
+Wrap related items in `api.getItemGroupProps({ id })`, and label the group with
+`api.getItemGroupLabelProps({ htmlFor: id })`.
 
 <Example id="MenuGroups">
 
 ```tsx
-//...
-<div {...api.getListProps()}>
-  {/* ... */}
-  <hr {...api.getSeparatorProps()} />
-  <p {...api.getItemGroupLabelProps({ htmlFor: "account" })}>Accounts</p>
-  <div {...api.getItemGroupProps({ id: "account" })}>
-    <button {...api.getItemProps({ value: "account-1" })}>Account 1</button>
-    <button {...api.getItemProps({ value: "account-2" })}>Account 2</button>
-  </div>
+<hr {...api.getSeparatorProps()} />
+<div {...api.getItemGroupLabelProps({ htmlFor: "accounts" })}>
+  Switch account
 </div>
-//...
+<div {...api.getItemGroupProps({ id: "accounts" })}>
+  <div {...api.getItemProps({ value: "personal" })}>Personal</div>
+  <div {...api.getItemProps({ value: "work" })}>Work</div>
+</div>
 ```
 
 </Example>
 
 ### Checkbox and radio items
 
-To use checkbox or radio option items, you'll need to:
-
-- Add a `value` property to the machine's context whose value is an object
-  describing the state of the option items.
-- Use the `api.getOptionItemProps(...)` function to get the props for the option
-  item.
-
-A common requirement for the option item that you pass the `name`, `value` and
-`type` properties.
-
-- `type` — The type of option item. Either `"checkbox"` or `"radio"`.
-- `value` — The value of the option item.
-- `checked` — The checked state of the option item.
-- `onCheckedChange` — The callback to invoke when the checked state changes.
+Use `api.getOptionItemProps()` with `type: "checkbox"` or `type: "radio"`, and
+own the `checked` state yourself. Set `closeOnSelect: false` to keep the menu
+open while toggling.
 
 <Example id="MenuOptions">
 
@@ -215,130 +150,118 @@ A common requirement for the option item that you pass the `name`, `value` and
 
 </Example>
 
-### Default open
+### Filtering
 
-Use `defaultOpen` to start with the menu opened in uncontrolled mode.
+Render `api.getInputProps()` above the list and filter the items yourself. Set
+`popupType: "dialog"` so focus stays in the input, and `autoHighlight` to
+highlight the first match.
 
-<Example>
+<Example id="MenuFilter">
 
 ```tsx
 const service = useMachine(menu.machine, {
-  defaultOpen: true,
+  popupType: "dialog",
+  autoHighlight: true,
 })
+
+<div {...api.getContentProps()}>
+  <input {...api.getInputProps()} value={query} onChange={...} />
+  <div {...api.getEmptyProps()}>{matches.length === 0 && "No results"}</div>
+  <div {...api.getListProps()}>{/* matches */}</div>
+</div>
 ```
 
 </Example>
 
-### Keep open on select
+### Links
 
-Set `closeOnSelect` to `false` to keep the menu open after selecting an item.
+Spread `api.getItemProps()` on an `a` to make a link item. Pressing `Enter`
+follows the link. Pass `navigate` to route through your framework's router
+instead.
 
-<Example id="MenuKeepOpen">
-
-```tsx
-const service = useMachine(menu.machine, {
-  closeOnSelect: false,
-})
-```
-
-</Example>
-
-### Managing focus
-
-Set `initialFocusEl` to choose the element focused when the menu opens, and
-`finalFocusEl` for when it closes. Return `false` from `initialFocusEl` to leave
-focus where it is.
+<Example id="MenuLinks">
 
 ```tsx
 const service = useMachine(menu.machine, {
-  initialFocusEl: () => document.getElementById("menu-search"),
-  finalFocusEl: () => document.getElementById("editor"),
+  navigate(details) {
+    router.push(details.href)
+  },
 })
-```
 
-### Positioning
-
-Use `positioning` to configure menu placement. See
-[Layer & Positioning](/guides/layer-positioning#positioning) for every option.
-
-<Example id="MenuPositioning">
-
-```tsx
-const service = useMachine(menu.machine, {
-  positioning: { placement: "bottom-start" },
-})
+<a href="/settings" {...api.getItemProps({ value: "settings" })}>
+  Settings
+</a>
 ```
 
 </Example>
 
 ### Multiple triggers
 
-A single menu instance can be shared across multiple trigger elements. Pass a
-`value` to `getTriggerProps` to identify each trigger.
+Pass a `value` to `api.getTriggerProps()` to share one menu between triggers.
+`api.triggerValue` tells you which one opened it, and switching triggers while
+open repositions the menu without closing it.
 
-<Example>
+<Example id="MenuMultipleTriggers">
+
+```tsx
+<button {...api.getTriggerProps({ value: "file" })}>File</button>
+<button {...api.getTriggerProps({ value: "edit" })}>Edit</button>
+
+{menus[api.triggerValue].map((item) => (
+  <div {...api.getItemProps({ value: item })}>{item}</div>
+))}
+```
+
+</Example>
+
+### Nested menus
+
+A submenu is a second menu machine. Link the two with `setChild` and
+`setParent`, then open it from an item spread with
+`api.getTriggerItemProps(submenu)`.
+
+<Showcase id="NestedMenu" />
+
+<CodeSnippet id="menu/nested-menu.mdx" />
+
+### Highlighted item
+
+Use `defaultHighlightedValue` to highlight an item when the menu opens, and
+`onHighlightChange` to follow the highlight.
 
 ```tsx
 const service = useMachine(menu.machine, {
-  onTriggerValueChange({ value }) {
-    console.log("active trigger:", value)
+  defaultHighlightedValue: "duplicate",
+  onHighlightChange(details) {
+    console.log(details.highlightedValue)
   },
 })
-
-const api = menu.connect(service, normalizeProps)
-
-return (
-  <>
-    <button {...api.getTriggerProps({ value: "file" })}>File</button>
-    <button {...api.getTriggerProps({ value: "edit" })}>Edit</button>
-    <div {...api.getPositionerProps()}>
-      <div {...api.getContentProps()}>
-        <div {...api.getListProps()}>
-          {/* Menu items based on api.triggerValue */}
-        </div>
-      </div>
-    </div>
-  </>
-)
 ```
 
-</Example>
+### Opening on hover
 
-When the menu is open and a different trigger is activated, it repositions
-without closing. `aria-expanded` is scoped to the active trigger, and focus
-returns to the correct trigger on close.
-
-### Hidden label
-
-If you do not render a visible label, provide `aria-label`.
-
-<Example>
+To open the menu on hover, pass `trigger-hover` to `setOpen`. The menu then
+opens and closes without moving focus.
 
 ```tsx
-const service = useMachine(menu.machine, {
-  "aria-label": "Actions",
-})
+<div
+  onPointerEnter={() => api.setOpen(true, "trigger-hover")}
+  onPointerLeave={() => api.setOpen(false, "trigger-hover")}
+>
+  <button {...api.getTriggerProps()}>Actions</button>
+</div>
 ```
 
-</Example>
+### Dynamic items
+
+Items are read from the page, so render whatever list you have, including items
+added or loaded later. Navigation follows what's rendered.
 
 ### Infinite scroll
 
-Compose menu with [`async-list`](/utilities/async-list) and
-[`infinite-scroll`](/utilities/infinite-scroll) to load pages on open and fetch
-the next page as the user scrolls.
-
-- Keep `autoReload: false` so nothing fetches until the menu opens.
-- Call `listApi.reload()` once from `onOpenChange` on the first open.
-- Render a `LoadMore` child (owning `infinite-scroll.machine`) only while the
-  menu is open, and keep its sentinel out of `getItemProps` so keyboard
-  navigation skips it.
-
-Install the extra packages alongside the menu package:
-
-```bash
-npm install @zag-js/async-list @zag-js/infinite-scroll
-```
+Compose the menu with [`async-list`](/utilities/async-list) and
+[`infinite-scroll`](/utilities/infinite-scroll) to load a page on open and the
+next one as the user scrolls.
 
 <Showcase id="MenuAsync" />
 
@@ -347,8 +270,11 @@ npm install @zag-js/async-list @zag-js/infinite-scroll
 ### Virtualized items
 
 When only some items are rendered, pass the full list as a `collection` so the
-arrow keys, `Home`, `End`, and typeahead can reach the rest. `scrollToIndexFn`
-scrolls the highlighted item into view.
+arrow keys, `Home`, `End` and typeahead reach the rest. `scrollToIndexFn`
+scrolls the highlighted item into view. Set `tabIndex: -1` on the scroll
+container so focus stays on the menu.
+
+<Example id="MenuVirtualized">
 
 ```tsx
 const collection = menu.collection({ items })
@@ -361,38 +287,81 @@ const service = useMachine(menu.machine, {
 })
 ```
 
-### Nested menus
+</Example>
 
-A nested menu is a second menu machine. Link the two, then render the child's
-trigger inside the parent with `api.getTriggerItemProps(...)`.
+### Managing focus
 
-- `setParent(...)` - Registers the parent menu on the child menu.
-- `setChild(...)` - Registers the child menu on the parent menu.
-
-<Showcase id="NestedMenu" />
-
-<CodeSnippet id="menu/nested-menu.mdx" />
-
-Use `positioning` on the child to place the submenu.
+Set `initialFocusEl` to choose what's focused when the menu opens, and
+`finalFocusEl` for when it closes. See
+[Layer & Positioning](/guides/layer-positioning#focus).
 
 ```tsx
 const service = useMachine(menu.machine, {
-  positioning: { placement: "right-start" },
+  initialFocusEl: () => document.getElementById("menu-search"),
+  finalFocusEl: () => document.getElementById("editor"),
+})
+```
+
+### Positioning
+
+Use `positioning` to place the menu. See
+[Layer & Positioning](/guides/layer-positioning#positioning) for every option.
+
+```tsx
+const service = useMachine(menu.machine, {
+  positioning: { placement: "bottom-start" },
+})
+```
+
+### Hidden label
+
+Without a visible label, pass `aria-label`.
+
+```tsx
+const service = useMachine(menu.machine, {
+  "aria-label": "Actions",
 })
 ```
 
 ## Styling
 
-### Arrows
+### Open trigger
 
-When using arrows within the menu, you can style it using CSS variables.
+The trigger gets `data-state="open"` while the menu is open, so the indicator
+can turn.
 
 ```css
-[data-menu-arrow] {
-  --arrow-size: 20px;
-  --arrow-background: red;
+[data-menu-trigger][data-state="open"] [data-menu-indicator] {
+  rotate: 180deg;
 }
 ```
+
+### Item states
+
+```css
+[data-menu-item][data-highlighted] {
+  background: var(--highlight);
+}
+
+[data-menu-item][data-disabled] {
+  opacity: 0.5;
+}
+```
+
+### Checked items
+
+Option items get `data-type` and `data-state="checked"`, and their indicator is
+hidden when unchecked.
+
+```css
+[data-menu-item][data-type="checkbox"][data-state="checked"] {
+  font-weight: 500;
+}
+```
+
+For the arrow and animation, see
+[Layer & Positioning](/guides/layer-positioning#arrow) and
+[Styling & Animations](/guides/styling#animating-in).
 
 ## API Reference
 

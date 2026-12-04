@@ -4,7 +4,6 @@ import { useEffect, useId, useState } from "react"
 import {
   LuCheck,
   LuChevronRight,
-  LuDot,
   LuFileText,
   LuFolder,
   LuMouse,
@@ -172,11 +171,10 @@ export function ContextMenuOptions() {
               className={styles.Item}
               {...api.getOptionItemProps(option)}
             >
-              <span
-                className={styles.Indicator}
-                {...api.getItemIndicatorProps(option)}
-              >
-                <LuCheck />
+              <span className={styles.Slot}>
+                <span {...api.getItemIndicatorProps(option)}>
+                  <LuCheck />
+                </span>
               </span>
               <span {...api.getItemTextProps(option)}>{item.label}</span>
             </div>
@@ -204,11 +202,10 @@ export function ContextMenuOptions() {
                 className={styles.Item}
                 {...api.getOptionItemProps(option)}
               >
-                <span
-                  className={styles.Indicator}
-                  {...api.getItemIndicatorProps(option)}
-                >
-                  <LuDot />
+                <span className={styles.Slot}>
+                  <span {...api.getItemIndicatorProps(option)}>
+                    <span className={styles.Dot} />
+                  </span>
                 </span>
                 <span {...api.getItemTextProps(option)}>{value}</span>
               </div>

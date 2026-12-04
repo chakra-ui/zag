@@ -3,6 +3,7 @@ import * as infiniteScroll from "@zag-js/infinite-scroll"
 import * as menu from "@zag-js/menu"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { useId, useRef } from "react"
+import { LuChevronDown } from "react-icons/lu"
 import styles from "../styles/machines/menu.module.css"
 
 interface Character {
@@ -71,7 +72,7 @@ export function MenuAsync() {
       <button className={styles.Trigger} {...api.getTriggerProps()}>
         Characters
         <span className={styles.Indicator} {...api.getIndicatorProps()}>
-          ▾
+          <LuChevronDown />
         </span>
       </button>
       {api.open && (
