@@ -46,9 +46,11 @@ export function useMachine<T extends MachineSchema>(
     if (machine.debug) console.log(...args)
   }
 
-  const props = derived_by<any>(
+  let propsAtStop: any = undefined
+  const propsDerived = derived_by<any>(
     () => machine.props?.({ props: compact(access(userProps)), scope: scope() }) ?? access(userProps),
   )
+  const props = () => (status === MachineStatus.Stopped ? propsAtStop : propsDerived())
   const prop = useProp(props)
 
   const context: any = machine.context?.({
@@ -243,6 +245,12 @@ export function useMachine<T extends MachineSchema>(
     if (status !== MachineStatus.Started) return
 
     debug("unmounting...")
+    // Settle and snapshot props before the component's deriveds become inert on unmount
+    const settledProps = propsDerived()
+    propsAtStop = settledProps
+      ? Object.defineProperties({}, Object.getOwnPropertyDescriptors(settledProps))
+      : settledProps
+    scope()
     status = MachineStatus.Stopped
 
     effects.forEach((fn) => fn?.())

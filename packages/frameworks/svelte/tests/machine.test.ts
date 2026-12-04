@@ -2,6 +2,7 @@ import { createGuards, createMachine } from "@zag-js/core"
 import { mount, settled, unmount } from "svelte"
 import { SvelteMap } from "svelte/reactivity"
 import { renderMachine } from "./render"
+import DerivedPropOnStop from "./DerivedPropOnStop.svelte"
 import SetPropOnMount from "./SetPropOnMount.svelte"
 
 describe("basic", () => {
@@ -541,6 +542,50 @@ describe("edge cases", () => {
     warn.mockRestore()
 
     expect(rootId).toBe("changed")
+    expect(warnings).toHaveLength(0)
+  })
+
+  test("derived prop stays readable with latest value after stop without derived_inert warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    let readValue!: () => unknown
+    let controls!: { setCount: (next: number) => void }
+
+    const machine = createMachine<any>({
+      initialState() {
+        return "idle"
+      },
+      states: {
+        idle: {},
+      },
+      entry: ["captureRead"],
+      implementations: {
+        actions: {
+          captureRead({ prop }) {
+            readValue = () => prop("value")
+          },
+        },
+      },
+    })
+
+    const app = mount(DerivedPropOnStop, {
+      target: document.createElement("div"),
+      props: {
+        machine,
+        onReady(c: { setCount: (next: number) => void }) {
+          controls = c
+        },
+      },
+    })
+    await settled()
+
+    controls.setCount(1)
+    await unmount(app)
+
+    const value = readValue()
+    const warnings = [...warn.mock.calls]
+    warn.mockRestore()
+
+    expect(value).toBe(2)
     expect(warnings).toHaveLength(0)
   })
 
