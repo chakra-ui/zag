@@ -1,25 +1,162 @@
 @layer recipes {
   .Area {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    max-width: 20rem;
-    height: 7rem;
-    border: 1px dashed var(--colors-border-strong);
-    border-radius: 10px;
-    background: var(--colors-bg-raised);
+    display: grid;
+    place-items: center;
+    width: 20rem;
+    max-width: 100%;
+    height: 8rem;
+    border: 1px dashed
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
+    border-radius: 6px;
     color: var(--colors-fg-subtle);
-    font-size: 0.875rem;
-    user-select: none;
-    -webkit-touch-callout: none;
-    transition:
-      border-color 150ms ease-out,
-      color 150ms ease-out;
+    font-size: 0.8125rem;
 
     &[data-state="open"] {
-      border-color: var(--colors-accent);
-      color: var(--colors-accent);
+      border-color: var(--colors-border-strong);
+      color: var(--colors-fg-muted);
     }
+
+    &:focus-visible {
+      outline: 2px solid var(--colors-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  .Positioner {
+    z-index: calc(var(--layer-index, 0) + 50);
+  }
+
+  .Content {
+    min-width: 12rem;
+    padding: 0.25rem;
+    border: 1px solid var(--colors-border);
+    border-radius: 6px;
+    background: var(--colors-bg-code-block);
+    box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.18);
+    font-size: 0.8125rem;
+    transform-origin: var(--transform-origin);
+
+    &[data-state="open"] {
+      animation: context-menu-in 120ms ease-out;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .Item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2rem;
+    padding-inline: 0.5rem;
+    border-radius: 4px;
+    color: var(--colors-fg);
+    cursor: default;
+    user-select: none;
+
+    & svg {
+      flex-shrink: 0;
+      color: var(--colors-fg-muted);
+    }
+
+    &[data-highlighted] {
+      background: var(--colors-bg-control);
+    }
+
+    &[data-disabled] {
+      opacity: 0.45;
+    }
+
+    &[data-tone="danger"] {
+      color: var(--colors-red-500);
+
+      & svg {
+        color: inherit;
+      }
+    }
+  }
+
+  .Shortcut {
+    margin-inline-start: auto;
+    padding-inline-start: 1rem;
+    color: var(--colors-fg-subtle);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+
+  .Chevron {
+    margin-inline-start: auto;
+  }
+
+  .Indicator {
+    display: grid;
+    place-items: center;
+    width: 1rem;
+
+    &[hidden] {
+      display: grid;
+      visibility: hidden;
+    }
+  }
+
+  .Separator {
+    margin: 0.25rem -0.25rem;
+    border: 0;
+    border-top: 1px solid var(--colors-border);
+  }
+
+  .GroupLabel {
+    padding: 0.375rem 0.5rem 0.25rem;
+    color: var(--colors-fg-subtle);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .Hint {
+    color: var(--colors-fg-subtle);
+    font-size: 0.8125rem;
+  }
+
+  .Files {
+    display: flex;
+    flex-direction: column;
+    width: 20rem;
+    max-width: 100%;
+    padding: 0.25rem;
+    border: 1px solid var(--colors-border);
+    border-radius: 6px;
+  }
+
+  .File {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2rem;
+    padding-inline: 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8125rem;
+
+    & svg {
+      color: var(--colors-fg-muted);
+    }
+
+    &[data-current][data-state="open"] {
+      background: var(--colors-bg-control);
+    }
+  }
+}
+
+@keyframes context-menu-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Content[data-state="open"] {
+    animation: none;
   }
 }

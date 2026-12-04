@@ -49,66 +49,14 @@ content.
 
 ## Usage
 
-To show the menu when a trigger element is right-clicked, use
-`api.getContextTriggerProps()`.
-
-Context menus also open during a long-press of roughly `700ms` when the pointer
-is pen or touch.
+Spread `api.getContextTriggerProps()` on the element that opens the menu. A
+right-click opens it at the pointer, and so does a long-press on touch.
 
 <CodeSnippet id="menu/context-menu.mdx" />
 
-### Default open
-
-Use `defaultOpen` for an uncontrolled initial state.
-
-<Example>
-
-```tsx
-const service = useMachine(menu.machine, {
-  defaultOpen: true,
-})
-```
-
-</Example>
-
-### Controlled open
-
-Use `open` and `onOpenChange` to control the open state.
-
-<Example id="ContextMenuControlled">
-
-```tsx
-const service = useMachine(menu.machine, {
-  open,
-  onOpenChange(details) {
-    // details => { open: boolean }
-    setOpen(details.open)
-  },
-})
-```
-
-</Example>
-
-### Highlight changes
-
-Use `onHighlightChange` to react when keyboard or pointer highlight changes.
-
-<Example id="ContextMenuHighlight">
-
-```tsx
-const service = useMachine(menu.machine, {
-  onHighlightChange(details) {
-    // details => { highlightedValue: string | null }
-    console.log(details.highlightedValue)
-  },
-})
-```
-
-</Example>
-
 ### Item selection
 
-Use `onSelect` to react when an item is selected.
+Use `onSelect` to run the chosen action.
 
 <Example id="ContextMenuSelection">
 
@@ -123,45 +71,126 @@ const service = useMachine(menu.machine, {
 
 </Example>
 
+### Keyboard access
+
+Make the trigger focusable with `tabIndex`, so Shift+F10 or the context menu key
+opens the menu. It opens below the trigger with the first item highlighted.
+
+```tsx
+<div tabIndex={0} {...api.getContextTriggerProps()}>
+  Right-click here
+</div>
+```
+
+### Multiple triggers
+
+Give each trigger a `value` to share one menu between rows, cards or files.
+`api.triggerValue` tells you which one opened it.
+
+<Example id="ContextMenuMultipleTriggers">
+
+```tsx
+const service = useMachine(menu.machine, {
+  onSelect(details) {
+    console.log(details.value, api.triggerValue)
+  },
+})
+
+files.map((file) => (
+  <div {...api.getContextTriggerProps({ value: file.id })}>{file.name}</div>
+))
+```
+
+</Example>
+
+### Checkbox and radio items
+
+Use `api.getOptionItemProps()` with `type: "checkbox"` or `type: "radio"`. Set
+`closeOnSelect: false` to keep the menu open while toggling.
+
+<Example id="ContextMenuOptions">
+
+```tsx
+const option = {
+  type: "checkbox",
+  value: "grid",
+  checked: grid,
+  onCheckedChange: setGrid,
+}
+
+<div {...api.getOptionItemProps(option)}>
+  <span {...api.getItemIndicatorProps(option)}>✓</span>
+  <span {...api.getItemTextProps(option)}>Show grid</span>
+</div>
+```
+
+</Example>
+
+### Nested menus
+
+Link a submenu with `setChild` and `setParent`, and open it from an item spread
+with `api.getTriggerItemProps(submenu)`.
+
+<Example id="ContextMenuNested">
+
+```tsx
+useEffect(() => {
+  api.setChild(shareService)
+  share.setParent(service)
+}, [])
+
+<div {...api.getTriggerItemProps(share)}>Share</div>
+```
+
+</Example>
+
+See [Menu](/components/menu#nested-menus) for more.
+
+### Controlled open
+
+Use `open` and `onOpenChange` to control the open state.
+
+<Example id="ContextMenuControlled">
+
+```tsx
+const service = useMachine(menu.machine, {
+  open,
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+})
+```
+
+</Example>
+
 ### Positioning
 
-Use `positioning` to configure menu placement. See
-[Layer & Positioning](/guides/layer-positioning#positioning) for every option.
-
-<Example id="ContextMenuPositioning">
-
-```tsx
-const service = useMachine(menu.machine, {
-  positioning: { placement: "right-start" },
-})
-```
-
-</Example>
-
-### Keep open on select
-
-Set `closeOnSelect` to `false` to keep the menu open after selecting an item.
-
-<Example id="ContextMenuKeepOpen">
-
-```tsx
-const service = useMachine(menu.machine, {
-  closeOnSelect: false,
-})
-```
-
-</Example>
+The menu opens at the pointer. Use `positioning` to change its placement, and
+see [Layer & Positioning](/guides/layer-positioning#positioning) for every
+option.
 
 ## Styling
 
-### Arrows
+### Open trigger
 
-When using arrows within the menu, you can style it using CSS variables.
+The trigger gets `data-state="open"` while its menu is open. With multiple
+triggers, the one that opened it also gets `data-current`.
 
 ```css
-[data-menu-arrow] {
-  --arrow-size: 20px;
-  --arrow-background: red;
+[data-menu-context-trigger][data-current][data-state="open"] {
+  background: var(--highlight);
+}
+```
+
+### Highlighted and disabled items
+
+```css
+[data-menu-item][data-highlighted] {
+  background: var(--highlight);
+}
+
+[data-menu-item][data-disabled] {
+  opacity: 0.5;
 }
 ```
 

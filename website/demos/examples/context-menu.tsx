@@ -1,8 +1,14 @@
 import * as menu from "@zag-js/menu"
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
-import { useId, useState } from "react"
-import area from "../../styles/machines/context-menu.module.css"
-import styles from "../../styles/machines/menu.module.css"
+import { useEffect, useId, useState } from "react"
+import {
+  LuCheck,
+  LuChevronRight,
+  LuDot,
+  LuFileText,
+  LuFolder,
+} from "react-icons/lu"
+import styles from "../../styles/machines/context-menu.module.css"
 import { Ghost, Log, Stack } from "./shared"
 
 const items = [
@@ -17,18 +23,27 @@ function useContextMenu(props: Partial<menu.Props> = {}) {
   return menu.connect(service, normalizeProps)
 }
 
-function ContextMenu(props: { api: menu.Api }) {
+function Area(props: { api: menu.Api }) {
+  return (
+    <div
+      className={styles.Area}
+      tabIndex={0}
+      {...props.api.getContextTriggerProps()}
+    >
+      Right-click or long-press here
+    </div>
+  )
+}
+
+function Content(props: { api: menu.Api; children?: React.ReactNode }) {
   const { api } = props
   return (
-    <>
-      <div className={area.Area} {...api.getContextTriggerProps()}>
-        Right-click here
-      </div>
-      <Portal>
-        <div className={styles.Positioner} {...api.getPositionerProps()}>
-          <div className={styles.Content} {...api.getContentProps()}>
-            <div {...api.getListProps()}>
-              {items.map((item) => (
+    <Portal>
+      <div className={styles.Positioner} {...api.getPositionerProps()}>
+        <div className={styles.Content} {...api.getContentProps()}>
+          <div {...api.getListProps()}>
+            {props.children ??
+              items.map((item) => (
                 <div
                   key={item.value}
                   className={styles.Item}
@@ -37,11 +52,10 @@ function ContextMenu(props: { api: menu.Api }) {
                   {item.label}
                 </div>
               ))}
-            </div>
           </div>
         </div>
-      </Portal>
-    </>
+      </div>
+    </Portal>
   )
 }
 
@@ -52,25 +66,13 @@ export function ContextMenuControlled() {
     onOpenChange: (details) => setOpen(details.open),
   })
   return (
-    <Stack>
-      <ContextMenu api={api} />
+    <Stack align="center">
+      <Area api={api} />
+      <Content api={api} />
       <Ghost onClick={() => setOpen(false)} disabled={!open}>
         Close from outside
       </Ghost>
       <Log label="open" value={String(open)} />
-    </Stack>
-  )
-}
-
-export function ContextMenuHighlight() {
-  const [value, setValue] = useState("—")
-  const api = useContextMenu({
-    onHighlightChange: (details) => setValue(details.highlightedValue ?? "—"),
-  })
-  return (
-    <Stack>
-      <ContextMenu api={api} />
-      <Log label="highlighted" value={value} />
     </Stack>
   )
 }
@@ -81,32 +83,176 @@ export function ContextMenuSelection() {
     onSelect: (details) => setValue(details.value),
   })
   return (
-    <Stack>
-      <ContextMenu api={api} />
+    <Stack align="center">
+      <Area api={api} />
+      <Content api={api} />
       <Log label="onSelect" value={value} />
     </Stack>
   )
 }
 
-export function ContextMenuPositioning() {
-  const api = useContextMenu({ positioning: { placement: "right-start" } })
+const files = [
+  { name: "Projects", value: "projects", folder: true },
+  { name: "report.pdf", value: "report", folder: false },
+  { name: "notes.txt", value: "notes", folder: false },
+]
+
+export function ContextMenuMultipleTriggers() {
+  const [action, setAction] = useState("—")
+  const api = useContextMenu({
+    onSelect(details) {
+      const file = files.find((file) => file.value === api.triggerValue)
+      setAction(`${details.value} ${file?.name}`)
+    },
+  })
   return (
-    <Stack>
-      <ContextMenu api={api} />
+    <Stack align="center">
+      <div className={styles.Hint}>Right-click or long-press a file</div>
+      <div className={styles.Files}>
+        {files.map((file) => (
+          <div
+            key={file.value}
+            className={styles.File}
+            tabIndex={0}
+            {...api.getContextTriggerProps({ value: file.value })}
+          >
+            {file.folder ? <LuFolder /> : <LuFileText />}
+            {file.name}
+          </div>
+        ))}
+      </div>
+      <Content api={api}>
+        {["Open", "Rename", "Duplicate", "Delete"].map((label) => (
+          <div
+            key={label}
+            className={styles.Item}
+            {...api.getItemProps({ value: label.toLowerCase() })}
+          >
+            {label}
+          </div>
+        ))}
+      </Content>
+      <Log label="onSelect" value={action} />
     </Stack>
   )
 }
 
-export function ContextMenuKeepOpen() {
-  const [count, setCount] = useState(0)
-  const api = useContextMenu({
-    closeOnSelect: false,
-    onSelect: () => setCount((n) => n + 1),
-  })
+const zooms = ["50%", "100%", "200%"]
+
+export function ContextMenuOptions() {
+  const [grid, setGrid] = useState(true)
+  const [rulers, setRulers] = useState(false)
+  const [zoom, setZoom] = useState("100%")
+  const api = useContextMenu({ closeOnSelect: false })
+
+  const checkboxes = [
+    { label: "Show grid", value: "grid", checked: grid, set: setGrid },
+    { label: "Show rulers", value: "rulers", checked: rulers, set: setRulers },
+  ]
+
   return (
-    <Stack>
-      <ContextMenu api={api} />
-      <Log label="selected" value={`${count} times`} />
+    <Stack align="center">
+      <Area api={api} />
+      <Content api={api}>
+        {checkboxes.map((item) => {
+          const option = {
+            type: "checkbox" as const,
+            value: item.value,
+            checked: item.checked,
+            onCheckedChange: item.set,
+          }
+          return (
+            <div
+              key={item.value}
+              className={styles.Item}
+              {...api.getOptionItemProps(option)}
+            >
+              <span
+                className={styles.Indicator}
+                {...api.getItemIndicatorProps(option)}
+              >
+                <LuCheck />
+              </span>
+              <span {...api.getItemTextProps(option)}>{item.label}</span>
+            </div>
+          )
+        })}
+        <hr className={styles.Separator} {...api.getSeparatorProps()} />
+        <div
+          className={styles.GroupLabel}
+          {...api.getItemGroupLabelProps({ htmlFor: "zoom" })}
+        >
+          Zoom
+        </div>
+        <div {...api.getItemGroupProps({ id: "zoom" })}>
+          {zooms.map((value) => {
+            const option = {
+              type: "radio" as const,
+              name: "zoom",
+              value,
+              checked: zoom === value,
+              onCheckedChange: () => setZoom(value),
+            }
+            return (
+              <div
+                key={value}
+                className={styles.Item}
+                {...api.getOptionItemProps(option)}
+              >
+                <span
+                  className={styles.Indicator}
+                  {...api.getItemIndicatorProps(option)}
+                >
+                  <LuDot />
+                </span>
+                <span {...api.getItemTextProps(option)}>{value}</span>
+              </div>
+            )
+          })}
+        </div>
+      </Content>
+    </Stack>
+  )
+}
+
+export function ContextMenuNested() {
+  const rootService = useMachine(menu.machine, { id: useId() })
+  const root = menu.connect(rootService, normalizeProps)
+
+  const shareService = useMachine(menu.machine, { id: useId() })
+  const share = menu.connect(shareService, normalizeProps)
+
+  useEffect(() => {
+    root.setChild(shareService)
+    share.setParent(rootService)
+  }, [])
+
+  return (
+    <Stack align="center">
+      <Area api={root} />
+      <Content api={root}>
+        <div className={styles.Item} {...root.getItemProps({ value: "copy" })}>
+          Copy
+        </div>
+        <div className={styles.Item} {...root.getItemProps({ value: "paste" })}>
+          Paste
+        </div>
+        <div className={styles.Item} {...root.getTriggerItemProps(share)}>
+          Share
+          <LuChevronRight className={styles.Chevron} />
+        </div>
+      </Content>
+      <Content api={share}>
+        {["Copy link", "Email", "Messages"].map((label) => (
+          <div
+            key={label}
+            className={styles.Item}
+            {...share.getItemProps({ value: label.toLowerCase() })}
+          >
+            {label}
+          </div>
+        ))}
+      </Content>
     </Stack>
   )
 }

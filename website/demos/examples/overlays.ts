@@ -76,10 +76,10 @@ import {
 } from "./floating-panel"
 import {
   ContextMenuControlled,
-  ContextMenuHighlight,
+  ContextMenuMultipleTriggers,
+  ContextMenuNested,
+  ContextMenuOptions,
   ContextMenuSelection,
-  ContextMenuPositioning,
-  ContextMenuKeepOpen,
 } from "./context-menu"
 import {
   TourStepTypes,
@@ -163,10 +163,10 @@ export const overlaysExamples = {
   FloatingPanelStage,
   FloatingPanelPersist,
   ContextMenuControlled,
-  ContextMenuHighlight,
   ContextMenuSelection,
-  ContextMenuPositioning,
-  ContextMenuKeepOpen,
+  ContextMenuMultipleTriggers,
+  ContextMenuOptions,
+  ContextMenuNested,
   TourStepTypes,
   TourActions,
   TourPlacement,
