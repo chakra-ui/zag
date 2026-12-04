@@ -24,6 +24,8 @@ export function connect<T extends PropTypes, V = TreeNode>(
   normalize: NormalizeProps<T>,
 ): CascadeSelectApi<T, V> {
   const { send, context, prop, scope, computed, state } = service
+  const field = prop("field")
+  const labelId = field?.labelId ?? dom.getLabelId(scope)
   const layer = context.get("layer")
 
   const collection = prop("collection")
@@ -204,7 +206,8 @@ export function connect<T extends PropTypes, V = TreeNode>(
         "aria-controls": dom.getContentId(scope),
         "aria-expanded": triggerState.open,
         "aria-haspopup": "listbox",
-        "aria-labelledby": dom.getLabelId(scope),
+        "aria-labelledby": labelId,
+        "aria-describedby": field?.ariaDescribedby,
         "data-state": triggerState.open ? "open" : "closed",
         "data-disabled": dataAttr(triggerState.disabled),
         "data-readonly": dataAttr(triggerState.readOnly),
@@ -299,7 +302,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
         ...parts.content.attrs(scope.id),
         id: dom.getContentId(scope),
         role: "listbox",
-        "aria-labelledby": dom.getLabelId(scope),
+        "aria-labelledby": labelId,
         "aria-activedescendant": highlightedItemId,
         "data-activedescendant": highlightedItemId,
         "data-state": contentState.open ? "open" : "closed",
@@ -510,7 +513,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
         "aria-hidden": true,
         id: dom.getHiddenInputId(scope),
         defaultValue,
-        "aria-labelledby": dom.getLabelId(scope),
+        "aria-labelledby": labelId,
       })
     },
   }

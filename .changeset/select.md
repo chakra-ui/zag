@@ -44,3 +44,10 @@
 
 - Add `finalFocusEl` to choose where focus goes when the select closes.
 - Allow `false` for `initialFocusEl` to leave focus where it is.
+
+- Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+  read-only state.
+
+  ```ts
+  useMachine(select.machine, { id, field: fieldApi })
+  ```

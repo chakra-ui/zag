@@ -2,7 +2,7 @@ import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { FileError, FileMimeType } from "@zag-js/utils/file"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
-import type { CommonProperties, LocaleProperties, PropTypes } from "@zag-js/types"
+import type { CommonProperties, FieldProperty, LocaleProperties, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -101,7 +101,7 @@ export interface IntlTranslations {
   fileRemoved?: ((file: File) => string) | undefined
 }
 
-export interface FileUploadProps extends LocaleProperties, CommonProperties {
+export interface FileUploadProps extends LocaleProperties, CommonProperties, FieldProperty {
   /**
    * The name of the underlying file input
    */

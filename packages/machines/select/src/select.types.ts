@@ -4,7 +4,7 @@ import type { DismissableOptions, LayerSnapshot } from "@zag-js/dom-query/dismis
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 import type { AutoScrollHandlers } from "./select.dom"
 import type { Typeahead } from "@zag-js/utils/search"
 
@@ -138,7 +138,7 @@ export type ElementIds = Partial<{
 }>
 
 export interface SelectProps<T extends CollectionItem = CollectionItem>
-  extends DirectionProperty, CommonProperties, DismissableOptions {
+  extends DirectionProperty, CommonProperties, FieldProperty, DismissableOptions {
   /**
    * Specifies the localized strings that identifies the accessibility elements and their states
    */

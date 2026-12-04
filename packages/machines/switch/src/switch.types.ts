@@ -1,5 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -21,7 +21,7 @@ export interface ElementIds {
   thumb?: string | undefined
 }
 
-export interface SwitchProps extends DirectionProperty, CommonProperties {
+export interface SwitchProps extends DirectionProperty, CommonProperties, FieldProperty {
   /**
    * The ids of the elements in the switch. Useful for composition.
    */

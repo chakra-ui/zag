@@ -1,7 +1,7 @@
 import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { IndexPath, TreeCollection, TreeNode } from "@zag-js/collection"
 import type { Point } from "@zag-js/utils/geometry"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DismissableOptions, LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame, Timeout } from "@zag-js/dom-query"
@@ -98,7 +98,8 @@ export interface ElementIds {
  * Machine context
  * -----------------------------------------------------------------------------*/
 
-export interface CascadeSelectProps<T = any> extends DirectionProperty, CommonProperties, DismissableOptions {
+export interface CascadeSelectProps<T = any>
+  extends DirectionProperty, CommonProperties, FieldProperty, DismissableOptions {
   /**
    * The tree collection data
    */

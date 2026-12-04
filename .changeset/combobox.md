@@ -72,3 +72,19 @@
 - Add `data-align` to the content, and `align` to the content state.
 
 - Add `data-disabled` and `data-readonly` to the input.
+
+- **Breaking:** Move `required` from the input to the hidden input, so the browser checks the selected value rather than
+  the typed text. The input gets `aria-required`. Render `getHiddenInputProps()` to keep native validation.
+
+- Make the hidden input a visually hidden text input that the browser validates. It fires `input` when the value changes
+  and moves focus to the input when focused.
+
+- Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+  read-only state.
+
+  ```ts
+  useMachine(combobox.machine, { id, field: fieldApi })
+  ```
+
+- Warn in development when `name` is set but the hidden input isn't rendered, or, with `multiple`, the per-value inputs
+  aren't.

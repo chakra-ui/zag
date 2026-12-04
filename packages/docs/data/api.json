@@ -233,6 +233,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {
@@ -577,6 +581,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       },
       "dismissable": {
         "type": "Dismissable | undefined",
@@ -1155,6 +1163,10 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
+      },
       "dismissable": {
         "type": "Dismissable | undefined",
         "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
@@ -1351,6 +1363,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {
@@ -1742,6 +1758,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       },
       "locale": {
         "type": "string | undefined",
@@ -2196,6 +2216,10 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
+      },
       "dismissable": {
         "type": "Dismissable | undefined",
         "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
@@ -2516,6 +2540,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {
@@ -2956,6 +2984,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       },
       "persistentElements": {
         "type": "Array<() => Element | null> | undefined",
@@ -3823,6 +3855,10 @@
       "getIndicatorState": {
         "type": "(props: IndicatorProps) => IndicatorState",
         "description": "Returns the state of the indicator."
+      },
+      "labelId": {
+        "type": "string | undefined",
+        "description": "The id of the field's label, for `aria-labelledby`; `undefined` when the field has no label"
       }
     },
     "context": {
@@ -4217,6 +4253,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {
@@ -6886,6 +6926,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {
@@ -7189,6 +7233,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {
@@ -7362,6 +7410,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {
@@ -7894,6 +7946,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {
@@ -8033,6 +8089,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {
@@ -9005,6 +9065,10 @@
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
       },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
+      },
       "dismissable": {
         "type": "Dismissable | undefined",
         "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
@@ -9200,6 +9264,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {
@@ -9427,6 +9495,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {
@@ -9926,6 +9998,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {
@@ -10284,7 +10360,7 @@
       },
       "name": {
         "type": "string | undefined",
-        "description": "The name attribute for the input. Useful for form submissions"
+        "description": "The `name` each tag submits under. Render one `getHiddenInputProps({ value })` per tag."
       },
       "form": {
         "type": "string | undefined",
@@ -10306,6 +10382,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {

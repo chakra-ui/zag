@@ -1,5 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 
 export interface VisibilityChangeDetails {
   visible: boolean
@@ -14,7 +14,7 @@ export interface IntlTranslations {
   visibilityTrigger?: ((visible: boolean) => string) | undefined
 }
 
-export interface PasswordInputProps extends DirectionProperty, CommonProperties {
+export interface PasswordInputProps extends DirectionProperty, CommonProperties, FieldProperty {
   /**
    * The default visibility of the password input.
    */

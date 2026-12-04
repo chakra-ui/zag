@@ -88,6 +88,8 @@ export function connect<T extends PropTypes>(
       return normalize.input({
         ...parts.input.attrs(scope.id),
         id: dom.getInputId(scope),
+        "aria-labelledby": prop("field")?.labelId,
+        "aria-describedby": prop("field")?.ariaDescribedby,
         autoCapitalize: "off",
         name: prop("name"),
         required: rootState.required,

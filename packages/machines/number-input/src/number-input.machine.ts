@@ -47,6 +47,10 @@ export const machine = createMachine({
       scrubberDirection: "horizontal",
       snapOnStep: false,
       ...props,
+      disabled: props.disabled || props.field?.disabled,
+      invalid: props.invalid || props.field?.invalid,
+      required: props.required || props.field?.required,
+      readOnly: props.readOnly || props.field?.readOnly,
       largeStep: props.largeStep ?? 10 * step,
       smallStep: props.smallStep ?? step / 10,
     }

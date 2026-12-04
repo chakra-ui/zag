@@ -14,6 +14,7 @@ export const props = createProps<SelectProps>()([
   "dir",
   "dismissable",
   "disabled",
+  "field",
   "form",
   "getRootNode",
   "highlightedValue",

@@ -1,4 +1,6 @@
 import type { Scope } from "@zag-js/core"
+import { escapeSelectorValue, queryAll } from "@zag-js/dom-query"
+import { warn } from "@zag-js/utils/guard"
 import { next, prev } from "@zag-js/utils/array"
 import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import type { ItemProps } from "./tags-input.types"
@@ -79,4 +81,22 @@ export const dispatchInputEvent = (ctx: Scope, value: string) => {
   const inputEl = getHiddenInputEl(ctx)
   if (!inputEl) return
   dispatchInputValueEvent(inputEl, { value })
+}
+
+export const warnOnMissingHiddenInputs = (ctx: Scope, name: string | undefined, value: string[]) => {
+  if (!name) return
+  const inputEl = getHiddenInputEl(ctx)
+  if (!inputEl) {
+    warn("[zag-js/tags-input] `name` is set but the hidden input isn't rendered. Render `getHiddenInputProps()`.")
+    return
+  }
+  if (value.length === 0) return
+  const valueInputEls = queryAll(
+    inputEl.form ?? ctx.getDoc(),
+    `input[type="hidden"][name="${escapeSelectorValue(name)}"]`,
+  )
+  warn(
+    valueInputEls.length === 0,
+    "[zag-js/tags-input] No tags are submitted. Render `getHiddenInputProps({ value })` for each tag.",
+  )
 }

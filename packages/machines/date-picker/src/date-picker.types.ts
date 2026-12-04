@@ -13,7 +13,7 @@ import type { LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -145,7 +145,7 @@ export interface ElementIds {
   positioner?: string | undefined
 }
 
-export interface DatePickerProps extends DirectionProperty, CommonProperties, PersistentElementOptions {
+export interface DatePickerProps extends DirectionProperty, CommonProperties, FieldProperty, PersistentElementOptions {
   /**
    * The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger
    * that opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id.

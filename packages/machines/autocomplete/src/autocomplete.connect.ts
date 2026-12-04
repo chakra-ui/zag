@@ -34,6 +34,8 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
   normalize: NormalizeProps<T>,
 ): AutocompleteApi<T, V> {
   const { context, prop, state, send, scope, computed } = service
+  const field = prop("field")
+  const labelId = field?.labelId ?? dom.getLabelId(scope)
 
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
   const collection = prop("collection")
@@ -157,6 +159,8 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
       return normalize.input({
         ...parts.input.attrs(scope.id),
         dir: prop("dir"),
+        "aria-labelledby": field?.labelId,
+        "aria-describedby": field?.ariaDescribedby,
         id: dom.getInputId(scope),
         type: "text",
         role: "combobox",
@@ -365,7 +369,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         dir: prop("dir"),
         role: "listbox",
         tabIndex: -1,
-        "aria-labelledby": dom.getLabelId(scope),
+        "aria-labelledby": labelId,
         "aria-busy": ariaAttr(contentState.loading),
         "data-empty": dataAttr(contentState.empty),
         "data-loading": dataAttr(contentState.loading),

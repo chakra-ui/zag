@@ -1,5 +1,6 @@
 import type { Service } from "@zag-js/core"
 import { dataAttr } from "@zag-js/dom-query"
+import { getFirstTabbable } from "@zag-js/dom-query/tabbable"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { match } from "@zag-js/utils/functions"
 import { parts } from "./field.anatomy"
@@ -87,7 +88,6 @@ export function connect<T extends PropTypes>(service: Service<FieldSchema>, norm
   function getControlBaseProps(props: ItemProps = {}) {
     const rootState = getRootState()
     const controlId = props.item ? getItemControlId(props.item) : dom.getDirectControlId(scope)
-    const tracked = controlId === ids.control
     return {
       ...parts.control.attrs(scope.id),
       id: controlId,
@@ -97,33 +97,10 @@ export function connect<T extends PropTypes>(service: Service<FieldSchema>, norm
       "aria-invalid": rootState.invalid || undefined,
       "aria-describedby": ariaDescribedby,
       ...getDataAttrs(rootState),
-      ...(tracked
-        ? {
-            onFocus() {
-              send({ type: "CONTROL.FOCUS" })
-            },
-            onBlur(event: { currentTarget: EventTarget | null }) {
-              send({ type: "CONTROL.BLUR", value: getEventValue(event) })
-            },
-            onChange(event: { currentTarget: EventTarget | null }) {
-              send({ type: "CONTROL.CHANGE", value: getEventValue(event) })
-            },
-            onInvalid(event: {
-              defaultPrevented: boolean
-              preventDefault: VoidFunction
-              currentTarget: EventTarget | null
-            }) {
-              // preventing the browser bubble also cancels its focus, so the field moves focus itself
-              const focus = !event.defaultPrevented
-              event.preventDefault()
-              send({ type: "SUBMIT.INVALID", value: getEventValue(event), focus })
-            },
-          }
-        : {}),
     }
   }
 
-  const api: FieldApi<T> = {
+  return {
     ids,
     disabled,
     invalid,
@@ -138,6 +115,7 @@ export function connect<T extends PropTypes>(service: Service<FieldSchema>, norm
     errors: computed("externalErrors").length > 0 ? computed("externalErrors") : context.get("errors"),
     validity: context.get("validity"),
     ariaDescribedby,
+    labelId: context.get("hasLabel") ? ids.label : undefined,
 
     validate() {
       send({ type: "VALIDATE" })
@@ -170,6 +148,11 @@ export function connect<T extends PropTypes>(service: Service<FieldSchema>, norm
         dir: prop("dir"),
         htmlFor: resolveControlId(props.item),
         ...getDataAttrs(getRootState()),
+        onClick(event) {
+          if (event.defaultPrevented || props.item) return
+          if (dom.getControlEl(scope, prop("target"))) return
+          getFirstTabbable(dom.getRootEl(scope))?.focus()
+        },
       })
     },
 
@@ -238,13 +221,6 @@ export function connect<T extends PropTypes>(service: Service<FieldSchema>, norm
       })
     },
   }
-
-  return api
-}
-
-function getEventValue(event: { currentTarget: EventTarget | null }) {
-  const target = event.currentTarget
-  return target && "value" in target && typeof target.value === "string" ? target.value : ""
 }
 
 function getDataAttrs(state: RootState) {

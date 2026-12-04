@@ -5,6 +5,7 @@ import type { ItemProps, RadioGroupProps } from "./radio-group.types"
 export const props = createProps<RadioGroupProps>()([
   "dir",
   "disabled",
+  "field",
   "form",
   "getRootNode",
   "id",

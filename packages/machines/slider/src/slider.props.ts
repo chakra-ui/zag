@@ -5,6 +5,7 @@ import type { ThumbProps, SliderProps, MarkerProps } from "./slider.types"
 export const props = createProps<SliderProps>()([
   "dir",
   "disabled",
+  "field",
   "form",
   "getAriaLabel",
   "getAriaLabelledBy",

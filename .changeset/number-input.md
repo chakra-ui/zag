@@ -1,5 +1,5 @@
 ---
-"@zag-js/number-input": patch
+"@zag-js/number-input": minor
 ---
 
 - Read typed numbers with a built-in parser; `@internationalized/number` is no longer a dependency.
@@ -11,3 +11,10 @@
 - Fix values smaller than three decimals showing as `0` when `formatOptions` is set, like `0.0001`.
 
 - Fix an empty or sign-only percent being read as `0`.
+
+- Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+  read-only state.
+
+  ```ts
+  useMachine(numberInput.machine, { id, field: fieldApi })
+  ```

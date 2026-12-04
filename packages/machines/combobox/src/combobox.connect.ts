@@ -10,6 +10,7 @@ import {
   isComposingEvent,
   isContextMenuEvent,
   isLeftClick,
+  visuallyHiddenStyle,
 } from "@zag-js/dom-query"
 import { recordCursor } from "@zag-js/dom-query/caret"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
@@ -44,6 +45,8 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
 ): ComboboxApi<T, V> {
   const { context, prop, state, send, scope, computed } = service
   const rendered = context.get("rendered")
+  const field = prop("field")
+  const labelId = field?.labelId ?? (rendered.label ? dom.getLabelId(scope) : undefined)
   const layer = context.get("layer")
 
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
@@ -190,6 +193,10 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
   // Prop getters
   // -----------------------------------------------------------------------------
 
+  function focus() {
+    dom.getInputEl(scope)?.focus()
+  }
+
   return {
     focused,
     open,
@@ -238,9 +245,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         send({ type: "VALUE.CLEAR", src: "script" })
       }
     },
-    focus() {
-      dom.getInputEl(scope)?.focus()
-    },
+    focus,
     setOpen(nextOpen, reason = "script") {
       if (prop("inline")) return
       send({ type: nextOpen ? "OPEN" : "CLOSE", src: reason, replaces: "open" })
@@ -304,14 +309,30 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
     },
 
     getHiddenInputProps(props = {}) {
-      const single = props.value === undefined
+      if (props.value !== undefined) {
+        return normalize.input({
+          type: "hidden",
+          name: prop("name"),
+          form: prop("form"),
+          disabled,
+          defaultValue: props.value,
+        })
+      }
+
       return normalize.input({
-        type: "hidden",
-        name: prop("name"),
+        type: "text",
+        name: prop("multiple") ? undefined : prop("name"),
         form: prop("form"),
         disabled,
-        id: single ? dom.getHiddenInputId(scope) : undefined,
-        defaultValue: single ? computed("hiddenInputValue") : props.value,
+        required: prop("required"),
+        id: dom.getHiddenInputId(scope),
+        defaultValue: computed("hiddenInputValue"),
+        "aria-hidden": true,
+        tabIndex: -1,
+        style: visuallyHiddenStyle,
+        onFocus() {
+          focus()
+        },
       })
     },
 
@@ -319,13 +340,15 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
       return normalize.input({
         ...parts.input.attrs(scope.id),
         dir: prop("dir"),
+        "aria-labelledby": field?.labelId,
+        "aria-describedby": field?.ariaDescribedby,
         "aria-invalid": ariaAttr(invalid),
         "data-invalid": dataAttr(invalid),
         "data-disabled": dataAttr(disabled),
         "data-readonly": dataAttr(readOnly),
         "data-autofocus": dataAttr(prop("autoFocus")),
         disabled: disabled,
-        required: prop("required"),
+        "aria-required": ariaAttr(prop("required")),
         autoComplete: "off",
         autoCorrect: "off",
         autoCapitalize: "none",
@@ -552,7 +575,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         "data-placement": contentState.placement,
         "data-side": contentState.side,
         "data-align": contentState.align,
-        "aria-labelledby": isDialogPopup && rendered.label ? dom.getLabelId(scope) : undefined,
+        "aria-labelledby": isDialogPopup ? labelId : undefined,
         "data-empty": dataAttr(contentState.empty),
         "data-inline": dataAttr(contentState.inline),
         "data-loading": dataAttr(contentState.loading),
@@ -584,7 +607,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         role: "listbox",
         tabIndex: -1,
         "data-empty": dataAttr(contentState.empty),
-        "aria-labelledby": rendered.label ? dom.getLabelId(scope) : undefined,
+        "aria-labelledby": labelId,
         "aria-multiselectable": prop("multiple") ? true : undefined,
         "aria-busy": ariaAttr(contentState.loading),
         "data-loading": dataAttr(contentState.loading),
@@ -761,7 +784,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         dir: prop("dir"),
         // A toolbar keeps screen readers in focus mode while arrowing between chips
         role: context.get("value").length ? "toolbar" : undefined,
-        "aria-labelledby": rendered.label ? dom.getLabelId(scope) : undefined,
+        "aria-labelledby": labelId,
         "data-disabled": dataAttr(disabled),
         onMouseDown(event) {
           // Pressing the space around the chips focuses the input

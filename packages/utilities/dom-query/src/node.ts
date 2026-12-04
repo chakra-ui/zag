@@ -75,6 +75,12 @@ export function getAncestorElements(node: Element | null): Element[] {
   return ancestors
 }
 
+/** `Element.closest()` that also climbs out of shadow roots */
+export function closest<T extends Element = HTMLElement>(el: Element | null, selector: string): T | null {
+  const match = getAncestorElements(el).find((node) => node.nodeType === 1 && node.matches(selector))
+  return (match as T | undefined) ?? null
+}
+
 /**
  * Whether `parent` contains `child` in the light tree, inside a shadow tree hosted under `parent`, or inside a
  * same-origin iframe under it

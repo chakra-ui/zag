@@ -219,3 +219,7 @@ const saved = useSyncExternalStore(layouts.subscribe, layouts.get, () => initial
 ```
 
 - Fix `getScrollSnapPositions` returning two positions a fraction of a pixel apart, which gave a carousel an extra page.
+
+- Add `closest`, an `Element.closest()` that also climbs out of shadow roots.
+
+- Fix `serializeForm` mixing up names like `constructor` or `__proto__` with object properties.

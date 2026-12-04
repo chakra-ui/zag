@@ -1,5 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 import type { StrokeOptions } from "perfect-freehand"
 
 /* -----------------------------------------------------------------------------
@@ -61,7 +61,7 @@ export type { StrokeOptions }
  * Machine context
  * -----------------------------------------------------------------------------*/
 
-export interface SignaturePadProps extends DirectionProperty, CommonProperties {
+export interface SignaturePadProps extends DirectionProperty, CommonProperties, FieldProperty {
   /**
    * The ids of the signature pad elements. Useful for composition.
    */

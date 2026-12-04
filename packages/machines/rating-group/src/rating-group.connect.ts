@@ -94,7 +94,7 @@ export function connect<T extends PropTypes>(
         readOnly: rootState.readOnly,
         required: rootState.required,
         id: dom.getHiddenInputId(scope),
-        defaultValue: value,
+        defaultValue: value < 0 ? "" : value,
       })
     },
 
@@ -125,7 +125,8 @@ export function connect<T extends PropTypes>(
         dir: prop("dir"),
         role: "radiogroup",
         "aria-orientation": "horizontal",
-        "aria-labelledby": dom.getLabelId(scope),
+        "aria-labelledby": prop("field")?.labelId ?? dom.getLabelId(scope),
+        "aria-describedby": prop("field")?.ariaDescribedby,
         "aria-readonly": ariaAttr(rootState.readOnly),
         "aria-invalid": ariaAttr(rootState.invalid),
         "data-readonly": dataAttr(rootState.readOnly),

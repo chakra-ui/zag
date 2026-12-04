@@ -12,6 +12,7 @@ export const props = createProps<CascadeSelectProps>()([
   "dir",
   "dismissable",
   "disabled",
+  "field",
   "formatValue",
   "form",
   "getRootNode",

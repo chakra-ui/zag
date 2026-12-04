@@ -1,6 +1,6 @@
 import { setup } from "@zag-js/core"
 import { AnimationFrame } from "@zag-js/dom-query"
-import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
+import { dispatchInputValueEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { isEqual } from "@zag-js/utils/object"
 import { ensureProps, warn } from "@zag-js/utils/guard"
 import { setValueAtIndex } from "@zag-js/utils/number"
@@ -18,6 +18,10 @@ export const machine = createMachine({
       type: "numeric",
       defaultValue: fill([], props.count!),
       ...props,
+      disabled: props.disabled || props.field?.disabled,
+      invalid: props.invalid || props.field?.invalid,
+      required: props.required || props.field?.required,
+      readOnly: props.readOnly || props.field?.readOnly,
     }
   },
 
@@ -40,6 +44,7 @@ export const machine = createMachine({
         sync: true,
         defaultValue: -1,
       })),
+      fieldsetDisabled: bindable<boolean>(() => ({ defaultValue: false })),
     }
   },
 
@@ -70,6 +75,8 @@ export const machine = createMachine({
   ]),
 
   exit: ["cancelFrames"],
+
+  effects: ["trackFormControl"],
 
   watch({ action, track, context, computed }) {
     track([() => context.get("focusedIndex")], () => {
@@ -171,6 +178,19 @@ export const machine = createMachine({
       autoFocus: ({ prop }) => !!prop("autoFocus"),
       hasValue: ({ context, computed }) => computed("_value")[context.get("focusedIndex")] !== "",
       hasIndex: ({ event }) => event.index !== undefined,
+    },
+
+    effects: {
+      trackFormControl({ context, scope }) {
+        return trackFormControl(dom.getHiddenInputEl(scope), {
+          onFieldsetDisabledChange(disabled) {
+            context.set("fieldsetDisabled", disabled)
+          },
+          onFormReset() {
+            context.set("value", context.initial("value"))
+          },
+        })
+      },
     },
 
     actions: {

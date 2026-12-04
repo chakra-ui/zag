@@ -1,7 +1,8 @@
 import type { Scope } from "@zag-js/core"
-import { escapeSelectorValue, query } from "@zag-js/dom-query"
+import { escapeSelectorValue, query, queryAll } from "@zag-js/dom-query"
 import { type InputSelection, restoreCursor, setCaretToEnd } from "@zag-js/dom-query/caret"
-import { setElementValue } from "@zag-js/dom-query/form"
+import { dispatchInputValueEvent, setElementValue } from "@zag-js/dom-query/form"
+import { warn } from "@zag-js/utils/guard"
 import { parts } from "./combobox.anatomy"
 
 export const getRootId = (ctx: Scope) => ctx.ids?.root ?? `${ctx.id}`
@@ -65,7 +66,24 @@ export const syncInputValue = (ctx: Scope, value: string, typed?: InputSelection
 }
 
 export const setHiddenInputValue = (ctx: Scope, value: string) => {
-  const inputEl = getHiddenInputEl(ctx)
-  if (inputEl && inputEl.value !== value) setElementValue(inputEl, value)
+  dispatchInputValueEvent(getHiddenInputEl(ctx), { value })
 }
 export const getLabelEl = (ctx: Scope) => ctx.getById(getLabelId(ctx))
+
+export const warnOnMissingHiddenInputs = (ctx: Scope, name: string | undefined, value: string[], multiple: boolean) => {
+  if (!name) return
+  const inputEl = getHiddenInputEl(ctx)
+  if (!inputEl) {
+    warn("[zag-js/combobox] `name` is set but the hidden input isn't rendered. Render `getHiddenInputProps()`.")
+    return
+  }
+  if (!multiple || value.length === 0) return
+  const valueInputEls = queryAll(
+    inputEl.form ?? ctx.getDoc(),
+    `input[type="hidden"][name="${escapeSelectorValue(name)}"]`,
+  )
+  warn(
+    valueInputEls.length === 0,
+    "[zag-js/combobox] No values are submitted. With `multiple`, render `getHiddenInputProps({ value })` for each value.",
+  )
+}

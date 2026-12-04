@@ -1,13 +1,16 @@
 import { setup } from "@zag-js/core"
-import { AnimationFrame, whenNode } from "@zag-js/dom-query"
+import { AnimationFrame, addDomEvent, getEventTarget, whenNode } from "@zag-js/dom-query"
 import { trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
+import { getFirstTabbable, isTabbable } from "@zag-js/dom-query/tabbable"
 import { isEqual } from "@zag-js/utils/object"
 import * as dom from "./field.dom"
 import type { FieldParams, FieldSchema, ValidateResult, ValiditySnapshot } from "./field.types"
 import {
+  getControlsSnapshot,
   getFirstInvalidControl,
   getFormValues,
+  getRepresentativeControl,
   getValiditySnapshot,
   resolveValidation,
   shouldCommit,
@@ -56,6 +59,7 @@ export const machine = createMachine({
       validity: bindable<ValiditySnapshot | null>(() => ({ defaultValue: null })),
       errorTextIds: bindable<string[]>(() => ({ defaultValue: [] })),
       hasHelperText: bindable<boolean>(() => ({ defaultValue: false })),
+      hasLabel: bindable<boolean>(() => ({ defaultValue: false })),
       fieldsetErrorTextId: bindable<string | null>(() => ({ defaultValue: null })),
       fieldsetDisabled: bindable<boolean>(() => ({ defaultValue: false })),
       submitAttempted: bindable<boolean>(() => ({ defaultValue: false })),
@@ -66,7 +70,8 @@ export const machine = createMachine({
   refs() {
     return {
       markedDirty: false,
-      initialValue: null,
+      initialKey: null,
+      valueKey: null,
       seq: 0,
       resetFrame: AnimationFrame.create(),
     }
@@ -101,7 +106,7 @@ export const machine = createMachine({
     })
   },
 
-  effects: ["trackControlState", "trackTextParts", "trackFieldsetError"],
+  effects: ["trackControls", "trackFocus", "trackTextParts", "trackFieldsetError"],
 
   exit: ["cancelResetFrame"],
 
@@ -114,10 +119,10 @@ export const machine = createMachine({
       { actions: ["setBlurred"] },
     ],
     "CONTROL.CHANGE": [
+      { guard: "isValueUnchanged" },
       { guard: "shouldCommit", actions: ["dismissExternalErrors", "trackValueState", "commitValidation"] },
       { actions: ["dismissExternalErrors", "trackValueState", "silentValidate", "recoverValueMissing"] },
     ],
-    // Native `invalid` event fired at submit time (bubble suppressed in connect)
     "SUBMIT.INVALID": {
       actions: ["markSubmitAttempted", "commitValidation", "focusIfFirstInvalid"],
     },
@@ -146,6 +151,7 @@ export const machine = createMachine({
   implementations: {
     guards: {
       isCurrentValidation: ({ refs, event }) => event.seq === refs.get("seq"),
+      isValueUnchanged: ({ refs, event }) => event.key === refs.get("valueKey"),
       shouldCommit: ({ prop, context, event }) =>
         shouldCommit({
           mode: prop("validationMode"),
@@ -155,29 +161,76 @@ export const machine = createMachine({
     },
 
     effects: {
-      trackControlState({ context, refs, scope, send, prop }) {
-        const el = dom.getControlEl(scope, prop("target"))
-        if (!el) return
-        const controlEl = isFormControl(el) ? el : null
-        if (controlEl && refs.get("initialValue") == null) {
-          refs.set("initialValue", controlEl.value)
-          context.set("filled", controlEl.value.length > 0)
-        }
-        const form = controlEl?.form
-        const onSubmit = () => send({ type: "FORM.SUBMIT" })
-        form?.addEventListener("submit", onSubmit)
-        const untrack = trackFormControl(el, {
-          onFieldsetDisabledChange(disabled) {
-            context.set("fieldsetDisabled", disabled)
+      trackControls(params) {
+        const { context, refs, scope, send, prop } = params
+        const getEls = () => dom.getControlEls(scope, prop("target"))
+
+        return whenNode(
+          () => dom.getRootEl(scope),
+          (rootEl) => {
+            if (refs.get("initialKey") == null) {
+              const snapshot = getControlsSnapshot(getEls())
+              refs.set("initialKey", snapshot.key)
+              refs.set("valueKey", snapshot.key)
+              context.set("filled", snapshot.filled)
+            }
+
+            silentValidate(params)
+
+            const isControl = (target: EventTarget | null) => getEls().some((el) => el === target)
+
+            const onValueEvent = (event: Event) => {
+              if (!isControl(getEventTarget(event))) return
+              send({ type: "CONTROL.CHANGE", ...getControlsSnapshot(getEls()) })
+            }
+
+            const onInvalid = (event: Event) => {
+              const target = getEventTarget<dom.FieldControlElement>(event)
+              if (!isControl(target)) return
+              // preventing the browser bubble also cancels its focus, so the field moves focus itself
+              const focus = !event.defaultPrevented
+              event.preventDefault()
+              send({ type: "SUBMIT.INVALID", target, focus })
+            }
+
+            const form = rootEl.closest("form")
+            const cleanups = [
+              addDomEvent(rootEl, "input", onValueEvent),
+              addDomEvent(rootEl, "change", onValueEvent),
+              addDomEvent(rootEl, "click", onValueEvent),
+              addDomEvent(rootEl, "invalid", onInvalid, true),
+              form ? addDomEvent(form, "submit", () => send({ type: "FORM.SUBMIT" })) : undefined,
+              trackFormControl(rootEl, {
+                onFieldsetDisabledChange(disabled) {
+                  context.set("fieldsetDisabled", disabled)
+                },
+                onFormReset() {
+                  send({ type: "RESET" })
+                },
+              }),
+            ]
+            return () => cleanups.forEach((cleanup) => cleanup?.())
           },
-          onFormReset() {
-            send({ type: "RESET" })
-          },
-        })
-        return () => {
-          form?.removeEventListener("submit", onSubmit)
-          untrack?.()
+        )
+      },
+
+      trackFocus({ context, scope, send }) {
+        const doc = scope.getDoc()
+
+        const onFocusIn = (event: FocusEvent) => {
+          if (context.get("focused") || !dom.isInsideField(scope, getEventTarget(event))) return
+          send({ type: "CONTROL.FOCUS" })
         }
+
+        const onFocusOut = (event: FocusEvent) => {
+          if (!context.get("focused") || !dom.isInsideField(scope, getEventTarget(event))) return
+          const next = event.relatedTarget as Node | null
+          if (next && dom.isInsideField(scope, next)) return
+          send({ type: "CONTROL.BLUR" })
+        }
+
+        const cleanups = [addDomEvent(doc, "focusin", onFocusIn, true), addDomEvent(doc, "focusout", onFocusOut, true)]
+        return () => cleanups.forEach((cleanup) => cleanup())
       },
 
       trackTextParts({ context, scope }) {
@@ -187,6 +240,7 @@ export const machine = createMachine({
             context.set("errorTextIds", errorTextIds)
           }
           context.set("hasHelperText", !!scope.getById(dom.getHelperTextId(scope)))
+          context.set("hasLabel", !!scope.getById(dom.getLabelId(scope)))
         }
         sync()
         const getRootEl = () => {
@@ -225,15 +279,15 @@ export const machine = createMachine({
       },
 
       trackValueState({ context, refs, event }) {
-        const value: string = event.value
-        const dirty = value !== (refs.get("initialValue") ?? "")
+        refs.set("valueKey", event.key)
+        const dirty = event.key !== refs.get("initialKey")
         context.set("dirty", dirty)
         if (dirty) refs.set("markedDirty", true)
-        context.set("filled", value.length > 0)
+        context.set("filled", event.filled)
       },
 
       silentValidate(params) {
-        silentValidate(params, params.event.value)
+        silentValidate(params)
       },
 
       recoverValueMissing(params) {
@@ -241,7 +295,7 @@ export const machine = createMachine({
         const validity = context.get("validity")
         if (!validity || validity.valid || !validity.valueMissing) return
 
-        const controlEl = getTrackedControlEl(params)
+        const controlEl = getValidationTarget(params)
         if (!controlEl) return
 
         const nextValidity = getValiditySnapshot(controlEl)
@@ -259,12 +313,15 @@ export const machine = createMachine({
         context.set("dismissedErrorsKey", null)
       },
 
-      focusIfFirstInvalid(params) {
-        if (!params.event.focus) return
-        const controlEl = getTrackedControlEl(params)
-        if (!controlEl?.form || getFirstInvalidControl(controlEl.form) !== controlEl) return
+      focusIfFirstInvalid({ event, scope }) {
+        const controlEl: dom.FieldControlElement | null = event.target
+        if (!event.focus || !controlEl?.form || getFirstInvalidControl(controlEl.form) !== controlEl) return
+        if (!isTabbable(controlEl)) {
+          getFirstTabbable(dom.getRootEl(scope))?.focus()
+          return
+        }
         controlEl.focus()
-        if (controlEl instanceof HTMLInputElement) controlEl.select()
+        if (controlEl.localName === "input") (controlEl as HTMLInputElement).select()
       },
 
       markSubmitAttempted({ context, refs }) {
@@ -277,7 +334,7 @@ export const machine = createMachine({
       },
 
       commitValidation(params) {
-        commitValidation(params, { value: params.event.value })
+        commitValidation(params)
       },
 
       applyAsyncValidation(params) {
@@ -304,35 +361,33 @@ export const machine = createMachine({
         refs.set("markedDirty", false)
         // form values are restored after the reset event's default action, so measure later
         refs.get("resetFrame").request(() => {
-          const controlEl = getTrackedControlEl(params)
-          if (!controlEl) return
-          refs.set("initialValue", controlEl.value)
-          context.set("filled", controlEl.value.length > 0)
+          const snapshot = getControlsSnapshot(getControlEls(params))
+          refs.set("valueKey", snapshot.key)
+          context.set("dirty", snapshot.key !== refs.get("initialKey"))
+          context.set("filled", snapshot.filled)
+          silentValidate(params)
         })
       },
     },
   },
 })
 
-interface CommitOptions {
-  value?: string | undefined
-}
-
-function commitValidation(params: FieldParams, options: CommitOptions = {}) {
+function commitValidation(params: FieldParams) {
   const { prop, context, refs, send } = params
 
-  const controlEl = getTrackedControlEl(params)
-  if (!controlEl) return
-
+  const els = getControlEls(params)
   // clear the previous custom error so the native snapshot is untainted
-  controlEl.setCustomValidity("")
+  els.forEach((el) => el.setCustomValidity(""))
+
+  const controlEl = getValidationTarget(params)
+  if (!controlEl) return
 
   let validity = getValiditySnapshot(controlEl)
   if (!refs.get("markedDirty") && !context.get("dirty")) {
     validity = suppressValueMissing(validity)
   }
 
-  const value = options.value ?? controlEl.value
+  const value = getControlsSnapshot(els).value
   const nativeMessage = validity.valid ? "" : controlEl.validationMessage
 
   const seq = refs.get("seq") + 1
@@ -370,7 +425,7 @@ function applyValidation(params: FieldParams, options: ApplyOptions) {
 
   // mirror custom errors so native `:invalid` and submit gating agree
   if (options.customErrors.length > 0) {
-    getTrackedControlEl(params)?.setCustomValidity(options.customErrors.join(" "))
+    getValidationTarget(params)?.setCustomValidity(options.customErrors.join(" "))
   }
 
   const changed = context.get("validity")?.valid !== validity.valid || !isEqual(context.get("errors"), errors)
@@ -389,16 +444,19 @@ function applyValidation(params: FieldParams, options: ApplyOptions) {
  * committing it to context. Keeps native `:invalid` and submit gating in sync
  * while the error stays hidden until the mode's commit point.
  */
-function silentValidate(params: FieldParams, value: string) {
+function silentValidate(params: FieldParams) {
   const { prop, refs } = params
   const validate = prop("validate")
   if (!validate) return
 
-  const controlEl = getTrackedControlEl(params)
+  const els = getControlEls(params)
+  els.forEach((el) => el.setCustomValidity(""))
+
+  const controlEl = getValidationTarget(params)
   if (!controlEl) return
 
-  controlEl.setCustomValidity("")
   const validity = getValiditySnapshot(controlEl)
+  const value = getControlsSnapshot(els).value
 
   const seq = refs.get("seq") + 1
   refs.set("seq", seq)
@@ -423,17 +481,15 @@ function clearValidation(params: FieldParams) {
   context.set("validating", false)
   context.set("errors", [])
   context.set("validity", null)
-  getTrackedControlEl(params)?.setCustomValidity("")
+  getControlEls(params).forEach((el) => el.setCustomValidity(""))
 }
 
-// custom controls from `getControlProps` have no value or constraint validation
-function getTrackedControlEl(params: Pick<FieldParams, "scope" | "prop">) {
-  const el = dom.getControlEl(params.scope, params.prop("target"))
-  return el && isFormControl(el) ? el : null
+function getControlEls(params: Pick<FieldParams, "scope" | "prop">) {
+  return dom.getControlEls(params.scope, params.prop("target"))
 }
 
-function isFormControl(el: Element): el is dom.FieldControlElement {
-  return "validity" in el && "value" in el
+function getValidationTarget(params: Pick<FieldParams, "scope" | "prop">) {
+  return getRepresentativeControl(getControlEls(params))
 }
 
 function isPromise(value: unknown): value is Promise<ValidateResult> {

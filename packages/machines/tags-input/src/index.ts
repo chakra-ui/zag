@@ -9,6 +9,7 @@ export type {
   TagsInputProps as Props,
   TagsInputService as Service,
   ElementIds,
+  HiddenInputProps,
   HighlightChangeDetails,
   HighlightChangeReason,
   InputValueChangeDetails,

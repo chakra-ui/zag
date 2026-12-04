@@ -23,5 +23,5 @@ export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(ge
 export const dispatchChangeEvent = (ctx: Scope, value: number) => {
   const inputEl = getHiddenInputEl(ctx)
   if (!inputEl) return
-  dispatchInputValueEvent(inputEl, { value })
+  dispatchInputValueEvent(inputEl, { value: value < 0 ? "" : value })
 }

@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------------------*/
 
 export {
+  closest,
   contains,
   getAncestorElements,
   getDocument,

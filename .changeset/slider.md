@@ -1,5 +1,5 @@
 ---
-"@zag-js/slider": minor
+"@zag-js/slider": major
 ---
 
 - Add `scale` for log and custom scales. `"log"` gives each ratio the same length, for volume, frequency or zoom.
@@ -14,3 +14,12 @@
 - Follow only the pointer that started a drag, and end drags when the window loses focus or a context menu opens.
 
 - Hide the focus ring when a click or drag focuses a thumb.
+
+- **Breaking:** Submit a range's values under `name`, instead of `name[]`.
+
+- Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+  read-only state.
+
+  ```ts
+  useMachine(slider.machine, { id, field: fieldApi })
+  ```

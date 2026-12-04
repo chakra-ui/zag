@@ -2,7 +2,7 @@ import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { InteractOutsideDetails } from "@zag-js/dom-query/interact-outside"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -124,7 +124,7 @@ export interface ElementIds {
   itemInput?: ((opts: ItemProps) => string) | undefined
 }
 
-export interface TagsInputProps extends DirectionProperty, CommonProperties {
+export interface TagsInputProps extends DirectionProperty, CommonProperties, FieldProperty {
   /**
    * Called when a press or focus happens outside, before the input blurs. Call `preventDefault()` to keep it focused.
    */
@@ -247,7 +247,7 @@ export interface TagsInputProps extends DirectionProperty, CommonProperties {
    */
   sanitizeValue?: ((value: string) => string) | undefined
   /**
-   * The name attribute for the input. Useful for form submissions
+   * The `name` each tag submits under. Render one `getHiddenInputProps({ value })` per tag.
    */
   name?: string | undefined
   /**
@@ -305,6 +305,7 @@ export interface TagsInputSchema {
     highlightFrame: AnimationFrame
     focusInputFrame: AnimationFrame
     pasteFrame: AnimationFrame
+    warnFrame: AnimationFrame
     editInputFrame: AnimationFrame
   }
   computed: ComputedContext
@@ -321,6 +322,13 @@ export type TagsInputMachine = Machine<TagsInputSchema>
 /* -----------------------------------------------------------------------------
  * Component API
  * -----------------------------------------------------------------------------*/
+
+export interface HiddenInputProps {
+  /**
+   * The tag to submit. Leave it out for the input that validates `required`.
+   */
+  value?: string | undefined
+}
 
 export interface ItemProps {
   index: string | number
@@ -440,7 +448,7 @@ export interface TagsInputApi<T extends PropTypes = PropTypes> {
   getLabelProps: () => T["label"]
   getControlProps: () => T["element"]
   getInputProps: () => T["input"]
-  getHiddenInputProps: () => T["input"]
+  getHiddenInputProps: (props?: HiddenInputProps) => T["input"]
   getClearTriggerProps: () => T["button"]
   getItemProps: (props: ItemProps) => T["element"]
   getItemPreviewProps: (props: ItemProps) => T["element"]

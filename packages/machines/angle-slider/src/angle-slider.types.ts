@@ -1,4 +1,4 @@
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
 
@@ -34,7 +34,7 @@ export interface ElementIds {
   label?: string | undefined
 }
 
-export interface AngleSliderProps extends DirectionProperty, CommonProperties {
+export interface AngleSliderProps extends DirectionProperty, CommonProperties, FieldProperty {
   /**
    * The ids of the elements in the machine.
    * Useful for composition.

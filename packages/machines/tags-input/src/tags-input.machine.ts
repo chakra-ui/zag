@@ -33,6 +33,10 @@ export const machine = createMachine<TagsInputSchema>({
       max: Infinity,
       sanitizeValue: (value: string) => value.trim(),
       ...props,
+      disabled: props.disabled || props.field?.disabled,
+      invalid: props.invalid || props.field?.invalid,
+      required: props.required || props.field?.required,
+      readOnly: props.readOnly || props.field?.readOnly,
     }
   },
 
@@ -49,6 +53,7 @@ export const machine = createMachine<TagsInputSchema>({
       highlightFrame: AnimationFrame.create(),
       focusInputFrame: AnimationFrame.create(),
       pasteFrame: AnimationFrame.create(),
+      warnFrame: AnimationFrame.create(),
       editInputFrame: AnimationFrame.create(),
     }
   },
@@ -110,7 +115,7 @@ export const machine = createMachine<TagsInputSchema>({
 
   watch({ track, context, action, computed, refs }) {
     track([() => computed("valueAsString")], () => {
-      action(["dispatchChangeEvent"])
+      action(["dispatchChangeEvent", "checkHiddenInputs"])
     })
     track([() => context.get("editedTagValue")], () => {
       action(["syncEditedTagInputValue"])
@@ -129,7 +134,7 @@ export const machine = createMachine<TagsInputSchema>({
     })
   },
 
-  effects: ["trackLiveRegion", "trackFormControlState"],
+  effects: ["trackLiveRegion", "trackFormControlState", "warnOnMissingHiddenInputs"],
 
   exit: ["clearLog", "cancelFrames"],
 
@@ -406,6 +411,11 @@ export const machine = createMachine<TagsInputSchema>({
           },
         })
       },
+      warnOnMissingHiddenInputs({ context, prop, scope }) {
+        const frame = AnimationFrame.create()
+        frame.request(() => dom.warnOnMissingHiddenInputs(scope, prop("name"), context.get("value")))
+        return () => frame.cancel()
+      },
       trackFormControlState({ context, send, scope }) {
         return trackFormControl(dom.getHiddenInputEl(scope), {
           onFieldsetDisabledChange(disabled) {
@@ -449,6 +459,11 @@ export const machine = createMachine<TagsInputSchema>({
     },
 
     actions: {
+      checkHiddenInputs({ context, prop, scope, refs }) {
+        refs.get("warnFrame").request(() => {
+          dom.warnOnMissingHiddenInputs(scope, prop("name"), context.get("value"))
+        })
+      },
       raiseInsertTagEvent({ send, event }) {
         send({ type: "INSERT_TAG", src: event.src })
       },
@@ -630,6 +645,7 @@ export const machine = createMachine<TagsInputSchema>({
         refs.get("highlightFrame").cancel()
         refs.get("focusInputFrame").cancel()
         refs.get("pasteFrame").cancel()
+        refs.get("warnFrame").cancel()
         refs.get("editInputFrame").cancel()
       },
 

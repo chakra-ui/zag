@@ -80,6 +80,10 @@ export const machine = createMachine({
       },
       collection: collection.empty(),
       ...props,
+      disabled: props.disabled || props.field?.disabled,
+      invalid: props.invalid || props.field?.invalid,
+      required: props.required || props.field?.required,
+      readOnly: props.readOnly || props.field?.readOnly,
       positioning: {
         placement: "bottom",
         sameWidth: true,
@@ -104,6 +108,7 @@ export const machine = createMachine({
       initialFocusFrame: AnimationFrame.create(),
       reconcileFrame: AnimationFrame.create(),
       chipFocusFrame: AnimationFrame.create(),
+      warnFrame: AnimationFrame.create(),
       autoHighlightPending: false,
       createController: null,
       clearedValue: null,
@@ -112,7 +117,7 @@ export const machine = createMachine({
 
   exit: ["cancelFinalFocus", "cancelHighlightFrame", "cancelAutoHighlight", "cancelFrames", "cancelCreate"],
 
-  effects: ["trackChipRegion", "trackRenderedElements", "trackFormControlState"],
+  effects: ["trackChipRegion", "trackRenderedElements", "trackFormControlState", "warnOnMissingHiddenInputs"],
 
   context({ prop, bindable, getContext, getEvent, getRefs }) {
     const initialValue = prop("value") ?? prop("defaultValue") ?? []
@@ -244,10 +249,12 @@ export const machine = createMachine({
       }),
     valueAsString: ({ computed, prop }) => prop("collection").stringifyItems(computed("selectedItems")),
     isCustomValue: ({ context, computed }) => context.get("inputValue") !== computed("valueAsString"),
-    hiddenInputValue: ({ context, computed, prop }) =>
-      prop("allowCustomValue") && computed("isCustomValue")
+    hiddenInputValue: ({ context, computed, prop }) => {
+      if (prop("multiple")) return context.get("value").join(",")
+      return prop("allowCustomValue") && computed("isCustomValue")
         ? context.get("inputValue")
-        : (context.get("value")[0] ?? ""),
+        : (context.get("value")[0] ?? "")
+    },
     // Typed text that no item is labelled with
     createVisible: ({ context, computed, prop }) => {
       if (!prop("onCreate") || !computed("isInteractive")) return false
@@ -261,7 +268,7 @@ export const machine = createMachine({
 
   watch({ context, prop, track, action, send }) {
     track([() => context.hash("value")], () => {
-      action(["syncSelectedItems", "syncHiddenInput"])
+      action(["syncSelectedItems", "syncHiddenInput", "checkHiddenInputs"])
     })
     track([() => context.get("inputValue")], () => {
       action(["syncInputValue", "syncHiddenInput", "announceResults", "cancelCreate"])
@@ -810,6 +817,13 @@ export const machine = createMachine({
         })
       },
       // Chips can be removed while the list is closed, so their region lives as long as the combobox
+      warnOnMissingHiddenInputs({ context, prop, scope }) {
+        const frame = AnimationFrame.create()
+        frame.request(() => {
+          dom.warnOnMissingHiddenInputs(scope, prop("name"), context.get("value"), !!prop("multiple"))
+        })
+        return () => frame.cancel()
+      },
       trackFormControlState({ context, scope, send }) {
         return trackFormControl(dom.getHiddenInputEl(scope), {
           onFieldsetDisabledChange(disabled) {
@@ -1072,7 +1086,13 @@ export const machine = createMachine({
       cancelFinalFocus({ refs }) {
         refs.get("finalFocusFrame").cancel()
       },
+      checkHiddenInputs({ context, prop, scope, refs }) {
+        refs.get("warnFrame").request(() => {
+          dom.warnOnMissingHiddenInputs(scope, prop("name"), context.get("value"), !!prop("multiple"))
+        })
+      },
       cancelFrames({ refs }) {
+        refs.get("warnFrame").cancel()
         refs.get("initialFocusFrame").cancel()
         refs.get("reconcileFrame").cancel()
         refs.get("chipFocusFrame").cancel()

@@ -13,6 +13,7 @@ export const props = createProps<DateInputProps>()([
   "createCalendar",
   "dir",
   "disabled",
+  "field",
   "format",
   "getRootNode",
   "id",

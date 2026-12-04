@@ -8,6 +8,7 @@ export const props = createProps<RatingGroupProps>()([
   "count",
   "dir",
   "disabled",
+  "field",
   "form",
   "getRootNode",
   "id",

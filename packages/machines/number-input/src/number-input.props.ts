@@ -7,6 +7,7 @@ export const props = createProps<NumberInputProps>()([
   "allowOutOfRange",
   "dir",
   "disabled",
+  "field",
   "focusInputOnChange",
   "form",
   "formatOptions",

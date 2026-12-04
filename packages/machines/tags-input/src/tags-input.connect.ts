@@ -131,6 +131,8 @@ export function connect<T extends PropTypes>(
       return normalize.input({
         ...parts.input.attrs(scope.id),
         dir: prop("dir"),
+        "aria-labelledby": prop("field")?.labelId,
+        "aria-describedby": prop("field")?.ariaDescribedby,
         "data-invalid": dataAttr(invalid),
         "aria-invalid": ariaAttr(invalid),
         "data-readonly": dataAttr(readOnly),
@@ -220,11 +222,20 @@ export function connect<T extends PropTypes>(
       })
     },
 
-    getHiddenInputProps() {
+    getHiddenInputProps(props = {}) {
+      if (props.value !== undefined) {
+        return normalize.input({
+          type: "hidden",
+          name: prop("name"),
+          form: prop("form"),
+          disabled,
+          value: props.value,
+        })
+      }
+
       return normalize.input({
         type: "text",
         hidden: true,
-        name: prop("name"),
         form: prop("form"),
         disabled,
         readOnly,

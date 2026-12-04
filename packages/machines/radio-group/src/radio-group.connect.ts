@@ -88,7 +88,8 @@ export function connect<T extends PropTypes>(
       return normalize.element({
         ...parts.root.attrs(scope.id),
         role: "radiogroup",
-        "aria-labelledby": rendered.label ? dom.getLabelId(scope) : undefined,
+        "aria-labelledby": prop("field")?.labelId ?? (rendered.label ? dom.getLabelId(scope) : undefined),
+        "aria-describedby": prop("field")?.ariaDescribedby,
         "aria-required": rootState.required || undefined,
         "aria-disabled": rootState.disabled || undefined,
         "aria-readonly": rootState.readOnly || undefined,

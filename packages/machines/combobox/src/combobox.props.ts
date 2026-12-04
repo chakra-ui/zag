@@ -15,6 +15,7 @@ export const props = createProps<ComboboxProps>()([
   "dir",
   "dismissable",
   "disabled",
+  "field",
   "form",
   "getRootNode",
   "highlightedValue",

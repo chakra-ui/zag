@@ -67,6 +67,25 @@ export interface CommonProperties {
   getRootNode?: (() => ShadowRoot | Document | Node) | undefined
 }
 
+/** What a surrounding field shares with the control inside it */
+export interface FieldContext {
+  /** The id of the field's label, for `aria-labelledby`; `undefined` when the field has no label */
+  labelId: string | undefined
+  /** The ids of the field's helper and error texts, for `aria-describedby` */
+  ariaDescribedby: string | undefined
+  disabled: boolean
+  invalid: boolean
+  required: boolean
+  readOnly: boolean
+}
+
+export interface FieldProperty {
+  /**
+   * The surrounding field's label, descriptions and state. Pass the field's api.
+   */
+  field?: FieldContext | undefined
+}
+
 export type Style = JSX.CSSProperties
 
 export type EventKey =

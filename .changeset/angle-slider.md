@@ -11,3 +11,5 @@
 - Add `reason` to `onValueChange` and `onValueChangeEnd` details: `track-click`, `drag`, `keyboard` or `script`.
 
 - Hide the focus ring when a click or drag focuses the thumb.
+
+- Fire `input` on the hidden input when the value changes.

@@ -1,5 +1,5 @@
 import { AnimationFrame } from "@zag-js/dom-query"
-import { setElementValue } from "@zag-js/dom-query/form"
+import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import { createMachine } from "@zag-js/core"
 import * as dom from "./angle-slider.dom"
@@ -19,6 +19,9 @@ export const machine = createMachine<AngleSliderSchema>({
       step: 1,
       defaultValue: 0,
       ...props,
+      disabled: props.disabled || props.field?.disabled,
+      invalid: props.invalid || props.field?.invalid,
+      readOnly: props.readOnly || props.field?.readOnly,
     }
   },
 
@@ -136,8 +139,7 @@ export const machine = createMachine<AngleSliderSchema>({
 
     actions: {
       syncInputElement({ scope, context }) {
-        const inputEl = dom.getHiddenInputEl(scope)
-        setElementValue(inputEl, context.get("value").toString())
+        dispatchInputValueEvent(dom.getHiddenInputEl(scope), { value: context.get("value") })
       },
       invokeOnChangeEnd({ context, prop, computed, event }) {
         const reason = event.src as ValueChangeReason | undefined

@@ -14,6 +14,7 @@ export const props = createProps<DatePickerProps>()([
   "createCalendar",
   "dir",
   "disabled",
+  "field",
   "fixedWeeks",
   "focusedValue",
   "format",

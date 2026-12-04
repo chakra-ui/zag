@@ -51,6 +51,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 ): SelectApi<T, V> {
   const { context, prop, scope, state, computed, send, refs } = service
   const rendered = context.get("rendered")
+  const field = prop("field")
+  const labelId = field?.labelId ?? (rendered.label ? dom.getLabelId(scope) : undefined)
   const layer = context.get("layer")
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
 
@@ -272,7 +274,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-state": triggerState.open ? "open" : "closed",
         "aria-invalid": triggerState.invalid,
         "aria-required": triggerState.required,
-        "aria-labelledby": rendered.label ? dom.getLabelId(scope) : undefined,
+        "aria-labelledby": labelId,
+        "aria-describedby": field?.ariaDescribedby,
         ...parts.trigger.attrs(scope.id),
         "data-disabled": dataAttr(triggerState.disabled),
         "data-invalid": dataAttr(triggerState.invalid),
@@ -592,7 +595,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         onFocus() {
           dom.getTriggerEl(scope)?.focus({ preventScroll: true })
         },
-        "aria-labelledby": rendered.label ? dom.getLabelId(scope) : undefined,
+        "aria-labelledby": labelId,
       })
     },
 
@@ -624,7 +627,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-align-with-trigger": dataAttr(aligned),
         "data-side": contentState.side,
         "data-align": contentState.align,
-        "aria-labelledby": isDialogPopup && rendered.label ? dom.getLabelId(scope) : undefined,
+        "aria-labelledby": isDialogPopup ? labelId : undefined,
         ...getDismissableLayerAttrs(layer),
         style: getDismissableLayerStyle(layer, { pointerEvents: true }),
         onKeyDown(event) {
@@ -767,7 +770,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         role: "listbox",
         tabIndex: inputFocused ? -1 : 0,
         dir: prop("dir"),
-        "aria-labelledby": rendered.label ? dom.getLabelId(scope) : undefined,
+        "aria-labelledby": labelId,
         "aria-activedescendant": inputFocused ? undefined : ariaActiveDescendant,
         "aria-multiselectable": prop("multiple") ? true : undefined,
         "data-activedescendant": ariaActiveDescendant,

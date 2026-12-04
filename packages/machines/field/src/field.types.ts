@@ -1,6 +1,6 @@
 import type { EventObject, Machine, Params, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldContext, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Validity
@@ -153,6 +153,7 @@ export interface FieldSchema {
     validity: ValiditySnapshot | null
     errorTextIds: string[]
     hasHelperText: boolean
+    hasLabel: boolean
     fieldsetErrorTextId: string | null
     fieldsetDisabled: boolean
     submitAttempted: boolean
@@ -174,9 +175,13 @@ export interface FieldSchema {
      */
     markedDirty: boolean
     /**
-     * The control value at first tracking, the baseline for `dirty`.
+     * The controls' values at first tracking, the baseline for `dirty`.
      */
-    initialValue: string | null
+    initialKey: string | null
+    /**
+     * The controls' values at the last change, so repeated events for one edit are ignored.
+     */
+    valueKey: string | null
     /**
      * Async validation sequence — stale resolutions are discarded.
      */
@@ -310,7 +315,7 @@ export interface IndicatorState extends RootState {
   hidden: boolean
 }
 
-export interface FieldApi<T extends PropTypes = PropTypes> {
+export interface FieldApi<T extends PropTypes = PropTypes> extends FieldContext {
   /**
    * The resolved element ids, for composition with other components.
    */
@@ -367,6 +372,7 @@ export interface FieldApi<T extends PropTypes = PropTypes> {
    * The composed `aria-describedby`, for wiring custom controls.
    */
   ariaDescribedby: string | undefined
+
   /**
    * Runs validation now, surfacing `valueMissing` even on a pristine field.
    */

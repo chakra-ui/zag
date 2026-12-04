@@ -37,7 +37,7 @@ export function connect<T extends PropTypes>(
   const { send, context, computed, prop, scope } = service
 
   const complete = computed("isValueComplete")
-  const disabled = !!prop("disabled")
+  const disabled = !!prop("disabled") || context.get("fieldsetDisabled")
   const readOnly = !!prop("readOnly")
   const invalid = !!prop("invalid")
   const required = !!prop("required")
@@ -156,7 +156,8 @@ export function connect<T extends PropTypes>(
         ...parts.control.attrs(scope.id),
         dir: prop("dir"),
         role: "group",
-        "aria-labelledby": dom.getLabelId(scope),
+        "aria-labelledby": prop("field")?.labelId ?? dom.getLabelId(scope),
+        "aria-describedby": prop("field")?.ariaDescribedby,
       })
     },
 

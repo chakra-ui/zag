@@ -1,6 +1,6 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 import type { NumberScale } from "@zag-js/utils/number"
 
 /* -----------------------------------------------------------------------------
@@ -60,7 +60,7 @@ export interface ElementIds {
   marker?: ((index: number) => string) | undefined
 }
 
-export interface SliderProps extends DirectionProperty, CommonProperties {
+export interface SliderProps extends DirectionProperty, CommonProperties, FieldProperty {
   /**
    * The ids of the elements in the slider. Useful for composition.
    */

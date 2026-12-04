@@ -12,6 +12,7 @@ export const props = createProps<TagsInputProps>()([
   "dir",
   "disabled",
   "editable",
+  "field",
   "form",
   "getRootNode",
   "id",

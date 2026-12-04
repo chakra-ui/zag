@@ -4,7 +4,7 @@ import type { DismissableOptions, LayerSnapshot } from "@zag-js/dom-query/dismis
 import type { AnimationFrame, ModifierKeys } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
-import type { CommonProperties, LocaleProperties, PropTypes } from "@zag-js/types"
+import type { CommonProperties, FieldProperty, LocaleProperties, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -140,7 +140,7 @@ export type AutocompleteMode = "list" | "both" | "inline" | "none"
  * -----------------------------------------------------------------------------*/
 
 export interface AutocompleteProps<T extends CollectionItem = CollectionItem>
-  extends LocaleProperties, CommonProperties, DismissableOptions {
+  extends LocaleProperties, CommonProperties, FieldProperty, DismissableOptions {
   /**
    * The ids of the elements. Useful for composition.
    */

@@ -11,7 +11,7 @@ import type { Machine, Service } from "@zag-js/core"
 import type { DateGranularity, DateMatchers } from "@zag-js/utils/date"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 import type { IncompleteDate } from "./utils/incomplete-date"
 import type { EDITABLE_SEGMENTS } from "./utils/segments"
 
@@ -75,7 +75,7 @@ export interface ElementIds {
   hiddenInput?: ((index: number) => string) | undefined
 }
 
-export interface DateInputProps extends DirectionProperty, CommonProperties {
+export interface DateInputProps extends DirectionProperty, CommonProperties, FieldProperty {
   /**
    * The locale (BCP 47 language tag) to use when formatting the date.
    * @default "en-US"

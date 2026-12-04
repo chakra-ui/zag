@@ -1,6 +1,6 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -41,7 +41,7 @@ export interface ElementIds {
   item?: ((id: string) => string) | undefined
 }
 
-export interface RatingGroupProps extends DirectionProperty, CommonProperties {
+export interface RatingGroupProps extends DirectionProperty, CommonProperties, FieldProperty {
   /**
    * The ids of the elements in the rating. Useful for composition.
    */

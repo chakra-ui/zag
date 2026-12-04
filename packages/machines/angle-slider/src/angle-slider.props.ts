@@ -7,6 +7,7 @@ export const props = createProps<AngleSliderProps>()([
   "aria-labelledby",
   "dir",
   "disabled",
+  "field",
   "getRootNode",
   "id",
   "ids",

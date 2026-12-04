@@ -42,3 +42,10 @@
 - Add `finalFocusEl` to choose where focus goes when the picker closes.
 - Allow `false` for `initialFocusEl`.
 - Add `--color` to the channel slider thumb, matching the area thumb and swatches.
+
+- Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+  read-only state.
+
+  ```ts
+  useMachine(colorPicker.machine, { id, field: fieldApi })
+  ```

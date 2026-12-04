@@ -11,6 +11,7 @@ export const props = createProps<FileUploadProps>()([
   "dir",
   "directory",
   "documentDropBehavior",
+  "field",
   "form",
   "disabled",
   "getRootNode",

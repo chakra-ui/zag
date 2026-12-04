@@ -3,7 +3,7 @@ import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DismissableOptions, LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame, ModifierKeys } from "@zag-js/dom-query"
 import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 
 /* -----------------------------------------------------------------------------
@@ -220,7 +220,7 @@ export type ElementIds = Partial<{
 }>
 
 export interface ComboboxProps<T extends CollectionItem = CollectionItem>
-  extends DirectionProperty, CommonProperties, DismissableOptions {
+  extends DirectionProperty, CommonProperties, FieldProperty, DismissableOptions {
   /**
    * The controlled open state of the combobox
    */
@@ -474,6 +474,7 @@ export interface ComboboxSchema<T extends CollectionItem = CollectionItem> {
     initialFocusFrame: AnimationFrame
     reconcileFrame: AnimationFrame
     chipFocusFrame: AnimationFrame
+    warnFrame: AnimationFrame
     autoHighlightPending: boolean
     createController: AbortController | null
     clearedValue: { value: string[]; label: string; items: (readonly [string, CollectionItem])[] } | null

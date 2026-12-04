@@ -5,6 +5,7 @@ import type { PasswordInputProps } from "./password-input.types"
 export const props = createProps<PasswordInputProps>()([
   "defaultVisible",
   "dir",
+  "field",
   "id",
   "onVisibilityChange",
   "visible",

@@ -184,7 +184,9 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
       const range = getRangeAtIndex(service, index)
       const valueText = prop("getAriaValueText")?.({ value: thumbState.value, index })
       const ariaLabel = prop("getAriaLabel")?.({ index })
-      const ariaLabelledBy = prop("getAriaLabelledBy")?.({ index }) ?? (ariaLabel ? undefined : dom.getLabelId(scope))
+      const ariaLabelledBy =
+        prop("getAriaLabelledBy")?.({ index }) ??
+        (ariaLabel ? undefined : (prop("field")?.labelId ?? dom.getLabelId(scope)))
 
       return normalize.element({
         ...parts.thumb.attrs(scope.id),
@@ -202,6 +204,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         "aria-readonly": ariaAttr(prop("readOnly")),
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledBy,
+        "aria-describedby": prop("field")?.ariaDescribedby,
         "aria-orientation": prop("orientation"),
         "aria-valuemax": range.max,
         "aria-valuemin": range.min,
@@ -266,7 +269,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
       const { index = 0, name } = props
       const thumbState = getThumbState({ ...props, index })
       return normalize.input({
-        name: name ?? (prop("name") ? prop("name") + (sliderValue.length > 1 ? "[]" : "") : undefined),
+        name: name ?? prop("name"),
         form: prop("form"),
         type: "text",
         hidden: true,

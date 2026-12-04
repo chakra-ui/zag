@@ -31,6 +31,7 @@ import {
   isValidCharacter,
 } from "@zag-js/utils/date"
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
+import { isInternalChangeEvent } from "@zag-js/dom-query/form"
 import { ariaAttr, dataAttr, getEventKey, getNativeEvent, isComposingEvent } from "@zag-js/dom-query"
 import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
@@ -1013,6 +1014,8 @@ export function connect<T extends PropTypes>(
       return normalize.input({
         ...parts.input.attrs(scope.id),
         id: dom.getInputId(scope, index),
+        "aria-labelledby": prop("field")?.labelId,
+        "aria-describedby": prop("field")?.ariaDescribedby,
         autoComplete: "off",
         autoCorrect: "off",
         spellCheck: "false",
@@ -1066,6 +1069,7 @@ export function connect<T extends PropTypes>(
           }
         },
         onInput(event) {
+          if (isInternalChangeEvent(getNativeEvent(event))) return
           const value = event.currentTarget.value
           send({
             type: "INPUT.CHANGE",

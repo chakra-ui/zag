@@ -9,7 +9,7 @@ import { createMachine, memo, type Params } from "@zag-js/core"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { constrainSegments, getTodayDate, isDateEqual } from "@zag-js/utils/date"
 import { AnimationFrame } from "@zag-js/dom-query"
-import { trackFormControl } from "@zag-js/dom-query/form"
+import { dispatchInputValueEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import * as dom from "./date-input.dom"
 import type { DateInputSchema, DateSegment, DateValue, SegmentType } from "./date-input.types"
@@ -90,6 +90,10 @@ export const machine = createMachine<DateInputSchema>({
       selectionMode,
       format: createFormatFn(formatter),
       ...props,
+      disabled: props.disabled || props.field?.disabled,
+      invalid: props.invalid || props.field?.invalid,
+      required: props.required || props.field?.required,
+      readOnly: props.readOnly || props.field?.readOnly,
       value,
       defaultValue,
       granularity,
@@ -242,7 +246,7 @@ export const machine = createMachine<DateInputSchema>({
 
   watch({ track, context, prop, action }) {
     track([() => context.hash("value")], () => {
-      action(["syncDisplayValues"])
+      action(["syncDisplayValues", "syncHiddenInputs"])
     })
 
     track([() => resolvedHourCycle(prop("formatter"))], () => {
@@ -562,6 +566,14 @@ export const machine = createMachine<DateInputSchema>({
           context.set("value", values)
         } catch {
           // Invalid paste text — ignore
+        }
+      },
+
+      syncHiddenInputs({ scope, computed }) {
+        const valueAsString = computed("valueAsString")
+        for (let index = 0; index < computed("groupCount"); index++) {
+          const inputEl = scope.getById<HTMLInputElement>(dom.getHiddenInputId(scope, index))
+          dispatchInputValueEvent(inputEl, { value: valueAsString[index] ?? "" })
         }
       },
 

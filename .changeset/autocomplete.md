@@ -21,3 +21,10 @@
 - Add `reason` to `onHighlightChange` details: `pointer`, `keyboard` or `script`.
 
 - Add `data-disabled` and `data-readonly` to the input.
+
+- Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+  read-only state.
+
+  ```ts
+  useMachine(autocomplete.machine, { id, field: fieldApi })
+  ```

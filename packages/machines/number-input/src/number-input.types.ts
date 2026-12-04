@@ -1,7 +1,7 @@
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { NumberParser } from "@zag-js/utils/i18n"
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { CommonProperties, LocaleProperties, Point, PropTypes } from "@zag-js/types"
+import type { CommonProperties, FieldProperty, LocaleProperties, Point, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -76,7 +76,7 @@ export interface IntlTranslations {
   roleDescription?: string | undefined
 }
 
-export interface NumberInputProps extends LocaleProperties, CommonProperties {
+export interface NumberInputProps extends LocaleProperties, CommonProperties, FieldProperty {
   /**
    * The ids of the elements in the number input. Useful for composition.
    */

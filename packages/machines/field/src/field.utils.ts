@@ -163,3 +163,45 @@ export function isErrorMatch(match: ValidityMatch | boolean | undefined, options
   if (typeof match === "string") return validity?.[match] === true
   return invalid
 }
+
+type ControlElement = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+
+/** What a control submits: `null` for an unchecked box or radio */
+export function getControlValue(el: ControlElement): string | string[] | null {
+  if (isInput(el)) {
+    if (el.type === "checkbox" || el.type === "radio") return el.checked ? el.value : null
+    if (el.type === "file") return Array.from(el.files ?? [], (file) => file.name)
+  }
+  if (isSelect(el) && el.multiple) {
+    return Array.from(el.selectedOptions, (option) => option.value)
+  }
+  return el.value
+}
+
+export interface ControlsSnapshot {
+  /** Compared against the first snapshot to decide `dirty` */
+  key: string
+  /** The first value set: a checked radio's value, a select's value */
+  value: string
+  filled: boolean
+}
+
+export function getControlsSnapshot(els: ControlElement[]): ControlsSnapshot {
+  const values = els.map(getControlValue)
+  const present = values.filter((value) => value !== null)
+  const first = present.find((value) => (Array.isArray(value) ? value.length > 0 : value !== ""))
+  return {
+    key: JSON.stringify(values),
+    value: Array.isArray(first) ? first.join(",") : (first ?? ""),
+    filled: first !== undefined,
+  }
+}
+
+/** The control that speaks for the field: the first one failing validation, else the first */
+export function getRepresentativeControl<T extends { validity: ValidityState; willValidate: boolean }>(els: T[]) {
+  const validated = els.filter((el) => el.willValidate)
+  return validated.find((el) => !el.validity.valid) ?? validated[0] ?? null
+}
+
+const isInput = (el: ControlElement): el is HTMLInputElement => el.localName === "input"
+const isSelect = (el: ControlElement): el is HTMLSelectElement => el.localName === "select"

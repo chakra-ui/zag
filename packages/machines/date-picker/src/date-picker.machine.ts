@@ -31,7 +31,7 @@ import { isDismissedFromOutside, type LayerSnapshot } from "@zag-js/dom-query/di
 import { trackPopup } from "@zag-js/dom-query/popup"
 import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { disableTextSelection, restoreTextSelection } from "@zag-js/dom-query/drag"
-import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
+import { dispatchInputValueEvent, setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { getPlacement, type Placement } from "@zag-js/popper"
 import * as dom from "./date-picker.dom"
@@ -137,6 +137,10 @@ export const machine = createMachine<DatePickerSchema>({
         return parseDateString(value, locale, timeZone)
       },
       ...props,
+      disabled: props.disabled || props.field?.disabled,
+      invalid: props.invalid || props.field?.invalid,
+      required: props.required || props.field?.required,
+      readOnly: props.readOnly || props.field?.readOnly,
       focusedValue: typeof props.focusedValue === "undefined" ? undefined : focusedValue,
       defaultFocusedValue: focusedValue,
       value,
@@ -923,7 +927,7 @@ export const machine = createMachine<DatePickerSchema>({
         refs.get("syncFrame").request(() => {
           const inputEls = dom.getInputEls(scope)
           inputEls.forEach((inputEl, index) => {
-            setElementValue(inputEl, computed("valueAsString")[index] || "")
+            dispatchInputValueEvent(inputEl, { value: computed("valueAsString")[index] || "" })
           })
         })
       },

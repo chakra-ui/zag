@@ -55,3 +55,12 @@
 
 - Fix a hydration mismatch on today's date. Without a `timeZone`, today is marked after mount; pass the reader's
   `timeZone` to mark it in the server HTML.
+
+- Fire `input` on the input when a date is picked, so a surrounding field or form library sees it.
+
+- Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+  read-only state.
+
+  ```ts
+  useMachine(datePicker.machine, { id, field: fieldApi })
+  ```

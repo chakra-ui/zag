@@ -7,6 +7,7 @@ export const props = createProps<SwitchProps>()([
   "defaultChecked",
   "dir",
   "disabled",
+  "field",
   "form",
   "getRootNode",
   "id",

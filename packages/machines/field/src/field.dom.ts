@@ -1,4 +1,5 @@
 import type { Scope } from "@zag-js/core"
+import { closest, contains, getParentElement, queryAll } from "@zag-js/dom-query"
 import { parts } from "./field.anatomy"
 import type { ValidityMatch } from "./field.types"
 
@@ -28,15 +29,47 @@ export const getVisibleErrorTextIds = (ctx: Scope) =>
     .map((el) => el.id)
 
 // Fieldset parts carry the fieldset machine id: `data-fieldset-root="<id>"`
-export const getFieldsetEl = (ctx: Scope) =>
-  getRootEl(ctx)?.parentElement?.closest<HTMLElement>("[data-fieldset-root]") ?? null
+export const getFieldsetEl = (ctx: Scope) => {
+  const rootEl = getRootEl(ctx)
+  const parentEl = rootEl ? getParentElement(rootEl) : null
+  return closest(parentEl, "[data-fieldset-root]")
+}
 
 export const getFieldsetErrorTextId = (fieldsetEl: HTMLElement) => {
   const fieldsetId = fieldsetEl.getAttribute("data-fieldset-root")
-  for (const el of fieldsetEl.querySelectorAll<HTMLElement>("[data-fieldset-error-text]")) {
+  for (const el of queryAll(fieldsetEl, "[data-fieldset-error-text]")) {
     // skip error texts owned by nested fieldsets
     if (el.getAttribute("data-fieldset-error-text") !== fieldsetId) continue
     if (!el.hidden && el.id) return el.id
   }
   return null
+}
+
+const CONTROL_SELECTOR = "input:not([type=button],[type=submit],[type=reset],[type=image]), select, textarea"
+
+/** The `target` item's control, or every control in the root outside nested fields */
+export function getControlEls(ctx: Scope, target?: string): FieldControlElement[] {
+  if (target) {
+    const el = getControlEl(ctx, target)
+    return el ? [el] : []
+  }
+  const rootEl = getRootEl(ctx)
+  if (!rootEl) return []
+  return queryAll<FieldControlElement>(rootEl, CONTROL_SELECTOR).filter(
+    (el) => closest(el, "[data-field-root]") === rootEl,
+  )
+}
+
+/** Whether a node is in the root, or in a popup a control in the root opened */
+export function isInsideField(ctx: Scope, node: Node | null) {
+  const rootEl = getRootEl(ctx)
+  if (!rootEl || !node) return false
+  if (contains(rootEl, node)) return true
+  for (const el of queryAll(rootEl, "[aria-controls], [aria-owns]")) {
+    const ids = `${el.getAttribute("aria-controls") ?? ""} ${el.getAttribute("aria-owns") ?? ""}`.split(/\s+/)
+    for (const id of ids) {
+      if (id && contains(ctx.getById(id), node)) return true
+    }
+  }
+  return false
 }

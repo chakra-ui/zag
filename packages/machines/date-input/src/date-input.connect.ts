@@ -13,6 +13,7 @@ import * as dom from "./date-input.dom"
 import type {
   DateInputApi,
   DateInputService,
+  FocusOptions,
   RootState,
   SegmentGroupProps,
   SegmentGroupState,
@@ -71,6 +72,13 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
   // Prop getters
   // -----------------------------------------------------------------------------
 
+  function focus(options: FocusOptions = {}) {
+    const { segment, index = 0 } = options
+    const groupEl = dom.getSegmentGroupEl(scope, index)
+    const segmentEl = segment ? dom.getSegmentEl(groupEl, segment) : dom.getFocusableSegmentEls(groupEl)[0]
+    segmentEl?.focus()
+  }
+
   return {
     focused,
     disabled,
@@ -81,12 +89,7 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
     placeholderValue: context.get("placeholderValue"),
     displayValues: context.get("displayValues"),
 
-    focus(options = {}) {
-      const { segment, index = 0 } = options
-      const groupEl = dom.getSegmentGroupEl(scope, index)
-      const segmentEl = segment ? dom.getSegmentEl(groupEl, segment) : dom.getFocusableSegmentEls(groupEl)[0]
-      segmentEl?.focus()
-    },
+    focus,
     setValue(values) {
       send({ type: "VALUE.SET", value: values })
     },
@@ -170,7 +173,8 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
         id: dom.getSegmentGroupId(scope, index),
         dir: prop("dir"),
         role: "group",
-        "aria-labelledby": dom.getLabelId(scope, index),
+        "aria-labelledby": prop("field")?.labelId ?? dom.getLabelId(scope, index),
+        "aria-describedby": prop("field")?.ariaDescribedby,
         "data-disabled": dataAttr(segmentGroupState.disabled),
         "data-readonly": dataAttr(segmentGroupState.readOnly),
         "data-invalid": dataAttr(segmentGroupState.invalid),
@@ -364,20 +368,24 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
 
     getHiddenInputProps(props = {}) {
       const { index = 0, name } = props
-      const value = context.get("value")
       const inputName = name || prop("name")
 
       return normalize.input({
         ...parts.hiddenInput.attrs(scope.id),
-        type: "hidden",
+        type: "text",
         id: dom.getHiddenInputId(scope, index),
-        name: inputName ? (value.length > 1 ? `${inputName}[${index}]` : inputName) : undefined,
+        name: inputName,
         form: prop("form"),
         required: prop("required"),
         disabled,
         readOnly,
-        value: computed("valueAsString")[index] ?? "",
+        defaultValue: computed("valueAsString")[index] ?? "",
+        "aria-hidden": true,
+        tabIndex: -1,
         style: visuallyHiddenStyle,
+        onFocus() {
+          focus({ index })
+        },
       })
     },
   }

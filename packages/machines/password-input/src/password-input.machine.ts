@@ -11,6 +11,10 @@ export const machine = createMachine<PasswordInputSchema>({
       autoComplete: "current-password",
       ignorePasswordManagers: false,
       ...props,
+      disabled: props.disabled || props.field?.disabled,
+      invalid: props.invalid || props.field?.invalid,
+      required: props.required || props.field?.required,
+      readOnly: props.readOnly || props.field?.readOnly,
     }
   },
 

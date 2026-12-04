@@ -12,6 +12,7 @@ export const props = createProps<AutocompleteProps>()([
   "dir",
   "dismissable",
   "disabled",
+  "field",
   "form",
   "getRootNode",
   "highlightedValue",

@@ -1,6 +1,6 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -42,7 +42,7 @@ export interface ElementIds {
   input?: ((id: string) => string) | undefined
 }
 
-export interface PinInputProps extends DirectionProperty, CommonProperties {
+export interface PinInputProps extends DirectionProperty, CommonProperties, FieldProperty {
   /**
    * The name of the input element. Useful for form submission.
    */
@@ -147,6 +147,7 @@ export interface PinInputSchema {
   context: {
     value: string[]
     focusedIndex: number
+    fieldsetDisabled: boolean
   }
   computed: {
     // normalized value

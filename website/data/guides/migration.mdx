@@ -296,6 +296,9 @@ per value with `multiple`.
 + <input {...api.getHiddenInputProps()} />
 ```
 
+`required` moves to the hidden input as well, so the browser checks the selected
+value rather than the typed text. The input gets `aria-required` instead.
+
 ## Date picker and date input
 
 `isDateUnavailable` is renamed to `unavailable`, which also takes rules: a date,
@@ -327,6 +330,15 @@ mismatch. Pass `timeZone: "UTC"` for the old behavior.
   datePicker.machine({
 +   timeZone: "UTC",
   })
+```
+
+A date input range submits both dates under `name`, instead of `name[0]` and
+`name[1]`.
+
+```diff
+- const start = data.get("trip[0]")
+- const end = data.get("trip[1]")
++ const [start, end] = data.getAll("trip")
 ```
 
 ## Dialog and drawer
@@ -544,6 +556,13 @@ The array props for thumb labels are replaced by functions, matching
   })
 ```
 
+A range slider submits each thumb under `name`, instead of `name[]`.
+
+```diff
+- const [min, max] = data.getAll("price[]")
++ const [min, max] = data.getAll("price")
+```
+
 ## Steps
 
 Steps are defined by an `items` array and addressed by string `value` instead of
@@ -600,6 +619,22 @@ when focus leaves the tab list.
 +   editable: true,
 ```
 
+Each tag submits as its own value under `name`, instead of one comma-separated
+string. Render a hidden input per tag, and keep the one without `value`: it
+validates `required` and resets with the form.
+
+```diff
+  <input {...api.getHiddenInputProps()} />
++ {api.value.map((value, index) => (
++   <input key={index} {...api.getHiddenInputProps({ value })} />
++ ))}
+```
+
+```diff
+- const tags = String(data.get("tags")).split(", ")
++ const tags = data.getAll("tags")
+```
+
 ## Toast
 
 Render the new `content` part around the title, description and other content.
@@ -645,7 +680,12 @@ These compile without changes but behave differently.
   visible heading is active. Pass `multiple: true` for the v1 behavior.
 - **Toast:** `--duration` is the toast's total duration, not the time remaining.
 - **Forms:** a read-only radio group or file upload now submits its value. A
-  disabled slider or angle slider is left out of the form.
+  disabled slider or angle slider is left out of the form. An unrated rating
+  group submits an empty value instead of `-1`, so `required` catches it. Pin
+  input resets with its form and follows a disabled fieldset.
+- **Form events:** combobox, date picker, date input and angle slider fire an
+  `input` event on their form inputs when the value changes, so form libraries
+  that listen for it see each change.
 - **Tags input:** `onHighlightChange` reports the tag's value, not its DOM id.
 - **Date picker:** days outside `min` and `max` no longer get
   `data-unavailable`, and unavailable days no longer get `data-disabled`. A

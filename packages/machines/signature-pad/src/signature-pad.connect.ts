@@ -90,6 +90,8 @@ export function connect<T extends PropTypes>(
         role: "application",
         "aria-roledescription": "signature pad",
         "aria-label": translations.control,
+        "aria-labelledby": prop("field")?.labelId,
+        "aria-describedby": prop("field")?.ariaDescribedby,
         "aria-disabled": rootState.disabled,
         "aria-invalid": ariaAttr(rootState.invalid),
         "data-disabled": dataAttr(rootState.disabled),

@@ -7,6 +7,7 @@ export const props = createProps<CheckboxProps>()([
   "checked",
   "dir",
   "disabled",
+  "field",
   "form",
   "getRootNode",
   "id",

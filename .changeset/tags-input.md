@@ -19,3 +19,22 @@
   hold `type`, `target` and `focusable` directly instead of under `event.detail`.
 
 - Add `reason` to `onValueChange`, `onInputValueChange` and `onHighlightChange` details.
+
+- **Breaking:** Submit each tag as its own value under `name`, instead of one comma-separated string. Render
+  `getHiddenInputProps({ value })` per tag, and keep `getHiddenInputProps()` for `required` and form reset.
+
+  ```tsx
+  ;<input {...api.getHiddenInputProps()} />
+  {
+    api.value.map((value, index) => <input key={index} {...api.getHiddenInputProps({ value })} />)
+  }
+  ```
+
+- Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+  read-only state.
+
+  ```ts
+  useMachine(tagsInput.machine, { id, field: fieldApi })
+  ```
+
+- Warn in development when `name` is set but the hidden input, or the per-tag inputs, aren't rendered.

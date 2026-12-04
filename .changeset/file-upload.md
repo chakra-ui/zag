@@ -104,3 +104,10 @@
 - Skip `.DS_Store`, `Thumbs.db` and `desktop.ini` when reading a dropped folder, and stop at 1,000 files.
 
 - Fix file types with parameters, like `text/plain;charset=utf-8`, failing the `accept` check.
+
+- Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+  read-only state.
+
+  ```ts
+  useMachine(fileUpload.machine, { id, field: fieldApi })
+  ```

@@ -4,7 +4,7 @@ import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DismissableOptions, LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
-import type { CommonProperties, LocaleProperties, Orientation, PropTypes } from "@zag-js/types"
+import type { CommonProperties, FieldProperty, LocaleProperties, Orientation, PropTypes } from "@zag-js/types"
 
 export type ExtendedColorChannel = ColorChannel | "hex" | "css"
 
@@ -148,7 +148,7 @@ export interface ElementIds {
 }
 
 export interface ColorPickerProps
-  extends CommonProperties, LocaleProperties, DismissableOptions, PersistentElementOptions {
+  extends CommonProperties, FieldProperty, LocaleProperties, DismissableOptions, PersistentElementOptions {
   /**
    * The id of the popup this one belongs to, or `null` to keep it top-level. Omitted, it's inferred from the trigger
    * that opened it. Set it when a portal hides the owner, like a framework passing the enclosing popup's id.

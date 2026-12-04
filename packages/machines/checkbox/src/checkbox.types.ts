@@ -1,4 +1,4 @@
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 
 /* -----------------------------------------------------------------------------
@@ -22,7 +22,7 @@ export interface ElementIds {
   label?: string | undefined
 }
 
-export interface CheckboxProps extends DirectionProperty, CommonProperties {
+export interface CheckboxProps extends DirectionProperty, CommonProperties, FieldProperty {
   /**
    * The ids of the elements in the checkbox. Useful for composition.
    */
