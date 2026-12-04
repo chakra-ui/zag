@@ -4,13 +4,14 @@ description:
   Style every part and state with CSS, and animate parts as they open and close
 ---
 
-Zag ships behavior and accessibility but no styles. Every part has a data
+Zag gives you behavior and accessibility but no styles. Every part has a data
 attribute to select it by, and more for its state, so plain CSS can style and
 animate it.
 
 ## Parts
 
-Each part gets a `data-<component>-<part>` attribute. A dialog renders:
+Each part gets a `data-<component>-<part>` attribute. For example, a dialog
+renders:
 
 ```html
 <div data-dialog-backdrop></div>
@@ -38,7 +39,7 @@ Select each part with an attribute selector:
 
 ## States
 
-Parts also get attributes for their state, like `data-state="open"` or
+Some parts also get attributes for their state, like `data-state="open"` or
 `data-disabled`. Each component's API reference lists them by part.
 
 ```css
@@ -118,8 +119,10 @@ ends. The `@zag-js/presence` machine does this.
 
 ### Building a Presence component
 
-Make a component that takes a part's props, reads `hidden` from them, and lets
-the presence machine decide when the part is really hidden:
+To let a closing animation play, wrap the part in a `Presence` component. It
+takes the part's `hidden` prop and, instead of applying it right away, passes it
+to the presence machine. The machine keeps the part visible until its exit
+animation ends, then hides it:
 
 <CodeSnippet id="presence/component.mdx" />
 
@@ -129,8 +132,8 @@ the presence machine decide when the part is really hidden:
 - `api.skip` is `true` on the first render, so a part that starts open doesn't
   animate in.
 
-The presence machine listens for `animationend`, so use CSS animations for the
-exit, not transitions.
+> The presence machine listens for `animationend`, so use CSS animations for the
+> exit, not transitions.
 
 ### Using it with a component
 
