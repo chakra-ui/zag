@@ -147,6 +147,34 @@
       }
     ]
   },
+  "date-input": {
+    "keyboard": [
+      {
+        "keys": ["ArrowLeft", "ArrowRight"],
+        "description": "Moves focus to the previous or next segment."
+      },
+      {
+        "keys": ["ArrowUp", "ArrowDown"],
+        "description": "Increments or decrements the focused segment."
+      },
+      {
+        "keys": ["PageUp", "PageDown"],
+        "description": "Increments or decrements the focused segment by a larger step, like 7 days or 15 minutes."
+      },
+      {
+        "keys": ["Home", "End"],
+        "description": "Sets the focused segment to its lowest or highest value."
+      },
+      {
+        "keys": ["Backspace", "Delete"],
+        "description": "Clears the focused segment."
+      },
+      {
+        "keys": ["0-9"],
+        "description": "Types into the focused segment, then moves to the next one when it's full."
+      }
+    ]
+  },
   "menu": {
     "keyboard": [
       {

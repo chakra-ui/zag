@@ -72,6 +72,7 @@ export type AccessibilityDocKey =
   | "checkbox"
   | "collapsible"
   | "color-picker"
+  | "date-input"
   | "menu"
   | "nested-menu"
   | "pin-input"

@@ -7,12 +7,10 @@ package: "@zag-js/date-input"
 status: beta
 ---
 
-A date input lets you enter a date by typing into segmented input fields (month,
-day, year, etc.) with validation and keyboard navigation
-
-> The date input is built on top of the
-> [`@internationalized/date`](https://react-spectrum.adobe.com/internationalized/date/CalendarDate.html)
-> library.
+A date input lets users type a date into segments, like month, day and year, in
+the order the locale expects. Dates are
+[`@internationalized/date`](https://react-spectrum.adobe.com/internationalized/date/CalendarDate.html)
+values.
 
 <Resources pkg="@zag-js/date-input" />
 
@@ -41,105 +39,50 @@ Segment uses `api.getSegmentProps()` and is styled with
 
 ## Usage
 
-Import the package:
-
-```tsx
-import * as dateInput from "@zag-js/date-input"
-```
-
-The package also exports `parse`, which turns an ISO 8601 string into a date
-value.
-
 <CodeSnippet id="date-input/usage.mdx" />
 
-### Segments
-
-Use `api.getSegments()` to get the list of date segments. Each segment has a
-`type` (e.g., `"month"`, `"day"`, `"year"`, `"literal"`) and a `text` property
-for display.
-
-<Example id="DateInputSegments">
-
-```tsx
-<div {...api.getControlProps()}>
-  <div {...api.getSegmentGroupProps()}>
-    {api.getSegments().map((segment, i) => (
-      <span key={i} {...api.getSegmentProps({ segment })}>
-        {segment.text}
-      </span>
-    ))}
-  </div>
-</div>
-```
-
-</Example>
-
-For range mode, pass the `index` to distinguish start and end date segments:
-
-```tsx
-<div {...api.getControlProps()}>
-  <div {...api.getSegmentGroupProps({ index: 0 })}>
-    {api.getSegments({ index: 0 }).map((segment, i) => (
-      <span key={i} {...api.getSegmentProps({ segment, index: 0 })}>
-        {segment.text}
-      </span>
-    ))}
-  </div>
-
-  <span> – </span>
-
-  <div {...api.getSegmentGroupProps({ index: 1 })}>
-    {api.getSegments({ index: 1 }).map((segment, i) => (
-      <span key={i} {...api.getSegmentProps({ segment, index: 1 })}>
-        {segment.text}
-      </span>
-    ))}
-  </div>
-</div>
-```
-
-### Initial date
-
-To set the initial value rendered by the date input, set `defaultValue`.
-
-<Example id="DateInputInitialValue">
-
-```tsx
-const service = useMachine(dateInput.machine, {
-  defaultValue: [dateInput.parse("2024-01-15")],
-})
-```
-
-</Example>
+`dateInput.parse` turns an ISO 8601 string into a date value.
 
 ### Controlled value
 
-Use `value` and `onValueChange` to programmatically control the selected date.
+Use `value` and `onValueChange` to control the date, or `defaultValue` to set
+the first one. `api.setValue()` and `api.clearValue()` change it from outside.
 
 <Example id="DateInputControlled">
 
 ```tsx
 const service = useMachine(dateInput.machine, {
-  value: [dateInput.parse("2024-01-15")],
+  value,
   onValueChange(details) {
-    // details => { value: DateValue[], valueAsString: string[] }
-    console.log("selected date:", details.valueAsString)
+    setValue(details.value)
   },
 })
 ```
 
 </Example>
 
-You can also set it with `api.setValue`.
+### Value changes
+
+`onValueChange` fires once every segment is filled. `details.valueAsString`
+holds the dates formatted with `format`.
+
+<Example id="DateInputValueChange">
 
 ```tsx
-const nextValue = dateInput.parse("2024-01-15")
-api.setValue([nextValue])
+const service = useMachine(dateInput.machine, {
+  onValueChange(details) {
+    // details => { value: DateValue[], valueAsString: string[] }
+    console.log(details.valueAsString)
+  },
+})
 ```
 
-### Min and max dates
+</Example>
 
-To constrain the dates that can be entered, set the `min` and `max` properties.
+### Min and max
+
+Set `min` and `max` to limit the dates. A date outside the range marks the input
+invalid.
 
 <Example id="DateInputMinMax">
 
@@ -152,394 +95,210 @@ const service = useMachine(dateInput.machine, {
 
 </Example>
 
-When typing values outside the range, invalid segments will be marked as
-invalid.
+### Unavailable dates
 
-### Disabled state
+Use `isDateUnavailable` to reject dates like weekends or holidays. An
+unavailable date marks the input invalid.
 
-Set `disabled` to `true` to make the input non-interactive.
-
-<Example id="DateInputDisabled">
+<Example id="DateInputUnavailable">
 
 ```tsx
+import { isWeekend } from "@internationalized/date"
+
 const service = useMachine(dateInput.machine, {
-  disabled: true,
+  isDateUnavailable: (date, locale) => isWeekend(date, locale),
 })
 ```
 
 </Example>
 
-### Read-only state
+### Date and time
 
-Set `readOnly` to `true` to prevent value changes while allowing focus.
+Set `granularity` to `"hour"`, `"minute"` or `"second"` to add time segments.
+`hourCycle` switches between a 12 and 24 hour clock, which follows the locale by
+default.
 
-<Example id="DateInputReadOnly">
+<Example id="DateInputDateTime">
 
 ```tsx
 const service = useMachine(dateInput.machine, {
-  readOnly: true,
+  granularity: "minute",
+  hourCycle: 24,
 })
 ```
 
 </Example>
 
-### Required and invalid
+### Time only
 
-Use `required` and `invalid` for form validation and UI state.
+Set `maxGranularity: "hour"` to show only time segments. The value is still a
+full date, taken from `placeholderValue`, so read only its time fields.
 
-<Example id="DateInputInvalid">
-
-```tsx
-const service = useMachine(dateInput.machine, {
-  required: true,
-  invalid: false,
-})
-```
-
-</Example>
-
-### Granularity
-
-Set `granularity` to control the smallest unit displayed in the input.
-
-<Example id="DateInputGranularity">
+<Example id="DateInputTime">
 
 ```tsx
 const service = useMachine(dateInput.machine, {
-  granularity: "day", // "day" | "hour" | "minute" | "second"
-})
-```
-
-</Example>
-
-The available granularities are: `"day"`, `"hour"`, `"minute"`, and `"second"`.
-
-### Leading zeros
-
-Set `shouldForceLeadingZeros` to always display leading zeros in numeric fields
-(e.g., "01" instead of "1").
-
-<Example id="DateInputLeadingZeros">
-
-```tsx
-const service = useMachine(dateInput.machine, {
-  shouldForceLeadingZeros: true,
-})
-```
-
-</Example>
-
-By default, leading zeros follow the locale's conventions.
-
-### Placeholder date
-
-Use `placeholderValue` to set the initial placeholder date, which is shown in
-unfilled segments.
-
-<Example id="DateInputPlaceholder">
-
-```tsx
-const service = useMachine(dateInput.machine, {
-  placeholderValue: dateInput.parse("2024-01-01"),
-  defaultPlaceholderValue: dateInput.parse("2024-01-01"),
-})
-```
-
-</Example>
-
-Listen for placeholder changes with `onPlaceholderChange`:
-
-```tsx
-const service = useMachine(dateInput.machine, {
-  onPlaceholderChange(details) {
-    // details => { placeholderValue: DateValue, value: DateValue[], valueAsString: string[] }
-    console.log("placeholder changed:", details.placeholderValue)
-  },
-})
-```
-
-### Focus changes
-
-Use `onFocusChange` to listen for when the input gains or loses focus.
-
-<Example id="DateInputFocusChange">
-
-```tsx
-const service = useMachine(dateInput.machine, {
-  onFocusChange(details) {
-    // details => { focused: boolean }
-    console.log("focused:", details.focused)
-  },
-})
-```
-
-</Example>
-
-### Selection mode
-
-Use `selectionMode` to allow entering a single date or a date range.
-
-<Example id="DateInputRange">
-
-```tsx
-const service = useMachine(dateInput.machine, {
-  selectionMode: "range", // "single" | "range"
-})
-```
-
-</Example>
-
-In range mode, the input will have segments for both start and end dates.
-
-### Display values
-
-The `displayValues` property tracks partially entered dates while the user is
-typing. This is useful for showing the editing state before a complete date is
-entered.
-
-<Example>
-
-```tsx
-const displayValues = api.displayValues
-// Each incomplete date shows which segments have been filled in
-```
-
-</Example>
-
-### Clear value
-
-Use `api.clearValue()` to clear the selected date.
-
-<Example id="DateInputClear">
-
-```tsx
-api.clearValue()
-```
-
-</Example>
-
-### Accessing segments
-
-Use `api.getSegments()` to access the individual date segments.
-
-<Example>
-
-```tsx
-const segments = api.getSegments()
-
-segments.forEach((segment) => {
-  console.log(segment.type) // "month", "day", "year", etc.
-  console.log(segment.text) // displayed text
-  console.log(segment.value) // numeric value
-  console.log(segment.isEditable) // whether user can edit
-})
-```
-
-</Example>
-
-Then render each segment:
-
-```tsx
-<div {...api.getControlProps()}>
-  <div {...api.getSegmentGroupProps()}>
-    {api.getSegments().map((segment, i) => (
-      <span key={i} {...api.getSegmentProps({ segment })}>
-        {segment.text}
-      </span>
-    ))}
-  </div>
-</div>
-```
-
-### Segment editability
-
-Use `api.getSegmentState()` to determine if a segment can be edited.
-
-<Example>
-
-```tsx
-const state = api.getSegmentState({ segment })
-console.log(state.editable) // true if the segment is editable
-```
-
-</Example>
-
-### Hidden input
-
-The date input includes a hidden input element for form submission.
-
-<Example>
-
-```tsx
-<input {...api.getHiddenInputProps()} />
-```
-
-</Example>
-
-Set the `name` attribute to include it in form data:
-
-```tsx
-const service = useMachine(dateInput.machine, {
-  name: "birthDate",
-})
-```
-
-Multiple date inputs (range mode) can use a `name` prop on
-`getHiddenInputProps`:
-
-```tsx
-<input {...api.getHiddenInputProps({ index: 0, name: "startDate" })} />
-<input {...api.getHiddenInputProps({ index: 1, name: "endDate" })} />
-```
-
-### Input label
-
-Use `getLabelProps()` to properly label the input for accessibility.
-
-<Example>
-
-```tsx
-<label {...api.getLabelProps()}>Select a date</label>
-<div {...api.getControlProps()}>
-  {/* segments */}
-</div>
-```
-
-</Example>
-
-### Locale and timezone
-
-Set `locale` and `timeZone` to control date parsing and formatting.
-
-<Example id="DateInputLocale">
-
-```tsx
-const service = useMachine(dateInput.machine, {
-  locale: "en-GB",
-  timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-})
-```
-
-</Example>
-
-### Hour cycle
-
-Set `hourCycle` to control time format display.
-
-<Example id="DateInputHourCycle">
-
-```tsx
-const service = useMachine(dateInput.machine, {
-  granularity: "hour",
-  hourCycle: 24, // 12 | 24
-})
-```
-
-</Example>
-
-By default, this is determined by the locale.
-
-### Time-only input
-
-Set `maxGranularity` to `"hour"` and `granularity` to `"hour"`, `"minute"`, or
-`"second"` to display only time segments. The hour cycle and day period are
-determined by the locale unless `hourCycle` is provided.
-
-The value is still a full date and time. Its date comes from `placeholderValue`
-(today by default), so read only the time fields from it.
-
-```tsx
-const service = useMachine(dateInput.machine, {
-  locale: "en-US",
   maxGranularity: "hour",
   granularity: "minute",
 })
 ```
 
-### Custom formatter
+</Example>
 
-Provide a `formatter` to customize how dates are parsed and formatted.
+### Range
 
-<Example id="DateInputFormatter">
+Set `selectionMode: "range"` and render a segment group for each date, passing
+its `index`.
+
+<Example id="DateInputRange">
+
+```tsx
+const service = useMachine(dateInput.machine, {
+  selectionMode: "range",
+})
+
+<div {...api.getControlProps()}>
+  <div {...api.getSegmentGroupProps({ index: 0 })}>
+    {api.getSegments({ index: 0 }).map((segment, i) => (
+      <span key={i} {...api.getSegmentProps({ segment, index: 0 })}>
+        {segment.text}
+      </span>
+    ))}
+  </div>
+  –
+  <div {...api.getSegmentGroupProps({ index: 1 })}>{/* ... */}</div>
+</div>
+```
+
+</Example>
+
+### Locale and time zone
+
+The `locale` sets the segment order and separators. Set `timeZone` for dates
+with a time.
+
+<Example id="DateInputLocale">
+
+```tsx
+const service = useMachine(dateInput.machine, {
+  locale: "de-DE",
+  timeZone: "Europe/Berlin",
+})
+```
+
+</Example>
+
+### Placeholder date
+
+Empty segments start from `placeholderValue` when stepped with the arrow keys.
+It defaults to today.
+
+```tsx
+const service = useMachine(dateInput.machine, {
+  defaultPlaceholderValue: dateInput.parse("2000-01-01"),
+})
+```
+
+### Formatting
+
+Set `shouldForceLeadingZeros` to show `01` instead of `1`, or pass a `formatter`
+for full control.
 
 ```tsx
 import { DateFormatter } from "@internationalized/date"
 
 const service = useMachine(dateInput.machine, {
-  formatter: new DateFormatter("en-US", {
-    dateStyle: "short",
-    timeStyle: "short",
-  }),
+  shouldForceLeadingZeros: true,
+  formatter: new DateFormatter("en-US", { dateStyle: "short" }),
+})
+```
+
+### Disabled, read-only and invalid
+
+Set `disabled`, `readOnly` or `invalid`. A read-only input can still be focused.
+
+<Example id="DateInputStates">
+
+```tsx
+const service = useMachine(dateInput.machine, {
+  disabled: true,
+  // readOnly: true,
+  // invalid: true,
 })
 ```
 
 </Example>
 
-### Form integration
+### Forms
 
-Use the date input within a form with standard HTML form handling:
+Set `name` and render `api.getHiddenInputProps()` to submit the formatted date.
+The input goes back to its `defaultValue` when the form resets, and is disabled
+inside a disabled `fieldset`.
 
 <Example id="DateInputForm">
 
 ```tsx
-<form
-  onSubmit={(e) => {
-    e.preventDefault()
-    const formData = new FormData(e.currentTarget)
-    const date = formData.get("birthDate")
-    console.log("selected date:", date)
-  }}
->
-  <label {...api.getLabelProps()}>Birth Date</label>
-  <div {...api.getControlProps()}>
-    <div {...api.getSegmentGroupProps()}>
-      {api.getSegments().map((segment, i) => (
-        <span key={i} {...api.getSegmentProps({ segment })}>
-          {segment.text}
-        </span>
-      ))}
-    </div>
-  </div>
-  <input {...api.getHiddenInputProps({ name: "birthDate" })} />
-  <button type="submit">Submit</button>
-</form>
+const service = useMachine(dateInput.machine, {
+  name: "birthDate",
+  defaultValue: [dateInput.parse("1990-07-04")],
+})
+
+<input {...api.getHiddenInputProps()} />
 ```
 
 </Example>
 
-### Date changes
+In range mode, render one hidden input per `index`.
 
-Use `onValueChange` to listen for date changes.
+### Focusing a segment
 
-<Example id="DateInputValueChange">
+`api.focus()` focuses the first segment. Pass `segment` to focus another one,
+and `index` for the end date in range mode.
+
+<Example id="DateInputFocus">
 
 ```tsx
-const service = useMachine(dateInput.machine, {
-  onValueChange(details) {
-    // details => { value: DateValue[], valueAsString: string[] }
-    console.log("selected date:", details.valueAsString)
-  },
-})
+api.focus({ segment: "year" })
+api.focus({ segment: "day", index: 1 })
 ```
 
 </Example>
 
-### Localization
+### Custom separators
 
-Use `translations` to customize accessibility labels and messages.
+Literal segments hold the locale's separators. Render your own text for them.
+
+<Example id="DateInputSeparators">
+
+```tsx
+{
+  api.getSegments().map((segment, i) => (
+    <span key={i} {...api.getSegmentProps({ segment })}>
+      {segment.type === "literal" ? "–" : segment.text}
+    </span>
+  ))
+}
+```
+
+</Example>
+
+### Translations
+
+Use `translations` to change the empty segment placeholders and the accessible
+labels.
 
 <Example id="DateInputTranslations">
 
 ```tsx
 const service = useMachine(dateInput.machine, {
   translations: {
-    placeholder: (locale) => ({
-      year: "YYYY",
-      month: "MM",
-      day: "DD",
-      hour: "HH",
-      minute: "MM",
-      second: "SS",
+    placeholder: () => ({
+      year: "yyyy",
+      month: "mm",
+      day: "dd",
+      hour: "hh",
+      minute: "mm",
+      second: "ss",
       dayPeriod: "AM",
       era: "AD",
     }),
@@ -548,6 +307,39 @@ const service = useMachine(dateInput.machine, {
 ```
 
 </Example>
+
+## Styling
+
+### Segments
+
+Each segment gets `data-type`, like `month`, `day`, `year` or `literal`, and
+`data-placeholder-shown` while empty.
+
+```css
+[data-date-input-segment][data-placeholder-shown] {
+  color: var(--muted);
+}
+
+[data-date-input-segment]:focus {
+  background: var(--highlight);
+  outline: none;
+}
+```
+
+### Focus and invalid
+
+The control gets `data-focus` while a segment is focused, and `data-invalid`
+when the date is invalid.
+
+```css
+[data-date-input-control][data-focus] {
+  outline: 2px solid var(--accent);
+}
+
+[data-date-input-control][data-invalid] {
+  border-color: var(--danger);
+}
+```
 
 ## API Reference
 
@@ -561,7 +353,13 @@ const service = useMachine(dateInput.machine, {
 
 ### Parts
 
-Segments get `data-type` set to their date part, such as `month`, `day`, `year`,
-or `hour`.
-
 <PartsTable name="date-input" />
+
+## Accessibility
+
+Each editable segment is a spin button, labelled with its type and announced as
+it changes.
+
+### Keyboard interactions
+
+<KeyboardTable name="date-input" />

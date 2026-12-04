@@ -1,4 +1,4 @@
-import { DateFormatter, getLocalTimeZone, today } from "@internationalized/date"
+import { getLocalTimeZone, isWeekend, today } from "@internationalized/date"
 import * as dateInput from "@zag-js/date-input"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
@@ -42,25 +42,13 @@ function Field(props: { api: dateInput.Api; label?: string }) {
   return (
     <div className={styles.Root} {...api.getRootProps()}>
       <label className={styles.Label} {...api.getLabelProps()}>
-        {props.label ?? "Select a date"}
+        {props.label ?? "Date"}
       </label>
       <div className={styles.Control} {...api.getControlProps()}>
         <Segments api={api} />
       </div>
     </div>
   )
-}
-
-export function DateInputSegments() {
-  const api = useDateInput()
-  return <Field api={api} />
-}
-
-export function DateInputInitialValue() {
-  const api = useDateInput({
-    defaultValue: [dateInput.parse("2024-01-15")],
-  })
-  return <Field api={api} />
 }
 
 export function DateInputControlled() {
@@ -72,17 +60,28 @@ export function DateInputControlled() {
     onValueChange: (details) => setValue(details.value),
   })
   return (
-    <Stack>
+    <Stack align="center">
       <Field api={api} />
       <Row>
         <Ghost onClick={() => setValue([today(getLocalTimeZone())])}>
           Today
         </Ghost>
-        <Ghost onClick={() => setValue([dateInput.parse("2024-01-15")])}>
-          Jan 15, 2024
-        </Ghost>
+        <Ghost onClick={() => setValue([])}>Clear</Ghost>
       </Row>
       <Log label="value" value={show(value.map((date) => date.toString()))} />
+    </Stack>
+  )
+}
+
+export function DateInputValueChange() {
+  const [value, setValue] = useState<string[]>([])
+  const api = useDateInput({
+    onValueChange: (details) => setValue(details.valueAsString),
+  })
+  return (
+    <Stack align="center">
+      <Field api={api} />
+      <Log label="valueAsString" value={show(value)} />
     </Stack>
   )
 }
@@ -94,82 +93,40 @@ export function DateInputMinMax() {
     defaultValue: [dateInput.parse("2024-06-15")],
   })
   return (
-    <Stack>
+    <Stack align="center">
       <Field api={api} label="A date in 2024" />
       <Log label="invalid" value={String(api.invalid)} />
     </Stack>
   )
 }
 
-export function DateInputDisabled() {
+export function DateInputUnavailable() {
   const api = useDateInput({
-    disabled: true,
-    defaultValue: [dateInput.parse("2024-01-15")],
-  })
-  return <Field api={api} />
-}
-
-export function DateInputReadOnly() {
-  const api = useDateInput({
-    readOnly: true,
-    defaultValue: [dateInput.parse("2024-01-15")],
-  })
-  return <Field api={api} />
-}
-
-export function DateInputInvalid() {
-  const [value, setValue] = useState<dateInput.DateValue[]>([])
-  const api = useDateInput({
-    required: true,
-    invalid: value.length === 0,
-    value,
-    onValueChange: (details) => setValue(details.value),
+    defaultValue: [dateInput.parse("2024-11-02")],
+    isDateUnavailable: (date, locale) => isWeekend(date, locale),
   })
   return (
-    <Stack>
-      <Field api={api} label="Required date" />
+    <Stack align="center">
+      <Field api={api} label="Delivery date" />
       <Log label="invalid" value={String(api.invalid)} />
     </Stack>
   )
 }
 
-export function DateInputGranularity() {
+export function DateInputDateTime() {
   const api = useDateInput({ granularity: "minute" })
-  return <Field api={api} label="Date and time" />
-}
-
-export function DateInputLeadingZeros() {
-  const api = useDateInput({
-    shouldForceLeadingZeros: true,
-    defaultValue: [dateInput.parse("2024-01-05")],
-  })
-  return <Field api={api} />
-}
-
-export function DateInputPlaceholder() {
-  const [placeholder, setPlaceholder] = useState("2024-01-01")
-  const api = useDateInput({
-    defaultPlaceholderValue: dateInput.parse("2024-01-01"),
-    onPlaceholderChange: (details) =>
-      setPlaceholder(details.placeholderValue.toString()),
-  })
   return (
-    <Stack>
-      <Field api={api} />
-      <Log label="placeholderValue" value={placeholder} />
+    <Stack align="center">
+      <Field api={api} label="Starts at" />
     </Stack>
   )
 }
 
-export function DateInputFocusChange() {
-  const [focused, setFocused] = useState(false)
-  const api = useDateInput({
-    onFocusChange: (details) => setFocused(details.focused),
-  })
+export function DateInputTime() {
+  const api = useDateInput({ maxGranularity: "hour", granularity: "minute" })
   return (
-    <Stack>
-      <Field api={api} />
-      <Log label="focused" value={String(focused)} />
+    <Stack align="center">
+      <Field api={api} label="Meeting time" />
     </Stack>
   )
 }
@@ -177,58 +134,56 @@ export function DateInputFocusChange() {
 export function DateInputRange() {
   const api = useDateInput({ selectionMode: "range" })
   return (
-    <div className={styles.Root} {...api.getRootProps()}>
-      <label className={styles.Label} {...api.getLabelProps()}>
-        Trip dates
-      </label>
-      <div className={styles.Control} {...api.getControlProps()}>
-        <Segments api={api} index={0} />
-        <span className={styles.RangeSeparator}>–</span>
-        <Segments api={api} index={1} />
+    <Stack align="center">
+      <div className={styles.Root} {...api.getRootProps()}>
+        <label className={styles.Label} {...api.getLabelProps()}>
+          Trip dates
+        </label>
+        <div className={styles.Control} {...api.getControlProps()}>
+          <Segments api={api} index={0} />
+          <span className={styles.RangeSeparator}>–</span>
+          <Segments api={api} index={1} />
+        </div>
       </div>
-    </div>
-  )
-}
-
-export function DateInputClear() {
-  const api = useDateInput({
-    defaultValue: [dateInput.parse("2024-01-15")],
-  })
-  return (
-    <Stack>
-      <Field api={api} />
-      <Ghost onClick={api.clearValue}>Clear</Ghost>
     </Stack>
   )
 }
 
 export function DateInputLocale() {
-  const api = useDateInput({
-    locale: "en-GB",
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    defaultValue: [dateInput.parse("2024-01-15")],
-  })
-  return <Field api={api} />
+  const value = [dateInput.parse("2024-01-15")]
+  const us = useDateInput({ defaultValue: value })
+  const uk = useDateInput({ locale: "en-GB", defaultValue: value })
+  const de = useDateInput({ locale: "de-DE", defaultValue: value })
+  return (
+    <div className={styles.Fields}>
+      <Field api={us} label="en-US" />
+      <Field api={uk} label="en-GB" />
+      <Field api={de} label="de-DE" />
+    </div>
+  )
 }
 
-export function DateInputHourCycle() {
-  const api = useDateInput({ granularity: "hour", hourCycle: 24 })
-  return <Field api={api} label="Date and hour" />
-}
-
-const formatter = new DateFormatter("en-US", {
-  dateStyle: "short",
-  timeStyle: "short",
-})
-
-export function DateInputFormatter() {
-  const api = useDateInput({ formatter })
-  return <Field api={api} label="Date and time" />
+export function DateInputStates() {
+  const value = [dateInput.parse("2024-01-15")]
+  const disabled = useDateInput({ disabled: true, defaultValue: value })
+  const readOnly = useDateInput({ readOnly: true, defaultValue: value })
+  const invalid = useDateInput({ invalid: true, defaultValue: value })
+  return (
+    <div className={styles.Fields}>
+      <Field api={disabled} label="Disabled" />
+      <Field api={readOnly} label="Read-only" />
+      <Field api={invalid} label="Invalid" />
+    </div>
+  )
 }
 
 export function DateInputForm() {
   const [submitted, setSubmitted] = useState("—")
-  const api = useDateInput({ name: "birthDate" })
+  const api = useDateInput({
+    name: "birthDate",
+    required: true,
+    defaultValue: [dateInput.parse("1990-07-04")],
+  })
   return (
     <form
       onSubmit={(event) => {
@@ -236,26 +191,57 @@ export function DateInputForm() {
         const formData = new FormData(event.currentTarget)
         setSubmitted(show(formData.get("birthDate")))
       }}
+      onReset={() => setSubmitted("—")}
     >
-      <Stack>
+      <Stack align="center">
         <Field api={api} label="Birth date" />
-        <input {...api.getHiddenInputProps({ name: "birthDate" })} />
-        <Button type="submit">Submit</Button>
+        <input {...api.getHiddenInputProps()} />
+        <Row>
+          <Ghost type="reset">Reset</Ghost>
+          <Button type="submit">Submit</Button>
+        </Row>
         <Log label="birthDate" value={submitted} />
       </Stack>
     </form>
   )
 }
 
-export function DateInputValueChange() {
-  const [value, setValue] = useState<string[]>([])
-  const api = useDateInput({
-    onValueChange: (details) => setValue(details.valueAsString),
-  })
+export function DateInputFocus() {
+  const api = useDateInput({ defaultValue: [dateInput.parse("2024-12-25")] })
   return (
-    <Stack>
-      <Field api={api} />
-      <Log label="valueAsString" value={show(value)} />
+    <Stack align="center">
+      <Field api={api} label="Publish on" />
+      <Row>
+        <Ghost onClick={() => api.focus({ segment: "month" })}>Month</Ghost>
+        <Ghost onClick={() => api.focus({ segment: "day" })}>Day</Ghost>
+        <Ghost onClick={() => api.focus({ segment: "year" })}>Year</Ghost>
+      </Row>
+    </Stack>
+  )
+}
+
+export function DateInputSeparators() {
+  const api = useDateInput({ defaultValue: [dateInput.parse("2024-01-15")] })
+  return (
+    <Stack align="center">
+      <div className={styles.Root} {...api.getRootProps()}>
+        <label className={styles.Label} {...api.getLabelProps()}>
+          Start date
+        </label>
+        <div className={styles.Control} {...api.getControlProps()}>
+          <div className={styles.SegmentGroup} {...api.getSegmentGroupProps()}>
+            {api.getSegments().map((segment, i) => (
+              <span
+                key={i}
+                className={styles.Segment}
+                {...api.getSegmentProps({ segment })}
+              >
+                {segment.type === "literal" ? "–" : segment.text}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
     </Stack>
   )
 }
@@ -264,16 +250,20 @@ export function DateInputTranslations() {
   const api = useDateInput({
     translations: {
       placeholder: () => ({
-        year: "YYYY",
-        month: "MM",
-        day: "DD",
-        hour: "HH",
-        minute: "MM",
-        second: "SS",
+        year: "yyyy",
+        month: "mm",
+        day: "dd",
+        hour: "hh",
+        minute: "mm",
+        second: "ss",
         dayPeriod: "AM",
         era: "AD",
       }),
     },
   })
-  return <Field api={api} />
+  return (
+    <Stack align="center">
+      <Field api={api} />
+    </Stack>
+  )
 }

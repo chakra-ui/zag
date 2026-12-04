@@ -2,33 +2,38 @@
   .Root {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     gap: 0.375rem;
+    width: 16rem;
+    max-width: 100%;
   }
 
   .Label {
-    display: block;
-    font-size: 0.8125rem;
+    color: var(--colors-fg);
+    font-size: 0.875rem;
     font-weight: 500;
-    color: var(--colors-fg-muted);
+
+    &[data-disabled] {
+      opacity: 0.5;
+    }
   }
 
   .Control {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.375rem;
-    min-height: 2.25rem;
-    padding-inline: 0.625rem;
-    border: 1px solid var(--colors-border-strong);
-    border-radius: 8px;
-    background: var(--colors-bg-control);
+    gap: 0.25rem;
+    height: 2rem;
+    padding-inline: 0.625rem 0.125rem;
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
+    border-radius: 4px;
+    background: var(--colors-bg-code-block);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
     color: var(--colors-fg);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
-    transition: border-color 150ms ease-out;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--colors-border-strong);
     }
 
     &[data-focus] {
@@ -37,7 +42,7 @@
     }
 
     &[data-invalid] {
-      border-color: var(--colors-border-error);
+      border-color: var(--colors-red-500);
     }
 
     &[data-disabled] {
@@ -49,68 +54,74 @@
   .SegmentGroup {
     display: inline-flex;
     align-items: center;
-    height: 2.25rem;
 
-    &[data-invalid] .Segment:not([data-type="literal"]) {
+    &[data-invalid] .Segment {
       color: var(--colors-red-500);
+    }
+
+    &[data-invalid] .Segment:focus {
+      background: var(--colors-red-500);
+      color: white;
     }
   }
 
   .Segment {
-    padding-inline: 0.125rem;
-    min-width: 2ch;
-    border-radius: 4px;
-    text-align: center;
+    padding: 1px 2px;
+    border-radius: 3px;
+    text-align: end;
     caret-color: transparent;
-
-    &:focus {
-      outline: none;
-      background: var(--colors-accent-tint);
-      color: var(--colors-accent);
-    }
 
     &[data-placeholder-shown] {
       color: var(--colors-fg-subtle);
+    }
 
-      &:focus {
-        color: var(--colors-accent);
-      }
+    &:focus {
+      outline: none;
+      background: var(--colors-accent);
+      color: white;
     }
 
     &[data-type="literal"] {
-      min-width: 0;
       padding-inline: 0;
       color: var(--colors-fg-subtle);
-      user-select: none;
     }
   }
 
   .RangeSeparator {
+    padding-inline: 0.25rem;
     color: var(--colors-fg-subtle);
   }
 
   .ClearButton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 2.25rem;
-    padding-inline: 0.875rem;
-    border: 1px solid var(--colors-border-strong);
-    border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
-    font-size: 0.875rem;
-    font-weight: 500;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.625rem;
+    margin-inline-start: auto;
+    height: 1.625rem;
+    border-radius: 3px;
+    color: var(--colors-fg-subtle);
     cursor: pointer;
-    transition: border-color 150ms ease-out;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
+      background: var(--colors-bg-control);
+      color: var(--colors-fg);
     }
 
     &:focus-visible {
       outline: 2px solid var(--colors-accent);
-      outline-offset: -1px;
+      outline-offset: 0;
+    }
+  }
+
+  .Fields {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+
+    & .Root {
+      width: 11rem;
     }
   }
 }
