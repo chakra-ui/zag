@@ -108,11 +108,14 @@ const SHOWCASE_REGEX = /<Showcase\s+id="[^"]*"\s*\/>/g
 const ANATOMY_REGEX = /<Anatomy\s+id="[^"]*"\s*\/>/g
 // keeps the code inside, drops the live-demo wrapper
 const EXAMPLE_TAG_REGEX = /^<\/?Example\b[^>]*>\n?/gm
+// keeps the part tree, drops the diagram tab
+const ANATOMY_TABS_TAG_REGEX = /^<\/?AnatomyTabs\b[^>]*>\n?/gm
 
 export function removeComponents(content: string): string {
   content = content.replace(SHOWCASE_REGEX, "")
   content = content.replace(ANATOMY_REGEX, "")
   content = content.replace(EXAMPLE_TAG_REGEX, "")
+  content = content.replace(ANATOMY_TABS_TAG_REGEX, "")
   return content
 }
 

@@ -20,6 +20,13 @@ An accordion is a stack of headings that each show or hide a section of content.
 
 The accordion is made of these parts:
 
+<AnatomyTabs
+  src="/anatomy/accordion.svg"
+  alt="Accordion anatomy: a root holding items. Each item has a header that wraps a trigger with an indicator inside it, and content below the header."
+  width={800}
+  height={440}
+>
+
 ```txt
 Root
 └── Item
@@ -29,16 +36,11 @@ Root
     └── Item Content
 ```
 
+</AnatomyTabs>
+
 Each part has a props getter and a data attribute named after it. For example,
 Item Trigger uses `api.getItemTriggerProps()` and is styled with
 `[data-accordion-item-trigger]`.
-
-<Image
-  src="/anatomy/accordion.svg"
-  alt="Accordion anatomy: a root holding items. Each item has a header that wraps a trigger with an indicator inside it, and content below the header."
-  width={800}
-  height={440}
-/>
 
 ## Usage
 

@@ -21,6 +21,13 @@ direction.
 
 The angle slider is made of these parts:
 
+<AnatomyTabs
+  src="/anatomy/angle-slider.svg"
+  alt="Angle slider anatomy: a root holding a label, a circular control with a thumb and a marker group of tick marks, a value text and a hidden input."
+  width={800}
+  height={480}
+>
+
 ```txt
 Root
 ├── Label
@@ -32,17 +39,12 @@ Root
 └── Hidden Input
 ```
 
+</AnatomyTabs>
+
 Each part has a props getter, and every visible part has a data attribute named
 after it. For example, Value Text uses `api.getValueTextProps()` and is styled
 with `[data-angle-slider-value-text]`. Hidden Input only carries the value for
 forms, so it has no data attribute.
-
-<Image
-  src="/anatomy/angle-slider.svg"
-  alt="Angle slider anatomy: a root holding a label, a circular control with a thumb and a marker group of tick marks, a value text and a hidden input."
-  width={800}
-  height={480}
-/>
 
 ## Usage
 

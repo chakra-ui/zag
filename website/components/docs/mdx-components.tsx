@@ -1,4 +1,5 @@
 import { Blockquote } from "components/ui/blockquote"
+import { AnatomyTabs } from "./anatomy-tabs"
 import { Code } from "components/ui/code"
 import {
   components as allComponents,
@@ -58,6 +59,7 @@ const components: Record<string, FC<any>> = {
     )
   },
   Showcase,
+  AnatomyTabs,
   Example,
   InstallTabs,
   TabIndex,
