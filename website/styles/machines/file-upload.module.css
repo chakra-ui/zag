@@ -10,7 +10,7 @@
   .Label {
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
   }
 
   .Dropzone {
@@ -18,27 +18,27 @@
     align-items: center;
     flex-direction: column;
     gap: 0.5rem;
-    border: 1px dashed var(--colors-border-strong);
+    border: 1px dashed var(--demo-border-strong);
     border-radius: 10px;
-    background: var(--colors-bg-raised);
+    background: var(--demo-bg-raised);
     padding-block: 1.75rem;
     padding-inline: 1rem;
     font-size: 0.875rem;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
     text-align: center;
     transition:
       border-color 150ms ease-out,
       background 150ms ease-out;
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
 
     &[data-dragging] {
-      border-color: var(--colors-accent);
-      background: var(--colors-accent-tint);
-      color: var(--colors-accent);
+      border-color: var(--demo-accent);
+      background: var(--demo-accent-tint);
+      color: var(--demo-accent);
     }
 
     &[data-disabled],
@@ -49,7 +49,7 @@
 
   .Hint {
     font-size: 0.75rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
   }
 
   .Trigger {
@@ -59,21 +59,21 @@
     margin-block-start: 0.25rem;
     height: 2.25rem;
     padding-inline: 0.875rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
     transition: border-color 150ms ease-out;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-fg-subtle);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
 
@@ -100,11 +100,11 @@
     min-height: 2.5rem;
     padding-inline: 0.75rem 0.375rem;
     padding-block: 0.375rem;
-    background: var(--colors-bg-control);
-    border: 1px solid var(--colors-border);
+    background: var(--demo-bg-control);
+    border: 1px solid var(--demo-border);
     border-radius: 8px;
     font-size: 0.8125rem;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
 
     & > div {
       flex: 1;
@@ -116,24 +116,20 @@
     }
 
     &[data-type="rejected"] {
-      border-color: color-mix(
-        in srgb,
-        var(--colors-text-error) 40%,
-        transparent
-      );
+      border-color: color-mix(in srgb, var(--demo-fg-error) 40%, transparent);
     }
   }
 
   .ItemSize {
-    font-family: var(--fonts-mono);
+    font-family: var(--demo-font-mono);
     font-size: 0.75rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
   }
 
   .ItemError {
-    font-family: var(--fonts-mono);
+    font-family: var(--demo-font-mono);
     font-size: 0.6875rem;
-    color: var(--colors-text-error);
+    color: var(--demo-fg-error);
     padding-inline-end: 0.375rem;
   }
 
@@ -144,16 +140,16 @@
     width: 1.75rem;
     height: 1.75rem;
     border-radius: 6px;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      background: var(--colors-bg-raised);
-      color: var(--colors-fg);
+      background: var(--demo-bg-raised);
+      color: var(--demo-fg);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: 1px;
     }
 
@@ -167,28 +163,28 @@
     width: 100%;
     max-height: 12rem;
     object-fit: contain;
-    border: 1px solid var(--colors-border);
+    border: 1px solid var(--demo-border);
     border-radius: 10px;
-    background: var(--colors-bg-raised);
+    background: var(--demo-bg-raised);
   }
 
   .Paste {
     width: 100%;
     min-height: 4rem;
     padding: 0.625rem 0.75rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     resize: vertical;
 
     &::placeholder {
-      color: var(--colors-fg-subtle);
+      color: var(--demo-fg-subtle);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
   }

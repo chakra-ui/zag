@@ -48,7 +48,8 @@ export function TopNav(props: TopNavProps) {
       position="sticky"
       top="0"
       width="full"
-      zIndex="50"
+      // Below the demo popups, which start at 50
+      zIndex="40"
       data-bordered={props.bordered || undefined}
       // a shadow, not a border, so the header is the same height everywhere
       css={{

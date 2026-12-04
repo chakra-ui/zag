@@ -8,7 +8,7 @@
   .Label {
     font-size: 0.8125rem;
     font-weight: 500;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
 
     &[data-disabled] {
       opacity: 0.5;
@@ -30,26 +30,26 @@
     width: 100%;
     height: 2.25rem;
     padding-inline: 0.75rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     cursor: pointer;
     transition: border-color 150ms ease-out;
 
     &:hover,
     &[data-state="open"] {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-fg-subtle);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
 
     &[data-invalid] {
-      border-color: var(--colors-red-500);
+      border-color: var(--demo-red-500);
     }
 
     &[data-readonly] {
@@ -73,7 +73,7 @@
 
   .Indicator {
     font-size: 0.75em;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
     transition: rotate 150ms ease-out;
 
     &[data-state="open"] {
@@ -90,12 +90,12 @@
     width: 1.5rem;
     height: 1.5rem;
     border-radius: 6px;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
     cursor: pointer;
 
     &:hover {
-      color: var(--colors-fg);
-      background: var(--colors-bg-raised);
+      color: var(--demo-fg);
+      background: var(--demo-bg-raised);
     }
 
     &[hidden],
@@ -112,9 +112,9 @@
     display: flex;
     min-width: max-content;
     padding: 0;
-    border: 1px solid var(--colors-border);
+    border: 1px solid var(--demo-border);
     border-radius: 10px;
-    background: var(--colors-bg-raised);
+    background: var(--demo-bg-raised);
     box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.25);
     font-size: 0.875rem;
     isolation: isolate;
@@ -134,7 +134,7 @@
     margin: 0;
     padding: 0.3125rem;
     list-style-type: none;
-    border-inline-end: 1px solid var(--colors-border);
+    border-inline-end: 1px solid var(--demo-border);
 
     &:last-child {
       border-inline-end: none;
@@ -148,17 +148,17 @@
     padding-inline: 0.625rem;
     padding-block: 0.4375rem;
     border-radius: 6px;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
     cursor: pointer;
     user-select: none;
 
     &[data-state="checked"] {
-      color: var(--colors-accent);
+      color: var(--demo-accent);
     }
 
     &[data-highlighted] {
-      background: var(--colors-accent-tint);
-      color: var(--colors-accent);
+      background: var(--demo-accent-tint);
+      color: var(--demo-accent);
     }
 
     &[data-disabled] {
@@ -177,7 +177,7 @@
     justify-content: center;
     width: 0.875rem;
     font-size: 0.75rem;
-    color: var(--colors-accent);
+    color: var(--demo-accent);
 
     &[data-state="unchecked"] {
       visibility: hidden;
@@ -186,7 +186,7 @@
 
   .Chevron {
     font-size: 0.875rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
 
     [data-highlighted] > & {
       color: inherit;

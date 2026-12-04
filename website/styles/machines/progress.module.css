@@ -5,7 +5,7 @@
     gap: 0.5rem;
     width: 16rem;
     max-width: 100%;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
     font-size: 0.875rem;
 
     &.Centre {
@@ -37,17 +37,17 @@
   }
 
   .ValueText {
-    font-family: var(--fonts-mono);
+    font-family: var(--demo-font-mono);
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
   }
 
   .Track {
     height: 8px;
     border-radius: 9999px;
-    background: var(--colors-bg-control);
-    box-shadow: inset 0 0 0 1px var(--colors-border);
+    background: var(--demo-bg-control);
+    box-shadow: inset 0 0 0 1px var(--demo-border);
     overflow: hidden;
 
     [data-orientation="vertical"] > & {
@@ -63,7 +63,7 @@
     --translate-x: -100%;
     height: 100%;
     border-radius: inherit;
-    background: var(--colors-accent);
+    background: var(--demo-accent);
 
     &[dir="rtl"] {
       --translate-x: 100%;
@@ -90,7 +90,7 @@
   }
 
   .CircleRange {
-    stroke: var(--colors-accent);
+    stroke: var(--demo-accent);
     stroke-linecap: round;
 
     &[data-state="indeterminate"] {
@@ -99,7 +99,7 @@
   }
 
   .CircleTrack {
-    stroke: var(--colors-bg-control);
+    stroke: var(--demo-bg-control);
   }
 
   .ButtonGroup {
@@ -115,20 +115,20 @@
     justify-content: center;
     height: 2.25rem;
     padding-inline: 0.875rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-fg-subtle);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
   }

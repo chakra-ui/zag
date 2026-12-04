@@ -11,7 +11,7 @@
       margin-block-end: 0.5rem;
       font-weight: 500;
       font-size: 0.875rem;
-      color: var(--colors-fg);
+      color: var(--demo-fg);
     }
   }
 
@@ -26,12 +26,12 @@
     user-select: none;
     width: 100%;
     max-width: 500px;
-    border: 1px solid var(--colors-border);
+    border: 1px solid var(--demo-border);
     border-radius: 10px;
-    background: var(--colors-bg-control);
+    background: var(--demo-bg-control);
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
   }
@@ -39,7 +39,7 @@
   .Selection {
     position: absolute;
     box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.55);
-    border: 1px solid var(--colors-white-alpha-800);
+    border: 1px solid var(--demo-white-alpha-800);
     cursor: move;
     touch-action: none;
 
@@ -48,7 +48,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: 2px;
     }
   }
@@ -59,7 +59,7 @@
     height: auto;
     pointer-events: none;
     user-select: none;
-    background: var(--colors-bg);
+    background: var(--demo-bg-page);
   }
 
   .Handle {
@@ -76,7 +76,7 @@
       width: 8px;
       height: 8px;
       border-radius: 2px;
-      background: var(--colors-white);
+      background: var(--demo-white);
       box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
       translate: -50% -50%;
     }
@@ -144,21 +144,21 @@
     justify-content: center;
     height: 2.25rem;
     padding-inline: 0.875rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
     transition: border-color 150ms ease-out;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-fg-subtle);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
   }
@@ -167,9 +167,9 @@
     width: 100px;
     height: 100px;
     object-fit: contain;
-    border: 1px solid var(--colors-border);
+    border: 1px solid var(--demo-border);
     border-radius: 8px;
-    background: var(--colors-bg-control);
+    background: var(--demo-bg-control);
   }
 }
 

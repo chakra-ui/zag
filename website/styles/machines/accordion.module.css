@@ -3,12 +3,12 @@
     /* a fixed width, so closed items don't shrink a centered demo */
     width: 420px;
     max-width: 100%;
-    border-top: 1px solid var(--colors-border);
+    border-top: 1px solid var(--demo-border);
   }
 
   .Item {
     font-size: 0.875rem;
-    border-bottom: 1px solid var(--colors-border);
+    border-bottom: 1px solid var(--demo-border);
   }
 
   .ItemTrigger {
@@ -20,16 +20,16 @@
     padding: 0.875rem 0.25rem;
     text-align: start;
     font-weight: 500;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
     border-radius: 4px;
     cursor: pointer;
 
     &:hover .ItemIndicator {
-      color: var(--colors-fg);
+      color: var(--demo-fg);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -2px;
     }
 
@@ -43,7 +43,7 @@
     display: inline-flex;
     flex-shrink: 0;
     font-size: 1rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
     transition:
       rotate 150ms ease-out,
       color 150ms ease-out;
@@ -56,7 +56,7 @@
   .ItemContent {
     width: 100%;
     padding: 0 0.25rem 1rem;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
     line-height: 1.6;
 
     &[hidden] {
@@ -67,6 +67,6 @@
   .ItemHint {
     font-size: 0.75rem;
     font-weight: 400;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
   }
 }

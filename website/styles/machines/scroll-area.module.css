@@ -6,9 +6,9 @@
     height: 16rem;
     flex-shrink: 0;
     overflow: hidden;
-    border: 1px solid var(--colors-border);
+    border: 1px solid var(--demo-border);
     border-radius: 10px;
-    background: var(--colors-bg-raised);
+    background: var(--demo-bg-raised);
   }
 
   .Viewport {
@@ -22,7 +22,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -2px;
     }
   }
@@ -42,11 +42,11 @@
       align-items: center;
       height: 2.5rem;
       padding-inline: 0.875rem;
-      border: 1px solid var(--colors-border);
+      border: 1px solid var(--demo-border);
       border-radius: 8px;
-      background: var(--colors-bg-control);
+      background: var(--demo-bg-control);
       font-size: 0.875rem;
-      color: var(--colors-fg-muted);
+      color: var(--demo-fg-muted);
     }
   }
 
@@ -94,10 +94,10 @@
     width: 100%;
     height: 100%;
     border-radius: inherit;
-    background: var(--colors-fg-subtle);
+    background: var(--demo-fg-subtle);
 
     &:hover {
-      background: var(--colors-fg-muted);
+      background: var(--demo-fg-muted);
     }
   }
 }

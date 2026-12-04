@@ -5,7 +5,7 @@
     gap: 0.5rem;
     user-select: none;
     font-size: 0.875rem;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
     cursor: pointer;
 
     &[data-disabled] {
@@ -25,10 +25,10 @@
     width: 1rem;
     height: 1rem;
     border: 1px solid
-      color-mix(in oklab, var(--colors-border-strong) 70%, var(--colors-border));
+      color-mix(in oklab, var(--demo-border-strong) 70%, var(--demo-border));
     border-radius: 3px;
-    background: var(--colors-bg-code-block);
-    color: var(--colors-bg-code-block);
+    background: var(--demo-bg-surface);
+    color: var(--demo-bg-surface);
     box-shadow: 0 1px 1px rgb(0 0 0 / 0.04);
     transition:
       background 120ms ease-out,
@@ -49,22 +49,22 @@
     }
 
     &[data-hover] {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-fg-subtle);
     }
 
     &[data-focus-visible] {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: 2px;
     }
 
     &[data-state="checked"],
     &[data-state="indeterminate"] {
-      border-color: var(--colors-fg);
-      background: var(--colors-fg);
+      border-color: var(--demo-fg);
+      background: var(--demo-fg);
     }
 
     &[data-invalid] {
-      border-color: var(--colors-border-error);
+      border-color: var(--demo-border-error);
     }
   }
 

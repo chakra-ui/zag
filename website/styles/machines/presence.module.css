@@ -32,29 +32,29 @@
     justify-content: center;
     height: 2.25rem;
     padding-inline: 0.875rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
     transition: border-color 150ms ease-out;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-fg-subtle);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
   }
 
   .Output {
-    font-family: var(--fonts-mono);
+    font-family: var(--demo-font-mono);
     font-size: 0.75rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
   }
 
   .Slot {
@@ -74,10 +74,10 @@
     max-width: 16rem;
     min-height: 6rem;
     padding: 1.5rem;
-    border: 1px solid var(--colors-border);
+    border: 1px solid var(--demo-border);
     border-radius: 10px;
-    background: var(--colors-bg-raised);
-    color: var(--colors-fg-muted);
+    background: var(--demo-bg-raised);
+    color: var(--demo-fg-muted);
     font-size: 0.875rem;
     box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.3);
 

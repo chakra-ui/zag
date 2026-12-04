@@ -7,10 +7,10 @@
     height: 2.25rem;
     min-width: 2.25rem;
     padding-inline: 0.875rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
@@ -18,11 +18,11 @@
 
     &:hover,
     &[data-state="open"] {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-fg-subtle);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
   }
@@ -32,14 +32,14 @@
   }
 
   .Content {
-    --background: var(--colors-fg);
+    --background: var(--demo-fg);
     padding-inline: 0.5rem;
     padding-block: 0.3125rem;
     border-radius: 6px;
     font-size: 0.8125rem;
     font-weight: 500;
     background: var(--background);
-    color: var(--colors-bg-page);
+    color: var(--demo-bg-page);
     box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.3);
     transform-origin: var(--transform-origin);
 

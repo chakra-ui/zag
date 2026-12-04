@@ -2,9 +2,9 @@
   .Root {
     width: 100%;
     max-width: 420px;
-    border: 1px solid var(--colors-border);
+    border: 1px solid var(--demo-border);
     border-radius: 10px;
-    background: var(--colors-bg-raised);
+    background: var(--demo-bg-raised);
     font-size: 0.875rem;
     overflow: hidden;
 
@@ -18,14 +18,14 @@
     display: flex;
     gap: 0.25rem;
     padding-inline: 0.5rem;
-    border-bottom: 1px solid var(--colors-border);
+    border-bottom: 1px solid var(--demo-border);
 
     &[data-orientation="vertical"] {
       flex-direction: column;
       padding-inline: 0;
       padding-block: 0.5rem;
       border-bottom: 0;
-      border-inline-end: 1px solid var(--colors-border);
+      border-inline-end: 1px solid var(--demo-border);
     }
   }
 
@@ -33,7 +33,7 @@
     position: relative;
     padding-inline: 0.75rem;
     padding-block: 0.625rem;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
@@ -41,17 +41,17 @@
     transition: color 150ms ease-out;
 
     &:hover {
-      color: var(--colors-fg);
+      color: var(--demo-fg);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -2px;
       border-radius: 6px;
     }
 
     &[data-selected] {
-      color: var(--colors-fg);
+      color: var(--demo-fg);
     }
 
     &[data-disabled] {
@@ -59,7 +59,7 @@
       cursor: default;
 
       &:hover {
-        color: var(--colors-fg-muted);
+        color: var(--demo-fg-muted);
       }
     }
 
@@ -76,11 +76,11 @@
     bottom: -1px;
     height: 2px;
     border-radius: 2px;
-    background: var(--colors-accent);
+    background: var(--demo-accent);
   }
 
   .Indicator {
-    background: var(--colors-accent);
+    background: var(--demo-accent);
     border-radius: 2px;
     transition-property: left, top, width, height;
     transition-duration: 200ms;
@@ -106,11 +106,11 @@
   .Content {
     padding: 1rem;
     min-height: 20px;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
     line-height: 1.6;
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -2px;
     }
   }

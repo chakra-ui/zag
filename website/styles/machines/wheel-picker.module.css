@@ -12,7 +12,7 @@
   .Label {
     font-size: 0.8125rem;
     font-weight: 500;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
   }
 
   /* Fades the rows out toward the top and bottom edges */
@@ -40,11 +40,11 @@
     padding-inline: 1rem;
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
     user-select: none;
 
     &[data-disabled] {
-      color: var(--colors-fg-subtle);
+      color: var(--demo-fg-subtle);
       text-decoration: line-through;
     }
 
@@ -58,10 +58,10 @@
   .Highlight {
     z-index: 0;
     border-radius: 0.5rem;
-    background: var(--colors-bg-control);
+    background: var(--demo-bg-control);
 
     &[data-focus-visible] {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       /* The control's fade mask clips anything drawn outside it */
       outline-offset: -2px;
     }

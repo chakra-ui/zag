@@ -11,12 +11,12 @@
     width: 100%;
     max-width: 22rem;
     padding: 1rem 1.125rem 1.125rem;
-    border: 1px solid var(--colors-border);
+    border: 1px solid var(--demo-border);
     border-radius: 10px;
-    background: var(--colors-bg-raised);
+    background: var(--demo-bg-raised);
 
     &[data-invalid] {
-      border-color: var(--colors-border-error);
+      border-color: var(--demo-border-error);
     }
 
     &[data-disabled] {
@@ -29,18 +29,18 @@
     margin-inline-start: -0.375rem;
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
   }
 
   .HelperText {
     margin-block-start: -0.375rem;
     font-size: 0.75rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
   }
 
   .ErrorText {
     font-size: 0.75rem;
-    color: var(--colors-text-error);
+    color: var(--demo-fg-error);
   }
 
   .Field {
@@ -52,7 +52,7 @@
   .Label {
     font-size: 0.8125rem;
     font-weight: 500;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
   }
 
   .Option {
@@ -60,11 +60,11 @@
     align-items: center;
     gap: 0.5rem;
     font-size: 0.875rem;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
     cursor: pointer;
 
     & input {
-      accent-color: var(--colors-accent);
+      accent-color: var(--demo-accent);
     }
   }
 
@@ -72,29 +72,29 @@
     width: 100%;
     height: 2.25rem;
     padding-inline: 0.75rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     transition: border-color 150ms ease-out;
 
     &::placeholder {
-      color: var(--colors-fg-subtle);
+      color: var(--demo-fg-subtle);
     }
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-fg-subtle);
     }
 
     &:focus {
       outline: none;
-      border-color: var(--colors-accent);
-      box-shadow: 0 0 0 1px var(--colors-accent);
+      border-color: var(--demo-accent);
+      box-shadow: 0 0 0 1px var(--demo-accent);
     }
 
     &[data-invalid] {
-      border-color: var(--colors-border-error);
+      border-color: var(--demo-border-error);
       box-shadow: none;
     }
 
@@ -104,12 +104,12 @@
   }
 
   .Required {
-    color: var(--colors-text-error);
+    color: var(--demo-fg-error);
   }
 
   .FieldError {
     font-size: 0.75rem;
-    color: var(--colors-text-error);
+    color: var(--demo-fg-error);
   }
 
   .Submit {
@@ -117,20 +117,20 @@
     height: 2.25rem;
     margin-block-start: 0.25rem;
     padding-inline: 1rem;
-    border: 1px solid var(--colors-accent);
+    border: 1px solid var(--demo-accent);
     border-radius: 8px;
-    background: var(--colors-accent-tint);
-    color: var(--colors-accent);
+    background: var(--demo-accent-tint);
+    color: var(--demo-accent);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
 
     &:hover {
-      background: var(--colors-accent-solid);
+      background: var(--demo-accent-solid);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
 

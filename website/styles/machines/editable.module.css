@@ -13,19 +13,19 @@
     padding-inline: 0.625rem;
     border: 1px solid transparent;
     border-radius: 8px;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     transition:
       background 150ms ease-out,
       border-color 150ms ease-out;
 
     &:hover {
-      background: var(--colors-bg-control);
+      background: var(--demo-bg-control);
     }
 
     &[data-focus] {
-      background: var(--colors-bg-control);
-      border-color: var(--colors-accent);
+      background: var(--demo-bg-control);
+      border-color: var(--demo-accent);
     }
 
     &[data-disabled] {
@@ -37,7 +37,7 @@
     }
 
     & [data-placeholder-shown] {
-      color: var(--colors-fg-subtle);
+      color: var(--demo-fg-subtle);
     }
 
     & [data-editable-preview][data-autoresize],
@@ -64,7 +64,7 @@
     }
 
     &::placeholder {
-      color: var(--colors-fg-subtle);
+      color: var(--demo-fg-subtle);
     }
   }
 
@@ -76,32 +76,32 @@
     justify-content: center;
     height: 2rem;
     padding-inline: 0.75rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
     font-size: 0.8125rem;
     font-weight: 500;
     cursor: pointer;
     transition: border-color 150ms ease-out;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-fg-subtle);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
   }
 
   .SubmitTrigger {
-    background: var(--colors-accent-tint);
-    border-color: var(--colors-accent);
-    color: var(--colors-accent);
+    background: var(--demo-accent-tint);
+    border-color: var(--demo-accent);
+    color: var(--demo-accent);
 
     &:hover {
-      border-color: var(--colors-accent);
+      border-color: var(--demo-accent);
     }
   }
 

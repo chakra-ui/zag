@@ -10,7 +10,7 @@
   .Label {
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
   }
 
   .Control {
@@ -25,15 +25,15 @@
     min-width: 0;
     height: 2.25rem;
     padding-inline: 0.75rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
-    font-family: var(--fonts-mono);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
+    font-family: var(--demo-font-mono);
     font-size: 0.8125rem;
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
   }
@@ -45,10 +45,10 @@
     width: 2.25rem;
     height: 2.25rem;
     flex-shrink: 0;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg-muted);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg-muted);
     font-size: 1rem;
     cursor: pointer;
     transition:
@@ -56,18 +56,18 @@
       color 150ms ease-out;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
-      color: var(--colors-fg);
+      border-color: var(--demo-fg-subtle);
+      color: var(--demo-fg);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
 
     &[data-copied] {
-      border-color: var(--colors-accent);
-      color: var(--colors-accent);
+      border-color: var(--demo-accent);
+      color: var(--demo-accent);
     }
 
     & > span {
@@ -81,10 +81,10 @@
 
   .Status {
     font-size: 0.8125rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
 
     &[data-copied] {
-      color: var(--colors-accent);
+      color: var(--demo-accent);
     }
   }
 }

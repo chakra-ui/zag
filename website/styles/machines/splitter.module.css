@@ -4,9 +4,9 @@
     max-width: 32rem;
     height: 12rem;
     overflow: hidden;
-    border: 1px solid var(--colors-border);
+    border: 1px solid var(--demo-border);
     border-radius: 10px;
-    background: var(--colors-bg-raised);
+    background: var(--demo-bg-raised);
 
     &[data-orientation="vertical"] {
       height: 16rem;
@@ -25,8 +25,8 @@
     justify-content: center;
     height: 100%;
     overflow: hidden;
-    background: var(--colors-bg-raised);
-    color: var(--colors-fg-muted);
+    background: var(--demo-bg-raised);
+    color: var(--demo-fg-muted);
     font-size: 0.875rem;
     font-weight: 500;
     white-space: nowrap;
@@ -56,23 +56,23 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    background: var(--colors-border);
+    background: var(--demo-border);
     transition: background 150ms ease-out;
 
     &::after {
       content: "";
       border-radius: 9999px;
-      background: var(--colors-fg-subtle);
+      background: var(--demo-fg-subtle);
     }
 
     &:hover,
     &[data-focus],
     &[data-dragging] {
-      background: var(--colors-accent);
+      background: var(--demo-accent);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: 0;
     }
 

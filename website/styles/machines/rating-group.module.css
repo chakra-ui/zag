@@ -4,7 +4,7 @@
     flex-direction: column;
     align-items: center;
     gap: 0.5rem;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
 
     &[dir="rtl"] [data-half] .Star {
       transform: scale(-1, 1);
@@ -29,7 +29,7 @@
     cursor: pointer;
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: 2px;
     }
 
@@ -37,11 +37,11 @@
       display: block;
       width: 100%;
       height: 100%;
-      color: var(--colors-border-strong);
+      color: var(--demo-border-strong);
     }
 
     &[data-highlighted] .Star {
-      color: var(--colors-accent);
+      color: var(--demo-accent);
     }
 
     &[data-readonly] {
@@ -53,12 +53,12 @@
     }
 
     &[data-highlighted][data-disabled] .Star {
-      color: var(--colors-fg-subtle);
+      color: var(--demo-fg-subtle);
     }
   }
 
   .StarEmpty {
-    fill: var(--colors-border-strong);
+    fill: var(--demo-border-strong);
   }
 
   @media (prefers-reduced-motion: no-preference) {

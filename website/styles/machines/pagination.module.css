@@ -22,7 +22,7 @@
     padding-inline: 0.625rem;
     border: 1px solid transparent;
     border-radius: 8px;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
     font-size: 0.875rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
@@ -36,19 +36,19 @@
       color 150ms ease-out;
 
     &:hover {
-      color: var(--colors-fg);
-      background: var(--colors-bg-control);
+      color: var(--demo-fg);
+      background: var(--demo-bg-control);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
 
     &[data-selected] {
-      border-color: var(--colors-accent);
-      background: var(--colors-accent-tint);
-      color: var(--colors-accent);
+      border-color: var(--demo-accent);
+      background: var(--demo-accent-tint);
+      color: var(--demo-accent);
     }
 
     &[data-disabled] {
@@ -60,13 +60,13 @@
 
   .PrevTrigger,
   .NextTrigger {
-    border-color: var(--colors-border-strong);
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
+    border-color: var(--demo-border-strong);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
     font-size: 1.125rem;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-fg-subtle);
     }
 
     &[dir="rtl"] {
@@ -91,7 +91,7 @@
     align-items: center;
     justify-content: center;
     min-width: 1.5rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
     cursor: default;
   }
 

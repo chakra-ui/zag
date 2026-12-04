@@ -4,7 +4,7 @@
     flex-direction: column;
     align-items: center;
     gap: 0.75rem;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
   }
 
   .Label {
@@ -18,8 +18,8 @@
     width: var(--size);
     height: var(--size);
     border-radius: 50%;
-    background: var(--colors-bg-raised);
-    border: 1px solid var(--colors-border-strong);
+    background: var(--demo-bg-raised);
+    border: 1px solid var(--demo-border-strong);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
     user-select: none;
     touch-action: none;
@@ -38,7 +38,7 @@
       width: 5px;
       height: 5px;
       border-radius: 50%;
-      background: var(--colors-fg);
+      background: var(--demo-fg);
       translate: -50% -50%;
     }
 
@@ -69,7 +69,7 @@
       left: 0;
       width: 2px;
       border-radius: 1px;
-      background: var(--colors-fg);
+      background: var(--demo-fg);
     }
 
     /* Knob */
@@ -81,13 +81,13 @@
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: var(--colors-bg-raised);
-      border: 2px solid var(--colors-fg);
+      background: var(--demo-bg-raised);
+      border: 2px solid var(--demo-fg);
       translate: -50% 0;
     }
 
     &:focus-visible::after {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: 2px;
     }
   }
@@ -103,7 +103,7 @@
     inset-block: 0;
     inset-inline-start: calc(50% - 0.5px);
     width: 1px;
-    --marker-color: var(--colors-border-strong);
+    --marker-color: var(--demo-border-strong);
 
     &::before {
       content: "";
@@ -117,13 +117,13 @@
 
     &[data-state="under-value"],
     &[data-state="at-value"] {
-      --marker-color: var(--colors-fg-subtle);
+      --marker-color: var(--demo-fg-subtle);
     }
   }
 
   .ValueText {
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
   }
 }

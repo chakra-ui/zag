@@ -4,23 +4,22 @@
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
-    height: 2rem;
+    height: var(--demo-size-control);
     padding-inline: 0.75rem 0.625rem;
-    border: 1px solid
-      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
-    border-radius: 4px;
-    color: var(--colors-fg);
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    color: var(--demo-fg);
     font-size: 0.8125rem;
     font-weight: 500;
     cursor: pointer;
 
     &:hover,
     &[data-state="open"] {
-      border-color: var(--colors-border-strong);
+      border-color: var(--demo-border-strong);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
 
@@ -32,7 +31,7 @@
 
   .Indicator {
     display: grid;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
     transition: rotate 150ms ease-out;
 
     [data-state="open"] > & {
@@ -47,10 +46,10 @@
   .Content {
     min-width: 12rem;
     padding: 0.25rem;
-    border: 1px solid var(--colors-border);
-    border-radius: 6px;
-    background: var(--colors-bg-code-block);
-    box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.18);
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-popup);
     font-size: 0.8125rem;
     list-style: none;
     transform-origin: var(--transform-origin);
@@ -71,19 +70,19 @@
     gap: 0.5rem;
     height: 2rem;
     padding-inline: 0.5rem;
-    border-radius: 4px;
-    color: var(--colors-fg);
+    border-radius: var(--demo-radius-control);
+    color: var(--demo-fg);
     text-decoration: none;
     cursor: default;
     user-select: none;
 
     & svg {
       flex-shrink: 0;
-      color: var(--colors-fg-muted);
+      color: var(--demo-fg-muted);
     }
 
     &[data-highlighted] {
-      background: var(--colors-bg-control);
+      background: var(--demo-bg-control);
     }
 
     &[data-disabled] {
@@ -91,7 +90,7 @@
     }
 
     &[data-tone="danger"] {
-      color: var(--colors-red-500);
+      color: var(--demo-red-500);
 
       & svg {
         color: inherit;
@@ -102,7 +101,7 @@
   .Shortcut {
     margin-inline-start: auto;
     padding-inline-start: 1rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
     font-size: 0.75rem;
     letter-spacing: 0.04em;
   }
@@ -129,25 +128,25 @@
   .Separator {
     margin: 0.25rem -0.25rem;
     border: 0;
-    border-top: 1px solid var(--colors-border);
+    border-top: 1px solid var(--demo-border);
   }
 
   .GroupLabel {
     padding: 0.375rem 0.5rem 0.25rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
     font-size: 0.75rem;
     font-weight: 500;
   }
 
   .Input {
     width: 100%;
-    height: 2rem;
+    height: var(--demo-size-control);
     margin-bottom: 0.25rem;
     padding-inline: 0.5rem;
     border: 0;
-    border-bottom: 1px solid var(--colors-border);
+    border-bottom: 1px solid var(--demo-border);
     background: transparent;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
     font-size: 0.8125rem;
 
     &:focus-visible {
@@ -157,7 +156,7 @@
 
   .Empty {
     padding: 0.5rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
 
     &:empty {
       display: none;
@@ -177,7 +176,7 @@
 
   .Status {
     padding: 0.375rem 0.5rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
     font-size: 0.75rem;
 
     & output {

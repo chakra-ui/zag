@@ -12,21 +12,21 @@
     display: inline-block;
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
   }
 
   .Control {
     position: relative;
     width: 100%;
     height: 140px;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 10px;
-    background-color: var(--colors-bg-raised);
+    background-color: var(--demo-bg-raised);
     cursor: crosshair;
     touch-action: none;
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
 
@@ -37,14 +37,14 @@
   }
 
   .Segment {
-    fill: var(--colors-fg);
+    fill: var(--demo-fg);
   }
 
   .Guide {
     position: absolute;
     inset-block-end: 22%;
     inset-inline: 1rem;
-    border-block-end: 1px dashed var(--colors-border-strong);
+    border-block-end: 1px dashed var(--demo-border-strong);
     pointer-events: none;
   }
 
@@ -58,17 +58,17 @@
     width: 1.75rem;
     height: 1.75rem;
     border-radius: 6px;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
     font-size: 1rem;
     cursor: pointer;
 
     &:hover {
-      background: var(--colors-bg-control);
-      color: var(--colors-fg);
+      background: var(--demo-bg-control);
+      color: var(--demo-fg);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: 2px;
     }
 
@@ -82,8 +82,8 @@
     height: 100px;
     max-width: 100%;
     object-fit: contain;
-    border: 1px solid var(--colors-border);
+    border: 1px solid var(--demo-border);
     border-radius: 8px;
-    background: var(--colors-white);
+    background: var(--demo-white);
   }
 }

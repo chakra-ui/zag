@@ -11,11 +11,11 @@
 
     & h2,
     & .Label {
-      font-family: var(--fonts-mono);
+      font-family: var(--demo-font-mono);
       font-size: 0.6875rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--colors-fg-subtle);
+      color: var(--demo-fg-subtle);
     }
   }
 
@@ -33,7 +33,7 @@
     cursor: pointer;
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
 
     &[data-disabled] {
       opacity: 0.45;
@@ -57,8 +57,8 @@
     width: 1.125rem;
     height: 1.125rem;
     border-radius: 9999px;
-    border: 1px solid var(--colors-border-strong);
-    background: var(--colors-bg-control);
+    border: 1px solid var(--demo-border-strong);
+    background: var(--demo-bg-control);
     color: transparent;
     transition:
       background 150ms ease-out,
@@ -73,18 +73,18 @@
       width: 0.4375rem;
       height: 0.4375rem;
       border-radius: inherit;
-      background: var(--colors-bg-page);
+      background: var(--demo-bg-page);
       scale: 0;
       transition: scale 150ms ease-out;
     }
 
     &[data-hover] {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-fg-subtle);
     }
 
     &[data-state="checked"] {
-      background: var(--colors-accent);
-      border-color: var(--colors-accent);
+      background: var(--demo-accent);
+      border-color: var(--demo-accent);
 
       &::after {
         scale: 1;
@@ -92,21 +92,21 @@
     }
 
     &[data-invalid] {
-      border-color: var(--colors-border-error);
+      border-color: var(--demo-border-error);
     }
 
     &[data-disabled] {
-      background: var(--colors-bg-control);
-      border-color: var(--colors-border-strong);
+      background: var(--demo-bg-control);
+      border-color: var(--demo-border-strong);
 
       &::after {
-        background: var(--colors-fg-subtle);
+        background: var(--demo-fg-subtle);
       }
     }
   }
 
   [data-peer]:focus-visible ~ .ItemControl {
-    outline: 2px solid var(--colors-accent);
+    outline: 2px solid var(--demo-accent);
     outline-offset: 2px;
   }
 }

@@ -12,17 +12,17 @@
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
-    color: var(--colors-fg);
+    color: var(--demo-fg);
 
     &[data-trend="up"] {
-      color: var(--colors-accent);
+      color: var(--demo-accent);
     }
   }
 
   .Symbol {
     /* keeps literal spaces, e.g. the gap in "1 234,56 €" */
     white-space: pre;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
   }
 
   .Digit {
@@ -47,20 +47,20 @@
     align-items: center;
     height: 2.25rem;
     padding-inline: 0.875rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-fg-subtle);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
   }

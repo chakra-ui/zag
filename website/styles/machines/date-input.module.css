@@ -8,7 +8,7 @@
   }
 
   .Label {
-    color: var(--colors-fg);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
 
@@ -21,28 +21,27 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    height: 2rem;
+    height: var(--demo-size-control);
     padding-inline: 0.625rem 0.125rem;
-    border: 1px solid
-      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
-    border-radius: 4px;
-    background: var(--colors-bg-code-block);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
-    color: var(--colors-fg);
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
 
     &:hover {
-      border-color: var(--colors-border-strong);
+      border-color: var(--demo-border-strong);
     }
 
     &[data-focus] {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
 
     &[data-invalid] {
-      border-color: var(--colors-red-500);
+      border-color: var(--demo-red-500);
     }
 
     &[data-disabled] {
@@ -56,11 +55,11 @@
     align-items: center;
 
     &[data-invalid] .Segment {
-      color: var(--colors-red-500);
+      color: var(--demo-red-500);
     }
 
     &[data-invalid] .Segment:focus {
-      background: var(--colors-red-500);
+      background: var(--demo-red-500);
       color: white;
     }
   }
@@ -72,24 +71,24 @@
     caret-color: transparent;
 
     &[data-placeholder-shown] {
-      color: var(--colors-fg-subtle);
+      color: var(--demo-fg-subtle);
     }
 
     &:focus {
       outline: none;
-      background: var(--colors-accent);
+      background: var(--demo-accent);
       color: white;
     }
 
     &[data-type="literal"] {
       padding-inline: 0;
-      color: var(--colors-fg-subtle);
+      color: var(--demo-fg-subtle);
     }
   }
 
   .RangeSeparator {
     padding-inline: 0.25rem;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
   }
 
   .ClearButton {
@@ -100,16 +99,16 @@
     margin-inline-start: auto;
     height: 1.625rem;
     border-radius: 3px;
-    color: var(--colors-fg-subtle);
+    color: var(--demo-fg-subtle);
     cursor: pointer;
 
     &:hover {
-      background: var(--colors-bg-control);
-      color: var(--colors-fg);
+      background: var(--demo-bg-control);
+      color: var(--demo-fg);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: 0;
     }
   }

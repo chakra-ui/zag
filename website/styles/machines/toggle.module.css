@@ -7,10 +7,10 @@
     min-width: 2.25rem;
     height: 2.25rem;
     padding-inline: 0.5rem;
-    border: 1px solid var(--colors-border-strong);
+    border: 1px solid var(--demo-border-strong);
     border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg-muted);
+    background: var(--demo-bg-control);
+    color: var(--demo-fg-muted);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
@@ -20,14 +20,14 @@
       color 150ms ease-out;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
-      color: var(--colors-fg);
+      border-color: var(--demo-fg-subtle);
+      color: var(--demo-fg);
     }
 
     &[data-pressed] {
-      background: var(--colors-accent-tint);
-      border-color: var(--colors-accent);
-      color: var(--colors-accent);
+      background: var(--demo-accent-tint);
+      border-color: var(--demo-accent);
+      color: var(--demo-accent);
     }
 
     &[data-disabled] {
@@ -36,7 +36,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
   }

@@ -9,8 +9,8 @@
     flex-shrink: 0;
     border-radius: 6px;
     overflow: hidden;
-    background: var(--colors-bg-control);
-    box-shadow: inset 0 0 0 1px var(--colors-border);
+    background: var(--demo-bg-control);
+    box-shadow: inset 0 0 0 1px var(--demo-border);
   }
 
   .Root[data-size="sm"] {
@@ -31,7 +31,7 @@
     cursor: pointer;
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: 2px;
     }
   }
@@ -55,8 +55,8 @@
 
     & .Root {
       box-shadow:
-        inset 0 0 0 1px var(--colors-border),
-        0 0 0 2px var(--colors-bg-code-block);
+        inset 0 0 0 1px var(--demo-border),
+        0 0 0 2px var(--demo-bg-surface);
     }
   }
 
@@ -69,7 +69,7 @@
     font-size: 1rem;
     line-height: 1;
     font-weight: 500;
-    color: var(--colors-fg-muted);
+    color: var(--demo-fg-muted);
     user-select: none;
 
     &[hidden] {
@@ -98,8 +98,8 @@
     height: var(--viewport-height);
     overflow: clip;
     border-radius: 4px;
-    background: var(--colors-fg);
-    color: var(--colors-bg);
+    background: var(--demo-fg);
+    color: var(--demo-bg-page);
 
     /* one animation for the whole open, so switching doesn't restart it */
     &[data-state="open"]:not([data-instant]) {

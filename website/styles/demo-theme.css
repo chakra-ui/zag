@@ -1,0 +1,97 @@
+/*
+ * Theme for the component demos, kept apart from the docs' own tokens so a demo
+ * looks the same on the site and when opened in StackBlitz, which ships this file.
+ */
+
+:root {
+  --demo-font-mono:
+    "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --demo-fg: #1a1d1b;
+  --demo-fg-muted: #555c58;
+  --demo-fg-subtle: #7b847e;
+  --demo-fg-faint: #a3aba5;
+  --demo-fg-error: #c53030;
+
+  --demo-accent: #00a852;
+  --demo-accent-tint: #f0fff4;
+  --demo-accent-line: #c6f6d5;
+  --demo-accent-solid: #f0fff4;
+
+  --demo-bg-page: #f7f8f7;
+  --demo-bg-surface: #ffffff;
+  --demo-bg-subtle: #ffffff;
+  --demo-bg-popover: #ffffff;
+  --demo-bg-control: #e8ece9;
+  --demo-bg-raised: #eef1ef;
+
+  --demo-border: #e3e7e4;
+  --demo-border-strong: #b7c0ba;
+  --demo-border-error: #c53030;
+  --demo-border-control: color-mix(
+    in oklab,
+    var(--demo-border-strong) 55%,
+    var(--demo-border)
+  );
+
+  --demo-red-500: #ef4444;
+  --demo-red-600: #dc2626;
+  --demo-amber-600: #d97706;
+  --demo-green-600: #2f855a;
+  --demo-green-700: #276749;
+  --demo-gray-400: #a1a1aa;
+  --demo-gray-950: #09090b;
+  --demo-white: #ffffff;
+  --demo-white-alpha-800: rgb(255 255 255 / 0.8);
+  --demo-black-alpha-600: rgb(0 0 0 / 0.48);
+
+  --demo-size-control: 2rem;
+  --demo-radius-control: 4px;
+  --demo-radius-surface: 6px;
+  --demo-shadow-control: 0 1px 2px rgb(0 0 0 / 0.04);
+  --demo-shadow-popup: 0 8px 24px -8px rgb(0 0 0 / 0.18);
+
+  /* Dims the page behind modal dialogs and drawers */
+  --demo-backdrop-opacity: 20%;
+  --demo-backdrop: rgb(0 0 0 / var(--demo-backdrop-opacity));
+  /* The page as it looks under the backdrop */
+  --demo-bg-page-dimmed: color-mix(
+    in srgb,
+    var(--demo-bg-page),
+    black var(--demo-backdrop-opacity)
+  );
+}
+
+.dark {
+  --demo-fg: #e6eae7;
+  --demo-fg-muted: #9aa39e;
+  --demo-fg-subtle: #7b847e;
+  --demo-fg-faint: #4f5853;
+  --demo-fg-error: #fc8181;
+
+  --demo-accent: #34d27d;
+  --demo-accent-tint: #0e1a12;
+  --demo-accent-line: #22543d;
+  --demo-accent-solid: #1c4532;
+
+  --demo-bg-page: #0f1211;
+  --demo-bg-surface: #121615;
+  --demo-bg-subtle: #151918;
+  --demo-bg-popover: #151918;
+  --demo-bg-control: #1c2120;
+  --demo-bg-raised: #171b1a;
+
+  --demo-border: #232927;
+  --demo-border-strong: #46504b;
+  --demo-border-error: #fc8181;
+
+  --demo-backdrop-opacity: 50%;
+}
+
+/* A scroll lock keeps the scrollbar's space, which fixed backdrops can't reach.
+   Only the root's background color shows there, so mix the backdrop into it */
+html:has(> body[data-scroll-lock]):has(
+    :is([data-dialog-backdrop], [data-drawer-backdrop])[data-state="open"]
+  ) {
+  background-color: var(--demo-bg-page-dimmed);
+}
