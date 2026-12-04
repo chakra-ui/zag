@@ -2405,8 +2405,7 @@
       },
       "timeZone": {
         "type": "string | undefined",
-        "description": "The time zone to use",
-        "defaultValue": "\"UTC\""
+        "description": "The time zone `valueAsDate` uses, and the one that says what day today is when a\nsegment is first stepped. Defaults to the browser's."
       },
       "disabled": {
         "type": "boolean | undefined",
@@ -2424,9 +2423,9 @@
         "type": "boolean | undefined",
         "description": "Whether the date input is invalid"
       },
-      "isDateUnavailable": {
-        "type": "((date: DateValue, locale: string) => boolean) | undefined",
-        "description": "Returns whether a date is unavailable.\nWhen a committed date matches, the input is marked as invalid."
+      "unavailable": {
+        "type": "DateMatchers | undefined",
+        "description": "The dates that can't be entered: a date, a `{ start, end }` span, `{ weekday: [0, 6] }`\n(0 is Sunday), a function, or a list of these. A matching date marks the input invalid."
       },
       "min": {
         "type": "DateValue | undefined",
@@ -2779,8 +2778,7 @@
       },
       "timeZone": {
         "type": "string | undefined",
-        "description": "The time zone to use",
-        "defaultValue": "\"UTC\""
+        "description": "The time zone that says what day today is, and the one `valueAsDate` uses.\nDefaults to the browser's. Pass the reader's when rendering on the server, so\ntoday is marked in the server HTML; otherwise it's marked once mounted."
       },
       "disabled": {
         "type": "boolean | undefined",
@@ -2796,11 +2794,11 @@
       },
       "invalid": {
         "type": "boolean | undefined",
-        "description": "Whether the date picker is invalid"
+        "description": "Whether the date picker is invalid. Defaults to whether the value holds a date\nthat `unavailable` refuses."
       },
-      "outsideDaySelectable": {
+      "allowOutsideDaySelection": {
         "type": "boolean | undefined",
-        "description": "Whether day outside the visible range can be selected.",
+        "description": "Whether days from the months around the visible one can be selected.",
         "defaultValue": "false"
       },
       "min": {
@@ -2873,9 +2871,14 @@
         "type": "((details: OpenChangeDetails) => void) | undefined",
         "description": "Function called when the calendar opens or closes."
       },
-      "isDateUnavailable": {
-        "type": "((date: DateValue, locale: string) => boolean) | undefined",
-        "description": "Returns whether a date of the calendar is available."
+      "unavailable": {
+        "type": "DateMatchers | undefined",
+        "description": "The dates that can't be picked: a date, a `{ start, end }` span, `{ weekday: [0, 6] }`\n(0 is Sunday), a function, or a list of these."
+      },
+      "allowUnavailableInRange": {
+        "type": "boolean | undefined",
+        "description": "Whether a range can span unavailable dates. They can never be its start or end.",
+        "defaultValue": "false"
       },
       "selectionMode": {
         "type": "SelectionMode | undefined",

@@ -1,11 +1,11 @@
-import { DateFormatter } from "@internationalized/date"
-import { memo } from "@zag-js/core"
-import type { DateValue } from "@zag-js/utils/date"
-import { getDecadeRange } from "@zag-js/utils/date"
+import { DateFormatter, getLocalTimeZone } from "@internationalized/date"
+import { memo, type PropFn } from "@zag-js/core"
+import type { DateMatchers, DateValue } from "@zag-js/utils/date"
+import { getDecadeRange, matchesDate } from "@zag-js/utils/date"
 import type { Required } from "@zag-js/types"
 import { match } from "@zag-js/utils/functions"
 import { clampValue } from "@zag-js/utils/number"
-import type { DateView, IntlTranslations, SelectionMode, VisibleRangeText } from "./date-picker.types"
+import type { DatePickerSchema, DateView, IntlTranslations, SelectionMode, VisibleRangeText } from "./date-picker.types"
 
 export function adjustStartAndEndDate(value: Array<DateValue | null | undefined>): DateValue[] {
   const [startDate, endDate] = value
@@ -19,6 +19,29 @@ export function isDateWithinRange(date: DateValue, value: Array<DateValue | null
   const [startDate, endDate] = value
   if (!startDate || !endDate) return false
   return startDate.compare(date) <= 0 && endDate.compare(date) >= 0
+}
+
+interface AvailabilityOptions {
+  unavailable: DateMatchers | undefined
+  locale: string
+  range: boolean
+  allowUnavailableInRange: boolean | undefined
+}
+
+/** Whether the dates can be picked: none is unavailable, and a range doesn't span one unless allowed. */
+export function isSelectionAvailable(values: Array<DateValue | null | undefined>, options: AvailabilityOptions) {
+  const { unavailable, locale, range, allowUnavailableInRange } = options
+  if (!unavailable) return true
+
+  const dates = sortDates(values)
+  if (dates.some((date) => matchesDate(date, unavailable, locale))) return false
+  if (!range || allowUnavailableInRange || dates.length < 2) return true
+
+  const [start, end] = dates
+  for (let day = start.add({ days: 1 }); day.compare(end) < 0; day = day.add({ days: 1 })) {
+    if (matchesDate(day, unavailable, locale)) return false
+  }
+  return true
 }
 
 export function sortDates(values: Array<DateValue | null | undefined>) {
@@ -187,3 +210,8 @@ export const getVisibleRangeText = memo(
     return { start, end, formatted }
   },
 )
+
+// Without an explicit zone, the browser's, which the server can't know
+export function getTimeZone(prop: PropFn<DatePickerSchema>) {
+  return prop("timeZone") ?? getLocalTimeZone()
+}

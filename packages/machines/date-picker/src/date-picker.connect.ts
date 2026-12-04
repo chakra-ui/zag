@@ -27,6 +27,7 @@ import {
   getYearsRange,
   isDateOutsideRange,
   isDateUnavailable,
+  matchesDate,
   isValidCharacter,
 } from "@zag-js/utils/date"
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
@@ -58,7 +59,9 @@ import {
   defaultTranslations,
   getInputPlaceholder,
   getNextView,
+  getTimeZone,
   isDateWithinRange,
+  isSelectionAvailable,
 } from "./date-picker.utils"
 
 export function connect<T extends PropTypes>(
@@ -78,7 +81,6 @@ export function connect<T extends PropTypes>(
 
   const disabled = Boolean(prop("disabled")) || context.get("fieldsetDisabled")
   const readOnly = Boolean(prop("readOnly"))
-  const invalid = Boolean(prop("invalid"))
   const interactive = computed("isInteractive")
 
   const empty = selectedValue.length === 0
@@ -86,7 +88,7 @@ export function connect<T extends PropTypes>(
   const min = prop("min")
   const max = prop("max")
   const locale = prop("locale")
-  const timeZone = prop("timeZone")
+  const timeZone = getTimeZone(prop)
   const startOfWeek = prop("startOfWeek")
 
   const focused = state.matches("focused")
@@ -94,8 +96,23 @@ export function connect<T extends PropTypes>(
 
   const isRangePicker = prop("selectionMode") === "range"
   const isMultiPicker = prop("selectionMode") === "multiple"
-  const isDateUnavailableFn = prop("isDateUnavailable")
+  const unavailable = prop("unavailable")
   const maxSelectedDates = prop("maxSelectedDates")
+
+  function isAvailable(values: Array<DateValue | null | undefined>) {
+    // A month or year picker stores the 1st, which says nothing about the days
+    if (prop("minView") !== "day") return true
+    return isSelectionAvailable(values, {
+      unavailable,
+      locale,
+      range: isRangePicker,
+      allowUnavailableInRange: prop("allowUnavailableInRange"),
+    })
+  }
+
+  // A value from props can still hold a date the rules refuse
+  const invalid = prop("invalid") ?? !isAvailable(selectedValue)
+  const rangeStart = isRangePicker && context.get("activeIndex") === 1 ? selectedValue[0] : undefined
   const isMaxSelected = isMultiPicker && maxSelectedDates != null && selectedValue.length >= maxSelectedDates
 
   const currentPlacement = context.get("currentPlacement")
@@ -134,16 +151,20 @@ export function connect<T extends PropTypes>(
   }
 
   function isUnavailable(date: DateValue) {
-    return isDateUnavailable(date, isDateUnavailableFn, locale, min, max)
+    return isDateUnavailable(date, unavailable, locale, min, max)
+  }
+
+  function getToday() {
+    return getTodayDate(timeZone, focusedValue.calendar)
   }
 
   function focusMonth(month: number) {
-    const date = startValue ?? getTodayDate(timeZone, focusedValue.calendar)
+    const date = startValue ?? getToday()
     send({ type: "FOCUS.SET", value: date.set({ month }) })
   }
 
   function focusYear(year: number) {
-    const date = startValue ?? getTodayDate(timeZone, focusedValue.calendar)
+    const date = startValue ?? getToday()
     send({ type: "FOCUS.SET", value: date.set({ year }) })
   }
 
@@ -228,7 +249,7 @@ export function connect<T extends PropTypes>(
   // A day cell and its trigger both read its state, so compute each day once per render
   const dayCellStates = new Map<string, DayTableCellState>()
   const dayFormatter = getDayFormatter(locale, timeZone, focusedValue)
-  const todayValue = getTodayDate(timeZone)
+  const todayValue = context.get("today")
 
   function getDayTableCellState(props: DayTableCellProps): DayTableCellState {
     const { value, disabled, visibleRange = computed("visibleRange") } = props
@@ -238,7 +259,7 @@ export function connect<T extends PropTypes>(
     if (cached) return cached
 
     const unitDuration = getUnitDuration(computed("visibleDuration"))
-    const outsideDaySelectable = prop("outsideDaySelectable")
+    const allowOutsideDaySelection = prop("allowOutsideDaySelection")
 
     const end = visibleRange.start.add(unitDuration).subtract({ days: 1 })
     const isOutsideRange = isDateOutsideRange(value, visibleRange.start, end)
@@ -261,24 +282,28 @@ export function connect<T extends PropTypes>(
       invalid: isDateOutsideRange(value, min, max),
       disabled:
         disabled ||
-        (!outsideDaySelectable && isOutsideRange) ||
+        (!allowOutsideDaySelection && isOutsideRange) ||
         isDateOutsideRange(value, min, max) ||
         // Disable unselected dates when max is reached in multiple selection mode
         (isMaxSelected && !isSelected),
       selected: isSelected,
-      unavailable: isDateUnavailable(value, isDateUnavailableFn, locale, min, max) && !disabled,
+      unavailable: matchesDate(value, unavailable, locale) && !disabled,
       outsideRange: isOutsideRange,
-      today: isSameDay(value, todayValue),
+      today: todayValue != null && isSameDay(value, todayValue),
       weekend: isWeekend(value, locale),
       value,
       valueText: dayFormatter.format(value.toDate(timeZone)),
       get focused() {
         return (
-          focusedValue != null && isSameDay(value, focusedValue) && (!cellState.outsideRange || outsideDaySelectable)
+          focusedValue != null &&
+          isSameDay(value, focusedValue) &&
+          (!cellState.outsideRange || allowOutsideDaySelection)
         )
       },
       get selectable() {
-        return !cellState.disabled && !cellState.unavailable
+        if (cellState.disabled || cellState.unavailable) return false
+        // While the end is picked, a day past an unavailable one can't end the range
+        return !rangeStart || isAvailable([rangeStart, value])
       },
 
       // Range states
@@ -318,6 +343,17 @@ export function connect<T extends PropTypes>(
       placement: currentPlacement,
       side: currentPlacementSide,
       align: currentPlacementAlign,
+    }
+  }
+
+  // The range on screen: the preview while one is shown, otherwise the picked range
+  function getRangeAttrs(cellState: TableCellState) {
+    const previewing = hoveredRangeValue.length > 0
+    return {
+      "data-in-range": dataAttr(previewing ? cellState.inHoveredRange : cellState.inRange),
+      "data-range-start": dataAttr(previewing ? cellState.firstInHoveredRange : cellState.firstInRange),
+      "data-range-end": dataAttr(previewing ? cellState.lastInHoveredRange : cellState.lastInRange),
+      "data-in-hover-range": dataAttr(cellState.inHoveredRange),
     }
   }
 
@@ -379,7 +415,7 @@ export function connect<T extends PropTypes>(
     focusedValueAsString: prop("format")(focusedValue, { locale, timeZone }),
     visibleRange: computed("visibleRange"),
     selectToday() {
-      const value = constrainValue(getTodayDate(timeZone, focusedValue.calendar), min, max)
+      const value = constrainValue(getToday(), min, max)
       send({ type: "VALUE.SET", value: [value], src: "script" })
     },
     setValue(values) {
@@ -549,7 +585,8 @@ export function connect<T extends PropTypes>(
           const keyMap: EventKeyMap = {
             Enter() {
               if (!interactive) return
-              if (view === "day" && isUnavailable(focusedValue)) return
+              // Same rule as a click: unavailable days and days that can't end the range
+              if (view === "day" && !getDayTableCellState({ value: focusedValue }).selectable) return
               if (view === "month") {
                 const cellState = getMonthTableCellState({ value: focusedValue.month })
                 if (!cellState.selectable) return
@@ -708,7 +745,7 @@ export function connect<T extends PropTypes>(
         "aria-label": translations.dayCell(cellState),
         "aria-disabled": ariaAttr(!cellState.selectable),
         "aria-invalid": ariaAttr(cellState.invalid),
-        "data-disabled": dataAttr(!cellState.selectable),
+        "data-disabled": dataAttr(cellState.disabled),
         "data-selectable": dataAttr(cellState.selectable),
         "data-selected": dataAttr(cellState.selected),
         "data-value": value.toString(),
@@ -716,14 +753,9 @@ export function connect<T extends PropTypes>(
         "data-today": dataAttr(cellState.today),
         "data-focus": dataAttr(cellState.focused),
         "data-unavailable": dataAttr(cellState.unavailable),
-        "data-range-start": dataAttr(cellState.firstInRange),
-        "data-range-end": dataAttr(cellState.lastInRange),
-        "data-in-range": dataAttr(cellState.inRange),
+        ...getRangeAttrs(cellState),
         "data-outside-range": dataAttr(cellState.outsideRange),
         "data-weekend": dataAttr(cellState.weekend),
-        "data-in-hover-range": dataAttr(cellState.inHoveredRange),
-        "data-hover-range-start": dataAttr(cellState.firstInHoveredRange),
-        "data-hover-range-end": dataAttr(cellState.lastInHoveredRange),
         onClick(event) {
           if (event.defaultPrevented) return
           if (!interactive) return
@@ -783,12 +815,7 @@ export function connect<T extends PropTypes>(
         "data-view": "month",
         "data-focus": dataAttr(cellState.focused),
         "data-outside-range": dataAttr(cellState.outsideRange),
-        "data-range-start": dataAttr(cellState.firstInRange),
-        "data-range-end": dataAttr(cellState.lastInRange),
-        "data-in-range": dataAttr(cellState.inRange),
-        "data-in-hover-range": dataAttr(cellState.inHoveredRange),
-        "data-hover-range-start": dataAttr(cellState.firstInHoveredRange),
-        "data-hover-range-end": dataAttr(cellState.lastInHoveredRange),
+        ...getRangeAttrs(cellState),
         onClick(event) {
           if (event.defaultPrevented) return
           if (!interactive) return
@@ -842,12 +869,7 @@ export function connect<T extends PropTypes>(
         "data-view": "year",
         "data-focus": dataAttr(cellState.focused),
         "data-outside-range": dataAttr(cellState.outsideRange),
-        "data-range-start": dataAttr(cellState.firstInRange),
-        "data-range-end": dataAttr(cellState.lastInRange),
-        "data-in-range": dataAttr(cellState.inRange),
-        "data-in-hover-range": dataAttr(cellState.inHoveredRange),
-        "data-hover-range-start": dataAttr(cellState.firstInHoveredRange),
-        "data-hover-range-end": dataAttr(cellState.lastInHoveredRange),
+        ...getRangeAttrs(cellState),
         onClick(event) {
           if (event.defaultPrevented) return
           if (!interactive) return
@@ -1032,7 +1054,6 @@ export function connect<T extends PropTypes>(
             Enter(event) {
               // TODO: consider form submission (with enter key)
               if (isComposingEvent(event)) return
-              if (isUnavailable(focusedValue)) return
               if (event.currentTarget.value.trim() === "") return
               send({ type: "INPUT.ENTER", value: event.currentTarget.value, index, src: "enter-key" })
             },
@@ -1099,13 +1120,16 @@ export function connect<T extends PropTypes>(
     getPresetTriggerProps(props) {
       const value = Array.isArray(props.value) ? props.value : getDateRangePreset(props.value, locale, timeZone)
       const valueAsString = value.filter((item) => item != null).map((item) => item.toDate(timeZone).toDateString())
+      const available = isAvailable(value)
       return normalize.button({
         ...parts.presetTrigger.attrs(scope.id),
         "aria-label": translations.presetTrigger(valueAsString),
         type: "button",
+        disabled: !available || undefined,
+        "data-disabled": dataAttr(!available),
         onClick(event) {
           if (event.defaultPrevented) return
-          if (!interactive) return
+          if (!interactive || !available) return
           send({ type: "PRESET.CLICK", value, src: "item-select" })
         },
       })

@@ -116,6 +116,7 @@ than a rename.
 | Combobox, select, cascade select                    | `api.setHighlightValue(v)`                    | `api.setHighlightedValue(v)`                          |
 | Combobox, select, cascade select                    | `api.clearHighlightValue()`                   | `api.setHighlightedValue(null)`                       |
 | Date picker, scheduler                              | `api.goToPrev()`                              | `api.goToPrevious()`                                  |
+| Date picker                                         | `outsideDaySelectable`                        | `allowOutsideDaySelection`                            |
 | Floating panel                                      | `resizeTriggerAxes` (export)                  | `resizeTriggerPlacements`                             |
 | Floating panel                                      | `ResizeTriggerProps.axis`, `data-axis`        | `placement`, `data-placement`                         |
 | Floating panel                                      | `ResizeTriggerAxis`                           | `HandlePlacement`                                     |
@@ -165,7 +166,8 @@ Every part now renders one attribute, `data-{scope}-{part}`, in place of
 
 State attributes like `data-state`, `data-focus` and `data-disabled` are
 unchanged, except in
-[toggle, toggle group and toolbar](#toggle-toggle-group-and-toolbar).
+[toggle, toggle group and toolbar](#toggle-toggle-group-and-toolbar) and the
+[date picker](#date-picker-and-date-input).
 
 If you build on the anatomy API, `parts.X.attrs` is a function that takes the
 machine id, and each part exposes the attribute name as `attr`.
@@ -292,6 +294,39 @@ per value with `multiple`.
 ```diff
   <input {...api.getInputProps()} />
 + <input {...api.getHiddenInputProps()} />
+```
+
+## Date picker and date input
+
+`isDateUnavailable` is renamed to `unavailable`, which also takes rules: a date,
+a `{ start, end }` span, `{ weekday: [0, 6] }` (0 is Sunday), or a list. A
+function still works, so the codemod only renames the key.
+
+```diff
+  datePicker.machine({
+-   isDateUnavailable: (date, locale) => isWeekend(date, locale),
++   unavailable: { weekday: [0, 6] },
+  })
+```
+
+The date picker's range attributes follow the hover preview while one is shown,
+so one set styles both. `data-hover-range-start` and `data-hover-range-end` are
+removed; `data-in-hover-range` still marks a preview.
+
+```diff
+- [data-date-picker-table-cell-trigger]:is([data-range-start], [data-hover-range-start]) { ... }
++ [data-date-picker-table-cell-trigger][data-range-start] { ... }
+```
+
+`timeZone` now defaults to the browser's instead of `"UTC"`, so today and
+`valueAsDate` match the reader's day. Without a `timeZone`, the date picker
+marks today after it mounts, so server-rendered pages hydrate without a
+mismatch. Pass `timeZone: "UTC"` for the old behavior.
+
+```diff
+  datePicker.machine({
++   timeZone: "UTC",
+  })
 ```
 
 ## Dialog and drawer
@@ -539,6 +574,12 @@ These compile without changes but behave differently.
 - **Forms:** a read-only radio group or file upload now submits its value. A
   disabled slider or angle slider is left out of the form.
 - **Tags input:** `onHighlightChange` reports the tag's value, not its DOM id.
+- **Date picker:** days outside `min` and `max` no longer get
+  `data-unavailable`, and unavailable days no longer get `data-disabled`. A
+  range can't span an unavailable date unless `allowUnavailableInRange` is set,
+  and typed dates, `api.setValue()` and presets now respect `unavailable`.
+- **Date picker and date input:** `timeZone` defaults to the browser's, not
+  `"UTC"`. Without a `timeZone`, the date picker marks today after it mounts.
 
 ## Adapter authors
 

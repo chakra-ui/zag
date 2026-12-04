@@ -121,6 +121,12 @@
     {
       "from": "*",
       "to": null,
+      "event": "VALUE.RESET",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
       "event": "VALUE.SET",
       "guard": null
     },

@@ -1,4 +1,10 @@
-import { DateFormatter, toCalendar, type Calendar, type CalendarIdentifier } from "@internationalized/date"
+import {
+  DateFormatter,
+  getLocalTimeZone,
+  toCalendar,
+  type Calendar,
+  type CalendarIdentifier,
+} from "@internationalized/date"
 import { createMachine, memo, type Params } from "@zag-js/core"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { constrainSegments, getTodayDate, isDateEqual } from "@zag-js/utils/date"
@@ -38,7 +44,7 @@ import {
 export const machine = createMachine<DateInputSchema>({
   props({ props }) {
     const locale = props.locale || "en-US"
-    const timeZone = props.timeZone || "UTC"
+    const timeZone = props.timeZone || getLocalTimeZone()
     const selectionMode = props.selectionMode || "single"
     const granularity = props.granularity || "day"
     const maxGranularity = props.maxGranularity || "year"

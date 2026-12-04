@@ -1,5 +1,6 @@
 import {
   DateFormatter,
+  getLocalTimeZone,
   toCalendar,
   toCalendarDateTime,
   toZoned,
@@ -41,9 +42,11 @@ import {
   eachView,
   getNextView,
   getPreviousView,
+  getTimeZone,
   getVisibleRangeText,
   isAboveMinView,
   isBelowMinView,
+  isSelectionAvailable,
   isValidDate,
   sortDates,
 } from "./date-picker.utils"
@@ -62,14 +65,14 @@ function isDateArrayEqual(a: DateValue[], b: DateValue[] | undefined) {
 function getValueAsString(value: DateValue[], prop: PropFn<DatePickerSchema>) {
   return value.map((date) => {
     if (date == null) return ""
-    return prop("format")(date, { locale: prop("locale"), timeZone: prop("timeZone") })
+    return prop("format")(date, { locale: prop("locale"), timeZone: getTimeZone(prop) })
   })
 }
 
 export const machine = createMachine<DatePickerSchema>({
   props({ props }) {
     const locale = props.locale || "en-US"
-    const timeZone = props.timeZone || "UTC"
+    const timeZone = props.timeZone || getLocalTimeZone()
     const selectionMode = props.selectionMode || "single"
     const numOfMonths = props.numOfMonths || 1
 
@@ -115,11 +118,10 @@ export const machine = createMachine<DatePickerSchema>({
     return {
       locale,
       numOfMonths,
-      timeZone,
       selectionMode,
       minView,
       maxView,
-      outsideDaySelectable: false,
+      allowOutsideDaySelection: false,
       closeOnSelect: true,
       format(date, { locale, timeZone }) {
         const formatter = new DateFormatter(locale, {
@@ -208,6 +210,11 @@ export const machine = createMachine<DatePickerSchema>({
         defaultValue: null,
         isEqual: isDateEqual,
       })),
+      today: bindable<DateValue | null>(() => ({
+        // A passed zone gives the same day on the server and in the browser
+        defaultValue: prop("timeZone") ? getTodayDate(prop("timeZone")!) : null,
+        isEqual: isDateEqual,
+      })),
       view: bindable(() => ({
         defaultValue: prop("defaultView"),
         value: prop("view"),
@@ -243,7 +250,7 @@ export const machine = createMachine<DatePickerSchema>({
         startValue: context.get("startValue"),
         endValue: computed("endValue"),
         locale: prop("locale"),
-        timeZone: prop("timeZone"),
+        timeZone: getTimeZone(prop),
         selectionMode: prop("selectionMode"),
       }),
     isPreviousVisibleRangeValid: ({ context, prop }) =>
@@ -255,6 +262,7 @@ export const machine = createMachine<DatePickerSchema>({
 
   effects: ["setupLiveRegion", "trackFormControl"],
 
+  entry: ["setToday"],
   exit: ["cancelFrames"],
 
   watch({ track, prop, context, action, computed }) {
@@ -263,7 +271,7 @@ export const machine = createMachine<DatePickerSchema>({
     })
 
     track([() => context.hash("focusedValue")], () => {
-      action(["setStartValue", "focusActiveCellIfNeeded", "setHoveredValueIfKeyboard"])
+      action(["setStartValue", "focusActiveCellIfNeeded"])
     })
 
     // Ensure the month/year select reflect the actual visible start value
@@ -575,7 +583,13 @@ export const machine = createMachine<DatePickerSchema>({
           },
           {
             guard: and("isRangePicker", "hasSelectedRange"),
-            actions: ["setActiveIndexToStart", "resetSelection", "setActiveIndexToEnd", "focusNextDay"],
+            actions: [
+              "setActiveIndexToStart",
+              "resetSelection",
+              "setActiveIndexToEnd",
+              "focusNextDay",
+              "previewFocusedDate",
+            ],
           },
           // === Grouped transitions (based on `closeOnSelect` and `isOpenControlled`) ===
           {
@@ -600,7 +614,7 @@ export const machine = createMachine<DatePickerSchema>({
           // ===
           {
             guard: "isRangePicker",
-            actions: ["setSelectedDate", "setActiveIndexToEnd", "focusNextDay"],
+            actions: ["setSelectedDate", "setActiveIndexToEnd", "focusNextDay", "previewFocusedDate"],
           },
           {
             guard: and("isMultiPicker", "canSelectDate"),
@@ -627,85 +641,85 @@ export const machine = createMachine<DatePickerSchema>({
         "TABLE.ARROW_RIGHT": [
           {
             guard: "isMonthView",
-            actions: ["focusNextMonth"],
+            actions: ["focusNextMonth", "previewFocusedDate"],
           },
           {
             guard: "isYearView",
-            actions: ["focusNextYear"],
+            actions: ["focusNextYear", "previewFocusedDate"],
           },
           {
-            actions: ["focusNextDay", "setHoveredDate"],
+            actions: ["focusNextDay", "previewFocusedDate"],
           },
         ],
         "TABLE.ARROW_LEFT": [
           {
             guard: "isMonthView",
-            actions: ["focusPreviousMonth"],
+            actions: ["focusPreviousMonth", "previewFocusedDate"],
           },
           {
             guard: "isYearView",
-            actions: ["focusPreviousYear"],
+            actions: ["focusPreviousYear", "previewFocusedDate"],
           },
           {
-            actions: ["focusPreviousDay"],
+            actions: ["focusPreviousDay", "previewFocusedDate"],
           },
         ],
         "TABLE.ARROW_UP": [
           {
             guard: "isMonthView",
-            actions: ["focusPreviousMonthColumn"],
+            actions: ["focusPreviousMonthColumn", "previewFocusedDate"],
           },
           {
             guard: "isYearView",
-            actions: ["focusPreviousYearColumn"],
+            actions: ["focusPreviousYearColumn", "previewFocusedDate"],
           },
           {
-            actions: ["focusPreviousWeek"],
+            actions: ["focusPreviousWeek", "previewFocusedDate"],
           },
         ],
         "TABLE.ARROW_DOWN": [
           {
             guard: "isMonthView",
-            actions: ["focusNextMonthColumn"],
+            actions: ["focusNextMonthColumn", "previewFocusedDate"],
           },
           {
             guard: "isYearView",
-            actions: ["focusNextYearColumn"],
+            actions: ["focusNextYearColumn", "previewFocusedDate"],
           },
           {
-            actions: ["focusNextWeek"],
+            actions: ["focusNextWeek", "previewFocusedDate"],
           },
         ],
         "TABLE.PAGE_UP": {
-          actions: ["focusPreviousSection"],
+          actions: ["focusPreviousSection", "previewFocusedDate"],
         },
         "TABLE.PAGE_DOWN": {
-          actions: ["focusNextSection"],
+          actions: ["focusNextSection", "previewFocusedDate"],
         },
         "TABLE.HOME": [
           {
             guard: "isMonthView",
-            actions: ["focusFirstMonth"],
+            actions: ["focusFirstMonth", "previewFocusedDate"],
           },
           {
             guard: "isYearView",
-            actions: ["focusFirstYear"],
+            actions: ["focusFirstYear", "previewFocusedDate"],
           },
           {
-            actions: ["focusSectionStart"],
+            actions: ["focusSectionStart", "previewFocusedDate"],
           },
         ],
         "TABLE.END": [
           {
             guard: "isMonthView",
-            actions: ["focusLastMonth"],
+            actions: ["focusLastMonth", "previewFocusedDate"],
           },
           {
             guard: "isYearView",
-            actions: ["focusLastYear"],
+            actions: ["focusLastYear", "previewFocusedDate"],
           },
           {
-            actions: ["focusSectionEnd"],
+            actions: ["focusSectionEnd", "previewFocusedDate"],
           },
         ],
         "TRIGGER.CLICK": [
@@ -867,7 +881,7 @@ export const machine = createMachine<DatePickerSchema>({
       announceValueText({ context, prop, refs }) {
         const value = context.get("value")
         const locale = prop("locale")
-        const timeZone = prop("timeZone")
+        const timeZone = getTimeZone(prop)
 
         let announceText: string
         if (prop("selectionMode") === "range") {
@@ -933,9 +947,17 @@ export const machine = createMachine<DatePickerSchema>({
       setDateValue({ context, event, prop }) {
         if (!Array.isArray(event.value)) return
         const value = event.value.map((date: DateValue) => constrainValue(date, prop("min"), prop("max")))
+        if (!isAvailable(value, prop)) return
         context.set("value", value)
       },
-      clearDateValue({ context }) {
+      clearDateValue({ context, event, prop }) {
+        // Emptying one input of a range keeps the other end
+        if (prop("selectionMode") === "range" && event.index != null) {
+          const values = Array.from(context.get("value"))
+          values[event.index] = undefined as unknown as DateValue
+          context.set("value", values.some(Boolean) ? values : [])
+          return
+        }
         context.set("value", [])
       },
       setInitialValue({ context }) {
@@ -972,19 +994,24 @@ export const machine = createMachine<DatePickerSchema>({
           context.set("value", sortDates(values))
         }
       },
+      // Read here, in the browser, so a server render and the first client render agree
+      setToday({ context, prop }) {
+        context.set("today", getTodayDate(getTimeZone(prop), context.get("focusedValue").calendar))
+      },
       setHoveredDate({ context, event }) {
         context.set("hoveredValue", event.value)
       },
       clearHoveredDate({ context }) {
         context.set("hoveredValue", null)
       },
-      selectFocusedDate({ context, computed }) {
+      selectFocusedDate({ context, computed, prop }) {
         const values = Array.from(context.get("value"))
         const activeIndex = context.get("activeIndex")
         const existingValue = values[activeIndex]
         const newValue = context.get("focusedValue").copy()
         values[activeIndex] = preserveTime(existingValue, newValue)
-        context.set("value", adjustStartAndEndDate(values))
+        const nextValues = adjustStartAndEndDate(values)
+        if (isAvailable(nextValues, prop)) context.set("value", nextValues)
 
         // always sync the input value, even if the selecteddate is not changed
         // e.g. selected value is 02/28/2024, and the input value changed to 02/28
@@ -1098,7 +1125,7 @@ export const machine = createMachine<DatePickerSchema>({
       clearFocusedDate(params) {
         const { context, prop } = params
         const calendar = context.get("focusedValue").calendar
-        setFocusedValue(params, getTodayDate(prop("timeZone"), calendar))
+        setFocusedValue(params, getTodayDate(getTimeZone(prop), calendar))
       },
       focusPreviousMonthColumn(params) {
         const { context, event } = params
@@ -1182,12 +1209,12 @@ export const machine = createMachine<DatePickerSchema>({
           dom.getFocusedCell(scope, view)?.focus({ preventScroll: true })
         })
       },
-      setHoveredValueIfKeyboard({ context, event, prop }) {
-        const isKeyboardNavigation =
-          event.type.startsWith("TABLE.ARROW") ||
-          ["TABLE.ENTER", "TABLE.HOME", "TABLE.END", "TABLE.PAGE_UP", "TABLE.PAGE_DOWN"].includes(event.type)
-        if (!isKeyboardNavigation || prop("selectionMode") !== "range" || context.get("activeIndex") === 0) return
-        context.set("hoveredValue", context.get("focusedValue").copy())
+      // While a range end is picked, the focused day previews it, unless it can't end the range
+      previewFocusedDate({ context, prop }) {
+        if (prop("selectionMode") !== "range" || context.get("activeIndex") !== 1) return
+        const focusedValue = context.get("focusedValue")
+        const canEnd = isAvailable([context.get("value")[0], focusedValue], prop)
+        context.set("hoveredValue", canEnd ? focusedValue.copy() : null)
       },
       restoreFocusToTrigger({ scope, event, refs, prop }) {
         const finalFocusEl = prop("finalFocusEl")
@@ -1259,7 +1286,7 @@ export const machine = createMachine<DatePickerSchema>({
         if (event.index == null) return
         const parse = prop("parse")
 
-        const date = parse(event.value, { locale: prop("locale"), timeZone: prop("timeZone") })
+        const date = parse(event.value, { locale: prop("locale"), timeZone: getTimeZone(prop) })
         if (!date || !isValidDate(date)) return
 
         setFocusedValue(params, date)
@@ -1269,7 +1296,7 @@ export const machine = createMachine<DatePickerSchema>({
         if (event.index == null) return
 
         const parse = prop("parse")
-        let date = parse(event.value, { locale: prop("locale"), timeZone: prop("timeZone") })
+        let date = parse(event.value, { locale: prop("locale"), timeZone: getTimeZone(prop) })
 
         // reset to last valid date
         if (!date || !isValidDate(date)) {
@@ -1287,12 +1314,14 @@ export const machine = createMachine<DatePickerSchema>({
         values[event.index] = preserveTime(values[event.index], date)
         const adjustedValues = adjustStartAndEndDate(values)
 
-        context.set("value", adjustedValues)
+        // An unavailable date keeps the last value, and the input shows it again
+        const nextValues = isAvailable(adjustedValues, prop) ? adjustedValues : context.get("value")
+        context.set("value", nextValues)
 
         // always sync the input value, even if the selecteddate is not changed
         // e.g. selected value is 02/28/2024, and the input value changed to 02/28
-        const valueAsString = getValueAsString(adjustedValues, prop)
-        context.set("inputValue", { index: event.index, value: valueAsString[event.index] })
+        const valueAsString = getValueAsString(nextValues, prop)
+        context.set("inputValue", { index: event.index, value: valueAsString[event.index] ?? "" })
       },
 
       resetView({ context }) {
@@ -1412,4 +1441,15 @@ function setAdjustedValue(ctx: Params<DatePickerSchema>, value: AdjustDateReturn
 function getReturnFocusOptions(event: Record<string, any>): FocusOptions {
   const focusVisible = event.focusVisible ?? event.previousEvent?.focusVisible
   return focusVisible == null ? { preventScroll: true } : { preventScroll: true, focusVisible }
+}
+
+function isAvailable(values: Array<DateValue | null | undefined>, prop: PropFn<DatePickerSchema>) {
+  // A month or year picker stores the 1st, which says nothing about the days
+  if (prop("minView") !== "day") return true
+  return isSelectionAvailable(values, {
+    unavailable: prop("unavailable"),
+    locale: prop("locale"),
+    range: prop("selectionMode") === "range",
+    allowUnavailableInRange: prop("allowUnavailableInRange"),
+  })
 }

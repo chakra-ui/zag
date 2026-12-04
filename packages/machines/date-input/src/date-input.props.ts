@@ -18,7 +18,7 @@ export const props = createProps<DateInputProps>()([
   "id",
   "ids",
   "invalid",
-  "isDateUnavailable",
+  "unavailable",
   "locale",
   "max",
   "min",

@@ -189,6 +189,11 @@ export const PROP_RENAMES: Record<string, PropRule[]> = {
     { from: "autoplay", to: "autoPlay" },
   ],
   "pin-input": [{ from: "sanitizeValue", to: "normalizeValue" }],
+  "date-picker": [
+    { from: "isDateUnavailable", to: "unavailable" },
+    { from: "outsideDaySelectable", to: "allowOutsideDaySelection" },
+  ],
+  "date-input": [{ from: "isDateUnavailable", to: "unavailable" }],
   "async-list": [
     { from: "initialFilterText", to: "initialFilter" },
     { from: "initialSortDescriptor", to: "initialSorting" },

@@ -774,14 +774,12 @@
       "data-today": "Present when the date represents today",
       "data-focus": "Present when focused",
       "data-unavailable": "Present when the date is unavailable based on the min and max date",
-      "data-range-start": "Present when is the start of a range",
-      "data-range-end": "Present when is the end of a range",
-      "data-in-range": "Present when is within the range",
       "data-outside-range": "Present when is outside the range",
       "data-weekend": "Present when is a weekend day",
-      "data-in-hover-range": "Present when in hovered range",
-      "data-hover-range-start": "Present when is the start of the hovered range",
-      "data-hover-range-end": "Present when is the end of the hovered range"
+      "data-in-range": "Present when is within the range",
+      "data-range-start": "Present when is the start of a range",
+      "data-range-end": "Present when is the end of a range",
+      "data-in-hover-range": "Present when in hovered range"
     },
     "MonthTableCell": {
       "data-date-picker-table-cell": "<uid>",
@@ -797,12 +795,10 @@
       "data-view": "The view of the month table cell trigger",
       "data-focus": "Present when focused",
       "data-outside-range": "Present when is outside the range",
+      "data-in-range": "Present when is within the range",
       "data-range-start": "Present when is the start of a range",
       "data-range-end": "Present when is the end of a range",
-      "data-in-range": "Present when is within the range",
-      "data-in-hover-range": "Present when in hovered range",
-      "data-hover-range-start": "Present when is the start of the hovered range",
-      "data-hover-range-end": "Present when is the end of the hovered range"
+      "data-in-hover-range": "Present when in hovered range"
     },
     "YearTableCell": {
       "data-date-picker-table-cell": "<uid>",
@@ -818,12 +814,10 @@
       "data-view": "The view of the year table cell trigger",
       "data-focus": "Present when focused",
       "data-outside-range": "Present when is outside the range",
+      "data-in-range": "Present when is within the range",
       "data-range-start": "Present when is the start of a range",
       "data-range-end": "Present when is the end of a range",
-      "data-in-range": "Present when is within the range",
-      "data-in-hover-range": "Present when in hovered range",
-      "data-hover-range-start": "Present when is the start of the hovered range",
-      "data-hover-range-end": "Present when is the end of the hovered range"
+      "data-in-hover-range": "Present when in hovered range"
     },
     "NextTrigger": {
       "data-date-picker-next-trigger": "<uid>",
@@ -865,6 +859,10 @@
       "data-date-picker-positioner": "<uid>",
       "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
       "data-has-nested": "Present when a layer of the same type is open inside this one"
+    },
+    "PresetTrigger": {
+      "data-date-picker-preset-trigger": "<uid>",
+      "data-disabled": "Present when disabled"
     }
   },
   "dialog": {

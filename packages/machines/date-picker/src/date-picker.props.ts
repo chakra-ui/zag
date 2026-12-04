@@ -24,7 +24,8 @@ export const props = createProps<DatePickerProps>()([
   "ids",
   "inline",
   "invalid",
-  "isDateUnavailable",
+  "unavailable",
+  "allowUnavailableInRange",
   "locale",
   "max",
   "maxSelectedDates",
@@ -56,7 +57,7 @@ export const props = createProps<DatePickerProps>()([
   "defaultValue",
   "view",
   "defaultFocusedValue",
-  "outsideDaySelectable",
+  "allowOutsideDaySelection",
   "minView",
   "maxView",
 ])

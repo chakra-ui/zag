@@ -8,7 +8,7 @@ import type {
   ZonedDateTime,
 } from "@internationalized/date"
 import type { Machine, Service } from "@zag-js/core"
-import type { DateGranularity } from "@zag-js/utils/date"
+import type { DateGranularity, DateMatchers } from "@zag-js/utils/date"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
@@ -107,8 +107,8 @@ export interface DateInputProps extends DirectionProperty, CommonProperties {
    */
   form?: string | undefined
   /**
-   * The time zone to use
-   * @default "UTC"
+   * The time zone `valueAsDate` uses, and the one that says what day today is when a
+   * segment is first stepped. Defaults to the browser's.
    */
   timeZone?: string | undefined
   /**
@@ -128,10 +128,10 @@ export interface DateInputProps extends DirectionProperty, CommonProperties {
    */
   invalid?: boolean | undefined
   /**
-   * Returns whether a date is unavailable.
-   * When a committed date matches, the input is marked as invalid.
+   * The dates that can't be entered: a date, a `{ start, end }` span, `{ weekday: [0, 6] }`
+   * (0 is Sunday), a function, or a list of these. A matching date marks the input invalid.
    */
-  isDateUnavailable?: ((date: DateValue, locale: string) => boolean) | undefined
+  unavailable?: DateMatchers | undefined
   /**
    * The minimum date that can be selected.
    */

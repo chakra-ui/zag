@@ -204,6 +204,18 @@ const service = useMachine(carousel.machine, { id: "1", slideCount: 5, autoplay:
     expect(out(code)).toContain(`{ id: "1", count: 5, autoPlay: true }`)
   })
 
+  test("renames date picker and date input props", () => {
+    const code = `
+import * as datePicker from "@zag-js/date-picker"
+import * as dateInput from "@zag-js/date-input"
+useMachine(datePicker.machine, { isDateUnavailable: (date) => isWeekend(date, "en-US"), outsideDaySelectable: true })
+useMachine(dateInput.machine, { isDateUnavailable })
+`
+    const result = out(code)
+    expect(result).toContain(`{ unavailable: (date) => isWeekend(date, "en-US"), allowOutsideDaySelection: true }`)
+    expect(result).toContain(`{ unavailable: isDateUnavailable }`)
+  })
+
   test("notes the removed carousel padding prop", () => {
     const code = `
 import * as carousel from "@zag-js/carousel"

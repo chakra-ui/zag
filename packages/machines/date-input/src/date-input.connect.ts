@@ -19,7 +19,7 @@ import type {
   SegmentProps,
   SegmentState,
 } from "./date-input.types"
-import { getLocaleSeparator, isValidCharacter } from "@zag-js/utils/date"
+import { getLocaleSeparator, isValidCharacter, matchesDate } from "@zag-js/utils/date"
 import { getSegmentLabel, PAGE_STEP } from "./utils/segments"
 import { getGroupOffset } from "./utils/validity"
 
@@ -28,15 +28,14 @@ export function connect<T extends PropTypes>(service: DateInputService, normaliz
 
   const disabled = Boolean(prop("disabled")) || context.get("fieldsetDisabled")
   const readOnly = Boolean(prop("readOnly"))
-  const isDateUnavailableFn = prop("isDateUnavailable")
 
   const value = context.get("value")
   const valueAsDate = value.filter((date) => date != null).map((date) => date.toDate(prop("timeZone")))
 
-  const isDateUnavailable = isDateUnavailableFn
-    ? value.some((date) => date != null && isDateUnavailableFn(date, prop("locale")))
-    : false
-  const invalid = prop("invalid") ?? isDateUnavailable
+  const hasUnavailableDate = value.some(
+    (date) => date != null && matchesDate(date, prop("unavailable"), prop("locale")),
+  )
+  const invalid = prop("invalid") ?? hasUnavailableDate
 
   const focused = state.matches("focused")
   const locale = prop("locale")

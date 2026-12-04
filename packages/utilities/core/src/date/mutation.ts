@@ -7,7 +7,8 @@ import {
   today,
 } from "@internationalized/date"
 import { constrainValue } from "./constrain"
-import type { DateAvailableFn } from "./types"
+import { matchesDate } from "./assertion"
+import type { DateMatchers } from "./types"
 
 export function getTodayDate(timeZone?: string, calendar?: Calendar) {
   const tod = today(timeZone ?? getLocalTimeZone())
@@ -22,14 +23,14 @@ export function setCalendar(date: DateValue, calendar: Calendar) {
 export function setDate(
   date: DateValue,
   startDate: DateValue,
-  isDateUnavailable: DateAvailableFn,
+  unavailable: DateMatchers,
   locale: string,
   minValue: DateValue,
   maxValue: DateValue,
 ) {
   let result: DateValue | undefined
   result = constrainValue(date, minValue, maxValue)
-  result = getPreviousAvailableDate(date, startDate, locale, isDateUnavailable)
+  result = getPreviousAvailableDate(date, startDate, locale, unavailable)
   return result
 }
 
@@ -37,13 +38,13 @@ export function getPreviousAvailableDate(
   date: DateValue,
   minValue: DateValue,
   locale: string,
-  isDateUnavailable?: DateAvailableFn,
+  unavailable?: DateMatchers,
 ) {
-  if (!isDateUnavailable) {
+  if (!unavailable) {
     return date
   }
 
-  while (date.compare(minValue) >= 0 && isDateUnavailable(date, locale)) {
+  while (date.compare(minValue) >= 0 && matchesDate(date, unavailable, locale)) {
     date = date.subtract({ days: 1 })
   }
 

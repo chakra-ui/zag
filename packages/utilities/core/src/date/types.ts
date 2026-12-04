@@ -7,6 +7,14 @@ export type DateAlignment = "start" | "end" | "center"
 
 export type GetFormatterFn = (options: Intl.DateTimeFormatOptions) => DateFormatter
 export type DateAvailableFn = (date: DateValue, locale: string) => boolean
+
+/**
+ * A rule that names dates: one date, a span from `start` to `end` (both included),
+ * weekdays where `0` is Sunday, or a function.
+ */
+export type DateMatcher = DateValue | { start: DateValue; end: DateValue } | { weekday: number[] } | DateAvailableFn
+
+export type DateMatchers = DateMatcher | DateMatcher[]
 export type GetPlaceholderFn = (options: { field: string; locale: string }) => string
 export type DateAdjustFn = (options: { startDate: DateValue; focusedDate: DateValue }) => {
   startDate: DateValue

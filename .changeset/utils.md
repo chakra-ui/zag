@@ -160,3 +160,5 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 - **Breaking:** Remove `first`, `last`, `isEmpty`, `has`, `add`, `remove`, `removeAt`, `insertAt`, `uniq` and `clear`
   from `@zag-js/utils/array`. Each is a one-line array expression, like `v[0]`, `[...v, item]` or
   `Array.from(new Set(v))`.
+
+- Add `matchesDate` to `@zag-js/utils/date`, to test a date against dates, spans, weekdays or functions.

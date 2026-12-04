@@ -54,8 +54,6 @@ const docsMap = {
   "data-optional": "Present when optional",
   "data-locked": "Present when completed and it cannot be returned to",
   "data-in-hover-range": "Present when in hovered range",
-  "data-hover-range-start": "Present when is the start of the hovered range",
-  "data-hover-range-end": "Present when is the end of the hovered range",
   "data-loading": "Present when loading",
   "data-activedescendant": "The id the active descendant of the {{widget}}",
   "data-scrolling": "Present when scrolling",

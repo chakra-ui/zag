@@ -8,7 +8,7 @@ import type {
   ZonedDateTime,
 } from "@internationalized/date"
 import type { Machine, Service } from "@zag-js/core"
-import type { DateRangePreset, DateValue } from "@zag-js/utils/date"
+import type { DateMatchers, DateRangePreset, DateValue } from "@zag-js/utils/date"
 import type { LayerSnapshot, PersistentElementOptions } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
@@ -179,8 +179,9 @@ export interface DatePickerProps extends DirectionProperty, CommonProperties, Pe
    */
   name?: string | undefined
   /**
-   * The time zone to use
-   * @default "UTC"
+   * The time zone that says what day today is, and the one `valueAsDate` uses.
+   * Defaults to the browser's. Pass the reader's when rendering on the server, so
+   * today is marked in the server HTML; otherwise it's marked once mounted.
    */
   timeZone?: string | undefined
   /**
@@ -196,14 +197,15 @@ export interface DatePickerProps extends DirectionProperty, CommonProperties, Pe
    */
   required?: boolean | undefined
   /**
-   * Whether the date picker is invalid
+   * Whether the date picker is invalid. Defaults to whether the value holds a date
+   * that `unavailable` refuses.
    */
   invalid?: boolean | undefined
   /**
-   * Whether day outside the visible range can be selected.
+   * Whether days from the months around the visible one can be selected.
    * @default false
    */
-  outsideDaySelectable?: boolean | undefined
+  allowOutsideDaySelection?: boolean | undefined
   /**
    * The minimum date that can be selected.
    */
@@ -286,9 +288,15 @@ export interface DatePickerProps extends DirectionProperty, CommonProperties, Pe
    */
   onOpenChange?: ((details: OpenChangeDetails) => void) | undefined
   /**
-   * Returns whether a date of the calendar is available.
+   * The dates that can't be picked: a date, a `{ start, end }` span, `{ weekday: [0, 6] }`
+   * (0 is Sunday), a function, or a list of these.
    */
-  isDateUnavailable?: ((date: DateValue, locale: string) => boolean) | undefined
+  unavailable?: DateMatchers | undefined
+  /**
+   * Whether a range can span unavailable dates. They can never be its start or end.
+   * @default false
+   */
+  allowUnavailableInRange?: boolean | undefined
   /**
    * The selection mode of the calendar.
    * - `single` - only one date can be selected
@@ -371,12 +379,11 @@ type PropsWithDefault =
   | "selectionMode"
   | "positioning"
   | "locale"
-  | "timeZone"
   | "closeOnSelect"
   | "format"
   | "parse"
   | "defaultFocusedValue"
-  | "outsideDaySelectable"
+  | "allowOutsideDaySelection"
 
 interface InputValue {
   index: number
@@ -408,6 +415,10 @@ interface PrivateContext {
    * The current hovered date. Useful for range selection mode.
    */
   hoveredValue: DateValue | null
+  /**
+   * Today's date. Read once mounted unless `timeZone` is passed.
+   */
+  today: DateValue | null
   /**
    * The index of the currently active date.
    * Used in range selection mode.
