@@ -6,8 +6,8 @@ description:
 package: "@zag-js/dialog"
 ---
 
-A dialog is a window overlaid on the page, and while it's modal the content
-behind it is inert
+A dialog is a window over the page. While it's modal, the page behind it is
+inert.
 
 <Resources pkg="@zag-js/dialog" />
 
@@ -39,12 +39,46 @@ Close Trigger uses `api.getCloseTriggerProps()` and is styled with
 
 <CodeSnippet id="dialog/usage.mdx" />
 
+### Open state changes
+
+`onOpenChange` reports every open and close, with the reason.
+
+<Example id="DialogOpenChange">
+
+```tsx
+const service = useMachine(dialog.machine, {
+  onOpenChange({ open, reason }) {
+    console.log(open, reason)
+  },
+})
+```
+
+</Example>
+
+| Reason             | Meaning                         |
+| ------------------ | ------------------------------- |
+| `trigger-click`    | The trigger was pressed         |
+| `close-trigger`    | The close trigger was pressed   |
+| `escape-key`       | The user pressed `Esc`          |
+| `interact-outside` | The user pressed outside        |
+| `focus-outside`    | Focus moved outside             |
+| `parent-close`     | The dialog it belongs to closed |
+| `script`           | Your code called `setOpen`      |
+
+### Controlled open
+
+Pass `open` and `onOpenChange` to own the open state.
+
+<Example id="DialogControlled">
+
+<CodeSnippet id="dialog/controlled.mdx" />
+
+</Example>
+
 ### Focus management
 
-When the dialog opens, it focuses the first focusable element and keeps keyboard
-focus inside the dialog.
-
-To control what receives focus on open, pass `initialFocusEl`.
+On open, focus moves to the first focusable element and stays inside. Pass
+`initialFocusEl` to pick another.
 
 <Example id="DialogInitialFocus">
 
@@ -52,9 +86,9 @@ To control what receives focus on open, pass `initialFocusEl`.
 
 </Example>
 
-Return `false` to open the dialog without focusing a control. A modal dialog
-focuses its content instead, since the page behind it is inert. A non-modal one
-leaves focus where it was. `Tab` and `Escape` still work.
+Return `false` to focus nothing. A modal dialog then focuses its content, and a
+non-modal one leaves focus where it was. Use it for dialogs the user didn't
+open, such as a session timeout.
 
 ```tsx
 const service = useMachine(dialog.machine, {
@@ -63,42 +97,38 @@ const service = useMachine(dialog.machine, {
 })
 ```
 
-> Use it for dialogs that appear without user intent, and prefer
-> `data-autofocus` on an element inside when you only want to redirect focus.
+> To pick the element without a ref, add `data-autofocus` to it.
 
-To control what receives focus when the dialog closes, pass `finalFocusEl`, or
-`false` to leave focus where it is.
+On close, focus returns to the trigger. Pass `finalFocusEl` to send it
+elsewhere, or `false` to leave it where it is.
 
-### Modal vs non-modal
+### Modal
 
 `modal` sets how much of the page the dialog blocks:
 
-- `true` (default): traps focus, locks scroll, and blocks and hides the page
-- `"trap-focus"`: traps focus, but the page stays scrollable and clickable
+- `true` (default): traps focus, locks scroll and makes the page inert
+- `"trap-focus"`: traps focus; the page still scrolls and takes clicks
 - `false`: blocks nothing
 
-<Example id="DialogNonModal">
+<Example id="DialogModal">
 
 ```tsx
 const service = useMachine(dialog.machine, {
-  modal: false,
+  modal: "trap-focus",
 })
 ```
 
 </Example>
 
-Render the backdrop only when the page is blocked:
+A backdrop over a page you can still click is misleading, so render it only when
+`modal` is `true`:
 
-```tsx
-{
-  api.modal === true && <div {...api.getBackdropProps()} />
-}
-```
+<CodeSnippet id="dialog/modal-backdrop.mdx" />
 
 ### Close on outside click
 
-By default, the dialog closes when you click its overlay. Set `dismissable` to
-`dialog.isDismissedFromInside` to keep it open; `Esc` still closes it.
+Clicking outside closes the dialog. To stop that but keep `Esc`, set
+`dismissable` to `dialog.isDismissedFromInside`.
 
 <Example id="DialogInteractOutside">
 
@@ -110,8 +140,8 @@ const service = useMachine(dialog.machine, {
 
 </Example>
 
-To decide on each attempt, pass a function. It gets the `reason` and `target`;
-return `false` to keep the dialog open.
+To decide per click, pass a function and return `false` to stay open. This one
+ignores clicks inside `<selector>`:
 
 ```tsx {2-4}
 const service = useMachine(dialog.machine, {
@@ -123,40 +153,9 @@ const service = useMachine(dialog.machine, {
 })
 ```
 
-### Open state changes
+### Close on Escape
 
-When the dialog is opened or closed, the `onOpenChange` callback is invoked.
-
-<Example id="DialogOpenChange">
-
-```tsx {2-7}
-const service = useMachine(dialog.machine, {
-  onOpenChange(details) {
-    // details => { open: boolean, reason?: OpenChangeReason }
-    console.log("open:", details.open)
-  },
-})
-```
-
-</Example>
-
-`details.reason` says what caused the change.
-
-| Reason             | Meaning                                     |
-| ------------------ | ------------------------------------------- |
-| `trigger-click`    | The trigger was pressed                     |
-| `close-trigger`    | The close trigger was pressed               |
-| `escape-key`       | The user pressed `Esc`                      |
-| `interact-outside` | The user pressed outside the dialog         |
-| `focus-outside`    | Focus moved outside                         |
-| `parent-close`     | The popup it belongs to closed              |
-| `script`           | Changed programmatically, such as `setOpen` |
-
-### Escape to close
-
-Refuse the `escape-key` reason to keep the dialog open on `Esc`. Set
-`dismissable` to `false` to refuse every dismissal; the close trigger still
-works.
+Refuse the `escape-key` reason to keep the dialog open on `Esc`.
 
 <Example id="DialogEscape">
 
@@ -168,38 +167,38 @@ const service = useMachine(dialog.machine, {
 
 </Example>
 
-### Controlled open
+Set `dismissable` to `false` to refuse every dismissal. The close trigger and
+your own buttons still close it.
 
-To control the dialog's open state, pass the `open` and `onOpenChange`
-properties.
+### Unsaved changes
 
-<Example id="DialogControlled">
+Refuse dismissal while there's unsaved input, so a stray `Esc` or click doesn't
+throw it away. Your own buttons still close the dialog.
 
-<CodeSnippet id="dialog/controlled.mdx" />
+<Example id="DialogUnsavedChanges">
 
-</Example>
-
-### Scroll behavior
-
-A modal dialog locks page scroll. To keep the page scrollable while focus stays
-in the dialog, set `modal` to `"trap-focus"`.
-
-<Example id="DialogScroll">
-
-```tsx {2}
+```tsx
 const service = useMachine(dialog.machine, {
-  modal: "trap-focus",
+  dismissable: () => !dirty,
 })
 ```
 
 </Example>
 
+### Form
+
+Handle the submit, then close the dialog yourself. An empty `required` field
+stops the submit, so the dialog stays open.
+
+<Example id="DialogForm">
+
+<CodeSnippet id="dialog/form.mdx" />
+
+</Example>
+
 ### Alert dialog
 
-The dialog supports both `dialog` and `alertdialog` roles. It uses `dialog` by
-default. Set `role` to `alertdialog` for urgent actions.
-
-That's it! Now you have an alert dialog.
+For a confirmation that needs an answer, set `role` to `"alertdialog"`.
 
 <Example id="DialogAlert">
 
@@ -211,69 +210,59 @@ const service = useMachine(dialog.machine, {
 
 </Example>
 
-> By definition, an alert dialog will contain two or more action buttons. We
-> recommend setting focus to the least destructive action via `initialFocusEl`.
+> Focus the least destructive action with `initialFocusEl`, as the demo does.
 
 ### Multiple triggers
 
-A single dialog instance can be shared across multiple trigger elements. Pass a
-`value` to `getTriggerProps` to identify each trigger.
+One dialog can serve several triggers. Give each a `value` in `getTriggerProps`;
+`onTriggerValueChange` tells you which one opened it.
 
 <Example id="DialogMultipleTriggers">
 
+<CodeSnippet id="dialog/multiple-triggers.mdx" />
+
+</Example>
+
+Pressing another trigger while open switches in place, and focus returns to
+whichever trigger is active. To open from code, set the trigger first, so the
+content and the return focus follow it:
+
 ```tsx
-const users = [
-  { id: "1", name: "Alice Johnson" },
-  { id: "2", name: "Bob Smith" },
-]
+api.setTriggerValue("2")
+api.setOpen(true)
+```
 
-const service = useMachine(dialog.machine, {
-  onTriggerValueChange({ value }) {
-    // value is the id of the trigger that activated the dialog
-    const user = users.find((u) => u.id === value) ?? null
-    setActiveUser(user)
-  },
-})
+### Open from a menu
 
-const api = dialog.connect(service, normalizeProps)
+Render the dialog outside the menu and open it from the item's `onSelect`. The
+item unmounts when the menu closes, so send focus back to the menu trigger with
+`finalFocusEl`.
 
-return (
-  <>
-    {users.map((user) => (
-      <button {...api.getTriggerProps({ value: user.id })}>
-        Edit {user.name}
-      </button>
-    ))}
-    {/* single shared dialog */}
-    <div {...api.getBackdropProps()} />
-    <div {...api.getPositionerProps()}>
-      <div {...api.getContentProps()}>{/* ... */}</div>
-    </div>
-  </>
-)
+<Example id="DialogFromMenu">
+
+<CodeSnippet id="dialog/from-menu.mdx" />
+
+</Example>
+
+### Nested dialogs
+
+A dialog opened from inside another belongs to it. `Esc` closes the top one, and
+closing the outer one closes both with the `parent-close` reason. Set `parentId`
+to choose the owner, or `null` to keep a dialog top-level.
+
+<Example id="DialogNested">
+
+```tsx
+const parent = useMachine(dialog.machine, { id: "share" })
+const child = useMachine(dialog.machine, { id: "invite" })
+// Render the child's trigger inside the parent's content
 ```
 
 </Example>
 
-When the dialog is open and a different trigger is activated, it switches
-without closing. `aria-expanded` is scoped to the active trigger, and focus
-returns to the correct trigger on close.
-
-You can also read or set the active trigger programmatically:
-
-```tsx
-// Read the active trigger value
-api.triggerValue // => string | null
-
-// Set the active trigger value
-api.setTriggerValue("2")
-```
-
 ### Hidden label
 
-If you do not render a title element, provide `aria-label`.
-
-<Example>
+Without a visible title, pass `aria-label`.
 
 ```tsx
 const service = useMachine(dialog.machine, {
@@ -281,17 +270,68 @@ const service = useMachine(dialog.machine, {
 })
 ```
 
+## Styling
+
+### Scrollable content
+
+To keep the title and actions in view, cap the content's height and let the
+middle scroll.
+
+<Example id="DialogScrollable">
+
+```css
+[data-dialog-content] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2rem);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+```
+
 </Example>
 
-## Styling
+When the content is much taller than the screen, let the dialog grow and scroll
+the positioner instead. Clicks on the positioner still count as outside.
+
+<Example id="DialogPageScroll">
+
+```css
+[data-dialog-positioner] {
+  align-items: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 3rem;
+}
+```
+
+</Example>
+
+### Lightbox
+
+Each thumbnail opens the same dialog, with the photo as the content.
+
+<Example id="DialogUncontained">
+
+<CodeSnippet id="dialog/lightbox.mdx" />
+
+</Example>
+
+To grow the photo out of its thumbnail, measure both before the first paint and
+animate the content from one to the other:
+
+<CodeSnippet id="dialog/lightbox-animation.mdx" />
 
 ### Scrollbar width
 
-When `modal` is `true`, Zag locks page scrolling and keeps the scrollbar's space
-with `scrollbar-gutter`, so nothing shifts. Where the browser can't keep it, Zag
-pads the page instead and sets `--scrollbar-width` on the root element to the
-width fixed elements move by (`0px` otherwise). Use it to keep fixed elements in
-place.
+When `modal` is `true`, Zag locks page scroll and keeps the scrollbar's space
+with `scrollbar-gutter`, so nothing shifts. Where a browser can't, Zag pads the
+page and sets `--scrollbar-width` on the root to that padding (`0px` otherwise).
+Add it to fixed elements so they stay put:
 
 ```css
 .app-header {
@@ -300,30 +340,46 @@ place.
 }
 ```
 
-### Nested dialogs
-
-When dialogs are nested (a dialog opened from within another dialog), the layer
-stack automatically applies data attributes to help create visual hierarchy.
-
-- `data-nested` - Applied to nested dialogs
-- `data-has-nested` - Applied to dialogs that have nested dialogs open
-- `--nested-layer-count` - CSS variable indicating the number of nested dialogs
+A fixed backdrop can't paint over the kept space, so the root's background shows
+through. While `<body>` has `data-scroll-lock` and a backdrop is open, give the
+root the dimmed color:
 
 ```css
-/* Scale down parent dialogs when they have nested children */
+:root {
+  --page-bg: white;
+  --backdrop-opacity: 20%;
+  /* The page as it looks under the backdrop */
+  --page-bg-dimmed: color-mix(
+    in srgb,
+    var(--page-bg),
+    black var(--backdrop-opacity)
+  );
+}
+
+[data-dialog-backdrop] {
+  background: rgb(0 0 0 / var(--backdrop-opacity));
+}
+
+html:has(> body[data-scroll-lock]):has(
+    [data-dialog-backdrop][data-state="open"]
+  ) {
+  background-color: var(--page-bg-dimmed);
+}
+```
+
+### Nested depth
+
+Inside another dialog, the backdrop, positioner and content get `data-nested`.
+While a dialog is open above, they get `data-has-nested`, and
+`--nested-layer-count` holds how many are open above.
+
+```css
 [data-dialog-content][data-has-nested] {
-  transform: scale(calc(1 - var(--nested-layer-count) * 0.05));
-  transition: transform 0.2s ease-in-out;
-}
-
-/* Style nested dialogs differently */
-[data-dialog-content][data-nested] {
-  border: 2px solid var(--accent-color);
-}
-
-/* Create depth effect using backdrop opacity */
-[data-dialog-backdrop][data-has-nested] {
-  opacity: calc(0.4 + var(--nested-layer-count) * 0.1);
+  scale: calc(1 - var(--nested-layer-count) * 0.05);
+  translate: 0 calc(var(--nested-layer-count) * -1rem);
+  transition:
+    scale 0.2s,
+    translate 0.2s;
 }
 ```
 

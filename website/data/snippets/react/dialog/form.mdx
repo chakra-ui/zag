@@ -1,0 +1,15 @@
+```tsx
+<form
+  onSubmit={(event) => {
+    event.preventDefault()
+    save(new FormData(event.currentTarget))
+    api.setOpen(false)
+  }}
+>
+  <input name="email" type="email" required />
+  <button type="button" onClick={() => api.setOpen(false)}>
+    Cancel
+  </button>
+  <button type="submit">Save</button>
+</form>
+```

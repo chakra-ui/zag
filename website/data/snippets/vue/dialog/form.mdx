@@ -1,0 +1,16 @@
+```html
+<script setup lang="ts">
+  function onSubmit(event: SubmitEvent) {
+    save(new FormData(event.currentTarget as HTMLFormElement))
+    api.value.setOpen(false)
+  }
+</script>
+
+<template>
+  <form @submit.prevent="onSubmit">
+    <input name="email" type="email" required />
+    <button type="button" @click="api.setOpen(false)">Cancel</button>
+    <button type="submit">Save</button>
+  </form>
+</template>
+```

@@ -1,0 +1,36 @@
+```tsx
+const users = [
+  { id: "1", name: "Alice Johnson" },
+  { id: "2", name: "Bob Smith" },
+]
+
+const [activeUser, setActiveUser] = createSignal<(typeof users)[number] | null>(
+  null,
+)
+
+const service = useMachine(dialog.machine, {
+  onTriggerValueChange({ value }) {
+    setActiveUser(users.find((user) => user.id === value) ?? null)
+  },
+})
+
+const api = createMemo(() => dialog.connect(service, normalizeProps))
+
+return (
+  <>
+    <For each={users}>
+      {(user) => (
+        <button {...api().getTriggerProps({ value: user.id })}>
+          Edit {user.name}
+        </button>
+      )}
+    </For>
+    <div {...api().getBackdropProps()} />
+    <div {...api().getPositionerProps()}>
+      <div {...api().getContentProps()}>
+        <h2 {...api().getTitleProps()}>Edit {activeUser()?.name}</h2>
+      </div>
+    </div>
+  </>
+)
+```

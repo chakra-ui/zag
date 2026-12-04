@@ -1,0 +1,14 @@
+```svelte
+<div {...api.getBackdropProps()}></div>
+<div {...api.getPositionerProps()}>
+  <div {...api.getContentProps()}>
+    <button aria-label="Close" {...api.getCloseTriggerProps()}>
+      <XIcon />
+    </button>
+    <figure>
+      <img src={photo.src} alt="" />
+      <figcaption {...api.getTitleProps()}>{photo.title}</figcaption>
+    </figure>
+  </div>
+</div>
+```

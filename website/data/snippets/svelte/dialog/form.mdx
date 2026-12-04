@@ -1,0 +1,15 @@
+```svelte
+<script lang="ts">
+  function onsubmit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
+    event.preventDefault()
+    save(new FormData(event.currentTarget))
+    api.setOpen(false)
+  }
+</script>
+
+<form {onsubmit}>
+  <input name="email" type="email" required />
+  <button type="button" onclick={() => api.setOpen(false)}>Cancel</button>
+  <button type="submit">Save</button>
+</form>
+```

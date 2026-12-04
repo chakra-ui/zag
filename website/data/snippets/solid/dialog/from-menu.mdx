@@ -1,0 +1,20 @@
+```tsx
+const [open, setOpen] = createSignal(false)
+let menuTriggerEl: HTMLButtonElement | undefined
+
+const menuService = useMachine(menu.machine, {
+  onSelect({ value }) {
+    if (value === "rename") setOpen(true)
+  },
+})
+
+const dialogService = useMachine(dialog.machine, {
+  get open() {
+    return open()
+  },
+  onOpenChange: (details) => setOpen(details.open),
+  finalFocusEl: () => menuTriggerEl ?? null,
+})
+
+// <button ref={menuTriggerEl} {...menuApi().getTriggerProps()}>
+```

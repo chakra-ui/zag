@@ -1,0 +1,28 @@
+```svelte
+<script lang="ts">
+  const users = [
+    { id: "1", name: "Alice Johnson" },
+    { id: "2", name: "Bob Smith" },
+  ]
+
+  let activeUser = $state<(typeof users)[number] | null>(null)
+
+  const service = useMachine(dialog.machine, {
+    onTriggerValueChange({ value }) {
+      activeUser = users.find((user) => user.id === value) ?? null
+    },
+  })
+
+  const api = $derived(dialog.connect(service, normalizeProps))
+</script>
+
+{#each users as user (user.id)}
+  <button {...api.getTriggerProps({ value: user.id })}>Edit {user.name}</button>
+{/each}
+<div {...api.getBackdropProps()}></div>
+<div {...api.getPositionerProps()}>
+  <div {...api.getContentProps()}>
+    <h2 {...api.getTitleProps()}>Edit {activeUser?.name}</h2>
+  </div>
+</div>
+```

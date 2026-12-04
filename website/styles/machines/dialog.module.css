@@ -1,69 +1,149 @@
 @layer recipes {
-  .Trigger {
+  .Trigger,
+  .Button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
-    height: 2.25rem;
-    padding-inline: 0.875rem;
-    border: 1px solid var(--colors-border-strong);
-    border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg);
-    font-size: 0.875rem;
+    height: var(--demo-size-control);
+    padding-inline: 0.75rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
+    color: var(--demo-fg);
+    font-size: 0.8125rem;
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
-    transition: border-color 150ms ease-out;
 
     &:hover,
     &[data-state="open"] {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--demo-border-strong);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
+      outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
     }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  /* The main action: neutral, filled */
+  .Button[data-variant="solid"] {
+    border-color: transparent;
+    background: var(--demo-fg);
+    color: var(--demo-bg-page);
+
+    &:hover {
+      background: color-mix(in oklab, var(--demo-fg) 85%, transparent);
+    }
+
+    &:focus-visible {
+      outline-offset: 2px;
+    }
+  }
+
+  .Button[data-size="sm"] {
+    height: 1.75rem;
+    padding-inline: 0.625rem;
+  }
+
+  .Button[data-variant="danger"] {
+    color: var(--demo-red-600);
   }
 
   .Backdrop {
     position: fixed;
-    inset: 0px;
-    background: var(--colors-black-alpha-600);
-    z-index: 1400;
+    inset: 0;
+    z-index: calc(var(--layer-index, 0) + 50);
+    background: var(--demo-backdrop);
 
     &[data-state="open"] {
-      animation: dialog-fade 160ms ease-out;
+      animation: dialog-fade 140ms ease-out;
+    }
+
+    /* The first backdrop already dims the page */
+    &[data-nested] {
+      background: transparent;
+    }
+
+    /* iOS: cover the whole visible viewport, toolbars included */
+    @supports (-webkit-touch-callout: none) {
+      position: absolute;
+      min-height: 100dvh;
     }
   }
 
   .Positioner {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--layer-index, 0) + 50);
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100vh;
-    width: 100vw;
     padding: 1rem;
-    position: fixed;
-    z-index: 1400;
-    inset: 0px;
     pointer-events: none;
   }
 
-  .Content {
-    width: 100%;
-    max-width: 400px;
-    border-radius: 10px;
-    background: var(--colors-bg-raised);
-    border: 1px solid var(--colors-border);
-    box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.35);
-    color: var(--colors-fg);
-    padding: 1.25rem;
-    position: relative;
+  /* A tall dialog: the positioner scrolls, not the content */
+  .Positioner[data-scroll="page"] {
+    align-items: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: 3rem;
     pointer-events: auto;
+  }
+
+  .Content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 26rem;
+    max-height: calc(100dvh - 6rem);
+    /* Sit a little above center, where the eye expects it */
+    margin-block-start: -2rem;
+    padding: 1rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+    box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.25);
+    color: var(--demo-fg);
+    font-size: 0.8125rem;
+    pointer-events: auto;
+    transition:
+      scale 200ms ease-out,
+      translate 200ms ease-out;
 
     &[data-state="open"] {
-      animation: dialog-in 160ms ease-out;
+      animation: dialog-in 140ms ease-out;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: rgb(0 0 0 / 0.05);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease-out;
+    }
+
+    /* Step back and dim while a nested dialog is open */
+    &[data-has-nested] {
+      scale: calc(1 - var(--nested-layer-count) * 0.03);
+      translate: 0 calc(var(--nested-layer-count) * -0.75rem);
+
+      &::after {
+        opacity: 1;
+      }
     }
 
     &:focus-visible {
@@ -71,111 +151,353 @@
     }
   }
 
+  .Content[data-scroll="page"] {
+    max-height: none;
+    margin-block-start: 0;
+  }
+
+  /* No panel: the content is the photo, with its close button outside it */
+  .Uncontained {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 36rem;
+    pointer-events: auto;
+
+    /* The photo grows from its thumbnail (set by the demo); the rest fades in after */
+    &[data-state="open"] > button,
+    &[data-state="open"] figcaption {
+      animation: dialog-fade 200ms 180ms ease-out both;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .Button[data-shape="round"] {
+    width: var(--demo-size-control);
+    padding: 0;
+    border-radius: 9999px;
+  }
+
+  .Photo {
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+    box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.25);
+
+    & figcaption {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.625rem 0.75rem;
+      color: var(--demo-fg);
+      font-size: 0.8125rem;
+
+      & span {
+        color: var(--demo-fg-subtle);
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    & h2 {
+      font-weight: 500;
+    }
+  }
+
+  .Image,
+  .Thumb {
+    aspect-ratio: 16 / 10;
+
+    &[data-photo="coast"] {
+      background:
+        linear-gradient(
+          to bottom,
+          transparent 55%,
+          #1f3b4d 55% 62%,
+          #142a38 62%
+        ),
+        linear-gradient(to bottom, #f4a261, #e76f51 45%, #6d597a);
+    }
+
+    &[data-photo="desert"] {
+      background:
+        radial-gradient(ellipse 70% 30% at 30% 100%, #b5733a 98%, transparent),
+        linear-gradient(to bottom, transparent 62%, #d9a066 62%),
+        linear-gradient(to bottom, #7fb8d8, #eadbc0);
+    }
+
+    &[data-photo="forest"] {
+      background:
+        linear-gradient(
+          to bottom,
+          transparent 48%,
+          #2f4d36 48% 72%,
+          #1d3123 72%
+        ),
+        linear-gradient(to bottom, #aeb9b1, #8a9e90);
+    }
+  }
+
+  .Thumb {
+    width: 6rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-control);
+    cursor: zoom-in;
+
+    &:hover {
+      border-color: var(--demo-border-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  .Section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    color: var(--demo-fg-muted);
+    line-height: 1.6;
+
+    & h3 {
+      color: var(--demo-fg);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+  }
+
+  .Shortcuts {
+    display: flex;
+    flex-direction: column;
+
+    & div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 0.375rem;
+      border-block-end: 1px solid var(--demo-border);
+    }
+
+    & dt {
+      color: var(--demo-fg-muted);
+    }
+
+    & kbd {
+      padding: 0.0625rem 0.375rem;
+      border: 1px solid var(--demo-border-control);
+      border-radius: var(--demo-radius-control);
+      background: var(--demo-bg-page);
+      color: var(--demo-fg);
+      font-family: var(--demo-font-mono);
+      font-size: 0.6875rem;
+    }
+  }
+
+  .Quote {
+    padding-inline-start: 0.75rem;
+    border-inline-start: 2px solid var(--demo-border-strong);
+    color: var(--demo-fg-muted);
+  }
+
+  .People {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+
+    & li {
+      display: flex;
+      justify-content: space-between;
+      padding-block: 0.5rem;
+      border-block-end: 1px solid var(--demo-border);
+    }
+
+    & small {
+      color: var(--demo-fg-subtle);
+      font-size: 0.75rem;
+    }
+  }
+
+  /* A list of records, each with its own trigger */
+  .Table {
+    width: 100%;
+    max-width: 28rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--demo-bg-surface);
+    color: var(--demo-fg);
+    font-size: 0.8125rem;
+
+    & th {
+      padding: 0.5rem 0.75rem;
+      border-block-end: 1px solid var(--demo-border);
+      color: var(--demo-fg-subtle);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-align: start;
+    }
+
+    & td {
+      padding: 0.5rem 0.75rem;
+      vertical-align: middle;
+    }
+
+    & tr:not(:last-child) td {
+      border-block-end: 1px solid var(--demo-border);
+    }
+
+    & td:last-child {
+      text-align: end;
+    }
+
+    & small {
+      display: block;
+      color: var(--demo-fg-subtle);
+      font-size: 0.75rem;
+    }
+  }
+
+  .VisuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .FieldRow {
+    display: grid;
+    grid-template-columns: 1fr 8rem;
+    gap: 0.75rem;
+  }
+
+  .Form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .Header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-inline-end: 2rem;
+  }
+
   .Title {
+    font-size: 0.9375rem;
     font-weight: 600;
-    font-size: 1rem;
-    margin-block-end: 0.375rem;
   }
 
   .Description {
-    font-size: 0.875rem;
-    color: var(--colors-fg-muted);
-    margin-block-end: 1rem;
+    color: var(--demo-fg-muted);
+    line-height: 1.5;
   }
 
-  .Actions {
+  /* Long content scrolls here while the header and footer stay */
+  .Body {
+    min-height: 0;
+    max-height: 15rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-inline: -1rem;
+    padding: 0.75rem 1rem;
+    border-block: 1px solid var(--demo-border);
+    color: var(--demo-fg-muted);
+    line-height: 1.6;
+
+    & p + p {
+      margin-block-start: 0.75rem;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -2px;
+    }
+  }
+
+  .Fields {
     display: flex;
-    align-items: center;
-    flex-direction: row;
-    gap: 0.5rem;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
 
-    & > input {
-      flex: 1;
-      min-width: 0;
-      height: 2.25rem;
-      padding-inline: 0.75rem;
-      border: 1px solid var(--colors-border-strong);
-      border-radius: 8px;
-      background: var(--colors-bg-control);
-      color: var(--colors-fg);
-      font-size: 0.875rem;
+  .Field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
 
-      &:focus-visible {
-        outline: 2px solid var(--colors-accent);
-        outline-offset: -1px;
-      }
+  .Label {
+    color: var(--demo-fg);
+    font-weight: 500;
+  }
+
+  .Input,
+  .Textarea {
+    width: 100%;
+    height: var(--demo-size-control);
+    padding-inline: 0.625rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-page);
+    color: var(--demo-fg);
+    font-size: 0.8125rem;
+
+    &::placeholder {
+      color: var(--demo-fg-subtle);
     }
 
-    & > button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 2.25rem;
-      padding-inline: 0.875rem;
-      border-radius: 8px;
-      background: var(--colors-fg);
-      color: var(--colors-bg-page);
-      font-size: 0.875rem;
-      font-weight: 500;
-      cursor: pointer;
-
-      &:focus-visible {
-        outline: 2px solid var(--colors-accent);
-        outline-offset: 2px;
-      }
+    &:hover {
+      border-color: var(--demo-border-strong);
     }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+  }
+
+  .Textarea {
+    height: 5rem;
+    padding-block: 0.5rem;
+    resize: none;
   }
 
   .Footer {
     display: flex;
     justify-content: flex-end;
     gap: 0.5rem;
-
-    & > button {
-      height: 2.25rem;
-      padding-inline: 0.875rem;
-      border: 1px solid var(--colors-border-strong);
-      border-radius: 8px;
-      background: var(--colors-bg-control);
-      color: var(--colors-fg);
-      font-size: 0.875rem;
-      font-weight: 500;
-      cursor: pointer;
-
-      &:focus-visible {
-        outline: 2px solid var(--colors-accent);
-        outline-offset: 2px;
-      }
-    }
-
-    & > button[data-variant="danger"] {
-      border-color: transparent;
-      background: var(--colors-red-600);
-      color: white;
-    }
   }
 
   .CloseTrigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 6px;
-    color: var(--colors-fg-subtle);
     position: absolute;
-    top: 0.75rem;
-    inset-inline-end: 0.75rem;
+    top: 0.625rem;
+    inset-inline-end: 0.625rem;
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: var(--demo-radius-control);
+    color: var(--demo-fg-subtle);
     cursor: pointer;
 
     &:hover {
-      color: var(--colors-fg);
-      background: var(--colors-bg-control);
+      background: var(--demo-bg-control);
+      color: var(--demo-fg);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--colors-accent);
-      outline-offset: 2px;
+      outline: 2px solid var(--demo-accent);
+      outline-offset: 0;
     }
   }
 }
@@ -195,7 +517,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .Backdrop[data-state="open"],
-  .Content[data-state="open"] {
+  .Content[data-state="open"],
+  .Uncontained[data-state="open"] > button,
+  .Uncontained[data-state="open"] figcaption {
     animation: none;
+  }
+
+  .Content,
+  .Content::after {
+    transition: none;
   }
 }

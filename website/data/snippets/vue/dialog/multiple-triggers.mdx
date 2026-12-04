@@ -1,0 +1,34 @@
+```html
+<script setup lang="ts">
+  const users = [
+    { id: "1", name: "Alice Johnson" },
+    { id: "2", name: "Bob Smith" },
+  ]
+
+  const activeUser = ref<(typeof users)[number] | null>(null)
+
+  const service = useMachine(dialog.machine, {
+    onTriggerValueChange({ value }) {
+      activeUser.value = users.find((user) => user.id === value) ?? null
+    },
+  })
+
+  const api = computed(() => dialog.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button
+    v-for="user in users"
+    :key="user.id"
+    v-bind="api.getTriggerProps({ value: user.id })"
+  >
+    Edit {{ user.name }}
+  </button>
+  <div v-bind="api.getBackdropProps()" />
+  <div v-bind="api.getPositionerProps()">
+    <div v-bind="api.getContentProps()">
+      <h2 v-bind="api.getTitleProps()">Edit {{ activeUser?.name }}</h2>
+    </div>
+  </div>
+</template>
+```

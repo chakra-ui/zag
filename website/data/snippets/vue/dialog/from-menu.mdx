@@ -1,0 +1,26 @@
+```html
+<script setup lang="ts">
+  const open = ref(false)
+  const menuTriggerRef = ref<HTMLButtonElement | null>(null)
+
+  const menuService = useMachine(menu.machine, {
+    onSelect({ value }) {
+      if (value === "rename") open.value = true
+    },
+  })
+
+  const dialogService = useMachine(dialog.machine, {
+    get open() {
+      return open.value
+    },
+    onOpenChange: (details) => (open.value = details.open),
+    finalFocusEl: () => menuTriggerRef.value,
+  })
+</script>
+
+<template>
+  <button ref="menuTriggerRef" v-bind="menuApi.getTriggerProps()">
+    Actions
+  </button>
+</template>
+```

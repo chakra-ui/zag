@@ -1,0 +1,31 @@
+```html
+<script setup lang="ts">
+  function growFromThumb(
+    content: HTMLElement,
+    thumb: HTMLElement,
+    image: HTMLElement,
+  ) {
+    const from = thumb.getBoundingClientRect()
+    const to = image.getBoundingClientRect()
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2)
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2)
+    content.animate(
+      [
+        { translate: `${dx}px ${dy}px`, scale: from.width / to.width },
+        { translate: "0 0", scale: 1 },
+      ],
+      { duration: 420, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+    )
+  }
+
+  // Runs after the content renders, before the browser paints
+  watch(
+    () => api.value.open,
+    (open) => {
+      if (open)
+        growFromThumb(contentRef.value!, thumbRef.value!, imageRef.value!)
+    },
+    { flush: "post" },
+  )
+</script>
+```
