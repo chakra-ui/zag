@@ -8,6 +8,9 @@ Zag gives you behavior and accessibility but no styles. Every part has a data
 attribute to select it by, and more for its state, so plain CSS can style and
 animate it.
 
+The first sections cover styling parts and their states. The rest cover
+animating parts as they open, close and switch content.
+
 ## Parts
 
 Each part gets a `data-<component>-<part>` attribute. For example, a dialog
@@ -37,6 +40,9 @@ Select each part with an attribute selector:
 }
 ```
 
+Zag doesn't set a `z-index` on popups. See
+[Layer & Positioning](/guides/layer-positioning#stacking) for stacking.
+
 ## States
 
 Some parts also get attributes for their state, like `data-state="open"` or
@@ -52,9 +58,6 @@ Some parts also get attributes for their state, like `data-state="open"` or
   cursor: not-allowed;
 }
 ```
-
-Zag doesn't set a `z-index` on popups. See
-[Layer & Positioning](/guides/layer-positioning#stacking) for stacking.
 
 ## Animating in
 
@@ -73,6 +76,8 @@ A part that opens gets `data-state="open"`. Run a keyframe animation on it:
 }
 ```
 
+### Grow out of the trigger
+
 Popups positioned next to a trigger get `--transform-origin` on the positioner.
 It points at the trigger, so a popup scaling in grows out of it rather than its
 own center:
@@ -82,6 +87,8 @@ own center:
   transform-origin: var(--transform-origin);
 }
 ```
+
+### Slide in from the trigger's side
 
 The content also gets `data-side`, so it can slide in from the trigger's side:
 
@@ -111,13 +118,16 @@ variables.
 
 ## Animating out
 
-A part that closes gets the `hidden` attribute at once, so a closing animation
-never shows. To animate it out, keep it mounted and visible until the animation
-ends. The `@zag-js/presence` machine does this.
+A part that closes gets the `hidden` attribute right away, so any closing
+animation is cut off before it plays. The `@zag-js/presence` machine fixes this:
+
+1. The part closes and gets `data-state="closed"`.
+2. Presence keeps it visible while the closing animation runs.
+3. When the animation ends, Presence hides it.
 
 <CodeSnippet id="presence/installation.mdx" />
 
-### Building a Presence component
+### Build a Presence component
 
 To let a closing animation play, wrap the part in a `Presence` component. It
 takes the part's `hidden` prop and, instead of applying it right away, passes it
@@ -135,7 +145,7 @@ animation ends, then hides it:
 > The presence machine listens for `animationend`, so use CSS animations for the
 > exit, not transitions.
 
-### Using it with a component
+### Use it with a component
 
 Render the part through `Presence` instead of a `div`, and give it a closing
 animation:
@@ -162,56 +172,22 @@ animation:
 The same works for any part that opens and closes, such as a dialog's content
 and backdrop, a menu's content, or a collapsible's content.
 
-### Unmounting closed content
+### Unmount after closing
 
-Pass `unmountOnExit` to remove the part from the page once it has animated out.
-Leave it off when the closed content still matters, for example when it holds
-form fields or should be found with the browser's find-in-page.
-
-## Switching between tabs
-
-Wrap each tab panel in `Presence`, so the previous panel stays while it animates
-out. Stack the panels in one grid cell so they overlap while switching:
-
-```tsx
-{
-  items.map((item) => (
-    <Presence key={item.value} {...api.getContentProps({ value: item.value })}>
-      {item.content}
-    </Presence>
-  ))
-}
-```
-
-Each panel gets `data-activation-direction`, so the CSS can slide it in the
-direction of the selected tab. The [Tabs](/components/tabs) page shows the CSS.
-
-## Switching between triggers
-
-A popover or tooltip with several triggers can render one content per trigger
-inside a viewport. Wrap the viewport and each content in `Presence`, so the
-popup animates closed and the previous content animates out while the next one
-comes in:
+Pass `unmountOnExit` to remove the part from the page once it has animated out:
 
 ```tsx
 <div {...api.getPositionerProps()}>
-  <Presence {...api.getViewportProps()}>
-    {items.map((item) => (
-      <Presence
-        key={item.value}
-        {...api.getContentProps({ value: item.value })}
-      >
-        {item.label}
-      </Presence>
-    ))}
+  <Presence {...api.getContentProps()} unmountOnExit>
+    {/* ... */}
   </Presence>
 </div>
 ```
 
-The [Popover](/components/popover) and [Tooltip](/components/tooltip) pages show
-the CSS for the resize and slide.
+Leave it off when the closed content still matters, for example when it holds
+form fields or should be found with the browser's find-in-page.
 
-## Content that outlives the open state
+### Keep content during exit
 
 Some components keep the data the content shows after they close. A tour keeps
 `api.step` after it ends, so the last step can render while it animates out.
@@ -227,3 +203,134 @@ Show the content while there is a step, and let `Presence` follow the content's
   )
 }
 ```
+
+## Animating between content
+
+Some components change what they show without closing. Clicking another tab
+replaces the panel. In a popover or tooltip with several triggers, moving to
+another trigger replaces the content.
+
+By default the old content disappears at once. Wrap each piece of content in the
+`Presence` component from [Animating out](#animating-out), so the old one
+animates out while the new one animates in.
+
+### Switching between tabs
+
+Render each panel through `Presence`, and put the panels in a wrapper:
+
+```tsx
+<div {...api.getRootProps()}>
+  <div {...api.getListProps()}>
+    {items.map((item) => (
+      <button key={item.value} {...api.getTriggerProps({ value: item.value })}>
+        {item.label}
+      </button>
+    ))}
+  </div>
+  <div className="panels">
+    {items.map((item) => (
+      <Presence
+        key={item.value}
+        {...api.getContentProps({ value: item.value })}
+      >
+        {item.content}
+      </Presence>
+    ))}
+  </div>
+</div>
+```
+
+Stack the panels in one grid cell, so the old and new panels overlap while they
+switch instead of sitting one above the other. Then animate each panel by its
+`data-state`, which `Presence` adds:
+
+```css
+.panels {
+  display: grid;
+}
+
+[data-tabs-content] {
+  grid-area: 1 / 1;
+}
+
+[data-tabs-content][data-state="open"] {
+  animation: fade-in 200ms ease-out;
+}
+
+[data-tabs-content][data-state="closed"] {
+  animation: fade-out 200ms ease-in forwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+```
+
+To slide panels toward the selected tab instead, use
+`data-activation-direction`. See
+[Animated panels](/components/tabs#animated-panels) on the Tabs page.
+
+### Switching between triggers
+
+When a popover or tooltip has several triggers that share one popup (see
+[Multiple triggers](/components/popover#multiple-triggers)), the popup stays
+open and swaps its content as the user moves between triggers.
+
+To animate the swap, first render one content per trigger inside the viewport:
+
+```tsx {3-7}
+<div {...api.getPositionerProps()}>
+  <div {...api.getViewportProps()}>
+    {items.map((item) => (
+      <div key={item.value} {...api.getContentProps({ value: item.value })}>
+        {item.label}
+      </div>
+    ))}
+  </div>
+</div>
+```
+
+Wrap the viewport in `Presence`, so the whole popup animates when it closes:
+
+```tsx {2,8}
+<div {...api.getPositionerProps()}>
+  <Presence {...api.getViewportProps()}>
+    {items.map((item) => (
+      <div key={item.value} {...api.getContentProps({ value: item.value })}>
+        {item.label}
+      </div>
+    ))}
+  </Presence>
+</div>
+```
+
+Wrap each content in `Presence`, so the old content animates out while the new
+one comes in:
+
+```tsx {4-7,9}
+<div {...api.getPositionerProps()}>
+  <Presence {...api.getViewportProps()}>
+    {items.map((item) => (
+      <Presence
+        key={item.value}
+        {...api.getContentProps({ value: item.value })}
+      >
+        {item.label}
+      </Presence>
+    ))}
+  </Presence>
+</div>
+```
+
+Then add the CSS from Animating between triggers on the
+[Popover](/components/popover#animating-between-triggers) or
+[Tooltip](/components/tooltip#animating-between-triggers) page. It moves the
+popup to the new trigger, resizes the viewport and slides the content.

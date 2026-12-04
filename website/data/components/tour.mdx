@@ -423,9 +423,8 @@ const service = useMachine(tour.machine, {
 
 After the tour closes, `api.step` still references the last step, so the content
 can keep rendering while it animates out. Read content from `api.step`, and see
-the
-[Styling & Animations guide](/guides/styling#content-that-outlives-the-open-state)
-to keep it mounted until the animation ends.
+the [Styling & Animations guide](/guides/styling#keep-content-during-exit) to
+keep it mounted until the animation ends.
 
 <Example id="TourPresence">
 
