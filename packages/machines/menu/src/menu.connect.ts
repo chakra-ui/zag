@@ -278,12 +278,15 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
           send({ type: "CONTEXT_MENU_START", point, value, pointerId: event.pointerId, src: "context-menu" })
         },
         onContextMenu(event) {
-          const point = getEventPoint(event)
+          // Shift+F10 and the context menu key have no pointer position, so anchor to the trigger
+          const keyboard = isKeyboardContextMenu(event)
+          const point = keyboard ? getElementRect(event.currentTarget) : getEventPoint(event)
           const shouldSwitch = open && value != null && !current
           send({
             type: shouldSwitch ? "TRIGGER_VALUE.SET" : "CONTEXT_MENU",
             point,
             value,
+            keyboard,
             src: "context-menu",
           })
           event.preventDefault()
@@ -860,4 +863,15 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
 const getPointerType = (event: { nativeEvent?: Event } | Event): string | undefined => {
   const nativeEvent = "nativeEvent" in event && event.nativeEvent ? event.nativeEvent : event
   return "pointerType" in nativeEvent ? (nativeEvent as PointerEvent).pointerType : undefined
+}
+
+function isKeyboardContextMenu(event: { button: number; ctrlKey: boolean; nativeEvent?: Event }) {
+  const pointerType = getPointerType(event)
+  // A Control-click on macOS fires with the main button
+  return event.button !== 2 && !event.ctrlKey && pointerType !== "touch" && pointerType !== "pen"
+}
+
+function getElementRect(el: Element) {
+  const rect = el.getBoundingClientRect()
+  return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
 }

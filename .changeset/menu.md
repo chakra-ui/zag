@@ -45,3 +45,6 @@
 - Fix the trigger showing a focus ring after the popup closes from an outside click.
 
 - Allow `false` for `initialFocusEl` and `finalFocusEl` to leave focus where it is.
+
+- Fix a context menu opened with Shift+F10 or the context menu key appearing at the corner of the viewport. It now opens
+  at the trigger with the first item highlighted.

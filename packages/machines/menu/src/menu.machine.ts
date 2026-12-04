@@ -311,7 +311,13 @@ export const machine = createMachine<MenuSchema>({
           },
           {
             target: "open",
-            actions: ["setAnchorPoint", "setReturnFocusEl", "setTriggerValue", "invokeOnOpen"],
+            actions: [
+              "setAnchorPoint",
+              "setReturnFocusEl",
+              "setTriggerValue",
+              "highlightFirstItemFromKeyboard",
+              "invokeOnOpen",
+            ],
           },
         ],
         TRIGGER_CLICK: [
@@ -478,7 +484,13 @@ export const machine = createMachine<MenuSchema>({
           },
           {
             target: "open",
-            actions: ["setAnchorPoint", "setReturnFocusEl", "setTriggerValue", "invokeOnOpen"],
+            actions: [
+              "setAnchorPoint",
+              "setReturnFocusEl",
+              "setTriggerValue",
+              "highlightFirstItemFromKeyboard",
+              "invokeOnOpen",
+            ],
           },
         ],
         TRIGGER_CLICK: [
@@ -565,7 +577,7 @@ export const machine = createMachine<MenuSchema>({
           },
         ],
         CONTEXT_MENU: {
-          actions: ["setAnchorPoint", "setTriggerValue", "focusMenu"],
+          actions: ["setAnchorPoint", "setTriggerValue", "highlightFirstItemFromKeyboard", "focusMenu"],
         },
         ARROW_UP: {
           actions: ["highlightPrevItem", "focusMenu"],
@@ -1292,6 +1304,15 @@ export const machine = createMachine<MenuSchema>({
       },
       highlightFirstItem({ context, scope, prop }) {
         // use raf in event content is lazy mounted
+        const fn = dom.getContentEl(scope, context.get("triggerValue")) ? queueMicrotask : raf
+        fn(() => {
+          const first = getEdgeValue(scope, context.get("triggerValue"), prop("collection"), "first")
+          if (first == null) return
+          context.set("highlightedValue", first)
+        })
+      },
+      highlightFirstItemFromKeyboard({ context, scope, prop, event }) {
+        if (!event.keyboard) return
         const fn = dom.getContentEl(scope, context.get("triggerValue")) ? queueMicrotask : raf
         fn(() => {
           const first = getEdgeValue(scope, context.get("triggerValue"), prop("collection"), "first")

@@ -4,13 +4,7 @@ import type { DismissableOptions, LayerSnapshot, PersistentElementOptions } from
 import type { AnimationFrame, ModifierKeys } from "@zag-js/dom-query"
 import type { Placement, PlacementAlign, PlacementSide, PositioningOptions } from "@zag-js/popper"
 import type { Point } from "@zag-js/utils/geometry"
-import type {
-  CommonProperties,
-  DirectionProperty,
-  MaybeElement,
-  PopupActivationDirection,
-  PropTypes,
-} from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, PopupActivationDirection, PropTypes } from "@zag-js/types"
 import type { Typeahead } from "@zag-js/utils/search"
 
 /* -----------------------------------------------------------------------------
