@@ -41,7 +41,7 @@ export const machine = createMachine<TagsInputSchema>({
   },
 
   initialState({ prop }) {
-    return prop("autoFocus") ? "focused:input" : "idle"
+    return prop("autoFocus") ? "focused.input" : "idle"
   },
 
   refs() {
@@ -142,16 +142,16 @@ export const machine = createMachine<TagsInputSchema>({
     DOUBLE_CLICK_TAG: {
       // internal: true,
       guard: "isTagEditable",
-      target: "editing:tag",
+      target: "editing",
       actions: ["setEditedId"],
     },
     POINTER_DOWN_TAG: {
       // internal: true,
-      target: "navigating:tag",
+      target: "focused.navigating",
       actions: ["highlightTag", "focusInput"],
     },
     CLICK_REMOVE_TAG: {
-      target: "focused:input",
+      target: "focused.input",
       actions: ["removeTag"],
     },
     SET_INPUT_VALUE: {
@@ -187,151 +187,154 @@ export const machine = createMachine<TagsInputSchema>({
     idle: {
       on: {
         FOCUS: {
-          target: "focused:input",
+          target: "focused.input",
         },
         POINTER_DOWN: {
           guard: not("hasHighlightedTag"),
-          target: "focused:input",
+          target: "focused.input",
         },
       },
     },
 
-    "focused:input": {
+    focused: {
       tags: ["focused"],
-      entry: ["focusInput", "clearHighlightedId"],
-      exit: ["cancelHighlight", "cancelFocusInput"],
+      initial: "input",
       effects: ["trackInteractOutside"],
-      on: {
-        TYPE: {
-          actions: ["setInputValue"],
-        },
-        BLUR: [
-          {
-            guard: "addOnBlur",
-            target: "idle",
-            actions: ["raiseInsertTagEvent"],
+      states: {
+        input: {
+          entry: ["focusInput", "clearHighlightedId"],
+          exit: ["cancelHighlight", "cancelFocusInput"],
+          on: {
+            TYPE: {
+              actions: ["setInputValue"],
+            },
+            BLUR: [
+              {
+                guard: "addOnBlur",
+                target: "idle",
+                actions: ["raiseInsertTagEvent"],
+              },
+              {
+                guard: "clearOnBlur",
+                target: "idle",
+                actions: ["clearInputValue"],
+              },
+              { target: "idle" },
+            ],
+            ENTER: {
+              actions: ["raiseInsertTagEvent"],
+            },
+            DELIMITER_KEY: {
+              actions: ["raiseInsertTagEvent"],
+            },
+            ARROW_LEFT: {
+              guard: and("hasTags", "isCaretAtStart"),
+              target: "focused.navigating",
+              actions: ["highlightLastTag"],
+            },
+            BACKSPACE: {
+              target: "focused.navigating",
+              guard: and("hasTags", "isCaretAtStart"),
+              actions: ["highlightLastTag"],
+            },
+            DELETE: {
+              guard: "hasHighlightedTag",
+              actions: ["removeHighlightedTag", "highlightTagAtIndex"],
+            },
+            PASTE: [
+              {
+                guard: "addOnPaste",
+                actions: ["setInputValue", "addTagFromPaste"],
+              },
+              {
+                actions: ["setInputValue"],
+              },
+            ],
           },
-          {
-            guard: "clearOnBlur",
-            target: "idle",
-            actions: ["clearInputValue"],
+        },
+
+        navigating: {
+          exit: ["cancelHighlight", "cancelFocusInput"],
+          on: {
+            ARROW_RIGHT: [
+              {
+                guard: and("hasTags", "isCaretAtStart", not("isLastTagHighlighted")),
+                actions: ["highlightNextTag"],
+              },
+              { target: "focused.input" },
+            ],
+            ARROW_LEFT: [
+              {
+                guard: not("isCaretAtStart"),
+                target: "focused.input",
+              },
+              {
+                actions: ["highlightPrevTag"],
+              },
+            ],
+            BLUR: {
+              target: "idle",
+              actions: ["clearHighlightedId"],
+            },
+            ENTER: {
+              guard: and("isTagEditable", "hasHighlightedTag"),
+              target: "editing",
+              actions: ["setEditedId", "focusEditedTagInput"],
+            },
+            ARROW_DOWN: {
+              target: "focused.input",
+            },
+            ESCAPE: {
+              target: "focused.input",
+            },
+            TYPE: {
+              target: "focused.input",
+              actions: ["setInputValue"],
+            },
+            BACKSPACE: [
+              {
+                guard: not("isCaretAtStart"),
+                target: "focused.input",
+              },
+              {
+                guard: "isFirstTagHighlighted",
+                actions: ["removeHighlightedTag", "highlightFirstTag"],
+              },
+              {
+                guard: "hasHighlightedTag",
+                actions: ["removeHighlightedTag", "highlightPrevTag"],
+              },
+              {
+                actions: ["highlightLastTag"],
+              },
+            ],
+            DELETE: [
+              {
+                guard: not("isCaretAtStart"),
+                target: "focused.input",
+              },
+              {
+                target: "focused.input",
+                actions: ["removeHighlightedTag", "highlightTagAtIndex"],
+              },
+            ],
+            PASTE: [
+              {
+                guard: "addOnPaste",
+                target: "focused.input",
+                actions: ["setInputValue", "addTagFromPaste"],
+              },
+              {
+                target: "focused.input",
+                actions: ["setInputValue"],
+              },
+            ],
           },
-          { target: "idle" },
-        ],
-        ENTER: {
-          actions: ["raiseInsertTagEvent"],
         },
-        DELIMITER_KEY: {
-          actions: ["raiseInsertTagEvent"],
-        },
-        ARROW_LEFT: {
-          guard: and("hasTags", "isCaretAtStart"),
-          target: "navigating:tag",
-          actions: ["highlightLastTag"],
-        },
-        BACKSPACE: {
-          target: "navigating:tag",
-          guard: and("hasTags", "isCaretAtStart"),
-          actions: ["highlightLastTag"],
-        },
-        DELETE: {
-          guard: "hasHighlightedTag",
-          actions: ["removeHighlightedTag", "highlightTagAtIndex"],
-        },
-        PASTE: [
-          {
-            guard: "addOnPaste",
-            actions: ["setInputValue", "addTagFromPaste"],
-          },
-          {
-            actions: ["setInputValue"],
-          },
-        ],
       },
     },
 
-    "navigating:tag": {
-      tags: ["focused"],
-      exit: ["cancelHighlight", "cancelFocusInput"],
-      effects: ["trackInteractOutside"],
-      on: {
-        ARROW_RIGHT: [
-          {
-            guard: and("hasTags", "isCaretAtStart", not("isLastTagHighlighted")),
-            actions: ["highlightNextTag"],
-          },
-          { target: "focused:input" },
-        ],
-        ARROW_LEFT: [
-          {
-            guard: not("isCaretAtStart"),
-            target: "focused:input",
-          },
-          {
-            actions: ["highlightPrevTag"],
-          },
-        ],
-        BLUR: {
-          target: "idle",
-          actions: ["clearHighlightedId"],
-        },
-        ENTER: {
-          guard: and("isTagEditable", "hasHighlightedTag"),
-          target: "editing:tag",
-          actions: ["setEditedId", "focusEditedTagInput"],
-        },
-        ARROW_DOWN: {
-          target: "focused:input",
-        },
-        ESCAPE: {
-          target: "focused:input",
-        },
-        TYPE: {
-          target: "focused:input",
-          actions: ["setInputValue"],
-        },
-        BACKSPACE: [
-          {
-            guard: not("isCaretAtStart"),
-            target: "focused:input",
-          },
-          {
-            guard: "isFirstTagHighlighted",
-            actions: ["removeHighlightedTag", "highlightFirstTag"],
-          },
-          {
-            guard: "hasHighlightedTag",
-            actions: ["removeHighlightedTag", "highlightPrevTag"],
-          },
-          {
-            actions: ["highlightLastTag"],
-          },
-        ],
-        DELETE: [
-          {
-            guard: not("isCaretAtStart"),
-            target: "focused:input",
-          },
-          {
-            target: "focused:input",
-            actions: ["removeHighlightedTag", "highlightTagAtIndex"],
-          },
-        ],
-        PASTE: [
-          {
-            guard: "addOnPaste",
-            target: "focused:input",
-            actions: ["setInputValue", "addTagFromPaste"],
-          },
-          {
-            target: "focused:input",
-            actions: ["setInputValue"],
-          },
-        ],
-      },
-    },
-
-    "editing:tag": {
+    editing: {
       tags: ["editing", "focused"],
       entry: ["focusEditedTagInput"],
       effects: ["autoResize"],
@@ -340,13 +343,13 @@ export const machine = createMachine<TagsInputSchema>({
           actions: ["setEditedTagValue"],
         },
         TAG_INPUT_ESCAPE: {
-          target: "navigating:tag",
+          target: "focused.navigating",
           actions: ["clearEditedTagValue", "focusInput", "clearEditedId", "highlightTagAtIndex"],
         },
         TAG_INPUT_BLUR: [
           {
             guard: "isInputRelatedTarget",
-            target: "navigating:tag",
+            target: "focused.navigating",
             actions: ["clearEditedTagValue", "clearHighlightedId", "clearEditedId"],
           },
           {
@@ -357,11 +360,11 @@ export const machine = createMachine<TagsInputSchema>({
         TAG_INPUT_ENTER: [
           {
             guard: "isEditedTagEmpty",
-            target: "navigating:tag",
+            target: "focused.navigating",
             actions: ["removeHighlightedTag", "focusInput", "clearEditedId", "highlightTagAtIndex"],
           },
           {
-            target: "navigating:tag",
+            target: "focused.navigating",
             actions: ["submitEditedTagValue", "focusInput", "clearEditedId", "highlightTagAtIndex"],
           },
         ],

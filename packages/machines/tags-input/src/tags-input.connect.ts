@@ -23,7 +23,7 @@ export function connect<T extends PropTypes>(
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
 
   const focused = state.hasTag("focused")
-  const editingTag = state.matches("editing:tag")
+  const editingTag = state.matches("editing")
   const empty = computed("count") === 0
 
   // -----------------------------------------------------------------------------

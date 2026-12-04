@@ -94,8 +94,9 @@ test.describe("tags-input", () => {
     await I.addTag("Solid")
 
     await I.pressKey("ArrowLeft")
-    await I.clickOutside()
+    await I.seeTagIsHighlighted("Solid")
 
+    await I.clickOutside()
     await I.seeNoHighlightedTag()
   })
 

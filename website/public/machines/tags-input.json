@@ -9,20 +9,26 @@
       "initial": true
     },
     {
-      "id": "focused:input",
-      "label": "focused:input",
+      "id": "focused",
+      "label": "focused",
       "parent": null,
       "initial": false
     },
     {
-      "id": "navigating:tag",
-      "label": "navigating:tag",
-      "parent": null,
+      "id": "focused.input",
+      "label": "input",
+      "parent": "focused",
+      "initial": true
+    },
+    {
+      "id": "focused.navigating",
+      "label": "navigating",
+      "parent": "focused",
       "initial": false
     },
     {
-      "id": "editing:tag",
-      "label": "editing:tag",
+      "id": "editing",
+      "label": "editing",
       "parent": null,
       "initial": false
     }
@@ -48,13 +54,13 @@
     },
     {
       "from": "*",
-      "to": "focused:input",
+      "to": "focused.input",
       "event": "CLICK_REMOVE_TAG",
       "guard": null
     },
     {
       "from": "*",
-      "to": "editing:tag",
+      "to": "editing",
       "event": "DOUBLE_CLICK_TAG",
       "guard": "isTagEditable"
     },
@@ -78,7 +84,7 @@
     },
     {
       "from": "*",
-      "to": "navigating:tag",
+      "to": "focused.navigating",
       "event": "POINTER_DOWN_TAG",
       "guard": null
     },
@@ -101,352 +107,335 @@
       "guard": null
     },
     {
-      "from": "editing:tag",
-      "to": "navigating:tag",
+      "from": "editing",
+      "to": "focused.navigating",
       "event": "TAG_INPUT_BLUR",
       "guard": "isInputRelatedTarget"
     },
     {
-      "from": "editing:tag",
+      "from": "editing",
       "to": "idle",
       "event": "TAG_INPUT_BLUR",
       "guard": null
     },
     {
-      "from": "editing:tag",
-      "to": "navigating:tag",
+      "from": "editing",
+      "to": "focused.navigating",
       "event": "TAG_INPUT_ENTER",
       "guard": "isEditedTagEmpty"
     },
     {
-      "from": "editing:tag",
-      "to": "navigating:tag",
+      "from": "editing",
+      "to": "focused.navigating",
       "event": "TAG_INPUT_ENTER",
       "guard": null
     },
     {
-      "from": "editing:tag",
-      "to": "navigating:tag",
+      "from": "editing",
+      "to": "focused.navigating",
       "event": "TAG_INPUT_ESCAPE",
       "guard": null
     },
     {
-      "from": "editing:tag",
+      "from": "editing",
       "to": null,
       "event": "TAG_INPUT_TYPE",
       "guard": null
     },
     {
-      "from": "focused:input",
-      "to": "navigating:tag",
+      "from": "focused.input",
+      "to": "focused.navigating",
       "event": "ARROW_LEFT",
       "guard": "hasTags && isCaretAtStart"
     },
     {
-      "from": "focused:input",
-      "to": "navigating:tag",
+      "from": "focused.input",
+      "to": "focused.navigating",
       "event": "BACKSPACE",
       "guard": "hasTags && isCaretAtStart"
     },
     {
-      "from": "focused:input",
+      "from": "focused.input",
       "to": "idle",
       "event": "BLUR",
       "guard": "addOnBlur"
     },
     {
-      "from": "focused:input",
+      "from": "focused.input",
       "to": "idle",
       "event": "BLUR",
       "guard": "clearOnBlur"
     },
     {
-      "from": "focused:input",
+      "from": "focused.input",
       "to": "idle",
       "event": "BLUR",
       "guard": null
     },
     {
-      "from": "focused:input",
+      "from": "focused.input",
       "to": null,
       "event": "DELETE",
       "guard": "hasHighlightedTag"
     },
     {
-      "from": "focused:input",
+      "from": "focused.input",
       "to": null,
       "event": "DELIMITER_KEY",
       "guard": null
     },
     {
-      "from": "focused:input",
+      "from": "focused.input",
       "to": null,
       "event": "ENTER",
       "guard": null
     },
     {
-      "from": "focused:input",
+      "from": "focused.input",
       "to": null,
       "event": "PASTE",
       "guard": "addOnPaste"
     },
     {
-      "from": "focused:input",
+      "from": "focused.input",
       "to": null,
       "event": "PASTE",
       "guard": null
     },
     {
-      "from": "focused:input",
+      "from": "focused.input",
       "to": null,
       "event": "TYPE",
       "guard": null
     },
     {
-      "from": "idle",
-      "to": "focused:input",
-      "event": "FOCUS",
-      "guard": null
-    },
-    {
-      "from": "idle",
-      "to": "focused:input",
-      "event": "POINTER_DOWN",
-      "guard": "!hasHighlightedTag"
-    },
-    {
-      "from": "navigating:tag",
-      "to": "focused:input",
+      "from": "focused.navigating",
+      "to": "focused.input",
       "event": "ARROW_DOWN",
       "guard": null
     },
     {
-      "from": "navigating:tag",
-      "to": "focused:input",
+      "from": "focused.navigating",
+      "to": "focused.input",
       "event": "ARROW_LEFT",
       "guard": "!isCaretAtStart"
     },
     {
-      "from": "navigating:tag",
+      "from": "focused.navigating",
       "to": null,
       "event": "ARROW_LEFT",
       "guard": null
     },
     {
-      "from": "navigating:tag",
+      "from": "focused.navigating",
       "to": null,
       "event": "ARROW_RIGHT",
       "guard": "hasTags && isCaretAtStart && !isLastTagHighlighted"
     },
     {
-      "from": "navigating:tag",
-      "to": "focused:input",
+      "from": "focused.navigating",
+      "to": "focused.input",
       "event": "ARROW_RIGHT",
       "guard": null
     },
     {
-      "from": "navigating:tag",
-      "to": "focused:input",
+      "from": "focused.navigating",
+      "to": "focused.input",
       "event": "BACKSPACE",
       "guard": "!isCaretAtStart"
     },
     {
-      "from": "navigating:tag",
+      "from": "focused.navigating",
       "to": null,
       "event": "BACKSPACE",
       "guard": "isFirstTagHighlighted"
     },
     {
-      "from": "navigating:tag",
+      "from": "focused.navigating",
       "to": null,
       "event": "BACKSPACE",
       "guard": "hasHighlightedTag"
     },
     {
-      "from": "navigating:tag",
+      "from": "focused.navigating",
       "to": null,
       "event": "BACKSPACE",
       "guard": null
     },
     {
-      "from": "navigating:tag",
+      "from": "focused.navigating",
       "to": "idle",
       "event": "BLUR",
       "guard": null
     },
     {
-      "from": "navigating:tag",
-      "to": "focused:input",
+      "from": "focused.navigating",
+      "to": "focused.input",
       "event": "DELETE",
       "guard": "!isCaretAtStart"
     },
     {
-      "from": "navigating:tag",
-      "to": "focused:input",
+      "from": "focused.navigating",
+      "to": "focused.input",
       "event": "DELETE",
       "guard": null
     },
     {
-      "from": "navigating:tag",
-      "to": "editing:tag",
+      "from": "focused.navigating",
+      "to": "editing",
       "event": "ENTER",
       "guard": "isTagEditable && hasHighlightedTag"
     },
     {
-      "from": "navigating:tag",
-      "to": "focused:input",
+      "from": "focused.navigating",
+      "to": "focused.input",
       "event": "ESCAPE",
       "guard": null
     },
     {
-      "from": "navigating:tag",
-      "to": "focused:input",
+      "from": "focused.navigating",
+      "to": "focused.input",
       "event": "PASTE",
       "guard": "addOnPaste"
     },
     {
-      "from": "navigating:tag",
-      "to": "focused:input",
+      "from": "focused.navigating",
+      "to": "focused.input",
       "event": "PASTE",
       "guard": null
     },
     {
-      "from": "navigating:tag",
-      "to": "focused:input",
+      "from": "focused.navigating",
+      "to": "focused.input",
       "event": "TYPE",
       "guard": null
+    },
+    {
+      "from": "idle",
+      "to": "focused.input",
+      "event": "FOCUS",
+      "guard": null
+    },
+    {
+      "from": "idle",
+      "to": "focused.input",
+      "event": "POINTER_DOWN",
+      "guard": "!hasHighlightedTag"
     }
   ],
   "layouts": {
     "right": {
-      "width": 1521,
-      "height": 347,
+      "width": 1270,
+      "height": 502,
       "states": {
         "idle": {
-          "x": 944,
-          "y": 238,
+          "x": 1160,
+          "y": 347,
           "w": 78,
           "h": 44
         },
-        "focused:input": {
-          "x": 1342,
-          "y": 84,
-          "w": 147,
+        "focused": {
+          "x": 496,
+          "y": 87,
+          "w": 397,
+          "h": 231
+        },
+        "focused.input": {
+          "x": 783,
+          "y": 185,
+          "w": 86,
           "h": 44
         },
-        "navigating:tag": {
-          "x": 522,
-          "y": 80,
-          "w": 154,
+        "focused.navigating": {
+          "x": 520,
+          "y": 172,
+          "w": 124,
           "h": 44
         },
-        "editing:tag": {
+        "editing": {
           "x": 48,
-          "y": 90,
-          "w": 132,
+          "y": 172,
+          "w": 101,
           "h": 44
         }
       },
       "edges": [
         {
-          "from": "editing:tag",
-          "to": "navigating:tag",
+          "from": "editing",
+          "to": "focused.navigating",
           "events": ["TAG_INPUT_BLUR", "TAG_INPUT_ENTER", "TAG_INPUT_ESCAPE"],
           "lines": ["TAG_INPUT_BLUR", "TAG_INPUT_ENTER", "TAG_INPUT_ESCAPE"],
           "points": [
-            [180, 101],
-            [206, 101],
-            [206, 95],
-            [522, 95]
+            [149, 194],
+            [491, 194],
+            [520, 194]
           ],
           "label": {
-            "x": 290,
-            "y": 32,
+            "x": 259,
+            "y": 201,
             "w": 122,
             "h": 56
           }
         },
         {
-          "from": "editing:tag",
+          "from": "editing",
           "to": "idle",
           "events": ["TAG_INPUT_BLUR"],
           "lines": ["TAG_INPUT_BLUR"],
           "points": [
-            [180, 123],
-            [206, 123],
-            [206, 183],
-            [854, 183],
-            [854, 267],
-            [944, 267]
+            [149, 205],
+            [175, 205],
+            [175, 438],
+            [1076, 438],
+            [1076, 382],
+            [1160, 382]
           ],
           "label": {
-            "x": 545,
-            "y": 190,
+            "x": 641,
+            "y": 445,
             "w": 108,
             "h": 24
           }
         },
         {
-          "from": "focused:input",
-          "to": "navigating:tag",
+          "from": "focused.input",
+          "to": "focused.navigating",
           "events": ["ARROW_LEFT", "BACKSPACE"],
           "lines": ["ARROW_LEFT", "BACKSPACE"],
           "points": [
-            [1342, 93],
-            [1258, 93],
-            [1258, 85],
-            [702, 85],
-            [702, 91],
-            [676, 91]
+            [783, 196],
+            [654, 196],
+            [654, 198],
+            [644, 198]
           ],
           "label": {
-            "x": 942,
-            "y": 38,
+            "x": 678,
+            "y": 153,
             "w": 82,
             "h": 40
           }
         },
         {
-          "from": "focused:input",
+          "from": "focused.input",
           "to": "idle",
           "events": ["BLUR"],
           "lines": ["BLUR"],
           "points": [
-            [1342, 110],
-            [1258, 110],
-            [1258, 158],
-            [1053, 158],
-            [1053, 253],
-            [1022, 253]
+            [869, 207],
+            [1076, 207],
+            [1076, 365],
+            [1160, 365]
           ],
           "label": {
-            "x": 1164,
-            "y": 127,
+            "x": 1008,
+            "y": 214,
             "w": 42,
             "h": 24
           }
         },
         {
-          "from": "idle",
-          "to": "focused:input",
-          "events": ["FOCUS", "POINTER_DOWN"],
-          "lines": ["FOCUS", "POINTER_DOWN"],
-          "points": [
-            [1022, 267],
-            [1268, 267],
-            [1268, 119],
-            [1342, 119]
-          ],
-          "label": {
-            "x": 1137,
-            "y": 274,
-            "w": 95,
-            "h": 40
-          }
-        },
-        {
-          "from": "navigating:tag",
-          "to": "focused:input",
+          "from": "focused.navigating",
+          "to": "focused.input",
           "events": [
             "ARROW_DOWN",
             "ARROW_LEFT",
@@ -459,179 +448,195 @@
           ],
           "lines": ["ARROW_DOWN", "ARROW_LEFT", "ARROW_RIGHT", "+5 more"],
           "points": [
-            [676, 102],
-            [1342, 102]
+            [644, 207],
+            [783, 207]
           ],
           "label": {
-            "x": 938,
-            "y": 109,
+            "x": 674,
+            "y": 210,
             "w": 89,
             "h": 72
           }
         },
         {
-          "from": "navigating:tag",
+          "from": "focused.navigating",
           "to": "idle",
           "events": ["BLUR"],
           "lines": ["BLUR"],
           "points": [
-            [676, 113],
-            [702, 113],
-            [702, 127],
-            [864, 127],
-            [864, 253],
-            [944, 253]
+            [644, 189],
+            [664, 189],
+            [664, 142],
+            [1086, 142],
+            [1086, 356],
+            [1160, 356]
           ],
           "label": {
-            "x": 786,
-            "y": 134,
+            "x": 1008,
+            "y": 111,
             "w": 42,
             "h": 24
           }
         },
         {
-          "from": "navigating:tag",
-          "to": "editing:tag",
+          "from": "focused.navigating",
+          "to": "editing",
           "events": ["ENTER"],
           "lines": ["ENTER"],
           "points": [
-            [522, 109],
-            [438, 109],
-            [438, 112],
-            [180, 112]
+            [644, 181],
+            [654, 181],
+            [654, 131],
+            [924, 131],
+            [924, 63],
+            [175, 63],
+            [175, 183],
+            [149, 183]
           ],
           "label": {
-            "x": 327,
-            "y": 119,
+            "x": 296,
+            "y": 32,
             "w": 49,
             "h": 24
+          }
+        },
+        {
+          "from": "idle",
+          "to": "focused.input",
+          "events": ["FOCUS", "POINTER_DOWN"],
+          "lines": ["FOCUS", "POINTER_DOWN"],
+          "points": [
+            [1160, 373],
+            [924, 373],
+            [924, 421],
+            [407, 421],
+            [407, 293],
+            [773, 293],
+            [773, 218],
+            [783, 218]
+          ],
+          "label": {
+            "x": 647,
+            "y": 374,
+            "w": 95,
+            "h": 40
           }
         }
       ]
     },
     "down": {
-      "width": 519,
-      "height": 1048,
+      "width": 730,
+      "height": 960,
       "states": {
         "idle": {
-          "x": 333,
-          "y": 654,
+          "x": 462,
+          "y": 884,
           "w": 78,
           "h": 44
         },
-        "focused:input": {
-          "x": 135,
-          "y": 972,
-          "w": 147,
+        "focused": {
+          "x": 127,
+          "y": 357,
+          "w": 282,
+          "h": 278
+        },
+        "focused.input": {
+          "x": 239,
+          "y": 567,
+          "w": 86,
           "h": 44
         },
-        "navigating:tag": {
-          "x": 125,
-          "y": 352,
-          "w": 154,
+        "focused.navigating": {
+          "x": 183,
+          "y": 401,
+          "w": 124,
           "h": 44
         },
-        "editing:tag": {
-          "x": 162,
+        "editing": {
+          "x": 194,
           "y": 32,
-          "w": 132,
+          "w": 101,
           "h": 44
         }
       },
       "edges": [
         {
-          "from": "editing:tag",
-          "to": "navigating:tag",
+          "from": "editing",
+          "to": "focused.navigating",
           "events": ["TAG_INPUT_BLUR", "TAG_INPUT_ENTER", "TAG_INPUT_ESCAPE"],
           "lines": ["TAG_INPUT_BLUR", "TAG_INPUT_ENTER", "TAG_INPUT_ESCAPE"],
           "points": [
-            [195, 76],
-            [195, 102],
-            [176, 102],
-            [176, 352]
+            [245, 76],
+            [245, 352],
+            [245, 401]
           ],
           "label": {
-            "x": 48,
+            "x": 252,
             "y": 186,
             "w": 122,
             "h": 56
           }
         },
         {
-          "from": "editing:tag",
+          "from": "editing",
           "to": "idle",
           "events": ["TAG_INPUT_BLUR"],
           "lines": ["TAG_INPUT_BLUR"],
           "points": [
-            [261, 76],
-            [261, 102],
-            [335, 102],
-            [335, 556],
-            [385, 556],
-            [385, 654]
+            [270, 76],
+            [270, 102],
+            [583, 102],
+            [583, 800],
+            [524, 800],
+            [524, 884]
           ],
           "label": {
-            "x": 342,
-            "y": 362,
+            "x": 590,
+            "y": 484,
             "w": 108,
             "h": 24
           }
         },
         {
-          "from": "focused:input",
-          "to": "navigating:tag",
+          "from": "focused.input",
+          "to": "focused.navigating",
           "events": ["ARROW_LEFT", "BACKSPACE"],
           "lines": ["ARROW_LEFT", "BACKSPACE"],
           "points": [
-            [164, 972],
-            [164, 396]
+            [260, 567],
+            [260, 557],
+            [257, 557],
+            [257, 445]
           ],
           "label": {
-            "x": 76,
-            "y": 656,
+            "x": 173,
+            "y": 491,
             "w": 82,
             "h": 40
           }
         },
         {
-          "from": "focused:input",
+          "from": "focused.input",
           "to": "idle",
           "events": ["BLUR"],
           "lines": ["BLUR"],
           "points": [
-            [223, 972],
-            [223, 888],
-            [359, 888],
-            [359, 698]
+            [282, 611],
+            [282, 640],
+            [282, 800],
+            [493, 800],
+            [493, 884]
           ],
           "label": {
-            "x": 311,
-            "y": 830,
+            "x": 289,
+            "y": 750,
             "w": 42,
             "h": 24
           }
         },
         {
-          "from": "idle",
-          "to": "focused:input",
-          "events": ["FOCUS", "POINTER_DOWN"],
-          "lines": ["FOCUS", "POINTER_DOWN"],
-          "points": [
-            [385, 698],
-            [385, 898],
-            [253, 898],
-            [253, 972]
-          ],
-          "label": {
-            "x": 392,
-            "y": 822,
-            "w": 95,
-            "h": 40
-          }
-        },
-        {
-          "from": "navigating:tag",
-          "to": "focused:input",
+          "from": "focused.navigating",
+          "to": "focused.input",
           "events": [
             "ARROW_DOWN",
             "ARROW_LEFT",
@@ -644,54 +649,79 @@
           ],
           "lines": ["ARROW_DOWN", "ARROW_LEFT", "ARROW_RIGHT", "+5 more"],
           "points": [
-            [202, 396],
-            [202, 422],
-            [181, 422],
-            [181, 888],
-            [194, 888],
-            [194, 972]
+            [282, 445],
+            [282, 567]
           ],
           "label": {
-            "x": 188,
-            "y": 640,
+            "x": 285,
+            "y": 475,
             "w": 89,
             "h": 72
           }
         },
         {
-          "from": "navigating:tag",
+          "from": "focused.navigating",
           "to": "idle",
           "events": ["BLUR"],
           "lines": ["BLUR"],
           "points": [
-            [241, 396],
-            [241, 422],
-            [310, 422],
-            [310, 566],
-            [359, 566],
-            [359, 654]
+            [232, 445],
+            [232, 465],
+            [162, 465],
+            [162, 810],
+            [478, 810],
+            [478, 884]
           ],
           "label": {
-            "x": 262,
-            "y": 506,
+            "x": 114,
+            "y": 750,
             "w": 42,
             "h": 24
           }
         },
         {
-          "from": "navigating:tag",
-          "to": "editing:tag",
+          "from": "focused.navigating",
+          "to": "editing",
           "events": ["ENTER"],
           "lines": ["ENTER"],
           "points": [
-            [228, 352],
-            [228, 76]
+            [207, 445],
+            [207, 455],
+            [151, 455],
+            [151, 666],
+            [103, 666],
+            [103, 102],
+            [219, 102],
+            [219, 76]
           ],
           "label": {
-            "x": 235,
+            "x": 48,
             "y": 202,
             "w": 49,
             "h": 24
+          }
+        },
+        {
+          "from": "idle",
+          "to": "focused.input",
+          "events": ["FOCUS", "POINTER_DOWN"],
+          "lines": ["FOCUS", "POINTER_DOWN"],
+          "points": [
+            [509, 884],
+            [509, 666],
+            [566, 666],
+            [566, 268],
+            [384, 268],
+            [384, 352],
+            [384, 557],
+            [303, 557],
+            [303, 567]
+          ],
+          "label": {
+            "x": 465,
+            "y": 476,
+            "w": 95,
+            "h": 40
           }
         }
       ]

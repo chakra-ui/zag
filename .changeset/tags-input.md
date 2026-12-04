@@ -38,3 +38,5 @@
   ```
 
 - Warn in development when `name` is set but the hidden input, or the per-tag inputs, aren't rendered.
+
+- Fix a click outside right after an arrow key leaving the tag highlighted.
