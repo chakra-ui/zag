@@ -56,7 +56,7 @@
 
     &[data-disabled] {
       opacity: 0.45;
-      cursor: not-allowed;
+      cursor: default;
 
       &:hover {
         color: var(--colors-fg-muted);

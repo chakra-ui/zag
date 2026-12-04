@@ -99,7 +99,7 @@
     }
 
     &[data-disabled] {
-      cursor: not-allowed;
+      cursor: default;
     }
   }
 
@@ -136,7 +136,7 @@
 
     &:disabled {
       opacity: 0.5;
-      cursor: not-allowed;
+      cursor: default;
     }
   }
 }

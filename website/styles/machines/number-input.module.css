@@ -55,7 +55,7 @@
     outline: none;
 
     &[data-disabled] {
-      cursor: not-allowed;
+      cursor: default;
     }
   }
 
@@ -89,7 +89,7 @@
 
     &[data-disabled] {
       opacity: 0.4;
-      cursor: not-allowed;
+      cursor: default;
     }
   }
 

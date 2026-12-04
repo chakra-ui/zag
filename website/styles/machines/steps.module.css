@@ -153,7 +153,7 @@
     }
 
     &[disabled] {
-      cursor: not-allowed;
+      cursor: default;
     }
 
     &[data-locked] {
@@ -252,7 +252,7 @@
 
     &[disabled] {
       opacity: 0.45;
-      cursor: not-allowed;
+      cursor: default;
 
       &:hover {
         border-color: var(--colors-border-strong);

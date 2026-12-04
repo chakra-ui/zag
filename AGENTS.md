@@ -30,6 +30,7 @@ See `CLAUDE.md` and `design-notes/commands.md` for the full reference. Summary:
 - **Part selectors**: Parts carry a `data-<scope>-<part>` attribute, like `data-menu-trigger` or
   `data-color-picker-content`, whose value is the machine id. There is no `data-part` or `data-scope`. In e2e, use
   `part(scope, name)` from `e2e/_utils.ts`.
+- **Docs demo disabled cursor**: Disabled and unavailable states use `cursor: default`, never `not-allowed`.
 - **Docs demo focus rings**: In `website/styles/machines/*.module.css`, a bordered control (outline button, input,
   trigger on `--colors-bg-control`) draws its ring on the border:
   `outline: 2px solid var(--colors-accent); outline-offset: -1px`. Solid or filled controls, swatches, thumbs and small

@@ -105,7 +105,7 @@
     &:disabled {
       color: var(--colors-fg-subtle);
       opacity: 0.5;
-      cursor: not-allowed;
+      cursor: default;
     }
 
     &[data-orientation="vertical"] {

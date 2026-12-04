@@ -46,7 +46,7 @@
 
     &[data-disabled] {
       opacity: 0.5;
-      cursor: not-allowed;
+      cursor: default;
     }
 
     & button {
@@ -70,7 +70,7 @@
       }
 
       &:disabled {
-        cursor: not-allowed;
+        cursor: default;
       }
     }
   }
@@ -174,7 +174,7 @@
 
     &[data-disabled] {
       opacity: 0.45;
-      cursor: not-allowed;
+      cursor: default;
     }
 
     &[hidden] {

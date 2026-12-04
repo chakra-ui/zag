@@ -62,7 +62,7 @@
     }
 
     &[data-disabled] {
-      cursor: not-allowed;
+      cursor: default;
     }
   }
 
@@ -117,7 +117,7 @@
 
     &[data-disabled] {
       border-color: var(--colors-fg-subtle);
-      cursor: not-allowed;
+      cursor: default;
     }
   }
 
