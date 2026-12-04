@@ -257,6 +257,155 @@ test.describe("datepicker [min-max]", () => {
   })
 })
 
+test.describe("datepicker / unavailable", () => {
+  // Unavailable: Jun 1-4, 6-9 and 21-30, 2025
+  test.beforeEach(async ({ page }) => {
+    I = new DatePickerModel(page)
+    await I.goto("/date-picker/unavailable")
+  })
+
+  test("marks unavailable days apart from disabled ones", async () => {
+    await I.selectDate("06/10/2025")
+    await I.clickTrigger()
+    await I.seeDayCellIsUnavailable("2025-06-07")
+  })
+
+  test("clicking an unavailable day keeps the value", async () => {
+    await I.selectDate("06/10/2025")
+    await I.clickTrigger()
+    await I.clickDay("2025-06-07")
+    await I.seeSelectedValue("06/10/2025")
+  })
+
+  test("unavailable days can be focused with the keyboard", async () => {
+    await I.selectDate("06/10/2025")
+    await I.clickTrigger()
+    await I.focusDay("2025-06-10")
+    await I.pressKey("ArrowLeft")
+    await I.seeDayIsFocused("2025-06-09")
+  })
+
+  test("Enter on an unavailable day keeps the value", async () => {
+    await I.selectDate("06/10/2025")
+    await I.clickTrigger()
+    await I.focusDay("2025-06-10")
+    await I.pressKey("ArrowLeft")
+    await I.pressKey("Enter")
+    await I.seeSelectedValue("06/10/2025")
+  })
+
+  test("typing an unavailable date and pressing Enter restores the last value", async () => {
+    await I.selectDate("06/10/2025")
+    await I.selectInput()
+    await I.selectDate("06/07/2025")
+    await I.seeInputHasValue("06/10/2025")
+    await I.seeSelectedValue("06/10/2025")
+  })
+
+  test("typing an unavailable date and blurring restores the last value", async () => {
+    await I.selectDate("06/10/2025")
+    await I.selectInput()
+    await I.type("06/22/2025")
+    await I.clickOutsideToBlur()
+    await I.seeInputHasValue("06/10/2025")
+    await I.seeSelectedValue("06/10/2025")
+  })
+
+  test("typing an unavailable date with no value clears the input on blur", async () => {
+    await I.type("06/07/2025")
+    await I.clickOutsideToBlur()
+    await I.seeInputHasValue("")
+  })
+})
+
+test.describe("datepicker / range with unavailable dates", () => {
+  // Unavailable: weekends and Jun 18, 2025. Opens on June 2025.
+  test.beforeEach(async ({ page }) => {
+    I = new DatePickerModel(page)
+    await I.goto("/date-picker/range-unavailable")
+  })
+
+  test("days past an unavailable day can't end the range", async () => {
+    await I.clickTrigger()
+    await I.clickDay("2025-06-11")
+    await I.seeDayCanEndRange("2025-06-09")
+    await I.seeDayCanEndRange("2025-06-13")
+    await I.seeDayCannotEndRange("2025-06-06")
+    await I.seeDayCannotEndRange("2025-06-19")
+  })
+
+  test("clicking past an unavailable day keeps the start", async () => {
+    await I.clickTrigger()
+    await I.clickDay("2025-06-02")
+    await I.clickDay("2025-06-10")
+    await I.seeSelectedValue("06/02/2025")
+    await I.clickDay("2025-06-06")
+    await I.seeSelectedValue("06/02/2025, 06/06/2025")
+  })
+
+  test("the keyboard preview stops at days that can't end the range", async () => {
+    await I.clickTrigger()
+    await I.clickDay("2025-06-02")
+    await I.pressKey("ArrowRight")
+    await I.seeDayInHoverRange("2025-06-03")
+    await I.pressKey("ArrowDown")
+    await I.seeNoHoverRange()
+  })
+
+  test("Enter on a day that can't end the range keeps the start", async () => {
+    await I.clickTrigger()
+    await I.clickDay("2025-06-02")
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Enter")
+    await I.seeSelectedValue("06/02/2025")
+    await I.seeContent()
+  })
+
+  test("allowUnavailableInRange lets a range span unavailable days", async () => {
+    await I.controls.bool("allowUnavailableInRange")
+    await I.clickTrigger()
+    await I.clickDay("2025-06-02")
+    await I.seeDayCanEndRange("2025-06-10")
+    await I.clickDay("2025-06-10")
+    await I.seeSelectedValue("06/02/2025, 06/10/2025")
+  })
+
+  test("an unavailable end is refused even with allowUnavailableInRange", async () => {
+    await I.controls.bool("allowUnavailableInRange")
+    await I.clickTrigger()
+    await I.clickDay("2025-06-02")
+    await I.clickDay("2025-06-07")
+    await I.seeSelectedValue("06/02/2025")
+  })
+
+  test("a preset that spans an unavailable day is disabled", async () => {
+    await I.seePresetIsEnabled("Work week")
+    await I.seePresetIsDisabled("Two weeks")
+    await I.clickPreset("Two weeks")
+    await I.seeInputHasValue("", 0)
+    await I.controls.bool("allowUnavailableInRange")
+    await I.seePresetIsEnabled("Two weeks")
+  })
+
+  test("typing an end that spans an unavailable day keeps the start", async () => {
+    await I.selectDate("06/02/2025", 0)
+    await I.focusInput(1)
+    await I.type("06/10/2025", 1)
+    await I.clickOutsideToBlur()
+    await I.seeSelectedValue("06/02/2025")
+    await I.seeInputHasValue("", 1)
+  })
+
+  test("emptying the end input keeps the start", async () => {
+    await I.clickPreset("Work week")
+    await I.seeSelectedValue("06/02/2025, 06/06/2025")
+    await I.clearInput(1)
+    await I.seeInputHasValue("06/02/2025", 0)
+    await I.clickOutsideToBlur()
+    await I.seeInputHasValue("06/02/2025", 0)
+  })
+})
+
 test.describe("datepicker [range]", () => {
   test.beforeEach(async ({ page }) => {
     I = new DatePickerModel(page)

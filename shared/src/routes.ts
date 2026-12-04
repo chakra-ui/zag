@@ -487,6 +487,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "week-numbers", title: "Week Numbers" },
       { slug: "dynamic-max", title: "Dynamic Max" },
       { slug: "unavailable", title: "Unavailable" },
+      { slug: "range-unavailable", title: "Range Unavailable" },
       { slug: "controlled-range-picker", title: "Controlled Range Picker" },
     ],
   },

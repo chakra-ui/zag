@@ -167,6 +167,10 @@ export const routes: RouteDefinition[] = [
   { path: "/date-picker/range-calendar", component: lazy(() => import("./pages/date-picker/range-calendar")) },
   { path: "/date-picker/trigger-only", component: lazy(() => import("./pages/date-picker/trigger-only")) },
   { path: "/date-picker/unavailable", component: lazy(() => import("./pages/date-picker/unavailable")) },
+  {
+    path: "/date-picker/range-unavailable",
+    component: lazy(() => import("./pages/date-picker/range-unavailable")),
+  },
   { path: "/date-picker/week-numbers", component: lazy(() => import("./pages/date-picker/week-numbers")) },
   { path: "/date-picker/year", component: lazy(() => import("./pages/date-picker/year")) },
   { path: "/date-picker/year-inline", component: lazy(() => import("./pages/date-picker/year-inline")) },

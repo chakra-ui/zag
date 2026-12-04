@@ -39,7 +39,7 @@ export default function Page() {
     id: useId(),
     locale: "en",
     selectionMode: "single",
-    isDateUnavailable,
+    unavailable: isDateUnavailable,
   })
 
   const api = datePicker.connect(service, normalizeProps)

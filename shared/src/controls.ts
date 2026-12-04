@@ -316,6 +316,12 @@ export const datePickerControls = defineControls({
   },
 })
 
+export const datePickerRangeUnavailableControls = defineControls({
+  allowUnavailableInRange: { type: "boolean", defaultValue: false },
+  readOnly: { type: "boolean", defaultValue: false },
+  disabled: { type: "boolean", defaultValue: false },
+})
+
 export const dateInputControls = defineControls({
   readOnly: { type: "boolean", defaultValue: false },
   disabled: { type: "boolean", defaultValue: false },

@@ -39,7 +39,7 @@ export default function Page() {
     id: createUniqueId(),
     locale: "en",
     selectionMode: "single",
-    isDateUnavailable,
+    unavailable: isDateUnavailable,
   })
 
   const api = createMemo(() => datePicker.connect(service, normalizeProps))

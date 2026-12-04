@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { getLocalTimeZone } from "@internationalized/date"
 import * as datePicker from "@zag-js/date-picker"
 import { datePickerControls } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
@@ -15,9 +14,8 @@ const service = useMachine(
     locale: "en-US",
     numOfMonths: 1,
     selectionMode: "range",
-    outsideDaySelectable: true,
+    allowOutsideDaySelection: true,
     inline: true,
-    timeZone: getLocalTimeZone(),
   }),
 )
 

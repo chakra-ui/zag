@@ -39,7 +39,7 @@
     id,
     locale: "en",
     selectionMode: "single",
-    isDateUnavailable,
+    unavailable: isDateUnavailable,
   })
 
   const api = $derived(datePicker.connect(service, normalizeProps))

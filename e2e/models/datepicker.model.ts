@@ -272,6 +272,74 @@ export class DatePickerModel extends Model {
     return expect(this.page.locator(".date-output")).toContainText(`Selected: ${value}`)
   }
 
+  getDayCellByDate(date: string) {
+    return this.page.locator(
+      `${part("date-picker", "table-cell-trigger")}[data-view=day][data-value="${date}"]:not([data-outside-range])`,
+    )
+  }
+
+  /** Types a date in the input and commits it with Enter */
+  async selectDate(value: string, index = 0) {
+    await this.type(value, index)
+    await this.pressKey("Enter")
+  }
+
+  /** Clicks a day by ISO date; forced so disabled and unavailable days can be tried */
+  clickDay(date: string) {
+    return this.getDayCellByDate(date).click({ force: true })
+  }
+
+  focusDay(date: string) {
+    return this.getDayCellByDate(date).focus()
+  }
+
+  seeDayIsFocused(date: string) {
+    return expect(this.getDayCellByDate(date)).toBeFocused()
+  }
+
+  getPreset(name: string) {
+    return this.page.locator(part("date-picker", "preset-trigger")).filter({ hasText: name })
+  }
+
+  clickPreset(name: string) {
+    return this.getPreset(name).click({ force: true })
+  }
+
+  seePresetIsDisabled(name: string) {
+    return expect(this.getPreset(name)).toBeDisabled()
+  }
+
+  seePresetIsEnabled(name: string) {
+    return expect(this.getPreset(name)).toBeEnabled()
+  }
+
+  async seeDayCanEndRange(date: string) {
+    await expect(this.getDayCellByDate(date)).toHaveAttribute("data-selectable", "")
+  }
+
+  /** The day itself is available, but a range ending on it would span an unavailable one */
+  async seeDayCannotEndRange(date: string) {
+    const cell = this.getDayCellByDate(date)
+    await expect(cell).toHaveAttribute("aria-disabled", "true")
+    await expect(cell).not.toHaveAttribute("data-unavailable")
+    await expect(cell).not.toHaveAttribute("data-disabled")
+  }
+
+  seeDayInHoverRange(date: string) {
+    return expect(this.getDayCellByDate(date)).toHaveAttribute("data-in-hover-range", "")
+  }
+
+  seeNoHoverRange() {
+    return expect(this.page.locator(`${part("date-picker", "table-cell-trigger")}[data-in-hover-range]`)).toHaveCount(0)
+  }
+
+  async seeDayCellIsUnavailable(date: string) {
+    const cell = this.getDayCellByDate(date)
+    await expect(cell).toHaveAttribute("data-unavailable", "")
+    await expect(cell).toHaveAttribute("aria-disabled", "true")
+    await expect(cell).not.toHaveAttribute("data-disabled")
+  }
+
   seeFocusedValue(value: string) {
     return expect(this.page.locator(".date-output")).toContainText(`Focused: ${value}`)
   }

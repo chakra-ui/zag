@@ -15,7 +15,6 @@ export default function Page() {
     selectionMode: "single",
     inline: true,
     defaultValue: [datePicker.parse(new Date())],
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     ...controls.context,
   })
 

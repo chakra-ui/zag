@@ -4,7 +4,6 @@
   import { useControls } from "#lib/use-controls.svelte.ts"
   import * as datePicker from "@zag-js/date-picker"
   import { datePickerControls } from "@zag-js/shared"
-  import { getLocalTimeZone } from "@internationalized/date"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import "@styles/date-picker.css"
 
@@ -19,9 +18,8 @@
       locale: "en-US",
       numOfMonths: 1,
       selectionMode: "range",
-      outsideDaySelectable: true,
+      allowOutsideDaySelection: true,
       inline: true,
-      timeZone: getLocalTimeZone(),
     }),
   )
 
