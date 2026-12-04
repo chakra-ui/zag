@@ -53,7 +53,7 @@ const cssVarDescriptions: Record<string, string> = {
 
   // Colors
   "--background": "The background color",
-  "--color": "The text color",
+  "--color": "The color the part shows, as a CSS color string",
   "--border-color": "The border color",
   "--shadow": "The box shadow value",
 

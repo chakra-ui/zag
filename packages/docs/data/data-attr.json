@@ -103,6 +103,8 @@
     "Input": {
       "data-autocomplete-input": "<uid>",
       "data-invalid": "Present when invalid",
+      "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
       "data-state": "\"open\" | \"closed\"",
       "data-autofocus": ""
     },
@@ -515,7 +517,7 @@
     "EyeDropperTrigger": {
       "data-color-picker-eye-dropper-trigger": "<uid>",
       "data-disabled": "Present when disabled",
-      "data-unsupported": "",
+      "data-unsupported": "Present when the browser doesn't support the feature",
       "data-readonly": "Present when read-only",
       "data-invalid": "Present when invalid"
     },
@@ -562,6 +564,8 @@
     "Input": {
       "data-combobox-input": "<uid>",
       "data-invalid": "Present when invalid",
+      "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
       "data-autofocus": "",
       "data-state": "\"open\" | \"closed\""
     },
@@ -1719,12 +1723,14 @@
       "data-password-input-root": "<uid>",
       "data-disabled": "Present when disabled",
       "data-invalid": "Present when invalid",
+      "data-capslock": "Present when Caps Lock is on",
       "data-readonly": "Present when read-only"
     },
     "Label": {
       "data-password-input-label": "<uid>",
       "data-disabled": "Present when disabled",
       "data-invalid": "Present when invalid",
+      "data-capslock": "Present when Caps Lock is on",
       "data-readonly": "Present when read-only",
       "data-required": "Present when required"
     },
@@ -1733,25 +1739,29 @@
       "data-state": "\"visible\" | \"hidden\"",
       "data-disabled": "Present when disabled",
       "data-invalid": "Present when invalid",
+      "data-capslock": "Present when Caps Lock is on",
       "data-readonly": "Present when read-only"
     },
     "VisibilityTrigger": {
       "data-password-input-visibility-trigger": "<uid>",
       "data-readonly": "Present when read-only",
       "data-disabled": "Present when disabled",
-      "data-state": "\"visible\" | \"hidden\""
+      "data-state": "\"visible\" | \"hidden\"",
+      "data-capslock": "Present when Caps Lock is on"
     },
     "Indicator": {
       "data-password-input-indicator": "<uid>",
       "data-state": "\"visible\" | \"hidden\"",
       "data-disabled": "Present when disabled",
       "data-invalid": "Present when invalid",
+      "data-capslock": "Present when Caps Lock is on",
       "data-readonly": "Present when read-only"
     },
     "Control": {
       "data-password-input-control": "<uid>",
       "data-disabled": "Present when disabled",
       "data-invalid": "Present when invalid",
+      "data-capslock": "Present when Caps Lock is on",
       "data-readonly": "Present when read-only"
     }
   },
@@ -2868,7 +2878,8 @@
       "data-invalid": "Present when invalid",
       "data-scrolling": "Present when scrolling",
       "data-dragging": "Present when in the dragging state",
-      "data-focus": "Present when focused"
+      "data-focus": "Present when focused",
+      "data-focus-visible": "Present when focused with keyboard"
     },
     "Label": {
       "data-wheel-picker-label": "<uid>",
@@ -2877,7 +2888,8 @@
       "data-invalid": "Present when invalid",
       "data-scrolling": "Present when scrolling",
       "data-dragging": "Present when in the dragging state",
-      "data-focus": "Present when focused"
+      "data-focus": "Present when focused",
+      "data-focus-visible": "Present when focused with keyboard"
     },
     "Control": {
       "data-wheel-picker-control": "<uid>",
@@ -2886,7 +2898,8 @@
       "data-invalid": "Present when invalid",
       "data-scrolling": "Present when scrolling",
       "data-dragging": "Present when in the dragging state",
-      "data-focus": "Present when focused"
+      "data-focus": "Present when focused",
+      "data-focus-visible": "Present when focused with keyboard"
     },
     "Viewport": {
       "data-wheel-picker-viewport": "<uid>",
@@ -2895,7 +2908,8 @@
       "data-invalid": "Present when invalid",
       "data-scrolling": "Present when scrolling",
       "data-dragging": "Present when in the dragging state",
-      "data-focus": "Present when focused"
+      "data-focus": "Present when focused",
+      "data-focus-visible": "Present when focused with keyboard"
     },
     "Item": {
       "data-wheel-picker-item": "<uid>",
@@ -2911,7 +2925,8 @@
       "data-invalid": "Present when invalid",
       "data-scrolling": "Present when scrolling",
       "data-dragging": "Present when in the dragging state",
-      "data-focus": "Present when focused"
+      "data-focus": "Present when focused",
+      "data-focus-visible": "Present when focused with keyboard"
     }
   }
 }

@@ -577,6 +577,7 @@ export function connect<T extends PropTypes>(
 
       const dragPercent = context.get("activeId") === channel ? context.get("sliderDragPercent") : null
       const offset = dragPercent ?? normalizedValue.getChannelValuePercent(channel)
+      const thumbColor = getChannelThumbColor(areaValue, channel).toString("css")
       const placementStyles =
         orientation === "horizontal"
           ? { left: `${(dir === "rtl" ? 1 - offset : offset) * 100}%`, top: "50%" }
@@ -601,7 +602,8 @@ export function connect<T extends PropTypes>(
         style: {
           forcedColorAdjust: "none",
           position: "absolute",
-          background: getChannelThumbColor(areaValue, channel).toString("css"),
+          "--color": thumbColor,
+          background: thumbColor,
           ...placementStyles,
         },
         onFocus() {

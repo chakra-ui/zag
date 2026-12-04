@@ -1,21 +1,41 @@
 import * as colorPicker from "@zag-js/color-picker"
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
+import { LuArrowLeftRight, LuCheck, LuPipette } from "react-icons/lu"
 import styles from "../../styles/machines/color-picker.module.css"
-import { Button, Ghost, Log, Row, Stack } from "./shared"
+import { Button, Log, Logs, Row, Stack } from "./shared"
 
-const presets = ["#f47373", "#697689", "#38a169", "#3182ce", "#d69e2e"]
+const presets = ["#e5484d", "#f76b15", "#46a758", "#0090ff", "#8e4ec6"]
 
-const channelsByFormat: Record<string, colorPicker.ColorChannel[]> = {
+const channelsByFormat: Record<
+  colorPicker.ColorFormat,
+  colorPicker.ColorChannel[]
+> = {
   rgba: ["red", "green", "blue", "alpha"],
   hsla: ["hue", "saturation", "lightness", "alpha"],
   hsba: ["hue", "saturation", "brightness", "alpha"],
+  oklab: ["lightness", "a", "b", "alpha"],
+  oklch: ["lightness", "chroma", "hue", "alpha"],
+}
+
+const channelLabels: Partial<Record<colorPicker.ColorChannel, string>> = {
+  red: "R",
+  green: "G",
+  blue: "B",
+  hue: "H",
+  saturation: "S",
+  lightness: "L",
+  brightness: "B",
+  chroma: "C",
+  a: "a",
+  b: "b",
+  alpha: "A",
 }
 
 function useColorPicker(props: Partial<colorPicker.Props> = {}) {
   const service = useMachine(colorPicker.machine, {
     id: useId(),
-    defaultValue: colorPicker.parse("#38a169"),
+    defaultValue: colorPicker.parse("#0090ff"),
     ...props,
   })
   return colorPicker.connect(service, normalizeProps)
@@ -25,99 +45,117 @@ interface PickerProps {
   api: colorPicker.Api
   swatches?: boolean
   channels?: boolean
-  eyeDropper?: boolean
+  formatSelect?: boolean
+  gamut?: boolean
+  sliders?: boolean
 }
 
 function Picker(props: PickerProps) {
   const { api } = props
+  const overlay = props.gamut ? api.getGamutOverlay() : null
+
   const content = (
-    <div className={styles.Content} {...api.getContentProps()}>
-      <div>
-        <div className={styles.Area} {...api.getAreaProps()}>
-          <div
-            className={styles.AreaBackground}
-            {...api.getAreaBackgroundProps()}
-          />
-          <div className={styles.AreaThumb} {...api.getAreaThumbProps()} />
-        </div>
-
-        <div className={styles.SliderGroup}>
-          <div className={styles.Sliders}>
-            <div
-              className={styles.ChannelSlider}
-              {...api.getChannelSliderProps({ channel: "hue" })}
-            >
-              <div
-                className={styles.ChannelSliderTrack}
-                {...api.getChannelSliderTrackProps({ channel: "hue" })}
-              />
-              <div
-                className={styles.ChannelSliderThumb}
-                {...api.getChannelSliderThumbProps({ channel: "hue" })}
-              />
-            </div>
-            <div
-              className={styles.ChannelSlider}
-              {...api.getChannelSliderProps({ channel: "alpha" })}
-            >
-              <div
-                className={styles.TransparencyGrid}
-                {...api.getTransparencyGridProps({ size: "8px" })}
-              />
-              <div
-                className={styles.ChannelSliderTrack}
-                {...api.getChannelSliderTrackProps({ channel: "alpha" })}
-              />
-              <div
-                className={styles.ChannelSliderThumb}
-                {...api.getChannelSliderThumbProps({ channel: "alpha" })}
-              />
-            </div>
-          </div>
-          {props.eyeDropper && (
-            <button
-              className={styles.EyeDropperTrigger}
-              {...api.getEyeDropperTriggerProps()}
-            >
-              <EyeDropIcon />
-            </button>
-          )}
-        </div>
-
-        {props.channels && channelsByFormat[api.format] && (
-          <div className={styles.ChannelInputs}>
-            {channelsByFormat[api.format].map((channel) => (
-              <div key={channel} className={styles.ChannelInputWrapper}>
-                <input
-                  className={styles.ChannelInput}
-                  {...api.getChannelInputProps({ channel })}
-                />
-                <span>{channel.charAt(0).toUpperCase()}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {props.swatches && (
+    <div
+      className={styles.Content}
+      {...api.getContentProps()}
+      data-inline={api.inline || undefined}
+    >
+      <div className={styles.Area} {...api.getAreaProps()}>
+        <div
+          className={styles.AreaBackground}
+          {...api.getAreaBackgroundProps()}
+        />
+        {overlay && (
           <>
-            <hr className={styles.Separator} />
-            <div className={styles.SwatchGroup} {...api.getSwatchGroupProps()}>
-              {presets.map((preset) => (
-                <button
-                  key={preset}
-                  className={styles.SwatchTrigger}
-                  {...api.getSwatchTriggerProps({ value: preset })}
-                >
-                  <div
-                    className={styles.Swatch}
-                    {...api.getSwatchProps({ value: preset })}
-                  />
-                </button>
-              ))}
-            </div>
+            <svg
+              className={styles.GamutOverlay}
+              {...api.getGamutOverlayProps()}
+            >
+              <path d={overlay.path} vectorEffect="non-scaling-stroke" />
+            </svg>
+            <span
+              className={styles.GamutLabel}
+              style={{
+                left: `${overlay.labelPosition.x}%`,
+                top: `${overlay.labelPosition.y}%`,
+              }}
+            >
+              sRGB
+            </span>
           </>
         )}
+        <div className={styles.AreaThumb} {...api.getAreaThumbProps()} />
       </div>
+
+      {props.sliders !== false && (
+        <div className={styles.SliderRow}>
+          <div className={styles.Sliders}>
+            <Slider api={api} channel="hue" />
+            {props.gamut && (
+              <Slider api={api} channel="chroma" format="oklch" />
+            )}
+            <Slider api={api} channel="alpha" />
+          </div>
+          <button
+            className={styles.EyeDropperTrigger}
+            {...api.getEyeDropperTriggerProps()}
+          >
+            <LuPipette />
+          </button>
+        </div>
+      )}
+
+      {props.formatSelect && (
+        <div className={styles.FormatRow}>
+          <select
+            className={styles.FormatSelect}
+            {...api.getFormatSelectProps()}
+          >
+            {Object.keys(channelsByFormat).map((format) => (
+              <option key={format} value={format}>
+                {format}
+              </option>
+            ))}
+          </select>
+          <button
+            className={styles.FormatTrigger}
+            {...api.getFormatTriggerProps()}
+          >
+            <LuArrowLeftRight />
+          </button>
+        </div>
+      )}
+
+      {props.channels && (
+        <div className={styles.ChannelInputs}>
+          {channelsByFormat[api.format].map((channel) => (
+            <label key={channel} className={styles.ChannelField}>
+              <input
+                className={styles.ChannelInput}
+                {...api.getChannelInputProps({ channel })}
+              />
+              <span>{channelLabels[channel]}</span>
+            </label>
+          ))}
+        </div>
+      )}
+
+      {props.swatches && (
+        <div className={styles.SwatchGroup} {...api.getSwatchGroupProps()}>
+          {presets.map((preset) => (
+            <button
+              key={preset}
+              className={styles.SwatchTrigger}
+              {...api.getSwatchTriggerProps({ value: preset })}
+            >
+              <div
+                className={styles.Swatch}
+                {...api.getSwatchProps({ value: preset })}
+              />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 
@@ -142,7 +180,7 @@ function Picker(props: PickerProps) {
               />
             </button>
             <input
-              className={styles.ChannelInput}
+              className={styles.HexInput}
               {...api.getChannelInputProps({ channel: "hex" })}
             />
           </div>
@@ -158,31 +196,56 @@ function Picker(props: PickerProps) {
   )
 }
 
-export function ColorPickerInitialValue() {
-  const api = useColorPicker({ defaultValue: colorPicker.parse("#ff0000") })
-  return <Picker api={api} />
+function Slider(props: {
+  api: colorPicker.Api
+  channel: colorPicker.ColorChannel
+  format?: colorPicker.ColorFormat
+}) {
+  const { api, ...channelProps } = props
+  return (
+    <div
+      className={styles.ChannelSlider}
+      {...api.getChannelSliderProps(channelProps)}
+    >
+      {props.channel === "alpha" && (
+        <div
+          className={styles.TransparencyGrid}
+          {...api.getTransparencyGridProps({ size: "8px" })}
+        />
+      )}
+      <div
+        className={styles.ChannelSliderTrack}
+        {...api.getChannelSliderTrackProps(channelProps)}
+      />
+      <div
+        className={styles.ChannelSliderThumb}
+        {...api.getChannelSliderThumbProps(channelProps)}
+      />
+    </div>
+  )
 }
 
 export function ColorPickerControlled() {
-  const [color, setColor] = useState(() => colorPicker.parse("#3182ce"))
+  const [color, setColor] = useState(() => colorPicker.parse("#0090ff"))
+  const [reason, setReason] = useState("—")
   const api = useColorPicker({
     value: color,
-    onValueChange: (details) => setColor(details.value),
+    onValueChange(details) {
+      setColor(details.value)
+      setReason(details.reason ?? "—")
+    },
   })
   return (
-    <Stack>
+    <Stack align="center">
       <Picker api={api} />
       <Row>
-        {presets.slice(0, 3).map((preset) => (
-          <Button
-            key={preset}
-            onClick={() => setColor(colorPicker.parse(preset))}
-          >
-            {preset}
-          </Button>
-        ))}
+        <Button onClick={() => api.setValue("#e5484d")}>Red</Button>
+        <Button onClick={() => api.setValue("#46a758")}>Green</Button>
       </Row>
-      <Log label="value" value={color.toString("hex")} />
+      <Logs>
+        <Log label="value" value={color.toString("hex")} />
+        <Log label="reason" value={reason} />
+      </Logs>
     </Stack>
   )
 }
@@ -195,61 +258,38 @@ export function ColorPickerValueChange() {
     onValueChangeEnd: (details) => setChanged(details.valueAsString),
   })
   return (
-    <Stack>
+    <Stack align="center">
       <Picker api={api} />
-      <Log label="onValueChange" value={changing} />
-      <Log label="onValueChangeEnd" value={changed} />
+      <Logs>
+        <Log label="onValueChange" value={changing} />
+        <Log label="onValueChangeEnd" value={changed} />
+      </Logs>
     </Stack>
   )
 }
 
 export function ColorPickerFormat() {
-  const [value, setValue] = useState("—")
-  const api = useColorPicker({
-    format: "hsla",
-    onValueChange: (details) => setValue(details.valueAsString),
-  })
-  return (
-    <Stack>
-      <Picker api={api} channels />
-      <Log label="valueAsString" value={value} />
-    </Stack>
-  )
-}
-
-export function ColorPickerDefaultFormat() {
   const api = useColorPicker({ defaultFormat: "hsla" })
   return (
-    <Stack>
-      <Picker api={api} channels />
-      <Log label="format" value={api.format} />
+    <Stack align="center">
+      <Picker api={api} formatSelect channels />
+      <Log label="valueAsString" value={api.valueAsString} />
     </Stack>
   )
 }
 
-const formats = ["rgba", "hsla", "hsba"] as const
-
-export function ColorPickerControlledFormat() {
-  const [format, setFormat] = useState<colorPicker.ColorFormat>("rgba")
+export function ColorPickerWideGamut() {
   const api = useColorPicker({
-    format,
-    onFormatChange: (details) => setFormat(details.format),
+    format: "oklch",
+    defaultValue: colorPicker.parse("oklch(0.7 0.25 150)"),
   })
   return (
-    <Stack>
-      <Picker api={api} channels />
-      <Row>
-        {formats.map((value) => (
-          <Ghost
-            key={value}
-            aria-pressed={format === value}
-            onClick={() => setFormat(value)}
-          >
-            {value}
-          </Ghost>
-        ))}
-      </Row>
-      <Log label="format" value={format} />
+    <Stack align="center">
+      <Picker api={api} gamut channels />
+      <Logs>
+        <Log label="value" value={api.valueAsString} />
+        <Log label="isInSrgbGamut" value={String(api.isInSrgbGamut)} />
+      </Logs>
     </Stack>
   )
 }
@@ -259,103 +299,163 @@ export function ColorPickerSwatches() {
   return <Picker api={api} swatches />
 }
 
-export function ColorPickerCloseOnSelect() {
-  const api = useColorPicker({ closeOnSelect: true })
-  return <Picker api={api} swatches />
-}
-
-export function ColorPickerDisabled() {
-  const api = useColorPicker({ disabled: true })
-  return <Picker api={api} />
-}
-
 export function ColorPickerOpenControlled() {
   const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState("—")
   const api = useColorPicker({
     open,
-    onOpenChange: (details) => setOpen(details.open),
+    onOpenChange(details) {
+      setOpen(details.open)
+      setReason(details.reason ?? "—")
+    },
   })
   return (
-    <Stack>
-      <Picker api={api} />
-      <Row>
-        <Ghost onClick={() => setOpen((current) => !current)}>
-          {open ? "Close" : "Open"} from outside
-        </Ghost>
-      </Row>
-      <Log label="open" value={String(open)} />
-    </Stack>
-  )
-}
-
-export function ColorPickerPositioning() {
-  const api = useColorPicker({
-    positioning: { placement: "bottom-start", gutter: 8 },
-  })
-  return <Picker api={api} />
-}
-
-export function ColorPickerInline() {
-  const api = useColorPicker({ inline: true })
-  return (
-    <Stack>
-      <Picker api={api} />
-      <Log label="value" value={api.value.toString("hex")} />
+    <Stack align="center">
+      <Picker api={api} swatches />
+      <Button onClick={() => api.setOpen(!open)}>Toggle</Button>
+      <Log label="reason" value={reason} />
     </Stack>
   )
 }
 
 export function ColorPickerChannelInputs() {
-  const api = useColorPicker({
-    defaultValue: colorPicker.parse("hsl(0, 100%, 50%)"),
-  })
-  return <Picker api={api} channels />
+  const api = useColorPicker({ inline: true })
+  return <Picker api={api} channels sliders={false} />
 }
 
-export function ColorPickerPreview() {
-  const api = useColorPicker({
-    defaultValue: colorPicker.parse("rgba(49, 130, 206, 0.5)"),
-  })
+export function ColorPickerInline() {
+  const api = useColorPicker({ inline: true })
+  return <Picker api={api} channels swatches />
+}
+
+const areaChannels = { xChannel: "hue", yChannel: "saturation" } as const
+
+export function ColorPickerAreaChannels() {
+  const api = useColorPicker({ inline: true, format: "hsla" })
   return (
-    <Stack>
-      <Row>
-        <div className={styles.Preview}>
-          <div
-            className={styles.TransparencyGrid}
-            {...api.getTransparencyGridProps({ size: "8px" })}
-          />
-          <div
-            className={styles.Swatch}
-            {...api.getSwatchProps({ value: api.value })}
-          />
+    <Stack align="center">
+      <div className={styles.Root} {...api.getRootProps()}>
+        <label className={styles.Label} {...api.getLabelProps()}>
+          Accent color
+        </label>
+        <div className={styles.Content} {...api.getContentProps()} data-inline>
+          <div className={styles.Area} {...api.getAreaProps(areaChannels)}>
+            <div
+              className={styles.AreaBackground}
+              {...api.getAreaBackgroundProps(areaChannels)}
+            />
+            <div
+              className={styles.AreaThumb}
+              {...api.getAreaThumbProps(areaChannels)}
+            />
+          </div>
+          <div className={styles.Sliders}>
+            <Slider api={api} channel="lightness" format="hsla" />
+          </div>
         </div>
-        <div className={styles.Preview}>
-          <div
-            className={styles.Swatch}
-            {...api.getSwatchProps({ value: api.value, respectAlpha: false })}
-          />
-        </div>
-      </Row>
-      <Picker api={api} />
+      </div>
+      <Log label="value" value={api.valueAsString} />
     </Stack>
+  )
+}
+
+export function ColorPickerSwatchesOnly() {
+  const api = useColorPicker({ defaultValue: colorPicker.parse("#46a758") })
+  return (
+    <div className={styles.Root} {...api.getRootProps()}>
+      <label className={styles.Label} {...api.getLabelProps()}>
+        Label color
+      </label>
+      <div className={styles.SwatchRow} {...api.getSwatchGroupProps()}>
+        {presets.map((preset) => (
+          <button
+            key={preset}
+            className={styles.SwatchOption}
+            {...api.getSwatchTriggerProps({ value: preset })}
+          >
+            <div
+              className={styles.Swatch}
+              {...api.getSwatchProps({ value: preset })}
+            />
+            <span
+              className={styles.SwatchIndicator}
+              {...api.getSwatchIndicatorProps({ value: preset })}
+            >
+              <LuCheck />
+            </span>
+          </button>
+        ))}
+      </div>
+      <input {...api.getHiddenInputProps()} />
+    </div>
   )
 }
 
 export function ColorPickerEyeDropper() {
   const api = useColorPicker()
-  return <Picker api={api} eyeDropper />
+  return (
+    <Stack align="center">
+      <div className={styles.Root} {...api.getRootProps()}>
+        <label className={styles.Label} {...api.getLabelProps()}>
+          Accent color
+        </label>
+        <div className={styles.Control} {...api.getControlProps()}>
+          <div className={styles.Preview}>
+            <div
+              className={styles.Swatch}
+              {...api.getSwatchProps({ value: api.value })}
+            />
+          </div>
+          <input
+            className={styles.HexInput}
+            {...api.getChannelInputProps({ channel: "hex" })}
+          />
+          <button
+            className={styles.EyeDropperTrigger}
+            {...api.getEyeDropperTriggerProps()}
+          >
+            <LuPipette />
+          </button>
+        </div>
+      </div>
+      <Log label="value" value={api.value.toString("hex")} />
+    </Stack>
+  )
 }
 
-const EyeDropIcon = () => (
-  <svg
-    stroke="currentColor"
-    fill="currentColor"
-    strokeWidth="0"
-    viewBox="0 0 24 24"
-    height="1em"
-    width="1em"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path d="m4 15.76-1 4A1 1 0 0 0 3.75 21a1 1 0 0 0 .49 0l4-1a1 1 0 0 0 .47-.26L17 11.41l1.29 1.3 1.42-1.42-1.3-1.29L21 7.41a2 2 0 0 0 0-2.82L19.41 3a2 2 0 0 0-2.82 0L14 5.59l-1.3-1.3-1.42 1.42L12.58 7l-8.29 8.29a1 1 0 0 0-.29.47zm1.87.75L14 8.42 15.58 10l-8.09 8.1-2.12.53z"></path>
-  </svg>
-)
+const sliderFormats = ["rgba", "hsla", "hsba"] as const
+
+export function ColorPickerChannelSliders() {
+  const api = useColorPicker({ inline: true, defaultFormat: "rgba" })
+  return (
+    <div className={styles.Root} {...api.getRootProps()}>
+      <label className={styles.Label} {...api.getLabelProps()}>
+        Accent color
+      </label>
+      <div className={styles.Content} {...api.getContentProps()} data-inline>
+        <select className={styles.FormatSelect} {...api.getFormatSelectProps()}>
+          {sliderFormats.map((format) => (
+            <option key={format} value={format}>
+              {format}
+            </option>
+          ))}
+        </select>
+        {channelsByFormat[api.format].map((channel) => (
+          <div key={channel} className={styles.ChannelSliderField}>
+            <div className={styles.ChannelSliderHeader}>
+              <span {...api.getChannelSliderLabelProps({ channel })}>
+                {channel}
+              </span>
+              <span {...api.getChannelSliderValueTextProps({ channel })}>
+                {api.getChannelValueText(channel)}
+              </span>
+            </div>
+            <div className={styles.Sliders}>
+              <Slider api={api} channel={channel} format={api.format} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

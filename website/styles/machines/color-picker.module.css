@@ -2,7 +2,7 @@
   .Root {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.375rem;
     color: var(--colors-fg);
 
     &[data-disabled] {
@@ -13,50 +13,27 @@
   .Label {
     font-size: 0.875rem;
     font-weight: 500;
-    display: block;
-
-    & > span:first-child {
-      font-weight: 500;
-    }
   }
 
   .Control {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-
-    & > .ChannelInput {
-      width: 7rem;
-      font-family: var(--fonts-mono);
-    }
-  }
-
-  .TriggerWrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.25rem;
-    border: 1px solid var(--colors-border-strong);
-    border-radius: 8px;
-    background: var(--colors-bg-control);
+    gap: 0.375rem;
   }
 
   .Trigger {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
     overflow: hidden;
-    border: 1px solid var(--colors-border-strong);
-    border-radius: 8px;
-    background: var(--colors-bg-control);
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
+    border-radius: 4px;
     cursor: pointer;
 
     &:hover {
-      border-color: var(--colors-fg-subtle);
+      border-color: var(--colors-border-strong);
     }
 
     &:focus-visible {
@@ -68,62 +45,39 @@
       cursor: not-allowed;
     }
 
-    & > .TransparencyGrid {
-      border-radius: 0;
-    }
-
+    & > .TransparencyGrid,
     & > .Swatch {
       width: 100%;
       height: 100%;
-      position: relative;
       border-radius: 0;
-    }
-
-    .TriggerWrapper > & {
-      width: 1.75rem;
-      height: 1.75rem;
-      border: 0;
-      border-radius: 4px;
+      box-shadow: none;
     }
   }
 
   .TransparencyGrid {
-    border-radius: 4px;
+    border-radius: 2px;
   }
 
   .Swatch {
     width: 1.25rem;
     height: 1.25rem;
-    flex-shrink: 0;
-    border-radius: 4px;
+    border-radius: 3px;
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
   }
 
-  .ChannelInputWrapper {
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    gap: 0.25rem;
-    flex: 1;
-    min-width: 0;
-
-    & > span {
-      font-family: var(--fonts-mono);
-      font-size: 0.6875rem;
-      color: var(--colors-fg-subtle);
-    }
-  }
-
-  .ChannelInput {
-    border-radius: 6px;
+  .HexInput,
+  .ChannelInput,
+  .FormatSelect {
     width: 100%;
-    border: 1px solid var(--colors-border-strong);
+    height: 2rem;
     padding-inline: 0.5rem;
-    background: var(--colors-bg-control);
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
+    border-radius: 4px;
+    background: var(--colors-bg-code-block);
     color: var(--colors-fg);
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
-    min-height: 2.25rem;
 
     &:focus-visible {
       outline: 2px solid var(--colors-accent);
@@ -133,16 +87,74 @@
     &:disabled {
       cursor: not-allowed;
     }
+  }
 
-    &[type="number"] {
-      appearance: textfield !important;
-      -moz-appearance: textfield !important;
-    }
+  .HexInput {
+    width: 7rem;
+    font-family: var(--fonts-mono);
+    text-transform: uppercase;
+  }
+
+  .ChannelInput {
+    padding-inline: 0.375rem;
+    text-align: center;
+    appearance: textfield;
 
     &::-webkit-inner-spin-button,
     &::-webkit-outer-spin-button {
-      -webkit-appearance: none;
+      appearance: none;
       margin: 0;
+    }
+  }
+
+  .FormatSelect {
+    cursor: pointer;
+  }
+
+  .FormatRow {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .FormatTrigger {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
+    border-radius: 4px;
+    color: var(--colors-fg-muted);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--colors-border-strong);
+      color: var(--colors-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--colors-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  .ChannelSliderField {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .ChannelSliderHeader {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--colors-fg-muted);
+    text-transform: capitalize;
+
+    & > :last-child {
+      color: var(--colors-fg);
+      font-variant-numeric: tabular-nums;
     }
   }
 
@@ -151,108 +163,179 @@
   }
 
   .Content {
-    isolation: isolate;
-    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
     width: 15rem;
-    max-width: 16rem;
-    background: var(--colors-bg-raised);
+    padding: 0.625rem;
     border: 1px solid var(--colors-border);
-    border-radius: 10px;
-    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.25);
+    border-radius: 6px;
+    background: var(--colors-bg-code-block);
+    box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.18);
+    isolation: isolate;
+
+    &[data-inline] {
+      box-shadow: none;
+    }
+
+    &:not([data-inline])[data-state="open"] {
+      transform-origin: var(--transform-origin);
+      animation: color-picker-in 140ms ease-out;
+    }
 
     &:focus-visible {
       outline: none;
     }
+  }
 
-    & > div {
-      display: flex;
-      flex-direction: column;
-      gap: 0.625rem;
+  .Area {
+    height: 9.5rem;
+    touch-action: none;
+  }
+
+  .AreaBackground {
+    height: 100%;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  }
+
+  .GamutOverlay {
+    & path {
+      fill: none;
+      stroke: rgb(255 255 255 / 0.75);
+      stroke-width: 1.5;
+    }
+  }
+
+  .GamutLabel {
+    position: absolute;
+    translate: -100% -100%;
+    color: rgb(255 255 255 / 0.75);
+    font-size: 0.625rem;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .AreaThumb,
+  .ChannelSliderThumb {
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 2px solid white;
+    border-radius: 4px;
+    transform: translate(-50%, -50%);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.3),
+      0 1px 2px rgb(0 0 0 / 0.2);
+
+    &:focus-visible {
+      outline: 2px solid var(--colors-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  .SliderRow {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .Sliders {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-inline: 0.4375rem;
+  }
+
+  .ChannelSlider {
+    position: relative;
+
+    & > .TransparencyGrid {
+      border-radius: 9999px;
+    }
+  }
+
+  .ChannelSliderTrack {
+    height: 0.625rem;
+    border-radius: 9999px;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  }
+
+  .EyeDropperTrigger {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
+    border-radius: 4px;
+    color: var(--colors-fg-muted);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--colors-border-strong);
+      color: var(--colors-fg);
     }
 
-    &[data-state="open"]:not([data-inline]) {
-      transform-origin: var(--transform-origin);
+    &:focus-visible {
+      outline: 2px solid var(--colors-accent);
+      outline-offset: 2px;
     }
   }
 
   .ChannelInputs {
     display: flex;
-    width: 100%;
     gap: 0.25rem;
   }
 
-  .Area {
-    height: 160px;
-    border-radius: 6px;
-    overflow: hidden;
-    box-shadow: inset 0 0 0 1px var(--colors-border);
-    touch-action: none;
-  }
-
-  .AreaBackground {
-    height: inherit;
-    border-radius: inherit;
-  }
-
-  .AreaThumb,
-  .ChannelSliderThumb {
-    border: 2px solid white;
-    border-radius: 99999px;
-    transform: translate(-50%, -50%);
-    box-shadow:
-      0 0 0 1px rgb(0 0 0 / 0.4),
-      inset 0 0 0 1px rgb(0 0 0 / 0.4);
-    width: 1rem;
-    height: 1rem;
-
-    &:focus-visible {
-      outline: 2px solid var(--colors-accent);
-      outline-offset: 2px;
-    }
-  }
-
-  .SliderGroup {
+  .ChannelField {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .Sliders {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
     flex: 1;
-  }
-
-  .ChannelSlider {
-    position: relative;
-  }
-
-  .ChannelSliderTrack {
-    height: 0.75rem;
-    border-radius: 9999px;
-  }
-
-  .ChannelSlider > .TransparencyGrid {
-    border-radius: 9999px;
-  }
-
-  .EyeDropperTrigger {
-    width: 2.25rem;
-    height: 2.25rem;
-    display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border: 1px solid var(--colors-border-strong);
-    border-radius: 8px;
-    background: var(--colors-bg-control);
-    color: var(--colors-fg-muted);
-    cursor: pointer;
+    gap: 0.125rem;
+    min-width: 0;
 
-    &:hover {
-      color: var(--colors-fg);
-      border-color: var(--colors-fg-subtle);
+    & > span {
+      color: var(--colors-fg-subtle);
+      font-size: 0.6875rem;
+    }
+  }
+
+  .Preview {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    overflow: hidden;
+    border: 1px solid
+      color-mix(in oklab, var(--colors-border-strong) 55%, var(--colors-border));
+    border-radius: 4px;
+
+    & > .Swatch {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  .SwatchRow {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .SwatchOption {
+    position: relative;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border-radius: 4px;
+
+    & > .Swatch {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 4px;
     }
 
     &:focus-visible {
@@ -261,30 +344,35 @@
     }
   }
 
-  .Separator {
-    width: 100%;
-    border: 0;
-    border-top: 1px solid var(--colors-border);
+  .SwatchIndicator {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 1rem;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  }
+
+  .EyeDropperTrigger[data-unsupported] {
+    cursor: not-allowed;
+    opacity: 0.5;
   }
 
   .SwatchGroup {
     display: flex;
     flex-wrap: wrap;
     gap: 0.375rem;
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--colors-border);
   }
 
   .SwatchTrigger {
-    position: relative;
     padding: 2px;
-    border-radius: 6px;
+    border-radius: 4px;
     cursor: pointer;
 
-    & > div {
-      position: relative;
-    }
-
     &[data-state="checked"] {
-      box-shadow: 0 0 0 2px var(--colors-accent);
+      box-shadow: 0 0 0 1.5px var(--colors-fg);
     }
 
     &:focus-visible {
@@ -292,29 +380,17 @@
       outline-offset: 2px;
     }
   }
+}
 
-  .Preview {
-    position: relative;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: inset 0 0 0 1px var(--colors-border);
-
-    & > .Swatch {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 0;
-    }
+@keyframes color-picker-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .Trigger,
-  .EyeDropperTrigger {
-    transition:
-      border-color 150ms ease-out,
-      color 150ms ease-out;
+@media (prefers-reduced-motion: reduce) {
+  .Content[data-state="open"] {
+    animation: none;
   }
 }

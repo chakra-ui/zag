@@ -78,16 +78,19 @@
       "--nested-layer-count": "The number of nested color-pickers"
     },
     "AreaThumb": {
-      "--color": "The text color"
+      "--color": "The color the part shows, as a CSS color string"
     },
     "TransparencyGrid": {
       "--size": "The size (width and height) of the element"
     },
+    "ChannelSliderThumb": {
+      "--color": "The color the part shows, as a CSS color string"
+    },
     "SwatchTrigger": {
-      "--color": "The text color"
+      "--color": "The color the part shows, as a CSS color string"
     },
     "Swatch": {
-      "--color": "The text color"
+      "--color": "The color the part shows, as a CSS color string"
     }
   },
   "combobox": {

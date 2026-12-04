@@ -12,6 +12,8 @@ const docsMap = {
   "data-hover": "Present when hovered",
   "data-disabled": "Present when disabled",
   "data-readonly": "Present when read-only",
+  "data-unsupported": "Present when the browser doesn't support the feature",
+  "data-capslock": "Present when Caps Lock is on",
   "data-required": "Present when required",
   "data-placement": "The placement of the {{widget}}",
   "data-side": "The side of the trigger that the {{widget}} is positioned on",
