@@ -114,6 +114,10 @@ export class FieldModel extends Model {
     await expect(this.page.locator(`${errorText}:not([hidden])`)).toHaveCount(0)
   }
 
+  async seeControlValue(value: string) {
+    await expect(this.getControl()).toHaveValue(value)
+  }
+
   async seeControlAttr(attr: DataAttr) {
     await expect(this.getControl()).toHaveAttribute(attr, "")
   }

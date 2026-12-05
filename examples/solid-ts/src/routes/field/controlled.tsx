@@ -8,6 +8,7 @@ import "@styles/field.css"
 export default function Page() {
   const [dirty, setDirty] = createSignal(false)
   const [touched, setTouched] = createSignal(false)
+  const [value, setValue] = createSignal("")
 
   const id = createUniqueId()
   const service = useMachine(field.machine, () => ({
@@ -38,7 +39,12 @@ export default function Page() {
             <label {...api().getLabelProps()}>
               Username <span {...api().getIndicatorProps({ type: "required" })}>*</span>
             </label>
-            <input {...api().getInputProps()} placeholder="e.g. sage" />
+            <input
+              {...api().getInputProps()}
+              value={value()}
+              onInput={(e) => setValue(e.currentTarget.value)}
+              placeholder="e.g. sage"
+            />
             <span {...api().getHelperTextProps()}>
               Dirty and touched are owned by the parent. Typing will not flip them.
             </span>

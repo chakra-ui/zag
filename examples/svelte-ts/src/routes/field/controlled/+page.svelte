@@ -7,6 +7,7 @@
 
   let dirty = $state(false)
   let touched = $state(false)
+  let value = $state("")
 
   const id = $props.id()
   const service = useMachine(field.machine, () => ({
@@ -30,7 +31,7 @@
       <label {...api.getLabelProps()}>
         Username <span {...api.getIndicatorProps({ type: "required" })}>*</span>
       </label>
-      <input {...api.getInputProps()} placeholder="e.g. sage" />
+      <input {...api.getInputProps()} bind:value placeholder="e.g. sage" />
       <span {...api.getHelperTextProps()}>Dirty and touched are owned by the parent. Typing will not flip them.</span>
       <span {...api.getErrorTextProps()}>{api.errors[0] ?? "Field is invalid"}</span>
     </div>

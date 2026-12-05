@@ -1,5 +1,5 @@
 import * as field from "@zag-js/field"
-import { normalizeProps, useMachine } from "@zag-js/preact"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/preact"
 import { useId, useState } from "preact/hooks"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
@@ -8,6 +8,7 @@ import "@styles/field.css"
 export default function Page() {
   const [dirty, setDirty] = useState(false)
   const [touched, setTouched] = useState(false)
+  const [value, setValue] = useState("")
 
   const service = useMachine(field.machine, {
     id: useId(),
@@ -37,7 +38,13 @@ export default function Page() {
             <label {...api.getLabelProps()}>
               Username <span {...api.getIndicatorProps({ type: "required" })}>*</span>
             </label>
-            <input {...api.getInputProps()} placeholder="e.g. sage" />
+            <input
+              {...mergeProps(api.getInputProps(), {
+                value,
+                onInput: (e: Event) => setValue((e.currentTarget as HTMLInputElement).value),
+              })}
+              placeholder="e.g. sage"
+            />
             <span {...api.getHelperTextProps()}>
               Dirty and touched are owned by the parent. Typing will not flip them.
             </span>

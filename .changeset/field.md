@@ -17,7 +17,9 @@
   and others, so they validate, report `dirty`, `filled` and `touched`, and block submit like a native input.
 
 - Remove the `onFocus`, `onBlur`, `onChange` and `onInvalid` handlers from `getInputProps`, `getTextareaProps`,
-  `getSelectProps` and `getControlProps`. The field listens on its root instead, so keep controls inside it.
+  `getSelectProps` and `getControlProps`. The field tracks the controls inside its root instead, so keep them there.
+
+- Fix a controlled input inside a field losing what the user types in React.
 
 - Keep focus inside the field while a select's or date picker's popup is open, so opening one doesn't mark it touched.
 

@@ -5,6 +5,7 @@ import "@styles/field.css"
 
 const dirty = ref(false)
 const touched = ref(false)
+const value = ref("")
 
 const id = useId()
 
@@ -33,7 +34,7 @@ const api = computed(() => field.connect(service, normalizeProps))
         <label v-bind="api.getLabelProps()">
           Username <span v-bind="api.getIndicatorProps({ type: 'required' })">*</span>
         </label>
-        <input v-bind="api.getInputProps()" placeholder="e.g. sage" />
+        <input v-bind="api.getInputProps()" v-model="value" placeholder="e.g. sage" />
         <span v-bind="api.getHelperTextProps()"
           >Dirty and touched are owned by the parent. Typing will not flip them.</span
         >

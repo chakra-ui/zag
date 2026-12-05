@@ -101,6 +101,12 @@ test.describe("field", () => {
       await I.seeControlAttr("data-touched")
     })
 
+    test("a controlled value keeps what the user types", async () => {
+      await I.fillControl("sage")
+      await I.seeControlValue("sage")
+      await I.seeControlAttr("data-filled")
+    })
+
     test("controlled props do not update from user input", async () => {
       await I.fillControl("sage")
       await I.blurControl()

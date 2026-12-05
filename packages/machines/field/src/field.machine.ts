@@ -1,5 +1,5 @@
 import { setup } from "@zag-js/core"
-import { AnimationFrame, addDomEvent, getEventTarget, whenNode } from "@zag-js/dom-query"
+import { AnimationFrame, addDomEvent, addGlobalEvent, getEventTarget, whenNode } from "@zag-js/dom-query"
 import { trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { getFirstTabbable, isTabbable } from "@zag-js/dom-query/tabbable"
@@ -194,10 +194,12 @@ export const machine = createMachine({
             }
 
             const form = rootEl.closest("form")
+            const rootNode = rootEl.getRootNode()
             const cleanups = [
-              addDomEvent(rootEl, "input", onValueEvent),
-              addDomEvent(rootEl, "change", onValueEvent),
-              addDomEvent(rootEl, "click", onValueEvent),
+              addGlobalEvent(rootNode, "input", onValueEvent),
+              addGlobalEvent(rootNode, "change", onValueEvent),
+              addGlobalEvent(rootNode, "click", onValueEvent),
+              addDomEvent(rootEl, "focusout", onValueEvent),
               addDomEvent(rootEl, "invalid", onInvalid, true),
               form ? addDomEvent(form, "submit", () => send({ type: "FORM.SUBMIT" })) : undefined,
               trackFormControl(rootEl, {
