@@ -1,7 +1,7 @@
 ```jsx
 import * as datepicker from "@zag-js/date-picker"
 import { useMachine, normalizeProps } from "@zag-js/solid"
-import { createMemo, createUniqueId } from "solid-js"
+import { createMemo, createUniqueId, For } from "solid-js"
 import { Portal } from "@solidjs/web"
 
 function DatePicker() {
@@ -31,21 +31,21 @@ function DatePicker() {
 
               <table {...api().getTableProps()}>
                 <thead {...api().getTableHeaderProps()}>
-                  <tr {...api().getTableBodyProps()}>
-                    <Index each={api().weekDays}>
+                  <tr {...api().getTableRowProps()}>
+                    <For keyed={false} each={api().weekDays}>
                       {(day) => (
                         <th scope="col" aria-label={day().long}>
                           {day().narrow}
                         </th>
                       )}
-                    </Index>
+                    </For>
                   </tr>
                 </thead>
                 <tbody {...api().getTableBodyProps()}>
-                  <Index each={api().weeks}>
+                  <For keyed={false} each={api().weeks}>
                     {(week) => (
                       <tr {...api().getTableRowProps()}>
-                        <Index each={week()}>
+                        <For keyed={false} each={week()}>
                           {(value) => (
                             <td
                               {...api().getDayTableCellProps({
@@ -61,10 +61,10 @@ function DatePicker() {
                               </div>
                             </td>
                           )}
-                        </Index>
+                        </For>
                       </tr>
                     )}
-                  </Index>
+                  </For>
                 </tbody>
               </table>
             </div>
@@ -84,13 +84,14 @@ function DatePicker() {
               </div>
 
               <table {...api().getTableProps({ view: "month", columns: 4 })}>
-                <tbody>
-                  <Index
+                <tbody {...api().getTableBodyProps({ view: "month" })}>
+                  <For
+                    keyed={false}
                     each={api().getMonthsGrid({ columns: 4, format: "short" })}
                   >
                     {(months) => (
-                      <tr {...api().getTableBodyProps({ view: "month" })}>
-                        <Index each={months()}>
+                      <tr {...api().getTableRowProps({ view: "month" })}>
+                        <For keyed={false} each={months()}>
                           {(month) => (
                             <td {...api().getMonthTableCellProps(month())}>
                               <div
@@ -102,10 +103,10 @@ function DatePicker() {
                               </div>
                             </td>
                           )}
-                        </Index>
+                        </For>
                       </tr>
                     )}
-                  </Index>
+                  </For>
                 </tbody>
               </table>
             </div>
@@ -125,11 +126,11 @@ function DatePicker() {
               </div>
 
               <table {...api().getTableProps({ view: "year", columns: 4 })}>
-                <tbody>
-                  <Index each={api().getYearsGrid({ columns: 4 })}>
+                <tbody {...api().getTableBodyProps({ view: "year" })}>
+                  <For keyed={false} each={api().getYearsGrid({ columns: 4 })}>
                     {(years) => (
-                      <tr {...api().getTableBodyProps({ view: "year" })}>
-                        <Index each={years()}>
+                      <tr {...api().getTableRowProps({ view: "year" })}>
+                        <For keyed={false} each={years()}>
                           {(year) => (
                             <td
                               {...api().getYearTableCellProps({
@@ -147,10 +148,10 @@ function DatePicker() {
                               </div>
                             </td>
                           )}
-                        </Index>
+                        </For>
                       </tr>
                     )}
-                  </Index>
+                  </For>
                 </tbody>
               </table>
             </div>

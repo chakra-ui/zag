@@ -20,7 +20,7 @@ function DatePicker() {
           <div {...api.getContentProps()}>
             {/*  Day View  */}
             <div hidden={api.view !== "day"}>
-              <div {...api.getViewControlProps({ view: "year" })}>
+              <div {...api.getViewControlProps()}>
                 <button {...api.getPreviousTriggerProps()}>Prev</button>
                 <button {...api.getViewTriggerProps()}>
                   {api.visibleRangeText.start}

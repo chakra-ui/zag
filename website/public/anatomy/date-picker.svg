@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" width="920" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">Date picker anatomy</title>
+  <desc id="desc">A date picker root holding a label, a control with an input, a clear trigger and a trigger, and a positioned content panel with preset triggers and a day view: a view control with previous and next triggers, a view trigger holding the range text, and month and year selects, above a table with a header row of weekday heads and a body of week rows whose cells hold cell triggers, one selected.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="920" height="560" fill="url(#bg)"/>
+
+  <g transform="translate(-20 0)" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="150" y="110" width="640" height="420" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <text x="170" y="140" font-size="15" fill="#ffffff">Due date</text>
+
+    <!-- Control: input, clear trigger, trigger -->
+    <rect x="170" y="150" width="210" height="44" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+    <rect x="176" y="156" width="120" height="32" rx="4" fill="#2a4e3a"/>
+    <text x="186" y="177" font-size="13" fill="#ffffff">12/19/2026</text>
+    <circle cx="316" cy="172" r="11" fill="#3b7052"/>
+    <path d="M312 168 L320 176 M320 168 L312 176" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="334" y="156" width="40" height="32" rx="4" fill="#3b7052"/>
+    <rect x="345" y="164" width="18" height="16" rx="2" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+    <path d="M345 169 H363 M349 161 V166 M359 161 V166" stroke="#ffffff" stroke-width="1.5"/>
+
+    <!-- Positioner and content -->
+    <rect x="396" y="124" width="380" height="392" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+    <rect x="404" y="132" width="364" height="376" rx="8" fill="#2a4e3a"/>
+
+    <!-- Preset triggers -->
+    <g font-size="11" fill="#ffffff" text-anchor="middle">
+      <rect x="414" y="146" width="70" height="22" rx="11" fill="#3b7052"/>
+      <text x="449" y="161">Today</text>
+      <rect x="414" y="176" width="70" height="22" rx="11" fill="#3b7052"/>
+      <text x="449" y="191">Last week</text>
+      <rect x="414" y="206" width="70" height="22" rx="11" fill="#3b7052"/>
+      <text x="449" y="221">This month</text>
+    </g>
+
+    <!-- View -->
+    <rect x="492" y="140" width="268" height="360" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+
+    <!-- View control -->
+    <rect x="498" y="146" width="256" height="34" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+    <circle cx="512" cy="163" r="10" fill="#3b7052"/>
+    <path d="M514 158 L509 163 L514 168" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="526" y="150" width="96" height="26" rx="4" fill="#3b7052"/>
+    <rect x="540" y="153" width="68" height="20" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+    <text x="574" y="167" font-size="12" fill="#ffffff" text-anchor="middle">Dec 2026</text>
+    <rect x="628" y="152" width="46" height="22" rx="3" fill="#3b7052"/>
+    <text x="634" y="167" font-size="11" fill="#ffffff">Dec ▾</text>
+    <rect x="678" y="152" width="50" height="22" rx="3" fill="#3b7052"/>
+    <text x="684" y="167" font-size="11" fill="#ffffff">2026 ▾</text>
+    <circle cx="742" cy="163" r="10" fill="#3b7052"/>
+    <path d="M740 158 L745 163 L740 168" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Table -->
+    <rect x="498" y="186" width="256" height="308" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+    <!-- Table header with its row of heads -->
+    <rect x="502" y="190" width="248" height="40" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+    <rect x="505" y="200" width="242" height="26" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+    <g font-size="12" fill="#cfe5d8" text-anchor="middle">
+      <text x="522.3" y="218">S</text>
+      <text x="556.9" y="218">M</text>
+      <text x="591.5" y="218">T</text>
+      <text x="626.1" y="218">W</text>
+      <text x="660.7" y="218">T</text>
+      <text x="695.3" y="218">F</text>
+      <text x="729.9" y="218">S</text>
+    </g>
+    <!-- Table body -->
+    <rect x="502" y="234" width="248" height="256" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+    <!-- One table row -->
+    <rect x="505" y="440" width="242" height="46" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+    <!-- Selected cell and its trigger -->
+    <rect x="713" y="340" width="34" height="42" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+    <rect x="716" y="346" width="28" height="30" rx="5" fill="#4b8763"/>
+    <g font-size="13" text-anchor="middle">
+      <text x="522.3" y="263" fill="#cfe5d8" fill-opacity="0.5">29</text>
+      <text x="556.9" y="263" fill="#cfe5d8" fill-opacity="0.5">30</text>
+      <text x="591.5" y="263" fill="#ffffff">1</text>
+      <text x="626.1" y="263" fill="#ffffff">2</text>
+      <text x="660.7" y="263" fill="#ffffff">3</text>
+      <text x="695.3" y="263" fill="#ffffff">4</text>
+      <text x="729.9" y="263" fill="#ffffff">5</text>
+      <text x="522.3" y="314" fill="#ffffff">6</text>
+      <text x="556.9" y="314" fill="#ffffff">7</text>
+      <text x="591.5" y="314" fill="#ffffff">8</text>
+      <text x="626.1" y="314" fill="#ffffff">9</text>
+      <text x="660.7" y="314" fill="#ffffff">10</text>
+      <text x="695.3" y="314" fill="#ffffff">11</text>
+      <text x="729.9" y="314" fill="#ffffff">12</text>
+      <text x="522.3" y="365" fill="#ffffff">13</text>
+      <text x="556.9" y="365" fill="#ffffff">14</text>
+      <text x="591.5" y="365" fill="#ffffff">15</text>
+      <text x="626.1" y="365" fill="#ffffff">16</text>
+      <text x="660.7" y="365" fill="#ffffff">17</text>
+      <text x="695.3" y="365" fill="#ffffff">18</text>
+      <text x="522.3" y="416" fill="#ffffff">20</text>
+      <text x="556.9" y="416" fill="#ffffff">21</text>
+      <text x="591.5" y="416" fill="#ffffff">22</text>
+      <text x="626.1" y="416" fill="#ffffff">23</text>
+      <text x="660.7" y="416" fill="#ffffff">24</text>
+      <text x="695.3" y="416" fill="#ffffff">25</text>
+      <text x="729.9" y="416" fill="#ffffff">26</text>
+      <text x="522.3" y="467" fill="#ffffff">27</text>
+      <text x="556.9" y="467" fill="#ffffff">28</text>
+      <text x="591.5" y="467" fill="#ffffff">29</text>
+      <text x="626.1" y="467" fill="#ffffff">30</text>
+      <text x="660.7" y="467" fill="#ffffff">31</text>
+      <text x="695.3" y="467" fill="#cfe5d8" fill-opacity="0.5">1</text>
+      <text x="729.9" y="467" fill="#cfe5d8" fill-opacity="0.5">2</text>
+      <text x="730" y="365" fill="#ffffff">19</text>
+    </g>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- top left, nested -->
+      <path d="M512 153 V100 H470"/>
+      <path d="M532 150 V76 H470"/>
+      <path d="M590 153 V52 H470"/>
+      <!-- top right, nested -->
+      <path d="M651 152 V52 H800"/>
+      <path d="M703 152 V76 H800"/>
+      <path d="M742 153 V100 H800"/>
+      <!-- left -->
+      <path d="M168 135 H146"/>
+      <path d="M176 172 H146"/>
+      <path d="M170 191 H146"/>
+      <path d="M396 340 H146"/>
+      <path d="M404 362 H146"/>
+      <path d="M449 228 V388 H146"/>
+      <path d="M492 410 H146"/>
+      <path d="M498 432 H146"/>
+      <path d="M505 463 H146"/>
+      <path d="M150 505 H146"/>
+      <!-- below the control -->
+      <path d="M354 188 V252"/>
+      <path d="M316 183 V292"/>
+      <!-- right -->
+      <path d="M754 170 H800"/>
+      <path d="M750 194 H800"/>
+      <path d="M740 214 H800"/>
+      <path d="M747 344 H800"/>
+      <path d="M744 368 H800"/>
+      <path d="M750 470 H800"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="462" y="105" text-anchor="end">previous trigger</text>
+      <text x="462" y="81" text-anchor="end">view trigger</text>
+      <text x="462" y="57" text-anchor="end">range text</text>
+      <text x="808" y="57">month select</text>
+      <text x="808" y="81">year select</text>
+      <text x="808" y="105">next trigger</text>
+      <text x="140" y="140" text-anchor="end">label</text>
+      <text x="140" y="177" text-anchor="end">input</text>
+      <text x="140" y="196" text-anchor="end">control</text>
+      <text x="140" y="345" text-anchor="end">positioner</text>
+      <text x="140" y="367" text-anchor="end">content</text>
+      <text x="140" y="393" text-anchor="end">preset trigger</text>
+      <text x="140" y="415" text-anchor="end">view</text>
+      <text x="140" y="437" text-anchor="end">table</text>
+      <text x="140" y="468" text-anchor="end">table row</text>
+      <text x="140" y="510" text-anchor="end">root</text>
+      <text x="354" y="270" text-anchor="middle">trigger</text>
+      <text x="316" y="310" text-anchor="middle">clear trigger</text>
+      <text x="808" y="175">view control</text>
+      <text x="808" y="199">table header</text>
+      <text x="808" y="219">table head</text>
+      <text x="808" y="349">table cell</text>
+      <text x="808" y="373">table cell trigger</text>
+      <text x="808" y="475">table body</text>
+    </g>
+  </g>
+</svg>
