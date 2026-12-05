@@ -1,0 +1,58 @@
+```svelte
+<!-- menubar.svelte -->
+<script lang="ts">
+  import type * as menu from "@zag-js/menu"
+  import * as menubar from "@zag-js/menubar"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
+  import { setContext } from "svelte"
+  import Menu from "./menu.svelte"
+
+  const id = $props.id()
+  const service = useMachine(menubar.machine, { id })
+  const api = $derived(menubar.connect(service, normalizeProps))
+
+  // a getter, so menus see the bar's active trigger change
+  setContext<() => menu.MenubarContext>("menubar", () => api.getMenuContext())
+</script>
+
+<div {...api.getRootProps()}>
+  <Menu id="file" label="File" items={["New", "Open", "Save"]} />
+  <Menu id="edit" label="Edit" items={["Undo", "Redo"]} />
+  <Menu id="view" label="View" items={["Zoom In", "Zoom Out"]} />
+</div>
+```
+
+```svelte
+<!-- menu.svelte -->
+<script lang="ts">
+  import * as menu from "@zag-js/menu"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
+  import { getContext } from "svelte"
+
+  interface Props {
+    id: string
+    label: string
+    items: string[]
+  }
+
+  const props: Props = $props()
+
+  const getMenubarContext = getContext<() => menu.MenubarContext>("menubar")
+  const service = useMachine(menu.machine, () => ({
+    id: props.id,
+    menubar: getMenubarContext(),
+  }))
+  const api = $derived(menu.connect(service, normalizeProps))
+</script>
+
+<button {...api.getTriggerProps()}>{props.label}</button>
+<div {...api.getPositionerProps()}>
+  <div {...api.getContentProps()}>
+    <ul {...api.getListProps()}>
+      {#each props.items as item (item)}
+        <li {...api.getItemProps({ value: item })}>{item}</li>
+      {/each}
+    </ul>
+  </div>
+</div>
+```

@@ -329,7 +329,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
         "aria-controls": dom.getContentId(scope, viewportRendered ? value : null),
         "data-controls": dom.getContentId(scope, viewportRendered ? value : null),
         "aria-expanded": triggerState.open,
-        "data-state": open ? "open" : "closed",
+        "data-state": triggerState.open ? "open" : "closed",
         onPointerMove(event) {
           if (event.pointerType !== "mouse") return
           const disabled = dom.isTargetDisabled(event.currentTarget)

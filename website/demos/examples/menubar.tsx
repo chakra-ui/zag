@@ -2,20 +2,99 @@ import * as menu from "@zag-js/menu"
 import * as menubar from "@zag-js/menubar"
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, useContext, useEffect, useId, useState } from "react"
+import { LuChevronRight } from "react-icons/lu"
 import menuStyles from "../../styles/machines/menu.module.css"
 import styles from "../../styles/machines/menubar.module.css"
 import { Log, Stack } from "./shared"
 
-const MenubarContext = createContext<menu.MenubarContext | undefined>(undefined)
+type Entry = { label: string; shortcut?: string } | "separator"
+
+export const menus: { label: string; items: Entry[] }[] = [
+  {
+    label: "File",
+    items: [
+      { label: "New Tab", shortcut: "⌘T" },
+      { label: "New Window", shortcut: "⌘N" },
+      "separator",
+      { label: "Open…", shortcut: "⌘O" },
+      { label: "Save", shortcut: "⌘S" },
+      "separator",
+      { label: "Print…", shortcut: "⌘P" },
+    ],
+  },
+  {
+    label: "Edit",
+    items: [
+      { label: "Undo", shortcut: "⌘Z" },
+      { label: "Redo", shortcut: "⇧⌘Z" },
+      "separator",
+      { label: "Cut", shortcut: "⌘X" },
+      { label: "Copy", shortcut: "⌘C" },
+      { label: "Paste", shortcut: "⌘V" },
+    ],
+  },
+  {
+    label: "View",
+    items: [
+      { label: "Zoom In", shortcut: "⌘+" },
+      { label: "Zoom Out", shortcut: "⌘−" },
+      "separator",
+      { label: "Full Screen", shortcut: "⌃⌘F" },
+    ],
+  },
+]
+
+export const MenubarContext = createContext<menu.MenubarContext | undefined>(
+  undefined,
+)
 const SelectContext = createContext<(value: string) => void>(() => {})
 
-const data: Record<string, string[]> = {
-  File: ["New File", "Open…", "Save"],
-  Edit: ["Undo", "Redo", "Cut", "Copy"],
-  View: ["Zoom In", "Zoom Out"],
+type Placement = "bottom-start" | "right-start"
+
+export function MenuContent(props: {
+  api: menu.Api
+  children: React.ReactNode
+}) {
+  const { api } = props
+  return (
+    <Portal>
+      <div className={menuStyles.Positioner} {...api.getPositionerProps()}>
+        <div
+          className={`${menuStyles.Content} ${styles.Content}`}
+          {...api.getContentProps()}
+        >
+          <ul {...api.getListProps()}>{props.children}</ul>
+        </div>
+      </div>
+    </Portal>
+  )
 }
 
-function useBarMenu(placement: "bottom-start" | "right-start") {
+export function MenuItems(props: { api: menu.Api; items: Entry[] }) {
+  const { api } = props
+  return props.items.map((item, index) =>
+    item === "separator" ? (
+      <li
+        key={index}
+        className={menuStyles.Separator}
+        {...api.getSeparatorProps()}
+      />
+    ) : (
+      <li
+        key={item.label}
+        className={menuStyles.Item}
+        {...api.getItemProps({ value: item.label })}
+      >
+        {item.label}
+        {item.shortcut && (
+          <kbd className={menuStyles.Shortcut}>{item.shortcut}</kbd>
+        )}
+      </li>
+    ),
+  )
+}
+
+function useBarMenu(placement: Placement) {
   const menubarContext = useContext(MenubarContext)
   const onSelect = useContext(SelectContext)
   const service = useMachine(menu.machine, {
@@ -27,47 +106,21 @@ function useBarMenu(placement: "bottom-start" | "right-start") {
   return [service, menu.connect(service, normalizeProps)] as const
 }
 
-function Content(props: { api: menu.Api; children: React.ReactNode }) {
-  return (
-    <Portal>
-      <div className={styles.Positioner} {...props.api.getPositionerProps()}>
-        <div className={menuStyles.Content} {...props.api.getContentProps()}>
-          <ul {...props.api.getListProps()}>{props.children}</ul>
-        </div>
-      </div>
-    </Portal>
-  )
-}
-
-interface MenuProps {
-  label: string
-  items: string[]
-  placement: "bottom-start" | "right-start"
-}
-
-function Menu(props: MenuProps) {
+function Menu(props: { label: string; items: Entry[]; placement: Placement }) {
   const [, api] = useBarMenu(props.placement)
   return (
     <>
       <button className={styles.Trigger} {...api.getTriggerProps()}>
         {props.label}
       </button>
-      <Content api={api}>
-        {props.items.map((item) => (
-          <li
-            key={item}
-            className={menuStyles.Item}
-            {...api.getItemProps({ value: item })}
-          >
-            {item}
-          </li>
-        ))}
-      </Content>
+      <MenuContent api={api}>
+        <MenuItems api={api} items={props.items} />
+      </MenuContent>
     </>
   )
 }
 
-function EditMenu(props: { placement: "bottom-start" | "right-start" }) {
+function EditMenu(props: { placement: Placement }) {
   const [service, api] = useBarMenu(props.placement)
   const onSelect = useContext(SelectContext)
   const subService = useMachine(menu.machine, {
@@ -86,37 +139,26 @@ function EditMenu(props: { placement: "bottom-start" | "right-start" }) {
       <button className={styles.Trigger} {...api.getTriggerProps()}>
         Edit
       </button>
-      <Content api={api}>
-        {["Undo", "Redo"].map((item) => (
-          <li
-            key={item}
-            className={menuStyles.Item}
-            {...api.getItemProps({ value: item })}
-          >
-            {item}
-          </li>
-        ))}
+      <MenuContent api={api}>
+        <MenuItems api={api} items={menus[1].items.slice(0, 3)} />
         <li
-          className={`${menuStyles.Item} ${styles.SubTrigger}`}
+          className={menuStyles.TriggerItem}
           {...api.getTriggerItemProps(sub)}
         >
           Find
-          <span className={styles.SubIndicator} aria-hidden>
-            ›
-          </span>
+          <LuChevronRight className={menuStyles.Chevron} />
         </li>
-      </Content>
-      <Content api={sub}>
-        {["Find…", "Replace…", "Find in Files…"].map((item) => (
-          <li
-            key={item}
-            className={menuStyles.Item}
-            {...sub.getItemProps({ value: item })}
-          >
-            {item}
-          </li>
-        ))}
-      </Content>
+      </MenuContent>
+      <MenuContent api={sub}>
+        <MenuItems
+          api={sub}
+          items={[
+            { label: "Find…", shortcut: "⌘F" },
+            { label: "Find Next", shortcut: "⌘G" },
+            { label: "Replace…", shortcut: "⌥⌘F" },
+          ]}
+        />
+      </MenuContent>
     </>
   )
 }
@@ -138,14 +180,14 @@ function Bar(props: BarProps) {
       <SelectContext.Provider value={setValue}>
         <MenubarContext.Provider value={api.getMenuContext()}>
           <div className={styles.Root} {...api.getRootProps()}>
-            {Object.entries(data).map(([label, items]) =>
-              nested && label === "Edit" ? (
-                <EditMenu key={label} placement={placement} />
+            {menus.map((item) =>
+              nested && item.label === "Edit" ? (
+                <EditMenu key={item.label} placement={placement} />
               ) : (
                 <Menu
-                  key={label}
-                  label={label}
-                  items={items}
+                  key={item.label}
+                  label={item.label}
+                  items={item.items}
                   placement={placement}
                 />
               ),

@@ -54,7 +54,8 @@
     list-style: none;
     transform-origin: var(--transform-origin);
 
-    &[data-state="open"] {
+    /* Switching menus in a menubar is instant */
+    &[data-state="open"]:not([data-instant]) {
       animation: menu-in 120ms ease-out;
     }
 

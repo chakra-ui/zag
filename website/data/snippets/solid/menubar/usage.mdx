@@ -1,0 +1,63 @@
+```tsx
+import * as menu from "@zag-js/menu"
+import * as menubar from "@zag-js/menubar"
+import { normalizeProps, useMachine } from "@zag-js/solid"
+import {
+  type Accessor,
+  createContext,
+  createMemo,
+  createUniqueId,
+  For,
+  useContext,
+} from "solid-js"
+
+const MenubarContext = createContext<Accessor<menu.MenubarContext>>()
+
+interface MenuProps {
+  id: string
+  label: string
+  items: string[]
+}
+
+function Menu(props: MenuProps) {
+  const menubarContext = useContext(MenubarContext)
+  // a getter, so the menu sees the bar's active trigger change
+  const service = useMachine(menu.machine, () => ({
+    id: props.id,
+    menubar: menubarContext?.(),
+  }))
+  const api = createMemo(() => menu.connect(service, normalizeProps))
+
+  return (
+    <>
+      <button {...api().getTriggerProps()}>{props.label}</button>
+      <div {...api().getPositionerProps()}>
+        <div {...api().getContentProps()}>
+          <ul {...api().getListProps()}>
+            <For each={props.items}>
+              {(item) => (
+                <li {...api().getItemProps({ value: item })}>{item}</li>
+              )}
+            </For>
+          </ul>
+        </div>
+      </div>
+    </>
+  )
+}
+
+export function Menubar() {
+  const service = useMachine(menubar.machine, { id: createUniqueId() })
+  const api = createMemo(() => menubar.connect(service, normalizeProps))
+
+  return (
+    <MenubarContext value={() => api().getMenuContext()}>
+      <div {...api().getRootProps()}>
+        <Menu id="file" label="File" items={["New", "Open", "Save"]} />
+        <Menu id="edit" label="Edit" items={["Undo", "Redo"]} />
+        <Menu id="view" label="View" items={["Zoom In", "Zoom Out"]} />
+      </div>
+    </MenubarContext>
+  )
+}
+```

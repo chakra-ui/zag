@@ -1,55 +1,33 @@
 import * as menu from "@zag-js/menu"
 import * as menubar from "@zag-js/menubar"
-import { normalizeProps, Portal, useMachine } from "@zag-js/react"
-import { createContext, useContext, useId } from "react"
-import menuStyles from "../styles/machines/menu.module.css"
+import { normalizeProps, useMachine } from "@zag-js/react"
+import { useContext, useId } from "react"
 import styles from "../styles/machines/menubar.module.css"
+import {
+  MenubarContext,
+  MenuContent,
+  MenuItems,
+  menus,
+} from "./examples/menubar"
 
-const MenubarContext = createContext<menu.MenubarContext | undefined>(undefined)
+type Placement = "bottom-start" | "right-start"
 
-const data: Record<string, string[]> = {
-  File: ["New File", "Open...", "Save"],
-  Edit: ["Undo", "Redo", "Cut", "Copy"],
-  View: ["Zoom In", "Zoom Out"],
-}
-
-interface MenuProps {
-  id: string
-  label: string
-  items: string[]
-  placement: "bottom-start" | "right-start"
-}
-
-function Menu(props: MenuProps) {
+function Menu(props: (typeof menus)[number] & { placement: Placement }) {
   const menubarContext = useContext(MenubarContext)
   const service = useMachine(menu.machine, {
-    id: props.id,
+    id: useId(),
     menubar: menubarContext,
     positioning: { placement: props.placement },
   })
   const api = menu.connect(service, normalizeProps)
   return (
     <>
-      <button className={menuStyles.Trigger} {...api.getTriggerProps()}>
+      <button className={styles.Trigger} {...api.getTriggerProps()}>
         {props.label}
       </button>
-      <Portal>
-        <div className={styles.Positioner} {...api.getPositionerProps()}>
-          <div className={menuStyles.Content} {...api.getContentProps()}>
-            <ul {...api.getListProps()}>
-              {props.items.map((item) => (
-                <li
-                  className={menuStyles.Item}
-                  key={item}
-                  {...api.getItemProps({ value: item })}
-                >
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </Portal>
+      <MenuContent api={api}>
+        <MenuItems api={api} items={props.items} />
+      </MenuContent>
     </>
   )
 }
@@ -65,14 +43,8 @@ export function Menubar(props: MenubarProps) {
   return (
     <MenubarContext.Provider value={api.getMenuContext()}>
       <div className={styles.Root} {...api.getRootProps()}>
-        {Object.entries(data).map(([label, items], index) => (
-          <Menu
-            key={label}
-            id={`menu-${index}`}
-            label={label}
-            items={items}
-            placement={placement}
-          />
+        {menus.map((item) => (
+          <Menu key={item.label} {...item} placement={placement} />
         ))}
       </div>
     </MenubarContext.Provider>

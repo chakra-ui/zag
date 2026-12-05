@@ -6,7 +6,7 @@ description:
 package: "@zag-js/menu"
 ---
 
-A list of actions or options that opens from a button
+A menu opens a list of actions or options from a button.
 
 <Resources pkg="@zag-js/menu" />
 
@@ -97,6 +97,7 @@ const service = useMachine(menu.machine, {
 | `escape-key`       | The user pressed `Esc`                                |
 | `interact-outside` | The user pressed outside the menu                     |
 | `focus-outside`    | Focus moved outside                                   |
+| `parent-close`     | The parent menu closed, closing this submenu          |
 | `tab-key`          | `Tab` moved focus out of the menu                     |
 | `script`           | Changed programmatically, such as `setOpen`           |
 
@@ -327,8 +328,9 @@ const service = useMachine(menu.machine, {
 
 ### Open trigger
 
-The trigger gets `data-state="open"` while the menu is open, so the indicator
-can turn.
+The trigger gets `data-state="open"` while its menu is open, so the indicator
+can turn. With multiple triggers, only the one that opened the menu is open, and
+it also gets `data-current`.
 
 ```css
 [data-menu-trigger] {
@@ -385,9 +387,10 @@ For the arrow and animation, see
 
 ## Accessibility
 
-Uses
-[aria-activedescendant](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/examples/menu-button-actions-active-descendant/)
-pattern to manage focus movement among menu items.
+Follows the
+[WAI-ARIA Menu Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
+Focus stays on the content, and `aria-activedescendant` points at the
+highlighted item.
 
 ### Keyboard interactions
 

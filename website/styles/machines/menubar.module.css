@@ -1,73 +1,55 @@
 @layer recipes {
   .Root {
     display: inline-flex;
-    gap: 0.25rem;
-    padding: 0.25rem;
+    gap: 2px;
+    padding: 3px;
     border: 1px solid var(--demo-border);
-    border-radius: 10px;
-    background: var(--demo-bg-raised);
+    border-radius: 6px;
+    background: var(--demo-bg-surface);
 
     &[data-orientation="vertical"] {
       flex-direction: column;
-      width: 10rem;
+      width: 9rem;
     }
   }
 
   .Trigger {
     display: inline-flex;
     align-items: center;
-    height: 2rem;
-    padding-inline: 0.75rem;
-    border-radius: 6px;
-    color: var(--demo-fg-muted);
+    height: 1.75rem;
+    padding-inline: 0.625rem;
+    border-radius: 4px;
+    color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
     text-align: start;
-    cursor: pointer;
-    transition:
-      background 150ms ease-out,
-      color 150ms ease-out;
+    cursor: default;
+    user-select: none;
 
     &:hover,
     &[data-state="open"] {
       background: var(--demo-bg-control);
-      color: var(--demo-fg);
     }
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
-      outline-offset: 2px;
-    }
-
-    &[data-state="open"] {
-      color: var(--demo-accent);
+      outline-offset: -2px;
     }
 
     &[data-disabled] {
-      opacity: 0.45;
-      cursor: default;
+      color: var(--demo-fg-subtle);
 
       &:hover {
         background: transparent;
-        color: var(--demo-fg-muted);
       }
     }
   }
 
-  .SubTrigger {
-    justify-content: space-between;
+  .Content {
+    min-width: 13rem;
 
-    &[data-state="open"] {
-      background: var(--demo-accent-tint);
-      color: var(--demo-accent);
-    }
-  }
-
-  .SubIndicator {
-    color: var(--demo-fg-subtle);
-
-    [dir="rtl"] & {
-      rotate: 180deg;
+    & kbd {
+      font-family: inherit;
     }
   }
 

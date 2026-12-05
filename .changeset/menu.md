@@ -50,3 +50,4 @@
   at the trigger with the first item highlighted.
 
 - Fix the trigger showing a focus ring after the menu is opened and closed by clicking the trigger.
+- Fix every trigger of a multi-trigger menu getting `data-state="open"`. Only the trigger that opened the menu does now.

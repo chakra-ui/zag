@@ -1,0 +1,62 @@
+```html
+<!-- Menubar.vue -->
+<script setup lang="ts">
+  import type * as menu from "@zag-js/menu"
+  import * as menubar from "@zag-js/menubar"
+  import { normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, provide, useId, type ComputedRef } from "vue"
+  import Menu from "./Menu.vue"
+
+  const service = useMachine(menubar.machine, { id: useId() })
+  const api = computed(() => menubar.connect(service, normalizeProps))
+
+  // a computed ref, so menus see the bar's active trigger change
+  provide<ComputedRef<menu.MenubarContext>>(
+    "menubar",
+    computed(() => api.value.getMenuContext()),
+  )
+</script>
+
+<template>
+  <div v-bind="api.getRootProps()">
+    <menu id="file" label="File" :items="['New', 'Open', 'Save']" />
+    <menu id="edit" label="Edit" :items="['Undo', 'Redo']" />
+    <menu id="view" label="View" :items="['Zoom In', 'Zoom Out']" />
+  </div>
+</template>
+```
+
+```html
+<!-- Menu.vue -->
+<script setup lang="ts">
+  import * as menu from "@zag-js/menu"
+  import { normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, inject, type ComputedRef } from "vue"
+
+  const props = defineProps<{ id: string; label: string; items: string[] }>()
+
+  const menubarContext = inject<ComputedRef<menu.MenubarContext>>("menubar")
+  const service = useMachine(
+    menu.machine,
+    computed(() => ({ id: props.id, menubar: menubarContext?.value })),
+  )
+  const api = computed(() => menu.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button v-bind="api.getTriggerProps()">{{ label }}</button>
+  <div v-bind="api.getPositionerProps()">
+    <div v-bind="api.getContentProps()">
+      <ul v-bind="api.getListProps()">
+        <li
+          v-for="item in items"
+          :key="item"
+          v-bind="api.getItemProps({ value: item })"
+        >
+          {{ item }}
+        </li>
+      </ul>
+    </div>
+  </div>
+</template>
+```
