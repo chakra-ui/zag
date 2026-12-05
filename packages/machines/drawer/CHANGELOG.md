@@ -1,5 +1,98 @@
 # @zag-js/drawer
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Replace `trapFocus` and `preventScroll`
+  with `modal`. `modal: "trap-focus"` traps focus without locking scroll or blocking the page.
+
+  ```diff
+  - trapFocus: true, preventScroll: false
+  + modal: "trap-focus"
+  ```
+
+  - Keep a non-modal drawer open on outside click by default, like dialog.
+
+  - Add keyboard support to the grabber when there are several snap points: press to step, arrow keys, Home and End,
+    with a `translations.grabber` label.
+
+  - Add CSS variables to the content and backdrop for motion tied to the drawer's position, and `data-snap-point` on the
+    content and grabber.
+
+    | Variable            | Value                                                          |
+    | ------------------- | -------------------------------------------------------------- |
+    | `--drawer-progress` | 0 to 1 as the drawer opens                                     |
+    | `--drawer-dim`      | 0 to 1 for the backdrop, easing off during a swipe to close    |
+    | `--drawer-expand`   | 0 to 1 as the drawer moves between its two largest snap points |
+    | `--drawer-stack`    | how many drawers are open on top of this one                   |
+
+    ```css
+    [data-drawer-backdrop] {
+      opacity: var(--drawer-dim);
+    }
+    ```
+
+  - Let `data-swipe-ignore` keep a drawer from swiping, alongside `data-no-drag`.
+
+  - Fix the backdrop clearing at once when a swipe closes the drawer, and lightening when it's pulled further open.
+
+  - Fix a fast swipe's speed carrying over to the next open or snap, and the documented defaults of
+    `swipeVelocityThreshold` (500) and `closeThreshold` (0.5).
+
+  - Make the page outside a modal drawer `inert` instead of `aria-hidden`, falling back to `aria-hidden` where `inert`
+    isn't supported.
+
+  - **Breaking:** Focus the content when `initialFocusEl` returns `false` on a modal drawer, since the page behind it is
+    now inert.
+
+  - Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the
+    popup holding the trigger that opened it, so a portalled child no longer depends on render order.
+
+  - Add `persistentElements`: elements that don't count as outside and stay usable while the drawer is modal.
+
+  - **Breaking:** Replace `closeOnEscape`, `closeOnInteractOutside`, `onEscapeKeyDown`, `onInteractOutside`,
+    `onPointerDownOutside`, `onFocusOutside` and `onRequestDismiss` with `dismissable`: a boolean, or a function asked
+    on each attempt with its `reason` and `target`. Return `false` to keep it open. `isDismissedFromInside` lets only
+    Escape and swipe through.
+
+    ```diff
+    - closeOnInteractOutside: false,
+    - onEscapeKeyDown(event) { if (dirty) event.preventDefault() },
+    + dismissable: (details) => !dirty && details.reason !== "interact-outside",
+    ```
+
+  - Report `parent-close` as the `onOpenChange` reason when the popup it belongs to closes it.
+
+  - **Breaking:** Remove `ids.closeTrigger`, which had no effect. Close triggers carry no `id`, so several can be
+    rendered.
+
+  - Add `reason` to `onSnapPointChange` details: `swipe`, `grabber-click`, `keyboard` or `script`.
+
+  - **Breaking:** Remove `restoreFocus`. Use `finalFocusEl: false` instead.
+  - Allow `false` for `initialFocusEl` and `finalFocusEl` to leave focus where it is.
+
+  - Fix `getContentProps({ draggable: undefined })` turning off content dragging; only `false` does.
+
+### Patch Changes
+
+- [#3730](https://github.com/chakra-ui/zag/pull/3730)
+  [`97f64ef`](https://github.com/chakra-ui/zag/commit/97f64ef71ff61fb8c3fcfecf630ec9c5b7fb5bd9) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the drawer content and backdrop keeping `will-change` while
+  idle, so the content is no longer promoted to its own layer or skipped in full-page screenshots.
+- Updated dependencies [[`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

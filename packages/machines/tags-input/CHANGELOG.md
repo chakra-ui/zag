@@ -1,5 +1,64 @@
 # @zag-js/tags-input
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`e552ca4`](https://github.com/chakra-ui/zag/commit/e552ca41c081fcbb112d7fc070afb28f5df495f5) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Rename the delete trigger to a remove
+  trigger, since a removed tag can be added again. `npx @zag-js/codemod v2` makes these changes for you.
+
+  ```diff
+  - <button {...api.getItemDeleteTriggerProps(item)}>×</button>
+  + <button {...api.getItemRemoveTriggerProps(item)}>×</button>
+  ```
+
+  The part is now `data-tags-input-item-remove-trigger`, `ids.itemDeleteTrigger` is `ids.itemRemoveTrigger`, and the
+  `deleteTagTriggerLabel` and `tagDeleted` translations are `removeTagTriggerLabel` and `tagRemoved`.
+
+  - **Breaking:** Rename `data-delete-intent`, set on a tag while its remove trigger is hovered, to
+    `data-remove-intent`.
+
+  - **Breaking:** Remove `onPointerDownOutside` and `onFocusOutside`. `onInteractOutside` covers both, and its details
+    hold `type`, `target` and `focusable` directly instead of under `event.detail`.
+
+  - Add `reason` to `onValueChange`, `onInputValueChange` and `onHighlightChange` details.
+
+  - **Breaking:** Submit each tag as its own value under `name`, instead of one comma-separated string. Render
+    `getHiddenInputProps({ value })` per tag, and keep `getHiddenInputProps()` for `required` and form reset.
+
+    ```tsx
+    ;<input {...api.getHiddenInputProps()} />
+    {
+      api.value.map((value, index) => <input key={index} {...api.getHiddenInputProps({ value })} />)
+    }
+    ```
+
+  - Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+    read-only state.
+
+    ```ts
+    useMachine(tagsInput.machine, { id, field: fieldApi })
+    ```
+
+  - Warn in development when `name` is set but the hidden input, or the per-tag inputs, aren't rendered.
+
+  - Fix a click outside right after an arrow key leaving the tag highlighted.
+
+### Patch Changes
+
+- Updated dependencies [[`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Minor Changes

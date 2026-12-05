@@ -1,5 +1,63 @@
 # @zag-js/popover
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Accept `modal: "trap-focus"` to trap focus without
+  locking scroll or blocking the page.
+
+  ```ts
+  modal: "trap-focus" // focus stays inside, the page stays scrollable and clickable
+  ```
+
+  - Make the page outside a modal popover `inert` instead of `aria-hidden`, falling back to `aria-hidden` where `inert`
+    isn't supported.
+
+  - Keep `persistentElements` usable while the page outside is inert.
+
+  - **Breaking:** Replace `autoFocus: false` with `initialFocusEl: false` and `restoreFocus: false` with
+    `finalFocusEl: false`. Omit either setting to use its default behavior.
+  - Focus the content when a fully modal popover opens with `initialFocusEl` set to or returning `false`.
+
+  - Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the
+    popup holding the trigger that opened it, so a portalled child no longer depends on render order.
+
+  - **Breaking:** Replace `closeOnEscape`, `closeOnInteractOutside`, `onEscapeKeyDown`, `onInteractOutside`,
+    `onPointerDownOutside`, `onFocusOutside` and `onRequestDismiss` with `dismissable`: a boolean, or a function asked
+    on each attempt with its `reason` and `target`. Return `false` to keep it open. `isDismissedFromInside` lets only
+    Escape through.
+
+    ```diff
+    - closeOnInteractOutside: false,
+    - onEscapeKeyDown(event) { if (dirty) event.preventDefault() },
+    + dismissable: (details) => !dirty && details.reason !== "interact-outside",
+    ```
+
+  - Report `parent-close` as the `onOpenChange` reason when the popup it belongs to closes it.
+
+  - **Breaking:** Remove `ids.closeTrigger`, which had no effect. Close triggers carry no `id`, so several can be
+    rendered.
+
+  - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+### Patch Changes
+
+- Updated dependencies [[`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`257839c`](https://github.com/chakra-ui/zag/commit/257839ccc00d23af27a429392f5957da105d599e),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/popper@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

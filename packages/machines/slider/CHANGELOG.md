@@ -1,5 +1,52 @@
 # @zag-js/slider
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `scale` for log and custom scales. `"log"` gives
+  each ratio the same length, for volume, frequency or zoom.
+
+  ```ts
+  scale: "log" // needs a positive min
+  scale: { to: Math.sqrt, from: (position) => position ** 2 } // your own curve
+  ```
+
+  - Fix `Home` and `End` landing off the step grid when `max - min` isn't a multiple of `step`.
+
+  - Follow only the pointer that started a drag, and end drags when the window loses focus or a context menu opens.
+
+  - Hide the focus ring when a click or drag focuses a thumb.
+
+  - **Breaking:** Submit a range's values under `name`, instead of `name[]`.
+
+  - Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+    read-only state.
+
+    ```ts
+    useMachine(slider.machine, { id, field: fieldApi })
+    ```
+
+### Patch Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`ccf91a3`](https://github.com/chakra-ui/zag/commit/ccf91a3199ac3bd63456162687e91d3432d9527c) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix the slider value staying outside the range when
+  `min` or `max` changes. The value is clamped to the new range and `onValueChange` fires with it, with
+  `reason: "script"`.
+- Updated dependencies [[`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes
