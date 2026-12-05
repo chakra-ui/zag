@@ -14,6 +14,7 @@ interface RadioProps extends Omit<radio.Props, "id"> {}
 export function Radio(props: RadioProps) {
   const service = useMachine(radio.machine, {
     id: useId(),
+    orientation: "horizontal",
     ...props,
     name: "fruits",
   })

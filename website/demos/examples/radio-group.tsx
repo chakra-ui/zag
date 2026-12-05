@@ -11,7 +11,11 @@ const items = [
 ]
 
 function useRadio(props: Partial<radio.Props> = {}) {
-  const service = useMachine(radio.machine, { id: useId(), ...props })
+  const service = useMachine(radio.machine, {
+    id: useId(),
+    orientation: "horizontal",
+    ...props,
+  })
   return radio.connect(service, normalizeProps)
 }
 
