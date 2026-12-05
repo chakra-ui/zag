@@ -18,12 +18,21 @@ A collapsible shows and hides a panel of content behind a trigger.
 
 ## Anatomy
 
+<AnatomyTabs
+  src="/anatomy/collapsible.svg"
+  alt="Collapsible anatomy: a root holding a trigger with an arrow indicator, and the content panel shown below it."
+  width={800}
+  height={350}
+>
+
 ```txt
 Root
 ├── Trigger
 │   └── Indicator
 └── Content
 ```
+
+</AnatomyTabs>
 
 ## Usage
 
@@ -121,6 +130,29 @@ const service = useMachine(collapsible.machine, {
 ```
 
 ## Styling
+
+Each part renders a `data-collapsible-*` attribute, like
+`data-collapsible-trigger`.
+
+### Open state
+
+The root, trigger and indicator get `data-state="open"` or `"closed"`:
+
+```css
+[data-collapsible-indicator][data-state="open"] {
+  rotate: 180deg;
+}
+```
+
+The content has `data-state` only while it animates or is closed. It drops the
+attribute once the open animation ends, and when it starts open, so the
+animation doesn't replay. Style open content through the root:
+
+```css
+[data-collapsible-root][data-state="open"] [data-collapsible-content] {
+  border-top: 1px solid;
+}
+```
 
 ### Animation
 

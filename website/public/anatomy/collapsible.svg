@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 350" width="800" height="350" role="img" aria-labelledby="title desc">
+  <title id="title">Collapsible anatomy</title>
+  <desc id="desc">An open collapsible: a root holding a trigger with an arrow indicator, and the content panel shown below it.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="350" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="220" y="50" width="360" height="250" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Trigger -->
+    <rect x="240" y="66" width="320" height="48" rx="6" fill="#3b7052"/>
+    <text x="258" y="96" font-size="17" fill="#ffffff">Show details</text>
+    <!-- Indicator (open, pointing up) -->
+    <path d="M522 94 L530 86 L538 94" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Content -->
+    <rect x="240" y="126" width="320" height="158" rx="4" fill="#2a4e3a"/>
+    <g fill="#4b8763">
+      <rect x="258" y="146" width="280" height="10" rx="5"/>
+      <rect x="258" y="168" width="250" height="10" rx="5"/>
+      <rect x="258" y="190" width="270" height="10" rx="5"/>
+      <rect x="258" y="212" width="190" height="10" rx="5"/>
+      <rect x="258" y="244" width="230" height="10" rx="5"/>
+    </g>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <path d="M220 60 H170"/>
+      <path d="M240 90 H170"/>
+      <path d="M546 90 H640"/>
+      <path d="M560 205 H640"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="162" y="65" text-anchor="end">root</text>
+      <text x="162" y="95" text-anchor="end">trigger</text>
+      <text x="648" y="95">indicator</text>
+      <text x="648" y="210">content</text>
+    </g>
+  </g>
+</svg>

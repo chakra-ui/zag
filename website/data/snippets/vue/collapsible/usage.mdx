@@ -11,7 +11,10 @@
 
 <template>
   <div v-bind="api.getRootProps()">
-    <button v-bind="api.getTriggerProps()">Collapse Trigger</button>
+    <button v-bind="api.getTriggerProps()">
+      Collapse Trigger
+      <span v-bind="api.getIndicatorProps()">▾</span>
+    </button>
     <div v-bind="api.getContentProps()">Collapse Content</div>
   </div>
 </template>
