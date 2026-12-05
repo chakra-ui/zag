@@ -95,6 +95,10 @@ export class MenuModel extends Model {
     await expect(this.trigger).toBeFocused()
   }
 
+  seeTriggerFocusRing = async (visible = true) => {
+    await expect.poll(() => this.trigger.evaluate((el) => el.matches(":focus-visible"))).toBe(visible)
+  }
+
   clickContextTrigger = async (options: { button?: "left" | "right" } = {}) => {
     await this.contextTrigger.click(options)
   }

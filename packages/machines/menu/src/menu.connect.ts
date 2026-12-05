@@ -356,7 +356,8 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
           refs.set("pointerType", event.pointerType)
           if (dom.isTargetDisabled(event.currentTarget)) return
           if (isContextMenuEvent(event)) return
-          event.preventDefault()
+          // keep focus in the parent menu
+          if (isSubmenu) event.preventDefault()
         },
         onClick(event) {
           if (event.defaultPrevented) return

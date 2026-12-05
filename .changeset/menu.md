@@ -48,3 +48,5 @@
 
 - Fix a context menu opened with Shift+F10 or the context menu key appearing at the corner of the viewport. It now opens
   at the trigger with the first item highlighted.
+
+- Fix the trigger showing a focus ring after the menu is opened and closed by clicking the trigger.

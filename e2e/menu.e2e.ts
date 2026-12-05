@@ -26,6 +26,24 @@ test.describe("menu", () => {
     await I.seeTriggerIsCollapsed()
   })
 
+  test("closing with a second trigger click shows no focus ring", async () => {
+    await I.clickTrigger()
+    await I.seeDropdownIsFocused()
+    await I.clickTrigger()
+    await I.seeTriggerIsCollapsed()
+    await I.seeTriggerIsFocused()
+    await I.seeTriggerFocusRing(false)
+  })
+
+  test("closing with Escape after opening with the keyboard shows the focus ring", async () => {
+    await I.focusTrigger()
+    await I.pressKey("Enter")
+    await I.seeDropdownIsFocused()
+    await I.pressKey("Escape")
+    await I.seeTriggerIsFocused()
+    await I.seeTriggerFocusRing()
+  })
+
   test("on arrow up and down, change highlighted item", async () => {
     await I.clickTrigger()
     await I.seeDropdownIsFocused()
