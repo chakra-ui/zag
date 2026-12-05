@@ -34,6 +34,8 @@
 
 - Fix the crop sitting on empty space after a rotation or zoom out. A free crop now stays on the image, and a quarter
   turn turns the crop with the image.
+- Fix a free crop drifting to other pixels when a turn moves it out of view. The image now pans with the crop, so four
+  quarter turns select the same part of the photo.
 - Fix a fixed crop showing empty space after a rotation. The image now turns about the crop and zooms in as needed to
   cover it.
 - Fix the pan position not being clamped after a rotation, a zoom out of a rotated image, or a viewport resize.

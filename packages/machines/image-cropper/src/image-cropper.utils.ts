@@ -188,19 +188,27 @@ export function rotateBy(state: CropState, delta: number, constraints: CropConst
     return clampToImage({ ...state, offset: subtractPoints(nextImageCenter, viewportCenter) }, constraints)
   }
 
-  const nextOffset = clampOffset({ ...state, offset })
+  const clampedOffset = clampOffset({ ...state, offset })
   const fromBounds = getCropBounds(state, constraints)
-  const toBounds = getCropBounds({ ...state, offset: nextOffset }, constraints)
 
   // the crop follows the image if clamping moves it
   const turnedCenter = applyMatrix(rotateMatrix(delta, imageCenter), cropCenter)
-  const nextCenter = addPoints(turnedCenter, subtractPoints(nextOffset, offset))
+  const clampedCenter = addPoints(turnedCenter, subtractPoints(clampedOffset, offset))
 
   const quarterTurn = abs(wrap(delta, 180)) === 90
   let size: Size = quarterTurn ? { width: crop.height, height: crop.width } : crop
-  if (quarterTurn && constraints.aspectRatio)
-    size = scaleCropToRatio(crop, fromBounds, toBounds, constraints.aspectRatio)
+  if (quarterTurn && constraints.aspectRatio) {
+    const clampedBounds = getCropBounds({ ...state, offset: clampedOffset }, constraints)
+    size = scaleCropToRatio(crop, fromBounds, clampedBounds, constraints.aspectRatio)
+  }
 
+  // pan the image and crop together until the crop is in view, so it keeps its pixels
+  const position = subtractPoints(clampedCenter, { x: size.width / 2, y: size.height / 2 })
+  const pan = subtractPoints(centerOn(size, clampedCenter, toRectBoundary(viewportSize)), position)
+  const nextOffset = clampOffset({ ...state, offset: addPoints(clampedOffset, pan) })
+  const nextCenter = addPoints(clampedCenter, subtractPoints(nextOffset, clampedOffset))
+
+  const toBounds = getCropBounds({ ...state, offset: nextOffset }, constraints)
   const nextCrop = { ...centerOn(size, nextCenter, toBounds), width: size.width, height: size.height }
   return clampToImage({ ...state, offset: nextOffset, crop: nextCrop }, constraints)
 }
