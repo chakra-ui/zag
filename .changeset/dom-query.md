@@ -223,3 +223,5 @@ const saved = useSyncExternalStore(layouts.subscribe, layouts.get, () => initial
 - Add `closest`, an `Element.closest()` that also climbs out of shadow roots.
 
 - Fix `serializeForm` mixing up names like `constructor` or `__proto__` with object properties.
+
+- Add `isFileInputElement`, and export `globalStore` for state shared by every copy of a package on the page.

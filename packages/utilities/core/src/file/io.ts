@@ -148,6 +148,17 @@ interface Budget {
   remaining: number
 }
 
+/** Whether a value is a `File`, including one from another frame */
+export const isFile = (value: unknown): value is File => Object.prototype.toString.call(value) === "[object File]"
+
+/** The files a drop carries, read right away. Dropped folders are skipped. */
+export const getDroppedFiles = (items: DataTransferItemList): File[] =>
+  Array.from(items).flatMap((item) => {
+    if (item.kind !== "file" || getItemEntry(item)?.isDirectory) return []
+    const file = item.getAsFile()
+    return file ? [addRelativePath(file, "")] : []
+  })
+
 export const getFileEntries = (items: DataTransferItemList, traverseDirectories: boolean | undefined) => {
   const budget: Budget = { remaining: MAX_FOLDER_FILES }
   return Promise.all(
@@ -207,3 +218,19 @@ const getDirectoryFiles = (
     }
     readDirectoryEntries()
   })
+
+/** The file count and types a drag carries, as far as the browser exposes them */
+export function getDragDetails(dataTransfer: DataTransfer) {
+  const items = Array.from(dataTransfer.items).filter((item) => item.kind === "file")
+  return { count: items.length, types: items.map((item) => item.type) }
+}
+
+/** Reads a drop's files: plain files right away, folders asynchronously */
+export function readDroppedFiles(
+  dataTransfer: DataTransfer,
+  directory: boolean | undefined,
+  fn: (files: File[]) => void,
+) {
+  if (!directory) return fn(getDroppedFiles(dataTransfer.items))
+  getFileEntries(dataTransfer.items, true).then((entries) => fn(entries.flat().filter(isFile)))
+}

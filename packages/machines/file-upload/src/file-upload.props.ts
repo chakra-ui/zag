@@ -10,7 +10,7 @@ export const props = createProps<FileUploadProps>()([
   "defaultAcceptedFiles",
   "dir",
   "directory",
-  "documentDropBehavior",
+  "pageDropBehavior",
   "field",
   "form",
   "disabled",

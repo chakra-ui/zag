@@ -2,14 +2,19 @@
   import * as fileUpload from "@zag-js/file-upload"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import { FileIcon, UploadIcon, XIcon } from "lucide-svelte"
-  import "@styles/file-upload-cover.css"
+  import "@styles/file-upload-page-drop.css"
 
   const id = $props.id()
-  const service = useMachine(fileUpload.machine, { id, multiple: true, documentDropBehavior: "accept" })
+
+  // starts first, so its "prevent" listeners run before the page-wide ones
+  const avatarService = useMachine(fileUpload.machine, { id: `${id}-avatar` })
+  const avatar = $derived(fileUpload.connect(avatarService, normalizeProps))
+
+  const service = useMachine(fileUpload.machine, { id, multiple: true, pageDropBehavior: "accept" })
   const api = $derived(fileUpload.connect(service, normalizeProps))
 </script>
 
-<main class="file-upload-cover">
+<main class="file-upload-page-drop">
   <div {...api.getRootProps()}>
     <input data-testid="input" {...api.getHiddenInputProps()} />
 
@@ -35,10 +40,17 @@
     </ul>
 
     <div {...api.getDropzoneProps()}>
-      <div class="file-upload-cover-message">
+      <div class="file-upload-page-drop-message">
         <UploadIcon class="size-4" />
         Drop to upload
       </div>
+    </div>
+  </div>
+
+  <div {...avatar.getRootProps()}>
+    <input {...avatar.getHiddenInputProps()} />
+    <div {...avatar.getDropzoneProps()} class="file-upload-page-drop-inline">
+      {avatar.acceptedFiles[0]?.name ?? "Drop an avatar here"}
     </div>
   </div>
 </main>

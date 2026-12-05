@@ -390,7 +390,7 @@ export const fileUploadControls = defineControls({
   minFileSize: { type: "number", defaultValue: 0 },
   maxFileSize: { type: "number", defaultValue: 5_000_000 },
   directory: { type: "boolean", defaultValue: false },
-  documentDropBehavior: {
+  pageDropBehavior: {
     type: "select",
     options: ["prevent", "accept", "allow"] as const,
     defaultValue: "prevent",

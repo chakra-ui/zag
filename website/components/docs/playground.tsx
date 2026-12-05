@@ -28,7 +28,7 @@ export function Playground<T extends object>(props: PlaygroundProps<T>) {
 
   return (
     <div className={styles.root}>
-      <div className={styles.stage}>
+      <div className={styles.stage} data-demo-stage>
         <Component {...(values as T)} />
       </div>
     </div>

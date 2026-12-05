@@ -21,6 +21,7 @@ export {
   isEditableElement,
   isElement,
   isElementVisible,
+  isFileInputElement,
   isHTMLElement,
   isInputElement,
   isNode,
@@ -36,6 +37,7 @@ export { getActiveElement, isActiveElement, isFocusOutside, tryFocusElement, typ
 
 export { escapeSelectorValue, query, queryAll } from "./query"
 export { createScope, type ScopeContext } from "./scope"
+export { globalStore } from "./global-store"
 export { whenNode, type WhenNodeOptions } from "./when-node"
 
 /* -----------------------------------------------------------------------------

@@ -7,7 +7,7 @@ export type {
   FileUploadMachine as Machine,
   FileUploadProps as Props,
   FileUploadService as Service,
-  DocumentDropBehavior,
+  PageDropBehavior,
   DropzoneProps,
   DropzoneState,
   ElementIds,

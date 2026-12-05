@@ -4219,8 +4219,8 @@
         "type": "boolean | undefined",
         "description": "Whether to accept directories, only works in webkit browsers"
       },
-      "documentDropBehavior": {
-        "type": "DocumentDropBehavior | undefined",
+      "pageDropBehavior": {
+        "type": "PageDropBehavior | undefined",
         "description": "What happens to files dropped on the page outside the dropzone:\n- `prevent`: they're ignored, so the browser doesn't open them\n- `accept`: they're added, so the whole page works as a dropzone; the dropzone only shows the drag\n- `allow`: they're left to the browser\n\nDrops on file inputs, editable fields, other dropzones, or ones another handler took are left alone.",
         "defaultValue": "\"prevent\""
       },

@@ -62,7 +62,7 @@ export function getEventFiles(
       if (sizeError) errors.push(sizeError)
       if (isDuplicate) errors.push("FILE_EXISTS")
       if (!valid) errors.push(...(validateErrors ?? []))
-      rejectedFiles.push({ file, errors })
+      rejectedFiles.push({ file, errors: Array.from(new Set(errors)) })
     }
   })
 

@@ -40,11 +40,11 @@
 
 - Add `api.focus()` to focus the trigger, or the dropzone when there's no trigger.
 
-- **Breaking:** Replace `preventDocumentDrop` with `documentDropBehavior`, which also adds page-wide drops.
+- **Breaking:** Replace `preventDocumentDrop` with `pageDropBehavior`, which also adds page-wide drops.
 
   ```diff
   - useMachine(fileUpload.machine, { preventDocumentDrop: false })
-  + useMachine(fileUpload.machine, { documentDropBehavior: "allow" })
+  + useMachine(fileUpload.machine, { pageDropBehavior: "allow" })
   ```
 
   - `"prevent"` (default): files dropped outside the dropzone are ignored, so the browser doesn't open them
@@ -93,6 +93,13 @@
 - Fix `onFileReject` not firing when the same files are rejected again.
 
 - Fix a disabled fieldset not disabling the file upload.
+
+- Fix `pageDropBehavior: "accept"` missing drops when another file upload on the page uses the default `"prevent"`. File
+  uploads now share one listener per page for blocking stray drops, and the first one that accepts a drag takes it.
+
+- Fix dropped files being lost when the drag ended before a dropped folder was read.
+
+- Fix a rejected file listing the same error twice when `validate` returns a built-in one, like `FILE_EXISTS`.
 
 - Fix drags that start in the page, like an image or a link, showing as file drags.
 

@@ -1,0 +1,7 @@
+```svelte
+<textarea
+  onpaste={(event) => {
+    if (api.setClipboardFiles(event.clipboardData)) event.preventDefault()
+  }}
+></textarea>
+```

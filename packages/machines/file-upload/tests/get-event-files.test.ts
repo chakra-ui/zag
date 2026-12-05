@@ -33,6 +33,13 @@ describe("getEventFiles", () => {
     expect(rejectedFiles[0].errors).toContain("FILE_EXISTS")
   })
 
+  test("lists an error once when validate repeats a built-in one", () => {
+    const validate = () => ["FILE_EXISTS"]
+    const { rejectedFiles } = getEventFiles(ctx({ validate }), [file("a.txt")], [file("a.txt")])
+
+    expect(rejectedFiles[0].errors).toEqual(["FILE_EXISTS"])
+  })
+
   test("treats name, size and type as the identity", () => {
     const { acceptedFiles } = getEventFiles(ctx(), [
       file("a.txt", 10, "text/plain"),

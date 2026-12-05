@@ -1,7 +1,13 @@
 import { createMachine } from "@zag-js/core"
 import { addGlobalEvent, AnimationFrame, contains } from "@zag-js/dom-query"
 import { trackFormControl } from "@zag-js/dom-query/form"
-import { getAcceptAttrString, isAcceptedDragType, isFileEqual } from "@zag-js/utils/file"
+import {
+  getAcceptAttrString,
+  getDragDetails,
+  isAcceptedDragType,
+  isFileEqual,
+  readDroppedFiles,
+} from "@zag-js/utils/file"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import * as dom from "./file-upload.dom"
 import type { FileRejection, FileUploadSchema, TransformState } from "./file-upload.types"
@@ -19,7 +25,7 @@ export const machine = createMachine<FileUploadSchema>({
   props({ props }) {
     return {
       multiple: false,
-      documentDropBehavior: "prevent",
+      pageDropBehavior: "prevent",
       allowDrop: true,
       defaultAcceptedFiles: [],
       ...props,
@@ -95,6 +101,10 @@ export const machine = createMachine<FileUploadSchema>({
     "DROPZONE.CLICK": {
       actions: ["openFilePicker"],
     },
+    // a folder's files arrive after the drag ended
+    "DROPZONE.DROP": {
+      actions: ["setEventFiles"],
+    },
     "FILES.SET": {
       actions: ["abortTransform", "setFiles"],
     },
@@ -124,7 +134,7 @@ export const machine = createMachine<FileUploadSchema>({
 
   exit: ["cancelFrames", "abortTransform"],
 
-  effects: ["trackLiveRegion", "trackInputCancelEvent", "trackFormControl", "trackDocumentDrag"],
+  effects: ["trackLiveRegion", "trackInputCancelEvent", "trackFormControl", "trackPageDrag"],
 
   states: {
     idle: {
@@ -191,21 +201,21 @@ export const machine = createMachine<FileUploadSchema>({
           },
         })
       },
-      trackDocumentDrag({ prop, computed, scope, send }) {
-        return dom.trackDocumentDrag(scope.getDoc(), {
+      trackPageDrag({ prop, computed, scope, send }) {
+        return dom.trackPageDrag(scope.getDoc(), {
           getBehavior() {
             if (!prop("allowDrop") || computed("disabled")) return "allow"
-            const behavior = prop("documentDropBehavior")
+            const behavior = prop("pageDropBehavior")
             return behavior === "accept" && prop("readOnly") ? "prevent" : behavior
           },
           onEnter(dataTransfer) {
-            send({ type: "DROPZONE.DRAG_OVER", ...dom.getDragDetails(dataTransfer) })
+            send({ type: "DROPZONE.DRAG_OVER", ...getDragDetails(dataTransfer) })
           },
           onLeave() {
             send({ type: "DROPZONE.DRAG_LEAVE" })
           },
           onDrop(dataTransfer) {
-            dom.getDroppedFiles(dataTransfer, prop("directory")).then((files) => {
+            readDroppedFiles(dataTransfer, prop("directory"), (files) => {
               send({ type: "DROPZONE.DROP", files, reason: "drop" })
             })
           },

@@ -386,7 +386,7 @@ export const componentRoutes: ComponentRoute[] = [
     examples: [
       { slug: "basic", title: "Basic" },
       { slug: "with-rejections", title: "Multiple + Rejections" },
-      { slug: "cover", title: "Cover" },
+      { slug: "page-drop", title: "Page-wide drop" },
       { slug: "react-hook-form", title: "Hook Form" },
       { slug: "transform", title: "Transform" },
       { slug: "controlled", title: "Controlled" },

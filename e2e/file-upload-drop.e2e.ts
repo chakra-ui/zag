@@ -57,8 +57,8 @@ test.describe("file-upload / drop", () => {
     await I.seeItems([])
   })
 
-  test("with documentDropBehavior allow, a file dropped outside the drop zone is left to the browser", async () => {
-    await I.controls.select("documentDropBehavior", "allow")
+  test("with pageDropBehavior allow, a file dropped outside the drop zone is left to the browser", async () => {
+    await I.controls.select("pageDropBehavior", "allow")
     await I.seeFileDropPrevented(I.getTrigger(), false)
   })
 

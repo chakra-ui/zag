@@ -6,11 +6,8 @@ description:
 package: "@zag-js/file-upload"
 ---
 
-Lets users select files by browsing or drag and drop, and manage the selected
-list
-
-> The file upload component doesn't handle the actual file uploading process. It
-> only handles the UI and the state of the file upload.
+File upload lets users pick or drop files, checks them, and keeps the list. It
+doesn't send them anywhere; you upload the accepted files yourself.
 
 <Resources pkg="@zag-js/file-upload" />
 
@@ -51,37 +48,49 @@ Item Remove Trigger uses `api.getItemRemoveTriggerProps()` and is styled with
 > Render the label outside the dropzone. It labels the hidden input, so nesting
 > it inside the dropzone opens the file picker twice.
 
-### Accepted file types
+### File types
 
-Use the `accept` attribute to set the accepted file types.
+Set `accept` to a MIME type, a list of them, or a map of MIME types to
+extensions. Other files are rejected with `FILE_INVALID_TYPE`.
 
 <Example id="FileUploadAccept">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
-  accept: "image/*",
+  accept: ["image/png", "image/jpeg"],
 })
 ```
 
 </Example>
 
-Alternatively, you can provide an object with a MIME type and an array of file
-extensions.
+```tsx
+accept: {
+  "image/png": [".png"],
+  "text/html": [".html", ".htm"],
+}
+```
+
+### One file
+
+Without `multiple`, a new file replaces the one there. `getClearTriggerProps`
+removes it, and is hidden while the list is empty.
+
+<Example id="FileUploadSingle">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
-  accept: {
-    "image/png": [".png"],
-    "text/html": [".html", ".htm"],
-  },
+  accept: "image/*",
 })
+
+<button {...api.getTriggerProps()}>Change</button>
+<button {...api.getClearTriggerProps()}>Remove</button>
 ```
+
+</Example>
 
 ### Multiple files
 
-Set `multiple` to let users choose more than one file. Without it, a new file
-replaces the one there. Use `maxFiles` to cap how many files the list holds.
-When more files arrive than fit, the first ones are kept and the rest are
+Set `multiple` to keep several files. `maxFiles` caps the list; extra files are
 rejected with `TOO_MANY_FILES`.
 
 <Example id="FileUploadMaxFiles">
@@ -89,60 +98,54 @@ rejected with `TOO_MANY_FILES`.
 ```tsx
 const service = useMachine(fileUpload.machine, {
   multiple: true,
-  maxFiles: 5,
+  maxFiles: 3,
 })
 ```
 
 </Example>
 
-### Min file size
+### File size
 
-Use `minFileSize` to reject files smaller than a minimum size.
+Sizes are in bytes. Files outside the range are rejected with `FILE_TOO_SMALL`
+or `FILE_TOO_LARGE`.
 
-<Example id="FileUploadMinSize">
+<Example id="FileUploadFileSize">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
-  minFileSize: 1024, // 1KB
+  minFileSize: 1024,
+  maxFileSize: 5 * 1024 * 1024,
 })
 ```
 
 </Example>
 
-### Max file size
+### Validation
 
-Use the `maxFileSize` attribute to set the maximum size per file that can be
-uploaded.
+`validate` returns a list of error codes, or `null` when the file is fine. Use
+your own codes and map them to messages when you render `api.rejectedFiles`.
+Duplicates are already rejected with `FILE_EXISTS`.
 
-<Example id="FileUploadMaxSize">
+<Example id="FileUploadValidate">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
-  maxFileSize: 1024 * 1024 * 10, // 10MB
+  validate(file, details) {
+    const errors = []
+    if (!file.name.endsWith(".pdf")) errors.push("NOT_A_PDF")
+    const used = details.acceptedFiles.reduce((sum, f) => sum + f.size, 0)
+    if (used + file.size > quota) errors.push("OVER_QUOTA")
+    return errors.length ? errors : null
+  },
 })
 ```
 
 </Example>
 
-### Initial files
+### Controlled
 
-Use `defaultAcceptedFiles` to prefill the accepted files list.
-
-<Example id="FileUploadDefaultFiles">
-
-```tsx
-const service = useMachine(fileUpload.machine, {
-  defaultAcceptedFiles: [
-    new File(["hello"], "hello.txt", { type: "text/plain" }),
-  ],
-})
-```
-
-</Example>
-
-### Controlled files
-
-Use `acceptedFiles` and `onFileChange` to control accepted files externally.
+Use `defaultAcceptedFiles` to start with files, or `acceptedFiles` with
+`onFileChange` to own the list.
 
 <Example id="FileUploadControlled">
 
@@ -157,176 +160,92 @@ const service = useMachine(fileUpload.machine, {
 
 </Example>
 
-### File changes
+### Change events
 
-`onFileChange` gets the new accepted and rejected files, and the `reason` they
-changed.
+`onFileChange` gets the full lists. `onFileAccept`, `onFileReject` and
+`onFileRemove` get only the files that just changed. Each comes with a `reason`.
 
-<Example id="FileUploadFileChange">
-
-```tsx
-const service = useMachine(fileUpload.machine, {
-  onFileChange(details) {
-    // details => { acceptedFiles, rejectedFiles, reason }
-    console.log(details.acceptedFiles)
-    console.log(details.rejectedFiles)
-  },
-})
-```
-
-</Example>
-
-### Accept, reject and remove events
-
-`onFileAccept`, `onFileReject` and `onFileRemove` get only the files that just
-changed, with the `reason`.
-
-<Example id="FileUploadAcceptReject">
+<Example id="FileUploadEvents">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
   onFileAccept(details) {
-    console.log("Accepted:", details.files, details.reason)
+    // details => { files, reason }
   },
   onFileReject(details) {
-    console.log("Rejected:", details.files)
+    // details => { files: [{ file, errors }], reason }
   },
   onFileRemove(details) {
-    console.log("Removed:", details.files)
+    // details => { files, reason }
   },
 })
 ```
 
 </Example>
 
-### Form usage
+### Upload progress
 
-To use file upload in a form, set `name` and render `api.getHiddenInputProps()`.
+Start the upload in `onFileAccept` and keep its progress next to the file.
 
-<Example>
+<Example id="FileUploadProgress">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
-  name: "avatar",
+  onFileAccept(details) {
+    details.files.forEach((file) => upload(file, setProgress))
+  },
 })
 ```
 
 </Example>
 
-```tsx
-<input {...api.getHiddenInputProps()} />
-```
+### Previews
 
-The hidden input is updated after the file callbacks run, then fires a `change`
-event. To read the form or submit it when files change, listen for that event
-rather than using the callbacks.
-
-```tsx
-<form onChange={(event) => event.currentTarget.requestSubmit()}>
-  {/* file upload parts */}
-</form>
-```
-
-### Image preview
-
-To display a preview of the uploaded image, use the built-in FileReader API to
-read the file and set the `src` attribute of an image element.
+`api.createFileUrl` makes an object URL and returns a function that revokes it.
+Pass the URL to `getItemPreviewImageProps`.
 
 <Example id="FileUploadImagePreview">
 
 ```tsx
-const service = useMachine(fileUpload.machine, {
-  onFileChange(details) {
-    const reader = new FileReader()
-    reader.onload = (event) => {
-      const image = event.target.result
-      // set the image as the src of an image element
-    }
-    reader.readAsDataURL(details.acceptedFiles[0])
-  },
-})
-```
-
-</Example>
-
-### Custom validation
-
-To apply custom validation, set `validate` to a function that returns an **array
-of error strings**.
-
-The returned array can contain any string as an error message. While zagjs
-supports default errors such as `TOO_MANY_FILES`, `FILE_INVALID_TYPE`,
-`FILE_TOO_LARGE`, or `FILE_TOO_SMALL`, you can return any string that represents
-your custom validation errors.
-
-> Return `null` if no validation errors are detected.
-
-```tsx
-const service = useMachine(fileUpload.machine, {
-  validate(file, details) {
-    // Check if file size exceeds 10MB
-    if (file.size > 1024 * 1024 * 10) {
-      return ["FILE_TOO_LARGE"]
-    }
-    // details => { acceptedFiles, rejectedFiles }
-    console.log(details.acceptedFiles.length)
-    return null
-  },
-})
-```
-
-Apply multiple validation errors:
-
-<Example id="FileUploadValidate">
-
-```js
-const service = useMachine(fileUpload.machine, {
-  validate(file, details) {
-    const errors = []
-
-    // Check file size
-    if (file.size > 10 * 1024 * 1024) {
-      errors.push("FILE_TOO_LARGE") // Default error enum
-    }
-
-    // Ensure file is a PDF
-    if (!file.name.endsWith(".pdf")) {
-      errors.push("ONLY_PDF_ALLOWED") // Custom error
-    }
-
-    // Custom check: Reject duplicate files
-    const isDuplicate = details.acceptedFiles.some(
-      (acceptedFile) => acceptedFile.name === file.name,
-    )
-    if (isDuplicate) {
-      errors.push("FILE_EXISTS")
-    }
-
-    return errors.length > 0 ? errors : null
-  },
-})
-```
-
-</Example>
-
-### Drag status
-
-While dragging, the dropzone gets `data-drag-reject` when a file's type isn't in
-`accept` or there are too many files, and `data-drag-accept` otherwise.
-
-```css
-[data-file-upload-dropzone] {
-  &[data-drag-reject] {
-    border-color: red;
-  }
+function Thumbnail({ api, file }) {
+  const [url, setUrl] = useState("")
+  useEffect(() => api.createFileUrl(file, setUrl), [file])
+  return url ? <img {...api.getItemPreviewImageProps({ file, url })} /> : null
 }
 ```
 
-### Disable drag and drop
+</Example>
 
-Set `allowDrop` to `false` to disable drag and drop.
+### Forms
 
-<Example id="FileUploadNoDrop">
+Set `name` and render the hidden input; the form submits the files with it. Pass
+a [field](/components/react/field) as `field` for the label, required state and
+error text.
+
+<Example id="FileUploadForm">
+
+```tsx
+const service = useMachine(fileUpload.machine, {
+  name: "resume",
+  accept: "application/pdf",
+  field: fieldApi,
+})
+```
+
+</Example>
+
+The hidden input fires `change` after the file callbacks run. Listen for it to
+read or submit the form when files change.
+
+```tsx
+<form onChange={(event) => event.currentTarget.requestSubmit()}>
+```
+
+### Button only
+
+Set `allowDrop` to `false` and render just the trigger.
+
+<Example id="FileUploadButton">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
@@ -336,37 +255,93 @@ const service = useMachine(fileUpload.machine, {
 
 </Example>
 
-### Drops outside the dropzone
+### External trigger
 
-`documentDropBehavior` decides what happens to files dropped on the page outside
-the dropzone:
+Call `api.openFilePicker()` from any button, like an attach button in a message
+box. Browsers only open the picker from a click or key press.
 
-- `"prevent"` (default): they're ignored, so the browser doesn't open them
-- `"accept"`: they're added, so the whole page works as a dropzone
-- `"allow"`: they're left to the browser
+<Example id="FileUploadOpenFromAnywhere">
 
-Drops on file inputs, editable fields, other dropzones, or ones another handler
-took are always left alone.
+```tsx
+<button aria-label="Attach files" onClick={() => api.openFilePicker()}>
+  <PaperclipIcon />
+</button>
+```
+
+</Example>
+
+### Paste
+
+`api.setClipboardFiles` adds files from a paste and returns `true` if there were
+any. Call it from any element's paste event, like a message box.
+
+<CodeSnippet id="file-upload/paste.mdx" />
+
+### Read-only
+
+`readOnly` keeps the list but stops files being added or removed.
+
+<Example id="FileUploadReadOnly">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
-  documentDropBehavior: "allow",
+  readOnly: true,
 })
 ```
 
+</Example>
+
+### Folders
+
+`directory` picks a folder and everything in it. Browser support varies.
+
+<Example id="FileUploadDirectory">
+
+```tsx
+const service = useMachine(fileUpload.machine, {
+  directory: true,
+})
+```
+
+</Example>
+
+### Camera
+
+On mobile, `capture` opens the camera: `"user"` for the front one,
+`"environment"` for the back. Desktop browsers open the file picker.
+
+```tsx
+const service = useMachine(fileUpload.machine, {
+  capture: "environment",
+})
+```
+
+### Outside drops
+
+`pageDropBehavior` decides what happens to files dropped elsewhere on the page:
+
+- `"prevent"` (default): ignored, so the browser doesn't open them
+- `"accept"`: added, so the whole page works as a dropzone
+- `"allow"`: left to the browser
+
+Drops on inputs, editable fields and other dropzones are always left alone.
+
 ### Page-wide drop
 
-Set `documentDropBehavior` to `"accept"` to take files dropped anywhere on the
-page. The dropzone then only shows the drag: it gets `data-dragging` while files
-are over the window, so it can be a full-page overlay. A drop on another file
-upload's dropzone stays there.
+With `"accept"`, the dropzone gets `data-dragging` while files are over the
+window, so it can cover the page as an overlay. Drag a file onto this page to
+try it.
+
+<Example id="FileUploadPageDrop">
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
   multiple: true,
-  documentDropBehavior: "accept",
+  pageDropBehavior: "accept",
 })
 ```
+
+</Example>
 
 ```css
 [data-file-upload-dropzone] {
@@ -381,135 +356,20 @@ const service = useMachine(fileUpload.machine, {
 }
 ```
 
-### Read-only state
+### Transform
 
-Set `readOnly` to prevent adding or removing files.
-
-<Example id="FileUploadReadOnly">
-
-```tsx
-const service = useMachine(fileUpload.machine, {
-  readOnly: true,
-})
-```
-
-</Example>
-
-### Directory selection
-
-Set the `directory` property to `true` to enable selecting directories instead
-of files.
-
-This maps to the native input `webkitdirectory` HTML attribute and allows users
-to select directories and their contents.
-
-> Please note that support for this feature varies from browser to browser.
-
-<Example id="FileUploadDirectory">
-
-```tsx
-const service = useMachine(fileUpload.machine, {
-  directory: true,
-})
-```
-
-</Example>
-
-### Mobile capture
-
-Set the `capture` property to specify the media capture mechanism to capture
-media on the spot. The value can be:
-
-- `user` for capturing media from the user-facing camera
-- `environment` for the outward-facing camera
-
-> This behavior only works on mobile devices. On desktop devices, it will open
-> the file system like normal.
-
-<Example>
-
-```tsx
-const service = useMachine(fileUpload.machine, {
-  capture: "user",
-})
-```
-
-</Example>
-
-### Paste files
-
-After a user copies an image, to allow pasting the files from the clipboard, you
-can listen for the paste event and use the `api.setFiles` method to set the
-files.
-
-Here's an example of how to do this in React.
-
-<Example id="FileUploadPaste">
-
-```tsx
-function Demo() {
-  const service = useMachine(fileUpload.machine, {
-    accept: "image/*",
-  })
-
-  const api = fileUpload.connect(service, normalizeProps)
-
-  return (
-    <textarea
-      onPaste={(event) => {
-        if (event.clipboardData?.files) {
-          api.setFiles(Array.from(event.clipboardData.files))
-        }
-      }}
-    />
-  )
-}
-```
-
-</Example>
-
-### Transform files
-
-Use the `transformFiles` callback to process files before they're added to
-`acceptedFiles`. This is useful for scenarios like image cropping, compression,
-or format conversion.
-
-The `transformFiles` function receives the selected files and should return a
-promise that resolves with the transformed files.
+`transformFiles` runs before files are accepted, to resize, compress or rename
+them. `api.transforming` is `true` while it runs. If it throws, the files are
+rejected with `TRANSFORM_FAILED` and `api.transformError` holds the error.
 
 <Example id="FileUploadTransform">
-
-```tsx
-const service = useMachine(fileUpload.machine, {
-  accept: "image/*",
-  transformFiles: async (files) => {
-    return Promise.all(
-      files.map(async (file) => {
-        // Compress or transform the file
-        const transformedBlob = await processImage(file)
-        return new File([transformedBlob], file.name, { type: file.type })
-      }),
-    )
-  },
-})
-```
-
-</Example>
-
-`api.transforming` is `true` while it runs. On failure, the files are rejected
-with `TRANSFORM_FAILED` and `api.transformError` holds the error.
-
-### Cancel a transform
-
-`details.signal` aborts when the transform is superseded, cleared or unmounted.
-Use it to stop the work; the result is dropped either way.
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
   transformFiles: async (files, { signal }) => {
     return Promise.all(
       files.map(async (file) => {
-        const blob = await processImage(file)
+        const blob = await compress(file)
         signal.throwIfAborted()
         return new File([blob], file.name, { type: file.type })
       }),
@@ -518,12 +378,14 @@ const service = useMachine(fileUpload.machine, {
 })
 ```
 
-### Accessibility labels
+</Example>
 
-Use `translations` to customize dropzone and item action labels, and the
-messages announced to screen readers when files are added or removed.
+`signal` aborts when the transform is superseded, cleared or unmounted.
 
-<Example>
+### Announcements
+
+`translations` sets the labels of the dropzone and remove buttons, and what
+screen readers hear when files are added or removed.
 
 ```tsx
 const service = useMachine(fileUpload.machine, {
@@ -531,12 +393,40 @@ const service = useMachine(fileUpload.machine, {
     dropzone: "Drop files here",
     removeFile: (file) => `Remove ${file.name}`,
     filesAdded: (files) => `${files.length} files added`,
+    filesRejected: (rejections) => `${rejections.length} files rejected`,
     fileRemoved: (file) => `${file.name} removed`,
   },
 })
 ```
 
-</Example>
+## Styling
+
+```css
+[data-file-upload-dropzone] {
+  border: 1px dashed #d4d4d8;
+
+  &[data-dragging] {
+    border-color: #3b82f6;
+  }
+
+  &[data-drag-reject] {
+    border-color: #ef4444;
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+}
+
+[data-file-upload-item] {
+  &[data-type="rejected"] {
+    color: #ef4444;
+  }
+}
+```
+
+`data-drag-reject` is set while the dragged files don't match `accept` or are
+too many; `data-drag-accept` otherwise.
 
 ## API Reference
 

@@ -1,4 +1,5 @@
 import { contains, dataAttr, getEventTarget, visuallyHiddenStyle } from "@zag-js/dom-query"
+import { getDragDetails, readDroppedFiles } from "@zag-js/utils/file"
 import { formatBytes } from "@zag-js/utils/i18n"
 import { type NormalizeProps, type PropTypes } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
@@ -157,7 +158,7 @@ export function connect<T extends PropTypes>(
       const dropzoneState = getDropzoneState()
 
       // the document takes the drops; the dropzone only shows the drag
-      if (prop("documentDropBehavior") === "accept") {
+      if (prop("pageDropBehavior") === "accept") {
         return normalize.element({
           ...parts.dropzone.attrs(scope.id),
           dir: prop("dir"),
@@ -223,7 +224,7 @@ export function connect<T extends PropTypes>(
           // fires every few ms; the drag status is set once, on the first
           if (dragging) return
           if (!isEventWithFiles(event)) return
-          send({ type: "DROPZONE.DRAG_OVER", ...dom.getDragDetails(event.dataTransfer) })
+          send({ type: "DROPZONE.DRAG_OVER", ...getDragDetails(event.dataTransfer) })
         },
         onDragLeave(event) {
           if (disabled || readOnly) return
@@ -240,7 +241,7 @@ export function connect<T extends PropTypes>(
           }
 
           if (!isEventWithFiles(event)) return
-          dom.getDroppedFiles(event.dataTransfer, prop("directory")).then((files) => {
+          readDroppedFiles(event.dataTransfer, prop("directory"), (files) => {
             send({ type: "DROPZONE.DROP", files, reason: "drop" })
           })
         },

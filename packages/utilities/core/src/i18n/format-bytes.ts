@@ -1,4 +1,4 @@
-import { formatNumber } from "./format-number"
+import { formatNumber, getNumberFormat } from "./format-number"
 
 const bitPrefixes = ["", "kilo", "mega", "giga", "tera"]
 const bytePrefixes = ["", "kilo", "mega", "giga", "tera", "peta"]
@@ -35,7 +35,6 @@ export interface FormatBytesOptions {
 
 export function formatBytes(bytes: number, locale = "en-US", options: FormatBytesOptions = {}): string {
   if (Number.isNaN(bytes)) return ""
-  if (bytes === 0) return "0 B"
 
   const { unitSystem = "decimal", precision = 3, unit = "byte", unitDisplay = "short" } = options
 
@@ -59,9 +58,23 @@ export function formatBytes(bytes: number, locale = "en-US", options: FormatByte
     index++
   }
 
-  return formatNumber(bytes < 0 ? -rounded : rounded, locale, {
-    style: "unit",
-    unit: prefix[index] + unit,
-    unitDisplay,
-  })
+  const signed = bytes < 0 ? -rounded : rounded
+  const unitName = prefix[index] + unit
+
+  // Short "byte" is the full word in many locales ("179 byte"); use the narrow symbol in the short layout
+  if (unitName === "byte" && unitDisplay === "short") {
+    return formatByteSymbol(signed, locale)
+  }
+
+  return formatNumber(signed, locale, { style: "unit", unit: unitName, unitDisplay })
+}
+
+function formatByteSymbol(value: number, locale: string) {
+  const narrow = getNumberFormat(locale, { style: "unit", unit: "byte", unitDisplay: "narrow" })
+  const symbol = narrow.formatToParts(value).find((part) => part.type === "unit")?.value
+  const short = getNumberFormat(locale, { style: "unit", unit: "byte", unitDisplay: "short" })
+  return short
+    .formatToParts(value)
+    .map((part) => (part.type === "unit" && symbol ? symbol : part.value))
+    .join("")
 }

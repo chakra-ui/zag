@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { getFileEntries } from "../../src/file"
+import { getDroppedFiles, getFileEntries, isFile } from "../../src/file"
 
 type Tree = { [name: string]: Tree | null }
 
@@ -52,4 +52,21 @@ test("getFileEntries / stops reading a dropped folder at 1000 files", async () =
   ] as unknown as DataTransferItemList
   const files = (await getFileEntries(items, true)).flat(Infinity).filter(Boolean)
   expect(files).toHaveLength(1000)
+})
+
+test("getDroppedFiles / returns plain files right away and skips folders", () => {
+  const items = [
+    { kind: "file", webkitGetAsEntry: () => fileEntry("a.txt"), getAsFile: () => new File([""], "a.txt") },
+    { kind: "file", webkitGetAsEntry: () => directoryEntry("dir", { "b.txt": null }), getAsFile: () => null },
+    { kind: "string", webkitGetAsEntry: () => null, getAsFile: () => null },
+  ] as unknown as DataTransferItemList
+  const files = getDroppedFiles(items) as Array<File & { relativePath: string }>
+  expect(files.map((file) => file.relativePath)).toEqual(["a.txt"])
+})
+
+test("isFile / tells files from other values", () => {
+  expect(isFile(new File([""], "a.txt"))).toBe(true)
+  expect(isFile(new Blob([""]))).toBe(false)
+  expect(isFile({ name: "a.txt" })).toBe(false)
+  expect(isFile(null)).toBe(false)
 })

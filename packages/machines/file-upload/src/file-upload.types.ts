@@ -32,7 +32,7 @@ export type FileChangeReason =
   | "form-reset"
   | "script"
 
-export type DocumentDropBehavior = "prevent" | "accept" | "allow"
+export type PageDropBehavior = "prevent" | "accept" | "allow"
 
 export interface TransformFilesDetails {
   signal: AbortSignal
@@ -203,7 +203,7 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties, Fie
    * Drops on file inputs, editable fields, other dropzones, or ones another handler took are left alone.
    * @default "prevent"
    */
-  documentDropBehavior?: DocumentDropBehavior | undefined
+  pageDropBehavior?: PageDropBehavior | undefined
   /**
    * Whether the file input is invalid
    */
@@ -219,7 +219,7 @@ export interface FileUploadProps extends LocaleProperties, CommonProperties, Fie
   transformFiles?: ((files: File[], details: TransformFilesDetails) => Promise<File[]>) | undefined
 }
 
-type PropsWithDefault = "multiple" | "documentDropBehavior" | "allowDrop"
+type PropsWithDefault = "multiple" | "pageDropBehavior" | "allowDrop"
 
 interface Context {
   /**

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test"
+import path from "node:path"
 import { part, testid } from "../_utils"
 import { Model } from "./model"
 
@@ -109,6 +110,22 @@ export class FileUploadModel extends Model {
     }, type)
   }
 
+  async dropFileFromDesktop(target: Locator) {
+    const box = await target.boundingBox()
+    if (!box) throw new Error("drop target is not visible")
+
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    const data = { items: [], files: [path.join(__dirname, "../fixtures/text.txt")], dragOperationsMask: 1 }
+
+    // a real drag, so the browser refuses the drop unless the page's drop effect allows it
+    const cdp = await this.page.context().newCDPSession(this.page)
+    await cdp.send("Input.dispatchDragEvent", { type: "dragEnter", x, y, data })
+    await cdp.send("Input.dispatchDragEvent", { type: "dragOver", x, y, data })
+    await cdp.send("Input.dispatchDragEvent", { type: "drop", x, y, data })
+    await cdp.detach()
+  }
+
   /** Drops a file on an element and checks whether something stopped the browser from opening it */
   async seeFileDropPrevented(target: Locator, prevented = true) {
     const handled = await target.evaluate((el) => {
@@ -147,7 +164,7 @@ export class FileUploadModel extends Model {
   }
 
   getDropzone() {
-    return this.page.locator(part("file-upload", "dropzone"))
+    return this.page.locator(part("file-upload", "dropzone")).first()
   }
 
   getTrigger() {

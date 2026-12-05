@@ -2,18 +2,22 @@ import * as fileUpload from "@zag-js/file-upload"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { FileIcon, UploadIcon, XIcon } from "lucide-solid"
 import { createMemo, createUniqueId, For } from "solid-js"
-import "@styles/file-upload-cover.css"
+import "@styles/file-upload-page-drop.css"
 
 export default function Page() {
+  // starts first, so its "prevent" listeners run before the page-wide ones
+  const avatarService = useMachine(fileUpload.machine, { id: createUniqueId() })
+  const avatar = createMemo(() => fileUpload.connect(avatarService, normalizeProps))
+
   const service = useMachine(fileUpload.machine, {
     id: createUniqueId(),
     multiple: true,
-    documentDropBehavior: "accept",
+    pageDropBehavior: "accept",
   })
   const api = createMemo(() => fileUpload.connect(service, normalizeProps))
 
   return (
-    <main class="file-upload-cover">
+    <main class="file-upload-page-drop">
       <div {...api().getRootProps()}>
         <input data-testid="input" {...api().getHiddenInputProps()} />
 
@@ -41,10 +45,17 @@ export default function Page() {
         </ul>
 
         <div {...api().getDropzoneProps()}>
-          <div class="file-upload-cover-message">
+          <div class="file-upload-page-drop-message">
             <UploadIcon class="size-4" />
             Drop to upload
           </div>
+        </div>
+      </div>
+
+      <div {...avatar().getRootProps()}>
+        <input {...avatar().getHiddenInputProps()} />
+        <div {...avatar().getDropzoneProps()} class="file-upload-page-drop-inline">
+          {avatar().acceptedFiles[0]?.name ?? "Drop an avatar here"}
         </div>
       </div>
     </main>

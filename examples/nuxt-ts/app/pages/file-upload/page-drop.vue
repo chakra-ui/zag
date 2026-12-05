@@ -2,14 +2,18 @@
 import * as fileUpload from "@zag-js/file-upload"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { FileIcon, UploadIcon, XIcon } from "lucide-vue-next"
-import "@styles/file-upload-cover.css"
+import "@styles/file-upload-page-drop.css"
 
-const service = useMachine(fileUpload.machine, { id: useId(), multiple: true, documentDropBehavior: "accept" })
+// starts first, so its "prevent" listeners run before the page-wide ones
+const avatarService = useMachine(fileUpload.machine, { id: useId() })
+const avatar = computed(() => fileUpload.connect(avatarService, normalizeProps))
+
+const service = useMachine(fileUpload.machine, { id: useId(), multiple: true, pageDropBehavior: "accept" })
 const api = computed(() => fileUpload.connect(service, normalizeProps))
 </script>
 
 <template>
-  <main class="file-upload-cover">
+  <main class="file-upload-page-drop">
     <div v-bind="api.getRootProps()">
       <input data-testid="input" v-bind="api.getHiddenInputProps()" />
 
@@ -33,10 +37,17 @@ const api = computed(() => fileUpload.connect(service, normalizeProps))
       </ul>
 
       <div v-bind="api.getDropzoneProps()">
-        <div class="file-upload-cover-message">
+        <div class="file-upload-page-drop-message">
           <UploadIcon class="size-4" />
           Drop to upload
         </div>
+      </div>
+    </div>
+
+    <div v-bind="avatar.getRootProps()">
+      <input v-bind="avatar.getHiddenInputProps()" />
+      <div v-bind="avatar.getDropzoneProps()" class="file-upload-page-drop-inline">
+        {{ avatar.acceptedFiles[0]?.name ?? "Drop an avatar here" }}
       </div>
     </div>
   </main>

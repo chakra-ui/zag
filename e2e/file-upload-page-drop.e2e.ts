@@ -6,7 +6,7 @@ let I: FileUploadModel
 test.describe("file-upload / page-wide drop", () => {
   test.beforeEach(async ({ page }) => {
     I = new FileUploadModel(page)
-    await I.goto("cover")
+    await I.goto("page-drop")
   })
 
   const content = () => I.page.getByText("Drop files anywhere on this page.")
@@ -27,6 +27,19 @@ test.describe("file-upload / page-wide drop", () => {
     await I.dropFiles([{ name: "a.txt" }], content())
     await I.seeItems(["a.txt"])
     await expect(I.getDropzone()).not.toHaveAttribute("data-dragging")
+  })
+
+  test("a file dragged from the desktop onto the page is added", async () => {
+    await I.dropFileFromDesktop(content())
+    await I.seeItems(["text.txt"])
+    await expect(I.getDropzone()).not.toHaveAttribute("data-dragging")
+  })
+
+  test("a drop on another upload's dropzone stays with it", async () => {
+    const avatar = I.page.getByText("Drop an avatar here")
+    await I.dropFileFromDesktop(avatar)
+    await expect(I.page.getByText("text.txt")).toHaveCount(1)
+    await I.seeItems([])
   })
 
   test("a drag that started in the page is ignored", async () => {

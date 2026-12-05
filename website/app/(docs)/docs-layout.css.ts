@@ -41,7 +41,7 @@ export const main = css({
   pt: "14",
   pb: "24",
   // Prose reads lighter than headings and code, which keep full ink
-  "& :is(p, li:not([role]))": {
+  "& :is(p, li:not([role])):not([data-demo-stage] *)": {
     textStyle: "body",
     color: "ink/80",
   },

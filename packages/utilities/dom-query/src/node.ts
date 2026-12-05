@@ -33,6 +33,8 @@ export const isShadowRoot = (el: any): el is ShadowRoot =>
 
 export const isInputElement = (el: any): el is HTMLInputElement => isHTMLElement(el) && el.localName === "input"
 
+export const isFileInputElement = (el: any): el is HTMLInputElement => isInputElement(el) && el.type === "file"
+
 export const isAnchorElement = (el: HTMLElement | null | undefined): el is HTMLAnchorElement => !!el?.matches("a[href]")
 
 export const isElementVisible = (el: Node) => {

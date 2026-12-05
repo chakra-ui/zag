@@ -1,10 +1,8 @@
-import { addGlobalEvent, getEventTarget, isEditableElement } from "@zag-js/dom-query"
-import { flatArray } from "@zag-js/utils/array"
-import { getFileEntries } from "@zag-js/utils/file"
+import { addGlobalEvent, getEventTarget, globalStore, isEditableElement, isFileInputElement } from "@zag-js/dom-query"
 import { callAll } from "@zag-js/utils/functions"
 import type { Scope } from "@zag-js/core"
 import { parts } from "./file-upload.anatomy"
-import type { DocumentDropBehavior, ItemType } from "./file-upload.types"
+import type { PageDropBehavior, ItemType } from "./file-upload.types"
 import { isEventWithFiles } from "./file-upload.utils"
 
 // ID generators — only for parts referenced by ARIA attributes
@@ -22,51 +20,96 @@ export const getItemRemoveTriggerEls = (ctx: Scope, type: ItemType) =>
 
 export const getFallbackFocusEl = (ctx: Scope) => getTriggerEl(ctx) || getDropzoneEl(ctx)
 
-/** The file count and types a drag carries, as far as the browser exposes them */
-export function getDragDetails(dataTransfer: DataTransfer) {
-  const items = Array.from(dataTransfer.items).filter((item) => item.kind === "file")
-  return { count: items.length, types: items.map((item) => item.type) }
-}
-
-export async function getDroppedFiles(dataTransfer: DataTransfer, directory: boolean | undefined) {
-  const files = await getFileEntries(dataTransfer.items, directory)
-  return flatArray(files)
-}
-
 /* -----------------------------------------------------------------------------
- * Document drags: what happens to files dragged over the page, outside any dropzone
+ * Page drops: files dragged over the page, outside any dropzone
  * -----------------------------------------------------------------------------*/
 
-interface DocumentDragOptions {
-  getBehavior: () => DocumentDropBehavior
+interface PageDropGuard {
+  behaviors: Set<() => PageDropBehavior>
+  fromPage: boolean
+  cleanup: VoidFunction
+}
+
+// shared by every file upload on the page, even from another copy of the package
+const { guards, claimed } = globalStore("file-upload-page-drop@1", () => ({
+  guards: new WeakMap<Document, PageDropGuard>(),
+  claimed: new WeakSet<Event>(),
+}))
+
+// a file input and an editable field handle their own drops
+const isOwnDropTarget = (target: EventTarget | null) => isEditableElement(target) || isFileInputElement(target)
+
+/** Whether the drag under way started in the page, not from outside the browser */
+export const isDragFromPage = (doc: Document) => !!guards.get(doc)?.fromPage
+
+const isFreeFileDrag = (doc: Document, event: DragEvent) =>
+  !claimed.has(event) &&
+  !event.defaultPrevented &&
+  !isDragFromPage(doc) &&
+  isEventWithFiles(event) &&
+  !isOwnDropTarget(getEventTarget(event))
+
+function createPageDropGuard(doc: Document): PageDropGuard {
+  const win = doc.defaultView ?? window
+  const guard: PageDropGuard = { behaviors: new Set(), fromPage: false, cleanup: () => {} }
+
+  // on the window, so it runs after every upload's document listeners
+  const shouldPrevent = (event: DragEvent) =>
+    isFreeFileDrag(doc, event) && Array.from(guard.behaviors).some((getBehavior) => getBehavior() === "prevent")
+
+  guard.cleanup = callAll(
+    addGlobalEvent(doc, "dragstart", () => (guard.fromPage = true), { capture: true }),
+    addGlobalEvent(doc, "dragend", () => (guard.fromPage = false), { capture: true }),
+    addGlobalEvent(doc, "drop", () => (guard.fromPage = false), { capture: true }),
+    addGlobalEvent(win, "dragover", (event: DragEvent) => {
+      if (!shouldPrevent(event)) return
+      event.preventDefault()
+      event.dataTransfer!.dropEffect = "none"
+    }),
+    addGlobalEvent(win, "drop", (event: DragEvent) => {
+      if (shouldPrevent(event)) event.preventDefault()
+    }),
+  )
+
+  return guard
+}
+
+function guardPageDrops(doc: Document, getBehavior: () => PageDropBehavior) {
+  let guard = guards.get(doc)
+  if (!guard) {
+    guard = createPageDropGuard(doc)
+    guards.set(doc, guard)
+  }
+  guard.behaviors.add(getBehavior)
+
+  return () => {
+    guard.behaviors.delete(getBehavior)
+    if (guard.behaviors.size) return
+    guard.cleanup()
+    guards.delete(doc)
+  }
+}
+
+interface PageDragOptions {
+  getBehavior: () => PageDropBehavior
   onEnter: (dataTransfer: DataTransfer) => void
   onLeave: VoidFunction
   onDrop: (dataTransfer: DataTransfer) => void
 }
 
-// a file input and an editable field handle their own drops
-const isOwnDropTarget = (target: EventTarget | null) =>
-  isEditableElement(target) ||
-  ((target as HTMLInputElement | null)?.localName === "input" && (target as HTMLInputElement).type === "file")
-
-// a drag that started in the page (text, a link, an image) never carries uploads
-const pageDrags = new WeakSet<Document>()
-
-/** Whether the drag under way started in the page, not from outside the browser */
-export const isDragFromPage = (doc: Document) => pageDrags.has(doc)
-
-export function trackDocumentDrag(doc: Document, options: DocumentDragOptions) {
+/** Tracks file drags over the page for an upload that accepts page drops */
+export function trackPageDrag(doc: Document, options: PageDragOptions) {
   // the elements the drag is over; it left the page when none are left
   const entered = new Set<EventTarget>()
 
-  // only file drags no one else handles are ours to accept or prevent
-  const getEventBehavior = (event: DragEvent): DocumentDropBehavior => {
-    const carriesFiles = !isDragFromPage(doc) && !!event.dataTransfer && isEventWithFiles(event)
-    if (!carriesFiles || event.defaultPrevented || isOwnDropTarget(getEventTarget(event))) return "allow"
-    return options.getBehavior()
+  // the first accepting upload claims the drag
+  const take = (event: DragEvent) => {
+    if (!isFreeFileDrag(doc, event) || options.getBehavior() !== "accept") return false
+    claimed.add(event)
+    return true
   }
 
-  const leave = () => {
+  const reset = () => {
     if (!entered.size) return
     entered.clear()
     options.onLeave()
@@ -74,7 +117,7 @@ export function trackDocumentDrag(doc: Document, options: DocumentDragOptions) {
 
   const onDragEnter = (event: DragEvent) => {
     const target = getEventTarget(event)
-    if (!target || getEventBehavior(event) !== "accept") return
+    if (!target || !take(event)) return
     entered.add(target)
     if (entered.size === 1) options.onEnter(event.dataTransfer!)
   }
@@ -90,32 +133,25 @@ export function trackDocumentDrag(doc: Document, options: DocumentDragOptions) {
   }
 
   const onDragOver = (event: DragEvent) => {
-    const behavior = getEventBehavior(event)
-    if (behavior === "allow") return
+    if (!take(event)) return
     event.preventDefault()
-    event.dataTransfer!.dropEffect = behavior === "accept" ? "copy" : "none"
+    event.dataTransfer!.dropEffect = "copy"
   }
 
   // dropzones stop their own drops, so only drops outside them get here
   const onDrop = (event: DragEvent) => {
-    const behavior = getEventBehavior(event)
-    if (behavior !== "allow") event.preventDefault()
-
-    if (behavior === "accept") {
-      entered.clear()
-      options.onDrop(event.dataTransfer!)
-    } else {
-      leave()
-    }
+    if (!take(event)) return
+    event.preventDefault()
+    options.onDrop(event.dataTransfer!)
   }
 
   return callAll(
-    addGlobalEvent(doc, "dragstart", () => pageDrags.add(doc), { capture: true }),
-    addGlobalEvent(doc, "dragend", () => pageDrags.delete(doc), { capture: true }),
+    guardPageDrops(doc, options.getBehavior),
+    // any drop ends the drag, even one a dropzone took
+    addGlobalEvent(doc, "drop", reset, { capture: true }),
     addGlobalEvent(doc, "dragenter", onDragEnter),
     addGlobalEvent(doc, "dragleave", onDragLeave),
     addGlobalEvent(doc, "dragover", onDragOver),
     addGlobalEvent(doc, "drop", onDrop),
-    addGlobalEvent(doc, "drop", () => pageDrags.delete(doc), { capture: true }),
   )
 }

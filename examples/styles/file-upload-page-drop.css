@@ -1,4 +1,4 @@
-.file-upload-cover {
+.file-upload-page-drop {
   [data-file-upload-root] {
     display: flex;
     flex-direction: column;
@@ -30,7 +30,26 @@
     }
   }
 
-  .file-upload-cover-message {
+  /* An ordinary dropzone, beside the page-wide one */
+  .file-upload-page-drop-inline[data-file-upload-dropzone] {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    border: 1px dashed var(--z-border);
+    border-radius: var(--z-radius);
+    box-shadow: none;
+    background: none;
+    font-size: var(--z-text-sm);
+    pointer-events: auto;
+
+    &[data-dragging] {
+      border-color: var(--z-accent);
+    }
+  }
+
+  .file-upload-page-drop-message {
     display: flex;
     align-items: center;
     gap: 8px;

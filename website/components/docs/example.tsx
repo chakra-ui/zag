@@ -67,6 +67,7 @@ export function Example(props: ExampleProps) {
       <div
         {...api.getContentProps({ value: "preview" })}
         className={styles.stage}
+        data-demo-stage
       >
         {isClient && <Demo />}
       </div>

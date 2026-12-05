@@ -130,11 +130,17 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 
 - Fix `isRTL` throwing on an invalid locale tag.
 
+- Fix `formatBytes` writing small sizes as "179 byte"; they now read "179 B". Zero now follows the locale and
+  `unitDisplay` too, like "0 o" in French.
+
 - Add `createSegmenter`, which returns a cached `Intl.Segmenter`.
 
 **File**
 
 - Add `isAcceptedDragType` to check a dragged file's type against `accept`.
+
+- Add `readDroppedFiles`, which reads a drop's files: plain files right away, folders asynchronously. Also add
+  `getDroppedFiles`, `getDragDetails` and `isFile`.
 
 - Fix file types with parameters, like `text/plain;charset=utf-8`, failing the `accept` check.
 

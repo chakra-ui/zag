@@ -3,6 +3,8 @@ module.exports = {
   typescript: { ignoreBuildErrors: true },
   experimental: {
     externalDir: true,
+    // keep next dev from writing an AGENTS.md
+    agentUpgrade: false,
   },
   turbopack: {},
   webpack: (config) => {

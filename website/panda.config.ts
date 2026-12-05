@@ -402,10 +402,10 @@ export default defineConfig({
         fontFeatureSettings: "tnum",
         fontVariantNumeric: "tabular-nums",
       },
-      "& li:not([role])": {
+      "& li:not([role]):not([data-demo-stage] *)": {
         marginY: "1",
       },
-      "& ol:not([role]), & ul:not([role])": {
+      "& :is(ol, ul):not([role]):not([data-demo-stage] *)": {
         marginY: "5",
         paddingLeft: "4",
         listStyleType: "revert",
@@ -418,7 +418,7 @@ export default defineConfig({
         },
         "& a:focus": { opacity: 1 },
       },
-      "& :is(p, li:not([role]))": {
+      "& :is(p, li:not([role])):not([data-demo-stage] *)": {
         lineHeight: "1.625",
       },
       "& p + p": {
