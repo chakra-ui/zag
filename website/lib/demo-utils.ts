@@ -1,6 +1,5 @@
-import { readFileSync } from "fs"
-import { join } from "path"
-import { normalizeComponentName } from "./normalize"
+import { existsSync, readdirSync, readFileSync } from "fs"
+import { basename, dirname, extname, join, resolve } from "path"
 
 // The page around a demo; its theme comes from the same file the site loads
 const pageStyle = `* {
@@ -41,48 +40,80 @@ function getBaseStyle() {
   return `${theme}\n${pageStyle}`
 }
 
-export async function getComponentStyle(component: string) {
-  const cssName = normalizeComponentName(component)
-  const filePath = join(
-    process.cwd(),
-    "styles",
-    "machines",
-    `${cssName}.module.css`,
-  )
-  const moduleStyle = readFileSync(filePath, "utf-8")
-  return { baseStyle: getBaseStyle(), moduleStyle }
-}
+const examplesDir = join(process.cwd(), "demos", "examples")
 
-export async function getComponentCode(component: string) {
-  const filePath = join(process.cwd(), "demos", `${component}.tsx`)
-  return readFileSync(filePath, "utf-8")
-    .replace(
-      /import styles from ["']\.\.\/styles\/machines\/[\w-]+\.module\.css["']/,
-      'import styles from "./styles.module.css"',
+// The example's own file is renamed, so it can't clash with a helper of the same name
+const entryFile = "example.tsx"
+
+function findExampleFile(id: string) {
+  const exportPattern = new RegExp(`export (function|const) ${id}\\b`)
+  return readdirSync(examplesDir)
+    .filter((file) => file.endsWith(".tsx"))
+    .find((file) =>
+      exportPattern.test(readFileSync(join(examplesDir, file), "utf-8")),
     )
-    .replace("export function", "export default function")
 }
 
-const toCamelCase = (str: string) =>
-  str.replace(/-([a-z])/g, (_, char) => char.toUpperCase())
+function resolveLocalFile(fromDir: string, specifier: string) {
+  const path = resolve(fromDir, specifier)
+  if (extname(path) === ".css") return path
+  return [`${path}.tsx`, `${path}.ts`].find((file) => existsSync(file))
+}
 
-const upperFirst = (str: string) => str.charAt(0).toUpperCase() + str.slice(1)
+// Copies a file into the project flat, with its local imports rewritten to match
+function collectFile(
+  path: string,
+  name: string,
+  files: Record<string, string>,
+) {
+  if (name in files) return
+  files[name] = ""
 
-const toComponentName = (str: string) => upperFirst(toCamelCase(str))
+  const code = readFileSync(path, "utf-8").replace(
+    /from "(\.{1,2}\/[^"]+)"/g,
+    (_, specifier: string) => {
+      const target = resolveLocalFile(dirname(path), specifier)
+      if (!target) throw new Error(`Cannot resolve ${specifier} in ${path}`)
+      const targetName = basename(target)
+      collectFile(target, targetName, files)
+      return `from "./${targetName.replace(/\.tsx?$/, "")}"`
+    },
+  )
 
-export async function getComponentDemo(component: string, defaultProps: any) {
-  const propString = Object.entries(defaultProps)
-    .map(([key, value]) => `${key}={${JSON.stringify(value)}}`)
-    .join(" ")
-  const jsxName = toComponentName(component)
-  const usage = `<${jsxName} ${propString} />`
-  const { baseStyle: base, moduleStyle } = await getComponentStyle(component)
+  files[name] = code
+}
+
+function getDependencies(files: Record<string, string>) {
+  const packages = new Set<string>()
+  for (const [name, code] of Object.entries(files)) {
+    if (!/\.tsx?$/.test(name)) continue
+    for (const [, specifier] of code.matchAll(/from "([^."][^"]*)"/g)) {
+      const segments = specifier.split("/")
+      packages.add(
+        specifier.startsWith("@")
+          ? segments.slice(0, 2).join("/")
+          : segments[0],
+      )
+    }
+  }
+  packages.delete("react")
+  return Array.from(packages).sort()
+}
+
+export async function getExampleDemo(id: string) {
+  if (!/^\w+$/.test(id)) throw new Error(`Invalid example: ${id}`)
+
+  const file = findExampleFile(id)
+  if (!file) throw new Error(`Unknown example: ${id}`)
+
+  const files: Record<string, string> = {}
+  collectFile(join(examplesDir, file), entryFile, files)
 
   return {
-    jsxName,
-    baseStyle: base,
-    moduleStyle,
-    code: await getComponentCode(component),
-    usage,
+    name: id,
+    entry: entryFile.replace(/\.tsx$/, ""),
+    baseStyle: getBaseStyle(),
+    files,
+    dependencies: getDependencies(files),
   }
 }

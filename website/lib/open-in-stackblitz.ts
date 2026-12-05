@@ -1,10 +1,17 @@
 import sdk from "@stackblitz/sdk"
-import { normalizeComponentName } from "./normalize"
 
-export async function openInStackblitz(component: string, defaultProps: any) {
+interface ExampleDemo {
+  name: string
+  entry: string
+  baseStyle: string
+  files: Record<string, string>
+  dependencies: string[]
+}
+
+export async function openInStackblitz(example: string) {
   const response = await fetch(`/api/demo`, {
     method: "POST",
-    body: JSON.stringify({ component, defaultProps }),
+    body: JSON.stringify({ example }),
     headers: {
       "Content-Type": "application/json",
     },
@@ -16,7 +23,13 @@ export async function openInStackblitz(component: string, defaultProps: any) {
   }
 
   const json = await response.json()
-  const { jsxName, usage, code, baseStyle, moduleStyle } = json.demo
+  const {
+    name,
+    entry,
+    baseStyle,
+    files: exampleFiles,
+    dependencies,
+  } = json.demo as ExampleDemo
 
   const tsconfig = {
     compilerOptions: {
@@ -39,8 +52,6 @@ export async function openInStackblitz(component: string, defaultProps: any) {
     include: ["src"],
   }
 
-  const componentName = normalizeComponentName(component)
-
   const packageJson = {
     name: "vite-react-typescript-starter",
     private: true,
@@ -55,9 +66,7 @@ export async function openInStackblitz(component: string, defaultProps: any) {
     dependencies: {
       react: "^18.3.1",
       "react-dom": "^18.3.1",
-      "@zag-js/react": "latest",
-      [`@zag-js/${componentName}`]: "latest",
-      "react-icons": "latest",
+      ...Object.fromEntries(dependencies.map((name) => [name, "latest"])),
     },
     devDependencies: {
       "@types/react": "^18.3.3",
@@ -95,12 +104,10 @@ export default defineConfig({
     </body>
   </html>`
 
-  const app = `import ${jsxName} from './${jsxName}'
+  const app = `import { ${name} } from './${entry}'
 
 export default function App() {
-  return (
-    ${usage}
-  )
+  return <${name} />
 }
 `
 
@@ -120,22 +127,23 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     "package.json": JSON.stringify(packageJson, null, 2),
     "vite.config.ts": viteConfig,
     "index.html": indexHtml,
-    [`src/${jsxName}.tsx`]: code,
     "src/App.tsx": app,
     "src/base.css": baseStyle,
-    "src/styles.module.css": moduleStyle,
     "src/main.tsx": main,
+    ...Object.fromEntries(
+      Object.entries(exampleFiles).map(([file, code]) => [`src/${file}`, code]),
+    ),
   }
 
   sdk.openProject(
     {
-      title: `Zag.js - ${component}`,
-      description: `${component} component demo from zag.js.com`,
+      title: `Zag.js - ${name}`,
+      description: `${name} example from zagjs.com`,
       template: "node",
       files,
     },
     {
-      openFile: `src/App.tsx,src/${jsxName}.tsx`,
+      openFile: `src/${entry}.tsx`,
       showSidebar: false,
     },
   )
