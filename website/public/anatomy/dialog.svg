@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Dialog anatomy</title>
+  <desc id="desc">A trigger on the page, dimmed by a backdrop that covers the page, and a positioner over the viewport that centers the content, which holds a title, a description and a close trigger.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="440" fill="url(#bg)"/>
+
+  <g transform="translate(0 30)" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Trigger, on the page under the backdrop -->
+    <rect x="200" y="56" width="110" height="28" rx="4" fill="#3b7052"/>
+    <text x="255" y="75" font-size="13" fill="#ffffff" text-anchor="middle">Open dialog</text>
+
+    <!-- Backdrop -->
+    <rect x="180" y="40" width="540" height="340" fill="#1d3a2a" fill-opacity="0.35"/>
+    <rect x="180" y="40" width="540" height="340" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Positioner -->
+    <rect x="196" y="96" width="508" height="268" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Content -->
+    <rect x="300" y="116" width="300" height="228" rx="8" fill="#2a4e3a"/>
+
+    <!-- Title -->
+    <text x="320" y="152" font-size="18" fill="#ffffff">Edit profile</text>
+
+    <!-- Close trigger -->
+    <circle cx="578" cy="140" r="11" fill="#3b7052"/>
+    <path d="M574 136 L582 144 M582 136 L574 144" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Description -->
+    <text x="320" y="182" font-size="14" fill="#cfe5d8">Make changes to your profile here.</text>
+    <text x="320" y="202" font-size="14" fill="#cfe5d8">Click save when you're done.</text>
+
+    <!-- Body: an input and a save button -->
+    <rect x="320" y="226" width="260" height="32" rx="4" fill="#3b7052"/>
+    <text x="332" y="247" font-size="13" fill="#cfe5d8">Enter name…</text>
+    <rect x="510" y="290" width="70" height="32" rx="4" fill="#4b8763"/>
+    <text x="545" y="311" font-size="14" fill="#ffffff" text-anchor="middle">Save</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M200 70 H150"/>
+      <path d="M196 230 H150"/>
+      <path d="M180 360 H150"/>
+      <path d="M316 146 H150"/>
+      <!-- top -->
+      <path d="M578 129 V10"/>
+      <!-- right -->
+      <path d="M544 190 H750"/>
+      <path d="M600 330 H750"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="75" text-anchor="end">trigger</text>
+      <text x="142" y="235" text-anchor="end">positioner</text>
+      <text x="142" y="365" text-anchor="end">backdrop</text>
+      <text x="586" y="10">close trigger</text>
+      <text x="142" y="151" text-anchor="end">title</text>
+      <text x="758" y="195">description</text>
+      <text x="758" y="335">content</text>
+    </g>
+  </g>
+</svg>

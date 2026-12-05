@@ -21,6 +21,8 @@ inert.
 
 The dialog is made of these parts:
 
+<AnatomyTabs src="/anatomy/dialog.svg" alt="Dialog anatomy: a trigger on the page, dimmed by a backdrop that covers the page, and a positioner over the viewport that centers the content, which holds a title, a description and a close trigger." width={900} height={440}>
+
 ```txt
 Trigger
 Backdrop
@@ -30,6 +32,8 @@ Positioner
     ├── Description
     └── Close Trigger
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Close Trigger uses `api.getCloseTriggerProps()` and is styled with
@@ -127,8 +131,10 @@ A backdrop over a page you can still click is misleading, so render it only when
 
 ### Close on outside click
 
-Clicking outside closes the dialog. To stop that but keep `Esc`, set
-`dismissable` to `dialog.isDismissedFromInside`.
+Clicking outside closes the dialog. Alert dialogs and dialogs with
+`modal: false` ignore outside clicks by default and close only on `Esc`. To stop
+outside clicks but keep `Esc` on any dialog, set `dismissable` to
+`dialog.isDismissedFromInside`.
 
 <Example id="DialogInteractOutside">
 
@@ -198,7 +204,8 @@ stops the submit, so the dialog stays open.
 
 ### Alert dialog
 
-For a confirmation that needs an answer, set `role` to `"alertdialog"`.
+For a confirmation that needs an answer, set `role` to `"alertdialog"`. It
+focuses the close trigger when it opens, and outside clicks don't close it.
 
 <Example id="DialogAlert">
 

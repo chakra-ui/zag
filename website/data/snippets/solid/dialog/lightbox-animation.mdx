@@ -19,11 +19,9 @@ function growFromThumb(
 
 // Runs after the content renders, before the browser paints
 createEffect(
-  on(
-    () => api().open,
-    (open) => {
-      if (open) growFromThumb(contentEl!, thumbEl!, imageEl!)
-    },
-  ),
+  () => api().open,
+  (open) => {
+    if (open) growFromThumb(contentEl!, thumbEl!, imageEl!)
+  },
 )
 ```
