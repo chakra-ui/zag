@@ -9,26 +9,32 @@ interface Item {
   value: string
 }
 
-const data: Item[] = [
+const countries: Item[] = [
+  { label: "Brazil", value: "BR" },
+  { label: "Canada", value: "CA" },
+  { label: "Germany", value: "DE" },
+  { label: "India", value: "IN" },
+  { label: "Japan", value: "JP" },
+  { label: "Kenya", value: "KE" },
   { label: "Nigeria", value: "NG" },
   { label: "United States", value: "US" },
-  { label: "Canada", value: "CA" },
-  { label: "Japan", value: "JP" },
 ]
 
 const filter = createFilter({ sensitivity: "base" })
 
-function ListboxFiltering() {
+function CountryListbox() {
   const [search, setSearch] = useState("")
 
   const collection = useMemo(() => {
-    const items = data.filter((item) => filter.startsWith(item.label, search))
+    const items = countries.filter((item) =>
+      filter.startsWith(item.label, search),
+    )
     return listbox.collection({ items })
   }, [search])
 
   const service = useMachine(listbox.machine as listbox.Machine<Item>, {
-    collection,
     id: useId(),
+    collection,
     typeahead: false,
   })
 
@@ -36,11 +42,13 @@ function ListboxFiltering() {
 
   return (
     <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Country</label>
       <div {...api.getContentProps()}>
         <input
           {...api.getInputProps({ autoHighlight: true })}
-          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search countries"
           value={search}
+          onChange={(e) => setSearch(e.target.value)}
         />
         <ul {...api.getListProps()}>
           {collection.items.map((item) => (
@@ -50,6 +58,9 @@ function ListboxFiltering() {
             </li>
           ))}
         </ul>
+        <div {...api.getEmptyProps()}>
+          {collection.size === 0 && "No results"}
+        </div>
       </div>
     </div>
   )

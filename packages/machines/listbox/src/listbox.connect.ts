@@ -50,7 +50,6 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
   const focused = context.get("focused")
   const focusVisible = refs.get("focusVisible") && focused
-  const inputState = refs.get("inputState")
 
   const value = context.get("value")
   const selectedItems = computed("selectedItems")
@@ -82,7 +81,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
     selectAllState = {
       checked,
       indeterminate,
-      highlighted: highlightedValue === SELECT_ALL_VALUE,
+      highlighted: highlightedValue === SELECT_ALL_VALUE && focused,
       disabled: !!disabled || enabled.length === 0,
     }
     return selectAllState
@@ -108,10 +107,9 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
     const state: ItemState = {
       value,
       disabled: Boolean(disabled || itemDisabled),
-      focused: highlighted && focused,
+      // cleared on blur so an always-visible list keeps no stale row
+      highlighted: highlighted && focused,
       focusVisible: highlighted && focusVisible,
-      // deprecated
-      highlighted: highlighted && (inputState.focused ? focused : focusVisible),
       selected: (selectedValues ??= new Set(context.get("value"))).has(value),
     }
     itemStates.set(props.item, state)
@@ -156,6 +154,10 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         throw new Error("[zag-js] Cannot select all items in a single-select listbox")
       }
       send({ type: "VALUE.SET", value: selectAllValues(listCollection(), value), src: "script" })
+    },
+    focus() {
+      const el = dom.getInputEl(scope) ?? dom.getListEl(scope)
+      el?.focus({ preventScroll: true })
     },
     setHighlightedValue(value) {
       send({ type: "HIGHLIGHTED_VALUE.SET", value, src: "script" })
@@ -303,6 +305,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-state": itemState.selected ? "checked" : "unchecked",
         "data-orientation": prop("orientation"),
         "data-highlighted": dataAttr(itemState.highlighted),
+        "data-focus-visible": dataAttr(itemState.focusVisible),
         "data-disabled": dataAttr(itemState.disabled),
         "aria-disabled": ariaAttr(itemState.disabled),
         onPointerMove(event) {
@@ -353,6 +356,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "aria-checked": selectAllState.indeterminate ? "mixed" : selectAllState.checked,
         "data-state": checkedState,
         "data-highlighted": dataAttr(selectAllState.highlighted),
+        "data-focus-visible": dataAttr(selectAllState.highlighted && focusVisible),
         "data-disabled": dataAttr(selectAllState.disabled),
         "aria-disabled": ariaAttr(selectAllState.disabled),
         onPointerMove(event) {
@@ -426,6 +430,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-orientation": contentState.orientation,
         "data-layout": contentState.layout,
         "data-empty": dataAttr(contentState.empty),
+        "data-disabled": dataAttr(disabled),
         onKeyDown(event) {
           if (!interactive) return
           if (event.defaultPrevented) return
@@ -581,13 +586,16 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-orientation": listState.orientation,
         "aria-multiselectable": listState.multiple ? true : undefined,
         "aria-labelledby": dom.getLabelId(scope),
-        tabIndex: 0,
+        "aria-disabled": ariaAttr(disabled),
+        "data-disabled": dataAttr(disabled),
+        tabIndex: disabled ? -1 : 0,
         "data-layout": listState.layout,
         "data-empty": dataAttr(listState.empty),
         style: {
           "--column-count": isGridCollection(collection) ? collection.columnCount : 1,
         },
         onFocus() {
+          if (!interactive) return
           send({ type: "CONTENT.FOCUS" })
         },
         onBlur() {

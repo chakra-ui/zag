@@ -5372,6 +5372,10 @@
         "type": "V | null",
         "description": "The highlighted item"
       },
+      "focus": {
+        "type": "VoidFunction",
+        "description": "Function to focus the list, or its filter input when it has one.\nThe highlighted item shows only while the list or input has focus."
+      },
       "setHighlightedValue": {
         "type": "(value: string | null) => void",
         "description": "Function to highlight a value, or clear the highlight with `null`"
@@ -5521,7 +5525,7 @@
       },
       "deselectable": {
         "type": "boolean | undefined",
-        "description": "Whether to disallow empty selection"
+        "description": "Whether the selection can be cleared: clicking the selected item in single mode deselects it,\nand Escape clears the selection"
       },
       "typeahead": {
         "type": "boolean | undefined",

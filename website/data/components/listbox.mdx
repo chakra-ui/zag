@@ -6,7 +6,8 @@ description:
 package: "@zag-js/listbox"
 ---
 
-A listbox displays selectable options in single or multiple selection modes
+A listbox shows a list of options that stays on the page. Users pick one or more
+with the pointer or the keyboard.
 
 <Resources pkg="@zag-js/listbox" />
 
@@ -43,16 +44,20 @@ Item Indicator uses `api.getItemIndicatorProps()` and is styled with
 
 <CodeSnippet id="listbox/usage.mdx" />
 
+The `collection` is a [list collection](/utilities/list-collection) built from
+your items. It tells the machine each item's value, label and disabled state.
+
 ### Initial selection
 
-To set the initial selection, you can use the `defaultValue` property.
+Pass `defaultValue` to start with items selected.
 
 <Example id="ListboxInitialValue">
 
 ```tsx
 const service = useMachine(listbox.machine, {
-  // ...
-  defaultValue: ["item-1", "item-2"],
+  collection,
+  selectionMode: "multiple",
+  defaultValue: ["react", "vue"],
 })
 ```
 
@@ -60,62 +65,47 @@ const service = useMachine(listbox.machine, {
 
 ### Controlled selection
 
-Use `value` and `onValueChange` to control selection externally.
+Pass `value` and `onValueChange` to own the selection, like when other UI can
+change it.
 
 <Example id="ListboxControlled">
 
 ```tsx
+const [value, setValue] = useState(["react"])
+
 const service = useMachine(listbox.machine, {
-  value: ["item-1", "item-2"],
+  collection,
+  selectionMode: "multiple",
+  value,
+  onValueChange: (details) => setValue(details.value),
+})
+
+<button onClick={() => setValue(["svelte", "vue"])}>Pick Svelte and Vue</button>
+<button onClick={() => setValue([])}>Clear</button>
+```
+
+</Example>
+
+### Selection events
+
+`onValueChange` reports the whole value and a `reason`: `item-select`,
+`select-all`, `keyboard`, `escape-key` or `script`. `onSelect` fires once for
+each newly selected item, so use it to act on a single pick.
+
+<Example id="ListboxSelectionEvents">
+
+```tsx
+const service = useMachine(listbox.machine, {
+  collection,
+  selectionMode: "multiple",
   onValueChange(details) {
-    // details => { value: string[]; items: CollectionItem[] }
+    // { value: string[], items: Item[], reason }
+    console.log(details.reason)
+  },
+  onSelect(details) {
+    // { value: string }
     console.log(details.value)
   },
-})
-```
-
-</Example>
-
-### Controlled highlight
-
-Use `highlightedValue` and `onHighlightChange` to control highlighted state.
-
-<Example id="ListboxControlledHighlight">
-
-```tsx
-const service = useMachine(listbox.machine, {
-  highlightedValue,
-  onHighlightChange(details) {
-    // details => { highlightedValue: string | null, highlightedItem, highlightedIndex }
-    setHighlightedValue(details.highlightedValue)
-  },
-})
-```
-
-</Example>
-
-### Filtering
-
-The listbox component supports filtering of items via `api.getInputProps`.
-Here's an example of how to support searching through a list of items.
-
-<Example id="ListboxFiltering">
-
-<CodeSnippet id="listbox/filtering.mdx" />
-
-</Example>
-
-### Multiple selection
-
-To enable multiple selection, set the `selectionMode` property to `multiple` or
-`extended`.
-
-<Example id="ListboxMultiple">
-
-```tsx
-const service = useMachine(listbox.machine, {
-  // ...
-  selectionMode: "multiple",
 })
 ```
 
@@ -123,22 +113,80 @@ const service = useMachine(listbox.machine, {
 
 ### Selection modes
 
-Use `selectionMode` to control selection behavior:
+Set `selectionMode` to choose how picks combine. The default is `single`.
 
-- **single**: A user can select a single item using the space bar, mouse click,
-  or touch tap.
-- **multiple**: A user can select multiple items using the space bar, mouse
-  click, or touch tap to toggle selection on the focused item. Using the arrow
-  keys, a user can move focus independently of selection.
-- **extended**: With no modifier keys like `Ctrl`, `Cmd` or `Shift`: the
-  behavior is the same as single selection.
+- `single`: a pick replaces the selection.
+- `multiple`: each pick toggles an item. Shift with a click or arrow key selects
+  a range.
+- `extended`: a pick replaces the selection. Hold Ctrl (Cmd on Mac) to toggle an
+  item, or Shift to select a range, like a file list.
 
 <Example id="ListboxSelectionModes">
 
 ```tsx
 const service = useMachine(listbox.machine, {
-  // ...
+  collection,
   selectionMode: "extended",
+})
+```
+
+</Example>
+
+### Select all
+
+In `multiple` and `extended` modes, Ctrl+A (Cmd+A on Mac) selects every enabled
+item. To offer it as an option, render `getSelectAllProps` before the items. It
+selects every enabled item, or unselects them all once they're all selected.
+`getSelectAllState` tells you whether to draw it checked or indeterminate.
+
+<Example id="ListboxSelectAll">
+
+```tsx
+const selectAll = api.getSelectAllState()
+
+<div {...api.getListProps()}>
+  <div {...api.getSelectAllProps()}>
+    <span>
+      {selectAll.checked && <CheckIcon />}
+      {selectAll.indeterminate && <MinusIcon />}
+    </span>
+    Select all
+  </div>
+  {collection.items.map((item) => (
+    <div key={item.value} {...api.getItemProps({ item })}>
+      {item.label}
+    </div>
+  ))}
+</div>
+```
+
+</Example>
+
+The option shares the item part with `data-type="select-all"`, so item styles
+apply. It's hidden in `single` mode and in a grid. Set `disallowSelectAll` to
+turn off the shortcut.
+
+```tsx
+const service = useMachine(listbox.machine, {
+  collection,
+  selectionMode: "multiple",
+  disallowSelectAll: true,
+})
+```
+
+### Deselection
+
+In `single` mode, clicking the selected item keeps it selected. Set
+`deselectable` to let users click it again to clear it. Escape then clears the
+selection in any mode.
+
+<Example id="ListboxDeselectable">
+
+```tsx
+const service = useMachine(listbox.machine, {
+  collection,
+  deselectable: true,
+  defaultValue: ["vue"],
 })
 ```
 
@@ -146,107 +194,203 @@ const service = useMachine(listbox.machine, {
 
 ### Select on highlight
 
-Set `selectOnHighlight` to `true` to select items as they become highlighted.
+Set `selectOnHighlight` to select an item as soon as the arrow keys reach it,
+like a settings sidebar that shows each page as you move.
 
 <Example id="ListboxSelectOnHighlight">
 
 ```tsx
 const service = useMachine(listbox.machine, {
+  collection,
   selectOnHighlight: true,
+  defaultValue: ["react"],
 })
 ```
 
 </Example>
 
-### Select-all option
+### Programmatic selection
 
-With `multiple` or `extended` selection in a list layout, render
-`getSelectAllProps` before the items. It comes first in keyboard order, selects
-every enabled item, and unselects them once they all are. Moving onto it with
-the arrow keys doesn't change the selection. Use `getSelectAllState` to show
-checked, unchecked or indeterminate. It renders as an item with
-`data-type="select-all"`, so item styles apply.
+Change the selection or highlight from your own code with the API.
 
 ```tsx
-const selectAll = api.getSelectAllState()
+api.selectValue("vue")
+api.setValue(["react", "solid"])
+api.clearValue("react")
+api.clearValue()
+api.selectAll()
 
-<ul {...api.getListProps()}>
-  <li {...api.getSelectAllProps()}>
-    {selectAll.checked ? "Unselect all" : "Select all"}
-  </li>
-  {items.map((item) => (
-    <li key={item.value} {...api.getItemProps({ item })}>{item.label}</li>
-  ))}
-</ul>
+api.setHighlightedValue("svelte")
+api.highlightFirst()
 ```
 
-### Disable select-all
+`selectAll` throws in `single` mode.
 
-Set `disallowSelectAll` to disable `Cmd/Ctrl + A` selection.
+### Controlled highlight
 
-<Example id="ListboxDisallowSelectAll">
+The highlight is the item that arrow keys and typing move to. Pass
+`highlightedValue` and `onHighlightChange` to own it. The `reason` is `pointer`,
+`keyboard`, `typeahead` or `script`.
 
-```tsx
-const service = useMachine(listbox.machine, {
-  selectionMode: "multiple",
-  disallowSelectAll: true,
-})
-```
+The highlight shows only while the list has focus, so call `api.focus()` after
+setting it from another control.
 
-</Example>
-
-### Item selection
-
-Use `onSelect` to react whenever an item is selected.
-
-<Example id="ListboxSelection">
+<Example id="ListboxControlledHighlight">
 
 ```tsx
+const [highlightedValue, setHighlightedValue] = useState<string | null>(null)
+
 const service = useMachine(listbox.machine, {
-  onSelect(details) {
-    // details => { value: string }
-    console.log(details.value)
+  collection,
+  highlightedValue,
+  onHighlightChange(details) {
+    // { highlightedValue, highlightedItem, highlightedIndex, reason }
+    setHighlightedValue(details.highlightedValue)
   },
 })
+
+<button
+  onClick={() => {
+    setHighlightedValue("svelte")
+    api.focus()
+  }}
+>
+  Highlight Svelte
+</button>
+```
+
+</Example>
+
+### Hover highlight
+
+By default the pointer only hovers. Pass `highlightOnHover` to an item to move
+the highlight with the pointer as well, like a command menu, so Enter selects
+the item under it.
+
+<Example id="ListboxHoverHighlight">
+
+```tsx
+{
+  collection.items.map((item) => (
+    <div
+      key={item.value}
+      {...api.getItemProps({ item, highlightOnHover: true })}
+    >
+      {item.label}
+    </div>
+  ))
+}
 ```
 
 </Example>
 
 ### Disabled items
 
-To disable an item, return `true` from the collection's `isItemDisabled`.
+Return `true` from the [collection's](/utilities/list-collection)
+`isItemDisabled` to disable an item. Arrow keys skip it and clicks do nothing.
 
 <Example id="ListboxDisabled">
 
 ```tsx
 const collection = listbox.collection({
-  items,
-  isItemDisabled: (item) => item.disabled,
+  items: [
+    { label: "US East", value: "us-east" },
+    { label: "US West", value: "us-west" },
+    { label: "EU Central", value: "eu-central" },
+    { label: "Asia Pacific", value: "ap-south", disabled: true },
+  ],
+  isItemDisabled: (item) => !!item.disabled,
 })
 ```
 
 </Example>
 
-To disable the entire listbox, you can use the `disabled` property.
+### Disabled listbox
+
+Set `disabled` to disable the whole listbox. The list leaves the tab order, and
+every part gets `data-disabled`.
+
+<Example id="ListboxDisabledListbox">
 
 ```tsx
 const service = useMachine(listbox.machine, {
+  collection,
   disabled: true,
 })
 ```
 
-### Grid layout
+</Example>
 
-To enable a grid layout, provide a grid collection to the `collection` property.
+### Forms
+
+The listbox renders no form control. Mirror `value` into hidden inputs to submit
+it, and clear it on reset.
+
+<Example id="ListboxForm">
 
 ```tsx
-const service = useMachine(listbox.machine, {
-  collection: listbox.gridCollection({
-    items: [],
-    columnCount: 3,
-  }),
-})
+<form onReset={() => api.clearValue()}>
+  <div {...api.getRootProps()}>{/* label, content, items */}</div>
+
+  {api.value.map((value) => (
+    <input key={value} type="hidden" name="frameworks" value={value} />
+  ))}
+
+  <button type="reset">Reset</button>
+  <button type="submit">Submit</button>
+</form>
 ```
+
+</Example>
+
+### Filter input
+
+Render `getInputProps` inside the content to filter the list. The machine
+doesn't filter, so pass the matching items as a new
+[`collection`](/utilities/list-collection). Turn off `typeahead` so typing goes
+to the input. With `autoHighlight`, the first match is highlighted and Enter
+selects it.
+
+<Example id="ListboxFiltering">
+
+<CodeSnippet id="listbox/filtering.mdx" />
+
+</Example>
+
+### Groups
+
+Pass `groupBy` to the [collection](/utilities/list-collection#item-groups), then
+render each group from `collection.group()`.
+
+<Example id="ListboxGroups">
+
+```tsx
+const collection = listbox.collection({
+  items: timezones,
+  groupBy: (item) => item.region,
+})
+
+<div {...api.getListProps()}>
+  {collection.group().map(([region, items]) => (
+    <div key={region} {...api.getItemGroupProps({ id: region })}>
+      <div {...api.getItemGroupLabelProps({ htmlFor: region })}>{region}</div>
+      {items.map((item) => (
+        <div key={item.value} {...api.getItemProps({ item })}>
+          {item.label}
+        </div>
+      ))}
+    </div>
+  ))}
+</div>
+```
+
+</Example>
+
+### Grid layout
+
+Pass a [`gridCollection`](/utilities/grid-collection) with a `columnCount` for
+options laid out in rows, like color swatches. Arrow keys then move in two
+directions. The list sets `--column-count`, so you can build the grid in CSS.
 
 <Example id="ListboxGrid">
 
@@ -254,20 +398,164 @@ const service = useMachine(listbox.machine, {
 
 </Example>
 
+```css
+[data-listbox-list][data-layout="grid"] {
+  display: grid;
+  grid-template-columns: repeat(var(--column-count), 1fr);
+}
+```
+
 ### Horizontal orientation
 
-Set `orientation` to `horizontal` for horizontal keyboard navigation.
+Set `orientation` to `"horizontal"` for options in a row. The left and right
+arrow keys then move the highlight.
 
 <Example id="ListboxHorizontal">
 
 ```tsx
 const service = useMachine(listbox.machine, {
-  orientation: "horizontal",
   collection,
+  orientation: "horizontal",
+  defaultValue: ["m"],
 })
 ```
 
 </Example>
+
+### Large lists
+
+For thousands of items, render only the visible rows with the
+[virtualizer](/utilities/virtualizer) and pass `scrollToIndexFn`, so keyboard
+navigation and typeahead scroll rows that aren't rendered into view.
+
+<Example id="ListboxVirtualized">
+
+```tsx
+const service = useMachine(listbox.machine, {
+  collection,
+  scrollToIndexFn(details) {
+    virtualizer.scrollToIndex(details.index, {
+      align: details.immediate ? "center" : "auto",
+    })
+  },
+})
+
+<div ref={ref} {...mergeProps(virtualizer.getRootProps(), api.getListProps())}>
+  <div {...virtualizer.getContentProps()}>
+    {virtualizer.getVirtualItems().map((virtualItem) => {
+      const item = items[virtualItem.index]
+      return (
+        <div
+          key={item.value}
+          {...mergeProps(virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))}
+        >
+          {item.label}
+        </div>
+      )
+    })}
+  </div>
+</div>
+```
+
+</Example>
+
+## Styling
+
+Each part has a `data-listbox-<part>` attribute, like `[data-listbox-item]`.
+
+### Highlight and hover
+
+The list keeps focus and points at the current item with
+`aria-activedescendant`, so style the highlight with `data-highlighted`, not
+`:focus`. It's set while the list has focus and cleared when focus leaves, so
+add a `:hover` style for the pointer.
+
+```css
+[data-listbox-item] {
+  &:hover {
+    background: #f4f4f5;
+  }
+
+  &[data-highlighted] {
+    background: #e4e4e7;
+  }
+}
+```
+
+### Focus ring
+
+The highlighted item gets `data-focus-visible` while the list has keyboard
+focus. Draw the ring there.
+
+```css
+[data-listbox-item][data-focus-visible] {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+```
+
+### Selected and disabled items
+
+Selected items get `data-selected` and `data-state="checked"`. The item
+indicator is `hidden` until its item is selected, so a check icon inside it
+shows on its own.
+
+```css
+[data-listbox-item] {
+  &[data-selected] {
+    font-weight: 500;
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+```
+
+### Select all
+
+The select-all option gets `data-type="select-all"` and a `data-state` of
+`checked`, `unchecked` or `indeterminate`.
+
+```css
+[data-listbox-item][data-type="select-all"] {
+  &[data-state="indeterminate"] .checkbox {
+    background: #18181b;
+  }
+}
+```
+
+### Empty state
+
+The content and list get `data-empty` when the collection has no items. The
+empty part is a live region, so keep it mounted and render its text only when
+nothing matches.
+
+```css
+[data-listbox-list][data-empty] {
+  display: none;
+}
+```
+
+### Grid and horizontal layouts
+
+The list, content and items get `data-orientation` (`vertical` or `horizontal`)
+and `data-layout` (`list` or `grid`). A grid list sets `--column-count` from the
+collection.
+
+```css
+[data-listbox-list] {
+  &[data-orientation="horizontal"] {
+    display: flex;
+  }
+
+  &[data-layout="grid"] {
+    display: grid;
+    grid-template-columns: repeat(var(--column-count), 1fr);
+  }
+}
+```
 
 ## API Reference
 
@@ -281,12 +569,23 @@ const service = useMachine(listbox.machine, {
 
 ### Parts
 
-The list keeps focus and uses `aria-activedescendant`, so style the current item
-with `data-highlighted`, not `:focus`.
-
 <PartsTable name="listbox" />
 
 ## Accessibility
 
 Adheres to the
 [Listbox WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/).
+
+### Keyboard interactions
+
+| Key                    | Description                                                    |
+| ---------------------- | -------------------------------------------------------------- |
+| ArrowDown / ArrowUp    | Moves the highlight. In a grid, moves by row.                  |
+| ArrowRight / ArrowLeft | Moves the highlight in a horizontal list or a grid.            |
+| Home / End             | Moves the highlight to the first or last item.                 |
+| PageDown / PageUp      | Moves the highlight by `pageSize` items (10 by default).       |
+| Enter / Space          | Selects the highlighted item.                                  |
+| Shift + Arrow          | Extends the selection in `multiple` and `extended` modes.      |
+| Ctrl + A               | Selects every enabled item, unless `disallowSelectAll` is set. |
+| Escape                 | Clears the selection when `deselectable` is set.               |
+| Letters                | Highlights the next item that starts with the typed text.      |

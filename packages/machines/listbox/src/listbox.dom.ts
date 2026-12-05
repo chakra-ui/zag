@@ -17,6 +17,7 @@ export const getItemGroupLabelId = (ctx: Scope, id: string | number) =>
 // Element lookups — use querySelector with merged data attributes
 export const getContentEl = (ctx: Scope) => ctx.query(ctx.selector(parts.content))
 export const getListEl = (ctx: Scope) => ctx.query(ctx.selector(parts.list))
+export const getInputEl = (ctx: Scope) => ctx.query<HTMLInputElement>(ctx.selector(parts.input))
 export const getSelectAllEl = (ctx: Scope) => ctx.query(`${ctx.selector(parts.item)}[data-type="select-all"]`)
 export const getItemEl = (ctx: Scope, id: string | number) =>
   id === SELECT_ALL_VALUE

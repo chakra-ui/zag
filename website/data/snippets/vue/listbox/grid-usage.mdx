@@ -4,23 +4,24 @@
   import { normalizeProps, useMachine } from "@zag-js/vue"
   import { computed, useId } from "vue"
 
-  const data = [
-    { label: "Red", value: "red" },
-    { label: "Green", value: "green" },
-    { label: "Blue", value: "blue" },
-    { label: "Yellow", value: "yellow" },
-    { label: "Purple", value: "purple" },
-    { label: "Orange", value: "orange" },
-  ]
-
   const collection = listbox.gridCollection({
-    items: data,
-    columnCount: 3,
+    items: [
+      { label: "Gray", value: "#71717a" },
+      { label: "Red", value: "#dc2626" },
+      { label: "Orange", value: "#ea580c" },
+      { label: "Yellow", value: "#ca8a04" },
+      { label: "Green", value: "#16a34a" },
+      { label: "Teal", value: "#0d9488" },
+      { label: "Blue", value: "#2563eb" },
+      { label: "Purple", value: "#9333ea" },
+    ],
+    columnCount: 4,
   })
 
   const service = useMachine(listbox.machine, {
     id: useId(),
     collection,
+    defaultValue: ["#2563eb"],
   })
 
   const api = computed(() => listbox.connect(service, normalizeProps))
@@ -28,19 +29,18 @@
 
 <template>
   <div v-bind="api.getRootProps()">
-    <label v-bind="api.getLabelProps()">Select color</label>
+    <label v-bind="api.getLabelProps()">Label color</label>
     <div v-bind="api.getContentProps()">
-      <div
-        v-bind="api.getListProps()"
-        style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px"
-      >
+      <div v-bind="api.getListProps()">
         <div
           v-for="item in collection.items"
           :key="item.value"
           v-bind="api.getItemProps({ item })"
         >
+          <span class="swatch" :style="{ background: item.value }">
+            <span v-bind="api.getItemIndicatorProps({ item })">✓</span>
+          </span>
           <span v-bind="api.getItemTextProps({ item })">{{ item.label }}</span>
-          <span v-bind="api.getItemIndicatorProps({ item })">✓</span>
         </div>
       </div>
     </div>

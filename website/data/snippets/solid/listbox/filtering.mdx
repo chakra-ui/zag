@@ -2,35 +2,41 @@
 import * as listbox from "@zag-js/listbox"
 import { createFilter } from "@zag-js/utils/search"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createSignal, createMemo, createUniqueId, For } from "solid-js"
+import { createMemo, createSignal, createUniqueId, For, Show } from "solid-js"
 
 interface Item {
   label: string
   value: string
 }
 
-const data: Item[] = [
+const countries: Item[] = [
+  { label: "Brazil", value: "BR" },
+  { label: "Canada", value: "CA" },
+  { label: "Germany", value: "DE" },
+  { label: "India", value: "IN" },
+  { label: "Japan", value: "JP" },
+  { label: "Kenya", value: "KE" },
   { label: "Nigeria", value: "NG" },
   { label: "United States", value: "US" },
-  { label: "Canada", value: "CA" },
-  { label: "Japan", value: "JP" },
 ]
 
 const filter = createFilter({ sensitivity: "base" })
 
-function ListboxFiltering() {
+function CountryListbox() {
   const [search, setSearch] = createSignal("")
 
   const collection = createMemo(() => {
-    const items = data.filter((item) => filter.startsWith(item.label, search()))
+    const items = countries.filter((item) =>
+      filter.startsWith(item.label, search()),
+    )
     return listbox.collection({ items })
   })
 
   const service = useMachine(listbox.machine as listbox.Machine<Item>, {
+    id: createUniqueId(),
     get collection() {
       return collection()
     },
-    id: createUniqueId(),
     typeahead: false,
   })
 
@@ -38,11 +44,13 @@ function ListboxFiltering() {
 
   return (
     <div {...api().getRootProps()}>
+      <label {...api().getLabelProps()}>Country</label>
       <div {...api().getContentProps()}>
         <input
           {...api().getInputProps({ autoHighlight: true })}
-          onInput={(e) => setSearch(e.currentTarget.value)}
+          placeholder="Search countries"
           value={search()}
+          onInput={(e) => setSearch(e.currentTarget.value)}
         />
         <ul {...api().getListProps()}>
           <For each={collection().items}>
@@ -54,6 +62,9 @@ function ListboxFiltering() {
             )}
           </For>
         </ul>
+        <div {...api().getEmptyProps()}>
+          <Show when={collection().size === 0}>No results</Show>
+        </div>
       </div>
     </div>
   )

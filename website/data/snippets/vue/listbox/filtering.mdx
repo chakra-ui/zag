@@ -3,19 +3,22 @@
   import * as listbox from "@zag-js/listbox"
   import { createFilter } from "@zag-js/utils/search"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed, ref } from "vue"
-  import { useId } from "@zag-js/vue-aria"
+  import { computed, ref, useId } from "vue"
 
   interface Item {
     label: string
     value: string
   }
 
-  const data: Item[] = [
+  const countries: Item[] = [
+    { label: "Brazil", value: "BR" },
+    { label: "Canada", value: "CA" },
+    { label: "Germany", value: "DE" },
+    { label: "India", value: "IN" },
+    { label: "Japan", value: "JP" },
+    { label: "Kenya", value: "KE" },
     { label: "Nigeria", value: "NG" },
     { label: "United States", value: "US" },
-    { label: "Canada", value: "CA" },
-    { label: "Japan", value: "JP" },
   ]
 
   const filter = createFilter({ sensitivity: "base" })
@@ -23,7 +26,7 @@
   const search = ref("")
 
   const collection = computed(() => {
-    const items = data.filter((item) =>
+    const items = countries.filter((item) =>
       filter.startsWith(item.label, search.value),
     )
     return listbox.collection({ items })
@@ -42,11 +45,13 @@
 
 <template>
   <div v-bind="api.getRootProps()">
-    <input
-      v-bind="api.getInputProps({ autoHighlight: true })"
-      v-model="search"
-    />
+    <label v-bind="api.getLabelProps()">Country</label>
     <div v-bind="api.getContentProps()">
+      <input
+        v-bind="api.getInputProps({ autoHighlight: true })"
+        v-model="search"
+        placeholder="Search countries"
+      />
       <ul v-bind="api.getListProps()">
         <li
           v-for="item in collection.items"
@@ -57,6 +62,9 @@
           <span v-bind="api.getItemIndicatorProps({ item })">✓</span>
         </li>
       </ul>
+      <div v-bind="api.getEmptyProps()">
+        <template v-if="collection.size === 0">No results</template>
+      </div>
     </div>
   </div>
 </template>

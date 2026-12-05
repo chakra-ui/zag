@@ -143,7 +143,8 @@ export interface ListboxProps<T extends CollectionItem = CollectionItem> extends
    */
   selectOnHighlight?: boolean | undefined
   /**
-   * Whether to disallow empty selection
+   * Whether the selection can be cleared: clicking the selected item in single mode deselects it,
+   * and Escape clears the selection
    */
   deselectable?: boolean | undefined
   /**
@@ -225,16 +226,11 @@ export interface ItemState {
    */
   selected: boolean
   /**
-   * Whether the item is highlighted
-   * @deprecated Use `focused` and `focusVisible` instead
+   * Whether the item is highlighted while the list has focus
    */
   highlighted: boolean
   /**
-   * Whether the item is focused
-   */
-  focused: boolean
-  /**
-   * Whether the item is focus visible
+   * Whether the item is highlighted while the list has keyboard focus
    */
   focusVisible: boolean
 }
@@ -328,6 +324,11 @@ export interface ListboxApi<T extends PropTypes = PropTypes, V extends Collectio
    * The highlighted item
    */
   highlightedItem: V | null
+  /**
+   * Function to focus the list, or its filter input when it has one.
+   * The highlighted item shows only while the list or input has focus.
+   */
+  focus: VoidFunction
   /**
    * Function to highlight a value, or clear the highlight with `null`
    */

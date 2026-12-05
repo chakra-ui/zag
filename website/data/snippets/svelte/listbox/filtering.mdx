@@ -9,11 +9,15 @@
     value: string
   }
 
-  const data: Item[] = [
+  const countries: Item[] = [
+    { label: "Brazil", value: "BR" },
+    { label: "Canada", value: "CA" },
+    { label: "Germany", value: "DE" },
+    { label: "India", value: "IN" },
+    { label: "Japan", value: "JP" },
+    { label: "Kenya", value: "KE" },
     { label: "Nigeria", value: "NG" },
     { label: "United States", value: "US" },
-    { label: "Canada", value: "CA" },
-    { label: "Japan", value: "JP" },
   ]
 
   const filter = createFilter({ sensitivity: "base" })
@@ -21,7 +25,7 @@
   let search = $state("")
 
   const collection = $derived.by(() => {
-    const items = data.filter((item) => filter.startsWith(item.label, search))
+    const items = countries.filter((item) => filter.startsWith(item.label, search))
     return listbox.collection({ items })
   })
 
@@ -39,8 +43,13 @@
 </script>
 
 <div {...api.getRootProps()}>
+  <label {...api.getLabelProps()}>Country</label>
   <div {...api.getContentProps()}>
-    <input {...api.getInputProps({ autoHighlight: true })} bind:value={search} />
+    <input
+      {...api.getInputProps({ autoHighlight: true })}
+      placeholder="Search countries"
+      bind:value={search}
+    />
     <ul {...api.getListProps()}>
       {#each collection.items as item (item.value)}
         <li {...api.getItemProps({ item })}>
@@ -49,6 +58,9 @@
         </li>
       {/each}
     </ul>
+    <div {...api.getEmptyProps()}>
+      {#if collection.size === 0}No results{/if}
+    </div>
   </div>
 </div>
 ```

@@ -1416,6 +1416,7 @@
       "data-state": "\"checked\" | \"unchecked\"",
       "data-orientation": "The orientation of the item",
       "data-highlighted": "Present when highlighted",
+      "data-focus-visible": "Present when highlighted while the list has keyboard focus",
       "data-disabled": "Present when disabled"
     },
     "SelectAll": {
