@@ -12,7 +12,9 @@
   <span {...api.getLabelProps()}>
     Input is {api.checked ? "checked" : "unchecked"}
   </span>
-  <div {...api.getControlProps()}></div>
+  <div {...api.getControlProps()}>
+    <span {...api.getIndicatorProps()}>✓</span>
+  </div>
   <input {...api.getHiddenInputProps()} />
 </label>
 ```

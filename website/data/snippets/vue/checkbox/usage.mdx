@@ -16,7 +16,9 @@
       <span v-if="api.checked"> checked</span>
       <span v-else> unchecked</span>
     </span>
-    <div v-bind="api.getControlProps()" />
+    <div v-bind="api.getControlProps()">
+      <span v-bind="api.getIndicatorProps()">✓</span>
+    </div>
     <input v-bind="api.getHiddenInputProps()" />
   </label>
 </template>

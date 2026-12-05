@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Checkbox anatomy</title>
+  <desc id="desc">A checkbox root holding a control with a check mark indicator, a label reading Accept terms, and a visually hidden input.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="300" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="240" y="110" width="320" height="80" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Control -->
+    <rect x="262" y="126" width="48" height="48" rx="8" fill="#2a4e3a"/>
+    <!-- Indicator -->
+    <path d="M274 151 L283 160 L299 140" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Label -->
+    <text x="330" y="158" font-size="24" fill="#ffffff">Accept terms</text>
+
+    <!-- Hidden input -->
+    <rect x="516" y="138" width="24" height="24" rx="4" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3 3"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <path d="M240 120 H180"/>
+      <path d="M286 140 V70"/>
+      <path d="M400 134 V70"/>
+      <path d="M286 174 V226"/>
+      <path d="M540 150 H620"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="172" y="125" text-anchor="end">root</text>
+      <text x="286" y="60" text-anchor="middle">indicator</text>
+      <text x="400" y="60" text-anchor="middle">label</text>
+      <text x="286" y="248" text-anchor="middle">control</text>
+      <text x="628" y="155">hidden input</text>
+    </g>
+    <text x="628" y="175" font-size="14" fill="#cfe5d8">visually hidden</text>
+  </g>
+</svg>

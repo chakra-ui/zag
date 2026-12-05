@@ -2,7 +2,7 @@
 <script setup lang="ts">
   import { ref, computed } from "vue"
 
-  const checkedRef = ref(false)
+  const checkedRef = ref<checkbox.CheckedState>(false)
 
   const service = useMachine(
     checkbox.machine,

@@ -2,7 +2,7 @@
 import { createSignal } from "solid-js"
 
 export function ControlledCheckbox() {
-  const [checked, setChecked] = createSignal(false)
+  const [checked, setChecked] = createSignal<checkbox.CheckedState>(false)
 
   const service = useMachine(checkbox.machine, () => ({
     checked: checked(),

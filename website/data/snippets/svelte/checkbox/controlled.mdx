@@ -1,6 +1,6 @@
 ```svelte
 <script lang="ts">
-  let checked = $state(false)
+  let checked = $state<checkbox.CheckedState>(false)
 
   const service = useMachine(checkbox.machine, () => ({
     checked,
