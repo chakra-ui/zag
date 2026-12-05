@@ -32,6 +32,7 @@ import type {
 export type ValueChangeReason =
   | "trigger-click"
   | "trigger-hover"
+  | "arrow-key"
   | "item-select"
   | "escape-key"
   | "interact-outside"
@@ -134,6 +135,9 @@ export interface NavigationMenuSchema {
     pointer: { from: Point | null; at: Point | null }
     /** Stops watching the pointer cross between the open trigger and the viewport */
     bridgeCleanup: VoidFunction | undefined
+    openedAt: number
+    /** The trigger a press just closed, which hover doesn't reopen until the pointer leaves it */
+    pressedClosed: string | null
     /** When the menu last closed, so moving straight back reopens it at once */
     closedAt: number
     valueChangeReason: ValueChangeReason | undefined

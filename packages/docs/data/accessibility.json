@@ -967,15 +967,15 @@
     "keyboard": [
       {
         "keys": ["ArrowDown"],
-        "description": "When focus is on trigger (vertical orientation), moves focus to the next trigger."
+        "description": "<span>When focus is on trigger (horizontal orientation), opens its content and moves focus to the first link.<br />When focus is on trigger (vertical orientation), moves focus to the next trigger.<br />When focus is on content, moves focus to the next link.</span>"
       },
       {
         "keys": ["ArrowUp"],
-        "description": "When focus is on trigger (vertical orientation), moves focus to the previous trigger."
+        "description": "<span>When focus is on trigger (vertical orientation), moves focus to the previous trigger.<br />When focus is on content, moves focus to the previous link.</span>"
       },
       {
         "keys": ["ArrowRight"],
-        "description": "<span>When focus is on trigger (horizontal orientation), moves focus to the next trigger.<br />When focus is on content, moves focus to the next link.</span>"
+        "description": "<span>When focus is on trigger (horizontal orientation), moves focus to the next trigger.<br />When focus is on trigger (vertical orientation), opens its content and moves focus to the first link.<br />When focus is on content, moves focus to the next link.</span>"
       },
       {
         "keys": ["ArrowLeft"],

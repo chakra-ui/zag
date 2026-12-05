@@ -19,13 +19,14 @@ import {
 } from "./navigation-menu.utils"
 
 const { createMachine, guards } = setup<NavigationMenuSchema>()
-const { and } = guards
+const { and, not } = guards
 
 // a pointer that stops on a trigger it was only crossing toward the viewport switches after all
 const SWITCH_REST_DELAY = 150
 
 // moving back onto a trigger this soon after the menu closed, or while it animates out, reopens it without the delay
 const REOPEN_WINDOW = 300
+const PATIENT_CLICK_THRESHOLD = 500
 
 // the open panel can mount or just unhide
 const panelObserver = /* @__PURE__ */ createSharedMutationObserver({
@@ -94,6 +95,11 @@ export const machine = createMachine({
   },
 
   watch({ track, action, context }) {
+    // the viewport is hidden until this render commits, so focus waits for the watch
+    track([() => context.get("isViewportPlaced")], () => {
+      if (context.get("isViewportPlaced")) action(["flushPendingFocus"])
+    })
+
     track([() => context.get("value")], () => {
       // a portaled viewport can mount after the machine starts
       action(["detectViewport", "restoreTabOrder", "syncTriggerRect", "listenForExitComplete", "syncDismiss"])
@@ -105,6 +111,8 @@ export const machine = createMachine({
       // who opened the menu, and why the value last changed
       openedBy: undefined,
       valueChangeReason: undefined,
+      openedAt: 0,
+      pressedClosed: null,
       closedAt: 0,
 
       // hover
@@ -180,8 +188,8 @@ export const machine = createMachine({
         actions: ["recordPointer", "switchNow"],
       },
       {
-        // a closed menu opens once the pointer rests, so passing over a trigger doesn't open it
-        guard: and("isClosed", "isPointerMoving"),
+        // a trigger pressed closed stays closed until the pointer leaves it
+        guard: and("isClosed", "isPointerMoving", not("isPressedClosed")),
         actions: ["openOnRest", "recordPointer"],
       },
       {
@@ -196,28 +204,44 @@ export const machine = createMachine({
         actions: ["recordPointer", "startBridge", "cancelPendingOpen", "startViewportPath"],
       },
       {
-        actions: ["recordPointer", "cancelPendingOpen", "startViewportPath"],
+        actions: ["recordPointer", "cancelPendingOpen", "startViewportPath", "clearPressedClosed"],
       },
     ],
 
     "TRIGGER.CLICK": [
       {
-        // a press on a menu the pointer opened keeps it open, now as if pressed open; the next press closes it
-        guard: and("isOpenItem", "isOpenedByHover", "isPointerClick"),
+        guard: and("isOpenItem", "isPointerClick", "isJustOpenedByHover"),
         actions: ["cancelPendingOpen", "keepOpenAfterPress"],
       },
       {
         guard: "isOpenItem",
-        actions: ["cancelPendingOpen", "close"],
+        actions: ["cancelPendingOpen", "close", "setPressedClosed"],
       },
       {
         actions: ["cancelPendingOpen", "openByPress"],
       },
     ],
 
-    "CONTENT.FOCUS": {
-      actions: ["restoreTabOrder", "focusFirstTabbableEl"],
-    },
+    "CONTENT.FOCUS": [
+      {
+        // a fresh open places the viewport anew, so focus waits for that
+        guard: and("isClosed", "isClosedItem"),
+        actions: [
+          "cancelPendingOpen",
+          "markViewportUnplaced",
+          "openByPress",
+          "restoreTabOrder",
+          "focusFirstTabbableEl",
+        ],
+      },
+      {
+        guard: "isClosedItem",
+        actions: ["cancelPendingOpen", "openByPress", "restoreTabOrder", "focusFirstTabbableEl"],
+      },
+      {
+        actions: ["restoreTabOrder", "focusFirstTabbableEl"],
+      },
+    ],
 
     "CONTENT.BLUR": {
       actions: ["removeFromTabOrder"],
@@ -256,6 +280,7 @@ export const machine = createMachine({
   implementations: {
     guards: {
       isOpenItem: ({ context, event }) => context.get("value") === event.value,
+      isClosedItem: ({ context, event }) => event.value != null && context.get("value") !== event.value,
       isOpen: ({ context }) => context.get("value") !== "",
       hasLeftOpenTrigger: ({ refs }) => refs.get("viewportPath") != null,
       isClosed: ({ context }) => !context.get("value"),
@@ -266,6 +291,9 @@ export const machine = createMachine({
       },
       isOpenedByHover: ({ refs }) => refs.get("openedBy") === "hover",
       isPointerClick: ({ event }) => !!event.pointer,
+      isPressedClosed: ({ refs, event }) => refs.get("pressedClosed") === event.value,
+      isJustOpenedByHover: ({ refs }) =>
+        refs.get("openedBy") === "hover" && performance.now() - refs.get("openedAt") < PATIENT_CLICK_THRESHOLD,
 
       isMovingToViewport({ event, refs, scope, context, prop }) {
         const viewportPath = refs.get("viewportPath")
@@ -321,6 +349,14 @@ export const machine = createMachine({
 
       close(params) {
         closeMenu(params, params.event.src as ValueChangeReason | undefined)
+      },
+
+      setPressedClosed({ refs, event }) {
+        refs.set("pressedClosed", event.value)
+      },
+
+      clearPressedClosed({ refs }) {
+        refs.set("pressedClosed", null)
       },
 
       keepOpenAfterPress({ refs }) {
@@ -476,6 +512,14 @@ export const machine = createMachine({
         if (candidates.length) refs.set("tabOrderCleanup", dom.removeFromTabOrder(candidates))
       },
 
+      markViewportUnplaced({ context }) {
+        context.set("isViewportPlaced", false)
+      },
+
+      flushPendingFocus({ refs }) {
+        flushPendingFocus(refs)
+      },
+
       restoreTabOrder({ refs }) {
         refs.get("tabOrderCleanup")?.()
       },
@@ -553,7 +597,8 @@ function trackViewport(params: Params<NavigationMenuSchema>) {
     frame.cancel()
     stopObserving()
     stopPlacing?.()
-    refs.set("pendingFocus", undefined)
+    // a re-run for the same panel, like when the viewport is first detected, still owes its focus
+    if (context.get("value") !== value) refs.set("pendingFocus", undefined)
   }
 }
 
@@ -595,7 +640,6 @@ function placeViewport(params: Params<NavigationMenuSchema>, nodes: dom.Viewport
       context.set("currentPlacement", data.placement)
       context.set("isViewportPlaced", true)
       positioning?.onComplete?.(data)
-      flushPendingFocus(refs)
     },
   })
   refs.set("placementSession", placement)
@@ -640,6 +684,8 @@ function trackDismiss(params: Params<NavigationMenuSchema>) {
       context.set("layer", layer)
     },
     getRootNode: scope.getRootNode,
+    // without an opener the layer nests under whatever layer is on top, like another open menu
+    getOpeningElement: () => dom.getTriggerEl(scope, context.get("value")),
     dismissable({ reason, target }) {
       const el = target as HTMLElement
       if (reason === "focus-outside") {
@@ -729,6 +775,7 @@ function openByHover(params: Params<NavigationMenuSchema>, value: string) {
   stopBridge(refs)
   refs.set("viewportPath", null)
   refs.set("openedBy", "hover")
+  refs.set("openedAt", performance.now())
   refs.set("valueChangeReason", "trigger-hover")
   commitValue(context, scope, prop, value)
 }

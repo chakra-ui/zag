@@ -43,8 +43,13 @@
 - Switch an open menu to another trigger at once when the pointer moves along the list. A trigger crossed on the way to
   the viewport is skipped, unless the pointer stops on it.
 
-- Keep a menu opened by hover open when its trigger is clicked; the next click closes it. Enter and Space still close
-  it.
+- Open a closed menu with ArrowDown on its trigger (ArrowRight when vertical, ArrowLeft in RTL) and focus its first
+  link. The `arrow-key` change reason reports it.
+- Move between a panel's links with any arrow key, whatever the menu's orientation.
+- Keep a trigger closed after a click closes it, until the pointer leaves it.
+- Fix a menu closing when another open menu or popup on the page closes.
+- Keep a menu open when its trigger is clicked right after hover opens it; a later click closes it. Enter and Space
+  still close it.
 
 - Keep the menu open while the pointer crosses between the open trigger and the viewport, by any path, and reopen it at
   once when the pointer comes back while it animates out or within 300ms of closing.

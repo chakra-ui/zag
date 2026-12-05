@@ -261,8 +261,8 @@ export function connect<T extends PropTypes>(
           }[prop("orientation")]
 
           // Handle entry key (open menu and focus first link)
-          if (open && event.key === entryKey) {
-            send({ type: "CONTENT.FOCUS", side: "start" })
+          if (event.key === entryKey && (open || !prop("disableClickTrigger"))) {
+            send({ type: "CONTENT.FOCUS", side: "start", value: props.value, src: "arrow-key" })
             event.preventDefault()
             event.stopPropagation()
             return
@@ -367,7 +367,8 @@ export function connect<T extends PropTypes>(
 
           const nextElement = navigate(elements, currentElement, {
             key: event.key,
-            orientation: prop("orientation"),
+            // a panel can lay its links out either way, so every arrow moves between them
+            orientation: contentEl ? "both" : prop("orientation"),
             dir: prop("dir"),
             loop: false,
           })

@@ -697,8 +697,8 @@ const components = {
       name="navigation-menu"
       component={NavigationMenu}
       defaultProps={{
-        openDelay: 200,
-        closeDelay: 300,
+        openDelay: 50,
+        closeDelay: 50,
         orientation: {
           default: "horizontal",
           options: ["horizontal", "vertical"],

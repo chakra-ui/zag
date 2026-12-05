@@ -75,13 +75,11 @@ test.describe("navigation-menu", () => {
   })
 
   test("hover, click to close, hover out and back in", async () => {
-    // hover to open
     await I.hoverTrigger("products")
     await I.seeContent("products")
 
-    // the first click keeps it open, the second closes
-    await I.clickTrigger("products")
-    await I.seeContent("products")
+    // a click well after the hover opened it closes it
+    await I.wait(600)
     await I.clickTrigger("products")
     await I.dontSeeContent("products")
 
@@ -412,7 +410,7 @@ test.describe("navigation-menu", () => {
     await I.wait(250)
     await I.seeContent("products")
 
-    // the first click keeps a hover-opened menu open
+    // a click right after the hover opened it keeps it open
     await I.clickTrigger("products")
     await I.seeContent("products")
 
