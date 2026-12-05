@@ -1,5 +1,5 @@
 import * as hoverCard from "@zag-js/hover-card"
-import { normalizeProps, useMachine, Portal } from "@zag-js/react"
+import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { useId } from "react"
 import styles from "../styles/machines/hover-card.module.css"
 
@@ -14,19 +14,20 @@ export function HoverCard(props: HoverCardProps) {
   const api = hoverCard.connect(service, normalizeProps)
 
   return (
-    <div>
-      <a
-        href="https://twitter.com/zag_js"
-        target="_blank"
-        rel="noreferrer noopener"
-        {...api.getTriggerProps()}
-      >
-        <img
-          className={styles.TriggerImage}
-          alt="Twitter"
-          src="/favicon/apple-touch-icon.png"
-        />
-      </a>
+    <>
+      <p className={styles.Text}>
+        Zag is built and maintained by{" "}
+        <a
+          className={styles.Trigger}
+          href="https://x.com/zag_js"
+          target="_blank"
+          rel="noreferrer noopener"
+          {...api.getTriggerProps()}
+        >
+          @zag_js
+        </a>
+        .
+      </p>
 
       {api.open && (
         <Portal>
@@ -35,42 +36,36 @@ export function HoverCard(props: HoverCardProps) {
               <div className={styles.Arrow} {...api.getArrowProps()}>
                 <div className={styles.ArrowTip} {...api.getArrowTipProps()} />
               </div>
-              <div className={styles.CardWrapper}>
-                <img
-                  alt="Twitter"
-                  src="/favicon/apple-touch-icon.png"
-                  className={styles.Avatar}
-                />
 
-                <div className={styles.CardContent}>
-                  <div className={styles.Header}>
-                    <span>Zag JS</span>
-                    <span> @zag_js</span>
+              <div className={styles.Profile}>
+                <div className={styles.Identity}>
+                  <span className={styles.Avatar}>
+                    <img alt="" src="/favicon/apple-touch-icon.png" />
+                  </span>
+                  <div className={styles.Name}>
+                    <strong>Zag JS</strong>
+                    <span>@zag_js</span>
                   </div>
-                  <p>
-                    UI components powered by Finite State Machines. Created by{" "}
-                    <a
-                      href="https://twitter.com/thesegunadebayo"
-                      target="_blank"
-                      rel="noreferrer noopener"
-                    >
-                      @thesegunadebayo
-                    </a>
-                  </p>
-                  <div className={styles.Stats}>
-                    <div>
-                      <span>2</span> <span>Following</span>
-                    </div>
-                    <div>
-                      <span>4,000</span> <span>Followers</span>
-                    </div>
-                  </div>
+                </div>
+
+                <p className={styles.Bio}>
+                  UI components powered by finite state machines, for every
+                  framework.
+                </p>
+
+                <div className={styles.Stats}>
+                  <span>
+                    <strong>2</strong> Following
+                  </span>
+                  <span>
+                    <strong>4,000</strong> Followers
+                  </span>
                 </div>
               </div>
             </div>
           </div>
         </Portal>
       )}
-    </div>
+    </>
   )
 }

@@ -1,12 +1,12 @@
 ---
 title: Hover Card
 description:
-  Preview the content behind a link when the pointer rests on it, with open and
-  close delays.
+  Preview where a link goes when the pointer rests on it or it gets focus.
 package: "@zag-js/hover-card"
 ---
 
-A hover card lets sighted users preview content behind a link
+A hover card previews where a link goes, like a person's profile. The link still
+works as a link.
 
 <Resources pkg="@zag-js/hover-card" />
 
@@ -36,40 +36,11 @@ Trigger uses `api.getTriggerProps()` and is styled with
 
 <CodeSnippet id="hover-card/usage.mdx" />
 
-### Initial state
+The trigger should be a link with an `href`.
 
-Set `defaultOpen` to `true` to start with the hover card open.
+### Delays
 
-<Example>
-
-```tsx {2}
-const service = useMachine(hoverCard.machine, {
-  defaultOpen: true,
-})
-```
-
-</Example>
-
-### Controlled open
-
-Use `open` and `onOpenChange` to control visibility externally.
-
-<Example id="HoverCardControlled">
-
-```tsx
-const service = useMachine(hoverCard.machine, {
-  open,
-  onOpenChange(details) {
-    setOpen(details.open)
-  },
-})
-```
-
-</Example>
-
-### Open and close delays
-
-Use `openDelay` and `closeDelay` to control hover timing.
+`openDelay` (600ms) waits before opening, `closeDelay` (300ms) before closing.
 
 <Example id="HoverCardDelays">
 
@@ -82,10 +53,10 @@ const service = useMachine(hoverCard.machine, {
 
 </Example>
 
-### Positioning
+### Placement
 
-Use `positioning` to control placement and offsets. See
-[Layer & Positioning](/guides/layer-positioning#positioning) for every option.
+Set `positioning` to place the card. See
+[Layer & Positioning](/guides/layer-positioning#positioning).
 
 <Example id="HoverCardPositioning">
 
@@ -100,50 +71,121 @@ const service = useMachine(hoverCard.machine, {
 
 </Example>
 
-### Multiple triggers
+### Links that wrap
 
-A single hover card instance can be shared across multiple trigger elements.
-Pass a `value` to `getTriggerProps` to identify each trigger.
+A link that breaks across lines anchors the card to the hovered line.
 
-<Example id="HoverCardMultipleTriggers">
+<Example id="HoverCardInline">
 
 ```tsx
-const users = [
-  { id: "1", name: "Alice", avatar: "/alice.png" },
-  { id: "2", name: "Bob", avatar: "/bob.png" },
-]
-
-const service = useMachine(hoverCard.machine, {
-  onTriggerValueChange({ value }) {
-    const user = users.find((u) => u.id === value) ?? null
-    setActiveUser(user)
-  },
-})
-
-const api = hoverCard.connect(service, normalizeProps)
-
-return (
-  <>
-    {users.map((user) => (
-      <a {...api.getTriggerProps({ value: user.id })}>{user.name}</a>
-    ))}
-    <div {...api.getPositionerProps()}>
-      <div {...api.getContentProps()}>
-        {/* Content updates based on activeUser */}
-      </div>
-    </div>
-  </>
-)
+<p>
+  Every machine is a plain object you can test without a browser.{" "}
+  <a href="/guides/composition" {...api.getTriggerProps()}>
+    The same machine runs in React, Vue, Solid, Svelte and Preact
+  </a>
+  , so a fix lands everywhere at once.
+</p>
 ```
 
 </Example>
 
-When hovering a different trigger while the card is open, it repositions without
-closing.
+### Controlled open
 
-### Disabled state
+Pass `open` and `onOpenChange` to own the open state, or `defaultOpen` to start
+open.
 
-Set `disabled` to `true` to prevent it from opening.
+<Example id="HoverCardControlled">
+
+```tsx
+const service = useMachine(hoverCard.machine, {
+  open,
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+})
+```
+
+</Example>
+
+### Open state changes
+
+`onOpenChange` reports every open and close, with the reason.
+
+<Example id="HoverCardOpenChange">
+
+```tsx
+const service = useMachine(hoverCard.machine, {
+  onOpenChange({ open, reason }) {
+    console.log(open, reason)
+  },
+})
+```
+
+</Example>
+
+| Reason             | Meaning                                           |
+| ------------------ | ------------------------------------------------- |
+| `trigger-hover`    | The pointer rested on, or left, the link and card |
+| `trigger-focus`    | The link received focus                           |
+| `trigger-blur`     | Focus left the link                               |
+| `interact-outside` | The user pressed outside                          |
+| `escape-key`       | The user pressed `Esc`                            |
+| `script`           | Your code called `setOpen`                        |
+
+### Multiple triggers
+
+Links can share one card. Give each trigger a `value`, and read
+`api.triggerValue` to pick the content.
+
+<Example id="HoverCardMultipleTriggers">
+
+```tsx
+<>
+  {users.map((user) => (
+    <a
+      key={user.id}
+      href={user.url}
+      {...api.getTriggerProps({ value: user.id })}
+    >
+      {user.name}
+    </a>
+  ))}
+  <div {...api.getPositionerProps()}>
+    <div {...api.getContentProps()}>{getUser(api.triggerValue)?.bio}</div>
+  </div>
+</>
+```
+
+</Example>
+
+### Animating between triggers
+
+Render one content per value from `api.getContentValues()` inside the viewport.
+It keeps the previous content mounted while it animates out. See
+[Transition between triggers](#transition-between-triggers) for the CSS.
+
+<Example id="HoverCardAnimated">
+
+```tsx
+<div {...api.getPositionerProps()}>
+  <div {...api.getArrowProps()}>
+    <div {...api.getArrowTipProps()} />
+  </div>
+  <div {...api.getViewportProps()}>
+    {api.getContentValues().map((value) => (
+      <div key={value} {...api.getContentProps({ value })}>
+        {getUser(value).bio}
+      </div>
+    ))}
+  </div>
+</div>
+```
+
+</Example>
+
+### Disabled
+
+Set `disabled` to keep the card closed.
 
 <Example id="HoverCardDisabled">
 
@@ -155,65 +197,85 @@ const service = useMachine(hoverCard.machine, {
 
 </Example>
 
-### Open state changes
-
-When the hover card is `opened` or `closed`, the `onOpenChange` callback is
-invoked.
-
-<Example id="HoverCardOpenChange">
-
-```tsx {2-5}
-const service = useMachine(hoverCard.machine, {
-  onOpenChange(details) {
-    // details => { open: boolean, reason?: OpenChangeReason }
-    console.log("hovercard is:", details.open ? "opened" : "closed")
-  },
-})
-```
-
-</Example>
-
-`details.reason` says what caused the change, so you can treat a deliberate
-dismissal differently from the pointer wandering off.
-
-| Reason             | Meaning                                               |
-| ------------------ | ----------------------------------------------------- |
-| `trigger-hover`    | The pointer entered, or left, the trigger and content |
-| `trigger-focus`    | The trigger received focus                            |
-| `trigger-blur`     | Focus left the trigger                                |
-| `interact-outside` | The user pressed outside the hover card               |
-| `escape-key`       | The user pressed `Esc`                                |
-| `script`           | Changed programmatically, such as `setOpen`           |
-
-```tsx {3}
-const service = useMachine(hoverCard.machine, {
-  onOpenChange(details) {
-    if (!details.open && details.reason === "escape-key") {
-      // the user dismissed it, so don't reopen on the next hover
-    }
-  },
-})
-```
-
 ## Styling
 
 ### Arrow
 
-You can use CSS variables to style the arrow.
+Size and color the arrow with `--arrow-size` and `--arrow-background`.
 
 ```css
 [data-hover-card-arrow] {
-  /* styles for arrow */
-  --arrow-background: white;
   --arrow-size: 8px;
+  --arrow-background: white;
+}
+```
+
+### Transition between triggers
+
+The viewport sizes itself to the current content. While switching, the
+positioner and viewport get `data-transitioning`, and each content gets
+`data-activation-direction`. Wrap the viewport and contents in a
+[presence](/guides/styling#switching-between-triggers) component.
+
+```css
+[data-hover-card-positioner] {
+  --easing: cubic-bezier(0.22, 1, 0.36, 1);
+
+  &[data-transitioning] {
+    transition: transform 350ms var(--easing);
+  }
+}
+
+[data-hover-card-viewport] {
+  overflow: clip;
+
+  &[data-transitioning] {
+    transition:
+      width 350ms var(--easing),
+      height 350ms var(--easing);
+  }
+}
+
+[data-hover-card-content] {
+  /* Laid out at its own size, so the viewport can measure it */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  --slide: 40%;
+
+  &[data-activation-direction~="left"] {
+    --slide: -40%;
+  }
+
+  [data-transitioning] > &[data-state="open"] {
+    animation: slide-in 350ms var(--easing);
+  }
+
+  [data-transitioning] > &[data-state="closed"] {
+    animation: slide-out 350ms var(--easing) forwards;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    translate: var(--slide);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-out {
+  to {
+    translate: calc(var(--slide) * -1);
+    opacity: 0;
+  }
 }
 ```
 
 ### Skipping the animation
 
-The content gets `data-instant="focus"` when keyboard focus opens it and
-`data-instant="dismiss"` when Escape closes it. Turn the animation off for those
-so keyboard users don't wait on it.
+`data-instant` is set when focus opens the card or `Esc` closes it. Skip the
+animation then.
 
 ```css
 [data-hover-card-content] {
@@ -239,20 +301,15 @@ so keyboard users don't wait on it.
 
 ## Accessibility
 
-The hover card is a progressive enhancement for sighted users. Its content is
-not reachable by keyboard or exposed to screen readers, so treat it as a preview
-of something the user can already get to another way.
-
-> Keep the content non-essential and non-interactive. Anything the user must be
-> able to read or act on belongs on the page the trigger links to, not only in
-> the card.
+The card is a visual preview. Screen readers don't announce it, focus never
+enters it, and touch users may never see it. Keep everything in it available on
+the linked page.
 
 ### Keyboard interactions
 
-The trigger is a normal focusable element. Focusing it opens the card so
-keyboard users see the same preview, but focus never enters the content.
+Focusing the link opens the card.
 
 <KeyboardTable name="hover-card" />
 
-If you need content the user can tab into, use a [popover](/components/popover)
-instead.
+For content the user can tab into, use a [Popover](/components/popover). For a
+short label on a button, use a [Tooltip](/components/tooltip).

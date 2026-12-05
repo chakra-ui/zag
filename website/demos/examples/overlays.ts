@@ -60,6 +60,8 @@ import {
   HoverCardPositioning,
   HoverCardMultipleTriggers,
   HoverCardDisabled,
+  HoverCardInline,
+  HoverCardAnimated,
   HoverCardOpenChange,
 } from "./hover-card"
 import {
@@ -155,6 +157,8 @@ export const overlaysExamples = {
   HoverCardPositioning,
   HoverCardMultipleTriggers,
   HoverCardDisabled,
+  HoverCardInline,
+  HoverCardAnimated,
   HoverCardOpenChange,
   FloatingPanelSize,
   FloatingPanelControlledSize,
