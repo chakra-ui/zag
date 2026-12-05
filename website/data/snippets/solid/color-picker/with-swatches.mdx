@@ -1,4 +1,6 @@
-```jsx {18-31}
+```jsx {18-29}
+import { For } from "solid-js"
+
 const ColorPicker = () => {
   const service = useMachine(colorPicker.machine, {
     id: createUniqueId(),
@@ -15,16 +17,16 @@ const ColorPicker = () => {
       <div {...api().getPositionerProps()}>
         <div {...api().getContentProps()}>
           <div {...api().getSwatchGroupProps()}>
-            <Index each={preset}>
+            <For each={presets}>
               {(preset) => (
-                <button {...api().getSwatchTriggerProps({ value: preset() })}>
+                <button {...api().getSwatchTriggerProps({ value: preset })}>
                   <div style={{ position: "relative" }}>
                     <div {...api().getTransparencyGridProps({ size: "4px" })} />
-                    <div {...api().getSwatchProps({ value: preset() })} />
+                    <div {...api().getSwatchProps({ value: preset })} />
                   </div>
                 </button>
               )}
-            </Index>
+            </For>
           </div>
         </div>
       </div>

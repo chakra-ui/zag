@@ -14,7 +14,7 @@ function ColorPicker() {
   return (
     <div {...api().getRootProps()}>
       <label {...api().getLabelProps()}>
-        Select Color: {api.valueAsString}
+        Select Color: {api().valueAsString}
       </label>
 
       <input {...api().getHiddenInputProps()} />
@@ -22,7 +22,7 @@ function ColorPicker() {
       <div {...api().getControlProps()}>
         <button {...api().getTriggerProps()}>
           <div {...api().getTransparencyGridProps({ size: "10px" })} />
-          <div {...api().getSwatchProps({ value: api.value })} />
+          <div {...api().getSwatchProps({ value: api().value })} />
         </button>
         <input {...api().getChannelInputProps({ channel: "hex" })} />
         <input {...api().getChannelInputProps({ channel: "alpha" })} />

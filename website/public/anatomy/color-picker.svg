@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">Color picker anatomy</title>
+  <desc id="desc">A color picker root holding a label, a control with a trigger and a hex channel input, a positioned content panel with a color area, a hue channel slider, an eye dropper trigger and a group of swatches, and a hidden input.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+    <linearGradient id="sat" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ef4444"/>
+    </linearGradient>
+    <linearGradient id="val" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="hue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff0000"/>
+      <stop offset="0.17" stop-color="#ffff00"/>
+      <stop offset="0.33" stop-color="#00ff00"/>
+      <stop offset="0.5" stop-color="#00ffff"/>
+      <stop offset="0.67" stop-color="#0000ff"/>
+      <stop offset="0.83" stop-color="#ff00ff"/>
+      <stop offset="1" stop-color="#ff0000"/>
+    </linearGradient>
+    <pattern id="grid" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#ffffff"/>
+      <rect width="4" height="4" fill="#d4d4d4"/>
+      <rect x="4" y="4" width="4" height="4" fill="#d4d4d4"/>
+    </pattern>
+  </defs>
+
+  <rect width="900" height="560" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" transform="translate(0 40)">
+    <!-- Root -->
+    <rect x="230" y="20" width="440" height="456" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <text x="250" y="52" font-size="16" fill="#ffffff">Color</text>
+
+    <!-- Control -->
+    <rect x="250" y="64" width="400" height="48" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <!-- Trigger: transparency grid + swatch -->
+    <rect x="606" y="70" width="36" height="36" rx="6" fill="url(#grid)"/>
+    <rect x="606" y="70" width="36" height="36" rx="6" fill="#ef4444" fill-opacity="0.75"/>
+    <!-- Channel input (hex) -->
+    <rect x="258" y="70" width="338" height="36" rx="4" fill="#2a4e3a"/>
+    <text x="272" y="94" font-size="15" fill="#cfe5d8">#EF4444</text>
+
+    <!-- Positioner -->
+    <rect x="250" y="126" width="400" height="300" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <!-- Content -->
+    <rect x="262" y="138" width="376" height="276" rx="8" fill="#2a4e3a"/>
+
+    <!-- Area: background + thumb -->
+    <rect x="278" y="154" width="344" height="140" rx="4" fill="url(#sat)"/>
+    <rect x="278" y="154" width="344" height="140" rx="4" fill="url(#val)"/>
+    <circle cx="560" cy="186" r="8" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+
+    <!-- Channel slider (hue): track + thumb -->
+    <rect x="274" y="306" width="352" height="22" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="278" y="310" width="344" height="14" rx="7" fill="url(#hue)"/>
+    <circle cx="286" cy="317" r="9" fill="#ef4444" stroke="#ffffff" stroke-width="2.5"/>
+
+    <!-- Eye dropper trigger -->
+    <rect x="278" y="346" width="36" height="36" rx="6" fill="#3b7052"/>
+    <path d="M288 372 L301 359 M297 355 L305 363 M299 357 L303 353 Q306 350 309 353 Q312 356 309 359 L305 363" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Swatch group -->
+    <rect x="326" y="342" width="296" height="44" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="334" y="348" width="32" height="32" rx="6" fill="#ef4444"/>
+    <path d="M342 364 L348 370 L358 358" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="378" y="348" width="32" height="32" rx="6" fill="#f59e0b"/>
+    <rect x="422" y="348" width="32" height="32" rx="6" fill="#10b981"/>
+    <rect x="466" y="348" width="32" height="32" rx="6" fill="#3b82f6"/>
+    <rect x="510" y="348" width="32" height="32" rx="6" fill="#8b5cf6"/>
+
+    <!-- Hidden input -->
+    <rect x="250" y="440" width="24" height="24" rx="4" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3 3"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- top -->
+      <path d="M614 78 V-4"/>
+      <path d="M634 78 V-4"/>
+      <!-- left -->
+      <path d="M230 24 H190"/>
+      <path d="M246 47 H190"/>
+      <path d="M258 98 H190"/>
+      <path d="M250 136 H190"/>
+      <path d="M278 230 H190"/>
+      <path d="M277 317 H190"/>
+      <path d="M278 364 H190"/>
+      <path d="M250 452 H190"/>
+      <!-- right -->
+      <path d="M650 70 H710"/>
+      <path d="M642 100 H710"/>
+      <path d="M638 150 H710"/>
+      <path d="M568 186 H710"/>
+      <path d="M622 262 H710"/>
+      <path d="M626 310 H710"/>
+      <path d="M622 324 H710"/>
+      <path d="M622 364 H710"/>
+      <!-- bottom -->
+      <path d="M350 372 V500"/>
+      <path d="M394 380 V500"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="15" fill="#ffffff">
+      <text x="608" y="-12" text-anchor="end">transparency grid</text>
+      <text x="640" y="-12">swatch</text>
+
+      <text x="182" y="29" text-anchor="end">root</text>
+      <text x="182" y="52" text-anchor="end">label</text>
+      <text x="182" y="103" text-anchor="end">channel input</text>
+      <text x="182" y="141" text-anchor="end">positioner</text>
+      <text x="182" y="235" text-anchor="end">area</text>
+      <text x="182" y="322" text-anchor="end">channel slider thumb</text>
+      <text x="182" y="369" text-anchor="end">eye dropper trigger</text>
+      <text x="182" y="457" text-anchor="end">hidden input</text>
+
+      <text x="718" y="75">control</text>
+      <text x="718" y="105">trigger</text>
+      <text x="718" y="155">content</text>
+      <text x="718" y="191">area thumb</text>
+      <text x="718" y="267">area background</text>
+      <text x="718" y="309">channel slider</text>
+      <text x="718" y="332">channel slider track</text>
+      <text x="718" y="369">swatch group</text>
+
+      <text x="344" y="514" text-anchor="end">swatch indicator</text>
+      <text x="400" y="514">swatch trigger</text>
+    </g>
+  </g>
+</svg>

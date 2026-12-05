@@ -19,6 +19,13 @@ swatches, or sample one from the screen.
 
 ## Anatomy
 
+<AnatomyTabs
+  src="/anatomy/color-picker.svg"
+  alt="Color picker anatomy: a root holding a label, a control with a hex channel input and a trigger, a positioned content panel with a color area, a hue channel slider, an eye dropper trigger and a group of swatches, and a hidden input."
+  width={900}
+  height={560}
+>
+
 ```txt
 Root
 ├── Label
@@ -42,6 +49,8 @@ Root
 │               └── Swatch Indicator
 └── Hidden Input
 ```
+
+</AnatomyTabs>
 
 ## Usage
 
@@ -72,8 +81,10 @@ rather than a string. `details.reason` says what changed it.
 
 ### Value changes
 
-`onValueChange` fires on every change while dragging. `onValueChangeEnd` fires
-once the drag ends, so use it for saving or other slow work.
+`onValueChange` fires on every change, including each move while dragging.
+`onValueChangeEnd` fires once a change is done: when a drag ends, and after each
+arrow key, swatch pick, committed input or eye dropper pick. Use it for saving
+or other slow work.
 
 <Example id="ColorPickerValueChange">
 
@@ -83,7 +94,7 @@ const service = useMachine(colorPicker.machine, {
     // details => { value: Color, valueAsString: string, reason?: ValueChangeReason }
   },
   onValueChangeEnd(details) {
-    // the drag ended
+    // the change is done
   },
 })
 ```
@@ -92,9 +103,10 @@ const service = useMachine(colorPicker.machine, {
 
 ### Format
 
-Set `defaultFormat` or `format` to `rgba` (the default), `hsla`, `hsba`, `oklab`
-or `oklch`. To let users switch it, render `api.getFormatSelectProps()` on a
-`select` or `api.getFormatTriggerProps()` on a button.
+Set `defaultFormat` or `format` to `rgba`, `hsla`, `hsba`, `oklab` or `oklch`.
+It defaults to the format of the starting color: `rgba` for a hex color, `hsla`
+for an `hsl()` one. To let users switch it, render `api.getFormatSelectProps()`
+on a `select` or `api.getFormatTriggerProps()` on a button.
 
 <Example id="ColorPickerFormat">
 
