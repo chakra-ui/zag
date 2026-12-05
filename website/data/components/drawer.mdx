@@ -21,6 +21,8 @@ drag it between snap points.
 
 The drawer is made of these parts:
 
+<AnatomyTabs src="/anatomy/drawer.svg" alt="Drawer anatomy: a trigger on the page, dimmed by a backdrop that covers the page, a swipe area along the bottom edge, and a positioner over the viewport that holds the content, a sheet with a grabber and its indicator, a title, a description and a close trigger." width={900} height={460}>
+
 ```txt
 Trigger
 Backdrop
@@ -33,6 +35,8 @@ Positioner
     ├── Description
     └── Close Trigger
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Close Trigger uses `api.getCloseTriggerProps()` and is styled with
@@ -338,7 +342,8 @@ swipe:
 
 Read the drawer's position from the `api`:
 
-- `getOpenPercentage()`: `0` closed to `1` open at the current snap point
+- `getOpenPercentage()`: how much of the content shows, from `0` closed to `1`
+  fully open
 - `getSnapPointIndex()`: the active snap point's index, or `-1`
 - `getContentSize()`: the content's size along the swipe axis, in pixels, or
   `null` before it's measured
@@ -457,8 +462,8 @@ don't touch it.
 ### Snap point states
 
 The content gets `data-snap-point` with the active snap point, and
-`data-expanded` at the largest one. Style by size, such as square corners and a
-scrolling list only when the sheet is fully open:
+`data-expanded` once it shows in full. Style by size, such as square corners and
+a scrolling list only when the sheet is fully open:
 
 ```css
 [data-drawer-content] {

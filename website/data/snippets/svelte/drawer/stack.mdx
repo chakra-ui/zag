@@ -3,5 +3,6 @@
 export const stack = drawer.createStack()
 
 // Each drawer that should push the page back
-const service = useMachine(drawer.machine, { id: $props.id(), stack })
+const id = $props.id()
+const service = useMachine(drawer.machine, { id, stack })
 ```
