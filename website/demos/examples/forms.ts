@@ -2,6 +2,7 @@ import * as checkbox from "./checkbox"
 import * as editable from "./editable"
 import * as field from "./field"
 import * as fieldset from "./fieldset"
+import * as form from "./form"
 import * as numberInput from "./number-input"
 import * as passwordInput from "./password-input"
 import * as pinInput from "./pin-input"
@@ -13,6 +14,7 @@ import * as toggle from "./toggle"
 import * as wheelPicker from "./wheel-picker"
 
 export const formsExamples = {
+  ...form,
   ...checkbox,
   ...radioGroup,
   ...switchExamples,

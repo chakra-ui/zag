@@ -16,6 +16,7 @@
   "dependencies": {
     "@internationalized/date": "3.12.4",
     "@stackblitz/sdk": "^1.11.0",
+    "@tanstack/react-form": "^1.33.6",
     "@zag-js/accordion": "workspace:*",
     "@zag-js/angle-slider": "workspace:*",
     "@zag-js/async-list": "workspace:*",
@@ -90,6 +91,7 @@
     "plop": "4.0.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "^7.72.0",
     "react-icons": "5.7.0",
     "refractor": "^5.0.0",
     "unist-util-visit": "5.2.0",

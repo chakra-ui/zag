@@ -1,0 +1,10 @@
+@layer recipes {
+  .Form {
+    width: 16rem;
+    max-width: 100%;
+
+    & output {
+      overflow-wrap: anywhere;
+    }
+  }
+}

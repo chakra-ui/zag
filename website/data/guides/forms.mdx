@@ -1,0 +1,121 @@
+---
+title: Forms
+description:
+  Label, validate and submit Zag components in a native form, React Hook Form or
+  TanStack Form
+---
+
+Wrap each control in a [field](/components/react/field) and pass the field's api
+as `field`. The control takes the field's label, descriptions and state, and
+renders a hidden input so the form can read and validate its value.
+
+## Native forms
+
+`FormField` below renders a field and hands its api to the control. Give each
+control a `name`; the browser validates the hidden inputs and blocks the submit
+until they pass.
+
+<Example id="FormNative">
+
+```tsx
+function TimeSelect(props) {
+  const service = useMachine(select.machine, {
+    id: useId(),
+    collection,
+    name: props.name,
+    field: props.field,
+    value: props.value,
+    onValueChange: props.onValueChange,
+  })
+  // …
+}
+
+function TimeField() {
+  return (
+    <FormField label="Time" required>
+      {(fieldApi) => <TimeSelect field={fieldApi} name="time" />}
+    </FormField>
+  )
+}
+```
+
+</Example>
+
+`field` works on angle slider, autocomplete, cascade select, checkbox, color
+picker, combobox, date input, date picker, file upload, number input, password
+input, pin input, radio group, rating group, select, signature pad, slider,
+switch and tags input.
+
+## React Hook Form
+
+Render each control in a `Controller`. Pass `value` and `onChange` to the
+control, and the error message to the field.
+
+<Example id="FormReactHookForm">
+
+```tsx
+<Controller
+  name="time"
+  control={control}
+  rules={{ required: "Pick a time" }}
+  render={({ field, fieldState }) => (
+    <FormField label="Time" error={fieldState.error?.message}>
+      {(fieldApi) => (
+        <TimeSelect
+          field={fieldApi}
+          name={field.name}
+          value={field.value ? [field.value] : []}
+          onValueChange={(details) => field.onChange(details.value[0])}
+        />
+      )}
+    </FormField>
+  )}
+/>
+```
+
+</Example>
+
+## TanStack Form
+
+Same idea with `form.Field`: pass `state.value` and `handleChange` to the
+control, and the first error to the field.
+
+<Example id="FormTanstackForm">
+
+```tsx
+<form.Field
+  name="time"
+  validators={{
+    onChange: ({ value }) => (value ? undefined : "Pick a time"),
+  }}
+>
+  {(formField) => (
+    <FormField label="Time" error={formField.state.meta.errors[0]}>
+      {(fieldApi) => (
+        <TimeSelect
+          field={fieldApi}
+          name={formField.name}
+          value={formField.state.value ? [formField.state.value] : []}
+          onValueChange={(details) => formField.handleChange(details.value[0])}
+        />
+      )}
+    </FormField>
+  )}
+</form.Field>
+```
+
+</Example>
+
+## Plain inputs
+
+A native input doesn't take `field`. Spread `api.getInputProps()` on it and
+merge the library's props:
+
+```tsx
+<input
+  {...mergeProps(
+    fieldApi.getInputProps(),
+    register("name", { required: "Enter your name" }),
+  )}
+/>
+```
