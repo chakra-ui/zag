@@ -1,27 +1,32 @@
 import type { PropFn } from "@zag-js/core"
 import type { Point, Rect, Size } from "@zag-js/types"
 import {
+  addPoints,
   applyMatrix,
   composeMatrix,
   containSize,
+  createRect,
   getCenterPoint,
   getCropMatrix,
-  getPointsBounds,
+  isVisibleSize,
+  getRectCorners,
   getTransformedBounds,
   invertMatrix,
   rotateMatrix,
   scaleMatrix,
   scaleSize,
+  subtractPoints,
   toCssMatrix,
   translateMatrix,
   type Matrix,
   type RectInit,
 } from "@zag-js/utils/geometry"
 import { isBoolean } from "@zag-js/utils/guard"
-import { clampBetween, fitBox } from "@zag-js/utils/interaction"
+import { centerOn, clampBetween, fitBox } from "@zag-js/utils/interaction"
+import { clampValue, wrap } from "@zag-js/utils/number"
 import type { CropSourcePoints, FlipState, ImageCropperProps, ImageCropperSchema } from "./image-cropper.types"
 
-const { max, abs } = Math
+const { max, min, abs } = Math
 
 export const isValidRect = (rect: Rect): boolean => [rect.x, rect.y, rect.width, rect.height].every(Number.isFinite)
 
@@ -40,27 +45,6 @@ export const isAspectRatioEqual = (a: number, b: number): boolean => {
 
 export const toRectBoundary = (size: Size): RectInit => ({ x: 0, y: 0, width: size.width, height: size.height })
 
-export function constrainCrop(
-  rect: Rect,
-  viewportRect: Size,
-  minSize: Size,
-  maxSize: Size,
-  aspectRatio?: number,
-): Rect {
-  return fitBox(rect, { boundary: toRectBoundary(viewportRect), minSize, maxSize, aspectRatio })
-}
-
-export function constrainCropSize(
-  rect: Rect,
-  viewportRect: Size,
-  minSize: Size,
-  maxSize: Size,
-  aspectRatio?: number,
-): Size {
-  const { width, height } = constrainCrop(rect, viewportRect, minSize, maxSize, aspectRatio)
-  return { width, height }
-}
-
 /* -----------------------------------------------------------------------------
  * Offset clamping
  * ---------------------------------------------------------------------------*/
@@ -77,27 +61,25 @@ interface ClampOffsetParams {
 export function clampOffset(params: ClampOffsetParams): Point {
   const { zoom, rotation, viewportSize, offset, fixedCropArea, crop } = params
 
-  const aabb = getImageBounds(viewportSize, zoom, rotation)
-
   if (fixedCropArea && crop) {
-    const center = getViewportCenter(viewportSize)
+    // exact at any angle in the image's own axes
+    const viewportCenter = getViewportCenter(viewportSize)
+    const cropCenter = getCenterPoint(crop)
+    const imageCenter = addPoints(viewportCenter, offset)
 
-    const cropRight = crop.x + crop.width
-    const cropBottom = crop.y + crop.height
-
-    const minPoint = {
-      x: cropRight - center.x - aabb.width / 2,
-      y: cropBottom - center.y - aabb.height / 2,
+    const local = applyMatrix(rotateMatrix(-rotation), subtractPoints(cropCenter, imageCenter))
+    const turned = getTurnedSize(crop, rotation)
+    const room = {
+      x: max(0, (viewportSize.width * zoom - turned.width) / 2),
+      y: max(0, (viewportSize.height * zoom - turned.height) / 2),
     }
 
-    const maxPoint = {
-      x: crop.x - center.x + aabb.width / 2,
-      y: crop.y - center.y + aabb.height / 2,
-    }
-
-    return clampBetween(offset, minPoint, maxPoint)
+    const clamped = clampBetween(local, { x: -room.x, y: -room.y }, room)
+    const nextImageCenter = subtractPoints(cropCenter, applyMatrix(rotateMatrix(rotation), clamped))
+    return subtractPoints(nextImageCenter, viewportCenter)
   }
 
+  const aabb = scaleSize(getTurnedSize(viewportSize, rotation), zoom)
   const extraWidth = max(0, aabb.width - viewportSize.width)
   const extraHeight = max(0, aabb.height - viewportSize.height)
 
@@ -105,6 +87,156 @@ export function clampOffset(params: ClampOffsetParams): Point {
   const maxPoint = { x: extraWidth / 2, y: extraHeight / 2 }
 
   return clampBetween(offset, minPoint, maxPoint)
+}
+
+/** The least zoom at which the turned image still covers a fixed crop. */
+export function getCoverZoom(crop: Size, viewportSize: Size, rotation: number): number {
+  const turned = getTurnedSize(crop, rotation)
+  return max(turned.width / viewportSize.width, turned.height / viewportSize.height)
+}
+
+/* -----------------------------------------------------------------------------
+ * Crop bounds
+ * ---------------------------------------------------------------------------*/
+
+/** The part of the viewport the image covers; the whole viewport for a fixed crop. */
+export function getCropBounds(state: ImageTransform, constraints: Pick<CropConstraints, "fixedCropArea">): RectInit {
+  const { viewportSize, zoom, rotation, offset } = state
+  if (constraints.fixedCropArea) return toRectBoundary(viewportSize)
+
+  const image = scaleSize(getTurnedSize(viewportSize, rotation), zoom)
+  const center = addPoints(getViewportCenter(viewportSize), offset)
+
+  const x = max(0, center.x - image.width / 2)
+  const y = max(0, center.y - image.height / 2)
+  const right = min(viewportSize.width, center.x + image.width / 2)
+  const bottom = min(viewportSize.height, center.y + image.height / 2)
+
+  return { x, y, width: max(0, right - x), height: max(0, bottom - y) }
+}
+
+/** Keeps the crop's share of the bounds at a new ratio, so it doesn't shrink. */
+export function scaleCropToRatio(crop: Size, fromBounds: Size, toBounds: Size, aspectRatio: number): Size {
+  const fill = crop.width / containSize(crop.width / crop.height, fromBounds).width
+  return scaleSize(containSize(aspectRatio, toBounds), min(1, fill))
+}
+
+/* -----------------------------------------------------------------------------
+ * Crop state: the crop and the image under it, changed together
+ * ---------------------------------------------------------------------------*/
+
+/** How the image is zoomed, turned and panned in the viewport. */
+export interface ImageTransform {
+  viewportSize: Size
+  zoom: number
+  rotation: number
+  offset: Point
+}
+
+/** The crop and the image under it. */
+export interface CropState extends ImageTransform {
+  crop: Rect
+}
+
+export interface CropConstraints {
+  fixedCropArea: boolean
+  aspectRatio: number | undefined
+  minSize: Size
+  maxSize: Size
+}
+
+/** The image covers a fixed crop, and a free crop stays on the image. */
+export function clampToImage(state: CropState, constraints: CropConstraints): CropState {
+  const { viewportSize, rotation } = state
+  const { fixedCropArea } = constraints
+  if (!isVisibleSize(viewportSize) || !isVisibleSize(state.crop)) return state
+
+  const zoom = fixedCropArea ? max(state.zoom, getCoverZoom(state.crop, viewportSize, rotation)) : state.zoom
+  const offset = clampOffset({ viewportSize, zoom, rotation, offset: state.offset, fixedCropArea, crop: state.crop })
+  const next = { ...state, zoom, offset }
+
+  if (fixedCropArea) return next
+  return { ...next, crop: constrainCrop(state.crop, getCropBounds(next, constraints), constraints) }
+}
+
+/** Zooms about `anchor`, keeping the image point under it in place, then pans by `panDelta`. */
+export function zoomAt(
+  state: CropState,
+  zoom: number,
+  anchor: Point,
+  panDelta: Point,
+  constraints: CropConstraints,
+): CropState {
+  const ratio = zoom / state.zoom
+  const origin = subtractPoints(anchor, getViewportCenter(state.viewportSize))
+  const offset = addPoints(applyMatrix(scaleMatrix(ratio, ratio, origin), state.offset), panDelta)
+  return clampToImage({ ...state, zoom, offset }, constraints)
+}
+
+/**
+ * The state after the image turns by `delta` degrees to `state.rotation`.
+ * The image turns about a fixed crop, keeping the same pixels under it; a free crop turns with the image.
+ */
+export function rotateBy(state: CropState, delta: number, constraints: CropConstraints): CropState {
+  const { viewportSize, crop, offset } = state
+  const viewportCenter = getViewportCenter(viewportSize)
+  const imageCenter = addPoints(viewportCenter, offset)
+  const cropCenter = getCenterPoint(crop)
+
+  if (constraints.fixedCropArea) {
+    const nextImageCenter = applyMatrix(rotateMatrix(delta, cropCenter), imageCenter)
+    return clampToImage({ ...state, offset: subtractPoints(nextImageCenter, viewportCenter) }, constraints)
+  }
+
+  const nextOffset = clampOffset({ ...state, offset })
+  const fromBounds = getCropBounds(state, constraints)
+  const toBounds = getCropBounds({ ...state, offset: nextOffset }, constraints)
+
+  // the crop follows the image if clamping moves it
+  const turnedCenter = applyMatrix(rotateMatrix(delta, imageCenter), cropCenter)
+  const nextCenter = addPoints(turnedCenter, subtractPoints(nextOffset, offset))
+
+  const quarterTurn = abs(wrap(delta, 180)) === 90
+  let size: Size = quarterTurn ? { width: crop.height, height: crop.width } : crop
+  if (quarterTurn && constraints.aspectRatio)
+    size = scaleCropToRatio(crop, fromBounds, toBounds, constraints.aspectRatio)
+
+  const nextCrop = { ...centerOn(size, nextCenter, toBounds), width: size.width, height: size.height }
+  return clampToImage({ ...state, offset: nextOffset, crop: nextCrop }, constraints)
+}
+
+interface ZoomInput {
+  zoom?: number | undefined
+  delta?: number | undefined
+  scale?: number | undefined
+  trigger?: string | undefined
+}
+
+interface ZoomOptions {
+  min: number
+  max: number
+  step: number
+  sensitivity: number
+}
+
+/** The zoom a set, wheel, key or pinch input asks for, within the range, or `null` for none. */
+export function getNextZoom(input: ZoomInput, current: number, options: ZoomOptions): number | null {
+  const { step, sensitivity } = options
+  const clampZoom = (zoom: number) => clampValue(zoom, options.min, options.max)
+
+  if (typeof input.zoom === "number") return clampZoom(input.zoom)
+
+  if (input.trigger === "touch" && typeof input.scale === "number") {
+    const scale = clampValue(input.scale, 0.5, 2)
+    return clampZoom(current * (sensitivity > 0 ? scale ** sensitivity : scale))
+  }
+
+  if (typeof input.delta === "number") {
+    const direction = input.delta < 0 ? 1 : -1
+    return clampZoom(current + step * direction)
+  }
+
+  return null
 }
 
 /* -----------------------------------------------------------------------------
@@ -116,10 +248,21 @@ export const resolveCropAspectRatio = (
   aspectRatio: ImageCropperProps["aspectRatio"],
 ) => (shape === "circle" ? 1 : aspectRatio)
 
-export const getCropSizeLimits = (prop: PropFn<ImageCropperSchema>) => ({
-  minSize: { width: prop("minWidth"), height: prop("minHeight") },
-  maxSize: { width: prop("maxWidth"), height: prop("maxHeight") },
-})
+/** The minimum gives way to smaller bounds. */
+export function getCropLimits(constraints: CropConstraints, bounds: Size) {
+  const { aspectRatio, minSize, maxSize } = constraints
+  const largest = aspectRatio ? containSize(aspectRatio, bounds) : bounds
+  return {
+    minSize: { width: min(minSize.width, largest.width), height: min(minSize.height, largest.height) },
+    maxSize,
+  }
+}
+
+/** Fits a crop into the bounds, its size limits and the aspect ratio. */
+export function constrainCrop(crop: RectInit, bounds: RectInit, constraints: CropConstraints): Rect {
+  const { aspectRatio } = constraints
+  return fitBox(crop, { boundary: bounds, ...getCropLimits(constraints, bounds), aspectRatio })
+}
 
 export const getNudgeStep = (
   prop: PropFn<ImageCropperSchema>,
@@ -159,13 +302,9 @@ export const isEqualFlip = (a: FlipState, b: FlipState): boolean => {
   return a.horizontal === b.horizontal && a.vertical === b.vertical
 }
 
-// the zoomed image's box after rotation
-const getImageBounds = (size: Size, zoom: number, rotation: number): Size => {
-  const { width, height } = getTransformedBounds(composeMatrix(rotateMatrix(rotation), scaleMatrix(zoom)), {
-    x: 0,
-    y: 0,
-    ...size,
-  })
+// the box a size takes up once turned
+const getTurnedSize = (size: Size, rotation: number): Size => {
+  const { width, height } = getTransformedBounds(rotateMatrix(rotation), { x: 0, y: 0, ...size })
   return { width, height }
 }
 
@@ -180,19 +319,16 @@ interface ImageTransformParams {
   flip: FlipState
 }
 
-export interface CropExportParams extends ImageTransformParams {
+export interface ImageLayout extends ImageTransformParams {
+  imageRect: Rect
+  naturalSize: Size
+}
+
+export interface CropExportParams extends ImageLayout {
   crop: Rect
-  imageRect: Rect
-  naturalSize: Size
 }
 
-interface ViewportToNaturalParams extends ImageTransformParams {
-  point: Point
-  imageRect: Rect
-  naturalSize: Size
-}
-
-export function getImageTransform(params: ImageTransformParams): Matrix {
+export function getImageMatrix(params: ImageTransformParams): Matrix {
   const { zoom, offset, rotation, flip } = params
   const safeZoom = zoom > 0 ? zoom : 1
   return composeMatrix(
@@ -203,38 +339,35 @@ export function getImageTransform(params: ImageTransformParams): Matrix {
 }
 
 export function getImageTransformCss(params: ImageTransformParams): string {
-  return toCssMatrix(getImageTransform(params))
+  return toCssMatrix(getImageMatrix(params))
 }
 
-export function getNaturalToViewportMatrix(params: Omit<CropExportParams, "crop">): Matrix {
-  const { imageRect, naturalSize } = params
-  const imageWidth = imageRect.width > 0 ? imageRect.width : naturalSize.width || 1
-  const imageHeight = imageRect.height > 0 ? imageRect.height : naturalSize.height || 1
-  const naturalWidth = naturalSize.width || imageWidth
-  const naturalHeight = naturalSize.height || imageHeight
+/** Maps the image's natural pixels to where they show in the viewport. */
+export function getNaturalToViewportMatrix(params: ImageLayout): Matrix {
+  const { imageRect } = params
+  const natural = isVisibleSize(params.naturalSize) ? params.naturalSize : imageRect
 
   return composeMatrix(
-    translateMatrix(imageRect.x + imageWidth / 2, imageRect.y + imageHeight / 2),
-    getImageTransform(params),
-    scaleMatrix(imageWidth / naturalWidth, imageHeight / naturalHeight),
-    translateMatrix(-naturalWidth / 2, -naturalHeight / 2),
+    translateMatrix(imageRect.x + imageRect.width / 2, imageRect.y + imageRect.height / 2),
+    getImageMatrix(params),
+    scaleMatrix(imageRect.width / natural.width, imageRect.height / natural.height),
+    translateMatrix(-natural.width / 2, -natural.height / 2),
   )
 }
 
-export function viewportToNaturalPoint(params: ViewportToNaturalParams): Point {
-  const viewportToNatural = invertMatrix(getNaturalToViewportMatrix(params))
-  return viewportToNatural ? applyMatrix(viewportToNatural, params.point) : params.point
-}
+const getViewportToNaturalMatrix = (params: ImageLayout) =>
+  invertMatrix(getNaturalToViewportMatrix(params)) ?? translateMatrix(0, 0)
 
+/** The crop's corners in the image's natural pixels. */
 export function getCropSourcePoints(params: CropExportParams): CropSourcePoints {
-  const { crop } = params
-  const map = (point: Point) => viewportToNaturalPoint({ ...params, point })
+  const toNatural = getViewportToNaturalMatrix(params)
+  const corners = getRectCorners(createRect(params.crop))
 
   return {
-    topLeft: map({ x: crop.x, y: crop.y }),
-    topRight: map({ x: crop.x + crop.width, y: crop.y }),
-    bottomRight: map({ x: crop.x + crop.width, y: crop.y + crop.height }),
-    bottomLeft: map({ x: crop.x, y: crop.y + crop.height }),
+    topLeft: applyMatrix(toNatural, corners.topLeft),
+    topRight: applyMatrix(toNatural, corners.topRight),
+    bottomRight: applyMatrix(toNatural, corners.bottomRight),
+    bottomLeft: applyMatrix(toNatural, corners.bottomLeft),
   }
 }
 
@@ -244,10 +377,7 @@ export function getCropSourcePoints(params: CropExportParams): CropSourcePoints 
  */
 export function getCropRect(params: CropExportParams): Rect {
   const { naturalSize, imageRect, rotation, flip } = params
-  const width = naturalSize.width || imageRect.width
-  const height = naturalSize.height || imageRect.height
-  const toCrop = getCropMatrix({ width, height }, { rotation, flipX: flip.horizontal, flipY: flip.vertical })
-
-  const corners = Object.values(getCropSourcePoints(params))
-  return getPointsBounds(corners.map((point) => applyMatrix(toCrop, point)))
+  const natural = isVisibleSize(naturalSize) ? naturalSize : imageRect
+  const toCrop = getCropMatrix(natural, { rotation, flipX: flip.horizontal, flipY: flip.vertical })
+  return getTransformedBounds(composeMatrix(toCrop, getViewportToNaturalMatrix(params)), params.crop)
 }

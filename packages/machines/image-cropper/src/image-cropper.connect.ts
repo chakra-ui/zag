@@ -22,6 +22,7 @@ const defaultTranslations: Required<IntlTranslations> = {
   rootLabel: "Image cropper",
   rootRoleDescription: "Image cropper",
   previewLoading: "Image cropper preview loading",
+  previewError: "Image failed to load",
   previewDescription({ crop, zoom, rotation }) {
     const zoomText = zoom != null && Number.isFinite(zoom) ? `${zoom.toFixed(2)}x zoom` : "default zoom"
     const rotationText =
@@ -62,6 +63,7 @@ export function connect<T extends PropTypes>(
   const viewportRect = context.get("viewportRect")
 
   const isImageReady = computed("isImageReady")
+  const imageStatus = context.get("imageStatus")
   const isMeasured = computed("isMeasured")
   const roundedCrop = roundRect(crop)
 
@@ -87,7 +89,12 @@ export function connect<T extends PropTypes>(
   }
 
   function getImageState(): ImageState {
-    return { ready: isImageReady, flipHorizontal: flip.horizontal, flipVertical: flip.vertical }
+    return {
+      ready: isImageReady,
+      error: imageStatus === "error",
+      flipHorizontal: flip.horizontal,
+      flipVertical: flip.vertical,
+    }
   }
 
   function getSelectionState(): SelectionState {
@@ -116,38 +123,38 @@ export function connect<T extends PropTypes>(
     panning,
 
     setZoom(value) {
-      send({ type: "SET_ZOOM", zoom: value })
+      send({ type: "ZOOM.SET", zoom: value })
     },
 
     zoomBy(delta) {
-      send({ type: "SET_ZOOM", zoom: zoom + delta })
+      send({ type: "ZOOM.SET", zoom: zoom + delta })
     },
 
     setRotation(value) {
-      send({ type: "SET_ROTATION", rotation: value })
+      send({ type: "ROTATION.SET", rotation: value })
     },
 
     rotateBy(degrees) {
-      send({ type: "SET_ROTATION", rotation: rotation + degrees })
+      send({ type: "ROTATION.SET", rotation: rotation + degrees })
     },
 
     setFlip(nextFlip) {
       if (!nextFlip) return
       const normalized = normalizeFlipState(nextFlip, flip)
       if (isEqualFlip(normalized, flip)) return
-      send({ type: "SET_FLIP", flip: normalized })
+      send({ type: "FLIP.SET", flip: normalized })
     },
 
     flipHorizontally(value) {
       const nextValue = typeof value === "boolean" ? value : !flip.horizontal
       if (nextValue === flip.horizontal) return
-      send({ type: "SET_FLIP", flip: { horizontal: nextValue } })
+      send({ type: "FLIP.SET", flip: { horizontal: nextValue } })
     },
 
     flipVertically(value) {
       const nextValue = typeof value === "boolean" ? value : !flip.vertical
       if (nextValue === flip.vertical) return
-      send({ type: "SET_FLIP", flip: { vertical: nextValue } })
+      send({ type: "FLIP.SET", flip: { vertical: nextValue } })
     },
 
     resize(handlePlacement, delta) {
@@ -169,13 +176,13 @@ export function connect<T extends PropTypes>(
         deltaY = delta
       }
 
-      send({ type: "RESIZE_CROP", handlePlacement, delta: { x: deltaX, y: deltaY } })
+      send({ type: "CROP.RESIZE", handlePlacement, delta: { x: deltaX, y: deltaY } })
     },
 
     setCrop(nextCrop) {
       if (fixedCropArea) return
       if (!isValidRect(nextCrop)) return
-      send({ type: "SET_CROP", crop: nextCrop, replaces: "crop" })
+      send({ type: "CROP.SET", crop: nextCrop, replaces: "crop" })
     },
 
     reset() {
@@ -237,10 +244,12 @@ export function connect<T extends PropTypes>(
               zoom: Number.isFinite(zoom) ? zoom : null,
               rotation: Number.isFinite(rotation) ? rotation : null,
             })
-          : translations.previewLoading,
+          : imageStatus === "error"
+            ? translations.previewError
+            : translations.previewLoading,
         "aria-live": "polite",
         "aria-controls": `${dom.getViewportId(scope)} ${dom.getSelectionId(scope)}`,
-        "aria-busy": isImageReady ? undefined : "true",
+        "aria-busy": imageStatus === "loading" ? "true" : undefined,
         "data-fixed": dataAttr(rootState.fixed),
         "data-shape": rootState.shape,
         "data-pinch": dataAttr(rootState.pinch),
@@ -289,7 +298,7 @@ export function connect<T extends PropTypes>(
           if (handleEl && contains(rootEl, handleEl)) return
 
           const point = getEventPoint(event)
-          send({ type: "PAN_POINTER_DOWN", point, pointerId: event.pointerId })
+          send({ type: "VIEWPORT.POINTER_DOWN", point, pointerId: event.pointerId })
         },
       })
     },
@@ -307,13 +316,17 @@ export function connect<T extends PropTypes>(
         alt: "",
         "aria-hidden": true,
         "data-ready": dataAttr(imageState.ready),
+        "data-error": dataAttr(imageState.error),
         "data-flip-horizontal": dataAttr(imageState.flipHorizontal),
         "data-flip-vertical": dataAttr(imageState.flipVertical),
         onLoad(event) {
           const imageEl = event.currentTarget as HTMLImageElement
           if (!imageEl?.complete) return
           const { naturalWidth: width, naturalHeight: height } = imageEl
-          send({ type: "SET_NATURAL_SIZE", src: "element", size: { width, height } })
+          send({ type: "IMAGE.LOAD", src: "element", size: { width, height } })
+        },
+        onError() {
+          send({ type: "IMAGE.ERROR" })
         },
         style: {
           pointerEvents: "none",
@@ -364,7 +377,7 @@ export function connect<T extends PropTypes>(
           }
           if (shouldIgnoreTouchPointer(event)) return
           const point = getEventPoint(event)
-          send({ type: "POINTER_DOWN", point, pointerId: event.pointerId })
+          send({ type: "SELECTION.POINTER_DOWN", point, pointerId: event.pointerId })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
@@ -378,7 +391,7 @@ export function connect<T extends PropTypes>(
 
           if (isZoomInKey || isZoomOutKey) {
             const delta = isZoomInKey ? -1 : 1
-            send({ type: "ZOOM", trigger: "keyboard", delta })
+            send({ type: "ZOOM.CHANGE", trigger: "keyboard", delta })
             event.preventDefault()
             return
           }
@@ -390,7 +403,7 @@ export function connect<T extends PropTypes>(
           // Alt+Arrow keeps meaning "resize", which doesn't apply here, so it's a no-op.
           if (selectionState.disabled) {
             if (altKey) return
-            send({ type: "NUDGE_PAN", key, src, shiftKey, ctrlKey, metaKey })
+            send({ type: "OFFSET.NUDGE", key, src, shiftKey, ctrlKey, metaKey })
             event.preventDefault()
             return
           }
@@ -398,7 +411,7 @@ export function connect<T extends PropTypes>(
           if (altKey) {
             const handlePlacement = key === "ArrowUp" || key === "ArrowDown" ? "s" : "e"
             send({
-              type: "NUDGE_RESIZE_CROP",
+              type: "CROP.NUDGE_RESIZE",
               handlePlacement,
               key,
               src,
@@ -410,7 +423,7 @@ export function connect<T extends PropTypes>(
             return
           }
 
-          send({ type: "NUDGE_MOVE_CROP", key, src, shiftKey, ctrlKey, metaKey })
+          send({ type: "CROP.NUDGE_MOVE", key, src, shiftKey, ctrlKey, metaKey })
           event.preventDefault()
         },
       })
@@ -435,7 +448,7 @@ export function connect<T extends PropTypes>(
           if (shouldIgnoreTouchPointer(event)) return
           const point = getEventPoint(event)
 
-          send({ type: "POINTER_DOWN", point, handlePlacement, pointerId: event.pointerId })
+          send({ type: "SELECTION.POINTER_DOWN", point, handlePlacement, pointerId: event.pointerId })
         },
       })
     },

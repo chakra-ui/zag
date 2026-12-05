@@ -18,6 +18,7 @@ export type {
   CropSourcePoints,
   BoundingRect,
   ImageState,
+  ImageStatus,
   RootState,
   RotationChangeDetails,
   SelectionState,

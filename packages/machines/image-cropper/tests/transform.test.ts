@@ -5,11 +5,15 @@ import {
   getCropSourcePoints,
   getImageTransformCss,
   getNaturalToViewportMatrix,
-  viewportToNaturalPoint,
+  type ImageLayout,
 } from "../src/image-cropper.utils"
+import { applyMatrix, invertMatrix } from "@zag-js/utils/geometry"
 import type { FlipState } from "../src/image-cropper.types"
 
 const ZERO: Point = { x: 0, y: 0 }
+
+const viewportToNaturalPoint = (params: ImageLayout & { point: Point }) =>
+  applyMatrix(invertMatrix(getNaturalToViewportMatrix(params))!, params.point)
 const NO_FLIP: FlipState = { horizontal: false, vertical: false }
 
 const sourceRect = (params: {

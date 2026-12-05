@@ -53,6 +53,7 @@ export interface IntlTranslations {
   rootLabel?: string | undefined
   rootRoleDescription?: string | undefined
   previewLoading?: string | undefined
+  previewError?: string | undefined
   previewDescription?: ((details: PreviewDescriptionDetails) => string) | undefined
   selectionLabel?: ((details: SelectionLabelDetails) => string) | undefined
   selectionRoleDescription?: string | undefined
@@ -118,7 +119,7 @@ export interface ImageCropperProps extends DirectionProperty, CommonProperties {
    */
   zoom?: number | undefined
   /**
-   * The controlled rotation of the image in degrees (0 - 360).
+   * The controlled rotation of the image in degrees, from 0 up to 360.
    */
   rotation?: number | undefined
   /**
@@ -222,6 +223,7 @@ export interface ImageCropperSchema {
   defaultPropKey: PropsWithDefault
   context: {
     naturalSize: Size
+    imageStatus: ImageStatus
     crop: Rect
     pointerStart: Point | null
     handlePlacement: HandlePlacement | null
@@ -241,6 +243,7 @@ export interface ImageCropperSchema {
   }
   refs: {
     edit: BoxEdit | null
+    rotation: number
   }
   event: EventObject
   action: string
@@ -275,11 +278,17 @@ export interface RootState {
   panning: boolean
 }
 
+export type ImageStatus = "loading" | "loaded" | "error"
+
 export interface ImageState {
   /**
    * Whether the image has loaded and is ready to display
    */
   ready: boolean
+  /**
+   * Whether the image failed to load
+   */
+  error: boolean
   /**
    * Whether the image is flipped horizontally
    */
