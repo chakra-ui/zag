@@ -32,7 +32,6 @@ export function ThemeToggle(props: { className?: string }) {
   const label = mounted
     ? `Switch to ${isDark ? "light" : "dark"} mode`
     : "Toggle color mode"
-  const SwitchIcon = isDark ? LuSun : LuMoon
 
   return (
     <button
@@ -43,18 +42,12 @@ export function ThemeToggle(props: { className?: string }) {
       disabled={!mounted}
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
-      {mounted ? (
-        <SwitchIcon aria-hidden />
-      ) : (
-        <span
-          aria-hidden
-          className={css({
-            boxSize: "3.5",
-            rounded: "full",
-            bg: "text.muted/20",
-          })}
-        />
-      )}
+      {/* the theme class is set before paint */}
+      <LuMoon aria-hidden className={css({ _dark: { display: "none" } })} />
+      <LuSun
+        aria-hidden
+        className={css({ display: "none", _dark: { display: "block" } })}
+      />
     </button>
   )
 }
