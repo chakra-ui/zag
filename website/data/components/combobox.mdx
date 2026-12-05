@@ -22,6 +22,13 @@ itself, like a search box, use [Autocomplete](/components/react/autocomplete).
 
 The combobox is made of these parts:
 
+<AnatomyTabs
+  src="/anatomy/combobox.svg"
+  alt="Combobox anatomy: a root holding a label and a control with removable chips, the input, a clear trigger and a trigger, and a positioned content panel with an empty-state region and a list of two labeled item groups divided by a separator, where selected items show an indicator."
+  width={900}
+  height={510}
+>
+
 ```txt
 Root
 ├── Label
@@ -43,6 +50,8 @@ Root
             │       └── Item Indicator
             └── Separator
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter, like `api.getChipRemoveTriggerProps()`.
 
@@ -1032,8 +1041,8 @@ runs and `data-invalid` when it fails.
 ### Empty and loading
 
 The content and list get `data-empty` when the collection is empty and
-`data-loading` while `loading` is set. An item group gets `data-empty` when it
-has no items.
+`data-loading` while `loading` is set. Item groups get `data-empty` too, but
+only when the whole collection is empty, not when one group has no items.
 
 ```css
 [data-combobox-list] {

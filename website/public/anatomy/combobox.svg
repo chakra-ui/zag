@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 510" width="900" height="510" role="img" aria-labelledby="title desc">
+  <title id="title">Combobox anatomy</title>
+  <desc id="desc">A multiple-selection combobox. The root holds a label and a control with a chip group of removable chips (Nigeria and France), the input, a clear trigger and a trigger. Below, a positioned content panel holds an empty-state region and a list with two item groups, each with a label and items, divided by a separator. Selected items show an indicator, and one item is highlighted.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="510" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" transform="translate(0 40)">
+    <!-- Root -->
+    <rect x="220" y="20" width="460" height="426" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <text x="240" y="52" font-size="16" fill="#ffffff">Countries</text>
+
+    <!-- Control -->
+    <rect x="240" y="64" width="420" height="48" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <!-- Chip group -->
+    <rect x="248" y="70" width="204" height="36" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <!-- Chip: Nigeria -->
+    <rect x="254" y="75" width="94" height="26" rx="13" fill="#3b7052"/>
+    <text x="266" y="93" font-size="14" fill="#ffffff">Nigeria</text>
+    <path d="M330 84 L338 92 M338 84 L330 92" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <!-- Chip: France -->
+    <rect x="356" y="75" width="88" height="26" rx="13" fill="#3b7052"/>
+    <text x="368" y="93" font-size="14" fill="#ffffff">France</text>
+    <path d="M426 84 L434 92 M434 84 L426 92" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <!-- Input -->
+    <rect x="460" y="72" width="134" height="32" rx="4" fill="#2a4e3a"/>
+    <text x="472" y="93" font-size="14" fill="#9cc7ad">Search…</text>
+    <!-- Clear trigger -->
+    <circle cx="612" cy="88" r="9" fill="#3b7052"/>
+    <path d="M608 84 L616 92 M616 84 L608 92" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <!-- Trigger -->
+    <rect x="632" y="76" width="22" height="24" rx="4" fill="#3b7052"/>
+    <path d="M637 85 L643 91 L649 85" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Positioner -->
+    <rect x="240" y="126" width="420" height="300" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <!-- Content -->
+    <rect x="252" y="138" width="396" height="276" rx="8" fill="#2a4e3a"/>
+    <!-- Empty (renders nothing while there are results) -->
+    <rect x="268" y="148" width="364" height="18" rx="3" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 3"/>
+    <!-- List -->
+    <rect x="262" y="174" width="376" height="232" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Item group: Africa -->
+    <rect x="270" y="180" width="360" height="102" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="282" y="198" font-size="12" font-weight="600" letter-spacing="1" fill="#cfe5d8">AFRICA</text>
+    <!-- Item: Nigeria (selected) -->
+    <rect x="274" y="206" width="352" height="34" rx="4" fill="#33604a"/>
+    <text x="290" y="228" font-size="15" fill="#ffffff">Nigeria</text>
+    <path d="M598 223 L604 229 L614 217" fill="none" stroke="#86f5a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Item: Kenya (highlighted) -->
+    <rect x="274" y="244" width="352" height="34" rx="4" fill="#4b8763"/>
+    <text x="290" y="266" font-size="15" fill="#ffffff">Kenya</text>
+
+    <!-- Separator -->
+    <line x1="274" y1="292" x2="626" y2="292" stroke="#cfe5d8" stroke-opacity="0.6" stroke-width="1"/>
+
+    <!-- Item group: Europe -->
+    <rect x="270" y="300" width="360" height="100" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="282" y="318" font-size="12" font-weight="600" letter-spacing="1" fill="#cfe5d8">EUROPE</text>
+    <rect x="274" y="326" width="352" height="34" rx="4" fill="#33604a"/>
+    <text x="290" y="348" font-size="15" fill="#ffffff">France</text>
+    <path d="M598 343 L604 349 L614 337" fill="none" stroke="#86f5a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="274" y="362" width="352" height="34" rx="4" fill="#33604a"/>
+    <text x="290" y="384" font-size="15" fill="#ffffff">Germany</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- top -->
+      <path d="M334 82 V-4"/>
+      <path d="M400 75 V-4"/>
+      <path d="M527 72 V-4"/>
+      <path d="M612 79 V18 H640 V-4"/>
+      <!-- left -->
+      <path d="M220 28 H190"/>
+      <path d="M236 47 H190"/>
+      <path d="M248 80 H190"/>
+      <path d="M240 106 H190"/>
+      <path d="M240 132 H190"/>
+      <path d="M252 152 H190"/>
+      <path d="M278 194 H190"/>
+      <path d="M270 252 H190"/>
+      <path d="M274 292 H190"/>
+      <path d="M274 343 H190"/>
+      <path d="M288 379 H190"/>
+      <!-- right -->
+      <path d="M654 88 H710"/>
+      <path d="M632 157 H710"/>
+      <path d="M638 200 H710"/>
+      <path d="M616 223 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="15" fill="#ffffff">
+      <text x="328" y="-12" text-anchor="end">chip remove trigger</text>
+      <text x="400" y="-12" text-anchor="middle">chip</text>
+      <text x="527" y="-12" text-anchor="middle">input</text>
+      <text x="640" y="-12" text-anchor="middle">clear trigger</text>
+
+      <text x="182" y="33" text-anchor="end">root</text>
+      <text x="182" y="52" text-anchor="end">label</text>
+      <text x="182" y="85" text-anchor="end">chip group</text>
+      <text x="182" y="111" text-anchor="end">control</text>
+      <text x="182" y="137" text-anchor="end">positioner</text>
+      <text x="182" y="157" text-anchor="end">content</text>
+      <text x="182" y="199" text-anchor="end">item group label</text>
+      <text x="182" y="257" text-anchor="end">item group</text>
+      <text x="182" y="297" text-anchor="end">separator</text>
+      <text x="182" y="348" text-anchor="end">item</text>
+      <text x="182" y="384" text-anchor="end">item text</text>
+
+      <text x="718" y="93">trigger</text>
+      <text x="718" y="162">empty</text>
+      <text x="718" y="205">list</text>
+      <text x="718" y="228">item indicator</text>
+    </g>
+    <text x="718" y="180" font-size="13" fill="#cfe5d8">filled when nothing matches</text>
+  </g>
+</svg>

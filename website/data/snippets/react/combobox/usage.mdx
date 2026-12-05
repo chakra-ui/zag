@@ -4,8 +4,9 @@ import { useMachine, normalizeProps } from "@zag-js/react"
 import { useState, useId } from "react"
 
 const comboboxData = [
-  { label: "Zambia", code: "ZA" },
-  { label: "Benin", code: "BN" },
+  { label: "Nigeria", code: "ng" },
+  { label: "Ghana", code: "gh" },
+  { label: "Kenya", code: "ke" },
   //...
 ]
 
@@ -21,14 +22,12 @@ export function Combobox() {
   const service = useMachine(combobox.machine, {
     id: useId(),
     collection,
-    onOpenChange() {
-      setOptions(comboboxData)
-    },
-    onInputValueChange({ inputValue }) {
-      const filtered = comboboxData.filter((item) =>
-        item.label.toLowerCase().includes(inputValue.toLowerCase()),
+    onInputValueChange({ inputValue, reason }) {
+      // Selecting an item fills the input with its label, which isn't a query
+      const query = reason === "input-change" ? inputValue.toLowerCase() : ""
+      setOptions(
+        comboboxData.filter((item) => item.label.toLowerCase().includes(query)),
       )
-      setOptions(filtered.length > 0 ? filtered : comboboxData)
     },
   })
 
