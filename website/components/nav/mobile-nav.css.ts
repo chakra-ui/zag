@@ -1,20 +1,8 @@
 import { css, keyframes } from "styled-system/css"
 
-const curtainIn = keyframes({ from: { backgroundColor: "transparent" } })
+const slideIn = keyframes({ from: { transform: "translateX(100%)" } })
 
-const sheetOut = keyframes({ to: { opacity: "0" } })
-
-const fadeIn = keyframes({ from: { opacity: "0" } })
-
-const dropIn = keyframes({
-  from: { opacity: "0", transform: "translateY(-8px)" },
-})
-
-const turnIn = keyframes({
-  from: { opacity: "0", transform: "rotate(-45deg) scale(0.8)" },
-})
-
-const easeOut = "cubic-bezier(0.23, 1, 0.32, 1)"
+const slideOut = keyframes({ to: { transform: "translateX(100%)" } })
 
 const focusRing = {
   outline: "2px solid {colors.primary}",
@@ -33,21 +21,9 @@ export const sheet = css({
   overscrollBehavior: "contain",
   bg: "canvas",
   outline: "0",
-  _open: { animation: `${curtainIn} 240ms ease-out` },
-  _closed: { animation: `${sheetOut} 150ms ease-out` },
-})
-
-export const closeIcon = css({
-  "[data-state=open] &": {
-    animation: `${fadeIn} 200ms ${easeOut}`,
-    _motionSafe: { animationName: turnIn },
-  },
-})
-
-export const reveal = css({
-  "[data-state=open] &": {
-    animation: `${fadeIn} 240ms ${easeOut} calc(60ms + var(--index) * 20ms) both`,
-    _motionSafe: { animationName: dropIn },
+  _motionSafe: {
+    _open: { animation: `${slideIn} 250ms cubic-bezier(0.32, 0.72, 0, 1)` },
+    _closed: { animation: `${slideOut} 200ms cubic-bezier(0.32, 0.72, 0, 1)` },
   },
 })
 
@@ -70,7 +46,6 @@ export const body = css({
   display: "flex",
   flexDirection: "column",
   px: gutter,
-  pt: "2",
   pb: "16",
 })
 
@@ -78,20 +53,17 @@ export const rest = css({ display: "flex", flexDirection: "column" })
 
 export const divider = css({ h: "1px", bg: "line", my: "6" })
 
-export const primaryNav = css({ display: "flex", flexDirection: "column" })
-
-export const primaryLink = css({
-  display: "flex",
-  alignItems: "center",
-  h: "12",
-  fontSize: "22px",
-  fontWeight: "medium",
-  letterSpacing: "-0.02em",
-  color: "ink.muted",
-  transition: "color 120ms",
-  _hover: { color: "ink" },
-  _focusVisible: focusRing,
-  _currentPage: { color: "ink" },
+export const docsBar = css({
+  position: "sticky",
+  top: "64px",
+  zIndex: "1",
+  mx: { base: "-4", sm: "-6", md: "-8" },
+  px: gutter,
+  pt: "2",
+  pb: "3",
+  bg: "canvas",
+  borderBottomWidth: "1px",
+  borderColor: "line",
 })
 
 export const sections = css({
@@ -107,9 +79,9 @@ export const sectionTab = css({
   alignItems: "center",
   justifyContent: "center",
   gap: "1.5",
-  h: "8",
+  h: "9",
   rounded: "control",
-  fontSize: "13px",
+  fontSize: "14px",
   fontWeight: "medium",
   color: "ink.muted",
   cursor: "pointer",
@@ -128,15 +100,15 @@ export const frameworkRow = css({
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
-  mt: "4",
-  fontSize: "14px",
+  mt: "3",
+  fontSize: "15px",
   color: "ink.muted",
 })
 
 // pulls the page list out by its own link padding so the labels line up with the rest
-export const pages = css({ mx: "-2.5" })
+export const pages = css({ mx: "-3" })
 
-export const projectLinks = css({ display: "flex", gap: "6" })
+export const projectLinks = css({ display: "flex", flexWrap: "wrap", gap: "6" })
 
 export const projectLink = css({
   display: "inline-flex",
@@ -147,5 +119,6 @@ export const projectLink = css({
   transition: "color 120ms",
   _hover: { color: "ink" },
   _focusVisible: focusRing,
+  _currentPage: { color: "ink" },
   "& svg": { boxSize: "4" },
 })
