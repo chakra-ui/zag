@@ -95,7 +95,10 @@ export function DateInputMinMax() {
   return (
     <Stack align="center">
       <Field api={api} label="A date in 2024" />
-      <Log label="invalid" value={String(api.invalid)} />
+      <Log
+        label="value"
+        value={show(api.value.map((date) => date.toString()))}
+      />
     </Stack>
   )
 }

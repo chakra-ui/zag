@@ -1,7 +1,7 @@
 ```jsx
 import * as dateInput from "@zag-js/date-input"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId } from "solid-js"
+import { createMemo, createUniqueId, For } from "solid-js"
 
 function DateInput() {
   const service = useMachine(dateInput.machine, { id: createUniqueId() })
@@ -14,13 +14,13 @@ function DateInput() {
 
       <div {...api().getControlProps()}>
         <div {...api().getSegmentGroupProps()}>
-          {api()
-            .getSegments()
-            .map((segment, i) => (
-              <span {...api().getSegmentProps({ segment })}>
-                {segment.text}
+          <For keyed={false} each={api().getSegments()}>
+            {(segment) => (
+              <span {...api().getSegmentProps({ segment: segment() })}>
+                {segment().text}
               </span>
-            ))}
+            )}
+          </For>
         </div>
       </div>
 

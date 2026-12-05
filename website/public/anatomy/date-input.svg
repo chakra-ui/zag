@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 270" width="800" height="270" role="img" aria-labelledby="title desc">
+  <title id="title">Date input anatomy</title>
+  <desc id="desc">A date input root holding a label, a control with a segment group of month, day and year segments separated by literal segments, and a hidden input that holds the value for forms.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="270" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="200" y="40" width="400" height="200" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <text x="220" y="82" font-size="15" fill="#ffffff">Birth date</text>
+
+    <!-- Control -->
+    <rect x="220" y="100" width="360" height="56" rx="6" fill="#2a4e3a"/>
+
+    <!-- Segment group -->
+    <rect x="234" y="112" width="152" height="32" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Segments: month (focused), literal, day, literal, year -->
+    <rect x="242" y="117" width="28" height="22" rx="3" fill="#4b8763"/>
+    <g font-size="16" fill="#ffffff">
+      <text x="256" y="134" text-anchor="middle">07</text>
+      <text x="280" y="134" text-anchor="middle" fill="#cfe5d8">/</text>
+      <text x="300" y="134" text-anchor="middle">04</text>
+      <text x="320" y="134" text-anchor="middle" fill="#cfe5d8">/</text>
+      <text x="350" y="134" text-anchor="middle">1990</text>
+    </g>
+
+    <!-- Hidden input -->
+    <rect x="220" y="176" width="360" height="40" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="400" y="201" font-size="13" fill="#cfe5d8" text-anchor="middle">visually hidden · value="07/04/1990"</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M200 56 H150"/>
+      <path d="M218 77 H150"/>
+      <!-- top -->
+      <path d="M300 119 V28"/>
+      <!-- right -->
+      <path d="M386 120 H620"/>
+      <path d="M580 146 H620"/>
+      <path d="M580 196 H620"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="61" text-anchor="end">root</text>
+      <text x="142" y="82" text-anchor="end">label</text>
+      <text x="300" y="20" text-anchor="middle">segment</text>
+      <text x="628" y="125">segment group</text>
+      <text x="628" y="151">control</text>
+      <text x="628" y="201">hidden input</text>
+    </g>
+  </g>
+</svg>

@@ -24,6 +24,8 @@ values.
 
 The date input is made of these parts:
 
+<AnatomyTabs src="/anatomy/date-input.svg" alt="Date input anatomy: a root holding a label, a control with a segment group of month, day and year segments separated by literal segments, and a visually hidden input that holds the value for forms." width={800} height={270}>
+
 ```txt
 Root
 ├── Label
@@ -32,6 +34,8 @@ Root
 │       └── Segment
 └── Hidden Input
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Segment uses `api.getSegmentProps()` and is styled with
@@ -81,8 +85,9 @@ const service = useMachine(dateInput.machine, {
 
 ### Min and max
 
-Set `min` and `max` to limit the dates. A date outside the range marks the input
-invalid.
+Set `min` and `max` to limit the dates. A typed date outside the range is pulled
+back into it when the input loses focus: each out-of-range segment is clamped,
+so `2030-07-04` with the max below becomes `2024-07-04`.
 
 <Example id="DateInputMinMax">
 
@@ -200,15 +205,26 @@ const service = useMachine(dateInput.machine, {
 
 ### Formatting
 
-Set `shouldForceLeadingZeros` to show `01` instead of `1`, or pass a `formatter`
-for full control.
+Set `shouldForceLeadingZeros` to show `01` instead of `1`.
+
+```tsx
+const service = useMachine(dateInput.machine, {
+  shouldForceLeadingZeros: true,
+})
+```
+
+Pass a `formatter` for full control. It replaces the built-in formatter, so
+`shouldForceLeadingZeros` no longer applies.
 
 ```tsx
 import { DateFormatter } from "@internationalized/date"
 
 const service = useMachine(dateInput.machine, {
-  shouldForceLeadingZeros: true,
-  formatter: new DateFormatter("en-US", { dateStyle: "short" }),
+  formatter: new DateFormatter("en-US", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }),
 })
 ```
 
