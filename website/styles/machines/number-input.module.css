@@ -4,11 +4,12 @@
     flex-direction: column;
     gap: 0.375rem;
     width: 12rem;
+    max-width: 100%;
 
     & > label {
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       font-weight: 500;
-      color: var(--demo-fg-muted);
+      color: var(--demo-fg);
       user-select: none;
     }
 
@@ -21,25 +22,26 @@
     position: relative;
     display: flex;
     align-items: stretch;
-    height: 2.25rem;
-    border: 1px solid var(--demo-border-strong);
-    border-radius: 8px;
-    background: var(--demo-bg-control);
+    height: var(--demo-size-control);
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
     overflow: hidden;
     transition: border-color 150ms ease-out;
 
     &:hover {
-      border-color: var(--demo-fg-subtle);
+      border-color: var(--demo-border-strong);
     }
 
-    &:focus-within {
-      border-color: var(--demo-accent);
-      box-shadow: 0 0 0 1px var(--demo-accent);
+    &:has(:focus-visible) {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
     }
 
-    &:has([data-invalid]) {
-      border-color: var(--demo-border-error);
-      box-shadow: none;
+    &:has(input[data-invalid]) {
+      border-color: var(--demo-red-500);
+      outline-color: var(--demo-red-500);
     }
   }
 
@@ -47,11 +49,12 @@
     flex: 1;
     min-width: 0;
     height: 100%;
-    padding-inline: 0.75rem;
+    padding-inline: 0.5rem;
     background: transparent;
     color: var(--demo-fg);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
+    text-align: center;
     outline: none;
 
     &[data-disabled] {
@@ -59,26 +62,18 @@
     }
   }
 
-  .Spinners {
-    display: flex;
-    flex-direction: column;
-    width: 1.75rem;
-    border-inline-start: 1px solid var(--demo-border);
-  }
-
   .IncrementTrigger,
   .DecrementTrigger {
-    flex: 1;
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 100%;
+    width: var(--demo-size-control);
     color: var(--demo-fg-muted);
-    font-size: 0.875rem;
     cursor: pointer;
 
     &:hover {
-      background: var(--demo-bg-raised);
+      background: var(--demo-bg-control);
       color: var(--demo-fg);
     }
 
@@ -91,10 +86,19 @@
       opacity: 0.4;
       cursor: default;
     }
+
+    & svg {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
   }
 
   .DecrementTrigger {
-    border-block-start: 1px solid var(--demo-border);
+    border-inline-end: 1px solid var(--demo-border);
+  }
+
+  .IncrementTrigger {
+    border-inline-start: 1px solid var(--demo-border);
   }
 
   .Scrubber {

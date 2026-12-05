@@ -1,19 +1,20 @@
 @layer recipes {
   .Root {
-    display: inline-flex;
-    align-items: center;
-    position: relative;
-    width: fit-content;
-    cursor: pointer;
-    --switch-track-width: 2.25rem;
-    --switch-track-height: 1.25rem;
+    --switch-track-width: 2rem;
+    --switch-track-height: 1.125rem;
     --switch-thumb-size: calc(var(--switch-track-height) - 4px);
     --switch-thumb-x: calc(
       var(--switch-track-width) - var(--switch-track-height)
     );
 
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    cursor: pointer;
+
     &[data-disabled] {
-      opacity: 0.45;
+      opacity: 0.5;
       cursor: default;
     }
 
@@ -30,20 +31,17 @@
     width: var(--switch-track-width);
     height: var(--switch-track-height);
     padding: 2px;
-    border: 1px solid var(--demo-border-strong);
     border-radius: 9999px;
-    background: var(--demo-bg-control);
-    transition:
-      background 150ms ease-out,
-      border-color 150ms ease-out;
+    background: color-mix(in oklab, var(--demo-fg) 18%, transparent);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+    transition: background 150ms ease-out;
 
     &[data-hover] {
-      border-color: var(--demo-fg-subtle);
+      background: color-mix(in oklab, var(--demo-fg) 26%, transparent);
     }
 
     &[data-state="checked"] {
-      background: var(--demo-accent);
-      border-color: var(--demo-accent);
+      background: var(--demo-fg);
     }
 
     &[data-focus-visible] {
@@ -52,23 +50,25 @@
     }
 
     &[data-invalid] {
-      border-color: var(--demo-border-error);
+      box-shadow: 0 0 0 1px var(--demo-red-500);
+    }
+
+    &[data-invalid][data-state="unchecked"] {
+      background: color-mix(in oklab, var(--demo-red-500) 18%, transparent);
     }
   }
 
   .Thumb {
     width: var(--switch-thumb-size);
     height: var(--switch-thumb-size);
-    margin-inline-start: -1px;
     border-radius: 9999px;
-    background: var(--demo-fg-subtle);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
-    transition:
-      translate 150ms ease-out,
-      background 150ms ease-out;
+    background: var(--demo-bg-surface);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.2),
+      0 0 0 0.5px rgb(0 0 0 / 0.04);
+    transition: translate 150ms ease-out;
 
     &[data-state="checked"] {
-      background: var(--demo-bg-page);
       translate: var(--switch-thumb-x) 0;
     }
 
@@ -78,11 +78,10 @@
   }
 
   .Label {
+    color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--demo-fg);
     user-select: none;
-    margin-inline-start: 0.625rem;
   }
 }
 

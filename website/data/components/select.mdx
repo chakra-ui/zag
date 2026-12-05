@@ -544,83 +544,38 @@ Then, use the `collection.group()` method to render the grouped items inside
 
 ### Large datasets
 
-For large lists, combine select with a virtualization library like
-`react-window` or `@tanstack/react-virtual`.
+For thousands of items, render only the visible rows with the
+[virtualizer](/utilities/virtualizer) and pass `scrollToIndexFn`, so keyboard
+navigation and typeahead scroll rows that aren't mounted into view.
 
-Example with `@tanstack/react-virtual`:
-
-<Example>
+<Example id="SelectVirtualized">
 
 ```tsx
-function Demo() {
-  const selectData = []
+const service = useMachine(select.machine, {
+  id: useId(),
+  collection,
+  scrollToIndexFn(details) {
+    virtualizer.scrollToIndex(details.index, {
+      align: details.immediate ? "center" : "auto",
+    })
+  },
+})
 
-  const listRef = useRef(null)
-
-  const rowVirtualizer = useVirtualizer({
-    count: selectData.length,
-    getScrollElement: () => listRef.current,
-    estimateSize: () => 32,
-  })
-
-  const service = useMachine(select.machine, {
-    id: useId(),
-    collection,
-    scrollToIndexFn(details) {
-      rowVirtualizer.scrollToIndex(details.index, {
-        align: "auto",
-        behavior: "auto",
-      })
-    },
-  })
-
-  const api = select.connect(service, normalizeProps)
-
-  return (
-    <div {...api.getRootProps()}>
-      {/* ... */}
-      <Portal>
-        <div {...api.getPositionerProps()}>
-          <div {...api.getContentProps()}>
-            <div ref={listRef} {...api.getListProps()}>
-              <div
-                style={{
-                  height: `${rowVirtualizer.getTotalSize()}px`,
-                  width: "100%",
-                  position: "relative",
-                }}
-              >
-                {rowVirtualizer.getVirtualItems().map((virtualItem) => {
-                  const item = selectData[virtualItem.index]
-                  return (
-                    <div
-                      key={item.value}
-                      {...api.getItemProps({ item })}
-                      style={{
-                        position: "absolute",
-                        top: 0,
-                        left: 0,
-                        width: "100%",
-                        height: `${virtualItem.size}px`,
-                        transform: `translateY(${virtualItem.start}px)`,
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                      }}
-                    >
-                      <span>{item.label}</span>
-                      <span {...api.getItemIndicatorProps({ item })}>✓</span>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          </div>
+<div ref={ref} {...mergeProps(virtualizer.getRootProps(), api.getListProps())}>
+  <div {...virtualizer.getContentProps()}>
+    {virtualizer.getVirtualItems().map((virtualItem) => {
+      const item = items[virtualItem.index]
+      return (
+        <div
+          key={item.value}
+          {...mergeProps(virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))}
+        >
+          {item.label}
         </div>
-      </Portal>
-    </div>
-  )
-}
+      )
+    })}
+  </div>
+</div>
 ```
 
 </Example>

@@ -1,6 +1,22 @@
-import { normalizeProps, Portal, useMachine } from "@zag-js/react"
+import {
+  mergeProps,
+  normalizeProps,
+  Portal,
+  useMachine,
+  type PropTypes,
+} from "@zag-js/react"
 import * as select from "@zag-js/select"
-import { useId, useMemo, useRef, useState } from "react"
+import { ListVirtualizer } from "@zag-js/virtualizer"
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
+import { LuCheck, LuChevronDown } from "react-icons/lu"
 import styles from "../../styles/machines/select.module.css"
 import { Ghost, Log, Row, Stack, show } from "./shared"
 
@@ -42,7 +58,7 @@ function Control(props: { api: select.Api; label?: string }) {
             {api.valueAsString || "Select option"}
           </span>
           <span className={styles.Indicator} {...api.getIndicatorProps()}>
-            ▾
+            <LuChevronDown />
           </span>
         </button>
       </div>
@@ -61,7 +77,7 @@ function Item(props: { api: select.Api; item: select.CollectionItem }) {
         className={styles.ItemIndicator}
         {...api.getItemIndicatorProps({ item })}
       >
-        ✓
+        <LuCheck />
       </span>
     </div>
   )
@@ -439,6 +455,244 @@ export function SelectInitialFocus() {
         {api.collection.items.map((item) => (
           <Item key={item.value} api={api} item={item} />
         ))}
+      </div>
+    </Field>
+  )
+}
+
+const adjectives = [
+  "Amber",
+  "Arctic",
+  "Azure",
+  "Bold",
+  "Brave",
+  "Bright",
+  "Calm",
+  "Cedar",
+  "Clever",
+  "Cobalt",
+  "Coral",
+  "Crimson",
+  "Daring",
+  "Dusty",
+  "Eager",
+  "Electric",
+  "Emerald",
+  "Fading",
+  "Fierce",
+  "Gentle",
+  "Golden",
+  "Hidden",
+  "Hollow",
+  "Humble",
+  "Icy",
+  "Indigo",
+  "Jade",
+  "Jolly",
+  "Keen",
+  "Lively",
+  "Lunar",
+  "Misty",
+  "Noble",
+  "Olive",
+  "Pale",
+  "Proud",
+  "Quiet",
+  "Rapid",
+  "Rusty",
+  "Scarlet",
+  "Silent",
+  "Silver",
+  "Solar",
+  "Swift",
+  "Tidal",
+  "Umber",
+  "Velvet",
+  "Wild",
+  "Young",
+  "Zesty",
+]
+
+const nouns = [
+  "Anchor",
+  "Antelope",
+  "Arrow",
+  "Aspen",
+  "Badger",
+  "Basin",
+  "Beacon",
+  "Bear",
+  "Birch",
+  "Bison",
+  "Breeze",
+  "Brook",
+  "Canyon",
+  "Cedar",
+  "Cliff",
+  "Comet",
+  "Condor",
+  "Cove",
+  "Coyote",
+  "Crane",
+  "Creek",
+  "Crow",
+  "Dawn",
+  "Delta",
+  "Dune",
+  "Eagle",
+  "Ember",
+  "Falcon",
+  "Fern",
+  "Finch",
+  "Fjord",
+  "Forest",
+  "Fox",
+  "Frost",
+  "Gale",
+  "Garnet",
+  "Glacier",
+  "Gorge",
+  "Grove",
+  "Harbor",
+  "Hawk",
+  "Heron",
+  "Hill",
+  "Island",
+  "Jaguar",
+  "Juniper",
+  "Kestrel",
+  "Lagoon",
+  "Lark",
+  "Lynx",
+  "Maple",
+  "Marsh",
+  "Meadow",
+  "Mesa",
+  "Mist",
+  "Moose",
+  "Moth",
+  "Oak",
+  "Ocean",
+  "Orchid",
+  "Osprey",
+  "Otter",
+  "Owl",
+  "Panther",
+  "Peak",
+  "Pine",
+  "Plover",
+  "Prairie",
+  "Quail",
+  "Rain",
+  "Raven",
+  "Reef",
+  "Ridge",
+  "River",
+  "Robin",
+  "Sage",
+  "Salmon",
+  "Sparrow",
+  "Spruce",
+  "Stone",
+  "Storm",
+  "Summit",
+  "Swan",
+  "Thicket",
+  "Thunder",
+  "Tide",
+  "Tiger",
+  "Trail",
+  "Tundra",
+  "Valley",
+  "Viper",
+  "Vole",
+  "Walrus",
+  "Willow",
+  "Wolf",
+  "Wren",
+  "Yak",
+  "Yarrow",
+  "Zebra",
+  "Zephyr",
+]
+
+const manyItems = adjectives.flatMap((adjective) =>
+  nouns.map((noun) => ({
+    label: `${adjective} ${noun}`,
+    value: `${adjective}-${noun}`.toLowerCase(),
+  })),
+)
+
+const manyCollection = select.collection({ items: manyItems })
+
+function useListVirtualizer(count: number) {
+  const id = useId()
+  const [virtualizer] = useState(
+    () =>
+      new ListVirtualizer<PropTypes>({
+        id,
+        normalizeProps,
+        count,
+        itemSize: 32,
+        overscan: 6,
+        observeScrollElementSize: true,
+      }),
+  )
+  useSyncExternalStore(
+    virtualizer.subscribe,
+    virtualizer.getSnapshot,
+    virtualizer.getSnapshot,
+  )
+  const ref = useCallback(
+    (element: HTMLElement | null) => {
+      if (element) virtualizer.init(element)
+    },
+    [virtualizer],
+  )
+  useEffect(() => () => virtualizer.destroy(), [virtualizer])
+  return { virtualizer, ref }
+}
+
+export function SelectVirtualized() {
+  const { virtualizer, ref } = useListVirtualizer(manyItems.length)
+  const api = useSelect({
+    collection: manyCollection,
+    scrollToIndexFn(details) {
+      virtualizer.scrollToIndex(details.index, {
+        align: details.immediate ? "center" : "auto",
+      })
+    },
+  })
+  return (
+    <Field api={api} label="Codename">
+      <div
+        className={styles.VirtualList}
+        ref={ref}
+        {...mergeProps(virtualizer.getRootProps(), api.getListProps())}
+      >
+        <div {...virtualizer.getContentProps()}>
+          {virtualizer.getVirtualItems().map((virtualItem) => {
+            const item = manyItems[virtualItem.index]
+            return (
+              <div
+                key={item.value}
+                className={styles.Item}
+                {...mergeProps(
+                  virtualizer.getItemProps(virtualItem),
+                  api.getItemProps({ item }),
+                )}
+              >
+                <span className={styles.ItemText}>{item.label}</span>
+                <span
+                  className={styles.ItemIndicator}
+                  {...api.getItemIndicatorProps({ item })}
+                >
+                  <LuCheck />
+                </span>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </Field>
   )

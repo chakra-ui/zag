@@ -100,6 +100,7 @@ import {
   SelectGroups,
   SelectComposition,
   SelectInitialFocus,
+  SelectVirtualized,
 } from "./select"
 import {
   TagsInputInitialValue,
@@ -137,6 +138,7 @@ export const selectionExamples = {
   SelectGroups,
   SelectComposition,
   SelectInitialFocus,
+  SelectVirtualized,
   ComboboxControlled,
   ComboboxFiltering,
   ComboboxMultiple,

@@ -1,7 +1,7 @@
 import * as numberInput from "@zag-js/number-input"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
-import { BiChevronDown, BiChevronUp } from "react-icons/bi"
+import { LuMinus, LuPlus } from "react-icons/lu"
 import { RxDragHandleDots2 } from "react-icons/rx"
 import styles from "../../styles/machines/number-input.module.css"
 import { Ghost, Log, Row, Stack, show } from "./shared"
@@ -26,21 +26,19 @@ function NumberInput(props: {
             <RxDragHandleDots2 />
           </div>
         )}
+        <button
+          className={styles.DecrementTrigger}
+          {...api.getDecrementTriggerProps()}
+        >
+          <LuMinus />
+        </button>
         <input className={styles.Input} {...api.getInputProps()} />
-        <div className={styles.Spinners}>
-          <button
-            className={styles.IncrementTrigger}
-            {...api.getIncrementTriggerProps()}
-          >
-            <BiChevronUp />
-          </button>
-          <button
-            className={styles.DecrementTrigger}
-            {...api.getDecrementTriggerProps()}
-          >
-            <BiChevronDown />
-          </button>
-        </div>
+        <button
+          className={styles.IncrementTrigger}
+          {...api.getIncrementTriggerProps()}
+        >
+          <LuPlus />
+        </button>
       </div>
     </div>
   )
