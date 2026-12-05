@@ -1,0 +1,14 @@
+```tsx
+function Cropper({ photo }) {
+  // ... useMachine and connect
+  return (
+    <picture>
+      <source srcSet={photo.avif} type="image/avif" />
+      <img {...api.getImageProps()} src={photo.jpg} alt="" />
+    </picture>
+  )
+}
+
+// a new key starts a fresh cropper for each photo
+;<Cropper key={photo.id} photo={photo} />
+```

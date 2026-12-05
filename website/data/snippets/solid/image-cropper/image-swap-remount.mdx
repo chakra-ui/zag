@@ -1,0 +1,16 @@
+```tsx
+function Cropper(props) {
+  // ... useMachine and connect
+  return (
+    <picture>
+      <source srcset={props.photo.avif} type="image/avif" />
+      <img {...api().getImageProps()} src={props.photo.jpg} alt="" />
+    </picture>
+  )
+}
+
+// a keyed Show starts a fresh cropper for each photo
+;<Show when={photo()} keyed>
+  {(photo) => <Cropper photo={photo} />}
+</Show>
+```

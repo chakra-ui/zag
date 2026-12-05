@@ -1,0 +1,12 @@
+```svelte
+<!-- Cropper.svelte -->
+<picture>
+  <source srcset={photo.avif} type="image/avif" />
+  <img {...api.getImageProps()} src={photo.jpg} alt="" />
+</picture>
+
+<!-- a key block starts a fresh cropper for each photo -->
+{#key photo.id}
+  <Cropper {photo} />
+{/key}
+```

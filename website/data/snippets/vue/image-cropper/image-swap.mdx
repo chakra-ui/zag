@@ -1,0 +1,23 @@
+```html
+<script setup lang="ts">
+  import { ref } from "vue"
+
+  const src = ref("/photo.jpg")
+
+  function onChange(event: Event) {
+    const file = (event.currentTarget as HTMLInputElement).files?.[0]
+    if (file) src.value = URL.createObjectURL(file)
+  }
+</script>
+
+<template>
+  <input type="file" accept="image/*" @change="onChange" />
+
+  <div v-bind="api.getRootProps()">
+    <div v-bind="api.getViewportProps()">
+      <img v-bind="api.getImageProps()" :src="src" alt="" />
+      <!-- selection... -->
+    </div>
+  </div>
+</template>
+```

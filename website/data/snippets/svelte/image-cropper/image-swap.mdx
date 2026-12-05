@@ -1,0 +1,19 @@
+```svelte
+<script lang="ts">
+  let src = $state("/photo.jpg")
+
+  function onchange(event: Event & { currentTarget: HTMLInputElement }) {
+    const file = event.currentTarget.files?.[0]
+    if (file) src = URL.createObjectURL(file)
+  }
+</script>
+
+<input type="file" accept="image/*" {onchange} />
+
+<div {...api.getRootProps()}>
+  <div {...api.getViewportProps()}>
+    <img {...api.getImageProps()} {src} alt="" />
+    <!-- selection... -->
+  </div>
+</div>
+```

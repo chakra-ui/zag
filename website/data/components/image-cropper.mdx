@@ -113,9 +113,8 @@ const service = useMachine(imageCropper.machine, {
 
 ### Zoom, rotation and flip
 
-Set the starting values and limits with props, and change them with the API.
-Users can also zoom with the wheel or a pinch, and pan by dragging outside the
-crop.
+Set starting values and limits with props, and change them with the API. Users
+can also zoom with the wheel or a pinch, and pan by dragging outside the crop.
 
 <Example id="ImageCropperTransform">
 
@@ -134,24 +133,21 @@ api.setFlip({ vertical: true })
 
 </Example>
 
-Rotate in quarter turns. At other angles a free crop can reach the empty corners
-around the tilted image.
+The crop keeps the same part of the photo as it turns. Use quarter turns: at
+other angles a free crop can reach the empty corners.
 
 ### Image swap
 
-A new `src` or `srcSet` starts over: the crop, zoom, rotation and flip reset
-once the new image loads. A sharper file for the same image keeps the crop.
+Change the image's `src` or `srcset`, like when the user picks a new file. The
+crop, zoom, rotation and flip reset once the new image loads. A sharper file for
+the same image keeps the crop.
 
-```tsx
-<img {...api.getImageProps()} src={photo.src} srcSet={photo.srcSet} />
-```
+<CodeSnippet id="image-cropper/image-swap.mdx" />
 
-`<source>` changes inside a `<picture>` aren't detected, so remount the cropper
-with a `key`.
+Changes to a `<source>` inside `<picture>` aren't detected. Remount the cropper
+instead.
 
-```tsx
-<ImageCropper key={photo.id} photo={photo} />
-```
+<CodeSnippet id="image-cropper/image-swap-remount.mdx" />
 
 ### Controlled zoom, rotation and flip
 

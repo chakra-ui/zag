@@ -1,0 +1,12 @@
+```html
+<!-- Cropper.vue -->
+<template>
+  <picture>
+    <source :srcset="photo.avif" type="image/avif" />
+    <img v-bind="api.getImageProps()" :src="photo.jpg" alt="" />
+  </picture>
+</template>
+
+<!-- a new key starts a fresh cropper for each photo -->
+<Cropper :key="photo.id" :photo="photo" />
+```

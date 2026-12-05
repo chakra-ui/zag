@@ -1,0 +1,23 @@
+```tsx
+const [src, setSrc] = useState("/photo.jpg")
+
+return (
+  <>
+    <input
+      type="file"
+      accept="image/*"
+      onChange={(event) => {
+        const file = event.currentTarget.files?.[0]
+        if (file) setSrc(URL.createObjectURL(file))
+      }}
+    />
+
+    <div {...api.getRootProps()}>
+      <div {...api.getViewportProps()}>
+        <img {...api.getImageProps()} src={src} alt="" />
+        {/* selection... */}
+      </div>
+    </div>
+  </>
+)
+```
