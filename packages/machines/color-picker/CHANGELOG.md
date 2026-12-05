@@ -1,5 +1,75 @@
 # @zag-js/color-picker
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `gamut` to keep the value inside sRGB or Display
+  P3.
+
+  ```ts
+  gamut: "srgb" // or "p3"; false allows any color (default)
+  ```
+
+  - Add `translations` for the accessible labels.
+
+  - Disable the eye dropper trigger, with `data-unsupported`, where the browser has no EyeDropper API.
+
+  - Keep a channel slider's thumb under the pointer while dragging, then settle on the value.
+
+  - Follow only the pointer that started a drag, and end drags when the window loses focus or a context menu opens.
+
+  - Fix the trigger's accessible name ignoring its own label, and the saturation input throwing for OKLab and OKLCH.
+
+  - Fix values losing precision and showing float noise.
+
+  - Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the
+    popup holding the trigger that opened it.
+
+  - Add `persistentElements`: elements that don't count as outside, so pressing them keeps the picker open.
+
+  - **Breaking:** Replace `onInteractOutside`, `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a
+    boolean, or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.
+
+  - Fix the popup having no accessible name. It is now named by the label when the label is rendered.
+
+  - Fix the trigger referencing a missing label when none is rendered.
+
+  - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+  - Add `reason` to `onValueChange`, `onValueChangeEnd` and `onFormatChange` details.
+
+  - Fix the trigger showing a focus ring after the popup closes from an outside click.
+
+  - **Breaking:** Remove `openAutoFocus`. Use `initialFocusEl: false` instead.
+  - Add `finalFocusEl` to choose where focus goes when the picker closes.
+  - Allow `false` for `initialFocusEl`.
+  - Add `--color` to the channel slider thumb, matching the area thumb and swatches.
+
+  - Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+    read-only state.
+
+    ```ts
+    useMachine(colorPicker.machine, { id, field: fieldApi })
+    ```
+
+### Patch Changes
+
+- Updated dependencies [[`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`257839c`](https://github.com/chakra-ui/zag/commit/257839ccc00d23af27a429392f5957da105d599e),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/popper@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

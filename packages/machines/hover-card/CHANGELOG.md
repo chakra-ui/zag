@@ -1,5 +1,32 @@
 # @zag-js/hover-card
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`86dda19`](https://github.com/chakra-ui/zag/commit/86dda19dbaa724a864797a5cbea6f0bb512b2f22) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Replace `onInteractOutside`,
+  `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a boolean, or a function asked on each attempt with
+  its `reason` and `target`. Return `false` to keep it open.
+
+  - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+### Patch Changes
+
+- Updated dependencies [[`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`257839c`](https://github.com/chakra-ui/zag/commit/257839ccc00d23af27a429392f5957da105d599e),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/popper@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

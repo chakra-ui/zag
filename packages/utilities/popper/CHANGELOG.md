@@ -1,5 +1,30 @@
 # @zag-js/popper
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`257839c`](https://github.com/chakra-ui/zag/commit/257839ccc00d23af27a429392f5957da105d599e) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `update` to the cleanup `getPlacement` returns,
+  typed as `PlacementSession`, to compute the position again in order with automatic updates.
+
+  - Fix a computation that resolves after a newer one, or after cleanup, writing its position, arrow and middleware
+    styles, including when `onComplete` cleans up or starts a newer one.
+
+  - Fix a custom `updatePosition` that settles after cleanup reporting `placed: true`.
+
+  - Export `getPlacementDetails`, which reads the side and alignment from a placement (or none when it is undefined).
+
+### Patch Changes
+
+- Updated dependencies [[`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

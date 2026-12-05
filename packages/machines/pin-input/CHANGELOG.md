@@ -1,5 +1,36 @@
 # @zag-js/pin-input
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`6f145d1`](https://github.com/chakra-ui/zag/commit/6f145d18c4cbac5ac1969ca13e0fe306f96a486a) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `reason` to `onValueChange` details:
+  `input-change`, `paste`, `backspace-key`, `delete-key` or `script`.
+
+  - Reset the value with the form, and follow a disabled fieldset.
+
+  - Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+    read-only state.
+
+    ```ts
+    useMachine(pinInput.machine, { id, field: fieldApi })
+    ```
+
+### Patch Changes
+
+- Updated dependencies [[`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

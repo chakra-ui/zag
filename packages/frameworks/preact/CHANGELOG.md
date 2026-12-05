@@ -1,5 +1,21 @@
 # @zag-js/preact
 
+## 2.0.0-next.5
+
+### Patch Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`cd6e6d3`](https://github.com/chakra-ui/zag/commit/cd6e6d3780cac428242c4266fc37009ef5e75159) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix the file upload's `directory` prop not turning on
+  folder picking.
+- Updated dependencies [[`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes
