@@ -22,6 +22,8 @@ element
 
 The context menu is made of these parts:
 
+<AnatomyTabs src="/anatomy/context-menu.svg" alt="Context menu anatomy: a context trigger area, and the menu opened at the pointer, made of a positioner holding the content with an arrow and arrow tip, a filter input, an empty-state region and a list with a labeled item group of checkable items, a separator, an item and a trigger item that opens a submenu." width={900} height={470}>
+
 ```txt
 Context Trigger
 Positioner
@@ -39,6 +41,8 @@ Positioner
         ├── Trigger Item
         └── Separator
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Context Trigger uses `api.getContextTriggerProps()` and is styled with
