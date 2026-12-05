@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 290" width="800" height="290" role="img" aria-labelledby="title desc">
+  <title id="title">Clipboard anatomy</title>
+  <desc id="desc">A clipboard root holding a label and a control. The control holds a read-only input with a link and a trigger button with a copy icon indicator.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="290" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="200" y="70" width="400" height="150" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <text x="224" y="114" font-size="18" fill="#ffffff">Copy this link</text>
+
+    <!-- Control -->
+    <rect x="220" y="132" width="360" height="64" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Input -->
+    <rect x="232" y="142" width="274" height="44" rx="4" fill="#2a4e3a"/>
+    <text x="246" y="170" font-size="16" fill="#cfe5d8">https://zagjs.com</text>
+
+    <!-- Trigger -->
+    <rect x="516" y="142" width="52" height="44" rx="6" fill="#3b7052"/>
+    <!-- Indicator (copy icon) -->
+    <rect x="534" y="154" width="16" height="20" rx="2" fill="none" stroke="#ffffff" stroke-width="2"/>
+    <rect x="538" y="150" width="8" height="6" rx="1" fill="#ffffff"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <path d="M200 80 H150"/>
+      <path d="M260 96 V40"/>
+      <path d="M542 150 V40"/>
+      <path d="M568 156 H650"/>
+      <path d="M580 190 H650"/>
+      <path d="M370 186 V246"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="85" text-anchor="end">root</text>
+      <text x="260" y="30" text-anchor="middle">label</text>
+      <text x="542" y="30" text-anchor="middle">indicator</text>
+      <text x="658" y="161">trigger</text>
+      <text x="658" y="195">control</text>
+      <text x="370" y="268" text-anchor="middle">input</text>
+    </g>
+  </g>
+</svg>

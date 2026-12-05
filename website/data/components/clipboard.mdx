@@ -6,7 +6,8 @@ description:
 package: "@zag-js/clipboard"
 ---
 
-The clipboard machine lets users quickly copy content to the clipboard
+A clipboard copies a value with a button, and shows for a moment that it was
+copied.
 
 <Resources pkg="@zag-js/clipboard" />
 
@@ -20,6 +21,13 @@ The clipboard machine lets users quickly copy content to the clipboard
 
 The clipboard is made of these parts:
 
+<AnatomyTabs
+  src="/anatomy/clipboard.svg"
+  alt="Clipboard anatomy: a root holding a label and a control. The control holds a read-only input with the link and a trigger button with a copy icon indicator."
+  width={800}
+  height={290}
+>
+
 ```txt
 Root
 ├── Label
@@ -29,9 +37,14 @@ Root
         └── Indicator
 ```
 
+</AnatomyTabs>
+
 Each part has a props getter and a data attribute named after it. For example,
 Trigger uses `api.getTriggerProps()` and is styled with
 `[data-clipboard-trigger]`.
+
+Indicator takes a `copied` option. Render one with `copied: true` and one with
+`copied: false`; only the one matching the current state shows.
 
 ## Usage
 
@@ -67,11 +80,12 @@ const service = useMachine(clipboard.machine, {
 
 ### Value changes
 
-Use `onValueChange` to react when the clipboard value changes.
+The input is read-only, so users can't edit the value. `onValueChange` fires
+when you change it with `api.setValue`.
 
 <Example id="ClipboardValueChange">
 
-```tsx
+```tsx {2-4}
 const service = useMachine(clipboard.machine, {
   onValueChange(details) {
     console.log("Value changed to", details.value)
@@ -106,8 +120,8 @@ Use `api.copied` to check if the value was copied.
 
 <Example id="ClipboardCopied">
 
-```tsx {2}
-const api = clipboard.connect(service)
+```tsx {3-5}
+const api = clipboard.connect(service, normalizeProps)
 
 if (api.copied) {
   console.log("Value is copied to the clipboard")
@@ -130,6 +144,20 @@ const service = useMachine(clipboard.machine, {
 ```
 
 </Example>
+
+## Styling
+
+Each part renders a `data-clipboard-*` attribute, like `data-clipboard-trigger`.
+
+### Copied state
+
+The root, label, control, input and trigger get `data-copied` while copied.
+
+```css
+[data-clipboard-trigger][data-copied] {
+  color: green;
+}
+```
 
 ## API Reference
 

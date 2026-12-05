@@ -19,8 +19,12 @@
     <div v-bind="api.getControlProps()">
       <input v-bind="api.getInputProps()" style="width: 100%" />
       <button v-bind="api.getTriggerProps()">
-        <ClipboardCheck v-if="api.copied" />
-        <ClipboardCopyIcon v-else />
+        <span v-bind="api.getIndicatorProps({ copied: true })">
+          <ClipboardCheck />
+        </span>
+        <span v-bind="api.getIndicatorProps({ copied: false })">
+          <ClipboardCopyIcon />
+        </span>
       </button>
     </div>
   </div>

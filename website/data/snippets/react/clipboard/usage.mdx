@@ -18,7 +18,12 @@ function Clipboard() {
       <div {...api.getControlProps()}>
         <input {...api.getInputProps()} />
         <button {...api.getTriggerProps()}>
-          {api.copied ? <ClipboardCheck /> : <ClipboardCopyIcon />}
+          <span {...api.getIndicatorProps({ copied: true })}>
+            <ClipboardCheck />
+          </span>
+          <span {...api.getIndicatorProps({ copied: false })}>
+            <ClipboardCopyIcon />
+          </span>
         </button>
       </div>
     </div>

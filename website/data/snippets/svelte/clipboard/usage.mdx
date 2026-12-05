@@ -7,7 +7,7 @@
   const id = $props.id()
   const service = useMachine(clipboard.machine, {
     id: id,
-    value: "https://github/com/chakra-ui/zag",
+    value: "https://github.com/chakra-ui/zag",
   })
 
   const api = $derived(clipboard.connect(service, normalizeProps))
@@ -18,11 +18,12 @@
   <div {...api.getControlProps()}>
     <input {...api.getInputProps()} />
     <button {...api.getTriggerProps()}>
-      {#if api.copied}
+      <span {...api.getIndicatorProps({ copied: true })}>
         <ClipboardCheck />
-      {:else}
+      </span>
+      <span {...api.getIndicatorProps({ copied: false })}>
         <ClipboardCopyIcon />
-      {/if}
+      </span>
     </button>
   </div>
 </div>
