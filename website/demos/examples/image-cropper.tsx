@@ -21,32 +21,51 @@ function useCropper(props: Partial<imageCropper.Props> = {}) {
 function Cropper(props: { api: imageCropper.Api }) {
   const { api } = props
   return (
-    <div className={styles.Container}>
+    <div className={styles.Stage}>
       <div className={styles.Root} {...api.getRootProps()}>
         <div className={styles.Viewport} {...api.getViewportProps()}>
           <img
             src="/image-cropper-demo.jpg"
-            alt="Dog to be cropped"
+            alt="Two puppies in a field"
             width={500}
             height={280}
             className={styles.Image}
             {...api.getImageProps()}
           />
           <div className={styles.Selection} {...api.getSelectionProps()}>
+            <div
+              className={styles.Grid}
+              {...api.getGridProps({ axis: "horizontal" })}
+            />
+            <div
+              className={styles.Grid}
+              {...api.getGridProps({ axis: "vertical" })}
+            />
             {imageCropper.placements.map((placement) => (
               <div
                 key={placement}
                 className={styles.Handle}
                 {...api.getHandleProps({ placement })}
-              >
-                <div />
-              </div>
+              />
             ))}
           </div>
         </div>
       </div>
     </div>
   )
+}
+
+function useObjectUrl() {
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    return () => {
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [url])
+  const set = (blob: Blob | string | null) => {
+    if (blob instanceof Blob) setUrl(URL.createObjectURL(blob))
+  }
+  return [url, set] as const
 }
 
 export function ImageCropperInitialCrop() {
@@ -57,12 +76,74 @@ export function ImageCropperInitialCrop() {
   return <Cropper api={api} />
 }
 
-export function ImageCropperFixed() {
-  const api = useCropper({ fixedCropArea: true })
+const ratios = [
+  { label: "Free", value: undefined },
+  { label: "1:1", value: 1 },
+  { label: "4:3", value: 4 / 3 },
+  { label: "16:9", value: 16 / 9 },
+]
+
+export function ImageCropperAspectRatio() {
+  const [ratio, setRatio] = useState<number | undefined>(16 / 9)
+  const api = useCropper({ aspectRatio: ratio })
   return (
-    <Stack>
+    <Stack align="center">
       <Cropper api={api} />
-      <Log label="zoom" value={api.zoom.toFixed(2)} />
+      <div className={styles.Ratios} role="group" aria-label="Aspect ratio">
+        {ratios.map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            aria-pressed={ratio === item.value}
+            onClick={() => setRatio(item.value)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+    </Stack>
+  )
+}
+
+export function ImageCropperFixed() {
+  const [avatar, setAvatar] = useObjectUrl()
+  const api = useCropper({
+    fixedCropArea: true,
+    aspectRatio: 1,
+    maxZoom: 4,
+  })
+  return (
+    <Stack align="center">
+      <Cropper api={api} />
+      <label className={styles.Zoom}>
+        Zoom
+        <input
+          type="range"
+          min={1}
+          max={4}
+          step={0.01}
+          value={api.zoom}
+          onChange={(event) => api.setZoom(event.currentTarget.valueAsNumber)}
+        />
+      </label>
+      <Row>
+        <Button
+          onClick={async () =>
+            setAvatar(
+              await api.getCroppedImage({
+                maxSize: { width: 256, height: 256 },
+              }),
+            )
+          }
+        >
+          Save avatar
+        </Button>
+        {avatar && (
+          <div className={styles.Bubble}>
+            <img src={avatar} alt="Your avatar" />
+          </div>
+        )}
+      </Row>
     </Stack>
   )
 }
@@ -81,7 +162,7 @@ export function ImageCropperTransform() {
     defaultFlip: { horizontal: false, vertical: false },
   })
   return (
-    <Stack>
+    <Stack align="center">
       <Cropper api={api} />
       <Row>
         <Button onClick={() => api.setZoom(2)}>Zoom 2x</Button>
@@ -117,7 +198,7 @@ export function ImageCropperControlled() {
     },
   })
   return (
-    <Stack>
+    <Stack align="center">
       <Cropper api={api} />
       <Row>
         <Button onClick={() => setZoom((z) => Math.max(1, z - 0.25))}>
@@ -151,7 +232,7 @@ export function ImageCropperCropChange() {
     },
   })
   return (
-    <Stack>
+    <Stack align="center">
       <Cropper api={api} />
       <Log label="onCropChange" value={crop ? round(crop) : "—"} />
     </Stack>
@@ -161,7 +242,7 @@ export function ImageCropperCropChange() {
 export function ImageCropperResize() {
   const api = useCropper()
   return (
-    <Stack>
+    <Stack align="center">
       <Cropper api={api} />
       <Row>
         <Button onClick={() => api.resize("e", 8)}>Grow right edge</Button>
@@ -177,7 +258,7 @@ export function ImageCropperSetCrop() {
     defaultCrop: { x: 20, y: 20, width: 160, height: 120 },
   })
   return (
-    <Stack>
+    <Stack align="center">
       <Cropper api={api} />
       <Row>
         <Button
@@ -203,31 +284,24 @@ export function ImageCropperSetCrop() {
 }
 
 export function ImageCropperExport() {
-  const [url, setUrl] = useState<string | null>(null)
+  const [url, setUrl] = useObjectUrl()
   const api = useCropper()
-
-  useEffect(() => {
-    return () => {
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [url])
-
   return (
-    <Stack>
+    <Stack align="center">
       <Cropper api={api} />
       <Button
-        onClick={async () => {
-          const blob = await api.getCroppedImage({
-            type: "image/png",
-            quality: 0.92,
-          })
-          if (blob instanceof Blob) setUrl(URL.createObjectURL(blob))
-        }}
+        onClick={async () =>
+          setUrl(
+            await api.getCroppedImage({ type: "image/png", quality: 0.92 }),
+          )
+        }
       >
         Get cropped image
       </Button>
       {url && (
-        <img className={styles.PreviewImage} src={url} alt="Cropped preview" />
+        <div className={styles.Bubble}>
+          <img src={url} alt="Your crop" />
+        </div>
       )}
     </Stack>
   )
@@ -239,7 +313,7 @@ export function ImageCropperCoordinates() {
   useEffect(() => setMounted(true), [])
   const data = mounted ? api.getCropData() : null
   return (
-    <Stack>
+    <Stack align="center">
       <Cropper api={api} />
       <Log label="api.crop" value={round(api.crop)} />
       <Log label="getCropData()" value={data ? round(data) : "—"} />
@@ -254,7 +328,7 @@ export function ImageCropperNudge() {
     nudgeStepCtrl: 50,
   })
   return (
-    <Stack>
+    <Stack align="center">
       <Cropper api={api} />
       <Log label="crop" value={round(api.crop)} />
     </Stack>
@@ -263,6 +337,7 @@ export function ImageCropperNudge() {
 
 export const imageCropperExamples = {
   ImageCropperInitialCrop,
+  ImageCropperAspectRatio,
   ImageCropperFixed,
   ImageCropperCircle,
   ImageCropperTransform,

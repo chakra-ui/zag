@@ -1,13 +1,14 @@
 ---
 title: Image Cropper
 description:
-  Crop, zoom and rotate an image inside a resizable crop area, with an optional
-  fixed ratio.
+  Pick the part of a photo to keep, then pan, zoom, rotate or flip the image
+  under it.
 package: "@zag-js/image-cropper"
 ---
 
-Image cropper lets users select and edit an image crop area with pan, zoom,
-rotation, and flip controls
+An image cropper picks the part of a photo to keep, like a profile picture or a
+cover. Users drag and resize the crop, and pan, zoom, rotate or flip the image
+under it.
 
 <Resources pkg="@zag-js/image-cropper" />
 
@@ -40,85 +41,121 @@ Handle uses `api.getHandleProps()` and is styled with
 
 ### Initial crop
 
-Pass an `defaultCrop` to start from a specific rectangle. The size is
-constrained to your min/max and viewport, and the position is clamped within the
+Pass `defaultCrop` in viewport pixels. It's fitted to the size limits and the
 viewport.
 
 <Example id="ImageCropperInitialCrop">
 
-```tsx {2-6}
+```tsx
 const service = useMachine(imageCropper.machine, {
   defaultCrop: { x: 40, y: 40, width: 240, height: 240 },
-  aspectRatio: 1, // optional, lock to square
+  aspectRatio: 1,
 })
-const api = imageCropper.connect(service, normalizeProps)
+```
+
+</Example>
+
+### Aspect ratio
+
+Set `aspectRatio` to lock the crop, like `1` or `16 / 9`. Without one, holding
+Shift while resizing keeps the current ratio.
+
+<Example id="ImageCropperAspectRatio">
+
+```tsx
+const service = useMachine(imageCropper.machine, {
+  aspectRatio: 16 / 9,
+})
+```
+
+</Example>
+
+### Circular crop
+
+Set `cropShape` to `"circle"`. Exported PNG and WebP files have transparent
+corners.
+
+<Example id="ImageCropperCircle">
+
+```tsx
+const service = useMachine(imageCropper.machine, {
+  cropShape: "circle",
+})
 ```
 
 </Example>
 
 ### Fixed crop area
 
-Lock the crop window and allow only panning/zooming of the image beneath it by
-setting `fixedCropArea: true`.
+Set `fixedCropArea` to keep the crop still. Users pan and zoom the image under
+it instead.
 
 <Example id="ImageCropperFixed">
 
-```tsx {2}
+```tsx
 const service = useMachine(imageCropper.machine, {
   fixedCropArea: true,
+  aspectRatio: 1,
+  maxZoom: 4,
 })
+
+<input
+  type="range"
+  min={1}
+  max={4}
+  step={0.01}
+  value={api.zoom}
+  onChange={(e) => api.setZoom(e.currentTarget.valueAsNumber)}
+/>
 ```
 
 </Example>
 
-### Crop shape
+### Zoom, rotation and flip
 
-- `cropShape` can be `"rectangle"` or `"circle"`.
-- `aspectRatio` can lock the crop to a width/height ratio. When `aspectRatio` is
-  not set and `cropShape` is `"rectangle"`, holding Shift while resizing locks
-  to the current ratio.
-
-<Example id="ImageCropperCircle">
-
-```tsx {2-3}
-const service = useMachine(imageCropper.machine, {
-  cropShape: "circle",
-  aspectRatio: 1, // ignored for circle
-})
-```
-
-</Example>
-
-### Zoom, rotate, flip
-
-You can configure defaults and limits, and also control them programmatically
-using the API.
+Set the starting values and limits with props, and change them with the API.
+Users can also zoom with the wheel or a pinch, and pan by dragging outside the
+crop.
 
 <Example id="ImageCropperTransform">
 
-```tsx {2-6}
+```tsx
 const service = useMachine(imageCropper.machine, {
   defaultZoom: 1.25,
   minZoom: 1,
   maxZoom: 5,
-  defaultRotation: 0,
-  defaultFlip: { horizontal: false, vertical: false },
 })
-const api = imageCropper.connect(service, normalizeProps)
 
-// Programmatic controls
-api.setZoom(2) // zoom to 2x
-api.setRotation(90) // rotate to 90 degrees
-api.flipHorizontally() // toggle horizontal flip
-api.setFlip({ vertical: true }) // set vertical flip on
+api.setZoom(2)
+api.setRotation(90)
+api.flipHorizontally()
+api.setFlip({ vertical: true })
 ```
 
 </Example>
 
-### Controlled transform
+Rotate in quarter turns. At other angles a free crop can reach the empty corners
+around the tilted image.
 
-Use controlled props and callbacks when transform values are managed by your
-state.
+### Image swap
+
+A new `src` or `srcSet` starts over: the crop, zoom, rotation and flip reset
+once the new image loads. A sharper file for the same image keeps the crop.
+
+```tsx
+<img {...api.getImageProps()} src={photo.src} srcSet={photo.srcSet} />
+```
+
+`<source>` changes inside a `<picture>` aren't detected, so remount the cropper
+with a `key`.
+
+```tsx
+<ImageCropper key={photo.id} photo={photo} />
+```
+
+### Controlled zoom, rotation and flip
+
+Pass `zoom`, `rotation` and `flip` with their change callbacks to own them.
 
 <Example id="ImageCropperControlled">
 
@@ -127,15 +164,9 @@ const service = useMachine(imageCropper.machine, {
   zoom,
   rotation,
   flip,
-  onZoomChange(details) {
-    setZoom(details.zoom)
-  },
-  onRotationChange(details) {
-    setRotation(details.rotation)
-  },
-  onFlipChange(details) {
-    setFlip(details.flip)
-  },
+  onZoomChange: (details) => setZoom(details.zoom),
+  onRotationChange: (details) => setRotation(details.rotation),
+  onFlipChange: (details) => setFlip(details.flip),
 })
 ```
 
@@ -143,49 +174,31 @@ const service = useMachine(imageCropper.machine, {
 
 ### Crop changes
 
-Use `onCropChange` to react when the crop rectangle changes.
+`onCropChange` reports the crop rect as it changes.
 
 <Example id="ImageCropperCropChange">
 
 ```tsx
 const service = useMachine(imageCropper.machine, {
-  onCropChange(details) {
-    // details => { crop: Rect }
-    console.log(details.crop)
+  onCropChange({ crop }) {
+    console.log(crop)
   },
 })
 ```
 
 </Example>
 
-### Programmatic resizing
-
-Use `api.resize(handle, delta)` to resize from any handle programmatically.
-Positive `delta` grows outward, negative shrinks inward.
-
-<Example id="ImageCropperResize">
-
-```tsx
-// Grow the selection by 8px from the right edge
-api.resize("e", 8)
-// Shrink from top-left corner by 4px in both axes
-api.resize("nw", -4)
-```
-
-</Example>
-
 ### Programmatic crop
 
-Use `api.setCrop(rect)` to place the crop area at a rect in viewport
-coordinates, like `api.crop`. Use it for presets, numeric fields, or a "center"
-button.
+`api.setCrop(rect)` places the crop, in viewport pixels. It's fitted like
+`defaultCrop` and keeps zoom, rotation and flip. It does nothing with
+`fixedCropArea`.
 
 <Example id="ImageCropperSetCrop">
 
 ```tsx
 const { crop, viewportRect } = api
 
-// Center the current selection
 api.setCrop({
   ...crop,
   x: (viewportRect.width - crop.width) / 2,
@@ -195,191 +208,74 @@ api.setCrop({
 
 </Example>
 
-The rect is constrained the same way as `defaultCrop`: `minSize`/`maxSize`,
-`aspectRatio` (or `cropShape: "circle"`), and the viewport bounds. When the rect
-doesn't match the aspect ratio, the crop shrinks to fit inside it. Unlike
-`api.reset()`, zoom, rotation, flip and pan are kept.
+`api.resize(handle, delta)` grows the crop from a handle, or shrinks it with a
+negative delta.
 
-> `setCrop` does nothing when `fixedCropArea` is set. To set the crop on mount,
-> use `defaultCrop`.
+<Example id="ImageCropperResize">
 
-### Cropped image
+```tsx
+api.resize("e", 8)
+api.resize("nw", -4)
+```
 
-Use `api.getCroppedImage` to export the current crop, taking
-zoom/rotation/flip/pan into account.
+</Example>
+
+### Export cropped image
+
+`api.getCroppedImage()` resolves to a `Blob`, or a data URL with
+`output: "dataUrl"`. It's full resolution unless you pass `maxSize`, never
+upscaled, and `null` if the browser can't encode it.
 
 <Example id="ImageCropperExport">
 
 ```tsx
-// Blob (default)
-const blob = await api.getCroppedImage({ type: "image/png", quality: 0.92 })
-
-// Data URL
-const dataUrl = await api.getCroppedImage({
-  output: "dataUrl",
-  type: "image/jpeg",
-  quality: 0.85,
+const blob = await api.getCroppedImage({
+  type: "image/png",
   maxSize: { width: 2048, height: 2048 },
 })
-
-// Example usage
-if (blob) {
-  const url = URL.createObjectURL(blob)
-  previewImg.src = url
-}
 ```
 
 </Example>
 
-Exports use the crop's natural resolution by default. Large images can exceed
-browser canvas limits, so use `maxSize` to constrain output dimensions when
-needed. Exports are never upscaled beyond natural resolution. The method
-resolves to `null` if the browser cannot create or encode the canvas.
+### Crop coordinates
 
-With `cropShape: "circle"`, the corners outside the circle are transparent in
-PNG and WebP.
-
-### Crop the original file
-
-To crop the full-size file later, like on submit, save `api.getCropData()` and
-pass it to `cropImage`:
-
-```tsx
-import { cropImage } from "@zag-js/dom-query/image"
-
-const cropData = api.getCropData()
-
-// later
-const blob = await cropImage(file, cropData, {
-  type: "image/webp",
-  shape: "circle",
-})
-```
-
-### Coordinate systems
-
-The image cropper uses two different coordinate systems:
-
-#### Viewport coordinates
-
-These are the coordinates you see in the UI, relative to the visible viewport:
+`api.crop` is in viewport pixels and moves as you zoom and pan. Use it for UI.
+`api.getCropData()` is in the image's own pixels. Send it to a server, or pass
+it to `cropImage`.
 
 <Example id="ImageCropperCoordinates">
 
 ```tsx
-console.log(api.crop)
+api.crop
 // { x: 50, y: 30, width: 200, height: 150 }
+
+api.getCropData()
+// { x: 250, y: 150, width: 1000, height: 750,
+//   rotation: 0, flipX: false, flipY: false, corners, outputSize }
 ```
 
 </Example>
 
-**Characteristics:**
-
-- Relative to the viewport dimensions
-- Changes as you zoom and pan
-- Perfect for UI rendering and controls
-- Used by `defaultCrop`
-
-#### Natural coordinates
-
-These are pixel bounds in the original image, measured after it's flipped and
-then rotated, so the crop stays an exact rectangle at any angle:
+To crop the original file later, like on submit, pass the data to `cropImage`.
 
 ```tsx
-const cropData = api.getCropData()
-console.log(cropData)
-// {
-//   x: 250,
-//   y: 150,
-//   width: 1000,
-//   height: 750,
-//   corners: {
-//     topLeft: { x: 250, y: 150 },
-//     topRight: { x: 1250, y: 150 },
-//     bottomRight: { x: 1250, y: 900 },
-//     bottomLeft: { x: 250, y: 900 },
-//   },
-//   outputSize: { width: 1000, height: 750 },
-//   rotation: 0,
-//   flipX: false,
-//   flipY: false
-// }
+import { cropImage } from "@zag-js/dom-query/image"
+
+const blob = await cropImage(file, api.getCropData(), { type: "image/webp" })
 ```
 
-**Characteristics:**
+To crop on a server, flip the image (`flipX`, `flipY`), rotate it by `rotation`,
+then cut out `x`, `y`, `width` and `height`.
 
-- Relative to the original image dimensions
-- Accounts for the rendered image size and inverts zoom, pan, flip, and rotation
-- `x/y/width/height` are measured in the flipped, then rotated image
-- `corners` holds the crop's corners in the original, unrotated image
-- `outputSize` is the crop size at natural resolution before export limits
+### Nudge step
 
-#### When to use each
-
-**Use viewport coordinates (`api.crop`)** when:
-
-- Rendering UI controls (sliders, displays)
-- Setting initial crop area
-- Building custom crop UI
-
-**Use natural coordinates (`api.getCropData()`)** when:
-
-- Sending crop data to your backend for server-side processing
-- Exporting crop configuration to external tools
-
-#### Server-side cropping
-
-```tsx
-// Frontend: Get natural coordinates
-const cropData = api.getCropData()
-
-// Send to backend
-await fetch("/api/crop-image", {
-  method: "POST",
-  body: JSON.stringify({
-    imageId: "photo-123",
-    crop: cropData, // Natural pixel coordinates
-  }),
-})
-
-// Backend: flip the image (flipX/flipY), rotate it by `rotation`, then extract
-// x/y/width/height.
-```
-
-#### Transform example
-
-Here's how the coordinates relate with a zoom of 2x:
-
-```tsx
-// Original image: 3000 × 2000 pixels
-// Viewport: 600 × 400 pixels
-// Zoom: 2x
-
-// Viewport coordinates (what you see)
-api.crop
-// { x: 100, y: 80, width: 200, height: 150 }
-
-// Natural coordinates (original image)
-api.getCropData()
-// { x: 1000, y: 700, width: 500, height: 375, ... }
-// Effective scale: (3000 / 600) / 2 = 2.5x
-```
-
-### Touch and wheel gestures
-
-- Use the mouse wheel over the viewport to zoom at the pointer location.
-- Pinch with two fingers to zoom and pan; the machine smooths tiny changes and
-  tracks the pinch midpoint.
-- Drag on the viewport background to pan the image (when not dragging the
-  selection).
-
-### Keyboard nudges
-
-Configure keyboard nudge steps for move/resize:
+Arrow keys nudge the crop. `nudgeStep` sets the distance per press, and
+`nudgeStepShift` and `nudgeStepCtrl` set larger steps for Shift and Ctrl (Cmd on
+Mac).
 
 <Example id="ImageCropperNudge">
 
-```tsx {2-4}
+```tsx
 const service = useMachine(imageCropper.machine, {
   nudgeStep: 1,
   nudgeStepShift: 10,
@@ -389,27 +285,72 @@ const service = useMachine(imageCropper.machine, {
 
 </Example>
 
-### Accessibility
+## Styling
 
-- The root is a live region with helpful descriptions of crop, zoom, and
-  rotation status.
-- The selection exposes slider-like semantics to assistive tech and supports
-  keyboard movement, resizing (Alt+Arrows), and zooming (+/-).
-- Customize accessible labels and descriptions via `translations`:
+### Outside dimming
 
-<Example>
+A wide shadow on the selection dims the rest of the image.
 
-```tsx {2-7}
-const service = useMachine(imageCropper.machine, {
-  translations: {
-    rootLabel: "Product image cropper",
-    selectionInstructions:
-      "Use arrow keys to move, Alt+arrows to resize, and +/- to zoom.",
-  },
-})
+```css
+[data-image-cropper-selection] {
+  outline: 1px solid white;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.6);
+
+  &[data-shape="circle"] {
+    border-radius: 50%;
+  }
+}
 ```
 
-</Example>
+### Grid
+
+Render a grid per axis inside the selection. It gets `data-dragging` and
+`data-panning`, so you can show it only then.
+
+```tsx
+<div {...api.getGridProps({ axis: "horizontal" })} />
+<div {...api.getGridProps({ axis: "vertical" })} />
+```
+
+```css
+[data-image-cropper-grid] {
+  opacity: 0;
+
+  &[data-axis="vertical"] {
+    border-inline: 1px solid rgb(255 255 255 / 0.5);
+  }
+
+  &[data-axis="horizontal"] {
+    border-block: 1px solid rgb(255 255 255 / 0.5);
+  }
+
+  &:is([data-dragging], [data-panning]) {
+    opacity: 1;
+  }
+}
+```
+
+### Handles
+
+The machine places each handle on its corner or edge. Give it a size, and draw
+corners and edges apart with `data-placement`.
+
+```css
+[data-image-cropper-handle] {
+  width: 24px;
+  height: 24px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    background: white;
+  }
+}
+```
+
+The root and selection get `data-shape` (`circle` or `rectangle`), and the root
+gets `data-fixed` with `fixedCropArea`.
 
 ## API Reference
 
@@ -423,16 +364,22 @@ const service = useMachine(imageCropper.machine, {
 
 ### Parts
 
-`data-shape` is `circle` or `rectangle`. `data-fixed` is present when the crop
-area is fixed.
-
 <PartsTable name="image-cropper" />
 
 ## Accessibility
 
-Adheres to the
-[Slider WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider)
-for the crop area handles.
+The selection follows the
+[slider pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider), and the root
+announces crop, zoom and rotation changes. Rename them with `translations`.
+
+```tsx
+const service = useMachine(imageCropper.machine, {
+  translations: {
+    rootLabel: "Profile photo",
+    selectionInstructions: "Arrow keys move, Alt and arrows resize, +/- zoom.",
+  },
+})
+```
 
 ### Keyboard interactions
 
