@@ -69,6 +69,15 @@
     background: transparent;
   }
 
+  .Controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    align-self: stretch;
+    margin-block-start: 0.75rem;
+  }
+
   .Logs {
     display: flex;
     flex-direction: column;

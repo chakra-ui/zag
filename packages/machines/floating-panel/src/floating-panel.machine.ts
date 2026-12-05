@@ -3,18 +3,8 @@ import { addDomEvent, addGlobalEvent, AnimationFrame, getElementRect, isHTMLElem
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { getOverflowAncestors } from "@zag-js/dom-query/scroll"
 import { DRAG_DISTANCE, trackDrag } from "@zag-js/dom-query/drag"
-import {
-  clampPoint,
-  clampSize,
-  constrainRect,
-  isPointEqual,
-  isSizeEqual,
-  subtractPoints,
-  type Point,
-  type RectInit,
-  type Size,
-} from "@zag-js/utils/geometry"
-import { centerIn, moveBox, resizeBox } from "@zag-js/utils/interaction"
+import { isPointEqual, subtractPoints, isSizeEqual, type Point, type RectInit, type Size } from "@zag-js/utils/geometry"
+import { centerIn, createBoxEdit, fitBox, moveBox, stepBox, type FitBoxOptions } from "@zag-js/utils/interaction"
 import { clampValue } from "@zag-js/utils/number"
 import { mergeWithDefault, pick } from "@zag-js/utils/object"
 import { ensureProps } from "@zag-js/utils/guard"
@@ -23,7 +13,13 @@ import type { Required } from "@zag-js/types"
 import * as dom from "./floating-panel.dom"
 import { defaultTranslations } from "./floating-panel.translations"
 import { panelStack } from "./floating-panel.store"
-import type { FloatingPanelSchema, IntlTranslations, OpenChangeReason, Stage } from "./floating-panel.types"
+import type {
+  FloatingPanelSchema,
+  IntlTranslations,
+  OpenChangeReason,
+  RectChangeReason,
+  Stage,
+} from "./floating-panel.types"
 
 const { not, and } = createGuards<FloatingPanelSchema>()
 
@@ -48,7 +44,7 @@ export const machine = createMachine<FloatingPanelSchema>({
     return open ? "open" : "closed"
   },
 
-  context({ prop, bindable }) {
+  context({ prop, bindable, getRefs }) {
     return {
       size: bindable<Size>(() => ({
         defaultValue: prop("defaultSize") ?? FALLBACK_SIZE,
@@ -58,18 +54,18 @@ export const machine = createMachine<FloatingPanelSchema>({
           return `W:${v.width} H:${v.height}`
         },
         onChange(value) {
-          prop("onSizeChange")?.({ size: value })
+          prop("onSizeChange")?.({ size: value, reason: getRefs().get("rectReason") })
         },
       })),
       position: bindable<Point>(() => ({
-        defaultValue: prop("defaultPosition") ?? FALLBACK_POSITION,
+        defaultValue: getStaticPosition(prop("defaultPosition")) ?? FALLBACK_POSITION,
         value: prop("position"),
         isEqual: isPointEqual,
         hash(v) {
           return `X:${v.x} Y:${v.y}`
         },
         onChange(value) {
-          prop("onPositionChange")?.({ position: value })
+          prop("onPositionChange")?.({ position: value, reason: getRefs().get("rectReason") })
         },
       })),
       stage: bindable<Stage>(() => ({
@@ -81,9 +77,6 @@ export const machine = createMachine<FloatingPanelSchema>({
       offsetOrigin: bindable<Point>(() => ({
         defaultValue: { x: 0, y: 0 },
         isEqual: isPointEqual,
-      })),
-      lastEventPosition: bindable<Point | null>(() => ({
-        defaultValue: null,
       })),
       prevPosition: bindable<Point | null>(() => ({
         defaultValue: null,
@@ -105,6 +98,8 @@ export const machine = createMachine<FloatingPanelSchema>({
       offsetOriginFrame: AnimationFrame.create(),
       focusFrame: AnimationFrame.create(),
       liveRegion: null,
+      edit: null,
+      rectReason: undefined,
     }
   },
 
@@ -112,7 +107,7 @@ export const machine = createMachine<FloatingPanelSchema>({
     isMaximized: ({ context }) => context.get("stage") === "maximized",
     isMinimized: ({ context }) => context.get("stage") === "minimized",
     isStaged: ({ context }) => context.get("stage") !== "default",
-    hasSpecifiedPosition: ({ prop }) => prop("defaultPosition") != null || prop("position") != null,
+    hasSpecifiedPosition: ({ prop }) => getStaticPosition(prop("defaultPosition")) != null || prop("position") != null,
     canResize: ({ context, prop }) => prop("resizable") && !prop("disabled") && context.get("stage") === "default",
     canDrag: ({ prop, computed }) => prop("draggable") && !prop("disabled") && !computed("isMaximized"),
   },
@@ -157,7 +152,7 @@ export const machine = createMachine<FloatingPanelSchema>({
       on: {
         "CONTROLLED.OPEN": {
           target: "open",
-          actions: ["setOffsetOrigin", "setAnchorPosition", "setPositionStyle", "setSizeStyle", "setInitialFocus"],
+          actions: ["setOffsetOrigin", "setOpenPosition", "setPositionStyle", "setSizeStyle", "setInitialFocus"],
         },
         OPEN: [
           {
@@ -169,7 +164,7 @@ export const machine = createMachine<FloatingPanelSchema>({
             actions: [
               "invokeOnOpen",
               "setOffsetOrigin",
-              "setAnchorPosition",
+              "setOpenPosition",
               "setPositionStyle",
               "setSizeStyle",
               "setInitialFocus",
@@ -209,12 +204,12 @@ export const machine = createMachine<FloatingPanelSchema>({
             DRAG_START: {
               guard: not("isMaximized"),
               target: "dragging",
-              actions: ["setPrevPosition"],
+              actions: ["startMove"],
             },
             RESIZE_START: {
               guard: not("isMinimized"),
               target: "resizing",
-              actions: ["setPrevSize"],
+              actions: ["startResize"],
             },
             ESCAPE: [
               {
@@ -252,11 +247,11 @@ export const machine = createMachine<FloatingPanelSchema>({
             },
             DRAG_END: {
               target: "idle",
-              actions: ["invokeOnDragEnd", "announcePosition", "clearPrevPosition"],
+              actions: ["invokeOnDragEnd", "announcePosition", "clearEdit"],
             },
             ESCAPE: {
               target: "idle",
-              actions: ["restorePosition", "clearPrevPosition"],
+              actions: ["restoreEditBox", "clearEdit"],
             },
           },
         },
@@ -268,11 +263,11 @@ export const machine = createMachine<FloatingPanelSchema>({
             },
             DRAG_END: {
               target: "idle",
-              actions: ["invokeOnResizeEnd", "announceSize", "clearPrevSize"],
+              actions: ["invokeOnResizeEnd", "announceSize", "clearEdit"],
             },
             ESCAPE: {
               target: "idle",
-              actions: ["restoreSize", "clearPrevSize"],
+              actions: ["restoreEditBox", "clearEdit"],
             },
           },
         },
@@ -316,15 +311,15 @@ export const machine = createMachine<FloatingPanelSchema>({
             const { altKey, shiftKey } = event
             let x = clampValue(point.x, boundaryRect.x, boundaryRect.x + boundaryRect.width)
             let y = clampValue(point.y, boundaryRect.y, boundaryRect.y + boundaryRect.height)
-            send({ type: "DRAG", position: { x, y }, placement: evt.placement, altKey, shiftKey })
+            send({ type: "DRAG", position: { x, y }, placement: evt.placement, altKey, shiftKey, src: "drag" })
           },
           onEnd({ cancelled }) {
-            send({ type: cancelled ? "ESCAPE" : "DRAG_END" })
+            send(cancelled ? { type: "ESCAPE", src: "escape-key" } : { type: "DRAG_END" })
           },
         })
       },
 
-      trackBoundaryRect({ context, scope, prop, computed }) {
+      trackBoundaryRect({ context, refs, scope, prop, computed }) {
         const win = scope.getWin()
         const readRect = () => dom.getBoundaryRect(scope, prop("getBoundaryEl")?.(), false)
 
@@ -335,15 +330,15 @@ export const machine = createMachine<FloatingPanelSchema>({
           const dy = rect.y - prevRect.y
           if (dx === 0 && dy === 0) return
           const position = context.get("position")
-          context.set("position", { x: position.x + dx, y: position.y + dy })
+          setRect({ context, refs }, { position: { x: position.x + dx, y: position.y + dy } }, "boundary")
         }
 
         const syncSize = (rect: RectInit) => {
           if (rect.width === prevRect.width && rect.height === prevRect.height) return
           const panelRect = { ...context.get("position"), ...context.get("size") }
-          const nextRect = computed("isMaximized") ? rect : constrainRect(panelRect, rect)
-          context.set("size", pick(nextRect, ["width", "height"]))
-          context.set("position", pick(nextRect, ["x", "y"]))
+          const nextRect = computed("isMaximized") ? rect : fitBox(panelRect, getFitRules(prop, panelRect, rect))
+          const size = pick(nextRect, ["width", "height"])
+          setRect({ context, refs }, { size, position: pick(nextRect, ["x", "y"]) }, "boundary")
         }
 
         const syncOffsetOrigin = () => {
@@ -388,82 +383,77 @@ export const machine = createMachine<FloatingPanelSchema>({
     },
 
     actions: {
-      setPosition({ context, event, prop, scope }) {
+      setPosition(params) {
+        const { context, event, prop, scope } = params
         const boundaryEl = prop("getBoundaryEl")?.()
         const boundaryRect = dom.getBoundaryRect(scope, boundaryEl, prop("allowOverflow"))
-        const position = clampPoint(event.position, context.get("size"), boundaryRect)
-        context.set("position", position)
+        const box = { ...context.get("position"), ...context.get("size") }
+        const moved = moveBox(box, subtractPoints(event.position, box), { boundary: boundaryRect })
+        setRect(params, { position: pick(moved, ["x", "y"]) }, event.src)
       },
 
-      setSize({ context, event, scope, prop }) {
+      setSize(params) {
+        const { context, event, scope, prop } = params
         const boundaryEl = prop("getBoundaryEl")?.()
         const boundaryRect = dom.getBoundaryRect(scope, boundaryEl, false)
 
-        let nextSize = event.size
-        nextSize = clampSize(nextSize, prop("minSize"), prop("maxSize"))
-        nextSize = clampSize(nextSize, prop("minSize"), boundaryRect)
-
-        const nextPosition = clampPoint(context.get("position"), nextSize, boundaryRect)
-
-        context.set("size", nextSize)
-        context.set("position", nextPosition)
+        const box = { ...context.get("position"), ...event.size }
+        const next = fitBox(box, { boundary: boundaryRect, minSize: prop("minSize"), maxSize: prop("maxSize") })
+        setRect(params, { size: pick(next, ["width", "height"]), position: pick(next, ["x", "y"]) }, event.src)
       },
 
-      setAnchorPosition({ context, computed, prop, scope }) {
-        // If no anchor position specified, center in boundary
+      setOpenPosition({ context, computed, prop, scope }) {
         if (computed("hasSpecifiedPosition")) return
 
-        // if we persisted the rect, we don't need to set the anchor position
-        const hasPrevRect = context.get("prevPosition") || context.get("prevSize")
-        if (prop("persistRect") && hasPrevRect) return
+        // a persisted rect that was placed before keeps its place
+        if (prop("persistRect") && !isPointEqual(context.get("position"), context.initial("position"))) return
 
         const triggerRect = dom.getTriggerEl(scope)
         const boundaryRect = dom.getBoundaryRect(scope, prop("getBoundaryEl")?.(), false)
 
-        let anchorPosition = prop("getAnchorPosition")?.({
-          triggerRect: triggerRect ? DOMRect.fromRect(getElementRect(triggerRect)) : null,
-          boundaryRect: DOMRect.fromRect(boundaryRect),
-        })
-
-        // If no anchor position specified, center in boundary
-        if (!anchorPosition) {
-          anchorPosition = centerIn(context.get("size"), boundaryRect)
-        }
-
-        if (!anchorPosition) return
-        context.set("position", anchorPosition)
-      },
-
-      setPrevPosition({ context, event }) {
-        context.set("prevPosition", { ...context.get("position") })
-        context.set("lastEventPosition", event.position)
-      },
-
-      clearPrevPosition({ context, prop }) {
-        if (!prop("persistRect")) context.set("prevPosition", null)
-        context.set("lastEventPosition", null)
-      },
-
-      restorePosition({ context }) {
-        const prevPosition = context.get("prevPosition")
-        if (prevPosition) context.set("position", prevPosition)
-      },
-
-      setPositionFromDrag({ context, event, prop, scope }) {
-        const prevPosition = context.get("prevPosition")
-        if (!prevPosition) return
-
-        const delta = subtractPoints(event.position, context.get("lastEventPosition"))
-        const boundaryEl = prop("getBoundaryEl")?.()
-        const boundaryRect = dom.getBoundaryRect(scope, boundaryEl, prop("allowOverflow"))
         const size = context.get("size")
+        const defaultPosition = prop("defaultPosition")
+        const openPosition =
+          typeof defaultPosition === "function"
+            ? defaultPosition({
+                triggerRect: triggerRect ? DOMRect.fromRect(getElementRect(triggerRect)) : null,
+                boundaryRect: DOMRect.fromRect(boundaryRect),
+                size,
+              })
+            : undefined
 
-        const result = moveBox({ ...prevPosition, ...size }, delta, {
-          boundary: boundaryRect,
-          gridSize: prop("gridSize"),
-        })
+        context.set("position", openPosition ?? centerIn(size, boundaryRect))
+      },
 
-        context.set("position", pick(result, ["x", "y"]))
+      startMove({ context, event, refs }) {
+        const box = { ...context.get("position"), ...context.get("size") }
+        refs.set("edit", createBoxEdit({ type: "move", box, point: event.position }))
+      },
+
+      startResize({ context, event, refs }) {
+        const box = { ...context.get("position"), ...context.get("size") }
+        refs.set("edit", createBoxEdit({ type: "resize", box, handle: event.placement, point: event.position }))
+      },
+
+      restoreEditBox(params) {
+        const edit = params.refs.get("edit")
+        if (!edit) return
+        const size = pick(edit.box, ["width", "height"])
+        setRect(params, { size, position: pick(edit.box, ["x", "y"]) }, params.event.src)
+      },
+
+      clearEdit({ refs }) {
+        refs.set("edit", null)
+      },
+
+      setPositionFromDrag(params) {
+        const { event, prop, scope, refs } = params
+        const edit = refs.get("edit")
+        if (!edit) return
+
+        const boundaryRect = dom.getBoundaryRect(scope, prop("getBoundaryEl")?.(), prop("allowOverflow"))
+        const result = edit.update(event.position, { boundary: boundaryRect, gridSize: prop("gridSize") })
+        setRect(params, { position: pick(result, ["x", "y"]) }, event.src)
       },
 
       setOffsetOrigin({ scope, context, prop, refs }) {
@@ -494,40 +484,17 @@ export const machine = createMachine<FloatingPanelSchema>({
         }
       },
 
-      setPrevSize({ context, event }) {
-        context.set("prevSize", { ...context.get("size") })
-        context.set("prevPosition", { ...context.get("position") })
-        context.set("lastEventPosition", event.position)
-      },
+      setSizeFromDrag(params) {
+        const { event, scope, prop, refs } = params
+        const edit = refs.get("edit")
+        if (!edit) return
 
-      clearPrevSize({ context }) {
-        context.set("prevSize", null)
-        context.set("prevPosition", null)
-        context.set("lastEventPosition", null)
-      },
-
-      restoreSize({ context }) {
-        const prevSize = context.get("prevSize")
-        if (prevSize) context.set("size", prevSize)
-        const prevPosition = context.get("prevPosition")
-        if (prevPosition) context.set("position", prevPosition)
-      },
-
-      setSizeFromDrag({ context, event, scope, prop }) {
-        const prevSize = context.get("prevSize")
-        const prevPosition = context.get("prevPosition")
-        const lastEventPosition = context.get("lastEventPosition")
-
-        if (!prevSize || !prevPosition || !lastEventPosition) return
-
-        const delta = subtractPoints(event.position, lastEventPosition)
-        const boundaryEl = prop("getBoundaryEl")?.()
-        const boundaryRect = dom.getBoundaryRect(scope, boundaryEl, false)
+        const boundaryRect = dom.getBoundaryRect(scope, prop("getBoundaryEl")?.(), false)
 
         const lockAspect = !!prop("lockAspectRatio") || event.shiftKey
-        const aspectRatio = lockAspect ? prevSize.width / prevSize.height : undefined
+        const aspectRatio = lockAspect ? edit.box.width / edit.box.height : undefined
 
-        const result = resizeBox({ ...prevPosition, ...prevSize }, delta, event.placement, {
+        const result = edit.update(event.position, {
           boundary: boundaryRect,
           minSize: prop("minSize"),
           maxSize: prop("maxSize"),
@@ -536,8 +503,7 @@ export const machine = createMachine<FloatingPanelSchema>({
           gridSize: prop("gridSize"),
         })
 
-        context.set("size", pick(result, ["width", "height"]))
-        context.set("position", pick(result, ["x", "y"]))
+        setRect(params, { size: pick(result, ["width", "height"]), position: pick(result, ["x", "y"]) }, event.src)
       },
 
       setSizeStyle({ scope, context }) {
@@ -549,7 +515,8 @@ export const machine = createMachine<FloatingPanelSchema>({
         })
       },
 
-      setMaximized({ context, prop, scope }) {
+      setMaximized(params) {
+        const { context, event, prop, scope } = params
         if (context.get("stage") === "maximized") return
 
         const wasDefault = context.get("stage") === "default"
@@ -570,12 +537,11 @@ export const machine = createMachine<FloatingPanelSchema>({
           context.set("prevPosition", currentPosition)
         }
 
-        // update size and position
-        context.set("position", nextPosition)
-        context.set("size", nextSize)
+        setRect(params, { size: nextSize, position: nextPosition }, event.src)
       },
 
-      setMinimized({ context, scope }) {
+      setMinimized(params) {
+        const { context, event, scope } = params
         if (context.get("stage") === "minimized") return
 
         const wasDefault = context.get("stage") === "default"
@@ -594,34 +560,23 @@ export const machine = createMachine<FloatingPanelSchema>({
         // update size
         const headerEl = dom.getHeaderEl(scope)
         if (!headerEl) return
-        const size = {
-          ...currentSize,
-          height: headerEl?.offsetHeight,
-        }
-        context.set("size", size)
+        setRect(params, { size: { ...currentSize, height: headerEl.offsetHeight } }, event.src)
       },
 
-      setRestored({ context, prop, scope }) {
+      setRestored(params) {
+        const { context, event, prop, scope } = params
         const boundaryRect = dom.getBoundaryRect(scope, prop("getBoundaryEl")?.(), false)
 
         // remove stage
         context.set("stage", "default")
 
-        let restoredSize = context.get("size")
-        const prevSize = context.get("prevSize")
-        if (prevSize) {
-          restoredSize = clampSize(prevSize, prop("minSize"), prop("maxSize"))
-          restoredSize = clampSize(restoredSize, prop("minSize"), boundaryRect)
+        const prevRect = {
+          ...(context.get("prevPosition") ?? context.get("position")),
+          ...(context.get("prevSize") ?? context.get("size")),
         }
+        const restored = fitBox(prevRect, getFitRules(prop, prevRect, boundaryRect))
 
-        let restoredPosition = context.get("position")
-        const prevPosition = context.get("prevPosition")
-        if (prevPosition) {
-          restoredPosition = clampPoint(prevPosition, restoredSize, boundaryRect)
-        }
-
-        context.set("size", restoredSize)
-        context.set("position", restoredPosition)
+        setRect(params, { size: pick(restored, ["width", "height"]), position: pick(restored, ["x", "y"]) }, event.src)
         context.set("prevSize", null)
         context.set("prevPosition", null)
       },
@@ -631,13 +586,14 @@ export const machine = createMachine<FloatingPanelSchema>({
         const position = context.get("position")
         const boundaryRect = dom.getBoundaryRect(scope, prop("getBoundaryEl")?.(), false)
 
-        const result = moveBox({ ...position, ...context.get("size") }, event.delta, { boundary: boundaryRect })
+        const box = { ...position, ...context.get("size") }
+        const result = stepBox(box, { type: "move", key: event.key, step: event.step }, { boundary: boundaryRect })
         const next = pick(result, ["x", "y"])
         // blocked at the edge: nothing to report
         if (isPointEqual(position, next)) return
 
-        context.set("position", next)
-        prop("onPositionChangeEnd")?.({ position: next })
+        setRect(params, { position: next }, event.src)
+        prop("onPositionChangeEnd")?.({ position: next, reason: "keyboard" })
         announce(params, (t) => t.moved({ position: next }))
       },
 
@@ -646,7 +602,9 @@ export const machine = createMachine<FloatingPanelSchema>({
         const size = context.get("size")
         const boundaryRect = dom.getBoundaryRect(scope, prop("getBoundaryEl")?.(), false)
 
-        const result = resizeBox({ ...context.get("position"), ...size }, event.delta, event.placement, {
+        const box = { ...context.get("position"), ...size }
+        const step = { type: "resize" as const, key: event.key, step: event.step, handle: event.placement }
+        const result = stepBox(box, step, {
           boundary: boundaryRect,
           minSize: prop("minSize"),
           maxSize: prop("maxSize"),
@@ -655,25 +613,24 @@ export const machine = createMachine<FloatingPanelSchema>({
         const next = pick(result, ["width", "height"])
         if (isSizeEqual(size, next)) return
 
-        context.set("size", next)
-        context.set("position", pick(result, ["x", "y"]))
-        prop("onSizeChangeEnd")?.({ size: next })
+        setRect(params, { size: next, position: pick(result, ["x", "y"]) }, event.src)
+        prop("onSizeChangeEnd")?.({ size: next, reason: "keyboard" })
         announce(params, (t) => t.resized({ size: next }))
       },
 
       announcePosition(params) {
-        const { context } = params
+        const { context, refs } = params
         const position = context.get("position")
-        const prevPosition = context.get("prevPosition")
-        if (prevPosition && isPointEqual(prevPosition, position)) return
+        const start = refs.get("edit")?.box
+        if (start && isPointEqual(start, position)) return
         announce(params, (t) => t.moved({ position }))
       },
 
       announceSize(params) {
-        const { context } = params
+        const { context, refs } = params
         const size = context.get("size")
-        const prevSize = context.get("prevSize")
-        if (prevSize && isSizeEqual(prevSize, size)) return
+        const start = refs.get("edit")?.box
+        if (start && isSizeEqual(start, size)) return
         announce(params, (t) => t.resized({ size }))
       },
 
@@ -690,10 +647,10 @@ export const machine = createMachine<FloatingPanelSchema>({
         prop("onOpenChange")?.({ open: false, reason: getOpenChangeReason(event) })
       },
       invokeOnDragEnd({ context, prop }) {
-        prop("onPositionChangeEnd")?.({ position: context.get("position") })
+        prop("onPositionChangeEnd")?.({ position: context.get("position"), reason: "drag" })
       },
       invokeOnResizeEnd({ context, prop }) {
-        prop("onSizeChangeEnd")?.({ size: context.get("size") })
+        prop("onSizeChangeEnd")?.({ size: context.get("size"), reason: "drag" })
       },
 
       setFinalFocus({ scope, prop, refs }) {
@@ -728,8 +685,32 @@ export const machine = createMachine<FloatingPanelSchema>({
 })
 
 function getOpenChangeReason(event: FloatingPanelSchema["event"]): OpenChangeReason | undefined {
-  if (event.type === "ESCAPE") return "escape-key"
   return event.src as OpenChangeReason | undefined
+}
+
+function getFitRules(prop: Params<FloatingPanelSchema>["prop"], rect: RectInit, boundary: RectInit): FitBoxOptions {
+  return {
+    boundary,
+    minSize: prop("minSize"),
+    maxSize: prop("maxSize"),
+    aspectRatio: prop("lockAspectRatio") ? rect.width / rect.height : undefined,
+  }
+}
+
+function getStaticPosition(defaultPosition: FloatingPanelSchema["props"]["defaultPosition"]) {
+  return typeof defaultPosition === "function" ? undefined : defaultPosition
+}
+
+// the size and position bindables read `rectReason` while these sets run
+function setRect(
+  { context, refs }: Pick<Params<FloatingPanelSchema>, "context" | "refs">,
+  rect: { size?: Size; position?: Point },
+  reason: string | undefined,
+) {
+  refs.set("rectReason", reason as RectChangeReason | undefined)
+  if (rect.size) context.set("size", rect.size)
+  if (rect.position) context.set("position", rect.position)
+  refs.set("rectReason", undefined)
 }
 
 function announce(

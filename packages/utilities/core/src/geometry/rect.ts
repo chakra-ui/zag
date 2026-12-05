@@ -44,11 +44,12 @@ export function createRect(r: RectInit): Rect {
 }
 
 export function getRectCorners(v: Rect) {
-  const top = createPoint(v.minX, v.minY)
-  const right = createPoint(v.maxX, v.minY)
-  const bottom = createPoint(v.maxX, v.maxY)
-  const left = createPoint(v.minX, v.maxY)
-  return { top, right, bottom, left }
+  return {
+    topLeft: createPoint(v.minX, v.minY),
+    topRight: createPoint(v.maxX, v.minY),
+    bottomRight: createPoint(v.maxX, v.maxY),
+    bottomLeft: createPoint(v.minX, v.maxY),
+  }
 }
 
 export const getCenterPoint = (rect: RectInit): Point => ({
@@ -62,6 +63,27 @@ export const scaleSize = (size: Size, factor: number): Size => ({
   width: size.width * factor,
   height: size.height * factor,
 })
+
+/** The largest size with `ratio` (width / height) that fits inside `container`, like `object-fit: contain`. */
+export function containSize(ratio: number, container: Size): Size {
+  if (container.width / container.height > ratio) return { width: container.height * ratio, height: container.height }
+  return { width: container.width, height: container.width / ratio }
+}
+
+/** The smallest axis-aligned box around `points`. */
+export function getPointsBounds(points: Point[]): RectInit {
+  let minX = Infinity
+  let minY = Infinity
+  let maxX = -Infinity
+  let maxY = -Infinity
+  for (const { x, y } of points) {
+    minX = Math.min(minX, x)
+    minY = Math.min(minY, y)
+    maxX = Math.max(maxX, x)
+    maxY = Math.max(maxY, y)
+  }
+  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
+}
 
 export const scaleRect = (rect: RectInit, scale: Point): RectInit => ({
   x: rect.x * scale.x,

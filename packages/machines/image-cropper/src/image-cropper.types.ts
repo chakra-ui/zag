@@ -1,7 +1,7 @@
 import type { EventObject, Service, Machine } from "@zag-js/core"
 import type { CommonProperties, DirectionProperty, Point, PropTypes, Rect, Size } from "@zag-js/types"
 
-import type { HandlePlacement } from "@zag-js/utils/interaction"
+import type { BoxEdit, HandlePlacement } from "@zag-js/utils/interaction"
 
 export type { HandlePlacement }
 
@@ -81,7 +81,7 @@ export interface ImageCropperProps extends DirectionProperty, CommonProperties {
    * The initial rectangle of the crop area.
    * If not provided, a smart default will be computed based on viewport size and aspect ratio.
    */
-  initialCrop?: Rect | undefined
+  defaultCrop?: Rect | undefined
   /**
    * The minimum width of the crop area
    * @default 40
@@ -224,7 +224,6 @@ export interface ImageCropperSchema {
     naturalSize: Size
     crop: Rect
     pointerStart: Point | null
-    cropStart: Rect | null
     handlePlacement: HandlePlacement | null
     shiftLockRatio: number | null
     pinchDistance: number | null
@@ -239,6 +238,9 @@ export interface ImageCropperSchema {
   computed: {
     isImageReady: boolean
     isMeasured: boolean
+  }
+  refs: {
+    edit: BoxEdit | null
   }
   event: EventObject
   action: string
@@ -469,7 +471,7 @@ export interface ImageCropperApi<T extends PropTypes = PropTypes> {
    */
   resize: (handlePlacement: HandlePlacement, delta: number) => void
   /**
-   * Function to set the crop area in viewport coordinates, constrained like `initialCrop`
+   * Function to set the crop area in viewport coordinates, constrained like `defaultCrop`
    * (min/max size, aspect ratio and viewport bounds). Zoom, rotation, flip and pan are kept.
    * Does nothing when `fixedCropArea` is set or before the viewport is measured.
    */

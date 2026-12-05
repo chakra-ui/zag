@@ -317,6 +317,7 @@ export const routes: RouteDefinition[] = [
     component: lazy(() => import("./pages/infinite-scroll/load-more-trigger")),
   },
   { path: "/infinite-scroll/window-scroll", component: lazy(() => import("./pages/infinite-scroll/window-scroll")) },
+  { path: "/interactions/canvas", component: lazy(() => import("./pages/interactions/canvas")) },
   { path: "/json-tree/basic", component: lazy(() => import("./pages/json-tree/basic")) },
   { path: "/json-tree/api-response", component: lazy(() => import("./pages/json-tree/api-response")) },
   { path: "/json-tree/large-data", component: lazy(() => import("./pages/json-tree/large-data")) },

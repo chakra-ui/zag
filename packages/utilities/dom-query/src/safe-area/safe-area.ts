@@ -2,8 +2,14 @@ import { addGlobalEvent, getEventTarget } from "../event"
 import { getDocument, getWindow } from "../node"
 import { AnimationFrame, raf } from "../raf"
 import { Timeout } from "../timeout"
-import type { Point, Rect } from "./geometry"
-import { getSafeAreaPolygon, isMeasuredRect, isPointInPolygon, isPointInRect } from "./geometry"
+import {
+  containsPoint,
+  getConvexHull,
+  getRectPolygon,
+  isPointInPolygon,
+  type Point,
+  type RectInit,
+} from "@zag-js/utils/geometry"
 import type { SafeAreaInput, SafeAreaOptions, SafeAreaPhase } from "./types"
 
 /**
@@ -91,10 +97,10 @@ export function trackSafeArea(options: SafeAreaOptions): VoidFunction {
     }
 
     // live, not cached: the content may still be animating into place
-    function getRect(el: Element | null | undefined): Rect | null {
+    function getRect(el: Element | null | undefined): RectInit | null {
       if (!el?.isConnected) return null
       const { x, y, width, height } = el.getBoundingClientRect()
-      const rect: Rect = [x, y, width, height]
+      const rect = { x, y, width, height }
       return isMeasuredRect(rect) ? rect : null
     }
 
@@ -103,8 +109,8 @@ export function trackSafeArea(options: SafeAreaOptions): VoidFunction {
       const contentRect = getRect(getContentEl())
       if (!triggerRect || !contentRect) return "outside"
 
-      if (isPointInRect(triggerRect, point, padding)) return "inside"
-      if (isPointInRect(contentRect, point, padding) || isTargetInside?.(target)) return "inside"
+      if (containsPoint(triggerRect, point, padding)) return "inside"
+      if (containsPoint(contentRect, point, padding) || isTargetInside?.(target)) return "inside"
       if (!state.exitPoint) return "outside"
 
       const corridor = getSafeAreaPolygon({ exitPoint: state.exitPoint, contentRect, padding })
@@ -124,7 +130,7 @@ export function trackSafeArea(options: SafeAreaOptions): VoidFunction {
         (event) => {
           if (event.pointerType === "touch") return
           // one geometry read per frame; the latest position wins
-          pending = { point: [event.clientX, event.clientY], target: getEventTarget(event) }
+          pending = { point: { x: event.clientX, y: event.clientY }, target: getEventTarget(event) }
           frame.request(() => {
             if (pending) send({ type: "MOVE", ...pending })
           })
@@ -142,4 +148,40 @@ export function trackSafeArea(options: SafeAreaOptions): VoidFunction {
   return () => {
     cleanups.forEach((fn) => fn?.())
   }
+}
+
+/* -----------------------------------------------------------------------------
+ * Geometry
+ * -----------------------------------------------------------------------------*/
+
+/** Hidden or unmeasured elements report `0,0,0,0`, which would anchor the hull at the viewport origin. */
+export function isMeasuredRect(rect: RectInit | null | undefined): rect is RectInit {
+  if (!rect) return false
+  const { x, y, width, height } = rect
+  if (![x, y, width, height].every(Number.isFinite)) return false
+  return width > 0 && height > 0
+}
+
+export interface SafeAreaPolygonOptions {
+  /** Where the pointer left the element it was on. */
+  exitPoint: Point
+  contentRect: RectInit | null | undefined
+  /**
+   * Absorbs sub-pixel jitter and the gap between elements.
+   * @default 8
+   */
+  padding?: number | undefined
+}
+
+/**
+ * The corridor the pointer may travel through without the overlay closing.
+ * A wedge from the exit point, since hulling the whole trigger flares sideways over its siblings.
+ */
+export function getSafeAreaPolygon(options: SafeAreaPolygonOptions): Point[] {
+  const { exitPoint, contentRect, padding = 8 } = options
+
+  if (!isMeasuredRect(contentRect)) return []
+
+  const base = getRectPolygon({ ...exitPoint, width: 0, height: 0 }, padding)
+  return getConvexHull(base.concat(getRectPolygon(contentRect, padding)))
 }

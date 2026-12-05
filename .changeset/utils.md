@@ -87,6 +87,48 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 
 - Snap `gridSize` to grid lines rather than whole steps, in moves and resizes, and keep fractional moves without a grid.
 
+- Add `createBoxEdit` for pointer moves and resizes. It keeps the starting box and turns each pointer position into the
+  next box, inside the given limits. Add `stepBox` for the keyboard: arrows move or resize by a step, and `Home` and
+  `End` on a resize handle reach the smallest and largest size.
+
+  ```ts
+  const edit = createBoxEdit({ type: "resize", box, handle: "se", point })
+  const next = edit.update(pointer, { boundary, minSize, maxSize })
+  ```
+
+- Remove `clampPoint` and `clampSize` from `@zag-js/utils/geometry`. Use `moveBox` and `fitBox` from
+  `@zag-js/utils/interaction`.
+
+- Add `getConvexHull` and `getRectPolygon` to `@zag-js/utils/geometry`, and a `padding` argument to `containsPoint`.
+
+- **Breaking:** Rename the keys `getRectCorners` returns to `topLeft`, `topRight`, `bottomRight` and `bottomLeft`.
+
+- Remove `constrainRect` from `@zag-js/utils/geometry`. Use `fitBox(rect, { boundary })` from
+  `@zag-js/utils/interaction`.
+
+- Add 2D transforms to `@zag-js/utils/geometry`: `translateMatrix`, `scaleMatrix`, `rotateMatrix` (in degrees),
+  `composeMatrix` (in CSS order), `invertMatrix`, `applyMatrix`, `getTransformedBounds` and `toCssMatrix`. Also add
+  `getPointsBounds`, `containSize`, and `getCropMatrix`, which maps an image into crop space once it is flipped and
+  rotated.
+
+  ```ts
+  const worldToScreen = composeMatrix(translateMatrix(pan.x, pan.y), scaleMatrix(zoom), rotateMatrix(angle))
+  const point = applyMatrix(invertMatrix(worldToScreen)!, screenPoint)
+  ```
+
+- Add `fitBox` to pull a box back inside its limits, boundary and aspect ratio after its surroundings change. A box that
+  breaks its ratio shrinks to fit inside itself.
+
+- Add snapping to other boxes and to guide lines: `createSnapIndex` collects the targets once per drag, `snapMove` and
+  `snapResize` return the nudge to add to the pointer, and `getGuides` returns the lines to draw for the final box.
+
+  ```ts
+  const index = createSnapIndex(otherBoxes, { x: [canvasCenter] })
+  const { nudge } = snapMove(edit.update(point), index, { threshold: 8 / zoom })
+  const box = edit.update(addPoints(point, nudge), { boundary })
+  const guides = getGuides(box, index)
+  ```
+
 **Number**
 
 - **Breaking:** Remove `fromLength`, `isValueAtMax`, `isValueAtMin`, `getNextStepValue`, `getPreviousStepValue`,

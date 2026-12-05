@@ -1,4 +1,4 @@
-import type { Point } from "./geometry"
+import type { Point } from "@zag-js/utils/geometry"
 
 export interface SafeAreaOptions {
   /** A getter, since the active trigger can change while the overlay stays open */

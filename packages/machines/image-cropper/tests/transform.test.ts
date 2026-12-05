@@ -6,7 +6,7 @@ import {
   getImageTransformCss,
   getNaturalToViewportMatrix,
   viewportToNaturalPoint,
-} from "../src/utils/transform"
+} from "../src/image-cropper.utils"
 import type { FlipState } from "../src/image-cropper.types"
 
 const ZERO: Point = { x: 0, y: 0 }
@@ -290,6 +290,6 @@ describe("@zag-js/image-cropper getCropRect", () => {
       flip: { horizontal: true, vertical: false },
     })
 
-    expect(transform).toBe("matrix(-1.2246467991473532e-16, -2, -2, 1.2246467991473532e-16, 10, 20)")
+    expect(transform).toBe("matrix(0, -2, -2, 0, 10, 20)")
   })
 })

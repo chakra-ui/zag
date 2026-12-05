@@ -1,9 +1,9 @@
 import * as floating from "@zag-js/floating-panel"
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
-import { useId, useState } from "react"
-import { LuArrowDownLeft, LuMaximize2, LuMinus, LuX } from "react-icons/lu"
+import { useId, useRef, useState } from "react"
+import { LuMaximize2, LuMinimize2, LuMinus, LuX } from "react-icons/lu"
 import styles from "../../styles/machines/floating-panel.module.css"
-import { Ghost, Log, Row, Stack } from "./shared"
+import { Controls, Ghost, Log, Logs, Stack } from "./shared"
 
 const placements = ["n", "e", "w", "s", "ne", "se", "sw", "nw"] as const
 
@@ -12,8 +12,18 @@ const point = (value: floating.Point) =>
 const size = (value: floating.Size) =>
   `${Math.round(value.width)} × ${Math.round(value.height)}`
 
+// Open beside the trigger, so the panel lands next to the demo
+const besideTrigger: floating.Props["defaultPosition"] = ({ triggerRect }) =>
+  triggerRect
+    ? { x: triggerRect.right + 8, y: triggerRect.top }
+    : { x: 0, y: 0 }
+
 function usePanel(props: Partial<floating.Props> = {}) {
-  const service = useMachine(floating.machine, { id: useId(), ...props })
+  const service = useMachine(floating.machine, {
+    id: useId(),
+    defaultPosition: besideTrigger,
+    ...props,
+  })
   return floating.connect(service, normalizeProps)
 }
 
@@ -39,7 +49,7 @@ function Panel(props: {
           <div {...api.getDragTriggerProps()}>
             <div className={styles.Header} {...api.getHeaderProps()}>
               <p className={styles.Title} {...api.getTitleProps()}>
-                {props.title ?? "Variables"}
+                {props.title ?? "Inspector"}
               </p>
               <div className={styles.Control} {...api.getControlProps()}>
                 <button {...api.getStageTriggerProps({ stage: "minimized" })}>
@@ -49,7 +59,7 @@ function Panel(props: {
                   <LuMaximize2 />
                 </button>
                 <button {...api.getStageTriggerProps({ stage: "default" })}>
-                  <LuArrowDownLeft />
+                  <LuMinimize2 />
                 </button>
                 <button {...api.getCloseTriggerProps()}>
                   <LuX />
@@ -59,14 +69,12 @@ function Panel(props: {
           </div>
           <div className={styles.Body} {...api.getBodyProps()}>
             {props.children ?? (
-              <>
-                <p>
-                  Size <output>{size(api.size)}</output>
-                </p>
-                <p>
-                  Position <output>{point(api.position)}</output>
-                </p>
-              </>
+              <dl>
+                <dt>Size</dt>
+                <dd>{size(api.size)}</dd>
+                <dt>Position</dt>
+                <dd>{point(api.position)}</dd>
+              </dl>
             )}
           </div>
           {placements.map((placement) => (
@@ -84,186 +92,282 @@ function Panel(props: {
 
 function Basic(props: {
   options: Partial<floating.Props>
+  caption: string
   title?: string
   children?: React.ReactNode
 }) {
   const api = usePanel(props.options)
   return (
-    <Stack>
+    <Stack align="center">
       <Trigger api={api} />
       <Panel api={api} title={props.title}>
         {props.children}
       </Panel>
+      <Log label="props" value={props.caption} />
     </Stack>
   )
 }
 
-export function FloatingPanelInitialSize() {
-  return <Basic options={{ defaultSize: { width: 300, height: 300 } }} />
+export function FloatingPanelSize() {
+  return (
+    <Basic
+      options={{
+        defaultSize: { width: 320, height: 200 },
+        minSize: { width: 240, height: 160 },
+        maxSize: { width: 480, height: 360 },
+      }}
+      caption="320 × 200, from 240 × 160 to 480 × 360"
+    />
+  )
 }
 
 export function FloatingPanelControlledSize() {
-  const [value, setValue] = useState<floating.Size>({ width: 300, height: 300 })
+  const [value, setValue] = useState<floating.Size>({ width: 320, height: 200 })
   const api = usePanel({
     size: value,
     onSizeChange: (details) => setValue(details.size),
   })
   return (
-    <Stack>
-      <Row>
-        <Trigger api={api} />
-        <Ghost onClick={() => setValue({ width: 240, height: 200 })}>
-          Small
-        </Ghost>
-        <Ghost onClick={() => setValue({ width: 420, height: 360 })}>
-          Large
-        </Ghost>
-      </Row>
+    <Stack align="center">
+      <Trigger api={api} />
       <Panel api={api} />
       <Log label="size" value={size(value)} />
+      <Controls>
+        <Ghost onClick={() => setValue({ width: 260, height: 180 })}>
+          Small
+        </Ghost>
+        <Ghost onClick={() => setValue({ width: 420, height: 320 })}>
+          Large
+        </Ghost>
+      </Controls>
     </Stack>
   )
 }
 
-export function FloatingPanelDisableResize() {
-  return <Basic options={{ resizable: false }} title="Fixed size" />
-}
-
-export function FloatingPanelSizeConstraints() {
+export function FloatingPanelAspectRatio() {
   return (
     <Basic
-      options={{
-        minSize: { width: 100, height: 100 },
-        maxSize: { width: 500, height: 500 },
-      }}
-      title="100 to 500px"
+      options={{ lockAspectRatio: true }}
+      caption="lockAspectRatio"
+      title="Preview"
     />
   )
 }
 
-export function FloatingPanelAspectRatio() {
-  return <Basic options={{ lockAspectRatio: true }} title="Locked ratio" />
+export function FloatingPanelLocked() {
+  const [draggable, setDraggable] = useState(false)
+  const [resizable, setResizable] = useState(false)
+  const [disabled, setDisabled] = useState(false)
+  const api = usePanel({ draggable, resizable, disabled })
+  return (
+    <Stack align="center">
+      <Trigger api={api} />
+      <Panel api={api} />
+      <Controls>
+        <Ghost aria-pressed={draggable} onClick={() => setDraggable((v) => !v)}>
+          draggable
+        </Ghost>
+        <Ghost aria-pressed={resizable} onClick={() => setResizable((v) => !v)}>
+          resizable
+        </Ghost>
+        <Ghost aria-pressed={disabled} onClick={() => setDisabled((v) => !v)}>
+          disabled
+        </Ghost>
+      </Controls>
+    </Stack>
+  )
 }
 
-export function FloatingPanelInitialPosition() {
-  return <Basic options={{ defaultPosition: { x: 500, y: 200 } }} />
-}
-
-export function FloatingPanelAnchorPosition() {
+export function FloatingPanelOpenPosition() {
   return (
     <Basic
-      options={{
-        getAnchorPosition({ triggerRect, boundaryRect }) {
-          if (!triggerRect || !boundaryRect) return { x: 0, y: 0 }
-          return {
-            x: boundaryRect.x + (boundaryRect.width - triggerRect.width) / 2,
-            y: boundaryRect.y + (boundaryRect.height - triggerRect.height) / 2,
-          }
-        },
-      }}
+      options={{ defaultPosition: besideTrigger }}
+      caption="8px right of the trigger"
     />
   )
 }
 
 export function FloatingPanelControlledPosition() {
-  const [value, setValue] = useState<floating.Point>({ x: 500, y: 200 })
+  const [value, setValue] = useState<floating.Point>({ x: 40, y: 120 })
   const api = usePanel({
     position: value,
     onPositionChange: (details) => setValue(details.position),
   })
   return (
-    <Stack>
-      <Row>
-        <Trigger api={api} />
-        <Ghost onClick={() => setValue({ x: 40, y: 120 })}>Move to start</Ghost>
-        <Ghost onClick={() => setValue({ x: 500, y: 200 })}>Reset</Ghost>
-      </Row>
+    <Stack align="center">
+      <Trigger api={api} />
       <Panel api={api} />
       <Log label="position" value={point(value)} />
+      <Controls>
+        <Ghost onClick={() => setValue({ x: 40, y: 120 })}>Top left</Ghost>
+        <Ghost
+          onClick={() =>
+            setValue({
+              x: window.innerWidth - api.size.width - 40,
+              y: 120,
+            })
+          }
+        >
+          Top right
+        </Ghost>
+      </Controls>
     </Stack>
-  )
-}
-
-export function FloatingPanelDisableDrag() {
-  return <Basic options={{ draggable: false }} title="Pinned in place" />
-}
-
-export function FloatingPanelStrategy() {
-  return (
-    <Basic options={{ strategy: "absolute" }} title="Scrolls with the page" />
   )
 }
 
 export function FloatingPanelGrid() {
-  return <Basic options={{ gridSize: 8 }} title="Snaps to 8px" />
+  return <Basic options={{ gridSize: 16 }} caption="gridSize: 16" />
 }
 
-export function FloatingPanelOverflow() {
-  return <Basic options={{ allowOverflow: true }} title="Drag me off screen" />
-}
-
-export function FloatingPanelOpenChange() {
-  const [open, setOpen] = useState(false)
-  const api = usePanel({ onOpenChange: (details) => setOpen(details.open) })
-  return (
-    <Stack>
-      <Trigger api={api} />
-      <Panel api={api} />
-      <Log label="open" value={String(open)} />
-    </Stack>
-  )
-}
-
-export function FloatingPanelPositionChange() {
-  const [moving, setMoving] = useState("—")
-  const [end, setEnd] = useState("—")
+export function FloatingPanelBoundary() {
+  const canvasRef = useRef<HTMLDivElement>(null)
+  const [allowOverflow, setAllowOverflow] = useState(false)
   const api = usePanel({
-    onPositionChange: (details) => setMoving(point(details.position)),
-    onPositionChangeEnd: (details) => setEnd(point(details.position)),
+    getBoundaryEl: () => canvasRef.current,
+    // center in the canvas
+    defaultPosition: undefined,
+    defaultSize: { width: 240, height: 140 },
+    allowOverflow,
   })
   return (
-    <Stack>
-      <Trigger api={api} />
+    <Stack align="center">
+      <div ref={canvasRef} className={styles.Canvas}>
+        <Trigger api={api} />
+      </div>
       <Panel api={api} />
-      <Log label="onPositionChange" value={moving} />
-      <Log label="onPositionChangeEnd" value={end} />
+      <Controls>
+        <Ghost
+          aria-pressed={allowOverflow}
+          onClick={() => setAllowOverflow((v) => !v)}
+        >
+          allowOverflow
+        </Ghost>
+      </Controls>
     </Stack>
   )
 }
 
-export function FloatingPanelResize() {
-  const [resizing, setResizing] = useState("—")
-  const [end, setEnd] = useState("—")
-  const api = usePanel({
-    onSizeChange: (details) => setResizing(size(details.size)),
-    onSizeChangeEnd: (details) => setEnd(size(details.size)),
+export function FloatingPanelStacking() {
+  // open below the triggers, overlapping each other
+  const layers = usePanel({
+    defaultSize: { width: 240, height: 180 },
+    defaultPosition: ({ triggerRect }) =>
+      triggerRect
+        ? { x: triggerRect.left - 120, y: triggerRect.bottom + 12 }
+        : { x: 0, y: 0 },
+  })
+  const colors = usePanel({
+    defaultSize: { width: 240, height: 180 },
+    defaultPosition: ({ triggerRect }) =>
+      triggerRect
+        ? { x: triggerRect.left - 40, y: triggerRect.bottom + 60 }
+        : { x: 0, y: 0 },
   })
   return (
-    <Stack>
-      <Trigger api={api} />
-      <Panel api={api} />
-      <Log label="onSizeChange" value={resizing} />
-      <Log label="onSizeChangeEnd" value={end} />
+    <Stack align="center">
+      <div className={styles.Triggers}>
+        <button className={styles.Trigger} {...layers.getTriggerProps()}>
+          Layers
+        </button>
+        <button className={styles.Trigger} {...colors.getTriggerProps()}>
+          Colors
+        </button>
+      </div>
+      <Panel api={layers} title="Layers" />
+      <Panel api={colors} title="Colors" />
     </Stack>
   )
 }
 
-export function FloatingPanelStage() {
-  const [stage, setStage] = useState("default")
-  const api = usePanel({ onStageChange: (details) => setStage(details.stage) })
+export function FloatingPanelFocus() {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const api = usePanel({ initialFocusEl: () => inputRef.current })
   return (
-    <Stack>
+    <Stack align="center">
       <Trigger api={api} />
-      <Panel api={api} />
-      <Log label="stage" value={stage} />
+      <Panel api={api} title="Find">
+        <input ref={inputRef} placeholder="Search layers" />
+      </Panel>
+      <Log label="props" value="initialFocusEl: the search input" />
     </Stack>
+  )
+}
+
+export function FloatingPanelStrategy() {
+  return (
+    <Basic options={{ strategy: "absolute" }} caption='strategy: "absolute"'>
+      <p>Scroll the page. The panel scrolls with it.</p>
+    </Basic>
   )
 }
 
 export function FloatingPanelPersist() {
   return (
-    <Basic options={{ persistRect: true }} title="Remembers its rect">
-      <p>Move or resize me, close, then reopen.</p>
+    <Basic options={{ persistRect: true }} caption="persistRect">
+      <p>Move or resize the panel, close it, then open it again.</p>
     </Basic>
+  )
+}
+
+export function FloatingPanelControlledOpen() {
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState<string>()
+  const [closeOnEscape, setCloseOnEscape] = useState(true)
+  const api = usePanel({
+    open,
+    closeOnEscape,
+    onOpenChange(details) {
+      setOpen(details.open)
+      setReason(details.reason)
+    },
+  })
+  return (
+    <Stack align="center">
+      <Trigger api={api} />
+      <Panel api={api} />
+      <Logs>
+        <Log label="open" value={String(open)} />
+        <Log label="reason" value={reason ?? "—"} />
+      </Logs>
+      <Controls>
+        <Ghost onClick={() => setOpen(false)}>Close</Ghost>
+        <Ghost
+          aria-pressed={closeOnEscape}
+          onClick={() => setCloseOnEscape((v) => !v)}
+        >
+          closeOnEscape
+        </Ghost>
+      </Controls>
+    </Stack>
+  )
+}
+
+export function FloatingPanelCallbacks() {
+  const [position, setPosition] = useState("—")
+  const [sizeEnd, setSizeEnd] = useState("—")
+  const [reason, setReason] = useState<string>()
+  const [stage, setStage] = useState("default")
+  const api = usePanel({
+    onPositionChangeEnd(details) {
+      setPosition(point(details.position))
+      setReason(details.reason)
+    },
+    onSizeChangeEnd(details) {
+      setSizeEnd(size(details.size))
+      setReason(details.reason)
+    },
+    onStageChange: (details) => setStage(details.stage),
+  })
+  return (
+    <Stack align="center">
+      <Trigger api={api} />
+      <Panel api={api} />
+      <Logs>
+        <Log label="onPositionChangeEnd" value={position} />
+        <Log label="onSizeChangeEnd" value={sizeEnd} />
+        <Log label="onStageChange" value={stage} />
+        <Log label="reason" value={reason ?? "—"} />
+      </Logs>
+    </Stack>
   )
 }

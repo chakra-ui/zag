@@ -1026,6 +1026,10 @@
         "description": "When the resize grip is focused, resizes the panel by `gridSize`. Hold Shift to resize ten times as far."
       },
       {
+        "keys": ["Home", "End"],
+        "description": "When the resize grip is focused, resizes the panel to `minSize` or `maxSize`. With no `maxSize`, End grows it to the boundary."
+      },
+      {
         "keys": ["Escape"],
         "description": "During a drag or resize, puts the panel back where it started. Otherwise, closes the panel when `closeOnEscape` is set."
       }

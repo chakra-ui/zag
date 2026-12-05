@@ -14,17 +14,8 @@ import {
   scaleSize,
   subtractPoints,
   ZERO_POINT,
-  type RectInit,
 } from "@zag-js/utils/geometry"
-import {
-  moveBox,
-  resizeBox,
-  centerOn,
-  centerIn,
-  clampBetween,
-  arrowDelta,
-  resizeKeyDelta,
-} from "@zag-js/utils/interaction"
+import { arrowDelta, centerIn, centerOn, createBoxEdit, resizeBox, stepBox } from "@zag-js/utils/interaction"
 import type { Point, Rect, Size } from "@zag-js/types"
 import { callAll } from "@zag-js/utils/functions"
 import { clampValue } from "@zag-js/utils/number"
@@ -33,9 +24,7 @@ import type { BoundingRect, FlipState, HandlePlacement, ImageCropperSchema } fro
 import {
   clampOffset,
   computeDefaultCropDimensions,
-  constrainCrop,
   getCropSizeLimits,
-  getMaxBounds,
   getViewportCenter,
   isAspectRatioEqual,
   isEqualFlip,
@@ -43,19 +32,10 @@ import {
   normalizeFlipState,
   getNudgeStep,
   resolveCropAspectRatio,
-} from "./utils/crop"
-
-const toRectBoundary = (vr: Size): RectInit => ({ x: 0, y: 0, width: vr.width, height: vr.height })
-
-function constrainCropSize(rect: Rect, viewportRect: Size, minSize: Size, maxSize: Size, aspectRatio?: number): Size {
-  const result = resizeBox(rect, ZERO_POINT, "se", {
-    boundary: toRectBoundary(viewportRect),
-    minSize,
-    maxSize,
-    aspectRatio,
-  })
-  return { width: result.width, height: result.height }
-}
+  constrainCrop,
+  constrainCropSize,
+  toRectBoundary,
+} from "./image-cropper.utils"
 
 export const machine = createMachine<ImageCropperSchema>({
   props({ props }) {
@@ -92,9 +72,6 @@ export const machine = createMachine<ImageCropperSchema>({
         },
       })),
       pointerStart: bindable<Point | null>(() => ({
-        defaultValue: null,
-      })),
-      cropStart: bindable<Rect | null>(() => ({
         defaultValue: null,
       })),
       handlePlacement: bindable<HandlePlacement | null>(() => ({
@@ -142,6 +119,10 @@ export const machine = createMachine<ImageCropperSchema>({
         defaultValue: { width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0 },
       })),
     }
+  },
+
+  refs() {
+    return { edit: null }
   },
 
   initialState() {
@@ -341,9 +322,9 @@ export const machine = createMachine<ImageCropperSchema>({
         const aspectRatio = resolveCropAspectRatio(cropShape, prop("aspectRatio"))
         const { minSize, maxSize } = getCropSizeLimits(prop)
 
-        const initialCrop = prop("initialCrop")
-        if (initialCrop) {
-          context.set("crop", constrainCrop({ crop: initialCrop, viewportRect, minSize, maxSize, aspectRatio }))
+        const defaultCrop = prop("defaultCrop")
+        if (defaultCrop) {
+          context.set("crop", constrainCrop(defaultCrop, viewportRect, minSize, maxSize, aspectRatio))
           return
         }
 
@@ -375,9 +356,9 @@ export const machine = createMachine<ImageCropperSchema>({
         context.set("offsetStart", { ...offset })
       },
 
-      restoreCropStart({ context }) {
-        const cropStart = context.get("cropStart")
-        if (cropStart) context.set("crop", cropStart)
+      restoreCropStart({ context, refs }) {
+        const edit = refs.get("edit")
+        if (edit) context.set("crop", edit.box)
       },
 
       restoreOffsetStart({ context }) {
@@ -385,61 +366,36 @@ export const machine = createMachine<ImageCropperSchema>({
         if (offsetStart) context.set("offset", offsetStart)
       },
 
-      setCropStart({ context }) {
-        const crop = context.get("crop")
-        context.set("cropStart", crop)
+      setCropStart({ context, event, refs }) {
+        const box = context.get("crop")
+        const { point, handlePlacement: handle } = event
+        const edit = handle
+          ? createBoxEdit({ type: "resize", box, handle, point })
+          : createBoxEdit({ type: "move", box, point })
+        refs.set("edit", edit)
       },
 
-      updateCrop({ context, event, prop }) {
-        const handlePlacement = context.get("handlePlacement")
-        const pointerStart = context.get("pointerStart")
-        const cropStart = context.get("cropStart")
-        const viewportRect = context.get("viewportRect")
+      updateCrop({ context, event, prop, refs }) {
+        const edit = refs.get("edit")
+        if (!edit) return
 
         const cropShape = prop("cropShape")
         const aspectRatioProp = prop("aspectRatio")
 
-        let aspectRatio = resolveCropAspectRatio(cropShape, aspectRatioProp)
-        const { minSize, maxSize } = getCropSizeLimits(prop)
-
-        if (!pointerStart || !cropStart) return
-
-        const delta = subtractPoints(event.point, pointerStart)
-        const boundary = toRectBoundary(viewportRect)
-
-        let nextCrop: Rect
-
-        if (handlePlacement) {
-          const allowShiftLock = typeof aspectRatioProp === "undefined" && cropShape !== "circle"
-          if (allowShiftLock) {
-            if (event.shiftKey) {
-              const currentCrop = context.get("crop")
-              const w = currentCrop.width
-              const h = currentCrop.height
-              if (w > 0 && h > 0) {
-                const ratio = w / h
-                if (ratio > 0) context.set("shiftLockRatio", ratio)
-              }
-
-              const lockRatio = context.get("shiftLockRatio")
-              if (lockRatio !== null && lockRatio > 0) aspectRatio = lockRatio
-            } else {
-              context.set("shiftLockRatio", null)
-            }
-          } else {
-            context.set("shiftLockRatio", null)
-          }
-
-          nextCrop = resizeBox(cropStart, delta, handlePlacement, {
-            boundary,
-            minSize,
-            maxSize,
-            aspectRatio,
-            origin: event.altKey ? "center" : "extent",
-          })
-        } else {
-          nextCrop = moveBox(cropStart, delta, { boundary })
+        // Shift locks a free resize to the crop's ratio when it was pressed
+        const shiftLock = edit.type === "resize" && event.shiftKey && aspectRatioProp == null && cropShape !== "circle"
+        if (!shiftLock) context.set("shiftLockRatio", null)
+        else if (context.get("shiftLockRatio") == null) {
+          const { width, height } = context.get("crop")
+          if (width > 0 && height > 0) context.set("shiftLockRatio", width / height)
         }
+
+        const nextCrop = edit.update(event.point, {
+          boundary: toRectBoundary(context.get("viewportRect")),
+          ...getCropSizeLimits(prop),
+          aspectRatio: context.get("shiftLockRatio") ?? resolveCropAspectRatio(cropShape, aspectRatioProp),
+          origin: event.altKey ? "center" : "extent",
+        })
 
         context.set("crop", nextCrop)
       },
@@ -516,8 +472,8 @@ export const machine = createMachine<ImageCropperSchema>({
         context.set("pointerStart", null)
       },
 
-      clearCropStart({ context }) {
-        context.set("cropStart", null)
+      clearCropStart({ refs }) {
+        refs.set("edit", null)
       },
 
       clearHandlePosition({ context }) {
@@ -705,13 +661,16 @@ export const machine = createMachine<ImageCropperSchema>({
 
         const aspectRatio = resolveCropAspectRatio(prop("cropShape"), prop("aspectRatio"))
 
-        const delta = resizeKeyDelta(key, handlePlacement, step)
-        const nextCrop = resizeBox(crop, delta, handlePlacement, {
-          boundary: toRectBoundary(viewportRect),
-          minSize,
-          maxSize,
-          aspectRatio,
-        })
+        const nextCrop = stepBox(
+          crop,
+          { type: "resize", key, step, handle: handlePlacement },
+          {
+            boundary: toRectBoundary(viewportRect),
+            minSize,
+            maxSize,
+            aspectRatio,
+          },
+        )
 
         context.set("crop", nextCrop)
       },
@@ -721,7 +680,7 @@ export const machine = createMachine<ImageCropperSchema>({
         const aspectRatio = resolveCropAspectRatio(prop("cropShape"), prop("aspectRatio"))
         const { minSize, maxSize } = getCropSizeLimits(prop)
 
-        const nextCrop = constrainCrop({ crop: event.crop, viewportRect, minSize, maxSize, aspectRatio })
+        const nextCrop = constrainCrop(event.crop, viewportRect, minSize, maxSize, aspectRatio)
         if (isRectEqual(nextCrop, context.get("crop"))) return
 
         context.set("crop", nextCrop)
@@ -733,8 +692,7 @@ export const machine = createMachine<ImageCropperSchema>({
         const viewportRect = context.get("viewportRect")
 
         const step = getNudgeStep(prop, { shiftKey, ctrlKey, metaKey })
-        const delta = arrowDelta(key, step)
-        const nextCrop = moveBox(crop, delta, { boundary: toRectBoundary(viewportRect) })
+        const nextCrop = stepBox(crop, { type: "move", key, step }, { boundary: toRectBoundary(viewportRect) })
 
         context.set("crop", nextCrop)
       },
@@ -797,19 +755,8 @@ export const machine = createMachine<ImageCropperSchema>({
           y: newViewportRect.height / oldViewportRect.height,
         }
 
-        let newCrop = scaleRect(oldCrop, scale)
-
-        const constrainedCrop = constrainCropSize(newCrop, newViewportRect, minSize, maxSize, aspectRatio)
-
-        const max = getMaxBounds(constrainedCrop, newViewportRect)
-        const { x, y } = clampBetween(newCrop, ZERO_POINT, max)
-
-        context.set("crop", {
-          x,
-          y,
-          width: constrainedCrop.width,
-          height: constrainedCrop.height,
-        })
+        const newCrop = scaleRect(oldCrop, scale)
+        context.set("crop", constrainCrop(newCrop, newViewportRect, minSize, maxSize, aspectRatio))
       },
 
       resetToInitialState({ context, send }) {

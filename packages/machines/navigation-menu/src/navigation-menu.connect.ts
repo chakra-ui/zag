@@ -230,19 +230,19 @@ export function connect<T extends PropTypes>(
           if (prop("disableHoverTrigger")) return
           if (event.pointerType === "touch") return
           if (itemState.disabled) return
-          send({ type: "TRIGGER.POINTERENTER", value: props.value, point: [event.clientX, event.clientY] })
+          send({ type: "TRIGGER.POINTERENTER", value: props.value, point: { x: event.clientX, y: event.clientY } })
         },
         onPointerMove(event) {
           if (prop("disableHoverTrigger")) return
           if (event.pointerType === "touch") return
           if (itemState.disabled) return
-          send({ type: "TRIGGER.POINTERMOVE", value: props.value, point: [event.clientX, event.clientY] })
+          send({ type: "TRIGGER.POINTERMOVE", value: props.value, point: { x: event.clientX, y: event.clientY } })
         },
         onPointerLeave(event) {
           if (prop("disableHoverTrigger")) return
           if (event.pointerType === "touch") return
           if (itemState.disabled) return
-          send({ type: "TRIGGER.POINTERLEAVE", value: props.value, point: [event.clientX, event.clientY] })
+          send({ type: "TRIGGER.POINTERLEAVE", value: props.value, point: { x: event.clientX, y: event.clientY } })
         },
         onClick(event) {
           if (prop("disableClickTrigger")) return
@@ -405,7 +405,7 @@ export function connect<T extends PropTypes>(
         },
         onPointerLeave(event) {
           if (event.pointerType === "touch") return
-          send({ type: "CONTENT.POINTERLEAVE", value: props.value, point: [event.clientX, event.clientY] })
+          send({ type: "CONTENT.POINTERLEAVE", value: props.value, point: { x: event.clientX, y: event.clientY } })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
@@ -508,7 +508,7 @@ export function connect<T extends PropTypes>(
         onPointerLeave(event) {
           if (prop("disablePointerLeaveClose")) return
           if (event.pointerType === "touch") return
-          send({ type: "CONTENT.POINTERLEAVE", point: [event.clientX, event.clientY] })
+          send({ type: "CONTENT.POINTERLEAVE", point: { x: event.clientX, y: event.clientY } })
         },
       })
     },

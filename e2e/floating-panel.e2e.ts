@@ -177,6 +177,20 @@ test.describe("floating-panel", () => {
     await I.seeAnnouncement(`Window resized to ${width - 9} by ${height + 1}`)
   })
 
+  test("End on the keyboard grip grows the panel to the boundary, Home shrinks it", async ({ page }) => {
+    await I.clickTrigger()
+    const before = await I.getContentSize()
+
+    await I.resizeGrip.focus()
+    await I.pressKey("End")
+    const viewport = page.viewportSize()!
+    await expect.poll(async () => Math.round((await I.getContentSize()).maxX)).toBe(viewport.width)
+    await expect.poll(async () => Math.round((await I.getContentSize()).maxY)).toBe(viewport.height)
+
+    await I.pressKey("Home")
+    await expect.poll(async () => (await I.getContentSize()).width).toBeLessThan(before.width)
+  })
+
   test("hides the pointer-only resize triggers from assistive tech", async ({ page }) => {
     await I.clickTrigger()
     await expect(I.resizeGrip).toHaveAttribute("tabindex", "0")
@@ -318,7 +332,7 @@ test.describe("floating-panel", () => {
 
   test("composes the panel stack with a CSS base z-index", async ({ page }) => {
     await I.goto("/floating-panel/stacking")
-    await page.addStyleTag({ content: ".custom-layer { z-index: calc(1400 + var(--z-index, 0)); }" })
+    await page.addStyleTag({ content: ".custom-layer { z-index: calc(1400 + var(--layer-index, 0)); }" })
     const a = page.getByTestId("positioner-A")
     const b = page.getByTestId("positioner-B")
     await a.evaluate((el) => el.classList.add("custom-layer"))
@@ -326,15 +340,15 @@ test.describe("floating-panel", () => {
 
     await page.getByTestId("trigger-A").click()
     await page.getByTestId("trigger-B").click()
-    await expect(a).toHaveCSS("z-index", "1401")
-    await expect(b).toHaveCSS("z-index", "1402")
+    await expect(a).toHaveCSS("z-index", "1400")
+    await expect(b).toHaveCSS("z-index", "1401")
     await expect(page.getByTestId("content-B")).toBeFocused()
 
     await page.getByTestId("content-A").focus()
-    await expect(a).toHaveCSS("z-index", "1402")
-    await expect(b).toHaveCSS("z-index", "1401")
+    await expect(a).toHaveCSS("z-index", "1401")
+    await expect(b).toHaveCSS("z-index", "1400")
 
     await page.getByTestId("close-A").click()
-    await expect(b).toHaveCSS("z-index", "1401")
+    await expect(b).toHaveCSS("z-index", "1400")
   })
 })

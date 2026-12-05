@@ -4435,12 +4435,8 @@
         "description": "The controlled position of the panel"
       },
       "defaultPosition": {
-        "type": "Point | undefined",
-        "description": "The initial position of the panel when rendered.\nUse when you don't need to control the position of the panel."
-      },
-      "getAnchorPosition": {
-        "type": "((details: AnchorPositionDetails) => Point) | undefined",
-        "description": "Function that returns the initial position of the panel when it is opened.\nIf provided, will be used instead of the default position."
+        "type": "Point | ((details: OpenPositionDetails) => Point | undefined) | undefined",
+        "description": "Where the panel opens, when you don't control `position`. Pass a function to\nwork it out on each open, from the trigger and boundary; return `undefined` to\ncenter the panel. Without it, the panel opens centered in its boundary."
       },
       "lockAspectRatio": {
         "type": "boolean | undefined",
@@ -5064,7 +5060,7 @@
       },
       "setCrop": {
         "type": "(crop: Rect) => void",
-        "description": "Function to set the crop area in viewport coordinates, constrained like `initialCrop`\n(min/max size, aspect ratio and viewport bounds). Zoom, rotation, flip and pan are kept.\nDoes nothing when `fixedCropArea` is set or before the viewport is measured."
+        "description": "Function to set the crop area in viewport coordinates, constrained like `defaultCrop`\n(min/max size, aspect ratio and viewport bounds). Zoom, rotation, flip and pan are kept.\nDoes nothing when `fixedCropArea` is set or before the viewport is measured."
       },
       "reset": {
         "type": "() => void",
@@ -5100,7 +5096,7 @@
         "type": "IntlTranslations | undefined",
         "description": "Specifies the localized strings that identify accessibility elements and their states."
       },
-      "initialCrop": {
+      "defaultCrop": {
         "type": "Rect | undefined",
         "description": "The initial rectangle of the crop area.\nIf not provided, a smart default will be computed based on viewport size and aspect ratio."
       },

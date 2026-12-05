@@ -1051,6 +1051,11 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "video-editor", title: "Video Editor" },
     ],
   },
+  {
+    slug: "interactions",
+    label: "Interactions",
+    examples: [{ slug: "canvas", title: "Snapping Canvas" }],
+  },
 ]
 
 export const exampleRoutes: ExampleRoute[] = componentRoutes.flatMap((componentRoute) =>

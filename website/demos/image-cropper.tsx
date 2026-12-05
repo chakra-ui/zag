@@ -10,7 +10,7 @@ export function ImageCropper(props: ImageCropperProps) {
 
   const service = useMachine(imageCropper.machine, {
     id: useId(),
-    initialCrop: { x: 120, y: 40, width: 120, height: 120 },
+    defaultCrop: { x: 120, y: 40, width: 120, height: 120 },
     ...props,
   })
 

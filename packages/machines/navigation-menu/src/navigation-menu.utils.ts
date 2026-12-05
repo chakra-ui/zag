@@ -1,12 +1,7 @@
 import { nextIndex, prevIndex } from "@zag-js/utils/array"
 import { isNode } from "@zag-js/dom-query"
-import {
-  getConvexHull,
-  getRectCorners,
-  getSafeAreaPolygon,
-  isPointInPolygon,
-  type Point,
-} from "@zag-js/dom-query/safe-area"
+import { getSafeAreaPolygon } from "@zag-js/dom-query/safe-area"
+import { getConvexHull, getRectPolygon, isPointInPolygon, type Point } from "@zag-js/utils/geometry"
 import type { Direction, Orientation } from "@zag-js/types"
 import type { PositioningOptions } from "@zag-js/popper"
 import type { Placement, ViewportProps } from "./navigation-menu.types"
@@ -69,37 +64,37 @@ export interface ViewportPath {
   lastPoint: Point
 }
 
-/** A move mostly along the list heads for the next trigger, not the viewport */
 /** A key that changes only when positioning options do; skips elements, which may hold circular framework props */
 export function getPositioningKey(options: PositioningOptions | undefined) {
   return JSON.stringify(options ?? {}, (_key, value) => (isNode(value) ? undefined : value))
 }
 
+/** A move mostly along the list heads for the next trigger, not the viewport */
 export function isAlongList(from: Point | null, to: Point, orientation: Orientation) {
   if (!from) return false
-  const dx = Math.abs(to[0] - from[0])
-  const dy = Math.abs(to[1] - from[1])
+  const dx = Math.abs(to.x - from.x)
+  const dy = Math.abs(to.y - from.y)
   return orientation === "horizontal" ? dx > dy * 3 : dy > dx * 3
 }
 
 /** Whether the point is in the corridor from the exit point to the viewport, and still closing in on it */
 export function isInSafeArea(path: ViewportPath, point: Point, rect: DOMRect, orientation: Orientation) {
-  const axis = orientation === "horizontal" ? 1 : 0
-  const [start, end] = axis === 1 ? [rect.top, rect.bottom] : [rect.left, rect.right]
+  const axis = orientation === "horizontal" ? "y" : "x"
+  const [start, end] = axis === "y" ? [rect.top, rect.bottom] : [rect.left, rect.right]
   const near = start >= path.exitPoint[axis] ? start : end
   const closingIn = Math.abs(near - point[axis]) <= Math.abs(near - path.lastPoint[axis]) + 1
   if (!closingIn) return false
 
   const polygon = getSafeAreaPolygon({
     exitPoint: path.exitPoint,
-    contentRect: [rect.x, rect.y, rect.width, rect.height],
+    contentRect: rect,
   })
   return isPointInPolygon(polygon, point)
 }
 
 /** Whether the point is on the trigger, the viewport, or anywhere between them */
 export function isInBridge(triggerRect: DOMRect, panelRect: DOMRect, point: Point) {
-  const trigger = getRectCorners([triggerRect.x, triggerRect.y, triggerRect.width, triggerRect.height], 4)
-  const panel = getRectCorners([panelRect.x, panelRect.y, panelRect.width, panelRect.height], 4)
+  const trigger = getRectPolygon(triggerRect, 4)
+  const panel = getRectPolygon(panelRect, 4)
   return isPointInPolygon(getConvexHull(trigger.concat(panel)), point)
 }

@@ -4,7 +4,6 @@ export { machine } from "./floating-panel.machine"
 export * from "./floating-panel.props"
 export type {
   FloatingPanelApi as Api,
-  AnchorPositionDetails,
   ContentState,
   ControlState,
   ElementIds,
@@ -12,7 +11,9 @@ export type {
   IntlTranslations,
   OpenChangeDetails,
   OpenChangeReason,
+  OpenPositionDetails,
   PositionChangeDetails,
+  RectChangeReason,
   ResizeTriggerProps,
   ResizeTriggerState,
   SizeChangeDetails,

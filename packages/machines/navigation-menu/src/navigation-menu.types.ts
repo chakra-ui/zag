@@ -2,7 +2,7 @@ import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { AnimationFrame, Timeout } from "@zag-js/dom-query"
 import type { Placement, PlacementSession, PositioningOptions } from "@zag-js/popper"
-import type { Point } from "@zag-js/dom-query/safe-area"
+import type { Point } from "@zag-js/utils/geometry"
 import type { ViewportPath } from "./navigation-menu.utils"
 import type {
   ActivationDirection,

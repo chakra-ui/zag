@@ -13,7 +13,6 @@ export const props = createProps<FloatingPanelProps>()([
   "disabled",
   "draggable",
   "finalFocusEl",
-  "getAnchorPosition",
   "getBoundaryEl",
   "getRootNode",
   "gridSize",

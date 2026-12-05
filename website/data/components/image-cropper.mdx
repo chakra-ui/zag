@@ -40,7 +40,7 @@ Handle uses `api.getHandleProps()` and is styled with
 
 ### Initial crop
 
-Pass an `initialCrop` to start from a specific rectangle. The size is
+Pass an `defaultCrop` to start from a specific rectangle. The size is
 constrained to your min/max and viewport, and the position is clamped within the
 viewport.
 
@@ -48,7 +48,7 @@ viewport.
 
 ```tsx {2-6}
 const service = useMachine(imageCropper.machine, {
-  initialCrop: { x: 40, y: 40, width: 240, height: 240 },
+  defaultCrop: { x: 40, y: 40, width: 240, height: 240 },
   aspectRatio: 1, // optional, lock to square
 })
 const api = imageCropper.connect(service, normalizeProps)
@@ -195,13 +195,13 @@ api.setCrop({
 
 </Example>
 
-The rect is constrained the same way as `initialCrop`: `minSize`/`maxSize`,
+The rect is constrained the same way as `defaultCrop`: `minSize`/`maxSize`,
 `aspectRatio` (or `cropShape: "circle"`), and the viewport bounds. When the rect
 doesn't match the aspect ratio, the crop shrinks to fit inside it. Unlike
 `api.reset()`, zoom, rotation, flip and pan are kept.
 
 > `setCrop` does nothing when `fixedCropArea` is set. To set the crop on mount,
-> use `initialCrop`.
+> use `defaultCrop`.
 
 ### Cropped image
 
@@ -278,7 +278,7 @@ console.log(api.crop)
 - Relative to the viewport dimensions
 - Changes as you zoom and pan
 - Perfect for UI rendering and controls
-- Used by `initialCrop`
+- Used by `defaultCrop`
 
 #### Natural coordinates
 

@@ -61,6 +61,11 @@ test.describe("navigation-menu", () => {
   test("hover + focus should toggle content", async () => {
     await I.hoverTrigger("products")
     await I.seeContent("products")
+
+    // a click on a menu the pointer opened keeps it open
+    await I.clickTrigger("products")
+    await I.seeContent("products")
+
     await I.clickTrigger("products")
     await I.dontSeeContent("products")
 
@@ -74,7 +79,9 @@ test.describe("navigation-menu", () => {
     await I.hoverTrigger("products")
     await I.seeContent("products")
 
-    // click to close
+    // the first click keeps it open, the second closes
+    await I.clickTrigger("products")
+    await I.seeContent("products")
     await I.clickTrigger("products")
     await I.dontSeeContent("products")
 
@@ -401,18 +408,17 @@ test.describe("navigation-menu", () => {
   })
 
   test("hover to open, click same trigger twice rapidly", async () => {
-    // hover to open
     await I.hoverTrigger("products")
     await I.wait(250)
     await I.seeContent("products")
 
-    // click once to close
-    await I.clickTrigger("products")
-    await I.dontSeeContent("products")
-
-    // immediately click again - should not reopen
+    // the first click keeps a hover-opened menu open
     await I.clickTrigger("products")
     await I.seeContent("products")
+
+    // the second closes it
+    await I.clickTrigger("products")
+    await I.dontSeeContent("products")
   })
 
   test("escape during close delay cancels the close", async () => {

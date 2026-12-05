@@ -1,4 +1,5 @@
 import { escapeSelectorValue } from "../query"
+import { containsPoint } from "@zag-js/utils/geometry"
 import { isControlledElement } from "../controller"
 import { addDomEvent, getEventTarget } from "../event"
 import { isContextMenuEvent } from "../pointer"
@@ -83,10 +84,6 @@ function isEventPointWithin(node: MaybeElement, event: Event) {
   )
 }
 
-function isPointInRect(rect: { x: number; y: number; width: number; height: number }, point: { x: number; y: number }) {
-  return rect.y <= point.y && point.y <= rect.y + rect.height && rect.x <= point.x && point.x <= rect.x + rect.width
-}
-
 function isEventWithinScrollbar(event: Event, ancestor: HTMLElement): boolean {
   if (!ancestor || !isPointerEvent(event)) return false
 
@@ -108,7 +105,7 @@ function isEventWithinScrollbar(event: Event, ancestor: HTMLElement): boolean {
     y: event.clientY,
   }
 
-  if (!isPointInRect(rect, point)) return false
+  if (!containsPoint(rect, point)) return false
 
   return onScrollbarY || onScrollbarX
 }

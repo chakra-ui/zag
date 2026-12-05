@@ -225,3 +225,7 @@ const saved = useSyncExternalStore(layouts.subscribe, layouts.get, () => initial
 - Fix `serializeForm` mixing up names like `constructor` or `__proto__` with object properties.
 
 - Add `isFileInputElement`, and export `globalStore` for state shared by every copy of a package on the page.
+
+**Breaking:** `@zag-js/dom-query/safe-area` uses `{ x, y }` points and `{ x, y, width, height }` rects. It no longer
+exports `getConvexHull`, `getRectCorners`, `isPointInPolygon` or `isPointInRect`; use `getConvexHull`, `getRectPolygon`,
+`isPointInPolygon` and `containsPoint` from `@zag-js/utils/geometry`.

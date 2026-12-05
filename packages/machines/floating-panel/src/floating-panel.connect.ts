@@ -16,8 +16,10 @@ import type {
   StageTriggerState,
   TriggerState,
 } from "./floating-panel.types"
-import { arrowDelta, handleStyle, resizeKeyDelta } from "@zag-js/utils/interaction"
+import { handleStyle } from "@zag-js/utils/interaction"
 import { defaultTranslations } from "./floating-panel.translations"
+
+const isArrowKey = (key: string) => key.startsWith("Arrow")
 
 const validStages = new Set(["minimized", "maximized", "default"])
 
@@ -99,19 +101,19 @@ export function connect<T extends PropTypes>(
     position,
     size,
     setPosition(position) {
-      send({ type: "SET_POSITION", position })
+      send({ type: "SET_POSITION", position, src: "script" })
     },
     setSize(size) {
-      send({ type: "SET_SIZE", size })
+      send({ type: "SET_SIZE", size, src: "script" })
     },
     minimize() {
-      send({ type: "MINIMIZE" })
+      send({ type: "MINIMIZE", src: "stage" })
     },
     maximize() {
-      send({ type: "MAXIMIZE" })
+      send({ type: "MAXIMIZE", src: "stage" })
     },
     restore() {
-      send({ type: "RESTORE" })
+      send({ type: "RESTORE", src: "stage" })
     },
 
     getTriggerState,
@@ -182,18 +184,18 @@ export function connect<T extends PropTypes>(
           if (event.defaultPrevented) return
 
           if (event.key === "Escape" && isTopmost) {
-            send({ type: "ESCAPE" })
+            send({ type: "ESCAPE", src: "escape-key" })
             return
           }
 
           if (event.currentTarget !== getEventTarget(event)) return
 
           // physical arrows, even in RTL
-          const delta = arrowDelta(getEventKey(event), getEventStep(event) * prop("gridSize"))
-          if (!delta.x && !delta.y) return
+          const key = getEventKey(event)
+          if (!isArrowKey(key)) return
 
           event.preventDefault()
-          send({ type: "MOVE", delta })
+          send({ type: "MOVE", key, step: getEventStep(event) * prop("gridSize"), src: "keyboard" })
         },
       })
     },
@@ -238,7 +240,7 @@ export function connect<T extends PropTypes>(
             maximized: () => "MAXIMIZE",
             default: () => "RESTORE",
           })
-          send({ type: type.toUpperCase() })
+          send({ type: type.toUpperCase(), src: "stage" })
         },
       })
     },
@@ -259,11 +261,15 @@ export function connect<T extends PropTypes>(
         onKeyDown(event) {
           if (!isGrip || event.defaultPrevented) return
           if (event.altKey || event.ctrlKey || event.metaKey) return
-          const step = getEventStep(event) * prop("gridSize")
-          const delta = resizeKeyDelta(event.key, props.placement, step)
-          if (!delta.x && !delta.y) return
+          if (!isArrowKey(event.key) && event.key !== "Home" && event.key !== "End") return
           event.preventDefault()
-          send({ type: "RESIZE", placement: props.placement, delta })
+          send({
+            type: "RESIZE",
+            placement: props.placement,
+            key: event.key,
+            step: getEventStep(event) * prop("gridSize"),
+            src: "keyboard",
+          })
         },
         onPointerDown(event) {
           if (!canResize) return
@@ -318,7 +324,7 @@ export function connect<T extends PropTypes>(
         onDoubleClick(event) {
           if (event.defaultPrevented) return
           if (!prop("resizable")) return
-          send({ type: isStaged ? "RESTORE" : "MAXIMIZE" })
+          send({ type: isStaged ? "RESTORE" : "MAXIMIZE", src: "stage" })
         },
         style: {
           WebkitUserSelect: "none",

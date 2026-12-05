@@ -26,6 +26,11 @@ export function Row(props: { children: React.ReactNode }) {
   return <div className={styles.Row}>{props.children}</div>
 }
 
+/** Buttons that change the demo from outside, centered at the bottom */
+export function Controls(props: { children: React.ReactNode }) {
+  return <div className={styles.Controls}>{props.children}</div>
+}
+
 /** Outside control for controlled demos */
 export function Button(props: React.ComponentProps<"button">) {
   return <button type="button" className={styles.Button} {...props} />

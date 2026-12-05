@@ -15,8 +15,8 @@ import type {
   RootState,
   SelectionState,
 } from "./image-cropper.types"
-import { isEqualFlip, isValidRect, normalizeFlipState } from "./utils/crop"
-import { getCropRect, getCropSourcePoints, getImageTransformCss } from "./utils/transform"
+import { isEqualFlip, isValidRect, normalizeFlipState } from "./image-cropper.utils"
+import { getCropRect, getCropSourcePoints, getImageTransformCss } from "./image-cropper.utils"
 
 const defaultTranslations: Required<IntlTranslations> = {
   rootLabel: "Image cropper",

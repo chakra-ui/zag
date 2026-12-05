@@ -11,10 +11,10 @@ describe("geometry / rect", () => {
 
   test("returns the corners", () => {
     expect(getRectCorners(rect)).toEqual({
-      top: { x: 0, y: 0 },
-      right: { x: 10, y: 0 },
-      bottom: { x: 10, y: 50 },
-      left: { x: 0, y: 50 },
+      topLeft: { x: 0, y: 0 },
+      topRight: { x: 10, y: 0 },
+      bottomRight: { x: 10, y: 50 },
+      bottomLeft: { x: 0, y: 50 },
     })
   })
 })

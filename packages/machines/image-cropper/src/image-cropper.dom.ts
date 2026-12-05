@@ -1,7 +1,7 @@
 import type { Scope } from "@zag-js/core"
 import { parts } from "./image-cropper.anatomy"
 import type { ImageCropperService } from "./image-cropper.types"
-import type { CropExportParams } from "./utils/transform"
+import type { CropExportParams } from "./image-cropper.utils"
 
 // ID generators — only for parts referenced by ARIA attributes
 export const getRootId = (ctx: Scope) => ctx.ids?.root ?? `${ctx.id}`

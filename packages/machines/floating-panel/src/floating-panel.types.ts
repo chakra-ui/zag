@@ -2,19 +2,38 @@ import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LiveRegion } from "@zag-js/dom-query/live-region"
 import type { Point, Size } from "@zag-js/utils/geometry"
-import type { HandlePlacement } from "@zag-js/utils/interaction"
+import type { BoxEdit, HandlePlacement } from "@zag-js/utils/interaction"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Callback details
  * -----------------------------------------------------------------------------*/
 
+/**
+ * What moved or resized the panel. `undefined` when it opens or closes.
+ * - `drag`: a pointer dragged the header or a resize trigger
+ * - `keyboard`: an arrow key, or Home or End on the resize grip
+ * - `stage`: it was minimized, maximized or restored
+ * - `escape-key`: Escape canceled a drag or resize
+ * - `boundary`: its boundary moved or resized, so it followed or was pulled back inside
+ * - `script`: `setPosition` or `setSize` was called
+ */
+export type RectChangeReason = "drag" | "keyboard" | "stage" | "escape-key" | "boundary" | "script"
+
 export interface PositionChangeDetails {
   position: Point
+  /**
+   * What moved the panel
+   */
+  reason?: RectChangeReason | undefined
 }
 
 export interface SizeChangeDetails {
   size: Size
+  /**
+   * What resized the panel
+   */
+  reason?: RectChangeReason | undefined
 }
 
 /**
@@ -40,9 +59,19 @@ export interface StageChangeDetails {
   stage: Stage
 }
 
-export interface AnchorPositionDetails {
+export interface OpenPositionDetails {
+  /**
+   * The trigger's rect, or `null` when the panel opens without one
+   */
   triggerRect: DOMRect | null
-  boundaryRect: DOMRect | null
+  /**
+   * The rect the panel stays inside
+   */
+  boundaryRect: DOMRect
+  /**
+   * The panel's size
+   */
+  size: Size
 }
 
 export interface ElementIds {
@@ -135,15 +164,11 @@ export interface FloatingPanelProps extends DirectionProperty, CommonProperties 
    */
   position?: Point | undefined
   /**
-   * The initial position of the panel when rendered.
-   * Use when you don't need to control the position of the panel.
+   * Where the panel opens, when you don't control `position`. Pass a function to
+   * work it out on each open, from the trigger and boundary; return `undefined` to
+   * center the panel. Without it, the panel opens centered in its boundary.
    */
-  defaultPosition?: Point | undefined
-  /**
-   * Function that returns the initial position of the panel when it is opened.
-   * If provided, will be used instead of the default position.
-   */
-  getAnchorPosition?: ((details: AnchorPositionDetails) => Point) | undefined
+  defaultPosition?: Point | ((details: OpenPositionDetails) => Point | undefined) | undefined
   /**
    * Whether the panel is locked to its aspect ratio
    */
@@ -215,10 +240,6 @@ interface PrivateContext {
    */
   offsetOrigin: Point
   /**
-   * The last position of the mouse event
-   */
-  lastEventPosition: Point | null
-  /**
    * The previous position of the panel before dragging
    */
   prevPosition: Point | null
@@ -266,6 +287,8 @@ export interface FloatingPanelSchema {
     offsetOriginFrame: AnimationFrame
     focusFrame: AnimationFrame
     liveRegion: LiveRegion | null
+    edit: BoxEdit | null
+    rectReason: RectChangeReason | undefined
   }
   tag: "open" | "closed"
   state: "open" | "open.idle" | "open.dragging" | "open.resizing" | "closed"

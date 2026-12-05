@@ -340,6 +340,34 @@ export function moveBox(rect: RectInit, delta: Point, options: MoveOptions = {})
  * Public API: resizeBox
  * ---------------------------------------------------------------------------*/
 
+export type FitBoxOptions = Pick<ResizeOptions, "boundary" | "minSize" | "maxSize" | "aspectRatio">
+
+/**
+ * Pulls a box back inside its rules after its surroundings change, like a boundary that shrinks:
+ * the size first (limits, boundary, ratio), then the position. A broken ratio shrinks to fit inside the box.
+ */
+export function fitBox(box: RectInit, options: FitBoxOptions = {}): RectInit {
+  const { boundary, aspectRatio } = options
+  const limits = resolveLimits(options)
+
+  let size: Size
+  if (aspectRatio != null && aspectRatio > 0) {
+    const arLimits = resolveLimitsWithAspect(limits, boundary, aspectRatio)
+    const bw = boundary?.width ?? Infinity
+    const bh = boundary?.height ?? Infinity
+    const width = min(box.width, box.height * aspectRatio)
+    size = clampAspectSize(width, width / aspectRatio, aspectRatio, arLimits, bw, bh)
+  } else {
+    size = { width: clamp(box.width, limits.minW, limits.maxW), height: clamp(box.height, limits.minH, limits.maxH) }
+  }
+
+  if (!boundary) return { x: box.x, y: box.y, ...size }
+
+  const x = clamp(box.x, boundary.x, max(boundary.x, boundary.x + boundary.width - size.width))
+  const y = clamp(box.y, boundary.y, max(boundary.y, boundary.y + boundary.height - size.height))
+  return { x, y, ...size }
+}
+
 /**
  * Compute a new rect after resizing via a handle drag.
  * Handles size limits, boundary containment, aspect ratio, and scaling origin.

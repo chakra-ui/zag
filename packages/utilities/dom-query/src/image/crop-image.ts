@@ -1,3 +1,4 @@
+import { composeMatrix, getCropMatrix, scaleMatrix, translateMatrix } from "@zag-js/utils/geometry"
 import { canvasToBlob, createCanvas } from "./canvas"
 import { loadImage, type ImageSource } from "./load-image"
 
@@ -73,13 +74,6 @@ export async function cropImageToCanvas(
   const image = await loadImage(source, { doc })
   const { naturalWidth: width, naturalHeight: height } = image
 
-  const theta = (((crop.rotation ?? 0) % 360) * Math.PI) / 180
-  const cos = Math.abs(Math.cos(theta))
-  const sin = Math.abs(Math.sin(theta))
-  // the size of the image's bounding box once rotated
-  const turnedWidth = width * cos + height * sin
-  const turnedHeight = width * sin + height * cos
-
   const size = getOutputSize(crop, maxSize)
   const { canvas, context } = createCanvas(doc, size.width, size.height)
   context.imageSmoothingQuality = "high"
@@ -90,11 +84,13 @@ export async function cropImageToCanvas(
     context.clip()
   }
 
-  context.scale(size.width / crop.width, size.height / crop.height)
-  context.translate(turnedWidth / 2 - crop.x, turnedHeight / 2 - crop.y)
-  context.rotate(theta)
-  context.scale(crop.flipX ? -1 : 1, crop.flipY ? -1 : 1)
-  context.drawImage(image, -width / 2, -height / 2)
+  const m = composeMatrix(
+    scaleMatrix(size.width / crop.width, size.height / crop.height),
+    translateMatrix(-crop.x, -crop.y),
+    getCropMatrix({ width, height }, crop),
+  )
+  context.setTransform(m.a, m.b, m.c, m.d, m.e, m.f)
+  context.drawImage(image, 0, 0)
 
   return canvas
 }

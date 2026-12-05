@@ -2,7 +2,7 @@ import { setup, type Params, type Scope } from "@zag-js/core"
 import { trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { addDomEvent, addGlobalEvent, AnimationFrame, contains, Timeout } from "@zag-js/dom-query"
 import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
-import type { Point } from "@zag-js/dom-query/safe-area"
+import { isPointEqual, type Point } from "@zag-js/utils/geometry"
 import { getPlacement } from "@zag-js/popper"
 import type { ActivationDirection, Rect, Size } from "@zag-js/types"
 import { callAll } from "@zag-js/utils/functions"
@@ -262,7 +262,7 @@ export const machine = createMachine({
       isPointerMoving: ({ event, refs }) => {
         const { at } = refs.get("pointer")
         if (!at) return true
-        return (event.point[0] - at[0]) ** 2 + (event.point[1] - at[1]) ** 2 >= 2
+        return (event.point.x - at.x) ** 2 + (event.point.y - at.y) ** 2 >= 2
       },
       isOpenedByHover: ({ refs }) => refs.get("openedBy") === "hover",
       isPointerClick: ({ event }) => !!event.pointer,
@@ -359,7 +359,7 @@ export const machine = createMachine({
       recordPointer({ event, refs }) {
         const { at } = refs.get("pointer")
         // a leave and the next enter share their point, so only a move counts
-        if (at && at[0] === event.point[0] && at[1] === event.point[1]) return
+        if (at && isPointEqual(at, event.point)) return
 
         refs.set("pointer", { from: at, at: event.point })
 
@@ -687,7 +687,7 @@ function startBridge(params: Params<NavigationMenuSchema>) {
 
   const doc = scope.getDoc()
   const stopMove = addGlobalEvent<PointerEvent>(doc, "pointermove", (moveEvent) => {
-    if (isInside([moveEvent.clientX, moveEvent.clientY])) return
+    if (isInside({ x: moveEvent.clientX, y: moveEvent.clientY })) return
     leave()
   })
   const stopLeave = addGlobalEvent(doc.documentElement, "pointerleave", leave)
@@ -736,7 +736,7 @@ function openByHover(params: Params<NavigationMenuSchema>, value: string) {
 /** The point before this one; a leave and the next enter share a point */
 function getPreviousPoint(refs: Params<NavigationMenuSchema>["refs"], point: Point) {
   const { from, at } = refs.get("pointer")
-  if (at && at[0] === point[0] && at[1] === point[1]) return from
+  if (at && isPointEqual(at, point)) return from
   return at
 }
 

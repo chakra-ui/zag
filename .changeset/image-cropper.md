@@ -12,6 +12,13 @@
 
 - **Breaking:** Rename the `HandlePosition` type to `HandlePlacement`.
 
+- **Breaking:** Rename `initialCrop` to `defaultCrop`.
+
+  ```diff
+  - initialCrop: { x: 40, y: 40, width: 240, height: 240 },
+  + defaultCrop: { x: 40, y: 40, width: 240, height: 240 },
+  ```
+
 - Restore the crop or pan on Escape, and undo a cancelled drag instead of committing it.
 
 - Use two-way resize cursors on handles, like `ew-resize`.

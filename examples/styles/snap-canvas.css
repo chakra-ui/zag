@@ -1,0 +1,81 @@
+.snap-canvas {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+}
+
+.snap-canvas-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #555;
+}
+
+.snap-canvas-viewport {
+  overflow: hidden;
+  background: #f4f4f5;
+  cursor: move;
+  touch-action: none;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+}
+
+.snap-canvas-surface {
+  position: relative;
+  transform-origin: 0 0;
+  background-color: #fafafa;
+  background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+  background-size: 20px 20px;
+  touch-action: none;
+  user-select: none;
+}
+
+.snap-canvas-box {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  text-align: center;
+  border: 1px solid #a1a1aa;
+  border-radius: 4px;
+  background: white;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.snap-canvas-size {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #71717a;
+}
+
+.snap-canvas-handle {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #a1a1aa;
+  border-radius: 2px;
+  background: white;
+  cursor: nwse-resize;
+}
+
+.snap-canvas-guide {
+  position: absolute;
+  pointer-events: none;
+  background: #e11d48;
+
+  &[data-axis="x"] {
+    width: 1px;
+  }
+
+  &[data-axis="y"] {
+    height: 1px;
+  }
+}

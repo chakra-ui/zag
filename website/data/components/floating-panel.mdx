@@ -5,11 +5,8 @@ description:
   minimized.
 ---
 
-A window that floats above the page and can be dragged, resized and
-repositioned, like a settings panel
-
-> Think of the panel that pops up in Figma when you click `variables` or try to
-> set a color.
+A window that floats over the page. Users drag it by its header, resize it from
+any edge, and minimize or maximize it, like an inspector in a design tool.
 
 <Resources pkg="@zag-js/floating-panel" />
 
@@ -45,67 +42,35 @@ Drag Trigger uses `api.getDragTriggerProps()` and is styled with
 
 <CodeSnippet id="floating-panel/usage.mdx" />
 
-### Resizing
+### Size
 
-#### Initial size
+Set the starting size with `defaultSize`, and the limits with `minSize` and
+`maxSize`.
 
-To set the initial size of the floating panel, you can pass the `defaultSize`
-prop to the machine.
+<Example id="FloatingPanelSize">
 
-<Example id="FloatingPanelInitialSize">
-
-```tsx {2}
+```tsx
 const service = useMachine(floatingPanel.machine, {
-  defaultSize: { width: 300, height: 300 },
+  defaultSize: { width: 320, height: 200 },
+  minSize: { width: 240, height: 160 },
+  maxSize: { width: 480, height: 360 },
 })
 ```
 
 </Example>
 
-#### Controlled size
+### Controlled size
 
-Use `size` and `onSizeChange` to control size externally.
+Pass `size` and `onSizeChange` to own the size.
 
 <Example id="FloatingPanelControlledSize">
 
-```tsx {2}
+```tsx
+const [size, setSize] = useState({ width: 320, height: 200 })
+
 const service = useMachine(floatingPanel.machine, {
-  size: { width: 300, height: 300 },
-  onSizeChange(details) {
-    // details => { size: { width: number, height: number } }
-    console.log("floating panel is:", details.size.width, details.size.height)
-  },
-})
-```
-
-</Example>
-
-#### Disable resizing
-
-By default, the panel can be resized by dragging its edges (resize handles). To
-disable this behavior, set the `resizable` prop to `false`.
-
-<Example id="FloatingPanelDisableResize">
-
-```tsx {2}
-const service = useMachine(floatingPanel.machine, {
-  resizable: false,
-})
-```
-
-</Example>
-
-#### Size constraints
-
-You can also control the minimum allowed dimensions of the panel by using the
-`minSize` and `maxSize` props.
-
-<Example id="FloatingPanelSizeConstraints">
-
-```tsx {2,3}
-const service = useMachine(floatingPanel.machine, {
-  minSize: { width: 100, height: 100 },
-  maxSize: { width: 500, height: 500 },
+  size,
+  onSizeChange: (details) => setSize(details.size),
 })
 ```
 
@@ -113,13 +78,13 @@ const service = useMachine(floatingPanel.machine, {
 
 ### Aspect ratio
 
-To lock the aspect ratio of the floating panel, set the `lockAspectRatio` prop.
-This will ensure the panel maintains a consistent aspect ratio while being
-resized.
+Set `lockAspectRatio` to keep the panel's shape while resizing. It also holds
+when the boundary shrinks or the panel is restored. Without it, users hold Shift
+to lock it for one resize.
 
 <Example id="FloatingPanelAspectRatio">
 
-```tsx {2}
+```tsx
 const service = useMachine(floatingPanel.machine, {
   lockAspectRatio: true,
 })
@@ -127,82 +92,96 @@ const service = useMachine(floatingPanel.machine, {
 
 </Example>
 
-### Positioning
+### Turn off dragging or resizing
 
-#### Initial position
+Set `draggable` or `resizable` to `false`; the stage triggers still work. Set
+`disabled` to turn off the trigger, dragging and resizing together.
 
-To specify the initial position of the floating panel, use the `defaultPosition`
-prop. If `defaultPosition` is not provided, the floating panel will be initially
-positioned at the center of the viewport.
-
-<Example id="FloatingPanelInitialPosition">
-
-```tsx {2}
-const service = useMachine(floatingPanel.machine, {
-  defaultPosition: { x: 500, y: 200 },
-})
-```
-
-</Example>
-
-#### Anchor position
-
-An alternative to setting the initial position is to provide a function that
-returns the anchor position. This function is called when the panel is opened
-and receives the `triggerRect` and `boundaryRect`.
-
-<Example id="FloatingPanelAnchorPosition">
-
-```tsx {2}
-const service = useMachine(floatingPanel.machine, {
-  getAnchorPosition({ triggerRect, boundaryRect }) {
-    return {
-      x: boundaryRect.x + (boundaryRect.width - triggerRect.width) / 2,
-      y: boundaryRect.y + (boundaryRect.height - triggerRect.height) / 2,
-    }
-  },
-})
-```
-
-</Example>
-
-#### Controlled position
-
-To control the position of the floating panel programmatically, you can pass the
-`position` and `onPositionChange` prop to the machine.
-
-<Example id="FloatingPanelControlledPosition">
-
-```tsx {2}
-const service = useMachine(floatingPanel.machine, {
-  position: { x: 500, y: 200 },
-  onPositionChange(details) {
-    // details => { position: { x: number, y: number } }
-    console.log("floating panel is:", details.position.x, details.position.y)
-  },
-})
-```
-
-</Example>
-
-#### Disable dragging
-
-The floating panel enables you to set its position and move it by dragging. To
-disable this behavior, set the `draggable` prop to `false`.
-
-<Example id="FloatingPanelDisableDrag">
+<Example id="FloatingPanelLocked">
 
 ```tsx
 const service = useMachine(floatingPanel.machine, {
   draggable: false,
+  resizable: false,
 })
 ```
 
 </Example>
 
-#### Positioning strategy
+### Opening position
 
-Use `strategy` to control positioning behavior (`fixed` or `absolute`).
+The panel opens centered in its boundary. Set `defaultPosition` to a point, or
+to a function that runs on each open with the trigger's rect, the boundary's
+rect and the panel's size. Return `undefined` to center it. The demos on this
+page open beside their trigger.
+
+<Example id="FloatingPanelOpenPosition">
+
+```tsx
+const service = useMachine(floatingPanel.machine, {
+  defaultPosition({ triggerRect }) {
+    if (!triggerRect) return { x: 0, y: 0 }
+    return { x: triggerRect.right + 8, y: triggerRect.top }
+  },
+})
+```
+
+</Example>
+
+### Controlled position
+
+Pass `position` and `onPositionChange` to own the position.
+
+<Example id="FloatingPanelControlledPosition">
+
+```tsx
+const [position, setPosition] = useState({ x: 40, y: 120 })
+
+const service = useMachine(floatingPanel.machine, {
+  position,
+  onPositionChange: (details) => setPosition(details.position),
+})
+```
+
+</Example>
+
+### Grid snapping
+
+Set `gridSize` to snap moves and resizes to a grid. Arrow keys move by the same
+step.
+
+<Example id="FloatingPanelGrid">
+
+```tsx
+const service = useMachine(floatingPanel.machine, {
+  gridSize: 16,
+})
+```
+
+</Example>
+
+### Boundary
+
+The panel moves within the viewport, or the element `getBoundaryEl` returns;
+maximize fills that area. By default it can go partly past the left, right and
+bottom edges, but never above the top, so the header stays in reach. Set
+`allowOverflow` to `false` to keep it fully inside.
+
+<Example id="FloatingPanelBoundary">
+
+```tsx
+const service = useMachine(floatingPanel.machine, {
+  getBoundaryEl: () => document.getElementById("canvas"),
+  allowOverflow: false,
+})
+```
+
+</Example>
+
+### Scroll with the page
+
+The panel is `fixed` by default. Set `strategy` to `"absolute"` to scroll it
+with the page.
 
 <Example id="FloatingPanelStrategy">
 
@@ -214,157 +193,9 @@ const service = useMachine(floatingPanel.machine, {
 
 </Example>
 
-#### Grid snapping
+### Remember size and position
 
-Use `gridSize` to snap drag and resize interactions to a grid.
-
-<Example id="FloatingPanelGrid">
-
-```tsx
-const service = useMachine(floatingPanel.machine, {
-  gridSize: 8,
-})
-```
-
-</Example>
-
-#### Overflow
-
-Set `allowOverflow` to `true` to let the panel move outside boundary limits.
-
-<Example id="FloatingPanelOverflow">
-
-```tsx
-const service = useMachine(floatingPanel.machine, {
-  allowOverflow: true,
-})
-```
-
-</Example>
-
-### Stacking
-
-Add `--layer-index` to the positioner's `z-index` so the focused panel comes to
-the front.
-
-```css
-[data-floating-panel-positioner] {
-  z-index: calc(1400 + var(--layer-index));
-}
-```
-
-### Events
-
-The floating panel generates a variety of events that you can handle.
-
-#### Open state
-
-When the floating panel is `opened` or `closed`, the `onOpenChange` callback is
-invoked.
-
-<Example id="FloatingPanelOpenChange">
-
-```tsx {2-5}
-const service = useMachine(floatingPanel.machine, {
-  onOpenChange(details) {
-    // details => { open: boolean, reason?: OpenChangeReason }
-    console.log("floating panel is:", details.open ? "opened" : "closed")
-  },
-})
-```
-
-</Example>
-
-`details.reason` says what caused the change.
-
-| Reason          | Meaning                                     |
-| --------------- | ------------------------------------------- |
-| `trigger-click` | The trigger was pressed                     |
-| `close-trigger` | The close trigger was pressed               |
-| `escape-key`    | The user pressed `Esc`                      |
-| `script`        | Changed programmatically, such as `setOpen` |
-
-#### Position change
-
-When the position of the floating panel changes, these callbacks are invoked:
-
-- `onPositionChange` — When the position of the floating panel changes.
-- `onPositionChangeEnd` — When the position of the floating panel changes ends.
-
-<Example id="FloatingPanelPositionChange">
-
-```tsx {2-5}
-const service = useMachine(floatingPanel.machine, {
-  onPositionChange(details) {
-    // details => { position: { x: number, y: number } }
-    console.log("floating panel is:", details.position.x, details.position.y)
-  },
-  onPositionChangeEnd(details) {
-    // details => { position: { x: number, y: number } }
-    console.log("floating panel is:", details.position.x, details.position.y)
-  },
-})
-```
-
-</Example>
-
-#### Resize
-
-When the size of the floating panel changes, these callbacks are invoked:
-
-- `onSizeChange` — When the panel size changes.
-- `onSizeChangeEnd` — When panel resizing ends.
-
-<Example id="FloatingPanelResize">
-
-```tsx {2-5}
-const service = useMachine(floatingPanel.machine, {
-  onSizeChange(details) {
-    // details => { size: { width: number, height: number } }
-    console.log("floating panel is:", details.size.width, details.size.height)
-  },
-  onSizeChangeEnd(details) {
-    // details => { size: { width: number, height: number } }
-    console.log("floating panel is:", details.size.width, details.size.height)
-  },
-})
-```
-
-</Example>
-
-#### Minimize and maximize
-
-The floating panel can be minimized, default, and maximized by clicking the
-respective buttons in the header. We refer to this as the panel's `stage`.
-
-- When the panel is minimized, the body is hidden and the panel is resized to a
-  minimum size.
-
-- When the panel is maximized, the panel scales to the match the size of the
-  defined boundary rect (via `getBoundaryEl` prop).
-
-- When the panel is restored, the panel is resized back to the previously known
-  size.
-
-When the stage changes, the `onStageChange` callback is invoked.
-
-<Example id="FloatingPanelStage">
-
-```tsx {2-5}
-const service = useMachine(floatingPanel.machine, {
-  onStageChange(details) {
-    // details => { stage: "minimized" | "maximized" | "default" }
-    console.log("floating panel is:", details.stage)
-  },
-})
-```
-
-</Example>
-
-### Persist size and position
-
-Set `persistRect` to `true` to preserve size and position across close and
-reopen.
+Set `persistRect` to reopen the panel where the user left it.
 
 <Example id="FloatingPanelPersist">
 
@@ -376,23 +207,126 @@ const service = useMachine(floatingPanel.machine, {
 
 </Example>
 
-### Keyboard resizing
+### Controlled open
 
-The `se` resize trigger is a focusable grip labeled "Resize window". Arrow keys
-resize the panel by `gridSize`, or ten times that with Shift. The other resize
-triggers are pointer-only and hidden from screen readers.
+Pass `open` and `onOpenChange` to own the open state. `details.reason` says what
+caused the change. Esc closes the panel only when `closeOnEscape` is set.
 
-Each move or resize is announced to screen readers.
+<Example id="FloatingPanelControlledOpen">
+
+```tsx
+const [open, setOpen] = useState(false)
+
+const service = useMachine(floatingPanel.machine, {
+  open,
+  closeOnEscape: true,
+  onOpenChange({ open, reason }) {
+    setOpen(open)
+  },
+})
+```
+
+</Example>
+
+| Reason          | Meaning                       |
+| --------------- | ----------------------------- |
+| `trigger-click` | The trigger was pressed       |
+| `close-trigger` | The close trigger was pressed |
+| `escape-key`    | The user pressed `Esc`        |
+| `script`        | Your code called `setOpen`    |
+
+### Minimize and maximize
+
+Stage triggers switch between `"minimized"`, `"maximized"` and `"default"`, and
+hide themselves when they don't apply.
+
+```tsx
+<div {...api.getControlProps()}>
+  <button {...api.getStageTriggerProps({ stage: "minimized" })}>–</button>
+  <button {...api.getStageTriggerProps({ stage: "maximized" })}>□</button>
+  <button {...api.getStageTriggerProps({ stage: "default" })}>↙</button>
+</div>
+```
+
+From code, call `api.minimize()`, `api.maximize()` or `api.restore()`.
+
+### Track changes
+
+`onPositionChange` and `onSizeChange` fire on every frame of a drag. The `End`
+variants fire once when it ends, and `onStageChange` fires when the stage
+changes. `details.reason` says what moved or resized the panel.
+
+<Example id="FloatingPanelCallbacks">
+
+```tsx
+const service = useMachine(floatingPanel.machine, {
+  onPositionChangeEnd: ({ position, reason }) => save({ position }),
+  onSizeChangeEnd: ({ size, reason }) => save({ size }),
+  onStageChange: ({ stage }) => console.log(stage),
+})
+```
+
+</Example>
+
+| Reason       | Meaning                                          |
+| ------------ | ------------------------------------------------ |
+| `drag`       | A pointer dragged the header or a resize trigger |
+| `keyboard`   | An arrow key, or Home or End on the resize grip  |
+| `stage`      | The panel was minimized, maximized or restored   |
+| `escape-key` | Esc canceled a drag or resize                    |
+| `boundary`   | The boundary moved or resized                    |
+| `script`     | Your code called `setPosition` or `setSize`      |
+
+`reason` is `undefined` when the panel opens or closes.
+
+### Stacking
+
+The panel the user last focused comes to the front, and the others get
+`data-behind`. Add `--layer-index` to the positioner's `z-index`.
+
+<Example id="FloatingPanelStacking">
+
+```css
+[data-floating-panel-positioner] {
+  z-index: calc(1400 + var(--layer-index));
+}
+```
+
+</Example>
+
+### Focus
+
+Focus moves to the panel on open and back to the trigger on close. Set
+`initialFocusEl` and `finalFocusEl` to pick other elements, or `false` to leave
+focus where it is.
+
+<Example id="FloatingPanelFocus">
+
+```tsx
+const service = useMachine(floatingPanel.machine, {
+  initialFocusEl: () => document.getElementById("search"),
+})
+```
+
+</Example>
+
+## Accessibility
+
+- The panel is a non-modal `dialog` labeled by its title, so the page stays
+  usable. See [Focus](#focus).
+- The `se` resize trigger is a focusable grip labeled "Resize window". Arrow
+  keys resize by `gridSize` (×10 with Shift); Home and End jump to `minSize` and
+  `maxSize`.
+- Other resize triggers are pointer-only and hidden from screen readers.
+- Moves and resizes are announced.
 
 ### Keyboard interactions
 
 <KeyboardTable name="floating-panel" />
 
-### Accessibility labels
+### Labels
 
-Use `translations` to customize the labels and announcements.
-
-<Example>
+Use `translations` to change the labels and announcements.
 
 ```tsx
 const service = useMachine(floatingPanel.machine, {
@@ -406,8 +340,6 @@ const service = useMachine(floatingPanel.machine, {
   },
 })
 ```
-
-</Example>
 
 ## API Reference
 

@@ -12,7 +12,7 @@ const round = (rect: Rect) =>
 function useCropper(props: Partial<imageCropper.Props> = {}) {
   const service = useMachine(imageCropper.machine, {
     id: useId(),
-    initialCrop: { x: 150, y: 50, width: 180, height: 180 },
+    defaultCrop: { x: 150, y: 50, width: 180, height: 180 },
     ...props,
   })
   return imageCropper.connect(service, normalizeProps)
@@ -51,7 +51,7 @@ function Cropper(props: { api: imageCropper.Api }) {
 
 export function ImageCropperInitialCrop() {
   const api = useCropper({
-    initialCrop: { x: 40, y: 40, width: 240, height: 240 },
+    defaultCrop: { x: 40, y: 40, width: 240, height: 240 },
     aspectRatio: 1,
   })
   return <Cropper api={api} />
@@ -174,7 +174,7 @@ export function ImageCropperResize() {
 
 export function ImageCropperSetCrop() {
   const api = useCropper({
-    initialCrop: { x: 20, y: 20, width: 160, height: 120 },
+    defaultCrop: { x: 20, y: 20, width: 160, height: 120 },
   })
   return (
     <Stack>

@@ -1,14 +1,21 @@
 import * as floating from "@zag-js/floating-panel"
 import { normalizeProps, useMachine, Portal } from "@zag-js/react"
-import { LuArrowDownLeft, LuMaximize2, LuMinus, LuX } from "react-icons/lu"
+import { LuMaximize2, LuMinimize2, LuMinus, LuX } from "react-icons/lu"
 import { useId } from "react"
 import styles from "../styles/machines/floating-panel.module.css"
+
+const placements = ["n", "e", "w", "s", "ne", "se", "sw", "nw"] as const
 
 interface FloatingPanelProps extends Omit<floating.Props, "id"> {}
 
 export function FloatingPanel(props: FloatingPanelProps) {
   const service = useMachine(floating.machine, {
     id: useId(),
+    defaultSize: { width: 280, height: 220 },
+    defaultPosition: ({ triggerRect }) =>
+      triggerRect
+        ? { x: triggerRect.right + 8, y: triggerRect.top }
+        : { x: 0, y: 0 },
     ...props,
   })
 
@@ -17,7 +24,7 @@ export function FloatingPanel(props: FloatingPanelProps) {
   return (
     <>
       <button className={styles.Trigger} {...api.getTriggerProps()}>
-        Open Panel
+        Text settings
       </button>
       {api.open && (
         <Portal>
@@ -26,7 +33,7 @@ export function FloatingPanel(props: FloatingPanelProps) {
               <div {...api.getDragTriggerProps()}>
                 <div className={styles.Header} {...api.getHeaderProps()}>
                   <p className={styles.Title} {...api.getTitleProps()}>
-                    Variables
+                    Text
                   </p>
                   <div className={styles.Control} {...api.getControlProps()}>
                     <button
@@ -40,7 +47,7 @@ export function FloatingPanel(props: FloatingPanelProps) {
                       <LuMaximize2 />
                     </button>
                     <button {...api.getStageTriggerProps({ stage: "default" })}>
-                      <LuArrowDownLeft />
+                      <LuMinimize2 />
                     </button>
                     <button {...api.getCloseTriggerProps()}>
                       <LuX />
@@ -49,53 +56,28 @@ export function FloatingPanel(props: FloatingPanelProps) {
                 </div>
               </div>
               <div className={styles.Body} {...api.getBodyProps()}>
-                <label>
-                  <span>Font Family</span>
-                  <select defaultValue="sans-serif">
-                    <option value="sans-serif">Sans Serif</option>
-                    <option value="serif">Serif</option>
-                    <option value="monospace">Monospace</option>
-                  </select>
-                </label>
-
-                <label>
-                  <span>Font Size</span>
-                  <input type="number" defaultValue={16} />
-                </label>
+                <div className={styles.Fields}>
+                  <label>
+                    Font
+                    <select defaultValue="sans-serif">
+                      <option value="sans-serif">Sans serif</option>
+                      <option value="serif">Serif</option>
+                      <option value="monospace">Monospace</option>
+                    </select>
+                  </label>
+                  <label>
+                    Size
+                    <input type="number" defaultValue={16} />
+                  </label>
+                </div>
               </div>
-
-              <div
-                className={styles.ResizeTrigger}
-                {...api.getResizeTriggerProps({ placement: "n" })}
-              />
-              <div
-                className={styles.ResizeTrigger}
-                {...api.getResizeTriggerProps({ placement: "e" })}
-              />
-              <div
-                className={styles.ResizeTrigger}
-                {...api.getResizeTriggerProps({ placement: "w" })}
-              />
-              <div
-                className={styles.ResizeTrigger}
-                {...api.getResizeTriggerProps({ placement: "s" })}
-              />
-              <div
-                className={styles.ResizeTrigger}
-                {...api.getResizeTriggerProps({ placement: "ne" })}
-              />
-              <div
-                className={styles.ResizeTrigger}
-                {...api.getResizeTriggerProps({ placement: "se" })}
-              />
-              <div
-                className={styles.ResizeTrigger}
-                {...api.getResizeTriggerProps({ placement: "sw" })}
-              />
-              <div
-                className={styles.ResizeTrigger}
-                {...api.getResizeTriggerProps({ placement: "nw" })}
-              />
+              {placements.map((placement) => (
+                <div
+                  key={placement}
+                  className={styles.ResizeTrigger}
+                  {...api.getResizeTriggerProps({ placement })}
+                />
+              ))}
             </div>
           </div>
         </Portal>

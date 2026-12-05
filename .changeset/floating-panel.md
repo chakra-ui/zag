@@ -19,3 +19,20 @@
 
 - **Breaking:** Remove `restoreFocus`. Use `finalFocusEl: false` instead.
 - Allow `false` for `initialFocusEl` and `finalFocusEl` to leave focus where it is.
+
+- Add Home and End to the resize grip, to resize the panel to `minSize` or `maxSize`.
+
+- **Breaking:** Remove `getAnchorPosition`. Pass the function to `defaultPosition` instead. It runs on each open, also
+  gets the panel's `size`, and can return `undefined` to center the panel. `AnchorPositionDetails` is now
+  `OpenPositionDetails`.
+
+  ```diff
+  - getAnchorPosition: ({ triggerRect, boundaryRect }) => ({ x, y }),
+  + defaultPosition: ({ triggerRect, boundaryRect, size }) => ({ x, y }),
+  ```
+
+- Add `reason` to `onPositionChange`, `onPositionChangeEnd`, `onSizeChange` and `onSizeChangeEnd`: `drag`, `keyboard`,
+  `stage`, `escape-key`, `boundary` or `script`.
+
+- Fix a panel with `lockAspectRatio` losing its ratio when its boundary shrinks or it's restored from minimized or
+  maximized.

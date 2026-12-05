@@ -1,5 +1,8 @@
-import type { Point, Rect } from "./types"
+import type { Point, RectInit } from "./types"
 
-export function containsPoint(r: Rect, p: Point): boolean {
-  return r.minX <= p.x && p.x <= r.maxX && r.minY <= p.y && p.y <= r.maxY
+/** Whether `p` is inside `r`, edges included, with `r` grown by `padding` on every side. */
+export function containsPoint(r: RectInit, p: Point, padding = 0): boolean {
+  return (
+    p.x >= r.x - padding && p.x <= r.x + r.width + padding && p.y >= r.y - padding && p.y <= r.y + r.height + padding
+  )
 }
