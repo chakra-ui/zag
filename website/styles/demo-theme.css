@@ -95,3 +95,10 @@ html:has(> body[data-scroll-lock]):has(
   ) {
   background-color: var(--demo-bg-page-dimmed);
 }
+
+/* iOS zooms into a focused field whose text is under 16px */
+@media (pointer: coarse) {
+  :is(input, select, textarea, [contenteditable="true"]) {
+    font-size: max(16px, 1em) !important;
+  }
+}
