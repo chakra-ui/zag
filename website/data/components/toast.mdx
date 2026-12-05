@@ -513,14 +513,14 @@ To make transitions smooth, include `transition` properties.
     scale 400ms,
     opacity 400ms;
   transition-timing-function: cubic-bezier(0.21, 1.02, 0.73, 1);
-}
 
-[data-toast-root][data-state="closed"] {
-  transition:
-    translate 400ms,
-    scale 400ms,
-    opacity 200ms;
-  transition-timing-function: cubic-bezier(0.06, 0.71, 0.55, 1);
+  &[data-state="closed"] {
+    transition:
+      translate 400ms,
+      scale 400ms,
+      opacity 200ms;
+    transition-timing-function: cubic-bezier(0.06, 0.71, 0.55, 1);
+  }
 }
 ```
 
@@ -529,8 +529,10 @@ The snap-back and exit still animate. While swiping, the toast also has
 `data-swipe-direction` and the `--swipe-x` and `--swipe-y` CSS variables.
 
 ```css
-[data-toast-root][data-swiping] {
-  transition: none;
+[data-toast-root] {
+  &[data-swiping] {
+    transition: none;
+  }
 }
 ```
 

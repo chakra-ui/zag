@@ -258,15 +258,17 @@ the triggers get `data-indicator-pending` until it's measured.
   transition:
     left 0.2s,
     width 0.2s;
+
+  &[data-instant] {
+    transition: none;
+  }
 }
 
-[data-tabs-indicator][data-instant] {
-  transition: none;
-}
-
-/* Server render or hidden container: style the selected trigger instead */
-[data-tabs-trigger][data-selected][data-indicator-pending] {
-  background: white;
+[data-tabs-trigger] {
+  /* Server render or hidden container: style the selected trigger instead */
+  &[data-selected][data-indicator-pending] {
+    background: white;
+  }
 }
 ```
 
@@ -285,18 +287,18 @@ and slide panels based on the direction.
 [data-tabs-content] {
   --slide: 50%;
   grid-area: 1 / 1;
-}
 
-[data-tabs-content][data-activation-direction="left"] {
-  --slide: -50%;
-}
+  &[data-activation-direction="left"] {
+    --slide: -50%;
+  }
 
-[data-tabs-content][data-state="open"] {
-  animation: slide-in 300ms ease-out;
-}
+  &[data-state="open"] {
+    animation: slide-in 300ms ease-out;
+  }
 
-[data-tabs-content][data-state="closed"] {
-  animation: slide-out 300ms ease-out forwards;
+  &[data-state="closed"] {
+    animation: slide-out 300ms ease-out forwards;
+  }
 }
 
 @keyframes slide-in {

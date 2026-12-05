@@ -334,12 +334,14 @@ Use the `[data-trend]` attribute to style by the direction of the last change.
 It holds `up`, `down`, or `none`, and stays set for the whole roll.
 
 ```css
-[data-number-flow-root][data-trend="up"] {
-  color: green;
-}
+[data-number-flow-root] {
+  &[data-trend="up"] {
+    color: green;
+  }
 
-[data-number-flow-root][data-trend="down"] {
-  color: red;
+  &[data-trend="down"] {
+    color: red;
+  }
 }
 ```
 

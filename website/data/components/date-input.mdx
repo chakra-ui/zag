@@ -315,13 +315,15 @@ Each segment gets `data-type`, like `month`, `day`, `year` or `literal`, and
 `data-placeholder-shown` while empty.
 
 ```css
-[data-date-input-segment][data-placeholder-shown] {
-  color: var(--muted);
-}
+[data-date-input-segment] {
+  &[data-placeholder-shown] {
+    color: var(--muted);
+  }
 
-[data-date-input-segment]:focus {
-  background: var(--highlight);
-  outline: none;
+  &:focus {
+    background: var(--highlight);
+    outline: none;
+  }
 }
 ```
 
@@ -331,12 +333,14 @@ The control gets `data-focus` while a segment is focused, and `data-invalid`
 when the date is invalid.
 
 ```css
-[data-date-input-control][data-focus] {
-  outline: 2px solid var(--accent);
-}
+[data-date-input-control] {
+  &[data-focus] {
+    outline: 2px solid var(--accent);
+  }
 
-[data-date-input-control][data-invalid] {
-  border-color: var(--danger);
+  &[data-invalid] {
+    border-color: var(--danger);
+  }
 }
 ```
 

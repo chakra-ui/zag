@@ -251,8 +251,10 @@ const service = useMachine(wheelPicker.machine, {
 The item in the middle has `data-selected`.
 
 ```css
-[data-wheel-picker-item][data-selected] {
-  font-weight: 600;
+[data-wheel-picker-item] {
+  &[data-selected] {
+    font-weight: 600;
+  }
 }
 ```
 
@@ -266,12 +268,12 @@ has focus, and `data-focus-visible` when that focus came from the keyboard. Use
 [data-wheel-picker-highlight] {
   border-radius: 8px;
   background: #f4f4f5;
-}
 
-[data-wheel-picker-highlight][data-focus-visible] {
-  outline: 2px solid royalblue;
-  /* The control's mask clips anything drawn outside it */
-  outline-offset: -2px;
+  &[data-focus-visible] {
+    outline: 2px solid royalblue;
+    /* The control's mask clips anything drawn outside it */
+    outline-offset: -2px;
+  }
 }
 ```
 

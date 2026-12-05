@@ -267,16 +267,18 @@ The machine is unstyled. Hook CSS to the data attributes:
   opacity: 0.5;
 }
 
-[data-drop-target][data-drop-placement="on"] {
-  outline: 2px solid royalblue;
+[data-drop-target] {
+  &[data-drop-placement="on"] {
+    outline: 2px solid royalblue;
+  }
 }
 
 [data-placement] {
   opacity: 0;
-}
 
-[data-placement][data-active] {
-  opacity: 1;
+  &[data-active] {
+    opacity: 1;
+  }
 }
 ```
 

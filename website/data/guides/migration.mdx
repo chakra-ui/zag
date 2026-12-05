@@ -514,8 +514,10 @@ The indicator no longer sets inline transition styles, and the
 CSS, and skip it while `data-instant` is set.
 
 ```css
-[data-tabs-indicator]:not([data-instant]) {
-  transition: all 150ms ease;
+[data-tabs-indicator] {
+  &:not([data-instant]) {
+    transition: all 150ms ease;
+  }
 }
 ```
 

@@ -944,10 +944,10 @@ The root, control, input, trigger and content get `data-state="open"` or
 ```css
 [data-combobox-trigger] {
   transition: rotate 150ms ease-out;
-}
 
-[data-combobox-trigger][data-state="open"] {
-  rotate: 180deg;
+  &[data-state="open"] {
+    rotate: 180deg;
+  }
 }
 ```
 
@@ -959,10 +959,10 @@ control:
 ```css
 [data-combobox-content] {
   transform-origin: var(--transform-origin);
-}
 
-[data-combobox-content][data-state="open"] {
-  animation: scale-in 150ms ease-out;
+  &[data-state="open"] {
+    animation: scale-in 150ms ease-out;
+  }
 }
 
 @keyframes scale-in {
@@ -1008,17 +1008,19 @@ The highlighted item gets `data-highlighted`, a selected item gets
 all three as well. The item indicator is `hidden` unless the item is selected.
 
 ```css
-[data-combobox-item][data-highlighted] {
-  background: #f4f4f5;
-}
+[data-combobox-item] {
+  &[data-highlighted] {
+    background: #f4f4f5;
+  }
 
-[data-combobox-item][data-state="checked"] {
-  font-weight: 500;
-}
+  &[data-state="checked"] {
+    font-weight: 500;
+  }
 
-[data-combobox-item][data-disabled] {
-  opacity: 0.5;
-  cursor: default;
+  &[data-disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
 }
 ```
 
@@ -1034,8 +1036,10 @@ The content and list get `data-empty` when the collection is empty and
 has no items.
 
 ```css
-[data-combobox-list][data-loading] {
-  opacity: 0.6;
+[data-combobox-list] {
+  &[data-loading] {
+    opacity: 0.6;
+  }
 }
 ```
 
@@ -1046,16 +1050,20 @@ The root, label, input and trigger get `data-invalid`, `data-disabled` and
 gets `data-required` when `required` is set.
 
 ```css
-[data-combobox-control][data-invalid] {
-  border-color: #dc2626;
+[data-combobox-control] {
+  &[data-invalid] {
+    border-color: #dc2626;
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
 }
 
-[data-combobox-control][data-disabled] {
-  opacity: 0.5;
-}
-
-[data-combobox-label][data-required]::after {
-  content: " *";
+[data-combobox-label] {
+  &[data-required]::after {
+    content: " *";
+  }
 }
 ```
 
@@ -1065,8 +1073,10 @@ The label and control get `data-focus` while the input has focus. Use it to draw
 the focus ring on the control:
 
 ```css
-[data-combobox-control][data-focus] {
-  outline: 2px solid #2563eb;
+[data-combobox-control] {
+  &[data-focus] {
+    outline: 2px solid #2563eb;
+  }
 }
 ```
 
@@ -1079,10 +1089,10 @@ button overrides it, so restore it:
 ```css
 [data-combobox-clear-trigger] {
   display: inline-flex;
-}
 
-[data-combobox-clear-trigger][hidden] {
-  display: none;
+  &[hidden] {
+    display: none;
+  }
 }
 ```
 

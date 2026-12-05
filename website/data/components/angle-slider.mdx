@@ -214,15 +214,15 @@ and draw the handle at its top, so it rotates around the center:
   inset-block: 0;
   inset-inline-start: calc(50% - 1.5px);
   width: 3px;
-}
 
-[data-angle-slider-thumb]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  width: 100%;
-  height: 40px;
-  background: currentColor;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 40px;
+    background: currentColor;
+  }
 }
 ```
 
@@ -239,15 +239,15 @@ Each marker sets `--marker-value` and rotates itself with
   inset-block: 0;
   inset-inline-start: calc(50% - 1px);
   width: 2px;
-}
 
-[data-angle-slider-marker]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  width: 100%;
-  height: 8px;
-  background: currentColor;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 8px;
+    background: currentColor;
+  }
 }
 ```
 
@@ -257,11 +257,10 @@ Markers get `data-state` relative to the value: `under-value`, `at-value` or
 `over-value`. Highlight the ones the thumb has passed:
 
 ```css
-[data-angle-slider-marker]:is(
-  [data-state="under-value"],
-  [data-state="at-value"]
-) {
-  color: #2563eb;
+[data-angle-slider-marker] {
+  &:is([data-state="under-value"], [data-state="at-value"]) {
+    color: #2563eb;
+  }
 }
 ```
 
@@ -271,17 +270,19 @@ The root, label, control and thumb get `data-disabled`, `data-readonly` and
 `data-invalid`. Markers get `data-disabled`.
 
 ```css
-[data-angle-slider-control][data-disabled] {
-  opacity: 0.5;
-  cursor: default;
-}
+[data-angle-slider-control] {
+  &[data-disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
 
-[data-angle-slider-control][data-readonly] {
-  border-style: dashed;
-}
+  &[data-readonly] {
+    border-style: dashed;
+  }
 
-[data-angle-slider-control][data-invalid] {
-  border-color: #dc2626;
+  &[data-invalid] {
+    border-color: #dc2626;
+  }
 }
 ```
 
@@ -291,8 +292,10 @@ The thumb is focusable, so use `:focus-visible` for its focus ring. There is no
 dragging attribute; read `api.dragging` if you need it.
 
 ```css
-[data-angle-slider-thumb]:focus-visible::before {
-  box-shadow: 0 0 0 3px #bfdbfe;
+[data-angle-slider-thumb] {
+  &:focus-visible::before {
+    box-shadow: 0 0 0 3px #bfdbfe;
+  }
 }
 ```
 

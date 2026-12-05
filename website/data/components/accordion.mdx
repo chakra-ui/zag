@@ -303,8 +303,10 @@ The item, header, trigger, content and indicator get `data-state="open"` or
 `data-state="closed"`:
 
 ```css
-[data-accordion-item-trigger][data-state="open"] {
-  font-weight: 600;
+[data-accordion-item-trigger] {
+  &[data-state="open"] {
+    font-weight: 600;
+  }
 }
 ```
 
@@ -315,10 +317,10 @@ Turn a chevron when its item opens:
 ```css
 [data-accordion-item-indicator] {
   transition: rotate 150ms ease-out;
-}
 
-[data-accordion-item-indicator][data-state="open"] {
-  rotate: 180deg;
+  &[data-state="open"] {
+    rotate: 180deg;
+  }
 }
 ```
 
@@ -328,9 +330,11 @@ A disabled item gets `data-disabled` on the item, header, content and indicator.
 The trigger gets the native `disabled` attribute, so use `:disabled` on it:
 
 ```css
-[data-accordion-item-trigger]:disabled {
-  opacity: 0.5;
-  cursor: default;
+[data-accordion-item-trigger] {
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
 }
 ```
 
@@ -340,12 +344,16 @@ The item whose trigger has focus gets `data-focus`. Use it to highlight the
 whole item, and `:focus-visible` for the trigger's focus ring:
 
 ```css
-[data-accordion-item][data-focus] {
-  background: #f4f4f5;
+[data-accordion-item] {
+  &[data-focus] {
+    background: #f4f4f5;
+  }
 }
 
-[data-accordion-item-trigger]:focus-visible {
-  outline: 2px solid #2563eb;
+[data-accordion-item-trigger] {
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+  }
 }
 ```
 
@@ -355,8 +363,10 @@ Every part gets `data-orientation`. Lay the items out in a row when it's
 `horizontal`:
 
 ```css
-[data-accordion-root][data-orientation="horizontal"] {
-  display: flex;
+[data-accordion-root] {
+  &[data-orientation="horizontal"] {
+    display: flex;
+  }
 }
 ```
 

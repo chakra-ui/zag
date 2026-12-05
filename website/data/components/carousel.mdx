@@ -343,8 +343,10 @@ The item group sets its own grid and scroll snapping from `--slides-per-page`,
 a fixed height on the item group:
 
 ```css
-[data-carousel-item-group][data-orientation="vertical"] {
-  height: 320px;
+[data-carousel-item-group] {
+  &[data-orientation="vertical"] {
+    height: 320px;
+  }
 }
 ```
 
@@ -368,10 +370,10 @@ Slides in view get `data-inview`. The rest get `aria-hidden`.
 [data-carousel-item] {
   opacity: 0.4;
   transition: opacity 200ms;
-}
 
-[data-carousel-item][data-inview] {
-  opacity: 1;
+  &[data-inview] {
+    opacity: 1;
+  }
 }
 ```
 
@@ -386,10 +388,10 @@ gets `data-readonly`.
   height: 8px;
   border-radius: 9999px;
   background: #d4d4d8;
-}
 
-[data-carousel-indicator][data-current] {
-  background: #18181b;
+  &[data-current] {
+    background: #18181b;
+  }
 }
 ```
 
@@ -412,10 +414,10 @@ The item group gets `data-dragging` while dragged with a mouse.
 ```css
 [data-carousel-item-group] {
   cursor: grab;
-}
 
-[data-carousel-item-group][data-dragging] {
-  cursor: grabbing;
+  &[data-dragging] {
+    cursor: grabbing;
+  }
 }
 ```
 

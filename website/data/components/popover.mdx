@@ -267,8 +267,10 @@ sits relative to the previous one, on both axes (`right`, `left up`, ...). It's
 also available as `api.activationDirection`.
 
 ```css
-[data-popover-positioner][data-transitioning] {
-  transition: transform 350ms ease;
+[data-popover-positioner] {
+  &[data-transitioning] {
+    transition: transform 350ms ease;
+  }
 }
 
 [data-popover-viewport] {

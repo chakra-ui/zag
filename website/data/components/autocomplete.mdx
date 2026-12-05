@@ -720,10 +720,10 @@ the suggestions open:
 ```css
 [data-autocomplete-trigger] {
   transition: rotate 150ms ease-out;
-}
 
-[data-autocomplete-trigger][data-state="open"] {
-  rotate: 180deg;
+  &[data-state="open"] {
+    rotate: 180deg;
+  }
 }
 ```
 
@@ -735,10 +735,10 @@ control:
 ```css
 [data-autocomplete-content] {
   transform-origin: var(--transform-origin);
-}
 
-[data-autocomplete-content][data-state="open"] {
-  animation: scale-in 150ms ease-out;
+  &[data-state="open"] {
+    animation: scale-in 150ms ease-out;
+  }
 }
 
 @keyframes scale-in {
@@ -783,13 +783,15 @@ The highlighted item gets `data-highlighted`, and a disabled item gets
 `data-disabled`. Item text gets both as well.
 
 ```css
-[data-autocomplete-item][data-highlighted] {
-  background: #f4f4f5;
-}
+[data-autocomplete-item] {
+  &[data-highlighted] {
+    background: #f4f4f5;
+  }
 
-[data-autocomplete-item][data-disabled] {
-  opacity: 0.5;
-  cursor: default;
+  &[data-disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
 }
 ```
 
@@ -800,8 +802,10 @@ The content and list get `data-empty` when the collection is empty and
 are suggestions or while loading.
 
 ```css
-[data-autocomplete-list][data-loading] {
-  opacity: 0.6;
+[data-autocomplete-list] {
+  &[data-loading] {
+    opacity: 0.6;
+  }
 }
 ```
 
@@ -812,16 +816,20 @@ The root, label, control, input and both triggers get `data-invalid`,
 `required` is set.
 
 ```css
-[data-autocomplete-control][data-invalid] {
-  border-color: #dc2626;
+[data-autocomplete-control] {
+  &[data-invalid] {
+    border-color: #dc2626;
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
 }
 
-[data-autocomplete-control][data-disabled] {
-  opacity: 0.5;
-}
-
-[data-autocomplete-label][data-required]::after {
-  content: " *";
+[data-autocomplete-label] {
+  &[data-required]::after {
+    content: " *";
+  }
 }
 ```
 
@@ -831,8 +839,10 @@ The root, label, control and both triggers get `data-focus` while the input has
 focus. Use it to draw the focus ring on the control:
 
 ```css
-[data-autocomplete-control][data-focus] {
-  outline: 2px solid #2563eb;
+[data-autocomplete-control] {
+  &[data-focus] {
+    outline: 2px solid #2563eb;
+  }
 }
 ```
 
@@ -844,10 +854,10 @@ The clear trigger gets the `hidden` attribute while the input is empty. A
 ```css
 [data-autocomplete-clear-trigger] {
   display: inline-flex;
-}
 
-[data-autocomplete-clear-trigger][hidden] {
-  display: none;
+  &[hidden] {
+    display: none;
+  }
 }
 ```
 

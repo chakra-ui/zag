@@ -234,8 +234,10 @@ sits relative to the previous one, on both axes (`right`, `left up`, ...). It's
 also available as `api.activationDirection`.
 
 ```css
-[data-tooltip-positioner][data-transitioning] {
-  transition: transform 250ms ease;
+[data-tooltip-positioner] {
+  &[data-transitioning] {
+    transition: transform 250ms ease;
+  }
 }
 
 [data-tooltip-viewport] {

@@ -316,18 +316,22 @@ const service = useMachine(navigationMenu.machine, {
 All parts have a `data-orientation` attribute:
 
 ```css
-[data-navigation-menu-root][data-orientation="horizontal|vertical"] {
-  /* Orientation-specific styles */
+[data-navigation-menu-root] {
+  &[data-orientation="horizontal|vertical"] {
+    /* Orientation-specific styles */
+  }
 }
 
-[data-navigation-menu-list][data-orientation="horizontal"] {
-  display: flex;
-  flex-direction: row;
-}
+[data-navigation-menu-list] {
+  &[data-orientation="horizontal"] {
+    display: flex;
+    flex-direction: row;
+  }
 
-[data-navigation-menu-list][data-orientation="vertical"] {
-  display: flex;
-  flex-direction: column;
+  &[data-orientation="vertical"] {
+    display: flex;
+    flex-direction: column;
+  }
 }
 ```
 
@@ -342,23 +346,23 @@ The indicator uses CSS variables for positioning and sizing:
     translate 250ms ease,
     width 250ms ease,
     height 250ms ease;
-}
 
-[data-navigation-menu-indicator][data-orientation="horizontal"] {
-  left: 0;
-  translate: var(--trigger-x) 0;
-  width: var(--trigger-width);
-}
+  &[data-orientation="horizontal"] {
+    left: 0;
+    translate: var(--trigger-x) 0;
+    width: var(--trigger-width);
+  }
 
-[data-navigation-menu-indicator][data-orientation="vertical"] {
-  top: 0;
-  translate: 0 var(--trigger-y);
-  height: var(--trigger-height);
-}
+  &[data-orientation="vertical"] {
+    top: 0;
+    translate: 0 var(--trigger-y);
+    height: var(--trigger-height);
+  }
 
-/* a fresh open jumps to the trigger */
-[data-navigation-menu-indicator][data-instant] {
-  transition: none;
+  /* a fresh open jumps to the trigger */
+  &[data-instant] {
+    transition: none;
+  }
 }
 ```
 
@@ -424,12 +428,14 @@ The arrow can be styled using CSS variables:
 Content and the viewport carry `data-state="open"` or `"closed"`.
 
 ```css
-[data-navigation-menu-content][data-state="open"] {
-  animation: fadeIn 200ms ease;
-}
+[data-navigation-menu-content] {
+  &[data-state="open"] {
+    animation: fadeIn 200ms ease;
+  }
 
-[data-navigation-menu-content][data-state="closed"] {
-  animation: fadeOut 200ms ease;
+  &[data-state="closed"] {
+    animation: fadeOut 200ms ease;
+  }
 }
 ```
 
@@ -438,12 +444,14 @@ where the new trigger sits relative to the previous one. Slide the incoming
 content in from that side and the outgoing content away from it.
 
 ```css
-[data-navigation-menu-content][data-state="open"][data-activation-direction="right"] {
-  animation: slideFromRight 250ms ease;
-}
+[data-navigation-menu-content] {
+  &[data-state="open"][data-activation-direction="right"] {
+    animation: slideFromRight 250ms ease;
+  }
 
-[data-navigation-menu-content][data-state="closed"][data-activation-direction="right"] {
-  animation: slideToLeft 250ms ease;
+  &[data-state="closed"][data-activation-direction="right"] {
+    animation: slideToLeft 250ms ease;
+  }
 }
 ```
 

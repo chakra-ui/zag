@@ -49,13 +49,15 @@ Some parts also get attributes for their state, like `data-state="open"` or
 `data-disabled`. Each component's API reference lists them by part.
 
 ```css
-[data-accordion-item-trigger][data-state="open"] {
-  font-weight: 600;
-}
+[data-accordion-item-trigger] {
+  &[data-state="open"] {
+    font-weight: 600;
+  }
 
-[data-accordion-item-trigger][data-disabled] {
-  opacity: 0.5;
-  cursor: default;
+  &[data-disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
 }
 ```
 
@@ -64,8 +66,10 @@ Some parts also get attributes for their state, like `data-state="open"` or
 A part that opens gets `data-state="open"`. Run a keyframe animation on it:
 
 ```css
-[data-popover-content][data-state="open"] {
-  animation: scale-in 150ms ease-out;
+[data-popover-content] {
+  &[data-state="open"] {
+    animation: scale-in 150ms ease-out;
+  }
 }
 
 @keyframes scale-in {
@@ -93,16 +97,18 @@ own center:
 The content also gets `data-side`, so it can slide in from the trigger's side:
 
 ```css
-[data-popover-content][data-state="open"] {
-  animation: slide-in 150ms ease-out;
-}
+[data-popover-content] {
+  &[data-state="open"] {
+    animation: slide-in 150ms ease-out;
+  }
 
-[data-popover-content][data-side="bottom"] {
-  --slide-y: -4px;
-}
+  &[data-side="bottom"] {
+    --slide-y: -4px;
+  }
 
-[data-popover-content][data-side="top"] {
-  --slide-y: 4px;
+  &[data-side="top"] {
+    --slide-y: 4px;
+  }
 }
 
 @keyframes slide-in {
@@ -157,8 +163,10 @@ animation:
 ```
 
 ```css
-[data-popover-content][data-state="closed"] {
-  animation: scale-out 100ms ease-in;
+[data-popover-content] {
+  &[data-state="closed"] {
+    animation: scale-out 100ms ease-in;
+  }
 }
 
 @keyframes scale-out {
@@ -251,14 +259,14 @@ switch instead of sitting one above the other. Then animate each panel by its
 
 [data-tabs-content] {
   grid-area: 1 / 1;
-}
 
-[data-tabs-content][data-state="open"] {
-  animation: fade-in 200ms ease-out;
-}
+  &[data-state="open"] {
+    animation: fade-in 200ms ease-out;
+  }
 
-[data-tabs-content][data-state="closed"] {
-  animation: fade-out 200ms ease-in forwards;
+  &[data-state="closed"] {
+    animation: fade-out 200ms ease-in forwards;
+  }
 }
 
 @keyframes fade-in {

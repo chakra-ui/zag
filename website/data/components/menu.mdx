@@ -331,20 +331,24 @@ The trigger gets `data-state="open"` while the menu is open, so the indicator
 can turn.
 
 ```css
-[data-menu-trigger][data-state="open"] [data-menu-indicator] {
-  rotate: 180deg;
+[data-menu-trigger] {
+  &[data-state="open"] [data-menu-indicator] {
+    rotate: 180deg;
+  }
 }
 ```
 
 ### Item states
 
 ```css
-[data-menu-item][data-highlighted] {
-  background: var(--highlight);
-}
+[data-menu-item] {
+  &[data-highlighted] {
+    background: var(--highlight);
+  }
 
-[data-menu-item][data-disabled] {
-  opacity: 0.5;
+  &[data-disabled] {
+    opacity: 0.5;
+  }
 }
 ```
 
@@ -354,8 +358,10 @@ Option items get `data-type` and `data-state="checked"`, and their indicator is
 hidden when unchecked.
 
 ```css
-[data-menu-item][data-type="checkbox"][data-state="checked"] {
-  font-weight: 500;
+[data-menu-item] {
+  &[data-type="checkbox"][data-state="checked"] {
+    font-weight: 500;
+  }
 }
 ```
 

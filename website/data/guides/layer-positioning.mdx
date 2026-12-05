@@ -150,10 +150,10 @@ and the positioner sets `--transform-origin` toward the trigger.
 ```css
 [data-popover-content] {
   transform-origin: var(--transform-origin);
-}
 
-[data-popover-content][data-side="left"] {
-  border-right: 2px solid var(--accent);
+  &[data-side="left"] {
+    border-right: 2px solid var(--accent);
+  }
 }
 ```
 
@@ -215,9 +215,11 @@ popup opened from another stacks above it.
 ### Step back a dialog under a nested one
 
 ```css
-[data-dialog-content][data-has-nested] {
-  scale: calc(1 - var(--nested-layer-count) * 0.05);
-  filter: brightness(0.9);
+[data-dialog-content] {
+  &[data-has-nested] {
+    scale: calc(1 - var(--nested-layer-count) * 0.05);
+    filter: brightness(0.9);
+  }
 }
 ```
 

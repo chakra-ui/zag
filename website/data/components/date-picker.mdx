@@ -566,23 +566,25 @@ outside `min` and `max` get `data-disabled`; days blocked by `unavailable` get
 an unavailable one is there but taken.
 
 ```css
-[data-date-picker-table-cell-trigger][data-selected] {
-  background: var(--accent);
-  color: white;
-}
+[data-date-picker-table-cell-trigger] {
+  &[data-selected] {
+    background: var(--accent);
+    color: white;
+  }
 
-[data-date-picker-table-cell-trigger][data-disabled] {
-  opacity: 0.4;
-}
+  &[data-disabled] {
+    opacity: 0.4;
+  }
 
-[data-date-picker-table-cell-trigger][data-unavailable] {
-  color: var(--muted);
-  text-decoration: line-through;
-  cursor: default;
-}
+  &[data-unavailable] {
+    color: var(--muted);
+    text-decoration: line-through;
+    cursor: default;
+  }
 
-[data-date-picker-table-cell-trigger][data-outside-range][data-disabled] {
-  visibility: hidden;
+  &[data-outside-range][data-disabled] {
+    visibility: hidden;
+  }
 }
 ```
 
@@ -609,26 +611,28 @@ at its ends, where a week wraps, and beside unavailable days:
   border-spacing: 0 2px;
 }
 
-[data-date-picker-table-cell-trigger][data-in-range] {
-  border-radius: 0;
-  background: var(--neutral-subtle);
+[data-date-picker-table-cell-trigger] {
+  &[data-in-range] {
+    border-radius: 0;
+    background: var(--neutral-subtle);
 
-  &:is(
-    [data-range-start],
-    td:first-child > *,
-    td:has([data-unavailable]) + td > *
-  ) {
-    border-start-start-radius: 4px;
-    border-end-start-radius: 4px;
-  }
+    &:is(
+      [data-range-start],
+      td:first-child > *,
+      td:has([data-unavailable]) + td > *
+    ) {
+      border-start-start-radius: 4px;
+      border-end-start-radius: 4px;
+    }
 
-  &:is(
-    [data-range-end],
-    td:last-child > *,
-    td:has(+ td [data-unavailable]) > *
-  ) {
-    border-start-end-radius: 4px;
-    border-end-end-radius: 4px;
+    &:is(
+      [data-range-end],
+      td:last-child > *,
+      td:has(+ td [data-unavailable]) > *
+    ) {
+      border-start-end-radius: 4px;
+      border-end-end-radius: 4px;
+    }
   }
 }
 ```
@@ -643,11 +647,10 @@ Views and tables get `data-view` set to `day`, `month` or `year`, so month and
 year cells can be sized apart from days.
 
 ```css
-[data-date-picker-table-cell-trigger]:is(
-  [data-view="month"],
-  [data-view="year"]
-) {
-  height: 2.5rem;
+[data-date-picker-table-cell-trigger] {
+  &:is([data-view="month"], [data-view="year"]) {
+    height: 2.5rem;
+  }
 }
 ```
 

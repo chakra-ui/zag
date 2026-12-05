@@ -155,15 +155,17 @@ should snap instead (first render or resize), and the items get
   transition:
     left 0.2s,
     width 0.2s;
+
+  &[data-instant] {
+    transition: none;
+  }
 }
 
-[data-radio-group-indicator][data-instant] {
-  transition: none;
-}
-
-/* Server render or hidden container: style the checked item instead */
-[data-radio-group-item][data-state="checked"][data-indicator-pending] {
-  background: white;
+[data-radio-group-item] {
+  /* Server render or hidden container: style the checked item instead */
+  &[data-state="checked"][data-indicator-pending] {
+    background: white;
+  }
 }
 ```
 

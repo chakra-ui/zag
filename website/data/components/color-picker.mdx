@@ -352,8 +352,10 @@ The swatch trigger whose color matches the value gets `data-state="checked"`.
 The swatch indicator is hidden on the others.
 
 ```css
-[data-color-picker-swatch-trigger][data-state="checked"] {
-  box-shadow: 0 0 0 2px currentColor;
+[data-color-picker-swatch-trigger] {
+  &[data-state="checked"] {
+    box-shadow: 0 0 0 2px currentColor;
+  }
 }
 ```
 
@@ -392,9 +394,11 @@ A slider with `orientation: "vertical"` gets `data-orientation="vertical"`. Give
 its track a width and height:
 
 ```css
-[data-color-picker-channel-slider-track][data-orientation="vertical"] {
-  width: 12px;
-  height: 160px;
+[data-color-picker-channel-slider-track] {
+  &[data-orientation="vertical"] {
+    width: 12px;
+    height: 160px;
+  }
 }
 ```
 

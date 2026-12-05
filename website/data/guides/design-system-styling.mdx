@@ -78,8 +78,10 @@ States are data attributes on the same parts. Most slider parts get
   }
 }
 
-[data-slider-range][data-invalid] {
-  background: #dc2626;
+[data-slider-range] {
+  &[data-invalid] {
+    background: #dc2626;
+  }
 }
 
 [data-slider-marker] {

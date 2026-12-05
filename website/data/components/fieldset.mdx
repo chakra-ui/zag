@@ -227,16 +227,20 @@ const service = useMachine(fieldset.machine, {
 ### Disabled and invalid
 
 ```css
-[data-fieldset-root][data-disabled] {
-  opacity: 0.6;
+[data-fieldset-root] {
+  &[data-disabled] {
+    opacity: 0.6;
+  }
+
+  &[data-invalid] {
+    border-color: red;
+  }
 }
 
-[data-fieldset-root][data-invalid] {
-  border-color: red;
-}
-
-[data-fieldset-error-text][hidden] {
-  display: none;
+[data-fieldset-error-text] {
+  &[hidden] {
+    display: none;
+  }
 }
 ```
 

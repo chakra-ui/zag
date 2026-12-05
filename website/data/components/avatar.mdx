@@ -140,8 +140,10 @@ Each part renders a `data-avatar-*` attribute, like `data-avatar-image`.
 The root gets `data-status` with the loading status:
 
 ```css
-[data-avatar-root][data-status="error"] {
-  background: #fee2e2;
+[data-avatar-root] {
+  &[data-status="error"] {
+    background: #fee2e2;
+  }
 }
 ```
 
@@ -152,8 +154,10 @@ Both also get `data-state="visible"` or `"hidden"`. A `display` rule overrides
 `hidden`, so restore it:
 
 ```css
-[data-avatar-fallback][hidden] {
-  display: none;
+[data-avatar-fallback] {
+  &[hidden] {
+    display: none;
+  }
 }
 ```
 

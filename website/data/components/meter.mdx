@@ -128,16 +128,18 @@ const service = useMachine(meter.machine, {
 Style the fill with `data-state`:
 
 ```css
-[data-meter-indicator][data-state="optimal"] {
-  background: green;
-}
+[data-meter-indicator] {
+  &[data-state="optimal"] {
+    background: green;
+  }
 
-[data-meter-indicator][data-state="suboptimal"] {
-  background: gold;
-}
+  &[data-state="suboptimal"] {
+    background: gold;
+  }
 
-[data-meter-indicator][data-state="least-optimal"] {
-  background: red;
+  &[data-state="least-optimal"] {
+    background: red;
+  }
 }
 ```
 

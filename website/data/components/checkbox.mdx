@@ -132,8 +132,10 @@ The root, control, indicator and label get `data-state`: `checked`, `unchecked`
 or `indeterminate`. The indicator is `hidden` while unchecked.
 
 ```css
-[data-checkbox-control][data-state="checked"] {
-  background: black;
+[data-checkbox-control] {
+  &[data-state="checked"] {
+    background: black;
+  }
 }
 ```
 

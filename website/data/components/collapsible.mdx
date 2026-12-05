@@ -163,14 +163,14 @@ between them with keyframes:
 ```css
 [data-collapsible-content] {
   overflow: hidden;
-}
 
-[data-collapsible-content][data-state="open"] {
-  animation: expand 160ms ease-out;
-}
+  &[data-state="open"] {
+    animation: expand 160ms ease-out;
+  }
 
-[data-collapsible-content][data-state="closed"] {
-  animation: collapse 160ms ease-out;
+  &[data-state="closed"] {
+    animation: collapse 160ms ease-out;
+  }
 }
 
 @keyframes expand {

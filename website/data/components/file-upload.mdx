@@ -315,8 +315,10 @@ While dragging, the dropzone gets `data-drag-reject` when a file's type isn't in
 `accept` or there are too many files, and `data-drag-accept` otherwise.
 
 ```css
-[data-file-upload-dropzone][data-drag-reject] {
-  border-color: red;
+[data-file-upload-dropzone] {
+  &[data-drag-reject] {
+    border-color: red;
+  }
 }
 ```
 
@@ -372,10 +374,10 @@ const service = useMachine(fileUpload.machine, {
   inset: 0;
   display: none;
   pointer-events: none;
-}
 
-[data-file-upload-dropzone][data-dragging] {
-  display: grid;
+  &[data-dragging] {
+    display: grid;
+  }
 }
 ```
 

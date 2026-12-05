@@ -177,20 +177,24 @@ The trigger gets `data-state="open"` while its menu is open. With multiple
 triggers, the one that opened it also gets `data-current`.
 
 ```css
-[data-menu-context-trigger][data-current][data-state="open"] {
-  background: var(--highlight);
+[data-menu-context-trigger] {
+  &[data-current][data-state="open"] {
+    background: var(--highlight);
+  }
 }
 ```
 
 ### Highlighted and disabled items
 
 ```css
-[data-menu-item][data-highlighted] {
-  background: var(--highlight);
-}
+[data-menu-item] {
+  &[data-highlighted] {
+    background: var(--highlight);
+  }
 
-[data-menu-item][data-disabled] {
-  opacity: 0.5;
+  &[data-disabled] {
+    opacity: 0.5;
+  }
 }
 ```
 

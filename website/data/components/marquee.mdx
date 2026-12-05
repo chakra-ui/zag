@@ -319,14 +319,16 @@ method:
 Style the edge gradients using CSS:
 
 ```css
-[data-marquee-edge][data-side="start"] {
-  width: 100px;
-  background: linear-gradient(to right, white, transparent);
-}
+[data-marquee-edge] {
+  &[data-side="start"] {
+    width: 100px;
+    background: linear-gradient(to right, white, transparent);
+  }
 
-[data-marquee-edge][data-side="end"] {
-  width: 100px;
-  background: linear-gradient(to left, white, transparent);
+  &[data-side="end"] {
+    width: 100px;
+    background: linear-gradient(to left, white, transparent);
+  }
 }
 ```
 
@@ -371,20 +373,20 @@ To apply the animations, add these base styles to your content elements:
   animation-duration: var(--marquee-duration);
   animation-delay: var(--marquee-delay);
   animation-iteration-count: var(--marquee-loop-count);
-}
 
-[data-marquee-content][data-side="start"],
-[data-marquee-content][data-side="end"] {
-  animation-name: marqueeX;
-}
+  &[data-side="start"],
+  &[data-side="end"] {
+    animation-name: marqueeX;
+  }
 
-[data-marquee-content][data-side="top"],
-[data-marquee-content][data-side="bottom"] {
-  animation-name: marqueeY;
-}
+  &[data-side="top"],
+  &[data-side="bottom"] {
+    animation-name: marqueeY;
+  }
 
-[data-marquee-content][data-reverse] {
-  animation-direction: reverse;
+  &[data-reverse] {
+    animation-direction: reverse;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

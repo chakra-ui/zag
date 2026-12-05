@@ -374,12 +374,14 @@ While a dialog is open above, they get `data-has-nested`, and
 `--nested-layer-count` holds how many are open above.
 
 ```css
-[data-dialog-content][data-has-nested] {
-  scale: calc(1 - var(--nested-layer-count) * 0.05);
-  translate: 0 calc(var(--nested-layer-count) * -1rem);
-  transition:
-    scale 0.2s,
-    translate 0.2s;
+[data-dialog-content] {
+  &[data-has-nested] {
+    scale: calc(1 - var(--nested-layer-count) * 0.05);
+    translate: 0 calc(var(--nested-layer-count) * -1rem);
+    transition:
+      scale 0.2s,
+      translate 0.2s;
+  }
 }
 ```
 

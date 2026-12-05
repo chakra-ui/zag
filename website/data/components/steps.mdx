@@ -165,8 +165,10 @@ Both kinds of content share the `content` part. Tell them apart with
 `data-type`, which is `step` or `complete`:
 
 ```css
-[data-steps-content][data-type="complete"] {
-  padding: 16px 0;
+[data-steps-content] {
+  &[data-type="complete"] {
+    padding: 16px 0;
+  }
 }
 ```
 

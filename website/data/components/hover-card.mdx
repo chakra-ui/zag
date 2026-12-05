@@ -216,8 +216,10 @@ The content gets `data-instant="focus"` when keyboard focus opens it and
 so keyboard users don't wait on it.
 
 ```css
-[data-hover-card-content][data-instant] {
-  animation: none;
+[data-hover-card-content] {
+  &[data-instant] {
+    animation: none;
+  }
 }
 ```
 

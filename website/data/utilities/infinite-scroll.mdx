@@ -186,12 +186,14 @@ Each part has a component-scoped data attribute.
   /* 1px trigger. Leave it visually empty. */
 }
 
-[data-infinite-scroll-indicator][data-type="loading"] {
-  /* shown while status is loading */
-}
+[data-infinite-scroll-indicator] {
+  &[data-type="loading"] {
+    /* shown while status is loading */
+  }
 
-[data-infinite-scroll-indicator][data-type="complete"] {
-  /* shown when hasMore is false */
+  &[data-type="complete"] {
+    /* shown when hasMore is false */
+  }
 }
 ```
 
