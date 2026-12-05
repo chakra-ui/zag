@@ -43,7 +43,7 @@ function gated(log: string[], label: string) {
 }
 
 describe("Strict Mode", () => {
-  test("nested states: every level gets one record per mount pass, and all restart together", async () => {
+  test("nested states: every level starts once, and all restart together", async () => {
     const log: string[] = []
     const machine = createMachine<any>({
       props: ({ props }) => ({ enabled: true, ...props }),
@@ -65,28 +65,28 @@ describe("Strict Mode", () => {
     const view = renderStrict(machine, { enabled: true })
     await flush()
 
-    expect(log.filter((l) => l === "outer:setup")).toHaveLength(2)
-    expect(log.filter((l) => l === "inner:setup")).toHaveLength(2)
+    expect(log.filter((l) => l === "outer:setup")).toHaveLength(1)
+    expect(log.filter((l) => l === "inner:setup")).toHaveLength(1)
     expect(log.filter((l) => l.endsWith(":cleanup"))).toHaveLength(0)
 
     log.length = 0
     await view.setProps({ enabled: false })
-    expect(log.filter((l) => l === "outer:cleanup")).toHaveLength(2)
-    expect(log.filter((l) => l === "inner:cleanup")).toHaveLength(2)
+    expect(log.filter((l) => l === "outer:cleanup")).toHaveLength(1)
+    expect(log.filter((l) => l === "inner:cleanup")).toHaveLength(1)
     expect(log.filter((l) => l.endsWith(":setup"))).toHaveLength(0)
 
     log.length = 0
     await view.setProps({ enabled: true })
-    expect(log.filter((l) => l === "outer:setup")).toHaveLength(2)
-    expect(log.filter((l) => l === "inner:setup")).toHaveLength(2)
+    expect(log.filter((l) => l === "outer:setup")).toHaveLength(1)
+    expect(log.filter((l) => l === "inner:setup")).toHaveLength(1)
 
     log.length = 0
     await view.send({ type: "CLOSE" })
-    expect(log.filter((l) => l === "outer:cleanup")).toHaveLength(2)
-    expect(log.filter((l) => l === "inner:cleanup")).toHaveLength(2)
+    expect(log.filter((l) => l === "outer:cleanup")).toHaveLength(1)
+    expect(log.filter((l) => l === "inner:cleanup")).toHaveLength(1)
   })
 
-  test("an effect gated off at mount still starts on both records when turned on", async () => {
+  test("an effect gated off at mount starts once when turned on", async () => {
     const log: string[] = []
     const machine = createMachine<any>({
       props: ({ props }) => ({ enabled: false, ...props }),
@@ -100,11 +100,11 @@ describe("Strict Mode", () => {
     expect(log).toEqual([])
 
     await view.setProps({ enabled: true })
-    expect(log.filter((l) => l === "g:setup")).toHaveLength(2)
+    expect(log.filter((l) => l === "g:setup")).toHaveLength(1)
 
     await view.unmount()
     await flush()
-    expect(log.filter((l) => l === "g:cleanup")).toHaveLength(2)
+    expect(log.filter((l) => l === "g:cleanup")).toHaveLength(1)
   })
 
   test("setup and cleanup stay balanced across repeated on/off cycles", async () => {
@@ -126,16 +126,16 @@ describe("Strict Mode", () => {
 
     const setups = log.filter((l) => l === "g:setup").length
     const cleanups = log.filter((l) => l === "g:cleanup").length
-    // 2 records × (1 initial + 5 restarts)
-    expect(setups).toBe(12)
-    expect(cleanups).toBe(10)
+    // 1 initial + 5 restarts
+    expect(setups).toBe(6)
+    expect(cleanups).toBe(5)
 
     await view.unmount()
     await flush()
-    expect(log.filter((l) => l === "g:cleanup")).toHaveLength(12)
+    expect(log.filter((l) => l === "g:cleanup")).toHaveLength(6)
   })
 
-  test("a transition after mount does not orphan the double-mounted records", async () => {
+  test("a transition after the double mount leaves no orphan effect", async () => {
     const log: string[] = []
     const machine = createMachine<any>({
       props: ({ props }) => ({ enabled: true, ...props }),
@@ -149,12 +149,11 @@ describe("Strict Mode", () => {
 
     const view = renderStrict(machine, { enabled: true })
     await flush()
-    expect(log.filter((l) => l === "g:setup")).toHaveLength(2)
+    expect(log.filter((l) => l === "g:setup")).toHaveLength(1)
 
     log.length = 0
     await view.send({ type: "GO" })
-    // both `a` records clean up; `b` starts one (single mount pass now)
-    expect(log.filter((l) => l === "g:cleanup")).toHaveLength(2)
+    expect(log.filter((l) => l === "g:cleanup")).toHaveLength(1)
     expect(log.filter((l) => l === "g:setup")).toHaveLength(1)
 
     log.length = 0
@@ -173,7 +172,7 @@ describe("Strict Mode", () => {
 
     const view = renderStrict(machine, { enabled: true })
     await flush()
-    expect(log.filter((l) => l === "g:setup")).toHaveLength(2)
+    expect(log.filter((l) => l === "g:setup")).toHaveLength(1)
 
     await act(async () => {
       // queue a restart, then tear the tree down before it drains
@@ -184,11 +183,11 @@ describe("Strict Mode", () => {
 
     const setups = log.filter((l) => l === "g:setup").length
     const cleanups = log.filter((l) => l === "g:cleanup").length
-    expect(setups).toBe(2)
-    expect(cleanups).toBe(2) // balanced; the pending restart was dropped
+    expect(setups).toBe(1)
+    expect(cleanups).toBe(1) // balanced; the pending restart was dropped
   })
 
-  test("machine.effects at the root behave the same under the double mount", async () => {
+  test("machine.effects at the root also start once under the double mount", async () => {
     const log: string[] = []
     const machine = createMachine<any>({
       props: ({ props }) => ({ enabled: true, ...props }),
@@ -200,16 +199,16 @@ describe("Strict Mode", () => {
 
     const view = renderStrict(machine, { enabled: true })
     await flush()
-    expect(log.filter((l) => l === "root:setup")).toHaveLength(2)
+    expect(log.filter((l) => l === "root:setup")).toHaveLength(1)
 
     await view.setProps({ enabled: false })
-    expect(log.filter((l) => l === "root:cleanup")).toHaveLength(2)
+    expect(log.filter((l) => l === "root:cleanup")).toHaveLength(1)
 
     await view.setProps({ enabled: true })
-    expect(log.filter((l) => l === "root:setup")).toHaveLength(4)
+    expect(log.filter((l) => l === "root:setup")).toHaveLength(2)
 
     await view.unmount()
     await flush()
-    expect(log.filter((l) => l === "root:cleanup")).toHaveLength(4)
+    expect(log.filter((l) => l === "root:cleanup")).toHaveLength(2)
   })
 })

@@ -3,3 +3,6 @@
 ---
 
 - Fix machines not picking up prop changes made inside a hidden `<Activity>` before its first reveal.
+
+- Fix Strict Mode starting a machine's effects twice in development, which left two copies of listeners like a file
+  upload's page drop handling running at once.
