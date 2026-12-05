@@ -239,9 +239,9 @@ const blob = await api.getCroppedImage({
 
 ### Crop coordinates
 
-`api.crop` is in viewport pixels and moves as you zoom and pan. Use it for UI.
-`api.getCropData()` is in the image's own pixels. Send it to a server, or pass
-it to `cropImage`.
+`api.crop` is the selection box in viewport pixels. Use it for UI.
+`api.getCropData()` is the part of the image it covers, in the image's own
+pixels. Send it to a server, or pass it to `cropImage`.
 
 <Example id="ImageCropperCoordinates">
 
