@@ -292,8 +292,9 @@ drive it with `invalid` or `errors`.
 
 ### Form libraries
 
-Pass the library's state as `invalid`, `dirty` and `touched`. Your input won't
-override them.
+Pass the library's state as `invalid`, `dirty` and `touched`. The
+[forms guide](/guides/forms) shows a full form with React Hook Form and TanStack
+Form.
 
 <Example id="FieldControlledState">
 
@@ -307,34 +308,6 @@ const service = useMachine(field.machine, {
 ```
 
 </Example>
-
-With React Hook Form, merge `register` into the input props:
-
-```tsx
-<form onSubmit={handleSubmit(onSubmit)} noValidate>
-  <div {...api.getRootProps()}>
-    <label {...api.getLabelProps()}>Username</label>
-    <input
-      {...mergeProps(
-        api.getInputProps(),
-        register("username", { required: "Username is required" }),
-      )}
-    />
-    <span {...api.getErrorTextProps()}>{errors.username?.message}</span>
-  </div>
-</form>
-```
-
-With TanStack Form, bind the value through the form field:
-
-```tsx
-<input
-  {...api.getInputProps()}
-  value={formField.state.value}
-  onChange={(e) => formField.handleChange(e.currentTarget.value)}
-  onBlur={formField.handleBlur}
-/>
-```
 
 ### Validating from code
 

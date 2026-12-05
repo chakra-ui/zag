@@ -6,8 +6,8 @@ description:
 package: "@zag-js/fieldset"
 ---
 
-Fieldset groups related form controls under a shared legend, so disabled state,
-helper text and group errors apply to all of them at once
+Fieldset groups related controls under one legend, so disabled state, helper
+text and group errors apply to all of them at once.
 
 <Resources pkg="@zag-js/fieldset" />
 
@@ -36,187 +36,110 @@ Error Text uses `api.getErrorTextProps()` and is styled with
 
 <CodeSnippet id="fieldset/usage.mdx" />
 
-Root props are meant for a native `<fieldset>`. That keeps browser disabled
-inheritance and form semantics intact.
+Spread the root props on a native `<fieldset>`, so the browser's disabled
+inheritance and form semantics keep working.
 
-### Disabled state
+### Disabling a group
 
-Set `disabled` to disable every descendant control.
+`disabled` disables every control inside, including fields and other Zag
+components, and leaves them out of the form data.
 
 <Example id="FieldsetDisabled">
 
-```tsx {3}
+```tsx
 const service = useMachine(fieldset.machine, {
   id: useId(),
-  disabled: true,
+  disabled: sameAsShipping,
 })
 ```
 
 </Example>
 
-```tsx
-<fieldset {...api.getRootProps()}>
-  <legend {...api.getLegendProps()}>Shipping</legend>
-  {/* inputs, fields, checkboxes inside are disabled */}
-</fieldset>
-```
+### Fields in a fieldset
 
-This uses the native `<fieldset disabled>` attribute. `@zag-js/field` (and other
-Zag controls that track form state) observe that attribute and mirror
-`data-disabled` on their own parts. This works through nested fieldsets too:
-disabling an outer fieldset disables the controls in every fieldset inside it.
+The legend labels the group and the helper text describes it. Each control keeps
+its own field for its label and errors.
 
-### Invalid state
-
-Set `invalid` for a group-level error, such as "pick at least one option" on a
-checkbox group.
-
-<Example id="FieldsetInvalid">
-
-```tsx {3}
-const service = useMachine(fieldset.machine, {
-  id: useId(),
-  invalid: true,
-})
-```
-
-</Example>
-
-```tsx
-<fieldset {...api.getRootProps()}>
-  <legend {...api.getLegendProps()}>Notifications</legend>
-  {/* options */}
-  <span {...api.getErrorTextProps()}>Select at least one channel</span>
-</fieldset>
-```
-
-Fieldset `invalid` does **not** mark nested fields invalid. Each `@zag-js/field`
-keeps its own validity. Use fieldset invalid for the group message, and field
-invalid for per-control messages.
-
-While the fieldset is invalid, every `@zag-js/field` inside it adds the
-fieldset's error text to its control's `aria-describedby`. Screen reader users
-hear the group message when they move to any option, not only when they enter
-the group.
-
-### Helper text
-
-<Example id="FieldsetHelperText">
+<Example id="FieldsetFields">
 
 ```tsx
 <fieldset {...api.getRootProps()}>
   <legend {...api.getLegendProps()}>Contact details</legend>
   <span {...api.getHelperTextProps()}>How can we reach you?</span>
-  {/* fields */}
+
+  <div {...fieldApi.getRootProps()}>
+    <label {...fieldApi.getLabelProps()}>Name</label>
+    <input {...fieldApi.getInputProps()} name="name" required />
+  </div>
+
+  <span {...api.getErrorTextProps()}>Contact details are incomplete</span>
 </fieldset>
 ```
 
 </Example>
 
-Helper text is always referenced from `aria-describedby`. Error text is only
-referenced while the fieldset is invalid. The legend names the fieldset through
-`aria-labelledby` only while it is rendered.
+### Group errors
 
-### Nesting fields
+Set `invalid` for an error that belongs to the group, like "select at least
+one". It doesn't mark the fields inside invalid, but each field adds the error
+text to its control's description.
 
-Compose with `@zag-js/field` for labeled controls inside the group.
-
-<Example id="FieldsetNested">
-
-```tsx
-import * as field from "@zag-js/field"
-import * as fieldset from "@zag-js/fieldset"
-
-const fieldsetApi = fieldset.connect(fieldsetService, normalizeProps)
-const fieldApi = field.connect(fieldService, normalizeProps)
-
-<form>
-  <fieldset {...fieldsetApi.getRootProps()}>
-    <legend {...fieldsetApi.getLegendProps()}>Contact details</legend>
-    <span {...fieldsetApi.getHelperTextProps()}>How can we reach you?</span>
-
-    <div {...fieldApi.getRootProps()}>
-      <label {...fieldApi.getLabelProps()}>
-        Phone <span {...fieldApi.getIndicatorProps({ type: "required" })}>*</span>
-      </label>
-      <input {...fieldApi.getInputProps()} type="tel" name="phone" />
-      <span {...fieldApi.getErrorTextProps()}>{fieldApi.errors[0]}</span>
-    </div>
-
-    <span {...fieldsetApi.getErrorTextProps()}>
-      Contact details are incomplete
-    </span>
-  </fieldset>
-</form>
-```
-
-</Example>
-
-Disable the fieldset and the phone field's input gets `disabled` and
-`data-disabled` without passing a prop into the field machine.
-
-### Grouping
-
-Use a fieldset when one legend labels several options. Keep each option's own
-label next to the control.
-
-<Example id="FieldsetRadios">
-
-```tsx
-<fieldset {...api.getRootProps()}>
-  <legend {...api.getLegendProps()}>Backup schedule</legend>
-  <span {...api.getHelperTextProps()}>Choose how often we save a copy</span>
-
-  {options.map((option) => (
-    <Option key={option.value} name="backup" {...option} />
-  ))}
-
-  <span {...api.getErrorTextProps()}>Pick a schedule</span>
-</fieldset>
-```
-
-</Example>
-
-Wrap each option in its own `@zag-js/field`, so the fieldset's error text
-reaches every option:
-
-```tsx
-function Option(props: { name: string; value: string; label: string }) {
-  const service = useMachine(field.machine, { id: useId() })
-  const api = field.connect(service, normalizeProps)
-  return (
-    <div {...api.getRootProps()}>
-      <input
-        {...api.getInputProps()}
-        type="radio"
-        name={props.name}
-        value={props.value}
-      />
-      <label {...api.getLabelProps()}>{props.label}</label>
-    </div>
-  )
-}
-```
-
-The same pattern works with `@zag-js/radio-group` or `@zag-js/checkbox` as the
-controls inside the fieldset: pass each field's api as the component's `field`
-prop (see [Field](/components/field#inside-other-components)), and it picks up
-the fieldset's disabled state and error text too. Put the group label on the
-legend, not on a field label, when the accessible name applies to the whole set.
-
-### Form libraries
-
-Fieldset only needs `disabled` and `invalid` from a form library. Per-control
-validation still belongs on each field (see the
-[Field](/components/field#react-hook-form) docs).
-
-<Example>
+<Example id="FieldsetInvalid">
 
 ```tsx
 const service = useMachine(fieldset.machine, {
   id: useId(),
-  invalid: !!errors.channels,
+  invalid: submitted && selected.length === 0,
+})
+```
+
+</Example>
+
+### Radio groups and checkboxes
+
+Give the component a field with `field`, and the legend names the set.
+
+<Example id="FieldsetRadioGroup">
+
+```tsx
+const radioService = useMachine(radio.machine, {
+  id: useId(),
+  name: "backup",
+  field: fieldApi,
+})
+```
+
+</Example>
+
+### Nested fieldsets
+
+Disabling a fieldset disables the fieldsets inside it.
+
+<Example id="FieldsetNested">
+
+```tsx
+<fieldset {...account.getRootProps()}>
+  <legend {...account.getLegendProps()}>Account</legend>
+  <fieldset {...address.getRootProps()}>
+    <legend {...address.getLegendProps()}>Address</legend>
+  </fieldset>
+</fieldset>
+```
+
+</Example>
+
+### Form libraries
+
+Pass the library's state as `disabled` and `invalid`. Validate each control with
+its field; see the [forms guide](/guides/forms).
+
+<Example id="FieldsetFormLibrary">
+
+```tsx
+const service = useMachine(fieldset.machine, {
+  id: useId(),
   disabled: formState.isSubmitting,
+  invalid: !!errors.channels,
 })
 ```
 
@@ -224,29 +147,29 @@ const service = useMachine(fieldset.machine, {
 
 ## Styling
 
-### Disabled and invalid
+`data-disabled` is set when this fieldset or one around it is disabled.
 
 ```css
 [data-fieldset-root] {
+  border: 1px solid #e4e4e7;
+
   &[data-disabled] {
-    opacity: 0.6;
+    opacity: 0.5;
   }
 
   &[data-invalid] {
-    border-color: red;
+    border-color: #ef4444;
   }
 }
 
 [data-fieldset-error-text] {
+  color: #ef4444;
+
   &[hidden] {
     display: none;
   }
 }
 ```
-
-`data-disabled` reflects this fieldset **or** an ancestor fieldset being
-disabled. The native `disabled` attribute is only set from this fieldset's own
-`disabled` prop, which is what the HTML spec expects for nested fieldsets.
 
 ## API Reference
 
