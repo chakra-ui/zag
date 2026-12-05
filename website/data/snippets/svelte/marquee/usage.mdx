@@ -4,40 +4,39 @@
   import { useMachine, normalizeProps } from "@zag-js/svelte"
 
   const logos = [
-    { name: "Microsoft", logo: "🏢" },
-    { name: "Apple", logo: "🍎" },
-    { name: "Google", logo: "🔍" },
-    { name: "Amazon", logo: "📦" },
+    { name: "Northwind", src: "/logos/northwind.svg" },
+    { name: "Globex", src: "/logos/globex.svg" },
+    { name: "Initech", src: "/logos/initech.svg" },
+    { name: "Umbrella", src: "/logos/umbrella.svg" },
   ]
 
   const id = $props.id()
   const service = useMachine(marquee.machine, {
-    id: id,
+    id,
     autoFill: true,
+    pauseOnInteraction: true,
+    translations: { root: "Customer logos" },
   })
 
   const api = $derived(marquee.connect(service, normalizeProps))
 </script>
 
 <div {...api.getRootProps()}>
-  <!-- Optional: Add fade gradient at start -->
-  <div {...api.getEdgeProps({ side: "start" })} />
+  <div {...api.getEdgeProps({ side: "start" })}></div>
 
   <div {...api.getViewportProps()}>
-    <!-- Render content (original + clones) -->
+    <!-- the original content, then the copies that fill the loop -->
     {#each Array.from({ length: api.contentCount }) as _, index}
       <div {...api.getContentProps({ index })}>
-        {#each logos as item}
+        {#each logos as logo (logo.name)}
           <div {...api.getItemProps()}>
-            <span class="logo">{item.logo}</span>
-            <span class="name">{item.name}</span>
+            <img src={logo.src} alt={logo.name} height="24" />
           </div>
         {/each}
       </div>
     {/each}
   </div>
 
-  <!-- Optional: Add fade gradient at end -->
-  <div {...api.getEdgeProps({ side: "end" })} />
+  <div {...api.getEdgeProps({ side: "end" })}></div>
 </div>
 ```

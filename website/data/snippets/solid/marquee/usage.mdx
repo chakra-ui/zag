@@ -4,35 +4,35 @@ import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createUniqueId, For, Index } from "solid-js"
 
 const logos = [
-  { name: "Microsoft", logo: "🏢" },
-  { name: "Apple", logo: "🍎" },
-  { name: "Google", logo: "🔍" },
-  { name: "Amazon", logo: "📦" },
+  { name: "Northwind", src: "/logos/northwind.svg" },
+  { name: "Globex", src: "/logos/globex.svg" },
+  { name: "Initech", src: "/logos/initech.svg" },
+  { name: "Umbrella", src: "/logos/umbrella.svg" },
 ]
 
 function Marquee() {
   const service = useMachine(marquee.machine, {
     id: createUniqueId(),
     autoFill: true,
+    pauseOnInteraction: true,
+    translations: { root: "Customer logos" },
   })
 
   const api = createMemo(() => marquee.connect(service, normalizeProps))
 
   return (
     <div {...api().getRootProps()}>
-      {/* Optional: Add fade gradient at start */}
       <div {...api().getEdgeProps({ side: "start" })} />
 
       <div {...api().getViewportProps()}>
-        {/* Render content (original + clones) */}
+        {/* the original content, then the copies that fill the loop */}
         <Index each={Array.from({ length: api().contentCount })}>
           {(_, index) => (
             <div {...api().getContentProps({ index })}>
               <For each={logos}>
-                {(item) => (
+                {(logo) => (
                   <div {...api().getItemProps()}>
-                    <span class="logo">{item.logo}</span>
-                    <span class="name">{item.name}</span>
+                    <img src={logo.src} alt={logo.name} height={24} />
                   </div>
                 )}
               </For>
@@ -41,7 +41,6 @@ function Marquee() {
         </Index>
       </div>
 
-      {/* Optional: Add fade gradient at end */}
       <div {...api().getEdgeProps({ side: "end" })} />
     </div>
   )

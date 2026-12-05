@@ -166,6 +166,7 @@ export function connect<T extends PropTypes>(service: MarqueeService, normalize:
         "data-side": side,
         "data-reverse": prop("reverse") ? "" : undefined,
         "data-clone": dataAttr(clone),
+        "data-paused": dataAttr(contentState.paused),
         role: clone ? "presentation" : undefined,
         "aria-hidden": clone ? true : undefined,
         style: {

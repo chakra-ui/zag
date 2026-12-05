@@ -1473,9 +1473,10 @@
       "data-marquee-content": "<uid>",
       "data-index": "The index of the item",
       "data-orientation": "The orientation of the content",
-      "data-side": "The side of the trigger that the content is positioned on",
+      "data-side": "The side the content moves toward",
       "data-reverse": "",
-      "data-clone": ""
+      "data-clone": "Present on copies of the content",
+      "data-paused": "Present when paused"
     },
     "Edge": {
       "data-marquee-edge": "<uid>",

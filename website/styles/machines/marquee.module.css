@@ -1,153 +1,218 @@
 @layer recipes {
   .Root {
     width: 100%;
-    overflow: hidden;
-    border: 1px solid var(--demo-border);
-    border-radius: 10px;
-    background: var(--demo-bg-raised);
+    max-width: 32rem;
 
     &[data-orientation="vertical"] {
-      height: 16rem;
-      max-width: 14rem;
-    }
-
-    &[data-orientation="horizontal"] {
-      width: 100%;
-      max-width: 32rem;
-      padding-block: 1rem;
-    }
-
-    &[data-paused] {
-      &,
-      * {
-        animation-play-state: paused !important;
-      }
+      height: 20rem;
+      max-width: 16rem;
     }
   }
 
+  /* Required: the machine sets the variables, your CSS runs the animation */
   .Content {
     animation-timing-function: linear;
     animation-duration: var(--marquee-duration);
     animation-delay: var(--marquee-delay);
     animation-iteration-count: var(--marquee-loop-count);
 
-    &[data-side="start"],
-    &[data-side="end"] {
+    &[data-orientation="horizontal"] {
       animation-name: marqueeX;
     }
 
-    &[data-side="top"],
-    &[data-side="bottom"] {
-      padding-inline: 1rem;
+    &[data-orientation="vertical"] {
       animation-name: marqueeY;
     }
 
     &[data-reverse] {
       animation-direction: reverse;
     }
+
+    &[data-paused] {
+      animation-play-state: paused;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .Content {
-      animation: none !important;
+      animation: none;
     }
   }
 
   @keyframes marqueeX {
-    0% {
-      transform: translateX(0%);
-    }
-    100% {
+    to {
       transform: translateX(var(--marquee-translate));
     }
   }
 
   @keyframes marqueeY {
-    0% {
-      transform: translateY(0%);
-    }
-    100% {
+    to {
       transform: translateY(var(--marquee-translate));
     }
   }
 
   .Edge {
-    z-index: 10;
-    pointer-events: none;
+    z-index: 1;
+
+    &[data-side="start"],
+    &[data-side="end"] {
+      width: 4rem;
+    }
+
+    &[data-side="top"],
+    &[data-side="bottom"] {
+      height: 3rem;
+    }
 
     &[data-side="start"] {
-      width: 15%;
-      background: linear-gradient(to right, var(--demo-bg-raised), transparent);
+      background: linear-gradient(
+        to right,
+        var(--demo-bg-surface),
+        transparent
+      );
 
       &[dir="rtl"] {
         background: linear-gradient(
           to left,
-          var(--demo-bg-raised),
+          var(--demo-bg-surface),
           transparent
         );
       }
     }
 
     &[data-side="end"] {
-      width: 15%;
-      background: linear-gradient(to left, var(--demo-bg-raised), transparent);
+      background: linear-gradient(to left, var(--demo-bg-surface), transparent);
 
       &[dir="rtl"] {
         background: linear-gradient(
           to right,
-          var(--demo-bg-raised),
+          var(--demo-bg-surface),
           transparent
         );
       }
     }
 
     &[data-side="top"] {
-      height: 20%;
       background: linear-gradient(
         to bottom,
-        var(--demo-bg-raised),
+        var(--demo-bg-surface),
         transparent
       );
     }
 
     &[data-side="bottom"] {
-      height: 20%;
-      background: linear-gradient(to top, var(--demo-bg-raised), transparent);
+      background: linear-gradient(to top, var(--demo-bg-surface), transparent);
     }
   }
 
-  .Item {
+  .Logo {
+    display: flex;
+    align-items: center;
+    height: 3.5rem;
+    color: var(--demo-fg-muted);
+
+    & svg {
+      height: 1.5rem;
+      width: auto;
+    }
+  }
+
+  .Card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-inline: 0;
+    padding: 0.75rem;
+    border: 1px solid var(--demo-border);
+    border-radius: 6px;
+    background: var(--demo-bg-surface);
+    color: var(--demo-fg);
+    font-size: 0.8125rem;
+  }
+
+  .Author {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    height: 2.75rem;
-    padding-inline: 0.875rem;
+
+    & > span:last-child {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  .Avatar {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
     background: var(--demo-bg-control);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .AuthorName {
+    font-weight: 500;
+  }
+
+  .Handle {
+    color: var(--demo-fg-subtle);
+    font-size: 0.75rem;
+  }
+
+  .Quote {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .Ticker {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 32rem;
+    overflow: hidden;
     border: 1px solid var(--demo-border);
-    border-radius: 8px;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+  }
+
+  .TickerLabel {
+    flex-shrink: 0;
+    padding: 0.5rem 0.75rem;
+    border-inline-end: 1px solid var(--demo-border);
+    background: var(--demo-bg-raised);
+    font-weight: 500;
+  }
+
+  .Headline {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.5rem 0 0.5rem 1.5rem;
     color: var(--demo-fg);
     white-space: nowrap;
-    user-select: none;
     text-decoration: none;
 
-    &:is(a):hover {
-      border-color: var(--demo-fg-subtle);
+    &::after {
+      content: "·";
+      color: var(--demo-fg-subtle);
+    }
+
+    &:hover {
+      text-decoration: underline;
     }
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
       outline-offset: -2px;
+      border-radius: 4px;
     }
   }
 
-  .Logo {
-    font-size: 1.25rem;
-    line-height: 1;
-  }
-
-  .Name {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--demo-fg);
+  .Hint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--demo-fg-subtle);
   }
 }

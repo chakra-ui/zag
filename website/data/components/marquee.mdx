@@ -6,7 +6,8 @@ description:
 package: "@zag-js/marquee"
 ---
 
-A marquee auto-scrolls content like logos, announcements, or featured items
+A marquee scrolls a row of content in a loop: a logo wall, a ticker of
+announcements, or a feed of recent activity.
 
 <Resources pkg="@zag-js/marquee" />
 
@@ -35,150 +36,113 @@ Item uses `api.getItemProps()` and is styled with `[data-marquee-item]`.
 
 <CodeSnippet id="marquee/usage.mdx" />
 
-### Autofill content
+### Fill the container
 
-To automatically duplicate content to fill the container and prevent gaps during
-animation, set the `autoFill` property in the machine's context to `true`.
+A marquee needs a copy of its content to loop without a gap. With `autoFill`,
+the machine adds as many copies as it takes to fill the root. Render
+`api.contentCount` content elements: the original plus the copies.
 
 <Example id="MarqueeAutoFill">
 
-```tsx {2}
-const service = useMachine(marquee.machine, {
-  autoFill: true,
-})
-```
-
-</Example>
-
-The `api.contentCount` property tells you the total number of content elements
-to render (original + clones). Use this value in your loop:
-
 ```tsx
+const service = useMachine(marquee.machine, { autoFill: true })
+
 {
   Array.from({ length: api.contentCount }).map((_, index) => (
     <div key={index} {...api.getContentProps({ index })}>
-      {/* Your content */}
+      {/* items */}
     </div>
   ))
 }
 ```
 
-> The `api.multiplier` property is also available if you need to know the
-> duplication factor specifically (number of clones excluding the original).
+</Example>
+
+Copies get `data-clone` and `aria-hidden`, so screen readers read the items
+once.
 
 ### Scroll direction
 
-To change the scroll direction, set the `side` property in the machine's context
-to one of: `"start"`, `"end"`, `"top"`, or `"bottom"`.
+`side` is the side the content moves toward. `start` (the default) and `end`
+follow the text direction, so they flip in RTL.
 
 <Example id="MarqueeSide">
 
-```tsx {2}
-const service = useMachine(marquee.machine, {
-  side: "end", // scrolls from right to left in LTR
-})
+```tsx
+const service = useMachine(marquee.machine, { side: "end" })
 ```
 
 </Example>
 
-**Directional behavior:**
+### Vertical
 
-- `"start"` — Scrolls from inline-start to inline-end (respects RTL)
-- `"end"` — Scrolls from inline-end to inline-start (respects RTL)
-- `"top"` — Scrolls from bottom to top (vertical)
-- `"bottom"` — Scrolls from top to bottom (vertical)
+Set `side` to `top` or `bottom` to scroll vertically, like a column of
+testimonials. Give the root a height.
 
-### Animation speed
+<Example id="MarqueeVertical">
 
-To control how fast the marquee scrolls, set the `speed` property in the
-machine's context. The value is in pixels per second.
+```tsx
+const service = useMachine(marquee.machine, { side: "top" })
+```
+
+</Example>
+
+### Speed and spacing
+
+`speed` is in pixels per second (default `50`), so the pace stays the same
+however long the content is. `spacing` sets the gap between items (default
+`1rem`).
 
 <Example id="MarqueeSpeed">
 
-```tsx {2}
+```tsx
 const service = useMachine(marquee.machine, {
-  speed: 100, // 100 pixels per second
+  speed: 40,
+  spacing: "3rem",
 })
 ```
 
 </Example>
 
-**Considerations:**
+### Reverse
 
-- Higher values create faster scrolling
-- Lower values create slower, more readable scrolling
-- Speed is automatically adjusted based on content and container size
-
-### Item spacing
-
-To customize the gap between marquee items, set the `spacing` property in the
-machine's context to a valid CSS unit.
-
-<Example id="MarqueeSpacing">
-
-```tsx {2}
-const service = useMachine(marquee.machine, {
-  spacing: "2rem",
-})
-```
-
-</Example>
-
-### Reverse direction
-
-To reverse the animation direction without changing the scroll side, set the
-`reverse` property in the machine's context to `true`.
+`reverse` plays the animation backwards without changing `side`. Stack two rows
+and reverse one for a logo wall that moves both ways.
 
 <Example id="MarqueeReverse">
 
-```tsx {2}
-const service = useMachine(marquee.machine, {
-  reverse: true,
-})
+```tsx
+const top = useMachine(marquee.machine, { id: "top" })
+const bottom = useMachine(marquee.machine, { id: "bottom", reverse: true })
 ```
 
 </Example>
 
 ### Pause on interaction
 
-To pause the marquee when the user hovers or focuses any element inside it, set
-the `pauseOnInteraction` property in the machine's context to `true`.
+Set `pauseOnInteraction` to pause while the pointer is over the marquee or focus
+is inside it. Turn it on whenever the items are links, so people can read and
+click them.
 
 <Example id="MarqueePauseOnInteraction">
 
-```tsx {2}
-const service = useMachine(marquee.machine, {
-  pauseOnInteraction: true,
-})
+```tsx
+const service = useMachine(marquee.machine, { pauseOnInteraction: true })
 ```
 
 </Example>
 
-This is especially important for accessibility when your marquee contains
-interactive elements like links or buttons.
+### Pause and resume
 
-### Initial paused
-
-To start the marquee in a paused state, set the `defaultPaused` property in the
-machine's context to `true`.
-
-<Example id="MarqueeDefaultPaused">
-
-```tsx {2}
-const service = useMachine(marquee.machine, {
-  defaultPaused: true,
-})
-```
-
-</Example>
-
-### Controlled paused
-
-Use `paused` and `onPauseChange` to control playback externally.
+Pass `paused` and `onPauseChange` to control playback, or call `api.pause()`,
+`api.resume()`, `api.togglePause()` and `api.restart()`. Use `defaultPaused` to
+start paused.
 
 <Example id="MarqueeControlled">
 
 ```tsx
+const [paused, setPaused] = useState(false)
+
 const service = useMachine(marquee.machine, {
   paused,
   onPauseChange(details) {
@@ -191,104 +155,32 @@ const service = useMachine(marquee.machine, {
 
 ### Start delay
 
-To add a delay before the animation starts, set the `delay` property in the
-machine's context to a value in seconds.
+`delay` waits that many seconds before the first loop.
 
 <Example id="MarqueeDelay">
 
-```tsx {2}
-const service = useMachine(marquee.machine, {
-  delay: 2, // 2 second delay
-})
+```tsx
+const service = useMachine(marquee.machine, { delay: 2 })
 ```
 
 </Example>
 
-### Loop limit
+### Finite loops
 
-By default, the marquee loops infinitely. To limit the number of loops, set the
-`loopCount` property in the machine's context.
+`loopCount` stops the marquee after that many loops (`0`, the default, loops
+forever). `onLoopComplete` fires after each loop, and `onComplete` once at the
+end.
 
 <Example id="MarqueeLoopCount">
 
-```tsx {2}
-const service = useMachine(marquee.machine, {
-  loopCount: 3, // stops after 3 complete loops
-})
-```
-
-</Example>
-
-> Setting `loopCount` to `0` (default) creates an infinite loop.
-
-### Loop completion
-
-When the marquee completes a single loop iteration, the `onLoopComplete`
-callback is invoked.
-
-<Example id="MarqueeLoopComplete">
-
-```tsx {2-4}
-const service = useMachine(marquee.machine, {
-  onLoopComplete() {
-    console.log("Completed one loop")
-  },
-})
-```
-
-</Example>
-
-### Animation completion
-
-When the marquee completes all loops and stops (only for finite loops), the
-`onComplete` callback is invoked.
-
-<Example id="MarqueeComplete">
-
-```tsx {2-4}
-const service = useMachine(marquee.machine, {
-  loopCount: 3,
-  onComplete() {
-    console.log("Marquee finished all loops")
-  },
-})
-```
-
-</Example>
-
-### Programmatic control
-
-The marquee API provides methods to control playback:
-
-<Example id="MarqueeProgrammatic">
-
 ```tsx
-// Pause the marquee
-api.pause()
-
-// Resume the marquee
-api.resume()
-
-// Toggle pause state
-api.togglePause()
-
-// Restart the animation from the beginning
-api.restart()
-```
-
-</Example>
-
-### Pause changes
-
-When the marquee pause state changes, the `onPauseChange` callback is invoked.
-
-<Example id="MarqueePauseChange">
-
-```tsx {2-5}
 const service = useMachine(marquee.machine, {
-  onPauseChange(details) {
-    // details => { paused: boolean }
-    console.log("Marquee is now:", details.paused ? "paused" : "playing")
+  loopCount: 2,
+  onLoopComplete() {
+    console.log("loop done")
+  },
+  onComplete() {
+    console.log("stopped")
   },
 })
 ```
@@ -297,75 +189,30 @@ const service = useMachine(marquee.machine, {
 
 ### Edge fade
 
-To add fade gradients at the edges of the marquee, use the `getEdgeProps`
-method:
+Render `getEdgeProps` at each end to fade items in and out. The machine
+positions the edges; you give them a size and a gradient.
 
 <Example id="MarqueeEdges">
 
 ```tsx
 <div {...api.getRootProps()}>
-  {/* Fade gradient at start */}
   <div {...api.getEdgeProps({ side: "start" })} />
-
-  <div {...api.getViewportProps()}>{/* Content */}</div>
-
-  {/* Fade gradient at end */}
+  <div {...api.getViewportProps()}>{/* content */}</div>
   <div {...api.getEdgeProps({ side: "end" })} />
 </div>
 ```
 
 </Example>
 
-Style the edge gradients using CSS:
-
-```css
-[data-marquee-edge] {
-  &[data-side="start"] {
-    width: 100px;
-    background: linear-gradient(to right, white, transparent);
-  }
-
-  &[data-side="end"] {
-    width: 100px;
-    background: linear-gradient(to left, white, transparent);
-  }
-}
-```
-
 ## Styling
 
-### Required keyframe animations
+Each part has a `data-marquee-<part>` attribute, like `[data-marquee-item]`. The
+machine handles layout and clipping inline.
 
-For the marquee to work, you **must** include the required keyframe animations
-in your CSS. These animations control the scrolling behavior:
+### Animation
 
-```css
-@keyframes marqueeX {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(var(--marquee-translate));
-  }
-}
-
-@keyframes marqueeY {
-  0% {
-    transform: translateY(0%);
-  }
-  100% {
-    transform: translateY(var(--marquee-translate));
-  }
-}
-```
-
-**Important:** The animations use the `--marquee-translate` CSS variable which
-is automatically set by the machine based on the `side` and `dir` props. This
-enables seamless looping when combined with the cloned content.
-
-### Base content styles
-
-To apply the animations, add these base styles to your content elements:
+The animation is yours to add. The machine sets the variables; this CSS runs
+them, pauses on `data-paused`, and stops for reduced motion. Copy it as is.
 
 ```css
 [data-marquee-content] {
@@ -374,42 +221,95 @@ To apply the animations, add these base styles to your content elements:
   animation-delay: var(--marquee-delay);
   animation-iteration-count: var(--marquee-loop-count);
 
-  &[data-side="start"],
-  &[data-side="end"] {
+  &[data-orientation="horizontal"] {
     animation-name: marqueeX;
   }
 
-  &[data-side="top"],
-  &[data-side="bottom"] {
+  &[data-orientation="vertical"] {
     animation-name: marqueeY;
   }
 
   &[data-reverse] {
     animation-direction: reverse;
   }
+
+  &[data-paused] {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes marqueeX {
+  to {
+    transform: translateX(var(--marquee-translate));
+  }
+}
+
+@keyframes marqueeY {
+  to {
+    transform: translateY(var(--marquee-translate));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-marquee-content] {
-    animation: none !important;
+    animation: none;
   }
 }
 ```
 
-**Note:** The machine automatically handles layout styles (`display`,
-`flex-direction`, `flex-shrink`) and performance optimizations
-(`backface-visibility`, `will-change`, `transform: translateZ(0)`), so you only
-need to add the animation properties.
+### Edges
+
+Edges are absolutely placed. Size them and fade from the background color.
+
+```css
+[data-marquee-edge] {
+  &[data-side="start"],
+  &[data-side="end"] {
+    width: 4rem;
+  }
+
+  &[data-side="start"] {
+    background: linear-gradient(to right, white, transparent);
+  }
+
+  &[data-side="end"] {
+    background: linear-gradient(to left, white, transparent);
+  }
+}
+```
+
+In RTL the edges get `dir="rtl"`, so flip the gradients with `[dir="rtl"]`.
+
+On an image, gradient or theme-switching background, skip the edge parts and
+mask the root instead:
+
+```css
+[data-marquee-root] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 4rem,
+    black calc(100% - 4rem),
+    transparent
+  );
+}
+```
+
+### Spacing
+
+Items get inline margins from `--marquee-spacing`, so the seam between copies
+matches every other gap. Set the `spacing` prop rather than a `gap` on the
+content, which would leave the seam narrower once per loop.
 
 ### CSS variables
 
-The machine automatically sets these CSS variables:
-
-- `--marquee-duration` — Animation duration in seconds
-- `--marquee-spacing` — Spacing between items
-- `--marquee-delay` — Delay before animation starts
-- `--marquee-loop-count` — Number of iterations (or "infinite")
-- `--marquee-translate` — Transform value for animations
+| Variable               | Set from                                 |
+| ---------------------- | ---------------------------------------- |
+| `--marquee-duration`   | Content size and `speed`, in seconds     |
+| `--marquee-spacing`    | `spacing`                                |
+| `--marquee-delay`      | `delay`, in seconds                      |
+| `--marquee-loop-count` | `loopCount`, or `infinite` when it's `0` |
+| `--marquee-translate`  | `side` and `dir`                         |
 
 ## API Reference
 
@@ -423,60 +323,28 @@ The machine automatically sets these CSS variables:
 
 ### Parts
 
-Cloned content gets `data-clone`. On content, `data-side` is the scroll
-direction: `start` scrolls toward the inline end, `end` toward the inline start,
-and `top` and `bottom` scroll up and down.
+Copies of the content get `data-clone`. `data-side` is the side the content
+moves toward, and content gets `data-paused` while paused.
 
 <PartsTable name="marquee" />
 
 ## Accessibility
 
-### ARIA attributes
+The root is a `region` with `aria-roledescription="marquee"` and
+`aria-live="off"`. Copies are `aria-hidden`.
 
-The marquee component includes proper ARIA attributes:
+- **Label it.** The default label is "Marquee content". Describe what scrolls:
 
-- `role="region"` with `aria-roledescription="marquee"` for proper semantics
-- `aria-label` describing the marquee content
-- `aria-hidden="true"` on cloned content to prevent duplicate announcements
+  ```tsx
+  const service = useMachine(marquee.machine, {
+    translations: { root: "Customer logos" },
+  })
+  ```
 
-### Keyboard interactions
-
-When `pauseOnInteraction` is enabled:
-
-- **Focus** — Pauses the marquee when any child element receives focus
-- **Blur** — Resumes the marquee when focus leaves the component
-
-### Motion preferences
-
-The marquee automatically respects the user's motion preferences via the
-`prefers-reduced-motion` media query, disabling animations when requested.
-
-### Best practices
-
-1. **Use descriptive labels** — Set a meaningful `aria-label` via the
-   `translations.root` property:
-
-   ```tsx
-   const service = useMachine(marquee.machine, {
-     translations: {
-       root: "Featured partner logos", // instead of generic "Marquee content"
-     },
-   })
-   ```
-
-2. **Enable pause on interaction** — Essential for accessibility when content
-   contains links or important information:
-
-   ```tsx
-   const service = useMachine(marquee.machine, {
-     pauseOnInteraction: true,
-   })
-   ```
-
-3. **Consider infinite loops carefully** — Infinite animations can cause
-   discomfort for users with vestibular disorders. Consider providing pause
-   controls or limiting loop iterations for critical content.
-
-4. **Decorative vs. informational** — Marquees work best for decorative content
-   (logos, testimonials). For important information, consider static displays or
-   user-controlled carousels instead.
+- **Let people stop it.** Moving content that runs longer than five seconds
+  needs a way to pause it. Use `pauseOnInteraction`, a pause button, or a finite
+  `loopCount`.
+- **Respect reduced motion.** The `prefers-reduced-motion` rule in the animation
+  CSS above stops the scroll.
+- **Keep it decorative.** Don't put information people must read only in a
+  marquee.

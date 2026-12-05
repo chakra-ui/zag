@@ -1,43 +1,42 @@
 ```tsx
 import * as marquee from "@zag-js/marquee"
-import { useMachine, normalizeProps } from "@zag-js/react"
+import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId } from "react"
 
 const logos = [
-  { name: "Microsoft", logo: "🏢" },
-  { name: "Apple", logo: "🍎" },
-  { name: "Google", logo: "🔍" },
-  { name: "Amazon", logo: "📦" },
+  { name: "Northwind", src: "/logos/northwind.svg" },
+  { name: "Globex", src: "/logos/globex.svg" },
+  { name: "Initech", src: "/logos/initech.svg" },
+  { name: "Umbrella", src: "/logos/umbrella.svg" },
 ]
 
 function Marquee() {
   const service = useMachine(marquee.machine, {
     id: useId(),
     autoFill: true,
+    pauseOnInteraction: true,
+    translations: { root: "Customer logos" },
   })
 
   const api = marquee.connect(service, normalizeProps)
 
   return (
     <div {...api.getRootProps()}>
-      {/* Optional: Add fade gradient at start */}
       <div {...api.getEdgeProps({ side: "start" })} />
 
       <div {...api.getViewportProps()}>
-        {/* Render content (original + clones) */}
+        {/* the original content, then the copies that fill the loop */}
         {Array.from({ length: api.contentCount }).map((_, index) => (
           <div key={index} {...api.getContentProps({ index })}>
-            {logos.map((item, i) => (
-              <div key={i} {...api.getItemProps()}>
-                <span className="logo">{item.logo}</span>
-                <span className="name">{item.name}</span>
+            {logos.map((logo) => (
+              <div key={logo.name} {...api.getItemProps()}>
+                <img src={logo.src} alt={logo.name} height={24} />
               </div>
             ))}
           </div>
         ))}
       </div>
 
-      {/* Optional: Add fade gradient at end */}
       <div {...api.getEdgeProps({ side: "end" })} />
     </div>
   )

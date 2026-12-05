@@ -2,18 +2,20 @@
 <script setup>
   import * as marquee from "@zag-js/marquee"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
   const logos = [
-    { name: "Microsoft", logo: "🏢" },
-    { name: "Apple", logo: "🍎" },
-    { name: "Google", logo: "🔍" },
-    { name: "Amazon", logo: "📦" },
+    { name: "Northwind", src: "/logos/northwind.svg" },
+    { name: "Globex", src: "/logos/globex.svg" },
+    { name: "Initech", src: "/logos/initech.svg" },
+    { name: "Umbrella", src: "/logos/umbrella.svg" },
   ]
 
   const service = useMachine(marquee.machine, {
-    id: "1",
+    id: useId(),
     autoFill: true,
+    pauseOnInteraction: true,
+    translations: { root: "Customer logos" },
   })
 
   const api = computed(() => marquee.connect(service, normalizeProps))
@@ -21,24 +23,21 @@
 
 <template>
   <div v-bind="api.getRootProps()">
-    <!-- Optional: Add fade gradient at start -->
     <div v-bind="api.getEdgeProps({ side: 'start' })" />
 
     <div v-bind="api.getViewportProps()">
-      <!-- Render content (original + clones) -->
+      <!-- the original content, then the copies that fill the loop -->
       <div
         v-for="index in api.contentCount"
         :key="index - 1"
         v-bind="api.getContentProps({ index: index - 1 })"
       >
-        <div v-for="(item, i) in logos" :key="i" v-bind="api.getItemProps()">
-          <span class="logo">{{ item.logo }}</span>
-          <span class="name">{{ item.name }}</span>
+        <div v-for="logo in logos" :key="logo.name" v-bind="api.getItemProps()">
+          <img :src="logo.src" :alt="logo.name" height="24" />
         </div>
       </div>
     </div>
 
-    <!-- Optional: Add fade gradient at end -->
     <div v-bind="api.getEdgeProps({ side: 'end' })" />
   </div>
 </template>
