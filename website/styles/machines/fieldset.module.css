@@ -1,7 +1,7 @@
 @layer recipes {
   .Form {
     width: 100%;
-    max-width: 22rem;
+    max-width: 20rem;
   }
 
   .Root {
@@ -9,38 +9,39 @@
     flex-direction: column;
     gap: 0.875rem;
     width: 100%;
-    max-width: 22rem;
-    padding: 1rem 1.125rem 1.125rem;
+    max-width: 20rem;
+    padding: 1rem;
     border: 1px solid var(--demo-border);
-    border-radius: 10px;
-    background: var(--demo-bg-raised);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
 
     &[data-invalid] {
-      border-color: var(--demo-border-error);
+      border-color: var(--demo-red-500);
     }
 
     &[data-disabled] {
-      opacity: 0.6;
+      opacity: 0.5;
     }
   }
 
   .Legend {
-    padding-inline: 0.375rem;
-    margin-inline-start: -0.375rem;
+    padding-inline: 0.25rem;
+    margin-inline-start: -0.25rem;
+    color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--demo-fg);
   }
 
   .HelperText {
-    margin-block-start: -0.375rem;
-    font-size: 0.75rem;
+    margin-block-start: -0.5rem;
     color: var(--demo-fg-subtle);
+    font-size: 0.75rem;
   }
 
-  .ErrorText {
-    font-size: 0.75rem;
+  .ErrorText,
+  .FieldError {
     color: var(--demo-fg-error);
+    font-size: 0.75rem;
   }
 
   .Field {
@@ -50,17 +51,24 @@
   }
 
   .Label {
-    font-size: 0.8125rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--demo-fg);
+    font-size: 0.875rem;
     font-weight: 500;
-    color: var(--demo-fg-muted);
+  }
+
+  .Required {
+    color: var(--demo-fg-error);
   }
 
   .Option {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.875rem;
     color: var(--demo-fg);
+    font-size: 0.875rem;
     cursor: pointer;
 
     & input {
@@ -70,11 +78,12 @@
 
   .Input {
     width: 100%;
-    height: 2.25rem;
-    padding-inline: 0.75rem;
-    border: 1px solid var(--demo-border-strong);
-    border-radius: 8px;
-    background: var(--demo-bg-control);
+    height: var(--demo-size-control);
+    padding-inline: 0.625rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
     color: var(--demo-fg);
     font-size: 0.875rem;
     transition: border-color 150ms ease-out;
@@ -84,18 +93,20 @@
     }
 
     &:hover {
-      border-color: var(--demo-fg-subtle);
+      border-color: var(--demo-border-strong);
     }
 
-    &:focus {
-      outline: none;
-      border-color: var(--demo-accent);
-      box-shadow: 0 0 0 1px var(--demo-accent);
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
     }
 
     &[data-invalid] {
-      border-color: var(--demo-border-error);
-      box-shadow: none;
+      border-color: var(--demo-red-500);
+    }
+
+    &[data-invalid]:focus-visible {
+      outline-color: var(--demo-red-500);
     }
 
     &[data-disabled] {
@@ -103,30 +114,25 @@
     }
   }
 
-  .Required {
-    color: var(--demo-fg-error);
-  }
-
-  .FieldError {
-    font-size: 0.75rem;
-    color: var(--demo-fg-error);
-  }
-
   .Submit {
-    width: 100%;
-    height: 2.25rem;
-    margin-block-start: 0.25rem;
-    padding-inline: 1rem;
-    border: 1px solid var(--demo-accent);
-    border-radius: 8px;
-    background: var(--demo-accent-tint);
-    color: var(--demo-accent);
+    align-self: flex-start;
+    height: var(--demo-size-control);
+    padding-inline: 0.75rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
+    color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
+    transition:
+      background 150ms ease-out,
+      border-color 150ms ease-out;
 
     &:hover {
-      background: var(--demo-accent-solid);
+      background: var(--demo-bg-control);
+      border-color: var(--demo-border-strong);
     }
 
     &:focus-visible {
@@ -142,7 +148,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .Input {
+  .Input,
+  .Submit {
     transition: none;
   }
 }

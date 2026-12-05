@@ -60,6 +60,14 @@ export function PartsTable(props: { name: ApiDocKey }) {
         if (Object.keys(own).length) tables["Data attributes"] = own
         if (Object.keys(vars).length) tables["CSS variables"] = vars
 
+        if (
+          !getter?.description &&
+          !options.length &&
+          !Object.keys(tables).length
+        ) {
+          return null
+        }
+
         const args = options.length
           ? `{ ${options.map(([key]) => key).join(", ")} }`
           : ""

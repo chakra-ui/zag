@@ -6,9 +6,8 @@ description:
 package: "@zag-js/field"
 ---
 
-Field connects a label, helper text and error message to a native input,
-textarea or select, or to any Zag form component, and runs browser and custom
-validation for you.
+Field connects a label, helper text and error message to a form control, and
+validates it.
 
 <Resources pkg="@zag-js/field" />
 
@@ -19,8 +18,6 @@ validation for you.
 <CodeSnippet id="field/installation.mdx" />
 
 ## Anatomy
-
-The field is made of these parts:
 
 ```txt
 Root
@@ -40,83 +37,49 @@ Error Text uses `api.getErrorTextProps()` and is styled with
 
 <CodeSnippet id="field/usage.mdx" />
 
-The field does **not** own the control's `name` or `value`. Put those on the
-native element yourself. Wrap the field in a `<form>` when you want submit and
-reset to work.
+The field doesn't own `name` or `value`; put them on the control.
 
-### Required state
+### Required
 
-Set `required` to mark the control as required and show a required indicator.
+Errors stay hidden until the user edits the field or submits. On submit, the
+first invalid field takes focus.
 
 <Example id="FieldRequired">
 
-```tsx {3}
-const service = useMachine(field.machine, {
-  id: useId(),
-  required: true,
-})
-```
-
-</Example>
-
 ```tsx
+const service = useMachine(field.machine, { id: useId(), required: true })
+
 <label {...api.getLabelProps()}>
   Email <span {...api.getIndicatorProps({ type: "required" })}>*</span>
 </label>
-<input {...api.getInputProps()} type="email" />
-```
-
-An empty required field stays quiet until the user edits it or the form is
-submitted. That matches how most form libraries treat `valueMissing`.
-
-### Disabled state
-
-Set `disabled` to disable the control and mute validation UI.
-
-<Example id="FieldDisabled">
-
-```tsx {3}
-const service = useMachine(field.machine, {
-  id: useId(),
-  disabled: true,
-})
 ```
 
 </Example>
 
-A field inside `<fieldset disabled>` (or `@zag-js/fieldset` with `disabled`)
-picks that up from the DOM. You do not need to thread the prop yourself.
+### Disabled and read-only
 
-### Read-only state
+A field inside a disabled `<fieldset>` is disabled too.
 
-Set `readOnly` on the machine. It is applied to `getInputProps` and
-`getTextareaProps`. Native `<select>` has no `readOnly`, so `getSelectProps`
-does not set it.
+<Example id="FieldDisabledReadOnly">
 
-<Example id="FieldReadOnly">
-
-```tsx {3}
-const service = useMachine(field.machine, {
-  id: useId(),
-  readOnly: true,
-})
+```tsx
+useMachine(field.machine, { id: useId(), disabled: true })
+useMachine(field.machine, { id: useId(), readOnly: true })
 ```
 
 </Example>
 
-### Validation timing
+### When errors show
 
-Set `validationMode` to control when committed errors become visible.
-
-| Mode       | Behavior                                                            |
-| ---------- | ------------------------------------------------------------------- |
-| `onSubmit` | Errors show after the first submit attempt, then update as you type |
-| `onBlur`   | Errors show when the control blurs                                  |
-| `onChange` | Errors show on every change                                         |
+| `validationMode` | Errors show                              |
+| ---------------- | ---------------------------------------- |
+| `onSubmit`       | After the first submit, then as you type |
+| `onBlur`         | When the control loses focus             |
+| `onChange`       | On every change                          |
 
 <Example id="FieldValidationMode">
 
-```tsx {3}
+```tsx
 const service = useMachine(field.machine, {
   id: useId(),
   validationMode: "onBlur",
@@ -125,18 +88,13 @@ const service = useMachine(field.machine, {
 
 </Example>
 
-The browser still runs constraint validation on submit in every mode. The field
-listens for the control's `invalid` event, prevents the native tooltip, and
-commits your error UI instead.
+### Custom rules
 
-### Custom validation
-
-Pass `validate` to run your own rules. Return a string (or array of strings) for
-errors, or `null` / `undefined` when the value is fine.
+Return a message, a list of messages, or nothing.
 
 <Example id="FieldCustomValidation">
 
-```tsx {3-7}
+```tsx
 const service = useMachine(field.machine, {
   id: useId(),
   validate({ value, validity }) {
@@ -148,19 +106,14 @@ const service = useMachine(field.machine, {
 
 </Example>
 
-`validity` is the native `ValidityState` snapshot **before** your custom result
-is applied. Custom errors are mirrored with `setCustomValidity`, so the browser
-still blocks submit while your UI stays in charge of messaging.
+### Async rules
 
-### Async validation
-
-Return a `Promise` from `validate`. While it is in flight, `api.validating` is
-`true`. A newer run cancels the previous one, so a fast typist does not see a
-stale error.
+Return a promise. `api.validating` is `true` while it runs, and a newer run
+replaces an older one.
 
 <Example id="FieldAsyncValidation">
 
-```tsx {3-8}
+```tsx
 const service = useMachine(field.machine, {
   id: useId(),
   async validate({ value }) {
@@ -172,23 +125,18 @@ const service = useMachine(field.machine, {
 
 </Example>
 
-Debounce by delaying the Promise. The machine drops resolutions whose sequence
-number is no longer current:
+To debounce, resolve the promise later:
 
 ```tsx
-validate({ value }) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(value.length < 3 ? "Too short" : null)
-    }, 300)
+validate: ({ value }) =>
+  new Promise((resolve) => {
+    setTimeout(() => resolve(value.length < 3 ? "Too short" : null), 300)
   })
-}
 ```
 
-### Cross-field validation
+### Comparing fields
 
-`validate` also receives `formValues`, the values of the control's form keyed by
-name. Use it to compare fields.
+`formValues` holds the form's values by name.
 
 <Example id="FieldCrossField">
 
@@ -202,10 +150,7 @@ const service = useMachine(field.machine, {
 
 </Example>
 
-### Schema validation
-
-Return a schema's messages from `validate`. Every message is kept, so you can
-list them.
+### Schemas
 
 <Example id="FieldSchema">
 
@@ -220,15 +165,9 @@ const service = useMachine(field.machine, {
   validate: ({ value }) =>
     schema.safeParse(value).error?.issues.map((issue) => issue.message),
 })
-```
 
-```tsx
 <div {...api.getErrorTextProps()}>
-  <ul>
-    {api.errors.map((error) => (
-      <li key={error}>{error}</li>
-    ))}
-  </ul>
+  {api.errors.map((error) => <div key={error}>{error}</div>)}
 </div>
 ```
 
@@ -236,9 +175,7 @@ const service = useMachine(field.machine, {
 
 ### Server errors
 
-Pass `errors` to show errors the field can't compute, such as a server response.
-The field stays invalid until the user changes the value. The same errors show
-again after the next submit.
+Pass `errors`. They clear when the user edits the value.
 
 <Example id="FieldServerErrors">
 
@@ -251,13 +188,9 @@ const service = useMachine(field.machine, {
 
 </Example>
 
-### Focus on submit
+### A message per problem
 
-When a submit is blocked, the first invalid field in the form gets focus.
-
-### Custom error messages
-
-Render several error texts and point each at a `ValidityState` key with `match`.
+Give each error text a `ValidityState` key in `match`.
 
 <Example id="FieldErrorMatch">
 
@@ -273,23 +206,11 @@ Render several error texts and point each at a `ValidityState` key with `match`.
 
 </Example>
 
-`match` options:
-
-- a key like `"valueMissing"` or `"typeMismatch"`: show when that flag is set
-- `true`: always show (useful when a form library owns the message)
-- omitted: show whenever the field is invalid
-
-Only visible error ids are referenced from `aria-describedby`.
-
-### State indicators
-
-`getIndicatorProps` keeps the element mounted and toggles `hidden`, so CSS
-transitions still run.
+### Indicators
 
 <Example id="FieldIndicators">
 
 ```tsx
-<span {...api.getIndicatorProps({ type: "required" })}>*</span>
 <span {...api.getIndicatorProps({ type: "validating" })}>Checking…</span>
 <span {...api.getIndicatorProps({ type: "valid" })}>Looks good</span>
 <span {...api.getIndicatorProps({ type: "invalid" })}>!</span>
@@ -297,12 +218,9 @@ transitions still run.
 
 </Example>
 
-`api.valid` is tri-state: `null` until validation has run, then `true` or
-`false`. The valid indicator stays hidden while `valid` is `null`.
+`valid` shows only after validation has run.
 
-### Select or textarea
-
-Use the matching props getter. Behavior is the same as with an input.
+### Select and textarea
 
 <Example id="FieldSelect">
 
@@ -310,115 +228,96 @@ Use the matching props getter. Behavior is the same as with an input.
 <select {...api.getSelectProps()} name="country" required>
   <option value="">Select a country</option>
   <option value="ng">Nigeria</option>
-  <option value="us">United States</option>
 </select>
+
+<textarea {...api.getTextareaProps()} name="bio" />
 ```
 
 </Example>
 
-```tsx
-<textarea {...api.getTextareaProps()} name="bio" rows={4} />
-```
+### Several controls
 
-Pair a textarea with `@zag-js/dom-query/auto-resize` when you want it to grow
-with content.
-
-### Multi-control field
-
-When one label covers several controls (amount + currency), set `target` to the
-item the field should track for dirty, filled, and validity. Pass `{ item }` to
-each control getter.
+Set `target` to the control that decides validity, and pass `{ item }` to each
+getter.
 
 <Example id="FieldMultiControl">
 
-```tsx {3}
-const service = useMachine(field.machine, {
-  id: useId(),
-  target: "amount",
-  required: true,
-})
-```
-
-</Example>
-
 ```tsx
-<label {...api.getLabelProps()}>Amount</label>
-<select {...api.getSelectProps({ item: "currency" })} name="currency">
-  <option value="USD">USD</option>
-  <option value="EUR">EUR</option>
-</select>
+const service = useMachine(field.machine, { id: useId(), target: "amount" })
+
+<select {...api.getSelectProps({ item: "currency" })} name="currency" />
 <input {...api.getInputProps({ item: "amount" })} name="amount" />
 ```
 
-Focus on any control counts for `touched`, but only the tracked control decides
-dirty, filled and validity. Sibling controls still share `aria-invalid` and
-`disabled`.
+</Example>
 
-### Controlled field states
+### Inside other components
 
-Pass `dirty`, `touched`, or `invalid` when a parent or form library already owns
-those flags. User input will not overwrite them.
+Pass the field's api as `field`. The component takes the field's label,
+descriptions and state, and its hidden input validates like a native one.
+
+<Example id="FieldWithSelect">
+
+```tsx
+const selectService = useMachine(select.machine, {
+  id: useId(),
+  collection,
+  name: "country",
+  field: fieldApi,
+})
+
+<select {...selectApi.getHiddenSelectProps()}>
+  {collection.items.map((item) => (
+    <option key={item.value} value={item.value}>{item.label}</option>
+  ))}
+</select>
+```
+
+</Example>
+
+`field` works the same way on angle slider, autocomplete, cascade select,
+checkbox, color picker, combobox, date input, date picker, file upload, number
+input, password input, pin input, radio group, rating group, signature pad,
+slider, switch and tags input.
+
+For a checkbox group, give each checkbox `field` and check the group in
+`validate`:
+
+```tsx
+validate: ({ formValues }) => (formValues.toppings ? null : "Pick a topping.")
+```
+
+For a custom control, put `api.getControlProps()` on its focusable element and
+drive it with `invalid` or `errors`.
+
+### Form libraries
+
+Pass the library's state as `invalid`, `dirty` and `touched`. Your input won't
+override them.
 
 <Example id="FieldControlledState">
 
-```tsx {3-5}
+```tsx
 const service = useMachine(field.machine, {
   id: useId(),
+  invalid: !!formState.errors.email,
   dirty: formState.dirtyFields.email,
   touched: formState.touchedFields.email,
-  invalid: !!formState.errors.email,
 })
 ```
 
 </Example>
 
-`invalid` is the right place for library-owned validation. It forces the invalid
-UI even when the machine has no messages of its own. Put the message in your
-error text node:
+With React Hook Form, merge `register` into the input props:
 
 ```tsx
-<span {...api.getErrorTextProps()}>
-  {formState.errors.email?.message ?? api.errors[0]}
-</span>
-```
-
-### React Hook Form
-
-Let the library own validation. Mirror its state into the field, and merge the
-field's input props with `register` (or a `Controller` render prop).
-
-<Example>
-
-```tsx
-import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
-import { useForm } from "react-hook-form"
-
-const {
-  register,
-  formState: { errors, dirtyFields, touchedFields },
-  handleSubmit,
-} = useForm<{ username: string }>()
-
-const service = useMachine(field.machine, {
-  id: useId(),
-  required: true,
-  invalid: !!errors.username,
-  dirty: !!dirtyFields.username,
-  touched: !!touchedFields.username,
-})
-
-const api = field.connect(service, normalizeProps)
-
 <form onSubmit={handleSubmit(onSubmit)} noValidate>
   <div {...api.getRootProps()}>
     <label {...api.getLabelProps()}>Username</label>
     <input
       {...mergeProps(
         api.getInputProps(),
-        register("username", {
-          required: "Username is required",
-          minLength: { value: 3, message: "Use at least 3 characters" },
-        }),
+        register("username", { required: "Username is required" }),
       )}
     />
     <span {...api.getErrorTextProps()}>{errors.username?.message}</span>
@@ -426,142 +325,37 @@ const api = field.connect(service, normalizeProps)
 </form>
 ```
 
-</Example>
-
-`noValidate` turns off the browser's native bubbles so React Hook Form and the
-field share one error surface.
-
-### TanStack Form
-
-Same idea: mirror `invalid`, `dirty`, and `touched`, and bind the control's
-value through the form field API. Keep `useMachine` in its own component so
-hooks stay at the top level.
-
-<Example>
+With TanStack Form, bind the value through the form field:
 
 ```tsx
-import { useForm } from "@tanstack/react-form"
-
-const form = useForm({
-  defaultValues: { username: "" },
-})
-
-function UsernameField({ formField }) {
-  const service = useMachine(field.machine, {
-    id: useId(),
-    invalid: formField.state.meta.errors.length > 0,
-    dirty: formField.state.meta.isDirty,
-    touched: formField.state.meta.isTouched,
-  })
-  const api = field.connect(service, normalizeProps)
-
-  return (
-    <div {...api.getRootProps()}>
-      <label {...api.getLabelProps()}>Username</label>
-      <input
-        {...api.getInputProps()}
-        value={formField.state.value}
-        onChange={(e) => formField.handleChange(e.currentTarget.value)}
-        onBlur={formField.handleBlur}
-      />
-      <span {...api.getErrorTextProps()}>
-        {formField.state.meta.errors.join(", ")}
-      </span>
-    </div>
-  )
-}
-
-;<form.Field
-  name="username"
-  validators={{
-    onChange: ({ value }) =>
-      value.length < 3 ? "Use at least 3 characters" : undefined,
-  }}
->
-  {(formField) => <UsernameField formField={formField} />}
-</form.Field>
+<input
+  {...api.getInputProps()}
+  value={formField.state.value}
+  onChange={(e) => formField.handleChange(e.currentTarget.value)}
+  onBlur={formField.handleBlur}
+/>
 ```
 
-</Example>
-
-### Inside other components
-
-Pass the field's api as `field` to any Zag form component: select, combobox,
-checkbox, switch, radio group, date picker, date input, slider, number input,
-pin input, tags input, file upload and the rest. The component takes the field's
-label and descriptions, and its disabled, invalid, required and read-only state.
-
-<Example id="FieldWithCheckbox">
-
-```tsx
-const checkboxService = useMachine(checkbox.machine, {
-  id: useId(),
-  field: fieldApi,
-})
-
-<div {...fieldApi.getRootProps()}>
-  <label {...fieldApi.getLabelProps()}>Terms</label>
-  <label {...checkboxApi.getRootProps()}>
-    <input {...checkboxApi.getHiddenInputProps()} />
-    <div {...checkboxApi.getControlProps()} />
-    <span {...checkboxApi.getLabelProps()}>I accept the terms</span>
-  </label>
-  <span {...fieldApi.getErrorTextProps()}>{fieldApi.errors[0]}</span>
-</div>
-```
-
-</Example>
-
-The field listens to every control inside its root, so a component's hidden
-input validates, marks the field dirty, filled and touched, and blocks submit
-like a native input. Keep the component, and its hidden input, inside the
-field's root. Opening a select or date picker popup doesn't count as leaving the
-field.
-
-A checkbox or switch keeps its own label as its name and uses the field's label
-only when it has none.
-
-For a group of checkboxes, give each one `field` and check the group in
-`validate`; a `required` on each checkbox would require all of them.
-
-```tsx
-const service = useMachine(field.machine, {
-  id: useId(),
-  validate: ({ formValues }) =>
-    formValues.toppings ? null : "Pick a topping.",
-})
-```
-
-For a custom control that isn't a Zag component, put `api.getControlProps()` on
-its focusable element. It has no native validity, so drive it with `invalid` or
-`errors`.
-
-### Programmatic validation
+### Validating from code
 
 <Example id="FieldValidateFromCode">
 
 ```tsx
-api.validate() // commit validity now (surfaces valueMissing even if pristine)
-api.clearErrors() // drop committed errors and customValidity
-api.reset() // clear interaction state and re-baseline dirty from the control
+api.validate() // show errors now, even before the user edits
+api.clearErrors()
+api.reset() // back to pristine
 ```
 
 </Example>
-
-Form `reset` events are tracked automatically. After the browser restores
-default values, the field re-reads the control and returns to a pristine state.
 
 ### Validity changes
 
 <Example id="FieldValidityChange">
 
-```tsx {3-6}
+```tsx
 const service = useMachine(field.machine, {
   id: useId(),
-  onValidityChange(details) {
-    // details => { valid, errors, validity, value }
-    console.log(details.errors)
-  },
+  onValidityChange: ({ valid, errors }) => console.log(valid, errors),
 })
 ```
 
@@ -569,56 +363,35 @@ const service = useMachine(field.machine, {
 
 ## Styling
 
-Each part has a `data-field-<part>` attribute, such as `data-field-root`,
-`data-field-label`, and `data-field-control`. The root gets `data-touched` after
-the control blurs, and `data-dirty` when the value differs from the baseline.
-The control gets `data-filled` when it has a value, and `data-focus` when
-focused.
-
-### Invalid and valid
-
-`data-invalid` is present when the field is invalid. `data-valid` is present
-only when `api.valid === true` (not while it is still `null`).
+Every part carries the field's state as data attributes, including
+`data-touched`, `data-dirty` and `data-filled`.
 
 ```css
-[data-field-control][data-invalid] {
-  border-color: red;
+[data-field-input] {
+  border: 1px solid #d4d4d8;
+
+  &[data-invalid] {
+    border-color: #ef4444;
+  }
+
+  /* once validation has run */
+  &[data-valid] {
+    border-color: #22c55e;
+  }
+
+  &[data-readonly] {
+    background: #f4f4f5;
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
 }
 
-[data-field-control][data-valid] {
-  border-color: green;
-}
-```
-
-### Disabled, required, readonly
-
-```css
-[data-field-root][data-disabled] {
-  opacity: 0.5;
-}
-
-[data-field-label][data-required] {
-  /* required field label */
-}
-
-[data-field-control][data-readonly] {
-  /* read-only input or textarea */
-}
-```
-
-### Indicators
-
-```css
-[data-field-indicator][data-type="required"] {
-  color: red;
-}
-
-[data-field-indicator][data-type="validating"] {
-  /* async validate in flight */
-}
-
-[data-field-indicator][hidden] {
-  display: none;
+[data-field-indicator] {
+  &[data-type="required"] {
+    color: #ef4444;
+  }
 }
 ```
 

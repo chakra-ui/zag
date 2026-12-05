@@ -985,7 +985,105 @@
       "data-disabled": "Present when disabled"
     }
   },
-  "field": {},
+  "field": {
+    "Root": {
+      "data-field-root": "<uid>",
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
+      "data-valid": "Present when validation has run and passed",
+      "data-required": "Present when required",
+      "data-readonly": "Present when read-only",
+      "data-touched": "Present after the control has lost focus",
+      "data-dirty": "Present when the value differs from the initial one",
+      "data-filled": "Present when the control has a value",
+      "data-focus": "Present when focused"
+    },
+    "Label": {
+      "data-field-label": "<uid>",
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
+      "data-valid": "Present when validation has run and passed",
+      "data-required": "Present when required",
+      "data-readonly": "Present when read-only",
+      "data-touched": "Present after the control has lost focus",
+      "data-dirty": "Present when the value differs from the initial one",
+      "data-filled": "Present when the control has a value",
+      "data-focus": "Present when focused"
+    },
+    "Input": {
+      "data-field-input": "<uid>",
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
+      "data-valid": "Present when validation has run and passed",
+      "data-required": "Present when required",
+      "data-readonly": "Present when read-only",
+      "data-touched": "Present after the control has lost focus",
+      "data-dirty": "Present when the value differs from the initial one",
+      "data-filled": "Present when the control has a value",
+      "data-focus": "Present when focused"
+    },
+    "Textarea": {
+      "data-field-textarea": "<uid>",
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
+      "data-valid": "Present when validation has run and passed",
+      "data-required": "Present when required",
+      "data-readonly": "Present when read-only",
+      "data-touched": "Present after the control has lost focus",
+      "data-dirty": "Present when the value differs from the initial one",
+      "data-filled": "Present when the control has a value",
+      "data-focus": "Present when focused"
+    },
+    "Select": {
+      "data-field-select": "<uid>",
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
+      "data-valid": "Present when validation has run and passed",
+      "data-required": "Present when required",
+      "data-readonly": "Present when read-only",
+      "data-touched": "Present after the control has lost focus",
+      "data-dirty": "Present when the value differs from the initial one",
+      "data-filled": "Present when the control has a value",
+      "data-focus": "Present when focused"
+    },
+    "HelperText": {
+      "data-field-helper-text": "<uid>",
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
+      "data-valid": "Present when validation has run and passed",
+      "data-required": "Present when required",
+      "data-readonly": "Present when read-only",
+      "data-touched": "Present after the control has lost focus",
+      "data-dirty": "Present when the value differs from the initial one",
+      "data-filled": "Present when the control has a value",
+      "data-focus": "Present when focused"
+    },
+    "ErrorText": {
+      "data-field-error-text": "<uid>",
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
+      "data-valid": "Present when validation has run and passed",
+      "data-required": "Present when required",
+      "data-readonly": "Present when read-only",
+      "data-touched": "Present after the control has lost focus",
+      "data-dirty": "Present when the value differs from the initial one",
+      "data-filled": "Present when the control has a value",
+      "data-focus": "Present when focused"
+    },
+    "Indicator": {
+      "data-field-indicator": "<uid>",
+      "data-type": "The type of the item",
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
+      "data-valid": "Present when validation has run and passed",
+      "data-required": "Present when required",
+      "data-readonly": "Present when read-only",
+      "data-touched": "Present after the control has lost focus",
+      "data-dirty": "Present when the value differs from the initial one",
+      "data-filled": "Present when the control has a value",
+      "data-focus": "Present when focused"
+    }
+  },
   "fieldset": {
     "Root": {
       "data-fieldset-root": "<uid>",
@@ -1759,7 +1857,7 @@
       "data-pin-input-input": "<uid>",
       "data-disabled": "Present when disabled",
       "data-complete": "Present when the input value is complete",
-      "data-filled": "",
+      "data-filled": "Present when the control has a value",
       "data-index": "The index of the item",
       "data-invalid": "Present when invalid"
     }

@@ -1,9 +1,11 @@
-import * as checkbox from "@zag-js/checkbox"
 import * as field from "@zag-js/field"
-import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
+import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
+import * as select from "@zag-js/select"
 import { useId, useState } from "react"
-import checkboxStyles from "../../styles/machines/checkbox.module.css"
+import { z } from "zod"
+import { LuChevronDown } from "react-icons/lu"
 import styles from "../../styles/machines/field.module.css"
+import selectStyles from "../../styles/machines/select.module.css"
 import { Button, Ghost, Log, Row, Stack, show } from "./shared"
 
 function useField(props: Partial<field.Props> = {}) {
@@ -93,18 +95,17 @@ export function FieldRequired() {
   )
 }
 
-export function FieldDisabled() {
-  const api = useField({ disabled: true })
-  return <EmailField api={api} helper="Editing is turned off" />
-}
-
-export function FieldReadOnly() {
-  const api = useField({ readOnly: true })
+export function FieldDisabledReadOnly() {
+  const disabled = useField({ disabled: true })
+  const readOnly = useField({ readOnly: true })
   return (
-    <div className={styles.Root} {...api.getRootProps()}>
-      <Label api={api}>Account id</Label>
-      <Input api={api} defaultValue="acct_29f81c" />
-    </div>
+    <Stack>
+      <EmailField api={disabled} />
+      <div className={styles.Root} {...readOnly.getRootProps()}>
+        <Label api={readOnly}>Account id</Label>
+        <Input api={readOnly} defaultValue="acct_29f81c" />
+      </div>
+    </Stack>
   )
 }
 
@@ -159,6 +160,79 @@ export function FieldAsyncValidation() {
       </span>
       <ErrorText api={api} />
     </div>
+  )
+}
+
+export function FieldCrossField() {
+  const password = useField({ required: true })
+  const confirm = useField({
+    required: true,
+    validate: ({ value, formValues }) =>
+      value !== formValues.password ? "Passwords don't match" : null,
+  })
+  return (
+    <Form>
+      <div className={styles.Root} {...password.getRootProps()}>
+        <Label api={password}>Password</Label>
+        <Input api={password} type="password" name="password" />
+      </div>
+      <div className={styles.Root} {...confirm.getRootProps()}>
+        <Label api={confirm}>Confirm password</Label>
+        <Input api={confirm} type="password" name="confirm" />
+        <ErrorText api={confirm} />
+      </div>
+    </Form>
+  )
+}
+
+const passwordSchema = z
+  .string()
+  .min(8, "At least 8 characters")
+  .regex(/[0-9]/, "One number")
+
+export function FieldSchema() {
+  const api = useField({
+    validationMode: "onChange",
+    validate: ({ value }) =>
+      passwordSchema
+        .safeParse(value)
+        .error?.issues.map((issue) => issue.message),
+  })
+  return (
+    <div className={styles.Root} {...api.getRootProps()}>
+      <Label api={api}>Password</Label>
+      <Input api={api} type="password" />
+      <div className={styles.ErrorText} {...api.getErrorTextProps()}>
+        {api.errors.map((error) => (
+          <div key={error}>{error}</div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const registeredEmails = ["jane@company.com"]
+
+export function FieldServerErrors() {
+  const [serverErrors, setServerErrors] = useState<string[]>([])
+  const api = useField({ errors: serverErrors })
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        const email = new FormData(event.currentTarget).get("email")
+        setServerErrors(
+          registeredEmails.includes(String(email))
+            ? ["Email already registered"]
+            : [],
+        )
+      }}
+    >
+      <Stack>
+        <EmailField api={api} helper="Try jane@company.com" />
+        <Button type="submit">Sign up</Button>
+      </Stack>
+    </form>
   )
 }
 
@@ -306,42 +380,79 @@ export function FieldControlledState() {
   )
 }
 
-export function FieldWithCheckbox() {
+const countries = select.collection({
+  items: [
+    { label: "Nigeria", value: "NG" },
+    { label: "Japan", value: "JP" },
+    { label: "Kenya", value: "KE" },
+  ],
+})
+
+export function FieldWithSelect() {
   const fieldApi = useField({ required: true })
-  const checkboxService = useMachine(checkbox.machine, {
+  const selectService = useMachine(select.machine, {
     id: useId(),
+    collection: countries,
+    name: "country",
     field: fieldApi,
   })
-  const checkboxApi = checkbox.connect(checkboxService, normalizeProps)
+  const selectApi = select.connect(selectService, normalizeProps)
   return (
-    <div className={styles.Root} {...fieldApi.getRootProps()}>
-      <label className={styles.Label} {...fieldApi.getLabelProps()}>
-        Terms
-      </label>
-      <label className={checkboxStyles.Root} {...checkboxApi.getRootProps()}>
-        <input {...checkboxApi.getHiddenInputProps()} />
-        <div
-          className={checkboxStyles.Control}
-          {...checkboxApi.getControlProps()}
-        >
-          <span {...checkboxApi.getIndicatorProps()}>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3.5"
+    <Form>
+      <div className={styles.Root} {...fieldApi.getRootProps()}>
+        <Label api={fieldApi}>Country</Label>
+        <div className={selectStyles.Root} {...selectApi.getRootProps()}>
+          <div
+            className={selectStyles.Control}
+            {...selectApi.getControlProps()}
+          >
+            <button
+              className={selectStyles.Trigger}
+              {...selectApi.getTriggerProps()}
             >
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-          </span>
+              <span {...selectApi.getValueTextProps()}>
+                {selectApi.valueAsString || "Select a country"}
+              </span>
+              <span
+                className={selectStyles.Indicator}
+                {...selectApi.getIndicatorProps()}
+              >
+                <LuChevronDown />
+              </span>
+            </button>
+          </div>
+          <select {...selectApi.getHiddenSelectProps()}>
+            {countries.items.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+          <Portal>
+            <div
+              className={selectStyles.Positioner}
+              {...selectApi.getPositionerProps()}
+            >
+              <div
+                className={selectStyles.Content}
+                {...selectApi.getContentProps()}
+              >
+                {countries.items.map((item) => (
+                  <div
+                    key={item.value}
+                    className={selectStyles.Item}
+                    {...selectApi.getItemProps({ item })}
+                  >
+                    {item.label}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Portal>
         </div>
-        <span {...checkboxApi.getLabelProps()}>I accept the terms</span>
-      </label>
-      <span className={styles.HelperText} {...fieldApi.getHelperTextProps()}>
-        Required to continue
-      </span>
-      <ErrorText api={fieldApi} />
-    </div>
+        <ErrorText api={fieldApi} />
+      </div>
+    </Form>
   )
 }
 
