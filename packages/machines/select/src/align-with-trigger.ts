@@ -24,7 +24,7 @@ const POSITIONER_STYLE_KEYS = [
   "marginTop",
   "marginBottom",
 ] as const
-const CONTENT_STYLE_KEYS = ["height"] as const
+const CONTENT_STYLE_KEYS = ["height", "maxHeight"] as const
 
 type PositionerStyleKey = (typeof POSITIONER_STYLE_KEYS)[number]
 type ContentStyleKey = (typeof CONTENT_STYLE_KEYS)[number]
@@ -147,9 +147,14 @@ function alignItemWithTrigger(options: AlignItemWithTriggerOptions): AlignItemWi
   const doc = getDocument(triggerEl)
   const win = getWindow(triggerEl)
 
+  // A max-height on the content would clamp every measurement below; the positioner's height governs instead
+  const restoreContent = captureStyles<ContentStyleKey>(contentEl, CONTENT_STYLE_KEYS)
+  contentEl.style.maxHeight = "none"
+
   // ---- PHASE 1: measure (all reads upfront, no writes) ----
 
   if ((win.visualViewport?.scale ?? 1) !== 1 && isWebKit()) {
+    restoreContent()
     onFallback?.("pinch-zoom")
     return EMPTY_RESULT
   }
@@ -209,6 +214,7 @@ function alignItemWithTrigger(options: AlignItemWithTriggerOptions): AlignItemWi
     triggerRect.top < triggerCollisionThreshold || triggerRect.bottom > viewportHeight - triggerCollisionThreshold
 
   if (nearViewportEdge) {
+    restoreContent()
     onFallback?.("viewport-edge")
     return EMPTY_RESULT
   }
@@ -225,8 +231,6 @@ function alignItemWithTrigger(options: AlignItemWithTriggerOptions): AlignItemWi
   // ---- PHASE 3: first write pass (size the positioner) ----
 
   const restorePositioner = captureStyles<PositionerStyleKey>(positionerEl, POSITIONER_STYLE_KEYS)
-  const restoreContent = captureStyles<ContentStyleKey>(contentEl, CONTENT_STYLE_KEYS)
-
   positionerEl.style.setProperty("--reference-width", toPx(triggerRect.width)!)
   positionerEl.style.position = "fixed"
   positionerEl.style.left = toPx(clampedLeft)!

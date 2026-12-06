@@ -51,3 +51,5 @@
   ```ts
   useMachine(select.machine, { id, field: fieldApi })
   ```
+
+- Fix `alignItemWithTrigger` misplacing the selected item when the content has a `max-height`.
