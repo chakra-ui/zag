@@ -1,4 +1,4 @@
-import { normalizeProps, useMachine } from "@zag-js/react"
+import { normalizeProps, useMachine, type PropTypes } from "@zag-js/react"
 import * as scrollArea from "@zag-js/scroll-area"
 import { useId, useState } from "react"
 import styles from "../../styles/machines/scroll-area.module.css"
@@ -10,7 +10,7 @@ function useScrollArea(props: Partial<scrollArea.Props> = {}) {
 }
 
 function Scrollbar(props: {
-  api: scrollArea.Api
+  api: scrollArea.Api<PropTypes>
   orientation: "vertical" | "horizontal"
 }) {
   const { api, orientation } = props
