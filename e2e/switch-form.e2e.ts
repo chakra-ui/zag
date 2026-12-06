@@ -6,7 +6,7 @@ test.describe("switch form", () => {
   })
 
   test("the switch is named, required and has a custom value", async ({ page }) => {
-    const input = page.getByRole("checkbox", { name: "Weekly newsletter" })
+    const input = page.getByRole("switch", { name: "Weekly newsletter" })
     await expect(input).toHaveAttribute("name", "newsletter")
     await expect(input).toHaveAttribute("value", "yes")
     await expect(input).toHaveAttribute("required", "")
@@ -26,7 +26,7 @@ test.describe("switch form", () => {
   })
 
   test("reset turns the switch off and state agrees with the DOM", async ({ page }) => {
-    const input = page.getByRole("checkbox", { name: "Weekly newsletter" })
+    const input = page.getByRole("switch", { name: "Weekly newsletter" })
     const output = page.getByTestId("form-output")
 
     await page.getByTestId("switch-newsletter").click()

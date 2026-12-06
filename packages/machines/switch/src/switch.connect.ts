@@ -116,6 +116,7 @@ export function connect<T extends PropTypes>(service: SwitchService, normalize: 
       return normalize.input({
         id: dom.getHiddenInputId(scope),
         type: "checkbox",
+        role: "switch",
         required: prop("required"),
         defaultChecked: rootState.checked,
         disabled: rootState.disabled,
