@@ -2,6 +2,7 @@ import { createGuards, createMachine, type Params } from "@zag-js/core"
 import { isDismissable, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { AnimationFrame, addDomEvent, addGlobalEvent, getComputedStyle, whenNode } from "@zag-js/dom-query"
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
+import { canScrollWithFinger } from "@zag-js/dom-query/scroll"
 import {
   getSwipeDisplacement,
   isDismissSwipe,
@@ -753,6 +754,15 @@ export const machine = createMachine<DrawerSchema>({
           threshold: start.defer ? DEFERRED_DRAG_DISTANCE : 0,
           target: start.target,
           scrollContainer: prop("preventDragOnScroll") ? dom.getContentEl(scope) : null,
+          // Without it, a drag away from closing still scrolls the content first
+          canStart(offset) {
+            const direction = computed("physicalSwipeDirection")
+            if (prop("preventDragOnScroll") || getSwipeDisplacement(direction, offset) >= 0) return true
+            const contentEl = dom.getContentEl(scope)
+            return contentEl && canScrollWithFinger(start.target, contentEl, oppositeDirection(direction))
+              ? undefined
+              : true
+          },
           resistance: (overshoot) => overshoot,
           onStart() {
             send({ type: "SWIPE.START" })

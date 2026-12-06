@@ -73,3 +73,6 @@
 - Fix `getContentProps({ draggable: undefined })` turning off content dragging; only `false` does.
 - Focus the content instead of its first control when a tap on the trigger opens it, so the on-screen keyboard doesn't
   open. `initialFocusEl` still wins.
+
+- Fix touch scrolling in the content when `preventDragOnScroll` is `false`: a drag away from closing scrolls the content
+  again.
