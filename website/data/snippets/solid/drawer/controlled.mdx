@@ -4,14 +4,12 @@ import { createSignal } from "solid-js"
 export function ControlledDrawer() {
   const [open, setOpen] = createSignal(false)
 
-  const service = useMachine(drawer.machine, {
-    get open() {
-      return open()
-    },
+  const service = useMachine(drawer.machine, () => ({
+    open: open(),
     onOpenChange(details) {
       setOpen(details.open)
     },
-  })
+  }))
 
   return (
     // ...

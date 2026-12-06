@@ -32,13 +32,13 @@ function CountryListbox() {
     return listbox.collection({ items })
   })
 
-  const service = useMachine(listbox.machine as listbox.Machine<Item>, {
-    id: createUniqueId(),
-    get collection() {
-      return collection()
-    },
+  const id = createUniqueId()
+
+  const service = useMachine(listbox.machine as listbox.Machine<Item>, () => ({
+    id,
+    collection: collection(),
     typeahead: false,
-  })
+  }))
 
   const api = createMemo(() => listbox.connect(service, normalizeProps))
 

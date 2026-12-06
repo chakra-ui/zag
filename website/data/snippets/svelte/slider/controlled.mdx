@@ -2,13 +2,11 @@
 <script lang="ts">
   let value = $state([30])
 
-  const service = useMachine(slider.machine, {
-    get value() {
-      return value
-    },
+  const service = useMachine(slider.machine, () => ({
+    value,
     onValueChange(details) {
       value = details.value
     },
-  })
+  }))
 </script>
 ```

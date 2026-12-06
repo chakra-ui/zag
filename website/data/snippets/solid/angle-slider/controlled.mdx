@@ -4,14 +4,12 @@ import { createSignal } from "solid-js"
 export function ControlledAngleSlider() {
   const [value, setValue] = createSignal(45)
 
-  const service = useMachine(angleSlider.machine, {
-    get value() {
-      return value()
-    },
+  const service = useMachine(angleSlider.machine, () => ({
+    value: value(),
     onValueChange(details) {
       setValue(details.value)
     },
-  })
+  }))
 
   return (
     // ...

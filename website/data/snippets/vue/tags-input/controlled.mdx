@@ -1,16 +1,17 @@
 ```html
 <script setup lang="ts">
-  import { ref } from "vue"
+  import { computed, ref } from "vue"
 
   const valueRef = ref(["React", "Vue"])
 
-  const service = useMachine(tagsInput.machine, {
-    get value() {
-      return valueRef.value
-    },
-    onValueChange(details) {
-      valueRef.value = details.value
-    },
-  })
+  const service = useMachine(
+    tagsInput.machine,
+    computed(() => ({
+      value: valueRef.value,
+      onValueChange(details) {
+        valueRef.value = details.value
+      },
+    })),
+  )
 </script>
 ```

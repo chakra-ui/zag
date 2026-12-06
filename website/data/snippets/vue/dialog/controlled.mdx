@@ -1,16 +1,17 @@
 ```html
 <script lang="ts" setup>
-  import { ref } from "vue"
+  import { computed, ref } from "vue"
 
   const openRef = ref(false)
 
-  const service = useMachine(dialog.machine, {
-    get open() {
-      return openRef.value
-    },
-    onOpenChange(details) {
-      openRef.value = details.open
-    },
-  })
+  const service = useMachine(
+    dialog.machine,
+    computed(() => ({
+      open: openRef.value,
+      onOpenChange(details) {
+        openRef.value = details.open
+      },
+    })),
+  )
 </script>
 ```

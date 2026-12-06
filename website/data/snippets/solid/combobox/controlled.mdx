@@ -4,14 +4,12 @@ import { createSignal } from "solid-js"
 export function ControlledCombobox() {
   const [value, setValue] = createSignal(["ng"])
 
-  const service = useMachine(combobox.machine, {
-    get value() {
-      return value()
-    },
+  const service = useMachine(combobox.machine, () => ({
+    value: value(),
     onValueChange(details) {
       setValue(details.value)
     }
-  })
+  }))
 
   return (
   // ...

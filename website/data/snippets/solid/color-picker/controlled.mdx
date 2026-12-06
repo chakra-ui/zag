@@ -5,14 +5,12 @@ import * as colorPicker from "@zag-js/color-picker"
 export function ControlledColorPicker() {
   const [value, setValue] = createSignal(colorPicker.parse("#ff0000"))
 
-  const service = useMachine(colorPicker.machine, {
-    get value() {
-      return value()
-    },
+  const service = useMachine(colorPicker.machine, () => ({
+    value: value(),
     onValueChange(details) {
       setValue(details.value)
     },
-  })
+  }))
 
   return (
     // ...

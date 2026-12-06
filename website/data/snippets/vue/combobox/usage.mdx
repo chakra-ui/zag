@@ -21,19 +21,20 @@
     }),
   )
 
-  const service = useMachine(combobox.machine, {
-    id: "1",
-    get collection() {
-      return collectionRef.value
-    },
-    onInputValueChange({ inputValue, reason }) {
-      // Selecting an item fills the input with its label, which isn't a query
-      const query = reason === "input-change" ? inputValue.toLowerCase() : ""
-      options.value = comboboxData.filter((item) =>
-        item.label.toLowerCase().includes(query),
-      )
-    },
-  })
+  const service = useMachine(
+    combobox.machine,
+    computed(() => ({
+      id: "1",
+      collection: collectionRef.value,
+      onInputValueChange({ inputValue, reason }) {
+        // Selecting an item fills the input with its label, which isn't a query
+        const query = reason === "input-change" ? inputValue.toLowerCase() : ""
+        options.value = comboboxData.filter((item) =>
+          item.label.toLowerCase().includes(query),
+        )
+      },
+    })),
+  )
 
   const api = computed(() => combobox.connect(service, normalizeProps))
 </script>

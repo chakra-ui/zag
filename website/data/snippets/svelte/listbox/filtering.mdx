@@ -31,13 +31,11 @@
 
   const id = $props.id()
 
-  const service = useMachine(listbox.machine as listbox.Machine<Item>, {
+  const service = useMachine(listbox.machine as listbox.Machine<Item>, () => ({
     id,
-    get collection() {
-      return collection
-    },
+    collection,
     typeahead: false,
-  })
+  }))
 
   const api = $derived(listbox.connect(service, normalizeProps))
 </script>

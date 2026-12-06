@@ -13,18 +13,14 @@
 
   const id = $props.id()
 
-  const service = useMachine(autocomplete.machine, {
+  const service = useMachine(autocomplete.machine, () => ({
     id,
-    get collection() {
-      return collection
-    },
-    get value() {
-      return value
-    },
+    collection,
+    value,
     onValueChange(details) {
       value = details.value
     },
-  })
+  }))
 
   const api = $derived(autocomplete.connect(service, normalizeProps))
 </script>

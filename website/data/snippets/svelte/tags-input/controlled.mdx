@@ -2,13 +2,11 @@
 <script lang="ts">
   let value = $state(["React", "Vue"])
 
-  const service = useMachine(tagsInput.machine, {
-    get value() {
-      return value
-    },
+  const service = useMachine(tagsInput.machine, () => ({
+    value,
     onValueChange(details) {
       value = details.value
     },
-  })
+  }))
 </script>
 ```

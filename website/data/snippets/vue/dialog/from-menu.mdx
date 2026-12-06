@@ -9,13 +9,14 @@
     },
   })
 
-  const dialogService = useMachine(dialog.machine, {
-    get open() {
-      return open.value
-    },
-    onOpenChange: (details) => (open.value = details.open),
-    finalFocusEl: () => menuTriggerRef.value,
-  })
+  const dialogService = useMachine(
+    dialog.machine,
+    computed(() => ({
+      open: open.value,
+      onOpenChange: (details) => (open.value = details.open),
+      finalFocusEl: () => menuTriggerRef.value,
+    })),
+  )
 </script>
 
 <template>

@@ -9,13 +9,11 @@
     },
   })
 
-  const dialogService = useMachine(dialog.machine, {
-    get open() {
-      return open
-    },
+  const dialogService = useMachine(dialog.machine, () => ({
+    open,
     onOpenChange: (details) => (open = details.open),
     finalFocusEl: () => menuTriggerEl,
-  })
+  }))
 </script>
 
 <button bind:this={menuTriggerEl} {...menuApi.getTriggerProps()}>Actions</button>

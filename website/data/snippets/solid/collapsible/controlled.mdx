@@ -4,14 +4,12 @@ import { createSignal } from "solid-js"
 export function ControlledCollapsible() {
   const [open, setOpen] = createSignal(false)
 
-  const service = useMachine(collapsible.machine, {
-    get open() {
-      return open()
-    },
+  const service = useMachine(collapsible.machine, () => ({
+    open: open(),
     onOpenChange(details) {
       setOpen(details.open)
     },
-  })
+  }))
 
   return (
     // ...

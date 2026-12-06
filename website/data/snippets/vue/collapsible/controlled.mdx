@@ -1,16 +1,17 @@
 ```html
 <script setup lang="ts">
-  import { ref } from "vue"
+  import { computed, ref } from "vue"
 
   const openRef = ref(false)
 
-  const service = useMachine(collapsible.machine, {
-    get open() {
-      return openRef.value
-    },
-    onOpenChange(details) {
-      openRef.value = details.open
-    },
-  })
+  const service = useMachine(
+    collapsible.machine,
+    computed(() => ({
+      open: openRef.value,
+      onOpenChange(details) {
+        openRef.value = details.open
+      },
+    })),
+  )
 </script>
 ```

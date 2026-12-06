@@ -13,12 +13,13 @@
     (e: "exit-complete"): void
   }>()
 
-  const service = useMachine(presence.machine, {
-    get present() {
-      return props.present
-    },
-    onExitComplete: () => emit("exit-complete"),
-  })
+  const service = useMachine(
+    presence.machine,
+    computed(() => ({
+      present: props.present,
+      onExitComplete: () => emit("exit-complete"),
+    })),
+  )
 
   const api = computed(() => presence.connect(service, normalizeProps))
 

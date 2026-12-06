@@ -1,16 +1,17 @@
 ```html
 <script setup lang="ts">
-  import { ref } from "vue"
+  import { computed, ref } from "vue"
 
   const valueRef = ref(["ng"])
 
-  const service = useMachine(combobox.machine, {
-    get value() {
-      return valueRef.value
-    },
-    onValueChange(details) {
-      valueRef.value = details.value
-    },
-  })
+  const service = useMachine(
+    combobox.machine,
+    computed(() => ({
+      value: valueRef.value,
+      onValueChange(details) {
+        valueRef.value = details.value
+      },
+    })),
+  )
 </script>
 ```

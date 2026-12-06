@@ -18,16 +18,14 @@ export function Autocomplete() {
     autocomplete.collection({ items: items() }),
   )
 
-  const service = useMachine(autocomplete.machine, {
-    id: createUniqueId(),
-    get collection() {
-      return collection()
-    },
-    get value() {
-      return value()
-    },
+  const id = createUniqueId()
+
+  const service = useMachine(autocomplete.machine, () => ({
+    id,
+    collection: collection(),
+    value: value(),
     onValueChange: (details) => setValue(details.value),
-  })
+  }))
 
   const api = createMemo(() => autocomplete.connect(service, normalizeProps))
 

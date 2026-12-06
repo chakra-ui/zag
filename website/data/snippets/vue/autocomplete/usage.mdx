@@ -18,18 +18,17 @@
     autocomplete.collection({ items: items.value }),
   )
 
-  const service = useMachine(autocomplete.machine, {
-    id: "1",
-    get collection() {
-      return collectionRef.value
-    },
-    get value() {
-      return value.value
-    },
-    onValueChange(details) {
-      value.value = details.value
-    },
-  })
+  const service = useMachine(
+    autocomplete.machine,
+    computed(() => ({
+      id: "1",
+      collection: collectionRef.value,
+      value: value.value,
+      onValueChange(details) {
+        value.value = details.value
+      },
+    })),
+  )
 
   const api = computed(() => autocomplete.connect(service, normalizeProps))
 </script>

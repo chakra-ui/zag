@@ -32,13 +32,16 @@
     return listbox.collection({ items })
   })
 
-  const service = useMachine(listbox.machine as listbox.Machine<Item>, {
-    id: useId(),
-    get collection() {
-      return collection.value
-    },
-    typeahead: false,
-  })
+  const id = useId()
+
+  const service = useMachine(
+    listbox.machine as listbox.Machine<Item>,
+    computed(() => ({
+      id,
+      collection: collection.value,
+      typeahead: false,
+    })),
+  )
 
   const api = computed(() => listbox.connect(service, normalizeProps))
 </script>

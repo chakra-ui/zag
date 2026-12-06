@@ -8,13 +8,11 @@ const menuService = useMachine(menu.machine, {
   },
 })
 
-const dialogService = useMachine(dialog.machine, {
-  get open() {
-    return open()
-  },
+const dialogService = useMachine(dialog.machine, () => ({
+  open: open(),
   onOpenChange: (details) => setOpen(details.open),
   finalFocusEl: () => menuTriggerEl ?? null,
-})
+}))
 
 // <button ref={menuTriggerEl} {...menuApi().getTriggerProps()}>
 ```

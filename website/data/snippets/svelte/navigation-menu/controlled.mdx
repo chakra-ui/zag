@@ -1,16 +1,14 @@
-```svelte {3,5-10}
+```svelte {3,5-9}
 <script lang="ts">
   let value = $state("")
 
-  const service = useMachine(navigationMenu.machine, {
+  const service = useMachine(navigationMenu.machine, () => ({
     id: "nav",
-    get value() {
-      return value
-    },
+    value,
     onValueChange(details) {
       value = details.value
     },
-  })
+  }))
 
   const api = $derived(navigationMenu.connect(service, normalizeProps))
 </script>

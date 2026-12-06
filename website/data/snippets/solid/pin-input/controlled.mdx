@@ -4,13 +4,11 @@ import { createSignal } from "solid-js"
 export function ControlledPinInput() {
   const [value, setValue] = createSignal(["", "", "", ""])
 
-  const service = useMachine(pinInput.machine, {
-    get value() {
-      return value()
-    },
+  const service = useMachine(pinInput.machine, () => ({
+    value: value(),
     onValueChange(details) {
       setValue(details.value)
     },
-  })
+  }))
 }
 ```

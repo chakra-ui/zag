@@ -2,13 +2,11 @@
 <script lang="ts">
   let open = $state(false)
 
-  const service = useMachine(dialog.machine, {
-    get open() {
-      return open
-    },
+  const service = useMachine(dialog.machine, () => ({
+    open,
     onOpenChange(details) {
       open = details.open
     },
-  })
+  }))
 </script>
 ```

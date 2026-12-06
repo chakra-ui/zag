@@ -2,13 +2,11 @@
 <script lang="ts">
   let value = $state(["home"])
 
-  const service = useMachine(accordion.machine, {
-    get value() {
-      return value
-    },
+  const service = useMachine(accordion.machine, () => ({
+    value,
     onValueChange(details) {
       value = details.value
     },
-  })
+  }))
 </script>
 ```
