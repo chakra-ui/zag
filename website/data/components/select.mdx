@@ -6,7 +6,7 @@ description:
 package: "@zag-js/select"
 ---
 
-A select component lets you pick a value from predefined options
+A select lets the user pick one or more values from a list of options.
 
 <Resources pkg="@zag-js/select" />
 
@@ -32,14 +32,15 @@ Root
 └── Positioner
     └── Content
         ├── Input
-        ├── Empty
         ├── Scroll Arrow
-        └── List
-            └── Item Group
-                ├── Item Group Label
-                └── Item
-                    ├── Item Text
-                    └── Item Indicator
+        ├── List
+        │   ├── Select All
+        │   └── Item Group
+        │       ├── Item Group Label
+        │       └── Item
+        │           ├── Item Text
+        │           └── Item Indicator
+        └── Empty
 ```
 
 Each part has a props getter and a data attribute named after it. For example,
@@ -48,118 +49,34 @@ Clear Trigger uses `api.getClearTriggerProps()` and is styled with
 
 ## Usage
 
-Use `select.collection` to create a
-[list collection](/utilities/list-collection) from your items.
+Create a [list collection](/utilities/list-collection) with `select.collection`,
+and render the items inside `api.getListProps()`.
 
 <CodeSnippet id="select/usage.mdx" />
 
-### Initial value
+### Default value
 
-Use the `defaultValue` property to set the initial value of the select.
-
-> The `value` property must be an array of strings. If selecting a single value,
-> pass an array with a single string.
+Set `defaultValue`. The value is always an array, even for a single selection.
 
 <Example id="SelectInitialValue">
 
-```tsx {13}
-const collection = select.collection({
-  items: [
-    { label: "Nigeria", value: "ng" },
-    { label: "Ghana", value: "gh" },
-    { label: "Kenya", value: "ke" },
-    //...
-  ],
-})
-
+```tsx {4}
 const service = useMachine(select.machine, {
   id: useId(),
   collection,
-  defaultValue: ["ng"],
+  defaultValue: ["NG"],
 })
 ```
 
 </Example>
-
-### Multiple selection
-
-Set `multiple` to `true` to allow selecting multiple values.
-
-<Example id="SelectMultiple">
-
-```tsx {5}
-const service = useMachine(select.machine, {
-  id: useId(),
-  collection,
-  multiple: true,
-})
-```
-
-</Example>
-
-### Limiting the selection
-
-With `multiple`, set `maxSelected` to cap how many items can be selected. Once
-reached, the other items are disabled until one is deselected, and select-all is
-disabled when it would pass the limit.
-
-```tsx {5}
-const service = useMachine(select.machine, {
-  id: useId(),
-  collection,
-  multiple: true,
-  maxSelected: 3,
-})
-```
-
-Use `api.isMaxSelected` to show a hint.
-
-### Select all
-
-With `multiple`, render `getSelectAllProps` before the items. It comes first in
-keyboard order, selects every enabled item, and unselects them once they all
-are. Use `getSelectAllState` to show checked, unchecked or indeterminate. It
-renders as an item with `data-type="select-all"`, so item styles apply.
-
-```tsx
-const selectAll = api.getSelectAllState()
-
-<div {...api.getListProps()}>
-  <div {...api.getSelectAllProps()}>
-    {selectAll.checked ? "Deselect all" : "Select all"}
-  </div>
-  {items.map((item) => (
-    <div key={item.value} {...api.getItemProps({ item })}>{item.label}</div>
-  ))}
-</div>
-```
-
-To keep it in view while the items scroll, wrap the items in a scrolling element
-inside the list. The select scrolls that element instead of the list.
-
-```tsx
-<div
-  {...api.getListProps()}
-  style={{ display: "flex", flexDirection: "column" }}
->
-  <div {...api.getSelectAllProps()}>Select all</div>
-  <div style={{ overflowY: "auto" }}>
-    {items.map((item) => (
-      <div key={item.value} {...api.getItemProps({ item })}>
-        {item.label}
-      </div>
-    ))}
-  </div>
-</div>
-```
 
 ### Controlled value
 
-Use `value` and `onValueChange` for controlled selection.
+Use `value` and `onValueChange`.
 
 <Example id="SelectControlled">
 
-```tsx
+```tsx {4-7}
 const service = useMachine(select.machine, {
   id: useId(),
   collection,
@@ -172,199 +89,303 @@ const service = useMachine(select.machine, {
 
 </Example>
 
-### Custom object format
+### Value changes
 
-By default, the select collection expects an array of items with `label` and
-`value` properties. To use a custom object format, pass the `itemToString` and
-`itemToValue` properties to the collection function.
+`onValueChange` receives the new `value`, its `items` and a `reason`.
 
-- `itemToString` — A function that returns the string representation of an item.
-  Used to compare items when filtering.
-- `itemToValue` — A function that returns the unique value of an item.
-- `isItemDisabled` — A function that returns the disabled state of an item.
-- `groupBy` — A function that returns the group of an item.
-- `groupSort` — An array or function to sort the groups.
+<Example id="SelectValueChange">
 
-<Example id="SelectCustomObject">
-
-```tsx
-const collection = select.collection({
-  // custom object format
-  items: [
-    { id: 1, fruit: "Banana", available: true, quantity: 10 },
-    { id: 2, fruit: "Apple", available: false, quantity: 5 },
-    { id: 3, fruit: "Orange", available: true, quantity: 3 },
-    //...
-  ],
-  // convert item to string
-  itemToString(item) {
-    return item.fruit
-  },
-  // convert item to value
-  itemToValue(item) {
-    return item.id
-  },
-  // convert item to disabled state
-  isItemDisabled(item) {
-    return !item.available || item.quantity === 0
-  },
-  groupBy(item) {
-    return item.available ? "available" : "unavailable"
-  },
-  groupSort: ["available", "unavailable"],
-})
-
-// use the collection
+```tsx {4-7}
 const service = useMachine(select.machine, {
   id: useId(),
   collection,
+  onValueChange(details) {
+    // details => { value: string[], items: Item[], reason?: ValueChangeReason }
+    console.log(details.value, details.reason)
+  },
 })
 ```
 
 </Example>
 
-### Form usage
+| Reason          | Meaning                                                                     |
+| --------------- | --------------------------------------------------------------------------- |
+| `item-select`   | An item was clicked, pressed with `Enter`, or released after press-and-drag |
+| `keyboard`      | An arrow, `Home` or `End` key on the closed trigger selected an item        |
+| `typeahead`     | Typing on the closed trigger selected a matching item                       |
+| `clear-trigger` | The clear trigger was pressed                                               |
+| `autofill`      | The browser autofilled the hidden select                                    |
+| `script`        | Changed programmatically, such as `setValue`                                |
 
-To use select in a form, set `name` and render `api.getHiddenSelectProps()`.
+`onSelect` fires on every pick, even of the selected item.
 
-<Example>
+### Multiple selection
 
-<CodeSnippet id="select/usage-with-form.mdx" />
+Set `multiple`. The popup stays open while picking; set `closeOnSelect` to
+change that.
+
+<Example id="SelectMultiple">
+
+```tsx {4}
+const service = useMachine(select.machine, {
+  id: useId(),
+  collection: columns,
+  multiple: true,
+})
+```
 
 </Example>
 
-### Browser autofill support
+### Limiting the selection
 
-To support browser autofill for form fields like state or province, set
-`autoComplete` on the machine.
+Set `maxSelected` to cap the selection. At the limit, the other items are
+disabled and `api.isMaxSelected` is `true`.
 
-<Example>
+<Example id="SelectMaxSelected">
 
-```tsx
+```tsx {5,9}
 const service = useMachine(select.machine, {
   id: useId(),
   collection,
-  name: "state",
-  autoComplete: "address-level1",
+  multiple: true,
+  maxSelected: 2,
 })
+
+<span>{api.isMaxSelected ? "Limit reached" : "Pick up to 2"}</span>
+```
+
+</Example>
+
+### Select all
+
+Render `api.getSelectAllProps()` before the items. Use `api.getSelectAllState()`
+for its checked or indeterminate mark.
+
+<Example id="SelectSelectAll">
+
+```tsx
+const selectAll = api.getSelectAllState()
+
+<div {...api.getListProps()}>
+  <div {...api.getSelectAllProps()}>
+    Select all
+    {selectAll.indeterminate ? <MinusIcon /> : selectAll.checked ? <CheckIcon /> : null}
+  </div>
+  {collection.items.map((item) => (
+    <div key={item.value} {...api.getItemProps({ item })}>
+      {item.label}
+    </div>
+  ))}
+</div>
+```
+
+</Example>
+
+To keep it in place while the items scroll, wrap the items in their own
+scrolling element inside the list.
+
+### Formatting the value
+
+`api.valueAsString` joins the labels with commas. Build your own text from
+`api.selectedItems`.
+
+<Example id="SelectFormatValue">
+
+```tsx
+const [first, ...rest] = api.selectedItems
+
+<span {...api.getValueTextProps()}>
+  {first ? (rest.length ? `${first.label} +${rest.length}` : first.label) : "Select countries"}
+</span>
+```
+
+</Example>
+
+### Items with icons
+
+Keep the label in `getItemTextProps`, and show the selected item's icon in the
+trigger.
+
+<Example id="SelectIcons">
+
+```tsx
+const selected = api.selectedItems[0]
+
+<span {...api.getValueTextProps()}>
+  {selected ? <><selected.icon /> {selected.label}</> : "Select status"}
+</span>
+
+// ...
+
+<div {...api.getItemProps({ item })}>
+  <item.icon />
+  <span {...api.getItemTextProps({ item })}>{item.label}</span>
+  <span {...api.getItemIndicatorProps({ item })}>✓</span>
+</div>
+```
+
+</Example>
+
+### Clearing the value
+
+Render `api.getClearTriggerProps()` next to the trigger. It hides while nothing
+is selected.
+
+<Example id="SelectClearTrigger">
+
+```tsx {6}
+<div {...api.getControlProps()}>
+  <button {...api.getTriggerProps()}>
+    <span {...api.getValueTextProps()}>
+      {api.valueAsString || "Select option"}
+    </span>
+  </button>
+  <button {...api.getClearTriggerProps()}>✕</button>
+</div>
+```
+
+</Example>
+
+Set `deselectable` to unselect by picking the selected option again.
+
+<Example id="SelectDeselectable">
+
+```tsx {4}
+const service = useMachine(select.machine, {
+  id: useId(),
+  collection,
+  deselectable: true,
+})
+```
+
+</Example>
+
+### Setting the value from code
+
+Call `api.selectValue`, `api.setValue` or `api.clearValue`.
+
+<Example id="SelectProgrammatic">
+
+```tsx
+api.selectValue("KE")
+api.setValue(["NG", "KE"])
+api.clearValue() // or api.clearValue("KE")
 ```
 
 </Example>
 
 ### Disabled items
 
-To disable a select item, use `isItemDisabled` in the collection.
+Use the collection's `isItemDisabled`. Navigation and typeahead skip disabled
+items.
 
 <Example id="SelectDisabledItem">
 
-```tsx {3-4}
+```tsx {3}
 const collection = select.collection({
   items: countries,
-  isItemDisabled(item) {
-    return item.disabled
-  },
-})
-
-const service = useMachine(select.machine, {
-  id: useId(),
-  collection,
+  isItemDisabled: (item) => item.disabled,
 })
 ```
 
 </Example>
 
-### Close on select
+### Grouping items
 
-By default, the menu closes when you select an item with pointer, space, or
-enter. Set `closeOnSelect` to `false` to keep it open.
+Set `groupBy` on the collection and render `collection.group()`.
 
-<Example id="SelectKeepOpen">
-
-```tsx {4}
-const service = useMachine(select.machine, {
-  id: useId(),
-  collection,
-  closeOnSelect: false,
-})
-```
-
-</Example>
-
-### Programmatic control
-
-Use the API for imperative updates.
-
-<Example id="SelectProgrammatic">
+<Example id="SelectGroups">
 
 ```tsx
-api.selectValue("ng")
-api.setValue(["ng", "ke"])
-api.clearValue() // or api.clearValue("ng")
+const collection = select.collection({
+  items: countries,
+  groupBy: (item) => item.region,
+})
+
+<div {...api.getListProps()}>
+  {collection.group().map(([group, items]) => (
+    <div key={group} {...api.getItemGroupProps({ id: group })}>
+      <div {...api.getItemGroupLabelProps({ htmlFor: group })}>{group}</div>
+      {items.map((item) => (
+        <div key={item.value} {...api.getItemProps({ item })}>
+          {item.label}
+        </div>
+      ))}
+    </div>
+  ))}
+</div>
 ```
 
 </Example>
 
-### Controlled open
+### Custom objects
 
-Use `open` and `onOpenChange` for controlled open state, or `defaultOpen` for
-uncontrolled initial state.
+For other shapes, pass `itemToString` and `itemToValue` to the collection.
+
+<Example id="SelectCustomObject">
+
+```tsx
+const collection = select.collection({
+  items: [
+    { id: 1, fruit: "Banana", available: true, quantity: 10 },
+    { id: 2, fruit: "Apple", available: false, quantity: 5 },
+    //...
+  ],
+  itemToString: (item) => item.fruit,
+  itemToValue: (item) => String(item.id),
+  isItemDisabled: (item) => !item.available || item.quantity === 0,
+  groupBy: (item) => (item.available ? "available" : "unavailable"),
+  groupSort: ["available", "unavailable"],
+})
+```
+
+</Example>
+
+### Open state
+
+Use `open` and `onOpenChange`, or `defaultOpen`. The details include a `reason`.
 
 <Example id="SelectControlledOpen">
 
-```tsx
+```tsx {4-7}
 const service = useMachine(select.machine, {
   id: useId(),
   collection,
   open,
   onOpenChange(details) {
     setOpen(details.open)
-    // details => { open: boolean, value: string[] }
   },
 })
 ```
 
 </Example>
 
-```tsx
-const service = useMachine(select.machine, {
-  id: useId(),
-  collection,
-  defaultOpen: true,
-})
-```
+| Reason             | Meaning                                               |
+| ------------------ | ----------------------------------------------------- |
+| `trigger-click`    | The trigger was pressed by pointer or `Enter`/`Space` |
+| `arrow-key`        | An arrow key on the trigger opened the select         |
+| `item-select`      | An item was selected                                  |
+| `escape-key`       | The user pressed `Esc`                                |
+| `interact-outside` | The user pressed outside the select                   |
+| `focus-outside`    | Focus moved outside                                   |
+| `tab-key`          | `Tab` moved focus out of the content                  |
+| `script`           | Changed programmatically, such as `setOpen`           |
 
-### Controlled highlight
+### Highlighted item
 
-Use `highlightedValue` and `onHighlightChange` to manage item highlight.
+Use `highlightedValue` and `onHighlightChange`.
 
 <Example id="SelectControlledHighlight">
 
-```tsx
+```tsx {4-7}
 const service = useMachine(select.machine, {
   id: useId(),
   collection,
   highlightedValue,
   onHighlightChange(details) {
+    // details => { highlightedValue, highlightedItem, highlightedIndex, reason }
     setHighlightedValue(details.highlightedValue)
-    // details => { highlightedValue, highlightedItem, highlightedIndex }
   },
-})
-```
-
-</Example>
-
-### Positioning
-
-Use `positioning` to control popup placement and behavior. See
-[Layer & Positioning](/guides/layer-positioning#positioning) for every option.
-
-<Example id="SelectPositioning">
-
-```tsx
-const service = useMachine(select.machine, {
-  id: useId(),
-  collection,
-  positioning: { placement: "bottom-start" },
 })
 ```
 
@@ -372,8 +393,7 @@ const service = useMachine(select.machine, {
 
 ### Loop navigation
 
-By default, arrow key navigation stops at the first and last options. Set
-`loopFocus: true` to loop back around.
+Set `loopFocus` to wrap the arrow keys around.
 
 <Example id="SelectLoopFocus">
 
@@ -387,166 +407,81 @@ const service = useMachine(select.machine, {
 
 </Example>
 
-### Deselection
+### Positioning
 
-Set `deselectable` to allow clicking the selected item again to clear the value.
+Use `positioning`. See
+[Layer & Positioning](/guides/layer-positioning#positioning).
 
-<Example id="SelectDeselectable">
+<Example id="SelectPositioning">
 
-```tsx
+```tsx {4}
 const service = useMachine(select.machine, {
   id: useId(),
   collection,
-  deselectable: true,
+  positioning: { placement: "right-start" },
 })
 ```
 
 </Example>
 
-### Highlight changes
+### Align with the trigger
 
-Use `onHighlightChange` to listen for highlighted item changes.
+Set `alignItemWithTrigger` to open the popup over the trigger, with the selected
+option on the value text, like macOS. Scroll arrows show when more options are
+above or below, and scroll on hover.
 
-<Example id="SelectHighlight">
+<Example id="SelectAlignWithTrigger">
 
-```tsx {3-6}
+```tsx {4}
 const service = useMachine(select.machine, {
   id: useId(),
-  collection,
-  onHighlightChange(details) {
-    // details => { highlightedValue, highlightedItem, highlightedIndex }
-    console.log(details)
-  },
+  collection: fonts,
+  alignItemWithTrigger: true,
 })
-```
 
-</Example>
-
-### Selection changes
-
-Use `onValueChange` to listen for selected item changes.
-
-<Example id="SelectValueChange">
-
-```tsx {4-6}
-const service = useMachine(select.machine, {
-  id: useId(),
-  collection,
-  onValueChange(details) {
-    // details => { value: string[], items: Item[], reason?: ValueChangeReason }
-    console.log(details)
-  },
-})
-```
-
-</Example>
-
-`details.reason` says what caused the change.
-
-| Reason          | Meaning                                                                     |
-| --------------- | --------------------------------------------------------------------------- |
-| `item-select`   | An item was clicked, pressed with `Enter`, or released after press-and-drag |
-| `keyboard`      | An arrow, `Home` or `End` key on the closed trigger selected an item        |
-| `typeahead`     | Typing on the closed trigger selected a matching item                       |
-| `clear-trigger` | The clear trigger was pressed                                               |
-| `autofill`      | The browser autofilled the hidden select                                    |
-| `script`        | Changed programmatically, such as `setValue`                                |
-
-### Item selection
-
-Use `onSelect` when you need the selected item value immediately.
-
-<Example id="SelectSelection">
-
-```tsx
-const service = useMachine(select.machine, {
-  id: useId(),
-  collection,
-  onSelect(details) {
-    // details => { value: string }
-    console.log(details.value)
-  },
-})
-```
-
-</Example>
-
-### Open state changes
-
-Use `onOpenChange` to listen for open and close events.
-
-<Example id="SelectOpenChange">
-
-```tsx {4-7}
-const service = useMachine(select.machine, {
-  id: useId(),
-  collection,
-  onOpenChange(details) {
-    // details => { open: boolean, value: string[], reason?: OpenChangeReason }
-    console.log(details.open)
-  },
-})
-```
-
-</Example>
-
-`details.reason` says what caused the change.
-
-| Reason             | Meaning                                               |
-| ------------------ | ----------------------------------------------------- |
-| `trigger-click`    | The trigger was pressed by pointer or `Enter`/`Space` |
-| `arrow-key`        | An arrow key on the trigger opened the select         |
-| `item-select`      | An item was selected                                  |
-| `escape-key`       | The user pressed `Esc`                                |
-| `interact-outside` | The user pressed outside the select                   |
-| `focus-outside`    | Focus moved outside                                   |
-| `tab-key`          | `Tab` moved focus out of the content                  |
-| `script`           | Changed programmatically, such as `setOpen`           |
-
-### Item groups
-
-The select relies on the collection, so rendered items must match collection
-items.
-
-Set `groupBy` on the collection to define item groups.
-
-```tsx
-const collection = select.collection({
-  items: [],
-  itemToValue: (item) => item.value,
-  itemToString: (item) => item.label,
-  groupBy: (item) => item.group || "default",
-})
-```
-
-Then, use the `collection.group()` method to render the grouped items inside
-`getListProps()`.
-
-<Example id="SelectGroups">
-
-```tsx
-<div {...api.getListProps()}>
-  {collection.group().map(([group, items], index) => (
-    <div key={`${group}-${index}`}>
-      <div {...api.getItemGroupProps({ id: group })}>{group}</div>
-      {items.map((item, index) => (
-        <div key={`${item.value}-${index}`} {...api.getItemProps({ item })}>
-          <span {...api.getItemTextProps({ item })}>{item.label}</span>
-          <span {...api.getItemIndicatorProps({ item })}>✓</span>
-        </div>
-      ))}
-    </div>
-  ))}
+<div {...api.getContentProps()}>
+  <div {...api.getScrollArrowProps({ placement: "top" })}>▲</div>
+  <div {...api.getListProps()}>{/* items */}</div>
+  <div {...api.getScrollArrowProps({ placement: "bottom" })}>▼</div>
 </div>
 ```
 
 </Example>
 
-### Large datasets
+It falls back to regular positioning on touch, near the viewport edge, and with
+`popupType: "dialog"`. See [Aligned popup](#aligned-popup) for styling.
 
-For thousands of items, render only the visible rows with the
-[virtualizer](/utilities/virtualizer) and pass `scrollToIndexFn`, so keyboard
-navigation and typeahead scroll rows that aren't mounted into view.
+### Searching the options
+
+Put an input in the content and set `popupType: "dialog"`. Focus it with
+`initialFocusEl`, and render `getEmptyProps` for no results.
+
+<Example id="SelectSearch">
+
+```tsx
+const service = useMachine(select.machine, {
+  id: useId(),
+  collection, // filtered by `search`
+  popupType: "dialog",
+  initialFocusEl: () => inputRef.current,
+})
+
+<div {...api.getContentProps()}>
+  <input ref={inputRef} {...api.getInputProps()} value={search} onChange={(e) => setSearch(e.target.value)} />
+  <div {...api.getListProps()}>{/* items */}</div>
+  <div {...api.getEmptyProps()}>No countries match</div>
+</div>
+```
+
+</Example>
+
+For a text field that filters as you type, use a
+[combobox](/components/combobox).
+
+### Large lists
+
+Render rows with the [virtualizer](/utilities/virtualizer) and pass
+`scrollToIndexFn`, so keyboard navigation reaches unmounted rows.
 
 <Example id="SelectVirtualized">
 
@@ -566,10 +501,7 @@ const service = useMachine(select.machine, {
     {virtualizer.getVirtualItems().map((virtualItem) => {
       const item = items[virtualItem.index]
       return (
-        <div
-          key={item.value}
-          {...mergeProps(virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))}
-        >
+        <div key={item.value} {...mergeProps(virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))}>
           {item.label}
         </div>
       )
@@ -580,114 +512,180 @@ const service = useMachine(select.machine, {
 
 </Example>
 
-### List wrapper
+### Forms
 
-By default, `getContentProps()` renders the `listbox` role. Still wrap the items
-in `getListProps()`: when the select opens, focus moves to the list, so without
-it the arrow keys have nowhere to go.
-
-Set `popupType` to `"dialog"` when the content holds other widgets, like tabs.
-The content becomes a `dialog`, and the list takes over the `listbox` role. In
-this mode, `getListProps()` is required.
+Set `name` and render `api.getHiddenSelectProps()` for submission, reset and
+autofill. Set `autoComplete` (like `"country"`) for browser autofill.
 
 <Example>
 
-```tsx
-const service = useMachine(select.machine, {
-  id: useId(),
-  collection,
-  popupType: "dialog",
-})
-
-// ...
-
-<div {...api.getContentProps()}>
-  {/* tabs or other widgets */}
-  <div {...api.getListProps()}>
-    {collection.items.map((item) => (
-      <div key={item.value} {...api.getItemProps({ item })}>
-        {item.label}
-      </div>
-    ))}
-  </div>
-</div>
-```
+<CodeSnippet id="select/usage-with-form.mdx" />
 
 </Example>
 
-For a select with a search input, use a
-[combobox](/components/combobox#list-wrapper) with `popupType` set to `"dialog"`
-instead. The select content handles keys like `Space` itself, so a plain input
-inside it can't take every keystroke.
+### Field states
+
+Set `disabled`, `readOnly`, `invalid` and `required`. Inside a
+[field](/components/field), pass its api as `field` instead.
+
+<Example id="SelectFieldStates">
+
+```tsx {4-7}
+const service = useMachine(select.machine, {
+  id: useId(),
+  collection,
+  disabled,
+  readOnly,
+  invalid,
+  required: true,
+})
+```
+
+</Example>
 
 ### Inside a dialog
 
-A select opened from a dialog stays interactive, even in a portal, and Escape
-closes it before the dialog. See
+It works in a portal, and Escape closes it before the dialog. See
 [Layer & Positioning](/guides/layer-positioning#inside-a-dialog).
 
-### Composition
+## Styling
 
-The popup is split into two layers:
+Style each part with its data attribute, like `[data-select-trigger]`.
 
-- `content` — the dismissable popup wrapper (presentational by default, or
-  `role="dialog"` when `popupType="dialog"`).
-- `list` — the listbox role-bearer that contains items.
+### Placeholder
 
-This lets you render headers, search inputs, footers, or other widgets inside
-`content` without polluting the listbox's accessibility tree.
+The trigger gets `data-placeholder-shown` while nothing is selected.
 
-<Example id="SelectComposition">
-
-```tsx
-<div {...api.getContentProps()}>
-  <input ref={inputRef} placeholder="Filter..." />
-  <div {...api.getListProps()}>
-    {items.map((item) => (
-      <div key={item.value} {...api.getItemProps({ item })}>
-        {item.label}
-      </div>
-    ))}
-  </div>
-  <div>
-    {items.length} of {total}
-  </div>
-</div>
+```css
+[data-select-trigger][data-placeholder-shown] {
+  color: gray;
+}
 ```
 
-</Example>
+### Open state
 
-Set `popupType: "dialog"` when content is a complex composition (search input,
-tabs) so the popup is announced as a dialog by assistive technology and
-`aria-haspopup="dialog"` is set on the trigger.
+The trigger, indicator and content get `data-state="open"` or `"closed"`.
 
-```tsx
-const service = useMachine(select.machine, {
-  collection,
-  popupType: "dialog",
-})
+```css
+[data-select-indicator] {
+  transition: rotate 150ms;
+
+  &[data-state="open"] {
+    rotate: 180deg;
+  }
+}
 ```
 
-### Initial focus
+### Highlighted and selected items
 
-By default, focus moves to the `list` element when the popup opens. To redirect
-focus to a different element (such as a search input or composed widget), pass
-`initialFocusEl`:
+Items get `data-highlighted`, and `data-state="checked"` when selected. Select
+all can also be `"indeterminate"`.
 
-<Example id="SelectInitialFocus">
+```css
+[data-select-item] {
+  &[data-highlighted] {
+    background: whitesmoke;
+  }
 
-```tsx
-const inputRef = useRef<HTMLInputElement>(null)
+  &[data-state="checked"] {
+    font-weight: 500;
+  }
 
-const service = useMachine(select.machine, {
-  id: useId(),
-  collection,
-  popupType: "dialog",
-  initialFocusEl: () => inputRef.current,
-})
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+}
 ```
 
-</Example>
+The item indicator hides unless its item is selected.
+
+### Field states
+
+Parts get `data-disabled`, `data-readonly` and `data-invalid`. The label gets
+`data-required`.
+
+```css
+[data-select-trigger] {
+  &[data-invalid] {
+    border-color: red;
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+}
+```
+
+### Popup size
+
+Use `--reference-width` (the trigger's width) and `--available-height`. Let the
+list scroll, so an input or footer stays put.
+
+```css
+[data-select-content] {
+  display: flex;
+  flex-direction: column;
+  width: var(--reference-width);
+  max-height: min(15rem, var(--available-height));
+}
+
+[data-select-list] {
+  min-height: 0;
+  overflow-y: auto;
+}
+```
+
+### Aligned popup
+
+The select sizes and places an aligned popup itself, so a few rules apply:
+
+- Let the list scroll inside the content, as in [Popup size](#popup-size). The
+  select overrides `max-height` while aligned.
+- Don't animate it open. The select measures the popup as it opens, before
+  `data-align-with-trigger` is set, so turn the animation off with your own
+  class.
+- Position the scroll arrows over the list's edges. They get `data-placement`
+  and `data-state="visible"` or `"hidden"`.
+
+The content gets `data-align-with-trigger` while aligned.
+
+```css
+.aligned-select-content {
+  animation: none;
+}
+
+[data-select-scroll-arrow] {
+  position: absolute;
+  inset-inline: 0;
+  height: 1rem;
+
+  &[data-placement="top"] {
+    top: 0;
+  }
+
+  &[data-placement="bottom"] {
+    bottom: 0;
+  }
+
+  &[data-state="hidden"] {
+    display: none;
+  }
+}
+```
+
+### Animation
+
+Animate on `data-state`. `--transform-origin` points at the trigger.
+
+```css
+[data-select-content] {
+  transform-origin: var(--transform-origin);
+
+  &[data-state="open"] {
+    animation: fade-in 150ms ease-out;
+  }
+}
+```
 
 ## API Reference
 

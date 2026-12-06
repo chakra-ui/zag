@@ -110,21 +110,23 @@ function TimeSelect(props: ControlProps<string>) {
       <Portal>
         <div className={selectStyles.Positioner} {...api.getPositionerProps()}>
           <div className={selectStyles.Content} {...api.getContentProps()}>
-            {times.items.map((item) => (
-              <div
-                key={item.value}
-                className={selectStyles.Item}
-                {...api.getItemProps({ item })}
-              >
-                <span className={selectStyles.ItemText}>{item.label}</span>
-                <span
-                  className={selectStyles.ItemIndicator}
-                  {...api.getItemIndicatorProps({ item })}
+            <div className={selectStyles.List} {...api.getListProps()}>
+              {times.items.map((item) => (
+                <div
+                  key={item.value}
+                  className={selectStyles.Item}
+                  {...api.getItemProps({ item })}
                 >
-                  <LuCheck />
-                </span>
-              </div>
-            ))}
+                  <span className={selectStyles.ItemText}>{item.label}</span>
+                  <span
+                    className={selectStyles.ItemIndicator}
+                    {...api.getItemIndicatorProps({ item })}
+                  >
+                    <LuCheck />
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </Portal>

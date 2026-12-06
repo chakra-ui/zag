@@ -437,15 +437,20 @@ export function FieldWithSelect() {
                 className={selectStyles.Content}
                 {...selectApi.getContentProps()}
               >
-                {countries.items.map((item) => (
-                  <div
-                    key={item.value}
-                    className={selectStyles.Item}
-                    {...selectApi.getItemProps({ item })}
-                  >
-                    {item.label}
-                  </div>
-                ))}
+                <div
+                  className={selectStyles.List}
+                  {...selectApi.getListProps()}
+                >
+                  {countries.items.map((item) => (
+                    <div
+                      key={item.value}
+                      className={selectStyles.Item}
+                      {...selectApi.getItemProps({ item })}
+                    >
+                      {item.label}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </Portal>

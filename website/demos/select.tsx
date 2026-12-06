@@ -35,7 +35,7 @@ export function Select(props: SelectProps) {
       <Portal>
         <div className={styles.Positioner} {...api.getPositionerProps()}>
           <div className={styles.Content} {...api.getContentProps()}>
-            <ul {...api.getListProps()}>
+            <ul className={styles.List} {...api.getListProps()}>
               {data.map((item) => (
                 <li
                   className={styles.Item}

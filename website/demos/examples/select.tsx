@@ -16,9 +16,20 @@ import {
   useState,
   useSyncExternalStore,
 } from "react"
-import { LuCheck, LuChevronDown } from "react-icons/lu"
+import {
+  LuCheck,
+  LuChevronDown,
+  LuChevronUp,
+  LuCircle,
+  LuCircleCheck,
+  LuCircleDashed,
+  LuCircleDot,
+  LuCircleX,
+  LuMinus,
+  LuX,
+} from "react-icons/lu"
 import styles from "../../styles/machines/select.module.css"
-import { Ghost, Log, Row, Stack, show } from "./shared"
+import { Button, Ghost, Log, Row, Stack, show } from "./shared"
 
 interface Country {
   label: string
@@ -45,7 +56,14 @@ function useSelect(props: Partial<select.Props<any>> = {}) {
   return select.connect(service, normalizeProps)
 }
 
-function Control(props: { api: select.Api; label?: string }) {
+interface ControlProps {
+  api: select.Api
+  label?: string
+  valueText?: React.ReactNode
+  clearable?: boolean
+}
+
+function Control(props: ControlProps) {
   const { api } = props
   return (
     <>
@@ -55,12 +73,20 @@ function Control(props: { api: select.Api; label?: string }) {
       <div className={styles.Control} {...api.getControlProps()}>
         <button className={styles.Trigger} {...api.getTriggerProps()}>
           <span {...api.getValueTextProps()}>
-            {api.valueAsString || "Select option"}
+            {props.valueText ?? (api.valueAsString || "Select option")}
           </span>
           <span className={styles.Indicator} {...api.getIndicatorProps()}>
             <LuChevronDown />
           </span>
         </button>
+        {props.clearable && (
+          <button
+            className={styles.ClearTrigger}
+            {...api.getClearTriggerProps()}
+          >
+            <LuX />
+          </button>
+        )}
       </div>
     </>
   )
@@ -83,20 +109,26 @@ function Item(props: { api: select.Api; item: select.CollectionItem }) {
   )
 }
 
-function Field(props: {
-  api: select.Api
-  label?: string
+interface FieldProps extends ControlProps {
   children?: React.ReactNode
-}) {
-  const { api } = props
+  contentClassName?: string
+}
+
+function Field(props: FieldProps) {
+  const { api, children, contentClassName, ...controlProps } = props
   return (
     <div className={styles.Root} {...api.getRootProps()}>
-      <Control api={api} label={props.label} />
+      <Control api={api} {...controlProps} />
       <Portal>
         <div className={styles.Positioner} {...api.getPositionerProps()}>
-          <div className={styles.Content} {...api.getContentProps()}>
-            {props.children ?? (
-              <div {...api.getListProps()}>
+          <div
+            className={[styles.Content, contentClassName]
+              .filter(Boolean)
+              .join(" ")}
+            {...api.getContentProps()}
+          >
+            {children ?? (
+              <div className={styles.List} {...api.getListProps()}>
                 {api.collection.items.map((item) => (
                   <Item
                     key={api.collection.getItemValue(item)}
@@ -141,16 +173,6 @@ function Groups(props: { api: select.Api }) {
 export function SelectInitialValue() {
   const api = useSelect({ defaultValue: ["NG"] })
   return <Field api={api} />
-}
-
-export function SelectMultiple() {
-  const api = useSelect({ multiple: true })
-  return (
-    <Stack>
-      <Field api={api} label="Countries" />
-      <Log label="value" value={show(api.value)} />
-    </Stack>
-  )
 }
 
 export function SelectControlled() {
@@ -198,7 +220,7 @@ export function SelectCustomObject() {
   return (
     <Stack>
       <Field api={api} label="Fruit">
-        <div {...api.getListProps()}>
+        <div className={styles.List} {...api.getListProps()}>
           <Groups api={api} />
         </div>
       </Field>
@@ -220,36 +242,53 @@ export function SelectDisabledItem() {
   return <Field api={api} />
 }
 
-export function SelectKeepOpen() {
-  const api = useSelect({ closeOnSelect: false, multiple: true })
+const columns = select.collection({
+  items: [
+    { label: "Name", value: "name" },
+    { label: "Email", value: "email" },
+    { label: "Role", value: "role" },
+    { label: "Team", value: "team" },
+    { label: "Last active", value: "last-active" },
+  ],
+})
+
+export function SelectMultiple() {
+  const api = useSelect({
+    collection: columns,
+    multiple: true,
+    defaultValue: ["name", "email", "role"],
+  })
   return (
-    <Stack>
-      <Field api={api} label="Countries" />
-      <Log label="value" value={show(api.value)} />
-    </Stack>
+    <Field
+      api={api}
+      label="Columns"
+      valueText={`${api.value.length} of ${columns.size} shown`}
+    />
   )
 }
 
 export function SelectProgrammatic() {
-  const api = useSelect({ multiple: true })
+  const api = useSelect()
   return (
     <Stack>
-      <Field api={api} label="Countries" />
+      <Field api={api} label="Ship to" />
       <Row>
-        <Ghost onClick={() => api.selectValue("NG")}>selectValue</Ghost>
-        <Ghost onClick={() => api.setValue(["NG", "KE"])}>setValue</Ghost>
-        <Ghost onClick={() => api.clearValue()}>clearValue</Ghost>
+        <Ghost onClick={() => api.selectValue("KE")}>Use my location</Ghost>
+        <Ghost onClick={() => api.clearValue()}>Reset</Ghost>
       </Row>
-      <Log label="value" value={show(api.value)} />
     </Stack>
   )
 }
 
 export function SelectControlledOpen() {
   const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState<string>()
   const api = useSelect({
     open,
-    onOpenChange: (details) => setOpen(details.open),
+    onOpenChange(details) {
+      setOpen(details.open)
+      setReason(details.reason)
+    },
   })
   return (
     <Stack>
@@ -257,6 +296,7 @@ export function SelectControlledOpen() {
       <Ghost onClick={() => setOpen((current) => !current)}>
         {open ? "Close" : "Open"} from outside
       </Ghost>
+      <Log label="reason" value={show(reason)} />
     </Stack>
   )
 }
@@ -311,58 +351,16 @@ export function SelectDeselectable() {
   )
 }
 
-export function SelectHighlight() {
-  const [value, setValue] = useState<unknown>(null)
-  const api = useSelect({
-    onHighlightChange: (details) =>
-      setValue({
-        highlightedValue: details.highlightedValue,
-        highlightedIndex: details.highlightedIndex,
-      }),
-  })
-  return (
-    <Stack>
-      <Field api={api} />
-      <Log label="onHighlightChange" value={show(value)} />
-    </Stack>
-  )
-}
-
 export function SelectValueChange() {
-  const [value, setValue] = useState<unknown>(null)
+  const [details, setDetails] = useState<unknown>(null)
   const api = useSelect({
     onValueChange: (details) =>
-      setValue({
-        value: details.value,
-        items: details.items.map((item) => item.label),
-      }),
+      setDetails({ value: details.value, reason: details.reason }),
   })
   return (
     <Stack>
       <Field api={api} />
-      <Log label="onValueChange" value={show(value)} />
-    </Stack>
-  )
-}
-
-export function SelectSelection() {
-  const [value, setValue] = useState("—")
-  const api = useSelect({ onSelect: (details) => setValue(details.value) })
-  return (
-    <Stack>
-      <Field api={api} />
-      <Log label="onSelect" value={value} />
-    </Stack>
-  )
-}
-
-export function SelectOpenChange() {
-  const [open, setOpen] = useState(false)
-  const api = useSelect({ onOpenChange: (details) => setOpen(details.open) })
-  return (
-    <Stack>
-      <Field api={api} />
-      <Log label="open" value={String(open)} />
+      <Log label="onValueChange" value={show(details)} />
     </Stack>
   )
 }
@@ -382,7 +380,7 @@ export function SelectGroups() {
   const api = useSelect({ collection: regions })
   return (
     <Field api={api}>
-      <div {...api.getListProps()}>
+      <div className={styles.List} {...api.getListProps()}>
         <Groups api={api} />
       </div>
     </Field>
@@ -411,31 +409,7 @@ function useSearchSelect(props: Partial<select.Props<Country>> = {}) {
   return { api, search, setSearch }
 }
 
-export function SelectComposition() {
-  const { api, search, setSearch } = useSearchSelect()
-  return (
-    <Field api={api}>
-      <input
-        className={styles.Input}
-        {...api.getInputProps()}
-        aria-label="Filter countries"
-        placeholder="Filter…"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-      />
-      <div {...api.getListProps()}>
-        {api.collection.items.map((item) => (
-          <Item key={item.value} api={api} item={item} />
-        ))}
-      </div>
-      <div className={styles.Footer}>
-        {api.collection.size} of {countries.length}
-      </div>
-    </Field>
-  )
-}
-
-export function SelectInitialFocus() {
+export function SelectSearch() {
   const inputRef = useRef<HTMLInputElement>(null)
   const { api, search, setSearch } = useSearchSelect({
     initialFocusEl: () => inputRef.current,
@@ -447,14 +421,20 @@ export function SelectInitialFocus() {
         className={styles.Input}
         {...api.getInputProps()}
         aria-label="Filter countries"
-        placeholder="Focused on open"
+        placeholder="Filter…"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
-      <div {...api.getListProps()}>
+      <div className={styles.List} {...api.getListProps()}>
         {api.collection.items.map((item) => (
           <Item key={item.value} api={api} item={item} />
         ))}
+      </div>
+      <div className={styles.Empty} {...api.getEmptyProps()}>
+        No countries match
+      </div>
+      <div className={styles.Footer}>
+        {api.collection.size} of {countries.length}
       </div>
     </Field>
   )
@@ -696,4 +676,226 @@ export function SelectVirtualized() {
       </div>
     </Field>
   )
+}
+
+export function SelectMaxSelected() {
+  const api = useSelect({ multiple: true, maxSelected: 2 })
+  return (
+    <Stack>
+      <Field api={api} label="Countries" />
+      <span className={styles.Hint}>
+        {api.isMaxSelected ? "Limit reached" : "Pick up to 2"}
+      </span>
+    </Stack>
+  )
+}
+
+export function SelectSelectAll() {
+  const api = useSelect({ multiple: true })
+  const selectAll = api.getSelectAllState()
+  return (
+    <Field api={api} label="Countries">
+      <div className={styles.List} {...api.getListProps()}>
+        <div className={styles.Item} {...api.getSelectAllProps()}>
+          <span className={styles.ItemText}>Select all</span>
+          <span className={styles.ItemIndicator}>
+            {selectAll.indeterminate ? (
+              <LuMinus />
+            ) : selectAll.checked ? (
+              <LuCheck />
+            ) : null}
+          </span>
+        </div>
+        <div className={styles.Separator} />
+        {api.collection.items.map((item) => (
+          <Item key={item.value} api={api} item={item} />
+        ))}
+      </div>
+    </Field>
+  )
+}
+
+export function SelectClearTrigger() {
+  const api = useSelect({ defaultValue: ["KE"] })
+  return <Field api={api} clearable />
+}
+
+export function SelectFormatValue() {
+  const api = useSelect({ multiple: true, defaultValue: ["NG", "KE", "JP"] })
+  const [first, ...rest] = api.selectedItems
+  const valueText = first
+    ? rest.length
+      ? `${first.label} +${rest.length}`
+      : first.label
+    : "Select countries"
+  return <Field api={api} label="Countries" valueText={valueText} />
+}
+
+interface Status {
+  label: string
+  value: string
+  icon: React.ElementType
+}
+
+const statuses = select.collection<Status>({
+  items: [
+    { label: "Backlog", value: "backlog", icon: LuCircleDashed },
+    { label: "Todo", value: "todo", icon: LuCircle },
+    { label: "In progress", value: "in-progress", icon: LuCircleDot },
+    { label: "Done", value: "done", icon: LuCircleCheck },
+    { label: "Canceled", value: "canceled", icon: LuCircleX },
+  ],
+})
+
+export function SelectIcons() {
+  const api = useSelect({ collection: statuses, defaultValue: ["in-progress"] })
+  const selected: Status | undefined = api.selectedItems[0]
+  return (
+    <Field
+      api={api}
+      label="Status"
+      valueText={
+        selected ? (
+          <span className={styles.ValueWithIcon}>
+            <selected.icon />
+            {selected.label}
+          </span>
+        ) : (
+          "Select status"
+        )
+      }
+    >
+      <div className={styles.List} {...api.getListProps()}>
+        {statuses.items.map((item) => (
+          <div
+            key={item.value}
+            className={styles.Item}
+            {...api.getItemProps({ item })}
+          >
+            <span className={styles.ItemIcon}>
+              <item.icon />
+            </span>
+            <span
+              className={styles.ItemText}
+              {...api.getItemTextProps({ item })}
+            >
+              {item.label}
+            </span>
+            <span
+              className={styles.ItemIndicator}
+              {...api.getItemIndicatorProps({ item })}
+            >
+              <LuCheck />
+            </span>
+          </div>
+        ))}
+      </div>
+    </Field>
+  )
+}
+
+const fonts = select.collection({
+  items: [
+    "Arial",
+    "Avenir",
+    "Baskerville",
+    "Courier New",
+    "Didot",
+    "Futura",
+    "Garamond",
+    "Georgia",
+    "Gill Sans",
+    "Helvetica",
+    "Inter",
+    "Menlo",
+    "Optima",
+    "Palatino",
+    "Rockwell",
+    "Tahoma",
+    "Times New Roman",
+    "Trebuchet MS",
+    "Verdana",
+  ].map((font) => ({ label: font, value: font })),
+})
+
+export function SelectAlignWithTrigger() {
+  const api = useSelect({
+    collection: fonts,
+    defaultValue: ["Helvetica"],
+    alignItemWithTrigger: true,
+  })
+  return (
+    <Field api={api} label="Font" contentClassName={styles.Aligned}>
+      <div
+        className={styles.ScrollArrow}
+        {...api.getScrollArrowProps({ placement: "top" })}
+      >
+        <LuChevronUp />
+      </div>
+      <div className={styles.List} {...api.getListProps()}>
+        {fonts.items.map((item) => (
+          <Item key={item.value} api={api} item={item} />
+        ))}
+      </div>
+      <div
+        className={styles.ScrollArrow}
+        {...api.getScrollArrowProps({ placement: "bottom" })}
+      >
+        <LuChevronDown />
+      </div>
+    </Field>
+  )
+}
+
+export function SelectFieldStates() {
+  const [disabled, setDisabled] = useState(false)
+  const [readOnly, setReadOnly] = useState(false)
+  const [invalid, setInvalid] = useState(true)
+  const api = useSelect({ disabled, readOnly, invalid, required: true })
+  return (
+    <Stack>
+      <Field api={api} />
+      {invalid && (
+        <span className={styles.Hint} data-invalid="">
+          Choose where you live
+        </span>
+      )}
+      <Row>
+        <Button aria-pressed={disabled} onClick={() => setDisabled((v) => !v)}>
+          disabled
+        </Button>
+        <Button aria-pressed={readOnly} onClick={() => setReadOnly((v) => !v)}>
+          readOnly
+        </Button>
+        <Button aria-pressed={invalid} onClick={() => setInvalid((v) => !v)}>
+          invalid
+        </Button>
+      </Row>
+    </Stack>
+  )
+}
+
+export const selectExamples = {
+  SelectInitialValue,
+  SelectMultiple,
+  SelectMaxSelected,
+  SelectSelectAll,
+  SelectControlled,
+  SelectClearTrigger,
+  SelectFormatValue,
+  SelectIcons,
+  SelectCustomObject,
+  SelectDisabledItem,
+  SelectProgrammatic,
+  SelectControlledOpen,
+  SelectControlledHighlight,
+  SelectPositioning,
+  SelectAlignWithTrigger,
+  SelectLoopFocus,
+  SelectDeselectable,
+  SelectValueChange,
+  SelectGroups,
+  SelectSearch,
+  SelectVirtualized,
+  SelectFieldStates,
 }
