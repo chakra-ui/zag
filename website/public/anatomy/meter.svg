@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 230" width="860" height="230" role="img" aria-labelledby="title desc">
+  <title id="title">Meter anatomy</title>
+  <desc id="desc">A root holds a label, "Storage used", with the value text, 68%, beside it. Below them, a track holds an indicator filled to 68% of its width.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="230" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="250" y="60" width="360" height="124" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <rect x="262" y="84" width="118" height="28" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="270" y="103" font-size="15" fill="#ffffff">Storage used</text>
+
+    <!-- Value text -->
+    <rect x="540" y="84" width="58" height="28" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="590" y="103" font-size="15" fill="#ffffff" text-anchor="end">68%</text>
+
+    <!-- Track and indicator -->
+    <rect x="262" y="136" width="336" height="28" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="270" y="144" width="320" height="12" rx="6" fill="#2a4e3a"/>
+    <rect x="270" y="144" width="218" height="12" rx="6" fill="#cfe5d8"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M262 98 H150"/>
+      <path d="M262 150 H150"/>
+      <path d="M250 176 H150"/>
+      <!-- right -->
+      <path d="M440 144 V36 H710"/>
+      <path d="M598 98 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="103" text-anchor="end">label</text>
+      <text x="142" y="155" text-anchor="end">track</text>
+      <text x="142" y="181" text-anchor="end">root</text>
+      <text x="718" y="41">indicator</text>
+      <text x="718" y="103">value text</text>
+    </g>
+  </g>
+</svg>

@@ -22,6 +22,8 @@ left. For a task that moves toward completion, use
 
 The meter is made of these parts:
 
+<AnatomyTabs src="/anatomy/meter.svg" alt="Meter anatomy: a root holds a label and the value text, and a track with an indicator filled to the value." width={860} height={230}>
+
 ```txt
 Root
 ├── Label
@@ -29,6 +31,8 @@ Root
 └── Track
     └── Indicator
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Indicator uses `api.getIndicatorProps()` and is styled with
@@ -204,8 +208,8 @@ The root, track and indicator carry the region as `data-state`.
 
 ### Orientation
 
-Each part has `data-orientation`. A vertical track needs a height, and its
-indicator should sit at the bottom.
+Each part except the value text has `data-orientation`. A vertical track needs a
+height, and its indicator should sit at the bottom.
 
 ```css
 [data-meter-track][data-orientation="vertical"] {

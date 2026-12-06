@@ -2,10 +2,10 @@
 <script setup>
   import * as meter from "@zag-js/meter"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
   const service = useMachine(meter.machine, {
-    id: "1",
+    id: useId(),
     value: 68,
   })
 
