@@ -4,26 +4,31 @@ import { normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/progress.css"
 
 const running = ref(false)
+const value = ref(0)
 
-const service = useMachine(progress.machine, {
-  id: useId(),
-  defaultValue: 0,
-})
+const id = useId()
+const service = useMachine(
+  progress.machine,
+  computed<progress.Props>(() => ({
+    id,
+    value: value.value,
+  })),
+)
 
 const api = computed(() => progress.connect(service, normalizeProps))
 
 watch(running, (isRunning, _, onCleanup) => {
   if (!isRunning) return
   const id = setInterval(() => {
-    const next = Math.min(100, (service.context.get("value") ?? 0) + Math.ceil(Math.random() * 12))
-    api.value.setValue(next)
+    const next = Math.min(100, value.value + Math.ceil(Math.random() * 12))
+    value.value = next
     if (next === 100) running.value = false
   }, 300)
   onCleanup(() => clearInterval(id))
 })
 
 const start = () => {
-  api.value.setValue(0)
+  value.value = 0
   running.value = true
 }
 </script>

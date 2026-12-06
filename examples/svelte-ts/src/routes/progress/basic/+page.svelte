@@ -10,7 +10,12 @@
   const controls = useControls(progressControls)
 
   const id = $props.id()
-  const service = useMachine(progress.machine, controls.mergeProps<progress.Props>({ id }))
+  let value = $state<number | null>(0)
+
+  const service = useMachine(
+    progress.machine,
+    controls.mergeProps<progress.Props>(() => ({ id, value })),
+  )
 
   const api = $derived(progress.connect(service, normalizeProps))
 </script>
@@ -28,9 +33,9 @@
     </div>
 
     <div class="hstack">
-      <button onclick={() => api.setValue((api.value ?? 0) - 20)}>Decrease</button>
-      <button onclick={() => api.setValue((api.value ?? 0) + 20)}>Increase</button>
-      <button onclick={() => api.setValue(null)}>Indeterminate</button>
+      <button onclick={() => (value = (api.value ?? 0) - 20)}>Decrease</button>
+      <button onclick={() => (value = (api.value ?? 0) + 20)}>Increase</button>
+      <button onclick={() => (value = null)}>Indeterminate</button>
     </div>
   </div>
 </main>

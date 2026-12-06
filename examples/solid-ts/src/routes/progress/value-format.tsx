@@ -1,17 +1,20 @@
 import * as progress from "@zag-js/progress"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId } from "solid-js"
+import { createMemo, createSignal, createUniqueId } from "solid-js"
 import "@styles/progress.css"
 
 export default function Page() {
-  const service = useMachine(progress.machine, {
-    id: createUniqueId(),
+  const id = createUniqueId()
+  const [value, setValue] = createSignal(4)
+
+  const service = useMachine(progress.machine, (): progress.Props => ({
+    id,
     max: 12,
-    defaultValue: 4,
+    value: value(),
     translations: {
       value: ({ value, max }) => (value == null ? "Preparing…" : `${value} of ${max} files`),
     },
-  })
+  }))
 
   const api = createMemo(() => progress.connect(service, normalizeProps))
 
@@ -29,8 +32,8 @@ export default function Page() {
         </div>
 
         <div class="hstack">
-          <button onClick={() => api().setValue(Math.max(0, (api().value ?? 0) - 1))}>Previous</button>
-          <button onClick={() => api().setValue(Math.min(api().max, (api().value ?? 0) + 1))}>Next file</button>
+          <button onClick={() => setValue(Math.max(0, (api().value ?? 0) - 1))}>Previous</button>
+          <button onClick={() => setValue(Math.min(api().max, (api().value ?? 0) + 1))}>Next file</button>
         </div>
       </div>
     </main>

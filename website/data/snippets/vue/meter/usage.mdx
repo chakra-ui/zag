@@ -6,10 +6,7 @@
 
   const service = useMachine(meter.machine, {
     id: "1",
-    defaultValue: 70,
-    low: 60,
-    high: 85,
-    optimum: 10,
+    value: 68,
   })
 
   const api = computed(() => meter.connect(service, normalizeProps))

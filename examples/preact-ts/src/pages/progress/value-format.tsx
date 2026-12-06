@@ -1,13 +1,15 @@
 import { normalizeProps, useMachine } from "@zag-js/preact"
 import * as progress from "@zag-js/progress"
-import { useId } from "preact/hooks"
+import { useId, useState } from "preact/hooks"
 import "@styles/progress.css"
 
 export default function Page() {
+  const [value, setValue] = useState(4)
+
   const service = useMachine(progress.machine, {
     id: useId(),
     max: 12,
-    defaultValue: 4,
+    value,
     translations: {
       value: ({ value, max }) => (value == null ? "Preparing…" : `${value} of ${max} files`),
     },
@@ -29,8 +31,8 @@ export default function Page() {
         </div>
 
         <div className="hstack">
-          <button onClick={() => api.setValue(Math.max(0, (api.value ?? 0) - 1))}>Previous</button>
-          <button onClick={() => api.setValue(Math.min(api.max, (api.value ?? 0) + 1))}>Next file</button>
+          <button onClick={() => setValue(Math.max(0, (api.value ?? 0) - 1))}>Previous</button>
+          <button onClick={() => setValue(Math.min(api.max, (api.value ?? 0) + 1))}>Next file</button>
         </div>
       </div>
     </main>

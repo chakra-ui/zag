@@ -6177,18 +6177,6 @@
         "type": "string",
         "description": "The current value of the meter as a formatted string."
       },
-      "setValue": {
-        "type": "(value: number) => void",
-        "description": "Sets the current value of the meter."
-      },
-      "setToMax": {
-        "type": "VoidFunction",
-        "description": "Sets the current value of the meter to the max value."
-      },
-      "setToMin": {
-        "type": "VoidFunction",
-        "description": "Sets the current value of the meter to the min value."
-      },
       "percent": {
         "type": "number",
         "description": "The percentage of the meter's value (0–100)."
@@ -6233,11 +6221,7 @@
       },
       "value": {
         "type": "number | undefined",
-        "description": "The controlled value of the meter."
-      },
-      "defaultValue": {
-        "type": "number | undefined",
-        "description": "The initial value of the meter when rendered.\nUse when you don't need to control the value of the meter.",
+        "description": "The value of the meter. Values outside `min` and `max` are clamped.",
         "defaultValue": "min"
       },
       "min": {
@@ -6265,10 +6249,6 @@
       "translations": {
         "type": "IntlTranslations | undefined",
         "description": "The localized messages to use."
-      },
-      "onValueChange": {
-        "type": "((details: ValueChangeDetails) => void) | undefined",
-        "description": "Callback fired when the value changes."
       },
       "formatOptions": {
         "type": "Intl.NumberFormatOptions | undefined",
@@ -7645,18 +7625,6 @@
         "type": "string",
         "description": "The current value of the progress bar as a string."
       },
-      "setValue": {
-        "type": "(value: number | null) => void",
-        "description": "Sets the current value of the progress bar."
-      },
-      "setToMax": {
-        "type": "VoidFunction",
-        "description": "Sets the current value of the progress bar to the max value."
-      },
-      "setToMin": {
-        "type": "VoidFunction",
-        "description": "Sets the current value of the progress bar to the min value."
-      },
       "percent": {
         "type": "number",
         "description": "The percentage of the progress bar's value."
@@ -7693,11 +7661,7 @@
       },
       "value": {
         "type": "number | null | undefined",
-        "description": "The controlled value of the progress bar."
-      },
-      "defaultValue": {
-        "type": "number | null | undefined",
-        "description": "The initial value of the progress bar when rendered.\nUse when you don't need to control the value of the progress bar.",
+        "description": "The value of the progress bar. `null` makes it indeterminate.",
         "defaultValue": "min"
       },
       "min": {
@@ -7713,10 +7677,6 @@
       "translations": {
         "type": "IntlTranslations | undefined",
         "description": "The localized messages to use."
-      },
-      "onValueChange": {
-        "type": "((details: ValueChangeDetails) => void) | undefined",
-        "description": "Callback fired when the value changes."
       },
       "formatOptions": {
         "type": "Intl.NumberFormatOptions | undefined",

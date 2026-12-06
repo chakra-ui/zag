@@ -6,8 +6,9 @@ description:
 package: "@zag-js/progress"
 ---
 
-Progress shows how far along a task is, like a file upload, as a linear bar or a
-circle
+Progress shows how far a task has gone, like a file upload, as a bar or a ring.
+For a measurement within a known range, like storage used, use
+[Meter](/components/meter).
 
 <Resources pkg="@zag-js/progress" />
 
@@ -48,59 +49,45 @@ Circle Range uses `api.getCircleRangeProps()` and is styled with
 
 ## Usage
 
-Import the progress package:
+<CodeSnippet id="progress/usage.mdx" />
 
-```tsx
-import * as progress from "@zag-js/progress"
+### Value
+
+Pass the task's progress as `value`. Progress only displays it, so keep the
+value in your own state and pass the new one as the task moves. Without `value`,
+the bar shows `min`.
+
+<Example id="ProgressValue">
+
+```tsx {4}
+const [value, setValue] = useState(0)
+
+const service = useMachine(progress.machine, {
+  value,
+})
 ```
 
-Then render the [linear](#linear) or [circular](#circular) parts with the
-framework integration helpers.
+</Example>
 
-### Initial value
+### Indeterminate
 
-Use `defaultValue` for uncontrolled state, or `value` for controlled state. The
-default is `min`.
+Set `value` to `null` when the progress can't be measured, like while
+reconnecting to a server. `api.indeterminate` is then `true`, and the parts get
+`data-state="indeterminate"`.
 
-<Example id="ProgressSetValue">
+<Example id="ProgressIndeterminate">
 
 ```tsx {2}
 const service = useMachine(progress.machine, {
-  defaultValue: 50,
+  value: null,
 })
 ```
 
 </Example>
 
-Subsequently, you can use the `api.setValue` method to set the value of the
-progress bar.
+### Range
 
-```tsx
-api.setValue(50)
-```
-
-### Value changes
-
-Use `onValueChange` to react to progress updates.
-
-<Example id="ProgressValueChange">
-
-```tsx
-const service = useMachine(progress.machine, {
-  onValueChange(details) {
-    // details => { value: number | null }
-    console.log(details.value)
-  },
-})
-```
-
-</Example>
-
-### Min and max
-
-By default, the progress bar has a minimum value of `0` and a maximum value of
-`100`. You can change these values by passing the `min` and `max` options to the
-machine. Values outside the range are clamped.
+`min` and `max` default to `0` and `100`. Values outside the range are clamped.
 
 <Example id="ProgressMinMax">
 
@@ -108,64 +95,19 @@ machine. Values outside the range are clamped.
 const service = useMachine(progress.machine, {
   min: 0,
   max: 1000,
+  value,
 })
 ```
 
 </Example>
 
-### Using the indeterminate state
+### Formatting
 
-Set `value` to `null` to indicate an indeterminate value for operations whose
-progress can't be determined (e.g., attempting to reconnect to a server).
+`formatOptions` takes `Intl.NumberFormat` options and defaults to
+`{ style: "percent" }`. A percent shows the position between `min` and `max`;
+other styles show the value itself. `locale` sets digits and separators.
 
-<Example id="ProgressIndeterminate">
-
-```tsx {2}
-const service = useMachine(progress.machine, {
-  defaultValue: null,
-})
-```
-
-</Example>
-
-### Labeling
-
-Render the `label` part to name the progress bar. Without a visible label, pass
-`aria-label` to the track (or circle) props.
-
-```tsx
-<div {...api.getLabelProps()}>Uploading files</div>
-```
-
-### Value text
-
-Use `translations.value` to customize the value text. It's shown in the
-`valueText` part and announced by screen readers as `aria-valuetext`.
-
-<Example id="ProgressValueText">
-
-```tsx
-const service = useMachine(progress.machine, {
-  translations: {
-    value: ({ value, max }) =>
-      value == null ? "Loading..." : `${value} of ${max} items loaded`,
-  },
-})
-```
-
-</Example>
-
-Then you need to render the `valueText` part in your component.
-
-```tsx
-<div {...api.getValueTextProps()}>{api.valueAsString}</div>
-```
-
-### Percent formatting
-
-Use `locale` and `formatOptions` to customize number formatting.
-
-<Example id="ProgressLocale">
+<Example id="ProgressFormat">
 
 ```tsx
 const service = useMachine(progress.machine, {
@@ -176,19 +118,31 @@ const service = useMachine(progress.machine, {
 
 </Example>
 
-## Linear
+`percentAsString` is always a percent, whatever the format.
 
-A bar that fills from start to end.
+### Value text
 
-<Example id="ProgressLinearUsage">
+`valueAsString` is both the visible value and the `aria-valuetext` of the track
+or circle. Use `translations.value` to write your own. An indeterminate bar
+shows the text but leaves out `aria-valuetext`.
 
-<CodeSnippet id="progress/usage.mdx" />
+<Example id="ProgressValueText">
+
+```tsx
+const service = useMachine(progress.machine, {
+  translations: {
+    value: ({ value, max }) =>
+      value == null ? "Loading…" : `${value} of ${max} items`,
+  },
+})
+```
 
 </Example>
 
-### Vertical orientation
+### Vertical
 
-Set `orientation` to `vertical` for a vertical progress bar.
+Set `orientation` to `vertical`. The range then sets its height instead of its
+width.
 
 <Example id="ProgressVertical">
 
@@ -202,29 +156,29 @@ const service = useMachine(progress.machine, {
 
 ## Circular
 
-A ring that fills clockwise.
+Render the circle parts instead of the track for a ring that fills clockwise.
 
 <Showcase id="CircularProgress" />
 
 <CodeSnippet id="progress/circular.mdx" />
 
-### Circle size
+### Size
 
-Use the `--size` CSS variable to set the size of the circle.
+Set the ring's size with the `--size` CSS variable.
 
 <Example id="ProgressCircleSize">
 
 ```css
 [data-progress-circle] {
-  --size: 400px;
+  --size: 80px;
 }
 ```
 
 </Example>
 
-### Circle thickness
+### Thickness
 
-Use the `--thickness` CSS variable to set the thickness of the ring.
+Set the stroke width with the `--thickness` CSS variable.
 
 <Example id="ProgressCircleThickness">
 
@@ -235,6 +189,57 @@ Use the `--thickness` CSS variable to set the thickness of the ring.
 ```
 
 </Example>
+
+## Styling
+
+### Fill
+
+The range sets its own `width` (or `height` when vertical) as a percent of the
+track. Give the track a size and hide its overflow.
+
+```css
+[data-progress-track] {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+[data-progress-range] {
+  height: 100%;
+  background: currentColor;
+}
+```
+
+### State
+
+The parts carry `data-state`: `loading`, `complete` or `indeterminate`. Animate
+the indeterminate bar with it.
+
+```css
+[data-progress-range][data-state="indeterminate"] {
+  width: 40%;
+  animation: slide 1s ease-in-out infinite;
+}
+
+[data-progress-range][data-state="complete"] {
+  background: green;
+}
+```
+
+### Ring
+
+Color the ring with `stroke` on the circle track and range.
+
+```css
+[data-progress-circle-track] {
+  stroke: #e4e4e7;
+}
+
+[data-progress-circle-range] {
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+```
 
 ## API Reference
 
@@ -249,3 +254,11 @@ Use the `--thickness` CSS variable to set the thickness of the ring.
 ### Parts
 
 <PartsTable name="progress" />
+
+## Accessibility
+
+The track, or the circle, has `role="progressbar"` with `aria-valuemin`,
+`aria-valuemax`, `aria-valuenow` and `aria-valuetext`, and is labelled by the
+label part. An indeterminate bar leaves out `aria-valuenow` and
+`aria-valuetext`. Without a visible label, pass `aria-label` to the track or
+circle props.

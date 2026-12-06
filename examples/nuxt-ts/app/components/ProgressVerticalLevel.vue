@@ -4,11 +4,15 @@ import { normalizeProps, useMachine } from "@zag-js/vue"
 
 const props = defineProps<{ label: string; value: number }>()
 
-const service = useMachine(progress.machine, {
-  id: useId(),
-  orientation: "vertical",
-  defaultValue: props.value,
-})
+const id = useId()
+const service = useMachine(
+  progress.machine,
+  computed<progress.Props>(() => ({
+    id,
+    orientation: "vertical",
+    value: props.value,
+  })),
+)
 
 const api = computed(() => progress.connect(service, normalizeProps))
 </script>

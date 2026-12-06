@@ -1,29 +1,18 @@
 @layer recipes {
   .Root {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    width: 100%;
-    max-width: 20rem;
-    color: var(--demo-fg);
-
-    &[data-orientation="vertical"] {
-      width: auto;
-      align-items: center;
-    }
-  }
-
-  .Header {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto;
     align-items: baseline;
-    gap: 0.75rem;
+    gap: 0.5rem 0.75rem;
+    width: 18rem;
+    max-width: 100%;
+    color: var(--demo-fg);
     font-size: 0.875rem;
 
-    [data-orientation="vertical"] > & {
-      flex-direction: column;
-      align-items: center;
-      gap: 0.125rem;
+    &[data-orientation="vertical"] {
+      grid-template-columns: auto;
+      justify-items: center;
+      width: auto;
     }
   }
 
@@ -32,24 +21,21 @@
   }
 
   .ValueText {
-    font-family: var(--demo-font-mono);
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
     color: var(--demo-fg-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   .Track {
-    height: 8px;
-    border-radius: 999px;
-    background: var(--demo-bg-control);
-    box-shadow: inset 0 0 0 1px var(--demo-border);
+    grid-column: 1 / -1;
+    height: 4px;
     overflow: hidden;
+    border-radius: 2px;
+    background: var(--demo-bg-control);
 
     [data-orientation="vertical"] > & {
       display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      width: 8px;
+      align-items: flex-end;
+      width: 4px;
       height: 8rem;
     }
   }
@@ -57,54 +43,34 @@
   .Indicator {
     height: 100%;
     border-radius: inherit;
-    background: var(--demo-accent);
+    background: var(--demo-fg);
 
     &[data-orientation="vertical"] {
       width: 100%;
     }
 
-    &[data-state="optimal"] {
-      background: var(--demo-accent);
+    [data-thresholds] &[data-state="optimal"] {
+      background: var(--demo-green-600);
     }
 
-    &[data-state="suboptimal"] {
+    [data-thresholds] &[data-state="suboptimal"] {
       background: var(--demo-amber-600);
     }
 
-    &[data-state="least-optimal"] {
+    [data-thresholds] &[data-state="least-optimal"] {
       background: var(--demo-fg-error);
     }
   }
 
-  .ButtonGroup {
+  .Group {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
+    flex-direction: column;
+    gap: 1.25rem;
   }
 
-  .Button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 2.25rem;
-    padding-inline: 0.875rem;
-    border: 1px solid var(--demo-border-strong);
-    border-radius: 8px;
-    background: var(--demo-bg-control);
-    color: var(--demo-fg);
-    font-size: 0.875rem;
-    font-weight: 500;
-    cursor: pointer;
-
-    &:hover {
-      border-color: var(--demo-fg-subtle);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--demo-accent);
-      outline-offset: -1px;
-    }
+  .Bars {
+    display: flex;
+    gap: 1.5rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {

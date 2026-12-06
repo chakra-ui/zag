@@ -2,15 +2,17 @@
 
 import * as progress from "@zag-js/progress"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import { useId } from "react"
+import { useId, useState } from "react"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
 import "@styles/progress.css"
 
 export default function Page() {
+  const [value, setValue] = useState(40)
+
   const service = useMachine(progress.machine, {
     id: useId(),
-    defaultValue: 40,
+    value,
   })
 
   const api = progress.connect(service, normalizeProps)
@@ -31,8 +33,8 @@ export default function Page() {
           </div>
 
           <div className="hstack">
-            <button onClick={() => api.setValue((api.value ?? 0) - 20)}>Decrease</button>
-            <button onClick={() => api.setValue((api.value ?? 0) + 20)}>Increase</button>
+            <button onClick={() => setValue((api.value ?? 0) - 20)}>Decrease</button>
+            <button onClick={() => setValue((api.value ?? 0) + 20)}>Increase</button>
           </div>
         </div>
       </main>

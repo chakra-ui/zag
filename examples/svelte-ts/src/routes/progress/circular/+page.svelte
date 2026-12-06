@@ -6,10 +6,12 @@
   import "@styles/progress.css"
 
   const id = $props.id()
-  const service = useMachine(progress.machine, {
+  let value = $state(40)
+
+  const service = useMachine(progress.machine, (): progress.Props => ({
     id,
-    defaultValue: 40,
-  })
+    value,
+  }))
 
   const api = $derived(progress.connect(service, normalizeProps))
 </script>
@@ -28,8 +30,8 @@
     </div>
 
     <div class="hstack">
-      <button onclick={() => api.setValue((api.value ?? 0) - 20)}>Decrease</button>
-      <button onclick={() => api.setValue((api.value ?? 0) + 20)}>Increase</button>
+      <button onclick={() => (value = (api.value ?? 0) - 20)}>Decrease</button>
+      <button onclick={() => (value = (api.value ?? 0) + 20)}>Increase</button>
     </div>
   </div>
 </main>

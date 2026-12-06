@@ -7,7 +7,7 @@ import "@styles/progress.css"
 
 // `null` means the amount of work is unknown
 function Linear() {
-  const service = useMachine(progress.machine, { id: useId(), defaultValue: null })
+  const service = useMachine(progress.machine, { id: useId(), value: null })
   const api = progress.connect(service, normalizeProps)
 
   return (
@@ -21,7 +21,7 @@ function Linear() {
 }
 
 function Circular() {
-  const service = useMachine(progress.machine, { id: useId(), defaultValue: null })
+  const service = useMachine(progress.machine, { id: useId(), value: null })
   const api = progress.connect(service, normalizeProps)
 
   return (

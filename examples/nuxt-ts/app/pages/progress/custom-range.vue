@@ -3,17 +3,23 @@ import * as progress from "@zag-js/progress"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/progress.css"
 
-const service = useMachine(progress.machine, {
-  id: useId(),
-  min: -20,
-  max: 40,
-  defaultValue: 10,
-  formatOptions: { style: "unit", unit: "celsius" },
-})
+const id = useId()
+const value = ref(10)
+
+const service = useMachine(
+  progress.machine,
+  computed<progress.Props>(() => ({
+    id,
+    min: -20,
+    max: 40,
+    value: value.value,
+    formatOptions: { style: "unit", unit: "celsius" },
+  })),
+)
 
 const api = computed(() => progress.connect(service, normalizeProps))
 
-const syncService = useMachine(progress.machine, { id: useId(), defaultValue: 60 })
+const syncService = useMachine(progress.machine, { id: useId(), value: 60 })
 const sync = computed(() => progress.connect(syncService, normalizeProps))
 </script>
 
@@ -31,9 +37,9 @@ const sync = computed(() => progress.connect(syncService, normalizeProps))
       </div>
 
       <div class="hstack">
-        <button @click="api.setValue(-30)">Set -30</button>
-        <button @click="api.setValue(25)">Set 25</button>
-        <button @click="api.setValue(50)">Set 50</button>
+        <button @click="value = -30">Set -30</button>
+        <button @click="value = 25">Set 25</button>
+        <button @click="value = 50">Set 50</button>
       </div>
 
       <div v-bind="sync.getRootProps()">

@@ -1,15 +1,18 @@
 import * as progress from "@zag-js/progress"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId } from "solid-js"
+import { createMemo, createSignal, createUniqueId } from "solid-js"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
 import "@styles/progress.css"
 
 export default function Page() {
-  const service = useMachine(progress.machine, {
-    id: createUniqueId(),
-    defaultValue: 40,
-  })
+  const id = createUniqueId()
+  const [value, setValue] = createSignal(40)
+
+  const service = useMachine(progress.machine, (): progress.Props => ({
+    id,
+    value: value(),
+  }))
 
   const api = createMemo(() => progress.connect(service, normalizeProps))
 
@@ -29,8 +32,8 @@ export default function Page() {
           </div>
 
           <div class="hstack">
-            <button onClick={() => api().setValue((api().value ?? 0) - 20)}>Decrease</button>
-            <button onClick={() => api().setValue((api().value ?? 0) + 20)}>Increase</button>
+            <button onClick={() => setValue((api().value ?? 0) - 20)}>Decrease</button>
+            <button onClick={() => setValue((api().value ?? 0) + 20)}>Increase</button>
           </div>
         </div>
       </main>

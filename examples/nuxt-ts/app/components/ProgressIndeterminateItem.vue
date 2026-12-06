@@ -5,7 +5,7 @@ import { normalizeProps, useMachine } from "@zag-js/vue"
 defineProps<{ variant: "linear" | "circular" }>()
 
 // `null` means the amount of work is unknown
-const service = useMachine(progress.machine, { id: useId(), defaultValue: null })
+const service = useMachine(progress.machine, { id: useId(), value: null })
 const api = computed(() => progress.connect(service, normalizeProps))
 </script>
 

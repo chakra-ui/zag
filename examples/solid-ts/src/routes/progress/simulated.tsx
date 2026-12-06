@@ -5,19 +5,21 @@ import "@styles/progress.css"
 
 export default function Page() {
   const [running, setRunning] = createSignal(false)
+  const [value, setValue] = createSignal(0)
 
-  const service = useMachine(progress.machine, {
-    id: createUniqueId(),
-    defaultValue: 0,
-  })
+  const id = createUniqueId()
+  const service = useMachine(progress.machine, (): progress.Props => ({
+    id,
+    value: value(),
+  }))
 
   const api = createMemo(() => progress.connect(service, normalizeProps))
 
   createTrackedEffect(() => {
     if (!running()) return
     const id = setInterval(() => {
-      const next = Math.min(100, (service.context.get("value") ?? 0) + Math.ceil(Math.random() * 12))
-      api().setValue(next)
+      const next = Math.min(100, value() + Math.ceil(Math.random() * 12))
+      setValue(next)
       if (next === 100) setRunning(false)
     }, 300)
     return () => clearInterval(id)
@@ -42,7 +44,7 @@ export default function Page() {
           <button
             disabled={running()}
             onClick={() => {
-              api().setValue(0)
+              setValue(0)
               setRunning(true)
             }}
           >

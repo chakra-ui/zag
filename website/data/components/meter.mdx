@@ -6,8 +6,9 @@ description:
 package: "@zag-js/meter"
 ---
 
-Shows a measurement inside a known range, like storage used or battery left; for
-task progress, use [`progress`](/components/progress)
+A meter shows a measurement within a known range, like storage used or battery
+left. For a task that moves toward completion, use
+[Progress](/components/progress).
 
 <Resources pkg="@zag-js/meter" />
 
@@ -35,67 +36,39 @@ Indicator uses `api.getIndicatorProps()` and is styled with
 
 ## Usage
 
-> Pass a unique `id` to `useMachine` so the label id used by `aria-labelledby`
-> stays unique. Override it with `ids.label` when the label lives outside the
-> machine.
-
 <CodeSnippet id="meter/usage.mdx" />
 
-The root carries `role="meter"`, `aria-valuemin`, `aria-valuemax`,
-`aria-valuenow`, `aria-valuetext`, and `aria-labelledby`. The visible value text
-is `aria-hidden` because assistive tech already reads `aria-valuetext`.
+### Value
 
-### Initial value
+Pass the reading as `value`. A meter only displays it, so keep the value in your
+own state and pass the new one when it changes. Without `value`, the meter shows
+`min`.
 
-Use `defaultValue` for uncontrolled state, or `value` for controlled state. When
-neither is passed, the value defaults to `min`.
+<Example id="MeterValue">
 
-<Example id="MeterSetValue">
+```tsx {4}
+const [value, setValue] = useState(70)
 
-```tsx {2}
 const service = useMachine(meter.machine, {
-  defaultValue: 70,
+  value,
 })
 ```
 
 </Example>
 
-Use `api.setValue`, `api.setToMin`, and `api.setToMax` to update it.
+### Range
 
-```tsx
-api.setValue(40)
-api.setToMin()
-api.setToMax()
-```
-
-### Value changes
-
-Use `onValueChange` to react to updates.
-
-<Example id="MeterValueChange">
-
-```tsx
-const service = useMachine(meter.machine, {
-  onValueChange(details) {
-    // details => { value: number }
-    console.log(details.value)
-  },
-})
-```
-
-</Example>
-
-### Min and max
-
-By default the meter uses `min` `0` and `max` `100`. Values outside the range
-are clamped.
+`min` and `max` default to `0` and `100`. Values outside the range are clamped.
+The fill and `percent` show where the value sits between them.
 
 <Example id="MeterMinMax">
 
 ```tsx {2-3}
 const service = useMachine(meter.machine, {
-  min: 0,
-  max: 1000,
+  min: 300,
+  max: 850,
+  value: 720,
+  formatOptions: { style: "decimal" },
 })
 ```
 
@@ -103,89 +76,78 @@ const service = useMachine(meter.machine, {
 
 ### Thresholds
 
-Pass `low`, `high`, and `optimum`. They default the same way the HTML element
-does: `low` to `min`, `high` to `max`, `optimum` to the midpoint. The machine
-exposes the resulting region as `valueState`: `optimal`, `suboptimal`, or
-`least-optimal`.
+`low`, `high` and `optimum` split the range into regions, as on the HTML
+`<meter>` element. `valueState` reports the region of the current value:
+`optimal`, `suboptimal` or `least-optimal`.
 
-- If `optimum` is below `low`, a smaller value is better (disk usage).
-- If `optimum` is above `high`, a larger value is better (battery).
-- If `optimum` sits between `low` and `high`, that band is preferred.
+- `optimum` below `low`: lower is better, like disk usage.
+- `optimum` above `high`: higher is better, like battery.
+- `optimum` between them: the middle band is best.
+
+`low` defaults to `min`, `high` to `max`, and `optimum` to the midpoint.
 
 <Example id="MeterThresholds">
 
 ```tsx
-const service = useMachine(meter.machine, {
-  defaultValue: 70,
+const disk = useMachine(meter.machine, {
   low: 60,
   high: 85,
   optimum: 10,
+})
+
+const battery = useMachine(meter.machine, {
+  low: 20,
+  high: 50,
+  optimum: 90,
 })
 ```
 
 </Example>
 
-Style the fill with `data-state`:
+### Formatting
 
-```css
-[data-meter-indicator] {
-  &[data-state="optimal"] {
-    background: green;
-  }
+`formatOptions` takes `Intl.NumberFormat` options and defaults to
+`{ style: "percent" }`. A percent shows the position between `min` and `max`;
+other styles show the value itself. `locale` sets digits and separators.
 
-  &[data-state="suboptimal"] {
-    background: gold;
-  }
+<Example id="MeterFormat">
 
-  &[data-state="least-optimal"] {
-    background: red;
-  }
-}
+```tsx
+const storage = useMachine(meter.machine, {
+  max: 250,
+  formatOptions: { style: "unit", unit: "gigabyte" },
+})
+
+const load = useMachine(meter.machine, {
+  locale: "de-DE",
+})
 ```
+
+</Example>
+
+`percentAsString` is always a percent, whatever the format.
 
 ### Value text
 
-Use `translations.value` when the formatted number is not enough for assistive
-tech.
+`valueAsString` is both the visible value and the root's `aria-valuetext`. Use
+`translations.value` to write your own.
 
 <Example id="MeterValueText">
 
 ```tsx
 const service = useMachine(meter.machine, {
   translations: {
-    value: ({ value, max }) => `${value} of ${max} gigabytes used`,
+    value: ({ value, max }) => `${value} of ${max} GB used`,
   },
 })
 ```
 
 </Example>
 
-Render the `valueText` part if you also want that string on screen.
+### Vertical
 
-```tsx
-<div {...api.getValueTextProps()}>{api.valueAsString}</div>
-```
-
-### Percent formatting
-
-`formatOptions` defaults to `{ style: "percent" }`. Pass a different
-`Intl.NumberFormat` style when the raw value should be shown. `percentAsString`
-always shows a percent.
-
-<Example id="MeterLocale">
-
-```tsx
-const service = useMachine(meter.machine, {
-  locale: "fr-FR",
-  formatOptions: { style: "unit", unit: "gigabyte" },
-})
-```
-
-</Example>
-
-### Vertical orientation
-
-Set `orientation` to `vertical` for a vertical meter.
+Set `orientation` to `vertical`. The indicator then sets its height instead of
+its width.
 
 <Example id="MeterVertical">
 
@@ -196,6 +158,63 @@ const service = useMachine(meter.machine, {
 ```
 
 </Example>
+
+## Styling
+
+### Fill
+
+The indicator sets its own `width` (or `height` when vertical) as a percent of
+the track. Give the track a size and hide its overflow.
+
+```css
+[data-meter-track] {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+[data-meter-indicator] {
+  height: 100%;
+  background: currentColor;
+}
+```
+
+The root also sets `--percent` (`0` to `100`) for custom fills, such as a
+gradient or a ring.
+
+### Thresholds
+
+The root, track and indicator carry the region as `data-state`.
+
+```css
+[data-meter-indicator] {
+  &[data-state="optimal"] {
+    background: green;
+  }
+
+  &[data-state="suboptimal"] {
+    background: orange;
+  }
+
+  &[data-state="least-optimal"] {
+    background: red;
+  }
+}
+```
+
+### Orientation
+
+Each part has `data-orientation`. A vertical track needs a height, and its
+indicator should sit at the bottom.
+
+```css
+[data-meter-track][data-orientation="vertical"] {
+  display: flex;
+  align-items: flex-end;
+  width: 4px;
+  height: 8rem;
+}
+```
 
 ## API Reference
 
@@ -210,3 +229,9 @@ const service = useMachine(meter.machine, {
 ### Parts
 
 <PartsTable name="meter" />
+
+## Accessibility
+
+The root has `role="meter"` with `aria-valuemin`, `aria-valuemax`,
+`aria-valuenow` and `aria-valuetext`, and is labelled by the label part. The
+value text is `aria-hidden`, since screen readers already read `aria-valuetext`.

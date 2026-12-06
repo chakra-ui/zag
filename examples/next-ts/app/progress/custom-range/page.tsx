@@ -2,21 +2,23 @@
 
 import * as progress from "@zag-js/progress"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import { useId } from "react"
+import { useId, useState } from "react"
 import "@styles/progress.css"
 
 export default function Page() {
+  const [value, setValue] = useState(10)
+
   const service = useMachine(progress.machine, {
     id: useId(),
     min: -20,
     max: 40,
-    defaultValue: 10,
+    value,
     formatOptions: { style: "unit", unit: "celsius" },
   })
 
   const api = progress.connect(service, normalizeProps)
 
-  const syncService = useMachine(progress.machine, { id: useId(), defaultValue: 60 })
+  const syncService = useMachine(progress.machine, { id: useId(), value: 60 })
   const sync = progress.connect(syncService, normalizeProps)
 
   return (
@@ -33,9 +35,9 @@ export default function Page() {
         </div>
 
         <div className="hstack">
-          <button onClick={() => api.setValue(-30)}>Set -30</button>
-          <button onClick={() => api.setValue(25)}>Set 25</button>
-          <button onClick={() => api.setValue(50)}>Set 50</button>
+          <button onClick={() => setValue(-30)}>Set -30</button>
+          <button onClick={() => setValue(25)}>Set 25</button>
+          <button onClick={() => setValue(50)}>Set 50</button>
         </div>
 
         <div {...sync.getRootProps()}>

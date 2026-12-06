@@ -15,7 +15,7 @@ const defaultTranslations: Required<IntlTranslations> = {
 }
 
 export function connect<T extends PropTypes>(service: MeterService, normalize: NormalizeProps<T>): MeterApi<T> {
-  const { computed, prop, send, scope } = service
+  const { computed, prop, scope } = service
   const percent = computed("percent")
   const percentAsString = computed("percentFormatter").format(percent / 100)
 
@@ -55,15 +55,6 @@ export function connect<T extends PropTypes>(service: MeterService, normalize: N
     high,
     optimum,
     valueState,
-    setValue(next) {
-      send({ type: "VALUE.SET", value: next })
-    },
-    setToMax() {
-      send({ type: "VALUE.SET", value: max })
-    },
-    setToMin() {
-      send({ type: "VALUE.SET", value: min })
-    },
 
     getRootState,
     getRootProps() {

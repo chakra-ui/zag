@@ -7,7 +7,7 @@ import { Progress } from "../src/progress"
 document.querySelectorAll<HTMLElement>(".progress").forEach((rootEl) => {
   const progressEl = new Progress(rootEl, {
     id: nanoid(),
-    defaultValue: 50,
+    value: 50,
   })
 
   progressEl.init()
@@ -19,19 +19,19 @@ document.querySelectorAll<HTMLElement>(".progress").forEach((rootEl) => {
 
   if (decreaseBtn) {
     decreaseBtn.addEventListener("click", () => {
-      progressEl.api.setValue((progressEl.api.value ?? 0) - 20)
+      progressEl.updateProps({ value: (progressEl.api.value ?? 0) - 20 })
     })
   }
 
   if (increaseBtn) {
     increaseBtn.addEventListener("click", () => {
-      progressEl.api.setValue((progressEl.api.value ?? 0) + 20)
+      progressEl.updateProps({ value: (progressEl.api.value ?? 0) + 20 })
     })
   }
 
   if (indeterminateBtn) {
     indeterminateBtn.addEventListener("click", () => {
-      progressEl.api.setValue(null)
+      progressEl.updateProps({ value: null })
     })
   }
 })

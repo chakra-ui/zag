@@ -2,10 +2,12 @@
 
 import * as meter from "@zag-js/meter"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import { useId } from "react"
+import { useId, useState } from "react"
 import "@styles/meter.css"
 
 export default function Page() {
+  const [value, setValue] = useState(10)
+
   const service = useMachine(meter.machine, {
     id: useId(),
     min: -20,
@@ -13,13 +15,13 @@ export default function Page() {
     low: 0,
     high: 25,
     optimum: 18,
-    defaultValue: 10,
+    value,
     formatOptions: { style: "unit", unit: "celsius" },
   })
 
   const api = meter.connect(service, normalizeProps)
 
-  const diskService = useMachine(meter.machine, { id: useId(), defaultValue: 30 })
+  const diskService = useMachine(meter.machine, { id: useId(), value: 30 })
   const disk = meter.connect(diskService, normalizeProps)
 
   return (
@@ -37,13 +39,13 @@ export default function Page() {
       </div>
 
       <div className="meter-actions">
-        <button type="button" onClick={() => api.setValue(-30)}>
+        <button type="button" onClick={() => setValue(-30)}>
           Set -30
         </button>
-        <button type="button" onClick={() => api.setValue(18)}>
+        <button type="button" onClick={() => setValue(18)}>
           Set 18
         </button>
-        <button type="button" onClick={() => api.setValue(50)}>
+        <button type="button" onClick={() => setValue(50)}>
           Set 50
         </button>
       </div>

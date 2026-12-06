@@ -15,10 +15,6 @@ export interface ValueTranslationDetails {
   formatter: Intl.NumberFormat
 }
 
-export interface ValueChangeDetails {
-  value: number | null
-}
-
 export interface IntlTranslations {
   value?: ((details: ValueTranslationDetails) => string) | undefined
 }
@@ -40,15 +36,10 @@ export interface ProgressProps extends DirectionProperty, CommonProperties, Orie
    */
   ids?: ElementIds | undefined
   /**
-   * The controlled value of the progress bar.
-   */
-  value?: number | null | undefined
-  /**
-   * The initial value of the progress bar when rendered.
-   * Use when you don't need to control the value of the progress bar.
+   * The value of the progress bar. `null` makes it indeterminate.
    * @default min
    */
-  defaultValue?: number | null | undefined
+  value?: number | null | undefined
   /**
    * The minimum allowed value of the progress bar.
    * @default 0
@@ -64,10 +55,6 @@ export interface ProgressProps extends DirectionProperty, CommonProperties, Orie
    */
   translations?: IntlTranslations | undefined
   /**
-   * Callback fired when the value changes.
-   */
-  onValueChange?: ((details: ValueChangeDetails) => void) | undefined
-  /**
    * The options to use for formatting the value.
    * @default { style: "percent" }
    *
@@ -81,7 +68,7 @@ export interface ProgressProps extends DirectionProperty, CommonProperties, Orie
   locale?: string | undefined
 }
 
-type PropsWithDefault = "orientation" | "min" | "max" | "formatOptions"
+type PropsWithDefault = "value" | "orientation" | "min" | "max" | "formatOptions"
 
 type Computed = Readonly<{
   isIndeterminate: boolean
@@ -96,9 +83,6 @@ export interface ProgressSchema {
   props: ProgressProps
   defaultPropKey: PropsWithDefault
   computed: Computed
-  context: {
-    value: number | null
-  }
   state: "idle"
   event: EventObject
   action: string
@@ -145,18 +129,6 @@ export interface ProgressApi<T extends PropTypes = PropTypes> {
    * The current value of the progress bar as a string.
    */
   valueAsString: string
-  /**
-   * Sets the current value of the progress bar.
-   */
-  setValue: (value: number | null) => void
-  /**
-   * Sets the current value of the progress bar to the max value.
-   */
-  setToMax: VoidFunction
-  /**
-   * Sets the current value of the progress bar to the min value.
-   */
-  setToMin: VoidFunction
   /**
    * The percentage of the progress bar's value.
    */

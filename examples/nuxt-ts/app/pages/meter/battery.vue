@@ -6,15 +6,18 @@ import "@styles/meter.css"
 
 const controls = useControls(meterControls)
 
+const id = useId()
+const value = ref(40)
+
 const service = useMachine(
   meter.machine,
-  controls.mergeProps<meter.Props>({
-    id: useId(),
-    defaultValue: 40,
+  controls.mergeProps<meter.Props>(() => ({
+    id,
+    value: value.value,
     low: 20,
     high: 80,
     optimum: 90,
-  }),
+  })),
 )
 
 const api = computed(() => meter.connect(service, normalizeProps))
@@ -49,7 +52,7 @@ const presets = [
         :key="preset.value"
         :data-testid="`set-${preset.value}`"
         type="button"
-        @click="api.setValue(preset.value)"
+        @click="value = preset.value"
       >
         Set {{ preset.label }}
       </button>

@@ -9,18 +9,27 @@ function useMeter(props: Partial<meter.Props> = {}) {
   return meter.connect(service, normalizeProps)
 }
 
-function MeterView(props: { api: meter.Api; label?: string }) {
-  const { api, label = "Storage used" } = props
+interface MeterViewProps {
+  api: meter.Api
+  label: string
+  /** Color the fill by `data-state` */
+  thresholds?: boolean
+}
+
+function MeterView(props: MeterViewProps) {
+  const { api, label } = props
   return (
-    <div className={styles.Root} {...api.getRootProps()}>
-      <div className={styles.Header}>
-        <div className={styles.Label} {...api.getLabelProps()}>
-          {label}
-        </div>
-        <div className={styles.ValueText} {...api.getValueTextProps()}>
-          {api.valueAsString}
-        </div>
-      </div>
+    <div
+      className={styles.Root}
+      data-thresholds={props.thresholds || undefined}
+      {...api.getRootProps()}
+    >
+      <span className={styles.Label} {...api.getLabelProps()}>
+        {label}
+      </span>
+      <span className={styles.ValueText} {...api.getValueTextProps()}>
+        {api.valueAsString}
+      </span>
       <div className={styles.Track} {...api.getTrackProps()}>
         <div className={styles.Indicator} {...api.getIndicatorProps()} />
       </div>
@@ -28,89 +37,108 @@ function MeterView(props: { api: meter.Api; label?: string }) {
   )
 }
 
-export function MeterSetValue() {
-  const api = useMeter({ defaultValue: 70 })
+export function MeterValue() {
+  const [value, setValue] = useState(70)
+  const api = useMeter({ value })
   return (
     <Stack>
-      <MeterView api={api} />
+      <MeterView api={api} label="Storage used" />
       <Row>
-        <Button onClick={() => api.setToMin()}>api.setToMin()</Button>
-        <Button onClick={() => api.setValue(40)}>api.setValue(40)</Button>
-        <Button onClick={() => api.setToMax()}>api.setToMax()</Button>
+        <Button onClick={() => setValue(20)}>20</Button>
+        <Button onClick={() => setValue(70)}>70</Button>
+        <Button onClick={() => setValue(95)}>95</Button>
       </Row>
-    </Stack>
-  )
-}
-
-export function MeterValueChange() {
-  const [value, setValue] = useState(50)
-  const api = useMeter({
-    defaultValue: 50,
-    onValueChange: (details) => setValue(details.value),
-  })
-  return (
-    <Stack>
-      <MeterView api={api} />
-      <Row>
-        <Button onClick={() => api.setValue(Math.max(api.value - 10, 0))}>
-          −10
-        </Button>
-        <Button onClick={() => api.setValue(Math.min(api.value + 10, 100))}>
-          +10
-        </Button>
-      </Row>
-      <Log label="onValueChange" value={value} />
     </Stack>
   )
 }
 
 export function MeterMinMax() {
-  const api = useMeter({ min: 0, max: 1000, defaultValue: 640 })
+  const api = useMeter({
+    min: 300,
+    max: 850,
+    value: 720,
+    formatOptions: { style: "decimal" },
+  })
   return (
     <Stack>
-      <MeterView api={api} label="Requests this hour" />
-      <Log label="value" value={`${api.value} / ${api.max}`} />
+      <MeterView api={api} label="Credit score" />
+      <Log label="percent" value={api.percentAsString} />
     </Stack>
   )
 }
 
 export function MeterThresholds() {
-  const api = useMeter({ defaultValue: 70, low: 60, high: 85, optimum: 10 })
+  const [value, setValue] = useState(70)
+  const disk = useMeter({ value, low: 60, high: 85, optimum: 10 })
+  const battery = useMeter({ value, low: 20, high: 50, optimum: 90 })
   return (
     <Stack>
-      <MeterView api={api} label="Disk usage" />
+      <div className={styles.Group}>
+        <MeterView api={disk} label="Disk usage" thresholds />
+        <MeterView api={battery} label="Battery" thresholds />
+      </div>
       <Row>
-        {[30, 70, 95].map((value) => (
-          <Button key={value} onClick={() => api.setValue(value)}>
-            Set {value}
-          </Button>
-        ))}
+        <Button onClick={() => setValue(15)}>15</Button>
+        <Button onClick={() => setValue(70)}>70</Button>
+        <Button onClick={() => setValue(95)}>95</Button>
       </Row>
-      <Log label="data-state" value={api.valueState} />
+      <Log
+        label="valueState"
+        value={`${disk.valueState} / ${battery.valueState}`}
+      />
     </Stack>
   )
 }
 
 export function MeterValueText() {
   const api = useMeter({
-    defaultValue: 48,
+    value: 48,
     translations: {
-      value: ({ value, max }) => `${value} of ${max} gigabytes used`,
+      value: ({ value, max }) => `${value} of ${max} GB used`,
     },
   })
-  return <MeterView api={api} label="Cloud storage" />
+  return (
+    <Stack>
+      <MeterView api={api} label="Cloud storage" />
+      <Log label="aria-valuetext" value={api.valueAsString} />
+    </Stack>
+  )
 }
 
-export function MeterLocale() {
-  const api = useMeter({
-    defaultValue: 48,
-    locale: "fr-FR",
+export function MeterFormat() {
+  const storage = useMeter({
+    value: 120,
+    max: 250,
     formatOptions: { style: "unit", unit: "gigabyte" },
   })
-  return <MeterView api={api} label="Stockage" />
+  const budget = useMeter({
+    value: 1840,
+    max: 2500,
+    formatOptions: {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    },
+  })
+  const load = useMeter({ value: 40, locale: "de-DE" })
+  return (
+    <div className={styles.Group}>
+      <MeterView api={storage} label="Storage" />
+      <MeterView api={budget} label="Budget" />
+      <MeterView api={load} label="Auslastung" />
+    </div>
+  )
 }
 
 export function MeterVertical() {
-  const api = useMeter({ orientation: "vertical", defaultValue: 70 })
-  return <MeterView api={api} label="Battery" />
+  const cpu = useMeter({ orientation: "vertical", value: 70 })
+  const memory = useMeter({ orientation: "vertical", value: 45 })
+  const disk = useMeter({ orientation: "vertical", value: 20 })
+  return (
+    <div className={styles.Bars}>
+      <MeterView api={cpu} label="CPU" />
+      <MeterView api={memory} label="Memory" />
+      <MeterView api={disk} label="Disk" />
+    </div>
+  )
 }

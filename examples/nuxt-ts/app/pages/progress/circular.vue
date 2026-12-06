@@ -3,10 +3,16 @@ import * as progress from "@zag-js/progress"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/progress.css"
 
-const service = useMachine(progress.machine, {
-  id: useId(),
-  defaultValue: 40,
-})
+const id = useId()
+const value = ref(40)
+
+const service = useMachine(
+  progress.machine,
+  computed<progress.Props>(() => ({
+    id,
+    value: value.value,
+  })),
+)
 
 const api = computed(() => progress.connect(service, normalizeProps))
 </script>
@@ -26,8 +32,8 @@ const api = computed(() => progress.connect(service, normalizeProps))
       </div>
 
       <div class="hstack">
-        <button @click="api.setValue((api.value ?? 0) - 20)">Decrease</button>
-        <button @click="api.setValue((api.value ?? 0) + 20)">Increase</button>
+        <button @click="value = (api.value ?? 0) - 20">Decrease</button>
+        <button @click="value = (api.value ?? 0) + 20">Increase</button>
       </div>
     </div>
   </main>

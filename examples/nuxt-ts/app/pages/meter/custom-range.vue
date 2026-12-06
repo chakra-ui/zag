@@ -3,20 +3,26 @@ import * as meter from "@zag-js/meter"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/meter.css"
 
-const service = useMachine(meter.machine, {
-  id: useId(),
-  min: -20,
-  max: 40,
-  low: 0,
-  high: 25,
-  optimum: 18,
-  defaultValue: 10,
-  formatOptions: { style: "unit", unit: "celsius" },
-})
+const id = useId()
+const value = ref(10)
+
+const service = useMachine(
+  meter.machine,
+  computed<meter.Props>(() => ({
+    id,
+    min: -20,
+    max: 40,
+    low: 0,
+    high: 25,
+    optimum: 18,
+    value: value.value,
+    formatOptions: { style: "unit", unit: "celsius" },
+  })),
+)
 
 const api = computed(() => meter.connect(service, normalizeProps))
 
-const diskService = useMachine(meter.machine, { id: useId(), defaultValue: 30 })
+const diskService = useMachine(meter.machine, { id: useId(), value: 30 })
 const disk = computed(() => meter.connect(diskService, normalizeProps))
 </script>
 
@@ -33,9 +39,9 @@ const disk = computed(() => meter.connect(diskService, normalizeProps))
     </div>
 
     <div class="meter-actions">
-      <button type="button" @click="api.setValue(-30)">Set -30</button>
-      <button type="button" @click="api.setValue(18)">Set 18</button>
-      <button type="button" @click="api.setValue(50)">Set 50</button>
+      <button type="button" @click="value = -30">Set -30</button>
+      <button type="button" @click="value = 18">Set 18</button>
+      <button type="button" @click="value = 50">Set 50</button>
     </div>
 
     <div v-bind="disk.getRootProps()" aria-label="Disk usage">

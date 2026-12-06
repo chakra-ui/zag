@@ -365,9 +365,6 @@ const components = {
       defaultProps={{
         min: 0,
         max: 100,
-        low: 60,
-        high: 85,
-        optimum: 10,
       }}
     />
   ),

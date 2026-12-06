@@ -4,17 +4,19 @@
   import "@styles/progress.css"
 
   const id = $props.id()
-  const service = useMachine(progress.machine, {
+  let value = $state(10)
+
+  const service = useMachine(progress.machine, (): progress.Props => ({
     id,
     min: -20,
     max: 40,
-    defaultValue: 10,
+    value,
     formatOptions: { style: "unit", unit: "celsius" },
-  })
+  }))
 
   const api = $derived(progress.connect(service, normalizeProps))
 
-  const syncService = useMachine(progress.machine, { id: `${id}-sync`, defaultValue: 60 })
+  const syncService = useMachine(progress.machine, { id: `${id}-sync`, value: 60 })
   const sync = $derived(progress.connect(syncService, normalizeProps))
 </script>
 
@@ -31,9 +33,9 @@
     </div>
 
     <div class="hstack">
-      <button onclick={() => api.setValue(-30)}>Set -30</button>
-      <button onclick={() => api.setValue(25)}>Set 25</button>
-      <button onclick={() => api.setValue(50)}>Set 50</button>
+      <button onclick={() => (value = -30)}>Set -30</button>
+      <button onclick={() => (value = 25)}>Set 25</button>
+      <button onclick={() => (value = 50)}>Set 50</button>
     </div>
 
     <div {...sync.getRootProps()}>

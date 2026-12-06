@@ -10,11 +10,12 @@ const levels = [
 ]
 
 function Level(props: { label: string; value: number }) {
-  const service = useMachine(progress.machine, {
-    id: createUniqueId(),
+  const id = createUniqueId()
+  const service = useMachine(progress.machine, (): progress.Props => ({
+    id,
     orientation: "vertical",
-    defaultValue: props.value,
-  })
+    value: props.value,
+  }))
 
   const api = createMemo(() => progress.connect(service, normalizeProps))
 

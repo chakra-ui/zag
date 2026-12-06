@@ -4,20 +4,21 @@
   import "@styles/progress.css"
 
   let running = $state(false)
+  let value = $state(0)
 
   const id = $props.id()
-  const service = useMachine(progress.machine, {
+  const service = useMachine(progress.machine, (): progress.Props => ({
     id,
-    defaultValue: 0,
-  })
+    value,
+  }))
 
   const api = $derived(progress.connect(service, normalizeProps))
 
   $effect(() => {
     if (!running) return
     const id = setInterval(() => {
-      const next = Math.min(100, (service.context.get("value") ?? 0) + Math.ceil(Math.random() * 12))
-      api.setValue(next)
+      const next = Math.min(100, value + Math.ceil(Math.random() * 12))
+      value = next
       if (next === 100) running = false
     }, 300)
     return () => clearInterval(id)
@@ -42,7 +43,7 @@
       <button
         disabled={running}
         onclick={() => {
-          api.setValue(0)
+          value = 0
           running = true
         }}
       >

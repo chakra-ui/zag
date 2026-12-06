@@ -10,15 +10,17 @@
   const controls = useControls(meterControls)
 
   const id = $props.id()
+  let value = $state(40)
+
   const service = useMachine(
     meter.machine,
-    controls.mergeProps<meter.Props>({
+    controls.mergeProps<meter.Props>(() => ({
       id,
-      defaultValue: 40,
+      value,
       low: 20,
       high: 80,
       optimum: 90,
-    }),
+    })),
   )
 
   const api = $derived(meter.connect(service, normalizeProps))
@@ -47,8 +49,10 @@
   </p>
 
   <div class="meter-actions">
-    {#each presets as { value, label } (value)}
-      <button data-testid="set-{value}" type="button" onclick={() => api.setValue(value)}>Set {label}</button>
+    {#each presets as preset (preset.value)}
+      <button data-testid="set-{preset.value}" type="button" onclick={() => (value = preset.value)}>
+        Set {preset.label}
+      </button>
     {/each}
   </div>
 </main>

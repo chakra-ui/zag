@@ -1,34 +1,37 @@
 @layer recipes {
   .Root {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    width: 16rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.5rem 0.75rem;
+    width: 18rem;
     max-width: 100%;
     color: var(--demo-fg);
     font-size: 0.875rem;
 
-    &.Centre {
-      width: auto;
-      align-items: center;
-    }
-
     &[data-orientation="vertical"] {
+      grid-template-columns: auto;
+      justify-items: center;
       width: auto;
-      align-items: center;
     }
   }
 
-  .Header {
+  .CircleRoot {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.75rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--demo-fg);
+    font-size: 0.875rem;
+  }
 
-    [data-orientation="vertical"] > & {
-      flex-direction: column;
-      align-items: center;
-      gap: 0.125rem;
+  /* Stacks the value text inside the ring */
+  .CircleBody {
+    display: grid;
+    place-items: center;
+
+    > * {
+      grid-area: 1 / 1;
     }
   }
 
@@ -37,24 +40,21 @@
   }
 
   .ValueText {
-    font-family: var(--demo-font-mono);
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
     color: var(--demo-fg-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   .Track {
-    height: 8px;
-    border-radius: 9999px;
-    background: var(--demo-bg-control);
-    box-shadow: inset 0 0 0 1px var(--demo-border);
+    grid-column: 1 / -1;
+    height: 4px;
     overflow: hidden;
+    border-radius: 2px;
+    background: var(--demo-bg-control);
 
     [data-orientation="vertical"] > & {
       display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      width: 8px;
+      align-items: flex-end;
+      width: 4px;
       height: 8rem;
     }
   }
@@ -63,7 +63,7 @@
     --translate-x: -100%;
     height: 100%;
     border-radius: inherit;
-    background: var(--demo-accent);
+    background: var(--demo-fg);
 
     &[dir="rtl"] {
       --translate-x: 100%;
@@ -78,11 +78,28 @@
       animation: 1s cubic-bezier(0.694, 0.0482, 0.335, 1) 0s infinite normal
         none running linear_range;
     }
+
+    &[data-orientation="vertical"][data-state="indeterminate"] {
+      width: 100%;
+      height: 40%;
+      animation: none;
+    }
+  }
+
+  .Group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .Bars {
+    display: flex;
+    gap: 1.5rem;
   }
 
   .Circle {
     --size: 120px;
-    --thickness: 12px;
+    --thickness: 6px;
 
     &[data-state="indeterminate"] {
       animation: circle 2s linear infinite;
@@ -90,8 +107,8 @@
   }
 
   .CircleRange {
-    stroke: var(--demo-accent);
-    stroke-linecap: round;
+    stroke: var(--demo-fg);
+    stroke-linecap: butt;
 
     &[data-state="indeterminate"] {
       animation: circle_range 1.5s ease-in-out infinite;
@@ -100,37 +117,6 @@
 
   .CircleTrack {
     stroke: var(--demo-bg-control);
-  }
-
-  .ButtonGroup {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-  }
-
-  .Button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 2.25rem;
-    padding-inline: 0.875rem;
-    border: 1px solid var(--demo-border-strong);
-    border-radius: 8px;
-    background: var(--demo-bg-control);
-    color: var(--demo-fg);
-    font-size: 0.875rem;
-    font-weight: 500;
-    cursor: pointer;
-
-    &:hover {
-      border-color: var(--demo-fg-subtle);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--demo-accent);
-      outline-offset: -1px;
-    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -143,10 +129,6 @@
     .CircleRange {
       transition-property: stroke-dasharray, stroke;
       transition-duration: 0.6s;
-    }
-
-    .Button {
-      transition: border-color 150ms ease-out;
     }
   }
 

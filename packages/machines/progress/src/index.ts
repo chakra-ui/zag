@@ -12,7 +12,6 @@ export type {
   Orientation,
   ProgressState,
   RootState,
-  ValueChangeDetails,
   ValueTranslationDetails,
   ViewProps,
   ViewState,

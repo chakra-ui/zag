@@ -16,7 +16,7 @@ export const machine = createMachine<MeterSchema>({
       low: bounds.low,
       high: bounds.high,
       optimum: bounds.optimum,
-      defaultValue: props.defaultValue ?? min,
+      value: props.value ?? bounds.min,
       formatOptions: {
         style: "percent",
         ...props.formatOptions,
@@ -28,20 +28,8 @@ export const machine = createMachine<MeterSchema>({
     return "idle"
   },
 
-  context({ bindable, prop }) {
-    return {
-      value: bindable<number>(() => ({
-        defaultValue: prop("defaultValue"),
-        value: prop("value"),
-        onChange(value) {
-          prop("onValueChange")?.({ value })
-        },
-      })),
-    }
-  },
-
   computed: {
-    clampedValue: ({ context, prop }) => getClampedValue(context.get("value"), prop("min"), prop("max")),
+    clampedValue: ({ prop }) => getClampedValue(prop("value"), prop("min"), prop("max")),
     percent: ({ computed, prop }) => getPercent(computed("clampedValue"), prop("min"), prop("max")),
     formatter: memo(
       ({ prop }) => [prop("locale"), prop("formatOptions")],
@@ -64,20 +52,6 @@ export const machine = createMachine<MeterSchema>({
   },
 
   states: {
-    idle: {
-      on: {
-        "VALUE.SET": {
-          actions: ["setValue"],
-        },
-      },
-    },
-  },
-
-  implementations: {
-    actions: {
-      setValue: ({ context, event, prop }) => {
-        context.set("value", getClampedValue(event.value, prop("min"), prop("max")))
-      },
-    },
+    idle: {},
   },
 })

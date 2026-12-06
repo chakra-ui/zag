@@ -11,7 +11,7 @@ export const machine = createMachine<ProgressSchema>({
       ...props,
       max,
       min,
-      defaultValue: props.defaultValue !== undefined ? props.defaultValue : min,
+      value: props.value === undefined ? min : props.value,
       formatOptions: {
         style: "percent",
         ...props.formatOptions,
@@ -23,21 +23,9 @@ export const machine = createMachine<ProgressSchema>({
     return "idle"
   },
 
-  context({ bindable, prop }) {
-    return {
-      value: bindable<number | null>(() => ({
-        defaultValue: prop("defaultValue"),
-        value: prop("value"),
-        onChange(value) {
-          prop("onValueChange")?.({ value })
-        },
-      })),
-    }
-  },
-
   computed: {
-    isIndeterminate: ({ context }) => !isFiniteNumber(context.get("value")),
-    clampedValue: ({ context, prop }) => getClampedValue(context.get("value"), prop("min"), prop("max")),
+    isIndeterminate: ({ prop }) => !isFiniteNumber(prop("value")),
+    clampedValue: ({ prop }) => getClampedValue(prop("value"), prop("min"), prop("max")),
     percent: ({ computed, prop }) => getPercent(computed("clampedValue"), prop("min"), prop("max")),
     formatter: memo(
       ({ prop }) => [prop("locale"), prop("formatOptions")],
@@ -52,21 +40,6 @@ export const machine = createMachine<ProgressSchema>({
   },
 
   states: {
-    idle: {
-      on: {
-        "VALUE.SET": {
-          actions: ["setValue"],
-        },
-      },
-    },
-  },
-
-  implementations: {
-    actions: {
-      setValue: ({ context, event, prop }) => {
-        const value = getClampedValue(event.value, prop("min"), prop("max"))
-        context.set("value", value)
-      },
-    },
+    idle: {},
   },
 })

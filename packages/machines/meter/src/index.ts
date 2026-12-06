@@ -12,6 +12,5 @@ export type {
   MeterValueState,
   RootState,
   Orientation,
-  ValueChangeDetails,
   ValueTranslationDetails,
 } from "./meter.types"

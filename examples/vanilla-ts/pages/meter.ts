@@ -10,7 +10,7 @@ document.querySelectorAll<HTMLElement>(".meter-demo").forEach((demoEl) => {
 
   const meterEl = new Meter(rootEl, {
     id: nanoid(),
-    defaultValue: 70,
+    value: 70,
     low: 60,
     high: 85,
     optimum: 10,
@@ -21,7 +21,7 @@ document.querySelectorAll<HTMLElement>(".meter-demo").forEach((demoEl) => {
   demoEl.querySelectorAll<HTMLButtonElement>("[data-testid]").forEach((button) => {
     button.addEventListener("click", () => {
       const value = Number(button.dataset.testid?.replace("set-", ""))
-      if (!Number.isNaN(value)) meterEl.api.setValue(value)
+      if (!Number.isNaN(value)) meterEl.updateProps({ value })
     })
   })
 })

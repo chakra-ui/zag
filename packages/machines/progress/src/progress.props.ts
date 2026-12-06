@@ -12,8 +12,6 @@ export const props = createProps<ProgressProps>()([
   "orientation",
   "translations",
   "value",
-  "onValueChange",
-  "defaultValue",
   "formatOptions",
   "locale",
 ])

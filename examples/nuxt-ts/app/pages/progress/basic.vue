@@ -6,11 +6,15 @@ import "@styles/progress.css"
 
 const controls = useControls(progressControls)
 
+const id = useId()
+const value = ref<number | null>(0)
+
 const service = useMachine(
   progress.machine,
-  controls.mergeProps<progress.Props>({
-    id: useId(),
-  }),
+  controls.mergeProps<progress.Props>(() => ({
+    id,
+    value: value.value,
+  })),
 )
 
 const api = computed(() => progress.connect(service, normalizeProps))
@@ -30,9 +34,9 @@ const api = computed(() => progress.connect(service, normalizeProps))
       </div>
 
       <div class="hstack">
-        <button @click="api.setValue((api.value ?? 0) - 20)">Decrease</button>
-        <button @click="api.setValue((api.value ?? 0) + 20)">Increase</button>
-        <button @click="api.setValue(null)">Indeterminate</button>
+        <button @click="value = (api.value ?? 0) - 20">Decrease</button>
+        <button @click="value = (api.value ?? 0) + 20">Increase</button>
+        <button @click="value = null">Indeterminate</button>
       </div>
     </div>
   </main>

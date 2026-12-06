@@ -13,7 +13,7 @@
   const service = useMachine(progress.machine, () => ({
     id,
     orientation: "vertical" as const,
-    defaultValue: props.value,
+    value: props.value,
   }))
 
   const api = $derived(progress.connect(service, normalizeProps))

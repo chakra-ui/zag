@@ -1,7 +1,7 @@
 import * as meter from "@zag-js/meter"
 import { meterControls } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId, For } from "solid-js"
+import { createMemo, createSignal, createUniqueId, For } from "solid-js"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
 import { useControls } from "~/hooks/use-controls"
@@ -16,15 +16,18 @@ const presets = [
 export default function Page() {
   const controls = useControls(meterControls)
 
+  const id = createUniqueId()
+  const [value, setValue] = createSignal(70)
+
   const service = useMachine(
     meter.machine,
-    controls.mergeProps<meter.Props>({
-      id: createUniqueId(),
-      defaultValue: 70,
+    controls.mergeProps<meter.Props>(() => ({
+      id,
+      value: value(),
       low: 60,
       high: 85,
       optimum: 10,
-    }),
+    })),
   )
 
   const api = createMemo(() => meter.connect(service, normalizeProps))
@@ -52,7 +55,7 @@ export default function Page() {
         <div class="meter-actions">
           <For each={presets}>
             {({ value, label }) => (
-              <button data-testid={`set-${value}`} type="button" onClick={() => api().setValue(value)}>
+              <button data-testid={`set-${value}`} type="button" onClick={() => setValue(value)}>
                 Set {label}
               </button>
             )}

@@ -3,7 +3,7 @@
   import { normalizeProps, useMachine } from "@zag-js/svelte"
 
   const id = $props.id()
-  const service = useMachine(progress.machine, { id, defaultValue: null })
+  const service = useMachine(progress.machine, { id, value: null })
   const api = $derived(progress.connect(service, normalizeProps))
 </script>
 

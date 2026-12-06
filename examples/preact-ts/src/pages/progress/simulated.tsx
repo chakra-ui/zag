@@ -5,23 +5,24 @@ import "@styles/progress.css"
 
 export default function Page() {
   const [running, setRunning] = useState(false)
+  const [value, setValue] = useState(0)
 
   const service = useMachine(progress.machine, {
     id: useId(),
-    defaultValue: 0,
+    value,
   })
 
   const api = progress.connect(service, normalizeProps)
 
   useEffect(() => {
     if (!running) return
-    const id = setInterval(() => {
-      const next = Math.min(100, (service.context.get("value") ?? 0) + Math.ceil(Math.random() * 12))
-      api.setValue(next)
-      if (next === 100) setRunning(false)
-    }, 300)
-    return () => clearInterval(id)
-  }, [running])
+    if (value === 100) {
+      setRunning(false)
+      return
+    }
+    const id = setTimeout(() => setValue(Math.min(100, value + Math.ceil(Math.random() * 12))), 300)
+    return () => clearTimeout(id)
+  }, [running, value])
 
   return (
     <main className="progress">
@@ -42,7 +43,7 @@ export default function Page() {
           <button
             disabled={running}
             onClick={() => {
-              api.setValue(0)
+              setValue(0)
               setRunning(true)
             }}
           >

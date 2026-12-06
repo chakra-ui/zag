@@ -19,10 +19,6 @@ export interface ValueTranslationDetails {
   formatter: Intl.NumberFormat
 }
 
-export interface ValueChangeDetails {
-  value: number
-}
-
 export interface IntlTranslations {
   value?: ((details: ValueTranslationDetails) => string) | undefined
 }
@@ -42,15 +38,10 @@ export interface MeterProps extends DirectionProperty, CommonProperties, Orienta
    */
   ids?: ElementIds | undefined
   /**
-   * The controlled value of the meter.
-   */
-  value?: number | undefined
-  /**
-   * The initial value of the meter when rendered.
-   * Use when you don't need to control the value of the meter.
+   * The value of the meter. Values outside `min` and `max` are clamped.
    * @default min
    */
-  defaultValue?: number | undefined
+  value?: number | undefined
   /**
    * The minimum allowed value of the meter.
    * @default 0
@@ -82,10 +73,6 @@ export interface MeterProps extends DirectionProperty, CommonProperties, Orienta
    */
   translations?: IntlTranslations | undefined
   /**
-   * Callback fired when the value changes.
-   */
-  onValueChange?: ((details: ValueChangeDetails) => void) | undefined
-  /**
    * The options to use for formatting the value.
    * @default { style: "percent" }
    */
@@ -96,7 +83,7 @@ export interface MeterProps extends DirectionProperty, CommonProperties, Orienta
   locale?: string | undefined
 }
 
-type PropsWithDefault = "orientation" | "min" | "max" | "low" | "high" | "optimum" | "formatOptions"
+type PropsWithDefault = "value" | "orientation" | "min" | "max" | "low" | "high" | "optimum" | "formatOptions"
 
 type Computed = Readonly<{
   clampedValue: number
@@ -111,9 +98,6 @@ export interface MeterSchema {
   props: MeterProps
   defaultPropKey: PropsWithDefault
   computed: Computed
-  context: {
-    value: number
-  }
   state: "idle"
   event: EventObject
   action: string
@@ -149,18 +133,6 @@ export interface MeterApi<T extends PropTypes = PropTypes> {
    * The current value of the meter as a formatted string.
    */
   valueAsString: string
-  /**
-   * Sets the current value of the meter.
-   */
-  setValue: (value: number) => void
-  /**
-   * Sets the current value of the meter to the max value.
-   */
-  setToMax: VoidFunction
-  /**
-   * Sets the current value of the meter to the min value.
-   */
-  setToMin: VoidFunction
   /**
    * The percentage of the meter's value (0–100).
    */

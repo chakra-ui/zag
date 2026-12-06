@@ -4,14 +4,16 @@
   import "@styles/progress.css"
 
   const id = $props.id()
-  const service = useMachine(progress.machine, {
+  let value = $state(4)
+
+  const service = useMachine(progress.machine, (): progress.Props => ({
     id,
     max: 12,
-    defaultValue: 4,
+    value,
     translations: {
       value: ({ value, max }) => (value == null ? "Preparing…" : `${value} of ${max} files`),
     },
-  })
+  }))
 
   const api = $derived(progress.connect(service, normalizeProps))
 </script>
@@ -29,8 +31,8 @@
     </div>
 
     <div class="hstack">
-      <button onclick={() => api.setValue(Math.max(0, (api.value ?? 0) - 1))}>Previous</button>
-      <button onclick={() => api.setValue(Math.min(api.max, (api.value ?? 0) + 1))}>Next file</button>
+      <button onclick={() => (value = Math.max(0, (api.value ?? 0) - 1))}>Previous</button>
+      <button onclick={() => (value = Math.min(api.max, (api.value ?? 0) + 1))}>Next file</button>
     </div>
   </div>
 </main>

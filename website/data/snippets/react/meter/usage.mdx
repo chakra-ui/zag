@@ -6,10 +6,7 @@ import { useId } from "react"
 function Meter() {
   const service = useMachine(meter.machine, {
     id: useId(),
-    defaultValue: 70,
-    low: 60,
-    high: 85,
-    optimum: 10,
+    value: 68,
   })
 
   const api = meter.connect(service, normalizeProps)

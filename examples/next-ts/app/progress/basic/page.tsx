@@ -3,7 +3,7 @@
 import * as progress from "@zag-js/progress"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { progressControls } from "@zag-js/shared"
-import { useId } from "react"
+import { useId, useState } from "react"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
 import { useControls } from "@/hooks/use-controls"
@@ -11,9 +11,11 @@ import "@styles/progress.css"
 
 export default function Page() {
   const controls = useControls(progressControls)
+  const [value, setValue] = useState<number | null>(0)
 
   const service = useMachine(progress.machine, {
     id: useId(),
+    value,
     ...controls.context,
   })
 
@@ -34,9 +36,9 @@ export default function Page() {
           </div>
 
           <div className="hstack">
-            <button onClick={() => api.setValue((api.value ?? 0) - 20)}>Decrease</button>
-            <button onClick={() => api.setValue((api.value ?? 0) + 20)}>Increase</button>
-            <button onClick={() => api.setValue(null)}>Indeterminate</button>
+            <button onClick={() => setValue((api.value ?? 0) - 20)}>Decrease</button>
+            <button onClick={() => setValue((api.value ?? 0) + 20)}>Increase</button>
+            <button onClick={() => setValue(null)}>Indeterminate</button>
           </div>
         </div>
       </main>

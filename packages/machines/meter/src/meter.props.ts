@@ -3,7 +3,6 @@ import { createSplitProps } from "@zag-js/utils/object"
 import type { MeterProps } from "./meter.types"
 
 export const props = createProps<MeterProps>()([
-  "defaultValue",
   "dir",
   "formatOptions",
   "getRootNode",
@@ -14,7 +13,6 @@ export const props = createProps<MeterProps>()([
   "low",
   "max",
   "min",
-  "onValueChange",
   "optimum",
   "orientation",
   "translations",

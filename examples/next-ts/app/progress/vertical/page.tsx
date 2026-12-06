@@ -15,7 +15,7 @@ function Level(props: { label: string; value: number }) {
   const service = useMachine(progress.machine, {
     id: useId(),
     orientation: "vertical",
-    defaultValue: props.value,
+    value: props.value,
   })
 
   const api = progress.connect(service, normalizeProps)

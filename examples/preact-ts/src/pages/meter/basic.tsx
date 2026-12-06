@@ -1,7 +1,7 @@
 import * as meter from "@zag-js/meter"
 import { normalizeProps, useMachine } from "@zag-js/preact"
 import { meterControls } from "@zag-js/shared"
-import { useId } from "preact/hooks"
+import { useId, useState } from "preact/hooks"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
 import { useControls } from "../../hooks/use-controls"
@@ -9,10 +9,11 @@ import "@styles/meter.css"
 
 export default function Page() {
   const controls = useControls(meterControls)
+  const [value, setValue] = useState(70)
 
   const service = useMachine(meter.machine, {
     id: useId(),
-    defaultValue: 70,
+    value,
     low: 60,
     high: 85,
     optimum: 10,
@@ -47,7 +48,7 @@ export default function Page() {
             { value: 70, label: "70%" },
             { value: 95, label: "95%" },
           ].map(({ value, label }) => (
-            <button key={value} data-testid={`set-${value}`} type="button" onClick={() => api.setValue(value)}>
+            <button key={value} data-testid={`set-${value}`} type="button" onClick={() => setValue(value)}>
               Set {label}
             </button>
           ))}
