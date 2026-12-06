@@ -372,6 +372,10 @@ export interface RootState {
    */
   disabled: boolean
   /**
+   * Whether the slider is read-only
+   */
+  readOnly: boolean
+  /**
    * Whether the slider is invalid
    */
   invalid: boolean

@@ -33,6 +33,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
 
   const disabled = computed("isDisabled")
   const invalid = !!prop("invalid")
+  const readOnly = !!prop("readOnly")
   const interactive = computed("isInteractive")
 
   function getValuePercentFn(value: number) {
@@ -48,12 +49,13 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
   // -----------------------------------------------------------------------------
 
   function getRootState(): RootState {
-    return { disabled, invalid, dragging, focused, orientation: prop("orientation") }
+    return { disabled, readOnly, invalid, dragging, focused, orientation: prop("orientation") }
   }
 
   const stateAttrs = {
     dir: prop("dir"),
     "data-disabled": dataAttr(disabled),
+    "data-readonly": dataAttr(readOnly),
     "data-orientation": prop("orientation"),
     "data-dragging": dataAttr(dragging),
     "data-invalid": dataAttr(invalid),
