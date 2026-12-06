@@ -1,6 +1,6 @@
 import { createMachine, type Params } from "@zag-js/core"
 import { trackDrag } from "@zag-js/dom-query/drag"
-import getStroke from "perfect-freehand"
+import { getStroke } from "./get-stroke"
 import { getSvgPathFromStroke } from "./get-svg-path"
 import * as dom from "./signature-pad.dom"
 import type { Point, SignaturePadSchema } from "./signature-pad.types"
@@ -16,10 +16,10 @@ export const machine = createMachine<SignaturePadSchema>({
       readOnly: props.readOnly || props.field?.readOnly,
       drawing: {
         size: 2,
-        simulatePressure: false,
         thinning: 0.7,
         smoothing: 0.4,
         streamline: 0.6,
+        simulatePressure: false,
         ...props.drawing,
       },
     }
@@ -94,7 +94,12 @@ export const machine = createMachine<SignaturePadSchema>({
             if (!controlEl) return
             const { left, top } = controlEl.getBoundingClientRect()
             for (const e of events) {
-              send({ type: "POINTER_MOVE", point: { x: e.clientX - left, y: e.clientY - top }, pressure: e.pressure })
+              send({
+                type: "POINTER_MOVE",
+                point: { x: e.clientX - left, y: e.clientY - top },
+                pressure: e.pressure,
+                pointerType: e.pointerType,
+              })
             }
           },
           onEnd() {
@@ -105,7 +110,9 @@ export const machine = createMachine<SignaturePadSchema>({
     },
     actions: {
       addPoint({ context, event, prop }) {
-        const nextPoints = [...context.get("currentPoints"), event.point]
+        // A mouse or finger reports a fixed or unreliable pressure; only a pen's changes the width
+        const pressure = event.pointerType === "pen" ? event.pressure : undefined
+        const nextPoints = [...context.get("currentPoints"), { ...event.point, pressure }]
         context.set("currentPoints", nextPoints)
         const stroke = getStroke(nextPoints, prop("drawing"))
         context.set("currentPath", getSvgPathFromStroke(stroke))

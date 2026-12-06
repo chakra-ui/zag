@@ -590,6 +590,21 @@ render inside the content instead of the positioner.
 </div>
 ```
 
+## Signature pad
+
+The `easing`, `start`, `end` and `last` drawing options are removed, and strokes
+always have round ends. A pen's pressure now changes the stroke width.
+
+```diff
+  signaturePad.machine({
+    drawing: {
+      size: 4,
+-     start: { taper: 20 },
+-     end: { taper: 40 },
+    },
+  })
+```
+
 ## Slider
 
 The array props for thumb labels are replaced by functions, matching

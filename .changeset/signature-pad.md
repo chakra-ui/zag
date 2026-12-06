@@ -1,5 +1,5 @@
 ---
-"@zag-js/signature-pad": minor
+"@zag-js/signature-pad": major
 ---
 
 - Draw every coalesced point, for smoother strokes.
@@ -21,3 +21,8 @@
 - Fix the clear trigger erasing the signature when `readOnly` is set.
 
 - Add `data-readonly` to the root, control and clear trigger, and `readOnly` to the root state.
+
+- **Breaking:** Remove the `easing`, `start`, `end` and `last` drawing options. Strokes always have round ends. The
+  stroke outline is now built in, so `perfect-freehand` is no longer a dependency.
+
+- Fix pen pressure being ignored: a pen's pressure now changes the stroke width, scaled by `thinning`.

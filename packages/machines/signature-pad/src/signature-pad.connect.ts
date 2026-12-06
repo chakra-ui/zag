@@ -119,6 +119,7 @@ export function connect<T extends PropTypes>(
             point: offset,
             clientPoint: point,
             pressure: event.pressure,
+            pointerType: event.pointerType,
             pointerId: event.pointerId,
           })
         },
