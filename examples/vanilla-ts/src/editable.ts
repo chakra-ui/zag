@@ -7,7 +7,6 @@ export class Editable extends Component<editable.Props, editable.Api> {
 
   initMachine(props: editable.Props) {
     return new VanillaMachine(editable.machine, {
-      getValueText: () => this.text,
       // Save and Cancel keep the edit open until pressed
       onInteractOutside(details) {
         if (details.target instanceof Element && details.target.closest(".editable-actions")) {
@@ -18,6 +17,7 @@ export class Editable extends Component<editable.Props, editable.Api> {
         this.text = details.text
       },
       ...props,
+      getValueText: props.getValueText ?? (() => this.text),
     })
   }
 

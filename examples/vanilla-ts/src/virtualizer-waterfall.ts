@@ -27,8 +27,6 @@ const virtualizer = new WaterfallVirtualizer({
   estimatedItemSize: (index) => getItemHeight(index),
 })
 
-scrollEl.addEventListener("scroll", virtualizer.handleScroll)
-
 function render() {
   const layout = virtualizer.getWaterfallState()
   innerEl.style.height = `${virtualizer.getTotalSize()}px`

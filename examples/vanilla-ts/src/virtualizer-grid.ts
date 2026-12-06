@@ -17,8 +17,6 @@ const virtualizer = new GridVirtualizer({
   observeScrollElementSize: true,
 })
 
-scrollEl.addEventListener("scroll", virtualizer.handleScroll)
-
 function render() {
   innerEl.style.height = `${virtualizer.getTotalHeight()}px`
   innerEl.style.width = `${virtualizer.getTotalWidth()}px`

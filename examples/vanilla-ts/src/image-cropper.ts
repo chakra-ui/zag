@@ -20,13 +20,13 @@ export class ImageCropper extends Component<imageCropper.Props, imageCropper.Api
     const existingHandles = Array.from(selection.querySelectorAll<HTMLElement>(".image-cropper-handle"))
 
     // Remove excess handles
-    while (existingHandles.length > imageCropper.handles.length) {
+    while (existingHandles.length > imageCropper.placements.length) {
       const handle = existingHandles.pop()
       if (handle) selection.removeChild(handle)
     }
 
     // Update or create handles
-    imageCropper.handles.forEach((position, index) => {
+    imageCropper.placements.forEach((position, index) => {
       let handleEl = existingHandles[index]
 
       if (!handleEl) {

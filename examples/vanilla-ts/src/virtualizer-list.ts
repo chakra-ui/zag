@@ -18,8 +18,6 @@ const virtualizer = new ListVirtualizer({
   overscan: 6,
 })
 
-scrollEl.addEventListener("scroll", virtualizer.handleScroll)
-
 function render() {
   innerEl.style.height = `${virtualizer.getTotalSize()}px`
 
