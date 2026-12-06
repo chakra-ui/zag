@@ -20,6 +20,8 @@ any edge, and minimize or maximize it, like an inspector in a design tool.
 
 The floating panel is made of these parts:
 
+<AnatomyTabs src="/anatomy/floating-panel.svg" alt="Floating panel anatomy: a trigger on the page, and a positioner holding the content, with a drag trigger around the header (title, stage triggers and close trigger), the body, and a resize trigger in the corner." width={960} height={440}>
+
 ```txt
 Trigger
 Positioner
@@ -33,6 +35,8 @@ Positioner
     ├── Body
     └── Resize Trigger
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Drag Trigger uses `api.getDragTriggerProps()` and is styled with
@@ -94,8 +98,10 @@ const service = useMachine(floatingPanel.machine, {
 
 ### Turn off dragging or resizing
 
-Set `draggable` or `resizable` to `false`; the stage triggers still work. Set
-`disabled` to turn off the trigger, dragging and resizing together.
+Set `draggable` or `resizable` to `false`. Minimizing and maximizing resize the
+panel, so `resizable: false` also turns off the stage triggers and
+double-clicking the header. Set `disabled` to turn off the trigger, dragging and
+resizing together.
 
 <Example id="FloatingPanelLocked">
 
@@ -309,6 +315,33 @@ const service = useMachine(floatingPanel.machine, {
 ```
 
 </Example>
+
+## Styling
+
+The resize triggers sit on the panel's edges and corners but have no size of
+their own. Give them one, or they can't be grabbed.
+
+```css
+[data-floating-panel-resize-trigger] {
+  &[data-placement="n"],
+  &[data-placement="s"] {
+    height: 6px;
+  }
+
+  &[data-placement="e"],
+  &[data-placement="w"] {
+    width: 6px;
+  }
+
+  &[data-placement="ne"],
+  &[data-placement="nw"],
+  &[data-placement="se"],
+  &[data-placement="sw"] {
+    width: 12px;
+    height: 12px;
+  }
+}
+```
 
 ## Accessibility
 

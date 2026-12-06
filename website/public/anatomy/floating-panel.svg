@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Floating panel anatomy</title>
+  <desc id="desc">A trigger on the page, and a positioner holding the content: a drag trigger wrapping the header, which has a title and a control with the stage triggers and the close trigger, then the body, and a resize trigger in the corner.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="440" fill="url(#bg)"/>
+
+  <g transform="translate(30 0)" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Trigger -->
+    <rect x="200" y="36" width="110" height="28" rx="4" fill="#3b7052"/>
+    <text x="255" y="55" font-size="13" fill="#ffffff" text-anchor="middle">Toggle panel</text>
+
+    <!-- Positioner -->
+    <rect x="290" y="90" width="400" height="320" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Content -->
+    <rect x="298" y="98" width="384" height="304" rx="8" fill="#2a4e3a"/>
+
+    <!-- Drag trigger -->
+    <rect x="304" y="104" width="372" height="66" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Header -->
+    <rect x="310" y="110" width="360" height="54" rx="4" fill="#3b7052"/>
+
+    <!-- Title -->
+    <text x="322" y="142" font-size="16" fill="#ffffff">Layers</text>
+
+    <!-- Control -->
+    <rect x="576" y="116" width="88" height="42" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Stage triggers: minimize and maximize -->
+    <rect x="582" y="127" width="20" height="20" rx="3" fill="#4b8763"/>
+    <path d="M587 137 H597" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="608" y="127" width="20" height="20" rx="3" fill="#4b8763"/>
+    <rect x="613" y="132" width="10" height="10" fill="none" stroke="#ffffff" stroke-width="1.4"/>
+
+    <!-- Close trigger -->
+    <circle cx="648" cy="137" r="10" fill="#2a4e3a"/>
+    <path d="M644 133 L652 141 M652 133 L644 141" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Body: a list of layers -->
+    <rect x="310" y="176" width="360" height="214" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <g fill="#3b7052">
+      <rect x="322" y="190" width="336" height="26" rx="4"/>
+      <rect x="322" y="224" width="336" height="26" rx="4"/>
+      <rect x="322" y="258" width="336" height="26" rx="4"/>
+    </g>
+    <g font-size="13" fill="#cfe5d8">
+      <text x="334" y="208">Background</text>
+      <text x="334" y="242">Header image</text>
+      <text x="334" y="276">Caption</text>
+    </g>
+
+    <!-- Resize trigger: the corner grip -->
+    <path d="M664 396 L676 384 M670 396 L676 390" stroke="#cfe5d8" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M200 50 H150"/>
+      <path d="M310 120 H150"/>
+      <path d="M304 167 H150"/>
+      <path d="M310 290 H150"/>
+      <path d="M290 380 H150"/>
+      <!-- top -->
+      <path d="M345 122 V28"/>
+      <path d="M592 127 V28"/>
+      <!-- right -->
+      <path d="M657 131 H760"/>
+      <path d="M664 156 H760"/>
+      <path d="M682 330 H760"/>
+      <path d="M677 393 H760"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="55" text-anchor="end">trigger</text>
+      <text x="142" y="125" text-anchor="end">header</text>
+      <text x="142" y="172" text-anchor="end">drag trigger</text>
+      <text x="142" y="295" text-anchor="end">body</text>
+      <text x="142" y="385" text-anchor="end">positioner</text>
+      <text x="345" y="20" text-anchor="middle">title</text>
+      <text x="592" y="20" text-anchor="middle">stage trigger</text>
+      <text x="768" y="136">close trigger</text>
+      <text x="768" y="161">control</text>
+      <text x="768" y="335">content</text>
+      <text x="768" y="398">resize trigger</text>
+    </g>
+  </g>
+</svg>
