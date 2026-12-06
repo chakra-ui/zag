@@ -32,6 +32,15 @@ const nextConfig = {
   rewrites: async () => ({
     beforeFiles: [
       {
+        source: "/:page(components|utilities).md",
+        destination: "/api/md/overview/:page",
+      },
+      {
+        source: "/:page(components|utilities)",
+        has: [{ type: "header", key: "accept", value: ".*text/markdown.*" }],
+        destination: "/api/md/overview/:page",
+      },
+      {
         source: "/:section(overview|guides|utilities|components)/:path*.md",
         destination: "/api/md/:section/:path*",
       },
