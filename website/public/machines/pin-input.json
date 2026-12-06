@@ -19,20 +19,26 @@
     {
       "from": "*",
       "to": null,
+      "event": "PASTE.COMPLETE",
+      "guard": "isSameCode"
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "PASTE.COMPLETE",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
       "event": "VALUE.CLEAR",
       "guard": null
     },
     {
       "from": "*",
       "to": null,
-      "event": "VALUE.COMPLETE",
+      "event": "VALUE.RESET",
       "guard": null
-    },
-    {
-      "from": "*",
-      "to": null,
-      "event": "VALUE.SET",
-      "guard": "hasIndex"
     },
     {
       "from": "*",
@@ -49,20 +55,8 @@
     {
       "from": "focused",
       "to": null,
-      "event": "INPUT.ARROW_LEFT",
-      "guard": null
-    },
-    {
-      "from": "focused",
-      "to": null,
-      "event": "INPUT.ARROW_RIGHT",
-      "guard": null
-    },
-    {
-      "from": "focused",
-      "to": null,
       "event": "INPUT.BACKSPACE",
-      "guard": "hasValue"
+      "guard": "hasFocusedValue"
     },
     {
       "from": "focused",
@@ -86,18 +80,12 @@
       "from": "focused",
       "to": null,
       "event": "INPUT.DELETE",
-      "guard": "hasValue"
+      "guard": "hasFocusedValue"
     },
     {
       "from": "focused",
       "to": null,
       "event": "INPUT.DELETE_TO_START",
-      "guard": null
-    },
-    {
-      "from": "focused",
-      "to": null,
-      "event": "INPUT.END",
       "guard": null
     },
     {
@@ -115,7 +103,25 @@
     {
       "from": "focused",
       "to": null,
-      "event": "INPUT.HOME",
+      "event": "INPUT.FOCUS_FIRST",
+      "guard": null
+    },
+    {
+      "from": "focused",
+      "to": null,
+      "event": "INPUT.FOCUS_LAST",
+      "guard": null
+    },
+    {
+      "from": "focused",
+      "to": null,
+      "event": "INPUT.FOCUS_NEXT",
+      "guard": null
+    },
+    {
+      "from": "focused",
+      "to": null,
+      "event": "INPUT.FOCUS_PREVIOUS",
       "guard": null
     },
     {

@@ -6,17 +6,15 @@ import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } fr
  * - `trigger-click`: the visibility trigger was pressed
  * - `form-submit`: the form was submitted, which hides the password
  * - `form-reset`: the form was reset, which restores `defaultVisible`
- * - `page-hide`: the page was hidden or cached, which hides the password
+ * - `page-hide`: the page was hidden, which hides the password
  * - `script`: `setVisible` or `toggleVisible` was called
  */
 export type VisibilityChangeReason = "trigger-click" | "form-submit" | "form-reset" | "page-hide" | "script"
 
 export interface VisibilityChangeDetails {
   visible: boolean
-  /**
-   * Why the visibility changed. `undefined` when the `visible` prop changes.
-   */
-  reason?: VisibilityChangeReason | undefined
+  /** Why the visibility changed. Changing the `visible` prop alone doesn't call `onVisibilityChange`. */
+  reason: VisibilityChangeReason
 }
 
 export interface ElementIds {

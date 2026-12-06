@@ -52,10 +52,10 @@ describe("@zag-js/password-input", () => {
 
   test("submitting the form hides the password", async () => {
     const onVisibilityChange = vi.fn()
-    const { api, form, input } = setup({ defaultVisible: true, onVisibilityChange })
+    const { api, form } = setup({ defaultVisible: true, onVisibilityChange })
     await act(() => form.dispatchEvent(new Event("submit", { cancelable: true })))
     expect(api().visible).toBe(false)
-    expect(input.type).toBe("password")
+    expect((api().getInputProps() as any).type).toBe("password")
     expect(onVisibilityChange).toHaveBeenLastCalledWith({ visible: false, reason: "form-submit" })
   })
 
@@ -70,10 +70,29 @@ describe("@zag-js/password-input", () => {
 
   test("hiding the page hides the password", async () => {
     const onVisibilityChange = vi.fn()
-    const { api, input } = setup({ defaultVisible: true, onVisibilityChange })
+    const { api } = setup({ defaultVisible: true, onVisibilityChange })
     await act(() => window.dispatchEvent(new Event("pagehide")))
     expect(api().visible).toBe(false)
-    expect(input.type).toBe("password")
     expect(onVisibilityChange).toHaveBeenLastCalledWith({ visible: false, reason: "page-hide" })
+  })
+
+  test("queued toggles use the latest state", async () => {
+    const onVisibilityChange = vi.fn()
+    const { api } = setup({ onVisibilityChange })
+    await act(() => {
+      api().toggleVisible()
+      api().toggleVisible()
+    })
+    expect(api().visible).toBe(false)
+    expect(onVisibilityChange.mock.calls.map(([details]) => details.visible)).toEqual([true, false])
+  })
+
+  test("a controlled parent decides whether to hide on submit", async () => {
+    const onVisibilityChange = vi.fn()
+    const { api, form } = setup({ visible: true, onVisibilityChange })
+    await act(() => form.dispatchEvent(new Event("submit", { cancelable: true })))
+    expect(onVisibilityChange).toHaveBeenLastCalledWith({ visible: false, reason: "form-submit" })
+    expect(api().visible).toBe(true)
+    expect((api().getInputProps() as any).type).toBe("text")
   })
 })

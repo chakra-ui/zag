@@ -1,4 +1,4 @@
-import { createMachine } from "@zag-js/core"
+import { createMachine, type Params } from "@zag-js/core"
 import { addGlobalEvent } from "@zag-js/dom-query"
 import { uuid } from "@zag-js/utils/functions"
 import * as dom from "./password-input.dom"
@@ -19,16 +19,11 @@ export const machine = createMachine<PasswordInputSchema>({
     }
   },
 
-  context({ prop, bindable, getEvent }) {
+  context({ prop, bindable }) {
     return {
       visible: bindable(() => ({
         value: prop("visible"),
         defaultValue: prop("defaultVisible"),
-        onChange(value) {
-          const event = getEvent()
-          const reason = event.type === "TRIGGER.CLICK" ? "trigger-click" : event.src
-          prop("onVisibilityChange")?.({ visible: value, reason: reason as VisibilityChangeReason | undefined })
-        },
       })),
       capsLock: bindable(() => ({
         defaultValue: false,
@@ -48,11 +43,17 @@ export const machine = createMachine<PasswordInputSchema>({
         "VISIBILITY.SET": {
           actions: ["setVisibility"],
         },
-        "VISIBILITY.HIDE": {
-          actions: ["hideInputEl", "hide"],
+        "VISIBILITY.TOGGLE": {
+          actions: ["toggleVisibility"],
         },
-        "VISIBILITY.RESET": {
+        "FORM.SUBMIT": {
+          actions: ["hideOnFormSubmit"],
+        },
+        "FORM.RESET": {
           actions: ["resetVisibility"],
+        },
+        "PAGE.HIDE": {
+          actions: ["hideOnPageHide"],
         },
         "CAPS_LOCK.SET": {
           actions: ["setCapsLock"],
@@ -60,10 +61,10 @@ export const machine = createMachine<PasswordInputSchema>({
         "TRIGGER.CLICK": [
           {
             guard: "isKeyboardClick",
-            actions: ["toggleVisibility"],
+            actions: ["toggleVisibilityFromTrigger"],
           },
           {
-            actions: ["toggleVisibility", "focusInputEl"],
+            actions: ["toggleVisibilityFromTrigger", "focusInputEl"],
           },
         ],
       },
@@ -76,25 +77,26 @@ export const machine = createMachine<PasswordInputSchema>({
     },
 
     actions: {
-      setVisibility({ context, event }) {
-        context.set("visible", event.value)
+      setVisibility(params) {
+        setVisibility(params, params.event.value, "script")
       },
       setCapsLock({ context, event }) {
         context.set("capsLock", event.value)
       },
-      toggleVisibility({ context }) {
-        context.set("visible", (c) => !c)
+      toggleVisibility(params) {
+        setVisibility(params, !params.context.get("visible"), "script")
       },
-      hide({ context }) {
-        context.set("visible", false)
+      toggleVisibilityFromTrigger(params) {
+        setVisibility(params, !params.context.get("visible"), "trigger-click")
       },
-      resetVisibility({ context, prop }) {
-        context.set("visible", !!prop("defaultVisible"))
+      hideOnFormSubmit(params) {
+        setVisibility(params, false, "form-submit")
       },
-      // Set the type right away: a password manager reads it on submit, and the page cache saves it on hide
-      hideInputEl({ scope }) {
-        const inputEl = dom.getInputEl(scope)
-        if (inputEl) inputEl.type = "password"
+      hideOnPageHide(params) {
+        setVisibility(params, false, "page-hide")
+      },
+      resetVisibility(params) {
+        setVisibility(params, !!params.prop("defaultVisible"), "form-reset")
       },
       focusInputEl({ scope }) {
         const inputEl = dom.getInputEl(scope)
@@ -109,11 +111,11 @@ export const machine = createMachine<PasswordInputSchema>({
 
         const cleanups = [
           addGlobalEvent<Event>(form, "submit", () => {
-            send({ type: "VISIBILITY.HIDE", src: "form-submit" })
+            send({ type: "FORM.SUBMIT" })
           }),
           addGlobalEvent<Event>(form, "reset", (event) => {
             if (event.defaultPrevented) return
-            send({ type: "VISIBILITY.RESET", src: "form-reset" })
+            send({ type: "FORM.RESET" })
           }),
         ]
 
@@ -122,9 +124,16 @@ export const machine = createMachine<PasswordInputSchema>({
 
       trackPageHide({ scope, send }) {
         return addGlobalEvent(scope.getWin(), "pagehide", () => {
-          send({ type: "VISIBILITY.HIDE", src: "page-hide" })
+          send({ type: "PAGE.HIDE" })
         })
       },
     },
   },
 })
+
+function setVisibility(params: Params<PasswordInputSchema>, visible: boolean, reason: VisibilityChangeReason) {
+  const { context, prop } = params
+  if (visible === context.get("visible")) return
+  context.set("visible", visible)
+  prop("onVisibilityChange")?.({ visible, reason })
+}
