@@ -32,7 +32,7 @@ export default function Page() {
                 const state = api.getItemState({ index })
                 return (
                   <span key={index} {...api.getItemProps({ index })}>
-                    {state.half ? <HalfStar /> : <Star />}
+                    {state.fill > 0 && state.fill < 1 ? <HalfStar /> : <Star />}
                   </span>
                 )
               })}

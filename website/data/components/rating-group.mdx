@@ -36,6 +36,9 @@ Item uses `api.getItemProps()` and is styled with `[data-rating-group-item]`.
 
 <CodeSnippet id="rating-group/usage.mdx" />
 
+Render one star per item. A star that is only partly rated, like the last one at
+3.5, is filled with CSS. See [Partial fill](#partial-fill).
+
 ### Controlled value
 
 Pass `value` and update it in `onValueChange`. For an uncontrolled rating, pass
@@ -91,16 +94,17 @@ const service = useMachine(rating.machine, {
 
 </Example>
 
-### Half items
+### Step
 
-Set `allowHalf` to rate in half stars. Pointing at the leading half of a star
-picks the half, and arrow keys step by a half.
+Set `step: 0.5` to rate in half stars. Pointing at the leading half of a star
+picks the half, and arrow keys step by a half. Smaller steps, like `0.25`, split
+each star the same way.
 
 <Example id="RatingHalf">
 
 ```tsx {2}
 const service = useMachine(rating.machine, {
-  allowHalf: true,
+  step: 0.5,
 })
 ```
 
@@ -117,7 +121,7 @@ rating out of the tab order and the form.
 ```tsx {2}
 const service = useMachine(rating.machine, {
   readOnly: true,
-  allowHalf: true,
+  step: 0.5,
   defaultValue: 4.5,
 })
 ```
@@ -198,20 +202,20 @@ star gets `data-checked`.
 }
 ```
 
-### Half items
+### Partial fill
 
-With `allowHalf`, the star at a half value gets `data-half`. Clip the star's
-fill to its leading half, and flip it in right-to-left layouts.
+Each item sets `--rating-group-item-fill` to how much of it is highlighted, from
+`0%` to `100%`. With `step: 0.5`, the star at 3.5 is `50%`. Clip the star's fill
+to it, from the leading edge. The same amount is `fill` in `api.getItemState()`,
+from 0 to 1.
 
 ```css
-[data-rating-group-item] {
-  &[data-half] .fill {
-    clip-path: inset(0 50% 0 0);
-  }
+[data-rating-group-item] .fill {
+  clip-path: inset(0 calc(100% - var(--rating-group-item-fill)) 0 0);
+}
 
-  &[data-half][dir="rtl"] .fill {
-    clip-path: inset(0 0 0 50%);
-  }
+[data-rating-group-item][dir="rtl"] .fill {
+  clip-path: inset(0 0 0 calc(100% - var(--rating-group-item-fill)));
 }
 ```
 

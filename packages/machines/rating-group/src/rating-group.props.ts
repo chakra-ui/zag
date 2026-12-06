@@ -3,7 +3,6 @@ import { createSplitProps } from "@zag-js/utils/object"
 import type { ItemProps, RatingGroupProps } from "./rating-group.types"
 
 export const props = createProps<RatingGroupProps>()([
-  "allowHalf",
   "autoFocus",
   "count",
   "dir",
@@ -18,6 +17,7 @@ export const props = createProps<RatingGroupProps>()([
   "onHoverChange",
   "onValueChange",
   "required",
+  "step",
   "readOnly",
   "translations",
   "value",

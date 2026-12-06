@@ -216,6 +216,29 @@ useMachine(dateInput.machine, { isDateUnavailable })
     expect(result).toContain(`{ unavailable: isDateUnavailable }`)
   })
 
+  test("replaces rating-group allowHalf with step", () => {
+    const code = `
+import * as rating from "@zag-js/rating-group"
+useMachine(rating.machine, { id: "1", allowHalf: true })
+useMachine(rating.machine, { id: "2", allowHalf: false })
+useMachine(rating.machine, { id: "3", allowHalf })
+`
+    const result = out(code)
+    expect(result).toContain(`{ id: "1", step: 0.5 }`)
+    expect(result).toContain(`{ id: "2" }`)
+    expect(result).toContain(`{ id: "3", step: (allowHalf) ? 0.5 : 1 }`)
+  })
+
+  test("notes the removed rating-group half state", () => {
+    const code = `
+import * as rating from "@zag-js/rating-group"
+const half = api.getItemState({ index }).half
+const css = "[data-rating-group-item][data-half] svg {}"
+`
+    const notes = messages(code).filter((message) => message.startsWith("rating-group: `data-half`"))
+    expect(notes).toHaveLength(2)
+  })
+
   test("notes the removed carousel padding prop", () => {
     const code = `
 import * as carousel from "@zag-js/carousel"

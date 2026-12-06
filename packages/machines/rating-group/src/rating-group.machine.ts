@@ -1,6 +1,7 @@
 import { createMachine } from "@zag-js/core"
 import { AnimationFrame } from "@zag-js/dom-query"
 import { trackFormControl } from "@zag-js/dom-query/form"
+import { decrementValue, incrementValue, roundToStepPrecision } from "@zag-js/utils/number"
 import * as dom from "./rating-group.dom"
 import type { RatingGroupSchema, ValueChangeReason } from "./rating-group.types"
 
@@ -9,6 +10,7 @@ export const machine = createMachine<RatingGroupSchema>({
     return {
       name: "rating",
       count: 5,
+      step: 1,
       dir: "ltr",
       defaultValue: -1,
       ...props,
@@ -46,8 +48,8 @@ export const machine = createMachine<RatingGroupSchema>({
   },
 
   watch({ track, action, prop, context }) {
-    track([() => prop("allowHalf")], () => {
-      action(["roundValueIfNeeded"])
+    track([() => prop("step")], () => {
+      action(["snapValueToStep"])
     })
 
     track([() => context.get("value")], () => {
@@ -185,13 +187,12 @@ export const machine = createMachine<RatingGroupSchema>({
         refs.get("focusFrame").cancel()
       },
       decrementValue({ context, prop }) {
-        const factor = prop("allowHalf") ? 0.5 : 1
-        context.set("value", Math.max(0, context.get("value") - factor))
+        const value = decrementValue(context.get("value"), prop("step"))
+        context.set("value", Math.max(0, value))
       },
       incrementValue({ context, prop }) {
-        const factor = prop("allowHalf") ? 0.5 : 1
-        const value = context.get("value") === -1 ? 0 : context.get("value")
-        context.set("value", Math.min(prop("count"), value + factor))
+        const value = incrementValue(Math.max(0, context.get("value")), prop("step"))
+        context.set("value", Math.min(prop("count"), value))
       },
       setFirstValue({ context }) {
         context.set("value", 1)
@@ -211,13 +212,15 @@ export const machine = createMachine<RatingGroupSchema>({
         context.set("value", -1)
       },
       setHoveredValue({ context, prop, event }) {
-        const half = prop("allowHalf") && event.isMidway
-        const factor = half ? 0.5 : 0
-        context.set("hoveredValue", event.index - factor)
+        const step = prop("step")
+        const fraction = Math.min(1, Math.floor(event.percent / step) * step + step)
+        context.set("hoveredValue", roundToStepPrecision(event.index - 1 + fraction, step))
       },
-      roundValueIfNeeded({ context, prop }) {
-        if (prop("allowHalf")) return
-        context.set("value", Math.round(context.get("value")))
+      snapValueToStep({ context, prop }) {
+        const value = context.get("value")
+        if (value <= 0) return
+        const step = prop("step")
+        context.set("value", roundToStepPrecision(Math.round(value / step) * step, step))
       },
       dispatchChangeEvent({ context, scope }) {
         dom.dispatchChangeEvent(scope, context.get("value"))

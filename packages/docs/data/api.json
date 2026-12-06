@@ -7930,6 +7930,10 @@
         "type": "VoidFunction",
         "description": "Clears the value of the rating group"
       },
+      "focus": {
+        "type": "VoidFunction",
+        "description": "Focuses the checked item, or the first item when nothing is rated."
+      },
       "hovering": {
         "type": "boolean",
         "description": "Whether the rating group is being hovered"
@@ -8005,9 +8009,10 @@
         "type": "boolean | undefined",
         "description": "Whether the rating is invalid."
       },
-      "allowHalf": {
-        "type": "boolean | undefined",
-        "description": "Whether to allow half stars."
+      "step": {
+        "type": "number | undefined",
+        "description": "The amount the rating changes by. Use `0.5` for half stars.",
+        "defaultValue": "1"
       },
       "autoFocus": {
         "type": "boolean | undefined",

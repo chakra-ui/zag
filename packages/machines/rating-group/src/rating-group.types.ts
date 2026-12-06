@@ -17,7 +17,7 @@ export type ValueChangeReason = "item-click" | "keyboard" | "form-reset" | "scri
 
 export interface ValueChangeDetails {
   value: number
-  /** Undefined when the value is rounded after `allowHalf` changes */
+  /** Undefined when the value is snapped after `step` changes */
   reason?: ValueChangeReason | undefined
 }
 
@@ -89,9 +89,10 @@ export interface RatingGroupProps extends DirectionProperty, CommonProperties, F
    */
   invalid?: boolean | undefined
   /**
-   * Whether to allow half stars.
+   * The amount the rating changes by. Use `0.5` for half stars.
+   * @default 1
    */
-  allowHalf?: boolean | undefined
+  step?: number | undefined
   /**
    * Whether to autofocus the rating.
    */
@@ -106,7 +107,7 @@ export interface RatingGroupProps extends DirectionProperty, CommonProperties, F
   onHoverChange?: ((details: HoverChangeDetails) => void) | undefined
 }
 
-type PropsWithDefault = "count"
+type PropsWithDefault = "count" | "step"
 
 type ComputedContext = Readonly<{
   /**
@@ -191,9 +192,10 @@ export interface ItemState extends RootState {
    */
   highlighted: boolean
   /**
-   * Whether the rating item is partially highlighted.
+   * How much of the item is highlighted, from 0 to 1. Also set as
+   * `--rating-group-item-fill`, a percentage.
    */
-  half: boolean
+  fill: number
   /**
    * Whether the rating item is checked.
    */
@@ -209,6 +211,10 @@ export interface RatingGroupApi<T extends PropTypes = PropTypes> {
    * Clears the value of the rating group
    */
   clearValue: VoidFunction
+  /**
+   * Focuses the checked item, or the first item when nothing is rated.
+   */
+  focus: VoidFunction
   /**
    * Whether the rating group is being hovered
    */

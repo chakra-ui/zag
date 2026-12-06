@@ -132,6 +132,7 @@ export type CssVarDocKey =
   | "popover"
   | "progress"
   | "qr-code"
+  | "rating-group"
   | "scheduler"
   | "scroll-area"
   | "scroll-picker"

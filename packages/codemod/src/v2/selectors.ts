@@ -71,6 +71,7 @@ interface ManualReport {
 
 const TOGGLE_FILE = /data-(?:toggle|toggle-group)-|@zag-js\/toggle/
 const INDICATOR_FILE = /data-(?:tabs|radio-group)-indicator/
+const RATING_FILE = /data-rating-group-|@zag-js\/rating-group/
 
 const MANUAL_REPORTS: ManualReport[] = [
   {
@@ -108,6 +109,12 @@ const MANUAL_REPORTS: ManualReport[] = [
     find: /data-radio-group-indicator/g,
     message:
       "radio-group: the indicator moved to `@zag-js/segmented-control`. Build segmented controls with that package and style `[data-segmented-control-*]`.",
+  },
+  {
+    when: RATING_FILE,
+    find: /\bdata-half\b|\.half\b/g,
+    message:
+      "rating-group: `data-half` and the item state's `half` are removed. Read the item state's `fill` (0 to 1), or clip the star with `var(--rating-group-item-fill)`.",
   },
   {
     when: INDICATOR_FILE,

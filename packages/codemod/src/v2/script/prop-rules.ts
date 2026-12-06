@@ -86,6 +86,20 @@ export const PROP_RULES: PropRule[] = [
     },
   },
   {
+    // `allowHalf: true` → `step: 0.5`
+    match: (ctx) => is(ctx, ["rating-group"], ["allowHalf"]),
+    apply({ edit, obj, prop }) {
+      const value = prop.value
+      if (!isBooleanLiteral(value)) {
+        edit.overwrite(prop.start, prop.end, `step: (${edit.src(value)}) ? 0.5 : 1`)
+      } else if (value.value) {
+        edit.overwrite(prop.start, prop.end, "step: 0.5")
+      } else {
+        edit.removeProperty(obj, prop)
+      }
+    },
+  },
+  {
     match: ({ pkg, name }) => !!PROP_RENAMES[pkg]?.some((rename) => rename.from === name),
     apply({ edit, prop, pkg, name }) {
       const rename = PROP_RENAMES[pkg].find((rename) => rename.from === name)!

@@ -24,7 +24,7 @@ const api = computed(() => rating.connect(service, normalizeProps))
         <label v-bind="api.getLabelProps()">Rate:</label>
         <div v-bind="api.getControlProps()">
           <span v-for="index in api.items" :key="index" v-bind="api.getItemProps({ index })">
-            <HalfStar v-if="api.getItemState({ index }).half" />
+            <HalfStar v-if="api.getItemState({ index }).fill > 0 && api.getItemState({ index }).fill < 1" />
             <Star v-else />
           </span>
         </div>

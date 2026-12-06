@@ -101,7 +101,7 @@ test.describe("rating / properties", () => {
   })
 
   test("should round the value when half items are turned off", async () => {
-    await controls(I.page).bool("allowHalf", false)
+    await controls(I.page).num("step", "1")
     await I.seeInputHasValue("3")
   })
 

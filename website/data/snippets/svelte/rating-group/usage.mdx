@@ -15,16 +15,11 @@
   <label {...api.getLabelProps()}>Rate:</label>
   <div {...api.getControlProps()}>
     {#each api.items as index}
-      {@const snapshot = api.getItemState({ index })}
       <span {...api.getItemProps({ index })}>
-        {#if snapshot.half}
-          {@render HalfStar()}
-        {:else}
-          {@render Star()}
-        {/if}
+        {@render Star()}
       </span>
     {/each}
   </div>
-  <input {...api.getHiddenInputProps()} data-testid="hidden-input" />
+  <input {...api.getHiddenInputProps()} />
 </div>
 ```

@@ -12,7 +12,7 @@ export default function Page() {
   const service = useMachine(rating.machine, {
     id: useId(),
     readOnly: true,
-    allowHalf: true,
+    step: 0.5,
     defaultValue: 4.5,
   })
 
@@ -29,7 +29,7 @@ export default function Page() {
                 const state = api.getItemState({ index })
                 return (
                   <span key={index} {...api.getItemProps({ index })}>
-                    {state.half ? <HalfStar /> : <Star />}
+                    {state.fill > 0 && state.fill < 1 ? <HalfStar /> : <Star />}
                   </span>
                 )
               })}

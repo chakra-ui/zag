@@ -875,11 +875,11 @@
     "keyboard": [
       {
         "keys": ["ArrowRight", "ArrowDown"],
-        "description": "Increases the rating by one star, or half a star with `allowHalf`, and moves focus to it."
+        "description": "Increases the rating by `step` and moves focus to the star it lands on."
       },
       {
         "keys": ["ArrowLeft", "ArrowUp"],
-        "description": "Decreases the rating by one star, or half a star with `allowHalf`, and moves focus to it."
+        "description": "Decreases the rating by `step` and moves focus to the star it lands on."
       },
       {
         "keys": ["Home"],

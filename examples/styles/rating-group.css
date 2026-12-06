@@ -6,7 +6,7 @@
   flex-direction: column;
   gap: 6px;
 
-  &[dir="rtl"] [data-half] svg {
+  &[dir="rtl"] svg:has(.star-empty-half) {
     transform: scale(-1, 1);
   }
 }

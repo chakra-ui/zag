@@ -2048,8 +2048,7 @@
       "data-invalid": "Present when invalid",
       "data-readonly": "Present when read-only",
       "data-checked": "Present when checked",
-      "data-highlighted": "Present when highlighted",
-      "data-half": ""
+      "data-highlighted": "Present when highlighted"
     }
   },
   "scheduler": {

@@ -437,7 +437,7 @@ const components = {
       name="rating"
       component={Rating}
       defaultProps={{
-        allowHalf: false,
+        step: 1,
         disabled: false,
         readOnly: false,
         dir: {

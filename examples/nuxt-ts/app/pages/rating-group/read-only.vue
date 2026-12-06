@@ -6,7 +6,7 @@ import "@styles/rating-group.css"
 const service = useMachine(rating.machine, {
   id: useId(),
   readOnly: true,
-  allowHalf: true,
+  step: 0.5,
   defaultValue: 4.5,
 })
 
@@ -20,13 +20,11 @@ const api = computed(() => rating.connect(service, normalizeProps))
       <div class="hstack">
         <div v-bind="api.getControlProps()">
           <span v-for="index in api.items" :key="index" v-bind="api.getItemProps({ index })">
-            <HalfStar v-if="api.getItemState({ index }).half" />
+            <HalfStar v-if="api.getItemState({ index }).fill > 0 && api.getItemState({ index }).fill < 1" />
             <Star v-else />
           </span>
         </div>
-        <span class="rating-summary">
-          <strong>{{ api.value }}</strong> · 128 reviews
-        </span>
+        <span class="rating-summary"> <strong>{{ api.value }}</strong> · 128 reviews </span>
       </div>
       <input v-bind="api.getHiddenInputProps()" />
     </div>

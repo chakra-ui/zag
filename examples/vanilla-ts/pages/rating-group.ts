@@ -8,7 +8,7 @@ document.querySelectorAll<HTMLElement>(".rating").forEach((rootEl) => {
   const ratingGroup = new RatingGroup(rootEl, {
     id: nanoid(),
     defaultValue: 2.5,
-    allowHalf: true,
+    step: 0.5,
   })
 
   ratingGroup.init()

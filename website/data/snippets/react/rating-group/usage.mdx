@@ -2,7 +2,7 @@
 import * as rating from "@zag-js/rating-group"
 import { useMachine, normalizeProps } from "@zag-js/react"
 import { useId } from "react"
-import { HalfStar, Star } from "./icons"
+import { Star } from "./icons"
 
 function Rating() {
   const service = useMachine(rating.machine, { id: useId() })
@@ -13,14 +13,11 @@ function Rating() {
     <div {...api.getRootProps()}>
       <label {...api.getLabelProps()}>Rate:</label>
       <div {...api.getControlProps()}>
-        {api.items.map((index) => {
-          const state = api.getItemState({ index })
-          return (
-            <span key={index} {...api.getItemProps({ index })}>
-              {state.half ? <HalfStar /> : <Star />}
-            </span>
-          )
-        })}
+        {api.items.map((index) => (
+          <span key={index} {...api.getItemProps({ index })}>
+            <Star />
+          </span>
+        ))}
       </div>
       <input {...api.getHiddenInputProps()} />
     </div>

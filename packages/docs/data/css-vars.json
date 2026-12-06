@@ -389,6 +389,11 @@
       "--qrcode-height": "The height of the Root"
     }
   },
+  "rating-group": {
+    "Item": {
+      "--rating-group-item-fill": "The rating group item fill value for the Item"
+    }
+  },
   "scheduler": {
     "DragPreview": {
       "--event-color": "The color of the DragPreview"

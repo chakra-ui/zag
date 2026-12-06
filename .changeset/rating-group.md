@@ -2,6 +2,18 @@
 "@zag-js/rating-group": major
 ---
 
+- **Breaking:** Replace `allowHalf` with `step`. Use `step: 0.5` for half stars.
+
+  ```diff
+  - useMachine(ratingGroup.machine, { allowHalf: true })
+  + useMachine(ratingGroup.machine, { step: 0.5 })
+  ```
+
+- **Breaking:** Replace the item state's `half` and `data-half` with `fill`, how much of the item is highlighted from 0
+  to 1. Items also set `--rating-group-item-fill`, so CSS can clip a star at any step.
+
+- Add `api.focus()` to focus the checked star, or the first star when nothing is rated.
+
 - Add `reason` to `onValueChange` details: `item-click`, `keyboard`, `form-reset` or `script`.
 
 - **Breaking:** Submit an empty value while unrated, instead of `-1`, so `required` catches it.

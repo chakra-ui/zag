@@ -3,7 +3,7 @@
   import * as rating from "@zag-js/rating-group"
   import { normalizeProps, useMachine } from "@zag-js/vue"
   import { computed } from "vue"
-  import { HalfStar, Star } from "./icons"
+  import { Star } from "./icons"
 
   const service = useMachine(rating.machine, { id: "1" })
 
@@ -19,8 +19,7 @@
         :key="index"
         v-bind="api.getItemProps({ index })"
       >
-        <HalfStar v-if="api.getItemState({ index }).half" />
-        <Star v-else />
+        <Star />
       </span>
     </div>
     <input v-bind="api.getHiddenInputProps()" />

@@ -31,7 +31,7 @@
         {#each api.items as index (index)}
           {@const state = api.getItemState({ index })}
           <span {...api.getItemProps({ index })}>
-            {#if state.half}
+            {#if state.fill > 0 && state.fill < 1}
               {@render HalfStar()}
             {:else}
               {@render Star()}

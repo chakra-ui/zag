@@ -94,7 +94,7 @@ export function RatingHoverChange() {
 export function RatingHalf() {
   const [value, setValue] = useState(3.5)
   const api = useRating({
-    allowHalf: true,
+    step: 0.5,
     defaultValue: 3.5,
     onValueChange: (details) => setValue(details.value),
   })
@@ -106,7 +106,7 @@ export function RatingHalf() {
 }
 
 export function RatingReadOnly() {
-  const api = useRating({ readOnly: true, allowHalf: true, defaultValue: 4.5 })
+  const api = useRating({ readOnly: true, step: 0.5, defaultValue: 4.5 })
   return (
     <Rating api={api} label="Customer reviews">
       <span className={styles.Text}>

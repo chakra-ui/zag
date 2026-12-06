@@ -23,6 +23,24 @@ async function act(fn: () => void) {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
+/** Creates an element with the string and number attributes of a prop getter */
+function element(tag: string, props: Record<string, any>) {
+  const el = document.createElement(tag)
+  for (const [key, value] of Object.entries(props)) {
+    if (typeof value === "string" || typeof value === "number") el.setAttribute(key, String(value))
+  }
+  return el
+}
+
+/** Renders the control and its items into the document */
+function renderControl(api: ReturnType<typeof connect>) {
+  const control = element("div", api.getControlProps())
+  const items = api.items.map((index) => element("span", api.getItemProps({ index })))
+  control.append(...items)
+  document.body.append(control)
+  return control
+}
+
 function highlighted(api: ReturnType<typeof connect>) {
   return api.items.filter((index) => api.getItemState({ index }).highlighted)
 }
@@ -36,12 +54,14 @@ describe("rating-group / value", () => {
     expect(api().getItemProps({ index: 2 })).toHaveProperty("aria-checked", false)
   })
 
-  test("marks a half value on the star it ends in", async () => {
-    const { api } = setup({ defaultValue: 2.5, allowHalf: true })
+  test("fills the star a half value ends in by half", async () => {
+    const { api } = setup({ defaultValue: 2.5, step: 0.5 })
 
     expect(highlighted(api())).toEqual([1, 2, 3])
-    expect(api().getItemState({ index: 3 }).half).toBe(true)
-    expect(api().getItemState({ index: 2 }).half).toBe(false)
+    expect(api().getItemState({ index: 2 }).fill).toBe(1)
+    expect(api().getItemState({ index: 3 }).fill).toBe(0.5)
+    expect(api().getItemState({ index: 4 }).fill).toBe(0)
+    expect(api().getItemProps({ index: 3 }).style).toHaveProperty("--rating-group-item-fill", "50%")
   })
 
   test("has no checked star when empty, but keeps the first star in the tab order", async () => {
@@ -53,10 +73,10 @@ describe("rating-group / value", () => {
     expect(api().getItemProps({ index: 2 })).toHaveProperty("tabIndex", -1)
   })
 
-  test("rounds the value when allowHalf is turned off", async () => {
-    const { service, api } = setup({ defaultValue: 2.5, allowHalf: true })
+  test("snaps the value when step changes", async () => {
+    const { service, api } = setup({ defaultValue: 2.5, step: 0.5 })
 
-    await act(() => service.updateProps({ allowHalf: false }))
+    await act(() => service.updateProps({ step: 1 }))
 
     expect(api().value).toBe(3)
   })
@@ -104,7 +124,7 @@ describe("rating-group / hover", () => {
   test("previews the hovered value and restores the value on leave", async () => {
     const { service, api, onHoverChange } = setup({ defaultValue: 2 })
 
-    await act(() => service.send({ type: "ITEM.POINTER_MOVE", index: 4, isMidway: false }))
+    await act(() => service.send({ type: "ITEM.POINTER_MOVE", index: 4, percent: 0.8 }))
     expect(highlighted(api())).toEqual([1, 2, 3, 4])
     expect(api().getItemProps({ index: 2 })).toHaveProperty("aria-checked", true)
     expect(onHoverChange).toHaveBeenLastCalledWith({ hoveredValue: 4 })
@@ -114,27 +134,27 @@ describe("rating-group / hover", () => {
     expect(onHoverChange).toHaveBeenLastCalledWith({ hoveredValue: -1 })
   })
 
-  test("previews a half star on the leading half with allowHalf", async () => {
-    const { service, api } = setup({ allowHalf: true })
+  test("previews a half star on the leading half with a step of 0.5", async () => {
+    const { service, api } = setup({ step: 0.5 })
 
-    await act(() => service.send({ type: "ITEM.POINTER_MOVE", index: 3, isMidway: true }))
+    await act(() => service.send({ type: "ITEM.POINTER_MOVE", index: 3, percent: 0.3 }))
 
     expect(api().hoveredValue).toBe(2.5)
-    expect(api().getItemState({ index: 3 }).half).toBe(true)
+    expect(api().getItemState({ index: 3 }).fill).toBe(0.5)
   })
 
-  test("ignores the leading half without allowHalf", async () => {
+  test("previews the whole star with the default step", async () => {
     const { service, api } = setup()
 
-    await act(() => service.send({ type: "ITEM.POINTER_MOVE", index: 3, isMidway: true }))
+    await act(() => service.send({ type: "ITEM.POINTER_MOVE", index: 3, percent: 0.3 }))
 
     expect(api().hoveredValue).toBe(3)
   })
 
   test("commits the hovered value on click", async () => {
-    const { service, api } = setup({ allowHalf: true })
+    const { service, api } = setup({ step: 0.5 })
 
-    await act(() => service.send({ type: "ITEM.POINTER_MOVE", index: 3, isMidway: true }))
+    await act(() => service.send({ type: "ITEM.POINTER_MOVE", index: 3, percent: 0.3 }))
     await act(() => api().getItemProps({ index: 3 }).onClick())
 
     expect(api().value).toBe(2.5)
@@ -143,7 +163,7 @@ describe("rating-group / hover", () => {
   test("arrow keys change the value while the pointer is over the stars", async () => {
     const { service, api } = setup({ defaultValue: 2 })
 
-    await act(() => service.send({ type: "ITEM.POINTER_MOVE", index: 2, isMidway: false }))
+    await act(() => service.send({ type: "ITEM.POINTER_MOVE", index: 2, percent: 0.8 }))
     await act(() => service.send({ type: "ITEM.FOCUS" }))
     await act(() => service.send({ type: "VALUE.INCREMENT", src: "keyboard" }))
 
@@ -168,8 +188,8 @@ describe("rating-group / keyboard", () => {
     expect(api().value).toBe(0)
   })
 
-  test("steps by half a star with allowHalf", async () => {
-    const { service, api } = setup({ defaultValue: 2, allowHalf: true })
+  test("steps by half a star with a step of 0.5", async () => {
+    const { service, api } = setup({ defaultValue: 2, step: 0.5 })
     await act(() => service.send({ type: "ITEM.FOCUS" }))
 
     await act(() => service.send({ type: "VALUE.INCREMENT", src: "keyboard" }))
@@ -178,6 +198,29 @@ describe("rating-group / keyboard", () => {
     await act(() => service.send({ type: "VALUE.DECREMENT", src: "keyboard" }))
     await act(() => service.send({ type: "VALUE.DECREMENT", src: "keyboard" }))
     expect(api().value).toBe(1.5)
+  })
+
+  test("steps by any fraction of a star", async () => {
+    const { service, api } = setup({ defaultValue: 2, step: 0.25 })
+    await act(() => service.send({ type: "ITEM.FOCUS" }))
+
+    await act(() => service.send({ type: "VALUE.INCREMENT", src: "keyboard" }))
+    expect(api().value).toBe(2.25)
+
+    expect(api().getItemState({ index: 3 }).fill).toBe(0.25)
+    expect(api().getItemProps({ index: 3 }).style).toHaveProperty("--rating-group-item-fill", "25%")
+
+    await act(() => service.send({ type: "ITEM.POINTER_MOVE", index: 4, percent: 0.6 }))
+    expect(api().hoveredValue).toBe(3.75)
+    expect(api().getItemState({ index: 4 }).fill).toBe(0.75)
+  })
+
+  test("counts the midpoint of a star as the next step", async () => {
+    const { service, api } = setup({ step: 0.5 })
+
+    await act(() => service.send({ type: "ITEM.POINTER_MOVE", index: 3, percent: 0.5 }))
+
+    expect(api().hoveredValue).toBe(3)
   })
 
   test("increments from empty to the first step", async () => {
@@ -209,6 +252,28 @@ describe("rating-group / keyboard", () => {
 
     await act(() => service.send({ type: "ITEM.SELECT", value: 4, src: "keyboard" }))
     expect(api().value).toBe(1)
+  })
+})
+
+describe("rating-group / focus", () => {
+  test("focus() focuses the checked star", async () => {
+    const { api } = setup({ defaultValue: 3 })
+    const control = renderControl(api())
+
+    api().focus()
+
+    expect(document.activeElement).toBe(control.children[2])
+    control.remove()
+  })
+
+  test("focus() focuses the first star when nothing is rated", async () => {
+    const { api } = setup()
+    const control = renderControl(api())
+
+    api().focus()
+
+    expect(document.activeElement).toBe(control.children[0])
+    control.remove()
   })
 })
 
@@ -271,7 +336,7 @@ describe("rating-group / labelling", () => {
   test("announces each star with ratingValueText and the checked star with the value", async () => {
     const { api } = setup({
       defaultValue: 2.5,
-      allowHalf: true,
+      step: 0.5,
       translations: { ratingValueText: (value) => `${value} out of 5` },
     })
 

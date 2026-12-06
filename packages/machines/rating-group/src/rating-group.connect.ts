@@ -1,5 +1,6 @@
 import { ariaAttr, dataAttr, getEventKey, getEventPoint, getRelativePoint, isLeftClick } from "@zag-js/dom-query"
 import type { EventKeyMap, NormalizeProps, PropTypes, Required } from "@zag-js/types"
+import { clampValue } from "@zag-js/utils/number"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import * as dom from "./rating-group.dom"
 import { parts } from "./rating-group.anatomy"
@@ -42,13 +43,12 @@ export function connect<T extends PropTypes>(
   function getItemState(props: ItemProps): ItemState {
     const currentValue = computed("isHovering") ? hoveredValue : value
     const equal = Math.ceil(currentValue) === props.index
-    const highlighted = props.index <= currentValue || equal
-    const half = equal && Math.abs(currentValue - props.index) === 0.5
+    const fill = clampValue(currentValue - (props.index - 1), 0, 1)
 
     return {
       ...getRootState(),
-      highlighted,
-      half,
+      highlighted: fill > 0,
+      fill,
       checked: equal || (value <= 0 && props.index === 1),
     }
   }
@@ -69,6 +69,10 @@ export function connect<T extends PropTypes>(
     },
     clearValue() {
       send({ type: "VALUE.CLEAR", src: "script" })
+    },
+    focus() {
+      if (disabled) return
+      dom.getItemEl(scope, Math.max(1, value))?.focus({ preventScroll: true })
     },
 
     getRootState,
@@ -174,7 +178,9 @@ export function connect<T extends PropTypes>(
         "data-checked": dataAttr(itemState.checked),
         "aria-posinset": index,
         "data-highlighted": dataAttr(itemState.highlighted),
-        "data-half": dataAttr(itemState.half),
+        style: {
+          "--rating-group-item-fill": `${itemState.fill * 100}%`,
+        },
         onPointerDown(event) {
           if (!interactive) return
           if (!isLeftClick(event)) return
@@ -189,8 +195,7 @@ export function connect<T extends PropTypes>(
             orientation: "horizontal",
             dir: prop("dir"),
           })
-          const isMidway = percentX < 0.5
-          send({ type: "ITEM.POINTER_MOVE", index, isMidway })
+          send({ type: "ITEM.POINTER_MOVE", index, percent: percentX })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return

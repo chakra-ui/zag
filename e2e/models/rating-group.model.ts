@@ -93,7 +93,7 @@ export class RatingGroupModel extends Model {
   }
 
   async seeRatingIsHalf(value: number) {
-    await expect(this.getRating(value)).toHaveAttribute("data-half", "")
+    await expect(this.getRating(value)).toHaveAttribute("style", /--rating-group-item-fill: 50%/)
   }
 
   async seeRatingIsNotFocusable(value: number) {
