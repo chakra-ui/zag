@@ -5,7 +5,8 @@ description:
 package: "@zag-js/radio-group"
 ---
 
-A radio group lets users select one option from a set
+A radio group lets users pick one option from a short list, like a shipping
+speed or a plan. Arrow keys move between the options and select them.
 
 <Resources pkg="@zag-js/radio-group" />
 
@@ -36,46 +37,20 @@ Item Text uses `api.getItemTextProps()` and is styled with
 
 <CodeSnippet id="radio-group/usage.mdx" />
 
-### Disabled state
-
-Set `disabled` to `true` to disable all radio items.
-
-<Example id="RadioGroupDisabled">
-
-```tsx {2}
-const service = useMachine(radio.machine, {
-  disabled: true,
-})
-```
-
-</Example>
-
-### Initial value
-
-Use the `defaultValue` property to set the radio group's initial value.
-
-<Example id="RadioGroupDefaultValue">
-
-```tsx {2}
-const service = useMachine(radio.machine, {
-  defaultValue: "apple",
-})
-```
-
-</Example>
-
 ### Controlled value
 
-Use `value` and `onValueChange` to control selection externally.
+Pass `value` and update it in `onValueChange`. For an uncontrolled group, pass
+`defaultValue`. To change the value from code, call `api.setValue(value)` or
+`api.clearValue()`.
 
 <Example id="RadioGroupControlled">
 
 ```tsx
+const [value, setValue] = useState<string | null>("standard")
+
 const service = useMachine(radio.machine, {
   value,
-  onValueChange(details) {
-    setValue(details.value)
-  },
+  onValueChange: (details) => setValue(details.value),
 })
 ```
 
@@ -83,88 +58,158 @@ const service = useMachine(radio.machine, {
 
 ### Value changes
 
-When the radio group value changes, the `onValueChange` callback is invoked.
+`onValueChange` runs when the checked item changes.
 
 <Example id="RadioGroupValueChange">
 
-```tsx {2-7}
+```tsx
 const service = useMachine(radio.machine, {
   onValueChange(details) {
     // details => { value: string | null }
-    console.log("radio value is:", details.value)
+    console.log(details.value)
   },
 })
 ```
 
 </Example>
 
-### Form usage
+### Choice cards
 
-To use radio group in forms, set `name`.
+Each item is a `label`, so anything inside it, like a description or a price,
+checks the item when clicked. Style the item as a card and put the extra text in
+the item text.
 
-<Example>
+<Example id="RadioGroupCards">
 
-```tsx {2}
-const service = useMachine(radio.machine, {
-  name: "fruits",
-})
+```tsx
+<label {...api.getItemProps({ value: "pro" })}>
+  <span {...api.getItemTextProps({ value: "pro" })}>
+    Pro
+    <span>$20 a month, for one team</span>
+  </span>
+  <input {...api.getItemHiddenInputProps({ value: "pro" })} />
+  <div {...api.getItemControlProps({ value: "pro" })} />
+</label>
 ```
 
 </Example>
 
-Set `form` if the radio inputs should submit with a form outside the current DOM
-subtree.
+### Disabled items
+
+Pass `disabled` to an item to skip it. Arrow keys pass over it, and it can't be
+checked. Set `disabled` on the machine to disable every item.
+
+<Example id="RadioGroupDisabledItem">
 
 ```tsx
-const service = useMachine(radio.machine, {
-  name: "fruits",
-  form: "checkout-form",
-})
-```
-
-### Orientation
-
-Items stack vertically by default. Set `orientation: "horizontal"` to lay them
-out in a row, as the other examples on this page do.
-
-<Example id="RadioGroupVertical">
-
-```tsx
-const service = useMachine(radio.machine, {
-  orientation: "vertical",
-})
+<label {...api.getItemProps({ value: "same-day", disabled: true })}>
+  <span {...api.getItemTextProps({ value: "same-day" })}>
+    Same-day delivery
+  </span>
+  <input
+    {...api.getItemHiddenInputProps({ value: "same-day", disabled: true })}
+  />
+  <div {...api.getItemControlProps({ value: "same-day" })} />
+</label>
 ```
 
 </Example>
 
-### Read-only and required
+### Read-only
 
-Use `readOnly` and `required` to control form behavior.
+Set `readOnly` to show a value people can't change. The items stay focusable,
+and the value still submits with a form.
 
 <Example id="RadioGroupReadOnly">
 
-```tsx
+```tsx {2}
 const service = useMachine(radio.machine, {
   readOnly: true,
-  required: true,
+  defaultValue: "eu",
 })
 ```
 
 </Example>
 
-### Invalid state
+### Forms
 
-Set `invalid` to style and expose invalid form state.
+Set `name` to submit the checked value with the form. A form reset restores
+`defaultValue`. Set `form` when the group sits outside the form it submits with.
 
-<Example id="RadioGroupInvalid">
+<Example id="RadioGroupForm">
+
+```tsx {2}
+const service = useMachine(radio.machine, {
+  name: "billing",
+  defaultValue: "monthly",
+})
+```
+
+</Example>
+
+### Field
+
+Pass a [field](/components/field)'s api as `field`. The group takes the field's
+label, description and error text, and its required, invalid, disabled and
+read-only state. Submit the form below without a choice to see the error.
+
+<Example id="RadioGroupField">
 
 ```tsx
+const fieldService = useMachine(field.machine, { id: useId(), required: true })
+const fieldApi = field.connect(fieldService, normalizeProps)
+
 const service = useMachine(radio.machine, {
-  invalid: true,
+  id: useId(),
+  name: "contact",
+  field: fieldApi,
 })
 ```
 
 </Example>
+
+Without a field, set `required` and `invalid` on the machine.
+
+### Orientation
+
+Items stack vertically by default. Set `orientation` to `"horizontal"` to lay
+them out in a row.
+
+<Example id="RadioGroupHorizontal">
+
+```tsx {2}
+const service = useMachine(radio.machine, {
+  orientation: "horizontal",
+})
+```
+
+</Example>
+
+## Styling
+
+Style each part with its data attribute, like `[data-radio-group-item]`.
+
+### Checked state
+
+The item, its control and its text get `data-state="checked"` or
+`data-state="unchecked"`.
+
+```css
+[data-radio-group-item-control][data-state="checked"] {
+  background: black;
+}
+```
+
+### Interaction
+
+They also get `data-hover`, `data-focus` and `data-focus-visible`, and the
+control gets `data-active` while pressed. Use `data-focus-visible` for the focus
+ring, so pointer presses don't show it.
+
+### Field states
+
+The root gets `data-disabled`, `data-invalid` and `data-required`. The item, its
+control and its text get `data-disabled`, `data-invalid` and `data-readonly`.
 
 ## API Reference
 
@@ -183,7 +228,7 @@ const service = useMachine(radio.machine, {
 ## Accessibility
 
 Adheres to the
-[Radio Group WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radiobutton)
+[Radio Group WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/).
 
 ### Keyboard interactions
 

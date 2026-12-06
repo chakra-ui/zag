@@ -44,6 +44,61 @@
 
   .ItemText {
     order: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .ItemDescription {
+    color: var(--demo-fg-muted);
+    font-size: 0.8125rem;
+  }
+
+  /* One surface with a row per card; the whole row is the label, so any of it checks the item */
+  .Cards {
+    width: 18rem;
+    max-width: 100%;
+
+    & .ItemsGroup {
+      gap: 0;
+      overflow: hidden;
+      border: 1px solid var(--demo-border-control);
+      border-radius: var(--demo-radius-surface);
+      background: var(--demo-bg-surface);
+      box-shadow: var(--demo-shadow-control);
+    }
+
+    & .Item {
+      align-items: flex-start;
+      padding: 0.625rem 0.75rem;
+      transition: background 120ms ease-out;
+
+      & + .Item {
+        border-top: 1px solid var(--demo-border);
+      }
+
+      &[data-hover] {
+        background: var(--demo-bg-raised);
+      }
+
+      &[data-state="checked"] {
+        background: var(--demo-bg-raised);
+      }
+    }
+
+    & .ItemText {
+      flex: 1;
+      font-weight: 500;
+    }
+
+    & .ItemDescription {
+      font-weight: 400;
+      font-size: 0.75rem;
+    }
+
+    & .ItemControl {
+      margin-top: 0.125rem;
+    }
   }
 
   .ItemControl {
@@ -107,7 +162,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ItemControl,
-  .ItemControl::after {
+  .ItemControl::after,
+  .Cards .Item {
     transition: none;
   }
 }
