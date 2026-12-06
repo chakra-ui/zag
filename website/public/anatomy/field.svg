@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Field anatomy</title>
+  <desc id="desc">A root holding a label with a required indicator, the control, helper text under it and an error text that shows when the value is invalid.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="300" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="290" y="50" width="300" height="206" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <rect x="306" y="72" width="78" height="30" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="314" y="93" font-size="16" fill="#ffffff">Email</text>
+
+    <!-- Indicator -->
+    <text x="362" y="95" font-size="18" fill="#cfe5d8">*</text>
+
+    <!-- Control, holding an invalid value -->
+    <rect x="310" y="116" width="260" height="42" rx="6" fill="#2a4e3a" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="324" y="142" font-size="15" fill="#ffffff">you@example</text>
+
+    <!-- Helper text -->
+    <text x="310" y="188" font-size="13" fill="#cfe5d8">We never share your email.</text>
+
+    <!-- Error text -->
+    <rect x="310" y="204" width="260" height="30" rx="4" fill="#3b7052"/>
+    <text x="322" y="224" font-size="13" fill="#ffffff">Enter a full email address.</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M306 87 H150"/>
+      <path d="M310 137 H150"/>
+      <path d="M290 246 H150"/>
+      <!-- right -->
+      <path d="M372 86 H710"/>
+      <path d="M484 184 H710"/>
+      <path d="M570 219 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="92" text-anchor="end">label</text>
+      <text x="142" y="142" text-anchor="end">control</text>
+      <text x="142" y="251" text-anchor="end">root</text>
+      <text x="718" y="91">indicator</text>
+      <text x="718" y="189">helper text</text>
+      <text x="718" y="224">error text</text>
+    </g>
+  </g>
+</svg>

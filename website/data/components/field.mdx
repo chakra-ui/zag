@@ -19,19 +19,23 @@ validates it.
 
 ## Anatomy
 
+<AnatomyTabs src="/anatomy/field.svg" alt="Field anatomy: a root holding a label with a required indicator, the control, helper text and an error text." width={860} height={300}>
+
 ```txt
 Root
 ├── Label
 │   └── Indicator
 ├── Control
-│   └── Input
 ├── Helper Text
 └── Error Text
 ```
 
+</AnatomyTabs>
+
 Each part has a props getter and a data attribute named after it. For example,
 Error Text uses `api.getErrorTextProps()` and is styled with
-`[data-field-error-text]`.
+`[data-field-error-text]`. The control is your input, textarea or select, from
+`api.getInputProps()`, `api.getTextareaProps()` or `api.getSelectProps()`.
 
 ## Usage
 
@@ -340,7 +344,7 @@ Every part carries the field's state as data attributes, including
 `data-touched`, `data-dirty` and `data-filled`.
 
 ```css
-[data-field-input] {
+[data-field-control] {
   border: 1px solid #d4d4d8;
 
   &[data-invalid] {
