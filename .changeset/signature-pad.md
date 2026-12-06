@@ -17,3 +17,7 @@
 
 - Fix `onDrawEnd` receiving the previous `paths` when `paths` is controlled in Vue, both after a stroke and after
   clearing.
+
+- Fix the clear trigger erasing the signature when `readOnly` is set.
+
+- Add `data-readonly` to the root, control and clear trigger, and `readOnly` to the root state.

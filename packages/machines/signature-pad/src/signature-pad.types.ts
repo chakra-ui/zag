@@ -171,6 +171,10 @@ export interface RootState {
    */
   disabled: boolean
   /**
+   * Whether the signature pad is read-only
+   */
+  readOnly: boolean
+  /**
    * Whether the signature pad is required
    */
   required: boolean
