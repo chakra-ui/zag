@@ -24,7 +24,7 @@ export function PropDescription(props: { text: string }) {
   )
 }
 
-function renderInline(text: string) {
+export function renderInline(text: string) {
   // odd parts sat between backticks
   return text.split("`").map((part, index) =>
     index % 2 === 1 ? (
