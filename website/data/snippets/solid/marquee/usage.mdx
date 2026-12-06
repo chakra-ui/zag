@@ -1,7 +1,7 @@
 ```tsx
 import * as marquee from "@zag-js/marquee"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId, For, Index } from "solid-js"
+import { createMemo, createUniqueId, For } from "solid-js"
 
 const logos = [
   { name: "Northwind", src: "/logos/northwind.svg" },
@@ -26,8 +26,8 @@ function Marquee() {
 
       <div {...api().getViewportProps()}>
         {/* the original content, then the copies that fill the loop */}
-        <Index each={Array.from({ length: api().contentCount })}>
-          {(_, index) => (
+        <For each={Array.from({ length: api().contentCount }, (_, i) => i)}>
+          {(index) => (
             <div {...api().getContentProps({ index })}>
               <For each={logos}>
                 {(logo) => (
@@ -38,7 +38,7 @@ function Marquee() {
               </For>
             </div>
           )}
-        </Index>
+        </For>
       </div>
 
       <div {...api().getEdgeProps({ side: "end" })} />

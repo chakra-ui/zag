@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 280" width="860" height="280" role="img" aria-labelledby="title desc">
+  <title id="title">Marquee anatomy</title>
+  <desc id="desc">A root holds the viewport, which holds a row of content made of logo items, followed by a copy of the content that continues the loop and is cut off at the end. An edge at each end of the root fades the items in and out.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+    <linearGradient id="fade-start" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5dab7e" stop-opacity="1"/>
+      <stop offset="1" stop-color="#5dab7e" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fade-end" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#4d956a" stop-opacity="1"/>
+      <stop offset="1" stop-color="#4d956a" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="viewport-clip">
+      <rect x="180" y="75" width="500" height="140"/>
+    </clipPath>
+  </defs>
+
+  <rect width="860" height="280" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="170" y="60" width="520" height="170" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <g clip-path="url(#viewport-clip)">
+      <!-- Content: the original -->
+      <rect x="190" y="90" width="300" height="110" rx="8" fill="#2a4e3a"/>
+      <g fill="#4b8763">
+        <rect x="200" y="110" width="60" height="70" rx="6"/>
+        <rect x="272" y="110" width="60" height="70" rx="6"/>
+        <rect x="344" y="110" width="60" height="70" rx="6"/>
+        <rect x="416" y="110" width="60" height="70" rx="6"/>
+      </g>
+      <g fill="#cfe5d8" fill-opacity="0.8">
+        <circle cx="230" cy="145" r="10"/>
+        <rect x="292" y="135" width="20" height="20" rx="3"/>
+        <path d="M374 134 L385 155 L363 155 Z"/>
+        <circle cx="446" cy="145" r="10"/>
+      </g>
+
+      <!-- Content: the copy that continues the loop -->
+      <rect x="496" y="90" width="300" height="110" rx="8" fill="#2a4e3a"/>
+      <g fill="#4b8763">
+        <rect x="506" y="110" width="60" height="70" rx="6"/>
+        <rect x="578" y="110" width="60" height="70" rx="6"/>
+        <rect x="650" y="110" width="60" height="70" rx="6"/>
+      </g>
+      <g fill="#cfe5d8" fill-opacity="0.8">
+        <circle cx="536" cy="145" r="10"/>
+        <rect x="598" y="135" width="20" height="20" rx="3"/>
+        <path d="M680 134 L691 155 L669 155 Z"/>
+      </g>
+    </g>
+
+    <!-- Edges: fade the items in and out -->
+    <rect x="171" y="61" width="50" height="168" fill="url(#fade-start)"/>
+    <rect x="639" y="61" width="50" height="168" fill="url(#fade-end)"/>
+    <rect x="171" y="61" width="50" height="168" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="639" y="61" width="50" height="168" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Viewport -->
+    <rect x="180" y="75" width="500" height="140" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M196 68 H150"/>
+      <path d="M190 170 H150"/>
+      <path d="M170 222 H150"/>
+      <!-- right -->
+      <path d="M374 110 V40 H710"/>
+      <path d="M680 100 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="73" text-anchor="end">edge</text>
+      <text x="142" y="175" text-anchor="end">content</text>
+      <text x="142" y="227" text-anchor="end">root</text>
+      <text x="718" y="45">item</text>
+      <text x="718" y="105">viewport</text>
+    </g>
+  </g>
+</svg>
