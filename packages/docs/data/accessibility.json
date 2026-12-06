@@ -1055,7 +1055,7 @@
       }
     ]
   },
-  "wheel-picker": {
+  "scroll-picker": {
     "keyboard": [
       {
         "keys": ["ArrowDown", "ArrowUp"],

@@ -81,7 +81,7 @@
     "@zag-js/tree-view": "workspace:*",
     "@zag-js/utils": "workspace:*",
     "@zag-js/virtualizer": "workspace:*",
-    "@zag-js/wheel-picker": "workspace:*",
+    "@zag-js/scroll-picker": "workspace:*",
     "fumadocs-core": "16.17.1",
     "fumadocs-mdx": "15.4.7",
     "hastscript": "9.0.3",

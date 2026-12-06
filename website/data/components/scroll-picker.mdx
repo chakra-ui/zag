@@ -1,0 +1,326 @@
+---
+title: Scroll Picker
+description:
+  Pick a value by scrolling a list, like the pickers on phones, or type to jump
+  to one.
+package: "@zag-js/scroll-picker"
+---
+
+A scroll picker shows a short window of a list and selects the item that comes
+to rest in the middle. It suits values people scroll through rather than read,
+such as hours, minutes, months or sizes.
+
+<Resources pkg="@zag-js/scroll-picker" />
+
+<Showcase id="ScrollPicker" />
+
+## Installation
+
+<CodeSnippet id="scroll-picker/installation.mdx" />
+
+## Anatomy
+
+The scroll picker is made of these parts:
+
+```txt
+Root
+├── Label
+├── Control
+│   ├── Viewport
+│   │   └── Item
+│   └── Indicator
+└── Hidden Input
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Indicator uses `api.getIndicatorProps()` and is styled with
+`[data-scroll-picker-indicator]`.
+
+## Usage
+
+<CodeSnippet id="scroll-picker/usage.mdx" />
+
+Render one item for each entry in `collection.items`, and pass it to
+`getItemProps`.
+
+### Items
+
+Pass the items as a `collection`. Items can be strings, or objects with a value
+and a label.
+
+<Example>
+
+```tsx
+const collection = scrollPicker.collection({
+  items: [
+    { value: "sm", label: "Small" },
+    { value: "md", label: "Medium" },
+    { value: "lg", label: "Large" },
+  ],
+})
+
+const service = useMachine(scrollPicker.machine, {
+  id: useId(),
+  collection,
+})
+```
+
+</Example>
+
+### Initial value
+
+Set `defaultValue` to choose the item the picker starts on. Without it, the
+picker starts on the first enabled item.
+
+<Example>
+
+```tsx {4}
+const service = useMachine(scrollPicker.machine, {
+  id: useId(),
+  collection,
+  defaultValue: "md",
+})
+```
+
+</Example>
+
+### Controlled value
+
+Use `value` and `onValueChange` to control the value. Setting `value` from
+outside scrolls the picker to it.
+
+<Example id="ScrollPickerControlled">
+
+```tsx {5-8}
+const [value, setValue] = useState<string | null>("Mango")
+
+const service = useMachine(scrollPicker.machine, {
+  collection,
+  value,
+  onValueChange(details) {
+    setValue(details.value)
+  },
+})
+```
+
+</Example>
+
+### Value changes
+
+`onValueChange` receives the value, the item, and a `reason` that says what
+changed it:
+
+- `scroll`: a mouse-wheel, trackpad or touch scroll came to rest
+- `drag`: a mouse drag was released
+- `keyboard`: an arrow, Page Up, Page Down, Home or End key
+- `typeahead`: typing matched an item
+- `item-click`: an item was clicked
+- `form-reset`: the parent form was reset
+- `script`: `api.setValue` was called
+
+<Example id="ScrollPickerValueChange">
+
+```tsx
+const service = useMachine(scrollPicker.machine, {
+  collection,
+  onValueChange(details) {
+    // details => { value: string | null, item: T | null, reason?: ValueChangeReason }
+    console.log(details.value, details.reason)
+  },
+})
+```
+
+</Example>
+
+### Disabled items
+
+Use `isItemDisabled` on the collection. Scrolling, dragging and the keyboard all
+skip disabled items, and a picker that comes to rest on one moves to the nearest
+enabled item.
+
+<Example id="ScrollPickerDisabledItems">
+
+```tsx {3}
+const collection = scrollPicker.collection({
+  items: months,
+  isItemDisabled: (item) => item.disabled,
+})
+```
+
+</Example>
+
+### Item height and visible items
+
+Set `itemHeight` (in pixels) and `visibleCount` to size the picker. Keep
+`visibleCount` odd so one item sits in the middle.
+
+<Example id="ScrollPickerSize">
+
+```tsx {3-4}
+const service = useMachine(scrollPicker.machine, {
+  collection,
+  itemHeight: 44,
+  visibleCount: 3,
+})
+```
+
+</Example>
+
+### Combining pickers
+
+Put several pickers side by side to pick a compound value, like a time. Pickers
+without a visible label need an `aria-label`.
+
+<Example id="ScrollPickerTime">
+
+```tsx
+const hour = useMachine(scrollPicker.machine, {
+  collection: hours,
+  "aria-label": "Hour",
+})
+
+const minute = useMachine(scrollPicker.machine, {
+  collection: minutes,
+  "aria-label": "Minute",
+})
+```
+
+</Example>
+
+To label a picker with an element outside it, pass the element's id as
+`aria-labelledby`.
+
+### Disabled and read-only
+
+Set `disabled` to turn the picker off and take it out of the tab order. Set
+`readOnly` to keep it focusable while ignoring input.
+
+<Example id="ScrollPickerReadOnly">
+
+```tsx
+const service = useMachine(scrollPicker.machine, {
+  collection,
+  readOnly: true,
+})
+```
+
+</Example>
+
+### Form usage
+
+Set `name` and render `api.getHiddenInputProps()` to submit the value with a
+form. Resetting the form restores the initial value, and a disabled fieldset
+disables the picker.
+
+<Example id="ScrollPickerForm">
+
+```tsx {3}
+const service = useMachine(scrollPicker.machine, {
+  collection,
+  name: "fruit",
+})
+```
+
+</Example>
+
+## Styling
+
+### Width
+
+The viewport scrolls and drags anywhere across its width, so give the control
+room. A wider picker is easier to scroll without aiming.
+
+```css
+[data-scroll-picker-control] {
+  width: 10rem;
+}
+```
+
+### Selected item
+
+The item in the middle has `data-selected`.
+
+```css
+[data-scroll-picker-item] {
+  &[data-selected] {
+    font-weight: 600;
+  }
+}
+```
+
+### Indicator
+
+The indicator sits behind the middle item. It has `data-focus` while the picker
+has focus, and `data-focus-visible` when that focus came from the keyboard. Use
+`data-focus-visible` for a focus ring, so clicking or dragging doesn't show one.
+
+```css
+[data-scroll-picker-indicator] {
+  border-radius: 8px;
+  background: #f4f4f5;
+
+  &[data-focus-visible] {
+    outline: 2px solid royalblue;
+    /* The control's mask clips anything drawn outside it */
+    outline-offset: -2px;
+  }
+}
+```
+
+### Fading and tilting the items
+
+Fade the rows toward the edges with a mask on the control, and tilt them like a
+drum with a scroll-driven animation.
+
+Tilt a child of the item, not the item itself: Firefox snaps to the transformed
+item, so a tilted item comes to rest off center. Put the perspective in the
+transform rather than on the viewport, where Firefox leaves the viewport's
+padding out of the scroll range and the last items can't be reached.
+
+```css
+[data-scroll-picker-control] {
+  mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+}
+
+@supports (animation-timeline: view()) {
+  [data-scroll-picker-item] > span {
+    animation: tilt linear both;
+    animation-timeline: view();
+  }
+}
+
+@keyframes tilt {
+  0% {
+    transform: perspective(400px) rotateX(-60deg);
+  }
+  50% {
+    transform: none;
+  }
+  100% {
+    transform: perspective(400px) rotateX(60deg);
+  }
+}
+```
+
+## API Reference
+
+### Machine props
+
+<ContextTable name="scroll-picker" />
+
+### Machine API
+
+<ApiTable name="scroll-picker" />
+
+### Parts
+
+<PartsTable name="scroll-picker" />
+
+## Accessibility
+
+The viewport is a `spinbutton`. Its value text is the selected item's label, and
+the rendered items are hidden from assistive technology.
+
+### Keyboard interactions
+
+<KeyboardTable name="scroll-picker" />

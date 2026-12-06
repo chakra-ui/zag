@@ -28,7 +28,7 @@ import { NavigationMenuAnatomy } from "./navigation-menu"
 import { NumberInputAnatomy } from "./number-input"
 import { PaginationAnatomy } from "./pagination"
 import { PasswordInputAnatomy } from "./password-input"
-import { WheelPickerAnatomy } from "./wheel-picker"
+import { ScrollPickerAnatomy } from "./scroll-picker"
 import { PinInputAnatomy } from "./pin-input"
 import { PopoverAnatomy } from "./popover"
 import { QRCodeAnatomy } from "./qr-code"
@@ -67,7 +67,7 @@ export const allComponents = {
   toc: TocAnatomy,
   "scroll-area": ScrollAreaAnatomy,
   "password-input": PasswordInputAnatomy,
-  "wheel-picker": WheelPickerAnatomy,
+  "scroll-picker": ScrollPickerAnatomy,
   "floating-panel": FloatingPanelAnatomy,
   tour: TourAnatomy,
   fieldset: FieldsetAnatomy,

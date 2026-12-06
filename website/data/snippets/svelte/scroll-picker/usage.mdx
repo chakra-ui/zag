@@ -1,0 +1,28 @@
+```svelte
+<script lang="ts">
+  import * as scrollPicker from "@zag-js/scroll-picker"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
+
+  const collection = scrollPicker.collection({
+    items: ["Apple", "Banana", "Cherry", "Grape", "Lemon", "Mango"],
+  })
+
+  const id = $props.id()
+  const service = useMachine(scrollPicker.machine, { id, collection })
+
+  const api = $derived(scrollPicker.connect(service, normalizeProps))
+</script>
+
+<div {...api.getRootProps()}>
+  <label {...api.getLabelProps()}>Fruit</label>
+  <div {...api.getControlProps()}>
+    <div {...api.getViewportProps()}>
+      {#each collection.items as item (item)}
+        <div {...api.getItemProps({ item })}><span>{item}</span></div>
+      {/each}
+    </div>
+    <div {...api.getIndicatorProps()}></div>
+  </div>
+  <input {...api.getHiddenInputProps()} />
+</div>
+```

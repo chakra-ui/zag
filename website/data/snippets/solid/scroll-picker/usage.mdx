@@ -1,0 +1,37 @@
+```jsx
+import * as scrollPicker from "@zag-js/scroll-picker"
+import { useMachine, normalizeProps } from "@zag-js/solid"
+import { createMemo, createUniqueId, For } from "solid-js"
+
+const collection = scrollPicker.collection({
+  items: ["Apple", "Banana", "Cherry", "Grape", "Lemon", "Mango"],
+})
+
+function ScrollPicker() {
+  const service = useMachine(scrollPicker.machine, {
+    id: createUniqueId(),
+    collection,
+  })
+
+  const api = createMemo(() => scrollPicker.connect(service, normalizeProps))
+
+  return (
+    <div {...api().getRootProps()}>
+      <label {...api().getLabelProps()}>Fruit</label>
+      <div {...api().getControlProps()}>
+        <div {...api().getViewportProps()}>
+          <For each={collection.items}>
+            {(item) => (
+              <div {...api().getItemProps({ item })}>
+                <span>{item}</span>
+              </div>
+            )}
+          </For>
+        </div>
+        <div {...api().getIndicatorProps()} />
+      </div>
+      <input {...api().getHiddenInputProps()} />
+    </div>
+  )
+}
+```

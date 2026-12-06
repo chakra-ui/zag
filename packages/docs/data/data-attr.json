@@ -2944,9 +2944,9 @@
       "data-value": "The value of the item"
     }
   },
-  "wheel-picker": {
+  "scroll-picker": {
     "Root": {
-      "data-wheel-picker-root": "<uid>",
+      "data-scroll-picker-root": "<uid>",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
       "data-invalid": "Present when invalid",
@@ -2956,7 +2956,7 @@
       "data-focus-visible": "Present when focused with keyboard"
     },
     "Label": {
-      "data-wheel-picker-label": "<uid>",
+      "data-scroll-picker-label": "<uid>",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
       "data-invalid": "Present when invalid",
@@ -2966,7 +2966,7 @@
       "data-focus-visible": "Present when focused with keyboard"
     },
     "Control": {
-      "data-wheel-picker-control": "<uid>",
+      "data-scroll-picker-control": "<uid>",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
       "data-invalid": "Present when invalid",
@@ -2976,7 +2976,7 @@
       "data-focus-visible": "Present when focused with keyboard"
     },
     "Viewport": {
-      "data-wheel-picker-viewport": "<uid>",
+      "data-scroll-picker-viewport": "<uid>",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
       "data-invalid": "Present when invalid",
@@ -2986,14 +2986,14 @@
       "data-focus-visible": "Present when focused with keyboard"
     },
     "Item": {
-      "data-wheel-picker-item": "<uid>",
+      "data-scroll-picker-item": "<uid>",
       "data-value": "The value of the item",
       "data-index": "The index of the item",
       "data-selected": "Present when selected",
       "data-disabled": "Present when disabled"
     },
-    "Highlight": {
-      "data-wheel-picker-highlight": "<uid>",
+    "Indicator": {
+      "data-scroll-picker-indicator": "<uid>",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
       "data-invalid": "Present when invalid",

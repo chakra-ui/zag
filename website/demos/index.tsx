@@ -71,7 +71,7 @@ import { Listbox } from "./listbox"
 import { Marquee } from "./marquee"
 import { NumberFlow } from "./number-flow"
 import { PasswordInput } from "./password-input"
-import { WheelPicker } from "./wheel-picker"
+import { ScrollPicker } from "./scroll-picker"
 import { TimerCountdown } from "./timer-countdown"
 import { ToastGroup } from "./toast"
 import { Toggle } from "./toggle"
@@ -667,10 +667,10 @@ const components = {
       }}
     />
   ),
-  WheelPicker: () => (
+  ScrollPicker: () => (
     <Playground
-      name="wheel-picker"
-      component={WheelPicker}
+      name="scroll-picker"
+      component={ScrollPicker}
       defaultProps={{
         loop: false,
         disabled: false,

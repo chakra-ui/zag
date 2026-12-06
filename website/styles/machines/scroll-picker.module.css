@@ -1,0 +1,104 @@
+@layer recipes {
+  .Root {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    &[data-disabled] {
+      opacity: 0.5;
+    }
+  }
+
+  .Label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--demo-fg-muted);
+  }
+
+  /* Fades the rows out toward the top and bottom edges */
+  .Control {
+    isolation: isolate;
+    /* Wide enough to scroll or drag without aiming */
+    width: 10rem;
+    mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+  }
+
+  .Viewport {
+    position: relative;
+    z-index: 1;
+    outline: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .Item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--demo-fg);
+    user-select: none;
+
+    &[data-disabled] {
+      color: var(--demo-fg-subtle);
+      text-decoration: line-through;
+    }
+
+    /* Tilt the text, not the item: Firefox snaps to the transformed box */
+    @supports (animation-timeline: view()) {
+      & > span {
+        animation: scroll-picker-tilt linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  .Indicator {
+    z-index: 0;
+    border-radius: 0.5rem;
+    background: var(--demo-bg-control);
+
+    &[data-focus-visible] {
+      outline: 2px solid var(--demo-accent);
+      /* The control's fade mask clips anything drawn outside it */
+      outline-offset: -2px;
+    }
+  }
+
+  /* Fixed width so changing logs don't shift the demo */
+  .Demo {
+    width: 20rem;
+  }
+
+  .Group {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+
+    & .Control {
+      width: 5rem;
+    }
+  }
+}
+
+@keyframes scroll-picker-tilt {
+  0% {
+    transform: perspective(400px) rotateX(-60deg);
+    opacity: 0.4;
+  }
+  50% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(400px) rotateX(60deg);
+    opacity: 0.4;
+  }
+}

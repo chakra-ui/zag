@@ -553,10 +553,10 @@
       "--depth": "The depth value for the Node"
     }
   },
-  "wheel-picker": {
+  "scroll-picker": {
     "Root": {
-      "--wheel-picker-item-height": "The height of the Root",
-      "--wheel-picker-visible-count": "The wheel picker visible count value for the Root"
+      "--scroll-picker-item-height": "The height of the Root",
+      "--scroll-picker-visible-count": "The scroll picker visible count value for the Root"
     }
   },
   "number-flow": {

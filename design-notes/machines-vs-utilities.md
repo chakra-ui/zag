@@ -25,7 +25,7 @@ Examples: `trackDrag`, `trackSwipe`, `trackLongPress`, stick-to-bottom, the spli
 - Has a keyboard model, and handles pointer, keyboard and programmatic events differently by state
 - Often takes part in forms
 
-Examples: slider, select, drawer, swipe actions, wheel picker.
+Examples: slider, select, drawer, swipe actions, scroll picker.
 
 ## Deciding
 
@@ -37,8 +37,8 @@ Ask two questions:
 Yes to either: it's a machine, built on utilities. No to both: it's a utility, and existing machines expose it as an
 option where useful (scroll-area's stick-to-bottom).
 
-Don't reimplement what the platform does well inside a machine. A wheel picker lets native scroll snapping do the
-motion: the `wheel-picker` machine reads where it settled with `trackScrollEnd`, and owns the value, ARIA, keyboard and
+Don't reimplement what the platform does well inside a machine. A scroll picker lets native scroll snapping do the
+motion: the `scroll-picker` machine reads where it settled with `trackScrollEnd`, and owns the value, ARIA, keyboard and
 forms. Don't add a utility a single machine would be its only caller of.
 
 ## Shape of a utility

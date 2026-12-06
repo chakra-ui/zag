@@ -11,7 +11,7 @@ import * as segmentedControl from "./segmented-control"
 import * as switchExamples from "./switch"
 import * as toggleGroup from "./toggle-group"
 import * as toggle from "./toggle"
-import * as wheelPicker from "./wheel-picker"
+import * as scrollPicker from "./scroll-picker"
 
 export const formsExamples = {
   ...form,
@@ -27,5 +27,5 @@ export const formsExamples = {
   ...editable,
   ...field,
   ...fieldset,
-  ...wheelPicker,
+  ...scrollPicker,
 }

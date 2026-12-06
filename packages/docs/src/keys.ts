@@ -46,6 +46,7 @@ export type ApiDocKey =
   | "rating-group"
   | "scheduler"
   | "scroll-area"
+  | "scroll-picker"
   | "select"
   | "signature-pad"
   | "slider"
@@ -63,7 +64,6 @@ export type ApiDocKey =
   | "tooltip"
   | "tour"
   | "tree-view"
-  | "wheel-picker"
 
 export type AccessibilityDocKey =
   | "accordion"
@@ -103,7 +103,7 @@ export type AccessibilityDocKey =
   | "menubar"
   | "floating-panel"
   | "drawer"
-  | "wheel-picker"
+  | "scroll-picker"
 
 export type CssVarDocKey =
   | "angle-slider"
@@ -133,6 +133,7 @@ export type CssVarDocKey =
   | "radio-group"
   | "scheduler"
   | "scroll-area"
+  | "scroll-picker"
   | "select"
   | "steps"
   | "tabs"
@@ -141,7 +142,6 @@ export type CssVarDocKey =
   | "tooltip"
   | "tour"
   | "tree-view"
-  | "wheel-picker"
   | "number-flow"
   | "slider"
   | "toast"
@@ -192,6 +192,7 @@ export type DataAttrDocKey =
   | "rating-group"
   | "scheduler"
   | "scroll-area"
+  | "scroll-picker"
   | "select"
   | "signature-pad"
   | "slider"
@@ -209,4 +210,3 @@ export type DataAttrDocKey =
   | "tooltip"
   | "tour"
   | "tree-view"
-  | "wheel-picker"
