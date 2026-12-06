@@ -1,16 +1,18 @@
 ```jsx
 import { autoResizeInput } from "@zag-js/dom-query/auto-resize"
-import { createEffect, onCleanup } from "solid-js"
+import { createEffect } from "solid-js"
 
 let inputEl
 
 // re-measure when editing starts, since the input gets new text
-createEffect(() => {
-  if (!api().editing) return
-  if (CSS.supports("field-sizing", "content")) return
-  const cleanup = autoResizeInput(inputEl)
-  onCleanup(() => cleanup?.())
-})
+createEffect(
+  () => api().editing,
+  (editing) => {
+    if (!editing) return
+    if (CSS.supports("field-sizing", "content")) return
+    return autoResizeInput(inputEl)
+  },
+)
 
 <input ref={inputEl} {...api().getInputProps()} />
 ```

@@ -22,10 +22,14 @@ edit in `onCommit`.
 Editable has two parts, the preview and the input. Everything around them, like
 the text, the wrapper and any buttons, is your own markup.
 
+<AnatomyTabs src="/anatomy/editable.svg" alt="Editable anatomy: the preview shows the text. Clicking it, or pressing Enter or F2, swaps it for the input with the text selected, and Enter, Escape or clicking away swaps back." width={860} height={240}>
+
 ```txt
 Preview
 Input
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Preview uses `api.getPreviewProps()` and is styled with

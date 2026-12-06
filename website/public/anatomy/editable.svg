@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 240" width="860" height="240" role="img" aria-labelledby="title desc">
+  <title id="title">Editable anatomy</title>
+  <desc id="desc">The preview shows the text. Clicking it, or pressing Enter or F2, swaps it for the input with the text selected. Enter, Escape or clicking away swaps back.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#cfe5d8"/>
+    </marker>
+  </defs>
+
+  <rect width="860" height="240" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Captions -->
+    <g font-size="13" fill="#cfe5d8" text-anchor="middle" letter-spacing="1">
+      <text x="260" y="62">PREVIEWING</text>
+      <text x="600" y="62">EDITING</text>
+    </g>
+
+    <!-- Preview -->
+    <rect x="160" y="82" width="200" height="44" rx="6" fill="#2a4e3a"/>
+    <text x="260" y="110" font-size="18" fill="#ffffff" text-anchor="middle">Quarterly report</text>
+
+    <!-- Input, with the text selected -->
+    <rect x="500" y="82" width="200" height="44" rx="6" fill="#3b7052" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="527" y="92" width="146" height="24" rx="2" fill="#4b8763"/>
+    <text x="600" y="110" font-size="18" fill="#ffffff" text-anchor="middle">Quarterly report</text>
+    <path d="M674 92 V116" stroke="#ffffff" stroke-width="1.5"/>
+
+    <!-- Swaps between them -->
+    <g fill="none" stroke="#cfe5d8" stroke-width="1.5">
+      <path d="M376 94 H484" marker-end="url(#head)"/>
+      <path d="M484 114 H376" marker-end="url(#head)"/>
+    </g>
+    <g font-size="12" fill="#cfe5d8" text-anchor="middle">
+      <text x="430" y="84">click · Enter · F2</text>
+      <text x="430" y="132">Enter · Esc · away</text>
+    </g>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <path d="M260 126 V176"/>
+      <path d="M600 126 V176"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff" text-anchor="middle">
+      <text x="260" y="198">preview</text>
+      <text x="600" y="198">input</text>
+    </g>
+  </g>
+</svg>
