@@ -1,0 +1,22 @@
+```svelte
+<script lang="ts">
+  import * as qrCode from "@zag-js/qr-code"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
+
+  const id = $props.id()
+  const service = useMachine(qrCode.machine, {
+    id,
+    value: "https://zagjs.com",
+    finderMode: "separate",
+  })
+  const api = $derived(qrCode.connect(service, normalizeProps))
+</script>
+
+<div {...api.getRootProps()}>
+  <svg {...api.getFrameProps()}>
+    <path {...api.getPatternProps()}></path>
+    <path {...api.getFinderProps()}></path>
+    <path {...api.getFinderDotProps()}></path>
+  </svg>
+</div>
+```

@@ -1,15 +1,13 @@
 ---
 title: QR Code
 description:
-  Generate a QR code from text or a URL, render it as SVG and let users download
-  it.
+  Generate a QR code from text or a URL, style its shapes and colors, and let
+  users download it.
 package: "@zag-js/qr-code"
 ---
 
-A QR code encodes information or links that can be scanned with a phone or app
-
-> The QR code encoding logic is built on top of the
-> [`uqr`](https://github.com/unjs/uqr) library.
+A QR code encodes a link or text that a phone camera can scan. It renders as an
+SVG, so it stays sharp at any size and takes its colors from CSS.
 
 <Resources pkg="@zag-js/qr-code" />
 
@@ -26,43 +24,35 @@ The QR code is made of these parts:
 ```txt
 Root
 ├── Frame
-│   └── Pattern
+│   ├── Pattern
+│   ├── Finder
+│   └── Finder Dot
 ├── Overlay
 └── Download Trigger
 ```
 
-Each part has a props getter and a data attribute named after it. For example,
-Download Trigger uses `api.getDownloadTriggerProps()` and is styled with
-`[data-qr-code-download-trigger]`.
+The finder and finder dot are the three corner markers: the outer square and the
+dot inside it. They're empty unless `finderMode` is `"separate"`. Each part has
+a props getter and a data attribute, like `api.getPatternProps()` and
+`[data-qr-code-pattern]`.
 
 ## Usage
 
 <CodeSnippet id="qr-code/usage.mdx" />
 
-### QR code value
+### Controlled value
 
-Set `value` to control the encoded content.
+Pass `value` and update it in `onValueChange`. For an uncontrolled code, pass
+`defaultValue`.
 
-<Example id="QrCodeValue">
+<Example id="QrCodeControlled">
 
-```tsx {3}
+```tsx {3-6}
+const [value, setValue] = useState("https://zagjs.com")
+
 const service = useMachine(qrCode.machine, {
-  // ...
-  value: "https://example.com",
-})
-```
-
-</Example>
-
-### Initial value
-
-Use `defaultValue` for an uncontrolled initial value.
-
-<Example id="QrCodeDefaultValue">
-
-```tsx
-const service = useMachine(qrCode.machine, {
-  defaultValue: "https://example.com",
+  value,
+  onValueChange: (details) => setValue(details.value),
 })
 ```
 
@@ -70,7 +60,7 @@ const service = useMachine(qrCode.machine, {
 
 ### Value changes
 
-Use `onValueChange` to react when the encoded value changes.
+`onValueChange` runs when the value changes, including from `api.setValue`.
 
 <Example id="QrCodeValueChange">
 
@@ -85,113 +75,199 @@ const service = useMachine(qrCode.machine, {
 
 </Example>
 
-### Pixel size
+### Error correction
 
-Use `pixelSize` to control QR code density.
+`encoding.ecc` sets how much of the code can be covered or damaged and still
+scan. Higher levels add modules, so the code gets denser.
 
-<Example id="QrCodePixelSize">
-
-```tsx
-const service = useMachine(qrCode.machine, {
-  value: "https://example.com",
-  pixelSize: 8,
-})
-```
-
-</Example>
-
-### Correction level
-
-Error correction allows for the QR code to be blocked or resized while still
-recognizable. In some cases where the link is too long or the logo overlay
-covers a significant area, the error correction level can be increased.
-
-The QR code machine accepts the following error correction levels:
-
-- `L`: Allows recovery of up to 7% data loss (default)
-- `M`: Allows recovery of up to 15% data loss
-- `Q`: Allows recovery of up to 25% data loss
-- `H`: Allows recovery of up to 30% data loss
-
-To set the error correction level, pass the `encoding.ecc` or
-`encoding.boostEcc` context property.
+| Level | Recovers | Use it for              |
+| ----- | -------- | ----------------------- |
+| `L`   | 7%       | Screens, the default    |
+| `M`   | 15%      | Print                   |
+| `Q`   | 25%      | Print that may get worn |
+| `H`   | 30%      | A logo over the code    |
 
 <Example id="QrCodeEcc">
 
-```tsx {3}
+```tsx {2}
 const service = useMachine(qrCode.machine, {
-  value: "...",
-  encoding: { ecc: "H" },
+  encoding: { ecc: "Q" },
 })
 ```
 
 </Example>
 
-> The alternative is to enlarge the QRCode by increasing the size of the `svg`
-> element.
+Set `encoding.boostEcc` to raise the level for free when the data leaves room at
+the same size.
 
-### Overlay logo
+### Logo
 
-To add a logo overlay to the QR code, render the image part. The logo will be
-automatically centered within the QR code. Downloads and `getDataUrl` include
-the overlay when it is rendered.
+Render the overlay to center a logo on the code. Set `excavate` to clear the
+modules under it, and use `ecc: "H"` so the code still scans.
 
-<Example id="QrCodeOverlay">
+<Example id="QrCodeLogo">
 
-```tsx {3}
-<div {...api.getRootProps()}>
-  <svg {...api.getFrameProps()}>{/** ... */}</svg>
-  <div {...api.getOverlayProps()}>
-    <img src="..." alt="" />
-  </div>
-</div>
+<CodeSnippet id="qr-code/logo.mdx" />
+
+</Example>
+
+The cleared area follows the overlay's rendered size, so size the logo with CSS.
+Keep it under about a fifth of the code's width.
+
+### Shapes
+
+`shape` sets the shape of the pattern, the finder and the finder dot: `square`,
+`rounded` or `circle`. A `circle` pattern draws dots.
+
+<Example id="QrCodeShapes">
+
+```tsx {2-6}
+const service = useMachine(qrCode.machine, {
+  shape: {
+    pattern: "rounded",
+    finder: "rounded",
+    finderDot: "circle",
+  },
+})
 ```
 
 </Example>
 
-### Color
+Rounded and dotted codes scan as well as square ones, as long as the contrast
+and quiet zone hold.
 
-To change the color of the QR code, set the `fill` attribute on the `path` part.
+### Finder mode
 
-<Example id="QrCodeColor">
+`finderMode` sets where the corner markers are drawn:
 
-```css
-[data-qr-code-pattern] {
-  fill: green;
-}
-```
+- `"merged"` (default): in the pattern, so one path draws the whole code.
+- `"separate"`: in the finder and finder dot paths, so you can color them on
+  their own. Render both paths, or the code won't scan.
+
+<Example id="QrCodeFinders">
+
+<CodeSnippet id="qr-code/finders.mdx" />
 
 </Example>
 
-To change the background color of the QR code, set the `background-color`
+### Payload formats
 
-```css
-[data-qr-code-frame] {
-  background-color: white;
-}
-```
+Phone cameras act on a few text formats. Build the string and pass it as the
+value.
 
-### Export
-
-To export the QR code as an image, use `api.getDataUrl`. If an overlay is
-rendered, it is included in the file.
+<Example id="QrCodeWifi">
 
 ```ts
-api.getDataUrl("image/png").then((url) => {
-  // do something with the URL (like download it)
-})
+const escape = (value: string) => value.replace(/([\\;,:"])/g, "\\$1")
+
+const value = `WIFI:T:WPA;S:${escape(ssid)};P:${escape(password)};;`
 ```
 
-> Overlay images must be same-origin or served with CORS headers. If the image
-> cannot be read, the export falls back to the QR pattern.
+</Example>
 
-You can also use `api.getDownloadTriggerProps` to create a download button.
+| Payload  | Format                                     |
+| -------- | ------------------------------------------ |
+| Link     | `https://example.com`                      |
+| Wi-Fi    | `WIFI:T:WPA;S:<name>;P:<password>;;`       |
+| Email    | `mailto:hi@example.com?subject=Hello`      |
+| Phone    | `tel:+15551234567`                         |
+| SMS      | `SMSTO:+15551234567:Hello`                 |
+| Location | `geo:52.52,13.405`                         |
+| Contact  | A vCard, from `BEGIN:VCARD` to `END:VCARD` |
+
+Short values make simpler codes that scan from further away. Shorten long links
+before encoding them.
+
+### Download
+
+Spread `api.getDownloadTriggerProps()` on a button to save the code as a PNG,
+JPEG or SVG. For the image itself, call `api.getDataUrl()`. Both include the
+overlay.
 
 <Example id="QrCodeExport">
 
 <CodeSnippet id="qr-code/download.mdx" />
 
 </Example>
+
+The overlay image must be same-origin or served with CORS headers. If it can't
+be read, the file has the code without the logo.
+
+### Standalone encoder
+
+`@zag-js/utils/qr-code` exports the encoder and path builder the machine uses.
+Use them to draw a code on the server, in a canvas or in an email.
+
+```ts
+import { encode, getPaths } from "@zag-js/utils/qr-code"
+
+const encoded = encode("https://zagjs.com", { ecc: "M" })
+const paths = getPaths(encoded, { shape: { pattern: "circle" } })
+
+const { size } = encoded
+const d = paths.pattern + paths.finder + paths.finderDot
+
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><path d="${d}" /></svg>`
+```
+
+`encoded.data[y][x]` is `true` for dark modules, and `encoded.types[y][x]` says
+which part a module belongs to.
+
+## Styling
+
+Style each part with its data attribute, like `[data-qr-code-pattern]`.
+
+### Colors
+
+Set `fill` on the pattern. With `finderMode: "separate"`, color the corner
+markers to match a brand and keep the data modules dark.
+
+```css
+[data-qr-code-pattern] {
+  fill: #18181b;
+}
+
+[data-qr-code-finder],
+[data-qr-code-finder-dot] {
+  fill: #00a852;
+}
+```
+
+Scanners need dark modules on a light background. Keep the contrast high, and
+don't invert the colors for dark mode.
+
+### Gradient
+
+Define a gradient in the frame and fill the pattern with it.
+
+<CodeSnippet id="qr-code/gradient.mdx" />
+
+### Size
+
+The frame scales to any size. Set its width and height in CSS:
+
+```css
+[data-qr-code-frame] {
+  width: 160px;
+  height: 160px;
+}
+```
+
+The root also sets `--qrcode-width` and `--qrcode-height`: the module count
+times `pixelSize`, which is `10` by default. Use them to render one pixel block
+per module.
+
+### Quiet zone
+
+Scanners need an empty margin around the code. `encoding.border` adds light
+modules around it, `1` by default. Use padding on a light container for more.
+
+```css
+[data-qr-code-root] {
+  padding: 12px;
+  background: white;
+}
+```
 
 ## API Reference
 
@@ -206,3 +282,12 @@ You can also use `api.getDownloadTriggerProps` to create a download button.
 ### Parts
 
 <PartsTable name="qr-code" />
+
+## Accessibility
+
+A QR code is an image, and many users can't scan it. Show the link or text next
+to the code, and label the frame:
+
+```tsx
+<svg {...api.getFrameProps()} role="img" aria-label="QR code for zagjs.com">
+```

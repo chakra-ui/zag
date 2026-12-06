@@ -2,11 +2,10 @@
 <script setup lang="ts">
   import * as qrCode from "@zag-js/qr-code"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-
-  const controls = useControls(qrCodeControls)
+  import { computed, useId } from "vue"
 
   const service = useMachine(qrCode.machine, {
-    id: "1",
+    id: useId(),
     value: "https://github.com/chakra-ui",
   })
 
@@ -18,12 +17,6 @@
     <svg v-bind="api.getFrameProps()">
       <path v-bind="api.getPatternProps()" />
     </svg>
-    <div v-bind="api.getOverlayProps()">
-      <img
-        src="https://avatars.githubusercontent.com/u/54212428?s=88&v=4"
-        alt=""
-      />
-    </div>
   </div>
 </template>
 ```

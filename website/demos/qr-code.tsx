@@ -8,6 +8,9 @@ interface QrCodeProps extends Omit<qrCode.Props, "id"> {}
 export function QrCode(props: QrCodeProps) {
   const service = useMachine(qrCode.machine, {
     id: useId(),
+    shape: { pattern: "rounded", finder: "rounded", finderDot: "circle" },
+    excavate: true,
+    finderMode: "separate",
     ...props,
     encoding: { ecc: "H", ...props.encoding },
   })
@@ -15,15 +18,20 @@ export function QrCode(props: QrCodeProps) {
   const api = qrCode.connect(service, normalizeProps)
 
   return (
-    <div {...api.getRootProps()}>
-      <svg className={styles.Frame} {...api.getFrameProps()}>
-        <path className={styles.Pattern} {...api.getPatternProps()} />
-      </svg>
-      <div className={styles.Overlay} {...api.getOverlayProps()}>
-        <img
-          src="https://avatars.githubusercontent.com/u/54212428?s=88&v=4"
-          alt=""
-        />
+    <div className={styles.Card}>
+      <div className={styles.Root} data-branded {...api.getRootProps()}>
+        <svg className={styles.Frame} {...api.getFrameProps()}>
+          <path className={styles.Pattern} {...api.getPatternProps()} />
+          <path className={styles.Finder} {...api.getFinderProps()} />
+          <path className={styles.FinderDot} {...api.getFinderDotProps()} />
+        </svg>
+        <div className={styles.Overlay} {...api.getOverlayProps()}>
+          <img
+            src="https://avatars.githubusercontent.com/u/54212428?s=88&v=4"
+            alt=""
+            crossOrigin="anonymous"
+          />
+        </div>
       </div>
     </div>
   )

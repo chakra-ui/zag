@@ -1,0 +1,24 @@
+```svelte
+<script lang="ts">
+  import * as qrCode from "@zag-js/qr-code"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
+
+  const id = $props.id()
+  const service = useMachine(qrCode.machine, {
+    id,
+    value: "https://github.com/chakra-ui",
+    encoding: { ecc: "H" },
+    excavate: true,
+  })
+  const api = $derived(qrCode.connect(service, normalizeProps))
+</script>
+
+<div {...api.getRootProps()}>
+  <svg {...api.getFrameProps()}>
+    <path {...api.getPatternProps()}></path>
+  </svg>
+  <div {...api.getOverlayProps()}>
+    <img src="/logo.png" alt="" />
+  </div>
+</div>
+```
