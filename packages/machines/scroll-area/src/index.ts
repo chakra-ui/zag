@@ -21,4 +21,5 @@ export type {
   ScrollbarHiddenState,
   ScrollbarEasing,
   ScrollRecord,
+  ScrollAreaOrientation as Orientation,
 } from "./scroll-area.types"

@@ -20,7 +20,10 @@ const SCROLL_TIMEOUT = 500
 export const machine = createMachine<ScrollAreaSchema>({
   props({ props }) {
     ensureProps(props, ["id"])
-    return props
+    return {
+      orientation: "both",
+      ...props,
+    }
   },
 
   context({ bindable }) {
@@ -73,9 +76,17 @@ export const machine = createMachine<ScrollAreaSchema>({
   },
 
   watch({ track, prop, context, send }) {
-    track([() => prop("dir"), () => context.hash("hiddenState")], () => {
-      send({ type: "thumb.measure" })
-    })
+    track(
+      [
+        () => prop("dir"),
+        () => prop("orientation"),
+        () => JSON.stringify(prop("edgeThreshold")),
+        () => context.hash("hiddenState"),
+      ],
+      () => {
+        send({ type: "THUMB.MEASURE" })
+      },
+    )
   },
 
   effects: ["trackContentResize", "trackViewportVisibility", "trackWheelEvent"],
@@ -85,22 +96,25 @@ export const machine = createMachine<ScrollAreaSchema>({
   exit: ["clearTimeouts"],
 
   on: {
-    "thumb.measure": {
+    "THUMB.MEASURE": {
       actions: ["setThumbSize"],
     },
-    "viewport.scroll": {
+    "VIEWPORT.SCROLL": {
       actions: ["setThumbSize", "setScrolling", "setProgrammaticScroll"],
     },
-    "user.scroll": {
+    "VIEWPORT.USER_SCROLL": {
       actions: ["setUserScroll"],
     },
-    "root.pointerenter": {
+    "ROOT.POINTER_ENTER": {
       actions: ["setTouchModality", "setHovering"],
     },
-    "root.pointerdown": {
+    "ROOT.POINTER_MOVE": {
+      actions: ["setTouchModality", "setHovering"],
+    },
+    "ROOT.POINTER_DOWN": {
       actions: ["setTouchModality"],
     },
-    "root.pointerleave": {
+    "ROOT.POINTER_LEAVE": {
       actions: ["clearHovering"],
     },
   },
@@ -108,11 +122,11 @@ export const machine = createMachine<ScrollAreaSchema>({
   states: {
     idle: {
       on: {
-        "scrollbar.pointerdown": {
+        "SCROLLBAR.POINTER_DOWN": {
           target: "dragging",
           actions: ["setUserScroll", "scrollToPointer", "startDragging"],
         },
-        "thumb.pointerdown": {
+        "THUMB.POINTER_DOWN": {
           target: "dragging",
           actions: ["setUserScroll", "startDragging"],
         },
@@ -122,14 +136,14 @@ export const machine = createMachine<ScrollAreaSchema>({
     dragging: {
       effects: ["trackDrag"],
       on: {
-        "thumb.pointermove": {
+        "THUMB.POINTER_MOVE": {
           actions: ["setDraggingScroll"],
         },
-        "scrollbar.pointerup": {
+        "SCROLLBAR.POINTER_UP": {
           target: "idle",
           actions: ["stopDragging"],
         },
-        "thumb.pointerup": {
+        "THUMB.POINTER_UP": {
           target: "idle",
           actions: ["clearScrolling", "stopDragging"],
         },
@@ -177,8 +191,9 @@ export const machine = createMachine<ScrollAreaSchema>({
         const scrollTop = viewportEl.scrollTop
         const scrollLeft = viewportEl.scrollLeft
 
-        const scrollbarYHidden = viewportHeight >= scrollableContentHeight
-        const scrollbarXHidden = viewportWidth >= scrollableContentWidth
+        const orientation = prop("orientation")
+        const scrollbarYHidden = orientation === "horizontal" || viewportHeight >= scrollableContentHeight
+        const scrollbarXHidden = orientation === "vertical" || viewportWidth >= scrollableContentWidth
 
         const ratioX = viewportWidth / scrollableContentWidth
         const ratioY = viewportHeight / scrollableContentHeight
@@ -265,7 +280,7 @@ export const machine = createMachine<ScrollAreaSchema>({
         })
 
         context.set("atSides", (prev) => {
-          const next = getScrollSides(viewportEl, prop("dir"))
+          const next = getScrollSides(viewportEl, prop("dir"), prop("edgeThreshold"))
           if (isEqual(prev, next)) return prev
           return next
         })
@@ -314,7 +329,7 @@ export const machine = createMachine<ScrollAreaSchema>({
         refs.set("scrollPosition", scrollPosition)
 
         context.set("atSides", (prev) => {
-          const next = getScrollSides(event.target, prop("dir"))
+          const next = getScrollSides(event.target, prop("dir"), prop("edgeThreshold"))
           if (isEqual(prev, next)) return prev
           return next
         })
@@ -484,7 +499,7 @@ export const machine = createMachine<ScrollAreaSchema>({
 
         const measureTimeout = Timeout.create()
         // after pending scroll events, so a resize doesn't measure against a stale scroll position
-        const onResize = () => measureTimeout.start(1, () => send({ type: "thumb.measure" }))
+        const onResize = () => measureTimeout.start(1, () => send({ type: "THUMB.MEASURE" }))
 
         const stopObserving = [
           resizeObserverContentBox.observe(contentEl, onResize),
@@ -503,7 +518,7 @@ export const machine = createMachine<ScrollAreaSchema>({
         // measured once it first shows, like after a hidden tab or collapsed panel opens
         const stop = viewportObserver.observe(viewportEl, (entry) => {
           if (entry.intersectionRatio <= 0) return
-          send({ type: "thumb.measure" })
+          send({ type: "THUMB.MEASURE" })
           stop()
         })
         return stop
@@ -556,11 +571,11 @@ export const machine = createMachine<ScrollAreaSchema>({
           startPoint: event.point,
           pointerId: event.pointerId,
           onMove({ point }) {
-            send({ type: "thumb.pointermove", orientation, point })
+            send({ type: "THUMB.POINTER_MOVE", orientation, point })
           },
           onEnd() {
             // a track press keeps its scrolling state; a thumb drag clears it
-            const type = event.type === "scrollbar.pointerdown" ? "scrollbar.pointerup" : "thumb.pointerup"
+            const type = event.type === "SCROLLBAR.POINTER_DOWN" ? "SCROLLBAR.POINTER_UP" : "THUMB.POINTER_UP"
             send({ type, orientation })
           },
         })

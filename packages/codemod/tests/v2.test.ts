@@ -125,6 +125,23 @@ describe("selectors", () => {
     expect(messages(`[data-part="item"] {}`, "a.css")[0]).toMatch(/no matching data-scope/)
   })
 
+  test("namespaces the thumb and corner size variables in scroll-area styles", () => {
+    expect(
+      out(
+        `[data-scope="scroll-area"][data-part="thumb"] { height: var(--thumb-height); margin: var(--corner-width) }`,
+        "a.css",
+      ),
+    ).toBe(
+      `[data-scroll-area-thumb] { height: var(--scroll-area-thumb-height); margin: var(--scroll-area-corner-width) }`,
+    )
+  })
+
+  test("leaves --thumb-height alone outside scroll-area styles", () => {
+    expect(out(`[data-slider-thumb] { height: var(--thumb-height) }`, "a.css")).toBe(
+      `[data-slider-thumb] { height: var(--thumb-height) }`,
+    )
+  })
+
   test("renames --percent in steps styles", () => {
     expect(out(`[data-scope="steps"][data-part="progress"] { width: var(--percent) }`, "a.css")).toBe(
       `[data-steps-progress] { width: var(--steps-percent) }`,

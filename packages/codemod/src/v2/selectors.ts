@@ -20,6 +20,7 @@ const TAILWIND_PAIR = /(?<![\w-])data-\[(scope|part)=(['"]?)([\w-]+)\2\]:data-\[
 const TAILWIND_LONE = /(?<![\w-])(?:group-|peer-)?data-\[(scope|part)=/g
 
 const STEPS_PERCENT_VAR = /var\(\s*--percent\s*([,)])/g
+const SCROLL_AREA_SIZE_VAR = /--(thumb|corner)-(width|height)\b/g
 
 const PART_RENAME_PATTERNS = PART_RENAMES.map(({ scope, from, to }) => ({
   re: new RegExp(`(data-\\[?)${scope}-${from}(?![\\w-])`, "g"),
@@ -225,6 +226,15 @@ const renameStepsPercent: Step = (code, pass) => {
   })
 }
 
+/** scroll-area `--thumb-height` → `--scroll-area-thumb-height`, same for width and the corner */
+const renameScrollAreaVars: Step = (code, pass) => {
+  if (!/data-scroll-area-/.test(code)) return code
+  return code.replace(SCROLL_AREA_SIZE_VAR, (_match, part: string, size: string) => {
+    pass.changes++
+    return `--scroll-area-${part}-${size}`
+  })
+}
+
 const reportManualChanges: Step = (code, pass) => {
   for (const report of MANUAL_REPORTS) {
     if (report.when && !report.when.test(code)) continue
@@ -239,6 +249,7 @@ const STEPS: Step[] = [
   renameParts,
   rewriteStateAttributes,
   renameStepsPercent,
+  renameScrollAreaVars,
   reportManualChanges,
 ]
 

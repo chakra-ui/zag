@@ -8721,6 +8721,16 @@
         "type": "ElementIds | undefined",
         "description": "The ids of the scroll area elements"
       },
+      "orientation": {
+        "type": "ScrollAreaOrientation | undefined",
+        "description": "The axes the area scrolls on. With `\"vertical\"`, content keeps the viewport's\nwidth, so long text can wrap or truncate.",
+        "defaultValue": "\"both\""
+      },
+      "edgeThreshold": {
+        "type": "number | Partial<ScrollRecord<number>> | undefined",
+        "description": "How far, in pixels, the viewport must scroll from an edge before it stops\ncounting as at that edge. Pass an object to set each edge separately.",
+        "defaultValue": "1"
+      },
       "dir": {
         "type": "\"ltr\" | \"rtl\" | undefined",
         "description": "The document's text/writing direction.",

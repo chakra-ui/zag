@@ -431,10 +431,10 @@
   },
   "scroll-area": {
     "Root": {
-      "--corner-width": "The width of the Root",
-      "--corner-height": "The height of the Root",
-      "--thumb-width": "The width of the slider thumb",
-      "--thumb-height": "The height of the slider thumb"
+      "--scroll-area-corner-width": "The width of the Root",
+      "--scroll-area-corner-height": "The height of the Root",
+      "--scroll-area-thumb-width": "The width of the Root",
+      "--scroll-area-thumb-height": "The height of the Root"
     },
     "Viewport": {
       "--scroll-area-overflow-x-start": "The distance from the horizontal start edge in pixels",

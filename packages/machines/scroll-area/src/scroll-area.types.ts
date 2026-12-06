@@ -14,11 +14,25 @@ export interface ElementIds {
   thumb?: string | undefined
 }
 
+export type ScrollAreaOrientation = "vertical" | "horizontal" | "both"
+
 export interface ScrollAreaProps extends DirectionProperty, CommonProperties {
   /**
    * The ids of the scroll area elements
    */
   ids?: ElementIds
+  /**
+   * The axes the area scrolls on. With `"vertical"`, content keeps the viewport's
+   * width, so long text can wrap or truncate.
+   * @default "both"
+   */
+  orientation?: ScrollAreaOrientation | undefined
+  /**
+   * How far, in pixels, the viewport must scroll from an edge before it stops
+   * counting as at that edge. Pass an object to set each edge separately.
+   * @default 1
+   */
+  edgeThreshold?: number | Partial<ScrollRecord<number>> | undefined
 }
 
 export interface ScrollbarProps {
@@ -69,7 +83,7 @@ export interface ScrollAreaRefs {
 export interface ScrollAreaSchema {
   state: "idle" | "dragging"
   props: ScrollAreaProps
-  defaultPropKey: never
+  defaultPropKey: "orientation"
   context: ScrollAreaContext
   event: EventObject
   action: string

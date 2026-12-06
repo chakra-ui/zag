@@ -29,6 +29,7 @@ export function connect<T extends PropTypes>(
   const thumbSize = context.get("thumbSize")
   const hiddenState = context.get("hiddenState")
   const atSides = context.get("atSides")
+  const orientation = prop("orientation")
 
   // -----------------------------------------------------------------------------
   // State getters: pure, serializable per-part state, independent of `normalize`
@@ -82,8 +83,8 @@ export function connect<T extends PropTypes>(
       return getScrollProgress(dom.getViewportEl(scope), 0)
     },
     scrollToEdge(details) {
-      const { edge, behavior } = details
-      return scrollToEdge(dom.getViewportEl(scope), edge, prop("dir"), behavior)
+      const { edge, behavior, easing, duration } = details
+      return scrollToEdge(dom.getViewportEl(scope), edge, prop("dir"), behavior, easing, duration)
     },
     scrollTo(details) {
       return scrollTo(dom.getViewportEl(scope), details)
@@ -102,26 +103,26 @@ export function connect<T extends PropTypes>(
         onPointerEnter(event) {
           const target = getEventTarget(event)
           if (!contains(event.currentTarget, target)) return
-          send({ type: "root.pointerenter", pointerType: event.pointerType })
+          send({ type: "ROOT.POINTER_ENTER", pointerType: event.pointerType })
         },
         onPointerMove(event) {
           const target = getEventTarget(event)
           if (!contains(event.currentTarget, target)) return
-          send({ type: "root.pointerenter", pointerType: event.pointerType })
+          send({ type: "ROOT.POINTER_MOVE", pointerType: event.pointerType })
         },
         onPointerDown({ pointerType }) {
-          send({ type: "root.pointerdown", pointerType })
+          send({ type: "ROOT.POINTER_DOWN", pointerType })
         },
         onPointerLeave(event) {
           if (contains(event.currentTarget, event.relatedTarget)) return
-          send({ type: "root.pointerleave" })
+          send({ type: "ROOT.POINTER_LEAVE" })
         },
         style: {
           position: "relative",
-          "--corner-width": toPx(cornerSize?.width),
-          "--corner-height": toPx(cornerSize?.height),
-          "--thumb-width": toPx(thumbSize?.width),
-          "--thumb-height": toPx(thumbSize?.height),
+          "--scroll-area-corner-width": toPx(cornerSize?.width),
+          "--scroll-area-corner-height": toPx(cornerSize?.height),
+          "--scroll-area-thumb-width": toPx(thumbSize?.width),
+          "--scroll-area-thumb-height": toPx(thumbSize?.height),
         },
       })
     },
@@ -130,7 +131,7 @@ export function connect<T extends PropTypes>(
     getViewportProps() {
       const viewportState = getViewportState()
       const handleUserInteraction = () => {
-        send({ type: "user.scroll" })
+        send({ type: "VIEWPORT.USER_SCROLL" })
       }
       return normalize.element({
         ...parts.viewport.attrs(scope.id),
@@ -142,10 +143,11 @@ export function connect<T extends PropTypes>(
         "data-overflow-y": dataAttr(viewportState.overflowY),
         tabIndex: viewportState.overflowX || viewportState.overflowY ? 0 : undefined,
         style: {
-          overflow: "auto",
+          overflowX: orientation === "vertical" ? "hidden" : "auto",
+          overflowY: orientation === "horizontal" ? "hidden" : "auto",
         },
         onScroll(event) {
-          send({ type: "viewport.scroll", target: event.currentTarget })
+          send({ type: "VIEWPORT.SCROLL", target: event.currentTarget })
         },
         onWheel: handleUserInteraction,
         onTouchMove: handleUserInteraction,
@@ -163,7 +165,7 @@ export function connect<T extends PropTypes>(
         "data-overflow-x": dataAttr(rootState.overflowX),
         "data-overflow-y": dataAttr(rootState.overflowY),
         style: {
-          minWidth: "fit-content",
+          minWidth: orientation === "vertical" ? undefined : "fit-content",
         },
       })
     },
@@ -181,7 +183,7 @@ export function connect<T extends PropTypes>(
         "data-overflow-x": dataAttr(scrollbarState.overflowX),
         "data-overflow-y": dataAttr(scrollbarState.overflowY),
         onPointerUp() {
-          send({ type: "scrollbar.pointerup", orientation })
+          send({ type: "SCROLLBAR.POINTER_UP", orientation })
         },
         onMouseDown(event) {
           event.preventDefault()
@@ -194,7 +196,7 @@ export function connect<T extends PropTypes>(
             return
           }
           const point = getEventPoint(event)
-          send({ type: "scrollbar.pointerdown", orientation, point, pointerId: event.pointerId })
+          send({ type: "SCROLLBAR.POINTER_DOWN", orientation, point, pointerId: event.pointerId })
           event.stopPropagation()
         },
         style: {
@@ -204,12 +206,12 @@ export function connect<T extends PropTypes>(
           userSelect: "none",
           ...(orientation === "vertical" && {
             top: 0,
-            bottom: `var(--corner-height)`,
+            bottom: `var(--scroll-area-corner-height)`,
             insetInlineEnd: 0,
           }),
           ...(orientation === "horizontal" && {
             insetInlineStart: 0,
-            insetInlineEnd: `var(--corner-width)`,
+            insetInlineEnd: `var(--scroll-area-corner-width)`,
             bottom: 0,
           }),
         },
@@ -227,14 +229,14 @@ export function connect<T extends PropTypes>(
         onPointerDown(event) {
           if (event.button !== 0) return
           const point = getEventPoint(event)
-          send({ type: "thumb.pointerdown", orientation, point, pointerId: event.pointerId })
+          send({ type: "THUMB.POINTER_DOWN", orientation, point, pointerId: event.pointerId })
         },
         style: {
           ...(orientation === "vertical" && {
-            height: "var(--thumb-height)",
+            height: "var(--scroll-area-thumb-height)",
           }),
           ...(orientation === "horizontal" && {
-            width: "var(--thumb-width)",
+            width: "var(--scroll-area-thumb-width)",
           }),
         },
       })
@@ -254,8 +256,8 @@ export function connect<T extends PropTypes>(
           position: "absolute",
           bottom: 0,
           insetInlineEnd: 0,
-          width: "var(--corner-width)",
-          height: "var(--corner-height)",
+          width: "var(--scroll-area-corner-width)",
+          height: "var(--scroll-area-corner-height)",
         },
       })
     },

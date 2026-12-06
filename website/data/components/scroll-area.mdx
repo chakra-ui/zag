@@ -6,7 +6,8 @@ description:
 package: "@zag-js/scroll-area"
 ---
 
-A scroll area provides a custom-scrollbar viewport for overflow content
+A scroll area keeps the browser's native scrolling, wheel, touch and keyboard,
+and replaces only the scrollbars, so they can match your design.
 
 <Resources pkg="@zag-js/scroll-area" />
 
@@ -37,78 +38,135 @@ Corner uses `api.getCornerProps()` and is styled with
 
 <CodeSnippet id="scroll-area/usage.mdx" />
 
-### Scroll to edge
+The viewport needs CSS that hides the native scrollbars. See
+[Native scrollbars](#native-scrollbars).
 
-You can programmatically scroll to any edge of the scroll area using the
-`scrollToEdge` method:
+### Orientation
+
+Set `orientation` to the axes the area scrolls on: `"vertical"`, `"horizontal"`
+or `"both"`, the default. A vertical area keeps its content at the viewport's
+width, so long text wraps or truncates instead of scrolling sideways.
+
+<Example id="ScrollAreaOrientation">
+
+```tsx {2}
+const service = useMachine(scrollArea.machine, {
+  orientation: "vertical",
+})
+```
+
+</Example>
+
+### Horizontal scrolling
+
+Set `orientation: "horizontal"` and render a horizontal scrollbar, for a row of
+cards or swatches.
+
+<Example id="ScrollAreaHorizontal">
+
+```tsx
+const service = useMachine(scrollArea.machine, {
+  orientation: "horizontal",
+})
+
+<div {...api.getScrollbarProps({ orientation: "horizontal" })}>
+  <div {...api.getThumbProps({ orientation: "horizontal" })} />
+</div>
+```
+
+</Example>
+
+### Both axes
+
+Render both scrollbars and the corner, which fills the square where they meet.
+The corner is only shown while both scrollbars are.
+
+<Example id="ScrollAreaBothAxes">
+
+```tsx
+<div {...api.getScrollbarProps({ orientation: "vertical" })}>
+  <div {...api.getThumbProps({ orientation: "vertical" })} />
+</div>
+<div {...api.getScrollbarProps({ orientation: "horizontal" })}>
+  <div {...api.getThumbProps({ orientation: "horizontal" })} />
+</div>
+<div {...api.getCornerProps()} />
+```
+
+</Example>
+
+### Scroll to an edge
+
+Call `api.scrollToEdge` with `"top"`, `"bottom"`, `"left"` or `"right"`. Read
+`api.isAtBottom` (and `isAtTop`, `isAtLeft`, `isAtRight`) to show a button only
+when it's needed.
 
 <Example id="ScrollAreaScrollToEdge">
 
 ```tsx
-// Scroll to bottom
-api.scrollToEdge({ edge: "bottom" })
-
-// Scroll to top with custom easing
-api.scrollToEdge({
-  edge: "top",
-  duration: 500,
-  easing: (t) => t * t,
-})
+{
+  !api.isAtBottom && (
+    <button onClick={() => api.scrollToEdge({ edge: "bottom" })}>
+      Jump to latest
+    </button>
+  )
+}
 ```
 
 </Example>
 
-### Scroll to position
-
-Use the `scrollTo` method to scroll to specific coordinates:
-
-<Example id="ScrollAreaScrollTo">
+Scrolling is smooth by default. Pass `behavior: "instant"` to jump, or
+`duration` and `easing` to change the animation.
 
 ```tsx
-// Scroll to specific position
-api.scrollTo({
-  top: 100,
-  left: 50,
-})
-
-// Scroll with smooth behavior
-api.scrollTo({
-  top: 200,
-  behavior: "smooth",
-  duration: 300,
-})
+api.scrollToEdge({ edge: "top", duration: 500, easing: (t) => t * t })
 ```
 
-</Example>
+### Edge threshold
 
-### Scroll position
-
-The API provides several properties to check the current scroll state:
-
-<Example id="ScrollAreaState">
+An edge counts as reached within 1px of it. Set `edgeThreshold` to widen that,
+so a "Jump to latest" button stays hidden while the user is close to the bottom.
+Pass a number for every edge, or an object for specific ones.
 
 ```tsx
-// Check if at edges
-console.log(api.isAtTop) // boolean
-console.log(api.isAtBottom) // boolean
-console.log(api.isAtLeft) // boolean
-console.log(api.isAtRight) // boolean
+const service = useMachine(scrollArea.machine, {
+  id: useId(),
+  edgeThreshold: { bottom: 40 },
+})
+```
 
-// Check for overflow
-console.log(api.hasOverflowX) // boolean
-console.log(api.hasOverflowY) // boolean
+`edgeThreshold` affects `api.isAtTop`, `api.isAtBottom`, `api.isAtLeft`,
+`api.isAtRight` and the viewport's `data-at-*` attributes.
 
-// Get scroll progress (0-1)
-const progress = api.getScrollProgress() // { x: number, y: number }
+### Scroll to a position
+
+Call `api.scrollTo` with `top` and `left` in pixels. It takes the same
+`behavior`, `duration` and `easing` options.
+
+```tsx
+api.scrollTo({ top: 200, behavior: "smooth" })
+```
+
+### Scroll progress
+
+`api.getScrollProgress()` returns how far the area is scrolled on each axis,
+from 0 to 1. Use it for a reading progress bar.
+
+<Example id="ScrollAreaProgress">
+
+```tsx
+const progress = api.getScrollProgress().y
+
+<div style={{ transform: `scaleX(${progress})` }} />
 ```
 
 </Example>
 
-### Conditional scrollbars
+### Overflow
 
-Only render scrollbars when there's overflow content:
-
-<Example id="ScrollAreaConditional">
+`api.hasOverflowX` and `api.hasOverflowY` tell whether there is anything to
+scroll. Both start `false` and update after the area is measured. Render a
+scrollbar only when its axis overflows:
 
 ```tsx
 {
@@ -118,62 +176,93 @@ Only render scrollbars when there's overflow content:
     </div>
   )
 }
-
-{
-  api.hasOverflowX && (
-    <div {...api.getScrollbarProps({ orientation: "horizontal" })}>
-      <div {...api.getThumbProps({ orientation: "horizontal" })} />
-    </div>
-  )
-}
 ```
-
-</Example>
-
-### Scrollbar state
-
-Get the current state of a scrollbar for styling purposes:
-
-<Example id="ScrollAreaScrollbarState">
-
-```tsx
-const verticalState = api.getScrollbarState({ orientation: "vertical" })
-// Returns: { hovering: boolean, scrolling: boolean, hidden: boolean }
-```
-
-</Example>
 
 ## Styling
 
-### Required styles
+Style each part with its data attribute, like `[data-scroll-area-thumb]`.
 
-The scroll area requires the following styles on the viewport element to hide
-the native scrollbar:
+### Native scrollbars
+
+Hide the browser's scrollbars on the viewport. The viewport still scrolls with
+the wheel, touch and keyboard.
 
 ```css
 [data-scroll-area-viewport] {
   scrollbar-width: none;
+
   &::-webkit-scrollbar {
     display: none;
   }
 }
 ```
 
-### Hidden state
+### Scrollbar visibility
 
-A scrollbar loses its `data-overflow-x` or `data-overflow-y` attribute when
-there's nothing to scroll, so you can hide it:
+A scrollbar gets `data-hover` while the pointer is over the area,
+`data-scrolling` while it scrolls on that axis and `data-dragging` while its
+thumb is dragged. Show it for any of them, and hide it when its axis doesn't
+overflow.
 
 ```css
 [data-scroll-area-scrollbar] {
+  opacity: 0;
+  transition: opacity 150ms 300ms;
+
+  &[data-hover],
+  &[data-scrolling],
+  &[data-dragging] {
+    opacity: 1;
+    transition-delay: 0ms;
+  }
+
   &[data-orientation="vertical"]:not([data-overflow-y]),
   &[data-orientation="horizontal"]:not([data-overflow-x]) {
-    /* styles for hidden scrollbar */
-    opacity: 0;
-    pointer-events: none;
+    display: none;
   }
 }
 ```
+
+### Thumb and corner size
+
+The root sets `--scroll-area-thumb-width` and `--scroll-area-thumb-height` to
+the thumb's size, and `--scroll-area-corner-width` and
+`--scroll-area-corner-height` to the corner's. The thumb and corner use them
+already; read them to size related elements.
+
+```css
+[data-scroll-area-thumb] {
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.3);
+}
+
+[data-scroll-area-corner][data-state="hidden"] {
+  display: none;
+}
+```
+
+### Edge fades
+
+The viewport gets `data-at-top`, `data-at-bottom`, `data-at-left` and
+`data-at-right` at each edge. It also sets `--scroll-area-overflow-y-start` and
+`--scroll-area-overflow-y-end`, the distance in pixels still to scroll each way,
+and the same for `x`. Fade the content as it nears an edge:
+
+<Example id="ScrollAreaEdgeFade">
+
+```css
+[data-scroll-area-viewport] {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 min(2.5rem, var(--scroll-area-overflow-y-start)),
+    #000 calc(100% - min(2.5rem, var(--scroll-area-overflow-y-end))),
+    transparent
+  );
+}
+```
+
+</Example>
 
 ## API Reference
 
@@ -188,3 +277,9 @@ there's nothing to scroll, so you can hide it:
 ### Parts
 
 <PartsTable name="scroll-area" />
+
+## Accessibility
+
+The viewport is focusable when it overflows, so keyboard users can scroll it
+with the arrow keys, Page Up, Page Down, Home and End. The scrollbars are hidden
+from assistive technology, since the viewport already scrolls natively.
