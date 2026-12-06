@@ -1,0 +1,23 @@
+```tsx
+import { createSignal } from "solid-js"
+
+export function AgeInput() {
+  const [value, setValue] = createSignal<number | null>(16)
+
+  const service = useMachine(numberInput.machine, () => {
+    const age = value()
+    return {
+      required: true,
+      invalid: age != null && age < 18,
+      value: age,
+      onValueChange(details) {
+        setValue(details.value)
+      },
+    }
+  })
+
+  return (
+    // ...
+  )
+}
+```

@@ -199,3 +199,85 @@ export function NumberInputCurrency() {
   })
   return <NumberInput api={api} label="Price" />
 }
+
+export function NumberInputStep() {
+  const api = useNumberInput({
+    defaultValue: 8,
+    min: 0,
+    max: 24,
+    step: 0.25,
+    smallStep: 0.05,
+    largeStep: 1,
+    formatOptions: { minimumFractionDigits: 2 },
+  })
+  return (
+    <Stack>
+      <NumberInput api={api} label="Hours" />
+      <Log label="try" value="↑, Shift+↑ and Alt+↑" />
+    </Stack>
+  )
+}
+
+export function NumberInputSnapOnStep() {
+  const api = useNumberInput({ defaultValue: 1.3, step: 1, snapOnStep: true })
+  return (
+    <Stack>
+      <NumberInput api={api} label="Seats" />
+      <Log label="try" value="Press +: 1.3 goes to 2" />
+    </Stack>
+  )
+}
+
+export function NumberInputLocale() {
+  const euro = useNumberInput({
+    defaultValue: 1250.5,
+    locale: "de-DE",
+    formatOptions: { style: "currency", currency: "EUR" },
+  })
+  const percent = useNumberInput({
+    defaultValue: 0.15,
+    step: 0.01,
+    formatOptions: { style: "percent" },
+  })
+  const weight = useNumberInput({
+    defaultValue: 2.5,
+    step: 0.5,
+    formatOptions: { style: "unit", unit: "kilogram" },
+  })
+  return (
+    <Stack>
+      <NumberInput api={euro} label="Preis" />
+      <NumberInput api={percent} label="Discount" />
+      <NumberInput api={weight} label="Weight" />
+    </Stack>
+  )
+}
+
+export function NumberInputDisabled() {
+  const disabled = useNumberInput({ defaultValue: 3, disabled: true })
+  const readOnly = useNumberInput({ defaultValue: 3, readOnly: true })
+  return (
+    <Stack>
+      <NumberInput api={disabled} label="Disabled" />
+      <NumberInput api={readOnly} label="Read-only" />
+    </Stack>
+  )
+}
+
+export function NumberInputValidation() {
+  const [value, setValue] = useState<number | null>(16)
+  const invalid = value != null && value < 18
+  const api = useNumberInput({
+    value,
+    onValueChange: (details) => setValue(details.value),
+    required: true,
+    invalid,
+    allowOutOfRange: true,
+  })
+  return (
+    <Stack>
+      <NumberInput api={api} label="Age" />
+      {invalid && <span className={styles.Error}>You must be 18 or older</span>}
+    </Stack>
+  )
+}

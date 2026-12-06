@@ -2,13 +2,11 @@
 <script lang="ts">
   let value = $state<number | null>(null)
 
-  const service = useMachine(numberInput.machine, {
-    get value() {
-      return value
-    },
+  const service = useMachine(numberInput.machine, () => ({
+    value,
     onValueChange(details) {
       value = details.value
     },
-  })
+  }))
 </script>
 ```

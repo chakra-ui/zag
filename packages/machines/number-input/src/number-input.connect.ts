@@ -3,6 +3,7 @@ import {
   dataAttr,
   getEventPoint,
   getEventMove,
+  getInputType,
   getNativeEvent,
   getWindow,
   isComposingEvent,
@@ -61,7 +62,7 @@ export function connect<T extends PropTypes>(
   // -----------------------------------------------------------------------------
 
   function getRootState(): RootState {
-    return { disabled, focused, invalid, scrubbing }
+    return { disabled, focused, invalid, readOnly, scrubbing }
   }
 
   function getInputState(): InputState {
@@ -120,6 +121,7 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(rootState.disabled),
         "data-focus": dataAttr(rootState.focused),
         "data-invalid": dataAttr(rootState.invalid),
+        "data-readonly": dataAttr(rootState.readOnly),
         "data-scrubbing": dataAttr(rootState.scrubbing),
       })
     },
@@ -131,6 +133,7 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(disabled),
         "data-focus": dataAttr(focused),
         "data-invalid": dataAttr(invalid),
+        "data-readonly": dataAttr(readOnly),
         "data-required": dataAttr(required),
         "data-scrubbing": dataAttr(scrubbing),
         id: dom.getLabelId(scope),
@@ -152,6 +155,7 @@ export function connect<T extends PropTypes>(
         "data-focus": dataAttr(focused),
         "data-disabled": dataAttr(disabled),
         "data-invalid": dataAttr(invalid),
+        "data-readonly": dataAttr(readOnly),
         "data-scrubbing": dataAttr(scrubbing),
         "aria-invalid": ariaAttr(invalid),
       })
@@ -185,6 +189,7 @@ export function connect<T extends PropTypes>(
         disabled: inputState.disabled,
         "data-disabled": dataAttr(inputState.disabled),
         readOnly: inputState.readOnly,
+        "data-readonly": dataAttr(inputState.readOnly),
         required: prop("required"),
         autoComplete: "off",
         autoCorrect: "off",
@@ -200,7 +205,8 @@ export function connect<T extends PropTypes>(
         },
         onInput(event) {
           const selection = recordCursor(event.currentTarget)
-          send({ type: "INPUT.CHANGE", value: event.currentTarget.value, selection, src: "input-change" })
+          const src = getInputType(event) === "insertFromPaste" ? "input-paste" : "input-change"
+          send({ type: "INPUT.CHANGE", value: event.currentTarget.value, selection, src })
         },
         onBeforeInput(event) {
           try {

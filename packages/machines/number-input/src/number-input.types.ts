@@ -12,6 +12,7 @@ import type { CommonProperties, FieldProperty, LocaleProperties, Point, PropType
  */
 export type ValueChangeReason =
   | "input-change"
+  | "input-paste"
   | "input-blur" // clamped or formatted on blur
   | "keyboard"
   | "increment-trigger"
@@ -20,6 +21,7 @@ export type ValueChangeReason =
   | "scrub"
   | "script"
   | "autofill"
+  | "form-reset"
 
 export interface ValueChangeDetails {
   /** The number, or `null` when the input is empty */
@@ -211,7 +213,7 @@ export interface NumberInputProps extends LocaleProperties, CommonProperties, Fi
    */
   scrubberDirection?: "horizontal" | "vertical" | undefined
   /**
-   * Whether values snap to step multiples when scrubbing.
+   * Whether stepping snaps the value to a multiple of `step`, counted from `min`.
    * @default false
    */
   snapOnStep?: boolean | undefined
@@ -369,6 +371,10 @@ export interface RootState {
    * Whether the number input is invalid.
    */
   invalid: boolean
+  /**
+   * Whether the number input is read-only.
+   */
+  readOnly: boolean
   /**
    * Whether the number input is being scrubbed.
    */

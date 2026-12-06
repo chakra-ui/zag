@@ -6855,7 +6855,7 @@
       },
       "snapOnStep": {
         "type": "boolean | undefined",
-        "description": "Whether values snap to step multiples when scrubbing.",
+        "description": "Whether stepping snaps the value to a multiple of `step`, counted from `min`.",
         "defaultValue": "false"
       },
       "locale": {

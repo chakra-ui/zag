@@ -166,6 +166,9 @@ export const machine = createMachine({
     "VALUE.CLEAR": {
       actions: ["clearValue", "invokeOnValueCommit"],
     },
+    "VALUE.RESET": {
+      actions: ["resetValue"],
+    },
     "VALUE.INCREMENT": {
       actions: ["increment", "invokeOnValueCommit"],
     },
@@ -341,14 +344,14 @@ export const machine = createMachine({
       detectPlatform({ context }) {
         context.set("platform", { iPhone: isIPhone(), ios: isIos(), supportsPointerLock: !isSafari() })
       },
-      trackFormControl({ context, scope }) {
+      trackFormControl({ context, scope, send }) {
         const inputEl = dom.getHiddenInputEl(scope) ?? dom.getInputEl(scope)
         return trackFormControl(inputEl, {
           onFieldsetDisabledChange(disabled) {
             context.set("fieldsetDisabled", disabled)
           },
           onFormReset() {
-            context.set("value", context.initial("value") ?? null)
+            send({ type: "VALUE.RESET", src: "form-reset" })
           },
         })
       },
@@ -474,6 +477,9 @@ export const machine = createMachine({
         const value = parseValue(text, { computed, prop })
         // A partial number like "-" or "1." keeps the last value
         if (!Number.isNaN(value)) context.set("value", normalizeZero(value))
+      },
+      resetValue({ context }) {
+        context.set("value", context.initial("value") ?? null)
       },
       clearValue({ context }) {
         context.set("value", null)

@@ -43,6 +43,15 @@
       border-color: var(--demo-red-500);
       outline-color: var(--demo-red-500);
     }
+
+    &:has(input[readonly]) {
+      background: var(--demo-bg-control);
+    }
+  }
+
+  .Error {
+    color: var(--demo-fg-error);
+    font-size: 0.8125rem;
   }
 
   .Input {

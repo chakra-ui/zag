@@ -1,0 +1,19 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const value = ref<number | null>(16)
+
+  const service = useMachine(
+    numberInput.machine,
+    computed(() => ({
+      required: true,
+      invalid: value.value != null && value.value < 18,
+      value: value.value,
+      onValueChange(details) {
+        value.value = details.value
+      },
+    })),
+  )
+</script>
+```

@@ -18,3 +18,9 @@
   ```ts
   useMachine(numberInput.machine, { id, field: fieldApi })
   ```
+
+- Add `data-readonly` to the root, label, control and input, and `readOnly` to the root state.
+
+- Add the `input-paste` and `form-reset` change reasons.
+
+- Fix the `snapOnStep` docs: it applies to every step, not only scrubbing.

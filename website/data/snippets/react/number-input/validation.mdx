@@ -1,0 +1,16 @@
+```tsx
+import { useState } from "react"
+
+export function AgeInput() {
+  const [value, setValue] = useState<number | null>(16)
+
+  const service = useMachine(numberInput.machine, {
+    required: true,
+    invalid: value != null && value < 18,
+    value,
+    onValueChange(details) {
+      setValue(details.value)
+    },
+  })
+}
+```

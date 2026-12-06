@@ -1,16 +1,17 @@
 ```html
 <script setup lang="ts">
-  import { ref } from "vue"
+  import { computed, ref } from "vue"
 
-  const valueRef = ref<number | null>(null)
+  const value = ref<number | null>(null)
 
-  const service = useMachine(numberInput.machine, {
-    get value() {
-      return valueRef.value
-    },
-    onValueChange(details) {
-      valueRef.value = details.value
-    },
-  })
+  const service = useMachine(
+    numberInput.machine,
+    computed(() => ({
+      value: value.value,
+      onValueChange(details) {
+        value.value = details.value
+      },
+    })),
+  )
 </script>
 ```

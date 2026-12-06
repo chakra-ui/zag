@@ -87,6 +87,39 @@ const service = useMachine(numberInput.machine, {
 > Stepping with the buttons, arrow keys, wheel or scrubber always stays within
 > the min and max.
 
+### Step
+
+`step` sets how far the arrow keys and triggers move the value. Hold `Shift` to
+move by `largeStep`, or `Alt` to move by `smallStep`.
+
+<Example id="NumberInputStep">
+
+```tsx {4-6}
+const service = useMachine(numberInput.machine, {
+  min: 0,
+  max: 24,
+  step: 0.25,
+  smallStep: 0.05,
+  largeStep: 1,
+})
+```
+
+</Example>
+
+Set `snapOnStep` to land on a multiple of `step`, counted from `min`. Stepping
+up from `1.3` then goes to `2`, not `2.3`.
+
+<Example id="NumberInputSnapOnStep">
+
+```tsx {3}
+const service = useMachine(numberInput.machine, {
+  step: 1,
+  snapOnStep: true,
+})
+```
+
+</Example>
+
 ### Overflow and underflow
 
 Use `onValueInvalid` to react when a typed value goes below `min` or above
@@ -115,6 +148,10 @@ spread `api.getScrubberProps()` on the scrubbing element.
 
 It uses the Pointer lock API and tracks the pointer movement. It also renders a
 virtual cursor which mimics the real cursor's pointer.
+
+`scrubberDirection` sets the drag axis, `scrubberPixelSensitivity` the pixels
+per step, and `scrubberTeleportDistance` how far the virtual cursor travels
+before it wraps around.
 
 <Example id="NumberInputScrubber">
 
@@ -180,6 +217,7 @@ from a drag.
 | Reason              | Meaning                                      |
 | ------------------- | -------------------------------------------- |
 | `input-change`      | The user typed in the input                  |
+| `input-paste`       | The user pasted into the input               |
 | `input-blur`        | The value was clamped or formatted on blur   |
 | `keyboard`          | Arrow, page, home or end key                 |
 | `increment-trigger` | The increment trigger was pressed            |
@@ -187,6 +225,8 @@ from a drag.
 | `wheel`             | The mouse wheel was scrolled over the input  |
 | `scrub`             | The scrubber was dragged                     |
 | `script`            | Changed programmatically, such as `setValue` |
+| `autofill`          | The browser autofilled the value             |
+| `form-reset`        | The surrounding form was reset               |
 
 ### Value commit
 
@@ -314,6 +354,56 @@ const service = useMachine(numberInput.machine, {
 
 </Example>
 
+### Locale and units
+
+`locale` sets the separators and currency placement. `formatOptions` also takes
+percents and units. A percent value is a fraction, so `0.15` shows as `15%`.
+
+<Example id="NumberInputLocale">
+
+```tsx {2-3,7,11}
+const price = useMachine(numberInput.machine, {
+  locale: "de-DE",
+  formatOptions: { style: "currency", currency: "EUR" },
+})
+
+const discount = useMachine(numberInput.machine, {
+  formatOptions: { style: "percent" },
+})
+
+const weight = useMachine(numberInput.machine, {
+  formatOptions: { style: "unit", unit: "kilogram" },
+})
+```
+
+</Example>
+
+### Disabled and read-only
+
+`disabled` blocks every interaction. `readOnly` keeps the input focusable and
+submitted with the form, but the value can't change.
+
+<Example id="NumberInputDisabled">
+
+```tsx {2}
+const service = useMachine(numberInput.machine, {
+  readOnly: true,
+})
+```
+
+</Example>
+
+### Validation
+
+Set `required` for the form, and `invalid` from your own rules. The parts get
+`data-invalid`, and the input gets `aria-invalid`.
+
+<Example id="NumberInputValidation">
+
+<CodeSnippet id="number-input/validation.mdx" />
+
+</Example>
+
 ### Accessibility labels
 
 Use `translations` to customize the increment/decrement labels and how screen
@@ -363,7 +453,7 @@ const service = useMachine(numberInput.machine, {
 
 The increment and decrement triggers get `data-disabled` when the input is
 disabled or the min or max is reached. `data-invalid` is also set when the value
-is typed outside the range and `allowOutOfRange` is `true`. The input gets
+is typed outside the range and `allowOutOfRange` is `true`. The parts get
 `data-readonly` when read-only.
 
 <PartsTable name="number-input" />

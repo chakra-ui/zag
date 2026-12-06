@@ -1,0 +1,14 @@
+```svelte
+<script lang="ts">
+  let value = $state<number | null>(16)
+
+  const service = useMachine(numberInput.machine, () => ({
+    required: true,
+    invalid: value != null && value < 18,
+    value,
+    onValueChange(details) {
+      value = details.value
+    },
+  }))
+</script>
+```

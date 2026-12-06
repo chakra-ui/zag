@@ -1723,6 +1723,7 @@
       "data-disabled": "Present when disabled",
       "data-focus": "Present when focused",
       "data-invalid": "Present when invalid",
+      "data-readonly": "Present when read-only",
       "data-scrubbing": ""
     },
     "Label": {
@@ -1730,6 +1731,7 @@
       "data-disabled": "Present when disabled",
       "data-focus": "Present when focused",
       "data-invalid": "Present when invalid",
+      "data-readonly": "Present when read-only",
       "data-required": "Present when required",
       "data-scrubbing": ""
     },
@@ -1738,6 +1740,7 @@
       "data-focus": "Present when focused",
       "data-disabled": "Present when disabled",
       "data-invalid": "Present when invalid",
+      "data-readonly": "Present when read-only",
       "data-scrubbing": ""
     },
     "ValueText": {
@@ -1751,6 +1754,7 @@
       "data-number-input-input": "<uid>",
       "data-invalid": "Present when invalid",
       "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
       "data-scrubbing": ""
     },
     "DecrementTrigger": {
