@@ -21,12 +21,16 @@ text and group errors apply to all of them at once.
 
 The fieldset is made of these parts:
 
+<AnatomyTabs src="/anatomy/fieldset.svg" alt="Fieldset anatomy: a root fieldset with a legend in its top border, helper text, the group's fields and an error text." width={860} height={320}>
+
 ```txt
 Root
 ├── Legend
 ├── Helper Text
 └── Error Text
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Error Text uses `api.getErrorTextProps()` and is styled with

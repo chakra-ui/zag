@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Fieldset anatomy</title>
+  <desc id="desc">A root fieldset with a legend set into its top border, helper text under the legend, the group's fields, and an error text at the bottom that shows when the group is invalid.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="320" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root: a fieldset border, broken where the legend sits -->
+    <path d="M326 56 H300 Q290 56 290 66 V264 Q290 274 300 274 H580 Q590 274 590 264 V66 Q590 56 580 56 H466" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Legend -->
+    <rect x="330" y="42" width="132" height="28" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="396" y="62" font-size="16" fill="#ffffff" text-anchor="middle">Contact details</text>
+
+    <!-- Helper text -->
+    <text x="310" y="96" font-size="13" fill="#cfe5d8">How can we reach you?</text>
+
+    <!-- The group's fields -->
+    <text x="310" y="124" font-size="13" fill="#ffffff">Name</text>
+    <rect x="310" y="132" width="260" height="30" rx="5" fill="#2a4e3a"/>
+    <text x="310" y="184" font-size="13" fill="#ffffff">Phone</text>
+    <rect x="310" y="192" width="260" height="30" rx="5" fill="#2a4e3a"/>
+
+    <!-- Error text -->
+    <rect x="310" y="234" width="260" height="28" rx="4" fill="#3b7052"/>
+    <text x="322" y="253" font-size="13" fill="#ffffff">Contact details are incomplete</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M330 56 H150"/>
+      <path d="M290 160 H150"/>
+      <!-- right -->
+      <path d="M460 92 H710"/>
+      <path d="M570 248 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="61" text-anchor="end">legend</text>
+      <text x="142" y="165" text-anchor="end">root</text>
+      <text x="718" y="97">helper text</text>
+      <text x="718" y="253">error text</text>
+    </g>
+  </g>
+</svg>
