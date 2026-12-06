@@ -1,5 +1,44 @@
 # @zag-js/tree-view
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Speed up large trees: on 10k nodes, checked state drops
+  from ~450ms to ~4ms per render, and rendering and keyboard navigation get 3–5x faster.
+
+  - Fix a finished or canceled rename refocusing the input.
+
+  - Add `reason` to `onSelectionChange`, `onExpandedChange` and `onCheckedChange` details, including expansion that
+    finishes after `loadChildren`.
+
+### Patch Changes
+
+- [#3703](https://github.com/chakra-ui/zag/pull/3703)
+  [`5dce63a`](https://github.com/chakra-ui/zag/commit/5dce63aaa6d0f3f53da6f7c3f4534bb396eb3841) Thanks
+  [@Adebesin-Cell](https://github.com/Adebesin-Cell)! - - Fix tree view node checkboxes having no accessible name. Each
+  checkbox is now labelled by its node's text.
+
+- [#3704](https://github.com/chakra-ui/zag/pull/3704)
+  [`ec0a00d`](https://github.com/chakra-ui/zag/commit/ec0a00d541ec613c0116bc8d924713d30b20bbcf) Thanks
+  [@Adebesin-Cell](https://github.com/Adebesin-Cell)! - - Fix Shift+ArrowDown and Shift+ArrowUp extending the selection
+  one node too far in Vue and Svelte.
+- Updated dependencies [[`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/collection@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Patch Changes

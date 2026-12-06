@@ -1,5 +1,52 @@
 # @zag-js/scheduler
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Auto-scroll while dragging past the grid's edge, and
+  keep the dragged event under the pointer as the grid scrolls.
+
+  - Undo a cancelled drag instead of committing it.
+
+  - Fix the last pointer move before a drop being dropped.
+
+  - Follow only the pointer that started a drag, and end drags when the window loses focus or a context menu opens.
+
+  - Move and resize events on the timeline, including to another resource's lane. A disabled resource's lane takes no
+    events.
+
+  - Move a focused timeline event a slot with the arrow keys, resize it with Shift, and change its resource with Up and
+    Down. Arrows with Ctrl, Meta or Alt are left to the browser.
+
+  - Announce moves, resizes and cancelled drags to screen readers. Set the wording with the `eventMoved`, `eventResized`
+    and `eventEditCancelled` translations.
+
+  - Select the slot pressed and every slot the pointer reaches when drawing a selection, instead of rounding to the
+    nearest slot.
+
+  - Stack overlapping events in a timeline lane instead of drawing them over each other.
+
+  - Fix text being selected while dragging a timeline event.
+
+  - Fix a resize to the bottom of the day previewing as an empty box.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes
