@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 310" width="860" height="310" role="img" aria-labelledby="title desc">
+  <title id="title">Menubar anatomy</title>
+  <desc id="desc">A root holds a row of menu triggers: File, Edit and View. Each menu is a trigger and a positioner. The Edit menu is open, so its positioner below the trigger holds the content, a list of items.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="310" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="250" y="30" width="360" height="52" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Triggers -->
+    <rect x="262" y="40" width="80" height="32" rx="6" fill="#3b7052"/>
+    <text x="302" y="61" font-size="15" fill="#ffffff" text-anchor="middle">File</text>
+    <rect x="350" y="40" width="80" height="32" rx="6" fill="#4b8763"/>
+    <text x="390" y="61" font-size="15" fill="#ffffff" text-anchor="middle">Edit</text>
+    <rect x="438" y="40" width="80" height="32" rx="6" fill="#3b7052"/>
+    <text x="478" y="61" font-size="15" fill="#ffffff" text-anchor="middle">View</text>
+
+    <!-- Menu: the Edit trigger and its positioner -->
+    <path d="M345 35 H435 V86 H552 V280 H336 V86 H345 Z" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Positioner -->
+    <rect x="344" y="94" width="200" height="176" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Content -->
+    <rect x="354" y="104" width="180" height="156" rx="8" fill="#2a4e3a"/>
+    <rect x="362" y="112" width="164" height="32" rx="6" fill="#4b8763"/>
+    <text x="376" y="133" font-size="15" fill="#ffffff">Undo</text>
+    <rect x="362" y="148" width="164" height="32" rx="6" fill="#3b7052"/>
+    <text x="376" y="169" font-size="15" fill="#ffffff">Redo</text>
+    <rect x="362" y="184" width="164" height="32" rx="6" fill="#3b7052"/>
+    <text x="376" y="205" font-size="15" fill="#ffffff">Cut</text>
+    <rect x="362" y="220" width="164" height="32" rx="6" fill="#3b7052"/>
+    <text x="376" y="241" font-size="15" fill="#ffffff">Copy</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M250 56 H150"/>
+      <path d="M336 200 H150"/>
+      <path d="M344 262 H150"/>
+      <!-- right -->
+      <path d="M390 40 V14 H710"/>
+      <path d="M534 182 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="61" text-anchor="end">root</text>
+      <text x="142" y="205" text-anchor="end">menu</text>
+      <text x="142" y="267" text-anchor="end">positioner</text>
+      <text x="718" y="19">trigger</text>
+      <text x="718" y="187">content</text>
+    </g>
+  </g>
+</svg>

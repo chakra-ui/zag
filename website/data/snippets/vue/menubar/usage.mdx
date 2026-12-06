@@ -45,18 +45,20 @@
 
 <template>
   <button v-bind="api.getTriggerProps()">{{ label }}</button>
-  <div v-bind="api.getPositionerProps()">
-    <div v-bind="api.getContentProps()">
-      <ul v-bind="api.getListProps()">
-        <li
-          v-for="item in items"
-          :key="item"
-          v-bind="api.getItemProps({ value: item })"
-        >
-          {{ item }}
-        </li>
-      </ul>
+  <Teleport to="body">
+    <div v-bind="api.getPositionerProps()">
+      <div v-bind="api.getContentProps()">
+        <ul v-bind="api.getListProps()">
+          <li
+            v-for="item in items"
+            :key="item"
+            v-bind="api.getItemProps({ value: item })"
+          >
+            {{ item }}
+          </li>
+        </ul>
+      </div>
     </div>
-  </div>
+  </Teleport>
 </template>
 ```

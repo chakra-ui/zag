@@ -26,7 +26,7 @@
 <!-- menu.svelte -->
 <script lang="ts">
   import * as menu from "@zag-js/menu"
-  import { normalizeProps, useMachine } from "@zag-js/svelte"
+  import { normalizeProps, portal, useMachine } from "@zag-js/svelte"
   import { getContext } from "svelte"
 
   interface Props {
@@ -46,7 +46,7 @@
 </script>
 
 <button {...api.getTriggerProps()}>{props.label}</button>
-<div {...api.getPositionerProps()}>
+<div use:portal {...api.getPositionerProps()}>
   <div {...api.getContentProps()}>
     <ul {...api.getListProps()}>
       {#each props.items as item (item)}

@@ -24,6 +24,8 @@ You'll also need `@zag-js/menu`.
 The menubar owns only the root. Each menu inside it renders its own trigger and
 content, as a [menu](/components/menu#anatomy) does.
 
+<AnatomyTabs src="/anatomy/menubar.svg" alt="Menubar anatomy: a root holds a row of menu triggers. Each menu is a trigger and a positioner, and the open menu's positioner holds its content." width={860} height={310}>
+
 ```txt
 Root
 └── Menu
@@ -31,6 +33,8 @@ Root
     └── Positioner
         └── Content
 ```
+
+</AnatomyTabs>
 
 ## Usage
 
@@ -41,6 +45,10 @@ the menu part of the bar instead of a standalone dropdown. A context is the
 easiest way to pass it down.
 
 <CodeSnippet id="menubar/usage.mdx" />
+
+Render each menu's positioner in a portal, outside the bar. The bar treats every
+`role="menuitem"` inside it as a trigger, so items left inside it break
+arrow-key navigation.
 
 The config carries the bar's `rootId`, `activeId`, `disabled` and `orientation`.
 In Solid, Svelte and Vue, pass it as a getter or computed ref, so the menus see

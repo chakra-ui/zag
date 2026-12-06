@@ -2,6 +2,7 @@
 import * as menu from "@zag-js/menu"
 import * as menubar from "@zag-js/menubar"
 import { normalizeProps, useMachine } from "@zag-js/solid"
+import { Portal } from "@solidjs/web"
 import {
   type Accessor,
   createContext,
@@ -31,17 +32,19 @@ function Menu(props: MenuProps) {
   return (
     <>
       <button {...api().getTriggerProps()}>{props.label}</button>
-      <div {...api().getPositionerProps()}>
-        <div {...api().getContentProps()}>
-          <ul {...api().getListProps()}>
-            <For each={props.items}>
-              {(item) => (
-                <li {...api().getItemProps({ value: item })}>{item}</li>
-              )}
-            </For>
-          </ul>
+      <Portal>
+        <div {...api().getPositionerProps()}>
+          <div {...api().getContentProps()}>
+            <ul {...api().getListProps()}>
+              <For each={props.items}>
+                {(item) => (
+                  <li {...api().getItemProps({ value: item })}>{item}</li>
+                )}
+              </For>
+            </ul>
+          </div>
         </div>
-      </div>
+      </Portal>
     </>
   )
 }

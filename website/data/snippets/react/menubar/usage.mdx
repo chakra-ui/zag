@@ -1,7 +1,7 @@
 ```tsx
 import * as menu from "@zag-js/menu"
 import * as menubar from "@zag-js/menubar"
-import { normalizeProps, useMachine } from "@zag-js/react"
+import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, useContext, useId } from "react"
 
 const MenubarContext = createContext<menu.MenubarContext | undefined>(undefined)
@@ -23,17 +23,19 @@ function Menu(props: MenuProps) {
   return (
     <>
       <button {...api.getTriggerProps()}>{props.label}</button>
-      <div {...api.getPositionerProps()}>
-        <div {...api.getContentProps()}>
-          <ul {...api.getListProps()}>
-            {props.items.map((item) => (
-              <li key={item} {...api.getItemProps({ value: item })}>
-                {item}
-              </li>
-            ))}
-          </ul>
+      <Portal>
+        <div {...api.getPositionerProps()}>
+          <div {...api.getContentProps()}>
+            <ul {...api.getListProps()}>
+              {props.items.map((item) => (
+                <li key={item} {...api.getItemProps({ value: item })}>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </div>
+      </Portal>
     </>
   )
 }
