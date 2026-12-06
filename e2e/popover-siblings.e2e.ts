@@ -36,6 +36,7 @@ function setup(page: Page, env: Env, touch: boolean) {
     expectStates,
     press: (name: string) => press(trigger(name)),
     pressContent: (name: string) => press(scopeOf(name).getByTestId(`${name}-content`)),
+    pressDone: (name: string) => press(scopeOf(name).getByTestId(`${name}-done`)),
     // Bottom edge, below open content. Unstyled content can still overlap, so skip the hit-target check
     pressOutside: async () => {
       const blank = root.getByTestId("blank")
@@ -83,6 +84,13 @@ test.describe("popover siblings", () => {
               await t.open("parent", "child")
               await t.pressContent("child")
               await t.expectStates({ parent: "open", child: "open" })
+            })
+
+            test("closing a nested popover from inside keeps its parent open", async ({ page }) => {
+              const t = setup(page, env, touch)
+              await t.open("parent", "child")
+              await t.pressDone("child")
+              await t.expectStates({ parent: "open", child: "closed" })
             })
 
             test("clicking outside closes a parent and its nested popover", async ({ page }) => {

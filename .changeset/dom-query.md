@@ -236,3 +236,5 @@ exports `getConvexHull`, `getRectCorners`, `isPointInPolygon` or `isPointInRect`
 - Add `prefersReducedMotion` and `trackPrefersReducedMotion`.
 
 - Add `getInputType`, the `inputType` of a native or framework input event.
+
+- Fix a parent popover closing on touch when a press inside its nested popover closes the nested one.

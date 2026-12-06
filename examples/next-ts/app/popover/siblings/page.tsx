@@ -42,6 +42,10 @@ function Pop({ name, children }: { name: string; children?: React.ReactNode }) {
         <div {...api.getPositionerProps()}>
           <Presence lazyMount={env.lazy} data-testid={`${name}-content`} {...api.getContentProps()}>
             <span>{name} content</span>
+            <label>
+              <input type="checkbox" data-testid={`${name}-done`} onChange={() => api.setOpen(false)} />
+              done
+            </label>
             {children}
           </Presence>
         </div>

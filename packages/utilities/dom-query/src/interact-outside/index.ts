@@ -146,6 +146,10 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
     return !exclude?.(target)
   }
 
+  function isExcluded(target: EventTarget | null) {
+    return isHTMLElement(target) && !!exclude?.(target)
+  }
+
   const isInShadowRoot = isShadowRoot(node.getRootNode())
   const pointerFrame = AnimationFrame.create()
   const focusFrame = AnimationFrame.create()
@@ -158,6 +162,8 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
   const state = {
     phase: "idle" as InteractPhase,
     clickCleanups: [] as VoidFunction[],
+    // read at press: a nested layer the press closes leaves the stack before the check runs
+    pressExcluded: false,
   }
 
   /* -----------------------------------------------------------------------------
@@ -168,6 +174,7 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
     switch (input.type) {
       case "POINTER_DOWN":
         state.phase = "pressed"
+        state.pressExcluded = isExcluded(getEventTarget(input.event))
         // touch waits for the click, so a scroll that starts on the page doesn't dismiss
         if (input.event.pointerType === "touch") return armClick(input.event)
         return reportPointer(input.event, getEventTarget(input.event))
@@ -217,9 +224,10 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
     const composedPath = evt?.composedPath?.() ?? [evt?.target]
     const target = isInShadowRoot ? composedPath[0] : pressTarget
     const schedule = defer && !isTouchDevice() ? (fn: VoidFunction) => pointerFrame.request(fn) : run
+    const pressExcluded = state.pressExcluded
 
     schedule(() => {
-      if (!isEventOutside(pressEvent, target)) return
+      if (pressExcluded || !isEventOutside(pressEvent, target)) return
       const details = createDetails<PointerOutsideDetails>("pointer", evt, target)
       details.contextmenu = isContextMenuEvent(evt)
       details.focusable = isComposedPathFocusable(composedPath)
