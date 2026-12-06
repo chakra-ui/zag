@@ -402,8 +402,10 @@ fresh open, which should appear in place rather than glide.
 }
 
 [data-navigation-menu-viewport-positioner][data-instant],
-[data-navigation-menu-viewport][data-instant] {
-  transition: none;
+[data-navigation-menu-viewport] {
+  &[data-instant] {
+    transition: none;
+  }
 }
 ```
 

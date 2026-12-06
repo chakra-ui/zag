@@ -251,9 +251,11 @@ Each symbol has `data-type`, its `Intl` part type. Use it to style the currency
 sign, the decimal point or the group separators on their own:
 
 ```css
-[data-number-flow-symbol][data-type="currency"] {
-  font-size: 0.6em;
-  opacity: 0.6;
+[data-number-flow-symbol] {
+  &[data-type="currency"] {
+    font-size: 0.6em;
+    opacity: 0.6;
+  }
 }
 ```
 

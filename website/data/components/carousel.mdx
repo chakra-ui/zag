@@ -402,8 +402,10 @@ set. The autoplay trigger gets `data-pressed` while playing.
 
 ```css
 [data-carousel-previous-trigger]:disabled,
-[data-carousel-next-trigger]:disabled {
-  opacity: 0.4;
+[data-carousel-next-trigger] {
+  &:disabled {
+    opacity: 0.4;
+  }
 }
 ```
 

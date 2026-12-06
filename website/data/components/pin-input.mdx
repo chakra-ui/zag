@@ -104,8 +104,10 @@ Set the `placeholder` attribute on each input to mark the empty ones.
 Hide it while an input has focus, so the caret stands alone:
 
 ```css
-[data-pin-input-input]:focus::placeholder {
-  color: transparent;
+[data-pin-input-input] {
+  &:focus::placeholder {
+    color: transparent;
+  }
 }
 ```
 

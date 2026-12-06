@@ -285,8 +285,10 @@ animates out, see the [Styling guide](/guides/styling#animating-out).
 keyboard or a switch between triggers.
 
 ```css
-[data-popover-content][data-instant] {
-  animation: none;
+[data-popover-content] {
+  &[data-instant] {
+    animation: none;
+  }
 }
 ```
 
@@ -350,8 +352,10 @@ While a nested popover is open, the parent gets `data-has-nested` and
 `--nested-layer-count`. Use them to step the parent back.
 
 ```css
-[data-popover-content][data-has-nested] {
-  opacity: 0.8;
+[data-popover-content] {
+  &[data-has-nested] {
+    opacity: 0.8;
+  }
 }
 ```
 

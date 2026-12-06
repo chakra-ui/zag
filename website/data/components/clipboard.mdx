@@ -154,8 +154,10 @@ Each part renders a `data-clipboard-*` attribute, like `data-clipboard-trigger`.
 The root, label, control, input and trigger get `data-copied` while copied.
 
 ```css
-[data-clipboard-trigger][data-copied] {
-  color: green;
+[data-clipboard-trigger] {
+  &[data-copied] {
+    color: green;
+  }
 }
 ```
 

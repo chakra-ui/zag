@@ -152,8 +152,10 @@ The root gets `data-orientation` and, while one of its menus is open,
   }
 }
 
-[data-menu-trigger][data-state="open"] {
-  background: var(--highlight);
+[data-menu-trigger] {
+  &[data-state="open"] {
+    background: var(--highlight);
+  }
 }
 ```
 
@@ -162,8 +164,10 @@ Once a menu is open, moving to another trigger switches menus. Those menus get
 doesn't flicker:
 
 ```css
-[data-menu-content][data-state="open"]:not([data-instant]) {
-  animation: fade-in 120ms ease-out;
+[data-menu-content] {
+  &[data-state="open"]:not([data-instant]) {
+    animation: fade-in 120ms ease-out;
+  }
 }
 ```
 

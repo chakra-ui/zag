@@ -212,11 +212,13 @@ Each part except the value text has `data-orientation`. A vertical track needs a
 height, and its indicator should sit at the bottom.
 
 ```css
-[data-meter-track][data-orientation="vertical"] {
-  display: flex;
-  align-items: flex-end;
-  width: 4px;
-  height: 8rem;
+[data-meter-track] {
+  &[data-orientation="vertical"] {
+    display: flex;
+    align-items: flex-end;
+    width: 4px;
+    height: 8rem;
+  }
 }
 ```
 

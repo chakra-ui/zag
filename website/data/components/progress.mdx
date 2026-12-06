@@ -216,13 +216,15 @@ The parts carry `data-state`: `loading`, `complete` or `indeterminate`. Animate
 the indeterminate bar with it.
 
 ```css
-[data-progress-range][data-state="indeterminate"] {
-  width: 40%;
-  animation: slide 1s ease-in-out infinite;
-}
+[data-progress-range] {
+  &[data-state="indeterminate"] {
+    width: 40%;
+    animation: slide 1s ease-in-out infinite;
+  }
 
-[data-progress-range][data-state="complete"] {
-  background: green;
+  &[data-state="complete"] {
+    background: green;
+  }
 }
 ```
 

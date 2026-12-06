@@ -403,9 +403,11 @@ directions. The list sets `--column-count`, so you can build the grid in CSS.
 </Example>
 
 ```css
-[data-listbox-list][data-layout="grid"] {
-  display: grid;
-  grid-template-columns: repeat(var(--column-count), 1fr);
+[data-listbox-list] {
+  &[data-layout="grid"] {
+    display: grid;
+    grid-template-columns: repeat(var(--column-count), 1fr);
+  }
 }
 ```
 
@@ -492,9 +494,11 @@ The highlighted item gets `data-focus-visible` while the list has keyboard
 focus. Draw the ring there.
 
 ```css
-[data-listbox-item][data-focus-visible] {
-  outline: 2px solid #2563eb;
-  outline-offset: -2px;
+[data-listbox-item] {
+  &[data-focus-visible] {
+    outline: 2px solid #2563eb;
+    outline-offset: -2px;
+  }
 }
 ```
 
@@ -537,8 +541,10 @@ empty part is a live region, so keep it mounted and render its text only when
 nothing matches.
 
 ```css
-[data-listbox-list][data-empty] {
-  display: none;
+[data-listbox-list] {
+  &[data-empty] {
+    display: none;
+  }
 }
 ```
 

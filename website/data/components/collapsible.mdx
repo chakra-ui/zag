@@ -139,8 +139,10 @@ Each part renders a `data-collapsible-*` attribute, like
 The root, trigger and indicator get `data-state="open"` or `"closed"`:
 
 ```css
-[data-collapsible-indicator][data-state="open"] {
-  rotate: 180deg;
+[data-collapsible-indicator] {
+  &[data-state="open"] {
+    rotate: 180deg;
+  }
 }
 ```
 
@@ -149,8 +151,10 @@ attribute once the open animation ends, and when it starts open, so the
 animation doesn't replay. Style open content through the root:
 
 ```css
-[data-collapsible-root][data-state="open"] [data-collapsible-content] {
-  border-top: 1px solid;
+[data-collapsible-root] {
+  &[data-state="open"] [data-collapsible-content] {
+    border-top: 1px solid;
+  }
 }
 ```
 
