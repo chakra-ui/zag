@@ -342,16 +342,29 @@ const messages = Array.from({ length: 30 }, (_, index) => [
 ])
 
 export function DrawerDragOnScroll() {
-  const api = useDrawer({ preventDragOnScroll: false })
+  const [preventDragOnScroll, setPreventDragOnScroll] = useState(true)
+  const api = useDrawer({ preventDragOnScroll })
   return (
     <Stack>
-      <Trigger api={api} label="Inbox" />
+      <Row>
+        <Trigger api={api} label="Inbox" />
+        <Ghost
+          aria-pressed={preventDragOnScroll}
+          onClick={() => setPreventDragOnScroll((value) => !value)}
+        >
+          preventDragOnScroll
+        </Ghost>
+      </Row>
       <Sheet
         api={api}
         title="Inbox"
-        description="Dragging the list moves the sheet, even mid-scroll."
+        description={
+          preventDragOnScroll
+            ? "Scroll down, then drag the list: it scrolls back up."
+            : "Scroll down, then drag the list: the sheet moves."
+        }
       >
-        <ul className={styles.list}>
+        <ul className={styles.list} data-scroll="">
           {messages.map(([subject, from]) => (
             <li key={subject}>
               <div>
@@ -361,8 +374,17 @@ export function DrawerDragOnScroll() {
             </li>
           ))}
         </ul>
+        <div className={styles.footer}>
+          <button
+            className={styles.button}
+            data-variant="solid"
+            onClick={() => api.setOpen(false)}
+          >
+            Mark all as read
+          </button>
+        </div>
       </Sheet>
-      <Log label="preventDragOnScroll" value="false" />
+      <Log label="preventDragOnScroll" value={String(preventDragOnScroll)} />
     </Stack>
   )
 }

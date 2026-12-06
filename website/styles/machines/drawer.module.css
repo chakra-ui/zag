@@ -75,11 +75,6 @@
     &[data-swiping] {
       animation: none;
     }
-
-    /* The first backdrop already dims the page */
-    &[data-nested] {
-      background: transparent;
-    }
   }
 
   .positioner {
@@ -337,6 +332,11 @@
 
     & li:last-child {
       border-block-end: 0;
+    }
+
+    &[data-scroll] {
+      max-height: min(18rem, 45dvh);
+      border-block: 1px solid var(--demo-border);
     }
 
     & small {
