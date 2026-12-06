@@ -1,21 +1,24 @@
 ```html
-<script setup>
+<script setup lang="ts">
   import * as pinInput from "@zag-js/pin-input"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
-  const service = useMachine(pinInput.machine, { id: "1" })
+  const service = useMachine(pinInput.machine, { id: useId(), count: 4 })
   const api = computed(() => pinInput.connect(service, normalizeProps))
 </script>
 
 <template>
-  <div>
-    <div ref="ref" v-bind="api.getRootProps()">
-      <input v-bind="api.getInputProps({ index: 0 })" />
-      <input v-bind="api.getInputProps({ index: 1 })" />
-      <input v-bind="api.getInputProps({ index: 2 })" />
+  <div v-bind="api.getRootProps()">
+    <label v-bind="api.getLabelProps()">Code</label>
+    <div v-bind="api.getControlProps()">
+      <input
+        v-for="index in api.items"
+        :key="index"
+        v-bind="api.getInputProps({ index })"
+      />
     </div>
-    <button @click="api.clearValue">Clear</button>
+    <input v-bind="api.getHiddenInputProps()" />
   </div>
 </template>
 ```

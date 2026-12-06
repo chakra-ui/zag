@@ -7243,10 +7243,6 @@
         "type": "VoidFunction",
         "description": "Function to clear the value of the inputs."
       },
-      "setValueAtIndex": {
-        "type": "(index: number, value: string) => void",
-        "description": "Function to set the value of the input at a specific index."
-      },
       "focus": {
         "type": "VoidFunction",
         "description": "Function to focus the pin-input. This will focus the first input."
@@ -7281,11 +7277,6 @@
         "type": "boolean | undefined",
         "description": "Whether the inputs are disabled"
       },
-      "placeholder": {
-        "type": "string | undefined",
-        "description": "The placeholder text for the input",
-        "defaultValue": "\"○\""
-      },
       "autoFocus": {
         "type": "boolean | undefined",
         "description": "Whether to auto-focus the first input."
@@ -7314,10 +7305,14 @@
         "type": "string[] | undefined",
         "description": "The initial value of the the pin input when rendered.\nUse when you don't need to control the value of the pin input."
       },
-      "type": {
+      "validationType": {
         "type": "\"alphanumeric\" | \"numeric\" | \"alphabetic\" | undefined",
-        "description": "The type of value the pin-input should allow",
+        "description": "Which characters the inputs accept.",
         "defaultValue": "\"numeric\""
+      },
+      "inputMode": {
+        "type": "\"numeric\" | \"decimal\" | \"tel\" | \"text\" | \"none\" | undefined",
+        "description": "The keyboard to show on touch devices.\nDefaults to `numeric` for a numeric `validationType` or OTP inputs, and `text` otherwise."
       },
       "onValueComplete": {
         "type": "((details: ValueChangeDetails) => void) | undefined",

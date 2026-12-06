@@ -587,6 +587,11 @@ export function transformScript(code: string, s: MagicString, options: ScriptOpt
         continue
       }
 
+      if (pkg === "pin-input" && name === "placeholder") {
+        note(prop, "pin-input: `placeholder` is removed. Set the `placeholder` attribute on each input instead.")
+        continue
+      }
+
       if (pkg === "pin-input" && name === "blurOnComplete") {
         note(prop, "pin-input: `blurOnComplete` is removed. Move focus in `onValueComplete` instead.")
         continue

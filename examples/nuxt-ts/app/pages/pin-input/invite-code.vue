@@ -11,7 +11,7 @@ const service = useMachine(pinInput.machine, {
   id: useId(),
   name: "invite",
   count: 6,
-  type: "alphanumeric",
+  validationType: "alphanumeric",
   autoSubmit: true,
   normalizeValue: (value) => value.toUpperCase(),
   translations: { inputLabel: (index, length) => `Character ${index + 1} of ${length}` },

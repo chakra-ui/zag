@@ -11,9 +11,10 @@ import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } fr
  * - `input-change`: a character was typed
  * - `paste`: text was pasted
  * - `backspace-key` / `delete-key`: a character was removed with Backspace or Delete
- * - `script`: `setValue`, `setValueAtIndex` or `clearValue` was called
+ * - `script`: `setValue` or `clearValue` was called
+ * - `form-reset`: the surrounding form was reset
  */
-export type ValueChangeReason = "input-change" | "paste" | "backspace-key" | "delete-key" | "script"
+export type ValueChangeReason = "input-change" | "paste" | "backspace-key" | "delete-key" | "script" | "form-reset"
 
 export interface ValueChangeDetails {
   value: string[]
@@ -21,9 +22,15 @@ export interface ValueChangeDetails {
   reason?: ValueChangeReason | undefined
 }
 
+export type ValueInvalidReason = "input-change" | "paste"
+
 export interface ValueInvalidDetails {
   value: string
   index: number
+  /**
+   * Whether the rejected text was typed or pasted.
+   */
+  reason?: ValueInvalidReason | undefined
 }
 
 /* -----------------------------------------------------------------------------
@@ -64,11 +71,6 @@ export interface PinInputProps extends DirectionProperty, CommonProperties, Fiel
    */
   disabled?: boolean | undefined
   /**
-   * The placeholder text for the input
-   * @default "○"
-   */
-  placeholder?: string | undefined
-  /**
    * Whether to auto-focus the first input.
    */
   autoFocus?: boolean | undefined
@@ -99,10 +101,15 @@ export interface PinInputProps extends DirectionProperty, CommonProperties, Fiel
    */
   defaultValue?: string[] | undefined
   /**
-   * The type of value the pin-input should allow
+   * Which characters the inputs accept.
    * @default "numeric"
    */
-  type?: "alphanumeric" | "numeric" | "alphabetic" | undefined
+  validationType?: "alphanumeric" | "numeric" | "alphabetic" | undefined
+  /**
+   * The keyboard to show on touch devices.
+   * Defaults to `numeric` for a numeric `validationType` or OTP inputs, and `text` otherwise.
+   */
+  inputMode?: "numeric" | "decimal" | "tel" | "text" | "none" | undefined
   /**
    * Function called when all inputs have valid values
    */
@@ -138,7 +145,7 @@ export interface PinInputProps extends DirectionProperty, CommonProperties, Fiel
   count: number
 }
 
-type PropsWithDefault = "placeholder" | "otp" | "type" | "defaultValue" | "count"
+type PropsWithDefault = "otp" | "validationType" | "defaultValue" | "count"
 
 export interface PinInputSchema {
   state: "idle" | "focused"
@@ -150,17 +157,16 @@ export interface PinInputSchema {
     fieldsetDisabled: boolean
   }
   computed: {
-    // normalized value
-    _value: string[]
+    slotValues: string[]
     valueLength: number
-    filledValueLength: number
+    filledLength: number
     isValueComplete: boolean
     valueAsString: string
     focusedValue: string
   }
   refs: {
-    /** Set while a paste applies its value in a later frame, for `onValueChange` */
-    pasting: boolean
+    /** The reason of a paste or autofill while it applies in a later frame */
+    frameReason: ValueChangeReason | null
     pasteFrame: AnimationFrame
     pasteFocusFrame: AnimationFrame
     selectFrame: AnimationFrame
@@ -204,6 +210,14 @@ export interface RootState {
    * Whether the pin input is required.
    */
   required: boolean
+  /**
+   * Whether any input has a value.
+   */
+  filled: boolean
+  /**
+   * Whether any input has focus.
+   */
+  focused: boolean
 }
 
 export interface InputState extends RootState {
@@ -250,10 +264,6 @@ export interface PinInputApi<T extends PropTypes = PropTypes> {
    * Function to clear the value of the inputs.
    */
   clearValue: VoidFunction
-  /**
-   * Function to set the value of the input at a specific index.
-   */
-  setValueAtIndex: (index: number, value: string) => void
   /**
    * Function to focus the pin-input. This will focus the first input.
    */

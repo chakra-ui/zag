@@ -1,0 +1,10 @@
+```html
+<template>
+  <input
+    v-for="index in api.items"
+    :key="index"
+    placeholder="○"
+    v-bind="api.getInputProps({ index })"
+  />
+</template>
+```

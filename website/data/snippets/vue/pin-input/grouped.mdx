@@ -1,0 +1,10 @@
+```html
+<template>
+  <div v-bind="api.getControlProps()">
+    <template v-for="index in api.items" :key="index">
+      <span v-if="index === 3" aria-hidden="true">-</span>
+      <input v-bind="api.getInputProps({ index })" />
+    </template>
+  </div>
+</template>
+```

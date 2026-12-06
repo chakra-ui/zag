@@ -23,11 +23,11 @@ export const props = createProps<PinInputProps>()([
   "onValueInvalid",
   "otp",
   "pattern",
-  "placeholder",
   "readOnly",
   "required",
   "translations",
-  "type",
+  "validationType",
+  "inputMode",
   "value",
 ])
 

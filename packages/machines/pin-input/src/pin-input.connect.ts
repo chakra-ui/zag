@@ -23,6 +23,7 @@ import type {
   PinInputApi,
   PinInputSchema,
   RootState,
+  ValueInvalidReason,
 } from "./pin-input.types"
 import { filterValue, getPattern, isValidValue } from "./pin-input.utils"
 
@@ -45,7 +46,7 @@ export function connect<T extends PropTypes>(
   const focusedIndex = context.get("focusedIndex")
 
   const valueLength = computed("valueLength")
-  const tabbableIndex = focusedIndex !== -1 ? focusedIndex : Math.min(computed("filledValueLength"), valueLength - 1)
+  const tabbableIndex = focusedIndex !== -1 ? focusedIndex : Math.min(computed("filledLength"), valueLength - 1)
 
   function focus() {
     dom.getFirstInputEl(scope)?.focus()
@@ -56,16 +57,24 @@ export function connect<T extends PropTypes>(
   // -----------------------------------------------------------------------------
 
   function getRootState(): RootState {
-    return { invalid, disabled, complete, readOnly, required }
+    return {
+      invalid,
+      disabled,
+      complete,
+      readOnly,
+      required,
+      filled: computed("filledLength") > 0,
+      focused: focusedIndex !== -1,
+    }
   }
 
   function getInputState(props: InputProps): InputState {
     const { index } = props
     const valueLength = computed("valueLength")
-    const tabbableIndex = focusedIndex !== -1 ? focusedIndex : Math.min(computed("filledValueLength"), valueLength - 1)
+    const tabbableIndex = focusedIndex !== -1 ? focusedIndex : Math.min(computed("filledLength"), valueLength - 1)
     return {
       ...getRootState(),
-      filled: computed("_value")[index] !== "",
+      filled: computed("slotValues")[index] !== "",
       focused: focusedIndex === index,
       tabbable: index === tabbableIndex,
     }
@@ -91,9 +100,6 @@ export function connect<T extends PropTypes>(
     clearValue() {
       send({ type: "VALUE.CLEAR", src: "script" })
     },
-    setValueAtIndex(index, value) {
-      send({ type: "VALUE.SET", value, index, src: "script" })
-    },
 
     getRootState,
     getRootProps() {
@@ -105,6 +111,8 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(rootState.disabled),
         "data-complete": dataAttr(rootState.complete),
         "data-readonly": dataAttr(rootState.readOnly),
+        "data-filled": dataAttr(rootState.filled),
+        "data-focus": dataAttr(rootState.focused),
       })
     },
 
@@ -142,7 +150,7 @@ export function connect<T extends PropTypes>(
         minLength: valueLength,
         maxLength: valueLength,
         // `minLength` is skipped for script-set values, so `pattern` enforces completeness
-        pattern: getPattern(valueLength, prop("type"), prop("pattern")),
+        pattern: getPattern(valueLength, prop("validationType"), prop("pattern")),
         defaultValue: computed("valueAsString"),
         onFocus() {
           // Native validation may focus this input; hand it to a visible slot
@@ -165,7 +173,7 @@ export function connect<T extends PropTypes>(
     getInputProps(props) {
       const { index } = props
       const inputState = getInputState(props)
-      const inputType = prop("type") === "numeric" ? "tel" : "text"
+      const inputType = prop("validationType") === "numeric" ? "tel" : "text"
       return normalize.input({
         ...parts.input.attrs(scope.id),
         dir: prop("dir"),
@@ -177,22 +185,21 @@ export function connect<T extends PropTypes>(
         id: dom.getInputId(scope, index.toString()),
         "data-index": index,
         "aria-label": translations?.inputLabel?.(index, computed("valueLength")),
-        inputMode: prop("otp") || prop("type") === "numeric" ? "numeric" : "text",
+        inputMode: prop("inputMode") ?? (prop("otp") || prop("validationType") === "numeric" ? "numeric" : "text"),
         "aria-invalid": ariaAttr(inputState.invalid),
         "data-invalid": dataAttr(inputState.invalid),
         enterKeyHint: index === valueLength - 1 ? "done" : "next",
         type: prop("mask") ? "password" : inputType,
-        defaultValue: computed("_value")[index] || "",
+        defaultValue: computed("slotValues")[index] || "",
         readOnly: inputState.readOnly,
         required: inputState.required,
         autoCapitalize: "none",
         autoComplete: prop("otp") && index === 0 ? "one-time-code" : "off",
-        placeholder: inputState.focused ? "" : prop("placeholder"),
         onPaste(event) {
           event.preventDefault()
           if (readOnly) return
           const pastedValue = event.clipboardData?.getData("text/plain")
-          if (pastedValue) pasteValue(service, pastedValue)
+          if (pastedValue) pasteValue(service, pastedValue, "paste")
         },
         onBeforeInput(event) {
           try {
@@ -201,9 +208,9 @@ export function connect<T extends PropTypes>(
 
             const rawValue = getBeforeInputValue(event)
             const value = normalizeText(service, rawValue)
-            const isValid = isValidValue(value, prop("type"), prop("pattern"))
+            const isValid = isValidValue(value, prop("validationType"), prop("pattern"))
             if (!isValid) {
-              send({ type: "VALUE.INVALID", value: rawValue })
+              send({ type: "VALUE.INVALID", value: rawValue, src: "input-change" })
               event.preventDefault()
             }
 
@@ -228,10 +235,10 @@ export function connect<T extends PropTypes>(
             return
           }
 
-          const slotValue = computed("_value")[index] || ""
+          const slotValue = computed("slotValues")[index] || ""
           if (isMultiCharInsert(value, slotValue)) {
             event.currentTarget.value = slotValue
-            pasteValue(service, value)
+            pasteValue(service, value, "input-change")
             return
           }
 
@@ -249,13 +256,13 @@ export function connect<T extends PropTypes>(
           send({ type: "INPUT.CHANGE", value: nextValue, index, src: "input-change" })
         },
         onCompositionEnd(event) {
-          const slotValue = computed("_value")[index] || ""
+          const slotValue = computed("slotValues")[index] || ""
           const data = event.data && normalizeText(service, event.data)
           const value = normalizeText(service, event.currentTarget.value)
           if (!data || value === slotValue) return
-          if (!isValidValue(data, prop("type"), prop("pattern"))) {
+          if (!isValidValue(data, prop("validationType"), prop("pattern"))) {
             event.currentTarget.value = slotValue
-            send({ type: "VALUE.INVALID", value: event.data })
+            send({ type: "VALUE.INVALID", value: event.data, src: "input-change" })
             return
           }
           send({ type: "INPUT.CHANGE", value, index, src: "input-change" })
@@ -270,7 +277,7 @@ export function connect<T extends PropTypes>(
           // Ctrl/Cmd + Arrow jumps to the first or last input
           if ((event.ctrlKey || event.metaKey) && !event.altKey && (key === "ArrowLeft" || key === "ArrowRight")) {
             event.preventDefault()
-            send({ type: key === "ArrowLeft" ? "INPUT.HOME" : "INPUT.END" })
+            send({ type: key === "ArrowLeft" ? "INPUT.FOCUS_FIRST" : "INPUT.FOCUS_LAST" })
             return
           }
 
@@ -297,25 +304,25 @@ export function connect<T extends PropTypes>(
               if (!readOnly) send({ type: "INPUT.DELETE", src: "delete-key" })
             },
             ArrowLeft() {
-              send({ type: "INPUT.ARROW_LEFT" })
+              send({ type: "INPUT.FOCUS_PREVIOUS" })
             },
             ArrowRight() {
-              send({ type: "INPUT.ARROW_RIGHT" })
+              send({ type: "INPUT.FOCUS_NEXT" })
             },
             Enter() {
               send({ type: "INPUT.ENTER" })
             },
             Home() {
-              send({ type: "INPUT.HOME" })
+              send({ type: "INPUT.FOCUS_FIRST" })
             },
             End() {
-              send({ type: "INPUT.END" })
+              send({ type: "INPUT.FOCUS_LAST" })
             },
             ArrowUp() {
-              send({ type: "INPUT.HOME" })
+              send({ type: "INPUT.FOCUS_FIRST" })
             },
             ArrowDown() {
-              send({ type: "INPUT.END" })
+              send({ type: "INPUT.FOCUS_LAST" })
             },
           }
 
@@ -344,11 +351,11 @@ function normalizeText(service: Service<PinInputSchema>, text: string) {
   return normalizeValue ? normalizeValue(text) : text
 }
 
-function pasteValue(service: Service<PinInputSchema>, text: string) {
+function pasteValue(service: Service<PinInputSchema>, text: string, reason: ValueInvalidReason) {
   const { prop, send } = service
-  const { value, rejected } = filterValue(normalizeText(service, text), prop("type"), prop("pattern"))
-  if (rejected) send({ type: "VALUE.INVALID", value: text })
-  if (value) send({ type: "INPUT.PASTE", value, src: "paste" })
+  const { value, rejected } = filterValue(normalizeText(service, text), prop("validationType"), prop("pattern"))
+  if (rejected) send({ type: "VALUE.INVALID", value: text, src: reason })
+  if (value) send({ type: "INPUT.PASTE", value, src: reason })
 }
 
 function isMultiCharInsert(value: string, slotValue: string) {

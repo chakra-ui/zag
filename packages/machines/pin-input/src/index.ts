@@ -15,4 +15,5 @@ export type {
   ValueChangeDetails,
   ValueChangeReason,
   ValueInvalidDetails,
+  ValueInvalidReason,
 } from "./pin-input.types"

@@ -129,6 +129,7 @@ than a rename.
 | Pagination, scheduler                               | `translations.prevTriggerLabel`               | `translations.previousTriggerLabel`                   |
 | Number input                                        | `allowOverflow`, `clampValueOnBlur: false`    | `allowOutOfRange`                                     |
 | Pin input                                           | `sanitizeValue`                               | `normalizeValue`                                      |
+| Pin input                                           | `type`                                        | `validationType`                                      |
 | Radio group, tabs                                   | `data-ssr`                                    | `data-indicator-pending`                              |
 | Slider                                              | `aria-label` (array)                          | `getAriaLabel`                                        |
 | Slider                                              | `aria-labelledby` (array)                     | `getAriaLabelledBy`                                   |
@@ -489,6 +490,29 @@ delete the prop.
 `sanitizeValue` is renamed `normalizeValue` and also runs on typed text. Pasted
 codes already drop dashes and spaces, so delete a function that only stripped
 those.
+
+`type` is renamed `validationType`, so it isn't mistaken for the input's `type`
+attribute.
+
+```diff
+-   type: "alphanumeric",
++   validationType: "alphanumeric",
+```
+
+`placeholder` is removed, and inputs no longer show `○` by default. Set the
+attribute on each input, and hide it on focus with CSS.
+
+```diff
+- pinInput.machine({ placeholder: "○" })
++ <input placeholder="○" {...api.getInputProps({ index })} />
+```
+
+`api.setValueAtIndex` is removed. Pass the full value to `api.setValue`.
+
+```diff
+- api.setValueAtIndex(2, "7")
++ api.setValue(api.value.map((char, i) => (i === 2 ? "7" : char)))
+```
 
 ## Popover
 

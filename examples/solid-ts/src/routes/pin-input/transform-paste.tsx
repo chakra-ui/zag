@@ -20,7 +20,7 @@ export default function Page() {
       autoSubmit: true,
       normalizeValue: (value: string) => value.toUpperCase(),
       onValueInvalid(details: pinInput.ValueInvalidDetails) {
-        console.log("invalid:", details.value)
+        console.log("invalid:", details.value, "via", details.reason)
       },
     }),
   )

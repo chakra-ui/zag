@@ -240,6 +240,27 @@ const service = useMachine(machine, () => ({ id: "1", count: 4, sanitizeValue: (
     expect(out(code)).toContain(`({ id: "1", count: 4, normalizeValue: (v) => v })`)
   })
 
+  test("renames pin-input type to validationType", () => {
+    const code = `
+import * as pinInput from "@zag-js/pin-input"
+const service = useMachine(pinInput.machine, { id: "1", count: 6, type: "alphanumeric" })
+const button = { type: "button" }
+`
+    const result = out(code)
+    expect(result).toContain(`{ id: "1", count: 6, validationType: "alphanumeric" }`)
+    expect(result).toContain(`{ type: "button" }`)
+  })
+
+  test("notes the removed pin-input placeholder prop", () => {
+    const code = `
+import * as pinInput from "@zag-js/pin-input"
+const service = useMachine(pinInput.machine, { id: "1", count: 4, placeholder: "*" })
+`
+    expect(messages(code)).toContain(
+      "pin-input: `placeholder` is removed. Set the `placeholder` attribute on each input instead.",
+    )
+  })
+
   test("rewrites composite and disableLayer", () => {
     const code = `
 import * as combobox from "@zag-js/combobox"
@@ -556,6 +577,15 @@ const api = avatar.connect(service, normalizeProps)
 api.setSrc("a.png")
 `
     expect(messages(code).join()).toMatch(/setSrc/)
+  })
+
+  test("flags the removed pin-input setValueAtIndex", () => {
+    const code = `
+import * as pinInput from "@zag-js/pin-input"
+const api = pinInput.connect(service, normalizeProps)
+api.setValueAtIndex(0, "1")
+`
+    expect(messages(code).join()).toMatch(/setValueAtIndex/)
   })
 })
 

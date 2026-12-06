@@ -1,0 +1,23 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(pinInput.machine, {
+    id: useId(),
+    count: 6,
+    name: "code",
+    required: true,
+  })
+
+  function onSubmit(event: SubmitEvent) {
+    const data = new FormData(event.currentTarget as HTMLFormElement)
+    verify(data.get("code"))
+  }
+</script>
+
+<template>
+  <form @submit.prevent="onSubmit">
+    <!-- pin input, including api.getHiddenInputProps() -->
+    <button type="submit">Verify</button>
+    <button type="reset">Reset</button>
+  </form>
+</template>
+```

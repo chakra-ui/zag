@@ -153,6 +153,12 @@ export const REMOVED_MEMBERS: Array<{ pkgs: string[]; name: string; message: str
     message: `editable: \`api.${name}\` is removed. Render your own button in the control part calling \`api.edit()\`, \`api.commit()\` or \`api.cancel()\`.`,
   })),
   {
+    pkgs: ["pin-input"],
+    name: "setValueAtIndex",
+    message:
+      "pin-input: `api.setValueAtIndex` is removed. Call `api.setValue` with the full value, e.g. `api.setValue(api.value.map((v, i) => (i === index ? char : v)))`.",
+  },
+  {
     pkgs: ["avatar"],
     name: "setSrc",
     message: "avatar: `api.setSrc` is removed. Update `src` on the image you render.",
@@ -195,7 +201,10 @@ export const PROP_RENAMES: Record<string, PropRule[]> = {
     { from: "slideCount", to: "count" },
     { from: "autoplay", to: "autoPlay" },
   ],
-  "pin-input": [{ from: "sanitizeValue", to: "normalizeValue" }],
+  "pin-input": [
+    { from: "sanitizeValue", to: "normalizeValue" },
+    { from: "type", to: "validationType" },
+  ],
   "date-picker": [
     { from: "isDateUnavailable", to: "unavailable" },
     { from: "outsideDaySelectable", to: "allowOutsideDaySelection" },

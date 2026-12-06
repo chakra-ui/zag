@@ -34,20 +34,21 @@ Input uses `api.getInputProps()` and is styled with `[data-pin-input-input]`.
 
 ## Usage
 
-> You'll need to provide a unique `id` to the `useMachine` hook. This is used to
-> ensure every part has a unique identifier.
-
 <CodeSnippet id="pin-input/usage.mdx" />
+
+Render one input per entry in `api.items`. The hidden input holds the joined
+value, so the code submits with a form.
 
 ### Initial value
 
-Set `defaultValue` to define the initial pin value. It must be an array of
-strings.
+Set `defaultValue` to an array with one string per input. Use `""` for an empty
+input.
 
 <Example id="PinInputDefaultValue">
 
-```tsx {2}
+```tsx {3}
 const service = useMachine(pinInput.machine, {
+  count: 3,
   defaultValue: ["1", "2", ""],
 })
 ```
@@ -56,8 +57,8 @@ const service = useMachine(pinInput.machine, {
 
 ### Controlled value
 
-Use the `value` and `onValueChange` properties to programmatically control the
-value of the pin input.
+Use `value` and `onValueChange` to control the value. `details.reason` says what
+changed it, like `paste` or `backspace-key`.
 
 <Example id="PinInputControlled">
 
@@ -67,7 +68,7 @@ value of the pin input.
 
 ### Input count
 
-Set `count` to define the number of input fields to render.
+Set `count` to the number of characters in the code.
 
 <Example id="PinInputCount">
 
@@ -79,47 +80,56 @@ const service = useMachine(pinInput.machine, {
 
 </Example>
 
-### Placeholder
+### Grouped layout
 
-To customize the default pin input placeholder (○) for each input, pass the
-`placeholder` prop and set it to your desired value.
+Put a separator between inputs to group a long code, like `123-456`. Hide it
+from screen readers, since each input is already labelled.
 
-<Example id="PinInputPlaceholder">
+<Example id="PinInputGrouped">
 
-```tsx {2}
-const service = useMachine(pinInput.machine, {
-  placeholder: "*",
-})
-```
+<CodeSnippet id="pin-input/grouped.mdx" />
 
 </Example>
 
+### Placeholder
+
+Set the `placeholder` attribute on each input to mark the empty ones.
+
+<Example id="PinInputPlaceholder">
+
+<CodeSnippet id="pin-input/placeholder.mdx" />
+
+</Example>
+
+Hide it while an input has focus, so the caret stands alone:
+
+```css
+[data-pin-input-input]:focus::placeholder {
+  color: transparent;
+}
+```
+
 ### Submit on complete
 
-Set `autoSubmit` to automatically submit the owning form when all inputs are
-filled.
+Set `autoSubmit` to submit the form as soon as every input is filled. Set `name`
+so the code is in the form data.
 
 <Example id="PinInputAutoSubmit">
 
-```tsx {2}
-const service = useMachine(pinInput.machine, {
-  autoSubmit: true,
-})
-```
+<CodeSnippet id="pin-input/auto-submit.mdx" />
 
 </Example>
 
 ### Alphanumeric values
 
-By default, the pin input accepts only number values but you can choose between
-`numeric`, `alphanumeric` and `alphabetic` values. To change the input mode,
-pass the `type` context property and set its value to `alphanumeric`.
+Inputs accept digits by default. Set `validationType` to `alphanumeric` for
+letters and digits, or `alphabetic` for letters only.
 
 <Example id="PinInputAlphanumeric">
 
 ```tsx {2}
 const service = useMachine(pinInput.machine, {
-  type: "alphanumeric",
+  validationType: "alphanumeric",
 })
 ```
 
@@ -156,11 +166,24 @@ const service = useMachine(pinInput.machine, {
 
 </Example>
 
+### Mobile keyboard
+
+The keyboard follows `validationType`: a number pad for numeric codes, letters
+otherwise. Set `inputMode` to choose another, like `tel` for a phone keypad.
+
+<Example>
+
+```tsx {2}
+const service = useMachine(pinInput.machine, {
+  inputMode: "tel",
+})
+```
+
+</Example>
+
 ### Masked input
 
-When collecting private or sensitive information using the pin input, you might
-need to mask the value entered, similar to `<input type="password"/>`. Pass the
-`mask` context property and set it to `true`.
+Set `mask` to hide each character as it's typed, like a password field.
 
 <Example id="PinInputMask">
 
@@ -172,30 +195,68 @@ const service = useMachine(pinInput.machine, {
 
 </Example>
 
+### Validation
+
+Set `invalid` when the code is rejected, like after the server says it expired.
+Every input gets `data-invalid` and `aria-invalid`. Clear it when the user edits
+the code.
+
+<Example id="PinInputInvalid">
+
+```tsx {5-8}
+const [invalid, setInvalid] = useState(false)
+
+const service = useMachine(pinInput.machine, {
+  count: 6,
+  invalid,
+  onValueChange() {
+    setInvalid(false)
+  },
+  async onValueComplete(details) {
+    const ok = await verify(details.valueAsString)
+    setInvalid(!ok)
+  },
+})
+```
+
+</Example>
+
+### Disabled and read-only
+
+`disabled` blocks every input. `readOnly` keeps the code focusable and submitted
+with the form, but it can't be edited.
+
+<Example id="PinInputDisabled">
+
+```tsx {2}
+const service = useMachine(pinInput.machine, {
+  disabled: true,
+})
+```
+
+</Example>
+
 ### Value changes
 
-The pin input machine invokes several callback functions when the user enters:
-
-- `onValueChange` — Function invoked when the value is changed.
-- `onValueComplete` — Function invoked when all fields have been completed (by
-  typing or pasting).
-- `onValueInvalid` — Function invoked when an invalid value is entered into the
-  input. An invalid value is any value that doesn't match the specified "type".
+- `onValueChange` fires on every change.
+- `onValueComplete` fires when every input is filled, by typing or pasting.
+- `onValueInvalid` fires when a character doesn't match `validationType` or
+  `pattern`.
 
 <Example id="PinInputValueChange">
 
 ```tsx
 const service = useMachine(pinInput.machine, {
   onValueChange(details) {
-    // details => { value: string[], valueAsString: string }
+    // details => { value: string[], valueAsString: string, reason?: ValueChangeReason }
     console.log("value changed to:", details.value)
   },
   onValueComplete(details) {
-    // details => { value: string[], valueAsString: string }
+    // details => { value: string[], valueAsString: string, reason?: ValueChangeReason }
     console.log("completed value:", details)
   },
   onValueInvalid(details) {
-    // details => { index: number, value: string }
+    // details => { index: number, value: string, reason?: "input-change" | "paste" }
     console.log("invalid value:", details)
   },
 })
@@ -203,9 +264,18 @@ const service = useMachine(pinInput.machine, {
 
 </Example>
 
+| Reason          | Meaning                                         |
+| --------------- | ----------------------------------------------- |
+| `input-change`  | A character was typed, or a code was autofilled |
+| `paste`         | A code was pasted                               |
+| `backspace-key` | `Backspace` deleted a character                 |
+| `delete-key`    | `Delete` deleted a character                    |
+| `script`        | `setValue` or `clearValue` ran                  |
+| `form-reset`    | The surrounding form was reset                  |
+
 ### Normalizing input
 
-Pasted text drops spaces and any characters that don't match `type` or
+Pasted text drops spaces and any characters that don't match `validationType` or
 `pattern`, so `123 456` and `123-456` both fill as `123456`. Dropped characters
 are reported through `onValueInvalid`.
 
@@ -216,7 +286,7 @@ example to uppercase it.
 
 ```tsx
 const service = useMachine(pinInput.machine, {
-  type: "alphanumeric",
+  validationType: "alphanumeric",
   normalizeValue: (value) => value.toUpperCase(),
 })
 ```
@@ -240,9 +310,8 @@ const service = useMachine(pinInput.machine, {
 
 ### RTL support
 
-The pin input machine supports RTL writing directions. Set `dir` to `rtl`.
-
-When this attribute is set, we attach a `dir` attribute to the root part.
+Set `dir` to `rtl` for right-to-left languages. Focus then moves from right to
+left as the user types.
 
 <Example id="PinInputRtl">
 
@@ -254,24 +323,21 @@ const service = useMachine(pinInput.machine, {
 
 </Example>
 
-### External form
+### Forms
 
-Set `form` if the hidden input should submit with a form outside the current DOM
-subtree. Use `required` to mark the input as required for form validation.
+Set `name` and render the hidden input to submit the code as one value. A partly
+filled code doesn't submit, and `required` blocks an empty one too. Resetting
+the form restores `defaultValue`.
 
-<Example>
+<Example id="PinInputForm">
 
-```tsx
-const service = useMachine(pinInput.machine, {
-  name: "otp",
-  form: "checkout-form",
-  required: true,
-})
-```
+<CodeSnippet id="pin-input/forms.mdx" />
 
 </Example>
 
-### Accessibility labels
+Set `form` to the form's `id` when the pin input renders outside it.
+
+### Translations
 
 Use `translations.inputLabel` to customize screen-reader labels per input.
 

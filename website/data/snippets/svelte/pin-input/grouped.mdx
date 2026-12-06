@@ -1,0 +1,10 @@
+```svelte
+<div {...api.getControlProps()}>
+  {#each api.items as index (index)}
+    {#if index === 3}
+      <span aria-hidden="true">-</span>
+    {/if}
+    <input {...api.getInputProps({ index })} />
+  {/each}
+</div>
+```

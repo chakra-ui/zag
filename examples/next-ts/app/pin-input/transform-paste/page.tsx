@@ -20,7 +20,7 @@ export default function Page() {
     autoSubmit: true,
     normalizeValue: (value) => value.toUpperCase(),
     onValueInvalid(details) {
-      console.log("invalid:", details.value)
+      console.log("invalid:", details.value, "via", details.reason)
     },
     ...controls.context,
   })

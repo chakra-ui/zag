@@ -14,36 +14,36 @@ test.describe("pin input", () => {
   })
 
   test("on type: should move focus to the next input", async () => {
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.seeInputIsFocused(2)
-    await I.fillInput(2, "2")
+    await I.fillInput({ index: 2, value: "2" })
     await I.seeInputIsFocused(3)
   })
 
   test("on backspace (empty): should delete prev char and move back", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
     await I.seeInputIsFocused(3)
 
     await I.pressKey("Backspace")
     await I.seeInputIsFocused(2)
-    await I.seeInputHasValue(2, "")
+    await I.seeInputHasValue({ index: 2, value: "" })
   })
 
   test("on backspace (filled): should clear and move focus back", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.pressKey("Backspace")
     await I.seeInputIsFocused(2)
-    await I.seeInputHasValue(3, "")
+    await I.seeInputHasValue({ index: 3, value: "" })
   })
 
   test("on arrow: should change focus between inputs", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.pressKey("ArrowLeft")
     await I.seeInputIsFocused(2)
@@ -52,9 +52,9 @@ test.describe("pin input", () => {
   })
 
   test("on clear: should clear values and focus first", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.clickClear()
     await I.seeInputIsFocused(1)
@@ -72,7 +72,7 @@ test.describe("pin input", () => {
 
   test("on paste: should autofill when focused field is not empty", async ({ context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"])
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.focusInput(1)
     await I.paste("123")
 
@@ -81,53 +81,53 @@ test.describe("pin input", () => {
   })
 
   test("[different] should allow only single character", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
     await I.focusInput(1)
-    await I.fillInput(1, "3")
-    await I.seeInputHasValue(1, "3")
+    await I.fillInput({ index: 1, value: "3" })
+    await I.seeInputHasValue({ index: 1, value: "3" })
   })
 
   test("[same] should allow only single character", async () => {
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.focusInput(1)
-    await I.fillInput(1, "1")
-    await I.seeInputHasValue(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.seeInputHasValue({ index: 1, value: "1" })
   })
 
   test("[on edit] should allow to edit the existing value", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
     await I.focusInput(2)
-    await I.fillInput(2, "4")
-    await I.seeInputHasValue(2, "4")
-    await I.seeInputHasValue(3, "3")
+    await I.fillInput({ index: 2, value: "4" })
+    await I.seeInputHasValue({ index: 2, value: "4" })
+    await I.seeInputHasValue({ index: 3, value: "3" })
     await I.seeInputIsFocused(3)
   })
 
   test("native delete keyboard behavior", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.focusInput(3)
     await I.pressKey("ControlOrMeta+Backspace")
-    await I.seeInputHasValue(3, "")
+    await I.seeInputHasValue({ index: 3, value: "" })
 
-    await I.fillInput(3, "2")
+    await I.fillInput({ index: 3, value: "2" })
     await I.focusInput(3)
     await I.pressKey("Home")
     await I.pressKey("Delete")
-    await I.seeInputHasValue(3, "")
+    await I.seeInputHasValue({ index: 3, value: "" })
   })
 
   // --- Home / End ---
 
   test("home/end: should navigate to first and last filled", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.pressKey("Home")
     await I.seeInputIsFocused(1)
@@ -137,8 +137,8 @@ test.describe("pin input", () => {
   })
 
   test("home/end: end with partial fill goes to last filled", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
 
     await I.pressKey("Home")
     await I.seeInputIsFocused(1)
@@ -148,9 +148,9 @@ test.describe("pin input", () => {
   })
 
   test("ctrl/meta + arrow: should navigate to first and last", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.pressKey("ControlOrMeta+ArrowLeft")
     await I.seeInputIsFocused(1)
@@ -161,9 +161,9 @@ test.describe("pin input", () => {
   })
 
   test("arrow up/down: should navigate to first and last", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.pressKey("ArrowUp")
     await I.seeInputIsFocused(1)
@@ -175,9 +175,9 @@ test.describe("pin input", () => {
   // --- No-holes splice+shift ---
 
   test("delete: should splice and shift values left (no holes)", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.focusInput(2)
     await I.pressKey("Delete")
@@ -186,9 +186,9 @@ test.describe("pin input", () => {
   })
 
   test("backspace: should splice and shift values left (no holes)", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.focusInput(2)
     await I.pressKey("Backspace")
@@ -200,22 +200,22 @@ test.describe("pin input", () => {
   // --- Focus clamping ---
 
   test("click: should redirect to insertion point when clicking past filled", async () => {
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.clickInput(3)
     await I.seeInputIsFocused(2)
   })
 
   test("click: should allow clicking on filled slots", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.clickInput(1)
     await I.seeInputIsFocused(1)
   })
 
   test("arrow right: should not go past insertion point", async () => {
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.seeInputIsFocused(2)
     await I.pressKey("ArrowRight")
     await I.seeInputIsFocused(2)
@@ -224,14 +224,14 @@ test.describe("pin input", () => {
   // --- Same-key skip ---
 
   test("same key: should advance focus without changing value", async () => {
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.seeInputIsFocused(2)
 
     await I.clickInput(1)
     await I.seeInputIsFocused(1)
     await I.pressKey("1")
 
-    await I.seeInputHasValue(1, "1")
+    await I.seeInputHasValue({ index: 1, value: "1" })
     await I.seeInputIsFocused(2)
   })
 
@@ -251,7 +251,7 @@ test.describe("pin input", () => {
   // --- Boundary ---
 
   test("arrow left: should not go before first input", async () => {
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.clickInput(1)
     await I.pressKey("ArrowLeft")
     await I.seeInputIsFocused(1)
@@ -260,7 +260,7 @@ test.describe("pin input", () => {
   // --- Roving tabIndex ---
 
   test("roving tabindex: tab should skip remaining inputs", async () => {
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.seeInputIsFocused(2)
 
     await I.pressKey("Tab")
@@ -268,7 +268,7 @@ test.describe("pin input", () => {
   })
 
   test("roving tabindex: shift+tab should re-enter at insertion point", async () => {
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.seeInputIsFocused(2)
 
     await I.pressKey("Tab")
@@ -279,9 +279,9 @@ test.describe("pin input", () => {
   })
 
   test("roving tabindex: shift+tab with all filled should land on last input", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.pressKey("Tab")
     await I.seeClearButtonIsFocused()
@@ -311,27 +311,27 @@ test.describe("pin input", () => {
   test("non-numeric chars should be rejected in numeric mode", async () => {
     await I.focusInput(1)
     await I.pressKey("a")
-    await I.seeInputHasValue(1, "")
+    await I.seeInputHasValue({ index: 1, value: "" })
     await I.seeInputIsFocused(1)
 
     await I.pressKey("!")
-    await I.seeInputHasValue(1, "")
+    await I.seeInputHasValue({ index: 1, value: "" })
     await I.seeInputIsFocused(1)
   })
 
   // --- Boundary edge cases ---
 
   test("backspace at index 0: should stay at first input", async () => {
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.clickInput(1)
     await I.pressKey("Backspace")
 
     await I.seeInputIsFocused(1)
-    await I.seeInputHasValue(1, "")
+    await I.seeInputHasValue({ index: 1, value: "" })
   })
 
   test("delete on empty slot: should do nothing", async () => {
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     // Focus is on second (empty)
     await I.seeInputIsFocused(2)
     await I.pressKey("Delete")
@@ -344,7 +344,7 @@ test.describe("pin input", () => {
 
   test("on paste: mid-sequence should preserve left values", async ({ context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"])
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.seeInputIsFocused(2)
     await I.paste("89")
 
@@ -354,28 +354,28 @@ test.describe("pin input", () => {
   // --- Replace value on complete ---
 
   test("complete then type: should replace focused value", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.clickInput(2)
-    await I.fillInput(2, "9")
-    await I.seeInputHasValue(2, "9")
+    await I.fillInput({ index: 2, value: "9" })
+    await I.seeInputHasValue({ index: 2, value: "9" })
     await I.seeValues("1", "9", "3")
   })
 
   // --- Alphabetic type ---
 
   test("alphabetic type: should reject numbers", async () => {
-    await I.controls.select("type", "alphabetic")
+    await I.controls.select("validationType", "alphabetic")
     await I.focusInput(1)
 
     await I.pressKey("1")
-    await I.seeInputHasValue(1, "")
+    await I.seeInputHasValue({ index: 1, value: "" })
     await I.seeInputIsFocused(1)
 
     await I.pressKey("a")
-    await I.seeInputHasValue(1, "a")
+    await I.seeInputHasValue({ index: 1, value: "a" })
     await I.seeInputIsFocused(2)
   })
 
@@ -384,9 +384,9 @@ test.describe("pin input", () => {
   test("rtl: arrow keys should be reversed", async () => {
     await I.controls.select("dir", "rtl")
 
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     // In RTL, ArrowLeft should go forward (next), ArrowRight should go backward (prev)
     await I.pressKey("ArrowRight")
@@ -398,9 +398,9 @@ test.describe("pin input", () => {
   test("rtl: ctrl/meta + arrow should be reversed", async () => {
     await I.controls.select("dir", "rtl")
 
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
 
     await I.pressKey("ControlOrMeta+ArrowRight")
     await I.seeInputIsFocused(1)
@@ -413,7 +413,7 @@ test.describe("pin input", () => {
   test("enter: should report an incomplete required value", async () => {
     await I.controls.bool("required")
     await I.trackFormEvents()
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.pressKey("Enter")
     await I.seeFormEvents({ submits: 0, invalid: true })
     await I.seeInputIsFocused(2)
@@ -422,9 +422,9 @@ test.describe("pin input", () => {
   test("enter: should submit a complete value", async () => {
     await I.controls.bool("required")
     await I.trackFormEvents()
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
     await I.pressKey("Enter")
     await I.seeFormEvents({ submits: 1, invalid: false })
   })
@@ -438,7 +438,7 @@ test.describe("pin input", () => {
 
   test("enter: should report an incomplete optional value", async () => {
     await I.trackFormEvents()
-    await I.fillInput(1, "1")
+    await I.fillInput({ index: 1, value: "1" })
     await I.pressKey("Enter")
     await I.seeFormEvents({ submits: 0, invalid: true })
     await I.seeInputIsFocused(2)
@@ -492,8 +492,8 @@ test.describe("pin input / controlled", () => {
     await I.seeValues("1", "2", "3")
 
     await I.clickInput(1)
-    await I.fillInput(1, "9")
-    await I.seeInputHasValue(1, "9")
+    await I.fillInput({ index: 1, value: "9" })
+    await I.seeInputHasValue({ index: 1, value: "9" })
   })
 })
 
@@ -504,21 +504,21 @@ test.describe("pin input / transform paste", () => {
   })
 
   test("data-filled: should be set on filled inputs", async () => {
-    await I.fillInput(1, "1")
-    await I.seeInputHasAttribute(1, "data-filled")
-    await I.dontSeeInputHasAttribute(2, "data-filled")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.seeInputHasAttribute({ index: 1, name: "data-filled" })
+    await I.dontSeeInputHasAttribute({ index: 2, name: "data-filled" })
   })
 
   test("enterkeyhint: last input should have 'done', others 'next'", async () => {
-    await I.seeInputHasAttribute(1, "enterkeyhint", "next")
-    await I.seeInputHasAttribute(2, "enterkeyhint", "next")
-    await I.seeInputHasAttribute(3, "enterkeyhint", "done")
+    await I.seeInputHasAttribute({ index: 1, name: "enterkeyhint", value: "next" })
+    await I.seeInputHasAttribute({ index: 2, name: "enterkeyhint", value: "next" })
+    await I.seeInputHasAttribute({ index: 3, name: "enterkeyhint", value: "done" })
   })
 
   test("auto submit: should submit form when all inputs filled", async () => {
-    await I.fillInput(1, "1")
-    await I.fillInput(2, "2")
-    await I.fillInput(3, "3")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.fillInput({ index: 2, value: "2" })
+    await I.fillInput({ index: 3, value: "3" })
     await I.seeInConsole("test")
   })
 
@@ -531,7 +531,7 @@ test.describe("pin input / transform paste", () => {
   })
 
   test("normalize value: typed letters are uppercased", async () => {
-    await I.controls.select("type", "alphanumeric")
+    await I.controls.select("validationType", "alphanumeric")
     await I.focusInput(1)
     await I.fillAll("a", "b")
 
@@ -540,7 +540,7 @@ test.describe("pin input / transform paste", () => {
 
   test("normalize value: pasted letters are uppercased", async ({ context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"])
-    await I.controls.select("type", "alphanumeric")
+    await I.controls.select("validationType", "alphanumeric")
     await I.focusInput(1)
     await I.paste("ab1")
 
@@ -553,7 +553,7 @@ test.describe("pin input / transform paste", () => {
     await I.paste("1-2")
 
     await I.seeValues("1", "2", "")
-    await I.seeInConsole("invalid: 1-2")
+    await I.seeInConsole("invalid: 1-2 via paste")
   })
 
   test("typing a character that doesn't match the type reports it", async () => {
@@ -561,7 +561,7 @@ test.describe("pin input / transform paste", () => {
     await I.pressKey("a")
 
     await I.seeValues("", "", "")
-    await I.seeInConsole("invalid: a")
+    await I.seeInConsole("invalid: a via input-change")
   })
 
   test("a blocked auto-submit leaves focus on the invalid field", async () => {
@@ -682,7 +682,7 @@ test.describe("pin input / ime", () => {
 
   test("a composition fills one slot when it ends", async () => {
     await I.focusInput(1)
-    await I.typeWithIme("１", "1")
+    await I.typeWithIme({ composing: "１", committed: "1" })
 
     await I.seeValues("1", "", "")
     await I.seeInputIsFocused(2)
@@ -690,7 +690,7 @@ test.describe("pin input / ime", () => {
 
   test("a full-width digit from an IME is rejected", async () => {
     await I.focusInput(1)
-    await I.typeWithIme("２", "２")
+    await I.typeWithIme({ composing: "２", committed: "２" })
 
     await I.seeValues("", "", "")
     await I.seeInputIsFocused(1)
@@ -740,7 +740,7 @@ test.describe("pin input / multi-character input", () => {
   })
 
   test("inserting several characters into the first slot fills the next slots", async () => {
-    await I.insertText(1, "12")
+    await I.insertText({ index: 1, text: "12" })
 
     await I.seeValues("1", "2", "")
     await I.seeInputIsFocused(3)
@@ -749,7 +749,7 @@ test.describe("pin input / multi-character input", () => {
   test("inserting several characters into a later slot replaces from there", async () => {
     await I.focusInput(1)
     await I.fillAll("1", "2", "3")
-    await I.insertText(2, "45")
+    await I.insertText({ index: 2, text: "45" })
 
     await I.seeValues("1", "4", "5")
   })
@@ -757,7 +757,7 @@ test.describe("pin input / multi-character input", () => {
   test("a full code inserted into a later slot fills from the first slot", async () => {
     await I.focusInput(1)
     await I.fillAll("9")
-    await I.insertText(2, "456")
+    await I.insertText({ index: 2, text: "456" })
 
     await I.seeValues("4", "5", "6")
     await I.seeComplete()
@@ -772,13 +772,13 @@ test.describe("pin input / otp", () => {
   })
 
   test("only the first slot offers one-time-code autofill", async () => {
-    await I.seeInputHasAttribute(1, "autocomplete", "one-time-code")
-    await I.seeInputHasAttribute(2, "autocomplete", "off")
-    await I.seeInputHasAttribute(3, "autocomplete", "off")
+    await I.seeInputHasAttribute({ index: 1, name: "autocomplete", value: "one-time-code" })
+    await I.seeInputHasAttribute({ index: 2, name: "autocomplete", value: "off" })
+    await I.seeInputHasAttribute({ index: 3, name: "autocomplete", value: "off" })
   })
 
   test("an autofilled code fills every slot", async () => {
-    await I.insertText(1, "123")
+    await I.insertText({ index: 1, text: "123" })
 
     await I.seeValues("1", "2", "3")
     await I.seeComplete()
@@ -805,12 +805,63 @@ test.describe("pin input / android", () => {
 
   test("a keyboard that composes every character still fills each slot", async () => {
     await I.focusInput(1)
-    await I.composeAndroid(1, "1")
+    await I.composeAndroid({ index: 1, char: "1" })
 
     await I.seeValues("1", "", "")
     await I.seeInputIsFocused(2)
 
-    await I.endComposition(1, "1")
+    await I.endComposition({ index: 1, data: "1" })
     await I.seeValues("1", "", "")
+  })
+})
+
+test.describe("pin input / state", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new PinInputModel(page)
+    await I.goto()
+  })
+
+  test("the root is focused while any input has focus", async () => {
+    await I.dontSeeRootHasAttribute("data-focus")
+    await I.focusInput(2)
+    await I.seeRootHasAttribute("data-focus")
+    await I.blurInputs()
+    await I.dontSeeRootHasAttribute("data-focus")
+  })
+
+  test("the root is filled once any input has a value", async () => {
+    await I.dontSeeRootHasAttribute("data-filled")
+    await I.fillInput({ index: 1, value: "1" })
+    await I.seeRootHasAttribute("data-filled")
+  })
+
+  test("every input is marked complete when the code is full", async () => {
+    await I.focusInput(1)
+    await I.fillAll("1", "2", "3")
+    await I.seeComplete()
+  })
+
+  test("inputs ask for a numeric keyboard", async () => {
+    await I.seeInputHasAttribute({ index: 1, name: "inputmode", value: "numeric" })
+    await I.seeInputHasAttribute({ index: 3, name: "inputmode", value: "numeric" })
+  })
+})
+
+test.describe("pin input / options", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new PinInputModel(page)
+    await I.goto()
+  })
+
+  test("mask renders password inputs", async () => {
+    await I.controls.bool("mask", true)
+    await I.seeInputsAreMasked()
+  })
+
+  test("alphanumeric accepts letters and digits", async () => {
+    await I.controls.select("validationType", "alphanumeric")
+    await I.fillInput({ index: 1, value: "a" })
+    await I.fillInput({ index: 2, value: "1" })
+    await I.seeValues("a", "1", "")
   })
 })

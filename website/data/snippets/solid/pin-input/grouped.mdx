@@ -1,0 +1,14 @@
+```tsx
+<div {...api().getControlProps()}>
+  <For each={api().items}>
+    {(index) => (
+      <>
+        <Show when={index === 3}>
+          <span aria-hidden>-</span>
+        </Show>
+        <input {...api().getInputProps({ index })} />
+      </>
+    )}
+  </For>
+</div>
+```

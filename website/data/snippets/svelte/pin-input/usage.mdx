@@ -4,16 +4,17 @@
   import { useMachine, normalizeProps } from "@zag-js/svelte"
 
   const id = $props.id()
-  const service = useMachine(pinInput.machine, { id })
+  const service = useMachine(pinInput.machine, { id, count: 4 })
   const api = $derived(pinInput.connect(service, normalizeProps))
 </script>
 
-<div>
-  <div {...api.getRootProps()}>
-    <input {...api.getInputProps({ index: 0 })} />
-    <input {...api.getInputProps({ index: 1 })} />
-    <input {...api.getInputProps({ index: 2 })} />
+<div {...api.getRootProps()}>
+  <label {...api.getLabelProps()}>Code</label>
+  <div {...api.getControlProps()}>
+    {#each api.items as index (index)}
+      <input {...api.getInputProps({ index })} />
+    {/each}
   </div>
-  <button onclick={api.clearValue}>Clear</button>
+  <input {...api.getHiddenInputProps()} />
 </div>
 ```

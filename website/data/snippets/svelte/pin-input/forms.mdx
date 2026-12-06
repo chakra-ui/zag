@@ -1,0 +1,22 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(pinInput.machine, {
+    id,
+    count: 6,
+    name: "code",
+    required: true,
+  })
+
+  function onsubmit(event: SubmitEvent) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget as HTMLFormElement)
+    verify(data.get("code"))
+  }
+</script>
+
+<form {onsubmit}>
+  <!-- pin input, including api.getHiddenInputProps() -->
+  <button type="submit">Verify</button>
+  <button type="reset">Reset</button>
+</form>
+```

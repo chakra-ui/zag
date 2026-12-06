@@ -25,7 +25,7 @@ export class PinInputModel extends Model {
 
   // --- Actions ---
 
-  async fillInput(index: number, value: string) {
+  async fillInput({ index, value }: { index: number; value: string }) {
     await this.getInput(index).fill(value)
   }
 
@@ -46,7 +46,7 @@ export class PinInputModel extends Model {
     await this.page.keyboard.press("ControlOrMeta+v")
   }
 
-  async typeWithIme(composing: string, committed: string) {
+  async typeWithIme({ composing, committed }: { composing: string; committed: string }) {
     const cdp = await this.page.context().newCDPSession(this.page)
     await cdp.send("Input.imeSetComposition", { text: composing, selectionStart: 1, selectionEnd: 1 })
     await cdp.send("Input.insertText", { text: committed })
@@ -57,12 +57,12 @@ export class PinInputModel extends Model {
     await this.page.locator(testid(id)).evaluate((el) => (el as HTMLElement).click())
   }
 
-  async insertText(index: number, text: string) {
+  async insertText({ index, text }: { index: number; text: string }) {
     await this.focusInput(index)
     await this.page.evaluate((text) => document.execCommand("insertText", false, text), text)
   }
 
-  async composeAndroid(index: number, char: string) {
+  async composeAndroid({ index, char }: { index: number; char: string }) {
     const input = this.getInput(index)
     await input.dispatchEvent("compositionstart", { data: "" })
     await input.evaluate((el: HTMLInputElement, char) => {
@@ -73,7 +73,7 @@ export class PinInputModel extends Model {
     }, char)
   }
 
-  async endComposition(index: number, data: string) {
+  async endComposition({ index, data }: { index: number; data: string }) {
     await this.getInput(index).dispatchEvent("compositionend", { data })
   }
 
@@ -99,6 +99,26 @@ export class PinInputModel extends Model {
     for (let i = 1; i <= (await this.allInputs.count()); i++) {
       await expect(this.getInput(i)).toHaveAttribute("data-complete", "")
     }
+  }
+
+  private get root() {
+    return this.page.locator("[data-pin-input-root]")
+  }
+
+  async seeRootHasAttribute(attr: string) {
+    await expect(this.root).toHaveAttribute(attr, "")
+  }
+
+  async dontSeeRootHasAttribute(attr: string) {
+    await expect(this.root).not.toHaveAttribute(attr)
+  }
+
+  async seeInputsAreMasked() {
+    await expect(this.page.locator('[data-pin-input-input][type="password"]')).toHaveCount(await this.allInputs.count())
+  }
+
+  async blurInputs() {
+    await this.page.locator("[data-pin-input-input]:focus").blur()
   }
 
   async seeInputsAreDisabled() {
@@ -144,7 +164,7 @@ export class PinInputModel extends Model {
     await expect(this.getInput(index)).not.toBeFocused()
   }
 
-  async seeInputHasValue(index: number, value: string) {
+  async seeInputHasValue({ index, value }: { index: number; value: string }) {
     await expect(this.getInput(index)).toHaveValue(value)
   }
 
@@ -158,16 +178,12 @@ export class PinInputModel extends Model {
     await expect(this.clearButton).toBeFocused()
   }
 
-  async seeInputHasAttribute(index: number, attr: string, value?: string) {
-    if (value !== undefined) {
-      await expect(this.getInput(index)).toHaveAttribute(attr, value)
-    } else {
-      await expect(this.getInput(index)).toHaveAttribute(attr, "")
-    }
+  async seeInputHasAttribute({ index, name, value }: { index: number; name: string; value?: string }) {
+    await expect(this.getInput(index)).toHaveAttribute(name, value ?? "")
   }
 
-  async dontSeeInputHasAttribute(index: number, attr: string) {
-    await expect(this.getInput(index)).not.toHaveAttribute(attr, "")
+  async dontSeeInputHasAttribute({ index, name }: { index: number; name: string }) {
+    await expect(this.getInput(index)).not.toHaveAttribute(name, "")
   }
 
   async seeTabbableCount(expected: number) {

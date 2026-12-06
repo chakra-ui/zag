@@ -1858,7 +1858,9 @@
       "data-invalid": "Present when invalid",
       "data-disabled": "Present when disabled",
       "data-complete": "Present when the pin-input value is complete",
-      "data-readonly": "Present when read-only"
+      "data-readonly": "Present when read-only",
+      "data-filled": "Present when the control has a value",
+      "data-focus": "Present when focused"
     },
     "Label": {
       "data-pin-input-label": "<uid>",

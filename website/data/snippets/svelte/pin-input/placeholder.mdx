@@ -1,0 +1,5 @@
+```svelte
+{#each api.items as index (index)}
+  <input placeholder="○" {...api.getInputProps({ index })} />
+{/each}
+```

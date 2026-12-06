@@ -160,7 +160,11 @@ export const pinInputControls = defineControls({
   required: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
   disabled: { type: "boolean", defaultValue: false },
-  type: { type: "select", options: ["numeric", "alphanumeric", "alphabetic"] as const, defaultValue: "numeric" },
+  validationType: {
+    type: "select",
+    options: ["numeric", "alphanumeric", "alphabetic"] as const,
+    defaultValue: "numeric",
+  },
 })
 
 export const popoverControls = defineControls({

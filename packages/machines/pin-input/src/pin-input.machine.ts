@@ -5,7 +5,7 @@ import { isEqual } from "@zag-js/utils/object"
 import { ensureProps, warn } from "@zag-js/utils/guard"
 import { setValueAtIndex } from "@zag-js/utils/number"
 import * as dom from "./pin-input.dom"
-import type { PinInputSchema, ValueChangeReason } from "./pin-input.types"
+import type { PinInputSchema, ValueChangeReason, ValueInvalidReason } from "./pin-input.types"
 
 const { choose, createMachine } = setup<PinInputSchema>()
 
@@ -13,9 +13,8 @@ export const machine = createMachine({
   props({ props }) {
     ensureProps(props, ["count"], "pin-input")
     return {
-      placeholder: "○",
       otp: false,
-      type: "numeric",
+      validationType: "numeric",
       defaultValue: fill([], props.count!),
       ...props,
       disabled: props.disabled || props.field?.disabled,
@@ -36,8 +35,10 @@ export const machine = createMachine({
         defaultValue: fill(prop("defaultValue") ?? [], prop("count")),
         isEqual,
         onChange(value) {
-          const reason = getRefs().get("pasting") ? "paste" : (getEvent().src as ValueChangeReason | undefined)
-          prop("onValueChange")?.({ value, valueAsString: value.join(""), reason })
+          const reason = getRefs().get("frameReason") ?? (getEvent().src as ValueChangeReason | undefined)
+          const details = { value, valueAsString: value.join(""), reason }
+          prop("onValueChange")?.(details)
+          if (isComplete(value, prop("count"))) prop("onValueComplete")?.(details)
         },
       })),
       focusedIndex: bindable(() => ({
@@ -50,7 +51,7 @@ export const machine = createMachine({
 
   refs() {
     return {
-      pasting: false,
+      frameReason: null,
       pasteFrame: AnimationFrame.create(),
       pasteFocusFrame: AnimationFrame.create(),
       selectFrame: AnimationFrame.create(),
@@ -58,18 +59,18 @@ export const machine = createMachine({
   },
 
   computed: {
-    _value: ({ context, prop }) => fill(context.get("value"), prop("count")),
-    valueLength: ({ computed }) => computed("_value").length,
-    filledValueLength: ({ computed }) => computed("_value").filter((v) => v?.trim() !== "").length,
-    isValueComplete: ({ computed }) => computed("valueLength") === computed("filledValueLength"),
-    valueAsString: ({ computed }) => computed("_value").join(""),
-    focusedValue: ({ computed, context }) => computed("_value")[context.get("focusedIndex")] || "",
+    slotValues: ({ context, prop }) => fill(context.get("value"), prop("count")),
+    valueLength: ({ computed }) => computed("slotValues").length,
+    filledLength: ({ computed }) => computed("slotValues").filter((v) => v?.trim() !== "").length,
+    isValueComplete: ({ computed }) => computed("valueLength") === computed("filledLength"),
+    valueAsString: ({ computed }) => computed("slotValues").join(""),
+    focusedValue: ({ computed, context }) => computed("slotValues")[context.get("focusedIndex")] || "",
   },
 
   entry: choose([
     {
       guard: "autoFocus",
-      actions: ["warnOnCountMismatch", "setFocusIndexToFirst"],
+      actions: ["warnOnCountMismatch", "setFocusedIndexToFirst"],
     },
     { actions: ["warnOnCountMismatch"] },
   ]),
@@ -86,24 +87,27 @@ export const machine = createMachine({
       action(["syncInputElements", "dispatchInputEvent", "clampFocusedIndex"])
     })
     track([() => computed("isValueComplete")], () => {
-      action(["invokeOnComplete", "autoSubmitIfNeeded"])
+      action(["autoSubmitIfNeeded"])
     })
   },
 
   on: {
-    "VALUE.SET": [
-      {
-        guard: "hasIndex",
-        actions: ["setValueAtIndex"],
-      },
-      { actions: ["setValue"] },
-    ],
+    "VALUE.SET": {
+      actions: ["setValue"],
+    },
+    "VALUE.RESET": {
+      actions: ["resetValue"],
+    },
     "VALUE.CLEAR": {
-      actions: ["clearValue", "setFocusIndexToFirst"],
+      actions: ["clearValue", "setFocusedIndexToFirst"],
     },
-    "VALUE.COMPLETE": {
-      actions: ["invokeOnComplete", "autoSubmitIfNeeded"],
-    },
+    "PASTE.COMPLETE": [
+      {
+        guard: "isSameCode",
+        actions: ["invokeOnComplete", "autoSubmitIfNeeded"],
+      },
+      { actions: ["autoSubmitIfNeeded"] },
+    ],
   },
 
   states: {
@@ -119,14 +123,14 @@ export const machine = createMachine({
       exit: ["cancelPasteFocus"],
       on: {
         "INPUT.CHANGE": {
-          actions: ["setFocusedValue", "syncInputValue", "advanceFocusedIndex"],
+          actions: ["setFocusedValue", "syncInputAtIndex", "advanceFocusedIndex"],
         },
         "INPUT.ADVANCE": {
           actions: ["advanceFocusedIndex"],
         },
 
         "INPUT.PASTE": {
-          actions: ["setPastedValue", "setPastedFocusIndex"],
+          actions: ["setPastedValue", "setPastedFocusedIndex"],
         },
         "INPUT.FOCUS": {
           actions: ["setFocusedIndex", "focusInput"],
@@ -136,31 +140,31 @@ export const machine = createMachine({
           actions: ["clearFocusedIndex"],
         },
         "INPUT.DELETE": {
-          guard: "hasValue",
+          guard: "hasFocusedValue",
           actions: ["clearFocusedValue"],
         },
         "INPUT.DELETE_TO_START": {
-          actions: ["clearValueToFocusedIndex", "setFocusIndexToFirst"],
+          actions: ["clearValueToStart", "setFocusedIndexToFirst"],
         },
-        "INPUT.ARROW_LEFT": {
-          actions: ["setPrevFocusedIndex"],
+        "INPUT.FOCUS_PREVIOUS": {
+          actions: ["setPreviousFocusedIndex"],
         },
-        "INPUT.ARROW_RIGHT": {
+        "INPUT.FOCUS_NEXT": {
           actions: ["setNextFocusedIndex"],
         },
-        "INPUT.HOME": {
-          actions: ["setFocusIndexToFirst"],
+        "INPUT.FOCUS_FIRST": {
+          actions: ["setFocusedIndexToFirst"],
         },
-        "INPUT.END": {
-          actions: ["setFocusIndexToLast"],
+        "INPUT.FOCUS_LAST": {
+          actions: ["setFocusedIndexToLast"],
         },
         "INPUT.BACKSPACE": [
           {
-            guard: "hasValue",
-            actions: ["clearFocusedValue", "setPrevFocusedIndex"],
+            guard: "hasFocusedValue",
+            actions: ["clearFocusedValue", "setPreviousFocusedIndex"],
           },
           {
-            actions: ["setPrevFocusedIndex", "clearFocusedValue"],
+            actions: ["setPreviousFocusedIndex", "clearFocusedValue"],
           },
         ],
         "INPUT.ENTER": {
@@ -175,19 +179,19 @@ export const machine = createMachine({
 
   implementations: {
     guards: {
+      isSameCode: ({ event }) => !!event.sameCode,
       autoFocus: ({ prop }) => !!prop("autoFocus"),
-      hasValue: ({ context, computed }) => computed("_value")[context.get("focusedIndex")] !== "",
-      hasIndex: ({ event }) => event.index !== undefined,
+      hasFocusedValue: ({ context, computed }) => computed("slotValues")[context.get("focusedIndex")] !== "",
     },
 
     effects: {
-      trackFormControl({ context, scope }) {
+      trackFormControl({ context, scope, send }) {
         return trackFormControl(dom.getHiddenInputEl(scope), {
           onFieldsetDisabledChange(disabled) {
             context.set("fieldsetDisabled", disabled)
           },
           onFormReset() {
-            context.set("value", context.initial("value"))
+            send({ type: "VALUE.RESET", src: "form-reset" })
           },
         })
       },
@@ -221,24 +225,26 @@ export const machine = createMachine({
           if (scope.isActiveElement(inputEl)) inputEl?.select()
         })
       },
-      invokeOnComplete({ computed, prop }) {
+      invokeOnComplete({ computed, prop, event }) {
         if (!computed("isValueComplete")) return
         prop("onValueComplete")?.({
-          value: computed("_value"),
+          value: computed("slotValues"),
           valueAsString: computed("valueAsString"),
+          reason: event.src as ValueChangeReason,
         })
       },
       invokeOnInvalid({ context, event, prop }) {
         prop("onValueInvalid")?.({
           value: event.value,
           index: context.get("focusedIndex"),
+          reason: event.src as ValueInvalidReason,
         })
       },
       clearFocusedIndex({ context }) {
         context.set("focusedIndex", -1)
       },
       setFocusedIndex({ context, event, computed }) {
-        const maxIndex = Math.min(computed("filledValueLength"), computed("valueLength") - 1)
+        const maxIndex = Math.min(computed("filledLength"), computed("valueLength") - 1)
         context.set("focusedIndex", Math.min(event.index, maxIndex))
       },
       setValue({ context, event, prop }) {
@@ -250,10 +256,10 @@ export const machine = createMachine({
         const focusedIndex = context.get("focusedIndex")
         const value = getNextValue(focusedValue, event.value)
         flush(() => {
-          context.set("value", setValueAtIndex(computed("_value"), focusedIndex, value))
+          context.set("value", setValueAtIndex(computed("slotValues"), focusedIndex, value))
         })
       },
-      syncInputValue({ context, event, scope }) {
+      syncInputAtIndex({ context, event, scope }) {
         const value = context.get("value")
         const inputEl = dom.getInputElAtIndex(scope, event.index)
         dom.setInputValue(inputEl, value[event.index])
@@ -269,25 +275,25 @@ export const machine = createMachine({
         const startIndex = getPasteStartIndex(
           event.value,
           context.get("focusedIndex"),
-          computed("filledValueLength"),
+          computed("filledLength"),
           computed("valueLength"),
         )
         refs.get("pasteFrame").request(() => {
-          const value = [...computed("_value")]
+          const value = [...computed("slotValues")]
           const chars = Array.from<string>(event.value).slice(0, value.length - startIndex)
           value.splice(startIndex, chars.length, ...chars)
           const wasComplete = computed("isValueComplete")
-          refs.set("pasting", true)
+          const sameCode = isEqual(value, computed("slotValues"))
+          refs.set("frameReason", event.src as ValueChangeReason)
           flush(() => {
             context.set("value", value)
           })
-          refs.set("pasting", false)
-          if (wasComplete && computed("isValueComplete")) send({ type: "VALUE.COMPLETE" })
+          refs.set("frameReason", null)
+          if (wasComplete) send({ type: "PASTE.COMPLETE", src: event.src, sameCode })
         })
       },
-      setValueAtIndex({ context, event, computed }) {
-        const nextValue = getNextValue(computed("focusedValue"), event.value)
-        context.set("value", setValueAtIndex(computed("_value"), event.index, nextValue))
+      resetValue({ context }) {
+        context.set("value", context.initial("value"))
       },
       clearValue({ context, prop }) {
         const nextValue = Array.from<string>({ length: prop("count") }).fill("")
@@ -297,43 +303,43 @@ export const machine = createMachine({
         const focusedIndex = context.get("focusedIndex")
         if (focusedIndex === -1) return
         // Splice and shift remaining values left to avoid holes
-        const value = [...computed("_value")]
+        const value = [...computed("slotValues")]
         value.splice(focusedIndex, 1)
         value.push("")
         context.set("value", value)
       },
-      setFocusIndexToFirst({ context }) {
+      setFocusedIndexToFirst({ context }) {
         context.set("focusedIndex", 0)
       },
-      setFocusIndexToLast({ context, computed }) {
-        context.set("focusedIndex", Math.max(computed("filledValueLength") - 1, 0))
+      setFocusedIndexToLast({ context, computed }) {
+        context.set("focusedIndex", Math.max(computed("filledLength") - 1, 0))
       },
       advanceFocusedIndex({ context, computed }) {
         context.set("focusedIndex", Math.min(context.get("focusedIndex") + 1, computed("valueLength") - 1))
       },
       setNextFocusedIndex({ context, computed }) {
         const nextIndex = context.get("focusedIndex") + 1
-        const maxIndex = Math.min(computed("filledValueLength"), computed("valueLength") - 1)
+        const maxIndex = Math.min(computed("filledLength"), computed("valueLength") - 1)
         context.set("focusedIndex", Math.min(nextIndex, maxIndex))
       },
-      clearValueToFocusedIndex({ context, computed }) {
-        const value = computed("_value")
+      clearValueToStart({ context, computed }) {
+        const value = computed("slotValues")
         const focusedIndex = context.get("focusedIndex")
         const end = value[focusedIndex] ? focusedIndex + 1 : focusedIndex
         context.set("value", fill(value.slice(end), value.length))
       },
       clampFocusedIndex({ context, computed }) {
-        const maxIndex = Math.min(computed("filledValueLength"), computed("valueLength") - 1)
+        const maxIndex = Math.min(computed("filledLength"), computed("valueLength") - 1)
         if (context.get("focusedIndex") > maxIndex) context.set("focusedIndex", maxIndex)
       },
-      setPrevFocusedIndex({ context }) {
+      setPreviousFocusedIndex({ context }) {
         context.set("focusedIndex", Math.max(context.get("focusedIndex") - 1, 0))
       },
-      setPastedFocusIndex({ context, computed, event, refs }) {
+      setPastedFocusedIndex({ context, computed, event, refs }) {
         const startIndex = getPasteStartIndex(
           event.value,
           context.get("focusedIndex"),
-          computed("filledValueLength"),
+          computed("filledLength"),
           computed("valueLength"),
         )
         const nextIndex = Math.min(startIndex + Array.from<string>(event.value).length, computed("valueLength") - 1)
@@ -387,3 +393,6 @@ function fill(value: string[], count: number | undefined) {
     .fill("")
     .map((v, i) => value[i] || v)
 }
+
+const isComplete = (value: string[], count: number) =>
+  value.length >= count && value.slice(0, count).every((char) => char?.trim() !== "")

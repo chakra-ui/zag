@@ -350,7 +350,7 @@ const components = {
       defaultProps={{
         disabled: false,
         otp: false,
-        type: {
+        validationType: {
           options: ["alphanumeric", "numeric", "alphabetic"],
           default: "alphanumeric",
         },

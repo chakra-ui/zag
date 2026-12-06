@@ -1,75 +1,85 @@
 @layer recipes {
   .Root {
     display: flex;
-    align-items: center;
-    flex-direction: row;
+    flex-direction: column;
     gap: 0.5rem;
-    margin-bottom: 1rem;
+
+    &[data-disabled] {
+      opacity: 0.45;
+    }
+  }
+
+  .Label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--demo-fg);
+    user-select: none;
+  }
+
+  .Control {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .Input {
-    width: 2.75rem;
+    box-sizing: border-box;
+    width: 2.5rem;
     height: 2.75rem;
-    border: 1px solid var(--demo-border-strong);
-    border-radius: 8px;
-    background: var(--demo-bg-control);
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
     color: var(--demo-fg);
     font-size: 1.125rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     text-align: center;
+    caret-color: var(--demo-accent);
     transition: border-color 150ms ease-out;
 
     &::placeholder {
       color: var(--demo-fg-faint);
     }
 
-    &:hover {
-      border-color: var(--demo-fg-subtle);
+    &:focus::placeholder {
+      color: transparent;
     }
-
-    &:focus {
-      outline: none;
-      border-color: var(--demo-accent);
-      box-shadow: 0 0 0 1px var(--demo-accent);
-    }
-
-    &[data-complete] {
-      border-color: var(--demo-accent);
-      background: var(--demo-accent-tint);
-    }
-
-    &[data-invalid] {
-      border-color: var(--demo-border-error);
-    }
-
-    &[data-disabled] {
-      opacity: 0.45;
-      cursor: default;
-    }
-  }
-
-  .ClearButton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 2rem;
-    padding-inline: 0.75rem;
-    border-radius: 8px;
-    color: var(--demo-fg-muted);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    cursor: pointer;
 
     &:hover {
-      color: var(--demo-fg);
-      background: var(--demo-bg-control);
+      border-color: var(--demo-border-strong);
     }
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
-      outline-offset: 2px;
+      outline-offset: -1px;
     }
+
+    &[data-invalid] {
+      border-color: var(--demo-border-error);
+      outline-color: var(--demo-border-error);
+    }
+
+    &[data-readonly] {
+      background: var(--demo-bg-control);
+    }
+
+    &[data-disabled] {
+      cursor: default;
+    }
+  }
+
+  .Separator {
+    width: 0.625rem;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--demo-border-strong);
+  }
+
+  .Error {
+    margin: 0;
+    color: var(--demo-fg-error);
+    font-size: 0.8125rem;
   }
 }
 
