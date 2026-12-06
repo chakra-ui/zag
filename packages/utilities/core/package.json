@@ -47,6 +47,7 @@
     "./interaction": "./src/interaction/index.ts",
     "./json-tree": "./src/json-tree/index.ts",
     "./range": "./src/range/index.ts",
+    "./qr-code": "./src/qr-code/index.ts",
     "./package.json": "./package.json"
   },
   "devDependencies": {

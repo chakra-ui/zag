@@ -33,5 +33,5 @@
 </main>
 
 <Toolbar {controls}>
-  <StateVisualizer state={service} omit={["encoded"]} />
+  <StateVisualizer state={service} omit={["encoded", "paths"]} />
 </Toolbar>

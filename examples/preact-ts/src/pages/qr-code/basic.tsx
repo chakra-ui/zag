@@ -32,7 +32,7 @@ export default function Page() {
       </main>
 
       <Toolbar controls={controls.ui}>
-        <StateVisualizer state={service} omit={["encoded"]} />
+        <StateVisualizer state={service} omit={["encoded", "paths"]} />
       </Toolbar>
     </>
   )

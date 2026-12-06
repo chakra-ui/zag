@@ -1,7 +1,13 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DataUrlType } from "@zag-js/dom-query/image"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
-import type { QrCodeGenerateOptions, QrCodeGenerateResult } from "uqr"
+import type {
+  QrCodeGenerateOptions,
+  QrCodeGenerateResult,
+  QrCodePaths,
+  QrCodeRect,
+  QrCodeShapes,
+} from "@zag-js/utils/qr-code"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -10,6 +16,8 @@ import type { QrCodeGenerateOptions, QrCodeGenerateResult } from "uqr"
 export interface ValueChangeDetails {
   value: string
 }
+
+export type FinderMode = "merged" | "separate"
 
 export interface ElementIds {
   root?: string | undefined
@@ -47,12 +55,28 @@ export interface QrCodeProps extends DirectionProperty, CommonProperties {
    * The pixel size of the qr code.
    */
   pixelSize?: number | undefined
+  /**
+   * The shapes of the data modules and the corner markers.
+   */
+  shape?: QrCodeShapes | undefined
+  /**
+   * Where to draw the corner markers. `merged` draws them in the pattern; `separate` draws them in the
+   * finder and finder dot parts, so they can be styled on their own.
+   * @default "merged"
+   */
+  finderMode?: FinderMode | undefined
+  /**
+   * Whether to clear the modules under the overlay, so a logo doesn't sit on top of data.
+   * Raise `encoding.ecc` to keep the code scannable.
+   */
+  excavate?: boolean | undefined
 }
 
 type PropsWithDefault = "pixelSize" | "defaultValue"
 
 type Computed = Readonly<{
   encoded: QrCodeGenerateResult
+  paths: QrCodePaths
 }>
 
 export interface QrCodeSchema {
@@ -60,6 +84,8 @@ export interface QrCodeSchema {
   defaultPropKey: PropsWithDefault
   context: {
     value: string
+    /** The overlay's box as fractions of the frame */
+    excavation: QrCodeRect | null
   }
   computed: Computed
   state: "idle"
@@ -109,8 +135,10 @@ export interface QrCodeApi<T extends PropTypes = PropTypes> {
   getRootProps: () => T["element"]
   getFrameProps: () => T["svg"]
   getPatternProps: () => T["path"]
+  getFinderProps: () => T["path"]
+  getFinderDotProps: () => T["path"]
   getOverlayProps: () => T["element"]
   getDownloadTriggerProps: (props: DownloadTriggerProps) => T["button"]
 }
 
-export type { QrCodeGenerateOptions, QrCodeGenerateResult } from "uqr"
+export type { QrCodeGenerateOptions, QrCodeGenerateResult, QrCodeShape, QrCodeShapes } from "@zag-js/utils/qr-code"

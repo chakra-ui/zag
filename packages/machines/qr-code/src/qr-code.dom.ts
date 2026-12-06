@@ -1,6 +1,7 @@
 import type { Scope } from "@zag-js/core"
 import { getWindow } from "@zag-js/dom-query"
 import { createCanvas, loadImage, svgToDataUrl, type DataUrlOptions } from "@zag-js/dom-query/image"
+import type { QrCodeRect } from "@zag-js/utils/qr-code"
 import { parts } from "./qr-code.anatomy"
 
 const SVG_NS = "http://www.w3.org/2000/svg"
@@ -83,4 +84,22 @@ async function imageToDataUrl(doc: Document, src: string) {
   const { canvas, context } = createCanvas(doc, image.naturalWidth, image.naturalHeight)
   context.drawImage(image, 0, 0)
   return canvas.toDataURL()
+}
+
+/** The overlay's box in module units, relative to the frame */
+/** The overlay's box as fractions of the frame, so it holds when the module count changes */
+export function getOverlayRect(frame: Element, overlay: Element): QrCodeRect | null {
+  const frameRect = frame.getBoundingClientRect()
+  const overlayRect = overlay.getBoundingClientRect()
+  if (!frameRect.width || !frameRect.height || !overlayRect.width) return null
+
+  // Rounded so sub-pixel layout changes don't update context
+  const round = (value: number) => Math.round(value * 1000) / 1000
+
+  return {
+    x: round((overlayRect.left - frameRect.left) / frameRect.width),
+    y: round((overlayRect.top - frameRect.top) / frameRect.height),
+    width: round(overlayRect.width / frameRect.width),
+    height: round(overlayRect.height / frameRect.height),
+  }
 }

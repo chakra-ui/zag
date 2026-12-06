@@ -212,3 +212,6 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 - Add `matchesDate` to `@zag-js/utils/date`, to test a date against dates, spans, weekdays or functions.
 
 - Export `getNumberFormat` from `@zag-js/utils/i18n`, a cached `Intl.NumberFormat` per locale and options.
+
+- Add the `@zag-js/utils/qr-code` entrypoint: `encode` turns text into a QR module grid, and `getPaths` turns the grid
+  into SVG paths with `square`, `rounded` or `circle` shapes.

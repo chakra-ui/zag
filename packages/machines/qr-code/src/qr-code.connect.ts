@@ -7,22 +7,11 @@ export function connect<T extends PropTypes>(service: QrCodeService, normalize: 
   const { context, computed, send, scope, prop } = service
 
   const encoded = computed("encoded")
+  const paths = computed("paths")
   const pixelSize = prop("pixelSize")
 
   const height = encoded.size * pixelSize
   const width = encoded.size * pixelSize
-
-  const paths: string[] = []
-
-  for (let row = 0; row < encoded.size; row++) {
-    for (let col = 0; col < encoded.size; col++) {
-      const x = col * pixelSize
-      const y = row * pixelSize
-      if (encoded.data[row][col]) {
-        paths.push(`M${x},${y}h${pixelSize}v${pixelSize}h-${pixelSize}z`)
-      }
-    }
-  }
 
   return {
     value: context.get("value"),
@@ -49,14 +38,28 @@ export function connect<T extends PropTypes>(service: QrCodeService, normalize: 
       return normalize.svg({
         ...parts.frame.attrs(scope.id),
         xmlns: "http://www.w3.org/2000/svg",
-        viewBox: `0 0 ${width} ${height}`,
+        viewBox: `0 0 ${encoded.size} ${encoded.size}`,
       })
     },
 
     getPatternProps() {
       return normalize.path({
-        d: paths.join(""),
         ...parts.pattern.attrs(scope.id),
+        d: paths.pattern,
+      })
+    },
+
+    getFinderProps() {
+      return normalize.path({
+        ...parts.finder.attrs(scope.id),
+        d: paths.finder,
+      })
+    },
+
+    getFinderDotProps() {
+      return normalize.path({
+        ...parts.finderDot.attrs(scope.id),
+        d: paths.finderDot,
       })
     },
 

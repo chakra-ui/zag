@@ -12,6 +12,9 @@ export const props = createProps<QrCodeProps>()([
   "getRootNode",
   "onValueChange",
   "pixelSize",
+  "shape",
+  "excavate",
+  "finderMode",
 ])
 
 export const splitProps = createSplitProps<Partial<QrCodeProps>>(props)

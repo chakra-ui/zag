@@ -30,7 +30,7 @@ const api = computed(() => qrCode.connect(service, normalizeProps))
   </main>
 
   <Toolbar>
-    <StateVisualizer :state="service" :omit="['encoded']" />
+    <StateVisualizer :state="service" :omit="['encoded', 'paths']" />
     <template #controls>
       <Controls :control="controls" />
     </template>

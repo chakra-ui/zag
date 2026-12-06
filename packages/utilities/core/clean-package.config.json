@@ -164,6 +164,16 @@
           "default": "./dist/range/index.js"
         }
       },
+      "./qr-code": {
+        "import": {
+          "types": "./dist/qr-code/index.d.mts",
+          "default": "./dist/qr-code/index.mjs"
+        },
+        "require": {
+          "types": "./dist/qr-code/index.d.ts",
+          "default": "./dist/qr-code/index.js"
+        }
+      },
       "./package.json": "./package.json"
     }
   }

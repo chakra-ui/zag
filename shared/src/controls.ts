@@ -472,6 +472,10 @@ export const qrCodeControls = defineControls({
   value: { type: "string", defaultValue: "https://chakra-ui.com/" },
   "encoding.ecc": { type: "select", options: ["L", "M", "Q", "H"] as const, defaultValue: "H" },
   "encoding.boostEcc": { type: "boolean", defaultValue: false },
+  "shape.pattern": { type: "select", options: ["square", "rounded", "circle"] as const, defaultValue: "square" },
+  "shape.finder": { type: "select", options: ["square", "rounded", "circle"] as const, defaultValue: "square" },
+  "shape.finderDot": { type: "select", options: ["square", "rounded", "circle"] as const, defaultValue: "square" },
+  excavate: { type: "boolean", defaultValue: false },
 })
 
 export const stepsControls = defineControls({
