@@ -97,27 +97,25 @@ export const machine = createMachine<RatingGroupSchema>({
         GROUP_POINTER_LEAVE: {
           actions: ["clearHoveredValue"],
         },
-        BLUR: {
-          target: "idle",
-        },
+        BLUR: [{ guard: "isHovering", target: "hover" }, { target: "idle" }],
         SPACE: {
           guard: "isValueEmpty",
-          actions: ["setValue"],
+          actions: ["clearHoveredValue", "setValue"],
         },
         CLICK: {
           actions: ["setValue", "focusActiveRadio"],
         },
         ARROW_LEFT: {
-          actions: ["setPrevValue", "focusActiveRadio"],
+          actions: ["clearHoveredValue", "setPrevValue", "focusActiveRadio"],
         },
         ARROW_RIGHT: {
-          actions: ["setNextValue", "focusActiveRadio"],
+          actions: ["clearHoveredValue", "setNextValue", "focusActiveRadio"],
         },
         HOME: {
-          actions: ["setValueToMin", "focusActiveRadio"],
+          actions: ["clearHoveredValue", "setValueToMin", "focusActiveRadio"],
         },
         END: {
-          actions: ["setValueToMax", "focusActiveRadio"],
+          actions: ["clearHoveredValue", "setValueToMax", "focusActiveRadio"],
         },
       },
     },
@@ -126,6 +124,9 @@ export const machine = createMachine<RatingGroupSchema>({
       on: {
         POINTER_OVER: {
           actions: ["setHoveredValue"],
+        },
+        FOCUS: {
+          target: "focus",
         },
         GROUP_POINTER_LEAVE: [
           {
@@ -150,6 +151,7 @@ export const machine = createMachine<RatingGroupSchema>({
       isInteractive: ({ prop }) => !(prop("disabled") || prop("readOnly")),
       isHoveredValueEmpty: ({ context }) => context.get("hoveredValue") === -1,
       isValueEmpty: ({ context }) => context.get("value") <= 0,
+      isHovering: ({ computed }) => computed("isHovering"),
       isRadioFocused: ({ scope }) => !!dom.getControlEl(scope)?.contains(scope.getActiveElement()),
     },
 
