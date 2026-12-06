@@ -48,6 +48,8 @@ export const machine = createMachine<DialogSchema>({
   refs() {
     return {
       renderedFrame: AnimationFrame.create(),
+      triggerPointerType: null,
+      openInteraction: null,
     }
   },
 
@@ -68,6 +70,7 @@ export const machine = createMachine<DialogSchema>({
   states: {
     open: {
       entry: ["checkRenderedElements"],
+      exit: ["clearOpenInteraction"],
       effects: ["trackPopup"],
       on: {
         "CONTROLLED.CLOSE": {
@@ -131,7 +134,7 @@ export const machine = createMachine<DialogSchema>({
     },
 
     effects: {
-      trackPopup({ scope, send, prop, context, watchEffect }) {
+      trackPopup({ scope, send, prop, context, watchEffect, refs }) {
         return watchEffect([() => prop("modal")], () =>
           trackPopup(
             () => dom.getContentEl(scope),
@@ -147,6 +150,7 @@ export const machine = createMachine<DialogSchema>({
               persistentElements: prop("persistentElements"),
               dismissable: prop("dismissable"),
               initialFocusEl: prop("initialFocusEl"),
+              getOpenInteraction: () => refs.get("openInteraction"),
               finalFocusEl:
                 prop("finalFocusEl") === false
                   ? false
@@ -173,6 +177,10 @@ export const machine = createMachine<DialogSchema>({
         })
       },
 
+      // The next open, maybe from a controlled prop, starts unknown
+      clearOpenInteraction({ refs }) {
+        refs.set("openInteraction", null)
+      },
       cancelFrames({ refs }) {
         refs.get("renderedFrame").cancel()
       },

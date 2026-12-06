@@ -229,3 +229,6 @@ const saved = useSyncExternalStore(layouts.subscribe, layouts.get, () => initial
 **Breaking:** `@zag-js/dom-query/safe-area` uses `{ x, y }` points and `{ x, y, width, height }` rects. It no longer
 exports `getConvexHull`, `getRectCorners`, `isPointInPolygon` or `isPointInRect`; use `getConvexHull`, `getRectPolygon`,
 `isPointInPolygon` and `containsPoint` from `@zag-js/utils/geometry`.
+
+- Add the `getOpenInteraction` option of `trackPopup` and `getClickInteraction`. A touch open focuses the content, so no
+  on-screen keyboard opens.

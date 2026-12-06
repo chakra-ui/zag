@@ -137,6 +137,8 @@ export const machine = createMachine<DrawerSchema>({
   refs() {
     return {
       swipeStart: null,
+      triggerPointerType: null,
+      openInteraction: null,
       snapBackFrame: AnimationFrame.create(),
       renderedFrame: AnimationFrame.create(),
       dragOffsetFrame: AnimationFrame.create(),
@@ -242,6 +244,7 @@ export const machine = createMachine<DrawerSchema>({
       tags: ["open"],
       initial: "idle",
       entry: ["checkRenderedElements", "deferClearDragOffset"],
+      exit: ["clearOpenInteraction"],
       effects: ["trackPopup", "trackSizeMeasurements", "trackNestedDrawerMetrics", "trackDrawerStack"],
       on: {
         "TRIGGER_VALUE.SET": {
@@ -633,6 +636,10 @@ export const machine = createMachine<DrawerSchema>({
         })
       },
 
+      // The next open, maybe from a controlled prop, starts unknown
+      clearOpenInteraction({ refs }) {
+        refs.set("openInteraction", null)
+      },
       cancelFrames({ refs }) {
         refs.get("renderedFrame").cancel()
         refs.get("dragOffsetFrame").cancel()
@@ -702,7 +709,7 @@ export const machine = createMachine<DrawerSchema>({
         }
       },
 
-      trackPopup({ scope, prop, send, context, watchEffect }) {
+      trackPopup({ scope, prop, send, context, watchEffect, refs }) {
         return watchEffect([() => prop("modal")], () =>
           trackPopup(
             () => dom.getContentEl(scope),
@@ -718,6 +725,7 @@ export const machine = createMachine<DrawerSchema>({
               persistentElements: prop("persistentElements"),
               dismissable: prop("dismissable"),
               initialFocusEl: prop("initialFocusEl"),
+              getOpenInteraction: () => refs.get("openInteraction"),
               finalFocusEl:
                 prop("finalFocusEl") === false
                   ? false

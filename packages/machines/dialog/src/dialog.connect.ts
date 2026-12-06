@@ -1,6 +1,7 @@
 import type { Service } from "@zag-js/core"
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import { dataAttr } from "@zag-js/dom-query"
+import { getClickInteraction } from "@zag-js/dom-query/popup"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./dialog.anatomy"
 import * as dom from "./dialog.dom"
@@ -18,7 +19,7 @@ export function connect<T extends PropTypes>(
   service: Service<DialogSchema>,
   normalize: NormalizeProps<T>,
 ): DialogApi<T> {
-  const { state, send, context, prop, scope } = service
+  const { state, send, context, prop, scope, refs } = service
   const ariaLabel = prop("aria-label")
   const open = state.matches("open")
   const triggerValue = context.get("triggerValue")
@@ -78,8 +79,13 @@ export function connect<T extends PropTypes>(
         "data-state": open ? "open" : "closed",
         "aria-controls": dom.getContentId(scope),
         "data-current": dataAttr(current),
+        onPointerDown(event) {
+          refs.set("triggerPointerType", event.pointerType)
+        },
         onClick(event) {
           if (event.defaultPrevented) return
+          refs.set("openInteraction", getClickInteraction(event, refs.get("triggerPointerType")))
+          refs.set("triggerPointerType", null)
           const shouldSwitch = open && value != null && !current
           send({ type: shouldSwitch ? "TRIGGER_VALUE.SET" : "TOGGLE", value, src: "trigger-click" })
         },

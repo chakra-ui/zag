@@ -1,3 +1,4 @@
+import type { InteractionType } from "@zag-js/dom-query/popup"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type {
   Dismissable,
@@ -299,6 +300,8 @@ export interface DrawerSchema {
     nestedMetrics: NestedDrawerMetrics
   }
   refs: {
+    triggerPointerType: string | null
+    openInteraction: InteractionType | null
     swipeStart: {
       point: Point
       target: EventTarget | null

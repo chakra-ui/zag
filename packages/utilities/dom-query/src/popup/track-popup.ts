@@ -197,7 +197,8 @@ export function trackPopup(
   function resolveInitialFocus(): HTMLElement | false {
     const contentEl = getContentEl()
     if (!contentEl || contains(contentEl, getFocusedEl())) return false
-    const { initialFocusEl } = read()
+    const { initialFocusEl, getOpenInteraction } = read()
+    if (initialFocusEl == null && getOpenInteraction?.() === "touch") return contentEl
     const el = initialFocusEl === false ? false : getInitialFocus({ root: contentEl, getInitialEl: initialFocusEl })
     if (el === false) return effects.inert ? contentEl : false
     return el ?? false

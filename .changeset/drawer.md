@@ -71,3 +71,5 @@
 - Allow `false` for `initialFocusEl` and `finalFocusEl` to leave focus where it is.
 
 - Fix `getContentProps({ draggable: undefined })` turning off content dragging; only `false` does.
+- Focus the content instead of its first control when a tap on the trigger opens it, so the on-screen keyboard doesn't
+  open. `initialFocusEl` still wins.

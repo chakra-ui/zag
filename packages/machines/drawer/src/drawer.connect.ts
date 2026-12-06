@@ -1,6 +1,7 @@
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import { dataAttr, getEventPoint, getEventTarget, isLeftClick } from "@zag-js/dom-query"
 import { hasSelectionWithin } from "@zag-js/dom-query/drag"
+import { getClickInteraction } from "@zag-js/dom-query/popup"
 import type { JSX, NormalizeProps, PropTypes } from "@zag-js/types"
 import { clampValue, toPx } from "@zag-js/utils/number"
 import { mergeWithDefault } from "@zag-js/utils/object"
@@ -49,7 +50,7 @@ function getSwipeOpenOffset(swipingOpen: boolean, dragOffset: number | null, con
 }
 
 export function connect<T extends PropTypes>(service: DrawerService, normalize: NormalizeProps<T>): DrawerApi<T> {
-  const { state, send, context, scope, prop, computed } = service
+  const { state, send, context, scope, prop, computed, refs } = service
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
 
   const open = state.hasTag("open")
@@ -334,8 +335,13 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
         "data-state": open ? "open" : "closed",
         "aria-controls": dom.getContentId(scope),
         "data-current": dataAttr(current),
+        onPointerDown(event) {
+          refs.set("triggerPointerType", event.pointerType)
+        },
         onClick(event) {
           if (event.defaultPrevented) return
+          refs.set("openInteraction", getClickInteraction(event, refs.get("triggerPointerType")))
+          refs.set("triggerPointerType", null)
           const shouldSwitch = open && value != null && !current
           send({ type: shouldSwitch ? "TRIGGER_VALUE.SET" : open ? "CLOSE" : "OPEN", value, src: "trigger-click" })
         },

@@ -7,6 +7,8 @@ import type { Dismissable, LayerDismissDetails, LayerSnapshot, LayerType } from 
  */
 export type PopupModal = boolean | "trap-focus" | "pointer"
 
+export type InteractionType = "mouse" | "touch" | "pen" | "keyboard"
+
 export interface TrackPopupOptions {
   type: LayerType
   /** @default true */
@@ -30,6 +32,8 @@ export interface TrackPopupOptions {
   dismissable?: Dismissable | undefined
   /** Set or return `false` to focus no control; a fully modal popup focuses its content. `null` uses the default */
   initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
+  /** The interaction that opened the popup. A touch open focuses the content instead of its first control, so no on-screen keyboard opens */
+  getOpenInteraction?: (() => InteractionType | null | undefined) | undefined
   /** Where focus returns on close. `false` skips restoration; a missing target uses the trigger or previous focus */
   finalFocusEl?: false | (() => HTMLElement | null | undefined) | undefined
   /** `false` when the caller moves focus itself: no trap, initial or return focus. @default true */
