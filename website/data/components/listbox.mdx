@@ -21,12 +21,14 @@ with the pointer or the keyboard.
 
 The listbox is made of these parts:
 
+<AnatomyTabs src="/anatomy/listbox.svg" alt="Listbox anatomy: a root holds a label, the value text and the content. The content has an input, then a list of item groups, each with a label and items made of item text and an item indicator, and an empty message below the list." width={960} height={510}>
+
 ```txt
 Root
 ├── Label
 ├── Value Text
-├── Input
 └── Content
+    ├── Input
     ├── Empty
     └── List
         └── Item Group
@@ -35,6 +37,8 @@ Root
                 ├── Item Text
                 └── Item Indicator
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Item Indicator uses `api.getItemIndicatorProps()` and is styled with

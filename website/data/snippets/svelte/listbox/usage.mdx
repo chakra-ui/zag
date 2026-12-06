@@ -2,7 +2,6 @@
 <script lang="ts">
   import * as listbox from "@zag-js/listbox"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
-  import { createUniqueId } from "@zag-js/utils"
 
   const data = [
     { label: "Nigeria", value: "NG" },
@@ -13,8 +12,10 @@
 
   const collection = listbox.collection({ items: data })
 
+  const id = $props.id()
+
   const service = useMachine(listbox.machine, {
-    id: createUniqueId(),
+    id,
     collection,
   })
 
