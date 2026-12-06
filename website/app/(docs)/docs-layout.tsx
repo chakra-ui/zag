@@ -64,12 +64,11 @@ export default function DocsLayout(props: DocsLayoutProps) {
             )}
           </div>
         </div>
-      </div>
-      <footer className={styles.footer}>
-        <div className={styles.footerInner}>
+
+        <footer className={styles.footer}>
           <FooterCredits />
-        </div>
-      </footer>
+        </footer>
+      </div>
     </>
   )
 }
