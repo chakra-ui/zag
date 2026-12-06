@@ -1,4 +1,4 @@
-import { createMachine } from "@zag-js/core"
+import { createMachine, type Params } from "@zag-js/core"
 import { getRelativePoint, trackPointerMove } from "@zag-js/dom-query"
 import getStroke from "perfect-freehand"
 import { getSvgPathFromStroke } from "./get-svg-path"
@@ -51,7 +51,7 @@ export const machine = createMachine<SignaturePadSchema>({
 
   on: {
     CLEAR: {
-      actions: ["clearPoints", "invokeOnDrawEnd", "focusCanvasEl"],
+      actions: ["clearPoints", "focusCanvasEl"],
     },
   },
 
@@ -72,7 +72,7 @@ export const machine = createMachine<SignaturePadSchema>({
         },
         POINTER_UP: {
           target: "idle",
-          actions: ["endStroke", "invokeOnDrawEnd"],
+          actions: ["endStroke"],
         },
       },
     },
@@ -102,16 +102,20 @@ export const machine = createMachine<SignaturePadSchema>({
         const stroke = getStroke(nextPoints, prop("drawing"))
         context.set("currentPath", getSvgPathFromStroke(stroke))
       },
-      endStroke({ context }) {
+      endStroke(params) {
+        const { context } = params
         const nextPaths = [...context.get("paths"), context.get("currentPath")!]
         context.set("paths", nextPaths)
         context.set("currentPoints", [])
         context.set("currentPath", null)
+        invokeOnDrawEnd(params, nextPaths)
       },
-      clearPoints({ context }) {
+      clearPoints(params) {
+        const { context } = params
         context.set("currentPoints", [])
         context.set("paths", [])
         context.set("currentPath", null)
+        invokeOnDrawEnd(params, [])
       },
       focusCanvasEl({ scope }) {
         queueMicrotask(() => {
@@ -124,15 +128,17 @@ export const machine = createMachine<SignaturePadSchema>({
           currentPath: context.get("currentPath"),
         })
       },
-      invokeOnDrawEnd({ context, prop, scope, computed }) {
-        prop("onDrawEnd")?.({
-          paths: [...context.get("paths")],
-          getDataUrl(type, quality = 0.92) {
-            if (computed("isEmpty")) return Promise.resolve("")
-            return dom.getDataUrl(scope, { type, quality })
-          },
-        })
-      },
     },
   },
 })
+
+// Takes the paths just set: a controlled `paths` prop may not reflect them yet
+function invokeOnDrawEnd({ prop, scope }: Params<SignaturePadSchema>, paths: string[]) {
+  prop("onDrawEnd")?.({
+    paths: [...paths],
+    getDataUrl(type, quality = 0.92) {
+      if (paths.length === 0) return Promise.resolve("")
+      return dom.getDataUrl(scope, { type, quality })
+    },
+  })
+}
