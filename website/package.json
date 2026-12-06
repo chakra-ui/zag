@@ -60,6 +60,7 @@
     "@zag-js/progress": "workspace:*",
     "@zag-js/qr-code": "workspace:*",
     "@zag-js/radio-group": "workspace:*",
+    "@zag-js/segmented-control": "workspace:*",
     "@zag-js/rating-group": "workspace:*",
     "@zag-js/react": "workspace:*",
     "@zag-js/scroll-area": "workspace:*",

@@ -1,26 +1,25 @@
 <script lang="ts">
   import StateVisualizer from "#lib/components/state-visualizer.svelte"
   import Toolbar from "#lib/components/toolbar.svelte"
-  import * as radio from "@zag-js/radio-group"
+  import * as segmentedControl from "@zag-js/segmented-control"
   import { timeRanges } from "@zag-js/shared"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import "@styles/segmented-control.css"
-  import "@styles/radio-group.css"
 
   let value = $state("week")
 
   const id = $props.id()
-  const service = useMachine(radio.machine, () => ({
+  const service = useMachine(segmentedControl.machine, () => ({
     id,
     name: "range",
     orientation: "horizontal" as const,
     value,
-    onValueChange: (details: radio.ValueChangeDetails) => {
+    onValueChange: (details: segmentedControl.ValueChangeDetails) => {
       if (details.value) value = details.value
     },
   }))
 
-  const api = $derived(radio.connect(service, normalizeProps))
+  const api = $derived(segmentedControl.connect(service, normalizeProps))
   const range = $derived(timeRanges.find((r) => r.id === value)!)
   const max = $derived(Math.max(...range.bars))
 </script>
@@ -32,11 +31,11 @@
       <span {...api.getLabelProps()}>Time range</span>
       <div {...api.getIndicatorProps()}></div>
       {#each timeRanges as opt (opt.id)}
-        <label {...api.getItemProps({ value: opt.id })}>
+        <button {...api.getItemProps({ value: opt.id })}>
           <span {...api.getItemTextProps({ value: opt.id })}>{opt.label}</span>
-          <input {...api.getItemHiddenInputProps({ value: opt.id })} />
-        </label>
+        </button>
       {/each}
+      <input {...api.getHiddenInputProps()} />
     </div>
     <div class="chart">
       {#each range.bars as bar, i (i)}

@@ -31,7 +31,6 @@ const api = computed(() => radio.connect(service, normalizeProps))
       <fieldset class="vstack gap-5" :disabled="false">
         <div v-bind="api.getRootProps()">
           <h3 v-bind="api.getLabelProps()">Fruits</h3>
-          <div v-bind="api.getIndicatorProps()" />
 
           <label
             v-for="opt in radioData"

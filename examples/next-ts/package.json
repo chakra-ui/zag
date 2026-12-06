@@ -68,6 +68,7 @@
     "@zag-js/react": "workspace:*",
     "@zag-js/scheduler": "workspace:*",
     "@zag-js/scroll-area": "workspace:*",
+    "@zag-js/segmented-control": "workspace:*",
     "@zag-js/select": "workspace:*",
     "@zag-js/shared": "workspace:*",
     "@zag-js/signature-pad": "workspace:*",

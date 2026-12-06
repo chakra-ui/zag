@@ -1,8 +1,8 @@
 ```html
 <script setup>
-  import * as radio from "@zag-js/radio-group"
+  import * as segmentedControl from "@zag-js/segmented-control"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
   const items = [
     { label: "React", value: "react" },
@@ -11,22 +11,24 @@
     { label: "Svelte", value: "svelte" },
   ]
 
-  const service = useMachine(radio.machine, { id: "1" })
+  const service = useMachine(segmentedControl.machine, { id: useId() })
 
-  const api = computed(() => radio.connect(service, normalizeProps))
+  const api = computed(() => segmentedControl.connect(service, normalizeProps))
 </script>
 
 <template>
   <div v-bind="api.getRootProps()">
     <div v-bind="api.getIndicatorProps()" />
-    <div v-for="opt in items" :key="opt.value">
-      <label v-bind="api.getItemProps({ value: opt.value })">
-        <span v-bind="api.getItemTextProps({ value: opt.value })"
-          >{{ opt.label }}</span
-        >
-        <input v-bind="api.getItemHiddenInputProps({ value: opt.value })" />
-      </label>
-    </div>
+    <button
+      v-for="opt in items"
+      :key="opt.value"
+      v-bind="api.getItemProps({ value: opt.value })"
+    >
+      <span v-bind="api.getItemTextProps({ value: opt.value })">
+        {{ opt.label }}
+      </span>
+    </button>
+    <input v-bind="api.getHiddenInputProps()" />
   </div>
 </template>
 ```

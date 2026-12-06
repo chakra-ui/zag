@@ -49,6 +49,7 @@
   "@zag-js/progress": "../../packages/machines/progress/src",
   "@zag-js/qr-code": "../../packages/machines/qr-code/src",
   "@zag-js/radio-group": "../../packages/machines/radio-group/src",
+  "@zag-js/segmented-control": "../../packages/machines/segmented-control/src",
   "@zag-js/rating-group": "../../packages/machines/rating-group/src",
   "@zag-js/scheduler": "../../packages/machines/scheduler/src",
   "@zag-js/scroll-area": "../../packages/machines/scroll-area/src",

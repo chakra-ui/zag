@@ -413,6 +413,7 @@ const components = {
       component={SegmentedControl}
       defaultProps={{
         disabled: false,
+        previewOnHover: false,
         orientation: {
           default: "horizontal",
           options: ["horizontal", "vertical"],

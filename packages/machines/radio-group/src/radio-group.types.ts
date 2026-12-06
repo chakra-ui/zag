@@ -1,6 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { AnimationFrame } from "@zag-js/dom-query"
-import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes, Rect } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 
 export interface ValueChangeDetails {
   value: string | null
@@ -13,7 +12,6 @@ export interface ValueChangeDetails {
 export interface ElementIds {
   root?: string | undefined
   label?: string | undefined
-  indicator?: string | undefined
   item?: ((value: string) => string) | undefined
   itemLabel?: ((value: string) => string) | undefined
   itemControl?: ((value: string) => string) | undefined
@@ -92,21 +90,9 @@ interface PrivateContext {
    */
   hoveredValue: string | null
   /**
-   * The active tab indicator's dom rect
-   */
-  indicatorRect: Rect | null
-  /**
-   * Whether the indicator should skip transitions for the current frame
-   */
-  indicatorInstant: boolean
-  /**
    * Whether the radio group's fieldset is disabled
    */
   fieldsetDisabled: boolean
-  /**
-   * Whether the radio group is in server-side rendering
-   */
-  ssr: boolean
 }
 
 type PropsWithDefault = "orientation"
@@ -118,24 +104,12 @@ type ComputedContext = Readonly<{
   isDisabled: boolean
 }>
 
-interface Refs {
-  /**
-   * Function to clean up the observer for the active tab's rect
-   */
-  indicatorCleanup: VoidFunction | null
-  /**
-   * Frame that clears `indicatorInstant`
-   */
-  indicatorFrame: AnimationFrame
-}
-
 export interface RadioGroupSchema {
   state: "idle"
   props: RadioGroupProps
   defaultPropKey: PropsWithDefault
   context: PrivateContext
   computed: ComputedContext
-  refs: Refs
   event: EventObject
   action: string
   effect: string
@@ -250,5 +224,4 @@ export interface RadioGroupApi<T extends PropTypes = PropTypes> {
   getItemTextProps: (props: ItemProps) => T["element"]
   getItemControlProps: (props: ItemProps) => T["element"]
   getItemHiddenInputProps: (props: ItemProps) => T["input"]
-  getIndicatorProps: () => T["element"]
 }

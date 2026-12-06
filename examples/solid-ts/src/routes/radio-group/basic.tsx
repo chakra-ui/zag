@@ -33,7 +33,6 @@ export default function Page() {
           <fieldset class="vstack gap-5" disabled={false}>
             <div {...api().getRootProps()}>
               <h3 {...api().getLabelProps()}>Fruits</h3>
-              <div {...api().getIndicatorProps()} />
               {radioData.map((opt) => (
                 <label data-testid={`radio-${opt.id}`} {...api().getItemProps({ value: opt.id })}>
                   <div data-testid={`control-${opt.id}`} {...api().getItemControlProps({ value: opt.id })} />

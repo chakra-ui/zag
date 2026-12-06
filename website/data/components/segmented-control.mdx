@@ -1,14 +1,16 @@
 ---
 title: Segmented Control
 description:
-  Switch between a few related options in one control, with an indicator on the
-  active one.
-package: "@zag-js/radio-group"
+  Pick one option from a small set, with an indicator that slides to the
+  selected one.
+package: "@zag-js/segmented-control"
 ---
 
-A segmented control lets users pick one option from a small set
+A segmented control lets users pick one option from a small set, like a view or
+a time range. An indicator slides to the selected item, and can preview the
+hovered one.
 
-<Resources pkg="@zag-js/radio-group" />
+<Resources pkg="@zag-js/segmented-control" />
 
 <Showcase id="SegmentedControl" />
 
@@ -24,116 +26,132 @@ The segmented control is made of these parts:
 Root
 ├── Label
 ├── Indicator
-└── Item
-    ├── Item Text
-    └── Item Hidden Input
+├── Item
+│   └── Item Text
+└── Hidden Input
 ```
 
-Each part has a props getter and a data attribute named after it. For example,
-Item Text uses `api.getItemTextProps()` and is styled with
-`[data-radio-group-item-text]`.
+Each item is a button with the `radio` role. One hidden input holds the value
+for forms.
+
+Each part has a props getter and a data attribute, like `api.getItemProps()` and
+`[data-segmented-control-item]`.
 
 ## Usage
 
 <CodeSnippet id="segmented-control/usage.mdx" />
 
-### Initial value
-
-Use the `defaultValue` property to set the segmented control's initial value.
-
-<Example id="SegmentedControlDefaultValue">
-
-```tsx {2}
-const service = useMachine(radio.machine, {
-  defaultValue: "apple",
-})
-```
-
-</Example>
+Give the control a label, even a visually hidden one, so screen readers announce
+what the options choose.
 
 ### Controlled value
 
-Use `value` and `onValueChange` for controlled usage.
+Pass `value` and update it in `onValueChange`. For an uncontrolled control, pass
+`defaultValue`. To change the value from code, call `api.setValue(value)` or
+`api.clearValue()`.
 
 <Example id="SegmentedControlControlled">
 
 ```tsx
-const service = useMachine(radio.machine, {
+const [value, setValue] = useState<string | null>("30d")
+
+const service = useMachine(segmentedControl.machine, {
   value,
-  onValueChange(details) {
-    setValue(details.value)
-  },
+  onValueChange: (details) => setValue(details.value),
 })
-```
-
-</Example>
-
-### Programmatic value
-
-Use the connected API when you need imperative updates.
-
-<Example id="SegmentedControlProgrammatic">
-
-```tsx
-api.setValue("orange")
-api.clearValue()
-```
-
-</Example>
-
-### Programmatic focus
-
-Use `api.focus()` to move focus to the selected item (or first enabled item).
-
-<Example id="SegmentedControlFocus">
-
-```tsx
-api.focus()
 ```
 
 </Example>
 
 ### Value changes
 
-When the segmented control value changes, the `onValueChange` callback is
-invoked.
+`onValueChange` runs when the selected item changes.
 
 <Example id="SegmentedControlValueChange">
 
-```tsx {2-7}
-const service = useMachine(radio.machine, {
+```tsx
+const service = useMachine(segmentedControl.machine, {
   onValueChange(details) {
     // details => { value: string | null }
-    console.log("segmented control value is:", details.value)
+    console.log(details.value)
   },
 })
 ```
 
 </Example>
 
-### Form usage
+### Preview on hover
 
-To use segmented control in forms, set `name` and render
-`api.getItemHiddenInputProps({ value })` for each item.
+Set `previewOnHover` to move the indicator to the hovered item as a preview. It
+goes back to the selected item when the pointer leaves the control, and passes
+over disabled items. Hovering doesn't change the value.
 
-<Example>
+<Example id="SegmentedControlPreviewOnHover">
 
 ```tsx {2}
-const service = useMachine(radio.machine, {
-  name: "fruits",
+const service = useMachine(segmentedControl.machine, {
+  previewOnHover: true,
 })
 ```
 
 </Example>
 
-### Vertical orientation
+The indicator gets `data-hover` while it sits on a hovered item, so you can
+style the preview apart from the selection.
 
-Set `orientation` when you need a vertical layout.
+### Disabled items
+
+Pass `disabled` to an item to skip it. Arrow keys pass over it, and it can't be
+selected. Set `disabled` on the machine to disable every item.
+
+<Example id="SegmentedControlDisabledItem">
+
+```tsx
+<button {...api.getItemProps({ value: "lifetime", disabled: true })}>
+  <span {...api.getItemTextProps({ value: "lifetime" })}>Lifetime</span>
+</button>
+```
+
+</Example>
+
+### Forms
+
+Set `name` and render `api.getHiddenInputProps()` once. The selected value
+submits with the form, and a form reset restores `defaultValue`. With
+`required`, submitting with nothing selected shows the browser's message and
+focuses the first enabled item.
+
+```tsx {2-3,8}
+const service = useMachine(segmentedControl.machine, {
+  name: "billing",
+  required: true,
+})
+
+<div {...api.getRootProps()}>
+  {/* items */}
+  <input {...api.getHiddenInputProps()} />
+</div>
+```
+
+### Read-only
+
+Set `readOnly` to show a value people can't change. Arrow keys still move focus,
+and the value still submits with a form.
+
+### Looping
+
+Arrow keys wrap from the last item to the first. Set `loopFocus` to `false` to
+stop at the ends.
+
+### Orientation
+
+The control is horizontal by default. Set `orientation` to `"vertical"` to stack
+the items, like a settings menu.
 
 <Example id="SegmentedControlVertical">
 
-```tsx
-const service = useMachine(radio.machine, {
+```tsx {2}
+const service = useMachine(segmentedControl.machine, {
   orientation: "vertical",
 })
 ```
@@ -142,30 +160,51 @@ const service = useMachine(radio.machine, {
 
 ## Styling
 
+Style each part with its data attribute, like `[data-segmented-control-item]`.
+
 ### Indicator
 
-Animate the indicator with a CSS transition. It gets `data-instant` when it
-should snap instead (first render or resize), and the items get
-`data-indicator-pending` until it's measured.
+The indicator sets `--left`, `--top`, `--width` and `--height` to the selected
+item's box. Transition them to slide it, and skip the transition while it has
+`data-instant`. It gets `data-instant` whenever sliding would look wrong: its
+first placement, selecting after nothing was selected, a resize, items being
+added or removed, and an orientation or direction change.
 
 ```css
-[data-radio-group-indicator] {
+[data-segmented-control-indicator] {
+  top: var(--top);
+  left: var(--left);
   width: var(--width);
   height: var(--height);
-  transition:
-    left 0.2s,
-    width 0.2s;
+  transition-property: top, left, width, height;
+  transition-duration: 200ms;
 
   &[data-instant] {
     transition: none;
   }
 }
+```
 
-[data-radio-group-item] {
-  /* Server render or hidden container: style the checked item instead */
-  &[data-state="checked"][data-indicator-pending] {
-    background: white;
-  }
+### Indicator pending
+
+Before the indicator is measured, on the server or in a hidden container, the
+items get `data-indicator-pending`. Paint the selected item's background until
+then.
+
+```css
+[data-segmented-control-item][data-state="checked"][data-indicator-pending] {
+  background: white;
+}
+```
+
+### Hover preview
+
+With `previewOnHover`, the indicator gets `data-hover` while it previews another
+item.
+
+```css
+[data-segmented-control-indicator][data-hover] {
+  opacity: 0.6;
 }
 ```
 
@@ -173,12 +212,21 @@ should snap instead (first render or resize), and the items get
 
 ### Machine props
 
-<ContextTable name="radio-group" />
+<ContextTable name="segmented-control" />
 
 ### Machine API
 
-<ApiTable name="radio-group" />
+<ApiTable name="segmented-control" />
 
 ### Parts
 
-<PartsTable name="radio-group" />
+<PartsTable name="segmented-control" />
+
+## Accessibility
+
+Adheres to the
+[Radio Group WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio).
+
+### Keyboard interactions
+
+<KeyboardTable name="segmented-control" />

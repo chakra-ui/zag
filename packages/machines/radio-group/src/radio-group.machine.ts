@@ -1,10 +1,7 @@
 import { createGuards, createMachine } from "@zag-js/core"
-import { AnimationFrame } from "@zag-js/dom-query"
 import { dispatchInputCheckedEvent, trackFormControl } from "@zag-js/dom-query/form"
-import { resizeObserverBorderBox, trackRenderedParts } from "@zag-js/dom-query/observe"
+import { trackRenderedParts } from "@zag-js/dom-query/observe"
 import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
-import type { Rect } from "@zag-js/types"
-import { isEqual } from "@zag-js/utils/object"
 import * as dom from "./radio-group.dom"
 import type { RadioGroupSchema } from "./radio-group.types"
 
@@ -50,26 +47,9 @@ export const machine = createMachine<RadioGroupSchema>({
       hoveredValue: bindable<string | null>(() => ({
         defaultValue: null,
       })),
-      indicatorRect: bindable<Rect | null>(() => ({
-        defaultValue: null,
-      })),
-      indicatorInstant: bindable<boolean>(() => ({
-        defaultValue: false,
-      })),
       fieldsetDisabled: bindable<boolean>(() => ({
         defaultValue: false,
       })),
-      ssr: bindable<boolean>(() => ({
-        defaultValue: true,
-      })),
-    }
-  },
-
-  refs() {
-    return {
-      indicatorCleanup: null,
-      indicatorFrame: AnimationFrame.create(),
-      focusVisibleValue: null,
     }
   },
 
@@ -77,15 +57,11 @@ export const machine = createMachine<RadioGroupSchema>({
     isDisabled: ({ prop, context }) => !!prop("disabled") || context.get("fieldsetDisabled"),
   },
 
-  entry: ["syncIndicatorRect", "syncSsr"],
-
-  exit: ["cleanupObserver", "cancelIndicatorFrame"],
-
   effects: ["trackFormControlState", "trackFocusVisible", "trackRenderedElements"],
 
   watch({ track, action, context }) {
     track([() => context.get("value")], () => {
-      action(["syncIndicatorRect", "syncInputElements"])
+      action(["syncInputElements"])
     })
   },
 
@@ -108,11 +84,6 @@ export const machine = createMachine<RadioGroupSchema>({
     SET_FOCUSED: {
       actions: ["setFocused"],
     },
-    INDICATOR_RESIZE: [
-      // A running selection transition retargets to the new rect instead of snapping
-      { guard: "isIndicatorTransitioning", actions: ["setResizedIndicatorRect"] },
-      { actions: ["snapIndicator", "setResizedIndicatorRect"] },
-    ],
   },
 
   states: {
@@ -122,7 +93,6 @@ export const machine = createMachine<RadioGroupSchema>({
   implementations: {
     guards: {
       isTrusted: ({ event }) => !!event.isTrusted,
-      isIndicatorTransitioning: ({ event }) => !!event.transitioning,
     },
 
     effects: {
@@ -165,56 +135,11 @@ export const machine = createMachine<RadioGroupSchema>({
         const focusVisibleValue = event.value != null && event.focusVisible ? event.value : null
         context.set("focusVisibleValue", focusVisibleValue)
       },
-      snapIndicator({ context, refs }) {
-        // Clear after two frames so the style recalc always sees `data-instant`
-        const frame = refs.get("indicatorFrame")
-        context.set("indicatorInstant", true)
-        frame.request(() => frame.request(() => context.set("indicatorInstant", false)))
-      },
-      cancelIndicatorFrame({ refs }) {
-        refs.get("indicatorFrame").cancel()
-      },
       syncInputElements({ context, scope }) {
         const inputs = dom.getInputEls(scope)
         inputs.forEach((input) => {
           input.checked = input.value === context.get("value")
         })
-      },
-      cleanupObserver({ refs }) {
-        refs.get("indicatorCleanup")?.()
-      },
-      syncSsr({ context }) {
-        context.set("ssr", false)
-      },
-      setResizedIndicatorRect({ context, event }) {
-        context.set("indicatorRect", event.rect)
-      },
-      syncIndicatorRect({ context, scope, refs, send }) {
-        refs.get("indicatorCleanup")?.()
-
-        const indicatorEl = dom.getIndicatorEl(scope)
-        if (!indicatorEl) return
-
-        const value = context.get("value")
-        const radioEl = dom.getRadioEl(scope, value)
-
-        if (value == null || !radioEl) {
-          context.set("indicatorRect", null)
-          return
-        }
-
-        context.set("indicatorRect", dom.getOffsetRect(radioEl))
-
-        // Observers fire once on observe; only report real changes
-        const onResize = () => {
-          const rect = dom.getOffsetRect(radioEl)
-          if (isEqual(context.get("indicatorRect"), rect)) return
-          send({ type: "INDICATOR_RESIZE", rect, transitioning: indicatorEl.getAnimations?.().length > 0 })
-        }
-
-        const indicatorCleanup = resizeObserverBorderBox.observe(radioEl, onResize)
-
-        refs.set("indicatorCleanup", indicatorCleanup)
       },
       dispatchChangeEvent({ context, scope }) {
         const inputEls = dom.getInputEls(scope)

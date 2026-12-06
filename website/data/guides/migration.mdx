@@ -130,7 +130,7 @@ than a rename.
 | Number input                                        | `allowOverflow`, `clampValueOnBlur: false`    | `allowOutOfRange`                                     |
 | Pin input                                           | `sanitizeValue`                               | `normalizeValue`                                      |
 | Pin input                                           | `type`                                        | `validationType`                                      |
-| Radio group, tabs                                   | `data-ssr`                                    | `data-indicator-pending`                              |
+| Segmented control, tabs                             | `data-ssr`                                    | `data-indicator-pending`                              |
 | Slider                                              | `aria-label` (array)                          | `getAriaLabel`                                        |
 | Slider                                              | `aria-labelledby` (array)                     | `getAriaLabelledBy`                                   |
 | Steps                                               | `api.goToPrevStep()`, `api.hasPrevStep`       | `api.goToPreviousStep()`, `api.hasPreviousStep`       |
@@ -530,7 +530,25 @@ Replace `autoFocus: false` with `initialFocusEl: false` and
 still uses the default target. A fully modal popover focuses its content when
 `initialFocusEl` is or returns `false`.
 
-## Radio group and tabs indicator
+## Segmented control
+
+Segmented controls have their own package, `@zag-js/segmented-control`. The
+radio group no longer has an indicator, so `api.getIndicatorProps()` and
+`[data-radio-group-indicator]` are removed from it. Build a segmented control
+with the new package; its parts are named `[data-segmented-control-*]`, and it's
+horizontal by default. Items are buttons, so render `getItemProps` on a
+`<button>`, drop the per-item input, and render `api.getHiddenInputProps()`
+once.
+
+```diff
+- import * as radio from "@zag-js/radio-group"
++ import * as segmentedControl from "@zag-js/segmented-control"
+
+- const service = useMachine(radio.machine, { orientation: "horizontal" })
++ const service = useMachine(segmentedControl.machine)
+```
+
+## Segmented control and tabs indicator
 
 The indicator no longer sets inline transition styles, and the
 `--transition-property`, `--transition-duration` and

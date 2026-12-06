@@ -1,7 +1,6 @@
 import { dataAttr, isLeftClick, isSafari, visuallyHiddenStyle } from "@zag-js/dom-query"
 import { isFocusVisible } from "@zag-js/dom-query/focus-visible"
-import type { NormalizeProps, PropTypes, Rect } from "@zag-js/types"
-import { toPx } from "@zag-js/utils/number"
+import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./radio-group.anatomy"
 import * as dom from "./radio-group.dom"
 import type { ItemProps, ItemState, RadioGroupApi, RadioGroupService, RootState } from "./radio-group.types"
@@ -44,10 +43,6 @@ export function connect<T extends PropTypes>(
     }
   }
 
-  // Server render, or the indicator hasn't been measured yet (e.g. inside a hidden panel)
-  const indicatorRect = context.get("indicatorRect")
-  const indicatorPending = context.get("ssr") || (indicatorRect != null && isRectEmpty(indicatorRect))
-
   function getItemDataAttrs<T extends ItemProps>(props: T) {
     const itemState = getItemState(props)
     return {
@@ -59,7 +54,6 @@ export function connect<T extends PropTypes>(
       "data-hover": dataAttr(itemState.hovered),
       "data-invalid": dataAttr(itemState.invalid),
       "data-orientation": prop("orientation"),
-      "data-indicator-pending": dataAttr(indicatorPending),
     }
   }
 
@@ -99,9 +93,6 @@ export function connect<T extends PropTypes>(
         "data-required": dataAttr(rootState.required),
         "aria-orientation": rootState.orientation,
         dir: prop("dir"),
-        style: {
-          position: "relative",
-        },
       })
     },
 
@@ -227,30 +218,5 @@ export function connect<T extends PropTypes>(
         style: visuallyHiddenStyle,
       })
     },
-
-    getIndicatorProps() {
-      const rect = context.get("indicatorRect")
-
-      return normalize.element({
-        ...parts.indicator.attrs(scope.id),
-        dir: prop("dir"),
-        hidden: context.get("value") == null || isRectEmpty(rect),
-        "data-disabled": dataAttr(groupDisabled),
-        "data-orientation": prop("orientation"),
-        "data-instant": dataAttr(context.get("indicatorInstant")),
-        style: {
-          "--left": toPx(rect?.x),
-          "--top": toPx(rect?.y),
-          "--width": toPx(rect?.width),
-          "--height": toPx(rect?.height),
-          position: "absolute",
-          [prop("orientation") === "horizontal" ? "left" : "top"]:
-            prop("orientation") === "horizontal" ? "var(--left)" : "var(--top)",
-        },
-      })
-    },
   }
 }
-
-const isRectEmpty = (rect: Rect | null) =>
-  rect == null || (rect.width === 0 && rect.height === 0 && rect.x === 0 && rect.y === 0)

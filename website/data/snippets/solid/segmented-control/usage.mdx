@@ -1,5 +1,5 @@
 ```jsx
-import * as radio from "@zag-js/radio-group"
+import * as segmentedControl from "@zag-js/segmented-control"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { Index, createMemo, createUniqueId } from "solid-js"
 
@@ -10,26 +10,26 @@ const items = [
   { label: "Svelte", value: "svelte" },
 ]
 
-function Radio() {
-  const service = useMachine(radio.machine, { id: createUniqueId() })
+function SegmentedControl() {
+  const service = useMachine(segmentedControl.machine, { id: createUniqueId() })
 
-  const api = createMemo(() => radio.connect(service, normalizeProps))
+  const api = createMemo(() =>
+    segmentedControl.connect(service, normalizeProps),
+  )
 
   return (
     <div {...api().getRootProps()}>
       <div {...api().getIndicatorProps()} />
       <Index each={items}>
         {(item) => (
-          <label {...api().getItemProps({ value: item().value })}>
+          <button {...api().getItemProps({ value: item().value })}>
             <span {...api().getItemTextProps({ value: item().value })}>
               {item().label}
             </span>
-            <input
-              {...api().getItemHiddenInputProps({ value: item().value })}
-            />
-          </label>
+          </button>
         )}
       </Index>
+      <input {...api().getHiddenInputProps()} />
     </div>
   )
 }

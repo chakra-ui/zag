@@ -449,6 +449,9 @@ importers:
       '@zag-js/scroll-picker':
         specifier: workspace:*
         version: link:../../packages/machines/scroll-picker
+      '@zag-js/segmented-control':
+        specifier: workspace:*
+        version: link:../../packages/machines/segmented-control
       '@zag-js/select':
         specifier: workspace:*
         version: link:../../packages/machines/select
@@ -714,6 +717,9 @@ importers:
       '@zag-js/scroll-area':
         specifier: workspace:*
         version: link:../../packages/machines/scroll-area
+      '@zag-js/segmented-control':
+        specifier: workspace:*
+        version: link:../../packages/machines/segmented-control
       '@zag-js/select':
         specifier: workspace:*
         version: link:../../packages/machines/select
@@ -985,6 +991,9 @@ importers:
       '@zag-js/scroll-area':
         specifier: workspace:*
         version: link:../../packages/machines/scroll-area
+      '@zag-js/segmented-control':
+        specifier: workspace:*
+        version: link:../../packages/machines/segmented-control
       '@zag-js/select':
         specifier: workspace:*
         version: link:../../packages/machines/select
@@ -1247,6 +1256,9 @@ importers:
       '@zag-js/scroll-area':
         specifier: workspace:*
         version: link:../../packages/machines/scroll-area
+      '@zag-js/segmented-control':
+        specifier: workspace:*
+        version: link:../../packages/machines/segmented-control
       '@zag-js/select':
         specifier: workspace:*
         version: link:../../packages/machines/select
@@ -1494,6 +1506,9 @@ importers:
       '@zag-js/scroll-area':
         specifier: workspace:*
         version: link:../../packages/machines/scroll-area
+      '@zag-js/segmented-control':
+        specifier: workspace:*
+        version: link:../../packages/machines/segmented-control
       '@zag-js/select':
         specifier: workspace:*
         version: link:../../packages/machines/select
@@ -3136,6 +3151,28 @@ importers:
         specifier: 2.2.0
         version: 2.2.0
 
+  packages/machines/segmented-control:
+    dependencies:
+      '@zag-js/anatomy':
+        specifier: workspace:*
+        version: link:../../anatomy
+      '@zag-js/core':
+        specifier: workspace:*
+        version: link:../../core
+      '@zag-js/dom-query':
+        specifier: workspace:*
+        version: link:../../utilities/dom-query
+      '@zag-js/types':
+        specifier: workspace:*
+        version: link:../../types
+      '@zag-js/utils':
+        specifier: workspace:*
+        version: link:../../utilities/core
+    devDependencies:
+      clean-package:
+        specifier: 2.2.0
+        version: 2.2.0
+
   packages/machines/select:
     dependencies:
       '@zag-js/anatomy':
@@ -3785,6 +3822,9 @@ importers:
       '@zag-js/scroll-picker':
         specifier: workspace:*
         version: link:../packages/machines/scroll-picker
+      '@zag-js/segmented-control':
+        specifier: workspace:*
+        version: link:../packages/machines/segmented-control
       '@zag-js/select':
         specifier: workspace:*
         version: link:../packages/machines/select

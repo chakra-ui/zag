@@ -1,101 +1,157 @@
-import * as radio from "@zag-js/radio-group"
+import * as segmentedControl from "@zag-js/segmented-control"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
+import { LuCalendar, LuKanban, LuList } from "react-icons/lu"
 import styles from "../../styles/machines/segmented-control.module.css"
-import { Ghost, Log, Row, Stack, show } from "./shared"
+import { Ghost, Log, Stack, show } from "./shared"
 
-const items = [
-  { label: "Apple", value: "apple" },
-  { label: "Orange", value: "orange" },
-  { label: "Mango", value: "mango" },
-]
-
-function useSegmented(props: Partial<radio.Props> = {}) {
-  const service = useMachine(radio.machine, {
-    id: useId(),
-    orientation: "horizontal",
-    ...props,
-  })
-  return radio.connect(service, normalizeProps)
+interface Item {
+  value: string
+  label: string
+  icon?: React.ReactNode
+  disabled?: boolean
 }
 
-function Segmented(props: { api: radio.Api }) {
+function useSegmentedControl(props: Partial<segmentedControl.Props> = {}) {
+  const service = useMachine(segmentedControl.machine, {
+    id: useId(),
+    ...props,
+  })
+  return segmentedControl.connect(service, normalizeProps)
+}
+
+function Segmented(props: {
+  api: segmentedControl.Api
+  label: string
+  items: Item[]
+}) {
   const { api } = props
   return (
     <div className={styles.Root} {...api.getRootProps()}>
+      <span className={styles.Label} {...api.getLabelProps()}>
+        {props.label}
+      </span>
       <div className={styles.Indicator} {...api.getIndicatorProps()} />
-      {items.map((item) => (
-        <label
+      {props.items.map((item) => (
+        <button
           key={item.value}
           className={styles.Item}
-          {...api.getItemProps({ value: item.value })}
+          {...api.getItemProps({ value: item.value, disabled: item.disabled })}
         >
+          {item.icon}
           <span {...api.getItemTextProps({ value: item.value })}>
             {item.label}
           </span>
-          <input {...api.getItemHiddenInputProps({ value: item.value })} />
-        </label>
+        </button>
       ))}
+      <input {...api.getHiddenInputProps()} />
     </div>
   )
 }
 
-export function SegmentedControlDefaultValue() {
-  const api = useSegmented({ defaultValue: "apple" })
-  return <Segmented api={api} />
+const views: Item[] = [
+  { value: "list", label: "List", icon: <LuList /> },
+  { value: "board", label: "Board", icon: <LuKanban /> },
+  { value: "calendar", label: "Calendar", icon: <LuCalendar /> },
+]
+
+const ranges: Item[] = [
+  { value: "7d", label: "7 days" },
+  { value: "30d", label: "30 days" },
+  { value: "90d", label: "90 days" },
+]
+
+const sales: Record<string, number[]> = {
+  "7d": [4, 6, 5, 8, 7, 9, 6],
+  "30d": [12, 15, 11, 18, 21, 17, 24],
+  "90d": [40, 52, 47, 61, 58, 66, 72],
 }
 
 export function SegmentedControlControlled() {
-  const [value, setValue] = useState<string | null>("orange")
-  const api = useSegmented({
+  const [value, setValue] = useState<string | null>("30d")
+  const api = useSegmentedControl({
     value,
     onValueChange: (details) => setValue(details.value),
   })
+  const bars = sales[value ?? "30d"]
+  const max = Math.max(...bars)
   return (
     <Stack>
-      <Segmented api={api} />
-      <Ghost onClick={() => setValue("mango")}>Pick mango from outside</Ghost>
-    </Stack>
-  )
-}
-
-export function SegmentedControlProgrammatic() {
-  const api = useSegmented({ defaultValue: "apple" })
-  return (
-    <Stack>
-      <Segmented api={api} />
-      <Row>
-        <Ghost onClick={() => api.setValue("orange")}>setValue("orange")</Ghost>
-        <Ghost onClick={() => api.clearValue()}>clearValue()</Ghost>
-      </Row>
-    </Stack>
-  )
-}
-
-export function SegmentedControlFocus() {
-  const api = useSegmented({ defaultValue: "orange" })
-  return (
-    <Stack>
-      <Segmented api={api} />
-      <Ghost onClick={() => api.focus()}>focus()</Ghost>
+      <Segmented api={api} label="Time range" items={ranges} />
+      <div className={styles.Chart} aria-hidden>
+        {bars.map((bar, index) => (
+          <span
+            key={index}
+            className={styles.Bar}
+            style={{ height: `${(bar / max) * 100}%` }}
+          />
+        ))}
+      </div>
+      <Ghost onClick={() => setValue("7d")}>Reset to 7 days</Ghost>
     </Stack>
   )
 }
 
 export function SegmentedControlValueChange() {
-  const [value, setValue] = useState<string | null>(null)
-  const api = useSegmented({
+  const [value, setValue] = useState<string | null>("list")
+  const api = useSegmentedControl({
+    defaultValue: "list",
     onValueChange: (details) => setValue(details.value),
   })
   return (
     <Stack>
-      <Segmented api={api} />
-      <Log label="value" value={show(value)} />
+      <Segmented api={api} label="View" items={views} />
+      <Log label="onValueChange" value={show(value)} />
     </Stack>
   )
 }
 
+const sections: Item[] = [
+  { value: "overview", label: "Overview" },
+  { value: "activity", label: "Activity" },
+  { value: "members", label: "Members" },
+  { value: "settings", label: "Settings" },
+]
+
+export function SegmentedControlPreviewOnHover() {
+  const [previewOnHover, setPreviewOnHover] = useState(true)
+  const api = useSegmentedControl({ defaultValue: "overview", previewOnHover })
+  return (
+    <Stack>
+      <Segmented api={api} label="Section" items={sections} />
+      <label className={styles.Checkbox}>
+        <input
+          type="checkbox"
+          checked={previewOnHover}
+          onChange={(event) => setPreviewOnHover(event.target.checked)}
+        />
+        previewOnHover
+      </label>
+    </Stack>
+  )
+}
+
+const billing: Item[] = [
+  { value: "monthly", label: "Monthly" },
+  { value: "yearly", label: "Yearly" },
+  { value: "lifetime", label: "Lifetime", disabled: true },
+]
+
+export function SegmentedControlDisabledItem() {
+  const api = useSegmentedControl({ defaultValue: "yearly" })
+  return <Segmented api={api} label="Billing" items={billing} />
+}
+
+const settings: Item[] = [
+  { value: "profile", label: "Profile" },
+  { value: "account", label: "Account" },
+  { value: "notifications", label: "Notifications" },
+]
+
 export function SegmentedControlVertical() {
-  const api = useSegmented({ orientation: "vertical", defaultValue: "apple" })
-  return <Segmented api={api} />
+  const api = useSegmentedControl({
+    orientation: "vertical",
+    defaultValue: "profile",
+  })
+  return <Segmented api={api} label="Settings" items={settings} />
 }

@@ -1,4 +1,4 @@
-import * as radio from "@zag-js/radio-group"
+import * as segmentedControl from "@zag-js/segmented-control"
 import { segmentControls, radioData } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { For, createMemo, createUniqueId } from "solid-js"
@@ -11,15 +11,15 @@ export default function Page() {
   const controls = useControls(segmentControls)
 
   const service = useMachine(
-    radio.machine,
-    controls.mergeProps<radio.Props>({
+    segmentedControl.machine,
+    controls.mergeProps<segmentedControl.Props>({
       id: createUniqueId(),
       name: "fruit",
       orientation: "horizontal",
     }),
   )
 
-  const api = createMemo(() => radio.connect(service, normalizeProps))
+  const api = createMemo(() => segmentedControl.connect(service, normalizeProps))
 
   return (
     <>
@@ -28,14 +28,14 @@ export default function Page() {
           <div {...api().getIndicatorProps()} />
           <For keyed={false} each={radioData}>
             {(opt) => (
-              <label data-testid={`radio-${opt().id}`} {...api().getItemProps({ value: opt().id })}>
+              <button data-testid={`radio-${opt().id}`} {...api().getItemProps({ value: opt().id })}>
                 <span data-testid={`label-${opt().id}`} {...api().getItemTextProps({ value: opt().id })}>
                   {opt().label}
                 </span>
-                <input data-testid={`input-${opt().id}`} {...api().getItemHiddenInputProps({ value: opt().id })} />
-              </label>
+              </button>
             )}
           </For>
+          <input {...api().getHiddenInputProps()} />
         </div>
         <button onClick={api().clearValue}>reset</button>
       </main>

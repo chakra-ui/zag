@@ -1,21 +1,20 @@
-import * as radio from "@zag-js/radio-group"
+import * as segmentedControl from "@zag-js/segmented-control"
 import { settingsSections } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createUniqueId, For } from "solid-js"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
 import "@styles/segmented-control.css"
-import "@styles/radio-group.css"
 
 export default function Page() {
-  const service = useMachine(radio.machine, {
+  const service = useMachine(segmentedControl.machine, {
     id: createUniqueId(),
     name: "section",
     orientation: "vertical",
     defaultValue: "profile",
   })
 
-  const api = createMemo(() => radio.connect(service, normalizeProps))
+  const api = createMemo(() => segmentedControl.connect(service, normalizeProps))
   const section = () => settingsSections.find((s) => s.id === api().value)!
 
   return (
@@ -29,12 +28,12 @@ export default function Page() {
               <div {...api().getIndicatorProps()} />
               <For each={settingsSections}>
                 {(opt) => (
-                  <label {...api().getItemProps({ value: opt.id })}>
+                  <button {...api().getItemProps({ value: opt.id })}>
                     <span {...api().getItemTextProps({ value: opt.id })}>{opt.label}</span>
-                    <input {...api().getItemHiddenInputProps({ value: opt.id })} />
-                  </label>
+                  </button>
                 )}
               </For>
+              <input {...api().getHiddenInputProps()} />
             </div>
             <div class="panel" role="region" aria-label={section().label}>
               <p class="title">{section().label}</p>

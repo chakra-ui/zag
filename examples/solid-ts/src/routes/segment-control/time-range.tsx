@@ -1,25 +1,24 @@
-import * as radio from "@zag-js/radio-group"
+import * as segmentedControl from "@zag-js/segmented-control"
 import { timeRanges } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createSignal, createUniqueId, For } from "solid-js"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
 import "@styles/segmented-control.css"
-import "@styles/radio-group.css"
 
 export default function Page() {
   const [value, setValue] = createSignal("week")
 
   const id = createUniqueId()
-  const service = useMachine(radio.machine, () => ({
+  const service = useMachine(segmentedControl.machine, () => ({
     id,
     name: "range",
     orientation: "horizontal" as const,
     value: value(),
-    onValueChange: (details: radio.ValueChangeDetails) => details.value && setValue(details.value),
+    onValueChange: (details: segmentedControl.ValueChangeDetails) => details.value && setValue(details.value),
   }))
 
-  const api = createMemo(() => radio.connect(service, normalizeProps))
+  const api = createMemo(() => segmentedControl.connect(service, normalizeProps))
   const range = () => timeRanges.find((r) => r.id === value())!
   const max = () => Math.max(...range().bars)
 
@@ -33,12 +32,12 @@ export default function Page() {
             <div {...api().getIndicatorProps()} />
             <For each={timeRanges}>
               {(opt) => (
-                <label {...api().getItemProps({ value: opt.id })}>
+                <button {...api().getItemProps({ value: opt.id })}>
                   <span {...api().getItemTextProps({ value: opt.id })}>{opt.label}</span>
-                  <input {...api().getItemHiddenInputProps({ value: opt.id })} />
-                </label>
+                </button>
               )}
             </For>
+            <input {...api().getHiddenInputProps()} />
           </div>
           <div class="chart">
             <For each={range().bars}>{(bar) => <div class="bar" style={{ height: `${(bar / max()) * 100}%` }} />}</For>

@@ -79,7 +79,8 @@ const MANUAL_REPORTS: ManualReport[] = [
   },
   {
     find: /\bdata-ssr\b/g,
-    message: "`data-ssr` on tab triggers and radio items is now `data-indicator-pending`.",
+    message:
+      "`data-ssr` on tab triggers and radio items is now `data-indicator-pending`. Radio items with an indicator now live in `@zag-js/segmented-control`.",
   },
 
   {
@@ -103,6 +104,11 @@ const MANUAL_REPORTS: ManualReport[] = [
       'toggle-group: items are buttons with `aria-pressed` now, not radios. Query `getByRole("button", { pressed: true })`.',
   },
 
+  {
+    find: /data-radio-group-indicator/g,
+    message:
+      "radio-group: the indicator moved to `@zag-js/segmented-control`. Build segmented controls with that package and style `[data-segmented-control-*]`.",
+  },
   {
     when: INDICATOR_FILE,
     find: /--transition-(?:property|duration|timing-function)\b/g,

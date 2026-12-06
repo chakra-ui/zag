@@ -14,6 +14,7 @@ export const apgPatterns: Record<string, { label: string; url: string }> = {
   "@zag-js/meter": { label: "meter", url: `${base}/meter/` },
   "@zag-js/number-input": { label: "spinbutton", url: `${base}/spinbutton/` },
   "@zag-js/radio-group": { label: "radio group", url: `${base}/radio/` },
+  "@zag-js/segmented-control": { label: "radio group", url: `${base}/radio/` },
   "@zag-js/slider": { label: "slider", url: `${base}/slider/` },
   "@zag-js/splitter": {
     label: "window splitter",

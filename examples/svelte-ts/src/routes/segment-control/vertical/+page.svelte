@@ -1,21 +1,20 @@
 <script lang="ts">
   import StateVisualizer from "#lib/components/state-visualizer.svelte"
   import Toolbar from "#lib/components/toolbar.svelte"
-  import * as radio from "@zag-js/radio-group"
+  import * as segmentedControl from "@zag-js/segmented-control"
   import { settingsSections } from "@zag-js/shared"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import "@styles/segmented-control.css"
-  import "@styles/radio-group.css"
 
   const id = $props.id()
-  const service = useMachine(radio.machine, {
+  const service = useMachine(segmentedControl.machine, {
     id,
     name: "section",
     orientation: "vertical",
     defaultValue: "profile",
   })
 
-  const api = $derived(radio.connect(service, normalizeProps))
+  const api = $derived(segmentedControl.connect(service, normalizeProps))
   const section = $derived(settingsSections.find((s) => s.id === api.value)!)
 </script>
 
@@ -27,11 +26,11 @@
         <span {...api.getLabelProps()}>Settings section</span>
         <div {...api.getIndicatorProps()}></div>
         {#each settingsSections as opt (opt.id)}
-          <label {...api.getItemProps({ value: opt.id })}>
+          <button {...api.getItemProps({ value: opt.id })}>
             <span {...api.getItemTextProps({ value: opt.id })}>{opt.label}</span>
-            <input {...api.getItemHiddenInputProps({ value: opt.id })} />
-          </label>
+          </button>
         {/each}
+        <input {...api.getHiddenInputProps()} />
       </div>
       <div class="panel" role="region" aria-label={section.label}>
         <p class="title">{section.label}</p>

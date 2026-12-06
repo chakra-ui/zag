@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import * as radio from "@zag-js/radio-group"
+import * as segmentedControl from "@zag-js/segmented-control"
 import { timeRanges } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { useId } from "vue"
 import "@styles/segmented-control.css"
-import "@styles/radio-group.css"
 
 const id = useId()
 const value = ref("week")
 
 const service = useMachine(
-  radio.machine,
-  computed<radio.Props>(() => ({
+  segmentedControl.machine,
+  computed<segmentedControl.Props>(() => ({
     id,
     name: "range",
     orientation: "horizontal",
@@ -22,7 +21,7 @@ const service = useMachine(
   })),
 )
 
-const api = computed(() => radio.connect(service, normalizeProps))
+const api = computed(() => segmentedControl.connect(service, normalizeProps))
 const range = computed(() => timeRanges.find((r) => r.id === value.value)!)
 const max = computed(() => Math.max(...range.value.bars))
 </script>
@@ -34,10 +33,10 @@ const max = computed(() => Math.max(...range.value.bars))
       <div v-bind="api.getRootProps()">
         <span v-bind="api.getLabelProps()">Time range</span>
         <div v-bind="api.getIndicatorProps()" />
-        <label v-for="opt in timeRanges" :key="opt.id" v-bind="api.getItemProps({ value: opt.id })">
+        <button v-for="opt in timeRanges" :key="opt.id" v-bind="api.getItemProps({ value: opt.id })">
           <span v-bind="api.getItemTextProps({ value: opt.id })">{{ opt.label }}</span>
-          <input v-bind="api.getItemHiddenInputProps({ value: opt.id })" />
-        </label>
+        </button>
+        <input v-bind="api.getHiddenInputProps()" />
       </div>
       <div class="chart">
         <div v-for="(bar, i) in range.bars" :key="i" class="bar" :style="{ height: `${(bar / max) * 100}%` }" />

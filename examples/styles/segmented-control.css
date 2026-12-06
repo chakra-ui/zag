@@ -1,20 +1,33 @@
-/* A radio group styled as a segmented control: a muted strip with a pill sliding under the selected item */
+/* A muted strip with a pill sliding under the selected item */
 
-.segmented-control [data-radio-group-root] {
+[data-segmented-control-root] {
+  position: relative;
   display: inline-flex;
   flex-wrap: nowrap;
   gap: 2px;
   padding: 3px;
   border-radius: var(--z-radius);
   background: var(--z-bg-muted);
+
+  &[data-orientation="vertical"] {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
-.segmented-control [data-radio-group-item] {
+[data-segmented-control-item] {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
   height: 28px;
   padding: 0 12px;
+  border: 0;
   border-radius: var(--z-radius-sm);
+  background: none;
   color: var(--z-fg-muted);
+  font-family: inherit;
   font-size: var(--z-text-sm);
   font-weight: 500;
   cursor: default;
@@ -36,13 +49,12 @@
 
   /* Before the indicator is measured, the selected item paints its own pill */
   &[data-state="checked"][data-indicator-pending] {
-    border-radius: var(--z-radius-sm);
     background: var(--z-bg);
     box-shadow: var(--z-shadow-sm);
   }
 }
 
-.segmented-control [data-radio-group-indicator] {
+[data-segmented-control-indicator] {
   top: var(--top);
   left: var(--left);
   width: var(--width);
@@ -80,7 +92,7 @@
   color: var(--z-fg-muted);
 }
 
-.time-range [data-radio-group-root] {
+.time-range [data-segmented-control-root] {
   align-self: flex-start;
 }
 
@@ -111,14 +123,14 @@
   gap: 24px;
 }
 
-.settings-nav [data-radio-group-root] {
+.settings-nav [data-segmented-control-root] {
   flex-direction: column;
   align-items: stretch;
   flex-shrink: 0;
   width: 9rem;
 }
 
-.settings-nav [data-radio-group-item] {
+.settings-nav [data-segmented-control-item] {
   justify-content: flex-start;
 }
 
@@ -145,7 +157,7 @@
 }
 
 /* Group names stay available to screen readers without taking space in the strip */
-.segmented-control [data-radio-group-label] {
+[data-segmented-control-label] {
   position: absolute;
   width: 1px;
   height: 1px;

@@ -1,6 +1,6 @@
 ```svelte
 <script lang="ts">
-  import * as radio from "@zag-js/radio-group"
+  import * as segmentedControl from "@zag-js/segmented-control"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
 
   const items = [
@@ -10,23 +10,21 @@
     { label: "Svelte", value: "svelte" },
   ]
   const id = $props.id()
-  const service = useMachine(radio.machine, {
+  const service = useMachine(segmentedControl.machine, {
     id,
-    name: "fruit",
-    orientation: "horizontal",
   })
-  const api = $derived(radio.connect(service, normalizeProps))
+  const api = $derived(segmentedControl.connect(service, normalizeProps))
 </script>
 
 <div {...api.getRootProps()}>
   <div {...api.getIndicatorProps()}></div>
   {#each items as opt}
-    <label {...api.getItemProps({ value: opt.value })}>
+    <button {...api.getItemProps({ value: opt.value })}>
       <span {...api.getItemTextProps({ value: opt.value })}>
         {opt.label}
       </span>
-      <input {...api.getItemHiddenInputProps({ value: opt.value })} />
-    </label>
+    </button>
   {/each}
+  <input {...api.getHiddenInputProps()} />
 </div>
 ```

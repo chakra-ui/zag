@@ -6,7 +6,6 @@
   align-items: flex-start;
   gap: 10px;
 
-  /* :where keeps this overridable by scoped variants (e.g. segmented-control.css) */
   &:where([data-orientation="horizontal"]) {
     flex-direction: row;
     flex-wrap: wrap;
@@ -27,7 +26,6 @@
 
 [data-radio-group-item] {
   position: relative;
-  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -85,11 +83,6 @@
   &[data-invalid] {
     border-color: var(--z-danger);
   }
-}
-
-/* The indicator has no look by default; segmented-control.css gives it one */
-[data-radio-group-indicator] {
-  z-index: 1;
 }
 
 /* The radio examples use a fieldset only to disable the group, not as a box */

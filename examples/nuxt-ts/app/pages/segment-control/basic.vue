@@ -1,22 +1,21 @@
 <script setup lang="ts">
-import * as radio from "@zag-js/radio-group"
+import * as segmentedControl from "@zag-js/segmented-control"
 import { segmentControls, radioData } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/segmented-control.css"
-import "@styles/radio-group.css"
 
 const controls = useControls(segmentControls)
 
 const service = useMachine(
-  radio.machine,
-  controls.mergeProps<radio.Props>({
+  segmentedControl.machine,
+  controls.mergeProps<segmentedControl.Props>({
     id: useId(),
     name: "fruit",
     orientation: "horizontal",
   }),
 )
 
-const api = computed(() => radio.connect(service, normalizeProps))
+const api = computed(() => segmentedControl.connect(service, normalizeProps))
 </script>
 
 <template>
@@ -24,7 +23,7 @@ const api = computed(() => radio.connect(service, normalizeProps))
     <div v-bind="api.getRootProps()">
       <div v-bind="api.getIndicatorProps()" />
 
-      <label
+      <button
         v-for="opt in radioData"
         :key="opt.id"
         :data-testid="`radio-${opt.id}`"
@@ -33,8 +32,8 @@ const api = computed(() => radio.connect(service, normalizeProps))
         <span :data-testid="`label-${opt.id}`" v-bind="api.getItemTextProps({ value: opt.id })">
           {{ opt.label }}
         </span>
-        <input :data-testid="`input-${opt.id}`" v-bind="api.getItemHiddenInputProps({ value: opt.id })" />
-      </label>
+      </button>
+      <input v-bind="api.getHiddenInputProps()" />
     </div>
 
     <button @click="api.clearValue">reset</button>

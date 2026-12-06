@@ -1,5 +1,5 @@
 ```tsx
-import * as radio from "@zag-js/radio-group"
+import * as segmentedControl from "@zag-js/segmented-control"
 import { useMachine, normalizeProps } from "@zag-js/react"
 import { useId } from "react"
 
@@ -10,22 +10,22 @@ const items = [
   { label: "Svelte", value: "svelte" },
 ]
 
-function Radio() {
-  const service = useMachine(radio.machine, { id: useId() })
+function SegmentedControl() {
+  const service = useMachine(segmentedControl.machine, { id: useId() })
 
-  const api = radio.connect(service, normalizeProps)
+  const api = segmentedControl.connect(service, normalizeProps)
 
   return (
     <div {...api.getRootProps()}>
       <div {...api.getIndicatorProps()} />
       {items.map((opt) => (
-        <label key={opt.value} {...api.getItemProps({ value: opt.value })}>
+        <button key={opt.value} {...api.getItemProps({ value: opt.value })}>
           <span {...api.getItemTextProps({ value: opt.value })}>
             {opt.label}
           </span>
-          <input {...api.getItemHiddenInputProps({ value: opt.value })} />
-        </label>
+        </button>
       ))}
+      <input {...api.getHiddenInputProps()} />
     </div>
   )
 }

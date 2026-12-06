@@ -1,16 +1,15 @@
-import * as radio from "@zag-js/radio-group"
+import * as segmentedControl from "@zag-js/segmented-control"
 import { normalizeProps, useMachine } from "@zag-js/preact"
 import { timeRanges } from "@zag-js/shared"
 import { useId, useState } from "preact/hooks"
 import { StateVisualizer } from "../../components/state-visualizer"
 import { Toolbar } from "../../components/toolbar"
 import "@styles/segmented-control.css"
-import "@styles/radio-group.css"
 
 export default function Page() {
   const [value, setValue] = useState("week")
 
-  const service = useMachine(radio.machine, {
+  const service = useMachine(segmentedControl.machine, {
     id: useId(),
     name: "range",
     orientation: "horizontal",
@@ -18,7 +17,7 @@ export default function Page() {
     onValueChange: (details) => details.value && setValue(details.value),
   })
 
-  const api = radio.connect(service, normalizeProps)
+  const api = segmentedControl.connect(service, normalizeProps)
   const range = timeRanges.find((r) => r.id === value)!
   const max = Math.max(...range.bars)
 
@@ -31,11 +30,11 @@ export default function Page() {
             <span {...api.getLabelProps()}>Time range</span>
             <div {...api.getIndicatorProps()} />
             {timeRanges.map((opt) => (
-              <label key={opt.id} {...api.getItemProps({ value: opt.id })}>
+              <button key={opt.id} {...api.getItemProps({ value: opt.id })}>
                 <span {...api.getItemTextProps({ value: opt.id })}>{opt.label}</span>
-                <input {...api.getItemHiddenInputProps({ value: opt.id })} />
-              </label>
+              </button>
             ))}
+            <input {...api.getHiddenInputProps()} />
           </div>
           <div className="chart">
             {range.bars.map((bar, i) => (
