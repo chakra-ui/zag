@@ -4,6 +4,7 @@ import { wideContainer } from "theme/layout"
 const headerHeight = "64px"
 
 const stickyColumn = {
+  gridRow: "1 / span 2",
   position: "sticky",
   top: headerHeight,
   h: `calc(100dvh - ${headerHeight})`,
@@ -20,9 +21,13 @@ export const shell = css({
   ...wideContainer,
 })
 
-export const sidebar = css({ ...stickyColumn, hideBelow: "lg" })
+export const sidebar = css({
+  ...stickyColumn,
+  gridColumn: "1",
+  hideBelow: "lg",
+})
 
-export const toc = css({ ...stickyColumn, hideBelow: "xl" })
+export const toc = css({ ...stickyColumn, gridColumn: "3", hideBelow: "xl" })
 
 export const scroll = css({
   // Clips the sr-only labels, which would otherwise stretch the page
@@ -76,9 +81,11 @@ export const title = css({
 })
 
 export const footer = css({
+  gridColumn: { lg: "2" },
+  w: "full",
+  maxW: "690px",
+  mx: "auto",
   borderTopWidth: "1px",
   borderColor: "line",
   py: "6",
 })
-
-export const footerInner = css(wideContainer)
