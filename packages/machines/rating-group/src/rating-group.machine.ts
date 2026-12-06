@@ -76,7 +76,7 @@ export const machine = createMachine<RatingGroupSchema>({
       actions: ["setValue"],
     },
     "ITEM.CLICK": {
-      actions: ["setValue", "focusCheckedItemFromPointer"],
+      actions: ["setValue", "focusCheckedItem"],
     },
     "VALUE.CLEAR": {
       actions: ["clearValue"],
@@ -180,12 +180,9 @@ export const machine = createMachine<RatingGroupSchema>({
       clearHoveredValue({ context }) {
         context.set("hoveredValue", -1)
       },
-      focusCheckedItem({ scope, context, refs }) {
-        refs.get("focusFrame").request(() => dom.getItemEl(scope, context.get("value"))?.focus())
-      },
-      // Pointer focus, so no focus ring in browsers that would show one
-      focusCheckedItemFromPointer({ scope, context, refs }) {
-        refs.get("focusFrame").request(() => dom.getItemEl(scope, context.get("value"))?.focus({ focusVisible: false }))
+      focusCheckedItem({ scope, context, refs, event }) {
+        const focusVisible = event.focusVisible
+        refs.get("focusFrame").request(() => dom.getItemEl(scope, context.get("value"))?.focus({ focusVisible }))
       },
       cancelFocusCheckedItem({ refs }) {
         refs.get("focusFrame").cancel()
