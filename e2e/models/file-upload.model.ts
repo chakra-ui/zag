@@ -66,6 +66,21 @@ export class FileUploadModel extends Model {
       .toEqual(names)
   }
 
+  async trackBubbledChanges() {
+    await this.page.evaluate(() => {
+      const events: string[][] = []
+      ;(window as any).__bubbledChanges = events
+      document.addEventListener("change", (event) => {
+        const target = event.target as HTMLInputElement
+        if (target.type === "file") events.push(Array.from(target.files ?? [], (file) => file.name))
+      })
+    })
+  }
+
+  async seeBubbledChanges(changes: string[][]) {
+    await expect.poll(() => this.page.evaluate(() => (window as any).__bubbledChanges)).toEqual(changes)
+  }
+
   async cancelFilePicker() {
     await this.getHiddenInput().dispatchEvent("cancel")
   }

@@ -275,6 +275,8 @@ export interface FileUploadSchema {
     pickerFrame: AnimationFrame
     resetFrame: AnimationFrame
     transformController: AbortController | null
+    /** Set while the machine dispatches its own `input` and `change` on the hidden input */
+    dispatchingChange: boolean
   }
   event: EventObject
   action: string

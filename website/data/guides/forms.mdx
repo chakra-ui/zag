@@ -106,10 +106,70 @@ control, and the first error to the field.
 
 </Example>
 
+## Value props
+
+Most controls take `value` and report changes with `onValueChange`. A few use
+other names:
+
+| Control          | Value           | Change callback   |
+| ---------------- | --------------- | ----------------- |
+| Checkbox, switch | `checked`       | `onCheckedChange` |
+| File upload      | `acceptedFiles` | `onFileChange`    |
+| Signature pad    | `paths`         | `onDrawEnd`       |
+| Everything else  | `value`         | `onValueChange`   |
+
+## File upload
+
+File upload works the same way, with `acceptedFiles` and `onFileChange`. Only
+accepted files reach the library.
+
+```tsx
+function ResumeUpload(props) {
+  const service = useMachine(fileUpload.machine, {
+    id: useId(),
+    accept: "application/pdf",
+    name: props.name,
+    field: props.field,
+    acceptedFiles: props.acceptedFiles,
+    onFileChange: props.onFileChange,
+  })
+  // …
+}
+
+function ResumeField() {
+  const { control } = useFormContext()
+  return (
+    <Controller
+      name="resume"
+      control={control}
+      rules={{ validate: (files) => files?.length > 0 || "Attach your résumé" }}
+      render={({ field, fieldState }) => (
+        <FormField label="Résumé" error={fieldState.error?.message}>
+          {(fieldApi) => (
+            <ResumeUpload
+              field={fieldApi}
+              name={field.name}
+              acceptedFiles={field.value ?? []}
+              onFileChange={(details) => field.onChange(details.acceptedFiles)}
+            />
+          )}
+        </FormField>
+      )}
+    />
+  )
+}
+```
+
+`register` on the hidden input also works: it fires `change` after the file
+callbacks run, holding only accepted files. The value is then a `FileList`, and
+the library's `reset()` doesn't clear the upload; reset the form element
+instead.
+
 ## Plain inputs
 
-A native input doesn't take `field`. Spread `api.getInputProps()` on it and
-merge the library's props:
+A native input doesn't take `field`. This includes password input, which renders
+a native input. Spread `api.getInputProps()` on it and merge the library's
+props:
 
 ```tsx
 <input

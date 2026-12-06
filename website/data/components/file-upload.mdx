@@ -238,8 +238,11 @@ const service = useMachine(fileUpload.machine, {
 
 </Example>
 
-The hidden input fires `change` after the file callbacks run. Listen for it to
-read or submit the form when files change.
+When the accepted files change, the hidden input fires `input` and `change`
+after the file callbacks run, holding only accepted files. This includes a form
+reset or a `setFiles` call that changes the files. Listen for `change` on the
+form, without capture, to read or submit it. For React Hook Form or TanStack
+Form, see the [forms guide](/guides/forms#file-upload).
 
 ```tsx
 <form onChange={(event) => event.currentTarget.requestSubmit()}>

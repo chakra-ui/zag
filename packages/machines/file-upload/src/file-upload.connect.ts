@@ -304,11 +304,6 @@ export function connect<T extends PropTypes>(
           // allow for re-selection of the same file
           event.currentTarget.value = ""
         },
-        onInput(event) {
-          if (disabled || readOnly) return
-          const { files } = event.currentTarget
-          send({ type: "FILE.SELECT", files: files ? Array.from(files) : [], reason: "picker" })
-        },
         style: visuallyHiddenStyle,
       })
     },

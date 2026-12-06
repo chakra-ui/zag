@@ -136,6 +136,19 @@ test.describe("file-upload", () => {
     await I.seeAnnouncement("a.txt removed")
   })
 
+  test("a picked file reaches the form only after it's accepted", async () => {
+    await I.controls.text("accept", "image/*")
+    await I.trackBubbledChanges()
+
+    await I.uploadFiles([{ name: "photo.png", type: "image/png" }])
+    await I.seeBubbledChanges([["photo.png"]])
+
+    await I.uploadFiles(["notes.txt"])
+    await I.seeAnnouncement("notes.txt rejected")
+    await I.seeBubbledChanges([["photo.png"]])
+    await I.seeInputFiles(["photo.png"])
+  })
+
   test("should announce rejected files", async () => {
     await I.controls.text("accept", "image/*")
     await I.uploadFiles(["a.txt"])
@@ -228,5 +241,39 @@ test.describe("file-upload / drag status", () => {
     await I.seeDragStatus("accept")
     await I.dispatchDrag("dragleave")
     await I.seeDragStatus(null)
+  })
+})
+
+test.describe("file-upload / form events", () => {
+  let I: FileUploadModel
+
+  test.beforeEach(async ({ page }) => {
+    I = new FileUploadModel(page)
+    await I.goto("form")
+    await I.trackBubbledChanges()
+  })
+
+  test("removing a file fires change", async () => {
+    await I.removeFileAt(0)
+    await I.seeBubbledChanges([[]])
+  })
+})
+
+test.describe("file-upload / react hook form", () => {
+  let I: FileUploadModel
+
+  test.beforeEach(async ({ page }) => {
+    I = new FileUploadModel(page)
+    await I.goto("react-hook-form")
+  })
+
+  test("the form sees picked and removed files", async () => {
+    await I.uploadFiles(["notes.txt"])
+    await I.clickButton("Submit")
+    await I.dontSee("This is required")
+
+    await I.removeFileAt(0)
+    await I.clickButton("Submit")
+    await I.see("This is required")
   })
 })

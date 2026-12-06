@@ -1,5 +1,5 @@
 import { createMachine } from "@zag-js/core"
-import { addGlobalEvent, AnimationFrame, contains } from "@zag-js/dom-query"
+import { addGlobalEvent, AnimationFrame, contains, getEventTarget } from "@zag-js/dom-query"
 import { trackFormControl } from "@zag-js/dom-query/form"
 import {
   getAcceptAttrString,
@@ -7,6 +7,7 @@ import {
   isAcceptedDragType,
   isFileEqual,
   readDroppedFiles,
+  getFileKey,
 } from "@zag-js/utils/file"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import * as dom from "./file-upload.dom"
@@ -47,6 +48,7 @@ export const machine = createMachine<FileUploadSchema>({
       pickerFrame: AnimationFrame.create(),
       resetFrame: AnimationFrame.create(),
       transformController: null,
+      dispatchingChange: false,
     }
   },
 
@@ -57,7 +59,7 @@ export const machine = createMachine<FileUploadSchema>({
         value: prop("acceptedFiles"),
         isEqual: (a, b) => !!b && sameFiles(a, b),
         hash(value) {
-          return value.map((file) => `${file.name}-${file.size}`).join(",")
+          return value.map(getFileKey).join(",")
         },
       })),
       rejectedFiles: bindable<FileRejection[]>(() => ({
@@ -109,7 +111,7 @@ export const machine = createMachine<FileUploadSchema>({
       actions: ["abortTransform", "setFiles"],
     },
     "FILE.SELECT": {
-      actions: ["setEventFiles", "syncInputElement"],
+      actions: ["setEventFiles", "restoreInputFiles"],
     },
     "INPUT.CANCEL": {
       actions: ["restoreInputFiles"],
@@ -134,7 +136,7 @@ export const machine = createMachine<FileUploadSchema>({
 
   exit: ["cancelFrames", "abortTransform"],
 
-  effects: ["trackLiveRegion", "trackInputCancelEvent", "trackFormControl", "trackPageDrag"],
+  effects: ["trackLiveRegion", "trackInputEvents", "trackFormControl", "trackPageDrag"],
 
   states: {
     idle: {
@@ -185,11 +187,41 @@ export const machine = createMachine<FileUploadSchema>({
         refs.set("liveRegion", liveRegion)
         return () => liveRegion.destroy()
       },
-      trackInputCancelEvent({ scope, send }) {
-        const inputEl = dom.getHiddenInputEl(scope)
-        if (!inputEl) return
+      // Captured at the root so an input that renders later, or is replaced, still works
+      trackInputEvents({ scope, send, refs, computed, prop }) {
+        const rootNode = scope.getRootNode()
+
+        const getInputEl = (event: Event) => {
+          const target = getEventTarget<HTMLInputElement>(event)
+          return target?.id === dom.getHiddenInputId(scope) ? target : null
+        }
+
+        // The browser fires these before the files are checked; the machine fires its own afterwards
+        const onInput = (event: Event) => {
+          if (!getInputEl(event) || refs.get("dispatchingChange")) return
+          event.stopPropagation()
+        }
+
+        const onChange = (event: Event) => {
+          const inputEl = getInputEl(event)
+          if (!inputEl || refs.get("dispatchingChange")) return
+          event.stopPropagation()
+          if (computed("disabled") || prop("readOnly")) return
+          send({ type: "FILE.SELECT", files: Array.from(inputEl.files ?? []), reason: "picker" })
+        }
+
         // opening the picker empties the input
-        return addGlobalEvent(inputEl, "cancel", () => send({ type: "INPUT.CANCEL" }))
+        const onCancel = (event: Event) => {
+          if (getInputEl(event)) send({ type: "INPUT.CANCEL" })
+        }
+
+        const cleanups = [
+          addGlobalEvent(rootNode, "input", onInput, { capture: true }),
+          addGlobalEvent(rootNode, "change", onChange, { capture: true }),
+          addGlobalEvent(rootNode, "cancel", onCancel, { capture: true }),
+        ]
+
+        return () => cleanups.forEach((cleanup) => cleanup())
       },
       trackFormControl({ scope, context, send }) {
         return trackFormControl(dom.getHiddenInputEl(scope), {
@@ -234,13 +266,16 @@ export const machine = createMachine<FileUploadSchema>({
       clearDragStatus({ context }) {
         context.set("dragStatus", null)
       },
-      syncInputElement({ scope, context }) {
+      syncInputElement({ scope, context, refs }) {
         queueMicrotask(() => {
           const inputEl = dom.getHiddenInputEl(scope)
           if (!inputEl) return
-          if (!setInputFiles(inputEl, context.get("acceptedFiles"))) return
+          setInputFiles(inputEl, context.get("acceptedFiles"))
           const win = scope.getWin()
+          refs.set("dispatchingChange", true)
+          inputEl.dispatchEvent(new win.Event("input", { bubbles: true }))
           inputEl.dispatchEvent(new win.Event("change", { bubbles: true }))
+          refs.set("dispatchingChange", false)
         })
       },
       restoreInputFiles({ scope, context }) {

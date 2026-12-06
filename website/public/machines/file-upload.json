@@ -25,6 +25,18 @@
     {
       "from": "*",
       "to": null,
+      "event": "DROPZONE.CLICK",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "DROPZONE.DROP",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
       "event": "FILE.REMOVE",
       "guard": null
     },
@@ -44,6 +56,24 @@
       "from": "*",
       "to": null,
       "event": "FILES.SET",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "FORM.RESET",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "INPUT.CANCEL",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "OPEN",
       "guard": null
     },
     {
@@ -72,26 +102,8 @@
     },
     {
       "from": "focused",
-      "to": null,
-      "event": "DROPZONE.CLICK",
-      "guard": null
-    },
-    {
-      "from": "focused",
       "to": "dragging",
       "event": "DROPZONE.DRAG_OVER",
-      "guard": null
-    },
-    {
-      "from": "focused",
-      "to": null,
-      "event": "OPEN",
-      "guard": null
-    },
-    {
-      "from": "idle",
-      "to": null,
-      "event": "DROPZONE.CLICK",
       "guard": null
     },
     {
@@ -104,12 +116,6 @@
       "from": "idle",
       "to": "focused",
       "event": "DROPZONE.FOCUS",
-      "guard": null
-    },
-    {
-      "from": "idle",
-      "to": null,
-      "event": "OPEN",
       "guard": null
     }
   ],
