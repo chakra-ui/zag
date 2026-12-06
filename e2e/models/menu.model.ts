@@ -198,6 +198,40 @@ export class MenuModel extends Model {
     await expect(positioner).toHaveCSS("--y", /\d+px/)
   }
 
+  rightClickContextTrigger = async (point: { x: number; y: number }) => {
+    await this.page.mouse.click(point.x, point.y, { button: "right" })
+  }
+
+  // records where the open menu is drawn on screen, to catch a single misplaced frame
+  recordMenuPositions = async () => {
+    await this.page.evaluate(() => {
+      const win = window as any
+      win.__menuPositions = new Set<string>()
+      const record = () => {
+        const content = document.querySelector("[data-menu-content][data-state=open]")
+        const rect = content?.getBoundingClientRect()
+        if (rect && rect.bottom > 0) win.__menuPositions.add(`${Math.round(rect.left)},${Math.round(rect.top)}`)
+      }
+      new MutationObserver(record).observe(document.body, { attributes: true, subtree: true })
+      const loop = () => {
+        record()
+        requestAnimationFrame(loop)
+      }
+      requestAnimationFrame(loop)
+    })
+  }
+
+  seeMenuOpenedInOnePosition = async () => {
+    const positions = await this.page.evaluate(() => [...(window as any).__menuPositions])
+    expect(positions).toHaveLength(1)
+  }
+
+  getContextTriggerEdgePoint = async (): Promise<{ x: number; y: number }> => {
+    const box = await this.contextTrigger.boundingBox()
+    if (!box) throw new Error("context trigger not found")
+    return { x: Math.round(box.x + box.width - 4), y: Math.round(box.y + box.height / 2) }
+  }
+
   getContextTriggerPoint = async (): Promise<{ x: number; y: number }> => {
     const box = await this.contextTrigger.boundingBox()
     if (!box) throw new Error("context trigger not found")

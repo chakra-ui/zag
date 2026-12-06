@@ -54,6 +54,32 @@ test.describe("context menu", () => {
     await I.seeMenuIsPositionedNear(point)
   })
 
+  test("should open in place on long-press near the edge", async () => {
+    const point = await I.getContextTriggerEdgePoint()
+    await I.recordMenuPositions()
+    await I.longPressContextTrigger(point)
+
+    await I.seeDropdown()
+    await I.seeMenuIsPositionedNear(point)
+    await I.seeMenuOpenedInOnePosition()
+  })
+
+  test("should reopen in place at a new point", async () => {
+    const point = await I.getContextTriggerPoint()
+    await I.rightClickContextTrigger(point)
+    await I.seeDropdown()
+    await I.pressKey("Escape")
+    await I.dontSeeDropdown()
+
+    const nextPoint = { x: point.x - 60, y: point.y - 20 }
+    await I.recordMenuPositions()
+    await I.rightClickContextTrigger(nextPoint)
+
+    await I.seeDropdown()
+    await I.seeMenuIsPositionedNear(nextPoint)
+    await I.seeMenuOpenedInOnePosition()
+  })
+
   test("should keep a long-press through a small finger jitter", async () => {
     const point = await I.getContextTriggerPoint()
     await I.longPressContextTrigger(point)
@@ -82,6 +108,22 @@ test.describe("context menu / controlled", () => {
 
     await page.waitForTimeout(1000)
     await I.dontSeeDropdown()
+  })
+
+  test("should open at the pointer on right click", async () => {
+    const point = await I.getContextTriggerPoint()
+    await I.rightClickContextTrigger(point)
+
+    await I.seeDropdown()
+    await I.seeMenuIsPositionedNear(point)
+  })
+
+  test("should open at the touch point on long-press", async () => {
+    const point = await I.getContextTriggerPoint()
+    await I.longPressContextTrigger(point)
+
+    await I.seeDropdown()
+    await I.seeMenuIsPositionedNear(point)
   })
 })
 

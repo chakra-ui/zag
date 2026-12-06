@@ -51,3 +51,8 @@
 
 - Fix the trigger showing a focus ring after the menu is opened and closed by clicking the trigger.
 - Fix every trigger of a multi-trigger menu getting `data-state="open"`. Only the trigger that opened the menu does now.
+
+- Fix a context menu opened by long-press near the edge of the screen overflowing it for a frame, which shook the page
+  on mobile.
+
+- Fix a context menu reopening at a new point showing at its previous position for a frame.

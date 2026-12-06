@@ -2,7 +2,7 @@ import { createGuards, createMachine, type Params, type Transition } from "@zag-
 import { isDismissable, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { trackPopup } from "@zag-js/dom-query/popup"
 import {
-  addDomEvent,
+  addGlobalEvent,
   AnimationFrame,
   clickIfLink,
   contains,
@@ -119,6 +119,8 @@ const cancelOpenTransition: Transition<MenuSchema> = {
 const activeDescendantObserver = /* @__PURE__ */ createSharedMutationObserver({
   attributeFilter: ["aria-activedescendant"],
 })
+
+const listObserver = /* @__PURE__ */ createSharedMutationObserver({ childList: true, subtree: true })
 
 export const machine = createMachine<MenuSchema>({
   props({ props }) {
@@ -246,10 +248,6 @@ export const machine = createMachine<MenuSchema>({
     track([() => context.get("isSubmenu")], () => {
       action(["setSubmenuPlacement"])
     })
-    track([() => context.hash("anchorPoint")], () => {
-      if (!context.get("anchorPoint")) return
-      action(["reposition"])
-    })
     track([() => prop("open")], () => {
       action(["toggleVisibility"])
     })
@@ -303,16 +301,17 @@ export const machine = createMachine<MenuSchema>({
         OPEN: openTransitions,
         CONTEXT_MENU_START: {
           target: "opening:contextmenu",
-          actions: ["setAnchorPoint", "setReturnFocusEl", "setTriggerValue", "setLongPress"],
+          actions: ["clearPosition", "setAnchorPoint", "setReturnFocusEl", "setTriggerValue", "setLongPress"],
         },
         CONTEXT_MENU: [
           {
             guard: "isOpenControlled",
-            actions: ["setAnchorPoint", "setReturnFocusEl", "setTriggerValue", "invokeOnOpen"],
+            actions: ["clearPosition", "setAnchorPoint", "setReturnFocusEl", "setTriggerValue", "invokeOnOpen"],
           },
           {
             target: "open",
             actions: [
+              "clearPosition",
               "setAnchorPoint",
               "setReturnFocusEl",
               "setTriggerValue",
@@ -348,7 +347,7 @@ export const machine = createMachine<MenuSchema>({
       on: {
         OPEN: openTransitions,
         CLOSE: cancelOpenTransition,
-        "CONTROLLED.OPEN": { target: "open", actions: ["reposition"] },
+        "CONTROLLED.OPEN": { target: "open" },
         "CONTROLLED.CLOSE": { target: "closed", actions: ["focusTrigger"] },
         CONTEXT_MENU_CANCEL: cancelOpenTransition,
         "LONG_PRESS.OPEN": [
@@ -359,7 +358,7 @@ export const machine = createMachine<MenuSchema>({
           },
           {
             target: "open",
-            actions: ["invokeOnOpen", "reposition"],
+            actions: ["invokeOnOpen"],
           },
         ],
       },
@@ -476,16 +475,17 @@ export const machine = createMachine<MenuSchema>({
         ],
         CONTEXT_MENU_START: {
           target: "opening:contextmenu",
-          actions: ["setAnchorPoint", "setReturnFocusEl", "setTriggerValue", "setLongPress"],
+          actions: ["clearPosition", "setAnchorPoint", "setReturnFocusEl", "setTriggerValue", "setLongPress"],
         },
         CONTEXT_MENU: [
           {
             guard: "isOpenControlled",
-            actions: ["setAnchorPoint", "setReturnFocusEl", "setTriggerValue", "invokeOnOpen"],
+            actions: ["clearPosition", "setAnchorPoint", "setReturnFocusEl", "setTriggerValue", "invokeOnOpen"],
           },
           {
             target: "open",
             actions: [
+              "clearPosition",
               "setAnchorPoint",
               "setReturnFocusEl",
               "setTriggerValue",
@@ -578,7 +578,7 @@ export const machine = createMachine<MenuSchema>({
           },
         ],
         CONTEXT_MENU: {
-          actions: ["setAnchorPoint", "setTriggerValue", "highlightFirstItemFromKeyboard", "focusMenu"],
+          actions: ["setAnchorPoint", "setTriggerValue", "reposition", "highlightFirstItemFromKeyboard", "focusMenu"],
         },
         ARROW_UP: {
           actions: ["highlightPrevItem", "focusMenu"],
@@ -747,7 +747,7 @@ export const machine = createMachine<MenuSchema>({
         const menubarEl = dom.getMenubarEl(scope, prop("menubar")?.rootId)
         if (!menubarEl) return
         const triggerId = dom.getTriggerId(scope)
-        return addDomEvent(menubarEl, "menubar:open-request", (event: any) => {
+        return addGlobalEvent(menubarEl, "menubar:open-request", (event: any) => {
           if (event.detail?.triggerId === triggerId) send({ type: "OPEN", instant: true, src: "arrow-key" })
         })
       },
@@ -755,22 +755,21 @@ export const machine = createMachine<MenuSchema>({
       // The consumer re-renders the filtered items, sometimes without a keystroke (async results, a clear button),
       // so the highlight is re-synced whenever the items change
       trackItemsChange({ scope, send, context }) {
-        let observer: MutationObserver | undefined
+        let stopObserving: VoidFunction | undefined
         const frame = raf(() => {
           const listEl = dom.getListEl(scope, dom.getContentEl(scope, context.get("triggerValue")))
           if (!listEl || !dom.getInputEl(scope)) return
-          observer = new (scope.getWin().MutationObserver)(() => send({ type: "ITEMS.CHANGE" }))
-          observer.observe(listEl, { childList: true, subtree: true })
+          stopObserving = listObserver.observe(listEl, () => send({ type: "ITEMS.CHANGE" }))
         })
         return () => {
           frame()
-          observer?.disconnect()
+          stopObserving?.()
         }
       },
       trackMenubarSiblings({ scope, prop, send, refs }) {
         const menubarEl = dom.getMenubarEl(scope, prop("menubar")?.rootId)
         if (!menubarEl) return
-        return addDomEvent(menubarEl, "menu:open", (event: any) => {
+        return addGlobalEvent(menubarEl, "menu:open", (event: any) => {
           if (event.detail?.menuId === scope.id) return
           refs.set("menubarCloseReason", "sibling-open")
           // Don't restore focus to this trigger — the sibling menu takes focus. Restoring
@@ -817,10 +816,13 @@ export const machine = createMachine<MenuSchema>({
       trackFocusVisible({ scope }) {
         return trackFocusVisible({ root: scope.getRootNode?.() })
       },
-      trackPositioning({ context, prop, scope, refs }) {
-        // Context menus use anchorPoint-based positioning via watch, not trigger-based
+      trackPositioning({ context, prop, scope, refs, action }) {
+        // context menus anchor to the pointer, positioned once the content can be measured
         const hasContextTrigger = dom.getContextTriggerEl(scope) || dom.getContextTriggerEls(scope).length > 0
-        if (hasContextTrigger) return
+        if (hasContextTrigger) {
+          action(["reposition"])
+          return
+        }
         const positioning = {
           ...prop("positioning"),
           ...refs.get("positioningOverride"),
@@ -927,7 +929,7 @@ export const machine = createMachine<MenuSchema>({
 
         const doc = scope.getDoc()
 
-        return addDomEvent(doc, "pointermove", (e) => {
+        return addGlobalEvent<PointerEvent>(doc, "pointermove", (e) => {
           const isMovingToSubmenu = isWithinPolygon(context.get("intentPolygon"), {
             x: e.clientX,
             y: e.clientY,
@@ -1002,6 +1004,12 @@ export const machine = createMachine<MenuSchema>({
           menuId: scope.id,
           reason,
         })
+      },
+      // a menu reopening at a new point would otherwise show at its last position until measured
+      clearPosition({ scope }) {
+        const positionerEl = dom.getPositionerEl(scope)
+        positionerEl?.style.removeProperty("--x")
+        positionerEl?.style.removeProperty("--y")
       },
       setAnchorPoint({ context, event }) {
         context.set("anchorPoint", (prev) => (isEqual(prev, event.point) ? prev : event.point))
