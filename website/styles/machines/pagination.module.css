@@ -10,29 +10,26 @@
     margin: 0;
   }
 
-  .PrevTrigger,
-  .NextTrigger,
+  .Trigger,
   .Item {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    min-width: 2.25rem;
-    height: 2.25rem;
-    padding-inline: 0.625rem;
+    min-width: var(--demo-size-control);
+    height: var(--demo-size-control);
+    padding-inline: 0.5rem;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: var(--demo-radius-control);
     color: var(--demo-fg-muted);
     font-size: 0.875rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    text-align: center;
     text-decoration: none;
     user-select: none;
     cursor: pointer;
     transition:
       background 150ms ease-out,
-      border-color 150ms ease-out,
       color 150ms ease-out;
 
     &:hover {
@@ -45,45 +42,28 @@
       outline-offset: -1px;
     }
 
-    &[data-selected] {
-      border-color: var(--demo-accent);
-      background: var(--demo-accent-tint);
-      color: var(--demo-accent);
-    }
-
     &[data-disabled] {
       opacity: 0.4;
       cursor: default;
       background: none;
     }
+
+    & svg {
+      width: 1rem;
+      height: 1rem;
+    }
   }
 
-  .PrevTrigger,
-  .NextTrigger {
-    border-color: var(--demo-border-strong);
-    background: var(--demo-bg-control);
+  .Item[data-selected] {
+    border-color: var(--demo-border-control);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
     color: var(--demo-fg);
-    font-size: 1.125rem;
+    font-weight: 600;
+  }
 
-    &:hover {
-      border-color: var(--demo-fg-subtle);
-    }
-
-    &[dir="rtl"] {
-      rotate: 180deg;
-    }
-
-    & span {
-      border: 0px;
-      clip: rect(0, 0, 0, 0);
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      padding: 0px;
-      overflow: hidden;
-      white-space: nowrap;
-      position: absolute;
-    }
+  .Trigger[dir="rtl"] svg {
+    rotate: 180deg;
   }
 
   .Ellipsis {
@@ -91,13 +71,82 @@
     align-items: center;
     justify-content: center;
     min-width: 1.5rem;
-    color: var(--demo-fg-subtle);
+    color: var(--demo-fg-faint);
     cursor: default;
   }
 
+  .Compact {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    & .Trigger {
+      border-color: var(--demo-border-control);
+      background: var(--demo-bg-surface);
+      box-shadow: var(--demo-shadow-control);
+    }
+  }
+
+  .Summary {
+    color: var(--demo-fg-muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .Footer {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .PageSize {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--demo-fg-muted);
+    font-size: 0.875rem;
+  }
+
+  .Select {
+    height: var(--demo-size-control);
+    padding-inline: 0.375rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    color: var(--demo-fg);
+    font-size: 0.875rem;
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+  }
+
+  .Rows {
+    display: flex;
+    flex-direction: column;
+    width: 16rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+
+    & li {
+      padding: 0.5rem 0.75rem;
+      color: var(--demo-fg);
+    }
+
+    & li + li {
+      border-top: 1px solid var(--demo-border);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .PrevTrigger,
-    .NextTrigger,
+    .Trigger,
     .Item {
       transition: none;
     }

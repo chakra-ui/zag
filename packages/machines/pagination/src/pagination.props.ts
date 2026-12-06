@@ -6,6 +6,7 @@ export const props = createProps<PaginationProps>()([
   "boundaryCount",
   "count",
   "dir",
+  "disabled",
   "getRootNode",
   "id",
   "ids",

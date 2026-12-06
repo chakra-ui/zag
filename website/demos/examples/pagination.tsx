@@ -1,8 +1,16 @@
 import * as pagination from "@zag-js/pagination"
 import { normalizeProps, useMachine } from "@zag-js/react"
+import {
+  LuChevronLeft,
+  LuChevronRight,
+  LuChevronsLeft,
+  LuChevronsRight,
+} from "react-icons/lu"
 import { useId, useState } from "react"
 import styles from "../../styles/machines/pagination.module.css"
-import { Ghost, Log, Row, Stack } from "./shared"
+import { Log, Stack } from "./shared"
+
+const items = Array.from({ length: 95 }, (_, i) => `Order #${1001 + i}`)
 
 function usePagination(props: Partial<pagination.Props> = {}) {
   const service = useMachine(pagination.machine, {
@@ -13,18 +21,22 @@ function usePagination(props: Partial<pagination.Props> = {}) {
   return pagination.connect(service, normalizeProps)
 }
 
-function View(props: { api: pagination.Api }) {
-  const { api } = props
+function View(props: { api: pagination.Api; edges?: boolean }) {
+  const { api, edges } = props
   const Tag = api.type === "link" ? "a" : "button"
   return (
     <nav {...api.getRootProps()}>
       <ul className={styles.List}>
+        {edges && (
+          <li>
+            <Tag className={styles.Trigger} {...api.getFirstTriggerProps()}>
+              <LuChevronsLeft />
+            </Tag>
+          </li>
+        )}
         <li>
-          <Tag
-            className={styles.PrevTrigger}
-            {...api.getPreviousTriggerProps()}
-          >
-            ‹ <span>Previous Page</span>
+          <Tag className={styles.Trigger} {...api.getPreviousTriggerProps()}>
+            <LuChevronLeft />
           </Tag>
         </li>
         {api.pages.map((page, i) =>
@@ -46,40 +58,63 @@ function View(props: { api: pagination.Api }) {
           ),
         )}
         <li>
-          <Tag className={styles.NextTrigger} {...api.getNextTriggerProps()}>
-            › <span>Next Page</span>
+          <Tag className={styles.Trigger} {...api.getNextTriggerProps()}>
+            <LuChevronRight />
           </Tag>
         </li>
+        {edges && (
+          <li>
+            <Tag className={styles.Trigger} {...api.getLastTriggerProps()}>
+              <LuChevronsRight />
+            </Tag>
+          </li>
+        )}
       </ul>
     </nav>
   )
 }
 
-function Range(props: { api: pagination.Api }) {
-  const { start, end } = props.api.pageRange
+/** "Showing 21–40 of 95" */
+function Summary(props: { api: pagination.Api }) {
+  const { api } = props
+  const start = api.pageRange.start + 1
+  const end = api.pageRange.end
   return (
-    <Log
-      label={`page ${props.api.page} of ${props.api.totalPages} · rows`}
-      value={`${start + 1}–${Math.min(end, props.api.count)}`}
-    />
+    <span className={styles.Summary}>
+      Showing {start}–{end} of {api.count}
+    </span>
   )
 }
 
 export function PaginationControlled() {
   const [page, setPage] = useState(1)
+  const [reason, setReason] = useState<string>()
   const api = usePagination({
     pageSize: 20,
     page,
-    onPageChange: (details) => setPage(details.page),
+    onPageChange(details) {
+      setPage(details.page)
+      setReason(details.reason)
+    },
   })
   return (
-    <Stack>
-      <Row>
-        <Ghost onClick={() => setPage(1)}>First</Ghost>
-        <Ghost onClick={() => setPage(api.totalPages)}>Last</Ghost>
-      </Row>
+    <Stack align="center">
       <View api={api} />
-      <Log label="page" value={page} />
+      <Log label="page" value={reason ? `${page} via ${reason}` : page} />
+    </Stack>
+  )
+}
+
+export function PaginationSlice() {
+  const api = usePagination({ count: items.length, pageSize: 5 })
+  return (
+    <Stack align="center">
+      <ul className={styles.Rows}>
+        {api.slice(items).map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <View api={api} />
     </Stack>
   )
 }
@@ -87,38 +122,61 @@ export function PaginationControlled() {
 export function PaginationPageSize() {
   const [pageSize, setPageSize] = useState(20)
   const api = usePagination({
+    count: items.length,
     pageSize,
     onPageSizeChange: (details) => setPageSize(details.pageSize),
   })
   return (
-    <Stack>
-      <Row>
-        {[10, 20, 50].map((size) => (
-          <Ghost
-            key={size}
-            aria-pressed={pageSize === size}
-            onClick={() => setPageSize(size)}
-          >
-            {size} per page
-          </Ghost>
-        ))}
-      </Row>
+    <Stack align="center">
       <View api={api} />
-      <Range api={api} />
+      <div className={styles.Footer}>
+        <Summary api={api} />
+        <label className={styles.PageSize}>
+          Rows per page
+          <select
+            className={styles.Select}
+            value={pageSize}
+            onChange={(e) => api.setPageSize(Number(e.currentTarget.value))}
+          >
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+            <option value={50}>50</option>
+          </select>
+        </label>
+      </div>
     </Stack>
   )
 }
 
 export function PaginationInitial() {
-  const api = usePagination({
-    defaultPage: 3,
-    defaultPageSize: 20,
-  })
+  const api = usePagination({ defaultPage: 3, defaultPageSize: 20 })
   return (
-    <Stack>
+    <Stack align="center">
       <View api={api} />
-      <Range api={api} />
+      <Summary api={api} />
     </Stack>
+  )
+}
+
+export function PaginationFirstLast() {
+  const api = usePagination({ pageSize: 20, defaultPage: 12 })
+  return <View api={api} edges />
+}
+
+export function PaginationCompact() {
+  const api = usePagination({ pageSize: 20, defaultPage: 3 })
+  return (
+    <nav {...api.getRootProps()} className={styles.Compact}>
+      <button className={styles.Trigger} {...api.getPreviousTriggerProps()}>
+        <LuChevronLeft />
+      </button>
+      <span className={styles.Summary}>
+        Page {api.page} of {api.totalPages}
+      </span>
+      <button className={styles.Trigger} {...api.getNextTriggerProps()}>
+        <LuChevronRight />
+      </button>
+    </nav>
   )
 }
 
@@ -129,7 +187,7 @@ export function PaginationLinks() {
       `#products?page=${details.page}&pageSize=${details.pageSize}`,
   })
   return (
-    <Stack>
+    <Stack align="center">
       <View api={api} />
       <Log label="href" value={api.getPageUrl(api.page)} />
     </Stack>

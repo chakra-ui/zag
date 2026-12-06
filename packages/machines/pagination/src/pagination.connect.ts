@@ -1,22 +1,11 @@
-import { dataAttr } from "@zag-js/dom-query"
-import type { NormalizeProps, PropTypes, Required } from "@zag-js/types"
+import { dataAttr, isOpeningInNewTab } from "@zag-js/dom-query"
+import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { parts } from "./pagination.anatomy"
 import * as dom from "./pagination.dom"
-import type { IntlTranslations, ItemProps, ItemState, PaginationService, PaginationApi } from "./pagination.types"
+import { defaultTranslations } from "./pagination.translations"
+import type { ItemProps, ItemState, PaginationService, PaginationApi } from "./pagination.types"
 import { getTransformedRange } from "./pagination.utils"
-
-const defaultTranslations: Required<IntlTranslations> = {
-  rootLabel: "pagination",
-  firstTriggerLabel: "first page",
-  previousTriggerLabel: "previous page",
-  nextTriggerLabel: "next page",
-  lastTriggerLabel: "last page",
-  itemLabel({ page, totalPages }) {
-    const isLastPage = totalPages > 1 && page === totalPages
-    return `${isLastPage ? "last page, " : ""}page ${page}`
-  },
-}
 
 export function connect<T extends PropTypes>(
   service: PaginationService,
@@ -37,14 +26,33 @@ export function connect<T extends PropTypes>(
   const nextPage = computed("nextPage")
   const pageRange = computed("pageRange")
 
+  const disabled = !!prop("disabled")
   const isFirstPage = page === 1
   const isLastPage = page >= totalPages
 
-  const getTriggerLinkProps = (targetPage: number | null, disabled: boolean) => {
-    if (type !== "link") return
-    if (disabled || targetPage == null) return { role: "link", "aria-disabled": true }
-    if (!getPageUrl) return
-    return { href: getPageUrl({ page: targetPage, pageSize }) }
+  const getTriggerTypeProps = (targetPage: number | null, inactive: boolean) => {
+    if (type === "button") return { type: "button" }
+    if (inactive || targetPage == null) return { role: "link" }
+    if (getPageUrl) return { href: getPageUrl({ page: targetPage, pageSize }) }
+  }
+
+  // Triggers stay focusable at the ends, so paging with the keyboard never drops focus
+  const getTriggerProps = (targetPage: number | null, atEnd: boolean) => {
+    const inactive = disabled || atEnd
+    return {
+      "aria-disabled": inactive || undefined,
+      "data-disabled": dataAttr(inactive),
+      ...getTriggerTypeProps(targetPage, inactive),
+    }
+  }
+
+  // A disabled link mustn't navigate, and a link opened in a new tab mustn't page this one
+  const ignorePress = (event: PressEvent, inactive: boolean) => {
+    if (inactive) {
+      event.preventDefault()
+      return true
+    }
+    return type === "link" && isOpeningInNewTab(event)
   }
 
   const pages = getTransformedRange({
@@ -106,6 +114,7 @@ export function connect<T extends PropTypes>(
         ...parts.root.attrs(scope.id),
         dir: prop("dir"),
         "aria-label": translations.rootLabel,
+        "data-disabled": dataAttr(disabled),
       })
     },
 
@@ -114,6 +123,7 @@ export function connect<T extends PropTypes>(
         ...parts.ellipsis.attrs(scope.id),
         dir: prop("dir"),
         "data-index": props.index,
+        "aria-hidden": true,
       })
     },
 
@@ -130,7 +140,10 @@ export function connect<T extends PropTypes>(
         "data-selected": dataAttr(itemState.current),
         "aria-current": itemState.current ? "page" : undefined,
         "aria-label": translations.itemLabel?.({ page: index, totalPages }),
-        onClick() {
+        "aria-disabled": disabled || undefined,
+        "data-disabled": dataAttr(disabled),
+        onClick(event) {
+          if (ignorePress(event, disabled)) return
           send({ type: "SET_PAGE", page: index, src: "item-click" })
         },
         ...(type === "button" && { type: "button" }),
@@ -145,13 +158,12 @@ export function connect<T extends PropTypes>(
       return normalize.element({
         ...parts.previousTrigger.attrs(scope.id),
         dir: prop("dir"),
-        "data-disabled": dataAttr(isFirstPage),
         "aria-label": translations.previousTriggerLabel,
-        onClick() {
+        ...getTriggerProps(previousPage, isFirstPage),
+        onClick(event) {
+          if (ignorePress(event, disabled || isFirstPage)) return
           send({ type: "PREVIOUS_PAGE", src: "prev-trigger" })
         },
-        ...(type === "button" && { disabled: isFirstPage, type: "button" }),
-        ...getTriggerLinkProps(previousPage, isFirstPage),
       })
     },
 
@@ -159,13 +171,12 @@ export function connect<T extends PropTypes>(
       return normalize.element({
         ...parts.firstTrigger.attrs(scope.id),
         dir: prop("dir"),
-        "data-disabled": dataAttr(isFirstPage),
         "aria-label": translations.firstTriggerLabel,
-        onClick() {
+        ...getTriggerProps(1, isFirstPage),
+        onClick(event) {
+          if (ignorePress(event, disabled || isFirstPage)) return
           send({ type: "FIRST_PAGE", src: "first-trigger" })
         },
-        ...(type === "button" && { disabled: isFirstPage, type: "button" }),
-        ...getTriggerLinkProps(1, isFirstPage),
       })
     },
 
@@ -173,13 +184,12 @@ export function connect<T extends PropTypes>(
       return normalize.element({
         ...parts.nextTrigger.attrs(scope.id),
         dir: prop("dir"),
-        "data-disabled": dataAttr(isLastPage),
         "aria-label": translations.nextTriggerLabel,
-        onClick() {
+        ...getTriggerProps(nextPage, isLastPage),
+        onClick(event) {
+          if (ignorePress(event, disabled || isLastPage)) return
           send({ type: "NEXT_PAGE", src: "next-trigger" })
         },
-        ...(type === "button" && { disabled: isLastPage, type: "button" }),
-        ...getTriggerLinkProps(nextPage, isLastPage),
       })
     },
 
@@ -187,14 +197,15 @@ export function connect<T extends PropTypes>(
       return normalize.element({
         ...parts.lastTrigger.attrs(scope.id),
         dir: prop("dir"),
-        "data-disabled": dataAttr(isLastPage),
         "aria-label": translations.lastTriggerLabel,
-        onClick() {
+        ...getTriggerProps(totalPages, isLastPage),
+        onClick(event) {
+          if (ignorePress(event, disabled || isLastPage)) return
           send({ type: "LAST_PAGE", src: "last-trigger" })
         },
-        ...(type === "button" && { disabled: isLastPage, type: "button" }),
-        ...getTriggerLinkProps(totalPages, isLastPage),
       })
     },
   }
 }
+
+type PressEvent = Pick<MouseEvent, "preventDefault" | "currentTarget" | "metaKey" | "ctrlKey" | "button">

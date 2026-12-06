@@ -9,8 +9,8 @@ import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/typ
  * What changed the page:
  * - `item-click`: a page item was pressed
  * - `prev-trigger` / `next-trigger` / `first-trigger` / `last-trigger`: a navigation trigger was pressed
- * - `script`: `setPage`, `goToNextPage`, `goToPrevPage`, `goToFirstPage`, `goToLastPage`
- *   or `setPageSize` (which resets an out-of-range page) was called
+ * - `script`: `setPage`, `goToNextPage`, `goToPreviousPage`, `goToFirstPage` or `goToLastPage` was called
+ * - `page-size-change`: a new page size left the page out of range, so it went back to page 1
  */
 export type PageChangeReason =
   | "item-click"
@@ -19,6 +19,7 @@ export type PageChangeReason =
   | "first-trigger"
   | "last-trigger"
   | "script"
+  | "page-size-change"
 
 export interface PageChangeDetails {
   page: number
@@ -124,6 +125,10 @@ export interface PaginationProps extends DirectionProperty, CommonProperties {
    * Only used when `type` is set to "link".
    */
   getPageUrl?: ((details: PageUrlDetails) => string) | undefined
+  /**
+   * Whether pressing the items and triggers does nothing. The API still changes the page.
+   */
+  disabled?: boolean | undefined
 }
 
 type PropsWithDefault = "defaultPageSize" | "defaultPage" | "siblingCount" | "boundaryCount" | "type" | "count"

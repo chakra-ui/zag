@@ -1774,6 +1774,10 @@
     }
   },
   "pagination": {
+    "Root": {
+      "data-pagination-root": "<uid>",
+      "data-disabled": "Present when disabled"
+    },
     "Ellipsis": {
       "data-pagination-ellipsis": "<uid>",
       "data-index": "The index of the item"
@@ -1781,7 +1785,8 @@
     "Item": {
       "data-pagination-item": "<uid>",
       "data-index": "The index of the item",
-      "data-selected": "Present when selected"
+      "data-selected": "Present when selected",
+      "data-disabled": "Present when disabled"
     },
     "PreviousTrigger": {
       "data-pagination-previous-trigger": "<uid>",

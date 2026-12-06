@@ -7047,6 +7047,10 @@
         "type": "((details: PageUrlDetails) => string) | undefined",
         "description": "Function to generate href attributes for pagination links.\nOnly used when `type` is set to \"link\"."
       },
+      "disabled": {
+        "type": "boolean | undefined",
+        "description": "Whether pressing the items and triggers does nothing. The API still changes the page."
+      },
       "dir": {
         "type": "\"ltr\" | \"rtl\" | undefined",
         "description": "The document's text/writing direction.",

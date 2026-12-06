@@ -45,11 +45,14 @@ import {
   StepsProgrammatic,
 } from "./steps"
 import {
+  PaginationCompact,
   PaginationControlled,
-  PaginationPageSize,
+  PaginationFirstLast,
   PaginationInitial,
   PaginationLinks,
+  PaginationPageSize,
   PaginationSiblings,
+  PaginationSlice,
 } from "./pagination"
 import {
   TreeViewBasic,
@@ -141,11 +144,14 @@ export const navigationExamples = {
   StepsLocked,
   StepsVertical,
   StepsProgrammatic,
+  PaginationCompact,
   PaginationControlled,
-  PaginationPageSize,
+  PaginationFirstLast,
   PaginationInitial,
   PaginationLinks,
+  PaginationPageSize,
   PaginationSiblings,
+  PaginationSlice,
   TreeViewBasic,
   TreeViewExpandCollapse,
   TreeViewMultiple,

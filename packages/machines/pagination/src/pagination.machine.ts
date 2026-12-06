@@ -39,16 +39,22 @@ export const machine = createMachine<PaginationSchema>({
     }
   },
 
-  watch({ track, context, action }) {
+  entry: ["clampPageIfNeeded"],
+
+  watch({ track, context, prop, send }) {
     track([() => context.get("pageSize")], () => {
-      action(["setPageIfNeeded"])
+      send({ type: "PAGE_SIZE.CHANGE", src: "page-size-change" })
+    })
+    track([() => prop("count")], () => {
+      send({ type: "COUNT.CHANGE" })
     })
   },
 
   computed: {
     totalPages: memo(
       ({ prop, context }) => [context.get("pageSize"), prop("count")],
-      ([pageSize, count]) => Math.ceil(count / pageSize),
+      // An empty list still has one page
+      ([pageSize, count]) => Math.max(1, Math.ceil(count / pageSize)),
     ),
     pageRange: memo(
       ({ context, prop }) => [context.get("page"), context.get("pageSize"), prop("count")],
@@ -65,11 +71,16 @@ export const machine = createMachine<PaginationSchema>({
 
   on: {
     SET_PAGE: {
-      guard: "isValidPage",
       actions: ["setPage"],
     },
     SET_PAGE_SIZE: {
       actions: ["setPageSize"],
+    },
+    "PAGE_SIZE.CHANGE": {
+      actions: ["resetPageIfNeeded"],
+    },
+    "COUNT.CHANGE": {
+      actions: ["clampPageIfNeeded"],
     },
     FIRST_PAGE: {
       actions: ["goToFirstPage"],
@@ -93,15 +104,14 @@ export const machine = createMachine<PaginationSchema>({
 
   implementations: {
     guards: {
-      isValidPage: ({ event, computed }) => event.page >= 1 && event.page <= computed("totalPages"),
       canGoToNextPage: ({ context, computed }) => context.get("page") < computed("totalPages"),
       canGoToPrevPage: ({ context }) => context.get("page") > 1,
     },
 
     actions: {
       setPage({ context, event, computed }) {
-        const page = clampPage(event.page, computed("totalPages"))
-        context.set("page", page)
+        if (!Number.isFinite(event.page)) return
+        context.set("page", clampPage(Math.trunc(event.page), computed("totalPages")))
       },
       setPageSize({ context, event }) {
         context.set("pageSize", event.size)
@@ -118,9 +128,13 @@ export const machine = createMachine<PaginationSchema>({
       goToNextPage({ context, computed }) {
         context.set("page", (prev) => clampPage(prev + 1, computed("totalPages")))
       },
-      setPageIfNeeded({ context, computed }) {
+      resetPageIfNeeded({ context, computed }) {
         if (computed("isValidPage")) return
         context.set("page", 1)
+      },
+      clampPageIfNeeded({ context, computed }) {
+        if (computed("isValidPage")) return
+        context.set("page", clampPage(context.get("page"), computed("totalPages")))
       },
     },
   },

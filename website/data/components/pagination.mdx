@@ -38,56 +38,17 @@ First Trigger uses `api.getFirstTriggerProps()` and is styled with
 
 <CodeSnippet id="pagination/usage.mdx" />
 
-```tsx
-const api = pagination.connect(service)
-
-// You can slice the data, to get data for current page
-const currentPageData = data.slice(api.pageRange.start, api.pageRange.end)
-
-api.page
-// => 1
-
-api.setPage(3)
-// page => 3
-
-api.previousPage
-// => 2
-
-api.nextPage
-// => 4
-
-api.pages
-/*
-    [
-      {
-        "type": "page",
-        "value": 1,
-      },
-      {
-        "type": "page",
-        "value": 2,
-      },
-      {
-        "type": "ellipsis",
-      },
-      {
-        "type": "page",
-        "value": 3,
-      },
-      {
-        "type": "page",
-        "value": 4,
-      },
-    ]
-*/
-
-api.pageRange
-// => { start: 4, end: 13 }
-```
+Render from `api.pages`, a list of `page` and `ellipsis` entries. Key pages by
+`page.value` so focus stays on a clicked page as the list shifts.
 
 ### Controlled page
 
-Use `page` and `onPageChange` to control the current page externally.
+Use `page` and `onPageChange` to control the current page. `details.reason` says
+what changed it, like `next-trigger`, `item-click`, or `page-size-change` when a
+new page size resets it.
+
+A page past the end, from `setPage` or a smaller `count`, moves to the last
+page.
 
 <Example id="PaginationControlled">
 
@@ -104,9 +65,29 @@ const service = useMachine(pagination.machine, {
 
 </Example>
 
+### Slicing data
+
+`api.slice(data)` returns the items on the current page. `api.pageRange` gives
+the same range as `start` and `end` indexes, for fetching a page from a server.
+
+<Example id="PaginationSlice">
+
+```tsx {6}
+const service = useMachine(pagination.machine, {
+  count: items.length,
+  pageSize: 5,
+})
+
+const pageItems = api.slice(items)
+```
+
+</Example>
+
 ### Controlled page size
 
-Use `pageSize` and `onPageSizeChange` to control page size.
+Use `pageSize` and `onPageSizeChange` to control the page size, like from a
+"Rows per page" select. If the current page no longer exists, it goes back to
+page 1.
 
 <Example id="PaginationPageSize">
 
@@ -138,9 +119,44 @@ const service = useMachine(pagination.machine, {
 
 </Example>
 
+### First and last
+
+Render the first and last triggers to jump to either end.
+
+<Example id="PaginationFirstLast">
+
+```tsx
+<button {...api.getFirstTriggerProps()}>«</button>
+<button {...api.getPreviousTriggerProps()}>‹</button>
+{/* pages */}
+<button {...api.getNextTriggerProps()}>›</button>
+<button {...api.getLastTriggerProps()}>»</button>
+```
+
+</Example>
+
+### Compact
+
+On narrow screens, skip the pages and show the position as text.
+
+<Example id="PaginationCompact">
+
+```tsx
+<nav {...api.getRootProps()}>
+  <button {...api.getPreviousTriggerProps()}>‹</button>
+  <span>
+    Page {api.page} of {api.totalPages}
+  </span>
+  <button {...api.getNextTriggerProps()}>›</button>
+</nav>
+```
+
+</Example>
+
 ### Link-based pagination
 
 Set `type: "link"` and provide `getPageUrl` to render real navigation links.
+With a router, spread the item and trigger props onto its link component.
 
 <Example id="PaginationLinks">
 
@@ -158,7 +174,8 @@ const service = useMachine(pagination.machine, {
 
 ### Page ranges
 
-Use `siblingCount` and `boundaryCount` to control how many page items are shown.
+`siblingCount` sets how many pages show on each side of the current one, and
+`boundaryCount` how many show at each end.
 
 <Example id="PaginationSiblings">
 
@@ -167,6 +184,22 @@ const service = useMachine(pagination.machine, {
   count: 500,
   siblingCount: 2,
   boundaryCount: 2,
+})
+```
+
+</Example>
+
+### Disabled
+
+Set `disabled` to ignore presses on the pages and triggers, like while the next
+page loads. `setPage` and the other API methods still work.
+
+<Example>
+
+```tsx {3}
+const service = useMachine(pagination.machine, {
+  count: 500,
+  disabled: isLoading,
 })
 ```
 
@@ -204,6 +237,8 @@ const service = useMachine(pagination.machine, {
 
 ### Parts
 
-The previous and next triggers get `data-disabled` on the first and last page.
+The triggers get `data-disabled` and `aria-disabled` on the first and last page,
+and stay focusable so keyboard focus isn't lost. With `disabled`, the root,
+pages and triggers get `data-disabled`.
 
 <PartsTable name="pagination" />

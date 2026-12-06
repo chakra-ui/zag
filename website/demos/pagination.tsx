@@ -1,5 +1,6 @@
 import * as pagination from "@zag-js/pagination"
 import { normalizeProps, useMachine } from "@zag-js/react"
+import { LuChevronLeft, LuChevronRight } from "react-icons/lu"
 import { useId } from "react"
 import styles from "../styles/machines/pagination.module.css"
 
@@ -20,25 +21,20 @@ export function Pagination(props: PaginationProps) {
         <nav {...api.getRootProps()}>
           <ul className={styles.List}>
             <li>
-              <a
-                className={styles.PrevTrigger}
-                href="#previous"
+              <button
+                className={styles.Trigger}
                 {...api.getPreviousTriggerProps()}
               >
-                &lt; <span>Previous Page</span>
-              </a>
+                <LuChevronLeft />
+              </button>
             </li>
             {api.pages.map((page, i) => {
               if (page.type === "page")
                 return (
                   <li key={page.value}>
-                    <a
-                      className={styles.Item}
-                      href={`#${page.value}`}
-                      {...api.getItemProps(page)}
-                    >
+                    <button className={styles.Item} {...api.getItemProps(page)}>
                       {page.value}
-                    </a>
+                    </button>
                   </li>
                 )
               else
@@ -54,13 +50,9 @@ export function Pagination(props: PaginationProps) {
                 )
             })}
             <li>
-              <a
-                className={styles.NextTrigger}
-                href="#next"
-                {...api.getNextTriggerProps()}
-              >
-                &gt; <span>Next Page</span>
-              </a>
+              <button className={styles.Trigger} {...api.getNextTriggerProps()}>
+                <LuChevronRight />
+              </button>
             </li>
           </ul>
         </nav>
