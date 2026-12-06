@@ -1,0 +1,12 @@
+```svelte
+<script lang="ts">
+  const person = $derived(people.find((p) => p.value === api.triggerValue))
+</script>
+
+{#each people as p (p.value)}
+  <button {...api.getTriggerProps({ value: p.value })}>{p.name}</button>
+{/each}
+<div {...api.getPositionerProps()}>
+  <div {...api.getContentProps()}>{person?.role}</div>
+</div>
+```

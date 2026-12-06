@@ -1,0 +1,10 @@
+```svelte
+<script lang="ts">
+  let note = $state("")
+
+  const service = useMachine(popover.machine, () => ({
+    id,
+    dismissable: () => note === "",
+  }))
+</script>
+```

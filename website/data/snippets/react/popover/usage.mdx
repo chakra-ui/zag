@@ -1,27 +1,28 @@
 ```tsx
-import { useId } from "react"
 import * as popover from "@zag-js/popover"
-import { useMachine, normalizeProps, Portal } from "@zag-js/react"
+import { normalizeProps, Portal, useMachine } from "@zag-js/react"
+import { useId } from "react"
 
-export function Popover() {
+export function SharePopover() {
   const service = useMachine(popover.machine, { id: useId() })
-
   const api = popover.connect(service, normalizeProps)
 
   return (
-    <div>
-      <button {...api.getTriggerProps()}>Click me</button>
+    <>
+      <button {...api.getTriggerProps()}>Share</button>
       <Portal>
         <div {...api.getPositionerProps()}>
           <div {...api.getContentProps()}>
-            <div {...api.getTitleProps()}>Presenters</div>
-            <div {...api.getDescriptionProps()}>Description</div>
-            <button>Action Button</button>
-            <button {...api.getCloseTriggerProps()}>X</button>
+            <div {...api.getTitleProps()}>Share this page</div>
+            <p {...api.getDescriptionProps()}>
+              Anyone with the link can view it.
+            </p>
+            <input readOnly defaultValue="zagjs.com/components/popover" />
+            <button {...api.getCloseTriggerProps()}>Close</button>
           </div>
         </div>
       </Portal>
-    </div>
+    </>
   )
 }
 ```

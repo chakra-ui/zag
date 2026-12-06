@@ -1,18 +1,10 @@
-```jsx {3,6,13}
-export function Popover() {
-  // initial focused element signal
-  const [inputEl, setInputEl] = createSignal()
+```tsx
+let inputEl: HTMLInputElement | undefined
 
-  const service = useMachine(popover.machine, {
-    initialFocusEl: inputEl,
-  })
+const service = useMachine(popover.machine, {
+  id: createUniqueId(),
+  initialFocusEl: () => inputEl ?? null,
+})
 
-  // ...
-
-  return (
-    //...
-    <input ref={setInputEl} />
-    // ...
-  )
-}
+<input ref={inputEl} value="quarterly-report.pdf" />
 ```

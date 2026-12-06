@@ -1,0 +1,10 @@
+```html
+<div v-bind="dialogApi.getContentProps()">
+  <button v-bind="api.getTriggerProps()">{{ repeat }}</button>
+  <Teleport to="body">
+    <div v-bind="api.getPositionerProps()">
+      <div v-bind="api.getContentProps()"><!-- ... --></div>
+    </div>
+  </Teleport>
+</div>
+```

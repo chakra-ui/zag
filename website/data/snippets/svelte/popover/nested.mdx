@@ -1,0 +1,8 @@
+```svelte
+<div {...outer.getContentProps()}>
+  <button {...inner.getTriggerProps()}>Can view</button>
+  <div use:portal {...inner.getPositionerProps()}>
+    <div {...inner.getContentProps()}><!-- ... --></div>
+  </div>
+</div>
+```

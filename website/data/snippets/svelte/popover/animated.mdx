@@ -1,0 +1,14 @@
+```svelte
+<div {...api.getPositionerProps()}>
+  <div {...api.getArrowProps()}>
+    <div {...api.getArrowTipProps()}></div>
+  </div>
+  <div {...api.getViewportProps()}>
+    {#each api.getContentValues() as value (value)}
+      <div {...api.getContentProps({ value })}>
+        <div {...api.getTitleProps({ value })}>{names[value]}</div>
+      </div>
+    {/each}
+  </div>
+</div>
+```

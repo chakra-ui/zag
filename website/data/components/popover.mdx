@@ -6,8 +6,8 @@ description:
 package: "@zag-js/popover"
 ---
 
-A popover is a non-modal panel that floats next to the trigger that opens it,
-for contextual content and actions
+A popover shows interactive content in a panel next to its trigger, like a share
+link, a short form or a set of filters. It closes on `Esc` or an outside press.
 
 <Resources pkg="@zag-js/popover" />
 
@@ -34,22 +34,58 @@ Positioner
     └── Close Trigger
 ```
 
-Each part has a props getter and a data attribute named after it. For example,
-Close Trigger uses `api.getCloseTriggerProps()` and is styled with
-`[data-popover-close-trigger]`.
+Each part has a props getter and a data attribute, like
+`api.getCloseTriggerProps()` and `[data-popover-close-trigger]`.
 
 ## Usage
 
 <CodeSnippet id="popover/usage.mdx" />
 
-The positioner is rendered in a `Portal` (or `Teleport`/`use:portal` depending
-on your framework). Zag automatically preserves the correct tab order after the
-trigger, even though the content lives elsewhere in the DOM.
+Render the positioner in a portal, or leave it out; see
+[Portals](/guides/layer-positioning#portals). Tab order still follows the
+trigger.
+
+### Controlled open
+
+Pass `open` and update it in `onOpenChange`.
+
+<Example id="PopoverControlled">
+
+<CodeSnippet id="popover/controlled.mdx" />
+
+</Example>
+
+### Open state changes
+
+`onOpenChange` runs on every open and close, with the `reason`.
+
+<Example id="PopoverOpenChange">
+
+```tsx
+const service = useMachine(popover.machine, {
+  onOpenChange(details) {
+    // details => { open: boolean, reason?: OpenChangeReason }
+    console.log(details.open, details.reason)
+  },
+})
+```
+
+</Example>
+
+| Reason             | Meaning                              |
+| ------------------ | ------------------------------------ |
+| `trigger-click`    | The trigger was pressed              |
+| `close-trigger`    | The close trigger was pressed        |
+| `escape-key`       | The user pressed `Esc`               |
+| `interact-outside` | The user pressed outside the popover |
+| `focus-outside`    | Focus moved outside                  |
+| `parent-close`     | The parent popover closed            |
+| `script`           | `setOpen` was called                 |
 
 ### Focus management
 
-By default, focus moves to the first focusable element. Use `initialFocusEl` to
-choose another target.
+Opening focuses the first focusable element. Use `initialFocusEl` to pick
+another, or `false` to stay on the trigger.
 
 <Example id="PopoverInitialFocus">
 
@@ -57,22 +93,53 @@ choose another target.
 
 </Example>
 
-Set `initialFocusEl: false` to leave focus in place. A fully modal popover
-focuses its content. Use `finalFocusEl` to choose where focus returns, or set
-`finalFocusEl: false` to skip restoration.
+`finalFocusEl` sets where focus returns on close.
 
-### Modality
+### Forms
 
-In some cases, you might want the popover to be **modal**. This means that
-it'll:
+A form inside a popover can save and close it. Focus returns to the trigger.
 
-- trap focus within its content
-- block scrolling on the `body`
-- disable pointer interactions outside the popover
-- hide content behind the popover from screen readers
+<Example id="PopoverForm">
 
-To make the popover modal, set `modal` to `true`. Set it to `"trap-focus"` to
-trap focus without blocking the page.
+<CodeSnippet id="popover/forms.mdx" />
+
+</Example>
+
+### Close behavior
+
+Pass a function to `dismissable` and return `false` to ignore `Esc` and outside
+presses, like while a draft is unsaved. The close trigger and `setOpen` still
+close it.
+
+<Example id="PopoverCloseBehavior">
+
+<CodeSnippet id="popover/keep-open.mdx" />
+
+</Example>
+
+To close on `Esc` but not on outside presses, pass
+`popover.isDismissedFromInside`.
+
+### Persistent elements
+
+Pass `persistentElements` to keep the popover open when the user presses
+elements outside it, like the Undo button in a toast.
+
+<Example id="PopoverPersistentElements">
+
+<CodeSnippet id="popover/persistent-elements.mdx" />
+
+</Example>
+
+### Modal
+
+`modal` sets how the popover shares the page:
+
+- `false` (default): the page stays usable, and focus leaving closes it.
+- `"trap-focus"`: `Tab` stays inside, but the page can still scroll and be
+  clicked.
+- `true`: also locks scrolling, blocks outside clicks and hides the page from
+  screen readers.
 
 <Example id="PopoverModal">
 
@@ -84,299 +151,214 @@ const service = useMachine(popover.machine, {
 
 </Example>
 
-### Close behavior
-
-The popover is designed to close on blur and when the `esc` key is pressed.
-
-To keep it open on blur (clicking or focusing outside), set `dismissable` to
-`popover.isDismissedFromInside`.
-
-<Example id="PopoverCloseBehavior">
-
-```tsx {2}
-const service = useMachine(popover.machine, {
-  dismissable: popover.isDismissedFromInside,
-})
-```
-
-</Example>
-
-`dismissable` also takes a function, asked on each attempt with its `reason`.
-Return `false` to keep the popover open, like on `Esc`:
-
-```tsx {2}
-const service = useMachine(popover.machine, {
-  dismissable: ({ reason }) => reason !== "escape-key",
-})
-```
-
-### Controlled open
-
-Use `open` and `onOpenChange` to control visibility externally.
-
-<Example id="PopoverControlled">
-
-```tsx
-const service = useMachine(popover.machine, {
-  open,
-  onOpenChange(details) {
-    setOpen(details.open)
-  },
-})
-```
-
-</Example>
-
-### Adding an arrow
-
-To render an arrow within the popover, use the `api.getArrowProps()` and
-`api.getArrowTipProps()`.
-
-<Example id="PopoverArrow">
-
-```tsx {6-8}
-//...
-const api = popover.connect(service, normalizeProps)
-//...
-return (
-  <div {...api.getPositionerProps()}>
-    <div {...api.getContentProps()}>
-      <div {...api.getArrowProps()}>
-        <div {...api.getArrowTipProps()} />
-      </div>
-      //...
-    </div>
-  </div>
-)
-//...
-```
-
-</Example>
-
 ### Placement
 
-To change the placement of the popover, set the `positioning.placement` property
-in the machine's context.
+Set `positioning.placement` to choose the side and alignment, and
+`positioning.gutter` for the gap to the trigger. The popover flips or shifts
+when it doesn't fit.
 
 <Example id="PopoverPlacement">
 
-```tsx {2-4}
+```tsx {2-5}
 const service = useMachine(popover.machine, {
   positioning: {
-    placement: "top-start",
+    placement: "right-start",
+    gutter: 12,
   },
 })
 ```
 
 </Example>
 
-### Open state changes
+### Arrow
 
-When the popover is opened or closed, the `onOpenChange` callback is invoked.
+Render the arrow and its tip inside the content. It points at the trigger and
+follows the placement.
 
-<Example id="PopoverOpenChange">
+<Example id="PopoverArrow">
 
-```tsx {2-7}
-const service = useMachine(popover.machine, {
-  onOpenChange(details) {
-    // details => { open: boolean, reason?: OpenChangeReason }
-    console.log("Popover", details.open)
-  },
-})
-```
+<CodeSnippet id="popover/arrow.mdx" />
 
 </Example>
 
-`details.reason` says what caused the change.
+### Anchor
 
-| Reason             | Meaning                                     |
-| ------------------ | ------------------------------------------- |
-| `trigger-click`    | The trigger was pressed                     |
-| `close-trigger`    | The close trigger was pressed               |
-| `escape-key`       | The user pressed `Esc`                      |
-| `interact-outside` | The user pressed outside the popover        |
-| `focus-outside`    | Focus moved outside                         |
-| `script`           | Changed programmatically, such as `setOpen` |
+Spread `api.getAnchorProps()` on another element to position the popover against
+it instead of the trigger, like a search field with a small filters button
+inside.
+
+<Example id="PopoverAnchor">
+
+<CodeSnippet id="popover/anchor.mdx" />
+
+</Example>
+
+### Anchor rect
+
+Pass `positioning.getAnchorRect` to place the popover against any rectangle,
+like a text selection. Call `api.reposition()` when the rectangle changes.
+
+<Example id="PopoverSelection">
+
+<CodeSnippet id="popover/selection.mdx" />
+
+</Example>
 
 ### Multiple triggers
 
-A single popover instance can be shared across multiple trigger elements. Pass a
-`value` to `getTriggerProps` to identify each trigger.
+One popover can serve several triggers. Pass a `value` to each `getTriggerProps`
+and read the active one from `api.triggerValue`. Pressing another trigger while
+open moves the popover without closing it, and focus returns to the trigger that
+opened it. To open a given trigger from code, control `triggerValue` along with
+`open`. `onTriggerValueChange` reports a `reason`: `trigger-click` or `script`.
 
 <Example id="PopoverMultipleTriggers">
 
-```tsx
-const service = useMachine(popover.machine, {
-  onTriggerValueChange({ value }) {
-    console.log("active trigger:", value)
-  },
-})
-
-const api = popover.connect(service, normalizeProps)
-
-return (
-  <>
-    <button {...api.getTriggerProps({ value: "info" })}>Info</button>
-    <button {...api.getTriggerProps({ value: "help" })}>Help</button>
-    <div {...api.getPositionerProps()}>
-      <div {...api.getContentProps()}>
-        {api.triggerValue === "info" ? "Info content" : "Help content"}
-      </div>
-    </div>
-  </>
-)
-```
+<CodeSnippet id="popover/multiple-triggers.mdx" />
 
 </Example>
 
-When the popover is open and a different trigger is clicked, it repositions
-without closing. Focus returns to the correct trigger on close.
+### Multiple triggers animated
 
-### Animating between triggers
+Render one content per trigger inside `api.getViewportProps()`, with the arrow
+beside the viewport. While switching, the viewport resizes to the new content
+and gets `data-transitioning`, and each content gets
+`data-activation-direction`. See
+[Switching between triggers](/guides/styling#switching-between-triggers) for the
+CSS.
 
-To animate the switch from one trigger to another, render a content per trigger
-inside the viewport. Keep the arrow next to the viewport. To keep the previous
-content mounted while it animates out, see the
-[Styling & Animations guide](/guides/styling#switching-between-triggers).
+<Example id="PopoverAnimated">
 
-```tsx
-<div {...api.getPositionerProps()}>
-  <div {...api.getArrowProps()}>
-    <div {...api.getArrowTipProps()} />
-  </div>
-  <div {...api.getViewportProps()}>
-    {items.map((item) => (
-      <div key={item.value} {...api.getContentProps({ value: item.value })}>
-        <div {...api.getTitleProps({ value: item.value })}>{item.title}</div>
-        <p {...api.getDescriptionProps({ value: item.value })}>
-          {item.description}
-        </p>
-      </div>
-    ))}
-  </div>
-</div>
-```
+<CodeSnippet id="popover/animated.mdx" />
 
-The viewport is the popup: it opens and closes, and takes the size of the
-current content through `--viewport-width` and `--viewport-height`. Each content
-gets `data-state="open"` while its trigger is the current one.
+</Example>
 
-While switching, the positioner and viewport get `data-transitioning`, and the
-viewport and contents get `data-activation-direction`: where the new trigger
-sits relative to the previous one, on both axes (`right`, `left up`, ...). It's
-also available as `api.activationDirection`.
+### Nested popovers
 
-```css
-[data-popover-positioner] {
-  &[data-transitioning] {
-    transition: transform 350ms ease;
-  }
-}
+A popover can open another from its content. `Esc` and outside presses close the
+innermost one first.
 
-[data-popover-viewport] {
-  overflow: clip;
+<Example id="PopoverNested">
 
-  &[data-transitioning] {
-    transition:
-      width 350ms ease,
-      height 350ms ease;
-  }
-}
+<CodeSnippet id="popover/nested.mdx" />
 
-[data-popover-content] {
-  /* Laid out at its own size, so the viewport can measure it */
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: max-content;
-  --slide: 50%;
+</Example>
 
-  &[data-activation-direction~="left"] {
-    --slide: -50%;
-  }
+### In a dialog
 
-  [data-transitioning] > &[data-state="open"] {
-    animation:
-      slide-in 350ms ease,
-      fade-in 175ms ease;
-  }
+A popover opened from a dialog stays interactive, and `Esc` closes it before the
+dialog. See [Layer & Positioning](/guides/layer-positioning#inside-a-dialog).
 
-  [data-transitioning] > &[data-state="closed"] {
-    animation:
-      slide-out 350ms ease forwards,
-      fade-out 175ms ease forwards;
-  }
-}
+<Example id="PopoverInDialog">
 
-@keyframes slide-in {
-  from {
-    transform: translateX(var(--slide));
-  }
-}
+<CodeSnippet id="popover/in-dialog.mdx" />
 
-@keyframes slide-out {
-  to {
-    transform: translateX(calc(var(--slide) * -1));
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes fade-out {
-  to {
-    opacity: 0;
-  }
-}
-```
-
-### Inside a dialog
-
-A popover opened from a dialog stays interactive, even in a portal, and Escape
-closes it before the dialog. See
-[Layer & Positioning](/guides/layer-positioning#inside-a-dialog).
+</Example>
 
 ## Styling
 
-### Scrollbar width
+Style each part with its data attribute, like `[data-popover-content]`.
 
-When `modal` is `true`, Zag locks page scrolling and keeps the scrollbar's space
-with `scrollbar-gutter`, so nothing shifts. Where the browser can't keep it, Zag
-pads the page instead and sets `--scrollbar-width` on the root element to the
-width fixed elements move by (`0px` otherwise). Use it to keep fixed elements in
-place.
+### Open and close
+
+The content gets `data-state="open"` or `"closed"`. Scale it from
+`--transform-origin` so it grows out of the trigger. To keep it mounted while it
+animates out, see the [Styling guide](/guides/styling#animating-out).
 
 ```css
-.app-header {
-  position: fixed;
-  inset-inline-end: calc(1rem + var(--scrollbar-width, 0px));
+[data-popover-content] {
+  transform-origin: var(--transform-origin);
+
+  &[data-state="open"] {
+    animation: popover-in 150ms ease-out;
+  }
+
+  &[data-state="closed"] {
+    animation: popover-out 100ms ease-in;
+  }
+}
+```
+
+### Instant changes
+
+`data-instant` marks an open or close that shouldn't animate, like one from the
+keyboard or a switch between triggers.
+
+```css
+[data-popover-content][data-instant] {
+  animation: none;
+}
+```
+
+### Placement
+
+The content gets `data-side` (`top`, `right`, `bottom`, `left`) and
+`data-align`, so it can slide in from the trigger's side.
+
+```css
+[data-popover-content] {
+  &[data-side="bottom"] {
+    --slide-y: -4px;
+  }
+
+  &[data-side="top"] {
+    --slide-y: 4px;
+  }
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--slide-y, 0);
+  }
+}
+```
+
+### Size
+
+The positioner sets `--available-height` and `--available-width`, the space left
+in the viewport, and `--reference-width`, the trigger's width.
+
+```css
+[data-popover-content] {
+  min-width: var(--reference-width);
+  max-height: var(--available-height);
+  overflow: auto;
 }
 ```
 
 ### Arrow
 
-The arrow element requires specific css variables to be set for it to show
-correctly.
+Size and color the arrow with `--arrow-size` and `--arrow-background`. Give the
+tip the content's border.
 
 ```css
 [data-popover-arrow] {
+  --arrow-size: 10px;
   --arrow-background: white;
-  --arrow-size: 16px;
+}
+
+[data-popover-arrow-tip] {
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
 }
 ```
 
-A common technique for adding a shadow to the arrow is to use
-`filter: drop-shadow(...)` on the content element. Alternatively, you can use
-the `--arrow-shadow-color` variable.
+### Nested depth
+
+While a nested popover is open, the parent gets `data-has-nested` and
+`--nested-layer-count`. Use them to step the parent back.
 
 ```css
-[data-popover-arrow] {
-  --arrow-shadow-color: gray;
+[data-popover-content][data-has-nested] {
+  opacity: 0.8;
 }
 ```
+
+### Scrollbar width
+
+With `modal: true`, fixed elements can add `--scrollbar-width` to stay put while
+the page is locked. See [Scrollbar width](/components/dialog#scrollbar-width).
 
 ## API Reference
 

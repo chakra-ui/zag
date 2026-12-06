@@ -1,0 +1,8 @@
+```svelte
+<div {...dialogApi.getContentProps()}>
+  <button {...api.getTriggerProps()}>{repeat}</button>
+  <div use:portal {...api.getPositionerProps()}>
+    <div {...api.getContentProps()}><!-- ... --></div>
+  </div>
+</div>
+```

@@ -1,0 +1,24 @@
+```tsx
+const rectRef = useRef<DOMRect | null>(null)
+
+const service = useMachine(popover.machine, {
+  id: useId(),
+  open,
+  onOpenChange: (details) => setOpen(details.open),
+  positioning: {
+    getAnchorRect: () => rectRef.current,
+  },
+})
+
+function onSelect() {
+  const selection = window.getSelection()
+  if (!selection?.toString().trim()) return
+  rectRef.current = selection.getRangeAt(0).getBoundingClientRect()
+  setOpen(true)
+  api.reposition()
+}
+
+;<p onMouseUp={onSelect} onKeyUp={onSelect}>
+  ...
+</p>
+```

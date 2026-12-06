@@ -1,0 +1,12 @@
+```tsx
+let toastEl: HTMLDivElement | undefined
+
+const service = useMachine(popover.machine, {
+  id: createUniqueId(),
+  persistentElements: [() => toastEl ?? null],
+})
+
+<div ref={toastEl} role="status">
+  Marked all as read <button>Undo</button>
+</div>
+```

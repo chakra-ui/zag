@@ -1,0 +1,15 @@
+```html
+<script setup lang="ts">
+  function onSubmit(event: SubmitEvent) {
+    save(new FormData(event.currentTarget as HTMLFormElement))
+    api.value.setOpen(false)
+  }
+</script>
+
+<template>
+  <form @submit.prevent="onSubmit">
+    <input name="name" />
+    <button>Save</button>
+  </form>
+</template>
+```

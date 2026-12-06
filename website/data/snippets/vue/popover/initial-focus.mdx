@@ -1,16 +1,14 @@
 ```html
-<script setup>
-  import { ref } from "vue"
-
-  // initial focused element ref
-  const inputRef = ref(null)
+<script setup lang="ts">
+  const inputRef = ref<HTMLInputElement | null>(null)
 
   const service = useMachine(popover.machine, {
+    id: useId(),
     initialFocusEl: () => inputRef.value,
   })
 </script>
 
 <template>
-  <input ref="inputRef" />
+  <input ref="inputRef" value="quarterly-report.pdf" />
 </template>
 ```

@@ -1,0 +1,29 @@
+```html
+<script setup lang="ts">
+  let rect: DOMRect | null = null
+
+  const service = useMachine(
+    popover.machine,
+    computed(() => ({
+      id: useId(),
+      open: open.value,
+      onOpenChange: (details) => (open.value = details.open),
+      positioning: {
+        getAnchorRect: () => rect,
+      },
+    })),
+  )
+
+  function onSelect() {
+    const selection = window.getSelection()
+    if (!selection?.toString().trim()) return
+    rect = selection.getRangeAt(0).getBoundingClientRect()
+    open.value = true
+    api.value.reposition()
+  }
+</script>
+
+<template>
+  <p @mouseup="onSelect" @keyup="onSelect">...</p>
+</template>
+```

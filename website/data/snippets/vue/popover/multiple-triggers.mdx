@@ -1,0 +1,20 @@
+```html
+<script setup lang="ts">
+  const person = computed(() =>
+    people.find((p) => p.value === api.value.triggerValue),
+  )
+</script>
+
+<template>
+  <button
+    v-for="p in people"
+    :key="p.value"
+    v-bind="api.getTriggerProps({ value: p.value })"
+  >
+    {{ p.name }}
+  </button>
+  <div v-bind="api.getPositionerProps()">
+    <div v-bind="api.getContentProps()">{{ person?.role }}</div>
+  </div>
+</template>
+```

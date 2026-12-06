@@ -162,11 +162,12 @@ Links can share one card. Give each trigger a `value`, and read
 
 </Example>
 
-### Animating between triggers
+### Multiple triggers animated
 
 Render one content per value from `api.getContentValues()` inside the viewport.
 It keeps the previous content mounted while it animates out. See
-[Transition between triggers](#transition-between-triggers) for the CSS.
+[Switching between triggers](/guides/styling#switching-between-triggers) for the
+CSS.
 
 <Example id="HoverCardAnimated">
 
@@ -214,69 +215,7 @@ Size and color the arrow with `--arrow-size` and `--arrow-background`.
 }
 ```
 
-### Transition between triggers
-
-The viewport sizes itself to the current content. While switching, the
-positioner and viewport get `data-transitioning`, and each content gets
-`data-activation-direction`. Wrap the viewport and contents in a
-[presence](/guides/styling#switching-between-triggers) component.
-
-```css
-[data-hover-card-positioner] {
-  --easing: cubic-bezier(0.22, 1, 0.36, 1);
-
-  &[data-transitioning] {
-    transition: transform 350ms var(--easing);
-  }
-}
-
-[data-hover-card-viewport] {
-  overflow: clip;
-
-  &[data-transitioning] {
-    transition:
-      width 350ms var(--easing),
-      height 350ms var(--easing);
-  }
-}
-
-[data-hover-card-content] {
-  /* Laid out at its own size, so the viewport can measure it */
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: max-content;
-  --slide: 40%;
-
-  &[data-activation-direction~="left"] {
-    --slide: -40%;
-  }
-
-  [data-transitioning] > &[data-state="open"] {
-    animation: slide-in 350ms var(--easing);
-  }
-
-  [data-transitioning] > &[data-state="closed"] {
-    animation: slide-out 350ms var(--easing) forwards;
-  }
-}
-
-@keyframes slide-in {
-  from {
-    translate: var(--slide);
-    opacity: 0;
-  }
-}
-
-@keyframes slide-out {
-  to {
-    translate: calc(var(--slide) * -1);
-    opacity: 0;
-  }
-}
-```
-
-### Skipping the animation
+### Instant changes
 
 `data-instant` is set when focus opens the card or `Esc` closes it. Skip the
 animation then.

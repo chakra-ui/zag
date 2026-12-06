@@ -1,0 +1,12 @@
+```tsx
+<form
+  onSubmit={(event) => {
+    event.preventDefault()
+    save(new FormData(event.currentTarget))
+    api.setOpen(false)
+  }}
+>
+  <input name="name" />
+  <button>Save</button>
+</form>
+```

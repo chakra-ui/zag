@@ -1,0 +1,16 @@
+```html
+<div v-bind="api.getPositionerProps()">
+  <div v-bind="api.getArrowProps()">
+    <div v-bind="api.getArrowTipProps()" />
+  </div>
+  <div v-bind="api.getViewportProps()">
+    <div
+      v-for="value in api.getContentValues()"
+      :key="value"
+      v-bind="api.getContentProps({ value })"
+    >
+      <div v-bind="api.getTitleProps({ value })">{{ names[value] }}</div>
+    </div>
+  </div>
+</div>
+```

@@ -1,0 +1,12 @@
+```svelte
+<script lang="ts">
+  let toastEl = $state<HTMLDivElement | null>(null)
+
+  const service = useMachine(popover.machine, {
+    id,
+    persistentElements: [() => toastEl],
+  })
+</script>
+
+<div bind:this={toastEl} role="status">Marked all as read <button>Undo</button></div>
+```

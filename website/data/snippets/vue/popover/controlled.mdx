@@ -1,0 +1,16 @@
+```html
+<script setup lang="ts">
+  const open = ref(false)
+
+  const service = useMachine(
+    popover.machine,
+    computed(() => ({
+      id: useId(),
+      open: open.value,
+      onOpenChange(details) {
+        open.value = details.open
+      },
+    })),
+  )
+</script>
+```

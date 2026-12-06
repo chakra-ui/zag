@@ -1,15 +1,12 @@
-```svelte {3,7,13}
+```svelte
 <script lang="ts">
-  // initial focused element ref
-  let inputRef: HTMLInputElement | null = null
+  let inputEl = $state<HTMLInputElement | null>(null)
 
   const service = useMachine(popover.machine, {
-    initialFocusEl: () => inputRef,
+    id,
+    initialFocusEl: () => inputEl,
   })
-  // ...
 </script>
 
-<!-- ... -->
-<input bind:this={inputRef} />
-<!-- ... -->
+<input bind:this={inputEl} value="quarterly-report.pdf" />
 ```

@@ -1,0 +1,10 @@
+```tsx
+<div {...outer().getContentProps()}>
+  <button {...inner().getTriggerProps()}>Can view</button>
+  <Portal>
+    <div {...inner().getPositionerProps()}>
+      <div {...inner().getContentProps()}>{/* ... */}</div>
+    </div>
+  </Portal>
+</div>
+```

@@ -1,28 +1,54 @@
 @layer recipes {
-  .Trigger {
+  .Trigger,
+  .Button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
-    height: 2.25rem;
-    padding-inline: 0.875rem;
-    border: 1px solid var(--demo-border-strong);
-    border-radius: 8px;
-    background: var(--demo-bg-control);
+    height: var(--demo-size-control);
+    padding-inline: 0.75rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
     color: var(--demo-fg);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
-    transition: border-color 150ms ease-out;
 
     &:hover,
     &[data-state="open"] {
-      border-color: var(--demo-fg-subtle);
+      border-color: var(--demo-border-strong);
     }
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    & svg {
+      color: var(--demo-fg-subtle);
+    }
+  }
+
+  /* The main action: neutral, filled */
+  .Button[data-variant="solid"] {
+    border-color: transparent;
+    background: var(--demo-fg);
+    color: var(--demo-bg-page);
+
+    &:hover {
+      background: color-mix(in oklab, var(--demo-fg) 85%, transparent);
+    }
+
+    &:focus-visible {
+      outline-offset: 2px;
     }
   }
 
@@ -31,24 +57,26 @@
   }
 
   .Content {
-    --background: var(--demo-bg-raised);
-    background: var(--background);
-    color: var(--demo-fg);
+    --background: var(--demo-bg-popover);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: min(calc(100vw - 16px), 18rem);
     padding: 1rem;
     border: 1px solid var(--demo-border);
-    border-radius: 10px;
-    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.25);
-    font-size: 0.875rem;
-    position: relative;
-    max-width: min(calc(100vw - 16px), 320px);
-    width: 100%;
+    border-radius: var(--demo-radius-surface);
+    background: var(--background);
+    box-shadow: var(--demo-shadow-popup);
+    color: var(--demo-fg);
+    font-size: 0.8125rem;
     transform-origin: var(--transform-origin);
 
     &[data-state="open"] {
       animation: popover-in 140ms ease-out;
     }
 
-    &:is(:focus, [data-focus]) {
+    &:focus-visible {
       outline: none;
     }
   }
@@ -59,90 +87,358 @@
   }
 
   .ArrowTip {
-    border-radius: 2px;
+    border-top: 1px solid var(--demo-border);
+    border-left: 1px solid var(--demo-border);
+    border-top-left-radius: 2px;
   }
 
-  .Body {
+  .Header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-inline-end: 1.5rem;
+  }
+
+  .Title {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .Description {
+    margin: 0;
+    color: var(--demo-fg-muted);
+    line-height: 1.5;
+  }
+
+  .Form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .Field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .Label {
+    font-weight: 500;
+  }
+
+  .Input,
+  .Textarea {
+    width: 100%;
+    height: var(--demo-size-control);
+    padding-inline: 0.625rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-page);
+    color: var(--demo-fg);
+    font-size: 0.8125rem;
+
+    &::placeholder {
+      color: var(--demo-fg-subtle);
+    }
+
+    &:hover {
+      border-color: var(--demo-border-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+
+    &[readonly] {
+      color: var(--demo-fg-muted);
+    }
+  }
+
+  .Textarea {
+    height: 5rem;
+    padding-block: 0.5rem;
+    resize: none;
+    line-height: 1.5;
+  }
+
+  .InputRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .Footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .CloseTrigger {
+    position: absolute;
+    top: 0.625rem;
+    inset-inline-end: 0.625rem;
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: var(--demo-radius-control);
+    color: var(--demo-fg-subtle);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--demo-bg-control);
+      color: var(--demo-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  /* A search field the popover lines up with, instead of its small trigger */
+  .Search {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: 18rem;
+    padding-inline-end: 0.25rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-page);
+
+    &:focus-within {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+
+    & input {
+      flex: 1;
+      min-width: 0;
+      height: var(--demo-size-control);
+      padding-inline: 0.625rem;
+      background: transparent;
+      color: var(--demo-fg);
+      font-size: 0.8125rem;
+      outline: none;
+    }
+  }
+
+  .IconTrigger {
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: var(--demo-radius-control);
+    color: var(--demo-fg-subtle);
+    cursor: pointer;
+
+    &:hover,
+    &[data-state="open"] {
+      background: var(--demo-bg-control);
+      color: var(--demo-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+  }
+
+  .Toast {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-popover);
+    box-shadow: var(--demo-shadow-popup);
+    color: var(--demo-fg);
+    font-size: 0.8125rem;
+  }
+
+  .List {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--demo-fg);
+  }
+
+  .Hint {
+    color: var(--demo-fg-subtle);
+    font-size: 0.75rem;
+  }
+
+  .Passage {
+    max-width: 26rem;
+    margin: 0;
+    color: var(--demo-fg);
+    line-height: 1.7;
+  }
+
+  .Quote {
+    margin: 0;
+    padding-inline-start: 0.625rem;
+    border-inline-start: 2px solid var(--demo-border-strong);
+    color: var(--demo-fg-muted);
+  }
+
+  .Checks {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
 
-    & [data-part="description"] {
-      color: var(--demo-fg-muted);
+    & label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
+  }
+}
 
-    & input {
-      height: 2.25rem;
-      padding-inline: 0.75rem;
-      border: 1px solid var(--demo-border-strong);
-      border-radius: 8px;
-      background: var(--demo-bg-control);
-      color: var(--demo-fg);
-      font-size: 0.875rem;
+@layer recipes {
+  /* Moving between triggers: the positioner glides, the viewport resizes, the contents slide */
+  .AnimatedPositioner {
+    --easing: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration: 350ms;
+    z-index: calc(var(--layer-index, 0) + 50);
 
-      &:focus-visible {
-        outline: 2px solid var(--demo-accent);
-        outline-offset: -1px;
+    &[data-transitioning] {
+      transition: transform var(--duration) var(--easing);
+
+      & .AnimatedArrow {
+        transition:
+          left var(--duration) var(--easing),
+          top var(--duration) var(--easing);
       }
     }
   }
 
-  .ActionButton {
-    align-self: flex-start;
-    height: 2rem;
-    padding-inline: 0.75rem;
-    margin-block-start: 0.25rem;
-    border-radius: 8px;
-    background: var(--demo-fg);
-    color: var(--demo-bg-page);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    cursor: pointer;
+  .AnimatedArrow {
+    --arrow-background: var(--demo-bg-popover);
+    --arrow-size: 10px;
+    z-index: 1;
 
-    &:focus-visible {
-      outline: 2px solid var(--demo-accent);
-      outline-offset: 2px;
+    &[data-state="open"] {
+      animation: popover-fade-in 140ms ease-out;
+    }
+
+    &[data-state="closed"] {
+      animation: popover-fade-out 100ms ease-in forwards;
     }
   }
 
-  .CloseTrigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 6px;
-    color: var(--demo-fg-subtle);
-    position: absolute;
-    top: 0.625rem;
-    inset-inline-end: 0.625rem;
-    cursor: pointer;
+  .Viewport {
+    position: relative;
+    overflow: clip;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-popover);
+    box-shadow: var(--demo-shadow-popup);
+    color: var(--demo-fg);
+    font-size: 0.8125rem;
+    transform-origin: var(--transform-origin);
 
-    &:hover {
-      color: var(--demo-fg);
-      background: var(--demo-bg-control);
+    &[data-state="open"] {
+      animation: popover-in 140ms ease-out;
     }
+
+    &[data-state="closed"] {
+      animation: popover-out 100ms ease-in forwards;
+    }
+
+    &[data-transitioning] {
+      transition:
+        width var(--duration) var(--easing),
+        height var(--duration) var(--easing);
+    }
+  }
+
+  .Slide {
+    --slide: 40%;
+    /* Laid out at its own size, so the viewport can measure it */
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: max-content;
+    max-width: 18rem;
+    padding: 1rem;
 
     &:focus-visible {
-      outline: 2px solid var(--demo-accent);
-      outline-offset: 2px;
+      outline: none;
     }
+
+    &[data-activation-direction~="left"] {
+      --slide: -40%;
+    }
+
+    [data-transitioning] > &[data-state="open"] {
+      animation:
+        popover-slide-in var(--duration) var(--easing),
+        popover-fade-in calc(var(--duration) / 2) var(--easing);
+    }
+
+    [data-transitioning] > &[data-state="closed"] {
+      animation:
+        popover-slide-out var(--duration) var(--easing) forwards,
+        popover-fade-out calc(var(--duration) / 2) var(--easing) forwards;
+    }
+  }
+}
+
+@keyframes popover-out {
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes popover-slide-in {
+  from {
+    translate: var(--slide);
+  }
+}
+
+@keyframes popover-slide-out {
+  to {
+    translate: calc(var(--slide) * -1);
+  }
+}
+
+@keyframes popover-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes popover-fade-out {
+  to {
+    opacity: 0;
   }
 }
 
 @keyframes popover-in {
   from {
     opacity: 0;
-    scale: 0.97;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
+    scale: 0.96;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .Content[data-state="open"] {
     animation: none;
+  }
+
+  .Slide {
+    --slide: 0%;
   }
 }

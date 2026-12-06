@@ -1,0 +1,10 @@
+```tsx
+<div {...dialogApi().getContentProps()}>
+  <button {...api().getTriggerProps()}>{repeat()}</button>
+  <Portal>
+    <div {...api().getPositionerProps()}>
+      <div {...api().getContentProps()}>{/* ... */}</div>
+    </div>
+  </Portal>
+</div>
+```

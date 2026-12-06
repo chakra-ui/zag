@@ -1,0 +1,12 @@
+```tsx
+const toastRef = useRef<HTMLDivElement>(null)
+
+const service = useMachine(popover.machine, {
+  id: useId(),
+  persistentElements: [() => toastRef.current],
+})
+
+<div ref={toastRef} role="status">
+  Marked all as read <button>Undo</button>
+</div>
+```

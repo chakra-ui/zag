@@ -1,0 +1,11 @@
+```tsx
+const [open, setOpen] = createSignal(false)
+
+const service = useMachine(popover.machine, () => ({
+  id: createUniqueId(),
+  open: open(),
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+}))
+```

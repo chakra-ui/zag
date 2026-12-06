@@ -1,0 +1,8 @@
+```tsx
+const [note, setNote] = createSignal("")
+
+const service = useMachine(popover.machine, () => ({
+  id: createUniqueId(),
+  dismissable: () => note() === "",
+}))
+```

@@ -1,24 +1,29 @@
-```jsx
+```tsx
 import * as popover from "@zag-js/popover"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createUniqueId } from "solid-js"
+import { Portal } from "solid-js/web"
 
-export function Popover() {
+export function SharePopover() {
   const service = useMachine(popover.machine, { id: createUniqueId() })
-
   const api = createMemo(() => popover.connect(service, normalizeProps))
 
   return (
-    <div>
-      <button {...api().getTriggerProps()}>Click me</button>
-      <div {...api().getPositionerProps()}>
-        <div {...api().getContentProps()}>
-          <div {...api().getTitleProps()}>Popover Title</div>
-          <div {...api().getDescriptionProps()}>Description</div>
-          <button {...api().getCloseTriggerProps()}>X</button>
+    <>
+      <button {...api().getTriggerProps()}>Share</button>
+      <Portal>
+        <div {...api().getPositionerProps()}>
+          <div {...api().getContentProps()}>
+            <div {...api().getTitleProps()}>Share this page</div>
+            <p {...api().getDescriptionProps()}>
+              Anyone with the link can view it.
+            </p>
+            <input readOnly value="zagjs.com/components/popover" />
+            <button {...api().getCloseTriggerProps()}>Close</button>
+          </div>
         </div>
-      </div>
-    </div>
+      </Portal>
+    </>
   )
 }
 ```

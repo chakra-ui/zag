@@ -115,6 +115,38 @@ Use short, concrete headings for the scenarios, one to three words naming the fe
 - `### Forms`, not `### Usage within forms`
 - `### Announcements`, not `### Customizing announcements`
 - `### Virtualization`, not `### Virtualizing large lists`
+- `### Close behavior`, not `### Keep it open while editing`
+- `### Persistent elements`, not `### Ignore presses on other elements`
+- `### Anchor rect`, not `### Position from a rect`
+- `### In a dialog`, not `### Inside a dialog`
+- `### Nested popovers`, not `### Nested`: name what nests, as `Nested dialogs` and `Nested menus` do
+
+Use the same heading for the same feature on every page. Check the sibling components before naming one:
+
+- `Controlled open`, `Open state changes`, `Focus management`, `Forms`, `Close behavior`, `Modal`
+- `Placement`, `Arrow`, `Multiple triggers`, `Multiple triggers animated`
+- Styling: `Arrow`, `Instant changes`, `Nested depth`, `Scrollbar width`
+
+How to pick one:
+
+- Name the prop, part or setting the section shows (`Placement`, `Anchor`, `Same width`), or the context it runs in
+  (`In a dialog`, `Forms`).
+- Use a noun phrase. No verbs, imperatives or "how to" (`Skip the animation` → `Instant changes`).
+- Don't repeat the component's name (`Controlled open`, not `Controlled popover`), except in `Nested <components>`.
+- Sentence case: `Multiple triggers`, not `Multiple Triggers`.
+- Put the story in the first sentence under the heading, not in the heading.
+- When renaming, update links to the old anchor (`git grep "components/<name>#"`).
+
+Order the scenarios from basic to advanced, and keep related ones together, so the page reads top to bottom:
+
+1. State: `Controlled open` or `Controlled value`, then the change callbacks (`Open state changes`, `Value changes`)
+2. Behavior inside the component: focus, forms, keyboard, close or dismiss behavior, `Modal`
+3. Positioning and layout: `Placement`, `Arrow`, `Anchor`
+4. Multiple parts or instances: `Multiple triggers`, `Multiple triggers animated`
+5. Composition with other components: `Nested popovers`, `In a dialog`
+
+Don't interleave groups (a positioning section between two focus sections). A section that builds on another comes right
+after it.
 
 Avoid generic headings like:
 

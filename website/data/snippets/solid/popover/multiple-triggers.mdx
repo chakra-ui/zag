@@ -1,0 +1,16 @@
+```tsx
+const person = () => people.find((p) => p.value === api().triggerValue)
+
+return (
+  <>
+    <For each={people}>
+      {(p) => (
+        <button {...api().getTriggerProps({ value: p.value })}>{p.name}</button>
+      )}
+    </For>
+    <div {...api().getPositionerProps()}>
+      <div {...api().getContentProps()}>{person()?.role}</div>
+    </div>
+  </>
+)
+```

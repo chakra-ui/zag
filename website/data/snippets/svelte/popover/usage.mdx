@@ -1,21 +1,21 @@
 ```svelte
 <script lang="ts">
   import * as popover from "@zag-js/popover"
-  import { portal, useMachine, normalizeProps } from "@zag-js/svelte"
+  import { normalizeProps, portal, useMachine } from "@zag-js/svelte"
 
   const id = $props.id()
   const service = useMachine(popover.machine, { id })
   const api = $derived(popover.connect(service, normalizeProps))
 </script>
 
-<button {...api.getTriggerProps()}>Click me</button>
+<button {...api.getTriggerProps()}>Share</button>
 
 <div use:portal {...api.getPositionerProps()}>
   <div {...api.getContentProps()}>
-    <div {...api.getTitleProps()}>Presenters</div>
-    <div {...api.getDescriptionProps()}>Description</div>
-    <button>Action Button</button>
-    <button {...api.getCloseTriggerProps()}>X</button>
+    <div {...api.getTitleProps()}>Share this page</div>
+    <p {...api.getDescriptionProps()}>Anyone with the link can view it.</p>
+    <input readonly value="zagjs.com/components/popover" />
+    <button {...api.getCloseTriggerProps()}>Close</button>
   </div>
 </div>
 ```

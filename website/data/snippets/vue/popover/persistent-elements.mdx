@@ -1,0 +1,16 @@
+```html
+<script setup lang="ts">
+  const toastRef = ref<HTMLDivElement | null>(null)
+
+  const service = useMachine(popover.machine, {
+    id: useId(),
+    persistentElements: [() => toastRef.value],
+  })
+</script>
+
+<template>
+  <div ref="toastRef" role="status">
+    Marked all as read <button>Undo</button>
+  </div>
+</template>
+```

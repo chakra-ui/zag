@@ -1,0 +1,10 @@
+```html
+<script setup lang="ts">
+  const note = ref("")
+
+  const service = useMachine(popover.machine, {
+    id: useId(),
+    dismissable: () => note.value === "",
+  })
+</script>
+```

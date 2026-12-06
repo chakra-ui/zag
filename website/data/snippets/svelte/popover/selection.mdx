@@ -1,0 +1,24 @@
+```svelte
+<script lang="ts">
+  let rect: DOMRect | null = null
+
+  const service = useMachine(popover.machine, () => ({
+    id,
+    open,
+    onOpenChange: (details) => (open = details.open),
+    positioning: {
+      getAnchorRect: () => rect,
+    },
+  }))
+
+  function onSelect() {
+    const selection = window.getSelection()
+    if (!selection?.toString().trim()) return
+    rect = selection.getRangeAt(0).getBoundingClientRect()
+    open = true
+    api.reposition()
+  }
+</script>
+
+<p onmouseup={onSelect} onkeyup={onSelect}>...</p>
+```

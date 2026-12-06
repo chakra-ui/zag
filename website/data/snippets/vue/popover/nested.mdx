@@ -1,0 +1,10 @@
+```html
+<div v-bind="outer.getContentProps()">
+  <button v-bind="inner.getTriggerProps()">Can view</button>
+  <Teleport to="body">
+    <div v-bind="inner.getPositionerProps()">
+      <div v-bind="inner.getContentProps()"><!-- ... --></div>
+    </div>
+  </Teleport>
+</div>
+```
