@@ -74,7 +74,7 @@ export const machine = createMachine<CheckboxSchema>({
         actions: ["setChecked", "dispatchChangeEvent"],
       },
       {
-        actions: ["setChecked"],
+        actions: ["setChecked", "restoreControlledInput"],
       },
     ],
     "CONTEXT.SET": {
@@ -142,11 +142,16 @@ export const machine = createMachine<CheckboxSchema>({
           context.set(key as any, event.context[key])
         }
       },
-      syncInputElement({ context, computed, scope }) {
-        const inputEl = dom.getHiddenInputEl(scope)
-        if (!inputEl) return
-        setElementChecked(inputEl, computed("checked"))
-        inputEl.indeterminate = isIndeterminate(context.get("checked"))
+      syncInputElement({ context, scope }) {
+        syncInputElement(dom.getHiddenInputEl(scope), context.get("checked"))
+      },
+      restoreControlledInput({ context, prop, scope }) {
+        if (prop("checked") === undefined) return
+        // Native activation changes checked before the click. Restore the current
+        // controlled state even when the parent did not change the prop.
+        queueMicrotask(() => {
+          syncInputElement(dom.getHiddenInputEl(scope), context.get("checked"))
+        })
       },
       removeFocusIfNeeded({ context, prop }) {
         if (prop("disabled") && context.get("focused")) {
@@ -177,4 +182,10 @@ function isIndeterminate(checked?: CheckedState): checked is "indeterminate" {
 
 function isChecked(checked?: CheckedState): checked is boolean {
   return isIndeterminate(checked) ? false : !!checked
+}
+
+function syncInputElement(input: HTMLInputElement | null, checked: CheckedState) {
+  if (!input) return
+  setElementChecked(input, isChecked(checked))
+  input.indeterminate = isIndeterminate(checked)
 }
