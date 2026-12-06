@@ -1,0 +1,20 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(passwordInput.machine, {
+    id,
+    name: "password",
+    required: true,
+  })
+
+  function onsubmit(event: SubmitEvent) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget as HTMLFormElement)
+    signIn(data.get("password"))
+  }
+</script>
+
+<form {onsubmit}>
+  <!-- password input -->
+  <button type="submit">Sign in</button>
+</form>
+```

@@ -1,7 +1,8 @@
 import { createMachine } from "@zag-js/core"
-import type { PasswordInputSchema } from "./password-input.types"
-import * as dom from "./password-input.dom"
+import { addGlobalEvent } from "@zag-js/dom-query"
 import { uuid } from "@zag-js/utils/functions"
+import * as dom from "./password-input.dom"
+import type { PasswordInputSchema, VisibilityChangeReason } from "./password-input.types"
 
 export const machine = createMachine<PasswordInputSchema>({
   props({ props }) {
@@ -18,13 +19,15 @@ export const machine = createMachine<PasswordInputSchema>({
     }
   },
 
-  context({ prop, bindable }) {
+  context({ prop, bindable, getEvent }) {
     return {
       visible: bindable(() => ({
         value: prop("visible"),
         defaultValue: prop("defaultVisible"),
         onChange(value) {
-          prop("onVisibilityChange")?.({ visible: value })
+          const event = getEvent()
+          const reason = event.type === "TRIGGER.CLICK" ? "trigger-click" : event.src
+          prop("onVisibilityChange")?.({ visible: value, reason: reason as VisibilityChangeReason | undefined })
         },
       })),
       capsLock: bindable(() => ({
@@ -37,13 +40,19 @@ export const machine = createMachine<PasswordInputSchema>({
     return "idle"
   },
 
-  effects: ["trackFormEvents"],
+  effects: ["trackFormEvents", "trackPageHide"],
 
   states: {
     idle: {
       on: {
         "VISIBILITY.SET": {
           actions: ["setVisibility"],
+        },
+        "VISIBILITY.HIDE": {
+          actions: ["hideInputEl", "hide"],
+        },
+        "VISIBILITY.RESET": {
+          actions: ["resetVisibility"],
         },
         "CAPS_LOCK.SET": {
           actions: ["setCapsLock"],
@@ -76,6 +85,17 @@ export const machine = createMachine<PasswordInputSchema>({
       toggleVisibility({ context }) {
         context.set("visible", (c) => !c)
       },
+      hide({ context }) {
+        context.set("visible", false)
+      },
+      resetVisibility({ context, prop }) {
+        context.set("visible", !!prop("defaultVisible"))
+      },
+      // Set the type right away: a password manager reads it on submit, and the page cache saves it on hide
+      hideInputEl({ scope }) {
+        const inputEl = dom.getInputEl(scope)
+        if (inputEl) inputEl.type = "password"
+      },
       focusInputEl({ scope }) {
         const inputEl = dom.getInputEl(scope)
         inputEl?.focus()
@@ -84,31 +104,26 @@ export const machine = createMachine<PasswordInputSchema>({
 
     effects: {
       trackFormEvents({ scope, send }) {
-        const inputEl = dom.getInputEl(scope)
-        const form = inputEl?.form
+        const form = dom.getInputEl(scope)?.form
         if (!form) return
 
-        const win = scope.getWin()
-        const controller = new win.AbortController()
-
-        form.addEventListener(
-          "reset",
-          (event) => {
+        const cleanups = [
+          addGlobalEvent<Event>(form, "submit", () => {
+            send({ type: "VISIBILITY.HIDE", src: "form-submit" })
+          }),
+          addGlobalEvent<Event>(form, "reset", (event) => {
             if (event.defaultPrevented) return
-            send({ type: "VISIBILITY.SET", value: false })
-          },
-          { signal: controller.signal },
-        )
+            send({ type: "VISIBILITY.RESET", src: "form-reset" })
+          }),
+        ]
 
-        form.addEventListener(
-          "submit",
-          () => {
-            send({ type: "VISIBILITY.SET", value: false })
-          },
-          { signal: controller.signal },
-        )
+        return () => cleanups.forEach((cleanup) => cleanup())
+      },
 
-        return () => controller.abort()
+      trackPageHide({ scope, send }) {
+        return addGlobalEvent(scope.getWin(), "pagehide", () => {
+          send({ type: "VISIBILITY.HIDE", src: "page-hide" })
+        })
       },
     },
   },

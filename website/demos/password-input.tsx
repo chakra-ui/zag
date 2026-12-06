@@ -20,7 +20,11 @@ export function PasswordInput(props: PasswordInputProps) {
         Password
       </label>
       <div className={styles.Control} {...api.getControlProps()}>
-        <input className={styles.Input} {...api.getInputProps()} />
+        <input
+          className={styles.Input}
+          placeholder="Enter your password"
+          {...api.getInputProps()}
+        />
         <button
           className={styles.VisibilityTrigger}
           {...api.getVisibilityTriggerProps()}

@@ -1,0 +1,21 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(passwordInput.machine, {
+    id: useId(),
+    name: "password",
+    required: true,
+  })
+
+  function onSubmit(event: SubmitEvent) {
+    const data = new FormData(event.currentTarget as HTMLFormElement)
+    signIn(data.get("password"))
+  }
+</script>
+
+<template>
+  <form @submit.prevent="onSubmit">
+    <!-- password input -->
+    <button type="submit">Sign in</button>
+  </form>
+</template>
+```

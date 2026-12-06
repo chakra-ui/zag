@@ -11,4 +11,5 @@ export type {
   IntlTranslations,
   RootState,
   VisibilityChangeDetails,
+  VisibilityChangeReason,
 } from "./password-input.types"

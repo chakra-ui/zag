@@ -1,0 +1,12 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(passwordInput.machine, {
+    id: useId(),
+    readOnly: true,
+  })
+</script>
+
+<template>
+  <input v-bind="api.getInputProps()" :value="recoveryKey" />
+</template>
+```

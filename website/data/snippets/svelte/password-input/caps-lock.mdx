@@ -1,0 +1,9 @@
+```svelte
+<div {...api.getRootProps()}>
+  <label {...api.getLabelProps()}>Password</label>
+  <div {...api.getControlProps()}><!-- input and visibility trigger --></div>
+  {#if api.capsLock}
+    <p>Caps Lock is on</p>
+  {/if}
+</div>
+```

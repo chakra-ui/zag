@@ -1,0 +1,30 @@
+```tsx
+import { createSignal } from "solid-js"
+
+export function ControlledPasswordInput() {
+  const [visible, setVisible] = createSignal(false)
+
+  const service = useMachine(passwordInput.machine, () => ({
+    id: createUniqueId(),
+    visible: visible(),
+    onVisibilityChange(details) {
+      // details => { visible: boolean, reason?: VisibilityChangeReason }
+      setVisible(details.visible)
+    },
+  }))
+
+  return (
+    <>
+      {/* password input */}
+      <label>
+        <input
+          type="checkbox"
+          checked={visible()}
+          onChange={(e) => setVisible(e.currentTarget.checked)}
+        />
+        Show passwords
+      </label>
+    </>
+  )
+}
+```

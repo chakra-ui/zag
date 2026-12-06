@@ -1,0 +1,9 @@
+```tsx
+<div {...api().getRootProps()}>
+  <label {...api().getLabelProps()}>Password</label>
+  <div {...api().getControlProps()}>{/* input and visibility trigger */}</div>
+  <Show when={api().capsLock}>
+    <p>Caps Lock is on</p>
+  </Show>
+</div>
+```

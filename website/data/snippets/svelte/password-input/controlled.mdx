@@ -1,0 +1,21 @@
+```svelte
+<script lang="ts">
+  const id = $props.id()
+  let visible = $state(false)
+
+  const service = useMachine(passwordInput.machine, () => ({
+    id,
+    visible,
+    onVisibilityChange(details) {
+      // details => { visible: boolean, reason?: VisibilityChangeReason }
+      visible = details.visible
+    },
+  }))
+</script>
+
+<!-- password input -->
+<label>
+  <input type="checkbox" bind:checked={visible} />
+  Show passwords
+</label>
+```

@@ -51,10 +51,10 @@ export function connect<T extends PropTypes>(
       dom.getInputEl(scope)?.focus()
     },
     setVisible(value) {
-      send({ type: "VISIBILITY.SET", value })
+      send({ type: "VISIBILITY.SET", value, src: "script" })
     },
     toggleVisible() {
-      send({ type: "VISIBILITY.SET", value: !visible })
+      send({ type: "VISIBILITY.SET", value: !visible, src: "script" })
     },
 
     getRootState,

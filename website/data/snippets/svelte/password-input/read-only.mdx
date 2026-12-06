@@ -1,0 +1,10 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(passwordInput.machine, {
+    id,
+    readOnly: true,
+  })
+</script>
+
+<input {...api.getInputProps()} value={recoveryKey} />
+```

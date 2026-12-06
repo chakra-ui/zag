@@ -1,0 +1,11 @@
+```html
+<template>
+  <div v-bind="api.getRootProps()">
+    <label v-bind="api.getLabelProps()">Password</label>
+    <div v-bind="api.getControlProps()">
+      <!-- input and visibility trigger -->
+    </div>
+    <p v-if="api.capsLock">Caps Lock is on</p>
+  </div>
+</template>
+```

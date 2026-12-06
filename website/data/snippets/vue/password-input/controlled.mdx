@@ -1,0 +1,27 @@
+```html
+<script setup lang="ts">
+  import { computed, ref, useId } from "vue"
+
+  const visible = ref(false)
+
+  const service = useMachine(
+    passwordInput.machine,
+    computed(() => ({
+      id: useId(),
+      visible: visible.value,
+      onVisibilityChange(details) {
+        // details => { visible: boolean, reason?: VisibilityChangeReason }
+        visible.value = details.visible
+      },
+    })),
+  )
+</script>
+
+<template>
+  <!-- password input -->
+  <label>
+    <input type="checkbox" v-model="visible" />
+    Show passwords
+  </label>
+</template>
+```
