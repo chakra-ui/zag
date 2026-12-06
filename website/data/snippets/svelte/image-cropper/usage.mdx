@@ -19,7 +19,7 @@
     />
 
     <div {...api.getSelectionProps()}>
-      {#each imageCropper.handles as placement}
+      {#each imageCropper.placements as placement}
         <div {...api.getHandleProps({ placement })}>
           <span />
         </div>

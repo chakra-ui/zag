@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 370" width="860" height="370" role="img" aria-labelledby="title desc">
+  <title id="title">Image cropper anatomy</title>
+  <desc id="desc">A root holds the viewport, which shows a landscape photo, the image. On top of it, the selection marks the part to keep, with grid lines at its thirds and a handle on each corner and edge. The photo outside the selection is dimmed.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+    <clipPath id="viewport-clip">
+      <rect x="250" y="44" width="360" height="282"/>
+    </clipPath>
+  </defs>
+
+  <rect width="860" height="370" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="230" y="24" width="400" height="322" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Image: a landscape photo, clipped by the viewport -->
+    <g clip-path="url(#viewport-clip)">
+      <rect x="250" y="44" width="360" height="282" fill="#3b7052"/>
+      <circle cx="300" cy="92" r="18" fill="#cfe5d8" fill-opacity="0.8"/>
+      <path d="M250 326 V240 L330 170 L400 230 L470 150 L560 250 L610 200 V326 Z" fill="#4b8763"/>
+      <path d="M250 326 V290 L350 250 L450 290 L540 260 L610 280 V326 Z" fill="#2a4e3a"/>
+
+      <!-- Outside dimming -->
+      <path d="M250 44 H610 V326 H250 Z M340 96 V266 H550 V96 Z" fill="#000000" fill-opacity="0.35" fill-rule="evenodd"/>
+    </g>
+
+    <!-- Viewport -->
+    <rect x="250" y="44" width="360" height="282" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Grid: lines at the thirds -->
+    <g stroke="#ffffff" stroke-opacity="0.5" stroke-width="1">
+      <path d="M340 152.7 H550"/>
+      <path d="M340 209.3 H550"/>
+      <path d="M410 96 V266"/>
+      <path d="M480 96 V266"/>
+    </g>
+
+    <!-- Selection -->
+    <rect x="340" y="96" width="210" height="170" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+
+    <!-- Handles: corners and edges -->
+    <g fill="#ffffff">
+      <rect x="335" y="91" width="10" height="10"/>
+      <rect x="440" y="91" width="10" height="10"/>
+      <rect x="545" y="91" width="10" height="10"/>
+      <rect x="545" y="176" width="10" height="10"/>
+      <rect x="545" y="261" width="10" height="10"/>
+      <rect x="440" y="261" width="10" height="10"/>
+      <rect x="335" y="261" width="10" height="10"/>
+      <rect x="335" y="176" width="10" height="10"/>
+    </g>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M250 64 H150"/>
+      <path d="M290 200 H150"/>
+      <path d="M230 330 H150"/>
+      <!-- right -->
+      <path d="M550 120 H710"/>
+      <path d="M480 152.7 H710"/>
+      <path d="M555 266 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="69" text-anchor="end">viewport</text>
+      <text x="142" y="205" text-anchor="end">image</text>
+      <text x="142" y="335" text-anchor="end">root</text>
+      <text x="718" y="125">selection</text>
+      <text x="718" y="158">grid</text>
+      <text x="718" y="271">handle</text>
+    </g>
+  </g>
+</svg>

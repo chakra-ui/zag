@@ -15,12 +15,12 @@ export function ImageCropper() {
       <div {...api().getViewportProps()}>
         <img
           src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=640&h=400&fit=crop"
-          crossOrigin="anonymous"
+          crossorigin="anonymous"
           {...api().getImageProps()}
         />
 
         <div {...api().getSelectionProps()}>
-          <For each={imageCropper.handles}>
+          <For each={imageCropper.placements}>
             {(placement) => (
               <div {...api().getHandleProps({ placement })}>
                 <span />

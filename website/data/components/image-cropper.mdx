@@ -22,6 +22,8 @@ under it.
 
 The image cropper is made of these parts:
 
+<AnatomyTabs src="/anatomy/image-cropper.svg" alt="Image cropper anatomy: a root holds the viewport showing the image, and on top of it the selection marks the part to keep, with grid lines at its thirds and a handle on each corner and edge." width={860} height={370}>
+
 ```txt
 Root
 └── Viewport
@@ -30,6 +32,8 @@ Root
         ├── Grid
         └── Handle
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Handle uses `api.getHandleProps()` and is styled with

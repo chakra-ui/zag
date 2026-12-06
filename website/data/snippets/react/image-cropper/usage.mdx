@@ -20,7 +20,7 @@ export function ImageCropper() {
         />
 
         <div {...api.getSelectionProps()}>
-          {imageCropper.handles.map((placement) => (
+          {imageCropper.placements.map((placement) => (
             <div key={placement} {...api.getHandleProps({ placement })}>
               <span />
             </div>
