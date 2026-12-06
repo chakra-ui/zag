@@ -26,3 +26,5 @@
   ```
 
 - Fix arrow keys, Home, End and Space doing nothing while the pointer is over the stars.
+
+- Fix the focus ring showing after clicking a star or the label.

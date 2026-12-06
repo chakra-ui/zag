@@ -117,7 +117,7 @@ export function connect<T extends PropTypes>(
           if (!interactive) return
           event.preventDefault()
           const radioEl = dom.getItemEl(scope, Math.max(1, context.get("value")))
-          radioEl?.focus({ preventScroll: true })
+          radioEl?.focus({ preventScroll: true, focusVisible: false })
         },
       })
     },
