@@ -195,8 +195,10 @@ The item, its control and its text get `data-state="checked"` or
 `data-state="unchecked"`.
 
 ```css
-[data-radio-group-item-control][data-state="checked"] {
-  background: black;
+[data-radio-group-item-control] {
+  &[data-state="checked"] {
+    background: black;
+  }
 }
 ```
 
@@ -206,10 +208,46 @@ They also get `data-hover`, `data-focus` and `data-focus-visible`, and the
 control gets `data-active` while pressed. Use `data-focus-visible` for the focus
 ring, so pointer presses don't show it.
 
+```css
+[data-radio-group-item-control] {
+  &[data-hover] {
+    border-color: black;
+  }
+
+  &[data-active] {
+    scale: 0.92;
+  }
+
+  &[data-focus-visible] {
+    outline: 2px solid royalblue;
+    outline-offset: 2px;
+  }
+}
+```
+
 ### Field states
 
 The root gets `data-disabled`, `data-invalid` and `data-required`. The item, its
 control and its text get `data-disabled`, `data-invalid` and `data-readonly`.
+
+```css
+[data-radio-group-item] {
+  &[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &[data-readonly] {
+    cursor: default;
+  }
+}
+
+[data-radio-group-item-control] {
+  &[data-invalid] {
+    border-color: red;
+  }
+}
+```
 
 ## API Reference
 

@@ -3,7 +3,7 @@ import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
 import { LuCalendar, LuKanban, LuList } from "react-icons/lu"
 import styles from "../../styles/machines/segmented-control.module.css"
-import { Ghost, Log, Stack, show } from "./shared"
+import { Button, Ghost, Log, Row, Stack, show } from "./shared"
 
 interface Item {
   value: string
@@ -137,21 +137,74 @@ const billing: Item[] = [
   { value: "lifetime", label: "Lifetime", disabled: true },
 ]
 
+const frequency: Item[] = [
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+  { value: "monthly", label: "Monthly" },
+]
+
+export function SegmentedControlForm() {
+  const [submitted, setSubmitted] = useState<string | null>(null)
+  const api = useSegmentedControl({ name: "digest", defaultValue: "weekly" })
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        const data = new FormData(event.currentTarget)
+        setSubmitted(String(data.get("digest")))
+      }}
+      onReset={() => setSubmitted(null)}
+    >
+      <Stack>
+        <Segmented api={api} label="Email digest" items={frequency} />
+        <Row>
+          <Button type="submit">Save</Button>
+          <Ghost type="reset">Reset</Ghost>
+        </Row>
+        <Log label="digest" value={show(submitted)} />
+      </Stack>
+    </form>
+  )
+}
+
 export function SegmentedControlDisabledItem() {
   const api = useSegmentedControl({ defaultValue: "yearly" })
   return <Segmented api={api} label="Billing" items={billing} />
 }
 
-const settings: Item[] = [
-  { value: "profile", label: "Profile" },
-  { value: "account", label: "Account" },
-  { value: "notifications", label: "Notifications" },
+const settings: (Item & { description: string })[] = [
+  {
+    value: "profile",
+    label: "Profile",
+    description: "Your name, photo and the email people see.",
+  },
+  {
+    value: "security",
+    label: "Security",
+    description: "Password, passkeys and two-factor sign-in.",
+  },
+  {
+    value: "notifications",
+    label: "Notifications",
+    description: "Which emails and alerts you get, and how often.",
+  },
 ]
 
 export function SegmentedControlVertical() {
+  const [value, setValue] = useState<string | null>("profile")
   const api = useSegmentedControl({
     orientation: "vertical",
-    defaultValue: "profile",
+    value,
+    onValueChange: (details) => setValue(details.value),
   })
-  return <Segmented api={api} label="Settings" items={settings} />
+  const section = settings.find((item) => item.value === value)
+  return (
+    <div className={styles.Settings}>
+      <Segmented api={api} label="Settings" items={settings} />
+      <div className={styles.Panel} role="region" aria-label={section?.label}>
+        <p className={styles.PanelTitle}>{section?.label}</p>
+        <p className={styles.PanelText}>{section?.description}</p>
+      </div>
+    </div>
+  )
 }

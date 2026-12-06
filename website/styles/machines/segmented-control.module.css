@@ -1,23 +1,16 @@
 @layer recipes {
   .Root {
     display: inline-flex;
-    gap: 0.125rem;
-    position: relative;
-    padding: 0.1875rem;
-    border: 1px solid var(--demo-border);
+    padding: 2px;
     border-radius: var(--demo-radius-surface);
     background: var(--demo-bg-control);
-
-    &[data-orientation="horizontal"] {
-      flex-direction: row;
-    }
 
     &[data-orientation="vertical"] {
       flex-direction: column;
     }
 
     &[data-disabled] {
-      opacity: 0.45;
+      opacity: 0.5;
     }
   }
 
@@ -33,24 +26,22 @@
   }
 
   .Indicator {
-    z-index: 1;
     width: var(--width);
     height: var(--height);
-    border: 1px solid var(--demo-border);
     border-radius: var(--demo-radius-control);
-    background: var(--demo-bg-raised);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-    transition-property: left, top, width, height;
-    transition-duration: 180ms;
-    transition-timing-function: ease-out;
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
+    transition-property: left, top, width, height, background;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 
     &[data-instant] {
       transition: none;
     }
 
-    /* With previewOnHover, a lighter pill previews the hovered item */
+    /* A lighter pill while it previews a hovered item */
     &[data-hover] {
-      background: var(--demo-bg-subtle);
+      background: color-mix(in oklab, var(--demo-bg-surface) 55%, transparent);
       box-shadow: none;
     }
   }
@@ -59,48 +50,46 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    z-index: 2;
-    height: 2rem;
-    padding-inline: 0.875rem;
+    gap: 0.375rem;
+    z-index: 1;
+    height: calc(var(--demo-size-control) - 4px);
+    padding-inline: 0.75rem;
     border: 0;
     border-radius: var(--demo-radius-control);
     background: none;
+    color: var(--demo-fg-muted);
     font-family: inherit;
-    user-select: none;
-    cursor: pointer;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     white-space: nowrap;
-    color: var(--demo-fg-muted);
+    user-select: none;
+    cursor: pointer;
     transition: color 150ms ease-out;
 
-    &[data-hover] {
-      color: var(--demo-fg);
-    }
-
+    &[data-hover],
     &[data-state="checked"] {
-      color: var(--demo-accent);
+      color: var(--demo-fg);
     }
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
-      outline-offset: -2px;
+      outline-offset: -1px;
     }
 
+    /* Before the indicator is measured, the checked item paints its own pill */
     &[data-state="checked"][data-indicator-pending] {
-      border-radius: var(--demo-radius-control);
-      background: var(--demo-bg-subtle);
+      background: var(--demo-bg-surface);
+      box-shadow: var(--demo-shadow-control);
     }
 
     &[data-disabled] {
-      opacity: 0.45;
+      opacity: 0.5;
       cursor: default;
     }
 
     & svg {
-      width: 1rem;
-      height: 1rem;
+      width: 0.875rem;
+      height: 0.875rem;
     }
   }
 
@@ -116,8 +105,36 @@
     flex: 1;
     min-height: 2px;
     border-radius: 2px 2px 0 0;
-    background: var(--demo-accent);
+    background: color-mix(in oklab, var(--demo-fg) 22%, transparent);
     transition: height 200ms ease-out;
+  }
+
+  /* Vertical items read as a nav, so they align to the start */
+  .Settings {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+
+    & .Item {
+      justify-content: flex-start;
+    }
+  }
+
+  .Panel {
+    width: 14rem;
+  }
+
+  .PanelTitle {
+    margin: 0 0 0.25rem;
+    color: var(--demo-fg);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .PanelText {
+    margin: 0;
+    color: var(--demo-fg-muted);
+    font-size: 0.8125rem;
   }
 
   .Checkbox {
@@ -125,8 +142,7 @@
     align-items: center;
     gap: 0.5rem;
     color: var(--demo-fg);
-    font-family: var(--demo-font-mono);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     user-select: none;
 
     & input {

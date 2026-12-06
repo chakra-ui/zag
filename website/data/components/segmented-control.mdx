@@ -80,25 +80,6 @@ const service = useMachine(segmentedControl.machine, {
 
 </Example>
 
-### Preview on hover
-
-Set `previewOnHover` to move the indicator to the hovered item as a preview. It
-goes back to the selected item when the pointer leaves the control, and passes
-over disabled items. Hovering doesn't change the value.
-
-<Example id="SegmentedControlPreviewOnHover">
-
-```tsx {2}
-const service = useMachine(segmentedControl.machine, {
-  previewOnHover: true,
-})
-```
-
-</Example>
-
-The indicator gets `data-hover` while it sits on a hovered item, so you can
-style the preview apart from the selection.
-
 ### Disabled items
 
 Pass `disabled` to an item to skip it. Arrow keys pass over it, and it can't be
@@ -114,6 +95,17 @@ selected. Set `disabled` on the machine to disable every item.
 
 </Example>
 
+### Read-only
+
+Set `readOnly` to show a value people can't change. Arrow keys still move focus,
+and the value still submits with a form.
+
+```tsx {2}
+const service = useMachine(segmentedControl.machine, {
+  readOnly: true,
+})
+```
+
 ### Forms
 
 Set `name` and render `api.getHiddenInputProps()` once. The selected value
@@ -121,10 +113,11 @@ submits with the form, and a form reset restores `defaultValue`. With
 `required`, submitting with nothing selected shows the browser's message and
 focuses the first enabled item.
 
-```tsx {2-3,8}
+<Example id="SegmentedControlForm">
+
+```tsx {2,7}
 const service = useMachine(segmentedControl.machine, {
-  name: "billing",
-  required: true,
+  name: "digest",
 })
 
 <div {...api.getRootProps()}>
@@ -133,15 +126,48 @@ const service = useMachine(segmentedControl.machine, {
 </div>
 ```
 
-### Read-only
+</Example>
 
-Set `readOnly` to show a value people can't change. Arrow keys still move focus,
-and the value still submits with a form.
+### Field
 
-### Looping
+Pass a [field](/components/field)'s api as `field`. The control takes the
+field's label, description and error text, and its required, invalid, disabled
+and read-only state.
+
+```tsx
+const service = useMachine(segmentedControl.machine, {
+  id: useId(),
+  name: "digest",
+  field: fieldApi,
+})
+```
+
+### Loop navigation
 
 Arrow keys wrap from the last item to the first. Set `loopFocus` to `false` to
 stop at the ends.
+
+```tsx {2}
+const service = useMachine(segmentedControl.machine, {
+  loopFocus: false,
+})
+```
+
+### Preview on hover
+
+Set `previewOnHover` to move the indicator to the hovered item as a preview. It
+goes back to the selected item when the pointer leaves the control, and passes
+over disabled items. Hovering doesn't change the value.
+
+<Example id="SegmentedControlPreviewOnHover">
+
+```tsx {2}
+const service = useMachine(segmentedControl.machine, {
+  previewOnHover: true,
+})
+```
+
+</Example>
 
 ### Orientation
 
@@ -165,10 +191,7 @@ Style each part with its data attribute, like `[data-segmented-control-item]`.
 ### Indicator
 
 The indicator sets `--left`, `--top`, `--width` and `--height` to the selected
-item's box. Transition them to slide it, and skip the transition while it has
-`data-instant`. It gets `data-instant` whenever sliding would look wrong: its
-first placement, selecting after nothing was selected, a resize, items being
-added or removed, and an orientation or direction change.
+item's box. Transition them to slide it.
 
 ```css
 [data-segmented-control-indicator] {
@@ -178,7 +201,18 @@ added or removed, and an orientation or direction change.
   height: var(--height);
   transition-property: top, left, width, height;
   transition-duration: 200ms;
+}
+```
 
+### Instant changes
+
+The indicator gets `data-instant` whenever sliding would look wrong: its first
+placement, selecting after nothing was selected, a resize, items being added or
+removed, and an orientation or direction change. Skip the transition while it's
+set.
+
+```css
+[data-segmented-control-indicator] {
   &[data-instant] {
     transition: none;
   }
@@ -192,8 +226,10 @@ items get `data-indicator-pending`. Paint the selected item's background until
 then.
 
 ```css
-[data-segmented-control-item][data-state="checked"][data-indicator-pending] {
-  background: white;
+[data-segmented-control-item] {
+  &[data-state="checked"][data-indicator-pending] {
+    background: white;
+  }
 }
 ```
 
@@ -203,8 +239,74 @@ With `previewOnHover`, the indicator gets `data-hover` while it previews another
 item.
 
 ```css
-[data-segmented-control-indicator][data-hover] {
-  opacity: 0.6;
+[data-segmented-control-indicator] {
+  &[data-hover] {
+    opacity: 0.6;
+  }
+}
+```
+
+### Checked state
+
+The item and its text get `data-state="checked"` or `data-state="unchecked"`.
+
+```css
+[data-segmented-control-item] {
+  color: gray;
+
+  &[data-state="checked"] {
+    color: black;
+  }
+}
+```
+
+### Interaction
+
+Items also get `data-hover`, `data-focus`, `data-focus-visible` and
+`data-active`. Use `data-focus-visible` for the focus ring, so pointer presses
+don't show it.
+
+```css
+[data-segmented-control-item] {
+  &[data-hover] {
+    color: black;
+  }
+
+  &[data-active] {
+    scale: 0.97;
+  }
+
+  &[data-focus-visible] {
+    outline: 2px solid royalblue;
+    outline-offset: -1px;
+  }
+}
+```
+
+### Field states
+
+The root gets `data-disabled`, `data-invalid`, `data-required` and
+`data-readonly`. Items get `data-disabled`, `data-invalid` and `data-readonly`.
+
+```css
+[data-segmented-control-root] {
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+
+  &[data-invalid] {
+    box-shadow: 0 0 0 1px red;
+  }
+}
+
+[data-segmented-control-item] {
+  &[data-disabled] {
+    cursor: not-allowed;
+  }
+
+  &[data-readonly] {
+    cursor: default;
+  }
 }
 ```
 
@@ -225,7 +327,7 @@ item.
 ## Accessibility
 
 Adheres to the
-[Radio Group WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio).
+[Radio Group WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/).
 
 ### Keyboard interactions
 
