@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">File upload anatomy</title>
+  <desc id="desc">A root holding a label, a dropzone with the trigger and the hidden file input, a group of items where each item has a preview with its image, a name, a size and a remove trigger, and a clear trigger.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="500" fill="url(#bg)"/>
+
+  <g transform="translate(30 0)" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="230" y="40" width="440" height="440" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <text x="250" y="75" font-size="15" fill="#ffffff">Attachments</text>
+
+    <!-- Dropzone -->
+    <rect x="250" y="90" width="400" height="130" rx="8" fill="#2a4e3a" stroke="#cfe5d8" stroke-width="1.5" stroke-dasharray="7 5"/>
+    <path d="M450 112 V136 M440 122 L450 112 L460 122" fill="none" stroke="#cfe5d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="450" y="154" font-size="13" fill="#cfe5d8" text-anchor="middle">Drag files here</text>
+
+    <!-- Trigger -->
+    <rect x="395" y="164" width="110" height="30" rx="5" fill="#4b8763"/>
+    <text x="450" y="184" font-size="13" fill="#ffffff" text-anchor="middle">Choose files</text>
+
+    <!-- Hidden input: in the dropzone, but not shown -->
+    <rect x="262" y="196" width="64" height="16" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Item group -->
+    <rect x="250" y="236" width="400" height="176" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Item: an image -->
+    <rect x="258" y="246" width="384" height="74" rx="6" fill="#3b7052"/>
+    <rect x="266" y="254" width="58" height="58" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="274" y="262" width="42" height="42" rx="3" fill="#4b8763"/>
+    <path d="M278 300 L290 284 L298 294 L304 287 L312 300 Z" fill="#cfe5d8"/>
+    <circle cx="304" cy="273" r="4" fill="#cfe5d8"/>
+    <text x="336" y="276" font-size="14" fill="#ffffff">photo.png</text>
+    <text x="336" y="298" font-size="12" fill="#cfe5d8">2.4 MB</text>
+    <circle cx="618" cy="283" r="9" fill="#2a4e3a"/>
+    <path d="M614 279 L622 287 M622 279 L614 287" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Item: a document -->
+    <rect x="258" y="328" width="384" height="74" rx="6" fill="#3b7052"/>
+    <rect x="266" y="336" width="58" height="58" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M283 346 H301 L309 354 V384 H283 Z" fill="none" stroke="#cfe5d8" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M289 364 H303 M289 371 H303 M289 378 H298" stroke="#cfe5d8" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="336" y="358" font-size="14" fill="#ffffff">report.pdf</text>
+    <text x="336" y="380" font-size="12" fill="#cfe5d8">860 kB</text>
+    <circle cx="618" cy="365" r="9" fill="#2a4e3a"/>
+    <path d="M614 361 L622 369 M622 361 L614 369" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Clear trigger -->
+    <rect x="550" y="426" width="100" height="30" rx="5" fill="#3b7052"/>
+    <text x="600" y="446" font-size="13" fill="#ffffff" text-anchor="middle">Clear all</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M246 70 H150"/>
+      <path d="M262 204 H150"/>
+      <path d="M274 275 H150"/>
+      <path d="M266 308 H150"/>
+      <path d="M258 372 H150"/>
+      <path d="M250 408 H150"/>
+      <path d="M230 465 H150"/>
+      <!-- right -->
+      <path d="M650 110 H750"/>
+      <path d="M505 179 H750"/>
+      <path d="M406 267 H750"/>
+      <path d="M380 297 H750"/>
+      <path d="M627 365 H750"/>
+      <path d="M650 441 H750"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="75" text-anchor="end">label</text>
+      <text x="142" y="209" text-anchor="end">hidden input</text>
+      <text x="142" y="280" text-anchor="end">item preview image</text>
+      <text x="142" y="313" text-anchor="end">item preview</text>
+      <text x="142" y="377" text-anchor="end">item</text>
+      <text x="142" y="413" text-anchor="end">item group</text>
+      <text x="142" y="470" text-anchor="end">root</text>
+      <text x="758" y="115">dropzone</text>
+      <text x="758" y="184">trigger</text>
+      <text x="758" y="272">item name</text>
+      <text x="758" y="302">item size text</text>
+      <text x="758" y="370">item remove trigger</text>
+      <text x="758" y="446">clear trigger</text>
+    </g>
+  </g>
+</svg>

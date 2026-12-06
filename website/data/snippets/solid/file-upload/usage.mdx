@@ -1,7 +1,7 @@
 ```jsx
 import * as fileUpload from "@zag-js/file-upload"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createUniqueId, createMemo, Index } from "solid-js"
+import { createUniqueId, createMemo, For } from "solid-js"
 
 export function FileUpload() {
   const service = useMachine(fileUpload.machine, {
@@ -20,18 +20,16 @@ export function FileUpload() {
       <button {...api().getTriggerProps()}>Choose file(s)</button>
 
       <ul {...api().getItemGroupProps()}>
-        <Index each={api().acceptedFiles}>
+        <For each={api().acceptedFiles}>
           {(file) => (
-            <li {...api().getItemProps({ file: file() })}>
-              <div {...api().getItemNameProps({ file: file() })}>
-                {file().name}
-              </div>
-              <button {...api().getItemRemoveTriggerProps({ file: file() })}>
+            <li {...api().getItemProps({ file })}>
+              <div {...api().getItemNameProps({ file })}>{file.name}</div>
+              <button {...api().getItemRemoveTriggerProps({ file })}>
                 Remove
               </button>
             </li>
           )}
-        </Index>
+        </For>
       </ul>
     </div>
   )

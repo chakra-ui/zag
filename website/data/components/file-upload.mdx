@@ -21,6 +21,8 @@ doesn't send them anywhere; you upload the accepted files yourself.
 
 The file upload is made of these parts:
 
+<AnatomyTabs src="/anatomy/file-upload.svg" alt="File upload anatomy: a root holding a label, a dropzone with the trigger and the hidden input, a group of items where each has a preview with its image, a name, a size and a remove trigger, and a clear trigger." width={960} height={500}>
+
 ```txt
 Root
 ├── Label
@@ -36,6 +38,8 @@ Root
 ├── Clear Trigger
 └── Hidden Input
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Item Remove Trigger uses `api.getItemRemoveTriggerProps()` and is styled with
@@ -219,8 +223,8 @@ function Thumbnail({ api, file }) {
 ### Forms
 
 Set `name` and render the hidden input; the form submits the files with it. Pass
-a [field](/components/react/field) as `field` for the label, required state and
-error text.
+a [field](/components/react/field) as `field` for the required state and error
+text.
 
 <Example id="FileUploadForm">
 
