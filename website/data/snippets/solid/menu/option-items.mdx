@@ -22,11 +22,11 @@ export function Menu() {
   const api = createMemo(() => menu.connect(service, normalizeProps))
 
   const [order, setOrder] = createSignal("")
-  const [type, setType] = createSignal([])
+  const [type, setType] = createSignal<string[]>([])
 
   const radios = createMemo(() =>
     data.order.map((item) => ({
-      type: "radio",
+      type: "radio" as const,
       value: item.value,
       label: item.label,
       checked: order() === item.value,
@@ -37,7 +37,7 @@ export function Menu() {
 
   const checkboxes = createMemo(() =>
     data.type.map((item) => ({
-      type: "checkbox",
+      type: "checkbox" as const,
       value: item.value,
       label: item.label,
       checked: type().includes(item.value),

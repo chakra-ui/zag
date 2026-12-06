@@ -2,11 +2,11 @@
 <script setup>
   import * as menu from "@zag-js/menu"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed, onMounted, Teleport } from "vue"
+  import { computed, onMounted, Teleport, useId } from "vue"
 
   // Level 1 - File Menu
   const fileService = useMachine(menu.machine, {
-    id: "1",
+    id: useId(),
     "aria-label": "File",
   })
 
@@ -14,7 +14,7 @@
 
   // Level 2 - Share Menu
   const shareService = useMachine(menu.machine, {
-    id: "2",
+    id: useId(),
     "aria-label": "Share",
   })
 
@@ -38,7 +38,7 @@
 
   <Teleport to="body">
     <div v-bind="fileMenu.getPositionerProps()">
-      <div ref="fileMenuRef" v-bind="fileMenu.getContentProps()">
+      <div v-bind="fileMenu.getContentProps()">
         <ul v-bind="fileMenu.getListProps()">
           <li v-bind="fileMenu.getItemProps({ value: 'new-tab' })">New tab</li>
           <li v-bind="fileMenu.getItemProps({ value: 'new-win' })">
@@ -54,7 +54,7 @@
 
   <Teleport to="body">
     <div v-bind="shareMenu.getPositionerProps()">
-      <div ref="shareMenuRef" v-bind="shareMenu.getContentProps()">
+      <div v-bind="shareMenu.getContentProps()">
         <ul v-bind="shareMenu.getListProps()">
           <li v-bind="shareMenu.getItemProps({ value: 'messages' })">
             Messages

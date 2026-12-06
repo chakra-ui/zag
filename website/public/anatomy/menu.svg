@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">Menu anatomy</title>
+  <desc id="desc">A trigger button with an indicator opens the menu. Below it, a positioner holds the content, with an arrow and its tip pointing back at the trigger. The content has a search input, an empty message and a list. The list holds an item group with a label and checkable items, each with its text and an indicator, then a separator, a trigger item that opens a submenu, and more items.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="600" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Trigger and indicator -->
+    <rect x="300" y="24" width="140" height="36" rx="6" fill="#3b7052"/>
+    <text x="318" y="47" font-size="15" fill="#ffffff">Actions</text>
+    <path d="M414 38 L420 46 L426 38" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="408" y="32" width="24" height="20" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Positioner -->
+    <rect x="290" y="74" width="380" height="500" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Content -->
+    <rect x="300" y="100" width="360" height="464" rx="8" fill="#2a4e3a"/>
+
+    <!-- Arrow tip, and the arrow box around it -->
+    <path d="M318 101 L332 86 L346 101 Z" fill="#2a4e3a"/>
+    <rect x="312" y="80" width="40" height="22" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Input -->
+    <rect x="316" y="116" width="328" height="34" rx="6" fill="#3b7052"/>
+    <text x="332" y="138" font-size="14" fill="#cfe5d8">Search</text>
+
+    <!-- Empty -->
+    <rect x="316" y="160" width="328" height="26" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="480" y="178" font-size="13" fill="#cfe5d8" fill-opacity="0.6" text-anchor="middle">No results</text>
+
+    <!-- List -->
+    <rect x="316" y="196" width="328" height="352" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Item group -->
+    <rect x="324" y="204" width="312" height="158" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="340" y="226" font-size="12" fill="#cfe5d8" letter-spacing="1">SORT BY</text>
+
+    <!-- Checkable items: text, then the indicator when checked -->
+    <rect x="332" y="236" width="296" height="36" rx="6" fill="#4b8763"/>
+    <text x="348" y="259" font-size="15" fill="#ffffff">Name</text>
+    <path d="M609 254 L614 259 L622 249" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="604" y="244" width="22" height="20" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <rect x="332" y="276" width="296" height="36" rx="6" fill="#3b7052"/>
+    <text x="348" y="299" font-size="15" fill="#ffffff">Date</text>
+    <rect x="342" y="284" width="42" height="20" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <rect x="332" y="316" width="296" height="36" rx="6" fill="#3b7052"/>
+    <text x="348" y="339" font-size="15" fill="#ffffff">Size</text>
+
+    <!-- Separator -->
+    <path d="M324 378 H636" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1"/>
+
+    <!-- Trigger item: opens a submenu -->
+    <rect x="332" y="392" width="296" height="36" rx="6" fill="#3b7052"/>
+    <text x="348" y="415" font-size="15" fill="#ffffff">Share</text>
+    <path d="M610 404 L616 410 L610 416" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Items -->
+    <rect x="332" y="436" width="296" height="36" rx="6" fill="#3b7052"/>
+    <text x="348" y="459" font-size="15" fill="#ffffff">Duplicate</text>
+    <rect x="332" y="480" width="296" height="36" rx="6" fill="#3b7052"/>
+    <text x="348" y="503" font-size="15" fill="#ffffff">Delete</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M300 42 H150"/>
+      <path d="M312 91 H150"/>
+      <path d="M316 133 H150"/>
+      <path d="M316 173 H150"/>
+      <path d="M338 221 H150"/>
+      <path d="M324 300 H150"/>
+      <path d="M332 454 H150"/>
+      <path d="M316 532 H150"/>
+      <path d="M290 562 H150"/>
+      <!-- right -->
+      <path d="M432 42 H750"/>
+      <path d="M340 88 H750"/>
+      <path d="M660 160 H750"/>
+      <path d="M626 254 H750"/>
+      <path d="M384 294 H750"/>
+      <path d="M636 378 H750"/>
+      <path d="M628 410 H750"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="47" text-anchor="end">trigger</text>
+      <text x="142" y="96" text-anchor="end">arrow</text>
+      <text x="142" y="138" text-anchor="end">input</text>
+      <text x="142" y="178" text-anchor="end">empty</text>
+      <text x="142" y="226" text-anchor="end">item group label</text>
+      <text x="142" y="305" text-anchor="end">item group</text>
+      <text x="142" y="459" text-anchor="end">item</text>
+      <text x="142" y="537" text-anchor="end">list</text>
+      <text x="142" y="567" text-anchor="end">positioner</text>
+      <text x="758" y="47">indicator</text>
+      <text x="758" y="93">arrow tip</text>
+      <text x="758" y="165">content</text>
+      <text x="758" y="259">item indicator</text>
+      <text x="758" y="299">item text</text>
+      <text x="758" y="383">separator</text>
+      <text x="758" y="415">trigger item</text>
+    </g>
+  </g>
+</svg>

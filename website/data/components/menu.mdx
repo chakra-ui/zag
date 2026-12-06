@@ -20,6 +20,8 @@ A menu opens a list of actions or options from a button.
 
 The menu is made of these parts:
 
+<AnatomyTabs src="/anatomy/menu.svg" alt="Menu anatomy: a trigger with an indicator opens a positioner holding the content, with an arrow and its tip. The content has an input, an empty message and a list of an item group with a label and items made of item text and an item indicator, a separator and a trigger item for a submenu." width={960} height={600}>
+
 ```txt
 Trigger
 └── Indicator
@@ -38,6 +40,8 @@ Positioner
         ├── Trigger Item
         └── Separator
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Trigger Item uses `api.getTriggerItemProps()` and is styled with
@@ -227,11 +231,13 @@ A submenu is a second menu machine. Link the two with `setChild` and
 
 ### Highlighted item
 
-Use `defaultHighlightedValue` to highlight an item when the menu opens, and
-`onHighlightChange` to follow the highlight.
+Use `defaultHighlightedValue` with `defaultOpen` to start with an item
+highlighted. A menu opened later highlights its first item from the keyboard, or
+none from a click. Use `onHighlightChange` to follow the highlight.
 
 ```tsx
 const service = useMachine(menu.machine, {
+  defaultOpen: true,
   defaultHighlightedValue: "duplicate",
   onHighlightChange(details) {
     console.log(details.highlightedValue)

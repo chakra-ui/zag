@@ -1,7 +1,7 @@
 ```jsx
 import * as menu from "@zag-js/menu"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId, onMount } from "solid-js"
+import { createMemo, createUniqueId, onSettled } from "solid-js"
 import { Portal } from "@solidjs/web"
 
 export default function Page() {
@@ -21,7 +21,7 @@ export default function Page() {
 
   const shareMenu = createMemo(() => menu.connect(shareService, normalizeProps))
 
-  onMount(() => {
+  onSettled(() => {
     setTimeout(() => {
       fileMenu().setChild(shareService)
       shareMenu().setParent(fileService)

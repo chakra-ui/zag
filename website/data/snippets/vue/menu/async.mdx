@@ -4,7 +4,7 @@
   import * as infiniteScroll from "@zag-js/infinite-scroll"
   import * as menu from "@zag-js/menu"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed, defineComponent, ref, useId } from "vue"
+  import { computed, defineComponent, h, ref, useId } from "vue"
 
   // Owns the infinite-scroll machine. Mount only while the menu is open.
   const LoadMore = defineComponent({
@@ -29,16 +29,16 @@
       const api = computed(() =>
         infiniteScroll.connect(service, normalizeProps),
       )
-      return { api }
+      return () =>
+        h("li", { role: "presentation" }, [
+          h("div", api.value.getSentinelProps()),
+          h(
+            "div",
+            api.value.getIndicatorProps({ type: "loading" }),
+            "Loading more…",
+          ),
+        ])
     },
-    template: `
-      <li role="presentation">
-        <div v-bind="api.getSentinelProps()" />
-        <div v-bind="api.getIndicatorProps({ type: 'loading' })">
-          Loading more…
-        </div>
-      </li>
-    `,
   })
 
   const hasOpened = ref(false)
