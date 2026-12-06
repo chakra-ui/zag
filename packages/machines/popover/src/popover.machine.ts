@@ -7,7 +7,7 @@ import { getPlacement } from "@zag-js/popper"
 import * as dom from "./popover.dom"
 import { getViewportSizeStyle, type ViewportSize } from "./popover.style"
 import type { PopupActivationDirection } from "@zag-js/types"
-import type { InstantType, OpenChangeReason, Placement, PopoverSchema } from "./popover.types"
+import type { InstantType, OpenChangeReason, Placement, PopoverSchema, TriggerValueChangeReason } from "./popover.types"
 
 export const machine = createMachine<PopoverSchema>({
   props({ props }) {
@@ -27,7 +27,7 @@ export const machine = createMachine<PopoverSchema>({
     return open ? "open" : "closed"
   },
 
-  context({ bindable, prop, scope }) {
+  context({ bindable, prop, scope, getEvent }) {
     return {
       layer: bindable<LayerSnapshot | null>(() => ({
         defaultValue: null,
@@ -45,7 +45,8 @@ export const machine = createMachine<PopoverSchema>({
           const onTriggerValueChange = prop("onTriggerValueChange")
           if (!onTriggerValueChange) return
           const triggerElement = dom.getTriggerEl(scope, value)
-          onTriggerValueChange({ value, triggerElement })
+          const reason = getEvent().src as TriggerValueChangeReason | undefined
+          onTriggerValueChange({ value, triggerElement, reason })
         },
       })),
       activationDirection: bindable<PopupActivationDirection | null>(() => ({

@@ -23,6 +23,7 @@ export type {
   TriggerProps,
   TriggerState,
   TriggerValueChangeDetails,
+  TriggerValueChangeReason,
   ViewportState,
 } from "./popover.types"
 export type { ModalMode } from "@zag-js/types"

@@ -32,6 +32,7 @@ export type InstantType = "click" | "dismiss" | "focus" | "trigger-change" | nul
  * - `escape-key`: Escape was pressed
  * - `interact-outside`: the pointer was pressed outside
  * - `focus-outside`: focus moved outside
+ * - `parent-close`: the parent popover closed
  * - `script`: `setOpen` was called
  */
 export type OpenChangeReason =
@@ -51,6 +52,13 @@ export interface OpenChangeDetails {
   reason?: OpenChangeReason | undefined
 }
 
+/**
+ * What changed the trigger value:
+ * - `trigger-click`: a trigger was pressed
+ * - `script`: `setTriggerValue` was called
+ */
+export type TriggerValueChangeReason = "trigger-click" | "script"
+
 export interface TriggerValueChangeDetails {
   /**
    * The value of the trigger
@@ -60,6 +68,10 @@ export interface TriggerValueChangeDetails {
    * The trigger element
    */
   triggerElement: HTMLElement | null
+  /**
+   * What changed the trigger value. `undefined` when the `triggerValue` prop changed
+   */
+  reason?: TriggerValueChangeReason | undefined
 }
 
 /* -----------------------------------------------------------------------------

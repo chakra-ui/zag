@@ -101,7 +101,7 @@ export function connect<T extends PropTypes>(service: PopoverService, normalize:
       return values
     },
     setTriggerValue(value) {
-      send({ type: "TRIGGER_VALUE.SET", value })
+      send({ type: "TRIGGER_VALUE.SET", value, src: "script" })
     },
     reposition(options = {}) {
       send({ type: "POSITIONING.SET", options })
