@@ -234,3 +234,5 @@ exports `getConvexHull`, `getRectCorners`, `isPointInPolygon` or `isPointInRect`
   on-screen keyboard opens.
 
 - Add `prefersReducedMotion` and `trackPrefersReducedMotion`.
+
+- Add `getInputType`, the `inputType` of a native or framework input event.

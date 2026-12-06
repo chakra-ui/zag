@@ -16,6 +16,11 @@ export function getNativeEvent<E>(event: E): NativeEvent<E> {
   return (event as any).nativeEvent ?? event
 }
 
+/** The `inputType` of an input event, like `insertFromPaste`, from a native or framework event */
+export function getInputType(event: unknown): string | undefined {
+  return (getNativeEvent(event) as Partial<InputEvent>).inputType
+}
+
 interface DOMEventMap extends DocumentEventMap, WindowEventMap, HTMLElementEventMap {}
 
 export const addDomEvent = <K extends keyof DOMEventMap>(

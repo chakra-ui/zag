@@ -44,7 +44,7 @@ export { whenNode, type WhenNodeOptions } from "./when-node"
  * Events
  * -----------------------------------------------------------------------------*/
 
-export { addDomEvent, addGlobalEvent, getEventTarget, getNativeEvent, isSelfTarget } from "./event"
+export { addDomEvent, addGlobalEvent, getEventTarget, getInputType, getNativeEvent, isSelfTarget } from "./event"
 export {
   getEventKey,
   getEventMove,
