@@ -10,5 +10,7 @@ export const inlineCode = css({
   fontFamily: "mono",
   fontSize: "0.86em",
   color: "ink",
-  whiteSpace: "nowrap",
+  whiteSpace: { base: "normal", md: "nowrap" },
+  overflowWrap: "anywhere",
+  boxDecorationBreak: "clone",
 })
