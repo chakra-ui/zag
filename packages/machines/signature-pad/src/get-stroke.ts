@@ -55,7 +55,6 @@ export function getStroke(input: StrokeInputPoint[], options: StrokeOptions = {}
 
   const radii = getRadii(points, { size, thinning, simulatePressure })
 
-  // A tap, or a stroke too short to have a direction, draws a dot
   const totalLength = points[points.length - 1].runningLength
   if (points.length === 1 || totalLength === 0) {
     return getCircle(points[0].point, radii[0])
@@ -72,7 +71,6 @@ export function getStroke(input: StrokeInputPoint[], options: StrokeOptions = {}
     const next = points[Math.min(lastIndex, i + 1)].point
     const normal = perpendicular(unit(sub(next, prev)))
 
-    // A sharp turn rounds the corner on both sides, so the outline doesn't fold over itself
     if (i > 0 && i < lastIndex) {
       const incoming = unit(sub(point, prev))
       const outgoing = unit(sub(next, point))
@@ -90,7 +88,6 @@ export function getStroke(input: StrokeInputPoint[], options: StrokeOptions = {}
     const leftPoint = add(point, scale(normal, radius))
     const rightPoint = sub(point, scale(normal, radius))
 
-    // Spacing the outline out by the smoothing softens its edges
     const minDistance = radius * smoothing
     const isEnd = i === 0 || i === lastIndex
     if (isEnd || left.length === 0 || distance(left[left.length - 1], leftPoint) >= minDistance) left.push(leftPoint)
@@ -102,7 +99,6 @@ export function getStroke(input: StrokeInputPoint[], options: StrokeOptions = {}
   const startCap: Vec[] = []
   const endCap: Vec[] = []
 
-  // Round both ends of the stroke
   const first = points[0].point
   const startNormal = perpendicular(unit(sub(points[1].point, first)))
   for (let step = 1; step < CAP_STEPS; step++) {
@@ -125,7 +121,6 @@ export function getStroke(input: StrokeInputPoint[], options: StrokeOptions = {}
 function getStrokePoints(input: StrokeInputPoint[], streamline: number): StrokePoint[] {
   if (input.length === 0) return []
 
-  // How far each point moves toward the pointer; less streamline follows it more closely
   const follow = 0.15 + (1 - streamline) * 0.85
   const first = input[0]
   const points: StrokePoint[] = [
@@ -138,7 +133,6 @@ function getStrokePoints(input: StrokeInputPoint[], streamline: number): StrokeP
     const point = lerp(prev.point, raw, follow)
     const length = distance(prev.point, point)
 
-    // Points that barely move add noise, not shape
     if (length < 1) continue
 
     points.push({
@@ -164,7 +158,6 @@ function getRadii(points: StrokePoint[], options: RadiusOptions): number[] {
 
   for (let i = 0; i < points.length; i++) {
     if (simulatePressure) {
-      // Faster strokes press lighter, so they draw thinner
       const length = i === 0 ? 0 : points[i].runningLength - points[i - 1].runningLength
       const speed = Math.min(1, length / size)
       pressure = Math.min(1, pressure + (1 - speed - pressure) * speed * SIMULATED_PRESSURE_RATE)
@@ -216,7 +209,6 @@ function unit(a: Vec): Vec {
   return length === 0 ? [0, 0] : [a[0] / length, a[1] / length]
 }
 
-// Turns the vector a quarter turn: the normal of a direction
 function perpendicular(a: Vec): Vec {
   return [-a[1], a[0]]
 }

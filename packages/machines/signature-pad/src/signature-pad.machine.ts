@@ -110,7 +110,6 @@ export const machine = createMachine<SignaturePadSchema>({
     },
     actions: {
       addPoint({ context, event, prop }) {
-        // A mouse or finger reports a fixed or unreliable pressure; only a pen's changes the width
         const pressure = event.pointerType === "pen" ? event.pressure : undefined
         const nextPoints = [...context.get("currentPoints"), { ...event.point, pressure }]
         context.set("currentPoints", nextPoints)
