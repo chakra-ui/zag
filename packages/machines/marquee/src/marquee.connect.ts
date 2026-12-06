@@ -1,4 +1,4 @@
-import { dataAttr } from "@zag-js/dom-query"
+import { dataAttr, getEventTarget } from "@zag-js/dom-query"
 import type { NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { parts } from "./marquee.anatomy"
@@ -86,15 +86,15 @@ export function connect<T extends PropTypes>(service: MarqueeService, normalize:
         "data-paused": dataAttr(rootState.paused),
         onMouseEnter: prop("pauseOnInteraction") ? () => send({ type: "PAUSE" }) : undefined,
         onMouseLeave: prop("pauseOnInteraction") ? () => send({ type: "RESUME" }) : undefined,
-        onFocusCapture: prop("pauseOnInteraction")
+        onFocus: prop("pauseOnInteraction")
           ? (event) => {
               // Pause when any child receives focus (prevents disorienting moving focus)
-              if (event.target !== event.currentTarget) {
+              if (getEventTarget(event) !== event.currentTarget) {
                 send({ type: "PAUSE" })
               }
             }
           : undefined,
-        onBlurCapture: prop("pauseOnInteraction")
+        onBlur: prop("pauseOnInteraction")
           ? (event) => {
               // Resume only when focus leaves marquee entirely
               if (!event.currentTarget.contains(event.relatedTarget as Node)) {
@@ -169,6 +169,7 @@ export function connect<T extends PropTypes>(service: MarqueeService, normalize:
         "data-paused": dataAttr(contentState.paused),
         role: clone ? "presentation" : undefined,
         "aria-hidden": clone ? true : undefined,
+        inert: clone ? true : undefined,
         style: {
           // Essential layout for marquee content
           display: "flex",

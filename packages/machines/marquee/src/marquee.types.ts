@@ -127,9 +127,13 @@ interface PrivateContext {
    */
   paused: boolean
   /**
-   * The calculated animation duration in seconds (set once on mount).
+   * The calculated animation duration in seconds.
    */
   duration: number
+  /**
+   * The measured root and content sizes.
+   */
+  dimensions: DimensionSnapshot | undefined
 }
 
 interface ComputedContext {
@@ -156,10 +160,6 @@ export interface MarqueeSchema {
   defaultPropKey: PropsWithDefault
   context: PrivateContext
   computed: ComputedContext
-  refs: {
-    dimensions: DimensionSnapshot | undefined
-    initialDurationSet: boolean
-  }
   state: "idle"
   effect: string
   action: string

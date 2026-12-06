@@ -2,7 +2,7 @@ import { createMachine } from "@zag-js/core"
 import { resizeObserverContentBox } from "@zag-js/dom-query/observe"
 import { dom } from "./marquee.dom"
 import { calculateDuration } from "./marquee.utils"
-import type { MarqueeSchema } from "./marquee.types"
+import type { DimensionSnapshot, MarqueeSchema } from "./marquee.types"
 
 export const machine = createMachine<MarqueeSchema>({
   props({ props }) {
@@ -21,13 +21,6 @@ export const machine = createMachine<MarqueeSchema>({
     }
   },
 
-  refs() {
-    return {
-      dimensions: undefined,
-      initialDurationSet: false,
-    }
-  },
-
   context({ prop, bindable }) {
     return {
       paused: bindable<boolean>(() => ({
@@ -39,6 +32,10 @@ export const machine = createMachine<MarqueeSchema>({
       })),
       duration: bindable<number>(() => ({
         defaultValue: 2000 / Math.max(0.001, prop("speed")),
+      })),
+      dimensions: bindable<DimensionSnapshot | undefined>(() => ({
+        defaultValue: undefined,
+        isEqual: (a, b) => a?.rootSize === b?.rootSize && a?.contentSize === b?.contentSize,
       })),
     }
   },
@@ -56,9 +53,9 @@ export const machine = createMachine<MarqueeSchema>({
       const side = prop("side")
       return side === "top" || side === "bottom"
     },
-    multiplier: ({ refs, prop }) => {
+    multiplier: ({ context, prop }) => {
       if (!prop("autoFill")) return 1
-      const dimensions = refs.get("dimensions")
+      const dimensions = context.get("dimensions")
       if (!dimensions) return 1
 
       const { rootSize, contentSize } = dimensions
@@ -68,7 +65,11 @@ export const machine = createMachine<MarqueeSchema>({
     },
   },
 
-  watch({ track, action, prop }) {
+  watch({ track, action, prop, context }) {
+    track([() => context.get("dimensions")?.contentSize], () => {
+      action(["recalculateDuration"])
+    })
+
     // Restart animation when speed changes (for immediate feedback)
     track([() => prop("speed")], () => {
       action(["recalculateDuration", "restartAnimation"])
@@ -128,58 +129,26 @@ export const machine = createMachine<MarqueeSchema>({
           el.style.animation = ""
         })
       },
-      recalculateDuration({ refs, computed, context, prop }) {
-        const dimensions = refs.get("dimensions")
+      recalculateDuration({ context, prop }) {
+        const dimensions = context.get("dimensions")
         if (!dimensions) return
-
-        const { rootSize, contentSize } = dimensions
-        const duration = calculateDuration({
-          rootSize,
-          contentSize,
-          speed: Math.max(0.001, prop("speed")),
-          multiplier: computed("multiplier"),
-          autoFill: prop("autoFill"),
-        })
-
-        context.set("duration", duration)
+        context.set("duration", calculateDuration(dimensions.contentSize, prop("speed")))
       },
     },
 
     effects: {
-      trackDimensions({ scope, refs, computed, context, prop }) {
+      trackDimensions({ scope, computed, context }) {
         const rootEl = dom.getRootEl(scope)
         const contentEl = dom.getContentEl(scope, 0)
         if (!rootEl || !contentEl) return
 
         const win = scope.getWin()
 
-        // Helper to measure dimensions
-        const measureDimensions = () => {
+        const measure = () => {
           const rootSize = computed("isVertical") ? rootEl.clientHeight : rootEl.clientWidth
           const contentSize = computed("isVertical") ? contentEl.clientHeight : contentEl.clientWidth
-          return { rootSize, contentSize }
-        }
-
-        const exec = () => {
-          const { rootSize, contentSize } = measureDimensions()
-
-          if (rootSize > 0 && contentSize > 0) {
-            refs.set("dimensions", { rootSize, contentSize })
-
-            // Calculate duration only once on initial mount
-            if (!refs.get("initialDurationSet")) {
-              const duration = calculateDuration({
-                rootSize,
-                contentSize,
-                speed: Math.max(0.001, prop("speed")),
-                multiplier: computed("multiplier"),
-                autoFill: prop("autoFill"),
-              })
-
-              context.set("duration", duration)
-              refs.set("initialDurationSet", true)
-            }
-          }
+          if (rootSize === 0 || contentSize === 0) return
+          context.set("dimensions", { rootSize, contentSize })
         }
 
         // Use RAF to throttle resize updates
@@ -187,9 +156,8 @@ export const machine = createMachine<MarqueeSchema>({
         const onResize = () => {
           if (rafId !== null) return
           rafId = win.requestAnimationFrame(() => {
-            const { rootSize, contentSize } = measureDimensions()
-            refs.set("dimensions", { rootSize, contentSize })
             rafId = null
+            measure()
           })
         }
 
@@ -198,8 +166,7 @@ export const machine = createMachine<MarqueeSchema>({
           resizeObserverContentBox.observe(contentEl, onResize),
         ]
 
-        // Initial measurement
-        exec()
+        measure()
 
         return () => {
           stopObserving.forEach((stop) => stop())
