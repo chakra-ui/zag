@@ -42,16 +42,168 @@ Marker uses `api.getMarkerProps()` and is styled with `[data-slider-marker]`.
 
 <CodeSnippet id="slider/usage.mdx" />
 
-### Changing the orientation
+### Default value
 
-By default, the slider is assumed to be horizontal. To change the orientation to
-vertical, set the `orientation` property in the machine's context to `vertical`.
+`value` is always an array, one number per thumb.
 
-In this mode, the slider will use the arrow up and down keys to
-increment/decrement its value.
+<Example id="SliderDefaultValue">
 
-> Don't forget to change the styles of the vertical slider by specifying its
-> height
+```tsx {2}
+const service = useMachine(slider.machine, {
+  defaultValue: [40],
+})
+```
+
+</Example>
+
+### Controlled value
+
+Pass `value` and `onValueChange` to own the value.
+
+<Example id="SliderControlled">
+
+<CodeSnippet id="slider/controlled.mdx" />
+
+</Example>
+
+### Min, max and step
+
+The range defaults to `0`–`100` in steps of `1`.
+
+<Example id="SliderStep">
+
+```tsx {2-4}
+const service = useMachine(slider.machine, {
+  min: 0,
+  max: 1,
+  step: 0.05,
+})
+```
+
+</Example>
+
+`PageUp`, `PageDown` and `Shift` + arrow move by `largeStep`, 10 steps by
+default.
+
+### Value changes
+
+`onValueChange` fires while dragging. `onValueChangeEnd` fires once on release,
+which suits saving.
+
+<Example id="SliderValueChange">
+
+```tsx {2-7}
+const service = useMachine(slider.machine, {
+  onValueChange(details) {
+    // { value: number[], reason?: ValueChangeReason }
+  },
+  onValueChangeEnd(details) {
+    save(details.value)
+  },
+})
+```
+
+</Example>
+
+`details.reason` is what caused the change:
+
+| Reason        | Meaning                                          |
+| ------------- | ------------------------------------------------ |
+| `track-click` | The track was pressed and the thumb jumped there |
+| `drag`        | A thumb was dragged                              |
+| `keyboard`    | An arrow, `PageUp`/`PageDown`, `Home` or `End`   |
+| `script`      | Set programmatically, such as `api.setValue`     |
+
+### Value text
+
+Format the visible value yourself, and pass `getAriaValueText` so screen readers
+hear the same thing.
+
+<Example id="SliderValueText">
+
+```tsx {2}
+const service = useMachine(slider.machine, {
+  getAriaValueText: ({ value }) => currency.format(value),
+})
+```
+
+</Example>
+
+### Marks
+
+Render markers with `getMarkerProps`. Each is positioned at its value and gets
+`data-in-range` when the range covers it.
+
+<Example id="SliderMarks">
+
+```tsx
+<div {...api.getMarkerGroupProps()}>
+  {[0, 25, 50, 75, 100].map((value) => (
+    <span key={value} {...api.getMarkerProps({ value })}>
+      {value}%
+    </span>
+  ))}
+</div>
+```
+
+</Example>
+
+### Range
+
+Pass two values to get two thumbs. Give each thumb its own name with
+`getAriaLabel`.
+
+<Example id="SliderRange">
+
+```tsx {2-4}
+const service = useMachine(slider.machine, {
+  defaultValue: [200, 600],
+  getAriaLabel: ({ index }) =>
+    index === 0 ? "Minimum price" : "Maximum price",
+})
+```
+
+</Example>
+
+### Minimum distance between thumbs
+
+Set `minStepsBetweenThumbs` to keep thumbs apart. Here they stay at least `$100`
+apart.
+
+<Example id="SliderRangeMinSteps">
+
+```tsx {3}
+const service = useMachine(slider.machine, {
+  step: 50,
+  minStepsBetweenThumbs: 2,
+})
+```
+
+</Example>
+
+### Thumb collision
+
+`thumbCollisionBehavior` decides what happens when a thumb meets another:
+
+- `none`: it stops (default)
+- `push`: it pushes the other thumb along
+- `swap`: it passes and the thumbs trade places
+
+<Example id="SliderThumbCollision">
+
+```tsx {3}
+const service = useMachine(slider.machine, {
+  defaultValue: [20, 50, 80],
+  thumbCollisionBehavior: "push",
+})
+```
+
+</Example>
+
+### Vertical
+
+Set `orientation` to `"vertical"` and give the root a height. Up and down arrows
+change the value.
 
 <Example id="SliderVertical">
 
@@ -63,78 +215,56 @@ const service = useMachine(slider.machine, {
 
 </Example>
 
-### Initial value
+### Fill origin
 
-Pass the `defaultValue` property to the machine's context to set the initial
-value.
+The range fills from the start by default. Set `origin` to change it:
 
-<Example id="SliderInitialValue">
+- `start`: from the start to the thumb (default)
+- `center`: from the middle, for values that go both ways
+- `end`: from the thumb to the end, for thresholds
+- a number: from that value, like `0` when zero isn't the middle
 
-```tsx {2}
-const service = useMachine(slider.machine, {
-  defaultValue: [30],
-})
-```
-
-</Example>
-
-### Controlled value
-
-To control the slider's value programmatically, pass the `value` and
-`onValueChange` properties.
-
-<Example id="SliderControlled">
-
-<CodeSnippet id="slider/controlled.mdx" />
-
-</Example>
-
-### Min and max
-
-By default, the minimum is `0` and the maximum is `100`. If that's not what you
-want, you can easily specify different bounds by changing the values of the min
-and/or max attributes.
-
-For example, to ask the user for a value between `-10` and `10`, you can use:
-
-<Example id="SliderMinMax">
-
-```tsx {2-3}
-const service = useMachine(slider.machine, {
-  min: -10,
-  max: 10,
-})
-```
-
-</Example>
-
-### Granularity
-
-By default, the granularity, is `1`, meaning that the value is always an
-integer. You can change the step attribute to control the granularity.
-
-For example, If you need a value between `5` and `10`, accurate to two decimal
-places, you should set the value of step to `0.01`:
-
-<Example id="SliderStep">
+<Example id="SliderOrigin">
 
 ```tsx {4}
 const service = useMachine(slider.machine, {
-  min: 5,
-  max: 10,
-  step: 0.01,
+  min: -50,
+  max: 50,
+  origin: "center",
 })
 ```
 
 </Example>
 
+### Thumb alignment
+
+`thumbAlignment` sets how the thumb sits at the ends of the track:
+
+- `contain`: inside the track (default)
+- `center`: centered on the value, overhanging the track
+
+<Example id="SliderThumbAlignment">
+
+```tsx {2-3}
+const service = useMachine(slider.machine, {
+  thumbAlignment: "contain",
+  thumbSize: 18,
+})
+```
+
+</Example>
+
+With `contain`, thumbs are hidden until measured. Set `thumbSize` to match your
+styles so they render in place on first paint.
+
 ### Log scale
 
-Set `scale` to `"log"` when the range spans orders of magnitude, like volume,
-frequency or zoom. Each ratio then gets the same track length, so the middle of
-a 20–20,000 Hz slider is 632 Hz instead of 10,010 Hz. `min` must be positive.
+Set `scale` to `"log"` when the range spans orders of magnitude, like frequency
+or zoom. Each ratio gets the same track length. `min` must be positive.
 
-```tsx
+<Example id="SliderLogScale">
+
+```tsx {4}
 const service = useMachine(slider.machine, {
   min: 20,
   max: 20000,
@@ -142,9 +272,10 @@ const service = useMachine(slider.machine, {
 })
 ```
 
+</Example>
+
 On a non-linear scale, arrow keys move 1% of the track and `PageUp`/`PageDown`
-10%. For your own curve, pass `to` and `from`, which map values into an even
-space and back:
+10%. For your own curve, pass `to` and `from`:
 
 ```tsx
 const service = useMachine(slider.machine, {
@@ -152,138 +283,20 @@ const service = useMachine(slider.machine, {
 })
 ```
 
-### Value changes
+### Value while dragging
 
-When the slider value changes, the `onValueChange` and `onValueChangeEnd`
-callbacks are invoked. You can use this to setup custom behaviors in your app.
+Render `getDraggingIndicatorProps` inside the control. It follows the thumb and
+shows only while that thumb is dragged.
 
-<Example id="SliderValueChange">
-
-```tsx {2-7}
-const service = useMachine(slider.machine, {
-  onValueChange(details) {
-    // details => { value: number[], reason?: ValueChangeReason }
-    console.log("value is changing to:", details.value)
-  },
-  onValueChangeEnd(details) {
-    // details => { value: number[], reason?: ValueChangeReason }
-    console.log("value has changed to:", details.value)
-  },
-})
-```
-
-</Example>
-
-`details.reason` says what caused the change. `onValueChangeEnd` receives it
-too.
-
-| Reason        | Meaning                                                          |
-| ------------- | ---------------------------------------------------------------- |
-| `track-click` | The pointer was pressed on the track and the thumb jumped there  |
-| `drag`        | A thumb was dragged                                              |
-| `keyboard`    | An arrow, `Page Up`/`Page Down`, `Home` or `End` key was pressed |
-| `script`      | Changed programmatically, such as `setValue`                     |
-
-### Thumb focus changes
-
-Use `onFocusChange` to track which thumb is focused.
-
-<Example id="SliderFocusChange">
+<Example id="SliderDraggingIndicator">
 
 ```tsx
-const service = useMachine(slider.machine, {
-  onFocusChange(details) {
-    // details => { focusedIndex: number, value: number[] }
-    console.log("focused thumb:", details.focusedIndex)
-  },
-})
-```
-
-</Example>
-
-### Start position
-
-By default, the slider's origin is at the `start` position (left in LTR and
-right in RTL). Change it by setting the `origin` property to these values:
-
-- `start`: the track will be filled from start to the thumb (default).
-- `center`: the track will be filled from the center (50%) to the thumb.
-- `end`: the track will be filled from the thumb to the end.
-- a number: the track will be filled from that value to the thumb.
-
-This applies to sliders with single values.
-
-In scenarios where the value represents an offset (or relative value) on a
-diverging scale, it might be useful to change the origin to center. To do this,
-set the `origin` context property to `center`.
-
-<Example id="SliderOrigin">
-
-```tsx {2}
-const service = useMachine(slider.machine, {
-  origin: "center",
-})
-```
-
-</Example>
-
-In scenarios where the slider value is used as a threshold to include values
-above it, it might make more sense to set the `origin` to `end` to have the
-track filled from the thumb to the end.
-
-When zero isn't in the middle of the range, pass the value to fill from.
-
-```tsx {4}
-const service = useMachine(slider.machine, {
-  min: -3,
-  max: 1,
-  origin: 0,
-})
-```
-
-### Thumb alignment
-
-By default, the thumb is aligned to the start of the track. Set the
-`thumbAlignment` context property to `contain` or `center`.
-
-- `center`: the thumb will extend beyond the bounds of the slider track.
-- `contain`: the thumb will be contained within the bounds of the track.
-
-<Example id="SliderThumbAlignment">
-
-```tsx {2}
-const service = useMachine(slider.machine, {
-  thumbAlignment: "center",
-})
-```
-
-</Example>
-
-With `contain` alignment, the thumbs stay hidden until their size is measured,
-so they can flicker in on first render. Set `thumbSize` to match the size of the
-thumb in your styles to render them in place right away.
-
-```tsx {3}
-const service = useMachine(slider.machine, {
-  thumbAlignment: "contain",
-  thumbSize: 20, // same as { width: 20, height: 20 }
-})
-```
-
-Pass `{ width, height }` when the thumb isn't square.
-
-### Thumb collision
-
-For multi-thumb sliders, use `thumbCollisionBehavior` to control what happens
-when thumbs collide.
-
-<Example id="SliderThumbCollision">
-
-```tsx
-const service = useMachine(slider.machine, {
-  defaultValue: [20, 80],
-  thumbCollisionBehavior: "swap", // "none" | "push" | "swap"
-})
+<div {...api.getControlProps()}>
+  {/* track and thumbs */}
+  <span {...api.getDraggingIndicatorProps({ index: 0 })}>
+    {api.getThumbValue(0)}°C
+  </span>
+</div>
 ```
 
 </Example>
@@ -293,49 +306,82 @@ const service = useMachine(slider.machine, {
 Pass `disabled` to `getThumbProps` and `getHiddenInputProps`. The thumb can't be
 focused or moved, and other thumbs stop at it.
 
+<Example id="SliderDisabledThumb">
+
 ```tsx
-<div {...api.getThumbProps({ index: 1, disabled: true })}>
-  <input {...api.getHiddenInputProps({ index: 1, disabled: true })} />
+<div {...api.getThumbProps({ index: 0, disabled: true })}>
+  <input {...api.getHiddenInputProps({ index: 0, disabled: true })} />
 </div>
-```
-
-### Form usage
-
-To use slider in forms, set `name` and render `api.getHiddenInputProps()`.
-
-<Example>
-
-```tsx {2}
-const service = useMachine(slider.machine, {
-  name: "quantity",
-})
 ```
 
 </Example>
 
-### Value text
+### Thumb focus
 
-Use `getAriaValueText` to customize `aria-valuetext` per thumb.
+`onFocusChange` reports which thumb has focus, `-1` when none.
 
-<Example>
+<Example id="SliderFocusChange">
 
 ```tsx
 const service = useMachine(slider.machine, {
-  getAriaValueText(details) {
-    return `Value ${details.index + 1}: ${details.value}`
+  onFocusChange(details) {
+    // { focusedIndex: number, value: number[] }
   },
 })
 ```
 
 </Example>
 
-### RTL support
+### Forms
 
-The slider has built-in support for RTL alignment and interaction. In the RTL
-mode, operations are performed from right to left, meaning, the left arrow key
-will increment and the right arrow key will decrement.
+Set `name` and render the hidden input in each thumb. Each thumb submits a field
+with that name, and form reset restores `defaultValue`.
 
-To enable RTL support, pass the `dir: rtl` context property
+<Example id="SliderForm">
+
+```tsx {2}
+const service = useMachine(slider.machine, {
+  name: "volume",
+})
+```
+
+</Example>
+
+### Disabled and read-only
+
+`disabled` blocks interaction and focus. `readOnly` keeps the thumbs focusable,
+but the value can't change.
+
+<Example id="SliderDisabledReadOnly">
+
+```tsx {2-3}
+const service = useMachine(slider.machine, {
+  disabled,
+  readOnly,
+})
+```
+
+</Example>
+
+### Validation
+
+Set `invalid` to show the error state. Here it turns on above 80%.
+
+<Example id="SliderInvalid">
+
+```tsx {3}
+const service = useMachine(slider.machine, {
+  value,
+  invalid: value[0] > 80,
+})
+```
+
+</Example>
+
+### RTL
+
+Set `dir` to `"rtl"`. The track fills from the right, and the left arrow
+increases the value.
 
 <Example id="SliderRtl">
 
@@ -347,90 +393,156 @@ const service = useMachine(slider.machine, {
 
 </Example>
 
-> While we take care of the interactions in RTL mode, you'll have to ensure you
-> apply the correct CSS styles to flip the layout.
+## Styling
 
-### Slider marks
+Thumbs, the range and markers are positioned with inline styles. You give them
+size and color. Each part has a `[data-slider-*]` attribute to target.
 
-To show marks or ticks along the slider track, use the exposed
-`api.getMarkerProps()` method to position the slider marks relative to the
-track.
+### Track and range
 
-<Example id="SliderMarks">
+The control lays out the track and thumbs. Pad it so the thumb has room. The
+range fills the track between the thumbs.
 
-<CodeSnippet id="slider/tick-marks.mdx" />
+```css
+[data-slider-control] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-block: 12px;
+  touch-action: none;
+}
 
-</Example>
+[data-slider-track] {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #e4e4e7;
+}
 
-### Range slider
-
-Pass two values to get two thumbs. Everything above applies to each thumb.
-
-<Showcase id="RangeSlider" />
-
-<CodeSnippet id="range-slider/usage.mdx" />
-
-#### Initial range
-
-<Example id="SliderRangeInitial">
-
-```tsx {2}
-const service = useMachine(slider.machine, {
-  defaultValue: [30, 60],
-})
+[data-slider-range] {
+  height: 100%;
+  border-radius: inherit;
+  background: #18181b;
+}
 ```
 
-</Example>
+### Thumb
 
-#### Controlled range value
+Match the thumb's size to `thumbSize`. Show the focus outline for keyboard focus
+only.
 
-Use `value` and `onValueChange` to control both thumb values externally.
+```css
+[data-slider-thumb] {
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #18181b;
+  border-radius: 5px;
+  background: white;
 
-<Example id="SliderRangeControlled">
-
-```tsx
-const service = useMachine(slider.machine, {
-  value,
-  onValueChange(details) {
-    setValue(details.value)
-  },
-})
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+}
 ```
 
-</Example>
+### Vertical
 
-#### Thumb overlap
+Parts get `data-orientation`. Swap width and height, and give the root a height.
 
-By default, the range slider thumbs are allowed to overlap when their values are
-equal. To prevent this, use the `minStepsBetweenThumbs` to avoid thumbs with
-equal values.
+```css
+[data-slider-root][data-orientation="vertical"] {
+  height: 200px;
+}
 
-<Example id="SliderRangeMinSteps">
+[data-slider-control][data-orientation="vertical"] {
+  flex-direction: column;
+  height: 100%;
+  padding-inline: 12px;
+}
 
-```tsx {2}
-const service = useMachine(slider.machine, {
-  minStepsBetweenThumbs: 1,
-})
+[data-slider-track][data-orientation="vertical"] {
+  width: 6px;
+}
+
+[data-slider-range][data-orientation="vertical"] {
+  width: 100%;
+}
 ```
 
-</Example>
+### Marks on the track
 
-#### Thumb labels
+Pull the marker group up so each mark's dot sits on the track and its label
+hangs below. Marks the range covers get `data-in-range`.
 
-Each thumb is labeled by the label part by default. Use `getAriaLabel` to give
-each thumb its own accessible name.
+```css
+[data-slider-marker-group] {
+  margin-top: -25px;
+  pointer-events: none;
+}
 
-<Example>
+[data-slider-marker] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #71717a;
 
-```tsx
-const service = useMachine(slider.machine, {
-  defaultValue: [200, 600],
-  getAriaLabel: ({ index }) =>
-    index === 0 ? "Minimum price" : "Maximum price",
-})
+  &::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    background: #a1a1aa;
+  }
+
+  &[data-in-range] {
+    color: #18181b;
+
+    &::before {
+      background: white;
+    }
+  }
+}
 ```
 
-</Example>
+Markers also get `data-state`: `under-value`, `at-value` or `over-value`.
+
+### Disabled and invalid
+
+The root, label, control, track, range and thumbs get `data-disabled`,
+`data-readonly` and `data-invalid`.
+
+```css
+[data-slider-root][data-disabled] {
+  opacity: 0.5;
+}
+
+[data-slider-track][data-invalid] {
+  background: #fee2e2;
+}
+
+[data-slider-range][data-invalid] {
+  background: #dc2626;
+}
+
+[data-slider-thumb][data-invalid] {
+  border-color: #dc2626;
+  outline-color: #dc2626;
+}
+```
+
+### CSS variables
+
+The root sets these for custom layouts:
+
+| Variable                  | Value                                 |
+| ------------------------- | ------------------------------------- |
+| `--slider-thumb-offset-N` | Position of thumb `N` along the track |
+| `--slider-range-start`    | Where the range starts                |
+| `--slider-range-end`      | Where the range ends                  |
+| `--slider-thumb-width`    | `thumbSize.width`, when set           |
+| `--slider-thumb-height`   | `thumbSize.height`, when set          |
 
 ## API Reference
 

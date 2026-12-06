@@ -13,19 +13,19 @@ export function Slider(props: SliderProps) {
     defaultValue: [20],
     ...props,
     thumbAlignment: "center",
-    thumbSize: { width: 20, height: 20 },
+    thumbSize: 18,
   })
 
   const api = slider.connect(service, normalizeProps)
 
   return (
     <div className={styles.Root} {...api.getRootProps()}>
-      <div>
+      <div className={styles.Header}>
         <label className={styles.Label} {...api.getLabelProps()}>
           Quantity
         </label>
         <output className={styles.ValueText} {...api.getValueTextProps()}>
-          <b>{api.value.at(0)}</b>
+          {api.value.join(" – ")}
         </output>
       </div>
 

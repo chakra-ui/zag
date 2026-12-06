@@ -1,20 +1,15 @@
 @layer recipes {
   .Root {
-    width: 16rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 18rem;
     max-width: 100%;
     color: var(--demo-fg);
 
-    & > div:first-child {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-
     &[data-orientation="vertical"] {
       width: auto;
-      height: 11rem;
-      display: flex;
-      flex-direction: column;
+      height: 12rem;
       align-items: center;
     }
 
@@ -24,115 +19,173 @@
   }
 
   .Header {
-    gap: 0.75rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+
+    [data-orientation="vertical"] > & {
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
   }
 
   .Label {
     font-size: 0.875rem;
     font-weight: 500;
-    margin-inline-end: 0.5rem;
-    color: var(--demo-fg);
+
+    &[data-invalid] {
+      color: var(--demo-red-500);
+    }
   }
 
   .ValueText {
-    font-family: var(--demo-font-mono);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
     color: var(--demo-fg-muted);
 
-    & b {
-      font-weight: 500;
-      color: var(--demo-fg);
+    &[data-invalid] {
+      color: var(--demo-red-500);
     }
   }
 
   .Control {
+    position: relative;
     display: flex;
     align-items: center;
-    margin-top: 0.5rem;
-    position: relative;
-    padding-block: 0.625rem;
-    cursor: pointer;
+    padding-block: 0.75rem;
+    touch-action: none;
 
     &[data-orientation="vertical"] {
       flex: 1;
       flex-direction: column;
       padding-block: 0;
-      padding-inline: 0.625rem;
-    }
-
-    &[data-disabled] {
-      cursor: default;
+      padding-inline: 0.75rem;
     }
   }
 
   .Track {
-    height: 4px;
-    border-radius: 9999px;
     flex: 1;
+    height: 6px;
+    border-radius: 3px;
     background: var(--demo-bg-control);
-    box-shadow: inset 0 0 0 1px var(--demo-border);
 
     &[data-orientation="vertical"] {
+      width: 6px;
       height: auto;
-      width: 4px;
+    }
+
+    &[data-invalid] {
+      background: color-mix(
+        in oklab,
+        var(--demo-red-500) 18%,
+        var(--demo-bg-control)
+      );
     }
   }
 
   .Range {
     height: 100%;
     border-radius: inherit;
-    background: var(--demo-accent);
+    background: var(--demo-fg);
 
     &[data-orientation="vertical"] {
       width: 100%;
       height: auto;
     }
 
+    &[data-invalid] {
+      background: var(--demo-red-500);
+    }
+
     &[data-disabled] {
-      background: var(--demo-fg-subtle);
+      background: var(--demo-fg-faint);
     }
   }
 
   .Thumb {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 9999px;
-    background: var(--demo-bg-raised);
-    border: 2px solid var(--demo-accent);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
-    cursor: grab;
-
-    &[data-dragging] {
-      cursor: grabbing;
-    }
+    z-index: 1;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--demo-fg);
+    border-radius: 5px;
+    background: var(--demo-bg-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
       outline-offset: 2px;
     }
 
+    &[data-invalid] {
+      border-color: var(--demo-red-500);
+      outline-color: var(--demo-red-500);
+    }
+
     &[data-disabled] {
-      border-color: var(--demo-fg-subtle);
-      cursor: default;
+      border-color: var(--demo-fg-faint);
+      box-shadow: none;
     }
   }
 
+  .DraggingIndicator {
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-fg);
+    color: var(--demo-bg-surface);
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    translate: 0 -2.25rem;
+    pointer-events: none;
+  }
+
+  /* Marks sit on the track; the label hangs below it */
   .MarkerGroup {
-    margin-top: 0.25rem;
-    height: 1rem;
+    margin-top: -1.5625rem;
+    height: 2.25rem;
+    pointer-events: none;
+
+    &[data-orientation="vertical"] {
+      margin-top: 0;
+      height: auto;
+      width: 2rem;
+    }
   }
 
   .Marker {
-    font-family: var(--demo-font-mono);
-    font-size: 0.6875rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
     color: var(--demo-fg-subtle);
+
+    &::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 1px;
+      background: var(--demo-border-strong);
+    }
 
     &[data-in-range] {
       color: var(--demo-fg);
+
+      &::before {
+        background: var(--demo-bg-surface);
+      }
+    }
+  }
+
+  .Hint {
+    font-size: 0.8125rem;
+    color: var(--demo-fg-muted);
+
+    &[data-invalid] {
+      color: var(--demo-red-500);
     }
   }
 }

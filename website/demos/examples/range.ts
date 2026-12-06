@@ -1,20 +1,4 @@
-import {
-  SliderVertical,
-  SliderInitialValue,
-  SliderControlled,
-  SliderMinMax,
-  SliderStep,
-  SliderValueChange,
-  SliderFocusChange,
-  SliderOrigin,
-  SliderThumbAlignment,
-  SliderThumbCollision,
-  SliderRtl,
-  SliderMarks,
-  SliderRangeInitial,
-  SliderRangeControlled,
-  SliderRangeMinSteps,
-} from "./slider"
+import { sliderExamples } from "./slider"
 import {
   AngleSliderControlled,
   AngleSliderStep,
@@ -72,21 +56,7 @@ import {
 } from "./color-picker"
 
 export const rangeExamples = {
-  SliderVertical,
-  SliderInitialValue,
-  SliderControlled,
-  SliderMinMax,
-  SliderStep,
-  SliderValueChange,
-  SliderFocusChange,
-  SliderOrigin,
-  SliderThumbAlignment,
-  SliderThumbCollision,
-  SliderRtl,
-  SliderMarks,
-  SliderRangeInitial,
-  SliderRangeControlled,
-  SliderRangeMinSteps,
+  ...sliderExamples,
   AngleSliderControlled,
   AngleSliderStep,
   AngleSliderValueChange,

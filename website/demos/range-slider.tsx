@@ -11,19 +11,19 @@ export function RangeSlider(props: RangeSliderProps) {
     name: "quantity",
     defaultValue: [10, 60],
     ...props,
-    thumbSize: { width: 20, height: 20 },
+    thumbSize: 18,
   })
 
   const api = slider.connect(service, normalizeProps)
 
   return (
     <div className={styles.Root} {...api.getRootProps()}>
-      <div>
+      <div className={styles.Header}>
         <label className={styles.Label} {...api.getLabelProps()}>
           Quantity
         </label>
         <output className={styles.ValueText} {...api.getValueTextProps()}>
-          <b>{api.value.join(" - ")}</b>
+          {api.value.join(" – ")}
         </output>
       </div>
 

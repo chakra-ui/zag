@@ -1,21 +1,18 @@
 @layer recipes {
   .Root {
-    --switch-track-width: 2rem;
-    --switch-track-height: 1.125rem;
-    --switch-thumb-size: calc(var(--switch-track-height) - 4px);
-    --switch-thumb-x: calc(
-      var(--switch-track-width) - var(--switch-track-height)
-    );
+    --track-width: 2.25rem;
+    --track-height: 1.25rem;
+    --thumb-size: calc(var(--track-height) - 6px);
 
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.625rem;
     width: fit-content;
     cursor: pointer;
 
     &[data-disabled] {
       opacity: 0.5;
-      cursor: default;
+      cursor: not-allowed;
     }
 
     &[data-readonly] {
@@ -28,16 +25,18 @@
     align-items: center;
     flex-shrink: 0;
     box-sizing: border-box;
-    width: var(--switch-track-width);
-    height: var(--switch-track-height);
-    padding: 2px;
-    border-radius: 9999px;
-    background: color-mix(in oklab, var(--demo-fg) 18%, transparent);
-    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
-    transition: background 150ms ease-out;
+    width: var(--track-width);
+    height: var(--track-height);
+    padding: 3px;
+    border-radius: 6px;
+    background: var(--demo-bg-control);
 
     &[data-hover] {
-      background: color-mix(in oklab, var(--demo-fg) 26%, transparent);
+      background: color-mix(
+        in oklab,
+        var(--demo-fg) 12%,
+        var(--demo-bg-control)
+      );
     }
 
     &[data-state="checked"] {
@@ -50,30 +49,35 @@
     }
 
     &[data-invalid] {
-      box-shadow: 0 0 0 1px var(--demo-red-500);
+      background: color-mix(
+        in oklab,
+        var(--demo-red-500) 18%,
+        var(--demo-bg-control)
+      );
+      box-shadow: inset 0 0 0 1px var(--demo-red-500);
+      outline-color: var(--demo-red-500);
     }
 
-    &[data-invalid][data-state="unchecked"] {
-      background: color-mix(in oklab, var(--demo-red-500) 18%, transparent);
+    &[data-invalid][data-state="checked"] {
+      background: var(--demo-red-500);
+      box-shadow: none;
     }
   }
 
   .Thumb {
-    width: var(--switch-thumb-size);
-    height: var(--switch-thumb-size);
-    border-radius: 9999px;
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    border-radius: 4px;
     background: var(--demo-bg-surface);
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.2),
-      0 0 0 0.5px rgb(0 0 0 / 0.04);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
     transition: translate 150ms ease-out;
 
     &[data-state="checked"] {
-      translate: var(--switch-thumb-x) 0;
+      translate: calc(var(--track-width) - var(--track-height)) 0;
     }
 
     [dir="rtl"] &[data-state="checked"] {
-      translate: calc(var(--switch-thumb-x) * -1) 0;
+      translate: calc((var(--track-width) - var(--track-height)) * -1) 0;
     }
   }
 
@@ -82,11 +86,50 @@
     font-size: 0.875rem;
     font-weight: 500;
     user-select: none;
+
+    &[data-invalid] {
+      color: var(--demo-red-500);
+    }
+  }
+
+  .Settings {
+    display: flex;
+    flex-direction: column;
+    width: 22rem;
+    max-width: 100%;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+  }
+
+  .Setting {
+    justify-content: space-between;
+    width: auto;
+    padding: 0.75rem 1rem;
+
+    & + & {
+      border-top: 1px solid var(--demo-border);
+    }
+  }
+
+  .Text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .Description {
+    font-size: 0.8125rem;
+    color: var(--demo-fg-muted);
+  }
+
+  .Hint {
+    font-size: 0.8125rem;
+    color: var(--demo-red-500);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .Control,
   .Thumb {
     transition: none;
   }

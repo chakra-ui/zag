@@ -6,7 +6,7 @@ description:
 package: "@zag-js/switch"
 ---
 
-A switch allows users to turn an individual option on or off
+A switch turns a single setting on or off, and the change applies right away.
 
 <Resources pkg="@zag-js/switch" />
 
@@ -35,13 +35,17 @@ Label uses `api.getLabelProps()` and is styled with `[data-switch-label]`.
 
 <CodeSnippet id="switch/usage.mdx" />
 
+The root is a `<label>`, so clicking the label or the track toggles the switch.
+The hidden input is a native checkbox with `role="switch"` semantics, and it
+takes focus.
+
 ### Default checked
 
-Use the `defaultChecked` property to make a switch checked by default.
+Set `defaultChecked` to start on.
 
 <Example id="SwitchDefaultChecked">
 
-```tsx {3}
+```tsx {2}
 const service = useMachine(zagSwitch.machine, {
   defaultChecked: true,
 })
@@ -49,9 +53,30 @@ const service = useMachine(zagSwitch.machine, {
 
 </Example>
 
+### Label and description
+
+The label part names the switch. For a description, point the hidden input's
+`aria-describedby` at it.
+
+<Example id="SwitchDescription">
+
+```tsx
+<label {...api.getRootProps()}>
+  <span {...api.getLabelProps()}>Wi-Fi</span>
+  <span id="wifi-description">Join known networks</span>
+  <input {...api.getHiddenInputProps()} aria-describedby="wifi-description" />
+  <span {...api.getControlProps()}>
+    <span {...api.getThumbProps()} />
+  </span>
+</label>
+```
+
+</Example>
+
 ### Controlled checked
 
-Use `checked` and `onCheckedChange` for controlled usage.
+Pass `checked` and `onCheckedChange` to own the state. Here the digest turns off
+and disables itself when email notifications are off.
 
 <Example id="SwitchControlled">
 
@@ -66,17 +91,16 @@ const service = useMachine(zagSwitch.machine, {
 
 </Example>
 
-### Value changes
+### Saving on toggle
 
-When the switch value changes, the `onCheckedChange` callback is invoked.
+A switch applies right away, so save in `onCheckedChange`.
 
 <Example id="SwitchCheckedChange">
 
-```tsx {3-5}
+```tsx {2-4}
 const service = useMachine(zagSwitch.machine, {
   onCheckedChange(details) {
-    // details => { checked: boolean }
-    console.log("switch is:", details.checked ? "On" : "Off")
+    savePreference({ darkMode: details.checked })
   },
 })
 ```
@@ -85,7 +109,7 @@ const service = useMachine(zagSwitch.machine, {
 
 ### Programmatic toggle
 
-Use the connected API when you need imperative control.
+Call `api.setChecked` or `api.toggleChecked`.
 
 <Example id="SwitchProgrammatic">
 
@@ -96,27 +120,15 @@ api.toggleChecked()
 
 </Example>
 
-### Form usage
+### Forms
 
-To use switch in forms, set `name` and render `api.getHiddenInputProps()`.
+Set `name` and render the hidden input. When checked, the switch submits `value`
+(`"on"` by default). When unchecked, it submits nothing. Form reset restores
+`defaultChecked`.
 
-<Example>
+<Example id="SwitchForm">
 
-```tsx {3}
-const service = useMachine(zagSwitch.machine, {
-  name: "feature",
-})
-```
-
-</Example>
-
-### Custom form value
-
-Set `value` to customize the submitted form value when checked.
-
-<Example>
-
-```tsx
+```tsx {2-3}
 const service = useMachine(zagSwitch.machine, {
   name: "notifications",
   value: "enabled",
@@ -124,6 +136,140 @@ const service = useMachine(zagSwitch.machine, {
 ```
 
 </Example>
+
+### Disabled and read-only
+
+`disabled` blocks interaction and focus. `readOnly` keeps the switch focusable,
+but its value can't change.
+
+<Example id="SwitchDisabledReadOnly">
+
+```tsx {2-3}
+const service = useMachine(zagSwitch.machine, {
+  disabled,
+  readOnly,
+})
+```
+
+</Example>
+
+### Validation
+
+Set `required` so the form won't submit until the switch is on. Set `invalid` to
+show the error state, such as after a failed submit.
+
+<Example id="SwitchInvalid">
+
+```tsx {2-3}
+const service = useMachine(zagSwitch.machine, {
+  required: true,
+  invalid: submitted && !checked,
+})
+```
+
+</Example>
+
+## Styling
+
+The control is the track and the thumb sits inside it. Every part gets
+`data-state`: `checked` or `unchecked`.
+
+### Track and thumb
+
+Size the track and thumb with variables, then slide the thumb by the difference
+when checked.
+
+```css
+[data-switch-root] {
+  --track-width: 36px;
+  --track-height: 20px;
+  --thumb-size: 14px;
+}
+
+[data-switch-control] {
+  display: inline-flex;
+  align-items: center;
+  width: var(--track-width);
+  height: var(--track-height);
+  padding: 3px;
+  border-radius: 6px;
+  background: #e4e4e7;
+
+  &[data-state="checked"] {
+    background: #18181b;
+  }
+}
+
+[data-switch-thumb] {
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border-radius: 4px;
+  background: white;
+  transition: translate 150ms;
+
+  &[data-state="checked"] {
+    translate: calc(var(--track-width) - var(--track-height)) 0;
+  }
+
+  [dir="rtl"] &[data-state="checked"] {
+    translate: calc((var(--track-width) - var(--track-height)) * -1) 0;
+  }
+}
+```
+
+### Hover and focus
+
+The control gets `data-hover` under the pointer. The hidden input takes focus,
+so the control gets `data-focus-visible` for keyboard focus.
+
+```css
+[data-switch-control] {
+  &[data-hover] {
+    background: #d4d4d8;
+  }
+
+  &[data-focus-visible] {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+}
+```
+
+### Setting row
+
+Put the text first and push the switch to the end. The whole row is the label,
+so it's all clickable.
+
+```css
+[data-switch-root] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+```
+
+### Disabled and invalid
+
+The root, control, thumb and label get `data-disabled`, `data-readonly`,
+`data-invalid` and `data-required`.
+
+```css
+[data-switch-root][data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-switch-control][data-invalid] {
+  background: #fee2e2;
+  box-shadow: inset 0 0 0 1px #dc2626;
+
+  &[data-state="checked"] {
+    background: #dc2626;
+  }
+}
+```
 
 ## API Reference
 
