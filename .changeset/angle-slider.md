@@ -13,3 +13,5 @@
 - Hide the focus ring when a click or drag focuses the thumb.
 
 - Fire `input` on the hidden input when the value changes.
+
+- Fix float noise in the value with a fractional `step`, like `120.25999999999999deg` instead of `120.26deg`.

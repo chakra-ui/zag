@@ -19,6 +19,12 @@ describe("@zag-js/angle-slider constrainAngle", () => {
     expect(constrainAngle(-5, 1)).toBe(355) // relative drag past 0° wraps instead of sticking
   })
 
+  test("keeps a fractional step free of float noise", () => {
+    expect(constrainAngle(120.26, 0.01)).toBe(120.26)
+    expect(constrainAngle(33.33, 0.01)).toBe(33.33)
+    expect(constrainAngle(-0.01, 0.01)).toBe(359.99)
+  })
+
   test("passes through exact step values unchanged", () => {
     expect(constrainAngle(0, 1)).toBe(0)
     expect(constrainAngle(90, 1)).toBe(90)
