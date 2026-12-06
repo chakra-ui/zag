@@ -4,7 +4,7 @@ import * as collapsible from "@zag-js/collapsible"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
 import { HiChevronDown } from "react-icons/hi"
-import { PropDescription } from "./prop-description"
+import { PropDescription, renderInline } from "./prop-description"
 import * as styles from "./prop-table.css"
 
 export interface PropRow {
@@ -74,6 +74,11 @@ export function PropRows(props: PropRowsProps) {
   )
 }
 
+function shortDefault(value: string) {
+  const code = value.match(/`([^`]+)`/)
+  return code ? `${code[1]}…` : value
+}
+
 interface RowProps {
   row: PropRow
   columns: number
@@ -91,6 +96,10 @@ function Row(props: RowProps) {
   })
   const api = collapsible.connect(service, normalizeProps)
   const trimmed = row.shortType !== row.type
+  const defaultValue = row.defaultValue
+    ? shortDefault(row.defaultValue)
+    : undefined
+  const trimmedDefault = !!defaultValue && defaultValue !== row.defaultValue
 
   return (
     // each prop is its own tbody so the summary and details rows stay together
@@ -114,7 +123,7 @@ function Row(props: RowProps) {
         {showDefault && (
           <td className={styles.cell}>
             {row.defaultValue ? (
-              <code className={styles.defaultValue}>{row.defaultValue}</code>
+              <code className={styles.defaultValue}>{defaultValue}</code>
             ) : (
               <span className={styles.empty} aria-label="no default">
                 —
@@ -129,12 +138,22 @@ function Row(props: RowProps) {
       <tr {...api.getContentProps()}>
         <td className={styles.details} colSpan={columns}>
           <PropDescription text={row.description} />
-          {trimmed && (
+          {(trimmed || trimmedDefault) && (
             <dl className={styles.meta}>
-              <dt>Type</dt>
-              <dd>
-                <code className={styles.fullType}>{row.type}</code>
-              </dd>
+              {trimmed && (
+                <>
+                  <dt>Type</dt>
+                  <dd>
+                    <code className={styles.fullType}>{row.type}</code>
+                  </dd>
+                </>
+              )}
+              {trimmedDefault && (
+                <>
+                  <dt>Default</dt>
+                  <dd>{renderInline(row.defaultValue!)}</dd>
+                </>
+              )}
             </dl>
           )}
         </td>
