@@ -65,21 +65,21 @@ export const machine = createMachine<RatingGroupSchema>({
     return { focusFrame: AnimationFrame.create() }
   },
 
-  exit: ["cancelFocusActiveRadio"],
+  exit: ["cancelFocusCheckedItem"],
 
   effects: ["trackFormControlState"],
 
   on: {
-    SET_VALUE: {
+    "VALUE.SET": {
       actions: ["setValue"],
     },
-    CLICK: {
-      actions: ["setValue", "focusActiveRadio"],
+    "ITEM.CLICK": {
+      actions: ["setValue", "focusCheckedItem"],
     },
-    CLEAR_VALUE: {
+    "VALUE.CLEAR": {
       actions: ["clearValue"],
     },
-    FORM_RESET: {
+    "VALUE.RESET": {
       actions: ["resetValue"],
     },
   },
@@ -88,58 +88,59 @@ export const machine = createMachine<RatingGroupSchema>({
     idle: {
       entry: ["clearHoveredValue"],
       on: {
-        GROUP_POINTER_OVER: {
+        "CONTROL.POINTER_MOVE": {
           target: "hover",
         },
-        POINTER_OVER: {
+        "ITEM.POINTER_MOVE": {
           target: "hover",
           actions: ["setHoveredValue"],
         },
-        FOCUS: {
+        "ITEM.FOCUS": {
           target: "focus",
         },
       },
     },
 
     focus: {
-      exit: ["cancelFocusActiveRadio"],
+      exit: ["cancelFocusCheckedItem"],
       on: {
-        POINTER_OVER: {
+        "ITEM.POINTER_MOVE": {
           actions: ["setHoveredValue"],
         },
-        GROUP_POINTER_LEAVE: {
+        "CONTROL.POINTER_LEAVE": {
           actions: ["clearHoveredValue"],
         },
-        BLUR: {
-          target: "idle",
-        },
-        SPACE: {
+        "ITEM.BLUR": [{ guard: "isHovering", target: "hover" }, { target: "idle" }],
+        "ITEM.SELECT": {
           guard: "isValueEmpty",
-          actions: ["setValue"],
+          actions: ["clearHoveredValue", "setValue"],
         },
-        ARROW_LEFT: {
-          actions: ["setPrevValue", "focusActiveRadio"],
+        "VALUE.DECREMENT": {
+          actions: ["clearHoveredValue", "decrementValue", "focusCheckedItem"],
         },
-        ARROW_RIGHT: {
-          actions: ["setNextValue", "focusActiveRadio"],
+        "VALUE.INCREMENT": {
+          actions: ["clearHoveredValue", "incrementValue", "focusCheckedItem"],
         },
-        HOME: {
-          actions: ["setValueToMin", "focusActiveRadio"],
+        "VALUE.FIRST": {
+          actions: ["clearHoveredValue", "setFirstValue", "focusCheckedItem"],
         },
-        END: {
-          actions: ["setValueToMax", "focusActiveRadio"],
+        "VALUE.LAST": {
+          actions: ["clearHoveredValue", "setLastValue", "focusCheckedItem"],
         },
       },
     },
 
     hover: {
       on: {
-        POINTER_OVER: {
+        "ITEM.POINTER_MOVE": {
           actions: ["setHoveredValue"],
         },
-        GROUP_POINTER_LEAVE: [
+        "ITEM.FOCUS": {
+          target: "focus",
+        },
+        "CONTROL.POINTER_LEAVE": [
           {
-            guard: "isRadioFocused",
+            guard: "isItemFocused",
             target: "focus",
             actions: ["clearHoveredValue"],
           },
@@ -156,7 +157,8 @@ export const machine = createMachine<RatingGroupSchema>({
     guards: {
       isInteractive: ({ prop }) => !(prop("disabled") || prop("readOnly")),
       isValueEmpty: ({ context }) => context.get("value") <= 0,
-      isRadioFocused: ({ scope }) => !!dom.getControlEl(scope)?.contains(scope.getActiveElement()),
+      isHovering: ({ computed }) => computed("isHovering"),
+      isItemFocused: ({ scope }) => !!dom.getControlEl(scope)?.contains(scope.getActiveElement()),
     },
 
     effects: {
@@ -166,7 +168,7 @@ export const machine = createMachine<RatingGroupSchema>({
             context.set("fieldsetDisabled", disabled)
           },
           onFormReset() {
-            send({ type: "FORM_RESET", src: "form-reset" })
+            send({ type: "VALUE.RESET", src: "form-reset" })
           },
         })
       },
@@ -176,25 +178,25 @@ export const machine = createMachine<RatingGroupSchema>({
       clearHoveredValue({ context }) {
         context.set("hoveredValue", -1)
       },
-      focusActiveRadio({ scope, context, refs }) {
-        refs.get("focusFrame").request(() => dom.getRadioEl(scope, context.get("value"))?.focus())
+      focusCheckedItem({ scope, context, refs }) {
+        refs.get("focusFrame").request(() => dom.getItemEl(scope, context.get("value"))?.focus())
       },
-      cancelFocusActiveRadio({ refs }) {
+      cancelFocusCheckedItem({ refs }) {
         refs.get("focusFrame").cancel()
       },
-      setPrevValue({ context, prop }) {
+      decrementValue({ context, prop }) {
         const factor = prop("allowHalf") ? 0.5 : 1
         context.set("value", Math.max(0, context.get("value") - factor))
       },
-      setNextValue({ context, prop }) {
+      incrementValue({ context, prop }) {
         const factor = prop("allowHalf") ? 0.5 : 1
         const value = context.get("value") === -1 ? 0 : context.get("value")
         context.set("value", Math.min(prop("count"), value + factor))
       },
-      setValueToMin({ context }) {
+      setFirstValue({ context }) {
         context.set("value", 1)
       },
-      setValueToMax({ context, prop }) {
+      setLastValue({ context, prop }) {
         context.set("value", prop("count"))
       },
       setValue({ context, event }) {

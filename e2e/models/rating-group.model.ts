@@ -69,6 +69,17 @@ export class RatingGroupModel extends Model {
     })
   }
 
+  /** Clicks the leading edge of the item, which picks the half star */
+  async clickHalfRating(value: number) {
+    const box = await this.getRating(value).boundingBox()
+    if (!box) throw new Error(`rating ${value} is not visible`)
+    await this.page.mouse.click(box.x + 2, box.y + box.height / 2)
+  }
+
+  async clickReset() {
+    await this.page.getByRole("button", { name: "Reset" }).click()
+  }
+
   async touchMove(value: number) {
     await this.getRating(value).dispatchEvent("pointermove", { pointerType: "touch" })
   }
@@ -79,6 +90,14 @@ export class RatingGroupModel extends Model {
 
   async seeRatingIsNotHighlighted(value: number) {
     await this.dontSeeDataAttr(this.getRating(value), "highlighted")
+  }
+
+  async seeRatingIsHalf(value: number) {
+    await expect(this.getRating(value)).toHaveAttribute("data-half", "")
+  }
+
+  async seeRatingIsNotFocusable(value: number) {
+    await expect(this.getRating(value)).not.toHaveAttribute("tabindex")
   }
 
   async seeRatingIsDisabled(value: number) {
@@ -112,6 +131,10 @@ export class RatingGroupModel extends Model {
 
   async seeRatingIsFocused(value: number) {
     await expect(this.getRating(value)).toBeFocused()
+  }
+
+  async seeResetIsFocused() {
+    await expect(this.page.getByRole("button", { name: "Reset" })).toBeFocused()
   }
 
   async seeInputHasValue(value: string) {

@@ -12,3 +12,5 @@
   ```ts
   useMachine(ratingGroup.machine, { id, field: fieldApi })
   ```
+
+- Fix arrow keys, Home, End and Space doing nothing while the pointer is over the stars.

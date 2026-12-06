@@ -22,12 +22,12 @@ import {
   AngleSliderMarks,
 } from "./angle-slider"
 import {
-  RatingInitialValue,
   RatingControlled,
-  RatingSetValue,
   RatingHalf,
   RatingValueChange,
   RatingHoverChange,
+  RatingReadOnly,
+  RatingForm,
 } from "./rating-group"
 import {
   ProgressValue,
@@ -91,12 +91,12 @@ export const rangeExamples = {
   AngleSliderStep,
   AngleSliderValueChange,
   AngleSliderMarks,
-  RatingInitialValue,
   RatingControlled,
-  RatingSetValue,
   RatingHalf,
   RatingValueChange,
   RatingHoverChange,
+  RatingReadOnly,
+  RatingForm,
   ProgressValue,
   ProgressMinMax,
   ProgressIndeterminate,

@@ -13,7 +13,7 @@ export const getItemId = (ctx: Scope, id: string) => ctx.ids?.item?.(id) ?? `${c
 // Element lookups — use querySelector with merged data attributes
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 export const getControlEl = (ctx: Scope) => ctx.query(ctx.selector(parts.control))
-export const getRadioEl = (ctx: Scope, value: number) => {
+export const getItemEl = (ctx: Scope, value: number) => {
   const selector = `[role=radio][aria-posinset='${Math.ceil(value)}']`
   return query(getControlEl(ctx), selector)
 }

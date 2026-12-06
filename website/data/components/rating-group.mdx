@@ -6,7 +6,8 @@ description:
 package: "@zag-js/rating-group"
 ---
 
-Rating group lets users assign a rating value to an item
+A rating group lets users score something with stars, like a product, a recipe
+or a support answer. Hovering previews a score before it is picked.
 
 <Resources pkg="@zag-js/rating-group" />
 
@@ -35,59 +36,20 @@ Item uses `api.getItemProps()` and is styled with `[data-rating-group-item]`.
 
 <CodeSnippet id="rating-group/usage.mdx" />
 
-### Initial value
-
-Use the `defaultValue` property to set the rating's initial value.
-
-<Example id="RatingInitialValue">
-
-```tsx {2}
-const service = useMachine(rating.machine, {
-  defaultValue: 2.5,
-})
-```
-
-</Example>
-
 ### Controlled value
 
-Use `value` and `onValueChange` to control the rating externally.
+Pass `value` and update it in `onValueChange`. For an uncontrolled rating, pass
+`defaultValue`. To change the value from code, call `api.setValue(value)` or
+`api.clearValue()`. An empty rating is `-1`.
 
 <Example id="RatingControlled">
 
 ```tsx
+const [value, setValue] = useState(4)
+
 const service = useMachine(rating.machine, {
   value,
-  onValueChange(details) {
-    setValue(details.value)
-  },
-})
-```
-
-</Example>
-
-### Programmatic value
-
-Use `api.setValue` or `api.clearValue` when you need imperative control.
-
-<Example id="RatingSetValue">
-
-```tsx
-api.setValue(4)
-api.clearValue()
-```
-
-</Example>
-
-### Allowing half items
-
-Enable `allowHalf` when your UX needs fractional ratings.
-
-<Example id="RatingHalf">
-
-```tsx
-const service = useMachine(rating.machine, {
-  allowHalf: true,
+  onValueChange: (details) => setValue(details.value),
 })
 ```
 
@@ -95,15 +57,15 @@ const service = useMachine(rating.machine, {
 
 ### Value changes
 
-When the rating value changes, the `onValueChange` callback is invoked.
+`onValueChange` runs when the rating changes.
 
 <Example id="RatingValueChange">
 
-```tsx {2-7}
+```tsx
 const service = useMachine(rating.machine, {
-  onValueChange({ value }) {
-    console.log("rating value is:", value)
-    // 1 | 2.5 | 4
+  onValueChange(details) {
+    // details => { value: number }
+    console.log(details.value)
   },
 })
 ```
@@ -112,26 +74,70 @@ const service = useMachine(rating.machine, {
 
 ### Hover changes
 
-Use `onHoverChange` to react to hover previews before selection.
+`onHoverChange` runs as the pointer moves over the stars, before anything is
+picked. Use it to describe the score being previewed. `hoveredValue` is `-1`
+when the pointer leaves.
 
 <Example id="RatingHoverChange">
 
 ```tsx
 const service = useMachine(rating.machine, {
   onHoverChange(details) {
-    console.log("hovered rating:", details.hoveredValue)
+    // details => { hoveredValue: number }
+    setHovered(details.hoveredValue)
   },
 })
 ```
 
 </Example>
 
+### Half items
+
+Set `allowHalf` to rate in half stars. Pointing at the leading half of a star
+picks the half, and arrow keys step by a half.
+
+<Example id="RatingHalf">
+
+```tsx {2}
+const service = useMachine(rating.machine, {
+  allowHalf: true,
+})
+```
+
+</Example>
+
+### Read-only
+
+Set `readOnly` to show a score people can't change, like an average. The checked
+star stays focusable so screen readers can reach it. Set `disabled` to take the
+rating out of the tab order and the form.
+
+<Example id="RatingReadOnly">
+
+```tsx {2}
+const service = useMachine(rating.machine, {
+  readOnly: true,
+  allowHalf: true,
+  defaultValue: 4.5,
+})
+```
+
+</Example>
+
+### Item count
+
+The rating has five stars. Set `count` for a different scale.
+
+```tsx {2}
+const service = useMachine(rating.machine, {
+  count: 10,
+})
+```
+
 ### Value text
 
-Use `translations.ratingValueText` to customize how each rating item is
-announced.
-
-<Example>
+Each star is announced by its number, like "3 stars". Pass
+`translations.ratingValueText` to change it, for example to read the scale.
 
 ```tsx
 const service = useMachine(rating.machine, {
@@ -141,21 +147,96 @@ const service = useMachine(rating.machine, {
 })
 ```
 
-</Example>
+### Forms
 
-### Form usage
+Set `name` and render `api.getHiddenInputProps()`. The rating submits as a
+number, or an empty string when nothing is rated, and a form reset restores
+`defaultValue`.
 
-To use rating in forms, set `name` and render `api.getHiddenInputProps()`.
-
-<Example>
+<Example id="RatingForm">
 
 ```tsx {2}
 const service = useMachine(rating.machine, {
-  name: "rating",
+  name: "score",
 })
+
+<input {...api.getHiddenInputProps()} />
 ```
 
 </Example>
+
+### Field
+
+Pass a [field](/components/field)'s api as `field`. The rating takes the field's
+label, description and error text, and its required, invalid, disabled and
+read-only state.
+
+```tsx
+const service = useMachine(rating.machine, {
+  id: useId(),
+  name: "score",
+  field: fieldApi,
+})
+```
+
+## Styling
+
+Style each part with its data attribute, like `[data-rating-group-item]`.
+
+### Highlighted items
+
+Stars up to the hovered or checked one get `data-highlighted`, and the checked
+star gets `data-checked`.
+
+```css
+[data-rating-group-item] {
+  color: lightgray;
+
+  &[data-highlighted] {
+    color: black;
+  }
+}
+```
+
+### Half items
+
+With `allowHalf`, the star at a half value gets `data-half`. Clip the star's
+fill to its leading half, and flip it in right-to-left layouts.
+
+```css
+[data-rating-group-item] {
+  &[data-half] .fill {
+    clip-path: inset(0 50% 0 0);
+  }
+
+  &[data-half][dir="rtl"] .fill {
+    clip-path: inset(0 0 0 50%);
+  }
+}
+```
+
+### Field states
+
+The root and items get `data-disabled`, `data-readonly` and `data-invalid`. The
+label also gets `data-required`.
+
+```css
+[data-rating-group-root] {
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+}
+
+[data-rating-group-item] {
+  &[data-readonly] {
+    cursor: default;
+  }
+
+  &[data-invalid] {
+    color: red;
+  }
+}
+```
 
 ## API Reference
 
@@ -168,8 +249,6 @@ const service = useMachine(rating.machine, {
 <ApiTable name="rating-group" />
 
 ### Parts
-
-`data-half` is present on an item that is half filled.
 
 <PartsTable name="rating-group" />
 

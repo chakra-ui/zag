@@ -65,10 +65,10 @@ export function connect<T extends PropTypes>(
     items: Array.from({ length: prop("count") }).map((_, index) => index + 1),
 
     setValue(value) {
-      send({ type: "SET_VALUE", value, src: "script" })
+      send({ type: "VALUE.SET", value, src: "script" })
     },
     clearValue() {
-      send({ type: "CLEAR_VALUE", src: "script" })
+      send({ type: "VALUE.CLEAR", src: "script" })
     },
 
     getRootState,
@@ -112,7 +112,7 @@ export function connect<T extends PropTypes>(
           if (event.defaultPrevented) return
           if (!interactive) return
           event.preventDefault()
-          const radioEl = dom.getRadioEl(scope, Math.max(1, context.get("value")))
+          const radioEl = dom.getItemEl(scope, Math.max(1, context.get("value")))
           radioEl?.focus({ preventScroll: true })
         },
       })
@@ -135,12 +135,12 @@ export function connect<T extends PropTypes>(
         onPointerMove(event) {
           if (!interactive) return
           if (event.pointerType === "touch") return
-          send({ type: "GROUP_POINTER_OVER" })
+          send({ type: "CONTROL.POINTER_MOVE" })
         },
         onPointerLeave(event) {
           if (!interactive) return
           if (event.pointerType === "touch") return
-          send({ type: "GROUP_POINTER_LEAVE" })
+          send({ type: "CONTROL.POINTER_LEAVE" })
         },
       })
     },
@@ -190,7 +190,7 @@ export function connect<T extends PropTypes>(
             dir: prop("dir"),
           })
           const isMidway = percentX < 0.5
-          send({ type: "POINTER_OVER", index, isMidway })
+          send({ type: "ITEM.POINTER_MOVE", index, isMidway })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
@@ -198,25 +198,25 @@ export function connect<T extends PropTypes>(
 
           const keyMap: EventKeyMap = {
             ArrowLeft() {
-              send({ type: "ARROW_LEFT", src: "keyboard" })
+              send({ type: "VALUE.DECREMENT", src: "keyboard" })
             },
             ArrowRight() {
-              send({ type: "ARROW_RIGHT", src: "keyboard" })
+              send({ type: "VALUE.INCREMENT", src: "keyboard" })
             },
             ArrowUp() {
-              send({ type: "ARROW_LEFT", src: "keyboard" })
+              send({ type: "VALUE.DECREMENT", src: "keyboard" })
             },
             ArrowDown() {
-              send({ type: "ARROW_RIGHT", src: "keyboard" })
+              send({ type: "VALUE.INCREMENT", src: "keyboard" })
             },
             Space() {
-              send({ type: "SPACE", value: index, src: "keyboard" })
+              send({ type: "ITEM.SELECT", value: index, src: "keyboard" })
             },
             Home() {
-              send({ type: "HOME", src: "keyboard" })
+              send({ type: "VALUE.FIRST", src: "keyboard" })
             },
             End() {
-              send({ type: "END", src: "keyboard" })
+              send({ type: "VALUE.LAST", src: "keyboard" })
             },
           }
 
@@ -230,15 +230,15 @@ export function connect<T extends PropTypes>(
         },
         onClick() {
           if (!interactive) return
-          send({ type: "CLICK", value: index, src: "item-click" })
+          send({ type: "ITEM.CLICK", value: index, src: "item-click" })
         },
         onFocus() {
           if (!interactive) return
-          send({ type: "FOCUS" })
+          send({ type: "ITEM.FOCUS" })
         },
         onBlur() {
           if (!interactive) return
-          send({ type: "BLUR" })
+          send({ type: "ITEM.BLUR" })
         },
       })
     },

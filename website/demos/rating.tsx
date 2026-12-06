@@ -17,52 +17,32 @@ export function Rating(props: RatingProps) {
 
   return (
     <div className={styles.Root} {...api.getRootProps()}>
-      <label {...api.getLabelProps()}>Rate our service</label>
+      <label className={styles.Label} {...api.getLabelProps()}>
+        Rate our service
+      </label>
       <div className={styles.Control} {...api.getControlProps()}>
-        {api.items.map((index) => {
-          const state = api.getItemState({ index })
-          return (
-            <span
-              className={styles.Item}
-              key={index}
-              {...api.getItemProps({ index })}
-            >
-              {state.half ? <HalfStar /> : <Star />}
-            </span>
-          )
-        })}
+        {api.items.map((index) => (
+          <span
+            className={styles.Item}
+            key={index}
+            {...api.getItemProps({ index })}
+          >
+            <Star />
+          </span>
+        ))}
       </div>
       <input {...api.getHiddenInputProps()} />
     </div>
   )
 }
 
-function HalfStar() {
-  return (
-    <svg viewBox="0 0 273 260" className={styles.Star}>
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M135.977 214.086L52.1294 259.594L69.6031 165.229L0 99.1561L95.1465 86.614L135.977 1.04785V214.086Z"
-        fill="currentColor"
-      />
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M135.977 213.039L219.826 258.546L202.352 164.181L271.957 98.1082L176.808 85.5661L135.977 0V213.039Z"
-        fill="var(--demo-gray-400)"
-      />
-    </svg>
-  )
-}
-
 function Star() {
+  const d =
+    "M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95L12 2.5z"
   return (
-    <svg viewBox="0 0 273 260" className={styles.Star}>
-      <path
-        d="M136.5 0L177.83 86.614L272.977 99.1561L203.374 165.229L220.847 259.594L136.5 213.815L52.1528 259.594L69.6265 165.229L0.0233917 99.1561L95.1699 86.614L136.5 0Z"
-        fill="currentColor"
-      />
+    <svg viewBox="0 0 24 24" className={styles.Star} aria-hidden>
+      <path d={d} className={styles.StarTrack} />
+      <path d={d} className={styles.StarFill} />
     </svg>
   )
 }

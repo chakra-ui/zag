@@ -874,16 +874,24 @@
   "rating-group": {
     "keyboard": [
       {
-        "keys": ["ArrowRight"],
-        "description": "Moves focus to the next star, increasing the rating value based on the `allowHalf` property."
+        "keys": ["ArrowRight", "ArrowDown"],
+        "description": "Increases the rating by one star, or half a star with `allowHalf`, and moves focus to it."
       },
       {
-        "keys": ["ArrowLeft"],
-        "description": "Moves focus to the previous star, decreasing the rating value based on the `allowHalf` property."
+        "keys": ["ArrowLeft", "ArrowUp"],
+        "description": "Decreases the rating by one star, or half a star with `allowHalf`, and moves focus to it."
       },
       {
-        "keys": ["Enter"],
-        "description": "Selects the focused star in the rating group."
+        "keys": ["Home"],
+        "description": "Sets the rating to one star."
+      },
+      {
+        "keys": ["End"],
+        "description": "Sets the rating to the last star, the full `count`."
+      },
+      {
+        "keys": ["Space"],
+        "description": "Rates the focused star when nothing is rated yet."
       }
     ]
   },
