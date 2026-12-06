@@ -4,10 +4,9 @@ import { normalizeProps, useMachine } from "@zag-js/vue"
 
 const props = defineProps<{
   value?: number
-  defaultValue?: number
   locale?: string
   formatOptions?: Intl.NumberFormatOptions
-  trend?: numberFlow.Trend
+  spinMode?: numberFlow.SpinMode
 }>()
 
 const id = useId()

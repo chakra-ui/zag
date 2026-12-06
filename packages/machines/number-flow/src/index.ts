@@ -4,18 +4,19 @@ export { machine } from "./number-flow.machine"
 export * from "./number-flow.props"
 export type {
   NumberFlowApi as Api,
+  AriaLive,
   NumberFlowMachine as Machine,
   NumberFlowProps as Props,
   NumberFlowService as Service,
-  AnimationDetails,
+  SpinDetails,
   DigitCellProps,
   ElementIds,
   RootState,
   SymbolProps,
   DigitProps,
   DigitTrackProps,
+  SpinTimingOptions,
   TimingOptions,
-  ValueChangeDetails,
 } from "./number-flow.types"
 export { isDigitSegment, isSymbolSegment } from "./utils/segments"
-export type { DigitCell, DigitSegment, Segment, SegmentPresence, SymbolSegment, Trend } from "./utils/segments"
+export type { DigitCell, DigitSegment, Segment, SegmentPresence, SpinMode, SymbolSegment } from "./utils/segments"

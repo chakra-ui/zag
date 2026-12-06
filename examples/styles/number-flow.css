@@ -7,10 +7,6 @@
   letter-spacing: -0.02em;
 }
 
-[data-number-flow-symbol] {
-  white-space: pre;
-}
-
 [data-number-flow-digit] {
   vertical-align: top;
   /* Fade a rolling glyph at the window's edges instead of cutting it */

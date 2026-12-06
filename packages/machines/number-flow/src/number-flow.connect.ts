@@ -13,43 +13,40 @@ import type {
   RootState,
   SymbolProps,
 } from "./number-flow.types"
-import { getCycles, getDigitCells, getDigitGlyphs, getPlaceOrder, normalizeCounter } from "./utils/segments"
+import { getCycles, getDigitCells, getPlaceOrder, normalizeCounter } from "./utils/segments"
 
 export function connect<T extends PropTypes>(
   service: NumberFlowService,
   normalize: NormalizeProps<T>,
 ): NumberFlowApi<T> {
-  const { context, computed, refs, state, prop, send, scope } = service
+  const { context, computed, refs, state, prop, scope } = service
 
   const result = computed("result")
-  const value = context.get("value")
-  const prevValue = refs.get("prevValue")
+  const value = prop("value")
+  const previousValue = refs.get("previousValue")
   const counters = refs.get("counters")
-  const animating = state.matches("rolling")
-  const reducedMotion = !!prop("respectMotionPreference") && refs.get("reducedMotion")
-  const live = !!prop("live")
+  const spinning = state.matches("spinning")
+  const reducedMotion = refs.get("reducedMotion")
+  const ariaLive = prop("aria-live")
+  const announces = ariaLive !== "off"
 
   const places = getPlaceOrder(result.places)
   const placeIndex = new Map(places.map((place, index) => [place, index]))
-  const cycles = getCycles(prop("continuous"))
+  const cycles = getCycles(prop("spinMode"))
 
-  // A digit renders before the machine has a counter for it - on the server, on the first
-  // client render, and on the render that introduces a new place. Resting it on its own digit
-  // means it comes in showing the right glyph instead of flashing a zero.
+  // A new digit has no counter yet; show its own glyph
   const restingCounter = (segment: DigitSegment) =>
     counters.get(segment.place) ?? normalizeCounter(segment.digit, cycles)
 
-  // `prevValue` is only behind on the render between the value landing and the roll starting.
-  // From then on the roll's own direction is read off the ref, so `data-trend` describes the
-  // roll for its whole duration instead of flipping to "none" the moment it starts.
-  const trend = value > prevValue ? "up" : value < prevValue ? "down" : refs.get("trend")
+  // Keeps `data-trend` set for the whole spin
+  const trend = value > previousValue ? "up" : value < previousValue ? "down" : refs.get("trend")
 
   // -----------------------------------------------------------------------------
-  // State getters: pure, serializable per-part state, independent of `normalize`
+  // State getters
   // -----------------------------------------------------------------------------
 
   function getRootState(): RootState {
-    return { animating, trend, reducedMotion }
+    return { spinning, trend, reducedMotion }
   }
 
   // -----------------------------------------------------------------------------
@@ -60,15 +57,9 @@ export function connect<T extends PropTypes>(
     value,
     valueText: result.valueText,
     announcedValueText: context.get("announcedValueText"),
-    // Includes segments still animating out, so they can shrink away in place
     segments: context.get("segments"),
     digitCells: getDigitCells(prop("locale"), cycles),
-    digitGlyphs: getDigitGlyphs(prop("locale")),
-    animating,
-
-    setValue(value) {
-      send({ type: "VALUE.SET", value })
-    },
+    spinning,
 
     getRootState,
     getRootProps() {
@@ -77,9 +68,9 @@ export function connect<T extends PropTypes>(
         ...parts.root.attrs(scope.id),
         id: dom.getRootId(scope),
         dir: prop("dir"),
-        role: live ? undefined : "img",
-        "aria-label": live ? undefined : result.valueText,
-        "data-state": rootState.animating ? "rolling" : "idle",
+        role: announces ? undefined : "img",
+        "aria-label": announces ? undefined : result.valueText,
+        "data-state": rootState.spinning ? "spinning" : "idle",
         "data-trend": rootState.trend,
         "data-reduced-motion": dataAttr(rootState.reducedMotion),
         style: getRootStyle({ prop }),
@@ -90,9 +81,9 @@ export function connect<T extends PropTypes>(
       return normalize.element({
         ...parts.valueText.attrs(scope.id),
         id: dom.getValueTextId(scope),
-        role: live ? "status" : undefined,
-        "aria-live": live ? "polite" : undefined,
-        "aria-hidden": live ? undefined : true,
+        "aria-live": announces ? ariaLive : undefined,
+        "aria-atomic": announces ? true : undefined,
+        "aria-hidden": announces ? undefined : true,
         style: visuallyHiddenStyle,
       })
     },

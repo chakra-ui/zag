@@ -446,6 +446,12 @@
       "--scroll-area-overflow-y-end": "The distance from the vertical end edge in pixels"
     }
   },
+  "scroll-picker": {
+    "Root": {
+      "--scroll-picker-item-height": "The height of the Root",
+      "--scroll-picker-visible-count": "The scroll picker visible count value for the Root"
+    }
+  },
   "select": {
     "Positioner": {
       "--transform-origin": "The transform origin for animations",
@@ -553,22 +559,16 @@
       "--depth": "The depth value for the Node"
     }
   },
-  "scroll-picker": {
-    "Root": {
-      "--scroll-picker-item-height": "The height of the Root",
-      "--scroll-picker-visible-count": "The scroll picker visible count value for the Root"
-    }
-  },
   "number-flow": {
     "Root": {
-      "--spin-duration": "The spin duration value for the root",
-      "--spin-easing": "The spin easing value for the root",
-      "--transform-duration": "The transform duration value for the root",
-      "--transform-easing": "The transform easing value for the root",
-      "--stagger": "The stagger value for the root"
+      "--spin-duration": "The digit spin duration, from `spinTiming`",
+      "--spin-easing": "The digit spin easing, from `spinTiming`",
+      "--transform-duration": "The width change duration, from `transformTiming`",
+      "--transform-easing": "The width change easing, from `transformTiming`",
+      "--stagger": "The delay added per digit, from `spinTiming.stagger`"
     },
     "DigitTrack": {
-      "--place-index": "The place index value for the digit track"
+      "--place-index": "The digit's position, most significant first, used for the stagger"
     }
   },
   "slider": {

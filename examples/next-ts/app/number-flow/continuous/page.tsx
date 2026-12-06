@@ -21,7 +21,7 @@ export default function Page() {
   const service = useMachine(numberFlow.machine, {
     id: useId(),
     value,
-    continuous,
+    spinMode: continuous ? "continuous" : "auto",
     spinTiming: { duration: "800ms", easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
   })
 

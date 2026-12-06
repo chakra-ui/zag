@@ -29,8 +29,8 @@ export default function Page() {
           <div key={unit.label} className="hstack gap-1 items-start">
             {index > 0 && <span className="nf-colon">:</span>}
             <div className="nf-unit">
-              {/* trend -1: digits always roll downward, like a clock counting down */}
-              <NumberFlow value={unit.value} formatOptions={twoDigits} trend={-1} />
+              {/* decreasing: digits always roll down, like a clock counting down */}
+              <NumberFlow value={unit.value} formatOptions={twoDigits} spinMode="decreasing" />
               <small>{unit.label}</small>
             </div>
           </div>

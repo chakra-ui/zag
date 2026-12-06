@@ -648,9 +648,8 @@ const components = {
       name="number-flow"
       component={NumberFlow}
       defaultProps={{
-        trend: false,
-        continuous: false,
-        stagger: "25ms",
+        spinMode: "auto",
+        spinTiming: { stagger: "25ms" },
       }}
     />
   ),
@@ -669,7 +668,6 @@ const components = {
       name="scroll-picker"
       component={ScrollPicker}
       defaultProps={{
-        loop: false,
         disabled: false,
         readOnly: false,
       }}

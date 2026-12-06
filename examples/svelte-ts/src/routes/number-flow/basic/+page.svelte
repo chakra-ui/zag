@@ -13,18 +13,20 @@
   let animations = $state({ started: 0, completed: 0 })
 
   const id = $props.id()
+  let value = $state(1234)
+
   const service = useMachine(
     numberFlow.machine,
-    controls.mergeProps<numberFlow.Props>({
+    controls.mergeProps<numberFlow.Props>(() => ({
       id,
-      defaultValue: 1234,
-      onAnimationStart() {
+      value,
+      onSpinStart() {
         animations.started++
       },
-      onAnimationComplete() {
+      onSpinEnd() {
         animations.completed++
       },
-    }),
+    })),
   )
 
   const api = $derived(numberFlow.connect(service, normalizeProps))
@@ -52,14 +54,14 @@
   </div>
 
   <div class="hstack">
-    <button class="nf-stepper" aria-label="Decrement" onclick={() => api.setValue(api.value - randomDelta())}>
+    <button class="nf-stepper" aria-label="Decrement" onclick={() => (value -= randomDelta())}>
       <MinusIcon />
     </button>
-    <button class="nf-stepper" aria-label="Increment" onclick={() => api.setValue(api.value + randomDelta())}>
+    <button class="nf-stepper" aria-label="Increment" onclick={() => (value += randomDelta())}>
       <PlusIcon />
     </button>
-    <button onclick={() => api.setValue(Math.round(Math.random() * 99999))}>Randomize</button>
-    <button onclick={() => api.setValue(0)}>Reset</button>
+    <button onclick={() => (value = Math.round(Math.random() * 99999))}>Randomize</button>
+    <button onclick={() => (value = 0)}>Reset</button>
   </div>
 
   <p class="nf-caption" data-testid="animations">

@@ -84,7 +84,7 @@ export class NumberFlowModel extends Model {
     expect(rendered).toBe(value)
   }
 
-  seeState(state: "idle" | "rolling") {
+  seeState(state: "idle" | "spinning") {
     return expect(this.page.locator(ROOT)).toHaveAttribute("data-state", state)
   }
 
@@ -101,16 +101,16 @@ export class NumberFlowModel extends Model {
    *
    * Waiting on `idle` alone races the roll: the machine transitions a microtask after the
    * event, and only React flushes that synchronously with the click, so `idle` is still true
-   * the moment the action returns everywhere else. So latch on `rolling` first, then wait it
+   * the moment the action returns everywhere else. So latch on `spinning` first, then wait it
    * out. A change that never rolls, under reduced motion or when no digit actually moved,
    * falls through the first wait and settles on the second.
    */
   async waitForSettled() {
-    // Latch on `rolling` first. A change that never rolls, under reduced motion or when no
+    // Latch on `spinning` first. A change that never rolls, under reduced motion or when no
     // digit actually moved, falls through this wait and settles on the next one.
     await this.page
       .waitForFunction(
-        ([sel]) => document.querySelector(sel)?.getAttribute("data-state") === "rolling",
+        ([sel]) => document.querySelector(sel)?.getAttribute("data-state") === "spinning",
         [ROOT] as const,
         { timeout: NEVER_ROLLS_MS },
       )

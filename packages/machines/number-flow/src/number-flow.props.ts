@@ -3,25 +3,20 @@ import { createSplitProps } from "@zag-js/utils/object"
 import type { NumberFlowProps } from "./number-flow.types"
 
 export const props = createProps<NumberFlowProps>()([
-  "continuous",
-  "defaultValue",
+  "aria-live",
   "dir",
   "formatOptions",
   "getRootNode",
   "id",
   "ids",
-  "live",
   "locale",
-  "onAnimationComplete",
-  "onAnimationStart",
-  "onValueChange",
+  "onSpinEnd",
+  "onSpinStart",
   "prefix",
-  "respectMotionPreference",
+  "spinMode",
   "spinTiming",
-  "stagger",
   "suffix",
   "transformTiming",
-  "trend",
   "value",
 ])
 

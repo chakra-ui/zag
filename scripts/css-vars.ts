@@ -180,6 +180,14 @@ const componentDescriptions: Record<string, Record<string, string>> = {
     "--reference-width": "The width of the open item's trigger",
     "--reference-height": "The height of the open item's trigger",
   },
+  "number-flow": {
+    "--spin-duration": "The digit spin duration, from `spinTiming`",
+    "--spin-easing": "The digit spin easing, from `spinTiming`",
+    "--stagger": "The delay added per digit, from `spinTiming.stagger`",
+    "--transform-duration": "The width change duration, from `transformTiming`",
+    "--transform-easing": "The width change easing, from `transformTiming`",
+    "--place-index": "The digit's position, most significant first, used for the stagger",
+  },
 }
 
 function generateDescription(varName: string, component: string, part: string): string {

@@ -1,17 +1,14 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
+import type { AnimationFrame, Timeout } from "@zag-js/dom-query"
 import type { CommonProperties, LocaleProperties, PropTypes } from "@zag-js/types"
-import type { DigitCell, DigitSegment, RenderResult, Segment, SymbolSegment, Trend } from "./utils/segments"
+import type { DigitCell, DigitSegment, RenderResult, Segment, SpinMode, SymbolSegment } from "./utils/segments"
 
 /* -----------------------------------------------------------------------------
  * Callback details
  * -----------------------------------------------------------------------------*/
 
-export interface ValueChangeDetails {
-  value: number
-}
-
-export interface AnimationDetails {
-  /** The place exponents of the digit segments that are rolling. */
+export interface SpinDetails {
+  /** The decimal places of the digits that spun, e.g. `0` for the ones digit. */
   places: number[]
 }
 
@@ -31,133 +28,103 @@ export interface TimingOptions {
   easing?: string | undefined
 }
 
+export interface SpinTimingOptions extends TimingOptions {
+  /** A CSS `<time>` added to each digit's start, from left to right, e.g. `"40ms"`. */
+  stagger?: string | undefined
+}
+
+export type AriaLive = "off" | "polite" | "assertive"
+
 export interface NumberFlowProps extends LocaleProperties, CommonProperties {
   /**
-   * The ids of the elements in the number-flow. Useful for composition.
+   * The ids of the elements. Useful for composition.
    */
   ids?: ElementIds | undefined
   /**
-   * The controlled numeric value to render.
+   * The number to show. Pass a new one to roll to it.
+   * @default 0
    */
   value?: number | undefined
   /**
-   * The initial value to render when uncontrolled.
-   * @default 0
-   */
-  defaultValue?: number | undefined
-  /**
-   * Callback fired when the value changes.
-   */
-  onValueChange?: ((details: ValueChangeDetails) => void) | undefined
-  /**
-   * The options to pass to the `Intl.NumberFormat` constructor.
-   *
-   * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat
+   * The `Intl.NumberFormat` options.
    */
   formatOptions?: Intl.NumberFormatOptions | undefined
   /**
-   * A static string rendered before the formatted value. Does not animate.
+   * Text before the number. It doesn't spin.
    */
   prefix?: string | undefined
   /**
-   * A static string rendered after the formatted value. Does not animate.
+   * Text after the number. It doesn't spin.
    */
   suffix?: string | undefined
   /**
-   * Controls the roll direction of each digit.
-   * - `false` (default): each digit takes its own shortest path (`9 -> 0` rolls forward one step).
-   * - `true`: every digit rolls in the direction of the overall value change.
-   * - `1` / `-1`: force every digit to roll up or down, regardless of the value change.
-   * @default false
+   * How each digit travels to its new value.
+   * - `auto`: every digit rolls the way the value moved
+   * - `shorter`: each digit takes its own shortest path
+   * - `increasing` / `decreasing`: every digit always rolls up or down, like a countdown clock
+   * - `continuous`: digits spin through every value in between
+   * @default "auto"
    */
-  trend?: Trend | undefined
+  spinMode?: SpinMode | undefined
   /**
-   * Whether digits spin through every intermediate value instead of taking the nearest path.
-   * @default false
+   * The timing of the digit spin. `stagger` delays each digit after the one to its left.
+   * Unset fields keep the default spring easing.
+   * @default { duration: "900ms", stagger: "0ms" }
    */
-  continuous?: boolean | undefined
+  spinTiming?: SpinTimingOptions | undefined
   /**
-   * The timing of the per-digit roll transition.
-   * @default { duration: "900ms", easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
-   */
-  spinTiming?: TimingOptions | undefined
-  /**
-   * The timing of layout transitions - segments entering/exiting.
-   * @default { duration: "500ms", easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
+   * The timing of the width change when digits are added or removed.
+   * Unset fields keep the default spring easing.
+   * @default { duration: "900ms" }
    */
   transformTiming?: TimingOptions | undefined
   /**
-   * A CSS `<time>` delay applied between adjacent digits, e.g. `"25ms"`.
-   * @default undefined
+   * How screen readers announce the new value once it settles.
+   * @default "off"
    */
-  stagger?: string | undefined
+  "aria-live"?: AriaLive | undefined
   /**
-   * Whether to suppress the roll animation when the user prefers reduced motion.
-   * @default true
+   * Called when the digits start spinning to a new value.
    */
-  respectMotionPreference?: boolean | undefined
+  onSpinStart?: ((details: SpinDetails) => void) | undefined
   /**
-   * Whether the value is announced to assistive technology as it changes.
-   * When `false`, the rendered value is still readable, but changes are not announced.
-   * @default false
+   * Called when every digit has settled.
    */
-  live?: boolean | undefined
-  /**
-   * Callback fired when a value change starts a roll animation.
-   */
-  onAnimationStart?: ((details: AnimationDetails) => void) | undefined
-  /**
-   * Callback fired when the roll animation settles.
-   */
-  onAnimationComplete?: ((details: AnimationDetails) => void) | undefined
+  onSpinEnd?: ((details: SpinDetails) => void) | undefined
 }
 
-type PropsWithDefault =
-  | "defaultValue"
-  | "locale"
-  | "trend"
-  | "continuous"
-  | "spinTiming"
-  | "transformTiming"
-  | "respectMotionPreference"
-  | "live"
+type PropsWithDefault = "value" | "locale" | "spinMode" | "spinTiming" | "transformTiming" | "aria-live"
 
 interface PrivateContext {
-  /** The resolved value (controlled or uncontrolled). */
-  value: number
-  /** The render shape; changes only when segments enter or exit. */
+  /** Changes only when segments enter or exit. */
   structuralKey: string
-  /** The value announced to assistive tech, updated on settle. */
+  /** Updated when the spin ends. */
   announcedValueText: string
-  /** The rendered segments, including ones still animating out. */
+  /** Includes segments still exiting. */
   segments: Segment[]
 }
 
 interface ComputedContext {
-  /** The formatted parts, signature and value text for the current value. */
   result: RenderResult
 }
 
 // zag-ignore-export
 export interface NumberFlowRefs {
-  /** place -> current counter (mutable, non-reactive). */
+  /** place -> counter */
   counters: Map<number, number>
-  /** place -> cached track element, populated on structural changes only. */
+  /** place -> track element */
   trackEls: Map<number, HTMLElement>
-  /** The previous resolved value, used for counter math and trend resolution. */
-  prevValue: number
-  /** Every place that has moved since the current roll began, cleared on settle. */
-  animatingPlaces: number[]
-  /** Places whose transition has not reported back yet. The roll settles when this empties. */
+  previousValue: number
+  /** Places moved since the spin began */
+  spinningPlaces: number[]
+  /** Places still transitioning; the spin ends when empty */
   pendingPlaces: Set<number>
-  /** Whether `prefers-reduced-motion` currently matches. */
   reducedMotion: boolean
-  /** The direction of the most recent value change, exposed as `data-trend`. */
   trend: "up" | "down" | "none"
-  /** The pending frame that commits entering segments. */
-  presenceFrame: number
-  /** The fallback timer that drops exiting segments. */
-  presenceTimer: number
+  presenceFrame: AnimationFrame
+  presenceTimer: Timeout
+  writeFrame: AnimationFrame
+  enterFrame: AnimationFrame
 }
 
 export interface NumberFlowSchema {
@@ -166,10 +133,19 @@ export interface NumberFlowSchema {
   context: PrivateContext
   computed: ComputedContext
   refs: NumberFlowRefs
-  state: "idle" | "rolling"
-  action: string
-  effect: string
-  guard: string
+  state: "idle" | "spinning"
+  action:
+    | "initialize"
+    | "cacheTrackEls"
+    | "startSpin"
+    | "snapToValue"
+    | "endSpin"
+    | "enterSegments"
+    | "removeExitedSegments"
+    | "cancelScheduledWrites"
+    | "cancelPresenceTimers"
+  effect: "trackReducedMotionPreference" | "trackExitTransitions" | "trackSpinEnd"
+  guard: "shouldReduceMotion"
   event: EventObject
 }
 
@@ -200,57 +176,44 @@ export interface DigitCellProps {
 
 export interface RootState {
   /**
-   * Whether a roll animation is in progress
+   * Whether the digits are spinning
    */
-  animating: boolean
+  spinning: boolean
   /**
    * The direction of the most recent value change
    */
   trend: "up" | "down" | "none"
   /**
-   * Whether the roll is skipped because the user prefers reduced motion
+   * Whether the user prefers reduced motion
    */
   reducedMotion: boolean
 }
 
 export interface NumberFlowApi<T extends PropTypes = PropTypes> {
   /**
-   * The current numeric value.
+   * The current value.
    */
   value: number
   /**
-   * The flattened, locale-formatted text (including prefix/suffix). Use for `aria-label`
-   * or anywhere a plain string is needed.
+   * The formatted value as plain text, including prefix and suffix.
    */
   valueText: string
   /**
-   * The text to render inside `getValueTextProps()`. Same as `valueText`, except it only
-   * updates once the roll animation settles - so a fast counter doesn't spam assistive tech.
+   * The text to render inside `getValueTextProps()`. Updates when the spin ends.
    */
   announcedValueText: string
   /**
-   * The ordered segments of the formatted value - one per rolling digit, plus the symbols
-   * between them (group separators, currency symbols, signs, literals).
+   * The formatted value as digits and symbols, in order.
    */
   segments: Segment[]
   /**
-   * The cells to render inside every digit track, in order. Map over this to build a digit's
-   * strip - the same array is shared by every digit, and is stable across renders.
+   * The cells to render inside every digit track.
    */
   digitCells: readonly DigitCell[]
   /**
-   * The locale digit glyphs `0-9`, in order. An escape hatch for rendering digits outside a
-   * digit track - `digitCells` already carries the glyph for each cell.
+   * Whether the digits are spinning.
    */
-  digitGlyphs: string[]
-  /**
-   * Whether a roll animation is currently in progress. Reads a ref - does not subscribe.
-   */
-  animating: boolean
-  /**
-   * Sets the value.
-   */
-  setValue: (value: number) => void
+  spinning: boolean
 
   /**
    * Returns the state of the root

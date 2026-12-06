@@ -31,8 +31,8 @@ const units = computed(() => [
       <div v-for="(unit, index) in units" :key="unit.label" class="hstack gap-1 items-start">
         <span v-if="index > 0" class="nf-colon">:</span>
         <div class="nf-unit">
-          <!-- trend -1: digits always roll downward, like a clock counting down -->
-          <NumberFlowDisplay :value="unit.value" :format-options="twoDigits" :trend="-1" />
+          <!-- decreasing: digits always roll down, like a clock counting down -->
+          <NumberFlowDisplay :value="unit.value" :format-options="twoDigits" spin-mode="decreasing" />
           <small>{{ unit.label }}</small>
         </div>
       </div>

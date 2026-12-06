@@ -1,6 +1,6 @@
 import { isDigitSegment, type Segment } from "./segments"
 
-/** Merges the rendered segments with the next ones by key: removed ones stay as `exiting` in place, new ones are `entering`, and a key that comes back is present again. On a reorder (locale or format change) the next order wins. */
+/** Merges by key: removed segments stay as `exiting`, new ones are `entering`. */
 export function mergeSegments(prev: Segment[], next: Segment[]): Segment[] {
   const nextKeys = new Set(next.map((segment) => segment.key))
   const prevByKey = new Map(prev.map((segment) => [segment.key, segment]))
@@ -44,24 +44,24 @@ export function mergeSegments(prev: Segment[], next: Segment[]): Segment[] {
   return result
 }
 
-/** Drops presence flags - the rest state, and what reduced motion renders. */
+/** Drops presence flags. */
 export function settleSegments(segments: Segment[]): Segment[] {
   return segments
     .filter((segment) => segment.presence !== "exiting")
     .map((segment) => (segment.presence ? { ...segment, presence: undefined } : segment))
 }
 
-/** Exiting digits hold their counter; entering ones start a cell off (opposite the roll) and roll in on commit. */
+/** Exiting digits hold their counter; entering ones start a cell off and spin in. */
 export function getPresenceCounters(
   segments: Segment[],
-  prevCounters: Map<number, number>,
+  previousCounters: Map<number, number>,
   nextCounters: Map<number, number>,
   step: 1 | -1,
 ): Map<number, number> {
   const counters = new Map(nextCounters)
   for (const segment of segments) {
     if (!isDigitSegment(segment)) continue
-    const prev = prevCounters.get(segment.place)
+    const prev = previousCounters.get(segment.place)
     if (segment.presence === "exiting" && prev != null) counters.set(segment.place, prev)
     if (segment.presence === "entering" && prev == null)
       counters.set(segment.place, counters.get(segment.place)! - step)

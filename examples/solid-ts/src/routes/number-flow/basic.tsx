@@ -12,18 +12,21 @@ export default function Page() {
   const controls = useControls(numberFlowControls)
   const [animations, setAnimations] = createSignal({ started: 0, completed: 0 })
 
+  const id = createUniqueId()
+  const [value, setValue] = createSignal(1234)
+
   const service = useMachine(
     numberFlow.machine,
-    controls.mergeProps<numberFlow.Props>({
-      id: createUniqueId(),
-      defaultValue: 1234,
-      onAnimationStart() {
+    controls.mergeProps<numberFlow.Props>(() => ({
+      id,
+      value: value(),
+      onSpinStart() {
         setAnimations((prev) => ({ ...prev, started: prev.started + 1 }))
       },
-      onAnimationComplete() {
+      onSpinEnd() {
         setAnimations((prev) => ({ ...prev, completed: prev.completed + 1 }))
       },
-    }),
+    })),
   )
 
   const api = createMemo(() => numberFlow.connect(service, normalizeProps))
@@ -69,14 +72,14 @@ export default function Page() {
         </div>
 
         <div class="hstack">
-          <button class="nf-stepper" aria-label="Decrement" onClick={() => api().setValue(api().value - randomDelta())}>
+          <button class="nf-stepper" aria-label="Decrement" onClick={() => setValue((v) => v - randomDelta())}>
             <MinusIcon />
           </button>
-          <button class="nf-stepper" aria-label="Increment" onClick={() => api().setValue(api().value + randomDelta())}>
+          <button class="nf-stepper" aria-label="Increment" onClick={() => setValue((v) => v + randomDelta())}>
             <PlusIcon />
           </button>
-          <button onClick={() => api().setValue(Math.round(Math.random() * 99999))}>Randomize</button>
-          <button onClick={() => api().setValue(0)}>Reset</button>
+          <button onClick={() => setValue(Math.round(Math.random() * 99999))}>Randomize</button>
+          <button onClick={() => setValue(0)}>Reset</button>
         </div>
 
         <p class="nf-caption" data-testid="animations">

@@ -4,7 +4,7 @@
   import { normalizeProps, useMachine } from "@zag-js/svelte"
 
   const id = $props.id()
-  const service = useMachine(numberFlow.machine, { id, defaultValue: 1234 })
+  const service = useMachine(numberFlow.machine, { id, value: 1234 })
 
   const api = $derived(numberFlow.connect(service, normalizeProps))
 </script>

@@ -1,32 +1,42 @@
 @layer recipes {
-  .Wrapper {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.5rem;
-  }
-
   .Root {
-    font-size: 2.75rem;
+    font-size: 2.5rem;
     font-weight: 600;
-    line-height: 1.1;
+    line-height: 1.15;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
     color: var(--demo-fg);
 
+    &.Small {
+      font-size: 1.5rem;
+    }
+  }
+
+  /* Colors the number by the direction of the last change */
+  .Ticker {
     &[data-trend="up"] {
-      color: var(--demo-accent);
+      color: var(--demo-green-600);
+    }
+
+    &[data-trend="down"] {
+      color: var(--demo-fg-error);
     }
   }
 
   .Symbol {
-    /* keeps literal spaces, e.g. the gap in "1 234,56 €" */
-    white-space: pre;
     color: var(--demo-fg-muted);
   }
 
   .Digit {
+    --mask-height: 0.15em;
     vertical-align: top;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--mask-height),
+      #000 calc(100% - var(--mask-height)),
+      transparent
+    );
   }
 
   .Cell {
@@ -35,43 +45,21 @@
     justify-content: center;
   }
 
-  .Actions {
+  .Group {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
   }
 
-  .Button {
-    display: inline-flex;
-    align-items: center;
-    height: 2.25rem;
-    padding-inline: 0.875rem;
-    border: 1px solid var(--demo-border-strong);
-    border-radius: 8px;
-    background: var(--demo-bg-control);
-    color: var(--demo-fg);
-    font-size: 0.875rem;
-    font-weight: 500;
-    cursor: pointer;
-
-    &:hover {
-      border-color: var(--demo-fg-subtle);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--demo-accent);
-      outline-offset: -1px;
-    }
+  .Caption {
+    color: var(--demo-fg-muted);
+    font-size: 0.8125rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .Root {
+    .Ticker {
       transition: color 200ms ease-out;
-    }
-
-    .Button {
-      transition: border-color 150ms ease-out;
     }
   }
 }

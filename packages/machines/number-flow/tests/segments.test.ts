@@ -16,9 +16,10 @@ import {
   nextCounter,
   nextCounterContinuous,
   normalizeCounter,
-  resolveTrend,
+  getSpinDirection,
   type Segment,
 } from "../src/utils/segments"
+import type { SpinMode } from "../src/utils/segments"
 
 const digits = (segments: Segment[]) =>
   segments.filter(isDigitSegment).map((segment) => ({ place: segment.place, digit: segment.digit }))
@@ -125,7 +126,7 @@ describe("render result", () => {
 })
 
 describe("counter math", () => {
-  const cycles = getCycles(false)
+  const cycles = getCycles("shorter")
   const [min, max] = getStripBounds(cycles)
   const home = normalizeCounter(0, cycles)
 
@@ -142,7 +143,7 @@ describe("counter math", () => {
     expect(nextCounter(home + 1, 8, undefined, cycles)).toBe(home - 2)
   })
 
-  test("a forced trend overrides the shortest path", () => {
+  test("a direction overrides the shortest path", () => {
     expect(nextCounter(home + 9, 0, 1, cycles)).toBe(home + 10)
     expect(nextCounter(home, 9, 1, cycles)).toBe(home + 9)
     expect(nextCounter(home, 1, -1, cycles)).toBe(home - 9)
@@ -189,13 +190,20 @@ describe("counter math", () => {
     }
   })
 
-  test("resolveTrend maps the prop onto a direction", () => {
-    expect(resolveTrend(false, 1, 2)).toBeUndefined()
-    expect(resolveTrend(true, 1, 2)).toBe(1)
-    expect(resolveTrend(true, 2, 1)).toBe(-1)
-    expect(resolveTrend(true, 2, 2)).toBeUndefined()
-    expect(resolveTrend(1, 2, 1)).toBe(1)
-    expect(resolveTrend(-1, 1, 2)).toBe(-1)
+  test("auto rolls the way the value moved", () => {
+    expect(getSpinDirection("auto", 1, 2)).toBe(1)
+    expect(getSpinDirection("auto", 2, 1)).toBe(-1)
+    expect(getSpinDirection("auto", 2, 2)).toBeUndefined()
+  })
+
+  test("increasing and decreasing always roll one way", () => {
+    expect(getSpinDirection("increasing", 2, 1)).toBe(1)
+    expect(getSpinDirection("decreasing", 1, 2)).toBe(-1)
+  })
+
+  test("shorter and continuous leave the direction to each digit", () => {
+    expect(getSpinDirection("shorter", 1, 2)).toBeUndefined()
+    expect(getSpinDirection("continuous", 1, 2)).toBeUndefined()
   })
 
   test("boundToStrip shifts by whole cycles only", () => {
@@ -212,7 +220,7 @@ describe("counter math", () => {
 })
 
 describe("continuous counter math", () => {
-  const cycles = getCycles(true)
+  const cycles = getCycles("continuous")
   const [min, max] = getStripBounds(cycles)
 
   test("spins through every intermediate value when it fits", () => {
@@ -254,24 +262,22 @@ describe("computeCounters", () => {
   const build = (value: number, locale = "en-US") => getRenderResult({ value, locale }).segments
 
   const roll = (opts: {
-    prevCounters: Map<number, number>
+    previousCounters: Map<number, number>
     value: number
-    prevValue: number
-    trend?: boolean | 1 | -1
-    continuous?: boolean
+    previousValue: number
+    spinMode?: SpinMode
     locale?: string
   }) =>
     computeCounters({
-      prevCounters: opts.prevCounters,
+      previousCounters: opts.previousCounters,
       segments: build(opts.value, opts.locale),
-      prevValue: opts.prevValue,
+      previousValue: opts.previousValue,
       nextValue: opts.value,
-      trend: opts.trend,
-      continuous: opts.continuous,
+      spinMode: opts.spinMode,
     })
 
   test("entering segments start at home with no roll", () => {
-    const next = roll({ prevCounters: new Map(), value: 1234, prevValue: 0 })
+    const next = roll({ previousCounters: new Map(), value: 1234, previousValue: 0 })
     expect([...next.entries()]).toEqual([
       [3, normalizeCounter(1, 3)],
       [2, normalizeCounter(2, 3)],
@@ -281,23 +287,23 @@ describe("computeCounters", () => {
   })
 
   test("a segment entering mid-number does not disturb its neighbours", () => {
-    const prevCounters = roll({ prevCounters: new Map(), value: 999, prevValue: 999 })
-    const next = roll({ prevCounters, value: 1000, prevValue: 999 })
+    const previousCounters = roll({ previousCounters: new Map(), value: 999, previousValue: 999 })
+    const next = roll({ previousCounters, value: 1000, previousValue: 999 })
     expect(next.get(3)).toBe(normalizeCounter(1, 3))
     expect(mod10(next.get(0)!)).toBe(0)
   })
 
   test("every counter stays in the strip across a rapid same-direction burst", () => {
-    const cycles = getCycles(false)
-    let counters = roll({ prevCounters: new Map(), value: 0, prevValue: 0 })
+    const cycles = getCycles("shorter")
+    let counters = roll({ previousCounters: new Map(), value: 0, previousValue: 0 })
     let value = 0
 
-    // 200 forced-up rolls with no settle in between - the case that used to walk the
+    // 200 upward rolls with no settle in between - the case that used to walk the
     // counter off the end of the strip and render a blank digit
     for (let i = 0; i < 200; i++) {
-      const prevValue = value
+      const previousValue = value
       value += 137
-      counters = roll({ prevCounters: counters, value, prevValue, trend: 1 })
+      counters = roll({ previousCounters: counters, value, previousValue, spinMode: "auto" })
 
       const segments = build(value).filter(isDigitSegment)
       for (const segment of segments) {
@@ -310,13 +316,13 @@ describe("computeCounters", () => {
   })
 
   test("never reverses by a whole cycle", () => {
-    let counters = roll({ prevCounters: new Map(), value: 0, prevValue: 0 })
+    let counters = roll({ previousCounters: new Map(), value: 0, previousValue: 0 })
     let value = 0
 
     for (let i = 0; i < 200; i++) {
-      const prevValue = value
+      const previousValue = value
       value += 137
-      const next = roll({ prevCounters: counters, value, prevValue, trend: 1 })
+      const next = roll({ previousCounters: counters, value, previousValue, spinMode: "auto" })
       for (const [place, counter] of next) {
         const prev = counters.get(place)
         if (prev == null) continue
@@ -327,14 +333,14 @@ describe("computeCounters", () => {
   })
 
   test("continuous rolls stay in the strip across a rapid burst", () => {
-    const cycles = getCycles(true)
-    let counters = roll({ prevCounters: new Map(), value: 0, prevValue: 0, continuous: true })
+    const cycles = getCycles("continuous")
+    let counters = roll({ previousCounters: new Map(), value: 0, previousValue: 0, spinMode: "continuous" })
     let value = 0
 
     for (let i = 0; i < 200; i++) {
-      const prevValue = value
+      const previousValue = value
       value += 45
-      counters = roll({ prevCounters: counters, value, prevValue, continuous: true })
+      counters = roll({ previousCounters: counters, value, previousValue, spinMode: "continuous" })
 
       for (const segment of build(value).filter(isDigitSegment)) {
         const counter = counters.get(segment.place)!
@@ -346,8 +352,8 @@ describe("computeCounters", () => {
   })
 
   test("non-latin locales roll like any other", () => {
-    const prevCounters = roll({ prevCounters: new Map(), value: 1234, prevValue: 1234, locale: "ar-EG" })
-    const next = roll({ prevCounters, value: 1134, prevValue: 1234, locale: "ar-EG" })
+    const previousCounters = roll({ previousCounters: new Map(), value: 1234, previousValue: 1234, locale: "ar-EG" })
+    const next = roll({ previousCounters, value: 1134, previousValue: 1234, locale: "ar-EG" })
     expect(mod10(next.get(2)!)).toBe(1)
     expect([...next.values()].every(Number.isFinite)).toBe(true)
   })

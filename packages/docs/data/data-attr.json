@@ -1354,9 +1354,10 @@
     },
     "Image": {
       "data-image-cropper-image": "<uid>",
-      "data-ready": "",
-      "data-flip-horizontal": "",
-      "data-flip-vertical": ""
+      "data-ready": "Present when the image has loaded",
+      "data-error": "Present when the image failed to load",
+      "data-flip-horizontal": "Present when flipped horizontally",
+      "data-flip-vertical": "Present when flipped vertically"
     },
     "Selection": {
       "data-image-cropper-selection": "<uid>",
@@ -1425,6 +1426,7 @@
       "data-value": "The value of the item",
       "data-state": "\"checked\" | \"indeterminate\" | \"unchecked\"",
       "data-highlighted": "Present when highlighted",
+      "data-focus-visible": "Present when highlighted while the list has keyboard focus",
       "data-disabled": "Present when disabled"
     },
     "ItemText": {
@@ -1447,12 +1449,14 @@
       "data-listbox-content": "<uid>",
       "data-orientation": "The orientation of the content",
       "data-layout": "",
-      "data-empty": "Present when the content is empty"
+      "data-empty": "Present when the content is empty",
+      "data-disabled": "Present when disabled"
     },
     "List": {
       "data-listbox-list": "<uid>",
       "data-activedescendant": "The id the active descendant of the list",
       "data-orientation": "The orientation of the list",
+      "data-disabled": "Present when disabled",
       "data-layout": "",
       "data-empty": "Present when the content is empty"
     }
@@ -1467,7 +1471,7 @@
     "Viewport": {
       "data-marquee-viewport": "<uid>",
       "data-orientation": "The orientation of the viewport",
-      "data-side": "The side of the trigger that the viewport is positioned on"
+      "data-side": "The side the content moves toward"
     },
     "Content": {
       "data-marquee-content": "<uid>",
@@ -1480,7 +1484,7 @@
     },
     "Edge": {
       "data-marquee-edge": "<uid>",
-      "data-side": "The side of the trigger that the edge is positioned on",
+      "data-side": "The side of the viewport the edge sits on",
       "data-orientation": "The orientation of the edge"
     }
   },
@@ -1685,32 +1689,32 @@
   "number-flow": {
     "Root": {
       "data-number-flow-root": "<uid>",
-      "data-state": "\"rolling\" | \"idle\"",
-      "data-trend": "",
-      "data-reduced-motion": ""
+      "data-state": "\"spinning\" | \"idle\"",
+      "data-trend": "\"up\" | \"down\" | \"none\", the direction of the last change",
+      "data-reduced-motion": "Present when the user prefers reduced motion"
     },
     "Symbol": {
       "data-number-flow-symbol": "<uid>",
-      "data-type": "The type of the item",
-      "data-key": "",
-      "data-entering": "",
-      "data-exiting": ""
+      "data-type": "The `Intl` part type, like `currency`",
+      "data-key": "The segment key",
+      "data-entering": "Present while it is being added",
+      "data-exiting": "Present while it is being removed"
     },
     "Digit": {
       "data-number-flow-digit": "<uid>",
-      "data-place": "",
-      "data-key": "",
-      "data-entering": "",
-      "data-exiting": ""
+      "data-place": "The decimal place: `0` is the ones digit",
+      "data-key": "The segment key",
+      "data-entering": "Present while it is being added",
+      "data-exiting": "Present while it is being removed"
     },
     "DigitTrack": {
       "data-number-flow-digit-track": "<uid>",
-      "data-place": ""
+      "data-place": "The decimal place: `0` is the ones digit"
     },
     "DigitCell": {
       "data-number-flow-digit-cell": "<uid>",
-      "data-place": "",
-      "data-digit": ""
+      "data-place": "The decimal place: `0` is the ones digit",
+      "data-digit": "The digit the cell shows"
     }
   },
   "number-input": {
@@ -2207,6 +2211,65 @@
       "data-state": "\"hidden\" | \"visible\"",
       "data-overflow-x": "Present when the content overflows the x-axis",
       "data-overflow-y": "Present when the content overflows the y-axis"
+    }
+  },
+  "scroll-picker": {
+    "Root": {
+      "data-scroll-picker-root": "<uid>",
+      "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
+      "data-invalid": "Present when invalid",
+      "data-scrolling": "Present when scrolling",
+      "data-dragging": "Present when in the dragging state",
+      "data-focus": "Present when focused",
+      "data-focus-visible": "Present when focused with keyboard"
+    },
+    "Label": {
+      "data-scroll-picker-label": "<uid>",
+      "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
+      "data-invalid": "Present when invalid",
+      "data-scrolling": "Present when scrolling",
+      "data-dragging": "Present when in the dragging state",
+      "data-focus": "Present when focused",
+      "data-focus-visible": "Present when focused with keyboard"
+    },
+    "Control": {
+      "data-scroll-picker-control": "<uid>",
+      "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
+      "data-invalid": "Present when invalid",
+      "data-scrolling": "Present when scrolling",
+      "data-dragging": "Present when in the dragging state",
+      "data-focus": "Present when focused",
+      "data-focus-visible": "Present when focused with keyboard"
+    },
+    "Viewport": {
+      "data-scroll-picker-viewport": "<uid>",
+      "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
+      "data-invalid": "Present when invalid",
+      "data-scrolling": "Present when scrolling",
+      "data-dragging": "Present when in the dragging state",
+      "data-focus": "Present when focused",
+      "data-focus-visible": "Present when focused with keyboard"
+    },
+    "Item": {
+      "data-scroll-picker-item": "<uid>",
+      "data-value": "The value of the item",
+      "data-index": "The index of the item",
+      "data-selected": "Present when selected",
+      "data-disabled": "Present when disabled"
+    },
+    "Indicator": {
+      "data-scroll-picker-indicator": "<uid>",
+      "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
+      "data-invalid": "Present when invalid",
+      "data-scrolling": "Present when scrolling",
+      "data-dragging": "Present when in the dragging state",
+      "data-focus": "Present when focused",
+      "data-focus-visible": "Present when focused with keyboard"
     }
   },
   "select": {
@@ -2942,65 +3005,6 @@
     "NodeCell": {
       "data-tree-view-cell": "<uid>",
       "data-value": "The value of the item"
-    }
-  },
-  "scroll-picker": {
-    "Root": {
-      "data-scroll-picker-root": "<uid>",
-      "data-disabled": "Present when disabled",
-      "data-readonly": "Present when read-only",
-      "data-invalid": "Present when invalid",
-      "data-scrolling": "Present when scrolling",
-      "data-dragging": "Present when in the dragging state",
-      "data-focus": "Present when focused",
-      "data-focus-visible": "Present when focused with keyboard"
-    },
-    "Label": {
-      "data-scroll-picker-label": "<uid>",
-      "data-disabled": "Present when disabled",
-      "data-readonly": "Present when read-only",
-      "data-invalid": "Present when invalid",
-      "data-scrolling": "Present when scrolling",
-      "data-dragging": "Present when in the dragging state",
-      "data-focus": "Present when focused",
-      "data-focus-visible": "Present when focused with keyboard"
-    },
-    "Control": {
-      "data-scroll-picker-control": "<uid>",
-      "data-disabled": "Present when disabled",
-      "data-readonly": "Present when read-only",
-      "data-invalid": "Present when invalid",
-      "data-scrolling": "Present when scrolling",
-      "data-dragging": "Present when in the dragging state",
-      "data-focus": "Present when focused",
-      "data-focus-visible": "Present when focused with keyboard"
-    },
-    "Viewport": {
-      "data-scroll-picker-viewport": "<uid>",
-      "data-disabled": "Present when disabled",
-      "data-readonly": "Present when read-only",
-      "data-invalid": "Present when invalid",
-      "data-scrolling": "Present when scrolling",
-      "data-dragging": "Present when in the dragging state",
-      "data-focus": "Present when focused",
-      "data-focus-visible": "Present when focused with keyboard"
-    },
-    "Item": {
-      "data-scroll-picker-item": "<uid>",
-      "data-value": "The value of the item",
-      "data-index": "The index of the item",
-      "data-selected": "Present when selected",
-      "data-disabled": "Present when disabled"
-    },
-    "Indicator": {
-      "data-scroll-picker-indicator": "<uid>",
-      "data-disabled": "Present when disabled",
-      "data-readonly": "Present when read-only",
-      "data-invalid": "Present when invalid",
-      "data-scrolling": "Present when scrolling",
-      "data-dragging": "Present when in the dragging state",
-      "data-focus": "Present when focused",
-      "data-focus-visible": "Present when focused with keyboard"
     }
   }
 }

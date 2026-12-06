@@ -18,10 +18,10 @@ export default function Page() {
 
   const id = createUniqueId()
 
-  const service = useMachine(numberFlow.machine, () => ({
+  const service = useMachine(numberFlow.machine, (): numberFlow.Props => ({
     id,
     value: value(),
-    continuous: continuous(),
+    spinMode: continuous() ? "continuous" : "auto",
     spinTiming: { duration: "800ms", easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
   }))
 

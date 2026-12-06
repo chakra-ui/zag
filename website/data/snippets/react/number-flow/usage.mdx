@@ -6,7 +6,7 @@ import { useId } from "react"
 function NumberFlow() {
   const service = useMachine(numberFlow.machine, {
     id: useId(),
-    defaultValue: 1234,
+    value: 1234,
   })
 
   const api = numberFlow.connect(service, normalizeProps)

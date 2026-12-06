@@ -6,7 +6,7 @@ import { createMemo, createUniqueId, For, Show } from "solid-js"
 function NumberFlow() {
   const service = useMachine(numberFlow.machine, {
     id: createUniqueId(),
-    defaultValue: 1234,
+    value: 1234,
   })
 
   const api = createMemo(() => numberFlow.connect(service, normalizeProps))

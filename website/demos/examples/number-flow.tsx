@@ -9,10 +9,13 @@ function useNumberFlow(props: Partial<numberFlow.Props> = {}) {
   return numberFlow.connect(service, normalizeProps)
 }
 
-function NumberView(props: { api: numberFlow.Api }) {
-  const { api } = props
+function NumberView(props: { api: numberFlow.Api; className?: string }) {
+  const { api, className } = props
   return (
-    <div className={styles.Root} {...api.getRootProps()}>
+    <div
+      className={[styles.Root, className].filter(Boolean).join(" ")}
+      {...api.getRootProps()}
+    >
       {api.segments.map((segment) =>
         segment.kind === "digit" ? (
           <span
@@ -47,164 +50,171 @@ function NumberView(props: { api: numberFlow.Api }) {
   )
 }
 
-function Steps(props: { api: numberFlow.Api; step?: number }) {
-  const { api, step = 1 } = props
+function Steps(props: {
+  value: number
+  onChange: (value: number) => void
+  step: number
+}) {
+  const { value, onChange, step } = props
   return (
     <Row>
-      <Button onClick={() => api.setValue(api.value - step)}>−{step}</Button>
-      <Button onClick={() => api.setValue(api.value + step)}>+{step}</Button>
-      <Ghost onClick={() => api.setValue(Math.round(Math.random() * 99999))}>
-        Random
-      </Ghost>
+      <Button onClick={() => onChange(value - step)}>−{step}</Button>
+      <Button onClick={() => onChange(value + step)}>+{step}</Button>
     </Row>
   )
 }
 
-export function NumberFlowInitialValue() {
-  const api = useNumberFlow({ defaultValue: 1234 })
-  return (
-    <Stack>
-      <NumberView api={api} />
-      <Steps api={api} step={111} />
-    </Stack>
-  )
-}
-
-export function NumberFlowControlled() {
-  const [price, setPrice] = useState(49)
+export function NumberFlowValue() {
+  const [price, setPrice] = useState(12)
   const api = useNumberFlow({
     value: price,
-    onValueChange: (details) => setPrice(details.value),
-    formatOptions: { style: "currency", currency: "USD" },
+    formatOptions: {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    },
+    suffix: "/mo",
   })
   return (
-    <Stack>
+    <Stack align="center">
       <NumberView api={api} />
       <Row>
-        <Button onClick={() => setPrice(49)}>Monthly</Button>
-        <Button onClick={() => setPrice(490)}>Yearly</Button>
-        <Button onClick={() => setPrice(1290)}>Lifetime</Button>
+        <Button aria-pressed={price === 12} onClick={() => setPrice(12)}>
+          Monthly
+        </Button>
+        <Button aria-pressed={price === 9} onClick={() => setPrice(9)}>
+          Yearly
+        </Button>
       </Row>
-      <Log label="price" value={price} />
     </Stack>
   )
 }
 
 export function NumberFlowFormat() {
+  const [step, setStep] = useState(0)
   const euro = useNumberFlow({
-    defaultValue: 1234.56,
+    value: 1234.56 + step * 98.76,
     locale: "de-DE",
     formatOptions: { style: "currency", currency: "EUR" },
   })
-  const arabic = useNumberFlow({ defaultValue: 1234, locale: "ar-EG" })
+  const compact = useNumberFlow({
+    value: 12400 + step * 3300,
+    formatOptions: { notation: "compact" },
+  })
+  const arabic = useNumberFlow({ value: 1234 + step * 87, locale: "ar-EG" })
   return (
-    <Stack>
-      <NumberView api={euro} />
-      <NumberView api={arabic} />
+    <Stack align="center">
+      <div className={styles.Group}>
+        <NumberView api={euro} className={styles.Small} />
+        <span className={styles.Caption}>de-DE, EUR</span>
+      </div>
+      <div className={styles.Group}>
+        <NumberView api={compact} className={styles.Small} />
+        <span className={styles.Caption}>compact</span>
+      </div>
+      <div className={styles.Group}>
+        <NumberView api={arabic} className={styles.Small} />
+        <span className={styles.Caption}>ar-EG</span>
+      </div>
       <Row>
-        <Button
-          onClick={() => {
-            euro.setValue(euro.value + 98.76)
-            arabic.setValue(arabic.value + 87)
-          }}
-        >
-          Increase
-        </Button>
+        <Button onClick={() => setStep((n) => n + 1)}>Increase</Button>
       </Row>
     </Stack>
   )
 }
 
 export function NumberFlowAffix() {
-  const api = useNumberFlow({
-    defaultValue: 820,
-    prefix: "~",
-    suffix: " req/s",
-  })
+  const [value, setValue] = useState(820)
+  const api = useNumberFlow({ value, prefix: "~", suffix: " req/s" })
   return (
-    <Stack>
+    <Stack align="center">
       <NumberView api={api} />
-      <Steps api={api} step={45} />
+      <Steps value={value} onChange={setValue} step={45} />
     </Stack>
   )
 }
 
-export function NumberFlowTrend() {
-  const [trend, setTrend] = useState(true)
-  const api = useNumberFlow({ defaultValue: 199, trend })
-  return (
-    <Stack>
-      <NumberView api={api} />
-      <Row>
-        <Steps api={api} step={1} />
-        <Ghost aria-pressed={trend} onClick={() => setTrend((v) => !v)}>
-          trend: {String(trend)}
-        </Ghost>
-      </Row>
-    </Stack>
-  )
-}
+const spinModes: numberFlow.SpinMode[] = [
+  "auto",
+  "shorter",
+  "increasing",
+  "decreasing",
+  "continuous",
+]
 
-export function NumberFlowContinuous() {
-  const [continuous, setContinuous] = useState(true)
-  const api = useNumberFlow({ defaultValue: 0, continuous })
+export function NumberFlowSpinMode() {
+  const [value, setValue] = useState(12)
+  const [spinMode, setSpinMode] = useState<numberFlow.SpinMode>("auto")
+  const api = useNumberFlow({ value, spinMode })
   return (
-    <Stack>
-      <NumberView api={api} />
+    <Stack align="center">
+      <NumberView api={api} className={styles.Ticker} />
       <Row>
-        <Button onClick={() => api.setValue(api.value === 0 ? 12 : 0)}>
-          {api.value === 0 ? "Go to 12" : "Back to 0"}
+        <Button onClick={() => setValue(value === 12 ? 30 : 12)}>
+          {value === 12 ? "Go to 30" : "Back to 12"}
         </Button>
-        <Ghost
-          aria-pressed={continuous}
-          onClick={() => setContinuous((v) => !v)}
-        >
-          continuous: {String(continuous)}
-        </Ghost>
+      </Row>
+      <Row>
+        {spinModes.map((mode) => (
+          <Ghost
+            key={mode}
+            aria-pressed={spinMode === mode}
+            onClick={() => setSpinMode(mode)}
+          >
+            {mode}
+          </Ghost>
+        ))}
       </Row>
     </Stack>
   )
 }
 
 export function NumberFlowTiming() {
+  const [value, setValue] = useState(4210)
   const api = useNumberFlow({
-    defaultValue: 4210,
-    spinTiming: { duration: "500ms", easing: "ease-out" },
-    transformTiming: { duration: "300ms", easing: "ease-out" },
+    value,
+    spinTiming: { duration: "1200ms", easing: "cubic-bezier(0.2, 0, 0, 1)" },
+    transformTiming: { duration: "600ms", easing: "ease-out" },
   })
   return (
-    <Stack>
+    <Stack align="center">
       <NumberView api={api} />
-      <Steps api={api} step={5000} />
+      <Steps value={value} onChange={setValue} step={5000} />
     </Stack>
   )
 }
 
 export function NumberFlowStagger() {
-  const api = useNumberFlow({ defaultValue: 11111, stagger: "25ms" })
+  const [value, setValue] = useState(11111)
+  const api = useNumberFlow({ value, spinTiming: { stagger: "40ms" } })
   return (
-    <Stack>
+    <Stack align="center">
       <NumberView api={api} />
-      <Steps api={api} step={11111} />
+      <Steps value={value} onChange={setValue} step={11111} />
     </Stack>
   )
 }
 
-export function NumberFlowAnimationEvents() {
+export function NumberFlowSpinEvents() {
+  const [value, setValue] = useState(3.14)
   const [started, setStarted] = useState<number[]>()
   const [settled, setSettled] = useState<number[]>()
   const api = useNumberFlow({
-    defaultValue: 3.14,
+    value,
     formatOptions: { maximumFractionDigits: 2 },
-    onAnimationStart: (details) => setStarted(details.places),
-    onAnimationComplete: (details) => setSettled(details.places),
+    onSpinStart: (details) => setStarted(details.places),
+    onSpinEnd: (details) => setSettled(details.places),
   })
   return (
-    <Stack>
+    <Stack align="center">
       <NumberView api={api} />
-      <Steps api={api} step={1.11} />
-      <Log label="onAnimationStart" value={show(started)} />
-      <Log label="onAnimationComplete" value={show(settled)} />
+      <Steps
+        value={value}
+        onChange={(v) => setValue(Math.round(v * 100) / 100)}
+        step={1.11}
+      />
+      <Log label="onSpinStart" value={show(started)} />
+      <Log label="onSpinEnd" value={show(settled)} />
     </Stack>
   )
 }

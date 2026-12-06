@@ -90,10 +90,34 @@ const docsMap = {
   "data-trigger-proxy": "Present on the hidden element that moves focus into the open content",
 }
 
-/** Where an attribute means something more specific in one widget */
+/** Where an attribute means something more specific in one widget. Key by `Part:data-x` for one part. */
 const widgetDocsMap: Record<string, Record<string, string>> = {
   drawer: {
     "data-expanded": "Present at the largest snap point",
+  },
+  "image-cropper": {
+    "data-ready": "Present when the image has loaded",
+    "data-error": "Present when the image failed to load",
+    "data-flip-horizontal": "Present when flipped horizontally",
+    "data-flip-vertical": "Present when flipped vertically",
+  },
+  listbox: {
+    "data-focus-visible": "Present when highlighted while the list has keyboard focus",
+  },
+  marquee: {
+    "data-side": "The side the content moves toward",
+    "Edge:data-side": "The side of the viewport the edge sits on",
+    "data-clone": "Present on copies of the content",
+  },
+  "number-flow": {
+    "data-trend": '"up" | "down" | "none", the direction of the last change',
+    "data-reduced-motion": "Present when the user prefers reduced motion",
+    "data-key": "The segment key",
+    "data-entering": "Present while it is being added",
+    "data-exiting": "Present while it is being removed",
+    "data-type": "The `Intl` part type, like `currency`",
+    "data-place": "The decimal place: `0` is the ones digit",
+    "data-digit": "The digit the cell shows",
   },
 }
 
@@ -251,6 +275,7 @@ function extractDataAttrs(node: Node, opts: ExtractOptions) {
 
     const rep = part === "Root" ? widget : part.startsWith("Item") ? "item" : dashCase(part).replace(/-/g, " ")
     let desc =
+      widgetDocsMap[widget]?.[`${part}:${name}`] ??
       widgetDocsMap[widget]?.[name] ??
       docsMap[name as keyof typeof docsMap]?.replace("{{widget}}", rep.toLowerCase()) ??
       ""

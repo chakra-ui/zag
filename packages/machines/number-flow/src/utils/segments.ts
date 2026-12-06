@@ -1,41 +1,16 @@
-/** Formatting and counter math for number-flow. Digits are keyed by place, so identity survives digit-count changes. */
+import { getNumberFormat } from "@zag-js/utils/i18n"
 
 /* -----------------------------------------------------------------------------
- * Formatter cache (module-level LRU, shared by every instance)
+ * Format options
  * -----------------------------------------------------------------------------*/
 
-const FORMATTER_CACHE_LIMIT = 16
-const formatterCache = new Map<string, Intl.NumberFormat>()
-
+/** Equal keys mean the same formatter */
 export function stableOptionsKey(locale: string, options: Intl.NumberFormatOptions | undefined) {
-  if (!options) return locale
-  const keys = Object.keys(options).sort()
-  return `${locale}|${keys.map((key) => `${key}:${JSON.stringify((options as Record<string, unknown>)[key])}`).join(",")}`
-}
-
-export function getNumberFormatter(locale: string, options?: Intl.NumberFormatOptions): Intl.NumberFormat {
-  const key = stableOptionsKey(locale, options)
-  const cached = formatterCache.get(key)
-  if (cached) {
-    // refresh recency (Map preserves insertion order)
-    formatterCache.delete(key)
-    formatterCache.set(key, cached)
-    return cached
-  }
-
-  const formatter = new Intl.NumberFormat(locale, options)
-  formatterCache.set(key, formatter)
-
-  if (formatterCache.size > FORMATTER_CACHE_LIMIT) {
-    const oldestKey = formatterCache.keys().next().value
-    if (oldestKey !== undefined) formatterCache.delete(oldestKey)
-  }
-
-  return formatter
+  return options ? locale + JSON.stringify(Object.entries(options).sort()) : locale
 }
 
 /* -----------------------------------------------------------------------------
- * Locale digit glyphs - for non-Latin numeral systems (ar-EG, hi-IN-u-nu-deva, ...)
+ * Locale digit glyphs
  * -----------------------------------------------------------------------------*/
 
 const glyphCache = new Map<string, string[]>()
@@ -44,13 +19,13 @@ export function getDigitGlyphs(locale: string): string[] {
   const cached = glyphCache.get(locale)
   if (cached) return cached
 
-  const formatter = getNumberFormatter(locale, { useGrouping: false })
+  const formatter = getNumberFormat(locale, { useGrouping: false })
   const glyphs = Array.from({ length: 10 }, (_, digit) => formatter.format(digit))
   glyphCache.set(locale, glyphs)
   return glyphs
 }
 
-export function parseDigitGlyph(char: string, glyphs: string[]): number {
+function parseDigitGlyph(char: string, glyphs: string[]): number {
   const index = glyphs.indexOf(char)
   if (index !== -1) return index
   const fallback = Number(char)
@@ -58,7 +33,7 @@ export function parseDigitGlyph(char: string, glyphs: string[]): number {
 }
 
 export interface DigitCell {
-  /** The cell's position in the strip. Stable - use it as the render key. */
+  /** Position in the strip; use it as the key. */
   index: number
   /** The digit this cell shows, `0-9`. */
   digit: number
@@ -68,7 +43,7 @@ export interface DigitCell {
 
 const stripCache = new Map<string, readonly DigitCell[]>()
 
-/** Cells for one digit track: `cycles` repetitions of 0-9. Cached and frozen, so every digit shares one array. */
+/** `cycles` repetitions of 0-9, shared by every digit. */
 export function getDigitCells(locale: string, cycles: number): readonly DigitCell[] {
   const key = `${locale}:${cycles}`
   const cached = stripCache.get(key)
@@ -90,12 +65,11 @@ export function getDigitCells(locale: string, cycles: number): readonly DigitCel
  * Segment model
  * -----------------------------------------------------------------------------*/
 
-/** `entering` and `exiting` segments animate their width and opacity in or out. */
 export type SegmentPresence = "entering" | "exiting"
 
 export interface DigitSegment {
   kind: "digit"
-  /** Place exponent relative to the decimal point - the segment's stable identity. */
+  /** Decimal place: `0` is the ones digit. */
   place: number
   digit: number
   key: string
@@ -115,8 +89,8 @@ export type Segment = DigitSegment | SymbolSegment
 export const isDigitSegment = (segment: Segment): segment is DigitSegment => segment.kind === "digit"
 export const isSymbolSegment = (segment: Segment): segment is SymbolSegment => segment.kind === "symbol"
 
-/** Splits integer/fraction parts into place-keyed digits; everything else is a symbol. A group separator keys off the place to its left, so it enters with that digit. */
-export function toSegments(parts: Intl.NumberFormatPart[], glyphs: string[]): Segment[] {
+/** A group separator keys off the digit to its left, so they enter together. */
+function toSegments(parts: Intl.NumberFormatPart[], glyphs: string[]): Segment[] {
   const totalIntegerDigits = parts.reduce((sum, part) => (part.type === "integer" ? sum + part.value.length : sum), 0)
 
   let integerPlace = totalIntegerDigits - 1
@@ -157,7 +131,7 @@ export function toSegments(parts: Intl.NumberFormatPart[], glyphs: string[]): Se
   return result
 }
 
-/** Run-length signature of segment kinds. Equal signatures mean the DOM shape is unchanged. */
+/** Equal signatures mean the DOM shape is unchanged. */
 export function getSignature(segments: Segment[]): string {
   const runs: string[] = []
   let currentKind: string | null = null
@@ -185,7 +159,7 @@ export interface RenderResult {
   places: number[]
 }
 
-export interface RenderOptions {
+interface RenderOptions {
   value: number
   locale: string
   formatOptions?: Intl.NumberFormatOptions | undefined
@@ -195,7 +169,7 @@ export interface RenderOptions {
 
 export function getRenderResult(options: RenderOptions): RenderResult {
   const { value, locale, formatOptions, prefix, suffix } = options
-  const formatter = getNumberFormatter(locale, formatOptions)
+  const formatter = getNumberFormat(locale, formatOptions)
   const rawParts = formatter.formatToParts(value)
 
   const segments: Segment[] = []
@@ -215,34 +189,31 @@ export function getRenderResult(options: RenderOptions): RenderResult {
  * Counter math
  * -----------------------------------------------------------------------------*/
 
-export type Trend = boolean | 1 | -1
+export type SpinMode = "auto" | "shorter" | "increasing" | "decreasing" | "continuous"
 
 export const mod10 = (value: number): number => ((value % 10) + 10) % 10
 
-/** Resolves a `trend` prop into a forced roll direction, or `undefined` for "shortest path". */
-export function resolveTrend(trend: Trend | undefined, prevValue: number, nextValue: number): 1 | -1 | undefined {
-  if (trend === 1 || trend === -1) return trend
-  if (trend === true) {
-    if (nextValue === prevValue) return undefined
-    return nextValue > prevValue ? 1 : -1
-  }
-  return undefined
+/** `undefined` means each digit takes its shortest path. */
+export function getSpinDirection(
+  spinMode: SpinMode | undefined,
+  previousValue: number,
+  nextValue: number,
+): 1 | -1 | undefined {
+  if (spinMode === "increasing") return 1
+  if (spinMode === "decreasing") return -1
+  if (spinMode !== "auto" || nextValue === previousValue) return undefined
+  return nextValue > previousValue ? 1 : -1
 }
 
-/** The number of cells rendered in one digit strip. */
 export const getStripSize = (cycles: number): number => cycles * 10
 
-/**
- * The lowest and highest cells a counter may land on. The ends stay clear so the spring's
- * overshoot (~3% of the travel) still shows a digit; one cell per spare cycle covers the
- * longest roll while leaving a full roll of headroom either side of the middle cycle.
- */
+/** The ends stay clear so the spring's overshoot still shows a digit. */
 export function getStripBounds(cycles: number): [min: number, max: number] {
   const margin = Math.floor(cycles / 2)
   return [margin, getStripSize(cycles) - 1 - margin]
 }
 
-/** Shifts `target` by whole cycles until it lands inside the strip bounds: same digit, fewer spins. */
+/** Shifts `target` by whole cycles into the strip bounds. */
 export function boundToStrip(target: number, cycles: number): number {
   const [min, max] = getStripBounds(cycles)
   if (target > max) return target - Math.ceil((target - max) / 10) * 10
@@ -250,12 +221,11 @@ export function boundToStrip(target: number, cycles: number): number {
   return target
 }
 
-/** Moves `counter` in `direction` to the nearest cell showing `digit`. */
 function alignToDigit(counter: number, digit: number, direction: 1 | -1): number {
   return direction === 1 ? counter + mod10(digit - mod10(counter)) : counter - mod10(mod10(counter) - digit)
 }
 
-/** The nearest counter in the direction of travel. At the strip edge it takes the short opposite path instead of a full backspin. */
+/** At the strip edge, takes the short way instead of a full backspin. */
 export function nextCounter(prev: number, digit: number, trend: 1 | -1 | undefined, cycles: number): number {
   const up = alignToDigit(prev, digit, 1)
   const down = alignToDigit(prev, digit, -1)
@@ -269,75 +239,74 @@ export function nextCounter(prev: number, digit: number, trend: 1 | -1 | undefin
   return boundToStrip(preferred, cycles)
 }
 
-/** The integer formed by the digits at and above `place`, e.g. `getPlaceValue(1234.56, -1)` is `12345`. */
+/** e.g. `getPlaceValue(1234.56, -1)` is `12345` */
 export function getPlaceValue(value: number, place: number): number {
   const magnitude = Math.abs(value)
   const scaled = place >= 0 ? magnitude / 10 ** place : magnitude * 10 ** -place
-  // Round off float noise (`1234.5 * 10` is `12344.999999999998`) before flooring
+  // `1234.5 * 10` is `12344.999999999998`
   return Math.floor(Number(scaled.toPrecision(12)))
 }
 
-/** `continuous` mode: moves by the true delta at this place so the digit spins through every value, then lands on the rendered digit. */
+/** Moves by the true delta, so the digit spins through every value. */
 export function nextCounterContinuous(
-  prevValue: number,
+  previousValue: number,
   nextValue: number,
   place: number,
-  prevCounter: number,
+  previousCounter: number,
   digit: number,
   cycles: number,
 ): number {
-  const delta = getPlaceValue(nextValue, place) - getPlaceValue(prevValue, place)
+  const delta = getPlaceValue(nextValue, place) - getPlaceValue(previousValue, place)
   const direction = delta >= 0 ? 1 : -1
-  return boundToStrip(alignToDigit(prevCounter + delta, digit, direction), cycles)
+  return boundToStrip(alignToDigit(previousCounter + delta, digit, direction), cycles)
 }
 
-/** Resets a counter into the middle cycle of the digit strip, congruent to the same digit. */
+/** The same digit, in the middle cycle. */
 export function normalizeCounter(counter: number, cycles: number): number {
   const digit = mod10(counter)
   const middleCycle = Math.floor(cycles / 2)
   return middleCycle * 10 + digit
 }
 
-/** Strip cycles. Spare cycles absorb rolls that stack up before one settles. */
-export function getCycles(continuous: boolean | undefined): number {
-  return continuous ? 5 : 3
+/** Spare cycles absorb spins that stack up. */
+export function getCycles(spinMode: SpinMode | undefined): number {
+  return spinMode === "continuous" ? 5 : 3
 }
 
-/** Descending place order: index 0 is the most significant digit, the last index the least. */
+/** Most significant digit first. */
 export function getPlaceOrder(places: Iterable<number>): number[] {
   return Array.from(new Set(places)).sort((a, b) => b - a)
 }
 
-export interface CounterUpdateOptions {
-  prevCounters: Map<number, number>
+interface CounterUpdateOptions {
+  previousCounters: Map<number, number>
   segments: Segment[]
-  prevValue: number
+  previousValue: number
   nextValue: number
-  trend?: Trend | undefined
-  continuous?: boolean | undefined
+  spinMode?: SpinMode | undefined
 }
 
-/** The next counter for every digit. New digits start at the middle cycle; existing counters are never rebased, which would backspin. */
+/** Existing counters are never rebased, which would backspin. */
 export function computeCounters(options: CounterUpdateOptions): Map<number, number> {
-  const { prevCounters, segments, prevValue, nextValue, trend, continuous } = options
-  const cycles = getCycles(continuous)
-  const resolvedTrend = resolveTrend(trend, prevValue, nextValue)
+  const { previousCounters, segments, previousValue, nextValue, spinMode } = options
+  const cycles = getCycles(spinMode)
+  const direction = getSpinDirection(spinMode, previousValue, nextValue)
   const next = new Map<number, number>()
 
   for (const segment of segments) {
     if (!isDigitSegment(segment)) continue
 
-    const prevCounter = prevCounters.get(segment.place)
-    if (prevCounter == null) {
+    const previousCounter = previousCounters.get(segment.place)
+    if (previousCounter == null) {
       next.set(segment.place, normalizeCounter(segment.digit, cycles))
       continue
     }
 
     next.set(
       segment.place,
-      continuous
-        ? nextCounterContinuous(prevValue, nextValue, segment.place, prevCounter, segment.digit, cycles)
-        : nextCounter(prevCounter, segment.digit, resolvedTrend, cycles),
+      spinMode === "continuous"
+        ? nextCounterContinuous(previousValue, nextValue, segment.place, previousCounter, segment.digit, cycles)
+        : nextCounter(previousCounter, segment.digit, direction, cycles),
     )
   }
 

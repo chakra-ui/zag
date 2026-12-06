@@ -6,8 +6,8 @@ description:
 package: "@zag-js/number-flow"
 ---
 
-Animates a number by rolling each digit to its new value, for prices, scores and
-live metrics
+Number flow rolls each digit to its new value, like an odometer. Use it for
+prices, scores and live metrics.
 
 <Resources pkg="@zag-js/number-flow" />
 
@@ -36,63 +36,38 @@ Digit Track uses `api.getDigitTrackProps()` and is styled with
 
 ## Usage
 
-Unlike most machines in Zag.js, a digit is not one element. You render a strip
-of `0-9` cells inside each digit, and the machine translates the strip so the
-right cell lands in view.
+Each digit is a strip of `0`–`9` cells that the machine slides into place.
+Render from two lists:
 
-Rendering takes two collections from the `api`:
-
-- `api.segments` is the formatted value broken into ordered pieces. A segment is
-  either a `digit` that rolls, or a `symbol` that does not (group separators,
-  currency symbols, signs, decimal points).
-- `api.digitCells` is the strip to render inside every digit. It is the same
-  array for every digit on the page, and it does not change between renders.
+- `api.segments`: the formatted value, as `digit` segments that roll and
+  `symbol` segments that don't (separators, currency signs, decimal points).
+- `api.digitCells`: the cells to render inside every digit.
 
 <CodeSnippet id="number-flow/usage.mdx" />
 
-Use `segment.key` as the render key rather than the array index. Keys are
-derived from the decimal place, so a digit keeps its identity when the number
-grows or shrinks. Keying by index re-creates the DOM on every digit-count change
-and drops whatever roll was in flight.
+Key segments by `segment.key`, not the index, so digits keep their elements when
+the number gains or loses digits.
 
-### Initial value
+### Value
 
-Set `defaultValue` to render a starting value without controlling it.
+Pass the number as `value`. Pass a new one to roll to it.
 
-<Example id="NumberFlowInitialValue">
+<Example id="NumberFlowValue">
 
-```tsx {3}
+```tsx {4}
+const [price, setPrice] = useState(12)
+
 const service = useMachine(numberFlow.machine, {
-  id: useId(),
-  defaultValue: 1234,
-})
-```
-
-</Example>
-
-### Controlled value
-
-Use `value` and `onValueChange` to drive the number from your own state.
-
-<Example id="NumberFlowControlled">
-
-```tsx {3-7}
-const service = useMachine(numberFlow.machine, {
-  id: useId(),
   value: price,
-  onValueChange(details) {
-    // details => { value: number }
-    setPrice(details.value)
-  },
 })
 ```
 
 </Example>
 
-### Value formatting
+### Formatting
 
-Pass `formatOptions` straight through to `Intl.NumberFormat`, and `locale` to
-pick the numeral system and separators.
+`formatOptions` takes `Intl.NumberFormat` options. `locale` sets the digits and
+separators.
 
 <Example id="NumberFlowFormat">
 
@@ -102,12 +77,16 @@ const service = useMachine(numberFlow.machine, {
   locale: "de-DE",
   formatOptions: { style: "currency", currency: "EUR" },
 })
+
+const followers = useMachine(numberFlow.machine, {
+  id: useId(),
+  formatOptions: { notation: "compact" },
+})
 ```
 
 </Example>
 
-Non-Latin numeral systems work the same way. The strip renders the locale's own
-glyphs, so `ar-EG` rolls through `٠` to `٩`.
+Locales with their own digits roll through them, like `٠` to `٩` in `ar-EG`.
 
 ```tsx {3}
 const service = useMachine(numberFlow.machine, {
@@ -118,8 +97,7 @@ const service = useMachine(numberFlow.machine, {
 
 ### Prefix and suffix
 
-Use `prefix` and `suffix` for text that sits outside the formatted number and
-never rolls.
+`prefix` and `suffix` add text around the number that doesn't roll.
 
 <Example id="NumberFlowAffix">
 
@@ -133,104 +111,78 @@ const service = useMachine(numberFlow.machine, {
 
 </Example>
 
-Both are included in `api.valueText`, so screen readers announce them.
+Screen readers read them as part of the value.
 
-### Roll direction
+### Spin mode
 
-By default each digit takes its own shortest path, so `9` to `0` rolls forward
-one step instead of backward nine.
+`spinMode` sets how each digit travels to its new value:
 
-Set `trend` to `true` to make every digit roll in the direction the value moved,
-or to `1` or `-1` to force a direction regardless.
+- `auto` (default): digits roll the way the value moved.
+- `shorter`: each digit takes its shortest path.
+- `increasing` / `decreasing`: digits always roll up, or always down, like a
+  countdown clock.
+- `continuous`: digits spin through every value in between.
 
-<Example id="NumberFlowTrend">
+<Example id="NumberFlowSpinMode">
 
 ```tsx {3}
 const service = useMachine(numberFlow.machine, {
   id: useId(),
-  trend: true,
+  spinMode: "continuous",
 })
 ```
 
 </Example>
 
-> Under sustained input faster than `spinTiming.duration`, a digit will
-> occasionally take the short way round instead of the `trend` direction. This
-> is deliberate: it guarantees the digit always lands on a rendered cell rather
-> than scrolling past the end of its strip and showing nothing.
-
-### Spin through values
-
-Set `continuous` to spin through the intermediate values instead of taking the
-nearest path. A change from `0` to `12` rolls the ones digit twelve cells rather
-than two.
-
-<Example id="NumberFlowContinuous">
-
-```tsx {3}
-const service = useMachine(numberFlow.machine, {
-  id: useId(),
-  continuous: true,
-})
-```
-
-</Example>
-
-Large jumps are capped at what the strip can show, so the digit spins fewer
-times rather than blanking. It always comes to rest on the correct value.
+> Changes faster than `spinTiming.duration` can make a digit take the short way.
 
 ### Tuning the animation
 
-`spinTiming` controls the digit roll. `transformTiming` controls layout changes,
-which is what runs when a digit enters or exits.
+`spinTiming` times the roll. `transformTiming` times the width change when
+digits are added or removed. Both take CSS values.
 
 <Example id="NumberFlowTiming">
 
 ```tsx {3-4}
 const service = useMachine(numberFlow.machine, {
   id: useId(),
-  spinTiming: { duration: "500ms", easing: "ease-out" },
-  transformTiming: { duration: "300ms", easing: "ease-out" },
+  spinTiming: { duration: "1200ms", easing: "cubic-bezier(0.2, 0, 0, 1)" },
+  transformTiming: { duration: "600ms", easing: "ease-out" },
 })
 ```
 
 </Example>
 
-Both take CSS values, not numbers, because the animation runs as a CSS
-transition rather than in JavaScript.
-
 ### Staggering the digits
 
-Set `stagger` to delay each digit against the one to its left, so the number
-settles from most significant to least.
+`spinTiming.stagger` starts each digit a little after the one to its left.
 
 <Example id="NumberFlowStagger">
 
 ```tsx {3}
 const service = useMachine(numberFlow.machine, {
   id: useId(),
-  stagger: "25ms",
+  spinTiming: { stagger: "40ms" },
 })
 ```
 
 </Example>
 
-### Animation events
+### Spin events
 
-`onAnimationStart` fires once when a roll begins, and `onAnimationComplete` once
-when every digit has settled. A burst of value changes that lands mid-roll
-counts as one animation, not one per change.
+`onSpinStart` fires when the digits start spinning, and `onSpinEnd` when they
+settle. Changes during a spin count as one spin.
 
-<Example id="NumberFlowAnimationEvents">
+<Example id="NumberFlowSpinEvents">
 
 ```tsx {3-9}
 const service = useMachine(numberFlow.machine, {
   id: useId(),
-  onAnimationStart(details) {
+  onSpinStart(details) {
     // details => { places: number[] }
-    console.log("rolling", details.places)
+    console.log("spinning", details.places)
   },
-  onAnimationComplete(details) {
+  onSpinEnd(details) {
     console.log("settled", details.places)
   },
 })
@@ -238,58 +190,37 @@ const service = useMachine(numberFlow.machine, {
 
 </Example>
 
-`places` holds the decimal place of each digit that moved. Place `0` is the ones
-column, `-1` the first fraction digit.
+`places` lists the digits that moved by decimal place: `0` is the ones digit,
+`-1` the first decimal.
 
 ### Value announcements
 
-By default the root is exposed as a single image with `aria-label` set to the
-formatted value, so assistive technology reads the number rather than the strip
-of cells behind it.
-
-Set `live` to announce changes as they happen instead. The value is announced
-once the roll settles, so a fast counter does not flood the screen reader with
-every intermediate value.
+Screen readers read the number, not its cells. Set `aria-live` to also announce
+changes once the roll settles.
 
 <Example>
 
 ```tsx {3}
 const service = useMachine(numberFlow.machine, {
   id: useId(),
-  live: true,
+  "aria-live": "polite",
 })
 ```
 
 </Example>
 
-Render `api.announcedValueText` inside `getValueTextProps()`. It holds the
-settled value, which is what makes the debounce work.
+Render `api.announcedValueText` inside `getValueTextProps()`. It updates when
+the spin ends, so a fast counter reads only the number it lands on. For any
+other text, like a tooltip, use `api.valueText`, which updates right away.
 
 ### Reduced motion
 
-When the user prefers reduced motion, the value snaps into place instead of
-rolling. Set `respectMotionPreference` to `false` to roll anyway.
-
-<Example>
-
-```tsx {3}
-const service = useMachine(numberFlow.machine, {
-  id: useId(),
-  respectMotionPreference: false,
-})
-```
-
-</Example>
+With reduced motion on, the value snaps into place. For no animation at all,
+render `api.valueText` instead.
 
 ## Styling
 
-The machine sets the structural styles inline, so you do not need to write them.
-The digit gets `overflow: hidden` and a fixed `1lh` height, the track is a flex
-column, and each cell is `1lh` tall. That is what clips the strip to one line
-and keeps the roll aligned to the text baseline. Digits and symbols are also
-single-column grids, which is how their width animates when they enter or exit.
-
-What is left to you is typography and color:
+The machine sets the layout styles inline. You add type and color:
 
 ```css
 [data-number-flow-root] {
@@ -307,13 +238,34 @@ What is left to you is typography and color:
 }
 ```
 
-> Use a font with tabular figures. Proportional digits change width as they
-> roll, which makes the number jitter.
+> Use tabular figures, or digits change width as they roll.
+
+### Line height
+
+Each digit is clipped to one line, so `line-height` sets how much of it shows.
+Keep it at `1.1` or more, or tall glyphs get cut off.
+
+### Symbols
+
+Each symbol has `data-type`, its `Intl` part type. Use it to style the currency
+sign, the decimal point or the group separators on their own:
+
+```css
+[data-number-flow-symbol][data-type="currency"] {
+  font-size: 0.6em;
+  opacity: 0.6;
+}
+```
+
+### Timing variables
+
+The root sets `--spin-duration`, `--spin-easing`, `--transform-duration`,
+`--transform-easing` and `--stagger`. Use them to keep your own transitions in
+step with the spin.
 
 ### Edge fade
 
-By default a rolling digit is cut off sharply at the top and bottom of its line.
-Add a mask to fade it out instead:
+Fade rolling digits at the edges of the line with a mask:
 
 ```css
 [data-number-flow-digit] {
@@ -330,11 +282,13 @@ Add a mask to fade it out instead:
 
 ### Trend state
 
-Use the `[data-trend]` attribute to style by the direction of the last change.
-It holds `up`, `down`, or `none`, and stays set for the whole roll.
+The root's `data-trend` is `up`, `down` or `none`, and stays set through the
+spin.
 
 ```css
 [data-number-flow-root] {
+  transition: color var(--spin-duration) var(--spin-easing);
+
   &[data-trend="up"] {
     color: green;
   }
@@ -356,10 +310,5 @@ It holds `up`, `down`, or `none`, and stays set for the whole roll.
 <ApiTable name="number-flow" />
 
 ### Parts
-
-`data-entering` and `data-exiting` mark a digit or symbol that is being added or
-removed. Each digit has `data-place`, its decimal place counted from the decimal
-point. Symbols have `data-type`, their `Intl` part type such as `currency`.
-`data-reduced-motion` is present when animations are suppressed.
 
 <PartsTable name="number-flow" />

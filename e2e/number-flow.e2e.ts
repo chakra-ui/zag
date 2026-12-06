@@ -31,12 +31,12 @@ test.describe("number flow", () => {
 
   test("should mark the roll direction for the whole roll", async () => {
     await I.clickButton("Increment")
-    await I.seeState("rolling")
+    await I.seeState("spinning")
     await I.seeTrend("up")
     await I.waitForSettled()
 
     await I.clickButton("Decrement")
-    await I.seeState("rolling")
+    await I.seeState("spinning")
     await I.seeTrend("down")
   })
 
@@ -64,9 +64,9 @@ test.describe("number flow", () => {
       I.seeSettledOn(report)
     })
 
-    test("should hold both under a forced trend", async () => {
+    test("should hold both when every digit rolls up", async () => {
       // forcing every digit to roll up is what walks a counter off the end of the strip
-      await I.controls.select("trend", "1")
+      await I.controls.select("spinMode", "increasing")
       const report = await I.rageClick("Increment", 40, 45)
       I.seeNoBlankDigits(report)
       I.seeNoFullCycleBackspin(report)

@@ -6,7 +6,7 @@
 
   const service = useMachine(numberFlow.machine, {
     id: useId(),
-    defaultValue: 1234,
+    value: 1234,
   })
 
   const api = computed(() => numberFlow.connect(service, normalizeProps))

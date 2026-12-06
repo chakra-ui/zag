@@ -98,20 +98,18 @@ export const hoverCardControls = defineControls({
 
 export const numberFlowControls = defineControls({
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
-  trend: {
+  spinMode: {
     type: "select",
-    options: ["false", "true", "1", "-1"] as const,
-    defaultValue: "false",
-    transformValue(value) {
-      if (value === "true") return true
-      if (value === "false") return false
-      return Number(value)
-    },
+    options: ["auto", "shorter", "increasing", "decreasing", "continuous"] as const,
+    defaultValue: "auto",
   },
-  continuous: { type: "boolean", defaultValue: false },
-  respectMotionPreference: { type: "boolean", defaultValue: true },
-  live: { type: "boolean", defaultValue: false },
-  stagger: { type: "string", defaultValue: "25ms" },
+  "aria-live": { type: "select", options: ["off", "polite", "assertive"] as const, defaultValue: "off" },
+  spinTiming: {
+    type: "string",
+    label: "spinTiming.stagger",
+    defaultValue: "25ms",
+    transformValue: (stagger) => ({ stagger }),
+  },
 })
 
 export const tooltipControls = defineControls({

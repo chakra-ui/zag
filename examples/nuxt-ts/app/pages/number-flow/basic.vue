@@ -9,18 +9,21 @@ const controls = useControls(numberFlowControls)
 
 const animations = ref({ started: 0, completed: 0 })
 
+const id = useId()
+const value = ref(1234)
+
 const service = useMachine(
   numberFlow.machine,
-  controls.mergeProps<numberFlow.Props>({
-    id: useId(),
-    defaultValue: 1234,
-    onAnimationStart() {
+  controls.mergeProps<numberFlow.Props>(() => ({
+    id,
+    value: value.value,
+    onSpinStart() {
       animations.value = { ...animations.value, started: animations.value.started + 1 }
     },
-    onAnimationComplete() {
+    onSpinEnd() {
       animations.value = { ...animations.value, completed: animations.value.completed + 1 }
     },
-  }),
+  })),
 )
 
 const api = computed(() => numberFlow.connect(service, normalizeProps))
@@ -45,14 +48,14 @@ const randomDelta = () => Math.round(Math.random() * 900 + 1)
     </div>
 
     <div class="hstack">
-      <button class="nf-stepper" aria-label="Decrement" @click="api.setValue(api.value - randomDelta())">
+      <button class="nf-stepper" aria-label="Decrement" @click="value -= randomDelta()">
         <MinusIcon />
       </button>
-      <button class="nf-stepper" aria-label="Increment" @click="api.setValue(api.value + randomDelta())">
+      <button class="nf-stepper" aria-label="Increment" @click="value += randomDelta()">
         <PlusIcon />
       </button>
-      <button @click="api.setValue(Math.round(Math.random() * 99999))">Randomize</button>
-      <button @click="api.setValue(0)">Reset</button>
+      <button @click="value = Math.round(Math.random() * 99999)">Randomize</button>
+      <button @click="value = 0">Reset</button>
     </div>
 
     <p class="nf-caption" data-testid="animations">
