@@ -12,41 +12,30 @@ function Pagination() {
 
   const api = pagination.connect(service, normalizeProps)
 
+  if (api.totalPages <= 1) return null
+
   return (
-    <div>
-      {api.totalPages > 1 && (
-        <nav {...api.getRootProps()}>
-          <ul>
-            <li>
-              <a href="#previous" {...api.getPreviousTriggerProps()}>
-                Previous <span className="visually-hidden">Page</span>
-              </a>
+    <nav {...api.getRootProps()}>
+      <ul>
+        <li>
+          <button {...api.getPreviousTriggerProps()}>&lsaquo;</button>
+        </li>
+        {api.pages.map((page, i) =>
+          page.type === "page" ? (
+            <li key={page.value}>
+              <button {...api.getItemProps(page)}>{page.value}</button>
             </li>
-            {api.pages.map((page, i) => {
-              if (page.type === "page")
-                return (
-                  <li key={page.value}>
-                    <a href={`#${page.value}`} {...api.getItemProps(page)}>
-                      {page.value}
-                    </a>
-                  </li>
-                )
-              else
-                return (
-                  <li key={`ellipsis-${i}`}>
-                    <span {...api.getEllipsisProps({ index: i })}>&#8230;</span>
-                  </li>
-                )
-            })}
-            <li>
-              <a href="#next" {...api.getNextTriggerProps()}>
-                Next <span className="visually-hidden">Page</span>
-              </a>
+          ) : (
+            <li key={`ellipsis-${i}`}>
+              <span {...api.getEllipsisProps({ index: i })}>&#8230;</span>
             </li>
-          </ul>
-        </nav>
-      )}
-    </div>
+          ),
+        )}
+        <li>
+          <button {...api.getNextTriggerProps()}>&rsaquo;</button>
+        </li>
+      </ul>
+    </nav>
   )
 }
 ```

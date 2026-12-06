@@ -1,12 +1,12 @@
 ```html
-<script setup>
+<script setup lang="ts">
   import * as pagination from "@zag-js/pagination"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
   import { data } from "./data"
 
   const service = useMachine(pagination.machine, {
-    id: "1",
+    id: useId(),
     count: data.length,
   })
 
@@ -17,27 +17,19 @@
   <nav v-if="api.totalPages > 1" v-bind="api.getRootProps()">
     <ul>
       <li>
-        <a href="#previous" v-bind="api.getPreviousTriggerProps()">
-          Previous <span class="visually-hidden">Page</span>
-        </a>
+        <button v-bind="api.getPreviousTriggerProps()">&lsaquo;</button>
       </li>
       <li
         v-for="(page, i) in api.pages"
         :key="page.type === 'page' ? page.value : `ellipsis-${i}`"
       >
-        <span v-if="page.type === 'page'">
-          <a :href="`#${page.value}`" v-bind="api.getItemProps(page)">
-            {{page.value}}
-          </a></span
-        >
-        <span v-else>
-          <span v-bind="api.getEllipsisProps({ index: i })">&#8230;</span>
-        </span>
+        <button v-if="page.type === 'page'" v-bind="api.getItemProps(page)">
+          {{ page.value }}
+        </button>
+        <span v-else v-bind="api.getEllipsisProps({ index: i })">&#8230;</span>
       </li>
       <li>
-        <a href="#next" v-bind="api.getNextTriggerProps()">
-          Next <span class="visually-hidden">Page</span>
-        </a>
+        <button v-bind="api.getNextTriggerProps()">&rsaquo;</button>
       </li>
     </ul>
   </nav>
