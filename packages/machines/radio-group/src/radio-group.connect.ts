@@ -70,10 +70,10 @@ export function connect<T extends PropTypes>(
     focus,
     value: context.get("value"),
     setValue(value) {
-      send({ type: "SET_VALUE", value, isTrusted: false })
+      send({ type: "VALUE.SET", value })
     },
     clearValue() {
-      send({ type: "SET_VALUE", value: null, isTrusted: false })
+      send({ type: "VALUE.SET", value: null })
     },
 
     getRootState,
@@ -123,11 +123,11 @@ export function connect<T extends PropTypes>(
         onPointerMove() {
           if (itemState.disabled) return
           if (itemState.hovered) return
-          send({ type: "SET_HOVERED", value: props.value, hovered: true })
+          send({ type: "ITEM.POINTER_MOVE", value: props.value })
         },
         onPointerLeave() {
           if (itemState.disabled) return
-          send({ type: "SET_HOVERED", value: null })
+          send({ type: "ITEM.POINTER_LEAVE" })
         },
         onPointerDown(event) {
           if (itemState.disabled) return
@@ -137,11 +137,11 @@ export function connect<T extends PropTypes>(
           if (itemState.focused && event.pointerType === "mouse") {
             event.preventDefault()
           }
-          send({ type: "SET_ACTIVE", value: props.value, active: true })
+          send({ type: "ITEM.PRESS", value: props.value })
         },
         onPointerUp() {
           if (itemState.disabled) return
-          send({ type: "SET_ACTIVE", value: null })
+          send({ type: "ITEM.RELEASE" })
         },
         onClick() {
           if (!itemState.disabled && isSafari()) {
@@ -191,26 +191,26 @@ export function connect<T extends PropTypes>(
           }
 
           if (event.currentTarget.checked) {
-            send({ type: "SET_VALUE", value: props.value, isTrusted: true })
+            send({ type: "ITEM.CHECK", value: props.value })
           }
         },
         onBlur() {
-          send({ type: "SET_FOCUSED", value: null, focused: false, focusVisible: false })
+          send({ type: "ITEM.BLUR" })
         },
         onFocus() {
           const focusVisible = isFocusVisible()
-          send({ type: "SET_FOCUSED", value: props.value, focused: true, focusVisible })
+          send({ type: "ITEM.FOCUS", value: props.value, focusVisible })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
           if (event.key === " ") {
-            send({ type: "SET_ACTIVE", value: props.value, active: true })
+            send({ type: "ITEM.PRESS", value: props.value })
           }
         },
         onKeyUp(event) {
           if (event.defaultPrevented) return
           if (event.key === " ") {
-            send({ type: "SET_ACTIVE", value: null })
+            send({ type: "ITEM.RELEASE" })
           }
         },
         disabled: itemState.disabled,

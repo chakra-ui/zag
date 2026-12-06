@@ -112,38 +112,47 @@ export const machine = createMachine<SegmentedControlSchema>({
       action(["snapIndicator", "syncIndicatorRect"])
     })
     track([() => prop("previewOnHover")], () => {
-      action(["clearPointerValue"])
+      action(["clearPreviewValue"])
     })
   },
 
   on: {
-    SET_VALUE: {
+    "VALUE.SET": {
       actions: ["setValue"],
     },
-    ITEM_CLICK: {
+    "ITEM.CLICK": {
       guard: not("isReadOnly"),
       actions: ["setValue"],
     },
-    FOCUS_MOVE: [{ guard: "isReadOnly", actions: ["moveFocus"] }, { actions: ["moveFocus", "selectFocusedItem"] }],
-    SET_HOVERED: {
-      actions: ["setHovered"],
+    "FOCUS.MOVE": [{ guard: "isReadOnly", actions: ["moveFocus"] }, { actions: ["moveFocus", "selectFocusedItem"] }],
+    "ITEM.POINTER_MOVE": {
+      actions: ["setHoveredValue", "setPreviewValue"],
     },
-    POINTER_LEAVE: {
-      actions: ["clearPointerValue"],
+    "ITEM.POINTER_LEAVE": {
+      actions: ["clearHoveredValue"],
     },
-    SET_ACTIVE: {
-      actions: ["setActive"],
+    "ROOT.POINTER_LEAVE": {
+      actions: ["clearPreviewValue"],
     },
-    SET_FOCUSED: {
-      actions: ["setFocused"],
+    "ITEM.PRESS": {
+      actions: ["setActiveValue"],
     },
-    ITEMS_CHANGE: {
+    "ITEM.RELEASE": {
+      actions: ["clearActiveValue"],
+    },
+    "ITEM.FOCUS": {
+      actions: ["setFocusedValue"],
+    },
+    "ITEM.BLUR": {
+      actions: ["clearFocusedValue"],
+    },
+    "ITEMS.CHANGE": {
       actions: ["snapIndicator", "syncIndicatorRect", "syncTabStopValue"],
     },
-    INDICATOR_RESIZE: [
+    "INDICATOR.RESIZE": [
       // A running transition retargets to the new rect instead of snapping
-      { guard: "isIndicatorTransitioning", actions: ["setIndicatorRect"] },
-      { actions: ["snapIndicator", "setIndicatorRect"] },
+      { guard: "isIndicatorTransitioning", actions: ["setResizedIndicatorRect"] },
+      { actions: ["snapIndicator", "setResizedIndicatorRect"] },
     ],
   },
 
@@ -170,7 +179,7 @@ export const machine = createMachine<SegmentedControlSchema>({
       trackItems({ scope, send }) {
         return whenNode(
           () => dom.getRootEl(scope),
-          (el) => itemsObserver.observe(el, () => send({ type: "ITEMS_CHANGE" })),
+          (el) => itemsObserver.observe(el, () => send({ type: "ITEMS.CHANGE" })),
         )
       },
 
@@ -205,25 +214,40 @@ export const machine = createMachine<SegmentedControlSchema>({
         if (value != null) context.set("value", value)
       },
 
-      setHovered({ context, event, prop }) {
+      setHoveredValue({ context, event }) {
         context.set("hoveredValue", event.value)
-        // Leaving one item for the gap before the next keeps the indicator where it is
-        if (prop("previewOnHover") && event.value != null && event.pointerType !== "touch") {
-          context.set("previewValue", event.value)
-        }
       },
 
-      clearPointerValue({ context }) {
+      clearHoveredValue({ context }) {
+        context.set("hoveredValue", null)
+      },
+
+      // Leaving one item for the gap before the next keeps the indicator where it is
+      setPreviewValue({ context, event, prop }) {
+        if (!prop("previewOnHover") || event.pointerType === "touch") return
+        context.set("previewValue", event.value)
+      },
+
+      clearPreviewValue({ context }) {
         context.set("previewValue", null)
       },
 
-      setActive({ context, event }) {
+      setActiveValue({ context, event }) {
         context.set("activeValue", event.value)
       },
 
-      setFocused({ context, event }) {
+      clearActiveValue({ context }) {
+        context.set("activeValue", null)
+      },
+
+      setFocusedValue({ context, event }) {
         context.set("focusedValue", event.value)
-        context.set("focusVisibleValue", event.value != null && event.focusVisible ? event.value : null)
+        context.set("focusVisibleValue", event.focusVisible ? event.value : null)
+      },
+
+      clearFocusedValue({ context }) {
+        context.set("focusedValue", null)
+        context.set("focusVisibleValue", null)
       },
 
       syncTabStopValue({ context, scope }) {
@@ -252,7 +276,7 @@ export const machine = createMachine<SegmentedControlSchema>({
         refs.get("indicatorCleanup")?.()
       },
 
-      setIndicatorRect({ context, event }) {
+      setResizedIndicatorRect({ context, event }) {
         context.set("indicatorRect", event.rect)
       },
 
@@ -285,7 +309,7 @@ export const machine = createMachine<SegmentedControlSchema>({
         const onResize = () => {
           const rect = getRect()
           if (!rect || isEqual(context.get("indicatorRect"), rect)) return
-          send({ type: "INDICATOR_RESIZE", rect, transitioning: indicatorEl.getAnimations?.().length > 0 })
+          send({ type: "INDICATOR.RESIZE", rect, transitioning: indicatorEl.getAnimations?.().length > 0 })
         }
 
         const rootEl = dom.getRootEl(scope)

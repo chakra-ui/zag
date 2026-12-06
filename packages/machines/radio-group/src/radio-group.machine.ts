@@ -1,11 +1,9 @@
-import { createGuards, createMachine } from "@zag-js/core"
+import { createMachine } from "@zag-js/core"
 import { dispatchInputCheckedEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { trackRenderedParts } from "@zag-js/dom-query/observe"
 import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import * as dom from "./radio-group.dom"
 import type { RadioGroupSchema } from "./radio-group.types"
-
-const { not } = createGuards()
 
 export const machine = createMachine<RadioGroupSchema>({
   props({ props }) {
@@ -66,23 +64,30 @@ export const machine = createMachine<RadioGroupSchema>({
   },
 
   on: {
-    SET_VALUE: [
-      {
-        guard: not("isTrusted"),
-        actions: ["setValue", "dispatchChangeEvent"],
-      },
-      {
-        actions: ["setValue"],
-      },
-    ],
-    SET_HOVERED: {
-      actions: ["setHovered"],
+    // From code: the inputs don't fire their own change events
+    "VALUE.SET": {
+      actions: ["setValue", "dispatchChangeEvent"],
     },
-    SET_ACTIVE: {
-      actions: ["setActive"],
+    "ITEM.CHECK": {
+      actions: ["setValue"],
     },
-    SET_FOCUSED: {
-      actions: ["setFocused"],
+    "ITEM.POINTER_MOVE": {
+      actions: ["setHoveredValue"],
+    },
+    "ITEM.POINTER_LEAVE": {
+      actions: ["clearHoveredValue"],
+    },
+    "ITEM.PRESS": {
+      actions: ["setActiveValue"],
+    },
+    "ITEM.RELEASE": {
+      actions: ["clearActiveValue"],
+    },
+    "ITEM.FOCUS": {
+      actions: ["setFocusedValue"],
+    },
+    "ITEM.BLUR": {
+      actions: ["clearFocusedValue"],
     },
   },
 
@@ -91,10 +96,6 @@ export const machine = createMachine<RadioGroupSchema>({
   },
 
   implementations: {
-    guards: {
-      isTrusted: ({ event }) => !!event.isTrusted,
-    },
-
     effects: {
       trackRenderedElements({ context, scope }) {
         return trackRenderedParts({
@@ -124,16 +125,25 @@ export const machine = createMachine<RadioGroupSchema>({
       setValue({ context, event }) {
         context.set("value", event.value)
       },
-      setHovered({ context, event }) {
+      setHoveredValue({ context, event }) {
         context.set("hoveredValue", event.value)
       },
-      setActive({ context, event }) {
+      clearHoveredValue({ context }) {
+        context.set("hoveredValue", null)
+      },
+      setActiveValue({ context, event }) {
         context.set("activeValue", event.value)
       },
-      setFocused({ context, event }) {
+      clearActiveValue({ context }) {
+        context.set("activeValue", null)
+      },
+      setFocusedValue({ context, event }) {
         context.set("focusedValue", event.value)
-        const focusVisibleValue = event.value != null && event.focusVisible ? event.value : null
-        context.set("focusVisibleValue", focusVisibleValue)
+        context.set("focusVisibleValue", event.focusVisible ? event.value : null)
+      },
+      clearFocusedValue({ context }) {
+        context.set("focusedValue", null)
+        context.set("focusVisibleValue", null)
       },
       syncInputElements({ context, scope }) {
         const inputs = dom.getInputEls(scope)

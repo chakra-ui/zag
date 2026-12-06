@@ -88,10 +88,10 @@ export function connect<T extends PropTypes>(
     focus,
     value,
     setValue(value) {
-      send({ type: "SET_VALUE", value })
+      send({ type: "VALUE.SET", value })
     },
     clearValue() {
-      send({ type: "SET_VALUE", value: null })
+      send({ type: "VALUE.SET", value: null })
     },
 
     getRootState,
@@ -119,7 +119,7 @@ export function connect<T extends PropTypes>(
         },
         onPointerLeave() {
           if (context.get("previewValue") == null) return
-          send({ type: "POINTER_LEAVE" })
+          send({ type: "ROOT.POINTER_LEAVE" })
         },
       })
     },
@@ -156,31 +156,31 @@ export function connect<T extends PropTypes>(
         "aria-invalid": itemState.invalid || undefined,
         onPointerMove(event) {
           if (itemState.disabled || itemState.hovered) return
-          send({ type: "SET_HOVERED", value: props.value, pointerType: event.pointerType })
+          send({ type: "ITEM.POINTER_MOVE", value: props.value, pointerType: event.pointerType })
         },
         onPointerLeave() {
           if (itemState.disabled) return
-          send({ type: "SET_HOVERED", value: null })
+          send({ type: "ITEM.POINTER_LEAVE" })
         },
         onPointerDown(event) {
           if (itemState.disabled || !isLeftClick(event)) return
-          send({ type: "SET_ACTIVE", value: props.value })
+          send({ type: "ITEM.PRESS", value: props.value })
         },
         onPointerUp() {
           if (itemState.disabled) return
-          send({ type: "SET_ACTIVE", value: null })
+          send({ type: "ITEM.RELEASE" })
         },
         onClick(event) {
           if (itemState.disabled) return
           // Safari doesn't focus buttons on click
           if (isSafari()) event.currentTarget.focus()
-          send({ type: "ITEM_CLICK", value: props.value })
+          send({ type: "ITEM.CLICK", value: props.value })
         },
         onFocus() {
-          send({ type: "SET_FOCUSED", value: props.value, focusVisible: isFocusVisible() })
+          send({ type: "ITEM.FOCUS", value: props.value, focusVisible: isFocusVisible() })
         },
         onBlur() {
-          send({ type: "SET_FOCUSED", value: null })
+          send({ type: "ITEM.BLUR" })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
@@ -188,22 +188,22 @@ export function connect<T extends PropTypes>(
 
           const keyMap: EventKeyMap = {
             ArrowRight() {
-              send({ type: "FOCUS_MOVE", to: "next" })
+              send({ type: "FOCUS.MOVE", to: "next" })
             },
             ArrowDown() {
-              send({ type: "FOCUS_MOVE", to: "next" })
+              send({ type: "FOCUS.MOVE", to: "next" })
             },
             ArrowLeft() {
-              send({ type: "FOCUS_MOVE", to: "prev" })
+              send({ type: "FOCUS.MOVE", to: "prev" })
             },
             ArrowUp() {
-              send({ type: "FOCUS_MOVE", to: "prev" })
+              send({ type: "FOCUS.MOVE", to: "prev" })
             },
             Home() {
-              send({ type: "FOCUS_MOVE", to: "first" })
+              send({ type: "FOCUS.MOVE", to: "first" })
             },
             End() {
-              send({ type: "FOCUS_MOVE", to: "last" })
+              send({ type: "FOCUS.MOVE", to: "last" })
             },
           }
 
@@ -256,7 +256,7 @@ export function connect<T extends PropTypes>(
       const handleChange = (event: { currentTarget: HTMLInputElement; nativeEvent?: Event }) => {
         if (isInternalChangeEvent(getNativeEvent(event))) return
         if (readOnly) return
-        send({ type: "SET_VALUE", value: event.currentTarget.value || null })
+        send({ type: "VALUE.SET", value: event.currentTarget.value || null })
       }
 
       return normalize.input({
