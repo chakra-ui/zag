@@ -3,6 +3,7 @@ import { hasSelectionWithin } from "../drag/text-selection"
 import { createSharedMutationObserver } from "../observe/mutation-observer"
 import { getDocument, isEditableElement } from "../node"
 import { AnimationFrame } from "../raf"
+import { prefersReducedMotion } from "../motion"
 import { resizeObserverBorderBox } from "../observe/resize-observer"
 
 export interface StickToBottomDetails {
@@ -164,7 +165,11 @@ export function trackStickToBottom(scroller: HTMLElement, options: TrackStickToB
       }
 
       case "SCROLL_TO_BOTTOM":
-        if (input.behavior === "smooth" && !prefersReducedMotion() && distanceToBottom() > 1) {
+        if (
+          input.behavior === "smooth" &&
+          !(!!doc.defaultView && prefersReducedMotion(doc.defaultView)) &&
+          distanceToBottom() > 1
+        ) {
           state.phase = "catchingUp"
           state.unseen = false
           state.lastFrame = performance.now()
@@ -238,10 +243,6 @@ export function trackStickToBottom(scroller: HTMLElement, options: TrackStickToB
 
   function tick() {
     send({ type: "FRAME", time: performance.now() })
-  }
-
-  function prefersReducedMotion() {
-    return !!doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches
   }
 
   function pinFirstVisibleRow() {

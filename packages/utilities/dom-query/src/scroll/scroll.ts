@@ -1,5 +1,6 @@
 import { getComputedStyle } from "../style"
 import { getWindow } from "../node"
+import { prefersReducedMotion } from "../motion"
 import { isScrollable } from "./overflow"
 
 export interface ScrollOptions extends ScrollIntoViewOptions {
@@ -100,12 +101,9 @@ function alignNearest(viewStart: number, viewEnd: number, start: number, end: nu
   return 0
 }
 
-const prefersReducedMotion = (el: HTMLElement) =>
-  !!getWindow(el).matchMedia?.("(prefers-reduced-motion: reduce)").matches
-
 // smooth scrolling is motion; skip it for people who asked for less
 const getBehavior = (el: HTMLElement, behavior: ScrollBehavior): ScrollBehavior =>
-  behavior === "smooth" && prefersReducedMotion(el) ? "instant" : behavior
+  behavior === "smooth" && prefersReducedMotion(getWindow(el)) ? "instant" : behavior
 
 const getNumericStyle = (value: string) => {
   const numericValue = Number.parseFloat(value)

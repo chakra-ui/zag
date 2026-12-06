@@ -1,5 +1,5 @@
 import { setup, type Params } from "@zag-js/core"
-import { addDomEvent, raf } from "@zag-js/dom-query"
+import { addDomEvent, prefersReducedMotion, raf } from "@zag-js/dom-query"
 import { suppressNextClick, trackDrag } from "@zag-js/dom-query/drag"
 import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
@@ -390,7 +390,7 @@ function scrollToRow({ prop, refs, scope, send }: Ctx, row: number, behavior: Sc
   const top = row * prop("itemHeight")
   if (Math.round(viewportEl.scrollTop) === top) return
 
-  const reduceMotion = scope.getWin().matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  const reduceMotion = prefersReducedMotion(scope.getWin())
   refs.set("targetRow", row)
   send({ type: "SETTLE.START" })
   viewportEl.scrollTo({ top, behavior: reduceMotion ? "instant" : behavior })

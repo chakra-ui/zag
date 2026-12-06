@@ -210,3 +210,5 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
   `Array.from(new Set(v))`.
 
 - Add `matchesDate` to `@zag-js/utils/date`, to test a date against dates, spans, weekdays or functions.
+
+- Export `getNumberFormat` from `@zag-js/utils/i18n`, a cached `Intl.NumberFormat` per locale and options.

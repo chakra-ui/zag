@@ -232,3 +232,5 @@ exports `getConvexHull`, `getRectCorners`, `isPointInPolygon` or `isPointInRect`
 
 - Add the `getOpenInteraction` option of `trackPopup` and `getClickInteraction`. A touch open focuses the content, so no
   on-screen keyboard opens.
+
+- Add `prefersReducedMotion` and `trackPrefersReducedMotion`.
