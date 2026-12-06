@@ -1,21 +1,28 @@
 import { normalizeProps, useMachine } from "@zag-js/react"
 import * as signaturePad from "@zag-js/signature-pad"
 import { useId, useState } from "react"
-import { BiRotateRight } from "react-icons/bi"
+import { LuDownload, LuRotateCcw, LuUndo2 } from "react-icons/lu"
 import styles from "../../styles/machines/signature-pad.module.css"
 import { Button, Log, Row, Stack } from "./shared"
+import { sampleSignature } from "./signature-pad-sample"
 
 function useSignaturePad(props: Partial<signaturePad.Props> = {}) {
   const service = useMachine(signaturePad.machine, { id: useId(), ...props })
   return signaturePad.connect(service, normalizeProps)
 }
 
-function Pad(props: { api: signaturePad.Api; clearTrigger?: boolean }) {
-  const { api, clearTrigger = true } = props
+interface PadProps {
+  api: signaturePad.Api
+  label?: string
+  clearTrigger?: boolean
+}
+
+function Pad(props: PadProps) {
+  const { api, label = "Sign here", clearTrigger = true } = props
   return (
     <div className={styles.Root} {...api.getRootProps()}>
       <label className={styles.Label} {...api.getLabelProps()}>
-        Sign here
+        {label}
       </label>
       <div className={styles.Control} {...api.getControlProps()}>
         <svg className={styles.Segment} {...api.getSegmentProps()}>
@@ -31,7 +38,7 @@ function Pad(props: { api: signaturePad.Api; clearTrigger?: boolean }) {
             className={styles.ClearTrigger}
             {...api.getClearTriggerProps()}
           >
-            <BiRotateRight />
+            <LuRotateCcw />
           </button>
         )}
         <div className={styles.Guide} {...api.getGuideProps()} />
@@ -40,55 +47,9 @@ function Pad(props: { api: signaturePad.Api; clearTrigger?: boolean }) {
   )
 }
 
-export function SignaturePadDrawEvents() {
-  const [drawing, setDrawing] = useState("—")
-  const [ended, setEnded] = useState("—")
-  const api = useSignaturePad({
-    onDraw(details) {
-      setDrawing(`${details.paths.length} paths`)
-    },
-    onDrawEnd(details) {
-      setEnded(`${details.paths.length} paths`)
-    },
-  })
-  return (
-    <Stack>
-      <Pad api={api} />
-      <Log label="onDraw" value={drawing} />
-      <Log label="onDrawEnd" value={ended} />
-    </Stack>
-  )
-}
-
-export function SignaturePadClear() {
-  const api = useSignaturePad()
-  return (
-    <Stack>
-      <Pad api={api} clearTrigger={false} />
-      <Button onClick={() => api.clear()} disabled={api.empty}>
-        Clear
-      </Button>
-    </Stack>
-  )
-}
-
-export function SignaturePadPreview() {
-  const [imageURL, setImageURL] = useState("")
-  const api = useSignaturePad({
-    onDrawEnd(details) {
-      details.getDataUrl("image/png").then((url) => {
-        setImageURL(url)
-      })
-    },
-  })
-  return (
-    <Stack>
-      <Pad api={api} />
-      {imageURL && !api.empty && (
-        <img className={styles.Preview} src={imageURL} alt="Signature" />
-      )}
-    </Stack>
-  )
+export function SignaturePadDefaultPaths() {
+  const api = useSignaturePad({ defaultPaths: sampleSignature })
+  return <Pad api={api} />
 }
 
 export function SignaturePadControlled() {
@@ -101,52 +62,175 @@ export function SignaturePadControlled() {
   })
   return (
     <Stack>
-      <Pad api={api} />
+      <Pad api={api} clearTrigger={false} />
       <Row>
         <Button
           disabled={!paths.length}
           onClick={() => setPaths((current) => current.slice(0, -1))}
         >
-          Undo stroke
+          <LuUndo2 /> Undo
         </Button>
         <Button disabled={!paths.length} onClick={() => setPaths([])}>
-          Clear from outside
+          Clear
         </Button>
       </Row>
-      <Log label="paths" value={paths.length} />
+      <Log label="strokes" value={paths.length} />
+    </Stack>
+  )
+}
+
+export function SignaturePadDrawEvents() {
+  const [drawing, setDrawing] = useState("—")
+  const [ended, setEnded] = useState("—")
+  const api = useSignaturePad({
+    onDraw(details) {
+      setDrawing(
+        details.currentPath ? "drawing" : `${details.paths.length} strokes`,
+      )
+    },
+    onDrawEnd(details) {
+      setEnded(`${details.paths.length} strokes`)
+    },
+  })
+  return (
+    <Stack>
+      <Pad api={api} />
+      <Log label="onDraw" value={drawing} />
+      <Log label="onDrawEnd" value={ended} />
+    </Stack>
+  )
+}
+
+export function SignaturePadExport() {
+  const [imageURL, setImageURL] = useState("")
+  const api = useSignaturePad({
+    onDrawEnd(details) {
+      details.getDataUrl("image/png").then(setImageURL)
+    },
+  })
+  return (
+    <Stack>
+      <Pad api={api} />
+      {imageURL && !api.empty && (
+        <div className={styles.Export}>
+          <img className={styles.Preview} src={imageURL} alt="Your signature" />
+          <a
+            className={styles.Download}
+            href={imageURL}
+            download="signature.png"
+          >
+            <LuDownload /> Download PNG
+          </a>
+        </div>
+      )}
+    </Stack>
+  )
+}
+
+export function SignaturePadForm() {
+  const [signature, setSignature] = useState("")
+  const [submitted, setSubmitted] = useState("—")
+  const api = useSignaturePad({
+    name: "signature",
+    required: true,
+    onDrawEnd(details) {
+      details.getDataUrl("image/svg+xml").then(setSignature)
+    },
+  })
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        const value = new FormData(event.currentTarget).get("signature")
+        setSubmitted(value ? `${String(value).length} characters` : "empty")
+      }}
+    >
+      <Stack>
+        <Pad api={api} label="Signature" />
+        <input
+          {...api.getHiddenInputProps({ value: api.empty ? "" : signature })}
+        />
+        <Button type="submit">Submit</Button>
+        <Log label="signature" value={submitted} />
+      </Stack>
+    </form>
+  )
+}
+
+export function SignaturePadFieldStates() {
+  const [disabled, setDisabled] = useState(false)
+  const [readOnly, setReadOnly] = useState(false)
+  const [invalid, setInvalid] = useState(true)
+  const api = useSignaturePad({
+    defaultPaths: sampleSignature,
+    disabled,
+    readOnly,
+    invalid,
+  })
+  return (
+    <Stack>
+      <Pad api={api} />
+      {invalid && (
+        <span className={styles.Hint} data-invalid="">
+          Sign inside the box
+        </span>
+      )}
+      <Row>
+        <Button aria-pressed={disabled} onClick={() => setDisabled((v) => !v)}>
+          disabled
+        </Button>
+        <Button aria-pressed={readOnly} onClick={() => setReadOnly((v) => !v)}>
+          readOnly
+        </Button>
+        <Button aria-pressed={invalid} onClick={() => setInvalid((v) => !v)}>
+          invalid
+        </Button>
+      </Row>
     </Stack>
   )
 }
 
 export function SignaturePadColor() {
-  const api = useSignaturePad({ drawing: { fill: "red" } })
+  const api = useSignaturePad({ drawing: { fill: "#1d4ed8" } })
   return <Pad api={api} />
 }
 
-export function SignaturePadSize() {
-  const api = useSignaturePad({ drawing: { size: 5 } })
-  return <Pad api={api} />
-}
+const pens = {
+  pen: { size: 2 },
+  marker: { size: 5, thinning: 0 },
+  brush: { size: 6, simulatePressure: true },
+} satisfies Record<string, signaturePad.DrawingOptions>
 
-export function SignaturePadPressure() {
-  const [simulatePressure, setSimulatePressure] = useState(false)
-  const api = useSignaturePad({ drawing: { size: 4, simulatePressure } })
+type Pen = keyof typeof pens
+
+export function SignaturePadPen() {
+  const [pen, setPen] = useState<Pen>("brush")
+  const api = useSignaturePad({ drawing: pens[pen] })
   return (
     <Stack>
       <Pad api={api} />
-      <Button onClick={() => setSimulatePressure((value) => !value)}>
-        simulatePressure: {String(simulatePressure)}
-      </Button>
+      <Row>
+        {(Object.keys(pens) as Pen[]).map((name) => (
+          <Button
+            key={name}
+            aria-pressed={pen === name}
+            onClick={() => setPen(name)}
+          >
+            {name}
+          </Button>
+        ))}
+      </Row>
     </Stack>
   )
 }
 
 export const signaturePadExamples = {
-  SignaturePadDrawEvents,
-  SignaturePadClear,
-  SignaturePadPreview,
+  SignaturePadDefaultPaths,
   SignaturePadControlled,
+  SignaturePadDrawEvents,
+  SignaturePadExport,
+  SignaturePadForm,
+  SignaturePadFieldStates,
   SignaturePadColor,
-  SignaturePadSize,
-  SignaturePadPressure,
+  SignaturePadPen,
 }

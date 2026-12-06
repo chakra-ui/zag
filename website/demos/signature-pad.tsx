@@ -1,7 +1,7 @@
 import { normalizeProps, useMachine } from "@zag-js/react"
 import * as signaturePad from "@zag-js/signature-pad"
 import { useId } from "react"
-import { BiRotateRight } from "react-icons/bi"
+import { LuRotateCcw } from "react-icons/lu"
 import styles from "../styles/machines/signature-pad.module.css"
 
 interface SignaturePadProps extends Omit<signaturePad.Props, "id"> {}
@@ -31,7 +31,7 @@ export function SignaturePad(props: SignaturePadProps) {
         </svg>
 
         <button className={styles.ClearTrigger} {...api.getClearTriggerProps()}>
-          <BiRotateRight />
+          <LuRotateCcw />
         </button>
 
         <div className={styles.Guide} {...api.getGuideProps()} />
