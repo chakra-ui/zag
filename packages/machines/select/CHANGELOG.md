@@ -1,5 +1,83 @@
 # @zag-js/select
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add a select-all option for `multiple` with
+  `getSelectAllProps` and `getSelectAllState`. It comes first in keyboard order and reads as checked, unchecked or
+  mixed. It renders with the item part and `data-type="select-all"`; regular items get `data-type="item"`.
+
+  ```tsx
+  <ul {...api.getListProps()}>
+    <li {...api.getSelectAllProps()}>Select all</li>
+    {items.map((item) => (
+      <li key={item.value} {...api.getItemProps({ item })}>
+        {item.label}
+      </li>
+    ))}
+  </ul>
+  ```
+
+  - Add Page Up and Page Down to move the highlight by `pageSize` items (default `10`).
+
+  - Fix `selectAll()` and `Ctrl/Cmd+A` selecting disabled items.
+
+  - Scroll the items' own scrolling element when it sits inside the list, so a select-all option above it stays in view.
+
+  - Speed up rendering with many selected items: 10k selected items render in ~3ms instead of ~465ms.
+
+  - **Breaking:** Replace `onInteractOutside`, `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a
+    boolean, or a function asked on each attempt with its `reason` and `target`. Return `false` to keep it open.
+
+  - Fix `aria-labelledby` pointing to a missing element when the label part isn't rendered.
+
+  - Add `maxSelected` to cap how many items `multiple` can select. Once reached, the other items and select-all are
+    disabled. Read it with `api.isMaxSelected`.
+
+  - Add a `reason` to `onHighlightChange` details: `pointer`, `keyboard`, `typeahead` or `script`.
+
+  - Add `select-all` and `form-reset` value change reasons. A form reset no longer reports the reason of the previous
+    change.
+
+  - Add `data-align` to the trigger and content, and `align` to the content state.
+
+  - Fix the trigger showing a focus ring after the popup closes from an outside click.
+
+  - Add `finalFocusEl` to choose where focus goes when the select closes.
+  - Allow `false` for `initialFocusEl` to leave focus where it is.
+
+  - Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+    read-only state.
+
+    ```ts
+    useMachine(select.machine, { id, field: fieldApi })
+    ```
+
+### Patch Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`17d85ef`](https://github.com/chakra-ui/zag/commit/17d85efaa49e410b267f804678091d62494fcf82) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix clicking the label opening the hidden native picker
+  in Chrome.
+- Updated dependencies [[`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`257839c`](https://github.com/chakra-ui/zag/commit/257839ccc00d23af27a429392f5957da105d599e),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/collection@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/popper@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

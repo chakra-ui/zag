@@ -1,5 +1,35 @@
 # @zag-js/checkbox
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- [#3706](https://github.com/chakra-ui/zag/pull/3706)
+  [`27a5571`](https://github.com/chakra-ui/zag/commit/27a55713f5d8525ca257e799fe56153ab06a6f11) Thanks
+  [@Adebesin-Cell](https://github.com/Adebesin-Cell)! - - Fix `aria-labelledby` pointing to a missing element when the
+  label part isn't rendered.
+
+  - Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+    read-only state.
+
+    ```ts
+    useMachine(checkbox.machine, { id, field: fieldApi })
+    ```
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Patch Changes

@@ -1,5 +1,53 @@
 # @zag-js/field
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix a control without `item` taking the targeted item's
+  id when `target` is set, and `ids.control` with `target` pointing the label at an id no control had.
+
+  - Fix error text shown or hidden right after mount, or text parts rendered later, being left out of
+    `aria-describedby`.
+
+  - Add `labelId` to the api, and make the api usable as the `field` prop of the components inside it.
+
+    ```ts
+    useMachine(select.machine, { id, collection, field: fieldApi })
+    ```
+
+  - Track every control inside the root, including the hidden inputs of select, checkbox group, radio group, date picker
+    and others, so they validate, report `dirty`, `filled` and `touched`, and block submit like a native input.
+
+  - Remove the `onFocus`, `onBlur`, `onChange` and `onInvalid` handlers from `getInputProps`, `getTextareaProps`,
+    `getSelectProps` and `getControlProps`. The field tracks the controls inside its root instead, so keep them there.
+
+  - Fix a controlled input inside a field losing what the user types in React.
+
+  - Keep focus inside the field while a select's or date picker's popup is open, so opening one doesn't mark it touched.
+
+  - Move focus to the first tabbable element when a submit finds the field invalid and its control can't take focus.
+
+  - Focus the first control when the label is clicked and no control has the label's id.
+
+  - Compare `dirty` with the value on mount after a form reset.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`ad2ca94`](https://github.com/chakra-ui/zag/commit/ad2ca942d9021d07e0db448b34b2b69fa85b1636),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`8459e4e`](https://github.com/chakra-ui/zag/commit/8459e4e1182354d237a4debe8b187ee59eacd83c),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Minor Changes

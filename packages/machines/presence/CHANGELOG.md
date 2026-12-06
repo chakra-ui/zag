@@ -1,5 +1,30 @@
 # @zag-js/presence
 
+## 2.0.0-next.5
+
+### Patch Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix content staying mounted when its exit animation
+  never fires `animationend`.
+
+  - Fix closing during the enter animation skipping the exit animation in Chromium and Firefox.
+
+  - Fix content staying visible when its exit animation is removed before it starts, such as when a navigation menu
+    switches twice quickly.
+
+  - Fix `onEnterComplete` not firing when the enter animation is cancelled.
+
+  - Fix content unmounting after the shortest of several exit animations instead of the longest.
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Patch Changes
