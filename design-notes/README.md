@@ -14,4 +14,5 @@ Running notes on how Zag is built and why. Add a note when a decision would othe
 - [playwright-testing-guide.md](playwright-testing-guide.md): E2E testing with Playwright
 - [documentation-structure-guide.md](documentation-structure-guide.md): documentation standards
 - [changelog-guide.md](changelog-guide.md): changelog and changeset writing
+- [codemod.md](codemod.md): how `@zag-js/codemod` is structured and how to extend it
 - [troubleshooting.md](troubleshooting.md): debugging and problem-solving
