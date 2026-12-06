@@ -14,3 +14,6 @@
   ```ts
   useMachine(signaturePad.machine, { id, field: fieldApi })
   ```
+
+- Fix `onDrawEnd` receiving the previous `paths` when `paths` is controlled in Vue, both after a stroke and after
+  clearing.
