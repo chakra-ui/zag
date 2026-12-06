@@ -188,6 +188,7 @@ export const radioControls = defineControls({
 export const segmentControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
+  previewOnHover: { type: "boolean", defaultValue: false },
 })
 
 export const sliderControls = defineControls({
@@ -208,6 +209,7 @@ export const tabsControls = defineControls({
   activationMode: { type: "select", options: ["manual", "automatic"] as const, defaultValue: "automatic" },
   deselectable: { type: "boolean", defaultValue: false },
   loopFocus: { type: "boolean", defaultValue: true },
+  previewOnHover: { type: "boolean", defaultValue: false },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
   orientation: { type: "select", options: ["vertical", "horizontal"] as const, defaultValue: "horizontal" },
 })

@@ -15,6 +15,7 @@ export const props = createProps<TabsProps>()([
   "onFocusChange",
   "onValueChange",
   "orientation",
+  "previewOnHover",
   "translations",
   "value",
   "defaultValue",

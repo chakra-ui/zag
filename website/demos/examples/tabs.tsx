@@ -112,6 +112,11 @@ export function TabsIndicator() {
   return <View api={api} indicator />
 }
 
+export function TabsPreviewOnHover() {
+  const api = useTabs({ previewOnHover: true })
+  return <View api={api} indicator />
+}
+
 export function TabsDisabled() {
   const api = useTabs()
   return <View api={api} disabled="billing" />

@@ -1997,8 +1997,7 @@
       "data-state": "\"checked\" | \"unchecked\"",
       "data-hover": "Present when hovered",
       "data-invalid": "Present when invalid",
-      "data-orientation": "The orientation of the item",
-      "data-indicator-pending": "Present while the indicator isn't in place yet (server render or not measured)"
+      "data-orientation": "The orientation of the item"
     },
     "ItemText": {
       "data-radio-group-item-text": "<uid>",
@@ -2009,8 +2008,7 @@
       "data-state": "\"checked\" | \"unchecked\"",
       "data-hover": "Present when hovered",
       "data-invalid": "Present when invalid",
-      "data-orientation": "The orientation of the item",
-      "data-indicator-pending": "Present while the indicator isn't in place yet (server render or not measured)"
+      "data-orientation": "The orientation of the item"
     },
     "ItemControl": {
       "data-radio-group-item-control": "<uid>",
@@ -2022,14 +2020,7 @@
       "data-state": "\"checked\" | \"unchecked\"",
       "data-hover": "Present when hovered",
       "data-invalid": "Present when invalid",
-      "data-orientation": "The orientation of the item",
-      "data-indicator-pending": "Present while the indicator isn't in place yet (server render or not measured)"
-    },
-    "Indicator": {
-      "data-radio-group-indicator": "<uid>",
-      "data-disabled": "Present when disabled",
-      "data-orientation": "The orientation of the indicator",
-      "data-instant": "Present when transitions should be skipped, like on a fresh open"
+      "data-orientation": "The orientation of the item"
     }
   },
   "rating-group": {
@@ -2281,6 +2272,58 @@
       "data-dragging": "Present when in the dragging state",
       "data-focus": "Present when focused",
       "data-focus-visible": "Present when focused with keyboard"
+    }
+  },
+  "segmented-control": {
+    "Root": {
+      "data-segmented-control-root": "<uid>",
+      "data-orientation": "The orientation of the segmented-control",
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
+      "data-required": "Present when required",
+      "data-readonly": "Present when read-only"
+    },
+    "Label": {
+      "data-segmented-control-label": "<uid>",
+      "data-orientation": "The orientation of the label",
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
+      "data-required": "Present when required"
+    },
+    "Item": {
+      "data-segmented-control-item": "<uid>",
+      "data-value": "The value of the item",
+      "data-state": "\"checked\" | \"unchecked\"",
+      "data-focus": "Present when focused",
+      "data-focus-visible": "Present when focused with keyboard",
+      "data-hover": "Present when hovered",
+      "data-active": "Present when active or pressed",
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
+      "data-readonly": "Present when read-only",
+      "data-orientation": "The orientation of the item",
+      "data-indicator-pending": "Present while the indicator isn't in place yet (server render or not measured)"
+    },
+    "ItemText": {
+      "data-segmented-control-item-text": "<uid>",
+      "data-value": "The value of the item",
+      "data-state": "\"checked\" | \"unchecked\"",
+      "data-focus": "Present when focused",
+      "data-focus-visible": "Present when focused with keyboard",
+      "data-hover": "Present when hovered",
+      "data-active": "Present when active or pressed",
+      "data-disabled": "Present when disabled",
+      "data-invalid": "Present when invalid",
+      "data-readonly": "Present when read-only",
+      "data-orientation": "The orientation of the item",
+      "data-indicator-pending": "Present while the indicator isn't in place yet (server render or not measured)"
+    },
+    "Indicator": {
+      "data-segmented-control-indicator": "<uid>",
+      "data-hover": "Present when hovered",
+      "data-disabled": "Present when disabled",
+      "data-orientation": "The orientation of the indicator",
+      "data-instant": "Present when transitions should be skipped, like on a fresh open"
     }
   },
   "select": {
@@ -2675,6 +2718,7 @@
       "data-tabs-indicator": "<uid>",
       "data-orientation": "The orientation of the indicator",
       "data-instant": "Present when transitions should be skipped, like on a fresh open",
+      "data-hover": "Present when hovered",
       "data-activation-direction": "Where the active trigger sits relative to the previous one"
     }
   },

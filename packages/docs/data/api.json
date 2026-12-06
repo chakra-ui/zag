@@ -7745,6 +7745,19 @@
         "type": "number | undefined",
         "description": "The pixel size of the qr code."
       },
+      "shape": {
+        "type": "QrCodeShapes | undefined",
+        "description": "The shapes of the data modules and the corner markers."
+      },
+      "finderMode": {
+        "type": "FinderMode | undefined",
+        "description": "Where to draw the corner markers. `merged` draws them in the pattern; `separate` draws them in the\nfinder and finder dot parts, so they can be styled on their own.",
+        "defaultValue": "\"merged\""
+      },
+      "excavate": {
+        "type": "boolean | undefined",
+        "description": "Whether to clear the modules under the overlay, so a logo doesn't sit on top of data.\nRaise `encoding.ecc` to keep the code scannable."
+      },
       "dir": {
         "type": "\"ltr\" | \"rtl\" | undefined",
         "description": "The document's text/writing direction.",
@@ -7767,6 +7780,12 @@
         "options": {}
       },
       "Pattern": {
+        "options": {}
+      },
+      "Finder": {
+        "options": {}
+      },
+      "FinderDot": {
         "options": {}
       },
       "Overlay": {
@@ -7897,9 +7916,6 @@
         "options": {}
       },
       "ItemHiddenInput": {
-        "options": {}
-      },
-      "Indicator": {
         "options": {}
       }
     }
@@ -8865,6 +8881,153 @@
           "item": {
             "type": "T",
             "description": "The collection item to render"
+          }
+        }
+      },
+      "Indicator": {
+        "options": {}
+      },
+      "HiddenInput": {
+        "options": {}
+      }
+    }
+  },
+  "segmented-control": {
+    "api": {
+      "value": {
+        "type": "string | null",
+        "description": "The current value of the segmented control"
+      },
+      "setValue": {
+        "type": "(value: string) => void",
+        "description": "Function to set the value of the segmented control"
+      },
+      "clearValue": {
+        "type": "VoidFunction",
+        "description": "Function to clear the value of the segmented control"
+      },
+      "focus": {
+        "type": "VoidFunction",
+        "description": "Focuses the checked item, or the first enabled one"
+      },
+      "getItemState": {
+        "type": "(props: ItemProps) => ItemState",
+        "description": "Returns the state details of an item"
+      },
+      "getRootState": {
+        "type": "() => RootState",
+        "description": "Returns the state of the segmented control"
+      }
+    },
+    "context": {
+      "ids": {
+        "type": "ElementIds | undefined",
+        "description": "The ids of the elements in the segmented control. Useful for composition."
+      },
+      "value": {
+        "type": "string | null | undefined",
+        "description": "The controlled value of the segmented control"
+      },
+      "defaultValue": {
+        "type": "string | null | undefined",
+        "description": "The initial value of the checked item when rendered.\nUse when you don't need to control the value of the segmented control."
+      },
+      "name": {
+        "type": "string | undefined",
+        "description": "The name of the hidden input, for form submission"
+      },
+      "form": {
+        "type": "string | undefined",
+        "description": "The id of the form the hidden input belongs to"
+      },
+      "disabled": {
+        "type": "boolean | undefined",
+        "description": "If `true`, the segmented control will be disabled"
+      },
+      "invalid": {
+        "type": "boolean | undefined",
+        "description": "If `true`, the segmented control is marked as invalid."
+      },
+      "required": {
+        "type": "boolean | undefined",
+        "description": "If `true`, the segmented control is marked as required."
+      },
+      "readOnly": {
+        "type": "boolean | undefined",
+        "description": "Whether the segmented control is read-only. Arrow keys still move focus, but nothing changes the value."
+      },
+      "loopFocus": {
+        "type": "boolean | undefined",
+        "description": "Whether arrow keys wrap from the last item to the first",
+        "defaultValue": "true"
+      },
+      "onValueChange": {
+        "type": "((details: ValueChangeDetails) => void) | undefined",
+        "description": "Function called once an item is checked"
+      },
+      "orientation": {
+        "type": "\"horizontal\" | \"vertical\" | undefined",
+        "description": "Orientation of the segmented control",
+        "defaultValue": "\"horizontal\""
+      },
+      "previewOnHover": {
+        "type": "boolean | undefined",
+        "description": "Whether the indicator moves to the hovered item as a preview. It goes back to the checked item\nwhen the pointer leaves the control. Hovering doesn't change the value."
+      },
+      "dir": {
+        "type": "\"ltr\" | \"rtl\" | undefined",
+        "description": "The document's text/writing direction.",
+        "defaultValue": "\"ltr\""
+      },
+      "id": {
+        "type": "string",
+        "description": "The unique identifier of the machine."
+      },
+      "getRootNode": {
+        "type": "(() => ShadowRoot | Document | Node) | undefined",
+        "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
+      }
+    },
+    "parts": {
+      "Root": {
+        "options": {}
+      },
+      "Label": {
+        "options": {}
+      },
+      "Item": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the item"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled"
+          },
+          "invalid": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is invalid"
+          }
+        }
+      },
+      "ItemText": {
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the item"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled"
+          },
+          "invalid": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is invalid"
           }
         }
       },
@@ -10163,6 +10326,10 @@
         "type": "boolean | undefined",
         "description": "Whether the keyboard navigation will loop from last tab to first, and vice versa.",
         "defaultValue": "true"
+      },
+      "previewOnHover": {
+        "type": "boolean | undefined",
+        "description": "Whether the indicator moves to the hovered tab as a preview. It goes back to the selected tab\nwhen the pointer leaves the list. Hovering doesn't change the value."
       },
       "value": {
         "type": "string | null | undefined",

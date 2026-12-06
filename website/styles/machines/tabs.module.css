@@ -82,12 +82,17 @@
   .Indicator {
     background: var(--demo-accent);
     border-radius: 2px;
-    transition-property: left, top, width, height;
+    transition-property: left, top, width, height, opacity;
     transition-duration: 200ms;
     transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 
     &[data-instant] {
       transition: none;
+    }
+
+    /* Previewing a hovered tab, not the selected one */
+    &[data-hover] {
+      opacity: 0.4;
     }
 
     &[data-orientation="horizontal"] {

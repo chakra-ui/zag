@@ -65,6 +65,11 @@ export interface TabsProps extends DirectionProperty, CommonProperties {
    */
   loopFocus?: boolean | undefined
   /**
+   * Whether the indicator moves to the hovered tab as a preview. It goes back to the selected tab
+   * when the pointer leaves the list. Hovering doesn't change the value.
+   */
+  previewOnHover?: boolean | undefined
+  /**
    * The controlled selected tab value
    */
   value?: string | null | undefined
@@ -128,6 +133,7 @@ export type TabsSchema = {
     ssr: boolean
     value: string | null
     focusedValue: string | null
+    previewValue: string | null
     indicatorRect: Rect | null
     indicatorInstant: boolean
     tabStopValue: string | null
@@ -145,6 +151,7 @@ export type TabsSchema = {
   }
   computed: {
     activationDirection: ActivationDirection
+    indicatorValue: string | null
   }
   action: string
   guard: string
@@ -226,6 +233,10 @@ export interface IndicatorState extends RootState {
    * Whether the indicator should snap into place instead of animating
    */
   instant: boolean
+  /**
+   * Whether the indicator previews a hovered tab instead of sitting on the selected one
+   */
+  previewing: boolean
 }
 
 export interface TabsApi<T extends PropTypes = PropTypes> {

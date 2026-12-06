@@ -53,6 +53,9 @@ export const machine = createMachine({
         },
       })),
       ssr: bindable(() => ({ defaultValue: true })),
+      previewValue: bindable<string | null>(() => ({
+        defaultValue: null,
+      })),
       indicatorRect: bindable<Rect | null>(() => ({
         defaultValue: null,
       })),
@@ -91,11 +94,21 @@ export const machine = createMachine({
       if (value === previousValue) return context.get("activationDirection")
       return dom.getActivationDirection(scope, previousValue, value, prop("orientation"))
     },
+    indicatorValue({ context, prop }) {
+      const previewValue = context.get("previewValue")
+      return prop("previewOnHover") && previewValue != null ? previewValue : context.get("value")
+    },
   },
 
-  watch({ context, prop, track, action }) {
+  watch({ context, prop, track, action, computed }) {
     track([() => context.get("value")], () => {
-      action(["setActivationDirection", "syncIndicatorRect", "syncTabIndex", "syncTabStopValue"])
+      action(["setActivationDirection", "syncTabIndex", "syncTabStopValue"])
+    })
+    track([() => computed("indicatorValue")], () => {
+      action(["syncIndicatorRect"])
+    })
+    track([() => prop("previewOnHover")], () => {
+      action(["clearPreviewValue"])
     })
     track([() => prop("dir"), () => prop("orientation")], () => {
       action(["snapIndicator", "syncIndicatorRect"])
@@ -118,6 +131,12 @@ export const machine = createMachine({
       actions: ["setValue"],
     },
     "VALUE.STEP": [{ guard: "isVirtualFocus", target: "focused", actions: ["stepValue"] }, { actions: ["stepValue"] }],
+    "TRIGGER.POINTER_MOVE": {
+      actions: ["setPreviewValue"],
+    },
+    "LIST.POINTER_LEAVE": {
+      actions: ["clearPreviewValue"],
+    },
     "INDICATOR.SET": {
       actions: ["setIndicatorRect"],
     },
@@ -267,9 +286,16 @@ export const machine = createMachine({
         const cleanup = refs.get("indicatorCleanup")
         if (cleanup) cleanup()
       },
-      setIndicatorRect({ context, event, scope }) {
+      setPreviewValue({ context, event, prop }) {
+        if (!prop("previewOnHover") || event.pointerType === "touch") return
+        context.set("previewValue", event.value)
+      },
+      clearPreviewValue({ context }) {
+        context.set("previewValue", null)
+      },
+      setIndicatorRect({ context, event, scope, computed }) {
         if (!dom.getIndicatorEl(scope)) return
-        const triggerEl = dom.getTriggerEl(scope, event.value ?? context.get("value"))
+        const triggerEl = dom.getTriggerEl(scope, event.value ?? computed("indicatorValue"))
         if (!triggerEl) return
         context.set("indicatorRect", dom.getTriggerRect(scope, triggerEl))
       },
@@ -277,15 +303,12 @@ export const machine = createMachine({
         context.set("ssr", false)
       },
       snapIndicator({ context, refs }) {
-        // Clear after two frames so the style recalc always sees `data-instant`
-        const frame = refs.get("indicatorFrame")
-        context.set("indicatorInstant", true)
-        frame.request(() => frame.request(() => context.set("indicatorInstant", false)))
+        snapIndicator({ context, refs })
       },
       setResizedIndicatorRect({ context, event }) {
         context.set("indicatorRect", event.rect)
       },
-      syncIndicatorRect({ context, refs, scope, send }) {
+      syncIndicatorRect({ context, refs, scope, send, computed }) {
         const cleanup = refs.get("indicatorCleanup")
         if (cleanup) cleanup()
 
@@ -293,12 +316,17 @@ export const machine = createMachine({
         if (!indicatorEl) return
 
         const getRect = () => {
-          const triggerEl = dom.getTriggerEl(scope, context.get("value"))
+          const triggerEl = dom.getTriggerEl(scope, computed("indicatorValue"))
           return triggerEl ? dom.getTriggerRect(scope, triggerEl) : null
         }
 
         const rect = getRect()
-        if (rect) context.set("indicatorRect", (prev) => (isEqual(prev, rect) ? prev : rect))
+        if (computed("indicatorValue") == null) context.set("indicatorRect", null)
+        if (rect) {
+          // Nothing to slide from: first placement, or the indicator was hidden
+          if (isRectEmpty(context.get("indicatorRect"))) snapIndicator({ context, refs })
+          context.set("indicatorRect", (prev) => (isEqual(prev, rect) ? prev : rect))
+        }
 
         // Observers fire once on observe; only report real changes
         const onResize = () => {
@@ -358,3 +386,12 @@ function focusTrigger(params: Params<TabsSchema>, getTriggerEl: () => HTMLElemen
     if (triggerEl?.dataset.value != null) context.set("focusedValue", triggerEl.dataset.value)
   })
 }
+
+// Clear after two frames so the style recalc always sees `data-instant`
+function snapIndicator({ context, refs }: Pick<Params<TabsSchema>, "context" | "refs">) {
+  const frame = refs.get("indicatorFrame")
+  context.set("indicatorInstant", true)
+  frame.request(() => frame.request(() => context.set("indicatorInstant", false)))
+}
+
+const isRectEmpty = (rect: Rect | null) => rect == null || (rect.width === 0 && rect.height === 0)

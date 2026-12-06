@@ -72,6 +72,7 @@ export function connect<T extends PropTypes>(service: Service<TabsSchema>, norma
       ...getRootState(),
       visible: !isRectEmpty(rect),
       instant: context.get("indicatorInstant"),
+      previewing: computed("indicatorValue") !== context.get("value"),
     }
   }
 
@@ -130,6 +131,10 @@ export function connect<T extends PropTypes>(service: Service<TabsSchema>, norma
         "data-orientation": rootState.orientation,
         "data-activation-direction": rootState.activationDirection,
         "aria-label": translations?.listLabel,
+        onPointerLeave() {
+          if (context.get("previewValue") == null) return
+          send({ type: "LIST.POINTER_LEAVE" })
+        },
         onKeyDown(event) {
           if (event.defaultPrevented) return
           if (isComposingEvent(event)) return
@@ -201,6 +206,11 @@ export function connect<T extends PropTypes>(service: Service<TabsSchema>, norma
         "data-activation-direction": activationDirection,
         id: dom.getTriggerId(scope, value),
         tabIndex: !virtualFocus && tabStopValue === value ? 0 : -1,
+        onPointerMove(event) {
+          if (disabled || !prop("previewOnHover")) return
+          if (context.get("previewValue") === value) return
+          send({ type: "TRIGGER.POINTER_MOVE", value, pointerType: event.pointerType })
+        },
         onFocus() {
           send({ type: "TRIGGER.FOCUS", value })
         },
@@ -254,6 +264,7 @@ export function connect<T extends PropTypes>(service: Service<TabsSchema>, norma
         dir: prop("dir"),
         "data-orientation": indicatorState.orientation,
         "data-instant": dataAttr(indicatorState.instant),
+        "data-hover": dataAttr(indicatorState.previewing),
         "data-activation-direction": indicatorState.activationDirection,
         hidden: !indicatorState.visible,
         style: {

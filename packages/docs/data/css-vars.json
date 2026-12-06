@@ -389,14 +389,6 @@
       "--qrcode-height": "The height of the Root"
     }
   },
-  "radio-group": {
-    "Indicator": {
-      "--left": "The left position value",
-      "--top": "The top position value",
-      "--width": "The width of the element",
-      "--height": "The height of the element"
-    }
-  },
   "scheduler": {
     "DragPreview": {
       "--event-color": "The color of the DragPreview"
@@ -450,6 +442,14 @@
     "Root": {
       "--scroll-picker-item-height": "The height of the Root",
       "--scroll-picker-visible-count": "The scroll picker visible count value for the Root"
+    }
+  },
+  "segmented-control": {
+    "Indicator": {
+      "--left": "The left position value",
+      "--top": "The top position value",
+      "--width": "The width of the element",
+      "--height": "The height of the element"
     }
   },
   "select": {

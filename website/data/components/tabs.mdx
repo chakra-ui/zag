@@ -100,6 +100,23 @@ To show an active indicator when a tab is selected, you add the
 
 </Example>
 
+### Preview on hover
+
+Set `previewOnHover` to move the indicator to the hovered tab as a preview. It
+goes back to the selected tab when the pointer leaves the list, and passes over
+disabled tabs. Hovering doesn't change the value. The indicator gets
+`data-hover` while it previews, so you can style it apart from the selection.
+
+<Example id="TabsPreviewOnHover">
+
+```tsx {2}
+const service = useMachine(tabs.machine, {
+  previewOnHover: true,
+})
+```
+
+</Example>
+
 ### Disabled tab
 
 To disable a tab, set the `disabled` property in the `getTriggerProps` to

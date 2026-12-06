@@ -471,6 +471,34 @@
       }
     ]
   },
+  "segmented-control": {
+    "keyboard": [
+      {
+        "keys": ["Tab"],
+        "description": "Moves focus to the checked item, or the first enabled item."
+      },
+      {
+        "keys": ["Space", "Enter"],
+        "description": "Checks the focused item."
+      },
+      {
+        "keys": ["ArrowRight", "ArrowDown"],
+        "description": "Moves focus to the next enabled item and checks it. Wraps unless `loopFocus` is `false`."
+      },
+      {
+        "keys": ["ArrowLeft", "ArrowUp"],
+        "description": "Moves focus to the previous enabled item and checks it."
+      },
+      {
+        "keys": ["Home"],
+        "description": "Moves focus to the first enabled item and checks it."
+      },
+      {
+        "keys": ["End"],
+        "description": "Moves focus to the last enabled item and checks it."
+      }
+    ]
+  },
   "range-slider": {
     "keyboard": [
       {
