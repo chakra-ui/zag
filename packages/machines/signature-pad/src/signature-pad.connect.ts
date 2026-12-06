@@ -20,6 +20,7 @@ export function connect<T extends PropTypes>(
   const empty = computed("isEmpty")
   const interactive = computed("isInteractive")
   const disabled = !!prop("disabled")
+  const readOnly = !!prop("readOnly")
   const required = !!prop("required")
   const invalid = !!prop("invalid")
 
@@ -62,6 +63,7 @@ export function connect<T extends PropTypes>(
         ...parts.root.attrs,
         dir: prop("dir"),
         "data-disabled": dataAttr(disabled),
+        "data-readonly": dataAttr(readOnly),
         id: dom.getRootId(scope),
         "data-invalid": dataAttr(invalid),
       })
@@ -79,6 +81,7 @@ export function connect<T extends PropTypes>(
         "aria-invalid": ariaAttr(invalid),
         "aria-disabled": disabled,
         "data-disabled": dataAttr(disabled),
+        "data-readonly": dataAttr(readOnly),
         "data-invalid": dataAttr(invalid),
         onPointerDown(event) {
           if (!isLeftClick(event)) return
@@ -150,7 +153,9 @@ export function connect<T extends PropTypes>(
         "aria-label": translations.clearTrigger,
         hidden: !context.get("paths").length || drawing,
         disabled,
+        "data-readonly": dataAttr(readOnly),
         onClick() {
+          if (!interactive) return
           send({ type: "CLEAR" })
         },
       })
