@@ -355,7 +355,7 @@ export const machine = createMachine<SliderSchema>({
       focusActiveThumb({ scope, context }) {
         raf(() => {
           const thumbEl = dom.getThumbEl(scope, context.get("focusedIndex"))
-          thumbEl?.focus({ preventScroll: true })
+          thumbEl?.focus({ preventScroll: true, focusVisible: false })
         })
       },
       decrementThumbAtIndex(params) {

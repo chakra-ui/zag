@@ -88,7 +88,7 @@ export function connect<T extends PropTypes>(
           if (!interactive) return
           event.preventDefault()
           const radioEl = dom.getRadioEl(scope, Math.max(1, context.get("value")))
-          radioEl?.focus({ preventScroll: true })
+          radioEl?.focus({ preventScroll: true, focusVisible: false })
         },
       })
     },
@@ -203,7 +203,7 @@ export function connect<T extends PropTypes>(
         },
         onClick() {
           if (!interactive) return
-          send({ type: "CLICK", value: index })
+          send({ type: "CLICK", value: index, focusVisible: false })
         },
         onFocus() {
           if (!interactive) return

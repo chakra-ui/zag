@@ -163,7 +163,7 @@ export const machine = createMachine<AngleSliderSchema>({
       },
       focusThumb({ scope }) {
         raf(() => {
-          dom.getThumbEl(scope)?.focus({ preventScroll: true })
+          dom.getThumbEl(scope)?.focus({ preventScroll: true, focusVisible: false })
         })
       },
       setThumbDragOffset({ refs, event }) {

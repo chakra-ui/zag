@@ -170,8 +170,9 @@ export const machine = createMachine<RatingGroupSchema>({
       clearHoveredValue({ context }) {
         context.set("hoveredValue", -1)
       },
-      focusActiveRadio({ scope, context, refs }) {
-        refs.get("focusFrame").request(() => dom.getRadioEl(scope, context.get("value"))?.focus())
+      focusActiveRadio({ scope, context, refs, event }) {
+        const focusVisible = event.focusVisible
+        refs.get("focusFrame").request(() => dom.getRadioEl(scope, context.get("value"))?.focus({ focusVisible }))
       },
       cancelFocusActiveRadio({ refs }) {
         refs.get("focusFrame").cancel()
