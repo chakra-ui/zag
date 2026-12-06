@@ -268,8 +268,9 @@ export const machine = createMachine<SegmentedControlSchema>({
         snapIndicator({ context, refs })
       },
 
-      cancelIndicatorFrame({ refs }) {
+      cancelIndicatorFrame({ context, refs }) {
         refs.get("indicatorFrame").cancel()
+        context.set("indicatorInstant", false)
       },
 
       cleanupObserver({ refs }) {

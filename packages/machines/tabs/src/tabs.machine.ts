@@ -275,9 +275,10 @@ export const machine = createMachine({
       cancelFocusFrame({ refs }) {
         refs.get("focusFrame").cancel()
       },
-      cancelFrames({ refs }) {
+      cancelFrames({ context, refs }) {
         refs.get("focusFrame").cancel()
         refs.get("indicatorFrame").cancel()
+        context.set("indicatorInstant", false)
         refs.get("selectFrame").cancel()
         refs.get("tabIndexFrame").cancel()
         refs.get("directionFrame").cancel()
