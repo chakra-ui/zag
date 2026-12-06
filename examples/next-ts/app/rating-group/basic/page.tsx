@@ -6,7 +6,7 @@ import { ratingControls } from "@zag-js/shared"
 import { useId } from "react"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
-import { HalfStar, Star } from "@/components/rating-icons"
+import { Star } from "@/components/rating-icons"
 import { useControls } from "@/hooks/use-controls"
 import "@styles/rating-group.css"
 
@@ -28,14 +28,11 @@ export default function Page() {
           <div {...api.getRootProps()}>
             <label {...api.getLabelProps()}>Rate:</label>
             <div {...api.getControlProps()}>
-              {api.items.map((index) => {
-                const state = api.getItemState({ index })
-                return (
-                  <span key={index} {...api.getItemProps({ index })}>
-                    {state.fill > 0 && state.fill < 1 ? <HalfStar /> : <Star />}
-                  </span>
-                )
-              })}
+              {api.items.map((index) => (
+                <span key={index} {...api.getItemProps({ index })}>
+                  <Star />
+                </span>
+              ))}
             </div>
             <input {...api.getHiddenInputProps()} data-testid="hidden-input" />
           </div>

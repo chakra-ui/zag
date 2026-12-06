@@ -4,7 +4,7 @@ import { createMemo, createUniqueId, For } from "solid-js"
 import { ratingControls } from "@zag-js/shared"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
-import { HalfStar, Star } from "~/components/rating-icons"
+import { Star } from "~/components/rating-icons"
 import { useControls } from "~/hooks/use-controls"
 import "@styles/rating-group.css"
 
@@ -29,14 +29,11 @@ export default function Page() {
             <label {...api().getLabelProps()}>Rate:</label>
             <div {...api().getControlProps()}>
               <For keyed={false} each={api().items}>
-                {(index) => {
-                  const state = createMemo(() => api().getItemState({ index: index() }))
-                  return (
-                    <span {...api().getItemProps({ index: index() })}>
-                      {state().fill > 0 && state().fill < 1 ? <HalfStar /> : <Star />}
-                    </span>
-                  )
-                }}
+                {(index) => (
+                  <span {...api().getItemProps({ index: index() })}>
+                    <Star />
+                  </span>
+                )}
               </For>
             </div>
             <input {...api().getHiddenInputProps()} data-testid="hidden-input" />

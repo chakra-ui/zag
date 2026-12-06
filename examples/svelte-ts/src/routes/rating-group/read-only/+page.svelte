@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { HalfStar, Star } from "#lib/components/rating-icons.svelte"
+  import { Star } from "#lib/components/rating-icons.svelte"
   import StateVisualizer from "#lib/components/state-visualizer.svelte"
   import Toolbar from "#lib/components/toolbar.svelte"
   import * as rating from "@zag-js/rating-group"
@@ -24,13 +24,8 @@
     <div class="hstack">
       <div {...api.getControlProps()}>
         {#each api.items as index (index)}
-          {@const state = api.getItemState({ index })}
           <span {...api.getItemProps({ index })}>
-            {#if state.fill > 0 && state.fill < 1}
-              {@render HalfStar()}
-            {:else}
-              {@render Star()}
-            {/if}
+            {@render Star()}
           </span>
         {/each}
       </div>

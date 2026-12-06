@@ -62,6 +62,7 @@ test.describe("rating / pointer", () => {
   test("should change the value with the keyboard while the pointer is over the stars", async () => {
     await I.clickRating(4)
     await I.seeInputHasValue("4")
+    await I.seeRatingIsFocused(4)
 
     await I.pressKey("ArrowRight")
     await I.seeInputHasValue("4.5")

@@ -5,10 +5,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-
-  &[dir="rtl"] svg:has(.star-empty-half) {
-    transform: scale(-1, 1);
-  }
 }
 
 [data-rating-group-label] {
@@ -51,9 +47,26 @@
     box-shadow: var(--z-focus-ring);
   }
 
-  /* The unfilled side of a half star */
-  & .star-empty-half {
+  & .star-track {
     fill: var(--z-border-emphasis);
+  }
+
+  /* Clipped to the item's fill, from the leading edge */
+  & .star-fill {
+    fill: var(--rating-color);
+    clip-path: inset(0 calc(100% - var(--rating-group-item-fill)) 0 0);
+  }
+
+  &[dir="rtl"] .star-fill {
+    clip-path: inset(0 0 0 calc(100% - var(--rating-group-item-fill)));
+  }
+
+  &[data-invalid] .star-track {
+    fill: var(--z-danger);
+  }
+
+  &[data-disabled] .star-fill {
+    fill: var(--z-fg-subtle);
   }
 }
 

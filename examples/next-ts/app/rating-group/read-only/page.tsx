@@ -3,7 +3,7 @@
 import * as rating from "@zag-js/rating-group"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId } from "react"
-import { HalfStar, Star } from "@/components/rating-icons"
+import { Star } from "@/components/rating-icons"
 import { StateVisualizer } from "@/components/state-visualizer"
 import { Toolbar } from "@/components/toolbar"
 import "@styles/rating-group.css"
@@ -25,14 +25,11 @@ export default function Page() {
           <label {...api.getLabelProps()}>Average rating</label>
           <div className="hstack">
             <div {...api.getControlProps()}>
-              {api.items.map((index) => {
-                const state = api.getItemState({ index })
-                return (
-                  <span key={index} {...api.getItemProps({ index })}>
-                    {state.fill > 0 && state.fill < 1 ? <HalfStar /> : <Star />}
-                  </span>
-                )
-              })}
+              {api.items.map((index) => (
+                <span key={index} {...api.getItemProps({ index })}>
+                  <Star />
+                </span>
+              ))}
             </div>
             <span className="rating-summary">
               <strong>{api.value}</strong> · 128 reviews
