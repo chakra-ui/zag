@@ -4,7 +4,7 @@ import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createUniqueId, Show } from "solid-js"
 import { Portal } from "@solidjs/web"
 
-function Checkbox() {
+function HoverCard() {
   const service = useMachine(hoverCard.machine, { id: createUniqueId() })
 
   const api = createMemo(() => hoverCard.connect(service, normalizeProps))

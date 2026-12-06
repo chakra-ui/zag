@@ -20,6 +20,8 @@ works as a link.
 
 The hover card is made of these parts:
 
+<AnatomyTabs src="/anatomy/hover-card.svg" alt="Hover card anatomy: a link in a sentence is the trigger, and below it a positioner holds the content card, with an arrow and its tip pointing back at the link." width={860} height={310}>
+
 ```txt
 Trigger
 Positioner
@@ -27,6 +29,8 @@ Positioner
     └── Arrow
         └── Arrow Tip
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Trigger uses `api.getTriggerProps()` and is styled with

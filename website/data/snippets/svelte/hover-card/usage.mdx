@@ -12,13 +12,11 @@
 
 {#if api.open}
   <div use:portal {...api.getPositionerProps()}>
-    <div {...api.getPositionerProps()}>
-      <div {...api.getContentProps()}>
-        <div {...api.getArrowProps()}>
-          <div {...api.getArrowTipProps()}></div>
-        </div>
-        Twitter Preview
+    <div {...api.getContentProps()}>
+      <div {...api.getArrowProps()}>
+        <div {...api.getArrowTipProps()}></div>
       </div>
+      Twitter Preview
     </div>
   </div>
 {/if}
