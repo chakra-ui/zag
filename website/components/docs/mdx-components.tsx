@@ -23,6 +23,7 @@ import { DataAttrTable } from "./data-attr-table"
 import { PartsTable } from "./parts-table"
 import { Example } from "./example"
 import { GuideCards } from "./guide-cards"
+import { FileTabs } from "./file-tabs"
 import { InstallTabs } from "./install-tabs"
 import { KeyboardTable } from "./keyboard-table"
 import * as styles from "./mdx.css"
@@ -37,7 +38,8 @@ function snippetPanel(snippet: Snippet): SnippetPanel {
   const code = snippet.body.raw.split("\n").slice(1, -1).join("\n")
   return {
     code,
-    bare: parseInstallBlock(code) !== null,
+    // install tabs and file tabs bring their own frame and copy button
+    bare: parseInstallBlock(code) !== null || code.includes("<FileTabs"),
     node: (
       <div className="prose" data-framework={snippet.framework}>
         {Body ? <Body components={components} /> : null}
@@ -62,6 +64,7 @@ const components: Record<string, FC<any>> = {
   AnatomyTabs,
   Example,
   InstallTabs,
+  FileTabs,
   TabIndex,
   Steps,
   GuideCards,

@@ -5,6 +5,7 @@ import { HiChevronDown } from "react-icons/hi"
 import { cx } from "styled-system/css"
 import * as styles from "./code-block.css"
 import { FileIcon } from "./file-icon"
+import { useFileTabs } from "./file-tabs"
 
 // matches styles.pre's max height; a little slack so near-misses don't get a toggle
 const collapsedHeight = 480
@@ -17,6 +18,14 @@ export function CodeBlock({ "data-title": title, ...props }: CodeBlockProps) {
   const id = useId()
   const [overflowing, setOverflowing] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const fileTabs = useFileTabs()
+  const register = fileTabs?.register
+
+  // Inside file tabs, a titled block becomes a tab
+  useEffect(() => {
+    if (!register || !title) return
+    return register({ title, code: ref.current?.textContent ?? "" })
+  }, [register, title])
 
   useEffect(() => {
     const el = ref.current
@@ -60,6 +69,17 @@ export function CodeBlock({ "data-title": title, ...props }: CodeBlockProps) {
   )
 
   if (!title) return body
+
+  if (fileTabs) {
+    return (
+      <div
+        {...fileTabs.api.getContentProps({ value: title })}
+        data-file-tabs-panel=""
+      >
+        {body}
+      </div>
+    )
+  }
 
   return (
     <figure className={styles.frame}>
