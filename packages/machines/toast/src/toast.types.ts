@@ -394,25 +394,25 @@ export interface ToastStore<V = any> {
    */
   dismiss: (id?: string) => void
   /**
-   * Create an error toast with the given options
+   * Create an error toast with the given options, and return its id
    */
-  error: (data: Options<V>) => void
+  error: (data: Options<V>) => string
   /**
-   * Create a success toast with the given options
+   * Create a success toast with the given options, and return its id
    */
-  success: (data: Options<V>) => void
+  success: (data: Options<V>) => string
   /**
-   * Create an info toast with the given options
+   * Create an info toast with the given options, and return its id
    */
-  info: (data: Options<V>) => void
+  info: (data: Options<V>) => string
   /**
-   * Create a warning toast with the given options
+   * Create a warning toast with the given options, and return its id
    */
-  warning: (data: Options<V>) => void
+  warning: (data: Options<V>) => string
   /**
-   * Create a loading toast with the given options
+   * Create a loading toast with the given options, and return its id
    */
-  loading: (data: Options<V>) => void
+  loading: (data: Options<V>) => string
   /**
    * Get all currently visible toasts
    */

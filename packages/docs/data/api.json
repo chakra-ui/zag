@@ -10830,24 +10830,24 @@
         "description": "Dismiss a toast by its ID. If no ID is provided, dismisses all toasts"
       },
       "error": {
-        "type": "(data: Options<V>) => void",
-        "description": "Create an error toast with the given options"
+        "type": "(data: Options<V>) => string",
+        "description": "Create an error toast with the given options, and return its id"
       },
       "success": {
-        "type": "(data: Options<V>) => void",
-        "description": "Create a success toast with the given options"
+        "type": "(data: Options<V>) => string",
+        "description": "Create a success toast with the given options, and return its id"
       },
       "info": {
-        "type": "(data: Options<V>) => void",
-        "description": "Create an info toast with the given options"
+        "type": "(data: Options<V>) => string",
+        "description": "Create an info toast with the given options, and return its id"
       },
       "warning": {
-        "type": "(data: Options<V>) => void",
-        "description": "Create a warning toast with the given options"
+        "type": "(data: Options<V>) => string",
+        "description": "Create a warning toast with the given options, and return its id"
       },
       "loading": {
-        "type": "(data: Options<V>) => void",
-        "description": "Create a loading toast with the given options"
+        "type": "(data: Options<V>) => string",
+        "description": "Create a loading toast with the given options, and return its id"
       },
       "getVisibleToasts": {
         "type": "() => Partial<ToastProps<V>>[]",

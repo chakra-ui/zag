@@ -34,3 +34,4 @@
   starts dismissing, while it exits from where it was.
 
 - Fix a gap left in the stack when a toast is removed with `store.remove()`.
+- Type `toaster.success`, `error`, `warning`, `info` and `loading` as returning the toast id, which they already did.
