@@ -1,0 +1,8 @@
+```tsx {3}
+const service = useMachine(timer.machine, {
+  id: createUniqueId(),
+  autoStart: true,
+})
+
+const api = createMemo(() => timer.connect(service, normalizeProps))
+```

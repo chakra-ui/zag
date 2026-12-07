@@ -1,0 +1,13 @@
+```html
+<script setup lang="ts">
+  function toggle() {
+    if (api.value.running) api.value.pause()
+    else if (api.value.paused) api.value.resume()
+    else api.value.start()
+  }
+</script>
+
+<template>
+  <button @click="toggle">{{ api.running ? "Pause" : "Start" }}</button>
+</template>
+```

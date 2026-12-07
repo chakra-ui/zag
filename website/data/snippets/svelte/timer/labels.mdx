@@ -1,0 +1,6 @@
+```svelte
+<div {...api.getItemProps({ type: "days" })}>
+  <span {...api.getItemValueProps({ type: "days" })}>{api.formattedTime.days}</span>
+  <span {...api.getItemLabelProps({ type: "days" })}>Days</span>
+</div>
+```

@@ -1,0 +1,11 @@
+```svelte
+<script lang="ts">
+  function toggle() {
+    if (api.running) api.pause()
+    else if (api.paused) api.resume()
+    else api.start()
+  }
+</script>
+
+<button onclick={toggle}>{api.running ? "Pause" : "Start"}</button>
+```

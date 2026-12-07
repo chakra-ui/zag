@@ -1,0 +1,11 @@
+```tsx {3-6}
+const service = useMachine(timer.machine, {
+  id: createUniqueId(),
+  onTick(details) {
+    // details => { value, time, formattedTime }
+    console.log(details.formattedTime.seconds)
+  },
+})
+
+const api = createMemo(() => timer.connect(service, normalizeProps))
+```

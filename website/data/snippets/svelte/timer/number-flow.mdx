@@ -1,0 +1,39 @@
+```svelte
+<!-- RollingNumber.svelte: rolls each digit when `value` changes -->
+<script lang="ts">
+  import * as numberFlow from "@zag-js/number-flow"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
+
+  let { value }: { value: number } = $props()
+  const id = $props.id()
+
+  const service = useMachine(numberFlow.machine, () => ({
+    id,
+    value,
+    formatOptions: { minimumIntegerDigits: 2 },
+  }))
+
+  const api = $derived(numberFlow.connect(service, normalizeProps))
+</script>
+
+<div {...api.getRootProps()}>
+  {#each api.segments as segment (segment.key)}
+    {#if segment.kind === "digit"}
+      <span {...api.getDigitProps({ segment })}>
+        <span {...api.getDigitTrackProps({ segment })}>
+          {#each api.digitCells as cell (cell.index)}<span {...api.getDigitCellProps({ segment, cell })}
+              >{cell.glyph}</span
+            >{/each}
+        </span>
+      </span>
+    {:else}
+      <span {...api.getSymbolProps({ segment })}>{segment.value}</span>
+    {/if}
+  {/each}
+</div>
+
+<!-- In the timer, one per part -->
+<div {...api.getItemProps({ type: "seconds" })}>
+  <RollingNumber value={api.time.seconds} />
+</div>
+```

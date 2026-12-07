@@ -1,0 +1,13 @@
+```html {4-6}
+<script setup lang="ts">
+  const service = useMachine(timer.machine, {
+    id: useId(),
+    translations: {
+      areaLabel: (time) =>
+        `${time.minutes} minutes ${time.seconds} seconds left`,
+    },
+  })
+
+  const api = computed(() => timer.connect(service, normalizeProps))
+</script>
+```

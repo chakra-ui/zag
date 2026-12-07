@@ -1,43 +1,30 @@
 ```svelte
 <script lang="ts">
-  import { normalizeProps, useMachine } from "@zag-js/svelte"
   import * as timer from "@zag-js/timer"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
 
   const id = $props.id()
-  const service = useMachine(timer.machine, {
-    id,
-    countdown: true,
-    autoStart: true,
-    startMs: timer.parse({ days: 2, seconds: 10 }),
-    onComplete() {
-      console.log("Timer completed")
-    },
-  })
+
+  const service = useMachine(timer.machine, { id })
+
   const api = $derived(timer.connect(service, normalizeProps))
 </script>
 
 <div {...api.getRootProps()}>
-  <div {...api.getItemProps({ type: "days" })}>
-    {api.formattedTime.days}
+  <div {...api.getAreaProps()}>
+    <div {...api.getItemProps({ type: "minutes" })}>
+      <span {...api.getItemValueProps({ type: "minutes" })}>{api.formattedTime.minutes}</span>
+    </div>
+    <div {...api.getSeparatorProps()}>:</div>
+    <div {...api.getItemProps({ type: "seconds" })}>
+      <span {...api.getItemValueProps({ type: "seconds" })}>{api.formattedTime.seconds}</span>
+    </div>
   </div>
-  <div {...api.getSeparatorProps()}>:</div>
-  <div {...api.getItemProps({ type: "hours" })}>
-    {api.formattedTime.hours}
+  <div {...api.getControlProps()}>
+    <button {...api.getActionTriggerProps({ action: "start" })}>Start</button>
+    <button {...api.getActionTriggerProps({ action: "pause" })}>Pause</button>
+    <button {...api.getActionTriggerProps({ action: "resume" })}>Resume</button>
+    <button {...api.getActionTriggerProps({ action: "reset" })}>Reset</button>
   </div>
-  <div {...api.getSeparatorProps()}>:</div>
-  <div {...api.getItemProps({ type: "minutes" })}>
-    {api.formattedTime.minutes}
-  </div>
-  <div {...api.getSeparatorProps()}>:</div>
-  <div {...api.getItemProps({ type: "seconds" })}>
-    {api.formattedTime.seconds}
-  </div>
-</div>
-
-<div style="display: flex; gap: 4px">
-  <button onclick={api.start}>START</button>
-  <button onclick={api.pause}>PAUSE</button>
-  <button onclick={api.resume}>RESUME</button>
-  <button onclick={api.reset}>RESET</button>
 </div>
 ```

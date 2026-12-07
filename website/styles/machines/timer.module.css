@@ -8,36 +8,46 @@
 
   .Area {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.25rem;
-    padding: 0.75rem 1.25rem;
-    border: 1px solid var(--demo-border);
-    border-radius: 10px;
-    background: var(--demo-bg-raised);
     color: var(--demo-fg);
+    font-family: var(--demo-font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   .Group {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.25rem;
   }
 
   .Item {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .ItemValue {
     min-width: 2ch;
-    font-family: var(--demo-font-mono);
-    font-size: 2.25rem;
+    font-size: 2.5rem;
     font-weight: 500;
     line-height: 1;
-    font-variant-numeric: tabular-nums;
     text-align: center;
   }
 
-  .Separator {
-    font-family: var(--demo-font-mono);
-    font-size: 1.75rem;
-    line-height: 1;
+  .ItemLabel {
     color: var(--demo-fg-subtle);
+    font-family: var(--demo-font-sans, inherit);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .Separator {
+    color: var(--demo-fg-faint);
+    font-size: 2.25rem;
+    line-height: 1;
   }
 
   .Control {
@@ -47,32 +57,140 @@
     gap: 0.5rem;
   }
 
+  /* Matches the shared demo button */
   .Button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 2.25rem;
-    padding-inline: 0.875rem;
-    border: 1px solid var(--demo-border-strong);
-    border-radius: 8px;
-    background: var(--demo-bg-control);
+    gap: 0.375rem;
+    height: var(--demo-size-control);
+    padding-inline: 0.75rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
     color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
-    transition: border-color 150ms ease-out;
+    transition:
+      background 150ms ease-out,
+      border-color 150ms ease-out;
 
     &:hover {
-      border-color: var(--demo-fg-subtle);
+      background: var(--demo-bg-control);
+      border-color: var(--demo-border-strong);
+    }
+
+    &:disabled {
+      color: var(--demo-fg-subtle);
+      cursor: default;
+
+      &:hover {
+        background: var(--demo-bg-surface);
+        border-color: var(--demo-border-control);
+      }
     }
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
-      outline-offset: -1px;
+      outline-offset: 2px;
     }
 
     &[hidden] {
       display: none;
     }
+  }
+
+  .IconButton {
+    width: var(--demo-size-control);
+    padding: 0;
+  }
+
+  /* Rest timer: a draining bar under the time */
+  .Card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    width: 18rem;
+    padding: 1rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+
+    & .ItemValue {
+      font-size: 1.5rem;
+    }
+
+    & .Separator {
+      font-size: 1.375rem;
+    }
+
+    & .Control {
+      justify-content: flex-start;
+    }
+  }
+
+  .CardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--demo-fg-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .Track {
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--demo-bg-control);
+  }
+
+  .Range {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--demo-accent);
+    transition: width 1s linear;
+  }
+
+  /* Sale banner: labeled days, hours, minutes and seconds */
+  .Banner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--demo-fg-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+
+    & .ItemValue {
+      font-size: 2rem;
+    }
+
+    & .Separator {
+      font-size: 1.75rem;
+    }
+  }
+
+  .Resend {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--demo-fg-muted);
+    font-size: 0.875rem;
+
+    & p {
+      margin: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Button,
+  .Range {
+    transition: none;
   }
 }

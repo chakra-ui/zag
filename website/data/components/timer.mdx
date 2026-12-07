@@ -6,7 +6,8 @@ description:
 package: "@zag-js/timer"
 ---
 
-The timer machine tracks elapsed or remaining time
+A timer counts down to a deadline or up like a stopwatch, like a sale countdown,
+a workout rest timer or a "resend code" delay.
 
 <Resources pkg="@zag-js/timer" />
 
@@ -37,161 +38,160 @@ Action Trigger uses `api.getActionTriggerProps()` and is styled with
 
 ## Usage
 
-The package also exports `parse`, which turns a date-time string or object into
-milliseconds.
+By default the timer is a stopwatch: it counts up from zero once started. Render
+an item for each part of the time you show, from `days` down to `seconds`, and
+read its text from `api.formattedTime`, which pads each part with zeros.
+
+Each action trigger shows only when its action applies. Start shows while the
+timer is stopped, Pause while it runs, and Resume while it's paused. Reset
+returns to the start and stops, and Restart returns to the start and keeps
+running.
+
+<Example id="TimerStopwatch">
 
 <CodeSnippet id="timer/usage.mdx" />
 
-### Start value
-
-Set the `startMs` property to the timer machine's context to set the start time
-in milliseconds.
-
-<Example id="TimerStartValue">
-
-```tsx
-const service = useMachine(timer.machine, {
-  startMs: 1000 * 60 * 60, // 1 hour
-})
-```
-
 </Example>
 
-Alternatively, you can also use the `timer.parse` function to convert a date
-time string or object into milliseconds
+### Countdown
 
-```tsx
-const service = useMachine(timer.machine, {
-  startMs: timer.parse("2021-01-01T12:00:00Z"),
-  // startMs: timer.parse({ hours: 12, minutes: 0, seconds: 0 }),
-})
-```
-
-### Autostart
-
-Set the `autoStart` property to `true` in the timer machine's context to start
-the timer automatically when the component mounts.
-
-<Example id="TimerAutoStart">
-
-```tsx
-const service = useMachine(timer.machine, {
-  autoStart: true,
-})
-```
-
-</Example>
-
-### Countdown timer
-
-To use the timer as a countdown timer, set the `countdown` property to `true` in
-the timer machine's context.
+Set `countdown` to count down from `startMs` to zero. `timer.parse` turns a
+duration like `{ minutes: 1, seconds: 30 }` into milliseconds. It also takes a
+date string and returns its timestamp.
 
 <Example id="TimerCountdown">
 
-```tsx
-const service = useMachine(timer.machine, {
-  countdown: true,
-})
-```
+<CodeSnippet id="timer/countdown.mdx" />
 
 </Example>
 
-### Target value
+### Stop at a time
 
-To set the target value of the countdown timer, pass the `targetMs` property in
-the timer machine's context. The timer stops automatically when the `targetMs`
-is reached.
-
-When `targetMs` is set and `countdown=true`, the timer ticks down to zero from
-the specified target time.
-
-```tsx
-const service = useMachine(timer.machine, {
-  countdown: true,
-  targetMs: 1000 * 60 * 60, // 1 hour
-})
-```
-
-When `targetMs` is set and `countdown=false|undefined`, the timer ticks up to
-the specified target time.
+Set `targetMs` to stop the timer there, like a stopwatch that ends at 10
+seconds. A countdown stops at zero unless you set its `targetMs` higher.
 
 <Example id="TimerTarget">
 
-```tsx
-const service = useMachine(timer.machine, {
-  targetMs: 1000 * 60 * 60, // 1 hour
-})
-```
+<CodeSnippet id="timer/target.mdx" />
 
 </Example>
 
-### Tick interval
+### Auto-start
 
-Set the `interval` property to the timer machine's context to set the tick
-interval in milliseconds.
+Set `autoStart` to start counting as soon as the timer mounts.
 
-<Example id="TimerInterval">
+<Example id="TimerAutoStart">
 
-```tsx
-const service = useMachine(timer.machine, {
-  interval: 1000, // 1 second
-})
-```
+<CodeSnippet id="timer/auto-start.mdx" />
 
 </Example>
 
-### Tick events
+### On completion
 
-When the timer ticks, the `onTick` callback is invoked. You can listen to this
-event and update your UI accordingly.
-
-<Example id="TimerTick">
-
-```tsx
-const service = useMachine(timer.machine, {
-  onTick(details) {
-    // details => { value: number, time, formattedTime }
-    console.log(details.formattedTime)
-  },
-})
-```
-
-</Example>
-
-### Completion events
-
-When the timer reaches the target time, the `onComplete` callback is invoked.
+`onComplete` fires when the timer reaches its target. Pressing Start after that
+begins again from `startMs`. Here, the button unlocks when the countdown ends,
+and `api.restart()` starts the next one.
 
 <Example id="TimerComplete">
 
-```tsx
-const service = useMachine(timer.machine, {
-  countdown: true,
-  targetMs: 1000 * 60 * 60, // 1 hour
-  onComplete() {
-    console.log("Timer completed")
-  },
-})
-```
+<CodeSnippet id="timer/complete.mdx" />
 
 </Example>
 
-### Programmatic control
+### Update interval
 
-Use the connected API for timer actions.
+The timer updates once a second. Lower `interval` to show finer time, like
+hundredths of a second from `api.formattedTime.milliseconds`.
 
-<Example id="TimerProgrammatic">
+<Example id="TimerMilliseconds">
 
-```tsx
-api.start()
-api.pause()
-api.resume()
-api.reset()
-api.restart()
-```
+<CodeSnippet id="timer/interval.mdx" />
 
 </Example>
+
+### Tick callback
+
+`onTick` fires on each update with the time in milliseconds as `value`, its
+parts as `time`, and the padded parts as `formattedTime`.
+
+<Example id="TimerTick">
+
+<CodeSnippet id="timer/tick.mdx" />
+
+</Example>
+
+### Progress bar
+
+`api.progress` rises from 0 to 1 as the time passes, counting up or down. Size a
+bar by it to fill, or by `1 - api.progress` to drain, like this rest timer.
+
+<Example id="TimerProgress">
+
+<CodeSnippet id="timer/progress.mdx" />
+
+</Example>
+
+### Unit labels
+
+Render `getItemLabelProps` under each value to name it, like "Days" and "Hours".
+
+<Example id="TimerLabels">
+
+<CodeSnippet id="timer/labels.mdx" />
+
+</Example>
+
+### Play and pause button
+
+Call `api.start()`, `api.pause()`, `api.resume()`, `api.reset()` and
+`api.restart()` from your own buttons. `api.running` and `api.paused` tell you
+which to offer, like a single play and pause button.
+
+<Example id="TimerPlayPause">
+
+<CodeSnippet id="timer/custom-controls.mdx" />
+
+</Example>
+
+### Rolling digits
+
+Pair the timer with [number flow](/components/react/number-flow) to roll each
+digit as the time changes. Pass a part of `api.time` as the number flow's
+`value`, and keep two digits with `minimumIntegerDigits`.
+
+<Example id="TimerNumberFlow">
+
+<CodeSnippet id="timer/number-flow.mdx" />
+
+</Example>
+
+## Styling
+
+Each part gets `[data-timer-<part>]`. Items, values and labels also get
+`data-type`, like `data-type="seconds"`. Use tabular numbers so the digits don't
+shift as they change.
+
+```css
+[data-timer-area] {
+  display: flex;
+  gap: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-timer-item-label] {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+```
+
+An action trigger that doesn't apply gets `hidden`. Respect it if your CSS sets
+`display` on the triggers.
+
+```css
+[data-timer-action-trigger][hidden] {
+  display: none;
+}
+```
 
 ## API Reference
 
@@ -206,3 +206,12 @@ api.restart()
 ### Parts
 
 <PartsTable name="timer" />
+
+## Accessibility
+
+The area has the `timer` role. Screen readers don't announce each tick, and read
+the whole time from its `aria-label` when they reach it. The default label is
+English, like `2 days 04:29:49`. Pass `translations.areaLabel` to word it in
+your language.
+
+<CodeSnippet id="timer/translations.mdx" />

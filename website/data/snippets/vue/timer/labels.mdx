@@ -1,0 +1,10 @@
+```html
+<template>
+  <div v-bind="api.getItemProps({ type: 'days' })">
+    <span v-bind="api.getItemValueProps({ type: 'days' })"
+      >{{ api.formattedTime.days }}</span
+    >
+    <span v-bind="api.getItemLabelProps({ type: 'days' })">Days</span>
+  </div>
+</template>
+```

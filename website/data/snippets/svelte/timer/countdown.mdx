@@ -1,0 +1,13 @@
+```svelte {6-7}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(timer.machine, {
+    id,
+    countdown: true,
+    startMs: timer.parse({ minutes: 1, seconds: 30 }),
+  })
+
+  const api = $derived(timer.connect(service, normalizeProps))
+</script>
+```

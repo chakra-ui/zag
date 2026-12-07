@@ -1,0 +1,28 @@
+```html
+<script setup lang="ts">
+  const canResend = ref(false)
+
+  const service = useMachine(timer.machine, {
+    id: useId(),
+    countdown: true,
+    autoStart: true,
+    startMs: timer.parse({ seconds: 30 }),
+    onComplete() {
+      canResend.value = true
+    },
+  })
+
+  const api = computed(() => timer.connect(service, normalizeProps))
+
+  function resend() {
+    canResend.value = false
+    api.value.restart()
+  }
+</script>
+
+<template>
+  <button :disabled="!canResend" @click="resend">
+    {{ canResend ? "Resend code" : `Resend code in ${api.time.seconds}s` }}
+  </button>
+</template>
+```

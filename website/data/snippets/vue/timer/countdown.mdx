@@ -1,0 +1,11 @@
+```html {4-5}
+<script setup lang="ts">
+  const service = useMachine(timer.machine, {
+    id: useId(),
+    countdown: true,
+    startMs: timer.parse({ minutes: 1, seconds: 30 }),
+  })
+
+  const api = computed(() => timer.connect(service, normalizeProps))
+</script>
+```

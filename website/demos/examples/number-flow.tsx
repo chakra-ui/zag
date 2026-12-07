@@ -4,12 +4,12 @@ import { useId, useState } from "react"
 import styles from "../../styles/machines/number-flow.module.css"
 import { Button, Ghost, Log, Row, Stack, show } from "./shared"
 
-function useNumberFlow(props: Partial<numberFlow.Props> = {}) {
+export function useNumberFlow(props: Partial<numberFlow.Props> = {}) {
   const service = useMachine(numberFlow.machine, { id: useId(), ...props })
   return numberFlow.connect(service, normalizeProps)
 }
 
-function NumberView(props: { api: numberFlow.Api; className?: string }) {
+export function NumberView(props: { api: numberFlow.Api; className?: string }) {
   const { api, className } = props
   return (
     <div

@@ -1,0 +1,13 @@
+```html {4-7}
+<script setup lang="ts">
+  const service = useMachine(timer.machine, {
+    id: useId(),
+    onTick(details) {
+      // details => { value, time, formattedTime }
+      console.log(details.formattedTime.seconds)
+    },
+  })
+
+  const api = computed(() => timer.connect(service, normalizeProps))
+</script>
+```

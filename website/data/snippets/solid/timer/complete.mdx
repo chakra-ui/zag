@@ -1,0 +1,26 @@
+```tsx {1,8-10,15-18}
+const [canResend, setCanResend] = createSignal(false)
+
+const service = useMachine(timer.machine, {
+  id: createUniqueId(),
+  countdown: true,
+  autoStart: true,
+  startMs: timer.parse({ seconds: 30 }),
+  onComplete() {
+    setCanResend(true)
+  },
+})
+
+const api = createMemo(() => timer.connect(service, normalizeProps))
+
+function resend() {
+  setCanResend(false)
+  api().restart()
+}
+
+return (
+  <button disabled={!canResend()} onClick={resend}>
+    {canResend() ? "Resend code" : `Resend code in ${api().time.seconds}s`}
+  </button>
+)
+```

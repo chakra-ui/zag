@@ -1,50 +1,40 @@
-```jsx
-import { normalizeProps, useMachine } from "@zag-js/solid"
+```tsx
 import * as timer from "@zag-js/timer"
+import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createUniqueId } from "solid-js"
 
-export default function Page() {
-  const service = useMachine(timer.machine, {
-    id: createUniqueId(),
-    countdown: true,
-    autoStart: true,
-    startMs: timer.parse({ days: 2, seconds: 10 }),
-  })
+export function Stopwatch() {
+  const service = useMachine(timer.machine, { id: createUniqueId() })
 
   const api = createMemo(() => timer.connect(service, normalizeProps))
 
   return (
     <div {...api().getRootProps()}>
       <div {...api().getAreaProps()}>
-        <div {...api().getItemProps({ type: "days" })}>
-          {api().formattedTime.days}
-        </div>
-        <div {...api().getSeparatorProps()}>:</div>
-        <div {...api().getItemProps({ type: "hours" })}>
-          {api().formattedTime.hours}
-        </div>
-        <div {...api().getSeparatorProps()}>:</div>
         <div {...api().getItemProps({ type: "minutes" })}>
-          {api().formattedTime.minutes}
+          <span {...api().getItemValueProps({ type: "minutes" })}>
+            {api().formattedTime.minutes}
+          </span>
         </div>
         <div {...api().getSeparatorProps()}>:</div>
         <div {...api().getItemProps({ type: "seconds" })}>
-          {api().formattedTime.seconds}
+          <span {...api().getItemValueProps({ type: "seconds" })}>
+            {api().formattedTime.seconds}
+          </span>
         </div>
       </div>
-
       <div {...api().getControlProps()}>
         <button {...api().getActionTriggerProps({ action: "start" })}>
-          START
+          Start
         </button>
         <button {...api().getActionTriggerProps({ action: "pause" })}>
-          PAUSE
+          Pause
         </button>
         <button {...api().getActionTriggerProps({ action: "resume" })}>
-          RESUME
+          Resume
         </button>
         <button {...api().getActionTriggerProps({ action: "reset" })}>
-          RESET
+          Reset
         </button>
       </div>
     </div>

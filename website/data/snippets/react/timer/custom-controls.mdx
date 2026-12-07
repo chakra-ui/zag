@@ -1,0 +1,9 @@
+```tsx
+function toggle() {
+  if (api.running) api.pause()
+  else if (api.paused) api.resume()
+  else api.start()
+}
+
+return <button onClick={toggle}>{api.running ? "Pause" : "Start"}</button>
+```
