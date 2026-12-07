@@ -24,6 +24,7 @@ export interface StatusChangeDetails {
   src?: string | undefined
 }
 
+// zag-ignore-export
 export interface ToastLayout {
   offset: number
   height: number
