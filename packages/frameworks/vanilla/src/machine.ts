@@ -89,6 +89,8 @@ export class VanillaMachine<T extends MachineSchema> {
 
   constructor(machine: Machine<T>, userProps: InputProps<T> | (() => InputProps<T>) = {} as InputProps<T>) {
     let status = MachineStatus.NotStarted
+    // `null` once started, so events sent after `stop` are dropped
+    let pendingEvents: T["event"][] | null = []
     let event = { type: "" } as T["event"]
     let previousEvent = event
     let transition: Transition<T> | null = null
@@ -286,7 +288,11 @@ export class VanillaMachine<T extends MachineSchema> {
     }
 
     const send = (nextEvent: T["event"]) => {
-      if (status !== MachineStatus.Started) return
+      if (status !== MachineStatus.Started) {
+        // Held until the first start, e.g. a focus during the first render
+        pendingEvents?.push(nextEvent)
+        return
+      }
 
       const key = nextEvent?.replaces
       const token = key ? replaceTracker.claim(key) : undefined
@@ -377,6 +383,10 @@ export class VanillaMachine<T extends MachineSchema> {
       if (process.env.NODE_ENV !== "production") debug("initializing...")
       state.invoke(state.initial!, INIT_STATE)
       machine.watch?.(getParams())
+
+      const events = pendingEvents
+      pendingEvents = null
+      events?.forEach((event) => send(event))
     }
 
     const stop = () => {
