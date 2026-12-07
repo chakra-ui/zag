@@ -223,6 +223,7 @@ export interface TriggerState {
   open: boolean
 }
 
+// zag-ignore-export
 export interface ViewportSize {
   width: number
   height: number

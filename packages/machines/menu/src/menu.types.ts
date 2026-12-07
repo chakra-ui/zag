@@ -480,6 +480,7 @@ export interface PositionerState {
   instant: boolean
 }
 
+// zag-ignore-export
 export interface ViewportSize {
   width: number
   height: number

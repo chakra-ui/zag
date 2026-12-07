@@ -197,6 +197,7 @@ export interface FieldSchema {
   guard: string
 }
 
+// zag-ignore-export
 export type FieldParams = Params<FieldSchema>
 
 export type FieldService = Service<FieldSchema>

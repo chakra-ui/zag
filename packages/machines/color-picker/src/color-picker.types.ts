@@ -99,6 +99,7 @@ export interface FormatChangeDetails {
  * Machine context
  * -----------------------------------------------------------------------------*/
 
+// zag-ignore-export
 export interface Platform {
   /** Whether the browser supports the EyeDropper API */
   supportsEyeDropper: boolean

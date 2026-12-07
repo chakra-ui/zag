@@ -14,6 +14,8 @@ export type {
   RootState,
   ValueChangeDetails,
   ValueChangeReason,
+  CollectionItem,
+  CollectionOptions,
 } from "./scroll-picker.types"
 
-export type { CollectionItem, CollectionOptions, ListCollection } from "@zag-js/collection"
+export type { ListCollection } from "@zag-js/collection"

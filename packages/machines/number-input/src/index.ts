@@ -19,4 +19,5 @@ export type {
   StepDirection,
   InputMode,
   ValidityState,
+  ValueChangeReason,
 } from "./number-input.types"

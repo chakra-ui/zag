@@ -31,4 +31,5 @@ export type {
   TransformFilesDetails,
   TransformState,
   TriggerState,
+  FileChangeReason,
 } from "./file-upload.types"

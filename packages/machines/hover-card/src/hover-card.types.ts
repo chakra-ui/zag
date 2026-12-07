@@ -154,6 +154,7 @@ interface PrivateContext {
   viewportSize: ViewportSize | null
 }
 
+// zag-ignore-export
 export interface PrivateRefs {
   /**
    * The line of a wrapping trigger the pointer was on when the card was warmed up.
@@ -233,6 +234,7 @@ export interface PositionerState {
   instant: InstantType
 }
 
+// zag-ignore-export
 export interface ViewportSize {
   width: number
   height: number

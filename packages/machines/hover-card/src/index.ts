@@ -20,4 +20,6 @@ export type {
   TriggerState,
   TriggerValueChangeDetails,
   ViewportState,
+  InstantType,
+  OpenChangeReason,
 } from "./hover-card.types"

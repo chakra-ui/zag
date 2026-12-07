@@ -133,6 +133,7 @@ export interface InfiniteScrollSchema {
   effect: string
 }
 
+// zag-ignore-export
 export type InfiniteScrollParams = Params<InfiniteScrollSchema>
 
 export type InfiniteScrollService = Service<InfiniteScrollSchema>

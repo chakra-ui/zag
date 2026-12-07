@@ -22,5 +22,6 @@ export type {
   ValidityChangeDetails,
   ValidityMatch,
   ValiditySnapshot,
+  FormValues,
 } from "./field.types"
 export type { FieldContext } from "@zag-js/types"

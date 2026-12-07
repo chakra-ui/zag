@@ -55,4 +55,6 @@ export type {
   VisibleRangeText,
   WeekDay,
   WeekdayHeaderCellProps,
+  TimelineRowProps,
+  TimelineSlotProps,
 } from "./scheduler.types"

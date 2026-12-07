@@ -290,6 +290,7 @@ type ComputedContext = Readonly<{
 
 export type StepDirection = 1 | -1
 
+// zag-ignore-export
 export interface Platform {
   /** Whether the device is an iPhone */
   iPhone: boolean

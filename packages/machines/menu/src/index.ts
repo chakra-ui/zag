@@ -36,4 +36,5 @@ export type {
   TriggerProps,
   TriggerState,
   TriggerValueChangeDetails,
+  HighlightChangeReason,
 } from "./menu.types"
