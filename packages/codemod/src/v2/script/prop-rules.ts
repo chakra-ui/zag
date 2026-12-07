@@ -276,6 +276,16 @@ export const PROP_RULES: PropRule[] = [
     },
   },
   {
+    match: (ctx) => is(ctx, ["tour"], ["stepId"]),
+    apply({ edit, obj, prop }) {
+      edit.note(
+        prop,
+        "tour: `stepId` is removed. Use `api.start(stepId)` to open at a step, and `onStepChange` to track it.",
+      )
+      edit.removeProperty(obj, prop)
+    },
+  },
+  {
     match: (ctx) => is(ctx, ["pin-input"], ["blurOnComplete"]),
     apply({ edit, prop }) {
       edit.note(prop, "pin-input: `blurOnComplete` is removed. Move focus in `onValueComplete` instead.")

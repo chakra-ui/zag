@@ -11561,10 +11561,6 @@
         "type": "StepDetails[] | undefined",
         "description": "The steps of the tour"
       },
-      "stepId": {
-        "type": "string | null | undefined",
-        "description": "The id of the currently highlighted step"
-      },
       "onStepChange": {
         "type": "((details: StepChangeDetails) => void) | undefined",
         "description": "Callback when the highlighted step changes"

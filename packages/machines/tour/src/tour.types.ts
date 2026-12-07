@@ -167,10 +167,6 @@ export interface TourProps extends DirectionProperty, CommonProperties, Dismissa
    */
   steps?: StepDetails[] | undefined
   /**
-   * The id of the currently highlighted step
-   */
-  stepId?: string | null | undefined
-  /**
    * Callback when the highlighted step changes
    */
   onStepChange?: ((details: StepChangeDetails) => void) | undefined
@@ -273,10 +269,6 @@ interface Refs {
    * The function to cleanup the step effects
    */
   effectCleanup?: StepEffectCleanup | undefined
-  /**
-   * Flag to skip the watch when stepId is changed internally
-   */
-  internalChange?: boolean | undefined
   /**
    * The previous target element to detect changes
    */

@@ -16,7 +16,15 @@ import { isString, warn } from "@zag-js/utils/guard"
 import * as dom from "./tour.dom"
 import type { StepDetails, StepEffectArgs, StepEffectCleanup, StepPlacement, TourSchema } from "./tour.types"
 import { isEventInRect, offset, type Point, type Rect, type Size } from "./utils/rect"
-import { findStep, findStepIndex, getEffectiveSteps, getProgress, isTooltipStep, isWaitStep } from "./utils/step"
+import {
+  findStep,
+  findStepIndex,
+  getEffectiveStepIndex,
+  getEffectiveSteps,
+  getProgress,
+  isTooltipStep,
+  isWaitStep,
+} from "./utils/step"
 
 const { and } = createGuards<TourSchema>()
 
@@ -52,14 +60,14 @@ export const machine = createMachine<TourSchema>({
         },
       })),
       stepId: bindable<string | null>(() => ({
-        defaultValue: prop("stepId"),
+        defaultValue: null,
         sync: true,
         onChange(value) {
-          const context = getContext()
-          const steps = context.get("steps")
+          const steps = getContext().get("steps")
           const stepIndex = findStepIndex(steps, value)
-          const progress = getProgress(steps, stepIndex)
-          const complete = stepIndex == steps.length - 1
+          const effectiveIndex = getEffectiveStepIndex(steps, value)
+          const progress = getProgress(steps, value)
+          const complete = effectiveIndex !== -1 && effectiveIndex === getEffectiveSteps(steps).length - 1
           prop("onStepChange")?.({ stepId: value, stepIndex, totalSteps: steps.length, complete, progress })
         },
       })),
@@ -92,29 +100,10 @@ export const machine = createMachine<TourSchema>({
     hasPreviousStep: ({ computed }) => computed("stepIndex") > 0,
     isFirstStep: ({ computed }) => computed("stepIndex") === 0,
     isLastStep: ({ context, computed }) => computed("stepIndex") === context.get("steps").length - 1,
-    progress: ({ context, computed }) => {
-      const effectiveLength = getEffectiveSteps(context.get("steps")).length
-      return (computed("stepIndex") + 1) / effectiveLength
-    },
+    progress: ({ context }) => getProgress(context.get("steps"), context.get("stepId")),
   },
 
-  // Watch for external stepId changes (via sync: true bindable).
-  // Internal changes set internalChange flag to skip this.
-  watch({ track, context, refs, send, prop }) {
-    track([() => context.get("stepId")], () => {
-      if (refs.get("internalChange")) {
-        refs.set("internalChange", false)
-        return
-      }
-      // External change: resolve target and route
-      const step = findStep(context.get("steps"), context.get("stepId"))
-      context.set("resolvedTarget", step?.target?.() ?? null)
-      syncTargetAttrsFromContext({ context, refs, prop })
-      queueMicrotask(() => {
-        send({ type: "STEP.CHANGED" })
-      })
-    })
-
+  watch({ track, context, refs, prop }) {
     // Re-apply the open step's target when preventInteraction changes
     track([() => prop("preventInteraction")], () => {
       if (!refs.get("targetCleanup")) return
@@ -135,35 +124,7 @@ export const machine = createMachine<TourSchema>({
     "STEPS.SET": {
       actions: ["setSteps", "validateSteps"],
     },
-    // External step change (from watch): cleans up previous effect
-    "STEP.CHANGED": [
-      {
-        guard: and("isValidStep", "hasResolvedTarget"),
-        target: "running.scrolling",
-        reenter: true,
-        actions: ["cleanupStepEffect"],
-      },
-      {
-        guard: and("isValidStep", "hasTarget"),
-        target: "running.resolving",
-        reenter: true,
-        actions: ["cleanupStepEffect"],
-      },
-      {
-        guard: and("isValidStep", "isWaitingStep"),
-        target: "running.waiting",
-        reenter: true,
-        actions: ["cleanupStepEffect"],
-      },
-      {
-        guard: "isValidStep",
-        target: "running.active",
-        reenter: true,
-        actions: ["cleanupStepEffect"],
-      },
-    ],
-    // Internal step change (from performStepTransition/show): no effect cleanup
-    // because performStepTransition already cleaned up the previous effect
+    // Routes to the state for the step that was just set
     "STEP.ROUTE": [
       {
         guard: and("isValidStep", "hasResolvedTarget"),
@@ -196,6 +157,9 @@ export const machine = createMachine<TourSchema>({
         START: {
           actions: ["setRestoreFocusEl", "clearStep", "setInitialStep", "invokeOnStart"],
         },
+        "STEP.SET": {
+          actions: ["setRestoreFocusEl", "clearStep", "setInitialStep", "invokeOnStart"],
+        },
       },
     },
 
@@ -203,6 +167,10 @@ export const machine = createMachine<TourSchema>({
       initial: "resolving",
 
       on: {
+        START: {
+          guard: "hasStepValue",
+          actions: ["setStep"],
+        },
         "STEP.SET": {
           actions: ["setStep"],
         },
@@ -212,17 +180,10 @@ export const machine = createMachine<TourSchema>({
         "STEP.PREV": {
           actions: ["setPrevStep"],
         },
-        DISMISS: [
-          {
-            guard: "isLastStep",
-            target: "tourInactive",
-            actions: ["cleanupAll", "restoreFocus", "invokeOnDismiss", "invokeOnComplete"],
-          },
-          {
-            target: "tourInactive",
-            actions: ["cleanupAll", "restoreFocus", "invokeOnDismiss"],
-          },
-        ],
+        DISMISS: {
+          target: "tourInactive",
+          actions: ["cleanupAll", "restoreFocus", "invokeOnDismiss"],
+        },
         SKIP: {
           target: "tourInactive",
           actions: ["cleanupAll", "restoreFocus", "invokeOnSkip"],
@@ -286,7 +247,7 @@ export const machine = createMachine<TourSchema>({
 
   implementations: {
     guards: {
-      isLastStep: ({ computed, context }) => computed("stepIndex") === context.get("steps").length - 1,
+      hasStepValue: ({ event }) => event.value != null,
       isValidStep: ({ context }) => context.get("stepId") != null,
       hasTarget: ({ computed }) => computed("step")?.target != null,
       hasResolvedTarget: ({ context }) => context.get("resolvedTarget") != null,
@@ -327,7 +288,6 @@ export const machine = createMachine<TourSchema>({
         refs.set("prevSpotlightStepId", undefined)
         refs.set("prevSpotlightRect", undefined)
 
-        refs.set("internalChange", true)
         context.set("stepId", null)
       },
       setInitialStep(params) {
@@ -339,12 +299,12 @@ export const machine = createMachine<TourSchema>({
       },
       setNextStep(params) {
         const steps = params.context.get("steps")
-        const idx = nextIndex(steps, params.computed("stepIndex"))
+        const idx = nextIndex(steps, params.computed("stepIndex"), { loop: false })
         performStepTransition(params, idx)
       },
       setPrevStep(params) {
         const steps = params.context.get("steps")
-        const idx = prevIndex(steps, params.computed("stepIndex"))
+        const idx = prevIndex(steps, params.computed("stepIndex"), { loop: false })
         performStepTransition(params, idx)
       },
       invokeOnStart({ prop, context, computed }) {
@@ -357,13 +317,6 @@ export const machine = createMachine<TourSchema>({
       invokeOnDismiss({ prop, context, computed }) {
         prop("onStatusChange")?.({
           status: "dismissed",
-          stepId: context.get("stepId"),
-          stepIndex: computed("stepIndex"),
-        })
-      },
-      invokeOnComplete({ prop, context, computed }) {
-        prop("onStatusChange")?.({
-          status: "completed",
           stepId: context.get("stepId"),
           stepIndex: computed("stepIndex"),
         })
@@ -409,10 +362,6 @@ export const machine = createMachine<TourSchema>({
       },
       cancelFocusFrame({ refs }) {
         refs.get("focusFrame").cancel()
-      },
-      cleanupStepEffect({ refs }) {
-        refs.get("effectCleanup")?.()
-        refs.set("effectCleanup", undefined)
       },
       validateSteps({ context }) {
         const ids = new Set()
@@ -618,7 +567,6 @@ function clearTargetAttrs(refs: Params<TourSchema>["refs"]) {
 
 /**
  * Shared logic for syncing target element attributes.
- * Used by both actions and the watch callback.
  */
 function syncTargetAttrsFromContext(params: {
   context: Params<TourSchema>["context"]
@@ -659,7 +607,6 @@ function performStepTransition(params: Params<TourSchema>, idx: number) {
   const step = steps[idx]
 
   if (!step) {
-    refs.set("internalChange", true)
     context.set("stepId", null)
     return
   }
@@ -682,14 +629,13 @@ function performStepTransition(params: Params<TourSchema>, idx: number) {
   // Resolve target, set context, sync attrs, then route via STEP.ROUTE
   const resolvedTarget = step.target?.() ?? null
   context.set("resolvedTarget", resolvedTarget)
-  refs.set("internalChange", true)
   context.set("stepId", step.id)
   syncTargetAttrsFromContext(params)
   send({ type: "STEP.ROUTE" })
 }
 
 function createEffectUtilities(params: Params<TourSchema>, step: StepDetails, idx: number): StepEffectArgs {
-  const { context, computed, refs, send } = params
+  const { context, computed, send } = params
   const steps = context.get("steps")
 
   return {
@@ -697,7 +643,6 @@ function createEffectUtilities(params: Params<TourSchema>, step: StepDetails, id
       // Resolve target and route via STEP.ROUTE (no effect cleanup)
       const resolvedTarget = step.target?.() ?? null
       context.set("resolvedTarget", resolvedTarget)
-      refs.set("internalChange", true)
       context.set("stepId", step.id)
       syncTargetAttrsFromContext(params)
       send({ type: "STEP.ROUTE" })
@@ -706,7 +651,7 @@ function createEffectUtilities(params: Params<TourSchema>, step: StepDetails, id
       context.set("steps", (prev) => prev.map((s, i) => (i === idx ? { ...s, ...data } : s)))
     },
     next: () => {
-      const nextIdx = nextIndex(steps, computed("stepIndex"))
+      const nextIdx = nextIndex(steps, computed("stepIndex"), { loop: false })
       performStepTransition(params, nextIdx)
     },
     goto: (id: string) => {

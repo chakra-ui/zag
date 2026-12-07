@@ -232,19 +232,31 @@ whether to show the tour again.
 | `started`   | Your code called `api.start()`                                                  |
 | `skipped`   | A `skip` action ended the tour                                                  |
 | `dismissed` | A `dismiss` action, the close trigger, `Esc` or an outside click ended the tour |
-| `completed` | The tour was dismissed on its last step. It follows `dismissed`                 |
 | `not-found` | The step's target didn't appear within `targetTimeout`                          |
 
 ### Programmatic control
 
 Call the `api` methods to move through the tour from your code. `start(id)`
-opens the tour at a step, and `setStep(id)` jumps to a step while it's open.
+opens the tour at a step, or jumps to it when the tour is already open.
+`setStep(id)` does the same. `next()` and `previous()` stop at the last and
+first step.
 
 <Example id="TourProgrammatic">
 
 <CodeSnippet id="tour/programmatic.mdx" />
 
 </Example>
+
+To resume a tour later, save the step id in `onStepChange` and pass it to
+`api.start()`.
+
+```ts
+onStepChange(details) {
+  localStorage.setItem("tour-step", details.stepId ?? "")
+}
+
+api.start(localStorage.getItem("tour-step") || undefined)
+```
 
 `addStep`, `updateStep`, `removeStep` and `setSteps` change the steps, and
 `onStepsChange` fires with the new list.

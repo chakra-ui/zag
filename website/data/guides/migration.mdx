@@ -772,6 +772,22 @@ instead. The codemod reports where it was used.
 + <div {...api.getContentProps()} aria-label="Save the document">
 ```
 
+## Tour
+
+The `stepId` prop is removed. It never moved the tour. Call `api.start(stepId)`
+to open at a step, and save the id in `onStepChange` to track it. The codemod
+removes the prop and reports where it was used.
+
+```diff
+- useMachine(tour.machine, { id, steps, stepId: "welcome" })
++ useMachine(tour.machine, { id, steps })
++ api.start("welcome")
+```
+
+`api.next()` and `api.previous()` stop at the last and first step instead of
+wrapping around. Dismissing on the last step reports only `dismissed` through
+`onStatusChange`, no longer followed by `completed`.
+
 ## Toggle, toggle group and toolbar
 
 - Toggle group uses toggle-button semantics in every mode: `role="group"` and

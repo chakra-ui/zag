@@ -4,7 +4,7 @@ const service = useMachine(tour.machine, {
   steps,
   onStatusChange(details) {
     // details => { status, stepId, stepIndex }
-    if (details.status === "completed" || details.status === "skipped") {
+    if (details.status === "dismissed" || details.status === "skipped") {
       localStorage.setItem("onboarding", details.status)
     }
   },

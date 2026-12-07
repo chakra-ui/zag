@@ -19,14 +19,15 @@ export const getEffectiveSteps = (steps: StepDetails[]) => {
   return steps.filter((step) => step.type !== "wait")
 }
 
-export const getProgress = (steps: StepDetails[], stepIndex: number) => {
-  const effectiveLength = getEffectiveSteps(steps).length
-  return (stepIndex + 1) / effectiveLength
-}
-
 export const getEffectiveStepIndex = (steps: StepDetails[], stepId: string | null | undefined) => {
   const effectiveSteps = getEffectiveSteps(steps)
   return findStepIndex(effectiveSteps, stepId)
+}
+
+/** Wait steps don't count, matching `api.getProgressPercent()` */
+export const getProgress = (steps: StepDetails[], stepId: string | null | undefined) => {
+  const effectiveLength = getEffectiveSteps(steps).length
+  return (getEffectiveStepIndex(steps, stepId) + 1) / effectiveLength
 }
 
 export const isTooltipPlacement = (placement: StepPlacement | undefined): placement is Placement => {

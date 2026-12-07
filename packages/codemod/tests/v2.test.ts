@@ -328,6 +328,18 @@ const service = useMachine(tooltip.machine, { id: "1", closeOnEscape: false, clo
     expect(notes).toContain("`closeOnScroll` is removed")
   })
 
+  test("removes the tour stepId prop with a note", () => {
+    const code = `
+import * as tour from "@zag-js/tour"
+const service = useMachine(tour.machine, { id: "1", steps, stepId: "welcome" })
+`
+    const result = run(code)
+    expect(result.code).toContain(`{ id: "1", steps }`)
+    expect(result.notes.map((n) => n.message)).toContain(
+      "tour: `stepId` is removed. Use `api.start(stepId)` to open at a step, and `onStepChange` to track it.",
+    )
+  })
+
   test("notes the removed tooltip aria-label prop", () => {
     const code = `
 import * as tooltip from "@zag-js/tooltip"

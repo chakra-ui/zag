@@ -16,7 +16,6 @@ export const props = createProps<TourProps>()([
   "scrollToTargetFn",
   "spotlightOffset",
   "spotlightRadius",
-  "stepId",
   "steps",
   "targetTimeout",
   "translations",
