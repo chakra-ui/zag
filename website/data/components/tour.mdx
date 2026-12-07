@@ -526,17 +526,15 @@ highlight and the tooltip glide to the next step.
   transition: transform 0.2s ease;
 }
 
-:is(
-  [data-tour-backdrop],
-  [data-tour-spotlight],
-  [data-tour-positioner]
-)[data-instant] {
-  transition: none !important;
-}
+[data-tour-backdrop],
+[data-tour-spotlight],
+[data-tour-positioner] {
+  &[data-instant] {
+    transition: none;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  :is([data-tour-backdrop], [data-tour-spotlight], [data-tour-positioner]) {
-    transition: none !important;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 ```

@@ -557,8 +557,10 @@ Style each part with its data attribute, like `[data-select-trigger]`.
 The trigger gets `data-placeholder-shown` while nothing is selected.
 
 ```css
-[data-select-trigger][data-placeholder-shown] {
-  color: gray;
+[data-select-trigger] {
+  &[data-placeholder-shown] {
+    color: gray;
+  }
 }
 ```
 

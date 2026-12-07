@@ -236,8 +236,10 @@ already; read them to size related elements.
   background: rgb(0 0 0 / 0.3);
 }
 
-[data-scroll-area-corner][data-state="hidden"] {
-  display: none;
+[data-scroll-area-corner] {
+  &[data-state="hidden"] {
+    display: none;
+  }
 }
 ```
 

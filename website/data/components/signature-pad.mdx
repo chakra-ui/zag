@@ -307,8 +307,10 @@ The label gets `data-required`.
   }
 }
 
-[data-signature-pad-label][data-required]::after {
-  content: " *";
+[data-signature-pad-label] {
+  &[data-required]::after {
+    content: " *";
+  }
 }
 ```
 

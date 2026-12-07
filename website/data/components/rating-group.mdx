@@ -210,12 +210,14 @@ to it, from the leading edge. The same amount is `fill` in `api.getItemState()`,
 from 0 to 1.
 
 ```css
-[data-rating-group-item] .fill {
-  clip-path: inset(0 calc(100% - var(--rating-group-item-fill)) 0 0);
-}
+[data-rating-group-item] {
+  .fill {
+    clip-path: inset(0 calc(100% - var(--rating-group-item-fill)) 0 0);
+  }
 
-[data-rating-group-item][dir="rtl"] .fill {
-  clip-path: inset(0 0 0 calc(100% - var(--rating-group-item-fill)));
+  &[dir="rtl"] .fill {
+    clip-path: inset(0 0 0 calc(100% - var(--rating-group-item-fill)));
+  }
 }
 ```
 

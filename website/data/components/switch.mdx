@@ -188,10 +188,10 @@ when checked.
 
   &[data-state="checked"] {
     translate: calc(var(--track-width) - var(--track-height)) 0;
-  }
 
-  [dir="rtl"] &[data-state="checked"] {
-    translate: calc((var(--track-width) - var(--track-height)) * -1) 0;
+    [dir="rtl"] & {
+      translate: calc((var(--track-width) - var(--track-height)) * -1) 0;
+    }
   }
 }
 ```

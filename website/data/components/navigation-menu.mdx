@@ -314,15 +314,9 @@ const service = useMachine(navigationMenu.machine, {
 
 ### Orientation styles
 
-All parts have a `data-orientation` attribute:
+All parts get `data-orientation`, so you can lay the list out either way:
 
 ```css
-[data-navigation-menu-root] {
-  &[data-orientation="horizontal|vertical"] {
-    /* Orientation-specific styles */
-  }
-}
-
 [data-navigation-menu-list] {
   &[data-orientation="horizontal"] {
     display: flex;
@@ -377,6 +371,10 @@ fresh open, which should appear in place rather than glide.
 ```css
 [data-navigation-menu-viewport-positioner] {
   transition: transform 300ms ease;
+
+  &[data-instant] {
+    transition: none;
+  }
 }
 
 [data-navigation-menu-viewport] {
@@ -389,20 +387,17 @@ fresh open, which should appear in place rather than glide.
   transition:
     width 300ms ease,
     height 300ms ease;
-}
 
-[data-side="top"] > [data-navigation-menu-viewport] {
-  top: auto;
-  bottom: 0;
-}
+  [data-side="top"] > & {
+    top: auto;
+    bottom: 0;
+  }
 
-[data-side="left"] > [data-navigation-menu-viewport] {
-  left: auto;
-  right: 0;
-}
+  [data-side="left"] > & {
+    left: auto;
+    right: 0;
+  }
 
-[data-navigation-menu-viewport-positioner][data-instant],
-[data-navigation-menu-viewport] {
   &[data-instant] {
     transition: none;
   }

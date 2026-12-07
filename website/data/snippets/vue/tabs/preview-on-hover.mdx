@@ -11,7 +11,9 @@
 
 ```css
 /* The indicator is following a hovered tab, not the selected one */
-[data-tabs-indicator][data-hover] {
-  opacity: 0.4;
+[data-tabs-indicator] {
+  &[data-hover] {
+    opacity: 0.4;
+  }
 }
 ```

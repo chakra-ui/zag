@@ -188,8 +188,10 @@ An action trigger that doesn't apply gets `hidden`. Respect it if your CSS sets
 `display` on the triggers.
 
 ```css
-[data-timer-action-trigger][hidden] {
-  display: none;
+[data-timer-action-trigger] {
+  &[hidden] {
+    display: none;
+  }
 }
 ```
 
