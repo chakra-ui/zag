@@ -11,18 +11,8 @@ export interface FormatTimeOptions {
 
 const getTimeFormatter = i18nCache(Intl.DateTimeFormat)
 
-function splitTimeString(timeString: string) {
-  const [hours = null, minutes = null, seconds = null] = timeString.split(":")
-  const parsedHours = hours === null ? null : Number(hours)
-  const parsedMinutes = minutes === null ? null : Number(minutes)
-  const parsedSeconds = seconds === null ? null : Number(seconds)
-
-  return {
-    hours: Number.isNaN(parsedHours) ? null : parsedHours,
-    minutes: Number.isNaN(parsedMinutes) ? null : parsedMinutes,
-    seconds: Number.isNaN(parsedSeconds) ? null : parsedSeconds,
-  }
-}
+// `H:m` or `H:m:s`, one or two digits each, with optional fractional seconds
+const TIME_RE = /^(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.\d+)?)?$/
 
 function getTimeParts(value: string | Date) {
   if (value instanceof Date) {
@@ -35,16 +25,18 @@ function getTimeParts(value: string | Date) {
     }
   }
 
-  const { hours, minutes, seconds } = splitTimeString(value)
+  const match = TIME_RE.exec(value)
+  if (!match) return null
 
-  if (hours === null || minutes === null) return null
-  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null
-  if (seconds !== null && (seconds < 0 || seconds > 59)) return null
+  const hours = Number(match[1])
+  const minutes = Number(match[2])
+  const seconds = match[3] ? Number(match[3]) : 0
+  if (hours > 23 || minutes > 59 || seconds > 59) return null
 
   const date = new Date(0)
-  date.setHours(hours, minutes, seconds ?? 0, 0)
+  date.setHours(hours, minutes, seconds, 0)
 
-  return { date, hours, minutes, seconds: seconds ?? 0 }
+  return { date, hours, minutes, seconds }
 }
 
 export function formatTime(value: string | Date, locale: string, options: FormatTimeOptions = {}) {

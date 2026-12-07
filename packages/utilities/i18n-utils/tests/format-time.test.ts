@@ -32,6 +32,23 @@ describe("formatTime", () => {
     expect(formatTime("12:70", "en-US")).toBeNull()
   })
 
+  test("returns null for malformed time strings", () => {
+    expect(formatTime("12:30:abc", "en-US", { withSeconds: true })).toBeNull()
+    expect(formatTime("12:30:", "en-US")).toBeNull()
+    expect(formatTime("12::30", "en-US")).toBeNull()
+    expect(formatTime(":30", "en-US")).toBeNull()
+    expect(formatTime("12.5:30", "en-US")).toBeNull()
+    expect(formatTime("12:30:00:99", "en-US")).toBeNull()
+    expect(formatTime(" 12:30", "en-US")).toBeNull()
+    expect(formatTime("0x0C:30", "en-US")).toBeNull()
+    expect(formatTime("1e1:30", "en-US")).toBeNull()
+    expect(formatTime("12:30:-0", "en-US")).toBeNull()
+  })
+
+  test("drops fractional seconds", () => {
+    expect(normalize(formatTime("12:30:45.5", "en-US", { withSeconds: true }))).toMatchInlineSnapshot(`"12:30:45"`)
+  })
+
   test("omits seconds when withSeconds is false", () => {
     expect(normalize(formatTime("04:05:06", "en-US", { format: "24h" }))).toMatchInlineSnapshot(`"04:05"`)
   })
