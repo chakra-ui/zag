@@ -199,6 +199,7 @@ export const routes: RouteDefinition[] = [
   { path: "/pin-input/transform-paste", component: lazy(() => import("./pages/pin-input/transform-paste")) },
   { path: "/autoresize/basic", component: lazy(() => import("./pages/autoresize/basic")) },
   { path: "/autoresize/controlled", component: lazy(() => import("./pages/autoresize/controlled")) },
+  { path: "/autoresize/scroll", component: lazy(() => import("./pages/autoresize/scroll")) },
   { path: "/popper/basic", component: lazy(() => import("./pages/popper/basic")) },
   { path: "/popover/basic", component: lazy(() => import("./pages/popover/basic")) },
   { path: "/popover/composition-controlled", component: lazy(() => import("./pages/popover/composition-controlled")) },
