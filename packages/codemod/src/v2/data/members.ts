@@ -104,6 +104,12 @@ export const REMOVED_MEMBERS: Array<{ pkgs: string[]; name: string; message: str
     message: 'tags-input: `api.clearInputValue` is removed. Call `api.setInputValue("")`.',
   },
   {
+    pkgs: ["timer"],
+    name: "progressPercent",
+    message:
+      "timer: `api.progressPercent` is now `api.progress`, and it rises from 0 to 1 for a countdown too. Use `1 - api.progress` where a countdown's bar should drain.",
+  },
+  {
     pkgs: ["avatar"],
     name: "setSrc",
     message: "avatar: `api.setSrc` is removed. Update `src` on the image you render.",

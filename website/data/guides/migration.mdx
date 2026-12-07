@@ -706,6 +706,20 @@ validates `required` and resets with the form.
 A rejected tag keeps its text in the input, and a duplicate now calls
 `onValueInvalid` with the `duplicate` reason.
 
+## Timer
+
+`api.progressPercent` is now `api.progress`. It runs from 0 to 1 as the time
+passes, for a countdown too, where it used to report the time left. Flip it
+where a countdown's bar should drain.
+
+```diff
+- style={{ width: `${api.progressPercent * 100}%` }}
++ style={{ width: `${(1 - api.progress) * 100}%` }}
+```
+
+`api.reset()` while running now stops the timer. Call `api.restart()` to keep it
+running.
+
 ## Toast
 
 Render the new `content` part around the title, description and other content.

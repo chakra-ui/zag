@@ -22,7 +22,7 @@ export function connect<T extends PropTypes>(service: Service<TimerSchema>, norm
 
   const time = computed("time")
   const formattedTime = computed("formattedTime")
-  const progressPercent = computed("progressPercent")
+  const progress = computed("progress")
 
   // -----------------------------------------------------------------------------
   // State getters: pure, serializable per-part state, independent of `normalize`
@@ -52,7 +52,7 @@ export function connect<T extends PropTypes>(service: Service<TimerSchema>, norm
     paused,
     time,
     formattedTime,
-    progressPercent,
+    progress,
     start() {
       send({ type: "START" })
     },

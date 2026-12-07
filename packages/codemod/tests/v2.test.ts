@@ -657,6 +657,15 @@ api.setSrc("a.png")
     expect(messages(code).join()).toMatch(/setSrc/)
   })
 
+  test("flags the timer progressPercent rename", () => {
+    const code = `
+import * as timer from "@zag-js/timer"
+const api = timer.connect(service, normalizeProps)
+const width = api.progressPercent * 100
+`
+    expect(messages(code).join()).toMatch(/api\.progress`/)
+  })
+
   test("flags the removed pin-input setValueAtIndex", () => {
     const code = `
 import * as pinInput from "@zag-js/pin-input"

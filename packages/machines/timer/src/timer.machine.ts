@@ -1,7 +1,8 @@
 import { createMachine, memo } from "@zag-js/core"
 import { AnimationFrameInterval, raf } from "@zag-js/dom-query"
 import { clampValue } from "@zag-js/utils/number"
-import type { Time, TimerProps, TimerSchema } from "./timer.types"
+import type { TimerSchema } from "./timer.types"
+import { formatTime, getNextMs, getTargetMs, hasReached, msToTime, toPercent, validateProps } from "./timer.utils"
 
 export const machine = createMachine<TimerSchema>({
   props({ props }) {
@@ -41,11 +42,11 @@ export const machine = createMachine<TimerSchema>({
   computed: {
     time: ({ context }) => msToTime(context.get("currentMs")),
     formattedTime: ({ computed }) => formatTime(computed("time")),
-    progressPercent: memo(
-      ({ context, prop }) => [context.get("currentMs"), prop("targetMs"), prop("startMs"), prop("countdown")],
-      ([currentMs, targetMs = 0, startMs, countdown]) => {
-        const percent = countdown ? toPercent(currentMs, targetMs, startMs) : toPercent(currentMs, startMs, targetMs)
-        return clampValue(percent, 0, 1)
+    progress: memo(
+      ({ context, prop }) => [context.get("currentMs"), prop("startMs"), getTargetMs(prop)],
+      ([currentMs, startMs, targetMs]) => {
+        if (targetMs == null) return 0
+        return clampValue(toPercent(currentMs, startMs, targetMs), 0, 1)
       },
     ),
   },
@@ -53,9 +54,17 @@ export const machine = createMachine<TimerSchema>({
   states: {
     idle: {
       on: {
-        START: {
-          target: "running",
-        },
+        START: [
+          {
+            // A finished timer starts over
+            guard: "hasReachedTarget",
+            target: "running",
+            actions: ["resetTime"],
+          },
+          {
+            target: "running",
+          },
+        ],
         RESET: {
           actions: ["resetTime"],
         },
@@ -79,15 +88,16 @@ export const machine = createMachine<TimerSchema>({
         },
         TICK: [
           {
+            guard: "willReachTarget",
             target: "idle",
-            guard: "hasReachedTarget",
-            actions: ["invokeOnComplete"],
+            actions: ["updateTime", "invokeOnTick", "invokeOnComplete"],
           },
           {
             actions: ["updateTime", "invokeOnTick"],
           },
         ],
         RESET: {
+          target: "idle",
           actions: ["resetTime"],
         },
       },
@@ -119,24 +129,9 @@ export const machine = createMachine<TimerSchema>({
 
     actions: {
       updateTime({ context, prop, event }) {
-        const sign = prop("countdown") ? -1 : 1
-        const deltaMs = roundToInterval(event.deltaMs, prop("interval"))
-        context.set("currentMs", (prev) => {
-          const newValue = prev + sign * deltaMs
-          let targetMs = prop("targetMs")
-          if (targetMs == null && prop("countdown")) targetMs = 0
-
-          if (prop("countdown") && targetMs != null) {
-            return Math.max(newValue, targetMs)
-          } else if (!prop("countdown") && targetMs != null) {
-            return Math.min(newValue, targetMs)
-          }
-          return newValue
-        })
+        context.set("currentMs", getNextMs(context.get("currentMs"), event.deltaMs, prop))
       },
       resetTime({ context, prop }) {
-        let targetMs = prop("targetMs")
-        if (targetMs == null && prop("countdown")) targetMs = 0
         context.set("currentMs", prop("startMs") ?? 0)
       },
       invokeOnTick({ context, prop, computed }) {
@@ -152,98 +147,9 @@ export const machine = createMachine<TimerSchema>({
     },
 
     guards: {
-      hasReachedTarget: ({ context, prop }) => {
-        let targetMs = prop("targetMs")
-        if (targetMs == null && prop("countdown")) targetMs = 0
-        if (targetMs == null) return false
-        const currentMs = context.get("currentMs")
-        return prop("countdown") ? currentMs <= targetMs : currentMs >= targetMs
-      },
+      hasReachedTarget: ({ context, prop }) => hasReached(context.get("currentMs"), prop),
+      willReachTarget: ({ context, prop, event }) =>
+        hasReached(getNextMs(context.get("currentMs"), event.deltaMs, prop), prop),
     },
   },
 })
-
-function msToTime(ms: number): Time {
-  const time = Math.max(0, ms)
-  const milliseconds = time % 1000
-  const seconds = Math.floor(time / 1000) % 60
-  const minutes = Math.floor(time / (1000 * 60)) % 60
-  const hours = Math.floor(time / (1000 * 60 * 60)) % 24
-  const days = Math.floor(time / (1000 * 60 * 60 * 24))
-  return {
-    days,
-    hours,
-    minutes,
-    seconds,
-    milliseconds,
-  }
-}
-
-function toPercent(value: number, minValue: number, maxValue: number) {
-  const range = maxValue - minValue
-  if (range === 0) return 0
-  return (value - minValue) / range
-}
-
-function padStart(num: number, size = 2) {
-  return num.toString().padStart(size, "0")
-}
-
-function roundToInterval(value: number, interval: number) {
-  return Math.floor(value / interval) * interval
-}
-
-function formatTime(time: Time): Time<string> {
-  const { days, hours, minutes, seconds } = time
-  return {
-    days: padStart(days),
-    hours: padStart(hours),
-    minutes: padStart(minutes),
-    seconds: padStart(seconds),
-    milliseconds: padStart(time.milliseconds, 3),
-  }
-}
-
-function validateProps(props: Partial<TimerProps>) {
-  const { startMs, targetMs, countdown, interval } = props
-
-  // Validate interval
-  if (interval != null && (typeof interval !== "number" || interval <= 0)) {
-    throw new Error(`[timer] Invalid interval: ${interval}. Must be a positive number.`)
-  }
-
-  // Validate startMs
-  if (startMs != null && (typeof startMs !== "number" || startMs < 0)) {
-    throw new Error(`[timer] Invalid startMs: ${startMs}. Must be a non-negative number.`)
-  }
-
-  // Validate targetMs
-  if (targetMs != null && (typeof targetMs !== "number" || targetMs < 0)) {
-    throw new Error(`[timer] Invalid targetMs: ${targetMs}. Must be a non-negative number.`)
-  }
-
-  // Validate countdown timer configuration
-  if (countdown && startMs != null && targetMs != null) {
-    if (startMs <= targetMs) {
-      throw new Error(
-        `[timer] Invalid countdown configuration: startMs (${startMs}) must be greater than targetMs (${targetMs}).`,
-      )
-    }
-  }
-
-  // Validate stopwatch timer configuration
-  if (!countdown && startMs != null && targetMs != null) {
-    if (startMs >= targetMs) {
-      throw new Error(
-        `[timer] Invalid stopwatch configuration: startMs (${startMs}) must be less than targetMs (${targetMs}).`,
-      )
-    }
-  }
-
-  // Validate that countdown timers have a targetMs or it defaults to 0
-  if (countdown && targetMs == null && startMs != null && startMs <= 0) {
-    throw new Error(
-      `[timer] Invalid countdown configuration: startMs (${startMs}) must be greater than 0 when no targetMs is provided.`,
-    )
-  }
-}

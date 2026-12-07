@@ -10702,9 +10702,9 @@
         "type": "VoidFunction",
         "description": "Function to restart the timer."
       },
-      "progressPercent": {
+      "progress": {
         "type": "number",
-        "description": "The progress percentage of the timer."
+        "description": "How far the timer is from `startMs` to its target, from 0 to 1. Rises for\na countdown too. Always 0 for a stopwatch without `targetMs`."
       },
       "getActionTriggerState": {
         "type": "(props: ActionTriggerProps) => ActionTriggerState",

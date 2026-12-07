@@ -95,9 +95,10 @@ interface Computed {
    */
   formattedTime: Time<string>
   /**
-   * The progress percentage of the timer.
+   * How far the timer is from `startMs` to its target, from 0 to 1. Rises for
+   * a countdown too. Always 0 for a stopwatch without `targetMs`.
    */
-  progressPercent: number
+  progress: number
 }
 
 export interface TimerSchema {
@@ -177,9 +178,10 @@ export interface TimerApi<T extends PropTypes = PropTypes> {
    */
   restart: VoidFunction
   /**
-   * The progress percentage of the timer.
+   * How far the timer is from `startMs` to its target, from 0 to 1. Rises for
+   * a countdown too. Always 0 for a stopwatch without `targetMs`.
    */
-  progressPercent: number
+  progress: number
 
   getRootProps: () => T["element"]
   getAreaProps: () => T["element"]
