@@ -10,3 +10,6 @@
   ```ts
   useMachine(checkbox.machine, { id, field: fieldApi })
   ```
+
+- Fix the hidden input staying toggled when a controlled checkbox keeps its value. Form data and screen readers now
+  match the controlled state.

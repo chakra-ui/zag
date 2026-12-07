@@ -10,3 +10,6 @@
   ```ts
   useMachine(zagSwitch.machine, { id, field: fieldApi })
   ```
+
+- Fix the hidden input staying toggled when a controlled switch keeps its value. Form data and screen readers now match
+  the controlled state.

@@ -1,4 +1,5 @@
 import type { Scope } from "@zag-js/core"
+import { setElementChecked } from "@zag-js/dom-query/form"
 import { parts } from "./switch.anatomy"
 
 // ID generators — kept for ARIA attributes in connect
@@ -12,3 +13,9 @@ export const getHiddenInputId = (ctx: Scope) => ctx.ids?.hiddenInput ?? `${ctx.i
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(getHiddenInputId(ctx))
 export const getLabelEl = (ctx: Scope) => ctx.getById(getLabelId(ctx))
+
+export const syncHiddenInput = (ctx: Scope, checked: boolean) => {
+  const inputEl = getHiddenInputEl(ctx)
+  if (!inputEl) return
+  setElementChecked(inputEl, checked)
+}
