@@ -3,15 +3,13 @@ import { normalizeProps, useMachine } from "@zag-js/solid"
 import * as tree from "@zag-js/tree-view"
 import { ChevronRightIcon, FileIcon, FolderIcon } from "lucide-solid"
 import {
-  Accessor,
+  type Accessor,
   createMemo,
   createUniqueId,
   Index,
-  JSX,
+  type JSX,
   Show,
 } from "solid-js"
-
-// 1. Create the tree collection
 
 interface Node {
   id: string
@@ -20,10 +18,25 @@ interface Node {
 }
 
 const collection = tree.collection<Node>({
-  // ...
+  nodeToValue: (node) => node.id,
+  nodeToString: (node) => node.name,
+  rootNode: {
+    id: "ROOT",
+    name: "",
+    children: [
+      {
+        id: "src",
+        name: "src",
+        children: [
+          { id: "src/app.tsx", name: "app.tsx" },
+          { id: "src/index.ts", name: "index.ts" },
+        ],
+      },
+      { id: "package.json", name: "package.json" },
+      { id: "README.md", name: "README.md" },
+    ],
+  },
 })
-
-// 2. Create the recursive tree node
 
 interface TreeNodeProps {
   node: Node
@@ -31,35 +44,37 @@ interface TreeNodeProps {
   api: Accessor<tree.Api>
 }
 
-const TreeNode = (props: TreeNodeProps): JSX.Element => {
+function TreeNode(props: TreeNodeProps): JSX.Element {
   const { node, indexPath, api } = props
-  const nodeProps = { indexPath, node }
+  const nodeProps = { node, indexPath }
   const nodeState = createMemo(() => api().getNodeState(nodeProps))
+
   return (
     <Show
       when={nodeState().isBranch}
       fallback={
         <div {...api().getNodeProps(nodeProps)}>
-          <FileIcon /> {node.name}
+          <FileIcon />
+          <span {...api().getNodeTextProps(nodeProps)}>{node.name}</span>
         </div>
       }
     >
       <div {...api().getNodeGroupProps(nodeProps)}>
         <div {...api().getNodeProps(nodeProps)}>
-          <FolderIcon />
-          <span {...api().getNodeTextProps(nodeProps)}>{node.name}</span>
           <span
             {...api().getNodeIndicatorProps({ ...nodeProps, type: "expanded" })}
           >
             <ChevronRightIcon />
           </span>
+          <FolderIcon />
+          <span {...api().getNodeTextProps(nodeProps)}>{node.name}</span>
         </div>
         <div {...api().getNodeGroupContentProps(nodeProps)}>
           <div {...api().getIndentGuideProps(nodeProps)} />
           <Index each={node.children}>
-            {(childNode, index) => (
+            {(child, index) => (
               <TreeNode
-                node={childNode()}
+                node={child()}
                 indexPath={[...indexPath, index]}
                 api={api}
               />
@@ -71,15 +86,14 @@ const TreeNode = (props: TreeNodeProps): JSX.Element => {
   )
 }
 
-// 3. Create the tree view
-
 export function TreeView() {
   const service = useMachine(tree.machine, { id: createUniqueId(), collection })
+
   const api = createMemo(() => tree.connect(service, normalizeProps))
 
   return (
     <div {...api().getRootProps()}>
-      <h3 {...api().getLabelProps()}>My Documents</h3>
+      <h3 {...api().getLabelProps()}>Files</h3>
       <div {...api().getTreeProps()}>
         <Index each={collection.rootNode.children}>
           {(node, index) => (

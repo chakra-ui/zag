@@ -1,0 +1,15 @@
+```html
+<script setup lang="ts">
+  api.value.expand(["src", "src/components"]) // expand branches by value
+  api.value.collapse(["src/components"]) // collapse branches by value
+  api.value.setExpandedValue(["public"]) // replace the expanded branches
+
+  api.value.select(["src/app.tsx"]) // add nodes to the selection
+  api.value.deselect(["src/app.tsx"]) // remove nodes from the selection
+  api.value.setSelectedValue(["README.md"]) // replace the selection
+
+  api.value.expandParent("src/app.tsx") // expand the node's parent
+  api.value.selectParent("src/app.tsx") // add the node's parent to the selection
+  api.value.focus("package.json") // move focus to a node
+</script>
+```

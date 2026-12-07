@@ -1,0 +1,24 @@
+```html {3,10-13,21}
+<script setup lang="ts">
+  const id = useId()
+  const expandedValue = ref<string[]>(["src"])
+
+  const service = useMachine(
+    tree.machine,
+    computed(() => ({
+      id,
+      collection,
+      expandedValue: expandedValue.value,
+      onExpandedChange(details) {
+        expandedValue.value = details.expandedValue
+      },
+    })),
+  )
+
+  const api = computed(() => tree.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button @click="expandedValue = []">Collapse all</button>
+</template>
+```

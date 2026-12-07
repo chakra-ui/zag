@@ -1,0 +1,19 @@
+```html {5,12-14}
+<script setup lang="ts">
+  const service = useMachine(tree.machine, {
+    id: useId(),
+    collection,
+    expandOnClick: false,
+  })
+</script>
+
+<template>
+  <!-- In the branch row -->
+  <div v-bind="api.getNodeProps(nodeProps)">
+    <span v-bind="api.getNodeExpandTriggerProps(nodeProps)">
+      <ChevronRightIcon />
+    </span>
+    <span v-bind="api.getNodeTextProps(nodeProps)">{{ node.name }}</span>
+  </div>
+</template>
+```

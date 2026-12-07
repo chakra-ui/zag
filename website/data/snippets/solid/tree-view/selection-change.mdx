@@ -1,0 +1,10 @@
+```tsx {4-7}
+const service = useMachine(tree.machine, {
+  id: createUniqueId(),
+  collection,
+  onSelectionChange(details) {
+    // details => { selectedValue, selectedNodes, focusedValue, reason }
+    console.log(details.selectedValue, details.reason)
+  },
+})
+```

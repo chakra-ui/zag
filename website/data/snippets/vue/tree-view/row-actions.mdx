@@ -1,0 +1,24 @@
+```html {7-20}
+<template>
+  <div v-bind="api.getNodeProps(nodeProps)">
+    <div v-bind="api.getNodeCellProps(nodeProps)">
+      <FileIcon />
+      <span v-bind="api.getNodeTextProps(nodeProps)">{{ node.name }}</span>
+    </div>
+    <div v-bind="api.getNodeCellProps(nodeProps)">
+      <button
+        :tabindex="-1"
+        :aria-label="`Rename ${node.name}`"
+        @click="
+          (event) => {
+            event.stopPropagation()
+            api.startRenaming(nodeState.value)
+          }
+        "
+      >
+        <PencilIcon />
+      </button>
+    </div>
+  </div>
+</template>
+```

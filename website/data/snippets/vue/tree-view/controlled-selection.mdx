@@ -1,0 +1,18 @@
+```html {3,10-13}
+<script setup lang="ts">
+  const id = useId()
+  const selectedValue = ref<string[]>([])
+
+  const service = useMachine(
+    tree.machine,
+    computed(() => ({
+      id,
+      collection,
+      selectedValue: selectedValue.value,
+      onSelectionChange(details) {
+        selectedValue.value = details.selectedValue
+      },
+    })),
+  )
+</script>
+```

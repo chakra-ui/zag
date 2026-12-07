@@ -1,0 +1,6 @@
+```svelte {1}
+<a href={`/docs/${node.id}`} {...api.getNodeProps(nodeProps)}>
+  <FileIcon />
+  <span {...api.getNodeTextProps(nodeProps)}>{node.name}</span>
+</a>
+```

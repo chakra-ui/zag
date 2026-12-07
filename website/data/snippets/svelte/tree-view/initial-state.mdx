@@ -1,0 +1,12 @@
+```svelte {7-8}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tree.machine, {
+    id,
+    collection,
+    defaultExpandedValue: ["src", "src/components"],
+    defaultSelectedValue: ["src/app.tsx"],
+  })
+</script>
+```

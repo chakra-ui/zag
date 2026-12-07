@@ -1,0 +1,8 @@
+```html {2}
+<template>
+  <a :href="`/docs/${node.id}`" v-bind="api.getNodeProps(nodeProps)">
+    <FileIcon />
+    <span v-bind="api.getNodeTextProps(nodeProps)">{{ node.name }}</span>
+  </a>
+</template>
+```

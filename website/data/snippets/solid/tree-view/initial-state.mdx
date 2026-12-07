@@ -1,0 +1,8 @@
+```tsx {4-5}
+const service = useMachine(tree.machine, {
+  id: createUniqueId(),
+  collection,
+  defaultExpandedValue: ["src", "src/components"],
+  defaultSelectedValue: ["src/app.tsx"],
+})
+```

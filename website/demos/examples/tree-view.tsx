@@ -1,175 +1,224 @@
 import { normalizeProps, useMachine } from "@zag-js/react"
 import * as tree from "@zag-js/tree-view"
 import { useId, useState } from "react"
+import type { IconType } from "react-icons"
 import {
+  LuCheck,
   LuChevronRight,
   LuFile,
+  LuFileCode,
+  LuFileImage,
+  LuFileJson,
+  LuFileText,
   LuFolder,
+  LuFolderOpen,
   LuLoaderCircle,
+  LuMinus,
+  LuPencil,
+  LuTrash2,
 } from "react-icons/lu"
 import styles from "../../styles/machines/tree-view.module.css"
-import { Ghost, Log, Row, Stack, show } from "./shared"
+import { Button, Controls, Log, Logs, Stack, show } from "./shared"
 
-interface Node {
+/** Spaced, so long lists of paths wrap */
+const list = (value: string[] | undefined) =>
+  value?.length ? value.join(", ") : show(null)
+
+/* -----------------------------------------------------------------------------
+ * Shared parts
+ * -----------------------------------------------------------------------------*/
+
+export interface FileNode {
   id: string
   name: string
-  children?: Node[]
+  children?: FileNode[]
   childrenCount?: number
+  disabled?: boolean
 }
 
-const collection = tree.collection<Node>({
-  nodeToValue: (node) => node.id,
-  nodeToString: (node) => node.name,
-  rootNode: {
-    id: "ROOT",
-    name: "",
+const createCollection = (children: FileNode[]) =>
+  tree.collection<FileNode>({
+    nodeToValue: (node) => node.id,
+    nodeToString: (node) => node.name,
+    rootNode: { id: "ROOT", name: "", children },
+  })
+
+const projectFiles: FileNode[] = [
+  {
+    id: "src",
+    name: "src",
     children: [
       {
-        id: "node_modules",
-        name: "node_modules",
+        id: "src/components",
+        name: "components",
         children: [
-          { id: "node_modules/zag-js", name: "zag-js" },
-          { id: "node_modules/pandacss", name: "panda" },
-          {
-            id: "node_modules/@types",
-            name: "@types",
-            children: [
-              { id: "node_modules/@types/react", name: "react" },
-              { id: "node_modules/@types/react-dom", name: "react-dom" },
-            ],
-          },
+          { id: "src/components/button.tsx", name: "button.tsx" },
+          { id: "src/components/dialog.tsx", name: "dialog.tsx" },
+          { id: "src/components/tree-view.tsx", name: "tree-view.tsx" },
         ],
       },
       {
-        id: "src",
-        name: "src",
-        children: [
-          { id: "src/app.tsx", name: "app.tsx" },
-          { id: "src/index.ts", name: "index.ts" },
-        ],
+        id: "src/hooks",
+        name: "hooks",
+        children: [{ id: "src/hooks/use-theme.ts", name: "use-theme.ts" }],
       },
-      { id: "package.json", name: "package.json" },
-      { id: "readme.md", name: "README.md" },
+      { id: "src/app.tsx", name: "app.tsx" },
+      { id: "src/index.css", name: "index.css" },
     ],
   },
-})
+  {
+    id: "public",
+    name: "public",
+    children: [
+      { id: "public/favicon.svg", name: "favicon.svg" },
+      { id: "public/robots.txt", name: "robots.txt" },
+    ],
+  },
+  { id: "package.json", name: "package.json" },
+  { id: "README.md", name: "README.md" },
+  { id: "tsconfig.json", name: "tsconfig.json" },
+]
 
-type TreeProps = Partial<tree.Props<Node>>
+export const projectCollection = createCollection(projectFiles)
 
-function useTree(props: TreeProps = {}) {
-  const service = useMachine(tree.machine as tree.Machine<Node>, {
-    id: useId(),
-    collection,
-    ...props,
-  })
-  return tree.connect(service, normalizeProps)
+const fileIcons: Record<string, IconType> = {
+  ts: LuFileCode,
+  tsx: LuFileCode,
+  css: LuFileCode,
+  json: LuFileJson,
+  md: LuFileText,
+  txt: LuFileText,
+  svg: LuFileImage,
+}
+
+function NodeIcon(props: { node: FileNode; expanded: boolean }) {
+  const { node, expanded } = props
+  if (node.children || node.childrenCount != null) {
+    const Icon = expanded ? LuFolderOpen : LuFolder
+    return <Icon className={styles.Icon} data-folder="" />
+  }
+  const Icon = fileIcons[node.name.split(".").pop() ?? ""] ?? LuFile
+  return <Icon className={styles.Icon} />
 }
 
 interface NodeViewProps {
-  node: Node
-  indexPath: number[]
   api: tree.Api
+  node: FileNode
+  indexPath: number[]
+  /** Toggle branches from the chevron only */
+  expandTrigger?: boolean
   checkbox?: boolean
-  guide?: boolean
+  actions?: (node: FileNode, indexPath: number[]) => React.ReactNode
 }
 
-function NodeView(props: NodeViewProps) {
-  const { node, indexPath, api } = props
-  const nodeProps = { indexPath, node }
+export function NodeView(props: NodeViewProps) {
+  const { api, node, indexPath, expandTrigger, checkbox, actions } = props
+  const nodeProps = { node, indexPath }
   const nodeState = api.getNodeState(nodeProps)
 
-  return (
-    <div {...api.getNodeGroupProps(nodeProps)}>
-      <div className={styles.Node} {...api.getNodeProps(nodeProps)}>
-        <div className={styles.Cell} {...api.getNodeCellProps(nodeProps)}>
-          {nodeState.isBranch ? (
-            <span
-              className={styles.NodeIndicator}
-              {...api.getNodeIndicatorProps({ ...nodeProps, type: "expanded" })}
-            >
-              <LuChevronRight />
-            </span>
-          ) : (
-            <span className={styles.Spacer} />
-          )}
-          {props.checkbox && (
-            <span
-              className={styles.Checkbox}
-              {...api.getNodeCheckboxProps(nodeProps)}
-            >
-              {nodeState.checked === true
-                ? "✓"
-                : nodeState.checked === "indeterminate"
-                  ? "–"
-                  : null}
-            </span>
-          )}
-          {nodeState.isBranch ? <LuFolder /> : <LuFile />}
-          {nodeState.renaming ? (
-            <input
-              className={styles.RenameInput}
-              {...api.getNodeRenameInputProps(nodeProps)}
-            />
-          ) : (
-            <span
-              className={styles.NodeText}
-              {...api.getNodeTextProps(nodeProps)}
-            >
-              {node.name}
-            </span>
-          )}
-          {nodeState.loading && (
-            <LuLoaderCircle className={styles.Spinner} aria-hidden />
-          )}
-        </div>
-      </div>
-      {nodeState.isBranch && (
-        <div
-          className={styles.NodeGroupContent}
-          {...api.getNodeGroupContentProps(nodeProps)}
+  const chevron = !nodeState.isBranch ? (
+    <span className={styles.Chevron} />
+  ) : expandTrigger ? (
+    <span
+      className={styles.Chevron}
+      {...api.getNodeExpandTriggerProps(nodeProps)}
+    >
+      <LuChevronRight />
+    </span>
+  ) : (
+    <span
+      className={styles.Chevron}
+      {...api.getNodeIndicatorProps({ ...nodeProps, type: "expanded" })}
+    >
+      <LuChevronRight />
+    </span>
+  )
+
+  const row = (
+    <div className={styles.Node} {...api.getNodeProps(nodeProps)}>
+      {chevron}
+      {checkbox && (
+        <span
+          className={styles.Checkbox}
+          {...api.getNodeCheckboxProps(nodeProps)}
         >
-          {props.guide !== false && (
-            <div
-              className={styles.IndentGuide}
-              {...api.getIndentGuideProps(nodeProps)}
-            />
-          )}
-          {node.children?.map((child, index) => (
-            <NodeView
-              key={child.id}
-              {...props}
-              node={child}
-              indexPath={[...indexPath, index]}
-            />
-          ))}
+          {nodeState.checked === true && <LuCheck />}
+          {nodeState.checked === "indeterminate" && <LuMinus />}
+        </span>
+      )}
+      <div className={styles.Cell} {...api.getNodeCellProps(nodeProps)}>
+        {nodeState.loading ? (
+          <LuLoaderCircle className={styles.Spinner} />
+        ) : (
+          <NodeIcon node={node} expanded={nodeState.expanded} />
+        )}
+        {nodeState.renaming ? (
+          <input
+            className={styles.RenameInput}
+            {...api.getNodeRenameInputProps(nodeProps)}
+          />
+        ) : (
+          <span
+            className={styles.NodeText}
+            {...api.getNodeTextProps(nodeProps)}
+          >
+            {node.name}
+          </span>
+        )}
+      </div>
+      {actions && !nodeState.renaming && (
+        <div className={styles.Actions} {...api.getNodeCellProps(nodeProps)}>
+          {actions(node, indexPath)}
         </div>
       )}
     </div>
   )
+
+  if (!nodeState.isBranch) return row
+
+  return (
+    <div {...api.getNodeGroupProps(nodeProps)}>
+      {row}
+      <div
+        className={styles.NodeGroupContent}
+        {...api.getNodeGroupContentProps(nodeProps)}
+      >
+        <div
+          className={styles.IndentGuide}
+          {...api.getIndentGuideProps(nodeProps)}
+        />
+        {node.children?.map((child, index) => (
+          <NodeView
+            key={child.id}
+            {...props}
+            node={child}
+            indexPath={[...indexPath, index]}
+          />
+        ))}
+      </div>
+    </div>
+  )
 }
 
-interface ViewProps {
-  api: tree.Api
-  checkbox?: boolean
-  guide?: boolean
+interface FileTreeProps extends Omit<NodeViewProps, "node" | "indexPath"> {
   label?: string
 }
 
-function View(props: ViewProps) {
-  const { api, ...rest } = props
-  const root = api.collection.rootNode as Node
+export function FileTree(props: FileTreeProps) {
+  const { api, label = "Files", ...rest } = props
+  const root = api.collection.rootNode as FileNode
   return (
     <div className={styles.Root} {...api.getRootProps()}>
       <h3 className={styles.Label} {...api.getLabelProps()}>
-        {props.label ?? "My Documents"}
+        {label}
       </h3>
       <div className={styles.Tree} {...api.getTreeProps()}>
         {root.children?.map((node, index) => (
           <NodeView
             key={node.id}
+            api={api}
             node={node}
             indexPath={[index]}
-            api={api}
             {...rest}
           />
         ))}
@@ -178,321 +227,310 @@ function View(props: ViewProps) {
   )
 }
 
-const names = (nodes: Node[]) => show(nodes.map((node) => node.name))
+function useTreeView(props: Partial<tree.Props<FileNode>> = {}) {
+  const service = useMachine(tree.machine as tree.Machine<FileNode>, {
+    id: useId(),
+    collection: projectCollection,
+    ...props,
+  })
+  return tree.connect(service, normalizeProps)
+}
 
-export function TreeViewBasic() {
-  const api = useTree()
-  return <View api={api} />
+/* -----------------------------------------------------------------------------
+ * Demos
+ * -----------------------------------------------------------------------------*/
+
+export function TreeViewControlled() {
+  const [expandedValue, setExpandedValue] = useState<string[]>(["src"])
+  const api = useTreeView({
+    expandedValue,
+    onExpandedChange: (details) => setExpandedValue(details.expandedValue),
+  })
+  return (
+    <Stack>
+      <FileTree api={api} />
+      <Log label="expandedValue" value={list(expandedValue)} />
+      <Controls>
+        <Button onClick={() => setExpandedValue(["src", "src/components"])}>
+          Show components
+        </Button>
+        <Button onClick={() => setExpandedValue([])}>Collapse all</Button>
+      </Controls>
+    </Stack>
+  )
+}
+
+export function TreeViewExpandedChange() {
+  const [details, setDetails] = useState<tree.ExpandedChangeDetails>()
+  const api = useTreeView({ onExpandedChange: setDetails })
+  return (
+    <Stack>
+      <FileTree api={api} />
+      <Logs>
+        <Log label="expandedValue" value={list(details?.expandedValue)} />
+        <Log label="reason" value={show(details?.reason)} />
+      </Logs>
+    </Stack>
+  )
+}
+
+export function TreeViewSelectionChange() {
+  const [details, setDetails] = useState<tree.SelectionChangeDetails>()
+  const api = useTreeView({
+    defaultExpandedValue: ["src"],
+    onSelectionChange: setDetails,
+  })
+  return (
+    <Stack>
+      <FileTree api={api} />
+      <Logs>
+        <Log label="selectedValue" value={list(details?.selectedValue)} />
+        <Log label="reason" value={show(details?.reason)} />
+      </Logs>
+    </Stack>
+  )
 }
 
 export function TreeViewExpandCollapse() {
-  const api = useTree()
+  const api = useTreeView()
   return (
     <Stack>
-      <Row>
-        <Ghost onClick={() => api.expand()}>Expand all</Ghost>
-        <Ghost onClick={() => api.collapse()}>Collapse all</Ghost>
-        <Ghost
-          onClick={() => api.expand(["node_modules", "node_modules/@types"])}
-        >
-          Expand @types
-        </Ghost>
-      </Row>
-      <View api={api} />
+      <FileTree api={api} />
+      <Controls>
+        <Button onClick={() => api.expand()}>Expand all</Button>
+        <Button onClick={() => api.collapse()}>Collapse all</Button>
+      </Controls>
     </Stack>
   )
 }
 
 export function TreeViewMultiple() {
   const [value, setValue] = useState<string[]>([])
-  const api = useTree({
+  const api = useTreeView({
     selectionMode: "multiple",
-    defaultExpandedValue: ["src"],
+    defaultExpandedValue: ["src", "src/components"],
     onSelectionChange: (details) => setValue(details.selectedValue),
   })
   return (
     <Stack>
-      <View api={api} />
-      <Log label="selected (⌘/Shift + click)" value={show(value)} />
-    </Stack>
-  )
-}
-
-export function TreeViewDefaultExpanded() {
-  const api = useTree({
-    defaultExpandedValue: ["node_modules", "node_modules/@types"],
-  })
-  return <View api={api} />
-}
-
-export function TreeViewDefaultSelected() {
-  const api = useTree({
-    defaultExpandedValue: ["node_modules"],
-    defaultSelectedValue: ["node_modules/pandacss"],
-  })
-  return <View api={api} />
-}
-
-export function TreeViewControlled() {
-  const [expandedValue, setExpandedValue] = useState<string[]>(["src"])
-  const [selectedValue, setSelectedValue] = useState<string[]>([])
-  const api = useTree({
-    expandedValue,
-    selectedValue,
-    onExpandedChange: (details) => setExpandedValue(details.expandedValue),
-    onSelectionChange: (details) => setSelectedValue(details.selectedValue),
-  })
-  return (
-    <Stack>
-      <Row>
-        <Ghost
-          onClick={() => {
-            setExpandedValue(["src"])
-            setSelectedValue(["src/index.ts"])
-          }}
-        >
-          Select index.ts
-        </Ghost>
-        <Ghost onClick={() => setExpandedValue([])}>Collapse all</Ghost>
-      </Row>
-      <View api={api} />
-      <Row>
-        <Log label="expanded" value={show(expandedValue)} />
-        <Log label="selected" value={show(selectedValue)} />
-      </Row>
-    </Stack>
-  )
-}
-
-export function TreeViewIndentGuide() {
-  const api = useTree({
-    defaultExpandedValue: ["node_modules", "node_modules/@types", "src"],
-  })
-  return <View api={api} />
-}
-
-export function TreeViewSelectionChange() {
-  const [value, setValue] = useState("—")
-  const api = useTree({
-    onSelectionChange: (details) => setValue(names(details.selectedNodes)),
-  })
-  return (
-    <Stack>
-      <View api={api} />
-      <Log label="selectedNodes" value={value} />
-    </Stack>
-  )
-}
-
-export function TreeViewExpandedChange() {
-  const [value, setValue] = useState("—")
-  const api = useTree({
-    onExpandedChange: (details) => setValue(names(details.expandedNodes)),
-  })
-  return (
-    <Stack>
-      <View api={api} />
-      <Log label="expandedNodes" value={value} />
-    </Stack>
-  )
-}
-
-export function TreeViewChecked() {
-  const [focused, setFocused] = useState<string | null>(null)
-  const [checked, setChecked] = useState<string[]>([])
-  const api = useTree({
-    defaultExpandedValue: ["src"],
-    onFocusChange: (details) => setFocused(details.focusedValue),
-    onCheckedChange: (details) => setChecked(details.checkedValue),
-  })
-  return (
-    <Stack>
-      <View api={api} checkbox />
-      <Row>
-        <Log label="focused" value={show(focused)} />
-        <Log label="checked" value={show(checked)} />
-      </Row>
-    </Stack>
-  )
-}
-
-export function TreeViewProgrammatic() {
-  const api = useTree()
-  return (
-    <Stack>
-      <Row>
-        <Ghost onClick={() => api.expand(["node_modules"])}>expand</Ghost>
-        <Ghost onClick={() => api.collapse(["node_modules"])}>collapse</Ghost>
-        <Ghost onClick={() => api.select(["node_modules/pandacss"])}>
-          select panda
-        </Ghost>
-        <Ghost onClick={() => api.deselect(["node_modules/pandacss"])}>
-          deselect
-        </Ghost>
-        <Ghost onClick={() => api.focus("src")}>focus src</Ghost>
-      </Row>
-      <View api={api} />
+      <FileTree api={api} />
+      <Log label="selectedValue" value={list(value)} />
     </Stack>
   )
 }
 
 export function TreeViewNoExpandOnClick() {
-  const api = useTree({ expandOnClick: false })
-  return (
-    <Stack>
-      <View api={api} />
-      <Log label="expand with" value="the chevron or arrow keys" />
-    </Stack>
-  )
-}
-
-export function TreeViewNoTypeahead() {
-  const api = useTree({ typeahead: false })
-  return <View api={api} />
-}
-
-const files: Record<string, Node[]> = {
-  node_modules: [
-    { id: "node_modules/zag-js", name: "zag-js" },
-    { id: "node_modules/pandacss", name: "panda" },
-    { id: "node_modules/@types", name: "@types", childrenCount: 2 },
-  ],
-  "node_modules/node_modules/@types": [
-    { id: "node_modules/@types/react", name: "react" },
-    { id: "node_modules/@types/react-dom", name: "react-dom" },
-  ],
-  src: [
-    { id: "src/app.tsx", name: "app.tsx" },
-    { id: "src/index.ts", name: "index.ts" },
-  ],
-}
-
-const asyncCollection = tree.collection<Node>({
-  nodeToValue: (node) => node.id,
-  nodeToString: (node) => node.name,
-  rootNode: {
-    id: "ROOT",
-    name: "",
-    children: [
-      { id: "node_modules", name: "node_modules", childrenCount: 3 },
-      { id: "src", name: "src", childrenCount: 2 },
-      { id: "package.json", name: "package.json" },
-    ],
-  },
-})
-
-export function TreeViewLazy() {
-  const [items, setItems] = useState(asyncCollection)
-  const [loaded, setLoaded] = useState(0)
-  const api = useTree({
-    collection: items,
-    loadChildren: (details) =>
-      new Promise((resolve) => {
-        const key = details.valuePath.join("/")
-        setTimeout(() => resolve(files[key] ?? []), 800)
-      }),
-    onLoadChildrenComplete: (details) => {
-      setItems(details.collection)
-      setLoaded((n) => n + 1)
-    },
+  const [value, setValue] = useState<string[]>([])
+  const api = useTreeView({
+    expandOnClick: false,
+    onSelectionChange: (details) => setValue(details.selectedValue),
   })
   return (
     <Stack>
-      <View api={api} />
-      <Log label="loaded" value={`${loaded} branches`} />
+      <FileTree api={api} expandTrigger />
+      <Log label="selectedValue" value={list(value)} />
     </Stack>
   )
 }
 
-const renameCollection = tree.collection<Node>({
-  nodeToValue: (node) => node.id,
-  nodeToString: (node) => node.name,
-  rootNode: {
-    id: "ROOT",
-    name: "",
-    children: [
-      {
-        id: "docs",
-        name: "docs",
-        children: [
-          { id: "docs/intro.md", name: "intro.md" },
-          { id: "docs/setup.md", name: "setup.md" },
-        ],
-      },
-      { id: "README.md", name: "README.md" },
-      { id: "package.json", name: "package.json" },
-    ],
+const disabledCollection = createCollection([
+  ...projectFiles.slice(0, 2),
+  {
+    id: "node_modules",
+    name: "node_modules",
+    disabled: true,
+    children: [{ id: "node_modules/react", name: "react" }],
   },
-})
+  ...projectFiles.slice(2),
+])
 
-function useRenameTree(props: TreeProps = {}) {
-  const [items, setItems] = useState(renameCollection)
-  return useTree({
-    collection: items,
-    defaultExpandedValue: ["docs"],
-    canRename: () => true,
-    onRenameComplete: (details) => {
-      const node = items.at(details.indexPath)
+export function TreeViewDisabled() {
+  const api = useTreeView({ collection: disabledCollection })
+  return <FileTree api={api} />
+}
+
+export function TreeViewChecked() {
+  const [details, setDetails] = useState<tree.CheckedChangeDetails>()
+  const api = useTreeView({
+    defaultCheckedValue: [],
+    defaultExpandedValue: ["src", "src/components"],
+    onCheckedChange: setDetails,
+  })
+  return (
+    <Stack>
+      <FileTree api={api} checkbox />
+      <Logs>
+        <Log label="checkedValue" value={list(details?.checkedValue)} />
+        <Log label="reason" value={show(details?.reason)} />
+      </Logs>
+    </Stack>
+  )
+}
+
+function useRenamableTree(props: Partial<tree.Props<FileNode>> = {}) {
+  const [collection, setCollection] = useState(projectCollection)
+  const api = useTreeView({
+    collection,
+    defaultExpandedValue: ["src", "src/components"],
+    canRename: (node) => !node.children,
+    onRenameComplete(details) {
+      const node = collection.at(details.indexPath)
       if (!node) return
-      setItems(
-        items.replace(details.indexPath, { ...node, name: details.label }),
+      setCollection(
+        collection.replace(details.indexPath, { ...node, name: details.label }),
       )
     },
     ...props,
   })
+  return { api, collection, setCollection }
 }
 
 export function TreeViewRename() {
-  const api = useRenameTree()
+  const [renaming, setRenaming] = useState<string>()
+  const { api } = useRenamableTree({
+    onRenameStart: (details) => setRenaming(details.value),
+  })
   return (
     <Stack>
-      <View api={api} />
-      <Row>
-        <Log label="rename" value="focus a node and press F2" />
-        <Ghost onClick={() => api.startRenaming("README.md")}>
-          Rename README.md
-        </Ghost>
-      </Row>
-    </Stack>
-  )
-}
-
-export function TreeViewCanRename() {
-  const api = useRenameTree({ canRename: (node) => !node.children })
-  return (
-    <Stack>
-      <View api={api} />
-      <Log label="F2 renames" value="files only" />
+      <FileTree api={api} />
+      <Log label="onRenameStart" value={show(renaming)} />
+      <Controls>
+        <Button onClick={() => api.startRenaming("src/app.tsx")}>
+          Rename app.tsx
+        </Button>
+      </Controls>
     </Stack>
   )
 }
 
 export function TreeViewBeforeRename() {
-  const [result, setResult] = useState("—")
-  const api = useRenameTree({
-    onBeforeRename: (details) => {
-      const ok = !details.label.includes(" ")
-      setResult(ok ? `accepted "${details.label}"` : "rejected: no spaces")
-      return ok
+  const [result, setResult] = useState<string>()
+  const { api, collection } = useRenamableTree({
+    onBeforeRename(details) {
+      const parent = collection.getParentNode(details.value)
+      const siblings = parent?.children ?? []
+      const taken = siblings.some(
+        (node) => node.name === details.label && node.id !== details.value,
+      )
+      setResult(taken ? `"${details.label}" is taken` : `"${details.label}"`)
+      return !taken
     },
   })
   return (
     <Stack>
-      <View api={api} />
-      <Log label="onBeforeRename" value={result} />
+      <FileTree api={api} />
+      <Log label="onBeforeRename" value={show(result)} />
     </Stack>
   )
 }
 
-export function TreeViewRenameStart() {
-  const [value, setValue] = useState("—")
-  const api = useRenameTree({
-    onRenameStart: (details) => setValue(details.node.name),
+const remoteFiles: Record<string, FileNode[]> = {
+  src: [
+    { id: "src/components", name: "components", childrenCount: 2 },
+    { id: "src/app.tsx", name: "app.tsx" },
+    { id: "src/index.css", name: "index.css" },
+  ],
+  "src/components": [
+    { id: "src/components/button.tsx", name: "button.tsx" },
+    { id: "src/components/dialog.tsx", name: "dialog.tsx" },
+  ],
+  public: [
+    { id: "public/favicon.svg", name: "favicon.svg" },
+    { id: "public/robots.txt", name: "robots.txt" },
+  ],
+}
+
+const lazyCollection = createCollection([
+  { id: "src", name: "src", childrenCount: 3 },
+  { id: "public", name: "public", childrenCount: 2 },
+  { id: "private", name: "private", childrenCount: 1 },
+  { id: "package.json", name: "package.json" },
+])
+
+function fetchChildren(details: tree.LoadChildrenDetails<FileNode>) {
+  const value = details.valuePath.join("/")
+  return new Promise<FileNode[]>((resolve, reject) => {
+    setTimeout(() => {
+      const children = remoteFiles[value]
+      if (children) resolve(children)
+      else reject(new Error(`No access to ${value}`))
+    }, 800)
+  })
+}
+
+export function TreeViewLazy() {
+  const [collection, setCollection] = useState(lazyCollection)
+  const [error, setError] = useState<string>()
+  const api = useTreeView({
+    collection,
+    loadChildren: fetchChildren,
+    onLoadChildrenComplete: (details) => setCollection(details.collection),
+    onLoadChildrenError: (details) =>
+      setError(details.nodes.map((item) => item.error.message).join(", ")),
   })
   return (
     <Stack>
-      <View api={api} />
-      <Log label="onRenameStart" value={value} />
+      <FileTree api={api} />
+      <Log label="onLoadChildrenError" value={show(error)} />
     </Stack>
   )
+}
+
+export function TreeViewRowActions() {
+  const [deleted, setDeleted] = useState<string[]>([])
+  const { api, collection, setCollection } = useRenamableTree({
+    canRename: () => true,
+  })
+  return (
+    <Stack>
+      <FileTree
+        api={api}
+        actions={(node, indexPath) => (
+          <>
+            <button
+              type="button"
+              className={styles.Action}
+              tabIndex={-1}
+              aria-label={`Rename ${node.name}`}
+              onClick={(event) => {
+                event.stopPropagation()
+                api.startRenaming(node.id)
+              }}
+            >
+              <LuPencil />
+            </button>
+            <button
+              type="button"
+              className={styles.Action}
+              tabIndex={-1}
+              aria-label={`Delete ${node.name}`}
+              onClick={(event) => {
+                event.stopPropagation()
+                setCollection(collection.remove([indexPath]))
+                setDeleted((prev) => [...prev, node.name])
+              }}
+            >
+              <LuTrash2 />
+            </button>
+          </>
+        )}
+      />
+      <Log label="deleted" value={list(deleted)} />
+    </Stack>
+  )
+}
+
+export const treeViewExamples = {
+  TreeViewControlled,
+  TreeViewExpandedChange,
+  TreeViewSelectionChange,
+  TreeViewExpandCollapse,
+  TreeViewMultiple,
+  TreeViewNoExpandOnClick,
+  TreeViewDisabled,
+  TreeViewChecked,
+  TreeViewRename,
+  TreeViewBeforeRename,
+  TreeViewLazy,
+  TreeViewRowActions,
 }

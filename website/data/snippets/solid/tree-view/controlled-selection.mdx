@@ -1,0 +1,12 @@
+```tsx {1,6-9}
+const [selectedValue, setSelectedValue] = createSignal<string[]>([])
+
+const service = useMachine(tree.machine, () => ({
+  id: createUniqueId(),
+  collection,
+  selectedValue: selectedValue(),
+  onSelectionChange(details) {
+    setSelectedValue(details.selectedValue)
+  },
+}))
+```

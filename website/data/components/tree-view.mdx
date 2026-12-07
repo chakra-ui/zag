@@ -6,8 +6,8 @@ description:
 package: "@zag-js/tree-view"
 ---
 
-A tree view shows nested data, like a file explorer, with expandable branches,
-selection and keyboard navigation
+A tree view shows nested data, like files in folders, with branches the user can
+expand, select and move through with the keyboard.
 
 <Resources pkg="@zag-js/tree-view" />
 
@@ -27,11 +27,12 @@ Root
 └── Tree
     ├── Node Group
     │   ├── Node
+    │   │   ├── Node Indicator
     │   │   ├── Node Expand Trigger
     │   │   ├── Node Checkbox
-    │   │   ├── Node Text
-    │   │   ├── Node Rename Input
-    │   │   └── Node Indicator
+    │   │   └── Cell
+    │   │       ├── Node Text
+    │   │       └── Node Rename Input
     │   └── Node Group Content
     │       ├── Indent Guide
     │       └── Node
@@ -40,272 +41,148 @@ Root
 
 Each part has a props getter and a data attribute named after it. For example,
 Node Expand Trigger uses `api.getNodeExpandTriggerProps()` and is styled with
-`[data-tree-view-node-expand-trigger]`.
+`[data-tree-view-node-expand-trigger]`. Cell uses `api.getNodeCellProps()` and
+`[data-tree-view-cell]`.
 
 ## Usage
 
-### Create the tree collection
-
-Use the `collection` function to create a tree collection. This creates a tree
-factory that the component uses for traversal.
-
-<Example>
-
-```ts
-import * as tree from "@zag-js/tree-view"
-
-interface Node {
-  id: string
-  name: string
-  children?: Node[]
-}
-
-const collection = tree.collection<Node>({
-  nodeToValue: (node) => node.id,
-  nodeToString: (node) => node.name,
-  rootNode: {
-    id: "ROOT",
-    name: "",
-    children: [
-      {
-        id: "node_modules",
-        name: "node_modules",
-        children: [
-          { id: "node_modules/zag-js", name: "zag-js" },
-          { id: "node_modules/pandacss", name: "panda" },
-          {
-            id: "node_modules/@types",
-            name: "@types",
-            children: [
-              { id: "node_modules/@types/react", name: "react" },
-              { id: "node_modules/@types/react-dom", name: "react-dom" },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-})
-```
-
-</Example>
-
-### Create the tree view
-
-Pass the tree collection to the machine to create the tree view.
-
-<Example id="TreeViewBasic">
-
 <CodeSnippet id="tree-view/usage.mdx" />
 
-</Example>
+### File paths
 
-### Expand and collapse
+To build a tree from a flat list of paths, use `filePathCollection`. Each node
+gets the path as its `value` and the last segment as its `label`.
 
-By default, the tree view will expand or collapse when clicking the branch
-control. To control the expanded state of the tree view, use the `api.expand`
-and `api.collapse` methods.
-
-> The array parameter contains individual node values/IDs, not paths. All nodes
-> specified in the array will be collapsed or expanded.
-
-<Example id="TreeViewExpandCollapse">
-
-```tsx
-api.expand(["node_modules/zag-js"]) // expand a single node by its value/ID
-api.expand(["node_modules/zag-js", "node_modules/pandacss"]) // expand multiple nodes by their values/IDs
-api.expand() // expand all nodes
-
-api.collapse(["node_modules/@types"]) // collapse a single node by its value/ID
-api.collapse(["node_modules/@types", "node_modules/pandacss"]) // collapse multiple nodes by their values/IDs
-api.collapse() // collapse all nodes
+```ts
+const collection = tree.filePathCollection([
+  "src/components/button.tsx",
+  "src/app.tsx",
+  "package.json",
+])
 ```
 
-</Example>
+See [Tree Collection](/utilities/tree-collection) for the other ways to build
+and edit a tree.
 
-### Multiple selection
+### Initial state
 
-The tree view supports multiple selection. To enable this, set the
-`selectionMode` to `multiple`.
+Pass `defaultExpandedValue` and `defaultSelectedValue` to start with some
+branches open and nodes selected. Both take node values, not paths.
 
-<Example id="TreeViewMultiple">
+<CodeSnippet id="tree-view/initial-state.mdx" />
 
-```tsx {2}
-const service = useMachine(tree.machine, {
-  selectionMode: "multiple",
-})
-```
+### Controlled expanded
 
-</Example>
-
-### Initial expanded
-
-To set the default expanded nodes, use `defaultExpandedValue`.
-
-<Example id="TreeViewDefaultExpanded">
-
-```tsx {2}
-const service = useMachine(tree.machine, {
-  defaultExpandedValue: ["node_modules/pandacss"],
-})
-```
-
-</Example>
-
-### Initial selection
-
-To set the default selected nodes, use `defaultSelectedValue`.
-
-<Example id="TreeViewDefaultSelected">
-
-```tsx {2}
-const service = useMachine(tree.machine, {
-  defaultSelectedValue: ["node_modules/pandacss"],
-})
-```
-
-</Example>
-
-### Controlled expansion and selection
-
-Use controlled props when expansion or selection is managed externally.
+Pass `expandedValue` and update it in `onExpandedChange` to keep the open
+branches in your own state. The buttons below set it from outside the tree.
 
 <Example id="TreeViewControlled">
 
-```tsx
-const service = useMachine(tree.machine, {
-  collection,
-  expandedValue,
-  selectedValue,
-  onExpandedChange(details) {
-    setExpandedValue(details.expandedValue)
-  },
-  onSelectionChange(details) {
-    setSelectedValue(details.selectedValue)
-  },
-})
-```
+<CodeSnippet id="tree-view/controlled-expanded.mdx" />
 
 </Example>
 
-### Indentation guide
+### Controlled selection
 
-When rendering a branch node in the tree view, you can render the `indentGuide`
-element by using the `api.getIndentGuideProps()` function.
+Pass `selectedValue` and update it in `onSelectionChange` to keep the selection
+in your own state.
 
-<Example id="TreeViewIndentGuide">
-
-```tsx {14}
-<div {...api.getNodeGroupProps(nodeProps)}>
-  <div {...api.getNodeProps(nodeProps)}>
-    <div {...api.getNodeCellProps(nodeProps)}>
-      <FolderIcon />
-      <span {...api.getNodeTextProps(nodeProps)}>{node.name}</span>
-      <span {...api.getNodeIndicatorProps({ ...nodeProps, type: "expanded" })}>
-        <ChevronRightIcon />
-      </span>
-    </div>
-  </div>
-  <div {...api.getNodeGroupContentProps(nodeProps)}>
-    <div {...api.getIndentGuideProps(nodeProps)} />
-    {node.children?.map((childNode, index) => (
-      <TreeNode
-        key={childNode.id}
-        node={childNode}
-        indexPath={[...indexPath, index]}
-        api={api}
-      />
-    ))}
-  </div>
-</div>
-```
-
-</Example>
-
-### Item selection
-
-When a node is selected, the `onSelectionChange` callback is invoked with the
-selected nodes.
-
-<Example id="TreeViewSelectionChange">
-
-```tsx {2-5}
-const service = useMachine(tree.machine, {
-  onSelectionChange(details) {
-    // details => { focusedValue, selectedValue, selectedNodes }
-    console.log("selected nodes:", details.selectedNodes)
-  },
-})
-```
-
-</Example>
+<CodeSnippet id="tree-view/controlled-selection.mdx" />
 
 ### Expanded changes
 
-When a node is expanded or collapsed, the `onExpandedChange` callback is invoked
-with the expanded nodes.
+`onExpandedChange` fires each time a branch opens or closes. Its `reason` says
+what caused the change.
 
 <Example id="TreeViewExpandedChange">
 
-```tsx {2-5}
-const service = useMachine(tree.machine, {
-  onExpandedChange(details) {
-    // details => { focusedValue, expandedValue, expandedNodes }
-    console.log("expanded nodes:", details.expandedNodes)
-  },
-})
-```
+<CodeSnippet id="tree-view/expanded-change.mdx" />
 
 </Example>
 
-### Focus and checked changes
+| Reason           | Meaning                                                     |
+| ---------------- | ----------------------------------------------------------- |
+| `node-click`     | A branch was clicked, with `expandOnClick` on               |
+| `expand-trigger` | A branch's expand trigger was clicked                       |
+| `keyboard`       | The user pressed `Enter`, an arrow key or `*`               |
+| `script`         | Your code called `expand`, `collapse` or `setExpandedValue` |
 
-Use `onFocusChange` and `onCheckedChange` when you need focus/checkbox state.
+### Selection changes
 
-<Example id="TreeViewChecked">
+`onSelectionChange` fires each time the selection changes. Its `reason` says
+what caused the change.
 
-```tsx
-const service = useMachine(tree.machine, {
-  onFocusChange(details) {
-    // details => { focusedValue, focusedNode }
-    console.log(details.focusedValue)
-  },
-  onCheckedChange(details) {
-    // details => { checkedValue: string[] }
-    console.log(details.checkedValue)
-  },
-})
-```
+<Example id="TreeViewSelectionChange">
+
+<CodeSnippet id="tree-view/selection-change.mdx" />
 
 </Example>
+
+| Reason       | Meaning                                                                 |
+| ------------ | ----------------------------------------------------------------------- |
+| `node-click` | A node was clicked                                                      |
+| `keyboard`   | The user pressed `Enter`, or `Shift` with an arrow key                  |
+| `select-all` | The user pressed `Ctrl+A` (`Cmd+A` on Mac) in a multiple-selection tree |
+| `script`     | Your code called `select`, `deselect` or `setSelectedValue`             |
+
+### Expand all
+
+Call `api.expand()` with no values to open every branch, and `api.collapse()` to
+close them all.
+
+<Example id="TreeViewExpandCollapse">
+
+<CodeSnippet id="tree-view/expand-all.mdx" />
+
+</Example>
+
+Pressing `*` on a node opens all of its sibling branches.
 
 ### Programmatic control
 
-Use the connected API for imperative interactions.
+Pass node values to the `api` methods to expand, select or focus nodes from your
+code.
 
-<Example id="TreeViewProgrammatic">
+<CodeSnippet id="tree-view/programmatic.mdx" />
 
-```tsx
-api.expand(["node_modules"])
-api.collapse(["node_modules/@types"])
-api.select(["node_modules/pandacss"])
-api.deselect(["node_modules/pandacss"])
-api.focus("node_modules")
-api.toggleChecked("node_modules", true)
-```
+### Multiple selection
+
+Set `selectionMode` to `multiple` to let users select several nodes. `Cmd` or
+`Ctrl` click toggles a node, and `Shift` click or `Shift` with the arrow keys
+extends the selection.
+
+<Example id="TreeViewMultiple">
+
+<CodeSnippet id="tree-view/multiple.mdx" />
 
 </Example>
 
-### Branch click behavior
+### Click behavior
 
-Set `expandOnClick` to control whether clicking a branch toggles expansion.
+Clicking a branch selects it and opens or closes it. Set `expandOnClick` to
+`false` to only select it, and render an expand trigger to open it.
 
 <Example id="TreeViewNoExpandOnClick">
 
-```tsx
-const service = useMachine(tree.machine, {
-  collection,
-  expandOnClick: false,
+<CodeSnippet id="tree-view/click-behavior.mdx" />
+
+</Example>
+
+The expand trigger opens the branch without selecting it.
+
+### Disabled nodes
+
+Set `disabled: true` on a node to keep it from being selected or expanded. Use
+`isNodeDisabled` on the collection when your data names it differently.
+
+<Example id="TreeViewDisabled">
+
+```ts {5}
+const collection = tree.collection<Node>({
+  nodeToValue: (node) => node.id,
+  nodeToString: (node) => node.name,
+  rootNode,
+  isNodeDisabled: (node) => node.locked,
 })
 ```
 
@@ -313,89 +190,31 @@ const service = useMachine(tree.machine, {
 
 ### Typeahead
 
-Set `typeahead` to disable keyboard typeahead matching.
+Typing a letter moves focus to the next visible node whose name starts with it.
+Set `typeahead` to `false` to turn this off, like when the rows hold their own
+shortcuts.
 
-<Example id="TreeViewNoTypeahead">
+<CodeSnippet id="tree-view/typeahead.mdx" />
 
-```tsx
-const service = useMachine(tree.machine, {
-  collection,
-  typeahead: false,
-})
-```
+### Checkboxes
 
-</Example>
+Pass `defaultCheckedValue` or `checkedValue` to show a checkbox on each node.
+Checking a branch checks every file inside it, and a branch with only some files
+checked becomes indeterminate.
 
-### Lazy loading
+<Example id="TreeViewChecked">
 
-> **Added in v1.15.0**
-
-Lazy loading is a feature that allows the tree view to load children of a node
-on demand. This helps to improve the initial load time and memory usage.
-
-To use this, you need to provide the following:
-
-- `loadChildren` — A function that is used to load the children of a node.
-- `onLoadChildrenComplete` — A callback that is called when the children of a
-  node are loaded. Used to update the tree collection.
-- `onLoadChildrenError` — A callback that is called when loading fails.
-- `childrenCount` — A number that indicates the number of children of a branch
-  node.
-
-<Example id="TreeViewLazy">
-
-```tsx
-function TreeAsync() {
-  const [collection, setCollection] = useState(
-    tree.collection({
-      nodeToValue: (node) => node.id,
-      nodeToString: (node) => node.name,
-      rootNode: {
-        id: "ROOT",
-        name: "",
-        children: [
-          { id: "node_modules", name: "node_modules", childrenCount: 3 },
-          { id: "src", name: "src", childrenCount: 2 },
-        ],
-      },
-    }),
-  )
-
-  const service = useMachine(tree.machine, {
-    id: useId(),
-    collection,
-    async loadChildren({ valuePath, signal }) {
-      const url = `/api/file-system/${valuePath.join("/")}`
-      const response = await fetch(url, { signal })
-      const data = await response.json()
-      return data.children
-    },
-    onLoadChildrenComplete({ collection }) {
-      setCollection(collection)
-    },
-    onLoadChildrenError({ nodes }) {
-      console.error("Failed to load:", nodes)
-    },
-  })
-
-  // ...
-}
-```
+<CodeSnippet id="tree-view/checkboxes.mdx" />
 
 </Example>
 
-### Rename nodes
+`checkedValue` holds only the checked leaves. Call `api.getCheckedMap()` to get
+the checked state of branches too.
 
-The tree view supports renaming node labels inline, perfect for file explorers,
-content management systems, and other applications where users need to edit item
-names.
+### Renaming
 
-To enable renaming:
-
-1. Add the rename input to your tree node component
-2. Handle the `onRenameComplete` callback to update your collection
-3. Pass `canRename` — `F2` only enters rename mode when it is set and returns
-   `true` for the node
+Pass `canRename` and update your collection in `onRenameComplete`. Users press
+`F2` to rename the focused node, `Enter` to save and `Esc` to cancel.
 
 <Example id="TreeViewRename">
 
@@ -403,79 +222,179 @@ To enable renaming:
 
 </Example>
 
-### Renamable nodes
-
-Use the `canRename` callback to control which nodes are renameable based on node
-type or custom logic.
-
-<Example id="TreeViewCanRename">
-
-```tsx {3-6}
-const service = useMachine(tree.machine, {
-  collection,
-  canRename(node, indexPath) {
-    // Only allow renaming leaf nodes (files), not branches (folders)
-    return !node.children
-  },
-})
-```
-
-</Example>
+Call `api.startRenaming(value)` to start renaming from your code, like from a
+menu. `onRenameStart` fires when renaming starts, and empty names are rejected.
 
 ### Rename validation
 
-Use the `onBeforeRename` callback to validate the new name before accepting the
-change. Return `false` to reject the rename.
+Return `false` from `onBeforeRename` to reject a name and keep the old one.
+Here, a name that's taken in the same folder is rejected.
 
 <Example id="TreeViewBeforeRename">
 
-```tsx {3-14}
-const service = useMachine(tree.machine, {
-  collection,
-  onBeforeRename(details) {
-    // Prevent empty names (label is already trimmed)
-    if (!details.label) return false
-
-    // Prevent duplicate names
-    const parent = getParentNode(details.indexPath)
-    const hasDuplicate = parent.children.some(
-      (child) => child.name === details.label && child.id !== details.value,
-    )
-    return !hasDuplicate
-  },
-})
-```
+<CodeSnippet id="tree-view/rename-validation.mdx" />
 
 </Example>
 
-### Rename events
+### Lazy loading
 
-Use the `onRenameStart` callback to track when users start renaming, useful for
-analytics or showing contextual hints.
+To load a folder's children when it opens, pass `loadChildren` and give each
+unloaded branch a `childrenCount`. Store the collection you get in
+`onLoadChildrenComplete`.
 
-<Example id="TreeViewRenameStart">
+<Example id="TreeViewLazy">
 
-```tsx {3-6}
-const service = useMachine(tree.machine, {
-  collection,
-  onRenameStart(details) {
-    console.log("Started renaming:", details.node.name)
-    trackEvent("tree_rename_started")
-  },
-})
-```
+<CodeSnippet id="tree-view/lazy-loading.mdx" />
 
 </Example>
 
-**Features:**
+The branch gets `data-loading` while it waits, and `onLoadChildrenError` gets
+the nodes that failed, which stay closed. Open `private` to see an error.
 
-- Press `F2` to enter rename mode
-- Press `Enter` to submit or `Escape` to cancel
-- Blur automatically submits changes
-- Empty or whitespace-only names are automatically rejected
-- Labels are automatically trimmed before callbacks
-- IME composition events are properly handled
-- `data-renaming` attribute added for styling
+### Row actions
+
+Put buttons in their own cell to add actions to a row. `Arrow Right` moves focus
+into the cells, and `Arrow Left` or `Esc` moves it back to the row.
+
+<Example id="TreeViewRowActions">
+
+<CodeSnippet id="tree-view/row-actions.mdx" />
+
+</Example>
+
+Give the buttons `tabIndex={-1}` so the tree stays a single tab stop, and stop
+the click from reaching the row.
+
+### Links
+
+Render a node as an `a` element to navigate on click or `Enter`. Modifier clicks
+open the link in a new tab as usual.
+
+<CodeSnippet id="tree-view/links.mdx" />
+
+### Virtualization
+
+For large trees, render only the visible rows from `api.getVisibleNodes()` with
+the [virtualizer](/utilities/virtualizer), and pass `scrollToIndexFn` so
+keyboard navigation scrolls rows that aren't mounted into view.
+
+<CodeSnippet id="tree-view/virtualization.mdx" />
+
+### Right-to-left
+
+Set `dir` to `rtl` for right-to-left languages. `Arrow Right` then closes a
+branch and `Arrow Left` opens it.
+
+<CodeSnippet id="tree-view/rtl.mdx" />
+
+## Styling
+
+Style each part with its data attribute, like `[data-tree-view-node]`.
+
+### Indentation
+
+Nodes and node groups get `--depth`, starting at 1 for the top level. Indent
+each row from it.
+
+```css
+[data-tree-view-node] {
+  padding-inline-start: calc((var(--depth) - 1) * 16px + 8px);
+}
+```
+
+### Indent guides
+
+Render the indent guide inside each node group content and position it from the
+same `--depth`, so it lines up under the branch's chevron.
+
+```css
+[data-tree-view-node-group-content] {
+  position: relative;
+}
+
+[data-tree-view-indent-guide] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: calc((var(--depth) - 1) * 16px + 16px);
+  width: 1px;
+  background: #e4e4e7;
+}
+```
+
+### Node states
+
+Nodes get `data-selected`, `data-disabled` and `data-loading`. Branches get
+`data-branch` and `data-state="open"` or `"closed"`. Focus doesn't add an
+attribute, so use `:focus-visible`.
+
+```css
+[data-tree-view-node] {
+  &:hover {
+    background: #f4f4f5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: -2px;
+  }
+
+  &[data-selected] {
+    background: #dbeafe;
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+}
+```
+
+### Expand indicator
+
+The indicator and the expand trigger get `data-state`. Rotate the chevron when
+the branch is open.
+
+```css
+[data-tree-view-node-indicator] {
+  transition: rotate 150ms ease-out;
+
+  &[data-state="open"] {
+    rotate: 90deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+```
+
+### Checkboxes
+
+The checkbox gets `data-state` set to `checked`, `unchecked` or `indeterminate`.
+The node gets `data-checked` or `data-indeterminate` to match.
+
+```css
+[data-tree-view-node-checkbox] {
+  &[data-state="checked"],
+  &[data-state="indeterminate"] {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: white;
+  }
+}
+```
+
+### Renaming
+
+The node gets `data-renaming` while its rename input shows.
+
+```css
+[data-tree-view-node] {
+  &[data-renaming] {
+    background: transparent;
+  }
+}
+```
 
 ## API Reference
 
@@ -489,16 +408,21 @@ const service = useMachine(tree.machine, {
 
 ### Parts
 
-With checkbox selection, nodes get `data-checked`, or `data-indeterminate` when
-only some children are checked. Node checkboxes get `data-state` set to
-`checked`, `unchecked`, or `indeterminate`.
+The node indicator gets `data-type` from the `type` you pass: `expanded`,
+`selected`, `checked` or `indeterminate`. Every type except `expanded` is hidden
+until its state applies.
 
 <PartsTable name="tree-view" />
 
 ## Accessibility
 
-Adheres to the
-[Tree View WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview).
+The tree has the `treegrid` role and each node is a `row` with `aria-level`,
+`aria-expanded` and `aria-selected`. Name the tree with the Label part, or with
+`translations.treeLabel`. The rename input is named by
+`translations.renameInputLabel`.
+
+The tree is a single tab stop. Focus returns to the node users focused last, or
+to the first node.
 
 ### Keyboard interactions
 

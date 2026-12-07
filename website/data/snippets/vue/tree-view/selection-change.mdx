@@ -1,0 +1,12 @@
+```html {5-8}
+<script setup lang="ts">
+  const service = useMachine(tree.machine, {
+    id: useId(),
+    collection,
+    onSelectionChange(details) {
+      // details => { selectedValue, selectedNodes, focusedValue, reason }
+      console.log(details.selectedValue, details.reason)
+    },
+  })
+</script>
+```

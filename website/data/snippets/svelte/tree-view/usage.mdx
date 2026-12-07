@@ -2,9 +2,7 @@
 <script lang="ts">
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import * as tree from "@zag-js/tree-view"
-  import { FileIcon, FolderIcon, ChevronRightIcon } from "lucide-svelte"
-
-  // 1. Create the tree collection
+  import { ChevronRightIcon, FileIcon, FolderIcon } from "lucide-svelte"
 
   interface Node {
     id: string
@@ -13,61 +11,68 @@
   }
 
   const collection = tree.collection<Node>({
-    // ...
+    nodeToValue: (node) => node.id,
+    nodeToString: (node) => node.name,
+    rootNode: {
+      id: "ROOT",
+      name: "",
+      children: [
+        {
+          id: "src",
+          name: "src",
+          children: [
+            { id: "src/app.tsx", name: "app.tsx" },
+            { id: "src/index.ts", name: "index.ts" },
+          ],
+        },
+        { id: "package.json", name: "package.json" },
+        { id: "README.md", name: "README.md" },
+      ],
+    },
   })
-
-  // 2. Create the recursive tree node
-
-  interface TreeNodeProps {
-    node: Node
-    indexPath: number[]
-    api: tree.Api
-  }
 
   const id = $props.id()
-  const service = useMachine(tree.machine, {
-    id,
-    collection,
-  })
+
+  const service = useMachine(tree.machine, { id, collection })
 
   const api = $derived(tree.connect(service, normalizeProps))
 </script>
 
-{#snippet treeNode(nodeProps: TreeNodeProps)}
-  {@const { node, indexPath, api } = nodeProps}
-  {@const nodeState = api.getNodeState({ indexPath, node })}
+{#snippet treeNode(node: Node, indexPath: number[])}
+  {@const nodeProps = { node, indexPath }}
+  {@const nodeState = api.getNodeState(nodeProps)}
 
-  {#if nodeState.isBranch}
-    <div {...api.getNodeGroupProps({ indexPath, node })}>
-      <div {...api.getNodeProps({ indexPath, node })}>
-        <FolderIcon />
-        <span {...api.getNodeTextProps({ indexPath, node })}>{node.name}</span>
-        <span {...api.getNodeIndicatorProps({ indexPath, node, type: "expanded" })}>
-          <ChevronRightIcon />
-        </span>
-      </div>
-      <div {...api.getNodeGroupContentProps({ indexPath, node })}>
-        <div {...api.getIndentGuideProps({ indexPath, node })}></div>
-        {#each node.children || [] as childNode, index}
-          {@render treeNode({ node: childNode, indexPath: [...indexPath, index], api })}
-        {/each}
-      </div>
+  {#if !nodeState.isBranch}
+    <div {...api.getNodeProps(nodeProps)}>
+      <FileIcon />
+      <span {...api.getNodeTextProps(nodeProps)}>{node.name}</span>
     </div>
   {:else}
-    <div {...api.getNodeProps({ indexPath, node })}>
-      <FileIcon />
-      {node.name}
+    <div {...api.getNodeGroupProps(nodeProps)}>
+      <div {...api.getNodeProps(nodeProps)}>
+        <span
+          {...api.getNodeIndicatorProps({ ...nodeProps, type: "expanded" })}
+        >
+          <ChevronRightIcon />
+        </span>
+        <FolderIcon />
+        <span {...api.getNodeTextProps(nodeProps)}>{node.name}</span>
+      </div>
+      <div {...api.getNodeGroupContentProps(nodeProps)}>
+        <div {...api.getIndentGuideProps(nodeProps)}></div>
+        {#each node.children ?? [] as child, index (child.id)}
+          {@render treeNode(child, [...indexPath, index])}
+        {/each}
+      </div>
     </div>
   {/if}
 {/snippet}
 
-<!-- 3. Create the tree view -->
-
 <div {...api.getRootProps()}>
-  <h3 {...api.getLabelProps()}>My Documents</h3>
+  <h3 {...api.getLabelProps()}>Files</h3>
   <div {...api.getTreeProps()}>
-    {#each collection.rootNode.children || [] as node, index}
-      {@render treeNode({ node, indexPath: [index], api })}
+    {#each collection.rootNode.children ?? [] as node, index (node.id)}
+      {@render treeNode(node, [index])}
     {/each}
   </div>
 </div>

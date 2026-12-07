@@ -1,0 +1,26 @@
+```html {3,10-21}
+<script setup lang="ts">
+  const id = useId()
+  const collection = ref(initialCollection)
+
+  const service = useMachine(
+    tree.machine,
+    computed(() => ({
+      id,
+      collection: collection.value,
+      async loadChildren({ valuePath, signal }) {
+        const response = await fetch(`/api/files/${valuePath.join("/")}`, {
+          signal,
+        })
+        return response.json()
+      },
+      onLoadChildrenComplete(details) {
+        collection.value = details.collection
+      },
+      onLoadChildrenError(details) {
+        console.error(details.nodes.map((item) => item.error))
+      },
+    })),
+  )
+</script>
+```

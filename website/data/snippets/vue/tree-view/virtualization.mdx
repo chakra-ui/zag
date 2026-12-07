@@ -1,0 +1,42 @@
+```html {5-7,12}
+<script setup lang="ts">
+  const service = useMachine(tree.machine, {
+    id: useId(),
+    collection,
+    scrollToIndexFn(details) {
+      virtualizer.value.scrollToIndex(details.index)
+    },
+  })
+
+  const api = computed(() => tree.connect(service, normalizeProps))
+
+  const visibleNodes = computed(() => api.value.getVisibleNodes())
+
+  const { virtualizer, ref: rootRef } = useListVirtualizer(() => ({
+    count: visibleNodes.value.length,
+    estimatedItemSize: 32,
+  }))
+</script>
+
+<template>
+  <div
+    :ref="rootRef"
+    v-bind="mergeProps(virtualizer.getRootProps(), api.getTreeProps())"
+  >
+    <div v-bind="virtualizer.getContentProps()">
+      <div
+        v-for="virtualItem in virtualizer.getVirtualItems()"
+        :key="visibleNodes[virtualItem.index].node.id"
+        v-bind="
+          mergeProps(
+            virtualizer.getItemProps(virtualItem),
+            api.getNodeProps(visibleNodes[virtualItem.index]),
+          )
+        "
+      >
+        {{ visibleNodes[virtualItem.index].node.name }}
+      </div>
+    </div>
+  </div>
+</template>
+```

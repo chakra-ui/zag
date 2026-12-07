@@ -1,0 +1,43 @@
+```tsx {4-6,11}
+const service = useMachine(tree.machine, {
+  id: useId(),
+  collection,
+  scrollToIndexFn(details) {
+    virtualizer.scrollToIndex(details.index)
+  },
+})
+
+const api = tree.connect(service, normalizeProps)
+
+const visibleNodes = api.getVisibleNodes()
+
+const { virtualizer, ref } = useListVirtualizer({
+  count: visibleNodes.length,
+  estimatedItemSize: 32,
+})
+
+return (
+  <div
+    ref={ref}
+    {...mergeProps(virtualizer.getRootProps(), api.getTreeProps())}
+  >
+    <div {...virtualizer.getContentProps()}>
+      {virtualizer.getVirtualItems().map((virtualItem) => {
+        const nodeProps = visibleNodes[virtualItem.index]
+        const { node } = nodeProps
+        return (
+          <div
+            key={node.id}
+            {...mergeProps(
+              virtualizer.getItemProps(virtualItem),
+              api.getNodeProps(nodeProps),
+            )}
+          >
+            {node.name}
+          </div>
+        )
+      })}
+    </div>
+  </div>
+)
+```

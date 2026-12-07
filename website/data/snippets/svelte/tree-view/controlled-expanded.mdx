@@ -1,0 +1,19 @@
+```svelte {3,8-11,17}
+<script lang="ts">
+  const id = $props.id()
+  let expandedValue = $state<string[]>(["src"])
+
+  const service = useMachine(tree.machine, () => ({
+    id,
+    collection,
+    expandedValue,
+    onExpandedChange(details) {
+      expandedValue = details.expandedValue
+    },
+  }))
+
+  const api = $derived(tree.connect(service, normalizeProps))
+</script>
+
+<button onclick={() => (expandedValue = [])}>Collapse all</button>
+```

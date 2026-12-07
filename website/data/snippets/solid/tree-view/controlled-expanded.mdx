@@ -1,0 +1,16 @@
+```tsx {1,6-9,14}
+const [expandedValue, setExpandedValue] = createSignal<string[]>(["src"])
+
+const service = useMachine(tree.machine, () => ({
+  id: createUniqueId(),
+  collection,
+  expandedValue: expandedValue(),
+  onExpandedChange(details) {
+    setExpandedValue(details.expandedValue)
+  },
+}))
+
+const api = createMemo(() => tree.connect(service, normalizeProps))
+
+return <button onClick={() => setExpandedValue([])}>Collapse all</button>
+```

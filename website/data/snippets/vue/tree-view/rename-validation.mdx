@@ -1,0 +1,15 @@
+```html {5-11}
+<script setup lang="ts">
+  const service = useMachine(tree.machine, {
+    id: useId(),
+    collection,
+    onBeforeRename(details) {
+      const parent = collection.getParentNode(details.value)
+      const siblings = parent?.children ?? []
+      return !siblings.some(
+        (node) => node.name === details.label && node.id !== details.value,
+      )
+    },
+  })
+</script>
+```

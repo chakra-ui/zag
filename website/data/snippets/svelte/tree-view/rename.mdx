@@ -1,103 +1,32 @@
-```svelte
+```svelte {3,8-16,25-29}
 <script lang="ts">
-  import { normalizeProps, useMachine } from "@zag-js/svelte"
-  import * as tree from "@zag-js/tree-view"
-  import { FileIcon, FolderIcon, ChevronRightIcon } from "lucide-svelte"
-
-  // 1. Create the tree collection with state
-
-  interface Node {
-    id: string
-    name: string
-    children?: Node[]
-  }
-
-  const initialCollection = tree.collection<Node>({
-    nodeToValue: (node) => node.id,
-    nodeToString: (node) => node.name,
-    rootNode: {
-      id: "ROOT",
-      name: "",
-      children: [
-        { id: "README.md", name: "README.md" },
-        { id: "package.json", name: "package.json" },
-      ],
-    },
-  })
-
+  const id = $props.id()
   let collection = $state(initialCollection)
 
-  // 2. Setup rename handlers
-
-  const id = $props.id()
-  const service = useMachine(tree.machine, {
+  const service = useMachine(tree.machine, () => ({
     id,
-    collection: () => collection,
-    onRenameComplete: (details) => {
-      // Update the collection with the new label
+    collection,
+    canRename: (node) => !node.children,
+    onRenameComplete(details) {
       const node = collection.at(details.indexPath)
-      const updatedCollection = collection.replace(details.indexPath, {
+      if (!node) return
+      collection = collection.replace(details.indexPath, {
         ...node,
         name: details.label,
       })
-      collection = updatedCollection
     },
-  })
+  }))
 
   const api = $derived(tree.connect(service, normalizeProps))
-
-  // 3. Create the tree node with rename input
-
-  interface TreeNodeProps {
-    node: Node
-    indexPath: number[]
-    api: tree.Api
-  }
 </script>
 
-{#snippet treeNode(nodeProps: TreeNodeProps)}
-  {@const { node, indexPath, api } = nodeProps}
-  {@const nodeState = api.getNodeState({ indexPath, node })}
-
-  {#if nodeState.isBranch}
-    <div {...api.getNodeGroupProps({ indexPath, node })}>
-      <div {...api.getNodeProps({ indexPath, node })}>
-        <FolderIcon />
-        <span {...api.getNodeTextProps({ indexPath, node })} style:display={nodeState.renaming ? "none" : "inline"}>
-          {node.name}
-        </span>
-        <input {...api.getNodeRenameInputProps({ indexPath, node })} />
-        <span {...api.getNodeIndicatorProps({ indexPath, node, type: "expanded" })}>
-          <ChevronRightIcon />
-        </span>
-      </div>
-      <div {...api.getNodeGroupContentProps({ indexPath, node })}>
-        <div {...api.getIndentGuideProps({ indexPath, node })}></div>
-        {#each node.children || [] as childNode, index}
-          {@render treeNode({ node: childNode, indexPath: [...indexPath, index], api })}
-        {/each}
-      </div>
-    </div>
+<!-- In each row -->
+<div {...api.getNodeProps(nodeProps)}>
+  <FileIcon />
+  {#if nodeState.renaming}
+    <input {...api.getNodeRenameInputProps(nodeProps)} />
   {:else}
-    <div {...api.getNodeProps({ indexPath, node })}>
-      <FileIcon />
-      <span {...api.getNodeTextProps({ indexPath, node })} style:display={nodeState.renaming ? "none" : "inline"}>
-        {node.name}
-      </span>
-      <input {...api.getNodeRenameInputProps({ indexPath, node })} />
-    </div>
+    <span {...api.getNodeTextProps(nodeProps)}>{node.name}</span>
   {/if}
-{/snippet}
-
-<!-- 4. Create the tree view -->
-
-<div {...api.getRootProps()}>
-  <h3 {...api.getLabelProps()}>My Documents</h3>
-  <p>Press F2 to rename any file or folder</p>
-  <div {...api.getTreeProps()}>
-    {#each collection.rootNode.children || [] as node, index}
-      {@render treeNode({ node, indexPath: [index], api })}
-    {/each}
-  </div>
 </div>
 ```

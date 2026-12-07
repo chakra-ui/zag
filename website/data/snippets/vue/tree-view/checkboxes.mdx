@@ -1,0 +1,23 @@
+```html {5-8,15-18}
+<script setup lang="ts">
+  const service = useMachine(tree.machine, {
+    id: useId(),
+    collection,
+    defaultCheckedValue: [],
+    onCheckedChange(details) {
+      console.log(details.checkedValue)
+    },
+  })
+</script>
+
+<template>
+  <!-- In each row -->
+  <div v-bind="api.getNodeProps(nodeProps)">
+    <span v-bind="api.getNodeCheckboxProps(nodeProps)">
+      <CheckIcon v-if="nodeState.checked === true" />
+      <MinusIcon v-else-if="nodeState.checked === 'indeterminate'" />
+    </span>
+    <span v-bind="api.getNodeTextProps(nodeProps)">{{ node.name }}</span>
+  </div>
+</template>
+```

@@ -1,0 +1,19 @@
+```tsx {4-7,12-15}
+const service = useMachine(tree.machine, {
+  id: useId(),
+  collection,
+  defaultCheckedValue: [],
+  onCheckedChange(details) {
+    console.log(details.checkedValue)
+  },
+})
+
+// In each row
+<div {...api.getNodeProps(nodeProps)}>
+  <span {...api.getNodeCheckboxProps(nodeProps)}>
+    {nodeState.checked === true && <CheckIcon />}
+    {nodeState.checked === "indeterminate" && <MinusIcon />}
+  </span>
+  <span {...api.getNodeTextProps(nodeProps)}>{node.name}</span>
+</div>
+```

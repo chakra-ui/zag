@@ -1,0 +1,17 @@
+```svelte {7-13}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tree.machine, {
+    id,
+    collection,
+    onBeforeRename(details) {
+      const parent = collection.getParentNode(details.value)
+      const siblings = parent?.children ?? []
+      return !siblings.some(
+        (node) => node.name === details.label && node.id !== details.value,
+      )
+    },
+  })
+</script>
+```

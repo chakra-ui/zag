@@ -1,0 +1,20 @@
+```svelte {6-17}
+<div {...api.getNodeProps(nodeProps)}>
+  <div {...api.getNodeCellProps(nodeProps)}>
+    <FileIcon />
+    <span {...api.getNodeTextProps(nodeProps)}>{node.name}</span>
+  </div>
+  <div {...api.getNodeCellProps(nodeProps)}>
+    <button
+      tabindex={-1}
+      aria-label={`Rename ${node.name}`}
+      onclick={(event) => {
+        event.stopPropagation()
+        api.startRenaming(nodeState.value)
+      }}
+    >
+      <PencilIcon />
+    </button>
+  </div>
+</div>
+```

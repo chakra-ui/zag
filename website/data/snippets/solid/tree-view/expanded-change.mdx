@@ -1,0 +1,10 @@
+```tsx {4-7}
+const service = useMachine(tree.machine, {
+  id: createUniqueId(),
+  collection,
+  onExpandedChange(details) {
+    // details => { expandedValue, expandedNodes, focusedValue, reason }
+    console.log(details.expandedValue, details.reason)
+  },
+})
+```

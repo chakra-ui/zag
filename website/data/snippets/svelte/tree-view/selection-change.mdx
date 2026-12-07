@@ -1,0 +1,14 @@
+```svelte {7-10}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tree.machine, {
+    id,
+    collection,
+    onSelectionChange(details) {
+      // details => { selectedValue, selectedNodes, focusedValue, reason }
+      console.log(details.selectedValue, details.reason)
+    },
+  })
+</script>
+```

@@ -1,0 +1,20 @@
+```tsx {1,6-17}
+const [collection, setCollection] = useState(initialCollection)
+
+const service = useMachine(tree.machine, {
+  id: useId(),
+  collection,
+  async loadChildren({ valuePath, signal }) {
+    const response = await fetch(`/api/files/${valuePath.join("/")}`, {
+      signal,
+    })
+    return response.json()
+  },
+  onLoadChildrenComplete(details) {
+    setCollection(details.collection)
+  },
+  onLoadChildrenError(details) {
+    console.error(details.nodes.map((item) => item.error))
+  },
+})
+```

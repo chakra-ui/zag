@@ -1,0 +1,12 @@
+```html {5-8}
+<script setup lang="ts">
+  const service = useMachine(tree.machine, {
+    id: useId(),
+    collection,
+    onExpandedChange(details) {
+      // details => { expandedValue, expandedNodes, focusedValue, reason }
+      console.log(details.expandedValue, details.reason)
+    },
+  })
+</script>
+```
