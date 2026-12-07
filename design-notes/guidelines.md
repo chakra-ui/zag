@@ -14,6 +14,21 @@
 3. **Consistent Naming**: Use camelCase for properties, PascalCase for types
 4. **Small Functions**: Break down complex logic into smaller, testable functions
 
+## Demo and Docs Styling
+
+Applies to `website/styles/machines/*.module.css` and the `css` blocks in docs pages and snippets.
+
+1. **Native CSS nesting**: `[data-tabs-trigger] { &[data-selected] { … } }`, never flat compound selectors. Media
+   queries, including `prefers-reduced-motion`, go inside the rule they change.
+2. **Part selectors**: style `[data-<scope>-<part>]`, never `data-part` / `data-scope`.
+3. **Default cursor**: no `cursor: pointer`. Only links get a pointer, from the browser. Give non-button items (list and
+   menu items, tree rows, labels) `cursor: default` so text doesn't show the text cursor.
+4. **Snappy motion**: use `--demo-duration-fast` (hover and press), `--demo-duration-popup` (open and close) and
+   `--demo-duration-move` (indicators, glides, resizes). Don't animate focus rings or selected states.
+5. **Neutral states**: pressed and selected use `--demo-bg-selected`, hover uses `--demo-bg-control`. Keep the accent
+   for focus rings and links.
+6. **Tokens only**: colors, sizes, radii and shadows come from `website/styles/demo-theme.css`.
+
 ## Testing Strategy
 
 1. **E2E First**: All components have Playwright E2E tests

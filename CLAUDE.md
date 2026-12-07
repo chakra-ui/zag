@@ -6,7 +6,7 @@ For detailed information on specific topics, see:
 
 - `@design-notes/commands.md` - All available commands and workflows
 - `@design-notes/architecture.md` - Code organization and structure
-- `@design-notes/guidelines.md` - Development guidelines and best practices
+- `@design-notes/guidelines.md` - Development guidelines, best practices and demo styling rules
 - `@design-notes/common-tasks.md` - Step-by-step guides for common tasks
 - `@design-notes/troubleshooting.md` - Debugging and problem-solving
 - `@design-notes/state-machine-guide.md` - State machine patterns and implementation
