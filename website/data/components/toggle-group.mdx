@@ -1,12 +1,12 @@
 ---
 title: Toggle Group
 description:
-  Press one or more related toggle buttons in a group, like the text alignment
-  options.
+  A set of toggle buttons for related options, like text style or alignment.
 package: "@zag-js/toggle-group"
 ---
 
-A toggle group lets users toggle one or more related options
+A toggle group is a set of toggle buttons for related options, like text style
+or alignment. Users press one option at a time, or several when you allow it.
 
 <Resources pkg="@zag-js/toggle-group" />
 
@@ -30,161 +30,171 @@ Item uses `api.getItemProps()` and is styled with `[data-toggle-group-item]`.
 
 ## Usage
 
+Render an item for each option, each with a unique `value`. The group's value is
+an array of the pressed items' values, even when only one can be pressed.
+
 <CodeSnippet id="toggle-group/usage.mdx" />
 
-### Orientation
+### Default value
 
-By default, the toggle group is assumed to be horizontal. To change the
-orientation to vertical, set the `orientation` property in the machine's context
-to `vertical`.
+Set `defaultValue` to start with some items pressed.
 
-<Example id="ToggleGroupVertical">
+<CodeSnippet id="toggle-group/default-value.mdx" />
 
-```tsx {2}
-const service = useMachine(toggle.machine, {
-  orientation: "vertical",
-})
-```
+### Controlled value
+
+Pass `value` and `onValueChange` to keep the value in your own state. Here, a
+button outside the group resets it.
+
+<Example id="ToggleGroupControlled">
+
+<CodeSnippet id="toggle-group/controlled.mdx" />
 
 </Example>
 
 ### Value changes
 
-When the pressed toggle in the group changes, `onValueChange` callback is
-invoked.
+`onValueChange` fires each time an item is pressed or released. Its `value` is
+the array of pressed items.
 
 <Example id="ToggleGroupValueChange">
 
-```tsx {2-4}
-const service = useMachine(toggle.machine, {
-  onValueChange(details) {
-    // details => { value: string[] }
-    console.log(details.value)
-  },
-})
-```
+<CodeSnippet id="toggle-group/value-change.mdx" />
 
 </Example>
 
-### Controlled value
+### Programmatic control
 
-Use `value` and `onValueChange` for controlled usage.
+Call `api.setValue()` with an array of values to press those items, or with `[]`
+to release them all.
 
-<Example id="ToggleGroupControlled">
+<Example id="ToggleGroupProgrammatic">
 
-```tsx
-const service = useMachine(toggle.machine, {
-  value,
-  onValueChange(details) {
-    setValue(details.value)
-  },
-})
-```
+<CodeSnippet id="toggle-group/programmatic.mdx" />
 
 </Example>
 
 ### Multiple selection
 
-Set the `multiple` property in the machine's context to `true` to allow multiple
-options to be toggled.
+By default, pressing an item releases the one that was pressed. Set `multiple`
+to let users press several items, like bold and italic together.
 
 <Example id="ToggleGroupMultiple">
 
-```tsx {2}
-const service = useMachine(toggle.machine, {
-  multiple: true,
-})
-```
-
-</Example>
-
-### Disabled state
-
-Set the `disabled` property in the machine's context to `true` to disable the
-toggle group.
-
-<Example id="ToggleGroupDisabled">
-
-```tsx {2}
-const service = useMachine(toggle.machine, {
-  disabled: true,
-})
-```
-
-</Example>
-
-### Disabling a toggle
-
-Set the `disabled` property in `getItemProps` to `true` to disable a toggle.
-
-<Example id="ToggleGroupDisabledItem">
-
-```tsx
-//...
-<div {...api.getRootProps()}>
-  <button {...api.getItemProps({ value: "bold", disabled: true })}>B</button>
-</div>
-//...
-```
-
-</Example>
-
-### Disable focus loop
-
-The toggle group loops keyboard navigation by default. To disable this, set the
-`loopFocus` property in the machine's context to `false`.
-
-<Example id="ToggleGroupNoLoop">
-
-```tsx {2}
-const service = useMachine(toggle.machine, {
-  loopFocus: false,
-})
-```
-
-</Example>
-
-### Disable roving focus
-
-The toggle group uses roving focus management by default. To disable this, set
-the `rovingFocus` property in the machine's context to `false`.
-
-<Example id="ToggleGroupNoRovingFocus">
-
-```tsx {2}
-const service = useMachine(toggle.machine, {
-  rovingFocus: false,
-})
-```
+<CodeSnippet id="toggle-group/multiple.mdx" />
 
 </Example>
 
 ### Deselection
 
-Use `deselectable` to control whether the active item can be toggled off in
-single-select mode.
+By default, pressing the pressed item again releases it and leaves the value
+empty. Set `deselectable` to `false` to always keep one item pressed, like text
+alignment. With `multiple`, users can release items but not the last one.
 
 <Example id="ToggleGroupDeselectable">
 
-```tsx
-const service = useMachine(toggle.machine, {
-  deselectable: false,
-})
-```
+<CodeSnippet id="toggle-group/deselectable.mdx" />
 
 </Example>
 
-### Programmatic value
+### Disabled
 
-Use the API for imperative updates.
+Set `disabled` to disable every item in the group.
 
-<Example id="ToggleGroupProgrammatic">
+<CodeSnippet id="toggle-group/disabled.mdx" />
 
-```tsx
-api.setValue(["bold", "italic"])
-```
+### Disabled items
+
+Pass `disabled` to `getItemProps` to disable a single item. Arrow keys skip it.
+
+<Example id="ToggleGroupDisabledItem">
+
+<CodeSnippet id="toggle-group/disabled-items.mdx" />
 
 </Example>
+
+### Loop navigation
+
+Arrow keys wrap from the last item back to the first. Set `loopFocus` to `false`
+to stop at either end.
+
+<Example id="ToggleGroupNoLoop">
+
+<CodeSnippet id="toggle-group/loop-focus.mdx" />
+
+</Example>
+
+### Roving focus
+
+By default, the group is a single tab stop: Tab moves into the group and the
+arrow keys move between items. Set `rovingFocus` to `false` to make each item
+its own tab stop. The arrow keys, Home and End then do nothing.
+
+<Example id="ToggleGroupNoRovingFocus">
+
+<CodeSnippet id="toggle-group/roving-focus.mdx" />
+
+</Example>
+
+### Orientation
+
+Set `orientation` to `vertical` for a column of items. Arrow Up and Arrow Down
+then move focus instead of Arrow Left and Arrow Right. The root and items get
+`data-orientation`, so lay them out from it in your CSS.
+
+<Example id="ToggleGroupVertical">
+
+<CodeSnippet id="toggle-group/orientation.mdx" />
+
+</Example>
+
+### Right-to-left
+
+Set `dir` to `rtl` for right-to-left languages. In a horizontal group, Arrow
+Left then moves to the next item.
+
+<CodeSnippet id="toggle-group/rtl.mdx" />
+
+### In a toolbar
+
+Inside a [toolbar](/components/react/toolbar#toggle-groups), the toggle group
+joins the toolbar's arrow-key navigation. The toolbar holds the only tab stop
+and handles Home and End, and the group's `loopFocus` is ignored.
+
+## Styling
+
+Pressed items get `data-pressed`. Disabled items get `data-disabled`, and so do
+all items when the group is disabled. The root gets `data-multiple` when
+`multiple` is set.
+
+```css
+[data-toggle-group-root] {
+  &[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+}
+
+[data-toggle-group-item] {
+  &[data-pressed] {
+    background: lightgreen;
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+}
+```
+
+Items have no focus attribute. Use `:focus-visible` on the item, and
+`:focus-within` on the root.
+
+```css
+[data-toggle-group-item] {
+  &:focus-visible {
+    outline: 2px solid green;
+  }
+}
+```
 
 ## API Reference
 
@@ -198,16 +208,17 @@ api.setValue(["bold", "italic"])
 
 ### Parts
 
-Toggle buttons have no focus attribute. Use `:focus-visible` on the item and
-`:focus-within` on the root.
-
 <PartsTable name="toggle-group" />
 
 ## Accessibility
 
-Uses roving tabindex to manage focus movement among toggle buttons. Items are
-rendered as buttons with `aria-pressed` in both single and multiple selection
-modes.
+The root has the `group` role, so name it with `aria-label` or
+`aria-labelledby`. Each item is a `button` with `aria-pressed`, whether one or
+several can be pressed. Give icon-only items an `aria-label`.
+
+The first time users tab into the group, focus lands on the pressed item, or on
+the first enabled item when none is pressed. After that, Tab returns to the item
+they focused last.
 
 ### Keyboard interactions
 

@@ -1,67 +1,60 @@
 import { normalizeProps, useMachine } from "@zag-js/react"
 import * as toggle from "@zag-js/toggle"
 import { useId, useState } from "react"
-import { RxFontBold, RxStar, RxStarFilled } from "react-icons/rx"
+import { LuBold, LuStar } from "react-icons/lu"
 import styles from "../../styles/machines/toggle.module.css"
-import { Ghost, Log, Row, Stack } from "./shared"
+import { Button, Log, Stack, show } from "./shared"
+
+/* -----------------------------------------------------------------------------
+ * Shared parts
+ * -----------------------------------------------------------------------------*/
 
 function useToggle(props: Partial<toggle.Props> = {}) {
   const service = useMachine(toggle.machine, { id: useId(), ...props })
   return toggle.connect(service, normalizeProps)
 }
 
-function Toggle(props: { api: toggle.Api }) {
+function BoldToggle(props: { api: toggle.Api }) {
   const { api } = props
   return (
-    <button className={styles.Root} {...api.getRootProps()} aria-label="Bold">
+    <button
+      className={`${styles.Root} ${styles.IconOnly}`}
+      aria-label="Bold"
+      {...api.getRootProps()}
+    >
       <span className={styles.Indicator} {...api.getIndicatorProps()}>
-        <RxFontBold />
+        <LuBold />
       </span>
     </button>
   )
 }
 
-export function ToggleDefaultPressed() {
-  const api = useToggle({ defaultPressed: true })
-  return <Toggle api={api} />
-}
+/* -----------------------------------------------------------------------------
+ * Demos
+ * -----------------------------------------------------------------------------*/
 
 export function ToggleControlled() {
-  const [pressed, setPressed] = useState(false)
-  const api = useToggle({ pressed, onPressedChange: setPressed })
+  const [pressed, setPressed] = useState(true)
+  const api = useToggle({
+    pressed,
+    onPressedChange: (details) => setPressed(details.pressed),
+  })
   return (
     <Stack>
-      <Toggle api={api} />
-      <Ghost onClick={() => setPressed((p) => !p)}>Toggle from outside</Ghost>
+      <BoldToggle api={api} />
+      <Log label="pressed" value={String(pressed)} />
+      <Button onClick={() => setPressed(false)}>Clear bold</Button>
     </Stack>
   )
 }
 
 export function TogglePressedChange() {
-  const [pressed, setPressed] = useState(false)
-  const api = useToggle({ onPressedChange: setPressed })
+  const [details, setDetails] = useState<toggle.PressedChangeDetails>()
+  const api = useToggle({ onPressedChange: setDetails })
   return (
     <Stack>
-      <Toggle api={api} />
-      <Log label="pressed" value={pressed ? "on" : "off"} />
-    </Stack>
-  )
-}
-
-export function ToggleDisabled() {
-  const api = useToggle({ disabled: true })
-  return <Toggle api={api} />
-}
-
-export function ToggleProgrammatic() {
-  const api = useToggle()
-  return (
-    <Stack>
-      <Toggle api={api} />
-      <Row>
-        <Ghost onClick={() => api.setPressed(true)}>setPressed(true)</Ghost>
-        <Ghost onClick={() => api.setPressed(false)}>setPressed(false)</Ghost>
-      </Row>
+      <BoldToggle api={api} />
+      <Log label="onPressedChange" value={show(details)} />
     </Stack>
   )
 }
@@ -71,9 +64,15 @@ export function ToggleIndicator() {
   return (
     <button className={styles.Root} {...api.getRootProps()}>
       <span className={styles.Indicator} {...api.getIndicatorProps()}>
-        {api.pressed ? <RxStarFilled /> : <RxStar />}
+        <LuStar fill={api.pressed ? "currentColor" : "none"} />
       </span>
-      {api.pressed ? "Starred" : "Star"}
+      Star
     </button>
   )
+}
+
+export const toggleExamples = {
+  ToggleControlled,
+  TogglePressedChange,
+  ToggleIndicator,
 }

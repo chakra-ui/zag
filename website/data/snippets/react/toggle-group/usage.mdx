@@ -1,17 +1,18 @@
 ```tsx
 import { normalizeProps, useMachine } from "@zag-js/react"
-import * as toggle from "@zag-js/toggle-group"
+import * as toggleGroup from "@zag-js/toggle-group"
 import { useId } from "react"
 
 export function ToggleGroup() {
-  const service = useMachine(toggle.machine, { id: useId() })
-  const api = toggle.connect(service, normalizeProps)
+  const service = useMachine(toggleGroup.machine, { id: useId() })
+
+  const api = toggleGroup.connect(service, normalizeProps)
 
   return (
-    <div {...api.getRootProps()}>
-      <button {...api.getItemProps({ value: "bold" })}>B</button>
-      <button {...api.getItemProps({ value: "italic" })}>I</button>
-      <button {...api.getItemProps({ value: "underline" })}>U</button>
+    <div {...api.getRootProps()} aria-label="Text style">
+      <button {...api.getItemProps({ value: "bold" })}>Bold</button>
+      <button {...api.getItemProps({ value: "italic" })}>Italic</button>
+      <button {...api.getItemProps({ value: "underline" })}>Underline</button>
     </div>
   )
 }

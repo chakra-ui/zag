@@ -1,0 +1,23 @@
+```html {9-12,20}
+<script setup lang="ts">
+  const id = useId()
+  const pressed = ref(true)
+
+  const service = useMachine(
+    toggle.machine,
+    computed(() => ({
+      id,
+      pressed: pressed.value,
+      onPressedChange(details) {
+        pressed.value = details.pressed
+      },
+    })),
+  )
+
+  const api = computed(() => toggle.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button @click="pressed = false">Clear bold</button>
+</template>
+```

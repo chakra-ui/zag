@@ -21,6 +21,15 @@ export class ToggleGroupModel extends Model {
     return this.getItem(item).click()
   }
 
+  /** Press an item without moving focus to it, like setting the value from outside */
+  pressItemWithoutFocus(item: Item) {
+    return this.getItem(item).dispatchEvent("click")
+  }
+
+  seeRootIsNotTabbable() {
+    return expect(this.root).not.toHaveAttribute("tabindex")
+  }
+
   focusItem(item: Item) {
     return this.getItem(item).focus()
   }

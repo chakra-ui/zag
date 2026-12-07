@@ -1,0 +1,13 @@
+```html {4-7}
+<script setup lang="ts">
+  const service = useMachine(toggleGroup.machine, {
+    id: useId(),
+    onValueChange(details) {
+      // details => { value: string[] }
+      console.log(details.value)
+    },
+  })
+
+  const api = computed(() => toggleGroup.connect(service, normalizeProps))
+</script>
+```

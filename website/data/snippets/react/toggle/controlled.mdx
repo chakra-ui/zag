@@ -1,0 +1,15 @@
+```tsx {5-8,13}
+const [pressed, setPressed] = useState(true)
+
+const service = useMachine(toggle.machine, {
+  id: useId(),
+  pressed: pressed,
+  onPressedChange(details) {
+    setPressed(details.pressed)
+  },
+})
+
+const api = toggle.connect(service, normalizeProps)
+
+return <button onClick={() => setPressed(false)}>Clear bold</button>
+```

@@ -1599,7 +1599,7 @@
       },
       "fitToGamut": {
         "type": "(gamut?: ColorGamut) => void",
-        "description": "Brings the color inside a gamut, keeping its lightness and hue and giving up chroma"
+        "description": "Brings the color inside a gamut by lowering its chroma"
       },
       "setValue": {
         "type": "(value: string | Color) => void",
@@ -1860,7 +1860,7 @@
           },
           "label": {
             "type": "string | undefined",
-            "description": "The swatch's accessible name, like \"Brand blue\". Defaults to `translations.swatchTriggerLabel`"
+            "description": "The swatch's accessible name. Defaults to `translations.swatchTriggerLabel`"
           },
           "disabled": {
             "type": "boolean | undefined",
@@ -11078,7 +11078,7 @@
         "description": "The pressed state of the toggle."
       },
       "onPressedChange": {
-        "type": "((pressed: boolean) => void) | undefined",
+        "type": "((details: PressedChangeDetails) => void) | undefined",
         "description": "Event handler called when the pressed state of the toggle changes."
       },
       "id": {
@@ -11123,11 +11123,11 @@
     "context": {
       "ids": {
         "type": "ElementIds | undefined",
-        "description": "The ids of the elements in the toggle. Useful for composition."
+        "description": "The ids of the elements in the toggle group. Useful for composition."
       },
       "disabled": {
         "type": "boolean | undefined",
-        "description": "Whether the toggle is disabled."
+        "description": "Whether the toggle group and all its items are disabled."
       },
       "value": {
         "type": "string[] | undefined",
@@ -11139,7 +11139,7 @@
       },
       "onValueChange": {
         "type": "((details: ValueChangeDetails) => void) | undefined",
-        "description": "Function to call when the toggle is clicked."
+        "description": "Function called when the pressed items change."
       },
       "loopFocus": {
         "type": "boolean | undefined",
@@ -11158,7 +11158,7 @@
       },
       "multiple": {
         "type": "boolean | undefined",
-        "description": "Whether to allow multiple toggles to be selected."
+        "description": "Whether several items can be pressed at once."
       },
       "deselectable": {
         "type": "boolean | undefined",
@@ -11181,10 +11181,21 @@
     },
     "parts": {
       "Root": {
+        "description": "Props for the root element that groups the items.",
         "options": {}
       },
       "Item": {
-        "options": {}
+        "description": "Props for an item `button`.",
+        "options": {
+          "value": {
+            "type": "string",
+            "description": "The value of the item."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled."
+          }
+        }
       }
     }
   },

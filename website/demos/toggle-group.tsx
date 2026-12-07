@@ -1,10 +1,16 @@
 import { normalizeProps, useMachine } from "@zag-js/react"
 import * as toggle from "@zag-js/toggle-group"
 import { useId } from "react"
-import { RxFontBold, RxFontItalic, RxUnderline } from "react-icons/rx"
+import { LuBold, LuItalic, LuUnderline } from "react-icons/lu"
 import styles from "../styles/machines/toggle-group.module.css"
 
 interface ToggleGroupProps extends Omit<toggle.Props, "id"> {}
+
+const items = [
+  { value: "bold", label: "Bold", icon: LuBold },
+  { value: "italic", label: "Italic", icon: LuItalic },
+  { value: "underline", label: "Underline", icon: LuUnderline },
+]
 
 export function ToggleGroup(props: ToggleGroupProps) {
   const service = useMachine(toggle.machine, {
@@ -15,27 +21,21 @@ export function ToggleGroup(props: ToggleGroupProps) {
   const api = toggle.connect(service, normalizeProps)
 
   return (
-    <div>
-      <div className={styles.Root} {...api.getRootProps()}>
+    <div
+      className={styles.Root}
+      aria-label="Text style"
+      {...api.getRootProps()}
+    >
+      {items.map((item) => (
         <button
+          key={item.value}
           className={styles.Item}
-          {...api.getItemProps({ value: "bold" })}
+          aria-label={item.label}
+          {...api.getItemProps({ value: item.value })}
         >
-          <RxFontBold />
+          <item.icon />
         </button>
-        <button
-          className={styles.Item}
-          {...api.getItemProps({ value: "italic" })}
-        >
-          <RxFontItalic />
-        </button>
-        <button
-          className={styles.Item}
-          {...api.getItemProps({ value: "underline" })}
-        >
-          <RxUnderline />
-        </button>
-      </div>
+      ))}
     </div>
   )
 }

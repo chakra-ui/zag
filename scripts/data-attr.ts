@@ -52,6 +52,7 @@ const docsMap = {
   "data-selected": "Present when selected",
   "data-mounted": "Present when mounted",
   "data-pressed": "Present when pressed",
+  "data-multiple": "Present when several items can be pressed at once",
   "data-paused": "Present when paused",
   "data-checked": "Present when checked",
   "data-overlap": "Present when overlapping",

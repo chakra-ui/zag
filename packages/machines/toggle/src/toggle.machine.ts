@@ -15,7 +15,7 @@ export const machine = createMachine<ToggleSchema>({
         value: prop("pressed"),
         defaultValue: prop("defaultPressed"),
         onChange(value) {
-          prop("onPressedChange")?.(value)
+          prop("onPressedChange")?.({ pressed: value })
         },
       })),
     }

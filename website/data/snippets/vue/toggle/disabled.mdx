@@ -1,0 +1,10 @@
+```html {4}
+<script setup lang="ts">
+  const service = useMachine(toggle.machine, {
+    id: useId(),
+    disabled: true,
+  })
+
+  const api = computed(() => toggle.connect(service, normalizeProps))
+</script>
+```

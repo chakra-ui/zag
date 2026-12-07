@@ -1,0 +1,15 @@
+```svelte {6-9}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(toggleGroup.machine, {
+    id,
+    onValueChange(details) {
+      // details => { value: string[] }
+      console.log(details.value)
+    },
+  })
+
+  const api = $derived(toggleGroup.connect(service, normalizeProps))
+</script>
+```

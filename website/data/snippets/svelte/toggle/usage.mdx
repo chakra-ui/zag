@@ -4,12 +4,16 @@
   import { normalizeProps, useMachine } from "@zag-js/svelte"
 
   const id = $props.id()
+
   const service = useMachine(toggle.machine, { id })
+
   const api = $derived(toggle.connect(service, normalizeProps))
 </script>
 
 <button {...api.getRootProps()}>
-  <span {...api.getIndicatorProps()}></span>
+  <span {...api.getIndicatorProps()}>
+    <BoldIcon />
+  </span>
   Bold
 </button>
 ```

@@ -1,0 +1,12 @@
+```svelte {6}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(toggle.machine, {
+    id,
+    disabled: true,
+  })
+
+  const api = $derived(toggle.connect(service, normalizeProps))
+</script>
+```

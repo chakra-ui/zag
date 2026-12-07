@@ -120,6 +120,27 @@ test.describe("toggle-group", () => {
     await I.seeOutsideButtonIsFocused()
   })
 
+  test("[keyboard] when a toggle is pressed, focus it first", async () => {
+    await I.pressItemWithoutFocus("italic")
+    await I.seeItemIsPressed(["italic"])
+
+    await I.clickOutsideButton()
+    await I.pressKey("Tab")
+    await I.seeItemIsFocused("italic")
+  })
+
+  test("[keyboard] without roving focus, the root is not a tab stop", async () => {
+    await I.controls.bool("rovingFocus", false)
+    await I.seeRootIsNotTabbable()
+
+    await I.clickOutsideButton()
+    await I.pressKey("Tab")
+    await I.seeItemIsFocused("bold")
+
+    await I.pressKey("Tab")
+    await I.seeItemIsFocused("italic")
+  })
+
   test("[keyboard] in and out tab press", async () => {
     // focus on outside button
     await I.clickOutsideButton()

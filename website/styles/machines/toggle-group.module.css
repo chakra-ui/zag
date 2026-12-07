@@ -2,12 +2,12 @@
   .Root {
     display: inline-flex;
     align-items: center;
-    flex-direction: row;
-    gap: 0.125rem;
-    padding: 0.1875rem;
-    border: 1px solid var(--demo-border);
-    border-radius: 10px;
-    background: var(--demo-bg-control);
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
 
     &[data-orientation="vertical"] {
       flex-direction: column;
@@ -22,10 +22,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 8px;
+    width: calc(var(--demo-size-control) - 6px);
+    height: calc(var(--demo-size-control) - 6px);
+    border-radius: var(--demo-radius-control);
     color: var(--demo-fg-muted);
     font-size: 1rem;
     cursor: pointer;
@@ -34,6 +33,7 @@
       color 150ms ease-out;
 
     &:hover {
+      background: var(--demo-bg-control);
       color: var(--demo-fg);
     }
 
@@ -44,13 +44,18 @@
 
     &[data-disabled] {
       opacity: 0.45;
-      cursor: default;
+      cursor: not-allowed;
+
+      &:hover {
+        background: transparent;
+        color: var(--demo-fg-muted);
+      }
     }
 
+    /* Items have no focus attribute */
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
       outline-offset: -2px;
-      z-index: 1;
     }
   }
 }

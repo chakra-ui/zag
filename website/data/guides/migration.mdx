@@ -760,6 +760,14 @@ same placement don't share one. Select the group with `[data-toast-group]` and
 + screen.getByRole("button", { pressed: true })
 ```
 
+Toggle's `onPressedChange` now receives a details object, like the other
+machines' change callbacks.
+
+```diff
+- onPressedChange(pressed) { setPressed(pressed) }
++ onPressedChange(details) { setPressed(details.pressed) }
+```
+
 ## Behavior changes
 
 These compile without changes but behave differently.

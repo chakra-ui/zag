@@ -1,0 +1,11 @@
+```tsx {3-6}
+const service = useMachine(toggle.machine, {
+  id: createUniqueId(),
+  onPressedChange(details) {
+    // details => { pressed: boolean }
+    console.log(details.pressed)
+  },
+})
+
+const api = createMemo(() => toggle.connect(service, normalizeProps))
+```

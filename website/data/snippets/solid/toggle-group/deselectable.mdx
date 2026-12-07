@@ -1,0 +1,9 @@
+```tsx {3-4}
+const service = useMachine(toggleGroup.machine, {
+  id: createUniqueId(),
+  defaultValue: ["left"],
+  deselectable: false,
+})
+
+const api = createMemo(() => toggleGroup.connect(service, normalizeProps))
+```

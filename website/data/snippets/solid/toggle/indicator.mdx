@@ -1,0 +1,8 @@
+```tsx {2-4}
+<button {...api().getRootProps()}>
+  <span {...api().getIndicatorProps()}>
+    {api().pressed ? <StarFilledIcon /> : <StarIcon />}
+  </span>
+  Star
+</button>
+```

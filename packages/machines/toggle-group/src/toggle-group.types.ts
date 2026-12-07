@@ -21,11 +21,11 @@ export interface ElementIds {
 
 export interface ToggleGroupProps extends DirectionProperty, CommonProperties {
   /**
-   * The ids of the elements in the toggle. Useful for composition.
+   * The ids of the elements in the toggle group. Useful for composition.
    */
   ids?: ElementIds | undefined
   /**
-   * Whether the toggle is disabled.
+   * Whether the toggle group and all its items are disabled.
    */
   disabled?: boolean | undefined
   /**
@@ -38,7 +38,7 @@ export interface ToggleGroupProps extends DirectionProperty, CommonProperties {
    */
   defaultValue?: string[] | undefined
   /**
-   * Function to call when the toggle is clicked.
+   * Function called when the pressed items change.
    */
   onValueChange?: ((details: ValueChangeDetails) => void) | undefined
   /**
@@ -57,7 +57,7 @@ export interface ToggleGroupProps extends DirectionProperty, CommonProperties {
    */
   orientation?: Orientation | undefined
   /**
-   * Whether to allow multiple toggles to be selected.
+   * Whether several items can be pressed at once.
    */
   multiple?: boolean | undefined
   /**
@@ -76,7 +76,7 @@ type ComputedContext = Readonly<{
 
 interface PrivateContext {
   /**
-   * Whether the toggle was focused by a click.
+   * Whether the toggle group was focused by a click.
    */
   isClickFocus: boolean
   /**
@@ -124,7 +124,13 @@ export type ToggleGroupMachine = Machine<ToggleGroupSchema>
  * -----------------------------------------------------------------------------*/
 
 export interface ItemProps {
+  /**
+   * The value of the item.
+   */
   value: string
+  /**
+   * Whether the item is disabled.
+   */
   disabled?: boolean | undefined
 }
 
@@ -179,7 +185,13 @@ export interface ToggleGroupApi<T extends PropTypes = PropTypes> {
    * Returns the state of the toggle group
    */
   getRootState: () => RootState
+  /**
+   * Props for the root element that groups the items.
+   */
   getRootProps: () => T["element"]
+  /**
+   * Props for an item `button`.
+   */
   getItemProps: (props: ItemProps) => T["button"]
 }
 

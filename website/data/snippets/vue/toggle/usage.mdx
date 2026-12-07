@@ -1,16 +1,19 @@
 ```html
-<script setup>
+<script setup lang="ts">
   import * as toggle from "@zag-js/toggle"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
-  const service = useMachine(toggle.machine, { id: "1" })
+  const service = useMachine(toggle.machine, { id: useId() })
+
   const api = computed(() => toggle.connect(service, normalizeProps))
 </script>
 
 <template>
   <button v-bind="api.getRootProps()">
-    <span v-bind="api.getIndicatorProps()" />
+    <span v-bind="api.getIndicatorProps()">
+      <BoldIcon />
+    </span>
     Bold
   </button>
 </template>

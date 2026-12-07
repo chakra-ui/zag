@@ -1,6 +1,10 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { CommonProperties, PropTypes } from "@zag-js/types"
 
+export interface PressedChangeDetails {
+  pressed: boolean
+}
+
 export interface ToggleProps extends CommonProperties {
   /**
    * Whether the toggle is disabled.
@@ -17,7 +21,7 @@ export interface ToggleProps extends CommonProperties {
   /**
    * Event handler called when the pressed state of the toggle changes.
    */
-  onPressedChange?: ((pressed: boolean) => void) | undefined
+  onPressedChange?: ((details: PressedChangeDetails) => void) | undefined
 }
 
 export interface ToggleSchema {

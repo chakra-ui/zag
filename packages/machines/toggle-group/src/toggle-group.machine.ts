@@ -96,7 +96,7 @@ export const machine = createMachine<ToggleGroupSchema>({
         "ROOT.FOCUS": {
           target: "focused",
           guard: not("isClickFocus"),
-          actions: ["focusFirstToggle", "setHasInteracted", "clearClickFocus"],
+          actions: ["focusEntryToggle", "setHasInteracted", "clearClickFocus"],
         },
         "TOGGLE.FOCUS": {
           target: "focused",
@@ -120,7 +120,7 @@ export const machine = createMachine<ToggleGroupSchema>({
         ],
         "ROOT.FOCUS": {
           guard: not("isClickFocus"),
-          actions: ["focusFirstToggle", "clearClickFocus"],
+          actions: ["focusEntryToggle", "clearClickFocus"],
         },
         "TOGGLE.FOCUS": {
           actions: ["setFocusedValue"],
@@ -201,6 +201,11 @@ export const machine = createMachine<ToggleGroupSchema>({
           if (!focusedValue) return
           const id = dom.getItemId(scope, focusedValue)
           dom.focusItem(scope, dom.getPrevEl(scope, id, computed("currentLoopFocus")))
+        })
+      },
+      focusEntryToggle({ scope, refs }) {
+        refs.get("focusFrame").request(() => {
+          dom.focusItem(scope, dom.getEntryEl(scope))
         })
       },
       focusFirstToggle({ scope, refs }) {

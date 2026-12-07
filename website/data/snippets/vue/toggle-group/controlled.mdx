@@ -1,0 +1,23 @@
+```html {9-12,20}
+<script setup lang="ts">
+  const id = useId()
+  const value = ref<string[]>(["left"])
+
+  const service = useMachine(
+    toggleGroup.machine,
+    computed(() => ({
+      id,
+      value: value.value,
+      onValueChange(details) {
+        value.value = details.value
+      },
+    })),
+  )
+
+  const api = computed(() => toggleGroup.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button @click="value = ['left']">Reset</button>
+</template>
+```

@@ -1,0 +1,18 @@
+```svelte {7-10,16}
+<script lang="ts">
+  const id = $props.id()
+  let value = $state<string[]>(["left"])
+
+  const service = useMachine(toggleGroup.machine, () => ({
+    id,
+    value: value,
+    onValueChange(details) {
+      value = details.value
+    },
+  }))
+
+  const api = $derived(toggleGroup.connect(service, normalizeProps))
+</script>
+
+<button onclick={() => (value = ["left"])}>Reset</button>
+```

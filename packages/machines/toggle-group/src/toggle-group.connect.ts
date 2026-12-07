@@ -52,8 +52,8 @@ export function connect<T extends PropTypes>(
         ...parts.root.attrs(scope.id),
         dir: prop("dir"),
         role: "group",
-        // Omit when nested in a toolbar so it doesn't add its own extra tab stop.
-        tabIndex: isWithinToolbar || disabled ? undefined : context.get("hasInteracted") ? -1 : 0,
+        // The items are the tab stops in a toolbar or without roving focus
+        tabIndex: isWithinToolbar || disabled || !rovingFocus ? undefined : context.get("hasInteracted") ? -1 : 0,
         "data-disabled": dataAttr(rootState.disabled),
         "data-multiple": dataAttr(rootState.multiple),
         "data-orientation": rootState.orientation,

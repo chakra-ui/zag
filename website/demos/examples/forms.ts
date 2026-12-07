@@ -9,8 +9,8 @@ import * as pinInput from "./pin-input"
 import * as radioGroup from "./radio-group"
 import * as segmentedControl from "./segmented-control"
 import * as switchExamples from "./switch"
-import * as toggleGroup from "./toggle-group"
-import * as toggle from "./toggle"
+import { toggleGroupExamples } from "./toggle-group"
+import { toggleExamples } from "./toggle"
 import * as scrollPicker from "./scroll-picker"
 
 export const formsExamples = {
@@ -19,8 +19,8 @@ export const formsExamples = {
   ...radioGroup,
   ...switchExamples,
   ...segmentedControl,
-  ...toggle,
-  ...toggleGroup,
+  ...toggleExamples,
+  ...toggleGroupExamples,
   ...numberInput,
   ...pinInput,
   ...passwordInput,

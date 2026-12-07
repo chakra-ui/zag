@@ -1,0 +1,9 @@
+```tsx {3-4}
+const service = useMachine(toggleGroup.machine, {
+  id: useId(),
+  defaultValue: ["left"],
+  deselectable: false,
+})
+
+const api = toggleGroup.connect(service, normalizeProps)
+```

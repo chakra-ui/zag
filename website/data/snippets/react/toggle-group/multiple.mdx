@@ -1,0 +1,8 @@
+```tsx {3}
+const service = useMachine(toggleGroup.machine, {
+  id: useId(),
+  multiple: true,
+})
+
+const api = toggleGroup.connect(service, normalizeProps)
+```

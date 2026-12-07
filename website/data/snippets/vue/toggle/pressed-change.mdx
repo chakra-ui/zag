@@ -1,0 +1,13 @@
+```html {4-7}
+<script setup lang="ts">
+  const service = useMachine(toggle.machine, {
+    id: useId(),
+    onPressedChange(details) {
+      // details => { pressed: boolean }
+      console.log(details.pressed)
+    },
+  })
+
+  const api = computed(() => toggle.connect(service, normalizeProps))
+</script>
+```

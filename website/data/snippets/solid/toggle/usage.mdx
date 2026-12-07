@@ -1,15 +1,18 @@
-```jsx
+```tsx
 import * as toggle from "@zag-js/toggle"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createUniqueId } from "solid-js"
 
-function Toggle() {
+export function Toggle() {
   const service = useMachine(toggle.machine, { id: createUniqueId() })
+
   const api = createMemo(() => toggle.connect(service, normalizeProps))
 
   return (
     <button {...api().getRootProps()}>
-      <span {...api().getIndicatorProps()} />
+      <span {...api().getIndicatorProps()}>
+        <BoldIcon />
+      </span>
       Bold
     </button>
   )

@@ -1,0 +1,10 @@
+```html {4}
+<script setup lang="ts">
+  const service = useMachine(toggleGroup.machine, {
+    id: useId(),
+    defaultValue: ["bold"],
+  })
+
+  const api = computed(() => toggleGroup.connect(service, normalizeProps))
+</script>
+```

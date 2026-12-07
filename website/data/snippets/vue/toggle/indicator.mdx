@@ -1,0 +1,11 @@
+```html {3-6}
+<template>
+  <button v-bind="api.getRootProps()">
+    <span v-bind="api.getIndicatorProps()">
+      <StarFilledIcon v-if="api.pressed" />
+      <StarIcon v-else />
+    </span>
+    Star
+  </button>
+</template>
+```

@@ -1,0 +1,8 @@
+```svelte {2-4}
+<button {...api.getRootProps()}>
+  <span {...api.getIndicatorProps()}>
+    {#if api.pressed}<StarFilledIcon />{:else}<StarIcon />{/if}
+  </span>
+  Star
+</button>
+```

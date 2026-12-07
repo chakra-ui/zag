@@ -1,0 +1,11 @@
+```tsx {3-6}
+const service = useMachine(toggleGroup.machine, {
+  id: useId(),
+  onValueChange(details) {
+    // details => { value: string[] }
+    console.log(details.value)
+  },
+})
+
+const api = toggleGroup.connect(service, normalizeProps)
+```

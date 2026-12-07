@@ -17,6 +17,11 @@ export const getLastEl = (ctx: Scope) => {
   const els = getElements(ctx)
   return els[els.length - 1]
 }
+/** The first pressed item, else the first item: where focus enters the group */
+export const getEntryEl = (ctx: Scope) => {
+  const els = getElements(ctx)
+  return els.find((el) => el.hasAttribute("data-pressed")) ?? els[0]
+}
 export const hasFocusableItem = (ctx: Scope) => getElements(ctx).some((el) => el.tabIndex === 0)
 export const getNextEl = (ctx: Scope, id: string, loopFocus: boolean) => {
   const els = getElements(ctx)
