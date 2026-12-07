@@ -1,11 +1,5 @@
 import { createGuards, createMachine } from "@zag-js/core"
-import {
-  dispatchInputCheckedEvent,
-  setElementChecked,
-  trackFormControl,
-  trackPress,
-  trackRenderedParts,
-} from "@zag-js/dom-query"
+import { dispatchInputCheckedEvent, trackFormControl, trackPress, trackRenderedParts } from "@zag-js/dom-query"
 import { trackFocusVisible } from "@zag-js/focus-visible"
 import * as dom from "./switch.dom"
 import type { SwitchSchema } from "./switch.types"
@@ -87,6 +81,11 @@ export const machine = createMachine<SwitchSchema>({
         actions: ["setChecked", "dispatchChangeEvent"],
       },
       {
+        // The browser already toggled the input, so undo it if the parent keeps the old value
+        guard: "isControlled",
+        actions: ["setChecked", "restoreInputElement"],
+      },
+      {
         actions: ["setChecked"],
       },
     ],
@@ -102,6 +101,7 @@ export const machine = createMachine<SwitchSchema>({
   implementations: {
     guards: {
       isTrusted: ({ event }) => !!event.isTrusted,
+      isControlled: ({ prop }) => prop("checked") !== undefined,
     },
     effects: {
       trackPressEvent({ computed, scope, context }) {
@@ -147,9 +147,13 @@ export const machine = createMachine<SwitchSchema>({
         }
       },
       syncInputElement({ context, scope }) {
-        const inputEl = dom.getHiddenInputEl(scope)
-        if (!inputEl) return
-        setElementChecked(inputEl, !!context.get("checked"))
+        dom.syncHiddenInput(scope, !!context.get("checked"))
+      },
+      restoreInputElement({ context, scope }) {
+        // Runs after the parent's update renders, so an accepted value isn't undone
+        queueMicrotask(() => {
+          dom.syncHiddenInput(scope, !!context.get("checked"))
+        })
       },
       removeFocusIfNeeded({ context, prop }) {
         if (prop("disabled")) {
