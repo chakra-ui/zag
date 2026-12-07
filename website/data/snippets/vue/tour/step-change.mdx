@@ -1,0 +1,12 @@
+```html {5-8}
+<script setup lang="ts">
+  const service = useMachine(tour.machine, {
+    id: useId(),
+    steps,
+    onStepChange(details) {
+      // details => { stepId, stepIndex, totalSteps, progress, complete }
+      console.log(details.stepId, details.progress)
+    },
+  })
+</script>
+```

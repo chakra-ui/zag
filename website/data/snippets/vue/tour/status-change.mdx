@@ -1,0 +1,14 @@
+```html {5-10}
+<script setup lang="ts">
+  const service = useMachine(tour.machine, {
+    id: useId(),
+    steps,
+    onStatusChange(details) {
+      // details => { status, stepId, stepIndex }
+      if (details.status === "completed" || details.status === "skipped") {
+        localStorage.setItem("onboarding", details.status)
+      }
+    },
+  })
+</script>
+```

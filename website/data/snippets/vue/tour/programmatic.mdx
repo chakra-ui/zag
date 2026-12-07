@@ -1,0 +1,20 @@
+```html
+<script setup lang="ts">
+  const api = computed(() => tour.connect(service, normalizeProps))
+
+  api.value.start() // from the first step
+  api.value.start("new-project") // from a given step
+  api.value.next()
+  api.value.previous()
+  api.value.setStep("inbox")
+
+  api.value.updateStep("inbox", { description: "You have 3 unread messages." })
+  api.value.addStep({
+    id: "reports",
+    type: "dialog",
+    title: "Reports",
+    description: "…",
+  })
+  api.value.removeStep("reports")
+</script>
+```

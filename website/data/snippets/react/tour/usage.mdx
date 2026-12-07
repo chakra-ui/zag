@@ -1,18 +1,56 @@
 ```tsx
 import * as tour from "@zag-js/tour"
-import { useMachine, normalizeProps, Portal } from "@zag-js/react"
+import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { useId } from "react"
 
-function Tour() {
+const steps: tour.StepDetails[] = [
+  {
+    id: "welcome",
+    type: "dialog",
+    title: "Welcome to Acme",
+    description: "Here's a quick look at where things are.",
+    actions: [
+      { label: "Skip", action: "skip" },
+      { label: "Start tour", action: "next" },
+    ],
+  },
+  {
+    id: "search",
+    target: () => document.getElementById("search"),
+    placement: "bottom-start",
+    title: "Find anything",
+    description: "Search across your projects, tasks and people.",
+    actions: [
+      { label: "Back", action: "previous" },
+      { label: "Next", action: "next" },
+    ],
+  },
+  {
+    id: "new-project",
+    target: () => document.getElementById("new-project"),
+    placement: "bottom-end",
+    title: "Start a project",
+    description: "Create a project for each team or launch.",
+    actions: [
+      { label: "Back", action: "previous" },
+      { label: "Finish", action: "dismiss" },
+    ],
+  },
+]
+
+export function Tour() {
   const service = useMachine(tour.machine, { id: useId(), steps })
   const api = tour.connect(service, normalizeProps)
+
   return (
-    <div>
-      <div>
-        <button onClick={() => api.start()}>Start Tour</button>
-        <div id="step-1">Step 1</div>
-      </div>
-      {api.step && api.open && (
+    <>
+      <header>
+        <input id="search" placeholder="Search projects" />
+        <button id="new-project">New project</button>
+        <button onClick={() => api.start()}>Start tour</button>
+      </header>
+
+      {api.open && api.step && (
         <Portal>
           {api.step.backdrop && <div {...api.getBackdropProps()} />}
           <div {...api.getSpotlightProps()} />
@@ -23,58 +61,25 @@ function Tour() {
                   <div {...api.getArrowTipProps()} />
                 </div>
               )}
-
+              <p {...api.getProgressTextProps()}>{api.getProgressText()}</p>
               <p {...api.getTitleProps()}>{api.step.title}</p>
-              <div {...api.getDescriptionProps()}>{api.step.description}</div>
-              <div {...api.getProgressTextProps()}>{api.getProgressText()}</div>
-
-              {api.step.actions && (
-                <div>
-                  {api.step.actions.map((action) => (
-                    <button
-                      key={action.label}
-                      {...api.getActionTriggerProps({ action })}
-                    >
-                      {action.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <button {...api.getCloseTriggerProps()}>X</button>
+              <p {...api.getDescriptionProps()}>{api.step.description}</p>
+              <div>
+                {api.step.actions?.map((action) => (
+                  <button
+                    key={action.label}
+                    {...api.getActionTriggerProps({ action })}
+                  >
+                    {action.label}
+                  </button>
+                ))}
+              </div>
+              <button {...api.getCloseTriggerProps()}>×</button>
             </div>
           </div>
         </Portal>
       )}
-    </div>
+    </>
   )
 }
-
-const steps: tour.StepDetails[] = [
-  {
-    type: "dialog",
-    id: "start",
-    title: "Ready to go for a ride",
-    description: "Let's take the tour component for a ride and have some fun!",
-    actions: [{ label: "Let's go!", action: "next" }],
-  },
-  {
-    id: "logic",
-    title: "Step 1",
-    description: "This is the first step",
-    target: () => document.querySelector("#step-1"),
-    placement: "bottom",
-    actions: [
-      { label: "Previous", action: "previous" },
-      { label: "Next", action: "next" },
-    ],
-  },
-  {
-    type: "dialog",
-    id: "end",
-    title: "Amazing! You got to the end",
-    description: "Like what you see? Now go ahead and use it in your project.",
-    actions: [{ label: "Finish", action: "dismiss" }],
-  },
-]
 ```

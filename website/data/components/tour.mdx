@@ -6,7 +6,8 @@ description:
 package: "@zag-js/tour"
 ---
 
-A tour guides users through product features with step-by-step overlays
+A tour walks users through your product one step at a time, highlighting each
+part of the page and explaining what it does.
 
 <Resources pkg="@zag-js/tour" />
 
@@ -27,9 +28,9 @@ Positioner
 └── Content
     ├── Arrow
     │   └── Arrow Tip
+    ├── Progress Text
     ├── Title
     ├── Description
-    ├── Progress Text
     ├── Action Trigger
     └── Close Trigger
 ```
@@ -42,437 +43,401 @@ Action Trigger uses `api.getActionTriggerProps()` and is styled with
 
 <CodeSnippet id="tour/usage.mdx" />
 
-### Using step types
+### Step types
 
-The tour machine supports different types of steps, allowing you to create a
-diverse and interactive tour experience. The available step types are defined in
-the `StepType` type:
-
-- `"tooltip"`: Displays the step content as a tooltip, typically positioned near
-  the target element.
-
-- `"dialog"`: Shows the step content in a modal dialog centered on screen,
-  useful for starting or ending the tour. This usually doesn't have a `target`
-  defined.
-
-- `"floating"`: Presents the step content as a floating element, which can be
-  positioned flexibly on the screen. This usually doesn't have a `target`
-  defined.
-
-- `"wait"`: A special type that waits for a specific condition before proceeding
-  to the next step.
+Each step's `type` decides how it shows. A step with a `target` is a `tooltip`
+by default, and a step without one is a `dialog`.
 
 <Example id="TourStepTypes">
 
-```tsx
+```ts {4,11,20}
 const steps: tour.StepDetails[] = [
-  // Tooltip step
   {
-    id: "step-1",
-    type: "tooltip",
-    placement: "top-start",
-    target: () => document.querySelector("#target-1"),
-    title: "Tooltip Step",
-    description: "This is a tooltip step",
-  },
-
-  // Dialog step
-  {
-    id: "step-2",
+    id: "welcome",
     type: "dialog",
-    title: "Dialog Step",
-    description: "This is a dialog step",
+    title: "Welcome to your board",
+    description: "Cards move left to right as work gets done.",
+    actions: [{ label: "Next", action: "next" }],
   },
-
-  // Floating step
   {
-    id: "step-3",
+    id: "add-card",
+    type: "tooltip",
+    target: () => document.getElementById("add-card"),
+    placement: "bottom-end",
+    title: "Add a card",
+    description: "New cards land in To do.",
+    actions: [{ label: "Next", action: "next" }],
+  },
+  {
+    id: "tip",
     type: "floating",
-    placement: "top-start",
-    title: "Floating Step",
-    description: "This is a floating step",
-  },
-
-  // Wait step
-  {
-    id: "step-4",
-    type: "wait",
-    title: "Wait Step",
-    description: "This is a wait step",
-    effect({ next }) {
-      // do something and go next
-      // you can also return a cleanup
-    },
+    placement: "bottom-end",
+    title: "Tip",
+    description: "Drag a card to another column to change its status.",
+    actions: [{ label: "Done", action: "dismiss" }],
   },
 ]
 ```
 
 </Example>
 
-### Step target
-
-`target` is called on every position update, so a step keeps up when the page
-swaps its element. Keep it cheap and return a stable reference, since it runs on
-scroll and resize. Returning `null` keeps the last resolved element.
-
-<Example>
-
-```tsx
-target: () => document.querySelector("#target-1")
-```
-
-</Example>
+| Type       | Shows                                                                           |
+| ---------- | ------------------------------------------------------------------------------- |
+| `tooltip`  | Next to its `target`, which the backdrop cuts out                               |
+| `dialog`   | In the middle of the screen, over a backdrop                                    |
+| `floating` | In a corner of the screen, with no backdrop or arrow                            |
+| `wait`     | Nothing. The tour hides until the step moves on (see [Wait steps](#wait-steps)) |
 
 ### Actions
 
-Every step supports a list of actions that are rendered in the step footer. Use
-the `actions` property to define each action.
-
-The `action` property accepts one of the following built-in types, or a custom
-function:
-
-- `next`: Move to the next step.
-- `previous`: Move to the previous step.
-- `dismiss`: End the tour. Use this when the user is unlikely to want to see the
-  tour again.
-- `skip`: End the tour, similar to `dismiss`, but semantically intended for
-  cases where the user might want to resume or restart the tour later.
-- A custom function `(actionMap) => void`, which receives the same
-  `next`/`previous`/`dismiss`/`skip`/`goto` methods to compose your own
-  behavior.
+Each step renders its `actions` as buttons. Pass `next`, `previous`, `skip` or
+`dismiss`, or a function that gets those methods and `goto(id)`.
 
 <Example id="TourActions">
 
-```tsx
-const steps: tour.StepDetails[] = [
+```ts {2-3,10-16}
+actions: [
+  { label: "Skip", action: "skip" },
+  { label: "Start tour", action: "next" },
+]
+
+// ...
+
+actions: [
+  { label: "Back", action: "previous" },
   {
-    id: "step-1",
-    type: "dialog",
-    title: "Dialog Step",
-    description: "This is a dialog step",
-    actions: [
-      { label: "Skip", action: "skip" },
-      { label: "Show me a tour!", action: "next" },
-    ],
+    label: "Send a wave",
+    action({ dismiss }) {
+      dismiss()
+      sendMessage("Hi all!")
+    },
   },
 ]
 ```
 
 </Example>
 
-**Dismiss vs Skip**
-
-Both `dismiss` and `skip` end the tour and trigger `onStatusChange`, but with a
-different `status` (`"dismissed"` vs `"skipped"`) so you can distinguish user
-intent, for example, to decide whether to show the tour again later.
+`skip` and `dismiss` both end the tour, but report a different status, so you
+can tell users who opted out from users who finished.
 
 ### Placement
 
-Use the `placement` property to define the placement of the tooltip.
+A tooltip step opens below its target by default. Set `placement` to choose the
+side and alignment, and `offset` to move it further from the target.
 
 <Example id="TourPlacement">
 
-```tsx {5}
-const steps: tour.StepDetails[] = [
-  {
-    id: "step-1",
-    type: "tooltip",
-    placement: "top-start",
-    // ...
-  },
-]
+```ts {4-5}
+{
+  id: "zoom",
+  target: () => document.getElementById("zoom"),
+  placement: "top",
+  offset: { mainAxis: 16 },
+  title: "Zoom",
+  description: "Zoom in to check the details.",
+}
 ```
 
 </Example>
 
-### Hide arrow
+The step flips to the other side when it doesn't fit, and the log shows the
+placement it ended up with.
 
-Set `arrow: false` in the step property to hide the tooltip arrow. This is only
-useful for tooltip steps.
+### Arrow
+
+Tooltip steps show an arrow that points at the target. Set `arrow: false` on a
+step to hide it.
 
 <Example id="TourHideArrow">
 
-```tsx {5}
-const steps: tour.StepDetails[] = [
-  {
-    id: "step-1",
-    type: "tooltip",
-    arrow: false,
-  },
-]
+```ts {6}
+{
+  id: "revenue",
+  target: () => document.getElementById("revenue"),
+  title: "Revenue",
+  description: "Paid orders in the range, after refunds.",
+  arrow: false,
+}
 ```
 
 </Example>
 
-### Hide backdrop
+### Backdrop
 
-Set `backdrop: false` in the step property to hide the backdrop. This applies to
-all step types except the `wait` step.
+Tooltip and dialog steps dim the page behind them. Set `backdrop: false` on a
+step to keep the page as it is.
 
 <Example id="TourHideBackdrop">
 
-```tsx {5}
-const steps: tour.StepDetails[] = [
-  {
-    id: "step-1",
-    type: "dialog",
-    backdrop: false,
-  },
-]
+```ts {6}
+{
+  id: "name",
+  target: () => document.getElementById("display-name"),
+  title: "Your name",
+  description: "This is how teammates see you in comments.",
+  backdrop: false,
+}
 ```
 
 </Example>
 
-### Step effects
+### Spotlight
 
-Step effects are functions that are called before a step is opened. They are
-useful for adding custom logic to a step.
+The spotlight and the backdrop's cut-out sit 10px around the target, with a 4px
+radius. Set `spotlightOffset` and `spotlightRadius` to change them. The demos on
+this page use the values below.
 
-This function provides the following methods:
+<CodeSnippet id="tour/spotlight.mdx" />
 
-- `next()`: Call this method to move to the next step.
-- `goto(id)`: Jump to a specific step by id.
-- `dismiss()`: Dismiss the tour immediately.
-- `show()`: Call this method to show the current step.
-- `update(details: Partial<StepBaseDetails>)`: Call this method to update the
-  current step details (for example, after data is fetched).
+### Progress
 
-<Example id="TourEffects">
-
-```tsx
-const steps: tour.StepDetails[] = [
-  {
-    id: "step-1",
-    type: "tooltip",
-    effect({ next, show, update }) {
-      fetchData().then((res) => {
-        // update the step details
-        update({ title: res.title })
-        // then show show the step
-        show()
-      })
-
-      return () => {
-        // cleanup fetch data
-      }
-    },
-  },
-]
-```
-
-</Example>
-
-### Wait steps
-
-Wait steps are useful when you need to wait for a specific condition before
-proceeding to the next step.
-
-Use the step `effect` function to perform an action and then call `next()` to
-move to the next step.
-
-> You cannot call `show()` in a wait step.
-
-<Example id="TourWait">
-
-```tsx
-const steps: tour.StepDetails[] = [
-  {
-    id: "step-1",
-    type: "wait",
-    effect({ next }) {
-      const button = document.querySelector("#button")
-      const listener = () => next()
-      button.addEventListener("click", listener)
-      return () => button.removeEventListener("click", listener)
-    },
-  },
-]
-```
-
-</Example>
-
-### Progress dots
-
-Use the `api.getProgressPercent()` to show the progress dots.
+`api.getProgressText()` returns "1 of 4" by default, and
+`api.getProgressPercent()` returns how far along the tour is. Set
+`translations.progressText` to change the text.
 
 <Example id="TourProgress">
 
-```tsx
-const ProgressBar = () => {
-  const service = useMachine(tour.machine, { steps: [] })
-  const api = tour.connect(service, normalizeProps)
-  return <div>{api.getProgressPercent()}</div>
-}
-```
+<CodeSnippet id="tour/progress.mdx" />
 
 </Example>
 
-### Lifecycle
+Wait steps don't count toward the progress.
 
-As the tour is progressed, events are fired and you can track the lifecycle of
-the tour. Here's are the events you can listen to:
+### Step changes
 
-- `onStepChange`: Fires when the current step changes.
-- `onStepsChange`: Fires when the steps array is updated.
-- `onStatusChange`: Fires when the status of the tour changes.
+`onStepChange` fires each time the current step changes, with its index and the
+progress as a fraction.
 
 <Example id="TourLifecycle">
 
-```tsx
-const Lifecycle = () => {
-  const service = useMachine(tour.machine, {
-    steps: [],
-    onStepChange(details) {
-      // => { stepId: "step-1", stepIndex: 0, totalSteps: 3, complete: false, progress: 0 }
-      console.log(details)
-    },
-    onStepsChange(details) {
-      // => { steps: StepDetails[] }
-      console.log(details.steps)
-    },
-    onStatusChange(details) {
-      // => { status: "started" | "skipped" | "completed" | "dismissed" | "not-found" }
-      console.log(details.status)
-    },
-  })
-
-  const api = tour.connect(service, normalizeProps)
-  // ...
-}
-```
+<CodeSnippet id="tour/step-change.mdx" />
 
 </Example>
 
-### Controlled step
+`stepId` is `null` when the tour restarts, just before the first step shows.
 
-Use `stepId` and `onStepChange` for controlled navigation.
+### Status changes
 
-<Example id="TourControlled">
+`onStatusChange` fires when the tour starts or ends. Use its `status` to decide
+whether to show the tour again.
 
-```tsx
-const service = useMachine(tour.machine, {
-  steps,
-  stepId,
-  onStepChange(details) {
-    setStepId(details.stepId)
-  },
-})
-```
+<Example id="TourStatus">
+
+<CodeSnippet id="tour/status-change.mdx" />
 
 </Example>
+
+| Status      | Meaning                                                                         |
+| ----------- | ------------------------------------------------------------------------------- |
+| `started`   | Your code called `api.start()`                                                  |
+| `skipped`   | A `skip` action ended the tour                                                  |
+| `dismissed` | A `dismiss` action, the close trigger, `Esc` or an outside click ended the tour |
+| `completed` | The tour was dismissed on its last step. It follows `dismissed`                 |
+| `not-found` | The step's target didn't appear within `targetTimeout`                          |
 
 ### Programmatic control
 
-Use the connected API to drive tour flow from code.
+Call the `api` methods to move through the tour from your code. `start(id)`
+opens the tour at a step, and `setStep(id)` jumps to a step while it's open.
 
 <Example id="TourProgrammatic">
 
-```tsx
-api.start()
-api.setStep("step-2")
-api.next()
-api.previous()
-api.updateStep("step-2", { title: "Updated title" })
+<CodeSnippet id="tour/programmatic.mdx" />
+
+</Example>
+
+`addStep`, `updateStep`, `removeStep` and `setSteps` change the steps, and
+`onStepsChange` fires with the new list.
+
+### Step effects
+
+Give a step an `effect` to run before it shows, like opening a panel or loading
+data. Call `show()` when it's ready, and return a cleanup that runs when the
+step ends.
+
+<Example id="TourEffects">
+
+```ts {6-13}
+{
+  id: "adjust-panel",
+  target: () => document.getElementById("adjust-panel"),
+  title: "Loading…",
+  description: "",
+  effect({ show, update }) {
+    openPanel()
+    loadPresets().then((presets) => {
+      update({ title: `${presets.length} presets` })
+      show()
+    })
+    return () => closePanel()
+  },
+}
 ```
 
 </Example>
 
-### Dismiss behavior
+The previous step stays open until `show()` is called. The effect also gets
+`next`, `goto` and `dismiss` to move the tour along instead.
 
-Configure dismissal and page interaction behavior with machine props.
+### Wait steps
 
-<Example id="TourDismissBehavior">
+A `wait` step hides the tour while users do something on the page, then moves on
+when its effect calls `next()`. `waitForElement` resolves once an element is on
+the page. Here, the tour waits for you to add a card, then points at it.
 
-```tsx
-const service = useMachine(tour.machine, {
-  dismissable: false,
-  preventInteraction: true,
-})
+<Example id="TourWait">
+
+```ts {3,7-12}
+{
+  id: "wait-for-card",
+  type: "wait",
+  title: "",
+  description: "",
+  effect({ next }) {
+    const [promise, cancel] = tour.waitForElement(
+      () => document.getElementById("new-card"),
+      { timeout: 60_000 },
+    )
+    promise.then(next, () => {})
+    return cancel
+  },
+}
 ```
 
 </Example>
+
+Each helper returns the promise and a function that cancels it. Return that
+function from the effect, so leaving the step stops the wait. Pass a finite
+`timeout`, since `Infinity` rejects right away.
+
+### Input values
+
+`waitForElementValue` resolves once an input, select or textarea holds a given
+value. Here, the tour waits for you to type "hello".
+
+<Example id="TourWaitValue">
+
+```ts {7-11}
+{
+  id: "wait-for-hello",
+  type: "wait",
+  title: "",
+  description: "",
+  effect({ next }) {
+    const [promise, cancel] = tour.waitForElementValue(
+      () => document.querySelector<HTMLInputElement>("#message"),
+      "hello",
+      { timeout: 60_000 },
+    )
+    promise.then(next, () => {})
+    return cancel
+  },
+}
+```
+
+</Example>
+
+The input must be on the page when the step starts.
+
+### Async work
+
+`waitForPromise` moves on when your own promise settles, like a save or an
+upload. It takes an `AbortController` and a timeout, and rejects with an
+`AbortError` when cancelled.
+
+<Example id="TourWaitPromise">
+
+```ts {7-14}
+{
+  id: "wait-for-enhance",
+  type: "wait",
+  title: "",
+  description: "",
+  effect({ next, dismiss }) {
+    const [promise, cancel] = tour.waitForPromise(
+      enhancePhoto(),
+      new AbortController(),
+      10_000,
+    )
+    promise.then(next, (error) => {
+      if (error.name !== "AbortError") dismiss()
+    })
+    return cancel
+  },
+}
+```
+
+</Example>
+
+### Target timeout
+
+When a step's target isn't on the page yet, the tour waits for it. If it doesn't
+appear within `targetTimeout` (3000ms), the tour ends with the `not-found`
+status. Pass `Infinity` to wait forever.
+
+<CodeSnippet id="tour/target-timeout.mdx" />
+
+The tour calls `target` again each time it repositions, so the step follows the
+element when the page replaces it.
 
 ### Scroll behavior
 
-By default, the target scrolls into view with the nearest alignment. Use
-`scrollToTargetFn` to handle sticky headers, smooth scrolling or custom scroll
-containers.
+The tour scrolls each target into view with the nearest alignment. Pass
+`scrollToTargetFn` to scroll it yourself, like to clear a sticky header.
 
-```tsx
-const service = useMachine(tour.machine, {
-  scrollToTargetFn({ target }) {
-    target.scrollIntoView({ behavior: "smooth", block: "center" })
-  },
-})
-```
+<CodeSnippet id="tour/scroll-behavior.mdx" />
 
-### Waiting for targets
+### Page interaction
 
-When a step's target isn't in the DOM yet, the tour waits for it. If it doesn't
-appear within `targetTimeout` (3000ms by default), the tour ends and
-`onStatusChange` reports `not-found`. Raise it for targets that render after a
-slow fetch or a route change, or pass `Infinity` to wait indefinitely.
+Users can click the highlighted target while a step is open. Set
+`preventInteraction` to make the target inert until the step ends.
 
-```tsx
-const service = useMachine(tour.machine, {
-  targetTimeout: 10000,
-})
-```
+<Example id="TourPreventInteraction">
 
-### Exit animations
-
-After the tour closes, `api.step` still references the last step, so the content
-can keep rendering while it animates out. Read content from `api.step`, and see
-the [Styling & Animations guide](/guides/styling#keep-content-during-exit) to
-keep it mounted until the animation ends.
-
-<Example id="TourPresence">
-
-```tsx
-{
-  api.step && (
-    <div {...api.getContentProps()}>
-      <p {...api.getTitleProps()}>{api.step.title}</p>
-    </div>
-  )
-}
-```
+<CodeSnippet id="tour/page-interaction.mdx" />
 
 </Example>
 
-> Don't treat `api.step === null` as "tour closed". Use `api.open` or
-> `onStatusChange` for that.
+### Close behavior
 
-### Progress text
+The tour closes when users press `Esc` or click outside it. Pass a function to
+`dismissable` to decide for each attempt from its `reason`, or `false` to keep
+the tour open until an action or the close trigger ends it.
 
-Use `translations.progressText` to customize the progress message.
+<Example id="TourDismissBehavior">
 
-<Example>
-
-```tsx
-const service = useMachine(tour.machine, {
-  translations: {
-    progressText: ({ current, total }) => `Step ${current} of ${total}`,
-  },
-})
-```
+<CodeSnippet id="tour/close-behavior.mdx" />
 
 </Example>
+
+| Reason             | Meaning                                     |
+| ------------------ | ------------------------------------------- |
+| `escape-key`       | The user pressed `Esc`                      |
+| `interact-outside` | The user clicked outside the step's content |
+| `focus-outside`    | Focus moved outside the step's content      |
+
+### Keyboard navigation
+
+`Arrow Right` and `Arrow Left` move to the next and previous step while focus is
+in the step. Set `keyboardNavigation` to `false` to turn this off.
+
+<CodeSnippet id="tour/keyboard-navigation.mdx" />
+
+### Right-to-left
+
+Set `dir` to `rtl` for right-to-left languages. `Arrow Left` then moves to the
+next step, and `Arrow Right` to the previous one.
+
+<CodeSnippet id="tour/rtl.mdx" />
 
 ## Styling
 
-### Prerequisites
+Style each part with its data attribute, like `[data-tour-content]`.
 
-Ensure the `box-sizing` is set to `border-box` for the means of measuring the
-tour target.
+### Page setup
 
-```css
-* {
-  box-sizing: border-box;
-}
-```
-
-Ensure the `body` has a `position` of `relative`.
+Give the `body` a `position` of `relative`, so the backdrop covers the whole
+page and not just the first screen.
 
 ```css
 body {
@@ -480,50 +445,89 @@ body {
 }
 ```
 
-### Z-Index
+### Layers
 
-The machine sets `--tour-layer` on the layered parts (`0` backdrop, `1`
-spotlight, `2` positioner). Apply it in CSS so content stacks above the
-backdrop:
+The backdrop, spotlight and positioner get `--tour-layer` set to `0`, `1` and
+`2`. Add it to your base z-index so they stack in order above the page.
 
 ```css
-:root {
-  --tour-z-index: 100;
-}
-
 [data-tour-backdrop],
 [data-tour-spotlight],
-[data-tour-positioner],
-[data-tour-content] {
-  z-index: calc(var(--tour-layer) + var(--tour-z-index));
+[data-tour-positioner] {
+  z-index: calc(100 + var(--tour-layer));
 }
 ```
 
-### Spotlight
+### Dialog and floating steps
 
-The spotlight exposes CSS variables for the target's position and size:
-`--spotlight-x`, `--spotlight-y`, `--spotlight-width`, `--spotlight-height`.
+The machine positions tooltip steps for you. Position dialog and floating steps
+with CSS, from the positioner's `data-type` and `data-placement`.
+
+```css
+[data-tour-positioner] {
+  &[data-type="dialog"] {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &[data-type="floating"] {
+    position: fixed;
+
+    &[data-placement^="bottom"] {
+      bottom: 24px;
+    }
+
+    &[data-placement$="end"] {
+      inset-inline-end: 24px;
+    }
+  }
+}
+```
+
+### Highlighted target
+
+The current step's target gets `data-tour-highlighted` until the step ends, so
+you can style it while the tour points at it.
+
+```css
+[data-tour-highlighted] {
+  background: white;
+}
+```
+
+### Spotlight ring
+
+The spotlight gets `--spotlight-x`, `--spotlight-y`, `--spotlight-width` and
+`--spotlight-height` from the target's rect, and uses them for its position.
+Style it as a ring around the target.
+
+```css
+[data-tour-spotlight] {
+  box-shadow: 0 0 0 2px white;
+}
+```
 
 ### Step animation
 
-Transition the backdrop cutout, the spotlight and the positioner together so the
-highlight and the tooltip glide to the next step.
+Transition the backdrop's cut-out, the spotlight and the positioner so the
+highlight glides to the next target. They get `data-instant` when there's no
+previous step to glide from, like when the tour opens. Skip the transition then.
 
 ```css
 [data-tour-backdrop] {
-  transition: clip-path 0.2s ease;
+  transition: clip-path 200ms ease-out;
 }
 
 [data-tour-spotlight] {
-  transition:
-    left 0.2s ease,
-    top 0.2s ease,
-    width 0.2s ease,
-    height 0.2s ease;
+  transition-property: left, top, width, height;
+  transition-duration: 200ms;
 }
 
 [data-tour-positioner] {
-  transition: transform 0.2s ease;
+  transition: transform 200ms ease-out;
 }
 
 [data-tour-backdrop],
@@ -539,9 +543,43 @@ highlight and the tooltip glide to the next step.
 }
 ```
 
-These parts get `data-instant` when there's no visible previous step to move
-from (open, reopen, or after a step without a target). Turning transitions off
-for it makes them snap into place instead of animating from their last position.
+### Open and close
+
+The content gets `data-state="open"` or `"closed"`. After the tour closes,
+`api.step` still holds the last step, so you can keep rendering it while it
+animates out. See
+[Keep content during exit](/guides/styling#keep-content-during-exit).
+
+```css
+[data-tour-content] {
+  &[data-state="open"] {
+    animation: tour-in 150ms ease-out;
+  }
+
+  &[data-state="closed"] {
+    animation: tour-out 100ms ease-in;
+  }
+}
+```
+
+Use `api.open`, not `api.step`, to tell whether the tour is open.
+
+### Arrow
+
+Size and color the arrow with `--arrow-size` and `--arrow-background`. Give the
+tip the content's border.
+
+```css
+[data-tour-arrow] {
+  --arrow-size: 10px;
+  --arrow-background: white;
+
+  [data-tour-arrow-tip] {
+    border-top: 1px solid #e4e4e7;
+    border-left: 1px solid #e4e4e7;
+  }
+}
+```
 
 ## API Reference
 
@@ -555,7 +593,22 @@ for it makes them snap into place instead of animating from their last position.
 
 ### Parts
 
-The content and positioner get `data-type` set to `tooltip`, `dialog`, or
-`floating`. Floating steps also get `data-placement`.
+The positioner and content get `data-type` with the step's type, and
+`data-placement`, `data-side` and `data-align` with its placement. The content
+also gets `data-step` with the step's id. Action triggers get `data-type` set to
+`next`, `previous`, `skip`, `close` (for `dismiss`) or `custom`.
 
 <PartsTable name="tour" />
+
+## Accessibility
+
+Each step's content is a `dialog`, named by its title and described by its
+description. Focus moves into the step and stays within it and its target, and
+returns to where it was when the tour ends.
+
+The close trigger is labelled "close tour". Set `translations.close` to change
+it.
+
+### Keyboard interactions
+
+<KeyboardTable name="tour" />

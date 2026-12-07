@@ -1,0 +1,14 @@
+```svelte {7-10}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tour.machine, {
+    id,
+    steps,
+    dismissable(details) {
+      // Close on Esc, but not on a click outside
+      return details.reason === "escape-key"
+    },
+  })
+</script>
+```

@@ -1,0 +1,22 @@
+```html {5-8,16-17}
+<script setup lang="ts">
+  const service = useMachine(tour.machine, {
+    id: useId(),
+    steps,
+    translations: {
+      // current starts at 0
+      progressText: ({ current, total }) => `Step ${current + 1} of ${total}`,
+    },
+  })
+
+  const api = computed(() => tour.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="api.getContentProps()">
+    <progress :value="api.getProgressPercent()" max="100" />
+    <p v-bind="api.getProgressTextProps()">{{ api.getProgressText() }}</p>
+    <!-- title, description and actions -->
+  </div>
+</template>
+```

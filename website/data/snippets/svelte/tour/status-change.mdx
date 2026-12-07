@@ -1,0 +1,16 @@
+```svelte {7-12}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tour.machine, {
+    id,
+    steps,
+    onStatusChange(details) {
+      // details => { status, stepId, stepIndex }
+      if (details.status === "completed" || details.status === "skipped") {
+        localStorage.setItem("onboarding", details.status)
+      }
+    },
+  })
+</script>
+```

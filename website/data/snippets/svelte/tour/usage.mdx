@@ -1,49 +1,80 @@
 ```svelte
 <script lang="ts">
   import * as tour from "@zag-js/tour"
-  import { portal, useMachine, normalizeProps } from "@zag-js/svelte"
+  import { normalizeProps, portal, useMachine } from "@zag-js/svelte"
+
+  const steps: tour.StepDetails[] = [
+    {
+      id: "welcome",
+      type: "dialog",
+      title: "Welcome to Acme",
+      description: "Here's a quick look at where things are.",
+      actions: [
+        { label: "Skip", action: "skip" },
+        { label: "Start tour", action: "next" },
+      ],
+    },
+    {
+      id: "search",
+      target: () => document.getElementById("search"),
+      placement: "bottom-start",
+      title: "Find anything",
+      description: "Search across your projects, tasks and people.",
+      actions: [
+        { label: "Back", action: "previous" },
+        { label: "Next", action: "next" },
+      ],
+    },
+    {
+      id: "new-project",
+      target: () => document.getElementById("new-project"),
+      placement: "bottom-end",
+      title: "Start a project",
+      description: "Create a project for each team or launch.",
+      actions: [
+        { label: "Back", action: "previous" },
+        { label: "Finish", action: "dismiss" },
+      ],
+    },
+  ]
 
   const id = $props.id()
   const service = useMachine(tour.machine, { id, steps })
   const api = $derived(tour.connect(service, normalizeProps))
 </script>
 
-<div>
-  <div>
-    <button onclick={() => api.start()}>Start Tour</button>
-    <div id="step-1">Step 1</div>
-  </div>
-  {#if api.step && api.open}
-    <div use:portal>
-      {#if api.step.backdrop}
-        <div {...api.getBackdropProps()}></div>
-      {/if}
-      <div {...api.getSpotlightProps()}></div>
-      <div {...api.getPositionerProps()}>
-        <div {...api.getContentProps()}>
-          {#if api.step.arrow}
-            <div {...api.getArrowProps()}>
-              <div {...api.getArrowTipProps()}></div>
-            </div>
-          {/if}
+<header>
+  <input id="search" placeholder="Search projects" />
+  <button id="new-project">New project</button>
+  <button onclick={() => api.start()}>Start tour</button>
+</header>
 
-          <p {...api.getTitleProps()}>{api.step.title}</p>
-          <div {...api.getDescriptionProps()}>{api.step.description}</div>
-          <div {...api.getProgressTextProps()}>{api.getProgressText()}</div>
-          {#if api.step.actions}
-            <div>
-              {#each api.step.actions as action}
-                <button {...api.getActionTriggerProps({ action })}>
-                  {action.label}
-                </button>
-              {/each}
-            </div>
-          {/if}
-
-          <button {...api.getCloseTriggerProps()}>X</button>
+{#if api.open && api.step}
+  <div use:portal>
+    {#if api.step.backdrop}
+      <div {...api.getBackdropProps()}></div>
+    {/if}
+    <div {...api.getSpotlightProps()}></div>
+    <div {...api.getPositionerProps()}>
+      <div {...api.getContentProps()}>
+        {#if api.step.arrow}
+          <div {...api.getArrowProps()}>
+            <div {...api.getArrowTipProps()}></div>
+          </div>
+        {/if}
+        <p {...api.getProgressTextProps()}>{api.getProgressText()}</p>
+        <p {...api.getTitleProps()}>{api.step.title}</p>
+        <p {...api.getDescriptionProps()}>{api.step.description}</p>
+        <div>
+          {#each api.step.actions ?? [] as action (action.label)}
+            <button {...api.getActionTriggerProps({ action })}>
+              {action.label}
+            </button>
+          {/each}
         </div>
+        <button {...api.getCloseTriggerProps()}>×</button>
       </div>
     </div>
-  {/if}
-</div>
+  </div>
+{/if}
 ```

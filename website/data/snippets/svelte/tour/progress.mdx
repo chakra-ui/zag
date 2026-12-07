@@ -1,0 +1,23 @@
+```svelte {7-11,18-19}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tour.machine, {
+    id,
+    steps,
+    translations: {
+      // current starts at 0
+      progressText: ({ current, total }) =>
+        `Step ${current + 1} of ${total}`,
+    },
+  })
+
+  const api = $derived(tour.connect(service, normalizeProps))
+</script>
+
+<div {...api.getContentProps()}>
+  <progress value={api.getProgressPercent()} max="100"></progress>
+  <p {...api.getProgressTextProps()}>{api.getProgressText()}</p>
+  <!-- title, description and actions -->
+</div>
+```

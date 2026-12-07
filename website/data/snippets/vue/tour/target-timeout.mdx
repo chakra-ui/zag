@@ -1,0 +1,9 @@
+```html {5}
+<script setup lang="ts">
+  const service = useMachine(tour.machine, {
+    id: useId(),
+    steps,
+    targetTimeout: 10_000,
+  })
+</script>
+```

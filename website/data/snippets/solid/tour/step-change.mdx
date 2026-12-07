@@ -1,0 +1,10 @@
+```tsx {4-7}
+const service = useMachine(tour.machine, {
+  id: createUniqueId(),
+  steps,
+  onStepChange(details) {
+    // details => { stepId, stepIndex, totalSteps, progress, complete }
+    console.log(details.stepId, details.progress)
+  },
+})
+```

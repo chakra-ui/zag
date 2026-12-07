@@ -1,0 +1,12 @@
+```svelte {7-8}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tour.machine, {
+    id,
+    steps,
+    spotlightOffset: { x: 4, y: 4 },
+    spotlightRadius: 6,
+  })
+</script>
+```

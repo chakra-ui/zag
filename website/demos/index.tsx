@@ -611,16 +611,7 @@ const components = {
     />
   ),
   Steps: () => <Playground name="steps" component={Steps} />,
-  Tour: () => (
-    <Playground
-      name="tour"
-      component={Tour}
-      defaultProps={{
-        dismissable: false,
-        preventInteraction: false,
-      }}
-    />
-  ),
+  Tour: () => <Playground name="tour" component={Tour} />,
   TreeView: () => (
     <Playground
       name="tree-view"

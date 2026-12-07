@@ -1,0 +1,16 @@
+```tsx
+api().start() // from the first step
+api().start("new-project") // from a given step
+api().next()
+api().previous()
+api().setStep("inbox")
+
+api().updateStep("inbox", { description: "You have 3 unread messages." })
+api().addStep({
+  id: "reports",
+  type: "dialog",
+  title: "Reports",
+  description: "…",
+})
+api().removeStep("reports")
+```

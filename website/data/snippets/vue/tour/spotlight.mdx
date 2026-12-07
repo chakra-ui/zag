@@ -1,0 +1,10 @@
+```html {5-6}
+<script setup lang="ts">
+  const service = useMachine(tour.machine, {
+    id: useId(),
+    steps,
+    spotlightOffset: { x: 4, y: 4 },
+    spotlightRadius: 6,
+  })
+</script>
+```

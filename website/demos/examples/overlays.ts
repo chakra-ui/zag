@@ -84,21 +84,7 @@ import {
   ContextMenuOptions,
   ContextMenuSelection,
 } from "./context-menu"
-import {
-  TourStepTypes,
-  TourActions,
-  TourPlacement,
-  TourHideArrow,
-  TourHideBackdrop,
-  TourEffects,
-  TourWait,
-  TourProgress,
-  TourLifecycle,
-  TourControlled,
-  TourProgrammatic,
-  TourDismissBehavior,
-  TourPresence,
-} from "./tour"
+import { tourExamples } from "./tour"
 
 export const overlaysExamples = {
   DialogInitialFocus,
@@ -175,17 +161,5 @@ export const overlaysExamples = {
   ContextMenuMultipleTriggers,
   ContextMenuOptions,
   ContextMenuNested,
-  TourStepTypes,
-  TourActions,
-  TourPlacement,
-  TourHideArrow,
-  TourHideBackdrop,
-  TourEffects,
-  TourWait,
-  TourProgress,
-  TourLifecycle,
-  TourControlled,
-  TourProgrammatic,
-  TourDismissBehavior,
-  TourPresence,
+  ...tourExamples,
 }

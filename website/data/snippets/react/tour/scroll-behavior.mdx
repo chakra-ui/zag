@@ -1,0 +1,9 @@
+```tsx {4-6}
+const service = useMachine(tour.machine, {
+  id: useId(),
+  steps,
+  scrollToTargetFn({ target }) {
+    target.scrollIntoView({ behavior: "smooth", block: "center" })
+  },
+})
+```

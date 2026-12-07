@@ -1,0 +1,20 @@
+```tsx {4-7,14-15}
+const service = useMachine(tour.machine, {
+  id: createUniqueId(),
+  steps,
+  translations: {
+    // current starts at 0
+    progressText: ({ current, total }) => `Step ${current + 1} of ${total}`,
+  },
+})
+
+const api = createMemo(() => tour.connect(service, normalizeProps))
+
+return (
+  <div {...api().getContentProps()}>
+    <progress value={api().getProgressPercent()} max={100} />
+    <p {...api().getProgressTextProps()}>{api().getProgressText()}</p>
+    {/* title, description and actions */}
+  </div>
+)
+```

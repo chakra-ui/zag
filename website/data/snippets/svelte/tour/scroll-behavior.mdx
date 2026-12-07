@@ -1,0 +1,13 @@
+```svelte {7-9}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tour.machine, {
+    id,
+    steps,
+    scrollToTargetFn({ target }) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" })
+    },
+  })
+</script>
+```

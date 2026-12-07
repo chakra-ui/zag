@@ -1,0 +1,12 @@
+```tsx {4-9}
+const service = useMachine(tour.machine, {
+  id: createUniqueId(),
+  steps,
+  onStatusChange(details) {
+    // details => { status, stepId, stepIndex }
+    if (details.status === "completed" || details.status === "skipped") {
+      localStorage.setItem("onboarding", details.status)
+    }
+  },
+})
+```

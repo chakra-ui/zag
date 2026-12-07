@@ -1,0 +1,11 @@
+```svelte {7}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tour.machine, {
+    id,
+    steps,
+    dir: "rtl",
+  })
+</script>
+```
