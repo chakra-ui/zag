@@ -10,6 +10,8 @@ export function portal(node: HTMLElement, props: PortalActionProps = {}) {
     if (disabled) return
     const doc = getRootNode?.().ownerDocument ?? document
     const mountNode = container ?? doc.body
+    // Re-appending moves the node, which blurs any focused element inside it
+    if (node.parentNode === mountNode) return
     mountNode.appendChild(node)
   }
 
