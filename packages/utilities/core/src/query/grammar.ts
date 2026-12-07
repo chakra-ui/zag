@@ -8,6 +8,7 @@ import type {
   Grammar,
   GrammarOptions,
   ParsedFilter,
+  ParsedGroup,
   ParsedOperator,
   ParsedQuery,
   QueryError,
@@ -84,6 +85,10 @@ interface ReadQuery {
   value: string
   words: Word[]
   parts: Array<FilterWord | null>
+  /** Indexes of `)` words that close nothing */
+  unmatched: Set<number>
+  /** Indexes of `(` words never closed */
+  unclosed: number[]
 }
 
 /**
@@ -93,6 +98,7 @@ export function createGrammar(options: GrammarOptions): Grammar {
   const separator = options.separator ?? ":"
   const negation = options.negation ?? true
   const logicalOperators = options.logicalOperators ?? []
+  const parentheses = options.parentheses ?? false
 
   const filters: ResolvedFilter[] = Object.entries(options.filters).map(([name, config]) => {
     const values = (config.values ?? []).map((option) => (typeof option === "string" ? { value: option } : option))
@@ -124,16 +130,34 @@ export function createGrammar(options: GrammarOptions): Grammar {
 
   function read(value: string): ReadQuery {
     if (lastRead?.value === value) return lastRead
-    const words = scanWords(value)
-    const parts = words.map((word) => (logicalSet.has(word.text) ? null : readFilterWord(word)))
-    lastRead = { value, words, parts }
+    const words = scanWords(value, parentheses)
+    const parts = words.map((word) => (logicalSet.has(word.text) || isParen(word) ? null : readFilterWord(word)))
+
+    const unmatched = new Set<number>()
+    const unclosed: number[] = []
+    for (let i = 0; i < words.length; i++) {
+      if (!isParen(words[i])) continue
+      if (words[i].text === "(") unclosed.push(i)
+      else if (unclosed.pop() === undefined) unmatched.add(i)
+    }
+
+    lastRead = { value, words, parts, unmatched, unclosed }
     return lastRead
+  }
+
+  function isParen(word: Word) {
+    return parentheses && word.text.length === 1 && (word.text === "(" || word.text === ")")
+  }
+
+  function isOr(word: Word) {
+    return word.text === "OR" && logicalSet.has("OR")
   }
 
   function findWordIndex({ words }: ReadQuery, caret: number) {
     // Words are in order: stop at the first one that ends at or after the caret
     for (let i = 0; i < words.length; i++) {
-      if (words[i].end < caret) continue
+      // A bracket is never completed: the caret beside it belongs to the next word, or a new one
+      if (words[i].end < caret || isParen(words[i])) continue
       return words[i].start <= caret ? i : -1
     }
     return -1
@@ -274,7 +298,18 @@ export function createGrammar(options: GrammarOptions): Grammar {
    * Tokenize
    * -----------------------------------------------------------------------------*/
 
-  function tokenizeWord(tokens: Token[], word: Word, parts: FilterWord | null) {
+  function tokenizeWord(tokens: Token[], word: Word, parts: FilterWord | null, unmatched: boolean) {
+    if (isParen(word)) {
+      tokens.push({
+        type: "paren",
+        value: word.text,
+        start: word.start,
+        end: word.end,
+        invalid: unmatched || undefined,
+      })
+      return
+    }
+
     if (logicalSet.has(word.text)) {
       tokens.push({ type: "logical", value: word.text, start: word.start, end: word.end })
       return
@@ -332,7 +367,9 @@ export function createGrammar(options: GrammarOptions): Grammar {
 
     const query = read(value)
     const tokens: Token[] = []
-    for (let i = 0; i < query.words.length; i++) tokenizeWord(tokens, query.words[i], query.parts[i])
+    for (let i = 0; i < query.words.length; i++) {
+      tokenizeWord(tokens, query.words[i], query.parts[i], query.unmatched.has(i))
+    }
 
     lastTokens = { value, tokens: fillTokenGaps(value, tokens) }
     return lastTokens.tokens
@@ -404,7 +441,8 @@ export function createGrammar(options: GrammarOptions): Grammar {
         match: getMatch(filter.lowerName, query),
       }))
 
-      const hasTermBefore = context.value.slice(0, completion.start).trim() !== ""
+      const before = context.value.slice(0, completion.start).trim()
+      const hasTermBefore = before !== "" && !(parentheses && before.endsWith("("))
       const logical = hasTermBefore
         ? logicalOperators
             .filter((operator) => operator.toLowerCase().startsWith(query))
@@ -489,9 +527,12 @@ export function createGrammar(options: GrammarOptions): Grammar {
     // In a list, leave the caret ready for a comma
     const filter = completion.key ? filterByName.get(completion.key.toLowerCase()) : undefined
     const continuesList = after[0] === "," || (item.type === "value" && !!filter?.multiple)
-    const spacer = finished && !continuesList && !isSpace(after[0]) ? " " : ""
+    // Before `)`, the group may go on: no space, and the caret stays inside
+    const closesGroup = parentheses && after[0] === ")"
+    const spacer = finished && !continuesList && !closesGroup && !isSpace(after[0]) ? " " : ""
     const insert = item.insert + spacer
-    const nextCaret = before.length + insert.length + (finished && !continuesList && spacer === "" ? 1 : 0)
+    const skipSpace = finished && !continuesList && isSpace(after[0]) ? 1 : 0
+    const nextCaret = before.length + insert.length + skipSpace
 
     return { value: before + insert + after, caret: Math.min(nextCaret, before.length + insert.length + after.length) }
   }
@@ -503,7 +544,7 @@ export function createGrammar(options: GrammarOptions): Grammar {
   function validate(value: string): QueryError[] {
     if (lastErrors?.value === value) return lastErrors.errors
 
-    const { words, parts: allParts } = read(value)
+    const { words, parts: allParts, unmatched, unclosed } = read(value)
     const errors: QueryError[] = []
 
     for (let i = 0; i < words.length; i++) {
@@ -541,6 +582,12 @@ export function createGrammar(options: GrammarOptions): Grammar {
       }
     }
 
+    if (unmatched.size > 0 || unclosed.length > 0) {
+      for (const i of unmatched) errors.push({ code: "unmatched-paren", start: words[i].start, end: words[i].end })
+      for (const i of unclosed) errors.push({ code: "unclosed-paren", start: words[i].start, end: words[i].end })
+      errors.sort((a, b) => a.start - b.start)
+    }
+
     lastErrors = { value, errors }
     return errors
   }
@@ -548,43 +595,73 @@ export function createGrammar(options: GrammarOptions): Grammar {
   function parse(value: string): ParsedQuery {
     if (lastParse?.value === value) return lastParse.result
 
-    const { words, parts: allParts } = read(value)
-    const result: ParsedQuery = { filters: [], terms: [], groups: [{ filters: [], terms: [] }] }
+    const { words, parts } = read(value)
+    const result: ParsedQuery = { filters: [], terms: [], groups: [] }
+    let index = 0
 
-    for (let i = 0; i < words.length; i++) {
-      const word = words[i]
-      if (logicalSet.has(word.text)) {
-        if (word.text === "OR") result.groups.push({ filters: [], terms: [] })
-        continue
+    // `a OR b`: groups to match any of
+    function readAny(depth: number): ParsedGroup[] {
+      let groups = readAll(depth)
+      while (index < words.length && isOr(words[index])) {
+        index++
+        groups = groups.concat(readAll(depth))
       }
-
-      const group = result.groups[result.groups.length - 1]
-
-      const parts = allParts[i]
-      if (!parts) {
-        const term = unquote(word.text)
-        if (term) {
-          result.terms.push(term)
-          group.terms.push(term)
-        }
-        continue
-      }
-
-      if (!parts.filter || !parts.value || !isValidWord(parts)) continue
-
-      const { operator, items } = readValues(parts.filter, parts.value, parts.operator)
-      const values = items.map(unquote)
-
-      const filter: ParsedFilter = {
-        key: parts.filter.name,
-        operator,
-        value: parts.filter.multiple ? values.join(",") : unquote(parts.value),
-        values,
-        negated: parts.negated,
-      }
-      result.filters.push(filter)
-      group.filters.push(filter)
+      return groups
     }
+
+    // `a b (c OR d)`: everything must match, so a bracket's groups each get what's around them
+    function readAll(depth: number): ParsedGroup[] {
+      let groups: ParsedGroup[] = [{ filters: [], terms: [] }]
+
+      while (index < words.length) {
+        const word = words[index]
+
+        if (isParen(word)) {
+          if (word.text === ")" && depth > 0) return groups
+          index++
+          // A `)` that closes nothing is skipped
+          if (word.text === ")") continue
+          const inner = readAny(depth + 1)
+          // Past the closing `)`, if it was typed
+          index++
+          groups = combineGroups(groups, inner)
+          continue
+        }
+
+        if (isOr(word)) return groups
+
+        const part = parts[index]
+        index++
+        if (logicalSet.has(word.text)) continue
+
+        if (!part) {
+          const term = unquote(word.text)
+          if (!term) continue
+          result.terms.push(term)
+          for (const group of groups) group.terms.push(term)
+          continue
+        }
+
+        if (!part.filter || !part.value || !isValidWord(part)) continue
+
+        const { operator, items } = readValues(part.filter, part.value, part.operator)
+        const values = items.map(unquote)
+
+        const filter: ParsedFilter = {
+          key: part.filter.name,
+          operator,
+          value: part.filter.multiple ? values.join(",") : unquote(part.value),
+          values,
+          negated: part.negated,
+        }
+        result.filters.push(filter)
+        for (const group of groups) group.filters.push(filter)
+      }
+
+      return groups
+    }
+
+    result.groups = readAny(0)
 
     lastParse = { value, result }
     return result
@@ -619,16 +696,38 @@ export function createGrammar(options: GrammarOptions): Grammar {
   function getUsedKeys({ value }: CaretContext, completion: Completion) {
     const { words, parts } = read(value)
     const used = new Set<string>()
+    const orStarts = words.filter(isOr).map((word) => word.start)
+
     for (let i = 0; i < words.length; i++) {
+      const word = words[i]
       // The word being edited doesn't count as used
-      if (words[i].start <= completion.start && completion.end <= words[i].end) continue
+      if (word.start <= completion.start && completion.end <= word.end) continue
       const filter = parts[i]?.filter
-      if (filter) used.add(filter.name)
+      if (!filter) continue
+
+      // `is:open OR is:` asks for another `is`: an `OR` in between starts a new set of filters
+      const from = Math.min(word.start, completion.start)
+      const to = Math.max(word.start, completion.start)
+      if (orStarts.some((start) => from < start && start < to)) continue
+
+      used.add(filter.name)
     }
+
     return used
   }
 
   return { tokenize, getCompletion, getSuggestions, applySuggestion, validate, parse }
+}
+
+/** Every pairing of the groups on each side: `(a OR b) (c OR d)` is `a c`, `a d`, `b c` or `b d` */
+function combineGroups(left: ParsedGroup[], right: ParsedGroup[]): ParsedGroup[] {
+  const groups: ParsedGroup[] = []
+  for (const a of left) {
+    for (const b of right) {
+      groups.push({ filters: [...a.filters, ...b.filters], terms: [...a.terms, ...b.terms] })
+    }
+  }
+  return groups
 }
 
 const booleanOptions: FilterValueOption[] = [{ value: "true" }, { value: "false" }]
@@ -656,7 +755,6 @@ function matchesKey(filter: ResolvedFilter, query: string) {
   return filter.lowerAliases.some((alias) => alias.startsWith(query))
 }
 
-/** Where the query is in a lowercased label */
 /** `YYYY-MM-DD` that names a real day. Checked directly: `Date` rolls `2025-02-29` over and maps years below 100 */
 function isCalendarDate(value: string) {
   if (!DATE_RE.test(value)) return false
@@ -673,6 +771,7 @@ function getDaysInMonth(year: number, month: number) {
   return month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31
 }
 
+/** Where the query is in a lowercased label */
 function getMatch(lowerLabel: string, query: string) {
   if (!query) return undefined
   const start = lowerLabel.indexOf(query)

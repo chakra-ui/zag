@@ -301,6 +301,7 @@ const issueGrammar = queryInput.createGrammar({
     comments: { type: "number", description: "Number of comments" },
   },
   logicalOperators: ["AND", "OR"],
+  parentheses: true,
 })
 
 function matchesIssue(issue: Issue, query: queryInput.ParsedGroup) {
@@ -702,7 +703,7 @@ export function QueryInputPhrases() {
  * -----------------------------------------------------------------------------*/
 
 export function QueryInputLogic() {
-  const defaultValue = "is:open -label:bug OR author:sam"
+  const defaultValue = "is:open (label:bug OR label:perf) -author:sam"
   const [value, setValue] = useState(defaultValue)
   const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
 

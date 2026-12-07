@@ -4,7 +4,7 @@ import type { AnimationFrame } from "@zag-js/dom-query"
 import type { LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import type { Placement, PositioningOptions } from "@zag-js/popper"
 import type { Token } from "@zag-js/utils/query"
-import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, FieldProperty, PropTypes } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Tokens
@@ -149,7 +149,7 @@ export type ElementIds = Partial<{
 }>
 
 export interface QueryInputProps<T extends CollectionItem = CollectionItem>
-  extends DirectionProperty, CommonProperties {
+  extends DirectionProperty, CommonProperties, FieldProperty {
   /**
    * The ids of the elements. Useful for composition.
    */

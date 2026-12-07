@@ -162,6 +162,7 @@ Each token gets `data-type`:
 | `negation`  | `-` in `-label:docs` |
 | `phrase`    | `"focus ring"`       |
 | `logical`   | `OR`                 |
+| `paren`     | `(` and `)`          |
 | `text`      | free words           |
 | `space`     | the gaps             |
 
@@ -179,13 +180,20 @@ Unknown filters and bad values get `data-invalid`, and the input gets
 
 </Example>
 
-| Code            | When                         | Extra                             |
-| --------------- | ---------------------------- | --------------------------------- |
-| `unknown-key`   | `lable:bug`                  | `suggestion`: the closest filter  |
-| `missing-value` | `author:` with nothing after |                                   |
-| `invalid-value` | `is:maybe`, `comments:lots`  | `expected`: the values it accepts |
+| Code              | When                         | Extra                             |
+| ----------------- | ---------------------------- | --------------------------------- |
+| `unknown-key`     | `lable:bug`                  | `suggestion`: the closest filter  |
+| `missing-value`   | `author:` with nothing after |                                   |
+| `invalid-value`   | `is:maybe`, `comments:lots`  | `expected`: the values it accepts |
+| `unmatched-paren` | `is:open)`                   |                                   |
+| `unclosed-paren`  | `(is:open` when submitting   |                                   |
 
-Typing an unknown key like `lable:` also suggests `label`.
+Typing an unknown key like `lable:` also suggests `label`. Inside a field, pass
+`field` and show the message in its error text: the input picks up the field's
+label, descriptions and state.
+
+A `(` that's still open isn't marked invalid, since the `)` usually comes later.
+Check `validate` before submitting.
 
 Skip the underline on the token being typed:
 
@@ -218,7 +226,9 @@ grammar.parse('label:"good first issue" "date picker" keyboard')
 ### Negation and logical operators
 
 A leading `-` excludes a filter. `logicalOperators` highlights words like `OR`,
-and `parse` returns `groups` split on `OR`.
+and `parse` returns `groups` split on `OR`. `parentheses` groups terms, and
+`groups` comes back expanded: `is:open (label:bug OR label:perf)` gives
+`is:open label:bug` and `is:open label:perf`.
 
 <Example id="QueryInputLogic">
 
@@ -226,6 +236,7 @@ and `parse` returns `groups` split on `OR`.
 const grammar = queryInput.createGrammar({
   filters,
   logicalOperators: ["AND", "OR"],
+  parentheses: true,
 })
 
 const { groups } = grammar.parse(value)

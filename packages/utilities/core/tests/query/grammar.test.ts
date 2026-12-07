@@ -296,3 +296,99 @@ describe("query grammar / round trips", () => {
     expect(invalid("is:open")).toEqual([])
   })
 })
+
+const grouped = createGrammar({
+  filters: {
+    is: { type: "enum", values: ["open", "closed", "draft"] },
+    label: { type: "text", values: ["bug", "docs"] },
+  },
+  logicalOperators: ["AND", "OR"],
+  parentheses: true,
+})
+
+const groupedTypes = (value: string) => grouped.tokenize(value).map((token) => `${token.type}:${token.value}`)
+const groupValues = (value: string) =>
+  grouped.parse(value).groups.map((group) => [...group.filters.map((filter) => filter.value), ...group.terms])
+
+describe("query grammar / parentheses", () => {
+  test("reads brackets as their own tokens, even next to a word", () => {
+    expect(groupedTypes("(is:open OR is:draft)")).toEqual([
+      "paren:(",
+      "key:is:",
+      "value:open",
+      "space: ",
+      "logical:OR",
+      "space: ",
+      "key:is:",
+      "value:draft",
+      "paren:)",
+    ])
+  })
+
+  test("keeps brackets as text without the option", () => {
+    expect(types("(is:open)")).toEqual(["text:(is:open)"])
+  })
+
+  test("keeps a bracket inside quotes", () => {
+    expect(groupedTypes('"a (b)"')).toEqual(['phrase:"a (b)"'])
+  })
+
+  test("expands a bracket into the groups around it", () => {
+    expect(groupValues("(is:open OR is:draft) label:bug")).toEqual([
+      ["open", "bug"],
+      ["draft", "bug"],
+    ])
+  })
+
+  test("pairs every group of two brackets", () => {
+    expect(groupValues("(is:open OR is:draft) (label:bug OR label:docs)")).toEqual([
+      ["open", "bug"],
+      ["open", "docs"],
+      ["draft", "bug"],
+      ["draft", "docs"],
+    ])
+  })
+
+  test("reads nested brackets", () => {
+    expect(groupValues("crash (is:open OR (is:draft label:bug))")).toEqual([
+      ["open", "crash"],
+      ["draft", "bug", "crash"],
+    ])
+  })
+
+  test("closes a bracket left open at the end", () => {
+    expect(groupValues("(is:open OR is:draft")).toEqual([["open"], ["draft"]])
+  })
+
+  test("marks a bracket that closes nothing invalid", () => {
+    const invalid = grouped.tokenize("is:open)").filter((token) => token.invalid)
+    expect(invalid.map((token) => token.value)).toEqual([")"])
+  })
+
+  test("reports unmatched and unclosed brackets", () => {
+    expect(grouped.validate(") (is:open")).toEqual([
+      { code: "unmatched-paren", start: 0, end: 1 },
+      { code: "unclosed-paren", start: 2, end: 3 },
+    ])
+    expect(grouped.validate("(is:open)")).toEqual([])
+  })
+
+  test("suggests keys right after an opening bracket", () => {
+    expect(grouped.getCompletion({ value: "(is", caret: 3 })).toMatchObject({ type: "key", start: 1, query: "is" })
+    expect(grouped.getSuggestions({ value: "(", caret: 1 }).map((item) => item.label)).toEqual(["is", "label"])
+  })
+
+  test("suggests values before a closing bracket", () => {
+    expect(grouped.getCompletion({ value: "(is:op)", caret: 6 })).toMatchObject({ type: "value", query: "op" })
+  })
+
+  test("keeps a picked value inside the bracket", () => {
+    const [item] = grouped.getSuggestions({ value: "(is:op)", caret: 6 })
+    expect(grouped.applySuggestion({ value: "(is:op)", caret: 6, item })).toEqual({ value: "(is:open)", caret: 8 })
+  })
+
+  test("suggests a filter again after OR", () => {
+    expect(grouped.getSuggestions({ value: "(is:open OR ", caret: 12 }).map((item) => item.label)).toContain("is")
+    expect(grouped.getSuggestions({ value: "is:open ", caret: 8 }).map((item) => item.label)).not.toContain("is")
+  })
+})

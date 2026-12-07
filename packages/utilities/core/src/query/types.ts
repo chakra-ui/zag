@@ -1,6 +1,6 @@
 export interface Token {
   /**
-   * What the token is, such as `key`, `value` or `text`
+   * What the token is, such as `key`, `value`, `text` or `paren`
    */
   type: string
   /**
@@ -95,6 +95,11 @@ export interface GrammarOptions {
    * @default ":"
    */
   separator?: string | undefined
+  /**
+   * Whether `(` and `)` group terms, as in `(is:open OR is:draft) label:bug`. Quote a value to keep a bracket in it.
+   * @default false
+   */
+  parentheses?: boolean | undefined
 }
 
 export type SuggestionType = "key" | "operator" | "value" | "logical"
@@ -171,15 +176,19 @@ export interface ParsedQuery {
   terms: string[]
   /**
    * The query split on `OR`, when it's a logical operator. Match any group; everything in a group must match.
+   * Brackets are expanded: `(is:open OR is:draft) bug` gives `is:open bug` and `is:draft bug`.
    */
   groups: ParsedGroup[]
 }
 
-export type QueryErrorCode = "unknown-key" | "missing-value" | "invalid-value"
+export type QueryErrorCode = "unknown-key" | "missing-value" | "invalid-value" | "unmatched-paren" | "unclosed-paren"
 
 export interface QueryError {
   code: QueryErrorCode
-  key: string
+  /**
+   * The filter the error is about. Not set for bracket errors.
+   */
+  key?: string | undefined
   value?: string | undefined
   /**
    * For `invalid-value`, the values the filter accepts, when it lists them

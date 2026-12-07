@@ -133,7 +133,8 @@
     }
 
     &[data-type="operator"],
-    &[data-type="logical"] {
+    &[data-type="logical"],
+    &[data-type="paren"] {
       color: var(--demo-fg-muted);
     }
 

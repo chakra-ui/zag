@@ -160,6 +160,8 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         ...parts.input.attrs(scope.id),
         dir: prop("dir"),
         id: dom.getInputId(scope),
+        "aria-labelledby": prop("field")?.labelId,
+        "aria-describedby": prop("field")?.ariaDescribedby,
         type: "text",
         role: "combobox",
         name: prop("name"),

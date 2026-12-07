@@ -16,8 +16,8 @@ export interface Word {
   end: number
 }
 
-/** Splits on whitespace outside double quotes */
-export function scanWords(value: string): Word[] {
+/** Splits on whitespace outside double quotes. With `parens`, each `(` and `)` outside quotes is a word of its own. */
+export function scanWords(value: string, parens = false): Word[] {
   const words: Word[] = []
   let index = 0
 
@@ -32,6 +32,12 @@ export function scanWords(value: string): Word[] {
     const start = index
     let quoted = false
 
+    if (parens && isParenCode(value.charCodeAt(index))) {
+      index++
+      words.push({ text: value[start], start, end: index })
+      continue
+    }
+
     while (index < length) {
       const code = value.charCodeAt(index)
       // Inside quotes, a backslash escapes the next character: `"say \"hi\""`
@@ -40,7 +46,7 @@ export function scanWords(value: string): Word[] {
         continue
       }
       if (code === 34) quoted = !quoted
-      else if (!quoted && isSpaceCode(code)) break
+      else if (!quoted && (isSpaceCode(code) || (parens && isParenCode(code)))) break
       index++
     }
     index = Math.min(index, length)
@@ -110,6 +116,8 @@ export function getPreviousToken(tokens: Token[], caret: number, active: Token |
 
   return previous
 }
+
+const isParenCode = (code: number) => code === 40 || code === 41
 
 function isSorted(tokens: Token[]) {
   for (let i = 1; i < tokens.length; i++) {

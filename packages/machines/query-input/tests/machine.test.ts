@@ -472,3 +472,24 @@ describe("query input / active descendant", () => {
     expect(api().getInputProps()["aria-activedescendant"]).toBeUndefined()
   })
 })
+
+describe("query input / field", () => {
+  test("takes its label, descriptions and state from a field", () => {
+    const { api } = setup({
+      field: {
+        labelId: "field-label",
+        ariaDescribedby: "field-error",
+        disabled: false,
+        invalid: true,
+        required: true,
+        readOnly: false,
+      },
+    })
+
+    const input = api().getInputProps()
+    expect(input["aria-labelledby"]).toBe("field-label")
+    expect(input["aria-describedby"]).toBe("field-error")
+    expect(input["aria-invalid"]).toBe("true")
+    expect(input.required).toBe(true)
+  })
+})

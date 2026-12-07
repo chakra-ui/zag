@@ -10,6 +10,7 @@ export const props = createProps<QueryInputProps>()([
   "defaultValue",
   "dir",
   "disabled",
+  "field",
   "form",
   "getRootNode",
   "highlightedValue",

@@ -8013,6 +8013,10 @@
       "getRootNode": {
         "type": "(() => ShadowRoot | Document | Node) | undefined",
         "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+      },
+      "field": {
+        "type": "FieldContext | undefined",
+        "description": "The surrounding field's label, descriptions and state. Pass the field's api."
       }
     },
     "parts": {

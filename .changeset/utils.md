@@ -233,4 +233,5 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 
 - Add `@zag-js/utils/query` with `createGrammar`, which tokenizes, suggests, validates and parses `key:value` search
   queries from a list of filters. Filters can take several values (`label:bug,docs`), ranges (`comments:10..20`) and
-  their own value check. Errors list the accepted values and the closest name for a mistyped key.
+  their own value check, and `parentheses` groups terms: `(is:open OR is:draft) label:bug`. Errors list the accepted
+  values and the closest name for a mistyped key.
