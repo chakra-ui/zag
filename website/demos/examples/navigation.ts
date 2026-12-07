@@ -110,6 +110,22 @@ import {
   TocControlled,
   TocItemState,
 } from "./toc"
+import {
+  ToolbarToggleGroups,
+  ToolbarGroups,
+  ToolbarMenu,
+  ToolbarSelect,
+  ToolbarInputs,
+  ToolbarTooltips,
+  ToolbarPopover,
+  ToolbarLinks,
+  ToolbarVertical,
+  ToolbarDisabledItems,
+  ToolbarDisabled,
+  ToolbarNoLoop,
+  ToolbarRtl,
+  ToolbarFocusShortcut,
+} from "./toolbar"
 
 export const navigationExamples = {
   AccordionMultiple,
@@ -206,4 +222,18 @@ export const navigationExamples = {
   TocActiveChange,
   TocControlled,
   TocItemState,
+  ToolbarToggleGroups,
+  ToolbarGroups,
+  ToolbarMenu,
+  ToolbarSelect,
+  ToolbarInputs,
+  ToolbarTooltips,
+  ToolbarPopover,
+  ToolbarLinks,
+  ToolbarVertical,
+  ToolbarDisabledItems,
+  ToolbarDisabled,
+  ToolbarNoLoop,
+  ToolbarRtl,
+  ToolbarFocusShortcut,
 }

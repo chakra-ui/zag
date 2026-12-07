@@ -1,0 +1,21 @@
+```tsx
+function TextStyle(props: { toolbarApi: toolbar.Api }) {
+  const id = createUniqueId()
+
+  const service = useMachine(toggleGroup.machine, () => ({
+    id,
+    multiple: true,
+    orientation: props.toolbarApi.orientation,
+    disabled: props.toolbarApi.disabled,
+  }))
+
+  const api = createMemo(() => toggleGroup.connect(service, normalizeProps))
+
+  return (
+    <div {...api().getRootProps()} aria-label="Text style">
+      <button {...api().getItemProps({ value: "bold" })}>Bold</button>
+      <button {...api().getItemProps({ value: "italic" })}>Italic</button>
+    </div>
+  )
+}
+```

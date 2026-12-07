@@ -1,0 +1,30 @@
+```svelte
+<!-- ShareMenu.svelte -->
+<script lang="ts">
+  import * as menu from "@zag-js/menu"
+  import type * as toolbar from "@zag-js/toolbar"
+  import { mergeProps, normalizeProps, useMachine } from "@zag-js/svelte"
+
+  let { toolbarApi }: { toolbarApi: toolbar.Api } = $props()
+  const id = $props.id()
+
+  const service = useMachine(menu.machine, {
+    id,
+    ids: { trigger: toolbarApi.getItemId("share") },
+  })
+
+  const api = $derived(menu.connect(service, normalizeProps))
+</script>
+
+<button {...mergeProps(api.getTriggerProps(), toolbarApi.getItemProps({ value: "share" }))}>
+  Share
+</button>
+<div {...api.getPositionerProps()}>
+  <div {...api.getContentProps()}>
+    <div {...api.getListProps()}>
+      <div {...api.getItemProps({ value: "email" })}>Email</div>
+      <div {...api.getItemProps({ value: "link" })}>Copy link</div>
+    </div>
+  </div>
+</div>
+```

@@ -1,0 +1,28 @@
+```tsx
+function FontSize(props: { toolbarApi: toolbar.Api }) {
+  const { toolbarApi } = props
+
+  const service = useMachine(numberInput.machine, {
+    id: useId(),
+    ids: { input: toolbarApi.getItemId("font-size") },
+    defaultValue: 14,
+    min: 8,
+    max: 72,
+  })
+
+  const api = numberInput.connect(service, normalizeProps)
+
+  return (
+    <>
+      <input
+        {...mergeProps(
+          api.getInputProps(),
+          toolbarApi.getInputProps({ value: "font-size" }),
+        )}
+      />
+      <button {...api.getDecrementTriggerProps()}>-</button>
+      <button {...api.getIncrementTriggerProps()}>+</button>
+    </>
+  )
+}
+```

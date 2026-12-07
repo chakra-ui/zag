@@ -1,0 +1,28 @@
+```tsx
+function BoldButton(props: { toolbarApi: toolbar.Api }) {
+  const service = useMachine(tooltip.machine, {
+    id: createUniqueId(),
+    ids: { trigger: props.toolbarApi.getItemId("bold") },
+  })
+
+  const api = createMemo(() => tooltip.connect(service, normalizeProps))
+
+  return (
+    <>
+      <button
+        {...mergeProps(
+          api().getTriggerProps(),
+          props.toolbarApi.getItemProps({ value: "bold" }),
+        )}
+      >
+        Bold
+      </button>
+      <Show when={api().open}>
+        <div {...api().getPositionerProps()}>
+          <div {...api().getContentProps()}>Bold (⌘B)</div>
+        </div>
+      </Show>
+    </>
+  )
+}
+```

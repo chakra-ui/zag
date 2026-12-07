@@ -1,0 +1,34 @@
+```html
+<!-- ShareMenu.vue -->
+<script setup lang="ts">
+  import * as menu from "@zag-js/menu"
+  import type * as toolbar from "@zag-js/toolbar"
+  import { mergeProps, normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, useId } from "vue"
+
+  const props = defineProps<{ toolbarApi: toolbar.Api }>()
+
+  const service = useMachine(menu.machine, {
+    id: useId(),
+    ids: { trigger: props.toolbarApi.getItemId("share") },
+  })
+
+  const api = computed(() => menu.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button
+    v-bind="mergeProps(api.getTriggerProps(), toolbarApi.getItemProps({ value: 'share' }))"
+  >
+    Share
+  </button>
+  <div v-bind="api.getPositionerProps()">
+    <div v-bind="api.getContentProps()">
+      <div v-bind="api.getListProps()">
+        <div v-bind="api.getItemProps({ value: 'email' })">Email</div>
+        <div v-bind="api.getItemProps({ value: 'link' })">Copy link</div>
+      </div>
+    </div>
+  </div>
+</template>
+```

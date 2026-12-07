@@ -1,0 +1,17 @@
+```svelte
+<script lang="ts">
+  function focusToolbar() {
+    const value = api.focusedValue ?? "bold"
+    document.getElementById(api.getItemId(value))?.focus()
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.altKey && event.key === "F10") {
+      event.preventDefault()
+      focusToolbar()
+    }
+  }
+</script>
+
+<textarea onkeydown={onKeyDown}></textarea>
+```

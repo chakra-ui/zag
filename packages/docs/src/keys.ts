@@ -106,6 +106,7 @@ export type AccessibilityDocKey =
   | "floating-panel"
   | "drawer"
   | "scroll-picker"
+  | "toolbar"
 
 export type CssVarDocKey =
   | "angle-slider"

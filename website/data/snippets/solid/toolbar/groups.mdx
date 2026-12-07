@@ -1,0 +1,16 @@
+```tsx
+<div
+  {...api().getGroupProps({ value: "clipboard", disabled: disabled() })}
+  aria-label="Clipboard"
+>
+  <button {...api().getItemProps({ value: "cut", disabled: disabled() })}>
+    Cut
+  </button>
+  <button {...api().getItemProps({ value: "copy", disabled: disabled() })}>
+    Copy
+  </button>
+  <button {...api().getItemProps({ value: "paste", disabled: disabled() })}>
+    Paste
+  </button>
+</div>
+```

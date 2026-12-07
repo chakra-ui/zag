@@ -1,0 +1,17 @@
+```html
+<script setup lang="ts">
+  const archive = { value: "archive", disabled: true }
+  const disabled = computed(() => api.value.getItemState(archive).disabled)
+</script>
+
+<template>
+  <button v-bind="api.getItemProps(archive)" @click="!disabled && onArchive()">
+    Archive
+  </button>
+  <button
+    v-bind="api.getItemProps({ value: 'delete', disabled: true, focusableWhenDisabled: false })"
+  >
+    Delete
+  </button>
+</template>
+```

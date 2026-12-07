@@ -1,0 +1,19 @@
+```html
+<script setup lang="ts">
+  function focusToolbar() {
+    const value = api.value.focusedValue ?? "bold"
+    document.getElementById(api.value.getItemId(value))?.focus()
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.altKey && event.key === "F10") {
+      event.preventDefault()
+      focusToolbar()
+    }
+  }
+</script>
+
+<template>
+  <textarea @keydown="onKeyDown" />
+</template>
+```

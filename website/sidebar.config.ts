@@ -143,6 +143,7 @@ export const tabs: SidebarTab[] = [
           { label: "Toast", id: "toast" },
           { label: "Toggle", id: "toggle" },
           { label: "Toggle Group", id: "toggle-group" },
+          { label: "Toolbar", id: "toolbar", new: true },
           { label: "Tooltip", id: "tooltip" },
           { label: "Tour", id: "tour" },
           { label: "Tree View", id: "tree-view" },

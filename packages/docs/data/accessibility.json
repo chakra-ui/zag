@@ -1110,5 +1110,37 @@
         "description": "<span>Moves to the next item whose text starts with the typed characters</span>"
       }
     ]
+  },
+  "toolbar": {
+    "keyboard": [
+      {
+        "keys": ["Tab"],
+        "description": "Moves focus into the toolbar, to the item focused last or the first item. The next Tab leaves the toolbar."
+      },
+      {
+        "keys": ["ArrowRight"],
+        "description": "In a horizontal toolbar, moves focus to the next item. In a text field, moves the caret, and leaves the field at the end of its text."
+      },
+      {
+        "keys": ["ArrowLeft"],
+        "description": "In a horizontal toolbar, moves focus to the previous item. In a text field, moves the caret, and leaves the field at the start of its text."
+      },
+      {
+        "keys": ["ArrowDown"],
+        "description": "In a vertical toolbar, moves focus to the next item."
+      },
+      {
+        "keys": ["ArrowUp"],
+        "description": "In a vertical toolbar, moves focus to the previous item."
+      },
+      {
+        "keys": ["Home"],
+        "description": "Moves focus to the first item. A text field keeps it for its caret."
+      },
+      {
+        "keys": ["End"],
+        "description": "Moves focus to the last item. A text field keeps it for its caret."
+      }
+    ]
   }
 }

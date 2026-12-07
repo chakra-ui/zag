@@ -1,0 +1,291 @@
+---
+title: Toolbar
+description:
+  Group the controls of an editor or canvas behind one tab stop, with arrow keys
+  to move between them.
+package: "@zag-js/toolbar"
+---
+
+A toolbar groups related controls, like the formatting buttons of an editor or
+the tools of a canvas. Tab enters it once, and the arrow keys move between its
+buttons, toggles, menus and fields.
+
+<Resources pkg="@zag-js/toolbar" />
+
+<Showcase id="Toolbar" />
+
+## Installation
+
+<CodeSnippet id="toolbar/installation.mdx" />
+
+## Anatomy
+
+The toolbar is made of these parts:
+
+```txt
+Root
+├── Group
+│   └── Item
+├── Separator
+└── Item
+```
+
+Each part has a props getter and a data attribute named after it. For example,
+Separator uses `api.getSeparatorProps()` and is styled with
+`[data-toolbar-separator]`. Buttons use `getItemProps`, links use `getLinkProps`
+and text fields use `getInputProps`.
+
+## Usage
+
+<CodeSnippet id="toolbar/usage.mdx" />
+
+Name the toolbar with `aria-label`, and give every icon-only item its own. Each
+item needs a unique `value`.
+
+### Toggle groups
+
+A [toggle group](/components/react/toggle-group) inside a toolbar joins its
+arrow-key navigation instead of adding another tab stop. Pass the toolbar's
+`orientation` and `disabled` so the two agree.
+
+<Example id="ToolbarToggleGroups">
+
+<CodeSnippet id="toolbar/toggle-group.mdx" />
+
+</Example>
+
+### Groups
+
+`getGroupProps` names a set of related items for screen readers. Separators draw
+a line between sets. A group's `disabled` only marks the group, so pass it to
+each item too.
+
+<Example id="ToolbarGroups">
+
+<CodeSnippet id="toolbar/groups.mdx" />
+
+</Example>
+
+### Menus
+
+To put a [menu](/components/react/menu) trigger in the toolbar, give the menu
+the toolbar item's id with `api.getItemId`, then merge both props onto one
+button. In a horizontal toolbar, `ArrowDown` opens the menu while the left and
+right arrows keep moving between items. In a vertical toolbar, `ArrowRight`
+opens it instead.
+
+<Example id="ToolbarMenu">
+
+<CodeSnippet id="toolbar/menu.mdx" />
+
+</Example>
+
+### Selects
+
+A [select](/components/react/select) trigger joins the same way. While it's
+closed, the arrow keys along the toolbar move through it instead of changing the
+value. `Enter` or `Space` opens it.
+
+<Example id="ToolbarSelect">
+
+<CodeSnippet id="toolbar/select.mdx" />
+
+</Example>
+
+### Text fields
+
+Use `getInputProps` for a text field. The arrow keys move its caret, and leave
+the field only from the start or end of its text. `Home` and `End` stay in the
+field.
+
+<CodeSnippet id="toolbar/input.mdx" />
+
+To put a [number input](/components/react/number-input) in the toolbar, give it
+the item's id as `ids.input` and merge both input props. `ArrowUp` and
+`ArrowDown` still step its value.
+
+<Example id="ToolbarInputs">
+
+<CodeSnippet id="toolbar/number-input.mdx" />
+
+</Example>
+
+### Tooltips
+
+Icon-only items often need a [tooltip](/components/react/tooltip). Give it the
+item's id as `ids.trigger` and merge the props, like a menu.
+
+<Example id="ToolbarTooltips">
+
+<CodeSnippet id="toolbar/tooltip.mdx" />
+
+</Example>
+
+### Popovers
+
+A [popover](/components/react/popover), like a link editor, joins the same way.
+The same goes for other triggers, like a
+[color picker](/components/react/color-picker) or
+[dialog](/components/react/dialog): give it the item's id as `ids.trigger` and
+merge the props. `Escape` returns focus to the trigger, so the toolbar resumes
+there.
+
+<Example id="ToolbarPopover">
+
+<CodeSnippet id="toolbar/popover.mdx" />
+
+</Example>
+
+### Links
+
+Use `getLinkProps` for a link, like a link to related pages. It joins the arrow
+keys like any item and can't be disabled.
+
+<Example id="ToolbarLinks">
+
+<CodeSnippet id="toolbar/links.mdx" />
+
+</Example>
+
+### Vertical
+
+Set `orientation` to `"vertical"` for a column, like the tool palette of a
+drawing app. `ArrowUp` and `ArrowDown` move between items, and separators run
+across the column.
+
+<Example id="ToolbarVertical">
+
+<CodeSnippet id="toolbar/vertical.mdx" />
+
+</Example>
+
+### Disabled items
+
+A disabled item stays reachable with the arrow keys and gets `aria-disabled`, so
+people can find it and learn it exists. Because it isn't natively disabled, its
+clicks still fire: check `api.getItemState(item).disabled` before you act. Set
+`focusableWhenDisabled` to `false` to skip the item instead.
+
+<Example id="ToolbarDisabledItems">
+
+<CodeSnippet id="toolbar/disabled-items.mdx" />
+
+</Example>
+
+### Disabled toolbar
+
+Set `disabled` to disable every item. The toolbar keeps its tab stop.
+
+<Example id="ToolbarDisabled">
+
+<CodeSnippet id="toolbar/disabled.mdx" />
+
+</Example>
+
+### Stop at the ends
+
+The arrow keys wrap from the last item to the first. Set `loopFocus` to `false`
+to stop at the ends.
+
+<Example id="ToolbarNoLoop">
+
+<CodeSnippet id="toolbar/loop.mdx" />
+
+</Example>
+
+### Right-to-left
+
+Set `dir` to `"rtl"` to swap the left and right arrows.
+
+<Example id="ToolbarRtl">
+
+<CodeSnippet id="toolbar/rtl.mdx" />
+
+</Example>
+
+### Keyboard shortcut
+
+Editors often let people jump to their toolbar with `Alt+F10`. Focus the item in
+`api.focusedValue`, so focus returns to where it was.
+
+<Example id="ToolbarFocusShortcut">
+
+<CodeSnippet id="toolbar/focus-shortcut.mdx" />
+
+</Example>
+
+## Styling
+
+Each part gets `[data-toolbar-<part>]`. Use `data-orientation` on the root for a
+row or a column. A separator's `data-orientation` is the way its line runs, so
+it's `vertical` in a horizontal toolbar.
+
+```css
+[data-toolbar-root] {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  &[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+}
+
+[data-toolbar-separator] {
+  align-self: stretch;
+  background: #e5e5e5;
+
+  &[data-orientation="vertical"] {
+    width: 1px;
+  }
+
+  &[data-orientation="horizontal"] {
+    height: 1px;
+  }
+}
+```
+
+Items get `data-disabled`, and a menu or select trigger keeps its own
+`data-state`. Toggle group items keep their own part, so style them with
+`[data-toggle-group-item]` and `data-pressed`.
+
+```css
+[data-toolbar-item] {
+  &:hover {
+    background: #f5f5f5;
+  }
+
+  &[data-state="open"] {
+    background: #e5e5e5;
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+}
+```
+
+## API Reference
+
+### Machine props
+
+<ContextTable name="toolbar" />
+
+### Machine API
+
+<ApiTable name="toolbar" />
+
+### Parts
+
+<PartsTable name="toolbar" />
+
+## Accessibility
+
+Follows the
+[WAI-ARIA toolbar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/).
+The root has the `toolbar` role and `aria-orientation`, groups have the `group`
+role, and separators have the `separator` role.
+
+### Keyboard interactions
+
+<KeyboardTable name="toolbar" />

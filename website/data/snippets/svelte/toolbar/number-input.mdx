@@ -1,0 +1,25 @@
+```svelte
+<!-- FontSize.svelte -->
+<script lang="ts">
+  import * as numberInput from "@zag-js/number-input"
+  import type * as toolbar from "@zag-js/toolbar"
+  import { mergeProps, normalizeProps, useMachine } from "@zag-js/svelte"
+
+  let { toolbarApi }: { toolbarApi: toolbar.Api } = $props()
+  const id = $props.id()
+
+  const service = useMachine(numberInput.machine, {
+    id,
+    ids: { input: toolbarApi.getItemId("font-size") },
+    defaultValue: 14,
+    min: 8,
+    max: 72,
+  })
+
+  const api = $derived(numberInput.connect(service, normalizeProps))
+</script>
+
+<input {...mergeProps(api.getInputProps(), toolbarApi.getInputProps({ value: "font-size" }))} />
+<button {...api.getDecrementTriggerProps()}>-</button>
+<button {...api.getIncrementTriggerProps()}>+</button>
+```

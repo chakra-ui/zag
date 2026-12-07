@@ -1,0 +1,31 @@
+```tsx
+function ShareMenu(props: { toolbarApi: toolbar.Api }) {
+  const service = useMachine(menu.machine, {
+    id: createUniqueId(),
+    ids: { trigger: props.toolbarApi.getItemId("share") },
+  })
+
+  const api = createMemo(() => menu.connect(service, normalizeProps))
+
+  return (
+    <>
+      <button
+        {...mergeProps(
+          api().getTriggerProps(),
+          props.toolbarApi.getItemProps({ value: "share" }),
+        )}
+      >
+        Share
+      </button>
+      <div {...api().getPositionerProps()}>
+        <div {...api().getContentProps()}>
+          <div {...api().getListProps()}>
+            <div {...api().getItemProps({ value: "email" })}>Email</div>
+            <div {...api().getItemProps({ value: "link" })}>Copy link</div>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+```

@@ -1,0 +1,25 @@
+```html
+<script setup lang="ts">
+  import * as toolbar from "@zag-js/toolbar"
+  import { normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, useId } from "vue"
+
+  const service = useMachine(toolbar.machine, { id: useId() })
+
+  const api = computed(() => toolbar.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="api.getRootProps()" aria-label="Formatting">
+    <div v-bind="api.getGroupProps({ value: 'history' })" aria-label="History">
+      <button v-bind="api.getItemProps({ value: 'undo' })">Undo</button>
+      <button v-bind="api.getItemProps({ value: 'redo' })">Redo</button>
+    </div>
+    <div v-bind="api.getSeparatorProps()" />
+    <button v-bind="api.getItemProps({ value: 'bold' })">Bold</button>
+    <button v-bind="api.getItemProps({ value: 'italic' })">Italic</button>
+    <div v-bind="api.getSeparatorProps()" />
+    <a v-bind="api.getLinkProps({ value: 'help' })" href="/help">Help</a>
+  </div>
+</template>
+```

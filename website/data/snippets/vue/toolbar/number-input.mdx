@@ -1,0 +1,29 @@
+```html
+<!-- FontSize.vue -->
+<script setup lang="ts">
+  import * as numberInput from "@zag-js/number-input"
+  import type * as toolbar from "@zag-js/toolbar"
+  import { mergeProps, normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, useId } from "vue"
+
+  const props = defineProps<{ toolbarApi: toolbar.Api }>()
+
+  const service = useMachine(numberInput.machine, {
+    id: useId(),
+    ids: { input: props.toolbarApi.getItemId("font-size") },
+    defaultValue: 14,
+    min: 8,
+    max: 72,
+  })
+
+  const api = computed(() => numberInput.connect(service, normalizeProps))
+</script>
+
+<template>
+  <input
+    v-bind="mergeProps(api.getInputProps(), toolbarApi.getInputProps({ value: 'font-size' }))"
+  />
+  <button v-bind="api.getDecrementTriggerProps()">-</button>
+  <button v-bind="api.getIncrementTriggerProps()">+</button>
+</template>
+```

@@ -76,6 +76,7 @@ import { TimerCountdown } from "./timer-countdown"
 import { ToastGroup } from "./toast"
 import { Toggle } from "./toggle"
 import { ToggleGroup } from "./toggle-group"
+import { Toolbar } from "./toolbar"
 import { Tooltip } from "./tooltip"
 import { Tour } from "./tour"
 import { TreeView } from "./tree-view"
@@ -536,6 +537,20 @@ const components = {
       defaultProps={{
         disabled: false,
         multiple: true,
+      }}
+    />
+  ),
+  Toolbar: () => (
+    <Playground
+      name="toolbar"
+      component={Toolbar}
+      defaultProps={{
+        orientation: {
+          default: "horizontal",
+          options: ["horizontal", "vertical"],
+        },
+        disabled: false,
+        loopFocus: true,
       }}
     />
   ),

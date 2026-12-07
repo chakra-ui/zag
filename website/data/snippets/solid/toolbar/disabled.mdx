@@ -1,0 +1,8 @@
+```tsx {3}
+const service = useMachine(toolbar.machine, {
+  id: createUniqueId(),
+  disabled: true,
+})
+
+const api = createMemo(() => toolbar.connect(service, normalizeProps))
+```

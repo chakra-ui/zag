@@ -1,0 +1,29 @@
+```html
+<!-- BoldButton.vue -->
+<script setup lang="ts">
+  import * as tooltip from "@zag-js/tooltip"
+  import type * as toolbar from "@zag-js/toolbar"
+  import { mergeProps, normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, useId } from "vue"
+
+  const props = defineProps<{ toolbarApi: toolbar.Api }>()
+
+  const service = useMachine(tooltip.machine, {
+    id: useId(),
+    ids: { trigger: props.toolbarApi.getItemId("bold") },
+  })
+
+  const api = computed(() => tooltip.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button
+    v-bind="mergeProps(api.getTriggerProps(), toolbarApi.getItemProps({ value: 'bold' }))"
+  >
+    Bold
+  </button>
+  <div v-if="api.open" v-bind="api.getPositionerProps()">
+    <div v-bind="api.getContentProps()">Bold (⌘B)</div>
+  </div>
+</template>
+```

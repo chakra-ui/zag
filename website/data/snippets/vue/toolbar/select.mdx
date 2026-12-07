@@ -1,0 +1,40 @@
+```html
+<!-- ZoomSelect.vue -->
+<script setup lang="ts">
+  import * as select from "@zag-js/select"
+  import type * as toolbar from "@zag-js/toolbar"
+  import { mergeProps, normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, useId } from "vue"
+
+  const zooms = ["50%", "100%", "200%"]
+  const props = defineProps<{ toolbarApi: toolbar.Api }>()
+
+  const service = useMachine(select.machine, {
+    id: useId(),
+    ids: { trigger: props.toolbarApi.getItemId("zoom") },
+    collection: select.collection({ items: zooms }),
+    defaultValue: ["100%"],
+  })
+
+  const api = computed(() => select.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button
+    v-bind="mergeProps(api.getTriggerProps(), toolbarApi.getItemProps({ value: 'zoom' }))"
+  >
+    {{ api.valueAsString }}
+  </button>
+  <div v-bind="api.getPositionerProps()">
+    <div v-bind="api.getContentProps()">
+      <div
+        v-for="item in zooms"
+        :key="item"
+        v-bind="api.getItemProps({ item })"
+      >
+        {{ item }}
+      </div>
+    </div>
+  </div>
+</template>
+```

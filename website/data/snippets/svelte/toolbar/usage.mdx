@@ -1,0 +1,24 @@
+```svelte
+<script lang="ts">
+  import * as toolbar from "@zag-js/toolbar"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
+
+  const id = $props.id()
+
+  const service = useMachine(toolbar.machine, { id })
+
+  const api = $derived(toolbar.connect(service, normalizeProps))
+</script>
+
+<div {...api.getRootProps()} aria-label="Formatting">
+  <div {...api.getGroupProps({ value: "history" })} aria-label="History">
+    <button {...api.getItemProps({ value: "undo" })}>Undo</button>
+    <button {...api.getItemProps({ value: "redo" })}>Redo</button>
+  </div>
+  <div {...api.getSeparatorProps()}></div>
+  <button {...api.getItemProps({ value: "bold" })}>Bold</button>
+  <button {...api.getItemProps({ value: "italic" })}>Italic</button>
+  <div {...api.getSeparatorProps()}></div>
+  <a {...api.getLinkProps({ value: "help" })} href="/help">Help</a>
+</div>
+```

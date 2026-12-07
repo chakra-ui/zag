@@ -1,0 +1,31 @@
+```html
+<!-- LinkPopover.vue -->
+<script setup lang="ts">
+  import * as popover from "@zag-js/popover"
+  import type * as toolbar from "@zag-js/toolbar"
+  import { mergeProps, normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, useId } from "vue"
+
+  const props = defineProps<{ toolbarApi: toolbar.Api }>()
+
+  const service = useMachine(popover.machine, {
+    id: useId(),
+    ids: { trigger: props.toolbarApi.getItemId("link") },
+  })
+
+  const api = computed(() => popover.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button
+    v-bind="mergeProps(api.getTriggerProps(), toolbarApi.getItemProps({ value: 'link' }))"
+  >
+    Link
+  </button>
+  <div v-bind="api.getPositionerProps()">
+    <div v-bind="api.getContentProps()">
+      <input placeholder="https://" />
+    </div>
+  </div>
+</template>
+```

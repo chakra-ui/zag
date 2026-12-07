@@ -1,0 +1,15 @@
+```tsx
+function focusToolbar() {
+  const value = api.focusedValue ?? "bold"
+  document.getElementById(api.getItemId(value))?.focus()
+}
+
+function onKeyDown(event: React.KeyboardEvent) {
+  if (event.altKey && event.key === "F10") {
+    event.preventDefault()
+    focusToolbar()
+  }
+}
+
+return <textarea onKeyDown={onKeyDown} />
+```

@@ -1,0 +1,10 @@
+```html {4}
+<script setup lang="ts">
+  const service = useMachine(toolbar.machine, {
+    id: useId(),
+    disabled: true,
+  })
+
+  const api = computed(() => toolbar.connect(service, normalizeProps))
+</script>
+```

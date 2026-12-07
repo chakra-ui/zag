@@ -1,0 +1,27 @@
+```svelte
+<!-- LinkPopover.svelte -->
+<script lang="ts">
+  import * as popover from "@zag-js/popover"
+  import type * as toolbar from "@zag-js/toolbar"
+  import { mergeProps, normalizeProps, useMachine } from "@zag-js/svelte"
+
+  let { toolbarApi }: { toolbarApi: toolbar.Api } = $props()
+  const id = $props.id()
+
+  const service = useMachine(popover.machine, {
+    id,
+    ids: { trigger: toolbarApi.getItemId("link") },
+  })
+
+  const api = $derived(popover.connect(service, normalizeProps))
+</script>
+
+<button {...mergeProps(api.getTriggerProps(), toolbarApi.getItemProps({ value: "link" }))}>
+  Link
+</button>
+<div {...api.getPositionerProps()}>
+  <div {...api.getContentProps()}>
+    <input placeholder="https://" />
+  </div>
+</div>
+```

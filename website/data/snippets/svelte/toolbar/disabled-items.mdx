@@ -1,0 +1,11 @@
+```svelte
+<script lang="ts">
+  const archive = { value: "archive", disabled: true }
+  const disabled = $derived(api.getItemState(archive).disabled)
+</script>
+
+<button {...api.getItemProps(archive)} onclick={() => !disabled && onArchive()}>Archive</button>
+<button {...api.getItemProps({ value: "delete", disabled: true, focusableWhenDisabled: false })}>
+  Delete
+</button>
+```

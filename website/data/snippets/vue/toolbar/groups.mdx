@@ -1,0 +1,14 @@
+```html
+<template>
+  <div
+    v-bind="api.getGroupProps({ value: 'clipboard', disabled })"
+    aria-label="Clipboard"
+  >
+    <button v-bind="api.getItemProps({ value: 'cut', disabled })">Cut</button>
+    <button v-bind="api.getItemProps({ value: 'copy', disabled })">Copy</button>
+    <button v-bind="api.getItemProps({ value: 'paste', disabled })">
+      Paste
+    </button>
+  </div>
+</template>
+```

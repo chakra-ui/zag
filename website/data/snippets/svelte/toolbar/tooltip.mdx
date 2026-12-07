@@ -1,0 +1,27 @@
+```svelte
+<!-- BoldButton.svelte -->
+<script lang="ts">
+  import * as tooltip from "@zag-js/tooltip"
+  import type * as toolbar from "@zag-js/toolbar"
+  import { mergeProps, normalizeProps, useMachine } from "@zag-js/svelte"
+
+  let { toolbarApi }: { toolbarApi: toolbar.Api } = $props()
+  const id = $props.id()
+
+  const service = useMachine(tooltip.machine, {
+    id,
+    ids: { trigger: toolbarApi.getItemId("bold") },
+  })
+
+  const api = $derived(tooltip.connect(service, normalizeProps))
+</script>
+
+<button {...mergeProps(api.getTriggerProps(), toolbarApi.getItemProps({ value: "bold" }))}>
+  Bold
+</button>
+{#if api.open}
+  <div {...api.getPositionerProps()}>
+    <div {...api.getContentProps()}>Bold (⌘B)</div>
+  </div>
+{/if}
+```
