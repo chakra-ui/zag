@@ -1,4 +1,4 @@
-import { getComputedStyle, getDocument, getWindow } from "@zag-js/dom-query"
+import { getComputedStyle, getDocument, getNodeName, getParentNode, getWindow, isHTMLElement } from "@zag-js/dom-query"
 
 export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
   if (!el) return
@@ -85,9 +85,12 @@ function saveScrollPositions(el: HTMLElement) {
   const win = getWindow(el)
   const { scrollX, scrollY } = win
 
+  // Walk the composed tree, so scroll containers outside a shadow root are found too
   const scrolled: Array<[HTMLElement, number]> = []
-  for (let parent = el.parentElement; parent; parent = parent.parentElement) {
-    if (parent.scrollTop) scrolled.push([parent, parent.scrollTop])
+  let node: Node = el
+  while (getNodeName(node) !== "html") {
+    node = getParentNode(node)
+    if (isHTMLElement(node) && node.scrollTop) scrolled.push([node, node.scrollTop])
   }
 
   // "instant" so `scroll-behavior: smooth` doesn't animate the restore
