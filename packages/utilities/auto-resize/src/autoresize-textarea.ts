@@ -10,6 +10,9 @@ export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
 
   const resize = () => {
     requestAnimationFrame(() => {
+      // Collapsing to measure shortens the page, which clamps its scroll position
+      const restoreScroll = saveScrollPositions(el)
+
       el.style.height = "auto"
       let newHeight: number
 
@@ -19,16 +22,19 @@ export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
         newHeight = el.scrollHeight + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
       }
 
-      if (style.maxHeight !== "none" && newHeight > parseFloat(style.maxHeight)) {
+      // CSS applies `max-height` (in any unit), so only check whether the text still overflows
+      el.style.height = `${newHeight}px`
+      const capped = el.scrollHeight - el.clientHeight > 1
+
+      if (capped) {
         if (style.overflowY === "hidden") {
           el.style.overflowY = "scroll"
         }
-        newHeight = parseFloat(style.maxHeight)
       } else if (style.overflowY !== "hidden") {
         el.style.overflowY = "hidden"
       }
 
-      el.style.height = `${newHeight}px`
+      restoreScroll()
     })
   }
 
@@ -51,7 +57,12 @@ export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
     })
   }
 
-  const resizeObserver = new win.ResizeObserver(() => {
+  // Height changes come from `resize` itself, so only a new width needs a re-measure
+  let lastWidth: number | undefined
+  const resizeObserver = new win.ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width
+    if (width === lastWidth) return
+    lastWidth = width
     requestAnimationFrame(() => resize())
   })
   resizeObserver.observe(el)
@@ -67,5 +78,25 @@ export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
     doc.fonts?.removeEventListener("loadingdone", resize)
     resizeObserver.disconnect()
     attrObserver.disconnect()
+  }
+}
+
+function saveScrollPositions(el: HTMLElement) {
+  const win = getWindow(el)
+  const { scrollX, scrollY } = win
+
+  const scrolled: Array<[HTMLElement, number]> = []
+  for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+    if (parent.scrollTop) scrolled.push([parent, parent.scrollTop])
+  }
+
+  // "instant" so `scroll-behavior: smooth` doesn't animate the restore
+  return () => {
+    for (const [parent, top] of scrolled) {
+      if (parent.scrollTop !== top) parent.scrollTo({ top, behavior: "instant" })
+    }
+    if (win.scrollX !== scrollX || win.scrollY !== scrollY) {
+      win.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" })
+    }
   }
 }

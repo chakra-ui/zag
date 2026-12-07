@@ -55,6 +55,57 @@ export class AutoresizeModel extends Model {
     await expect(this.valueOutput).toHaveText(JSON.stringify(value))
   }
 
+  get scrollArea() {
+    return this.page.getByRole("region", { name: "Scroll area" })
+  }
+
+  getTextareaByLabel(label: string) {
+    return this.page.getByRole("textbox", { name: label })
+  }
+
+  getHeight(label: string) {
+    return this.getTextareaByLabel(label).evaluate((el) => el.getBoundingClientRect().height)
+  }
+
+  async typeInto({ label, value }: { label: string; value: string }) {
+    await this.getTextareaByLabel(label).focus()
+    await this.page.keyboard.type(value)
+  }
+
+  async clearTextarea(label: string) {
+    await this.getTextareaByLabel(label).focus()
+    await this.pressKey("ControlOrMeta+a")
+    await this.pressKey("Backspace")
+  }
+
+  reset() {
+    return this.page.getByRole("button", { name: "Reset" }).click()
+  }
+
+  async scrollToBottom() {
+    await this.scrollArea.evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: "instant" }))
+  }
+
+  getScrollTop() {
+    return this.scrollArea.evaluate((el) => el.scrollTop)
+  }
+
+  async seeScrollTopAtLeast(value: number) {
+    await this.page.waitForTimeout(100)
+    expect(await this.getScrollTop()).toBeGreaterThanOrEqual(value)
+  }
+
+  async seeHeight({ label, height }: { label: string; height: number }) {
+    await expect.poll(() => this.getHeight(label)).toBe(height)
+  }
+
+  async seeScrollsInside(label: string) {
+    const overflows = await this.getTextareaByLabel(label).evaluate(
+      (el) => el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY !== "hidden",
+    )
+    expect(overflows).toBe(true)
+  }
+
   async seeTextareaGrew(fromHeight: number, minDelta = 5) {
     await expect.poll(async () => this.getTextareaHeight(), { timeout: 5_000 }).toBeGreaterThan(fromHeight + minDelta)
   }
