@@ -5,8 +5,8 @@ description:
 package: "@zag-js/tooltip"
 ---
 
-A tooltip is a short message that appears when the user hovers or focuses an
-element
+A tooltip is a short label that appears when the user hovers or focuses an
+element, like the name of an icon-only button.
 
 <Resources pkg="@zag-js/tooltip" />
 
@@ -34,126 +34,31 @@ Trigger uses `api.getTriggerProps()` and is styled with
 
 ## Usage
 
-To get tooltip working, you'll need to:
-
-- Set up the tooltip portal (shared container for tooltips)
-- Add `triggerProps` and `tooltipProps` to the right elements
-
 <CodeSnippet id="tooltip/usage.mdx" />
 
-### Timings
+### Controlled open
 
-By default, the tooltip opens after `400ms` and closes after `150ms`. You can
-customize this by passing the `openDelay` and `closeDelay` context properties.
+Pass `open` and update it in `onOpenChange` to keep the open state in your own
+state. Here, a button below the trigger opens and closes it.
 
-<Example id="TooltipTimings">
+<Example id="TooltipControlled">
 
-```tsx {2-3}
-const service = useMachine(tooltip.machine, {
-  openDelay: 500,
-  closeDelay: 200,
-})
-```
+<CodeSnippet id="tooltip/controlled.mdx" />
 
 </Example>
 
-### Placement
-
-The tooltip uses [floating-ui](https://floating-ui.com/) for dynamic
-positioning. You can change the placement of the tooltip by passing the
-`positioning.placement` context property to the machine.
-
-<Example id="TooltipPlacement">
-
-```tsx {2-4}
-const service = useMachine(tooltip.machine, {
-  positioning: {
-    placement: "bottom-start",
-  },
-})
-```
-
-</Example>
-
-### Arrow
-
-To render an arrow within the tooltip, use the `api.getArrowProps()` and
-`api.getArrowTipProps()`.
-
-<Example id="TooltipArrow">
-
-```tsx {6-8}
-//...
-const api = tooltip.connect(service, normalizeProps)
-//...
-return (
-  <div {...api.getPositionerProps()}>
-    <div {...api.getArrowProps()}>
-      <div {...api.getArrowTipProps()} />
-    </div>
-    <div {...api.getContentProps()}>{/* ... */}</div>
-  </div>
-)
-//...
-```
-
-</Example>
-
-### Close behavior
-
-Tooltips close on Escape, click, pointer down, and scroll by default. Configure
-these with `closeOnEscape`, `closeOnClick`, `closeOnPointerDown`, and
-`closeOnScroll`.
-
-<Example id="TooltipDismiss">
-
-```tsx {2-5}
-const service = useMachine(tooltip.machine, {
-  closeOnEscape: false,
-  closeOnClick: false,
-  closeOnPointerDown: false,
-  closeOnScroll: false,
-})
-```
-
-</Example>
-
-### Interactive tooltip
-
-Set the `interactive` context property to `true` to make the tooltip
-interactive.
-
-When a tooltip is interactive, it remains open as the pointer moves from the
-trigger into the content.
-
-<Example id="TooltipInteractive">
-
-```tsx {2}
-const service = useMachine(tooltip.machine, {
-  interactive: true,
-})
-```
-
-</Example>
+Use `defaultOpen` instead to start open without controlling it.
 
 ### Open state changes
 
-When the tooltip is opened or closed, the `onOpenChange` callback is invoked.
+`onOpenChange` fires each time the tooltip opens or closes. Its `reason` says
+what caused the change.
 
 <Example id="TooltipOpenChange">
 
-```tsx {2-7}
-const service = useMachine(tooltip.machine, {
-  onOpenChange(details) {
-    // details => { open: boolean, reason?: OpenChangeReason }
-    console.log(details.open)
-  },
-})
-```
+<CodeSnippet id="tooltip/open-change.mdx" />
 
 </Example>
-
-`details.reason` says what caused the change.
 
 | Reason             | Meaning                                              |
 | ------------------ | ---------------------------------------------------- |
@@ -166,72 +71,116 @@ const service = useMachine(tooltip.machine, {
 | `sibling-open`     | Another tooltip opened                               |
 | `interact-outside` | The pointer was locked                               |
 | `disabled`         | The tooltip was disabled while open                  |
-| `script`           | Changed programmatically, such as `setOpen`          |
+| `script`           | Your code called `setOpen`                           |
 
-### Multiple triggers
+### Programmatic control
 
-A single tooltip instance can be shared across multiple trigger elements. Pass a
-`value` to `getTriggerProps` to identify each trigger.
+Call `api.setOpen()` to open or close the tooltip from your code. The change
+reports `script` as its reason.
 
-<Example id="TooltipMultipleTriggers">
+<CodeSnippet id="tooltip/programmatic.mdx" />
 
-```tsx
-const service = useMachine(tooltip.machine, {
-  onTriggerValueChange({ value }) {
-    console.log("active trigger:", value)
-  },
-})
+### Delays
 
-const api = tooltip.connect(service, normalizeProps)
+The tooltip opens after `openDelay` (400ms) and closes after `closeDelay`
+(150ms). Set them in milliseconds.
 
-return (
-  <>
-    <button {...api.getTriggerProps({ value: "bold" })}>B</button>
-    <button {...api.getTriggerProps({ value: "italic" })}>I</button>
-    <div {...api.getPositionerProps()}>
-      <div {...api.getContentProps()}>
-        {api.triggerValue === "bold" ? "Bold" : "Italic"}
-      </div>
-    </div>
-  </>
-)
-```
+<Example id="TooltipDelays">
+
+<CodeSnippet id="tooltip/delays.mdx" />
 
 </Example>
 
-When hovering a different trigger while the tooltip is open, it repositions
-without closing. `aria-describedby` is scoped to the active trigger.
+Once a tooltip is open, moving to another trigger opens its tooltip right away,
+without the open delay. This lasts until 400ms after the last tooltip closes, so
+users can scan a row of icon buttons quickly. Opening a tooltip also closes any
+other tooltip that's open.
+
+### Close behavior
+
+By default, the tooltip closes when the user presses `Esc`, presses the trigger
+with the pointer or the keyboard, or scrolls an ancestor of the trigger. Set
+`closeOnEscape`, `closeOnClick` or `closeOnScroll` to `false` to keep it open in
+those cases. For example, turn off `closeOnClick` for a copy button whose
+tooltip changes to "Copied".
+
+<Example id="TooltipCloseBehavior">
+
+<CodeSnippet id="tooltip/close-behavior.mdx" />
+
+</Example>
+
+### Interactive content
+
+The tooltip stays open while the pointer is on its content. Set `interactive` to
+`false` to close it when the pointer leaves the trigger.
+
+<Example id="TooltipInteractive">
+
+<CodeSnippet id="tooltip/interactive.mdx" />
+
+</Example>
+
+Keyboard users can't reach a link in a tooltip, so put it somewhere else too.
+
+### Disabled
+
+Set `disabled` to keep the tooltip from opening, like while the trigger's action
+is unavailable. A tooltip that's open closes when it's disabled.
+
+<Example id="TooltipDisabled">
+
+<CodeSnippet id="tooltip/disabled.mdx" />
+
+</Example>
+
+### Placement
+
+The tooltip opens below the trigger by default. Set `positioning.placement` to
+choose the side and alignment, and `positioning.gutter` for the gap to the
+trigger. The tooltip flips or shifts when it doesn't fit. See
+[Layer & Positioning](/guides/layer-positioning#positioning) for the other
+options.
+
+<Example id="TooltipPlacement">
+
+<CodeSnippet id="tooltip/placement.mdx" />
+
+</Example>
+
+Call `api.reposition()` to place the tooltip again after the layout changes.
+
+### Arrow
+
+Render the arrow and its tip inside the content. It points at the trigger and
+follows the placement. The demos on this page all render one.
+
+<CodeSnippet id="tooltip/arrow.mdx" />
+
+### Multiple triggers
+
+One tooltip can serve several triggers, like the buttons in a toolbar. Pass a
+`value` to each trigger and read the current one from `api.triggerValue`.
+
+<Example id="TooltipMultipleTriggers">
+
+<CodeSnippet id="tooltip/multiple-triggers.mdx" />
+
+</Example>
 
 ### Multiple triggers animated
 
-To animate the switch from one trigger to another, render a content per trigger
-inside the viewport. Keep the arrow next to the viewport. To keep the previous
-content mounted while it animates out, see the
-[Styling & Animations guide](/guides/styling#switching-between-triggers).
+To animate between triggers, render a content for each value in
+`api.getContentValues()` inside the viewport.
 
-```tsx
-<div {...api.getPositionerProps()}>
-  <div {...api.getArrowProps()}>
-    <div {...api.getArrowTipProps()} />
-  </div>
-  <div {...api.getViewportProps()}>
-    {items.map((item) => (
-      <div key={item.value} {...api.getContentProps({ value: item.value })}>
-        {item.label}
-      </div>
-    ))}
-  </div>
-</div>
-```
+<Example id="TooltipAnimated">
 
-The viewport is the tooltip box: it opens and closes, and takes the size of the
-current content through `--viewport-width` and `--viewport-height`. Each content
-gets `data-state="open"` while its trigger is the current one.
+<CodeSnippet id="tooltip/animated.mdx" />
 
-While switching, the positioner and viewport get `data-transitioning`, and the
-viewport and contents get `data-activation-direction`: where the new trigger
-sits relative to the previous one, on both axes (`right`, `left up`, ...). It's
-also available as `api.activationDirection`.
+</Example>
+
+The viewport takes the current content's size through `--viewport-width` and
+`--viewport-height`, and gets `data-transitioning` while it switches.
 
 ```css
 [data-tooltip-positioner] {
@@ -259,48 +208,88 @@ also available as `api.activationDirection`.
 }
 ```
 
-See the [popover](/components/popover#multiple-triggers-animated) for sliding
-the contents in the direction of the new trigger.
-
-### Controlled open
-
-Use `open` and `onOpenChange` for controlled usage.
-
-<Example id="TooltipControlled">
-
-```tsx
-const service = useMachine(tooltip.machine, {
-  open,
-  onOpenChange(details) {
-    setOpen(details.open)
-  },
-})
-```
-
-</Example>
-
-### Programmatic open
-
-Use the connected API for imperative control.
-
-<Example id="TooltipProgrammatic">
-
-```tsx
-api.setOpen(true)
-```
-
-</Example>
+To slide the contents toward the new trigger, see
+[Switching between triggers](/guides/styling#switching-between-triggers).
 
 ## Styling
 
+Style each part with its data attribute, like `[data-tooltip-content]`.
+
+### Open and close
+
+The content gets `data-state="open"` or `"closed"`, and the trigger gets
+`data-state="open"` while its tooltip shows. Scale the content from
+`--transform-origin` so it grows out of the trigger. To keep it mounted while it
+animates out, see the [Styling guide](/guides/styling#animating-out).
+
+```css
+[data-tooltip-content] {
+  transform-origin: var(--transform-origin);
+
+  &[data-state="open"] {
+    animation: tooltip-in 120ms ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 var(--slide-y, 0);
+  }
+}
+```
+
+### Instant changes
+
+The content gets `data-instant` when the tooltip opens from keyboard focus, or
+right after another tooltip, as users move along a row of triggers. Skip the
+animation then, so the tooltips don't flicker.
+
+```css
+[data-tooltip-content] {
+  &[data-instant] {
+    animation: none;
+  }
+}
+```
+
+### Placement
+
+The content gets `data-side` (`top`, `right`, `bottom`, `left`) and
+`data-align`. Set `--slide-y` per side, and the open animation above slides the
+content in from the trigger.
+
+```css
+[data-tooltip-content] {
+  &[data-side="bottom"] {
+    --slide-y: -4px;
+  }
+
+  &[data-side="top"] {
+    --slide-y: 4px;
+  }
+}
+```
+
 ### Arrow
 
-When using arrows within the menu, you can style it using css variables.
+Size and color the arrow with `--arrow-size` and `--arrow-background`. Give the
+tip the content's border.
 
 ```css
 [data-tooltip-arrow] {
-  --arrow-size: 20px;
-  --arrow-background: red;
+  --arrow-size: 8px;
+  --arrow-background: white;
+
+  [data-tooltip-arrow-tip] {
+    border-top: 1px solid #e4e4e7;
+    border-left: 1px solid #e4e4e7;
+  }
 }
 ```
 
@@ -316,9 +305,19 @@ When using arrows within the menu, you can style it using css variables.
 
 ### Parts
 
+The content gets `data-placement` with the computed placement, such as
+`bottom-start`. With several triggers, the current one gets `data-current`.
+
 <PartsTable name="tooltip" />
 
 ## Accessibility
+
+The trigger points to the content with `aria-describedby`, so screen readers
+read the tooltip as its description. Icon-only triggers still need an
+`aria-label`.
+
+The tooltip opens on keyboard focus but not on touch, so don't put anything
+essential only in a tooltip.
 
 ### Keyboard interactions
 

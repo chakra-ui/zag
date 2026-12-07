@@ -1,0 +1,8 @@
+```tsx {1,5}
+const [disabled, setDisabled] = createSignal(true)
+
+const service = useMachine(tooltip.machine, () => ({
+  id: createUniqueId(),
+  disabled: disabled(),
+}))
+```

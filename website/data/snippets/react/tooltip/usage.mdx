@@ -1,6 +1,6 @@
 ```tsx
+import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import * as tooltip from "@zag-js/tooltip"
-import { useMachine, normalizeProps } from "@zag-js/react"
 import { useId } from "react"
 
 export function Tooltip() {
@@ -10,12 +10,12 @@ export function Tooltip() {
 
   return (
     <>
-      <button {...api.getTriggerProps()}>Hover me</button>
-      {api.open && (
+      <button {...api.getTriggerProps()}>Copy</button>
+      <Portal>
         <div {...api.getPositionerProps()}>
-          <div {...api.getContentProps()}>Tooltip</div>
+          <div {...api.getContentProps()}>Copy to clipboard</div>
         </div>
-      )}
+      </Portal>
     </>
   )
 }

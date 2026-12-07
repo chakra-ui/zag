@@ -1,0 +1,11 @@
+```html {4-7}
+<script setup lang="ts">
+  const service = useMachine(tooltip.machine, {
+    id: useId(),
+    onOpenChange(details) {
+      // details => { open: boolean, reason?: OpenChangeReason }
+      console.log(details.open, details.reason)
+    },
+  })
+</script>
+```

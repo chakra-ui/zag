@@ -1,0 +1,27 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(tooltip.machine, {
+    id: useId(),
+    onTriggerValueChange(details) {
+      // details => { value: string | null, triggerElement: HTMLElement | null }
+      console.log(details.value)
+    },
+  })
+
+  const api = computed(() => tooltip.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button
+    v-for="item in items"
+    :key="item.value"
+    :aria-label="item.label"
+    v-bind="api.getTriggerProps({ value: item.value })"
+  >
+    <component :is="item.icon" />
+  </button>
+  <div v-bind="api.getPositionerProps()">
+    <div v-bind="api.getContentProps()">{{ labels[api.triggerValue] }}</div>
+  </div>
+</template>
+```

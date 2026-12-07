@@ -1,0 +1,28 @@
+```tsx
+const service = useMachine(tooltip.machine, {
+  id: useId(),
+  onTriggerValueChange(details) {
+    // details => { value: string | null, triggerElement: HTMLElement | null }
+    console.log(details.value)
+  },
+})
+
+const api = tooltip.connect(service, normalizeProps)
+
+return (
+  <>
+    {items.map((item) => (
+      <button
+        key={item.value}
+        aria-label={item.label}
+        {...api.getTriggerProps({ value: item.value })}
+      >
+        <item.icon />
+      </button>
+    ))}
+    <div {...api.getPositionerProps()}>
+      <div {...api.getContentProps()}>{labels[api.triggerValue]}</div>
+    </div>
+  </>
+)
+```

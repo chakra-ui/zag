@@ -1,0 +1,17 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(tooltip.machine, {
+    id: useId(),
+  })
+
+  const api = computed(() => tooltip.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="api.getPositionerProps()">
+    <div v-bind="api.getContentProps()">
+      Press ⌘K to search. <a href="/shortcuts">See all shortcuts</a>
+    </div>
+  </div>
+</template>
+```

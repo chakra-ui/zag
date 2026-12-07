@@ -1,0 +1,8 @@
+```tsx {1,5}
+const [disabled, setDisabled] = useState(true)
+
+const service = useMachine(tooltip.machine, {
+  id: useId(),
+  disabled,
+})
+```

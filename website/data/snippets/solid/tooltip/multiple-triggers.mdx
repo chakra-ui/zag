@@ -1,0 +1,29 @@
+```tsx
+const service = useMachine(tooltip.machine, {
+  id: createUniqueId(),
+  onTriggerValueChange(details) {
+    // details => { value: string | null, triggerElement: HTMLElement | null }
+    console.log(details.value)
+  },
+})
+
+const api = createMemo(() => tooltip.connect(service, normalizeProps))
+
+return (
+  <>
+    <For each={items}>
+      {(item) => (
+        <button
+          aria-label={item.label}
+          {...api().getTriggerProps({ value: item.value })}
+        >
+          <item.icon />
+        </button>
+      )}
+    </For>
+    <div {...api().getPositionerProps()}>
+      <div {...api().getContentProps()}>{labels[api().triggerValue]}</div>
+    </div>
+  </>
+)
+```

@@ -1,0 +1,17 @@
+```tsx {1,5-8,13-15}
+const [open, setOpen] = createSignal(false)
+
+const service = useMachine(tooltip.machine, () => ({
+  id: createUniqueId(),
+  open: open(),
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+}))
+
+const api = createMemo(() => tooltip.connect(service, normalizeProps))
+
+return (
+  <button onClick={() => setOpen(!open())}>{open() ? "Close" : "Open"}</button>
+)
+```

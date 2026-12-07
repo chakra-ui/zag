@@ -1,0 +1,13 @@
+```svelte {6-9}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tooltip.machine, {
+    id,
+    positioning: {
+      placement: "top",
+      gutter: 8,
+    },
+  })
+</script>
+```

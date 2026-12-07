@@ -1,7 +1,8 @@
-```jsx
-import * as tooltip from "@zag-js/tooltip"
+```tsx
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId, Show } from "solid-js"
+import * as tooltip from "@zag-js/tooltip"
+import { createMemo, createUniqueId } from "solid-js"
+import { Portal } from "solid-js/web"
 
 export function Tooltip() {
   const service = useMachine(tooltip.machine, { id: createUniqueId() })
@@ -9,14 +10,14 @@ export function Tooltip() {
   const api = createMemo(() => tooltip.connect(service, normalizeProps))
 
   return (
-    <div>
-      <button {...api().getTriggerProps()}>Hover me</button>
-      <Show when={api().open}>
+    <>
+      <button {...api().getTriggerProps()}>Copy</button>
+      <Portal>
         <div {...api().getPositionerProps()}>
-          <div {...api().getContentProps()}>Tooltip</div>
+          <div {...api().getContentProps()}>Copy to clipboard</div>
         </div>
-      </Show>
-    </div>
+      </Portal>
+    </>
   )
 }
 ```

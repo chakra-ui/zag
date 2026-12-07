@@ -1,0 +1,11 @@
+```svelte {3,7}
+<script lang="ts">
+  const id = $props.id()
+  let disabled = $state(true)
+
+  const service = useMachine(tooltip.machine, () => ({
+    id,
+    disabled,
+  }))
+</script>
+```

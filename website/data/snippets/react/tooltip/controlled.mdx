@@ -1,0 +1,15 @@
+```tsx {1,5-8,13}
+const [open, setOpen] = useState(false)
+
+const service = useMachine(tooltip.machine, {
+  id: useId(),
+  open,
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+})
+
+const api = tooltip.connect(service, normalizeProps)
+
+return <button onClick={() => setOpen(!open)}>{open ? "Close" : "Open"}</button>
+```

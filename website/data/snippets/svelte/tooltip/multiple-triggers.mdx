@@ -1,0 +1,27 @@
+```svelte
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tooltip.machine, {
+    id,
+    onTriggerValueChange(details) {
+      // details => { value: string | null, triggerElement: HTMLElement | null }
+      console.log(details.value)
+    },
+  })
+
+  const api = $derived(tooltip.connect(service, normalizeProps))
+</script>
+
+{#each items as item (item.value)}
+  <button
+    aria-label={item.label}
+    {...api.getTriggerProps({ value: item.value })}
+  >
+    <item.icon />
+  </button>
+{/each}
+<div {...api.getPositionerProps()}>
+  <div {...api.getContentProps()}>{labels[api.triggerValue]}</div>
+</div>
+```

@@ -1,0 +1,18 @@
+```svelte {3,7-10,16}
+<script lang="ts">
+  const id = $props.id()
+  let open = $state(false)
+
+  const service = useMachine(tooltip.machine, () => ({
+    id,
+    open,
+    onOpenChange(details) {
+      open = details.open
+    },
+  }))
+
+  const api = $derived(tooltip.connect(service, normalizeProps))
+</script>
+
+<button onclick={() => (open = !open)}>{open ? "Close" : "Open"}</button>
+```

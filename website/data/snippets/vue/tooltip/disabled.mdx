@@ -1,0 +1,14 @@
+```html {3,9}
+<script setup lang="ts">
+  const id = useId()
+  const disabled = ref(true)
+
+  const service = useMachine(
+    tooltip.machine,
+    computed(() => ({
+      id,
+      disabled: disabled.value,
+    })),
+  )
+</script>
+```

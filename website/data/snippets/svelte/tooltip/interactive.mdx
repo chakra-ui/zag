@@ -1,0 +1,17 @@
+```svelte
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tooltip.machine, {
+    id,
+  })
+
+  const api = $derived(tooltip.connect(service, normalizeProps))
+</script>
+
+<div {...api.getPositionerProps()}>
+  <div {...api.getContentProps()}>
+    Press ⌘K to search. <a href="/shortcuts">See all shortcuts</a>
+  </div>
+</div>
+```

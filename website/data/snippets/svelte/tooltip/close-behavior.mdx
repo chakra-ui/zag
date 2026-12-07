@@ -1,0 +1,12 @@
+```svelte {6-8}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tooltip.machine, {
+    id,
+    closeOnEscape: false,
+    closeOnClick: false,
+    closeOnScroll: false,
+  })
+</script>
+```

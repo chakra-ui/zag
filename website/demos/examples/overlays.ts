@@ -50,17 +50,7 @@ import {
   PopoverPersistentElements,
   PopoverSelection,
 } from "./popover"
-import {
-  TooltipTimings,
-  TooltipPlacement,
-  TooltipArrow,
-  TooltipDismiss,
-  TooltipInteractive,
-  TooltipOpenChange,
-  TooltipMultipleTriggers,
-  TooltipControlled,
-  TooltipProgrammatic,
-} from "./tooltip"
+import { tooltipExamples } from "./tooltip"
 import {
   HoverCardControlled,
   HoverCardDelays,
@@ -157,15 +147,7 @@ export const overlaysExamples = {
   PopoverInDialog,
   PopoverPersistentElements,
   PopoverSelection,
-  TooltipTimings,
-  TooltipPlacement,
-  TooltipArrow,
-  TooltipDismiss,
-  TooltipInteractive,
-  TooltipOpenChange,
-  TooltipMultipleTriggers,
-  TooltipControlled,
-  TooltipProgrammatic,
+  ...tooltipExamples,
   HoverCardControlled,
   HoverCardDelays,
   HoverCardPositioning,
