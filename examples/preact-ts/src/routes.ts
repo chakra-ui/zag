@@ -35,6 +35,7 @@ export const routes: RouteDefinition[] = [
   { path: "/autoresize/controlled", component: lazy(() => import("./pages/autoresize/controlled")) },
   { path: "/autoresize/chat-composer", component: lazy(() => import("./pages/autoresize/chat-composer")) },
   { path: "/autoresize/input-width", component: lazy(() => import("./pages/autoresize/input-width")) },
+  { path: "/autoresize/scroll", component: lazy(() => import("./pages/autoresize/scroll")) },
   { path: "/avatar/basic", component: lazy(() => import("./pages/avatar/basic")) },
   { path: "/avatar/with-menu", component: lazy(() => import("./pages/avatar/with-menu")) },
   { path: "/avatar/with-tooltip", component: lazy(() => import("./pages/avatar/with-tooltip")) },

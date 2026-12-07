@@ -1018,6 +1018,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "controlled", title: "Controlled" },
       { slug: "chat-composer", title: "Chat Composer" },
       { slug: "input-width", title: "Input Width" },
+      { slug: "scroll", title: "Scroll Position" },
     ],
   },
   {
