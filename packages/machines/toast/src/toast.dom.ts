@@ -15,6 +15,34 @@ export const getTitleEl = (ctx: Scope) => ctx.getById(getTitleId(ctx))
 export const getDescriptionEl = (ctx: Scope) => ctx.getById(getDescriptionId(ctx))
 export const getCloseTriggerId = (ctx: Scope) => `toast${ctx.id}:close`
 
+const isFiniteAnimation = (animation: Animation) => animation.effect?.getTiming().iterations !== Infinity
+
+// Calls `onSettle` once the elements' transitions finish, including any they start meanwhile
+export function waitForAnimations(getEls: () => HTMLElement[], onSettle: VoidFunction) {
+  const frame = AnimationFrame.create()
+  let cancelled = false
+
+  const check = () => {
+    const running = getEls()
+      .flatMap((el) => el.getAnimations?.() ?? [])
+      .filter(isFiniteAnimation)
+
+    if (!running.length) return onSettle()
+
+    Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
+      if (!cancelled) frame.request(check)
+    })
+  }
+
+  // Wait a frame so the transitions from the latest render have started
+  frame.request(check)
+
+  return () => {
+    cancelled = true
+    frame.cancel()
+  }
+}
+
 interface ObserveContentOptions {
   filter?: ((el: Element) => boolean) | undefined
   /** Called when the content's size may have changed */

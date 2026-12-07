@@ -1,6 +1,5 @@
 import type { CommonProperties, Direction, DirectionProperty, PropTypes, Required, RequiredBy } from "@zag-js/types"
 import type { EventObject, Machine, Service } from "@zag-js/core"
-import type { AnimationFrame } from "@zag-js/dom-query"
 
 /* -----------------------------------------------------------------------------
  * Base types
@@ -23,6 +22,11 @@ export interface StatusChangeDetails {
    * The reason for the status change
    */
   src?: string | undefined
+}
+
+export interface ToastLayout {
+  offset: number
+  height: number
 }
 
 export interface ToastHeight {
@@ -163,9 +167,11 @@ export type ToastSchema<O = any> = {
     initialHeight: number
     remainingTime: number
     rendered: { title: boolean; description: boolean }
+    layoutAtDismiss: ToastLayout | null
   }
   computed: {
     height: number
+    offset: number
     heightIndex: number
     heightBefore: number
     frontmost: boolean
@@ -265,7 +271,8 @@ export type ToastGroupSchema = {
     lastFocusedEl: HTMLElement | null
     isFocusWithin: boolean
     isPointerWithin: boolean
-    ignoreMouseTimer: AnimationFrame
+    pointerPosition: { x: number; y: number } | null
+    layoutSettleCleanup: VoidFunction | null
   }
   guard: string
   effect: string

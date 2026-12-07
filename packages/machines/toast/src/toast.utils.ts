@@ -82,7 +82,6 @@ export function getPlacementStyle(service: Service<ToastSchema>, visible: boolea
 
   const parent = prop("parent")
   const placement = parent.computed("placement")
-  const { gap } = parent.prop("store").attrs
 
   const [side] = placement.split("-")
 
@@ -98,7 +97,7 @@ export function getPlacementStyle(service: Service<ToastSchema>, visible: boolea
   const type = prop("type")
 
   const duration = type === "loading" ? Number.MAX_SAFE_INTEGER : remainingTime
-  const offset = computed("heightIndex") * gap + computed("heightBefore")
+  const offset = computed("offset")
 
   const styles: Style = {
     position: "absolute",
@@ -235,5 +234,12 @@ export function setHeight(parent: Service<ToastGroupSchema>, item: ToastHeight) 
     })
     if (insertAt === -1) insertAt = prev.length
     return [...prev.slice(0, insertAt), { id, height }, ...prev.slice(insertAt)]
+  })
+}
+
+export function removeHeight(parent: Service<ToastGroupSchema>, id: string) {
+  parent.context.set("heights", (prev) => {
+    if (!prev.some((i) => i.id === id)) return prev
+    return prev.filter((i) => i.id !== id)
   })
 }

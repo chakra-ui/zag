@@ -41,17 +41,14 @@ export function groupConnect<T extends PropTypes, O = any>(
         "aria-relevant": "additions text",
         "aria-atomic": "false",
         style: getGroupPlacementStyle(service, placement),
-        onMouseEnter() {
-          if (refs.get("ignoreMouseTimer").isActive()) return
-          send({ type: "REGION.POINTER_ENTER", placement })
+        onMouseEnter(event) {
+          send({ type: "REGION.POINTER_ENTER", placement, position: getPointerPosition(event) })
         },
-        onMouseMove() {
-          if (refs.get("ignoreMouseTimer").isActive()) return
-          send({ type: "REGION.POINTER_ENTER", placement })
+        onMouseMove(event) {
+          send({ type: "REGION.POINTER_ENTER", placement, position: getPointerPosition(event) })
         },
-        onMouseLeave() {
-          if (refs.get("ignoreMouseTimer").isActive()) return
-          send({ type: "REGION.POINTER_LEAVE", placement })
+        onMouseLeave(event) {
+          send({ type: "REGION.POINTER_LEAVE", placement, position: getPointerPosition(event) })
         },
         onFocus(event) {
           send({ type: "REGION.FOCUS", target: event.relatedTarget })
@@ -70,3 +67,5 @@ export function groupConnect<T extends PropTypes, O = any>(
     },
   }
 }
+
+const getPointerPosition = (event: { clientX: number; clientY: number }) => ({ x: event.clientX, y: event.clientY })
