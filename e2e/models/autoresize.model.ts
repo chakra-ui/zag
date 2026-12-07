@@ -78,6 +78,11 @@ export class AutoresizeModel extends Model {
     await this.pressKey("Backspace")
   }
 
+  /** Typing at the start keeps the caret in view, so the browser doesn't scroll to it and hide a jump */
+  async moveCaretToStart(label: string) {
+    await this.getTextareaByLabel(label).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(0, 0))
+  }
+
   reset() {
     return this.page.getByRole("button", { name: "Reset" }).click()
   }

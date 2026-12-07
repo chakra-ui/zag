@@ -24,7 +24,7 @@ export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
 
       // CSS applies `max-height` (in any unit), so only check whether the text still overflows
       el.style.height = `${newHeight}px`
-      const capped = el.scrollHeight - el.clientHeight > 1
+      const capped = style.maxHeight !== "none" && el.scrollHeight - el.clientHeight > 1
 
       if (capped) {
         if (style.overflowY === "hidden") {

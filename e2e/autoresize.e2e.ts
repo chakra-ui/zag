@@ -87,13 +87,14 @@ test.describe("autoresize / scroll", () => {
 
   test("keeps the scroll position while growing near the bottom", async () => {
     await I.typeInto({ label: "Message", value: "one\ntwo\nthree" })
+    await I.moveCaretToStart("Message")
     await I.scrollToBottom()
     const scrollTop = await I.getScrollTop()
 
-    await I.typeInto({ label: "Message", value: "\nfour" })
+    await I.typeInto({ label: "Message", value: "zero\n" })
     await I.seeScrollTopAtLeast(scrollTop)
 
-    await I.typeInto({ label: "Message", value: "\nfive" })
+    await I.typeInto({ label: "Message", value: "first\n" })
     await I.seeScrollTopAtLeast(scrollTop)
   })
 
