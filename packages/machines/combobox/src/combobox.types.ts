@@ -357,6 +357,7 @@ export interface ComboboxSchema<T extends CollectionItem = CollectionItem> {
   refs: {
     liveRegion: LiveRegion | null
     resultsRegion: LiveRegion | null
+    initialFocusFrame: AnimationFrame
     finalFocusFrame: AnimationFrame
     highlightFrame: AnimationFrame
   }
