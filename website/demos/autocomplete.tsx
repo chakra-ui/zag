@@ -2,8 +2,8 @@ import * as autocomplete from "@zag-js/autocomplete"
 import { createFilter } from "@zag-js/utils/search"
 import { Portal, normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useMemo, useState } from "react"
+import { LuSearch, LuX } from "react-icons/lu"
 import styles from "../styles/machines/autocomplete.module.css"
-import { LuChevronDown, LuX } from "react-icons/lu"
 
 interface AutocompleteProps extends Omit<
   autocomplete.Props,
@@ -22,10 +22,8 @@ export function Autocomplete(props: AutocompleteProps) {
     () =>
       autocomplete.collection({
         items: filtered
-          ? countries.filter((item) => filter.contains(item.label, value))
-          : countries,
-        itemToValue: (item) => item.code,
-        itemToString: (item) => item.label,
+          ? suggestions.filter((item) => filter.contains(item, value))
+          : suggestions,
       }),
     [filtered, value],
   )
@@ -33,7 +31,7 @@ export function Autocomplete(props: AutocompleteProps) {
   const service = useMachine(autocomplete.machine, {
     id: useId(),
     collection,
-    placeholder: "Search countries",
+    placeholder: "Search the docs",
     value,
     onValueChange: (details) => setValue(details.value),
     ...props,
@@ -45,9 +43,10 @@ export function Autocomplete(props: AutocompleteProps) {
     <>
       <div className={styles.Root} {...api.getRootProps()}>
         <label className={styles.Label} {...api.getLabelProps()}>
-          Country
+          Search
         </label>
         <div className={styles.Control} {...api.getControlProps()}>
+          <LuSearch className={styles.SearchIcon} aria-hidden />
           <input className={styles.Input} {...api.getInputProps()} />
           <button
             className={styles.ClearTrigger}
@@ -55,29 +54,33 @@ export function Autocomplete(props: AutocompleteProps) {
           >
             <LuX />
           </button>
-          <button className={styles.Trigger} {...api.getTriggerProps()}>
-            <LuChevronDown />
-          </button>
         </div>
+        <p className={styles.Hint}>
+          {value ? (
+            <>
+              Searching for <strong>“{value}”</strong>
+            </>
+          ) : (
+            "Type anything. Suggestions are optional."
+          )}
+        </p>
       </div>
       <Portal>
         <div className={styles.Positioner} {...api.getPositionerProps()}>
           <div className={styles.Content} {...api.getContentProps()}>
-            <div className={styles.Empty} {...api.getEmptyProps()}>
-              No countries match
-            </div>
             <ul className={styles.List} {...api.getListProps()}>
               {collection.items.map((item) => (
                 <li
-                  key={item.code}
+                  key={item}
                   className={styles.Item}
                   {...api.getItemProps({ item })}
                 >
+                  <LuSearch className={styles.ItemIcon} aria-hidden />
                   <span
                     className={styles.ItemText}
                     {...api.getItemTextProps({ item })}
                   >
-                    {item.label}
+                    <Completion text={item} query={value} />
                   </span>
                 </li>
               ))}
@@ -89,34 +92,38 @@ export function Autocomplete(props: AutocompleteProps) {
   )
 }
 
-const countries = [
-  { label: "Albania", code: "AL" },
-  { label: "Algeria", code: "DZ" },
-  { label: "Andorra", code: "AD" },
-  { label: "Angola", code: "AO" },
-  { label: "Argentina", code: "AR" },
-  { label: "Australia", code: "AU" },
-  { label: "Austria", code: "AT" },
-  { label: "Bahamas", code: "BS" },
-  { label: "Benin", code: "BJ" },
-  { label: "Brazil", code: "BR" },
-  { label: "Canada", code: "CA" },
-  { label: "Chile", code: "CL" },
-  { label: "Denmark", code: "DK" },
-  { label: "Egypt", code: "EG" },
-  { label: "France", code: "FR" },
-  { label: "Germany", code: "DE" },
-  { label: "Ghana", code: "GH" },
-  { label: "Japan", code: "JP" },
-  { label: "Kenya", code: "KE" },
-  { label: "Madagascar", code: "MG" },
-  { label: "Malaysia", code: "MY" },
-  { label: "Mali", code: "ML" },
-  { label: "Malta", code: "MT" },
-  { label: "Nigeria", code: "NG" },
-  { label: "Norway", code: "NO" },
-  { label: "Togo", code: "TG" },
-  { label: "Tunisia", code: "TN" },
-  { label: "United States", code: "US" },
-  { label: "Zambia", code: "ZM" },
+// The typed part stays plain and the completion is bold
+function Completion(props: { text: string; query: string }) {
+  const { text, query } = props
+  const index = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1
+  if (index === -1) return <>{text}</>
+  const end = index + query.length
+  return (
+    <>
+      {index > 0 && <b>{text.slice(0, index)}</b>}
+      {text.slice(index, end)}
+      <b>{text.slice(end)}</b>
+    </>
+  )
+}
+
+const suggestions = [
+  "react hooks",
+  "react server components",
+  "react router",
+  "react testing library",
+  "css grid",
+  "css container queries",
+  "css nesting",
+  "typescript generics",
+  "typescript satisfies",
+  "accessibility checklist",
+  "aria live regions",
+  "focus management",
+  "keyboard navigation",
+  "form validation",
+  "state machines",
+  "server actions",
+  "web components",
+  "view transitions",
 ]

@@ -10,19 +10,25 @@ const { contains } = createFilter({ sensitivity: "base" })
 interface ComboboxProps extends Omit<combobox.Props, "id" | "collection"> {}
 
 export function Combobox(props: ComboboxProps) {
-  const [inputValue, setInputValue] = useState("")
-  const items = comboboxData.filter((item) => contains(item.label, inputValue))
+  // Filter only while typing, so the trigger shows every option
+  const [query, setQuery] = useState("")
+  const items = frameworks.filter((item) => contains(item.label, query))
 
   const service = useMachine(combobox.machine, {
     id: useId(),
     collection: combobox.collection({
       items,
-      itemToValue: (item) => item.code,
+      itemToValue: (item) => item.value,
       itemToString: (item) => item.label,
     }),
-    placeholder: "Type or select country",
-    inputValue,
-    onInputValueChange: (details) => setInputValue(details.inputValue),
+    placeholder: "Pick a framework",
+    defaultValue: ["next"],
+    onInputValueChange: (details) => {
+      setQuery(details.reason === "input-change" ? details.inputValue : "")
+    },
+    onOpenChange: (details) => {
+      if (!details.open) setQuery("")
+    },
     ...props,
   })
 
@@ -32,7 +38,7 @@ export function Combobox(props: ComboboxProps) {
     <>
       <div className={styles.Root} {...api.getRootProps()}>
         <label className={styles.Label} {...api.getLabelProps()}>
-          Nationality
+          Framework
         </label>
         <div className={styles.Control} {...api.getControlProps()}>
           <input className={styles.Input} {...api.getInputProps()} />
@@ -43,18 +49,27 @@ export function Combobox(props: ComboboxProps) {
             <LuChevronDown />
           </button>
         </div>
+        <p className={styles.Hint}>
+          {api.hasSelectedItems ? (
+            <>
+              Selected <strong>{api.valueAsString}</strong>
+            </>
+          ) : (
+            "Nothing selected"
+          )}
+        </p>
       </div>
       <Portal>
         <div className={styles.Positioner} {...api.getPositionerProps()}>
           <div className={styles.Content} {...api.getContentProps()}>
             <div className={styles.Empty} {...api.getEmptyProps()}>
-              {items.length === 0 && "No countries found"}
+              {items.length === 0 && "No frameworks match"}
             </div>
             <ul className={styles.List} {...api.getListProps()}>
               {items.map((item) => (
                 <li
                   className={styles.Item}
-                  key={item.code}
+                  key={item.value}
                   {...api.getItemProps({ item })}
                 >
                   <span className={styles.ItemText}>{item.label}</span>
@@ -74,34 +89,14 @@ export function Combobox(props: ComboboxProps) {
   )
 }
 
-const comboboxData = [
-  { label: "Zambia", code: "ZA" },
-  { label: "Benin", code: "BN" },
-  { label: "Canada", code: "CA" },
-  { label: "United States", code: "US" },
-  { label: "Japan", code: "JP" },
-  { label: "Nigeria", code: "NG" },
-  { label: "Albania", code: "AL" },
-  { label: "Algeria", code: "DZ" },
-  { label: "American Samoa", code: "AS" },
-  { label: "Andorra", code: "AD" },
-  { label: "Angola", code: "AO" },
-  { label: "Anguilla", code: "AI" },
-  { label: "Antarctica", code: "AQ" },
-  { label: "Australia", code: "AU" },
-  { label: "Austria", code: "AT" },
-  { label: "Azerbaijan", code: "AZ" },
-  { label: "Bahamas", code: "BS" },
-  { label: "Bahrain", code: "BH" },
-  { label: "Madagascar", code: "MG" },
-  { label: "Malawi", code: "MW" },
-  { label: "Malaysia", code: "MY" },
-  { label: "Maldives", code: "MV" },
-  { label: "Mali", code: "ML" },
-  { label: "Malta", code: "MT" },
-  { label: "Togo", code: "TG" },
-  { label: "Tokelau", code: "TK" },
-  { label: "Tonga", code: "TO" },
-  { label: "Trinidad and Tobago", code: "TT" },
-  { label: "Tunisia", code: "TN" },
+const frameworks = [
+  { label: "Next.js", value: "next" },
+  { label: "Nuxt", value: "nuxt" },
+  { label: "SvelteKit", value: "sveltekit" },
+  { label: "Remix", value: "remix" },
+  { label: "Astro", value: "astro" },
+  { label: "SolidStart", value: "solidstart" },
+  { label: "Qwik City", value: "qwik" },
+  { label: "Analog", value: "analog" },
+  { label: "TanStack Start", value: "tanstack-start" },
 ]

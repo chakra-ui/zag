@@ -69,6 +69,28 @@
     }
   }
 
+  .SearchIcon {
+    flex-shrink: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-inline-end: 0.375rem;
+    color: var(--demo-fg-subtle);
+  }
+
+  .Hint {
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--demo-fg-subtle);
+
+    & strong {
+      font-weight: 500;
+      color: var(--demo-fg);
+    }
+  }
+
   .Input {
     flex: 1;
     min-width: 0;
@@ -118,7 +140,7 @@
     transform-origin: var(--transform-origin);
 
     &[data-state="open"] {
-      animation: autocomplete-in 140ms ease-out;
+      animation: autocomplete-in var(--demo-duration-popup) ease-out;
     }
 
     &:focus {
@@ -155,6 +177,17 @@
       color: inherit;
       font-weight: 600;
     }
+
+    & b {
+      font-weight: 600;
+    }
+  }
+
+  .ItemIcon {
+    flex-shrink: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--demo-fg-subtle);
   }
 
   .ItemText {

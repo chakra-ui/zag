@@ -349,6 +349,20 @@
     color: var(--demo-fg);
   }
 
+  .Hint {
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--demo-fg-subtle);
+
+    & strong {
+      font-weight: 500;
+      color: var(--demo-fg);
+    }
+  }
+
   .Empty:not(:empty) {
     padding: 0.375rem 0.5rem;
     color: var(--demo-fg-subtle);
