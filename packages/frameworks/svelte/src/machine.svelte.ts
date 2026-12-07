@@ -46,19 +46,23 @@ export function useMachine<T extends MachineSchema>(
 ): Service<T> {
   let status = MachineStatus.NotStarted
 
-  const scope = derived_by(() => {
+  const liveScope = $derived.by(() => {
     const { id, ids, getRootNode } = access(userProps) as any
     return createScope({ id, ids, getRootNode })
   })
+  // Reads after stop get the values at unmount: a component derived can't be read once it's destroyed
+  let scopeAtStop: any
+  const scope = () => (status === MachineStatus.Stopped ? scopeAtStop : liveScope)
 
   const debug = (...args: any[]) => {
     if (machine.debug) console.log(...args)
   }
 
-  const props = derived_by<any>(
-    () => machine.props?.({ props: compact(access(userProps)), scope: scope() }) ?? access(userProps),
+  const liveProps: any = $derived(
+    machine.props?.({ props: compact(access(userProps)), scope: scope() }) ?? access(userProps),
   )
-  const prop = useProp(props)
+  let propsAtStop: any
+  const prop = useProp(() => (status === MachineStatus.Stopped ? propsAtStop : liveProps))
 
   const context: any = machine.context?.({
     prop,
@@ -303,6 +307,9 @@ export function useMachine<T extends MachineSchema>(
     if (status !== MachineStatus.Started) return
 
     debug("unmounting...")
+    // Teardown reads are current and don't warn
+    propsAtStop = liveProps
+    scopeAtStop = liveScope
     status = MachineStatus.Stopped
 
     effects.forEach((record) => record.cleanup?.("exit"))
@@ -377,17 +384,6 @@ export function useMachine<T extends MachineSchema>(
     },
     getStatus: () => status,
   } as Service<T>
-}
-
-// Deriveds owned by a root outlive the component, so deferred reads after unmount stay valid
-function derived_by<T>(fn: () => T): () => T {
-  let get: (() => T) | undefined
-  $effect.root(() => {
-    const value = $derived.by(fn)
-    get = () => value
-  })
-  // Effects don't run during SSR
-  return get ?? fn
 }
 
 function useProp<T>(value: () => T) {

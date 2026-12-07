@@ -540,7 +540,7 @@ describe("edge cases", () => {
     const warnings = [...warn.mock.calls]
     warn.mockRestore()
 
-    expect(rootId).toBe("changed")
+    expect(rootId).toBe("stopped")
     expect(warnings).toHaveLength(0)
   })
 
