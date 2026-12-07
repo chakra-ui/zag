@@ -51,6 +51,8 @@ export function expandBranches(params: Params<TreeViewSchema>, values: string[])
   const loadChildren = prop("loadChildren")
   ensure(loadChildren, () => "[zag-js/tree-view] `loadChildren` is required for async expansion")
 
+  const controllers: AbortController[] = []
+
   const proms = nodesToLoad.map(({ id, indexPath, valuePath, node }) => {
     const existingAbort = pendingAborts.get(id)
     if (existingAbort) {
@@ -59,6 +61,7 @@ export function expandBranches(params: Params<TreeViewSchema>, values: string[])
     }
     const abortController = new AbortController()
     pendingAborts.set(id, abortController)
+    controllers.push(abortController)
     return loadChildren({
       valuePath,
       indexPath,
@@ -72,19 +75,20 @@ export function expandBranches(params: Params<TreeViewSchema>, values: string[])
     const loadedValues: string[] = []
     const nodeWithErrors: NodeWithError[] = []
 
-    const nextLoadingStatus = context.get("loadingStatus")
+    const nextLoadingStatus = { ...context.get("loadingStatus") }
 
     // Read up to date collection to avoid stale data
     let collection = prop("collection")
 
     results.forEach((result, index) => {
       const { id, indexPath, node, valuePath } = nodesToLoad[index]
+      // A newer load of the same node may have replaced this controller
+      if (pendingAborts.get(id) === controllers[index]) pendingAborts.delete(id)
       if (result.status === "fulfilled") {
         nextLoadingStatus[id] = "loaded"
         loadedValues.push(id)
         collection = collection.replace(indexPath, { ...node, children: result.value })
       } else {
-        pendingAborts.delete(id)
         Reflect.deleteProperty(nextLoadingStatus, id)
         nodeWithErrors.push({ node, error: result.reason, indexPath, valuePath })
       }

@@ -299,12 +299,15 @@ export const machine = createMachine<TreeViewSchema>({
       resetTypeahead({ refs }) {
         refs.get("typeaheadState").reset()
       },
-      selectNode({ context, event }) {
+      selectNode({ context, event, prop }) {
         const value = (event.id || event.value) as string | string[] | undefined
+        if (value == null) return
+        const values = toArray(value).filter(Boolean)
+        if (!values.length) return
+        const last = values[values.length - 1]
         context.set("selectedValue", (prev) => {
-          if (value == null) return prev
-          if (!event.isTrusted && isArray(value)) return prev.concat(...value)
-          return [isArray(value) ? value[value.length - 1] : value].filter(Boolean) as string[]
+          if (event.isTrusted || prop("selectionMode") !== "multiple") return [last]
+          return Array.from(new Set([...prev, ...values]))
         })
       },
       deselectNode({ context, event }) {
@@ -434,7 +437,9 @@ export const machine = createMachine<TreeViewSchema>({
         if (!indexPath) return
 
         const nodes = collection.getSiblingNodes(indexPath)
-        const values = nodes.map((node) => collection.getNodeValue(node))
+        const values = nodes
+          .filter((node) => collection.isBranchNode(node))
+          .map((node) => collection.getNodeValue(node))
 
         const valuesToExpand = diff(values, context.get("expandedValue"))
         expandBranches(params, valuesToExpand)

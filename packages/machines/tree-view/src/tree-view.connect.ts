@@ -5,6 +5,7 @@ import {
   getEventTarget,
   isAnchorElement,
   isComposingEvent,
+  isCtrlOrMetaKey,
   isEditableElement,
   isLeftClick,
   isModifierKey,
@@ -360,7 +361,7 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
               send({ type: "SIBLINGS.EXPAND", id: nodeId, src: "keyboard" })
             },
             a(event) {
-              if (!event.metaKey || node.dataset.disabled) return
+              if (!isCtrlOrMetaKey(event) || node.dataset.disabled) return
               event.preventDefault()
               send({ type: "SELECTED.ALL", moveFocus: true, src: "select-all" })
             },
@@ -437,7 +438,6 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
         "aria-level": nodeState.depth,
         "aria-setsize": siblings.length || undefined,
         "aria-posinset": posInSet,
-        "aria-current": nodeState.selected ? "true" : undefined,
         "aria-selected": nodeState.disabled ? undefined : nodeState.selected,
         "data-selected": dataAttr(nodeState.selected),
         "aria-expanded": nodeState.isBranch ? nodeState.expanded : undefined,
