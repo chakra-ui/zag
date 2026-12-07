@@ -17,6 +17,7 @@ import { Showcase } from "../../demos"
 import { FRAMEWORKS } from "../../lib/framework-utils"
 import { parseInstallBlock } from "../../lib/package-manager"
 import { CodeBlock } from "./code-block"
+import { Changelog } from "./changelog"
 import { CodeSnippet, type SnippetPanel } from "./code-snippet"
 import { CssVarTable } from "./css-var-table"
 import { DataAttrTable } from "./data-attr-table"
@@ -63,6 +64,9 @@ const components: Record<string, FC<any>> = {
     )
   },
   Showcase,
+  Changelog() {
+    return <Changelog components={components} />
+  },
   AnatomyTabs,
   Example,
   InstallTabs,

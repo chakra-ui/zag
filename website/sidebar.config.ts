@@ -1,6 +1,5 @@
 import type { IconType } from "react-icons/lib"
 import { LuBlocks, LuCode, LuCompass, LuWrench } from "react-icons/lu"
-import siteConfig from "site.config"
 
 /** The URL section a page lives under: `/{section}/...` */
 export type Section = "overview" | "guides" | "components" | "utilities"
@@ -48,11 +47,7 @@ export const tabs: SidebarTab[] = [
           ...docs("guides", [{ label: "Migrating to v2", id: "migration" }]),
           ...docs("overview", [
             { label: "FAQ", id: "faq" },
-            {
-              label: "Changelog",
-              id: "changelogs",
-              href: `${siteConfig.repo.blobUrl}/CHANGELOG.md`,
-            },
+            { label: "Changelog", id: "changelog" },
           ]),
         ],
       },

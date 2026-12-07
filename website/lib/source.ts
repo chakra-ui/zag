@@ -11,6 +11,7 @@ import {
   snippets as snippetEntries,
   utilities as utilityEntries,
 } from "../.source/server"
+import { changesFor, getChangelog, RECENT_RELEASES } from "./changelog"
 import { FRAMEWORKS, isFramework, type Framework } from "./framework-utils"
 
 type Entry = (typeof componentEntries)[number]
@@ -131,6 +132,27 @@ function machineLogicUrl(slug: string) {
 
 type Category = "overview" | "guides" | "components" | "utilities"
 
+// headings the changelog components render outside the MDX body
+function changelogToc(category: Category, slug: string): TocItem[] {
+  if (category === "overview" && slug === "changelog") {
+    const releases = getChangelog()
+    return [
+      ...releases.slice(0, RECENT_RELEASES).map((release) => ({
+        content: release.version,
+        slug: release.id,
+        lvl: 2,
+      })),
+      { content: "Older releases", slug: "older-releases", lvl: 2 },
+    ]
+  }
+  if (category === "components" || category === "utilities") {
+    return changesFor(getChangelog(), slug).length
+      ? [{ content: "Changelog", slug: "changelog", lvl: 2 }]
+      : []
+  }
+  return []
+}
+
 const pathnames: Record<Category, string> = {
   overview: "/overview/[slug]",
   guides: "/guides/[slug]",
@@ -156,7 +178,7 @@ function toDoc(entry: Entry, category: Category): Doc {
       title: entry.title,
       description: entry.description,
       slug: `/${category}/${slug}`,
-      toc: toToc(entry),
+      toc: [...toToc(entry), ...changelogToc(category, slug)],
     },
     body: { raw: readRaw(entry) },
   }

@@ -6,6 +6,7 @@ import {
   snippets,
   utilities,
 } from "lib/source"
+import { getChangelogMarkdown } from "lib/changelog"
 import { expandComponentContent } from "lib/mdx-expansion"
 
 export function docStaticParams() {
@@ -96,6 +97,10 @@ export function resolveDoc(slug: string[]) {
   // Expand component content (CodeSnippets, ApiTable, ContextTable, etc.) if content type is component
   if (contentType === "component" && content) {
     content = expandComponentContent(content, doc, framework)
+  }
+
+  if (content.includes("<Changelog />")) {
+    content = content.replace("<Changelog />", getChangelogMarkdown())
   }
 
   return { doc, contentType, framework, content: content as string }

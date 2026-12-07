@@ -5,6 +5,7 @@ import {
   getOverviewPaths,
   getUtilityPaths,
 } from "lib/source"
+import { getChangelog, releaseHref } from "lib/changelog"
 import type { MetadataRoute } from "next"
 import siteConfig from "site.config"
 
@@ -41,6 +42,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       : `${siteConfig.url}/overview/${slug}`,
   }))
 
+  const releaseRoutes = getChangelog().map((release) => ({
+    url: `${siteConfig.url}${releaseHref(release)}`,
+  }))
+
   const guideRoutes = getGuidePaths().map(({ slug }) => ({
     url: `${siteConfig.url}/guides/${slug}`,
   }))
@@ -59,6 +64,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...postRoutes,
     ...componentRoutes,
     ...overviewRoutes,
+    ...releaseRoutes,
     ...guideRoutes,
     ...utilityRoutes,
   ]

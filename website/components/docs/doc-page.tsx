@@ -2,6 +2,7 @@ import DocsLayout from "app/(docs)/docs-layout"
 import type { Framework } from "lib/framework-utils"
 import { getBody, type Doc } from "lib/source"
 import { notFound } from "next/navigation"
+import { ComponentChangelog } from "./changelog"
 import { FrameworkProvider } from "./framework"
 import { absoluteUrl, JsonLd } from "../json-ld"
 import { mdxComponents } from "./mdx-components"
@@ -57,6 +58,13 @@ export function DocPage({ category, doc, framework }: DocPageProps) {
       />
       <DocsLayout doc={doc}>
         {Body ? <Body components={mdxComponents} /> : null}
+        {(category === "components" || category === "utilities") && (
+          <ComponentChangelog
+            slug={doc.slug}
+            title={doc.title}
+            components={mdxComponents}
+          />
+        )}
       </DocsLayout>
     </FrameworkProvider>
   )
