@@ -24,6 +24,8 @@
   --demo-bg-popover: #ffffff;
   --demo-bg-control: #e8ece9;
   --demo-bg-raised: #eef1ef;
+  /* Pressed and selected items: a step stronger than the hover background */
+  --demo-bg-selected: #dde2de;
 
   --demo-border: #e3e7e4;
   --demo-border-strong: #b7c0ba;
@@ -80,6 +82,7 @@
   --demo-bg-popover: #151918;
   --demo-bg-control: #1c2120;
   --demo-bg-raised: #171b1a;
+  --demo-bg-selected: #272e2b;
 
   --demo-border: #232927;
   --demo-border-strong: #46504b;

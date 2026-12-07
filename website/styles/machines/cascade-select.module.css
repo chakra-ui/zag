@@ -153,12 +153,12 @@
     user-select: none;
 
     &[data-state="checked"] {
-      color: var(--demo-accent);
+      font-weight: 500;
     }
 
     &[data-highlighted] {
-      background: var(--demo-accent-tint);
-      color: var(--demo-accent);
+      background: var(--demo-bg-control);
+      color: var(--demo-fg);
     }
 
     &[data-disabled] {
@@ -177,7 +177,7 @@
     justify-content: center;
     width: 0.875rem;
     font-size: 0.75rem;
-    color: var(--demo-accent);
+    color: var(--demo-fg);
 
     &[data-state="unchecked"] {
       visibility: hidden;

@@ -38,8 +38,8 @@
     }
 
     &[data-pressed] {
-      background: var(--demo-accent-tint);
-      color: var(--demo-accent);
+      background: var(--demo-bg-selected);
+      color: var(--demo-fg);
     }
 
     &[data-disabled] {

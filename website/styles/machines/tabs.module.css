@@ -78,7 +78,7 @@
       }
 
       &[data-selected] {
-        background: var(--demo-bg-control);
+        background: var(--demo-bg-selected);
       }
     }
   }
@@ -328,7 +328,7 @@
     }
 
     &[data-selected] {
-      background: var(--demo-bg-control);
+      background: var(--demo-bg-selected);
       color: var(--demo-fg);
     }
 

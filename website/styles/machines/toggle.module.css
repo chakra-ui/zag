@@ -28,9 +28,9 @@
     }
 
     &[data-pressed] {
-      border-color: var(--demo-accent);
-      background: var(--demo-accent-tint);
-      color: var(--demo-accent);
+      border-color: var(--demo-border-strong);
+      background: var(--demo-bg-selected);
+      color: var(--demo-fg);
     }
 
     &[data-disabled] {
