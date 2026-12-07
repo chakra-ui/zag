@@ -316,6 +316,28 @@ const service = useMachine(pinInput.machine, { id: "1", count: 4, placeholder: "
     )
   })
 
+  test("removes tooltip closeOnEscape and closeOnScroll with a note", () => {
+    const code = `
+import * as tooltip from "@zag-js/tooltip"
+const service = useMachine(tooltip.machine, { id: "1", closeOnEscape: false, closeOnScroll: false })
+`
+    const result = run(code)
+    expect(result.code).toContain(`{ id: "1" }`)
+    const notes = result.notes.map((n) => n.message).join()
+    expect(notes).toContain("`closeOnEscape` is removed")
+    expect(notes).toContain("`closeOnScroll` is removed")
+  })
+
+  test("notes the removed tooltip aria-label prop", () => {
+    const code = `
+import * as tooltip from "@zag-js/tooltip"
+const service = useMachine(tooltip.machine, { id: "1", "aria-label": "Save" })
+`
+    expect(messages(code)).toContain(
+      "tooltip: `aria-label` is removed. Set the `aria-label` attribute on the content element instead.",
+    )
+  })
+
   test("rewrites composite and disableLayer", () => {
     const code = `
 import * as combobox from "@zag-js/combobox"

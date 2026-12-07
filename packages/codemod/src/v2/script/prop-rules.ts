@@ -247,6 +247,35 @@ export const PROP_RULES: PropRule[] = [
     },
   },
   {
+    match: (ctx) => is(ctx, ["tooltip"], ["closeOnEscape"]),
+    apply({ edit, obj, prop }) {
+      edit.note(
+        prop,
+        'tooltip: `closeOnEscape` is removed and Esc always closes the tooltip. To keep it open, control `open` and ignore `reason: "escape-key"`.',
+      )
+      edit.removeProperty(obj, prop)
+    },
+  },
+  {
+    match: (ctx) => is(ctx, ["tooltip"], ["closeOnScroll"]),
+    apply({ edit, obj, prop }) {
+      edit.note(
+        prop,
+        'tooltip: `closeOnScroll` is removed. Scrolling closes only a tooltip the pointer opened. To keep it open, control `open` and ignore `reason: "scroll"`.',
+      )
+      edit.removeProperty(obj, prop)
+    },
+  },
+  {
+    match: (ctx) => is(ctx, ["tooltip"], ["aria-label"]),
+    apply({ edit, prop }) {
+      edit.note(
+        prop,
+        "tooltip: `aria-label` is removed. Set the `aria-label` attribute on the content element instead.",
+      )
+    },
+  },
+  {
     match: (ctx) => is(ctx, ["pin-input"], ["blurOnComplete"]),
     apply({ edit, prop }) {
       edit.note(prop, "pin-input: `blurOnComplete` is removed. Move focus in `onValueComplete` instead.")
