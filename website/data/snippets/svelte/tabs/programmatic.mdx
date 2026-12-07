@@ -1,0 +1,17 @@
+```svelte {12-15}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tabs.machine, {
+    id,
+    defaultValue: "details",
+  })
+
+  const api = $derived(tabs.connect(service, normalizeProps))
+</script>
+
+<button onclick={() => api.setValue("reviews")}>Read reviews</button>
+<button onclick={() => api.selectPrevious()}>Previous</button>
+<button onclick={() => api.selectNext()}>Next</button>
+<button onclick={() => api.focus()}>Focus tabs</button>
+```

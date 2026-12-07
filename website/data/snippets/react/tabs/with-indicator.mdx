@@ -1,23 +1,49 @@
-```tsx {13}
-// ...
+```tsx {16}
+const service = useMachine(tabs.machine, {
+  id: useId(),
+  defaultValue: "details",
+})
+
+const api = tabs.connect(service, normalizeProps)
+
 return (
   <div {...api.getRootProps()}>
     <div {...api.getListProps()}>
-      {data.map((item) => (
+      {items.map((item) => (
         <button
-          {...api.getTriggerProps({ value: item.value })}
           key={item.value}
+          {...api.getTriggerProps({ value: item.value })}
         >
           {item.label}
         </button>
       ))}
       <div {...api.getIndicatorProps()} />
     </div>
-    {data.map((item) => (
-      <div {...api.getContentProps({ value: item.value })} key={item.value}>
-        <p>{item.content}</p>
+    {items.map((item) => (
+      <div key={item.value} {...api.getContentProps({ value: item.value })}>
+        {item.content}
       </div>
     ))}
   </div>
 )
+```
+
+```css
+[data-tabs-list] {
+  position: relative;
+}
+
+[data-tabs-indicator] {
+  bottom: -1px;
+  width: var(--width);
+  height: 2px;
+  background: currentColor;
+  transition:
+    left 200ms,
+    width 200ms;
+
+  &[data-instant] {
+    transition: none;
+  }
+}
 ```

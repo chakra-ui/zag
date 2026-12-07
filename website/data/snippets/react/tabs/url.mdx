@@ -1,0 +1,24 @@
+```tsx {1,5-11,17-20}
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+
+const values = ["details", "shipping", "reviews"]
+
+const router = useRouter()
+const pathname = usePathname()
+const searchParams = useSearchParams()
+
+// Ignore unknown values, so a stale link opens the first tab
+const tab = searchParams.get("tab")
+const value = tab && values.includes(tab) ? tab : "details"
+
+const service = useMachine(tabs.machine, {
+  id: useId(),
+  value,
+  onValueChange(details) {
+    if (!details.value) return
+    const params = new URLSearchParams(searchParams)
+    params.set("tab", details.value)
+    router.replace(`${pathname}?${params}`, { scroll: false })
+  },
+})
+```

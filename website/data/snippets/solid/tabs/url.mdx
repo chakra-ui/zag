@@ -1,0 +1,22 @@
+```tsx {1,5,8-11,17-18}
+import { useSearchParams } from "@solidjs/router"
+
+const values = ["details", "shipping", "reviews"]
+
+const [searchParams, setSearchParams] = useSearchParams()
+
+// Ignore unknown values, so a stale link opens the first tab
+const value = () => {
+  const tab = searchParams.tab
+  return typeof tab === "string" && values.includes(tab) ? tab : "details"
+}
+
+const service = useMachine(tabs.machine, () => ({
+  id: createUniqueId(),
+  value: value(),
+  onValueChange(details) {
+    if (!details.value) return
+    setSearchParams({ tab: details.value }, { replace: true })
+  },
+}))
+```

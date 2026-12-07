@@ -1,18 +1,16 @@
-```tsx
-import { createSignal } from "solid-js"
+```tsx {5-8,15}
+const [value, setValue] = createSignal<string | null>("details")
 
-export function ControlledTabs() {
-  const [value, setValue] = createSignal("tab-1")
+const service = useMachine(tabs.machine, () => ({
+  id: createUniqueId(),
+  value: value(),
+  onValueChange(details) {
+    // details.reason: "trigger-click" | "keyboard" | "script"
+    setValue(details.value)
+  },
+}))
 
-  const service = useMachine(tabs.machine, () => ({
-    value: value(),
-    onValueChange(details) {
-      setValue(details.value)
-    },
-  }))
+const api = createMemo(() => tabs.connect(service, normalizeProps))
 
-  return (
-    // ...
-  )
-}
+return <button onClick={() => setValue("reviews")}>Read reviews</button>
 ```

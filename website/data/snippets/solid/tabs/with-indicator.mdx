@@ -1,23 +1,50 @@
-```jsx {13}
-// ...
+```tsx {18}
+const service = useMachine(tabs.machine, {
+  id: createUniqueId(),
+  defaultValue: "details",
+})
+
+const api = createMemo(() => tabs.connect(service, normalizeProps))
+
 return (
   <div {...api().getRootProps()}>
     <div {...api().getListProps()}>
-      {data.map((item) => (
-        <button
-          {...api().getTriggerProps({ value: item.value })}
-          key={item.value}
-        >
-          {item.label}
-        </button>
-      ))}
+      <For each={items}>
+        {(item) => (
+          <button {...api().getTriggerProps({ value: item.value })}>
+            {item.label}
+          </button>
+        )}
+      </For>
       <div {...api().getIndicatorProps()} />
     </div>
-    {data.map((item) => (
-      <div {...api().getContentProps({ value: item.value })} key={item.value}>
-        <p>{item.content}</p>
-      </div>
-    ))}
+    <For each={items}>
+      {(item) => (
+        <div {...api().getContentProps({ value: item.value })}>
+          {item.content}
+        </div>
+      )}
+    </For>
   </div>
 )
+```
+
+```css
+[data-tabs-list] {
+  position: relative;
+}
+
+[data-tabs-indicator] {
+  bottom: -1px;
+  width: var(--width);
+  height: 2px;
+  background: currentColor;
+  transition:
+    left 200ms,
+    width 200ms;
+
+  &[data-instant] {
+    transition: none;
+  }
+}
 ```

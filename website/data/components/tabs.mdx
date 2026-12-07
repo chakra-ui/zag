@@ -1,12 +1,13 @@
 ---
 title: Tabs
 description:
-  Switch between related panels of content, moving between the tabs with the
+  Switch between related sections of content, moving between the tabs with the
   arrow keys.
 package: "@zag-js/tabs"
 ---
 
-Tabs organize related content into selectable panels
+Tabs show one section of related content at a time, like the sections of a
+settings page.
 
 <Resources pkg="@zag-js/tabs" />
 
@@ -35,38 +36,24 @@ Trigger uses `api.getTriggerProps()` and is styled with `[data-tabs-trigger]`.
 
 <CodeSnippet id="tabs/usage.mdx" />
 
+Give each trigger and its content the same `value`. Name the list with
+`aria-label` when the tabs have no visible heading.
+
 ### Initial tab
 
-To set the initially selected tab, pass the `defaultValue` property to the
-machine's context.
+Set `defaultValue` to choose the tab that opens first. Without it, no tab is
+selected.
 
 <Example id="TabsInitialValue">
 
-```tsx {2}
-const service = useMachine(tabs.machine, {
-  defaultValue: "tab-1",
-})
-```
+<CodeSnippet id="tabs/initial-value.mdx" />
 
 </Example>
 
-Subsequently, you can use the `api.setValue` function to programmatically set
-the selected tab.
+### Controlled tab
 
-```tsx
-api.setValue("tab-2")
-```
-
-To clear selection (when `deselectable` is enabled), use:
-
-```tsx
-api.clearValue()
-```
-
-### Controlled value
-
-To control the selected tab programmatically, pass the `value` and
-`onValueChange` properties to the machine function.
+Pass `value` and `onValueChange` to own the selected tab, such as a "Read
+reviews" link elsewhere on the page. `details.reason` says what changed it.
 
 <Example id="TabsControlled">
 
@@ -74,25 +61,29 @@ To control the selected tab programmatically, pass the `value` and
 
 </Example>
 
-### Orientation
+| Reason          | Meaning                                                 |
+| --------------- | ------------------------------------------------------- |
+| `trigger-click` | A tab was clicked                                       |
+| `keyboard`      | An arrow, `Home` or `End` key selected the tab          |
+| `script`        | `setValue`, `selectNext` or `selectPrevious` was called |
 
-The default orientation of the tabs is horizontal. To change the orientation,
-set the `orientation` property in the machine's context to `"vertical"`.
+### Vertical tabs
+
+Set `orientation` to `"vertical"` for a sidebar, like a settings page. Up and
+Down arrows move between the tabs.
 
 <Example id="TabsVertical">
 
-```tsx {2}
-const service = useMachine(tabs.machine, {
-  orientation: "vertical",
-})
-```
+<CodeSnippet id="tabs/vertical.mdx" />
 
 </Example>
 
 ### Indicator
 
-To show an active indicator when a tab is selected, you add the
-`tabIndicatorProps` object provided by the `connect` function.
+Render `getIndicatorProps` inside the list for a marker that slides to the
+selected tab. It sets `--left`, `--top`, `--width` and `--height` from the
+selected trigger, and gets `data-instant` when it should jump instead of
+animate, like on first render.
 
 <Example id="TabsIndicator">
 
@@ -102,233 +93,256 @@ To show an active indicator when a tab is selected, you add the
 
 ### Preview on hover
 
-Set `previewOnHover` to move the indicator to the hovered tab as a preview. It
-goes back to the selected tab when the pointer leaves the list, and passes over
-disabled tabs. Hovering doesn't change the value. The indicator gets
-`data-hover` while it previews, so you can style it apart from the selection.
+Set `previewOnHover` to move the indicator to the hovered tab. It returns to the
+selected tab when the pointer leaves the list, and hovering never changes the
+value. The indicator gets `data-hover` while it previews.
 
 <Example id="TabsPreviewOnHover">
 
-```tsx {2}
-const service = useMachine(tabs.machine, {
-  previewOnHover: true,
-})
-```
+<CodeSnippet id="tabs/preview-on-hover.mdx" />
 
 </Example>
 
 ### Disabled tab
 
-To disable a tab, set the `disabled` property in the `getTriggerProps` to
-`true`.
-
-When a Tab is `disabled`, it is skipped during keyboard navigation and it is not
-clickable.
+Pass `disabled` to `getTriggerProps` for a tab that can't be opened, like a
+product with no reviews yet. The arrow keys pass over it.
 
 <Example id="TabsDisabled">
 
-```tsx
-//...
-<button {...api.getTriggerProps({ disabled: true })}></button>
-//...
-```
-
-</Example>
-
-### Events
-
-- `onValueChange` — Callback invoked when the selected tab changes.
-- `onFocusChange` — Callback invoked when the focused tab changes.
-
-<Example id="TabsEvents">
-
-```tsx {2-7}
-const service = useMachine(tabs.machine, {
-  onFocusChange(details) {
-    // details => { focusedValue: string | null }
-    console.log("focused tab:", details.focusedValue)
-  },
-  onValueChange(details) {
-    // details => { value: string | null, reason?: ValueChangeReason }
-    console.log("selected tab:", details.value)
-  },
-})
-```
-
-</Example>
-
-`details.reason` says what caused the change.
-
-| Reason          | Meaning                                                               |
-| --------------- | --------------------------------------------------------------------- |
-| `trigger-click` | A tab trigger was pressed                                             |
-| `keyboard`      | An arrow, `Home` or `End` key selected the tab (automatic activation) |
-| `script`        | Changed programmatically, such as `setValue` or `selectNext`          |
-
-### Deselection
-
-Set `deselectable` to allow clicking the active tab to clear the current value.
-
-<Example id="TabsDeselectable">
-
-```tsx
-const service = useMachine(tabs.machine, {
-  deselectable: true,
-})
-```
-
-</Example>
-
-### Link tabs
-
-Use `navigate` when your tab triggers are rendered as links.
-
-<Example>
-
-```tsx
-const service = useMachine(tabs.machine, {
-  navigate(details) {
-    // details => { value: string, node: HTMLAnchorElement, href: string }
-    router.push(details.href)
-  },
-})
-```
+<CodeSnippet id="tabs/disabled.mdx" />
 
 </Example>
 
 ### Manual activation
 
-By default, a tab is selected when it receives focus from either keyboard or
-pointer interaction. This is called "automatic tab activation".
-
-The other approach is "manual tab activation" which means the tab is selected
-with the Enter key or by clicking on the tab.
+The arrow keys select a tab as they move to it. Set `activationMode` to
+`"manual"` when showing the content is slow, like reviews that load from the
+server. The arrows then only move focus, and `Enter` or `Space` opens the tab.
 
 <Example id="TabsManual">
 
-```tsx {2}
-const service = useMachine(tabs.machine, {
-  activationMode: "manual",
-})
-```
+<CodeSnippet id="tabs/manual.mdx" />
 
 </Example>
 
-### Loop navigation
+### Loop
 
-Set `loopFocus` to control whether arrow-key navigation wraps at the ends.
+The arrow keys wrap from the last tab to the first. Set `loopFocus` to `false`
+to stop at the ends.
 
 <Example id="TabsNoLoop">
 
-```tsx
-const service = useMachine(tabs.machine, {
-  loopFocus: false,
-})
-```
+<CodeSnippet id="tabs/loop.mdx" />
 
 </Example>
 
-### RTL support
+### Right-to-left
 
-The tabs machine provides support right to left writing directions. In this
-mode, the layout and keyboard interaction is flipped.
-
-To enable RTL support, set the `dir` property in the machine's context to `rtl`.
+Set `dir` to `"rtl"`. Left and Right arrows follow the reading direction.
 
 <Example id="TabsRtl">
 
-```tsx {2}
-const service = useMachine(tabs.machine, {
-  dir: "rtl",
-})
-```
+<CodeSnippet id="tabs/rtl.mdx" />
+
+</Example>
+
+### Deselectable
+
+Set `deselectable` to let a click on the open tab close it, leaving `value`
+`null`. This suits a tool drawer, where the tabs also open and close the
+content.
+
+<Example id="TabsDeselectable">
+
+<CodeSnippet id="tabs/deselectable.mdx" />
+
+</Example>
+
+### Animated content
+
+Every part gets `data-activation-direction`, the side the new tab is on compared
+with the previous one: `left`, `right`, `up`, `down` or `none`. Use it to slide
+content in from that side.
+
+<Example id="TabsAnimated">
+
+<CodeSnippet id="tabs/animated.mdx" />
+
+</Example>
+
+### Link tabs
+
+Render the triggers as links when each tab is a page. Pass `navigate` to hand
+the link to your router. The arrow keys follow the link when they select a tab,
+and `Cmd`-click still opens it in a new tab.
+
+<Example id="TabsLinks">
+
+<CodeSnippet id="tabs/links.mdx" />
+
+</Example>
+
+### Sync with the URL
+
+Keep the selected tab in the query string, so a shared link opens the same tab.
+Read it from your router as the controlled `value`, ignoring values that aren't
+tabs, and write it back from `onValueChange`. Replace the URL rather than push
+it, so browser back leaves the page instead of stepping through tabs.
+
+<Example id="TabsUrl">
+
+<CodeSnippet id="tabs/url.mdx" />
 
 </Example>
 
 ### Programmatic control
 
-Use the connected API for imperative navigation and focus.
+The API selects and focuses tabs from your own controls.
 
 <Example id="TabsProgrammatic">
 
-```tsx
-api.setValue("tab-2")
-api.selectNext()
-api.selectPrevious()
-api.focus()
-```
+<CodeSnippet id="tabs/programmatic.mdx" />
 
 </Example>
 
 ## Styling
 
-### Tab indicator
+Each part gets `[data-tabs-<part>]`, and every part gets `data-orientation`, so
+one stylesheet can lay out both directions.
 
-Animate the indicator with a CSS transition. It gets `data-instant` when it
-should snap instead (first render, resize, `dir` or `orientation` change), and
-the triggers get `data-indicator-pending` until it's measured.
+| Part      | Attributes                                                                 |
+| --------- | -------------------------------------------------------------------------- |
+| Trigger   | `data-selected`, `data-disabled`, `data-focus`, `data-value`               |
+| Content   | `data-selected`                                                            |
+| Indicator | `data-instant`, `data-hover`, and `--left`, `--top`, `--width`, `--height` |
+| All parts | `data-orientation`, `data-activation-direction`                            |
+
+### Triggers and layout
+
+Style the selected and disabled triggers. A vertical list stacks the triggers in
+a column next to the content.
 
 ```css
-[data-tabs-indicator] {
-  width: var(--width);
-  height: var(--height);
-  transition:
-    left 0.2s,
-    width 0.2s;
+[data-tabs-root] {
+  &[data-orientation="vertical"] {
+    display: flex;
+    gap: 1rem;
+  }
+}
 
-  &[data-instant] {
-    transition: none;
+[data-tabs-list] {
+  display: flex;
+  border-bottom: 1px solid #e5e5e5;
+
+  &[data-orientation="vertical"] {
+    flex-direction: column;
+    border-bottom: 0;
   }
 }
 
 [data-tabs-trigger] {
-  /* Server render or hidden container: style the selected trigger instead */
-  &[data-selected][data-indicator-pending] {
-    background: white;
+  color: #737373;
+
+  &:hover {
+    color: #171717;
+  }
+
+  &[data-selected] {
+    color: #171717;
+  }
+
+  &[data-disabled] {
+    color: #a3a3a3;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
   }
 }
 ```
 
-### Animated panels
+### Indicator
 
-Every part gets `data-activation-direction`: where the selected tab sits
-relative to the previous one (`left`, `right`, `up`, `down` or `none`). It's
-also available as `api.activationDirection`, in `onValueChange`, and in
-`api.getContentState()` and `api.getIndicatorState()`.
+The indicator is absolutely positioned inside the list, so make the list its
+containing block. Read its size from the variables, and animate only after it's
+been placed: it gets `data-instant` on first render, on resize and when `dir` or
+`orientation` changes.
 
-To animate panels in and out, keep the previous panel mounted while it exits
-(see the [Styling & Animations guide](/guides/styling#switching-between-tabs))
-and slide panels based on the direction.
+```css
+[data-tabs-list] {
+  position: relative;
+}
+
+[data-tabs-indicator] {
+  background: #171717;
+  transition-property: left, top, width, height;
+  transition-duration: 200ms;
+
+  &[data-orientation="horizontal"] {
+    bottom: -1px;
+    width: var(--width);
+    height: 2px;
+  }
+
+  &[data-orientation="vertical"] {
+    inset-inline-end: -1px;
+    width: 2px;
+    height: var(--height);
+  }
+
+  &[data-instant] {
+    transition: none;
+  }
+
+  /* Following a hovered tab with previewOnHover */
+  &[data-hover] {
+    opacity: 0.4;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+```
+
+### Before the indicator is measured
+
+The indicator has no size until the tabs mount, or while they sit in a hidden
+container. Triggers get `data-indicator-pending` until then, so draw the
+selected tab's marker on the trigger itself. Match the indicator's size and
+position, so nothing jumps when it takes over.
+
+```css
+[data-tabs-trigger] {
+  position: relative;
+
+  &[data-selected][data-indicator-pending]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 2px;
+    background: #171717;
+  }
+}
+```
+
+### Content
+
+Hidden content gets the `hidden` attribute. Content with nothing focusable is a
+tab stop, so give it a visible focus style. To animate it, see
+[Animated content](#animated-content).
 
 ```css
 [data-tabs-content] {
-  --slide: 50%;
-  grid-area: 1 / 1;
+  padding-block: 1rem;
 
-  &[data-activation-direction="left"] {
-    --slide: -50%;
-  }
-
-  &[data-state="open"] {
-    animation: slide-in 300ms ease-out;
-  }
-
-  &[data-state="closed"] {
-    animation: slide-out 300ms ease-out forwards;
-  }
-}
-
-@keyframes slide-in {
-  from {
-    opacity: 0;
-    transform: translateX(var(--slide));
-  }
-}
-
-@keyframes slide-out {
-  to {
-    opacity: 0;
-    transform: translateX(calc(var(--slide) * -1));
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
   }
 }
 ```

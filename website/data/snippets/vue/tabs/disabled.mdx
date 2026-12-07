@@ -1,0 +1,16 @@
+```html {11}
+<script setup lang="ts">
+  const service = useMachine(tabs.machine, {
+    id: useId(),
+    defaultValue: "details",
+  })
+
+  const api = computed(() => tabs.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button v-bind="api.getTriggerProps({ value: 'reviews', disabled: true })">
+    Reviews
+  </button>
+</template>
+```

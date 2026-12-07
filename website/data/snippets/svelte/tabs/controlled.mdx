@@ -1,12 +1,19 @@
-```svelte
+```svelte {7-10,17}
 <script lang="ts">
-  let value = $state("tab-1")
+  const id = $props.id()
+  let value = $state<string | null>("details")
 
   const service = useMachine(tabs.machine, () => ({
-    value,
+    id,
+    value: value,
     onValueChange(details) {
+      // details.reason: "trigger-click" | "keyboard" | "script"
       value = details.value
     },
   }))
+
+  const api = $derived(tabs.connect(service, normalizeProps))
 </script>
+
+<button onclick={() => (value = "reviews")}>Read reviews</button>
 ```

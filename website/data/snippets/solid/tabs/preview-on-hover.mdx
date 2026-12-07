@@ -1,0 +1,15 @@
+```tsx {3}
+const service = useMachine(tabs.machine, {
+  id: createUniqueId(),
+  previewOnHover: true,
+})
+
+const api = createMemo(() => tabs.connect(service, normalizeProps))
+```
+
+```css
+/* The indicator is following a hovered tab, not the selected one */
+[data-tabs-indicator][data-hover] {
+  opacity: 0.4;
+}
+```

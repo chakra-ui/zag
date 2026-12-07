@@ -1,0 +1,39 @@
+```html {4}
+<script setup lang="ts">
+  const service = useMachine(tabs.machine, {
+    id: useId(),
+    defaultValue: "details",
+  })
+
+  const api = computed(() => tabs.connect(service, normalizeProps))
+</script>
+```
+
+```css
+/* Wrap the content parts and stack them in one cell, so they overlap while moving */
+.contents {
+  display: grid;
+}
+
+[data-tabs-content] {
+  --slide: 2rem;
+  grid-area: 1 / 1;
+  animation: slide-in 250ms ease-out;
+
+  &[data-activation-direction="left"] {
+    --slide: -2rem;
+  }
+
+  /* First render: nothing to slide from */
+  &[data-activation-direction="none"] {
+    animation: none;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide));
+  }
+}
+```

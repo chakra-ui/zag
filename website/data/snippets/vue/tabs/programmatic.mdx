@@ -1,0 +1,17 @@
+```html {11-14}
+<script setup lang="ts">
+  const service = useMachine(tabs.machine, {
+    id: useId(),
+    defaultValue: "details",
+  })
+
+  const api = computed(() => tabs.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button @click="api.setValue('reviews')">Read reviews</button>
+  <button @click="api.selectPrevious()">Previous</button>
+  <button @click="api.selectNext()">Next</button>
+  <button @click="api.focus()">Focus tabs</button>
+</template>
+```

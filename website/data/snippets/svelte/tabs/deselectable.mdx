@@ -1,0 +1,18 @@
+```svelte {8,10}
+<script lang="ts">
+  const id = $props.id()
+  let value = $state<string | null>(null)
+
+  const service = useMachine(tabs.machine, () => ({
+    id,
+    value: value,
+    deselectable: true,
+    onValueChange(details) {
+      // null once the open tab is clicked again
+      value = details.value
+    },
+  }))
+
+  const api = $derived(tabs.connect(service, normalizeProps))
+</script>
+```

@@ -1,0 +1,24 @@
+```svelte {6,8,16,19}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tabs.machine, {
+    id,
+    navigate(details) {
+      // details => { value, href, node }
+      router.push(details.href)
+    },
+  })
+
+  const api = $derived(tabs.connect(service, normalizeProps))
+</script>
+
+<nav {...api.getListProps()}>
+  <a href="/product/details" {...api.getTriggerProps({ value: "details" })}>
+    Details
+  </a>
+  <a href="/product/shipping" {...api.getTriggerProps({ value: "shipping" })}>
+    Shipping
+  </a>
+</nav>
+```

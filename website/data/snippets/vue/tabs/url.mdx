@@ -1,0 +1,28 @@
+```html {2,6-7,10-13,21-22}
+<script setup lang="ts">
+  import { useRoute, useRouter } from "vue-router"
+
+  const values = ["details", "shipping", "reviews"]
+
+  const route = useRoute()
+  const router = useRouter()
+
+  // Ignore unknown values, so a stale link opens the first tab
+  const value = computed(() => {
+    const tab = route.query.tab
+    return typeof tab === "string" && values.includes(tab) ? tab : "details"
+  })
+
+  const service = useMachine(
+    tabs.machine,
+    computed(() => ({
+      id: useId(),
+      value: value.value,
+      onValueChange(details) {
+        if (!details.value) return
+        router.replace({ query: { ...route.query, tab: details.value } })
+      },
+    })),
+  )
+</script>
+```

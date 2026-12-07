@@ -1,0 +1,15 @@
+```tsx {6,8}
+const [value, setValue] = createSignal<string | null>(null)
+
+const service = useMachine(tabs.machine, () => ({
+  id: createUniqueId(),
+  value: value(),
+  deselectable: true,
+  onValueChange(details) {
+    // null once the open tab is clicked again
+    setValue(details.value)
+  },
+}))
+
+const api = createMemo(() => tabs.connect(service, normalizeProps))
+```

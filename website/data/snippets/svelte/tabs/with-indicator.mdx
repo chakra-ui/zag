@@ -1,19 +1,48 @@
-```svelte {10}
-<!-- ... -->
+```svelte {19}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tabs.machine, {
+    id,
+    defaultValue: "details",
+  })
+
+  const api = $derived(tabs.connect(service, normalizeProps))
+</script>
+
 <div {...api.getRootProps()}>
   <div {...api.getListProps()}>
-    {#each data as item}
+    {#each items as item (item.value)}
       <button {...api.getTriggerProps({ value: item.value })}>
         {item.label}
       </button>
     {/each}
-    <div {...api.getIndicatorProps()}></div>
+    <div {...api.getIndicatorProps()} />
   </div>
-  {#each data as item}
+  {#each items as item (item.value)}
     <div {...api.getContentProps({ value: item.value })}>
-      <p>{item.content}</p>
+      {item.content}
     </div>
   {/each}
 </div>
-<!-- ... -->
+```
+
+```css
+[data-tabs-list] {
+  position: relative;
+}
+
+[data-tabs-indicator] {
+  bottom: -1px;
+  width: var(--width);
+  height: 2px;
+  background: currentColor;
+  transition:
+    left 200ms,
+    width 200ms;
+
+  &[data-instant] {
+    transition: none;
+  }
+}
 ```

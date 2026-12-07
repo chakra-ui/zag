@@ -1,0 +1,30 @@
+```html {4,6,15,18}
+<script setup lang="ts">
+  const service = useMachine(tabs.machine, {
+    id: useId(),
+    navigate(details) {
+      // details => { value, href, node }
+      router.push(details.href)
+    },
+  })
+
+  const api = computed(() => tabs.connect(service, normalizeProps))
+</script>
+
+<template>
+  <nav v-bind="api.getListProps()">
+    <a
+      href="/product/details"
+      v-bind="api.getTriggerProps({ value: 'details' })"
+    >
+      Details
+    </a>
+    <a
+      href="/product/shipping"
+      v-bind="api.getTriggerProps({ value: 'shipping' })"
+    >
+      Shipping
+    </a>
+  </nav>
+</template>
+```

@@ -1,43 +1,49 @@
 @layer recipes {
   .Root {
-    width: 100%;
-    max-width: 420px;
-    border: 1px solid var(--demo-border);
-    border-radius: var(--demo-radius-surface);
-    background: var(--demo-bg-raised);
+    width: 28rem;
+    max-width: 100%;
     font-size: 0.875rem;
-    overflow: hidden;
+    color: var(--demo-fg);
 
     &[data-orientation="vertical"] {
       display: flex;
+      gap: 1.25rem;
     }
   }
+
+  /* -------------------------------------------------------------------------
+   * Underline tabs
+   * -------------------------------------------------------------------------*/
 
   .List {
     position: relative;
     display: flex;
-    gap: 0.25rem;
-    padding-inline: 0.5rem;
+    gap: 1.25rem;
     border-bottom: 1px solid var(--demo-border);
 
     &[data-orientation="vertical"] {
       flex-direction: column;
-      padding-inline: 0;
-      padding-block: 0.5rem;
+      flex-shrink: 0;
+      gap: 0.125rem;
       border-bottom: 0;
-      border-inline-end: 1px solid var(--demo-border);
     }
   }
 
   .Trigger {
     position: relative;
-    padding-inline: 0.75rem;
-    padding-block: 0.625rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.625rem 0;
+    border: 0;
+    background: none;
     color: var(--demo-fg-muted);
+    font: inherit;
     font-weight: 500;
-    cursor: pointer;
-    white-space: nowrap;
     text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
     transition: color 150ms ease-out;
 
     &:hover {
@@ -46,7 +52,7 @@
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
-      outline-offset: -2px;
+      outline-offset: 2px;
       border-radius: var(--demo-radius-control);
     }
 
@@ -55,33 +61,68 @@
     }
 
     &[data-disabled] {
-      opacity: 0.45;
+      color: var(--demo-fg-faint);
       cursor: default;
-
-      &:hover {
-        color: var(--demo-fg-muted);
-      }
     }
 
-    [data-orientation="vertical"] > & {
-      padding-inline: 1rem;
+    &[data-orientation="vertical"] {
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--demo-radius-control);
+
+      &:hover:not([data-selected], [data-disabled]) {
+        background: color-mix(
+          in oklab,
+          var(--demo-bg-control) 50%,
+          transparent
+        );
+      }
+
+      &[data-selected] {
+        background: var(--demo-bg-control);
+      }
     }
   }
 
-  .List:not(:has(.Indicator)) .Trigger[data-selected]::after,
-  .Trigger[data-selected][data-indicator-pending]::after {
+  /* Until the indicator is measured, mark the selected tab itself */
+  .Trigger[data-orientation="horizontal"][data-selected][data-indicator-pending]::after,
+  .List:not(:has(.Indicator))
+    > .Trigger[data-orientation="horizontal"][data-selected]::after {
     content: "";
     position: absolute;
-    inset-inline: 0.5rem;
+    inset-inline: 0;
     bottom: -1px;
     height: 2px;
-    border-radius: 2px;
-    background: var(--demo-accent);
+    background: var(--demo-fg);
+  }
+
+  .Icon {
+    display: inline-flex;
+    color: var(--demo-fg-subtle);
+
+    & svg {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    [data-selected] > & {
+      color: inherit;
+    }
+  }
+
+  .Badge {
+    min-width: 1.25rem;
+    padding: 0 0.375rem;
+    border-radius: 9999px;
+    background: var(--demo-bg-control);
+    color: var(--demo-fg);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25rem;
+    text-align: center;
   }
 
   .Indicator {
-    background: var(--demo-accent);
-    border-radius: 2px;
+    background: var(--demo-fg);
     transition-property: left, top, width, height, opacity;
     transition-duration: 200ms;
     transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
@@ -92,7 +133,7 @@
 
     /* Previewing a hovered tab, not the selected one */
     &[data-hover] {
-      opacity: 0.4;
+      opacity: 0.35;
     }
 
     &[data-orientation="horizontal"] {
@@ -101,18 +142,163 @@
       height: 2px;
     }
 
+    /* Vertical lists highlight the row instead */
     &[data-orientation="vertical"] {
-      inset-inline-end: -1px;
-      width: 2px;
-      height: var(--height);
+      display: none;
     }
   }
 
   .Content {
-    padding: 1rem;
-    min-height: 20px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-block: 1rem;
+    min-height: 9.5rem;
     color: var(--demo-fg-muted);
     line-height: 1.6;
+
+    &[data-orientation="vertical"] {
+      padding-block: 0.5rem;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+
+    & strong {
+      color: var(--demo-fg);
+      font-weight: 500;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: 2px;
+      border-radius: var(--demo-radius-control);
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+   * Panel content: product details, shipping and reviews
+   * -------------------------------------------------------------------------*/
+
+  .Panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    & p {
+      margin: 0;
+    }
+  }
+
+  .Specs {
+    margin: 0;
+
+    & div {
+      display: flex;
+      justify-content: space-between;
+      padding-block: 0.375rem;
+      border-top: 1px solid var(--demo-border);
+    }
+
+    & dt {
+      color: var(--demo-fg-subtle);
+    }
+
+    & dd {
+      margin: 0;
+      color: var(--demo-fg);
+    }
+  }
+
+  .Checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    & svg {
+      flex-shrink: 0;
+      width: 1rem;
+      height: 1rem;
+      color: var(--demo-fg);
+    }
+  }
+
+  .Rating {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+
+    & span {
+      color: var(--demo-fg);
+      letter-spacing: 0.05em;
+    }
+  }
+
+  .Quote {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 2px solid var(--demo-border);
+    color: var(--demo-fg);
+
+    & cite {
+      color: var(--demo-fg-subtle);
+      font-size: 0.8125rem;
+      font-style: normal;
+    }
+  }
+
+  .Loading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .Spinner {
+    width: 1rem;
+    height: 1rem;
+    animation: tabs-spin 0.8s linear infinite;
+  }
+
+  @keyframes tabs-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+   * Tool drawer: tabs at the bottom, clicking the open tab closes it
+   * -------------------------------------------------------------------------*/
+
+  .Drawer {
+    width: 26rem;
+    max-width: 100%;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+    font-size: 0.875rem;
+    overflow: hidden;
+  }
+
+  .DrawerContent {
+    padding: 1rem;
+    border-bottom: 1px solid var(--demo-border);
+    color: var(--demo-fg-muted);
+    font-family: var(--demo-font-mono, ui-monospace, monospace);
+    font-size: 0.8125rem;
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
@@ -120,9 +306,100 @@
     }
   }
 
+  .DrawerList {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.375rem;
+  }
+
+  .DrawerTrigger {
+    padding: 0.25rem 0.625rem;
+    border: 0;
+    border-radius: var(--demo-radius-control);
+    background: none;
+    color: var(--demo-fg-muted);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--demo-fg);
+    }
+
+    &[data-selected] {
+      background: var(--demo-bg-control);
+      color: var(--demo-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: 0;
+    }
+  }
+
+  .DrawerHint {
+    margin-inline-start: auto;
+    padding-inline-end: 0.375rem;
+    color: var(--demo-fg-subtle);
+    font-size: 0.75rem;
+  }
+
+  /* -------------------------------------------------------------------------
+   * Animated panels: stacked in one cell, sliding from the side you moved
+   * -------------------------------------------------------------------------*/
+
+  .Slides {
+    display: grid;
+    overflow: hidden;
+  }
+
+  .Slide {
+    --slide: 2rem;
+
+    grid-area: 1 / 1;
+    padding-block: 1rem;
+    min-height: 9.5rem;
+    color: var(--demo-fg-muted);
+    line-height: 1.6;
+    animation: tabs-slide-in 250ms cubic-bezier(0.2, 0, 0, 1);
+
+    &[data-activation-direction="left"] {
+      --slide: -2rem;
+    }
+
+    &[data-activation-direction="none"] {
+      animation: none;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -2px;
+    }
+  }
+
+  @keyframes tabs-slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--slide));
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .Indicator {
       transition: none;
+    }
+
+    .Slide {
+      animation: none;
+    }
+
+    .Spinner {
+      animation-duration: 2.4s;
     }
   }
 }

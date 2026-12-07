@@ -1,0 +1,20 @@
+```html {9,11}
+<script setup lang="ts">
+  const value = ref<string | null>(null)
+
+  const service = useMachine(
+    tabs.machine,
+    computed(() => ({
+      id: useId(),
+      value: value.value,
+      deselectable: true,
+      onValueChange(details) {
+        // null once the open tab is clicked again
+        value.value = details.value
+      },
+    })),
+  )
+
+  const api = computed(() => tabs.connect(service, normalizeProps))
+</script>
+```

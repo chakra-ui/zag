@@ -1,17 +1,23 @@
-```html
+```html {8-11,20}
 <script setup lang="ts">
-  import { computed, ref } from "vue"
-
-  const valueRef = ref("tab-1")
+  const value = ref<string | null>("details")
 
   const service = useMachine(
     tabs.machine,
     computed(() => ({
-      value: valueRef.value,
+      id: useId(),
+      value: value.value,
       onValueChange(details) {
-        valueRef.value = details.value
+        // details.reason: "trigger-click" | "keyboard" | "script"
+        value.value = details.value
       },
     })),
   )
+
+  const api = computed(() => tabs.connect(service, normalizeProps))
 </script>
+
+<template>
+  <button @click="value = 'reviews'">Read reviews</button>
+</template>
 ```

@@ -1,23 +1,52 @@
-```html {12}
-// ...
+```html {20}
+<script setup lang="ts">
+  const service = useMachine(tabs.machine, {
+    id: useId(),
+    defaultValue: "details",
+  })
 
-<div ref="ref" v-bind="api.getRootProps()">
-  <div v-bind="api.getListProps()">
-    <button
-      v-for="item in data"
-      v-bind="api.getTriggerProps({ value: item.value })"
+  const api = computed(() => tabs.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="api.getRootProps()">
+    <div v-bind="api.getListProps()">
+      <button
+        v-for="item in items"
+        :key="item.value"
+        v-bind="api.getTriggerProps({ value: item.value })"
+      >
+        {{ item.label }}
+      </button>
+      <div v-bind="api.getIndicatorProps()" />
+    </div>
+    <div
+      v-for="item in items"
       :key="item.value"
+      v-bind="api.getContentProps({ value: item.value })"
     >
-      {{ item.label }}
-    </button>
-    <div v-bind="api.getIndicatorProps()" />
+      {{ item.content }}
+    </div>
   </div>
-  <div
-    v-for="item in data"
-    v-bind="api.getContentProps({ value: item.value })"
-    :key="item.value"
-  >
-    <p>{{ item.content }}</p>
-  </div>
-</div>
+</template>
+```
+
+```css
+[data-tabs-list] {
+  position: relative;
+}
+
+[data-tabs-indicator] {
+  bottom: -1px;
+  width: var(--width);
+  height: 2px;
+  background: currentColor;
+  transition:
+    left 200ms,
+    width 200ms;
+
+  &[data-instant] {
+    transition: none;
+  }
+}
 ```

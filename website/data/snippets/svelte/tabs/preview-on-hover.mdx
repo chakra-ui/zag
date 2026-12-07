@@ -1,0 +1,19 @@
+```svelte {6}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tabs.machine, {
+    id,
+    previewOnHover: true,
+  })
+
+  const api = $derived(tabs.connect(service, normalizeProps))
+</script>
+```
+
+```css
+/* The indicator is following a hovered tab, not the selected one */
+[data-tabs-indicator][data-hover] {
+  opacity: 0.4;
+}
+```

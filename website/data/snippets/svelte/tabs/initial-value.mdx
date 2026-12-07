@@ -1,0 +1,12 @@
+```svelte {6}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tabs.machine, {
+    id,
+    defaultValue: "shipping",
+  })
+
+  const api = $derived(tabs.connect(service, normalizeProps))
+</script>
+```

@@ -1,0 +1,25 @@
+```tsx {3,5,13,16}
+const service = useMachine(tabs.machine, {
+  id: createUniqueId(),
+  navigate(details) {
+    // details => { value, href, node }
+    router.push(details.href)
+  },
+})
+
+const api = createMemo(() => tabs.connect(service, normalizeProps))
+
+return (
+  <nav {...api().getListProps()}>
+    <a href="/product/details" {...api().getTriggerProps({ value: "details" })}>
+      Details
+    </a>
+    <a
+      href="/product/shipping"
+      {...api().getTriggerProps({ value: "shipping" })}
+    >
+      Shipping
+    </a>
+  </nav>
+)
+```

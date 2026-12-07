@@ -1,0 +1,14 @@
+```tsx {9}
+const service = useMachine(tabs.machine, {
+  id: createUniqueId(),
+  defaultValue: "details",
+})
+
+const api = createMemo(() => tabs.connect(service, normalizeProps))
+
+return (
+  <button {...api().getTriggerProps({ value: "reviews", disabled: true })}>
+    Reviews
+  </button>
+)
+```

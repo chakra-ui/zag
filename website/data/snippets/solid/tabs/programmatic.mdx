@@ -1,0 +1,15 @@
+```tsx {9-12}
+const service = useMachine(tabs.machine, {
+  id: createUniqueId(),
+  defaultValue: "details",
+})
+
+const api = createMemo(() => tabs.connect(service, normalizeProps))
+
+return (
+  <button onClick={() => api().setValue("reviews")}>Read reviews</button>
+  <button onClick={() => api().selectPrevious()}>Previous</button>
+  <button onClick={() => api().selectNext()}>Next</button>
+  <button onClick={() => api().focus()}>Focus tabs</button>
+)
+```

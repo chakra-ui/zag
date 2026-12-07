@@ -1,18 +1,16 @@
-```tsx
-import { useState } from "react"
+```tsx {5-8,15}
+const [value, setValue] = useState<string | null>("details")
 
-export function ControlledTabs() {
-  const [value, setValue] = useState("tab-1")
+const service = useMachine(tabs.machine, {
+  id: useId(),
+  value: value,
+  onValueChange(details) {
+    // details.reason: "trigger-click" | "keyboard" | "script"
+    setValue(details.value)
+  },
+})
 
-  const service = useMachine(tabs.machine, {
-    value,
-    onValueChange(details) {
-      setValue(details.value)
-    },
-  })
+const api = tabs.connect(service, normalizeProps)
 
-  return (
-    // ...
-  )
-}
+return <button onClick={() => setValue("reviews")}>Read reviews</button>
 ```

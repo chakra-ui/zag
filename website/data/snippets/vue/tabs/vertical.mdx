@@ -1,0 +1,10 @@
+```html {4}
+<script setup lang="ts">
+  const service = useMachine(tabs.machine, {
+    id: useId(),
+    orientation: "vertical",
+  })
+
+  const api = computed(() => tabs.connect(service, normalizeProps))
+</script>
+```

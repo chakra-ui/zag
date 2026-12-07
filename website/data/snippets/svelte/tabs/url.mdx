@@ -1,0 +1,26 @@
+```svelte {2-3,9-12,19-21}
+<script lang="ts">
+  import { goto } from "$app/navigation"
+  import { page } from "$app/state"
+
+  const id = $props.id()
+  const values = ["details", "shipping", "reviews"]
+
+  // Ignore unknown values, so a stale link opens the first tab
+  const value = $derived.by(() => {
+    const tab = page.url.searchParams.get("tab")
+    return tab && values.includes(tab) ? tab : "details"
+  })
+
+  const service = useMachine(tabs.machine, () => ({
+    id,
+    value,
+    onValueChange(details) {
+      if (!details.value) return
+      const url = new URL(page.url)
+      url.searchParams.set("tab", details.value)
+      goto(url, { replaceState: true, noScroll: true, keepFocus: true })
+    },
+  }))
+</script>
+```

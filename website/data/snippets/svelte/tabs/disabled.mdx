@@ -1,0 +1,16 @@
+```svelte {12}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tabs.machine, {
+    id,
+    defaultValue: "details",
+  })
+
+  const api = $derived(tabs.connect(service, normalizeProps))
+</script>
+
+<button {...api.getTriggerProps({ value: "reviews", disabled: true })}>
+  Reviews
+</button>
+```
