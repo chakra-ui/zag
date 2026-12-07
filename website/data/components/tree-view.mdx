@@ -71,6 +71,79 @@ branches open and nodes selected. Both take node values, not paths.
 
 <CodeSnippet id="tree-view/initial-state.mdx" />
 
+### Multiple selection
+
+Set `selectionMode` to `multiple` to let users select several nodes. `Cmd` or
+`Ctrl` click toggles a node, and `Shift` click or `Shift` with the arrow keys
+extends the selection.
+
+<Example id="TreeViewMultiple">
+
+<CodeSnippet id="tree-view/multiple.mdx" />
+
+</Example>
+
+### Click behavior
+
+Clicking a branch selects it and opens or closes it. Set `expandOnClick` to
+`false` to only select it, and render an expand trigger to open it.
+
+<Example id="TreeViewNoExpandOnClick">
+
+<CodeSnippet id="tree-view/click-behavior.mdx" />
+
+</Example>
+
+The expand trigger opens the branch without selecting it.
+
+### Disabled nodes
+
+Set `disabled: true` on a node to keep it from being selected or expanded. Use
+`isNodeDisabled` on the collection when your data names it differently.
+
+<Example id="TreeViewDisabled">
+
+```ts {5}
+const collection = tree.collection<Node>({
+  nodeToValue: (node) => node.id,
+  nodeToString: (node) => node.name,
+  rootNode,
+  isNodeDisabled: (node) => node.locked,
+})
+```
+
+</Example>
+
+### Typeahead
+
+Typing a letter moves focus to the next visible node whose name starts with it.
+Set `typeahead` to `false` to turn this off, like when the rows hold their own
+shortcuts.
+
+<CodeSnippet id="tree-view/typeahead.mdx" />
+
+### Checkboxes
+
+Pass `defaultCheckedValue` or `checkedValue` to show a checkbox on each node.
+Checking a branch checks every file inside it, and a branch with only some files
+checked becomes indeterminate.
+
+<Example id="TreeViewChecked">
+
+<CodeSnippet id="tree-view/checkboxes.mdx" />
+
+</Example>
+
+`checkedValue` holds only the checked leaves. Call `api.getCheckedMap()` to get
+the checked state of branches too.
+
+### Links
+
+Render a node as an `a` element to navigate on click or `Enter`. Modifier clicks
+open the link in a new tab as usual.
+
+<CodeSnippet id="tree-view/links.mdx" />
+
 ### Controlled expanded
 
 Pass `expandedValue` and update it in `onExpandedChange` to keep the open
@@ -145,72 +218,6 @@ code.
 
 <CodeSnippet id="tree-view/programmatic.mdx" />
 
-### Multiple selection
-
-Set `selectionMode` to `multiple` to let users select several nodes. `Cmd` or
-`Ctrl` click toggles a node, and `Shift` click or `Shift` with the arrow keys
-extends the selection.
-
-<Example id="TreeViewMultiple">
-
-<CodeSnippet id="tree-view/multiple.mdx" />
-
-</Example>
-
-### Click behavior
-
-Clicking a branch selects it and opens or closes it. Set `expandOnClick` to
-`false` to only select it, and render an expand trigger to open it.
-
-<Example id="TreeViewNoExpandOnClick">
-
-<CodeSnippet id="tree-view/click-behavior.mdx" />
-
-</Example>
-
-The expand trigger opens the branch without selecting it.
-
-### Disabled nodes
-
-Set `disabled: true` on a node to keep it from being selected or expanded. Use
-`isNodeDisabled` on the collection when your data names it differently.
-
-<Example id="TreeViewDisabled">
-
-```ts {5}
-const collection = tree.collection<Node>({
-  nodeToValue: (node) => node.id,
-  nodeToString: (node) => node.name,
-  rootNode,
-  isNodeDisabled: (node) => node.locked,
-})
-```
-
-</Example>
-
-### Typeahead
-
-Typing a letter moves focus to the next visible node whose name starts with it.
-Set `typeahead` to `false` to turn this off, like when the rows hold their own
-shortcuts.
-
-<CodeSnippet id="tree-view/typeahead.mdx" />
-
-### Checkboxes
-
-Pass `defaultCheckedValue` or `checkedValue` to show a checkbox on each node.
-Checking a branch checks every file inside it, and a branch with only some files
-checked becomes indeterminate.
-
-<Example id="TreeViewChecked">
-
-<CodeSnippet id="tree-view/checkboxes.mdx" />
-
-</Example>
-
-`checkedValue` holds only the checked leaves. Call `api.getCheckedMap()` to get
-the checked state of branches too.
-
 ### Renaming
 
 Pass `canRename` and update your collection in `onRenameComplete`. Users press
@@ -236,21 +243,6 @@ Here, a name that's taken in the same folder is rejected.
 
 </Example>
 
-### Lazy loading
-
-To load a folder's children when it opens, pass `loadChildren` and give each
-unloaded branch a `childrenCount`. Store the collection you get in
-`onLoadChildrenComplete`.
-
-<Example id="TreeViewLazy">
-
-<CodeSnippet id="tree-view/lazy-loading.mdx" />
-
-</Example>
-
-The branch gets `data-loading` while it waits, and `onLoadChildrenError` gets
-the nodes that failed, which stay closed. Open `private` to see an error.
-
 ### Row actions
 
 Put buttons in their own cell to add actions to a row. `Arrow Right` moves focus
@@ -265,12 +257,20 @@ into the cells, and `Arrow Left` or `Esc` moves it back to the row.
 Give the buttons `tabIndex={-1}` so the tree stays a single tab stop, and stop
 the click from reaching the row.
 
-### Links
+### Lazy loading
 
-Render a node as an `a` element to navigate on click or `Enter`. Modifier clicks
-open the link in a new tab as usual.
+To load a folder's children when it opens, pass `loadChildren` and give each
+unloaded branch a `childrenCount`. Store the collection you get in
+`onLoadChildrenComplete`.
 
-<CodeSnippet id="tree-view/links.mdx" />
+<Example id="TreeViewLazy">
+
+<CodeSnippet id="tree-view/lazy-loading.mdx" />
+
+</Example>
+
+The branch gets `data-loading` while it waits, and `onLoadChildrenError` gets
+the nodes that failed, which stay closed. Open `private` to see an error.
 
 ### Virtualization
 
