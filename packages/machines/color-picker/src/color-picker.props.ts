@@ -52,7 +52,7 @@ export const splitAreaProps = createSplitProps<AreaProps>(areaProps)
 export const channelProps = createProps<ChannelProps>()(["channel", "orientation"])
 export const splitChannelProps = createSplitProps<ChannelProps>(channelProps)
 
-export const swatchTriggerProps = createProps<SwatchTriggerProps>()(["value", "disabled"])
+export const swatchTriggerProps = createProps<SwatchTriggerProps>()(["value", "disabled", "label"])
 export const splitSwatchTriggerProps = createSplitProps<SwatchTriggerProps>(swatchTriggerProps)
 
 export const swatchProps = createProps<SwatchProps>()(["value", "respectAlpha"])

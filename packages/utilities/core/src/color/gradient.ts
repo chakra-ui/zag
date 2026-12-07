@@ -1,4 +1,4 @@
-import { ColorValue } from "./color"
+import { ColorValue, getDisplayP3HsbCss } from "./color"
 import { isDisplayP3HsvInSrgbGamut } from "./math"
 import type { ColorChannel, ColorType } from "./types"
 
@@ -6,6 +6,8 @@ interface GradientOptions {
   xChannel: ColorChannel
   yChannel: ColorChannel
   dir?: "rtl" | "ltr" | undefined
+  /** Reads an HSB plane as Display P3 */
+  displayP3?: boolean | undefined
 }
 
 interface GradientStyles {
@@ -30,7 +32,7 @@ const masked = (background: Record<string, string>, maskImage: string) => ({
  * `a` and `b` are the gradient's two sides, flipped as the x channel needs.
  */
 export function getColorAreaGradient(color: ColorType, options: GradientOptions): GradientStyles {
-  const { xChannel, yChannel, dir: dirProp = "ltr" } = options
+  const { xChannel, yChannel, dir: dirProp = "ltr", displayP3 } = options
   const { zChannel } = color.getColorAxes({ xChannel, yChannel })
   const z = color.getChannelValue(zChannel)
   const { minValue, maxValue } = color.getChannelRange(zChannel)
@@ -74,7 +76,11 @@ export function getColorAreaGradient(color: ColorType, options: GradientOptions)
               `linear-gradient(to ${a},hsl(0,0%,0%),hsla(0,0%,0%,0))`,
               `linear-gradient(to ${b},hsl(0,0%,100%),hsla(0,0%,100%,0))`,
             ]
-      return { areaStyles: {}, areaGradientStyles: { background: [...background, `hsl(${z}, 100%, 50%)`].join(",") } }
+      const base =
+        displayP3 && format === "hsba"
+          ? getDisplayP3HsbCss(new ColorValue("hsba", [z, 100, 100], 1))
+          : `hsl(${z}, 100%, 50%)`
+      return { areaStyles: {}, areaGradientStyles: { background: [...background, base].join(",") } }
     }
 
     case "saturation": {

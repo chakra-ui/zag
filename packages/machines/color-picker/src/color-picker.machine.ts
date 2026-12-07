@@ -1,4 +1,4 @@
-import { parseColor, toGamut, type Color } from "@zag-js/utils/color"
+import { isHuePowerless, parseColor, prefixHex, toGamut, withHueOf, type Color } from "@zag-js/utils/color"
 import { createGuards, createMachine, type Params, type Scope, type Transition, type TransitionMap } from "@zag-js/core"
 import { isDismissedFromOutside, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { trackPopup } from "@zag-js/dom-query/popup"
@@ -23,8 +23,14 @@ import type {
   Platform,
   ValueChangeReason,
 } from "./color-picker.types"
-import { getChannelValue } from "./utils/get-channel-input-value"
-import { prefixHex } from "./utils/is-valid-hex"
+import {
+  fromAreaColor,
+  getAreaColor,
+  getAreaHueColor,
+  getChannelValue,
+  hasHue,
+  type AreaMemory,
+} from "./color-picker.utils"
 
 const { and } = createGuards<ColorPickerSchema>()
 
@@ -116,7 +122,7 @@ export const machine = createMachine<ColorPickerSchema>({
       activeId: bindable<string | null>(() => ({ defaultValue: null })),
       activeChannel: bindable<any>(() => ({ defaultValue: null })),
       activeOrientation: bindable<Orientation | null>(() => ({ defaultValue: null })),
-      editedColor: bindable<Color | null>(() => ({ defaultValue: null })),
+      areaColor: bindable<AreaMemory | null>(() => ({ defaultValue: null })),
       areaDragPosition: bindable<{ x: number; y: number } | null>(() => ({ defaultValue: null })),
       sliderDragPercent: bindable<number | null>(() => ({ defaultValue: null })),
       fieldsetDisabled: bindable<boolean>(() => ({ defaultValue: false })),
@@ -137,26 +143,29 @@ export const machine = createMachine<ColorPickerSchema>({
     areaValue: ({ context }) => {
       const value = context.get("value")
       const format = context.get("format")
-      const editedColor = context.get("editedColor")
-      if (editedColor?.toFormat(format).isEqual(value)) return editedColor
-      // The area is drawn in HSL for HSL colors, and in HSB for every other format
-      return value.toFormat(format.startsWith("hsl") ? "hsla" : "hsba")
+      return getAreaColor(value, format, context.get("areaColor"))
     },
   },
 
   effects: ["trackFormControl", "detectPlatform", "trackRenderedElements"],
 
-  entry: ["syncFormatSelectElement"],
+  entry: ["syncFormatSelectElement", "syncAreaColor"],
 
   exit: ["cancelFrames"],
 
-  watch({ prop, context, action, track }) {
+  watch({ prop, context, action, track, computed, send }) {
+    track([() => computed("disabled"), () => prop("readOnly")], () => {
+      if (!computed("disabled") && !prop("readOnly")) return
+      const src = context.get("activeId") === "area" ? "area-drag" : "channel-drag"
+      send({ type: "POINTER_UP", src })
+    })
+
     track([() => context.hash("value")], () => {
-      action(["syncInputElements", "dispatchChangeEvent"])
+      action(["syncAreaColor", "syncInputElements", "dispatchChangeEvent"])
     })
 
     track([() => context.get("format")], () => {
-      action(["syncFormatSelectElement", "syncValueWithFormat"])
+      action(["syncFormatSelectElement", "syncValueWithFormat", "syncAreaColor"])
     })
 
     track([() => prop("open")], () => {
@@ -411,7 +420,8 @@ export const machine = createMachine<ColorPickerSchema>({
       },
     },
     actions: {
-      openEyeDropper({ scope, context, prop, refs }) {
+      openEyeDropper(params) {
+        const { scope, context, prop, refs } = params
         const win = scope.getWin()
         const isSupported = "EyeDropper" in win
         if (!isSupported) return
@@ -419,8 +429,7 @@ export const machine = createMachine<ColorPickerSchema>({
         picker
           .open()
           .then(({ sRGBHex }) => {
-            const format = context.get("value").getFormat()
-            const color = parseColor(sRGBHex).toFormat(format) as Color
+            const color = toValue(params, parseColor(sRGBHex))
             setValueWithReason({ context, refs }, color, "eyedropper")
             return color
           })
@@ -472,9 +481,11 @@ export const machine = createMachine<ColorPickerSchema>({
           color.withChannelValue(channel, color.getChannelPercentValue(channel, sliderPercent)),
         )
       },
-      setValue({ context, event, prop }) {
-        const format = context.get("format")
-        context.set("value", fitGamut(prop, event.value.toFormat(format)))
+      setValue(params) {
+        params.context.set("value", toValue(params, params.event.value))
+      },
+      syncAreaColor({ context, computed }) {
+        context.set("areaColor", { color: computed("areaValue"), value: context.get("value") })
       },
       setFormat({ context, event }) {
         context.set("format", event.format)
@@ -496,7 +507,9 @@ export const machine = createMachine<ColorPickerSchema>({
           reason: getValueChangeReason(event),
         })
       },
-      setChannelColorFromInput({ context, event, scope, prop, refs }) {
+      setChannelColorFromInput(params) {
+        const { context, event, scope, prop, refs } = params
+        if (event.type === "CHANNEL_INPUT.BLUR" && !event.edited) return
         const { channel, isTextField, value } = event
         const current = context.get("value")
         const format = context.get("format")
@@ -508,10 +521,7 @@ export const machine = createMachine<ColorPickerSchema>({
           color = current.withChannelValue("alpha", Number.isNaN(n) ? alpha : n)
         } else if (isTextField) {
           color = tryCatch(
-            () =>
-              parse(channel === "hex" ? prefixHex(value) : value)
-                .withChannelValue("alpha", alpha)
-                .toFormat(format),
+            () => parse(channel === "hex" ? prefixHex(value) : value).withChannelValue("alpha", alpha),
             () => current,
           )
         } else {
@@ -519,7 +529,7 @@ export const machine = createMachine<ColorPickerSchema>({
           color = Number.isNaN(value) ? inFormat : inFormat.withChannelValue(channel, value)
         }
 
-        color = fitGamut(prop, color)
+        color = toValue(params, color)
         syncChannelInputs(refs, scope, current, color)
         context.set("value", color)
         prop("onValueChangeEnd")?.({
@@ -573,9 +583,10 @@ export const machine = createMachine<ColorPickerSchema>({
         refs.get("inputSyncFrame").cancel()
         refs.get("formatSyncFrame").cancel()
       },
-      syncValueWithFormat({ context, refs }) {
+      syncValueWithFormat(params) {
+        const { context, refs } = params
         const value = context.get("value")
-        const newValue = value.toFormat(context.get("format"))
+        const newValue = toValue(params, value)
         if (newValue.isEqual(value)) return
         setValueWithReason({ context, refs }, newValue, "format-change")
       },
@@ -631,15 +642,39 @@ function fitGamut(prop: Params<ColorPickerSchema>["prop"], color: Color) {
   return gamut ? toGamut(color, gamut) : color
 }
 
-function editColor(
-  { context, computed, prop }: Pick<Params<ColorPickerSchema>, "context" | "computed" | "prop">,
-  format: ColorFormat | undefined,
-  edit: (color: Color) => Color,
-) {
-  const color = format ? context.get("value").toFormat(format) : computed("areaValue")
-  const next = edit(color)
-  context.set("editedColor", next)
-  context.set("value", fitGamut(prop, next.toFormat(context.get("format"))))
+type ValueParams = Pick<Params<ColorPickerSchema>, "context" | "computed" | "prop">
+
+/** `color` in the picker's format and gamut; a gray made by the conversion takes the hue of `hueSource` */
+function toValue(params: ValueParams, color: Color, hueSource?: Color): Color {
+  const { context, prop } = params
+  const format = context.get("format")
+  if (color.getFormat() === format) return fitGamut(prop, color)
+  const next = withHueOf(color.toFormat(format), hueSource ?? getHueSource(params, color))
+  return fitGamut(prop, next)
+}
+
+function getHueSource({ context, computed }: ValueParams, color: Color): Color {
+  if (hasHue(color) && !isHuePowerless(color)) return color
+  const value = context.get("value")
+  if (hasHue(value)) return value
+  return getAreaHueColor(computed("areaValue"), context.get("format"))
+}
+
+function editColor(params: ValueParams, format: ColorFormat | undefined, edit: (color: Color) => Color) {
+  const { context, computed } = params
+
+  if (!format) {
+    const next = edit(computed("areaValue"))
+    const valueFormat = context.get("format")
+    const value = toValue(params, withHueOf(fromAreaColor(next, valueFormat), getAreaHueColor(next, valueFormat)))
+    context.set("areaColor", { color: next, value })
+    context.set("value", value)
+    return
+  }
+
+  // The edit's own hue wins, even on a gray
+  const next = edit(context.get("value").toFormat(format))
+  context.set("value", toValue(params, next, hasHue(next) ? next : undefined))
 }
 
 function getValueChangeReason(event: ColorPickerSchema["event"]) {

@@ -1597,6 +1597,10 @@
         "type": "boolean",
         "description": "Whether the current color lies inside the sRGB gamut (linear RGB cube).\nWhen `false`, wide-gamut CSS strings may still be valid while 8-bit RGB / hex are clamped."
       },
+      "fitToGamut": {
+        "type": "(gamut?: ColorGamut) => void",
+        "description": "Brings the color inside a gamut, keeping its lightness and hue and giving up chroma"
+      },
       "setValue": {
         "type": "(value: string | Color) => void",
         "description": "Function to set the color value"
@@ -1853,6 +1857,10 @@
           "value": {
             "type": "string | Color",
             "description": "The color value"
+          },
+          "label": {
+            "type": "string | undefined",
+            "description": "The swatch's accessible name, like \"Brand blue\". Defaults to `translations.swatchTriggerLabel`"
           },
           "disabled": {
             "type": "boolean | undefined",

@@ -1,3 +1,4 @@
+import type { AreaMemory } from "./color-picker.utils"
 import type { Color, ColorAxes, ColorChannel, ColorFormat, ColorGamut, ColorType } from "@zag-js/utils/color"
 import type { SrgbGamutPath as GamutOverlayData } from "@zag-js/utils/color"
 import type { EventObject, Machine, Service } from "@zag-js/core"
@@ -127,6 +128,8 @@ export interface IntlTranslations {
   formatTriggerLabel?: ((nextFormat: ColorFormat) => string) | undefined
   /** The format select's label */
   formatSelectLabel?: string | undefined
+  /** Describes a color in words for the area and slider thumbs, like "dark vibrant blue" */
+  colorName?: ((color: Color) => string) | undefined
 }
 
 export interface ElementIds {
@@ -282,7 +285,7 @@ export type ColorPickerSchema = {
     activeId: string | null
     activeChannel: Partial<ColorAxes> | null
     activeOrientation: Orientation | null
-    editedColor: Color | null
+    areaColor: AreaMemory | null
     areaDragPosition: { x: number; y: number } | null
     sliderDragPercent: number | null
     fieldsetDisabled: boolean
@@ -342,7 +345,7 @@ export interface AreaProps {
  */
 export interface GamutOverlayProps extends AreaProps {
   /**
-   * Overrides `globalThis.devicePixelRatio` for boundary resolution (default browser DPR in connect).
+   * Overrides the window's `devicePixelRatio` for the boundary's resolution
    */
   pixelRatio?: number | undefined
 }
@@ -352,6 +355,10 @@ export interface SwatchTriggerProps {
    * The color value
    */
   value: string | Color
+  /**
+   * The swatch's accessible name. Defaults to `translations.swatchTriggerLabel`
+   */
+  label?: string | undefined
   /**
    * Whether the swatch trigger is disabled
    */
@@ -483,6 +490,10 @@ export interface ColorPickerApi<T extends PropTypes = PropTypes> {
    * When `false`, wide-gamut CSS strings may still be valid while 8-bit RGB / hex are clamped.
    */
   isInSrgbGamut: boolean
+  /**
+   * Brings the color inside a gamut by lowering its chroma
+   */
+  fitToGamut: (gamut?: ColorGamut) => void
   /**
    * Function to set the color value
    */

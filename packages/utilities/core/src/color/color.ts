@@ -4,9 +4,11 @@ import {
   clamp01,
   fromLinear,
   linearRgbToOklab,
+  linearRgbToP3,
   oklabToLinearRgb,
   oklabToOklch,
   oklchToOklab,
+  p3ToLinearRgb,
   toLinear,
   type Vec3,
 } from "./math"
@@ -364,4 +366,114 @@ export function getChannelColor(color: ColorType, channel: ColorChannel): ColorT
     default:
       return color.toFormat("rgba")
   }
+}
+
+/* -----------------------------------------------------------------------------
+ * Hue and saturation of grays
+ * -----------------------------------------------------------------------------*/
+
+const isHsx = (format: ColorFormat) => format === "hsla" || format === "hsba"
+
+/** Whether the hue has no effect: a gray, or (HSB, HSL) black or white */
+export function isHuePowerless(color: ColorType): boolean {
+  switch (color.getFormat()) {
+    case "hsba":
+      return color.getChannelValue("saturation") === 0 || color.getChannelValue("brightness") === 0
+    case "hsla": {
+      const lightness = color.getChannelValue("lightness")
+      return color.getChannelValue("saturation") === 0 || lightness === 0 || lightness === 100
+    }
+    case "oklch":
+      return color.getChannelValue("chroma") === 0
+    default:
+      return false
+  }
+}
+
+function getHueIn(source: ColorType, format: ColorFormat): number {
+  const from = source.getFormat()
+  const hue = source.getChannelValue("hue")
+  if (from === format || (isHsx(from) && isHsx(format))) return hue
+  return getVividColor(source).toFormat(format).getChannelValue("hue")
+}
+
+/** A vivid color at the same hue, through which a gray's hue converts to another space */
+export function getVividColor(color: ColorType): ColorType {
+  const hue = color.getChannelValue("hue")
+  const alpha = color.getChannelValue("alpha")
+  switch (color.getFormat()) {
+    case "oklch":
+      return new ColorValue("oklch", [0.7, hue, 0.15], alpha)
+    case "hsla":
+      return new ColorValue("hsla", [hue, 100, 50], alpha)
+    default:
+      return new ColorValue("hsba", [hue, 100, 100], alpha)
+  }
+}
+
+/** `color` with the hue of `source` when its own has no effect */
+export function withHueOf(color: ColorType, source: ColorType): ColorType {
+  if (!color.getChannels().includes("hue") || !source.getChannels().includes("hue")) return color
+  if (!isHuePowerless(color)) return color
+  return color.withChannelValue("hue", getHueIn(source, color.getFormat()))
+}
+
+/** Whether the saturation has no effect: black, or (HSL) white */
+export function isSaturationPowerless(color: ColorType): boolean {
+  switch (color.getFormat()) {
+    case "hsba":
+      return color.getChannelValue("brightness") === 0
+    case "hsla": {
+      const lightness = color.getChannelValue("lightness")
+      return lightness === 0 || lightness === 100
+    }
+    default:
+      return false
+  }
+}
+
+/** `color` with the saturation of `source` when its own has no effect */
+export function withSaturationOf(color: ColorType, source: ColorType): ColorType {
+  if (!isHsx(color.getFormat()) || !isHsx(source.getFormat())) return color
+  if (!isSaturationPowerless(color)) return color
+  return color.withChannelValue("saturation", source.toFormat(color.getFormat()).getChannelValue("saturation"))
+}
+
+/* -----------------------------------------------------------------------------
+ * Display P3 HSB
+ * -----------------------------------------------------------------------------*/
+
+/** The color as Display P3 HSB, clipped to Display P3 */
+export function toDisplayP3Hsb(color: ColorType): ColorType {
+  const lab = color.toFormat("oklab")
+  const linear = oklabToLinearRgb([
+    lab.getChannelValue("lightness"),
+    lab.getChannelValue("a"),
+    lab.getChannelValue("b"),
+  ])
+  const p3 = linearRgbToP3(linear).map(clamp01) as Vec3
+  return new ColorValue("hsba", rgbToHsb(p3), color.getChannelValue("alpha"))
+}
+
+/** Reads an HSB color as Display P3, in `format` */
+export function fromDisplayP3Hsb(color: ColorType, format: ColorFormat): ColorType {
+  const hsb = color.toFormat("hsba")
+  const p3 = hsbToRgb([
+    hsb.getChannelValue("hue"),
+    hsb.getChannelValue("saturation"),
+    hsb.getChannelValue("brightness"),
+  ])
+  const lab = linearRgbToOklab(p3ToLinearRgb(p3))
+  return new ColorValue("oklab", lab, color.getChannelValue("alpha")).toFormat(format)
+}
+
+/** CSS for an HSB color read as Display P3 */
+export function getDisplayP3HsbCss(color: ColorType): string {
+  const hsb = color.toFormat("hsba")
+  const [r, g, b] = hsbToRgb([
+    hsb.getChannelValue("hue"),
+    hsb.getChannelValue("saturation"),
+    hsb.getChannelValue("brightness"),
+  ]).map((v) => toFixedNumber(v, 4))
+  return `color(display-p3 ${r} ${g} ${b} / ${hsb.getChannelValue("alpha")})`
 }

@@ -87,9 +87,14 @@ export const oklabToLinearRgb = (lab: Vec3) => mul(LMS_RGB, mul(LAB_LMS, lab).ma
 
 export const oklchToOklab = fromPolar
 
+// CSS Color 4: below this chroma the hue is powerless
+const OKLCH_ACHROMATIC = 0.000004
+
 export const oklabToOklch = ([L, a, b]: Vec3): Vec3 => {
+  const C = Math.sqrt(a * a + b * b)
+  if (C <= OKLCH_ACHROMATIC) return [L, 0, 0]
   const H = (Math.atan2(b, a) * 180) / Math.PI
-  return [L, Math.sqrt(a * a + b * b), H < 0 ? H + 360 : H]
+  return [L, C, H < 0 ? H + 360 : H]
 }
 
 export const isLinearRgbInSrgbGamut = (rgb: Vec3, eps = 0.001) => rgb.every((v) => v >= -eps && v <= 1 + eps)

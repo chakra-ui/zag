@@ -125,20 +125,20 @@ test.describe("color-picker / change-end", () => {
   })
 
   test("should describe the thumbs with readable values", async () => {
-    await I.seeChannelThumbValueText("hue", "210°")
-    await I.seeAreaThumbValueText("Saturation 90%, Lightness 55%")
+    await I.seeChannelThumbValueText("hue", "210°, vibrant cyan blue")
+    await I.seeAreaThumbValueText("Saturation 90%, Lightness 55%, vibrant cyan blue")
   })
 
   test("should move the area's y channel with page keys and the x channel with Home and End", async () => {
     await I.focusAreaThumb()
     await I.pressKey("PageUp")
-    await I.seeAreaThumbValueText("Saturation 90%, Lightness 65%")
+    await I.seeAreaThumbValueText("Saturation 90%, Lightness 65%, light cyan blue")
 
     await I.pressKey("Home")
-    await I.seeAreaThumbValueText("Saturation 80%, Lightness 65%")
+    await I.seeAreaThumbValueText("Saturation 80%, Lightness 65%, light cyan blue")
 
     await I.pressKey("End")
-    await I.seeAreaThumbValueText("Saturation 90%, Lightness 65%")
+    await I.seeAreaThumbValueText("Saturation 90%, Lightness 65%, light cyan blue")
   })
 })
 
@@ -271,6 +271,21 @@ test.describe("color-picker / oklch gamut", () => {
   test.beforeEach(async ({ page }) => {
     I = new ColorPickerModel(page)
     await I.goto("/color-picker/oklch")
+  })
+
+  test("the area stays painted after the oklch chroma slider moves", async () => {
+    await I.clickTrigger()
+    await I.seeAreaThumbIsFocused()
+    await I.dragChannelSlider("chroma", 1)
+    await I.seeAreaIsPainted()
+  })
+
+  test("a track click after a committed input keeps the slider's value", async () => {
+    await I.clickTrigger()
+    await I.seeAreaThumbIsFocused()
+    await I.commitContentChannel("chroma", "0.1")
+    await I.clickChannelSliderTrack("chroma", 0.5)
+    await I.seeContentChannelInputHasValue("chroma", "0.25")
   })
 
   test("without a gamut, a typed chroma is kept", async () => {

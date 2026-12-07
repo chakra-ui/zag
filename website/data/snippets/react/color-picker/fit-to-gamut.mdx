@@ -1,0 +1,17 @@
+```tsx
+const service = useMachine(colorPicker.machine, {
+  id: useId(),
+  format: "oklch",
+  defaultValue: colorPicker.parse("oklch(0.7 0.25 150)"),
+})
+const api = colorPicker.connect(service, normalizeProps)
+
+return (
+  <div {...api.getRootProps()}>
+    {/* ... */}
+    {!api.isInSrgbGamut && (
+      <button onClick={() => api.fitToGamut("srgb")}>Fit to sRGB</button>
+    )}
+  </div>
+)
+```

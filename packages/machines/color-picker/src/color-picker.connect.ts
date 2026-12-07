@@ -5,6 +5,7 @@ import {
   getSrgbGamutPath,
   isInSrgbGamut,
   normalizeColor,
+  toGamut,
 } from "@zag-js/utils/color"
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import {
@@ -21,7 +22,9 @@ import { mergeWithDefault } from "@zag-js/utils/object"
 import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./color-picker.anatomy"
+import { fromAreaColor, getChannelRange, getChannelValue, isWideGamutFormat } from "./color-picker.utils"
 import * as dom from "./color-picker.dom"
+import { defaultTranslations } from "./color-picker.translations"
 import type {
   AreaProps,
   ColorFormat,
@@ -29,46 +32,11 @@ import type {
   ColorPickerApi,
   ContentState,
   GamutOverlayProps,
-  ExtendedColorChannel,
-  IntlTranslations,
   RootState,
   SwatchTriggerProps,
   SwatchTriggerState,
   TriggerState,
 } from "./color-picker.types"
-import { getChannelRange, getChannelValue } from "./utils/get-channel-input-value"
-
-const channelLabels: Record<ExtendedColorChannel, string> = {
-  hue: "Hue",
-  saturation: "Saturation",
-  brightness: "Brightness",
-  lightness: "Lightness",
-  red: "Red",
-  green: "Green",
-  blue: "Blue",
-  a: "A",
-  b: "B",
-  chroma: "Chroma",
-  alpha: "Alpha",
-  hex: "Hex",
-  css: "CSS color",
-}
-
-const defaultTranslations: Required<IntlTranslations> = {
-  triggerLabel: (valueAsString) => `select color. current color is ${valueAsString}`,
-  channelLabel: (channel) => channelLabels[channel],
-  areaThumbLabel: ({ xLabel, yLabel }) => `${xLabel} and ${yLabel}`,
-  areaThumbRoleDescription: "2d slider",
-  eyeDropperTriggerLabel: "Pick a color from the screen",
-  swatchTriggerLabel: (valueAsString) => `select ${valueAsString} as the color`,
-  formatTriggerLabel: (nextFormat) => `change color format to ${nextFormat}`,
-  formatSelectLabel: "change color format",
-}
-
-function getDefaultDevicePixelRatio(): number {
-  const dpr = (globalThis as { devicePixelRatio?: number }).devicePixelRatio
-  return Number.isFinite(dpr) ? dpr! : 1
-}
 
 const AREA_KEYS: Record<string, { axis: "x" | "y"; direction: number; page?: boolean }> = {
   ArrowUp: { axis: "y", direction: 1 },
@@ -113,6 +81,8 @@ export function connect<T extends PropTypes>(
   }
 
   const eyeDropperSupported = context.get("platform").supportsEyeDropper
+  const inSrgbGamut = isInSrgbGamut(value)
+  const colorName = translations.colorName(value)
   const dragging = state.hasTag("dragging")
   const open = state.hasTag("open")
   const focused = state.hasTag("focused")
@@ -129,11 +99,13 @@ export function connect<T extends PropTypes>(
     if (format !== "oklch" && format !== "oklab") return null
     const { xChannel, yChannel } = getAreaChannels(props)
     if (xChannel !== "saturation" || yChannel !== "brightness") return null
-    const pixelRatio = props.pixelRatio ?? getDefaultDevicePixelRatio()
+    const pixelRatio = props.pixelRatio ?? globalThis.devicePixelRatio ?? 1
     return getSrgbGamutPath(areaValue.getChannelValue("hue"), pixelRatio)
   }
 
-  const getAreaGradient = (props: AreaProps) => getColorAreaGradient(areaValue, { ...getAreaChannels(props), dir })
+  const wideGamut = isWideGamutFormat(format)
+  const getAreaGradient = (props: AreaProps) =>
+    getColorAreaGradient(areaValue, { ...getAreaChannels(props), dir, displayP3: wideGamut })
 
   const currentPlacement = context.get("currentPlacement")
   const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
@@ -193,7 +165,10 @@ export function connect<T extends PropTypes>(
     open,
     valueAsString,
     value,
-    isInSrgbGamut: isInSrgbGamut(value),
+    isInSrgbGamut: inSrgbGamut,
+    fitToGamut(gamut = "srgb") {
+      send({ type: "VALUE.SET", value: toGamut(value, gamut), src: "script" })
+    },
     getGamutOverlay(props = {}) {
       return resolveGamutOverlay(props)
     },
@@ -232,6 +207,7 @@ export function connect<T extends PropTypes>(
         ...parts.root.attrs(scope.id),
         dir: dir,
         ...fieldAttrs,
+        "data-out-of-gamut": dataAttr(!inSrgbGamut),
         style: {
           "--value": value.toString("css"),
         },
@@ -420,7 +396,9 @@ export function connect<T extends PropTypes>(
       const xRange = areaValue.getChannelRange(xChannel)
       const yRange = areaValue.getChannelRange(yChannel)
 
-      const color = areaValue.withChannelValue("alpha", 1).toString("css")
+      const xText = areaValue.formatChannelValue(xChannel, locale)
+      const yText = areaValue.formatChannelValue(yChannel, locale)
+      const color = fromAreaColor(areaValue.withChannelValue("alpha", 1), format).toString("css")
 
       return normalize.element({
         ...parts.areaThumb.attrs(scope.id),
@@ -436,7 +414,8 @@ export function connect<T extends PropTypes>(
         "aria-valuenow": areaValue.getChannelValue(xChannel),
         "aria-label": translations.areaThumbLabel({ xLabel, yLabel }),
         "aria-roledescription": translations.areaThumbRoleDescription,
-        "aria-valuetext": `${xLabel} ${areaValue.formatChannelValue(xChannel, locale)}, ${yLabel} ${areaValue.formatChannelValue(yChannel, locale)}`,
+        "aria-valuetext": `${xLabel} ${xText}, ${yLabel} ${yText}, ${colorName}`,
+        "data-out-of-gamut": dataAttr(!inSrgbGamut),
         style: {
           position: "absolute",
           left: `${(dir === "rtl" ? 1 - x : x) * 100}%`,
@@ -577,6 +556,7 @@ export function connect<T extends PropTypes>(
       const normalizedValue = format ? value.toFormat(format) : areaValue
       const channelRange = normalizedValue.getChannelRange(channel)
       const channelValue = normalizedValue.getChannelValue(channel)
+      const valueText = normalizedValue.formatChannelValue(channel, locale)
 
       const dragPercent = context.get("activeId") === channel ? context.get("sliderDragPercent") : null
       const offset = dragPercent ?? normalizedValue.getChannelValuePercent(channel)
@@ -601,7 +581,7 @@ export function connect<T extends PropTypes>(
         "aria-valuemax": channelRange.maxValue,
         "aria-valuemin": channelRange.minValue,
         "aria-valuenow": channelValue,
-        "aria-valuetext": normalizedValue.formatChannelValue(channel, locale),
+        "aria-valuetext": channel === "alpha" ? valueText : `${valueText}, ${colorName}`,
         style: {
           forcedColorAdjust: "none",
           position: "absolute",
@@ -680,9 +660,11 @@ export function connect<T extends PropTypes>(
         },
         onBlur(event) {
           if (!interactive) return
+          // A slider press blurs the input before it syncs, so only typed text commits
+          const edited = refs.get("channelDraft")?.channel === channel
           refs.set("channelDraft", null)
           const value = isTextField ? event.currentTarget.value : event.currentTarget.valueAsNumber
-          send({ type: "CHANNEL_INPUT.BLUR", channel, value, isTextField, src: "channel-input" })
+          send({ type: "CHANNEL_INPUT.BLUR", channel, value, isTextField, edited, src: "channel-input" })
         },
         onKeyDown(event) {
           if (event.defaultPrevented) return
@@ -770,7 +752,7 @@ export function connect<T extends PropTypes>(
         disabled: swatchState.disabled,
         dir: dir,
         type: "button",
-        "aria-label": translations.swatchTriggerLabel(swatchState.valueAsString),
+        "aria-label": props.label ?? translations.swatchTriggerLabel(swatchState.valueAsString),
         "aria-pressed": swatchState.checked,
         "data-state": swatchState.checked ? "checked" : "unchecked",
         "data-value": swatchState.valueAsString,
@@ -803,6 +785,7 @@ export function connect<T extends PropTypes>(
         ...parts.swatch.attrs(scope.id),
         dir: dir,
         "data-state": swatchState.checked ? "checked" : "unchecked",
+        "data-out-of-gamut": dataAttr(!isInSrgbGamut(swatchState.value)),
         "data-value": swatchState.valueAsString,
         style: {
           "--color": color,

@@ -204,6 +204,11 @@ export class ColorPickerModel extends Model {
     await this.page.mouse.up()
   }
 
+  async clickChannelSliderTrack(channel: Channel, percent: number) {
+    const trackBox = await rect(this.page.locator(`[data-color-picker-channel-slider-track][data-channel=${channel}]`))
+    await this.page.mouse.click(trackBox.x + trackBox.width * percent, trackBox.midY)
+  }
+
   async holdChannelSliderAt(channel: Channel, percent: number) {
     const thumbBox = await rect(this.channelThumb(channel))
     const trackBox = await rect(this.page.locator(`[data-color-picker-channel-slider-track][data-channel=${channel}]`))
@@ -224,6 +229,11 @@ export class ColorPickerModel extends Model {
         return (thumbBox.midX - trackBox.x) / trackBox.width
       })
       .toBeCloseTo(percent, 1)
+  }
+
+  async seeAreaIsPainted() {
+    const background = this.page.locator("[data-color-picker-area-background]")
+    await expect(background).not.toHaveCSS("background-image", "none")
   }
 
   async selectGamut(gamut: "none" | "srgb" | "p3") {

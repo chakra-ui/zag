@@ -1,4 +1,12 @@
-export { getChannelColor } from "./color"
+export {
+  fromDisplayP3Hsb,
+  getChannelColor,
+  getVividColor,
+  isHuePowerless,
+  toDisplayP3Hsb,
+  withHueOf,
+  withSaturationOf,
+} from "./color"
 export {
   getChannelGradient,
   getChannelThumbColor,
@@ -7,7 +15,8 @@ export {
   type SrgbGamutPath,
 } from "./gradient"
 export { isDisplayP3HsvInSrgbGamut } from "./math"
-export { normalizeColor, parseColor } from "./parse"
+export { getColorName } from "./name"
+export { normalizeColor, parseColor, prefixHex } from "./parse"
 export {
   getColorDistance,
   getContrastRatio,

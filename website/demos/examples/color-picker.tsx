@@ -294,6 +294,30 @@ export function ColorPickerWideGamut() {
   )
 }
 
+export function ColorPickerFitToGamut() {
+  const api = useColorPicker({
+    format: "oklch",
+    defaultValue: colorPicker.parse("oklch(0.8 0.3 145)"),
+  })
+  return (
+    <Stack align="center">
+      <Picker api={api} gamut channels />
+      <Row>
+        <Button
+          disabled={api.isInSrgbGamut}
+          onClick={() => api.fitToGamut("srgb")}
+        >
+          Fit to sRGB
+        </Button>
+      </Row>
+      <Logs>
+        <Log label="value" value={api.valueAsString} />
+        <Log label="isInSrgbGamut" value={String(api.isInSrgbGamut)} />
+      </Logs>
+    </Stack>
+  )
+}
+
 export function ColorPickerSwatches() {
   const api = useColorPicker()
   return <Picker api={api} swatches />

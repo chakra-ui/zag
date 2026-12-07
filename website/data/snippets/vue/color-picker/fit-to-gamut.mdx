@@ -1,0 +1,23 @@
+```html
+<script setup lang="ts">
+  import * as colorPicker from "@zag-js/color-picker"
+  import { normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, useId } from "vue"
+
+  const service = useMachine(colorPicker.machine, {
+    id: useId(),
+    format: "oklch",
+    defaultValue: colorPicker.parse("oklch(0.7 0.25 150)"),
+  })
+  const api = computed(() => colorPicker.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="api.getRootProps()">
+    <!-- ... -->
+    <button v-if="!api.isInSrgbGamut" @click="api.fitToGamut('srgb')">
+      Fit to sRGB
+    </button>
+  </div>
+</template>
+```

@@ -411,6 +411,7 @@
   "color-picker": {
     "Root": {
       "data-color-picker-root": "<uid>",
+      "data-out-of-gamut": "",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
       "data-invalid": "Present when invalid"
@@ -479,6 +480,7 @@
     },
     "AreaThumb": {
       "data-color-picker-area-thumb": "<uid>",
+      "data-out-of-gamut": "",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
       "data-invalid": "Present when invalid"
@@ -530,6 +532,7 @@
     "Swatch": {
       "data-color-picker-swatch": "<uid>",
       "data-state": "\"checked\" | \"unchecked\"",
+      "data-out-of-gamut": "",
       "data-value": "The value of the item"
     }
   },

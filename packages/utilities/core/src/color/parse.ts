@@ -199,3 +199,16 @@ export const parseColor = (value: string): ColorType => {
 }
 
 export const normalizeColor = (v: string | ColorType) => (typeof v === "string" ? parseColor(v) : v)
+
+const HEX_DIGITS = /^(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
+
+/** Whether `value` is 3, 4, 6 or 8 hex digits, without the `#` */
+export function isValidHex(value: string) {
+  return HEX_DIGITS.test(value)
+}
+
+/** Adds the `#` typed hex digits leave off */
+export function prefixHex(value: string) {
+  if (value.startsWith("#")) return value
+  return isValidHex(value) ? `#${value}` : value
+}

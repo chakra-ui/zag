@@ -44,6 +44,18 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 
 - Fix the `mediumpurple` and `palevioletred` values, and use the exact Display P3 matrix for the sRGB gamut line.
 
+- Add `withHueOf` and `withSaturationOf`, which give a gray, black or white the hue and saturation of the color it came
+  from, `isHuePowerless`, and `getVividColor`, a vivid color at the same hue.
+
+- Add `toDisplayP3Hsb` and `fromDisplayP3Hsb`, and a `displayP3` option on `getColorAreaGradient`, for an HSB plane read
+  as Display P3.
+
+- Add `getColorName`, an English description of a color like "dark vibrant blue".
+
+- Add `prefixHex`, which adds the `#` that typed hex digits leave off.
+
+- Fix grays converted to OKLCH getting a random hue from float noise. Their hue is now `0`.
+
 **Range** (`@zag-js/utils/range`, for editing ranges on tracks)
 
 - Add the `range` entrypoint for bookings, calendar events and video clips: `createRangeEdit` for pointer edits,

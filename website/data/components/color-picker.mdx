@@ -212,6 +212,19 @@ const overlay = api.getGamutOverlay()
 
 Set `gamut` to `"srgb"` or `"p3"` to keep the value inside that gamut.
 
+### Fit to sRGB
+
+To leave the choice to the user, show a button when the color is outside sRGB.
+`api.fitToGamut("srgb")` lowers its chroma until it fits, keeping it as close to
+the original as it can. The root, area thumb and swatches also get
+`data-out-of-gamut` while their color is outside sRGB.
+
+<Example id="ColorPickerFitToGamut">
+
+<CodeSnippet id="color-picker/fit-to-gamut.mdx" />
+
+</Example>
+
 ### Swatches
 
 Render preset colors with `api.getSwatchTriggerProps({ value })`, and set

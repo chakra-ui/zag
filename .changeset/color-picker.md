@@ -49,3 +49,25 @@
   ```ts
   useMachine(colorPicker.machine, { id, field: fieldApi })
   ```
+
+- Keep the hue of a gray, black or white through every change: swatches, the hex input, sliders with their own `format`,
+  `setValue` and format changes. The area also keeps its saturation at black.
+
+- Read the area as Display P3 for `oklch` and `oklab`, so it reaches colors outside sRGB and matches the sRGB line
+  `getGamutOverlay` draws.
+
+- Fix the area turning black after a slider with its own `format` changes the color.
+
+- Add `api.fitToGamut(gamut)` to bring the color inside sRGB or Display P3, and `data-out-of-gamut` on the root, area
+  thumb and swatches while their color is outside sRGB.
+
+- Add the color's name to the area and slider thumbs' `aria-valuetext`, like "Hue 210°, vibrant cyan blue". Change it
+  with `translations.colorName`.
+
+- Add `label` to `getSwatchTriggerProps` for the swatch's accessible name.
+
+- End a drag when the picker becomes disabled or read-only during it.
+
+- Fix a slider press after typing in a channel input being undone by the input's stale text.
+
+- Keep the eye dropper's color inside `gamut`.
