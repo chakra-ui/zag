@@ -1,6 +1,6 @@
 import { getComputedStyle } from "../style"
 import { addDomEvent, addGlobalEvent } from "../event"
-import { getDocument } from "../node"
+import { getDocument, getNodeName, getParentNode, getWindow, isHTMLElement } from "../node"
 import { createSharedMutationObserver, resizeObserverContentBox } from "../observe"
 import { AnimationFrame } from "../raf"
 
@@ -16,6 +16,9 @@ export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
 
   const resize = () => {
     frame.request(() => {
+      // Collapsing to measure shortens the page, which clamps its scroll position
+      const restoreScroll = saveScrollPositions(el)
+
       el.style.height = "auto"
       let newHeight: number
 
@@ -25,16 +28,19 @@ export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
         newHeight = el.scrollHeight + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
       }
 
-      if (style.maxHeight !== "none" && newHeight > parseFloat(style.maxHeight)) {
+      // CSS applies `max-height` (in any unit), so only check whether the text still overflows
+      el.style.height = `${newHeight}px`
+      const capped = style.maxHeight !== "none" && el.scrollHeight - el.clientHeight > 1
+
+      if (capped) {
         if (style.overflowY === "hidden") {
           el.style.overflowY = "scroll"
         }
-        newHeight = parseFloat(style.maxHeight)
       } else if (style.overflowY !== "hidden") {
         el.style.overflowY = "hidden"
       }
 
-      el.style.height = `${newHeight}px`
+      restoreScroll()
     })
   }
 
@@ -60,11 +66,20 @@ export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
     else delete (el as { value?: string }).value
   }
 
+  // Height changes come from `resize` itself, so only a new width needs a re-measure
+  let lastWidth: number | undefined
+  const onResize = (entry: ResizeObserverEntry) => {
+    const width = entry.contentRect.width
+    if (width === lastWidth) return
+    lastWidth = width
+    resize()
+  }
+
   const cleanups = [
     addDomEvent(el, "input", resize),
     addDomEvent(el.form, "reset", resize),
     doc.fonts ? addGlobalEvent(doc.fonts, "loadingdone", resize) : undefined,
-    resizeObserverContentBox.observe(el, resize),
+    resizeObserverContentBox.observe(el, onResize),
     attributeObserver.observe(el, () => resize()),
   ]
 
@@ -72,5 +87,28 @@ export const autoresizeTextarea = (el: HTMLTextAreaElement | null) => {
     frame.cancel()
     restoreValue()
     cleanups.forEach((fn) => fn?.())
+  }
+}
+
+function saveScrollPositions(el: HTMLElement) {
+  const win = getWindow(el)
+  const { scrollX, scrollY } = win
+
+  // Walk the composed tree, so scroll containers outside a shadow root are found too
+  const scrolled: Array<[HTMLElement, number]> = []
+  let node: Node = el
+  while (getNodeName(node) !== "html") {
+    node = getParentNode(node)
+    if (isHTMLElement(node) && node.scrollTop) scrolled.push([node, node.scrollTop])
+  }
+
+  // "instant" so `scroll-behavior: smooth` doesn't animate the restore
+  return () => {
+    for (const [parent, top] of scrolled) {
+      if (parent.scrollTop !== top) parent.scrollTo({ top, behavior: "instant" })
+    }
+    if (win.scrollX !== scrollX || win.scrollY !== scrollY) {
+      win.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" })
+    }
   }
 }

@@ -238,3 +238,13 @@ exports `getConvexHull`, `getRectCorners`, `isPointInPolygon` or `isPointInRect`
 - Add `getInputType`, the `inputType` of a native or framework input event.
 
 - Fix a parent popover closing on touch when a press inside its nested popover closes the nested one.
+
+- Fix an autoresizing textarea moving the page while typing near the bottom of a scrolled page, most visible on phones
+  and in Safari. Scroll positions are now restored after each measure, including scroll containers outside a shadow
+  root.
+
+- Fix a `max-height` set in `%` or `calc()` capping an autoresizing textarea at the wrong height, or hiding text that
+  should scroll.
+
+- Fix an autoresizing textarea measuring twice on each key press. It now re-measures on width changes only, besides
+  typing and value updates.

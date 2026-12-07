@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test"
 import { test } from "./_test"
 import { AutoresizeModel } from "./models/autoresize.model"
 
@@ -75,5 +76,50 @@ test.describe("autoresize / controlled", () => {
 
     await I.seeTextareaHasValue("a")
     await I.seeStateValue("a")
+  })
+})
+
+test.describe("autoresize / scroll", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new AutoresizeModel(page)
+    await I.goto("/autoresize/scroll")
+  })
+
+  test("keeps the scroll position while growing near the bottom", async () => {
+    await I.typeInto({ label: "Message", value: "one\ntwo\nthree" })
+    await I.moveCaretToStart("Message")
+    await I.scrollToBottom()
+    const scrollTop = await I.getScrollTop()
+
+    await I.typeInto({ label: "Message", value: "zero\n" })
+    await I.seeScrollTopAtLeast(scrollTop)
+
+    await I.typeInto({ label: "Message", value: "first\n" })
+    await I.seeScrollTopAtLeast(scrollTop)
+  })
+
+  test("shrinks back to its empty height", async () => {
+    const emptyHeight = await I.getHeight("Message")
+    await I.typeInto({ label: "Message", value: "one\ntwo\nthree" })
+    await expect.poll(() => I.getHeight("Message")).toBeGreaterThan(emptyHeight)
+
+    await I.clearTextarea("Message")
+    await I.seeHeight({ label: "Message", height: emptyHeight })
+  })
+
+  test("shrinks back when the form resets", async () => {
+    const emptyHeight = await I.getHeight("Message")
+    await I.typeInto({ label: "Message", value: "one\ntwo\nthree" })
+    await expect.poll(() => I.getHeight("Message")).toBeGreaterThan(emptyHeight)
+
+    await I.reset()
+    await I.seeHeight({ label: "Message", height: emptyHeight })
+  })
+
+  test("stops at a max-height in percent and scrolls inside", async () => {
+    await I.typeInto({ label: "Notes", value: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10" })
+
+    await I.seeHeight({ label: "Notes", height: 150 })
+    await I.seeScrollsInside("Notes")
   })
 })
