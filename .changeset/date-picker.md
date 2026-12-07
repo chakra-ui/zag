@@ -9,6 +9,9 @@
 
 - Fix focus moving back to the trigger after a right-click outside.
 
+- Fix text typed into an empty input being cleared in Svelte when the input re-renders, for example when `invalid`
+  changes.
+
 - Compute each day's state once per render instead of twice.
 
 - Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level. Without it, the owner is the

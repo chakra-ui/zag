@@ -1030,7 +1030,7 @@ export function connect<T extends PropTypes>(
         "aria-invalid": ariaAttr(inputState.invalid),
         "data-invalid": dataAttr(inputState.invalid),
         placeholder: prop("placeholder") || getInputPlaceholder(locale, translations.placeholder(locale)),
-        defaultValue: computed("valueAsString")[index],
+        defaultValue: computed("valueAsString")[index] ?? "",
         onBeforeInput(event) {
           const { data } = getNativeEvent(event)
           if (!isValidCharacter(data, separator, locale)) {
