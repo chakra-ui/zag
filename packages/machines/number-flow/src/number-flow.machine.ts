@@ -219,7 +219,7 @@ export const machine = createMachine<NumberFlowSchema>({
       },
 
       enterSegments(params) {
-        const { context, refs, prop, scope } = params
+        const { context, refs, prop } = params
         const segments = context.get("segments")
         if (!segments.some((s) => s.presence === "entering")) return
 
@@ -346,7 +346,7 @@ function writeCounters(
   params: Pick<Ctx, "context" | "computed" | "refs" | "prop" | "scope" | "send">,
   instant: boolean,
 ) {
-  const { context, computed, refs, prop, scope } = params
+  const { context, computed, refs, prop } = params
   const result = computed("result")
   const nextValue = prop("value")
   const previousValue = refs.get("previousValue")
