@@ -1,15 +1,16 @@
-import { createGuards, createMachine } from "@zag-js/core"
+import { setup } from "@zag-js/core"
 import { addDomEvent, AnimationFrame, AnimationFrameTimeout, contains, raf } from "@zag-js/dom-query"
 import { isDismissSwipe, trackSwipe } from "@zag-js/dom-query/swipe"
 import { callAll } from "@zag-js/utils/functions"
 import { ensureProps, warn } from "@zag-js/utils/guard"
 import * as dom from "./toast.dom"
-import type { ToastSchema } from "./toast.types"
-import { getDefaultSwipeDirections, getToastDuration, isTwoWay, setHeight } from "./toast.utils"
+import type { ToastLayout, ToastSchema } from "./toast.types"
+import { getDefaultSwipeDirections, getToastDuration, isTwoWay, removeHeight, setHeight } from "./toast.utils"
 
-const { not, and } = createGuards<ToastSchema>()
+const { guards, createMachine, choose } = setup<ToastSchema>()
+const { not, and } = guards
 
-export const machine = createMachine<ToastSchema>({
+export const machine = createMachine({
   props({ props }) {
     ensureProps(props, ["id", "type", "parent", "removeDelay"], "toast")
     return {
@@ -49,6 +50,9 @@ export const machine = createMachine<ToastSchema>({
       swipeDirection: bindable<ToastSchema["context"]["swipeDirection"]>(() => ({
         defaultValue: null,
       })),
+      layoutAtDismiss: bindable<ToastLayout | null>(() => ({
+        defaultValue: null,
+      })),
     }
   },
 
@@ -67,7 +71,9 @@ export const machine = createMachine<ToastSchema>({
       const index = toasts.findIndex((toast) => toast.id === prop("id"))
       return toasts.length - index
     },
-    height: ({ prop }) => {
+    height: ({ prop, context }) => {
+      const layoutAtDismiss = context.get("layoutAtDismiss")
+      if (layoutAtDismiss) return layoutAtDismiss.height
       const heights = prop("parent").context.get("heights")
       const height = heights.find((height) => height.id === prop("id"))
       return height?.height ?? 0
@@ -84,6 +90,14 @@ export const machine = createMachine<ToastSchema>({
         if (reducerIndex >= heightIndex) return prev
         return prev + curr.height
       }, 0)
+    },
+    offset: ({ prop, context, computed }) => {
+      const layoutAtDismiss = context.get("layoutAtDismiss")
+      if (layoutAtDismiss) return layoutAtDismiss.offset
+      const heightIndex = computed("heightIndex")
+      if (heightIndex === -1) return 0
+      const { gap } = prop("parent").prop("store").attrs
+      return heightIndex * gap + computed("heightBefore")
     },
     shouldPersist: ({ prop }) => prop("type") === "loading" || prop("duration") === Infinity,
     swipeDirections: ({ prop }) =>
@@ -120,7 +134,16 @@ export const machine = createMachine<ToastSchema>({
     ],
   },
 
-  entry: ["setMounted", "measureHeight", "invokeOnVisible"],
+  // A toast that starts out dismissing never joins the stack
+  entry: choose([
+    {
+      guard: "isVisible",
+      actions: ["setMounted", "measureHeight", "invokeOnVisible"],
+    },
+    {
+      actions: ["setMounted", "invokeOnVisible"],
+    },
+  ]),
 
   exit: ["cancelMountFrame"],
 
@@ -229,7 +252,8 @@ export const machine = createMachine<ToastSchema>({
     },
 
     dismissing: {
-      entry: ["notifyParentOfDismiss", "invokeOnDismiss"],
+      // Leave the stack now, so the others close the gap while this one exits from where it was
+      entry: ["setLayoutAtDismiss", "removeHeight", "notifyParentOfDismiss", "invokeOnDismiss"],
       effects: ["waitForRemoveDelay"],
       on: {
         REMOVE: {
@@ -393,6 +417,14 @@ export const machine = createMachine<ToastSchema>({
           const item = { id: prop("id"), height }
           setHeight(prop("parent"), item)
         })
+      },
+
+      setLayoutAtDismiss({ context, computed }) {
+        context.set("layoutAtDismiss", { offset: computed("offset"), height: computed("height") })
+      },
+
+      removeHeight({ prop }) {
+        removeHeight(prop("parent"), prop("id"))
       },
 
       setCloseTimer({ refs }) {

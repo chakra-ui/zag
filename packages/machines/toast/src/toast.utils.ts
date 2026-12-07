@@ -89,7 +89,6 @@ export function getPlacementStyle(service: Service<ToastSchema>, visible: boolea
 
   const parent = prop("parent")
   const placement = parent.computed("placement")
-  const { gap } = parent.prop("store").attrs
 
   const [side] = placement.split("-")
 
@@ -105,7 +104,7 @@ export function getPlacementStyle(service: Service<ToastSchema>, visible: boolea
 
   const totalDuration = getToastDuration(prop("duration"), type)
   const duration = type === "loading" || !Number.isFinite(totalDuration) ? Number.MAX_SAFE_INTEGER : totalDuration
-  const offset = computed("heightIndex") * gap + computed("heightBefore")
+  const offset = computed("offset")
 
   const swipeOffset = context.get("swipeOffset")
   // Dismissed by a swipe: leave the way it was thrown instead of the default exit
@@ -285,4 +284,11 @@ export function isTwoWay(directions: SwipeDirection[], direction: SwipeDirection
 /** What a screen reader reads for a toast: its title and description, when they're text */
 export function getAnnouncement(toast: { title?: unknown; description?: unknown }) {
   return [toast.title, toast.description].filter((part) => typeof part === "string" && part.trim()).join(". ")
+}
+
+export function removeHeight(parent: Service<ToastGroupSchema>, id: string) {
+  parent.context.set("heights", (prev) => {
+    if (!prev.some((i) => i.id === id)) return prev
+    return prev.filter((i) => i.id !== id)
+  })
 }

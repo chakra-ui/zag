@@ -1,8 +1,8 @@
 import { setup } from "@zag-js/core"
 import { trackPersistentLayer } from "@zag-js/dom-query/dismissable"
-import { addDomEvent, AnimationFrame, contains, getEventTarget, Timeout } from "@zag-js/dom-query"
+import { addDomEvent, contains, Timeout } from "@zag-js/dom-query"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
-import { uuid } from "@zag-js/utils/functions"
+import { callAll, uuid } from "@zag-js/utils/functions"
 import * as dom from "./toast.dom"
 import type { ToastGroupSchema } from "./toast.types"
 import { getAnnouncement } from "./toast.utils"
@@ -32,7 +32,8 @@ export const groupMachine = createMachine({
       lastFocusedEl: null,
       isFocusWithin: false,
       isPointerWithin: false,
-      ignoreMouseTimer: AnimationFrame.create(),
+      pointerPosition: null,
+      layoutSettleCleanup: null,
       dismissableCleanup: undefined,
     }
   },
@@ -47,6 +48,7 @@ export const groupMachine = createMachine({
       heights: bindable<any[]>(() => ({
         defaultValue: [],
         sync: true,
+        hash: (heights) => heights.map((h) => `${h.id}:${h.height}`).join(","),
       })),
     }
   },
@@ -62,12 +64,16 @@ export const groupMachine = createMachine({
   watch({ track, context, action }) {
     track([() => context.hash("toasts")], () => {
       queueMicrotask(() => {
-        action(["collapsedIfEmpty", "trackPersistentLayer", "resetInteractionIfEmpty"])
+        action(["removeStaleHeights", "collapsedIfEmpty", "trackPersistentLayer", "resetInteractionIfEmpty"])
       })
+    })
+
+    track([() => context.hash("heights")], () => {
+      action(["waitForLayoutSettle"])
     })
   },
 
-  exit: ["clearPersistentLayer", "clearLastFocusedEl", "clearMouseEventTimer"],
+  exit: ["clearPersistentLayer", "clearLastFocusedEl", "clearLayoutSettle"],
 
   on: {
     PAUSE_ALL: {
@@ -98,7 +104,7 @@ export const groupMachine = createMachine({
       actions: ["moveFocusOnDismiss"],
     },
     "TOAST.REMOVE": {
-      actions: ["removeToast", "removeHeight", "ignoreMouseEventsTemporarily"],
+      actions: ["removeToast", "waitForLayoutSettle"],
     },
     "TOAST.PAUSE": {
       actions: ["pauseToasts"],
@@ -112,6 +118,11 @@ export const groupMachine = createMachine({
     stack: {
       on: {
         "REGION.POINTER_LEAVE": [
+          {
+            // Toasts moving out from under the pointer: decide once they settle
+            guard: "isLayoutSettling",
+            actions: ["setPointerPosition"],
+          },
           {
             guard: "isOverlapping",
             target: "overlap",
@@ -128,7 +139,7 @@ export const groupMachine = createMachine({
           actions: ["setLastFocusedEl", "pauseToasts"],
         },
         "REGION.POINTER_ENTER": {
-          actions: ["setPointerWithin", "pauseToasts"],
+          actions: ["setPointerWithin", "setPointerPosition", "pauseToasts"],
         },
       },
     },
@@ -140,11 +151,17 @@ export const groupMachine = createMachine({
         },
         "REGION.POINTER_ENTER": {
           target: "stack",
-          actions: ["setPointerWithin", "pauseToasts"],
+          actions: ["setPointerWithin", "setPointerPosition", "pauseToasts"],
         },
-        "REGION.POINTER_LEAVE": {
-          actions: ["clearPointerWithin", "resumeToasts"],
-        },
+        "REGION.POINTER_LEAVE": [
+          {
+            guard: "isLayoutSettling",
+            actions: ["setPointerPosition"],
+          },
+          {
+            actions: ["clearPointerWithin", "resumeToasts"],
+          },
+        ],
         "REGION.FOCUS": {
           target: "stack",
           actions: ["setLastFocusedEl", "pauseToasts"],
@@ -157,6 +174,7 @@ export const groupMachine = createMachine({
     guards: {
       isOverlapping: ({ computed }) => computed("overlap"),
       isPointerOut: ({ refs }) => !refs.get("isPointerWithin"),
+      isLayoutSettling: ({ refs }) => refs.get("layoutSettleCleanup") != null,
     },
 
     effects: {
@@ -287,12 +305,18 @@ export const groupMachine = createMachine({
       removeToast({ prop, event }) {
         prop("store").remove(event.id)
       },
-      removeHeight({ event, context }) {
-        if (event?.id == null) return
-        queueMicrotask(() => {
-          context.set("heights", (heights) => heights.filter((height) => height.id !== event.id))
+      // Toasts can leave without dismissing (e.g. `store.remove`), so prune by the current list
+      removeStaleHeights({ context }) {
+        const ids = new Set(context.get("toasts").map((toast) => toast.id))
+        context.set("heights", (heights) => {
+          const next = heights.filter((height) => ids.has(height.id))
+          return next.length === heights.length ? heights : next
         })
       },
+      setPointerPosition({ refs, event }) {
+        if (event.position) refs.set("pointerPosition", event.position)
+      },
+
       collapsedIfEmpty({ send, computed }) {
         if (!computed("overlap") || computed("count") > 1) return
         send({ type: "REGION.OVERLAP" })
@@ -325,6 +349,7 @@ export const groupMachine = createMachine({
         if (computed("count") > 0) return
         refs.set("isFocusWithin", false)
         refs.set("isPointerWithin", false)
+        refs.set("pointerPosition", null)
         refs.set("lastFocusedEl", null)
         const idle = prop("store").attrs.pauseOnPageIdle && scope.getDoc().visibilityState === "hidden"
         if (!idle) prop("store").resume()
@@ -354,24 +379,42 @@ export const groupMachine = createMachine({
         refs.set("lastFocusedEl", null)
         refs.set("isFocusWithin", false)
       },
-      ignoreMouseEventsTemporarily({ refs, scope, computed, send }) {
-        // Removing the hovered toast fires no leave, so check on the next pointer move
-        refs.get("ignoreMouseTimer").request(() => {
-          return addDomEvent(
-            scope.getDoc(),
-            "pointermove",
-            (event) => {
-              if (!refs.get("isPointerWithin")) return
-              const regionEl = dom.getRegionEl(scope, computed("placement"))
-              if (contains(regionEl, getEventTarget(event))) return
-              send({ type: "REGION.POINTER_LEAVE", placement: computed("placement") })
+      waitForLayoutSettle({ refs, scope, computed, send }) {
+        refs.get("layoutSettleCleanup")?.()
+
+        const doc = scope.getDoc()
+        const placement = computed("placement")
+
+        const isPointerOverRegion = () => {
+          const position = refs.get("pointerPosition")
+          if (!position) return false
+          return contains(dom.getRegionEl(scope, placement), doc.elementFromPoint(position.x, position.y))
+        }
+
+        const stop = callAll(
+          addDomEvent(doc, "pointermove", (event) => {
+            refs.set("pointerPosition", { x: event.clientX, y: event.clientY })
+          }),
+          addDomEvent(doc, "pointerout", (event) => {
+            // Left the window
+            if (!event.relatedTarget) refs.set("pointerPosition", null)
+          }),
+          dom.waitForAnimations(
+            () => dom.getToastEls(scope, placement),
+            () => {
+              stop()
+              refs.set("layoutSettleCleanup", null)
+              if (!refs.get("isPointerWithin") || isPointerOverRegion()) return
+              send({ type: "REGION.POINTER_LEAVE", placement })
             },
-            { once: true },
-          )
-        })
+          ),
+        )
+
+        refs.set("layoutSettleCleanup", stop)
       },
-      clearMouseEventTimer({ refs }) {
-        refs.get("ignoreMouseTimer").cancel()
+      clearLayoutSettle({ refs }) {
+        refs.get("layoutSettleCleanup")?.()
+        refs.set("layoutSettleCleanup", null)
       },
     },
   },

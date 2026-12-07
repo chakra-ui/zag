@@ -35,6 +35,11 @@ export interface StatusChangeDetails {
   src?: string | undefined
 }
 
+export interface ToastLayout {
+  offset: number
+  height: number
+}
+
 export interface ToastHeight {
   /**
    * The id of the toast
@@ -229,9 +234,11 @@ export type ToastSchema<O = any> = {
     rendered: { title: boolean; description: boolean }
     swipeOffset: Point
     swipeDirection: SwipeDirection | null
+    layoutAtDismiss: ToastLayout | null
   }
   computed: {
     height: number
+    offset: number
     heightIndex: number
     heightBefore: number
     frontmost: boolean
@@ -340,7 +347,8 @@ export type ToastGroupSchema = {
     lastFocusedEl: HTMLElement | null
     isFocusWithin: boolean
     isPointerWithin: boolean
-    ignoreMouseTimer: AnimationFrame
+    pointerPosition: Point | null
+    layoutSettleCleanup: VoidFunction | null
   }
   guard: string
   effect: string
