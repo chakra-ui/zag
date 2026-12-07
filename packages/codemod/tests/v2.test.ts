@@ -465,6 +465,16 @@ const service = useMachine(accordion.machine, {
     expect(result.notes.map((n) => n.message).join()).toContain("Pass `collapsible: false` to keep the v1 behavior")
   })
 
+  test("removes tooltip closeOnPointerDown and reports the interactive default", () => {
+    const code = `
+import * as tooltip from "@zag-js/tooltip"
+const service = useMachine(tooltip.machine, { id: "1", closeOnPointerDown: false, closeOnClick: true })
+`
+    const result = run(code)
+    expect(result.code).toContain(`{ id: "1", closeOnClick: true }`)
+    expect(result.notes.map((n) => n.message).join()).toContain("Pass `interactive: false` to keep the v1 behavior")
+  })
+
   test("does not add a default that is already set", () => {
     const code = `
 import * as toc from "@zag-js/toc"
