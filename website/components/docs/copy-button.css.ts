@@ -14,5 +14,5 @@ export const button = css({
     outline: "2px solid {colors.primary}",
     outlineOffset: "-2px",
   },
-  "& svg": { boxSize: "3.5", strokeWidth: "1.75" },
+  "& svg": { boxSize: "4" },
 })

@@ -39,7 +39,9 @@ function snippetPanel(snippet: Snippet): SnippetPanel {
   return {
     code,
     // install tabs and file tabs bring their own frame and copy button
-    bare: parseInstallBlock(code) !== null || code.includes("<FileTabs"),
+    bare:
+      parseInstallBlock(code) !== null ||
+      snippet.body.raw.includes("<FileTabs"),
     node: (
       <div className="prose" data-framework={snippet.framework}>
         {Body ? <Body components={components} /> : null}
