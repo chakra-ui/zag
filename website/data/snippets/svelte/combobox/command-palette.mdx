@@ -1,0 +1,41 @@
+```svelte
+<script lang="ts">
+  import { createPageListCollection } from "@zag-js/collection"
+
+  let pages = $state.raw(createPageListCollection({ items }))
+  let query = $state("")
+
+  const collection = $derived(
+    query
+      ? pages.setItems(
+          pages.getDescendants(null).filter((item) => matches(item, query)),
+        )
+      : pages,
+  )
+
+  const service = useMachine(combobox.machine, () => ({
+    id,
+    collection,
+    closeOnSelect: false,
+    onInputValueChange: (details) => (query = details.inputValue),
+    onSelect({ itemValue }) {
+      const item = pages.getItem(itemValue)
+      if (item && pages.isPage(item)) pages = pages.setPage(itemValue)
+      else value = [itemValue]
+    },
+  }))
+
+  // Backspace in an empty search goes up a level
+  const inputProps = $derived(
+    mergeProps(api.getInputProps(), {
+      onkeydown(event: KeyboardEvent) {
+        if (event.key !== "Backspace" || query || !pages.page) return
+        event.preventDefault()
+        pages = pages.up()
+      },
+    }),
+  )
+</script>
+
+<input {...inputProps} />
+```

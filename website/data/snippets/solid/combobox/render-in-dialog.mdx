@@ -1,0 +1,26 @@
+```tsx
+const dialogService = useMachine(dialog.machine, { id: createUniqueId() })
+const dialogApi = createMemo(() => dialog.connect(dialogService, normalizeProps))
+
+const service = useMachine(combobox.machine, {
+  id: createUniqueId(),
+  collection,
+  inline: true,
+  value: [],
+  selectionBehavior: "clear",
+  onSelect({ itemValue }) {
+    collection.find(itemValue)?.run()
+    dialogApi().setOpen(false)
+  },
+})
+const api = createMemo(() => combobox.connect(service, normalizeProps))
+
+<div {...dialogApi().getContentProps()}>
+  <div {...api().getRootProps()}>
+    <input {...api().getInputProps()} />
+    <div {...api().getContentProps()}>
+      <div {...api().getListProps()}>{/* items */}</div>
+    </div>
+  </div>
+</div>
+```

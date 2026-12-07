@@ -1,0 +1,23 @@
+```tsx
+import * as asyncList from "@zag-js/async-list"
+
+const listService = useMachine(asyncList.machine, {
+  autoReload: true,
+  keepPreviousItems: true,
+  async load({ signal, filter }) {
+    const res = await fetch(`/api/people?search=${filter ?? ""}`, { signal })
+    return { items: (await res.json()).results }
+  },
+})
+const list = createMemo(() => asyncList.connect(listService))
+
+const service = useMachine(combobox.machine, () => ({
+  id: createUniqueId(),
+  collection: combobox.collection({ items: list().items }),
+  loading: list().isLoading,
+  onInputValueChange({ inputValue, reason }) {
+    // selecting an item fills the input; that shouldn't search again
+    if (reason !== "item-select") list().setFilter(inputValue)
+  },
+}))
+```

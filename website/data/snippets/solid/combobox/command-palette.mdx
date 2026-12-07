@@ -1,0 +1,37 @@
+```tsx
+import { createPageListCollection } from "@zag-js/collection"
+
+const [pages, setPages] = createSignal(createPageListCollection({ items }))
+const [query, setQuery] = createSignal("")
+
+const collection = createMemo(() =>
+  query()
+    ? pages().setItems(
+        pages().getDescendants(null).filter((item) => matches(item, query())),
+      )
+    : pages(),
+)
+
+const service = useMachine(combobox.machine, () => ({
+  id: createUniqueId(),
+  collection: collection(),
+  closeOnSelect: false,
+  onInputValueChange: (details) => setQuery(details.inputValue),
+  onSelect({ itemValue }) {
+    const item = pages().getItem(itemValue)
+    if (item && pages().isPage(item)) setPages(pages().setPage(itemValue))
+    else setValue([itemValue])
+  },
+}))
+
+// Backspace in an empty search goes up a level
+<input
+  {...mergeProps(api().getInputProps(), {
+    onKeyDown(event) {
+      if (event.key !== "Backspace" || query() || !pages().page) return
+      event.preventDefault()
+      setPages(pages().up())
+    },
+  })}
+/>
+```

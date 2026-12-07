@@ -1,0 +1,30 @@
+```svelte
+<script lang="ts">
+  const id = $props.id()
+
+  const dialogService = useMachine(dialog.machine, { id: `${id}-dialog` })
+  const dialogApi = $derived(dialog.connect(dialogService, normalizeProps))
+
+  const service = useMachine(combobox.machine, {
+    id,
+    collection,
+    inline: true,
+    value: [],
+    selectionBehavior: "clear",
+    onSelect({ itemValue }) {
+      collection.find(itemValue)?.run()
+      dialogApi.setOpen(false)
+    },
+  })
+  const api = $derived(combobox.connect(service, normalizeProps))
+</script>
+
+<div {...dialogApi.getContentProps()}>
+  <div {...api.getRootProps()}>
+    <input {...api.getInputProps()} />
+    <div {...api.getContentProps()}>
+      <div {...api.getListProps()}><!-- items --></div>
+    </div>
+  </div>
+</div>
+```

@@ -1,4 +1,8 @@
+import { createPageListCollection } from "@zag-js/collection"
+import * as asyncList from "@zag-js/async-list"
 import * as combobox from "@zag-js/combobox"
+import * as dialog from "@zag-js/dialog"
+import * as infiniteScroll from "@zag-js/infinite-scroll"
 import { createFilter } from "@zag-js/utils/search"
 import {
   mergeProps,
@@ -18,8 +22,16 @@ import {
   useSyncExternalStore,
 } from "react"
 import styles from "../../styles/machines/combobox.module.css"
+import dialogStyles from "../../styles/machines/dialog.module.css"
 import { Ghost, Log, Row, Stack, show } from "./shared"
-import { LuCheck, LuChevronDown, LuMinus, LuX } from "react-icons/lu"
+import {
+  LuCheck,
+  LuChevronDown,
+  LuChevronLeft,
+  LuChevronRight,
+  LuMinus,
+  LuX,
+} from "react-icons/lu"
 
 interface Country {
   label: string
@@ -196,6 +208,29 @@ export function ComboboxControlled() {
   )
 }
 
+export function ComboboxProgrammatic() {
+  const api = useCombobox()
+  return (
+    <Stack>
+      <Field api={api} />
+      <Row>
+        <Ghost onClick={() => api.selectValue("KE")}>Use my location</Ghost>
+        <Ghost
+          onClick={() => {
+            api.setInputValue("Ma")
+            api.setOpen(true)
+            api.focus()
+          }}
+        >
+          Search “Ma”
+        </Ghost>
+        <Ghost onClick={() => api.clearValue()}>Reset</Ghost>
+      </Row>
+      <Log label="value" value={show(api.value)} />
+    </Stack>
+  )
+}
+
 export function ComboboxFiltering() {
   const [inputValue, setInputValue] = useState("")
   const api = useCombobox({
@@ -315,19 +350,6 @@ export function ComboboxInline() {
         <Items api={api} />
       </div>
     </div>
-  )
-}
-
-export function ComboboxHighlight() {
-  const [value, setValue] = useState<string | null>(null)
-  const api = useCombobox({
-    onHighlightChange: (details) => setValue(details.highlightedValue),
-  })
-  return (
-    <Stack>
-      <Field api={api} />
-      <Log label="highlightedValue" value={show(value)} />
-    </Stack>
   )
 }
 
@@ -489,50 +511,6 @@ export function ComboboxGroups() {
     { items: cities, toCollection: toCities },
   )
   return <Field api={api} label="City" content={<GroupedItems api={api} />} />
-}
-
-const recentCodes = ["JP", "KE", "CA"]
-
-export function ComboboxRecentItems() {
-  const [query, setQuery] = useState("")
-  const items = useMemo(
-    () =>
-      query
-        ? countries
-        : countries.filter((item) => recentCodes.includes(item.code)),
-    [query],
-  )
-  const api = useCombobox(
-    {
-      openOnClick: true,
-      onInputValueChange: (details) =>
-        setQuery(details.reason === "input-change" ? details.inputValue : ""),
-    },
-    { items },
-  )
-  return (
-    <Field
-      api={api}
-      content={
-        <>
-          <Empty api={api} />
-          <div className={styles.List} {...api.getListProps()}>
-            <div {...api.getItemGroupProps({ id: "results" })}>
-              <div
-                className={styles.ItemGroupLabel}
-                {...api.getItemGroupLabelProps({ htmlFor: "results" })}
-              >
-                {query.trim() ? "Results" : "Recent"}
-              </div>
-              {api.collection.items.map((item: Country) => (
-                <Item key={item.code} api={api} item={item} />
-              ))}
-            </div>
-          </div>
-        </>
-      }
-    />
-  )
 }
 
 function ChipsField(props: { api: combobox.Api; label?: string }) {
@@ -771,11 +749,11 @@ export function ComboboxInputInPopup() {
   )
 }
 
-const manyItems = Array.from({ length: 5000 }, (_, index) => ({
-  label: `Item ${index + 1}`,
-  value: `item-${index + 1}`,
+// Every time zone the browser knows, about 400
+const manyItems = Intl.supportedValuesOf("timeZone").map((zone) => ({
+  label: zone.replaceAll("_", " ").replaceAll("/", " / "),
+  value: zone,
 }))
-
 const ITEM_SIZE = 32
 
 function useListVirtualizer(count: number) {
@@ -814,7 +792,7 @@ export function ComboboxVirtualized() {
   const { virtualizer, ref } = useListVirtualizer(count)
   const api = useCombobox(
     {
-      placeholder: "Search 5,000 items",
+      placeholder: "Search time zones",
       scrollToIndexFn(details) {
         virtualizer.scrollToIndex(details.index, {
           align: details.immediate ? "center" : "auto",
@@ -829,7 +807,7 @@ export function ComboboxVirtualized() {
   return (
     <Field
       api={api}
-      label="Item"
+      label="Time zone"
       content={
         <>
           <Empty api={api} />
@@ -866,5 +844,457 @@ export function ComboboxVirtualized() {
         </>
       }
     />
+  )
+}
+
+interface Place {
+  value: string
+  label: string
+  parent?: string
+}
+
+const places: Place[] = [
+  { value: "africa", label: "Africa" },
+  { value: "nigeria", label: "Nigeria", parent: "africa" },
+  { value: "lagos", label: "Lagos", parent: "nigeria" },
+  { value: "abuja", label: "Abuja", parent: "nigeria" },
+  { value: "kenya", label: "Kenya", parent: "africa" },
+  { value: "nairobi", label: "Nairobi", parent: "kenya" },
+  { value: "mombasa", label: "Mombasa", parent: "kenya" },
+  { value: "asia", label: "Asia" },
+  { value: "japan", label: "Japan", parent: "asia" },
+  { value: "tokyo", label: "Tokyo", parent: "japan" },
+  { value: "osaka", label: "Osaka", parent: "japan" },
+  { value: "kyoto", label: "Kyoto", parent: "japan" },
+  { value: "india", label: "India", parent: "asia" },
+  { value: "mumbai", label: "Mumbai", parent: "india" },
+  { value: "bengaluru", label: "Bengaluru", parent: "india" },
+  { value: "europe", label: "Europe" },
+  { value: "france", label: "France", parent: "europe" },
+  { value: "paris", label: "Paris", parent: "france" },
+  { value: "lyon", label: "Lyon", parent: "france" },
+  { value: "germany", label: "Germany", parent: "europe" },
+  { value: "berlin", label: "Berlin", parent: "germany" },
+  { value: "munich", label: "Munich", parent: "germany" },
+]
+
+const placePages = createPageListCollection<Place>({ items: places })
+
+export function ComboboxCommandPalette() {
+  const [value, setValue] = useState<string[]>([])
+  const [open, setOpen] = useState(false)
+  const [pages, setPages] = useState(placePages)
+  const [query, setQuery] = useState("")
+
+  // While searching, show matching cities from every level
+  const collection = query.trim()
+    ? pages.setItems(
+        pages
+          .getDescendants(null)
+          .filter((item) => !pages.isPage(item) && matches(item.label, query)),
+      )
+    : pages
+
+  const service = useMachine(combobox.machine, {
+    id: useId(),
+    collection,
+    popupType: "dialog",
+    selectionBehavior: "clear",
+    closeOnSelect: false,
+    autoHighlight: true,
+    placeholder: pages.pageItem ? `Search ${pages.pageItem.label}` : "Search",
+    value,
+    open,
+    onOpenChange(details) {
+      setOpen(details.open)
+      // Open at the selected city's level
+      const selected = pages.getItem(value[0])
+      if (details.open) setPages(pages.reset(selected?.parent))
+    },
+    onInputValueChange(details) {
+      setQuery(details.reason === "input-change" ? details.inputValue : "")
+    },
+    onSelect({ itemValue }) {
+      const item = pages.getItem(itemValue)
+      if (item && pages.isPage(item)) {
+        setPages(pages.setPage(itemValue))
+        return
+      }
+      setValue([itemValue])
+      setOpen(false)
+    },
+  })
+
+  const api = combobox.connect(service, normalizeProps)
+
+  const goUp = () => setPages(pages.up())
+
+  // Coming back up, highlight the branch you left
+  const { highlightedValue } = pages.restore
+  useEffect(() => {
+    if (highlightedValue) api.setHighlightedValue(highlightedValue)
+  }, [pages])
+
+  const selected = pages.getItem(value[0])
+
+  return (
+    <Stack>
+      <div className={styles.Root} {...api.getRootProps()}>
+        <label className={styles.Label} {...api.getLabelProps()}>
+          City
+        </label>
+        <div {...api.getControlProps()}>
+          <button
+            className={styles.SelectTrigger}
+            {...api.getTriggerProps({ focusable: true })}
+          >
+            {selected ? selected.label : "Select a city"}
+            <LuChevronDown aria-hidden />
+          </button>
+        </div>
+        <Portal>
+          <div className={styles.Positioner} {...api.getPositionerProps()}>
+            <div className={styles.Content} {...api.getContentProps()}>
+              <input
+                className={styles.PopupInput}
+                {...mergeProps(api.getInputProps(), {
+                  onKeyDown(event: React.KeyboardEvent) {
+                    // Backspace in an empty search goes up a level
+                    if (event.key !== "Backspace" || query || !pages.page)
+                      return
+                    event.preventDefault()
+                    goUp()
+                  },
+                })}
+              />
+              {pages.pageItem && !query && (
+                <button
+                  type="button"
+                  className={styles.BackTrigger}
+                  onClick={goUp}
+                >
+                  <LuChevronLeft aria-hidden />
+                  {pages.pageItem.label}
+                </button>
+              )}
+              <div className={styles.Empty} {...api.getEmptyProps()}>
+                {collection.size === 0 && "No cities match"}
+              </div>
+              <div
+                className={styles.List}
+                {...api.getListProps()}
+                aria-label={pages.pageItem?.label ?? "Regions"}
+              >
+                {collection.items.map((item) => (
+                  <div
+                    key={item.value}
+                    className={styles.Item}
+                    {...api.getItemProps({ item, persistFocus: true })}
+                  >
+                    <span className={styles.ItemText}>
+                      {query && (
+                        <span className={styles.ItemParents}>
+                          {pages
+                            .getAncestors(item, null)
+                            .map((page) => page.label)
+                            .join(" / ")}
+                          {" / "}
+                        </span>
+                      )}
+                      {item.label}
+                    </span>
+                    {pages.isPage(item) ? (
+                      <LuChevronRight
+                        aria-hidden
+                        className={styles.ItemBranch}
+                      />
+                    ) : (
+                      <span
+                        className={styles.ItemIndicator}
+                        {...api.getItemIndicatorProps({ item })}
+                      >
+                        <LuCheck />
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Portal>
+      </div>
+      <Log label="value" value={show(value)} />
+    </Stack>
+  )
+}
+
+interface Command {
+  value: string
+  label: string
+  shortcut: string
+}
+
+const commands = combobox.collection<Command>({
+  items: [
+    { value: "new-file", label: "New file", shortcut: "N" },
+    { value: "open-recent", label: "Open recent", shortcut: "O" },
+    { value: "toggle-theme", label: "Toggle theme", shortcut: "T" },
+    { value: "settings", label: "Open settings", shortcut: "," },
+    { value: "sign-out", label: "Sign out", shortcut: "Q" },
+  ],
+})
+
+export function ComboboxRenderInDialog() {
+  const [lastCommand, setLastCommand] = useState<string | null>(null)
+  const [query, setQuery] = useState("")
+
+  const dialogService = useMachine(dialog.machine, {
+    id: useId(),
+    onOpenChange(details) {
+      if (!details.open) setQuery("")
+    },
+  })
+  const dialogApi = dialog.connect(dialogService, normalizeProps)
+
+  const service = useMachine(combobox.machine, {
+    id: useId(),
+    collection: commands.filter((label) => matches(label, query)),
+    inline: true,
+    autoHighlight: true,
+    value: [],
+    selectionBehavior: "clear",
+    placeholder: "Type a command",
+    onInputValueChange(details) {
+      setQuery(details.inputValue)
+    },
+    // Run the command instead of keeping it as a value
+    onSelect({ itemValue }) {
+      setLastCommand(commands.find(itemValue)?.label ?? null)
+      dialogApi.setOpen(false)
+    },
+  })
+  const api = combobox.connect(service, normalizeProps)
+
+  return (
+    <Stack>
+      <button className={dialogStyles.Button} {...dialogApi.getTriggerProps()}>
+        Open command menu
+      </button>
+      {dialogApi.open && (
+        <Portal>
+          <div
+            className={dialogStyles.Backdrop}
+            {...dialogApi.getBackdropProps()}
+          />
+          <div
+            className={dialogStyles.Positioner}
+            {...dialogApi.getPositionerProps()}
+          >
+            <div
+              className={`${dialogStyles.Content} ${styles.CommandMenu}`}
+              {...dialogApi.getContentProps()}
+              aria-label="Command menu"
+            >
+              <div {...api.getRootProps()}>
+                <input className={styles.PopupInput} {...api.getInputProps()} />
+                <div
+                  className={styles.Content}
+                  data-inline=""
+                  {...api.getContentProps()}
+                >
+                  <div className={styles.Empty} {...api.getEmptyProps()}>
+                    {api.collection.size === 0 && "No commands match"}
+                  </div>
+                  <div className={styles.List} {...api.getListProps()}>
+                    {api.collection.items.map((item: Command) => (
+                      <div
+                        key={item.value}
+                        className={styles.Item}
+                        {...api.getItemProps({ item, persistFocus: true })}
+                      >
+                        <span className={styles.ItemText}>{item.label}</span>
+                        <kbd className={styles.Shortcut}>⌘{item.shortcut}</kbd>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Portal>
+      )}
+      <Log label="last command" value={lastCommand ?? "–"} />
+    </Stack>
+  )
+}
+
+interface Person {
+  name: string
+  username: string
+}
+
+const people: Person[] = [
+  { name: "Ada Lovelace", username: "ada" },
+  { name: "Alan Turing", username: "alan" },
+  { name: "Grace Hopper", username: "grace" },
+  { name: "Katherine Johnson", username: "katherine" },
+  { name: "Linus Torvalds", username: "linus" },
+  { name: "Margaret Hamilton", username: "margaret" },
+  { name: "Tim Berners-Lee", username: "tim" },
+]
+
+// A fake server: slow, and aborted when the query changes
+function searchPeople(query: string, signal?: AbortSignal) {
+  return new Promise<Person[]>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      resolve(people.filter((person) => matches(person.name, query)))
+    }, 600)
+    signal?.addEventListener("abort", () => {
+      clearTimeout(timer)
+      reject(new DOMException("Aborted", "AbortError"))
+    })
+  })
+}
+
+export function ComboboxAsync() {
+  const listService = useMachine(
+    asyncList.machine as asyncList.Machine<Person>,
+    {
+      autoReload: true,
+      keepPreviousItems: true,
+      async load({ signal, filter }) {
+        return { items: await searchPeople(filter ?? "", signal) }
+      },
+    },
+  )
+  const list = asyncList.connect(listService)
+
+  const service = useMachine(combobox.machine, {
+    id: useId(),
+    collection: combobox.collection({
+      items: list.items,
+      itemToValue: (item) => item.username,
+      itemToString: (item) => item.name,
+    }),
+    placeholder: "Search people",
+    loading: list.isLoading,
+    onInputValueChange({ inputValue, reason }) {
+      // Selecting an item fills the input; that shouldn't search again
+      if (reason === "item-select") return
+      list.setFilter(inputValue)
+    },
+  })
+  const api = combobox.connect(service, normalizeProps)
+
+  return (
+    <Field
+      api={api}
+      label="Assignee"
+      content={
+        <>
+          {list.isLoading && list.isEmpty && (
+            <div className={styles.Status}>Searching…</div>
+          )}
+          <div className={styles.Empty} {...api.getEmptyProps()}>
+            {list.isEmpty && !list.isLoading && "No people found"}
+          </div>
+          <div className={styles.List} {...api.getListProps()}>
+            {list.items.map((item) => (
+              <Item key={item.username} api={api} item={item} />
+            ))}
+          </div>
+        </>
+      }
+    />
+  )
+}
+
+const PAGE_SIZE = 15
+
+// A fake server that returns one page of matches at a time
+function searchTimeZones(query: string, page: number, signal?: AbortSignal) {
+  return new Promise<{ items: typeof manyItems; hasMore: boolean }>(
+    (resolve, reject) => {
+      const timer = setTimeout(() => {
+        const matching = manyItems.filter((zone) => matches(zone.label, query))
+        const start = page * PAGE_SIZE
+        resolve({
+          items: matching.slice(start, start + PAGE_SIZE),
+          hasMore: start + PAGE_SIZE < matching.length,
+        })
+      }, 500)
+      signal?.addEventListener("abort", () => {
+        clearTimeout(timer)
+        reject(new DOMException("Aborted", "AbortError"))
+      })
+    },
+  )
+}
+
+export function ComboboxLoadMore() {
+  const listService = useMachine(
+    asyncList.machine as asyncList.Machine<(typeof manyItems)[number]>,
+    {
+      autoReload: true,
+      async load({ signal, filter, cursor }) {
+        const page = cursor ? Number(cursor) : 0
+        const result = await searchTimeZones(filter ?? "", page, signal)
+        return {
+          items: result.items,
+          cursor: result.hasMore ? String(page + 1) : undefined,
+        }
+      },
+    },
+  )
+  const list = asyncList.connect(listService)
+
+  const scrollService = useMachine(infiniteScroll.machine, {
+    id: useId(),
+    count: list.items.length,
+    hasMore: list.hasMore,
+    loading: list.isLoading,
+    onLoadMore: () => list.loadMore(),
+  })
+  const scroll = infiniteScroll.connect(scrollService, normalizeProps)
+
+  const service = useMachine(combobox.machine, {
+    id: useId(),
+    collection: combobox.collection({
+      items: list.items,
+    }),
+    placeholder: "Search time zones",
+    loopFocus: false,
+    // Only the first page counts as a search
+    loading: list.isLoading && !list.isLoadingMore,
+    onInputValueChange({ inputValue, reason }) {
+      if (reason !== "item-select") list.setFilter(inputValue)
+    },
+  })
+  const api = combobox.connect(service, normalizeProps)
+
+  return (
+    <Stack>
+      <Field
+        api={api}
+        label="Time zone"
+        content={
+          <div className={styles.List} {...api.getListProps()}>
+            {list.items.map((item) => (
+              <Item key={item.value} api={api} item={item} />
+            ))}
+            <div {...scroll.getSentinelProps()} />
+            {list.isLoading && (
+              <div className={styles.Status}>
+                {list.isLoadingMore ? "Loading more…" : "Searching…"}
+              </div>
+            )}
+          </div>
+        }
+      />
+      <Log
+        label="loaded"
+        value={`${list.items.length} of ${manyItems.length} time zones`}
+      />
+    </Stack>
   )
 }

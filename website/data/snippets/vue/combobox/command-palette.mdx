@@ -1,0 +1,56 @@
+```html
+<script setup lang="ts">
+  import { createPageListCollection } from "@zag-js/collection"
+  import { computed, ref, shallowRef, useId } from "vue"
+
+  const id = useId()
+
+  const pages = shallowRef(createPageListCollection({ items }))
+  const query = ref("")
+
+  const collection = computed(() =>
+    query.value
+      ? pages.value.setItems(
+          pages.value
+            .getDescendants(null)
+            .filter((item) => matches(item, query.value)),
+        )
+      : pages.value,
+  )
+
+  const service = useMachine(
+    combobox.machine,
+    computed(() => ({
+      id,
+      collection: collection.value,
+      closeOnSelect: false,
+      onInputValueChange: (details) => (query.value = details.inputValue),
+      onSelect({ itemValue }) {
+        const item = pages.value.getItem(itemValue)
+        if (item && pages.value.isPage(item)) {
+          pages.value = pages.value.setPage(itemValue)
+        } else {
+          value.value = [itemValue]
+        }
+      },
+    })),
+  )
+
+  // Backspace in an empty search goes up a level
+  const inputProps = computed(() =>
+    mergeProps(api.value.getInputProps(), {
+      onKeydown(event: KeyboardEvent) {
+        if (event.key !== "Backspace" || query.value || !pages.value.page) {
+          return
+        }
+        event.preventDefault()
+        pages.value = pages.value.up()
+      },
+    }),
+  )
+</script>
+
+<template>
+  <input v-bind="inputProps" />
+</template>
+```

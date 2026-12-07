@@ -3708,6 +3708,9 @@ importers:
       '@zag-js/collapsible':
         specifier: workspace:*
         version: link:../packages/machines/collapsible
+      '@zag-js/collection':
+        specifier: workspace:*
+        version: link:../packages/utilities/collection
       '@zag-js/color-picker':
         specifier: workspace:*
         version: link:../packages/machines/color-picker

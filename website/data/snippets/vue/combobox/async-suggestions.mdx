@@ -1,0 +1,31 @@
+```html
+<script setup lang="ts">
+  import * as asyncList from "@zag-js/async-list"
+  import { computed, useId } from "vue"
+
+  const id = useId()
+
+  const listService = useMachine(asyncList.machine, {
+    autoReload: true,
+    keepPreviousItems: true,
+    async load({ signal, filter }) {
+      const res = await fetch(`/api/people?search=${filter ?? ""}`, { signal })
+      return { items: (await res.json()).results }
+    },
+  })
+  const list = computed(() => asyncList.connect(listService))
+
+  const service = useMachine(
+    combobox.machine,
+    computed(() => ({
+      id,
+      collection: combobox.collection({ items: list.value.items }),
+      loading: list.value.isLoading,
+      onInputValueChange({ inputValue, reason }) {
+        // selecting an item fills the input; that shouldn't search again
+        if (reason !== "item-select") list.value.setFilter(inputValue)
+      },
+    })),
+  )
+</script>
+```
