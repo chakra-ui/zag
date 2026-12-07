@@ -65,16 +65,26 @@ export interface CursorState {
   isAtMax: boolean
 }
 
+export type ResizeReason = "drag" | "keyboard" | "double-click" | "script"
+
 export interface ResizeDetails {
   size: number[]
   resizeTriggerId: string | null
   layout: string
   expandToSizes: Record<string, number>
+  /**
+   * What caused the change. `undefined` when the splitter refits on its own, like when the root resizes.
+   */
+  reason?: ResizeReason | undefined
 }
 
 export interface ResizeEndDetails {
   size: number[]
   resizeTriggerId: string | null
+  /**
+   * What caused the change. `undefined` when the splitter refits on its own.
+   */
+  reason?: ResizeReason | undefined
 }
 
 export interface ExpandCollapseDetails {
@@ -138,6 +148,11 @@ export interface SplitterProps extends DirectionProperty, CommonProperties {
    */
   keyboardResizeBy?: number | null | undefined
   /**
+   * The percentage to resize the panel by when `Shift` and an arrow key are pressed.
+   * @default 10
+   */
+  largeStep?: number | undefined
+  /**
    * The nonce for the injected splitter cursor stylesheet.
    */
   nonce?: string | undefined
@@ -194,6 +209,7 @@ interface Refs {
   requestedLayout: RequestedLayout | null
   layoutCache: Map<string, RequestedLayout>
   suppressOnResize: boolean
+  resizeReason: ResizeReason | undefined
 }
 
 export interface SplitterSchema {

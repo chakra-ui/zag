@@ -6,7 +6,14 @@ import { next, prev } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
 import { ensure, ensureProps } from "@zag-js/utils/guard"
 import * as dom from "./splitter.dom"
-import type { CursorState, ResizeTriggerId, DragState, KeyboardState, SplitterSchema } from "./splitter.types"
+import type {
+  CursorState,
+  DragState,
+  KeyboardState,
+  ResizeReason,
+  ResizeTriggerId,
+  SplitterSchema,
+} from "./splitter.types"
 import { getAriaValue } from "./utils/aria"
 import { fuzzyNumbersEqual, fuzzySizeEqual } from "./utils/fuzzy"
 import {
@@ -71,6 +78,7 @@ export const machine = createMachine<SplitterSchema>({
             layout,
             resizeTriggerId,
             expandToSizes,
+            reason: refs.get("resizeReason"),
           })
         },
       })),
@@ -108,6 +116,7 @@ export const machine = createMachine<SplitterSchema>({
       requestedLayout: null,
       layoutCache: new Map(),
       suppressOnResize: false,
+      resizeReason: undefined,
     }
   },
 
@@ -277,7 +286,7 @@ export const machine = createMachine<SplitterSchema>({
                   send({ type: "POINTER_DOWN", id, point })
                 },
                 onDeactivate() {
-                  send({ type: "POINTER_UP" })
+                  send({ type: "POINTER_UP", src: "drag" })
                 },
               })
             })
@@ -314,10 +323,10 @@ export const machine = createMachine<SplitterSchema>({
           startPoint: event.point,
           pointerId: event.pointerId,
           onMove({ point }) {
-            send({ type: "POINTER_MOVE", point })
+            send({ type: "POINTER_MOVE", src: "drag", point })
           },
           onEnd() {
-            send({ type: "POINTER_UP" })
+            send({ type: "POINTER_UP", src: "drag" })
           },
         })
       },
@@ -676,10 +685,12 @@ export const machine = createMachine<SplitterSchema>({
       invokeOnResizeEnd({ context, prop, refs, event }) {
         // Read before the transition clears the drag state
         const resizeTriggerId = event.id ?? context.get("dragState")?.resizeTriggerId ?? null
+        const reason = event.src as ResizeReason | undefined
         queueMicrotask(() => {
           prop("onResizeEnd")?.({
             size: refs.get("requestedLayout")?.size ?? context.get("size"),
             resizeTriggerId,
+            reason,
           })
         })
       },
@@ -775,7 +786,9 @@ export const machine = createMachine<SplitterSchema>({
 })
 
 function setSize(params: Params<SplitterSchema>, sizes: number[]) {
-  const { refs, prop, context, scope } = params
+  const { refs, prop, context, scope, event } = params
+  // Set on every event that resizes; absent when the splitter refits on its own
+  const reason = event.src as ResizeReason | undefined
 
   const panelsArray = context.get("panels")
   const onCollapse = prop("onCollapse")
@@ -803,7 +816,9 @@ function setSize(params: Params<SplitterSchema>, sizes: number[]) {
   }
 
   if (prop("size") == null) {
+    refs.set("resizeReason", reason)
     context.set("size", sizes)
+    refs.set("resizeReason", undefined)
   } else if (onResize) {
     const sizesBeforeCollapse = refs.get("panelSizeBeforeCollapse")
     const expandToSizes = Object.fromEntries(sizesBeforeCollapse.entries())
@@ -815,6 +830,7 @@ function setSize(params: Params<SplitterSchema>, sizes: number[]) {
       layout,
       resizeTriggerId,
       expandToSizes,
+      reason,
     })
   }
 
@@ -851,6 +867,7 @@ function setSize(params: Params<SplitterSchema>, sizes: number[]) {
       onResizeEnd({
         size: sizes,
         resizeTriggerId: null, // Programmatic changes don't have a resize trigger
+        reason,
       })
     })
   }

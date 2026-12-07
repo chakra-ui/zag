@@ -38,16 +38,19 @@ export function connect<T extends PropTypes>(service: SplitterService, normalize
     })
   }
 
+  const isCollapsedAt = (panelIndex: number) => {
+    const panelData = panels[panelIndex]
+    const panelSize = context.get("size")[panelIndex]
+    return !!panelData?.collapsible && panelSize != null && fuzzyNumbersEqual(panelSize, panelData.collapsedSize ?? 0)
+  }
+
   const getPanelStyle = (id: string) => {
     const panelIndex = rawPanels.findIndex((panel) => panel.id === id)
     const size = prop("size")?.[panelIndex]
     const defaultSize = prop("defaultSize")?.[panelIndex]
     const dragState = context.get("dragState")
     const resolvedSizes = context.get("size")
-    const panelData = panels[panelIndex]
-    const panelSize = resolvedSizes[panelIndex]
-    const collapsed =
-      !!panelData?.collapsible && panelSize != null && fuzzyNumbersEqual(panelSize, panelData.collapsedSize ?? 0)
+    const collapsed = isCollapsedAt(panelIndex)
 
     return getPanelFlexBoxStyle({
       size,
@@ -131,19 +134,19 @@ export function connect<T extends PropTypes>(service: SplitterService, normalize
       return getResolvedSizes()
     },
     setSizes(size) {
-      send({ type: "SIZE.SET", size })
+      send({ type: "SIZE.SET", src: "script", size })
     },
     resetSizes() {
-      send({ type: "SIZE.RESET" })
+      send({ type: "SIZE.RESET", src: "script" })
     },
     collapsePanel(id) {
-      send({ type: "PANEL.COLLAPSE", id })
+      send({ type: "PANEL.COLLAPSE", src: "script", id })
     },
     expandPanel(id, minSize) {
-      send({ type: "PANEL.EXPAND", id, minSize })
+      send({ type: "PANEL.EXPAND", src: "script", id, minSize })
     },
     resizePanel(id, size) {
-      send({ type: "PANEL.RESIZE", id, size })
+      send({ type: "PANEL.RESIZE", src: "script", id, size })
     },
     getPanelSize(id) {
       const panels = context.get("panels")
@@ -206,6 +209,7 @@ export function connect<T extends PropTypes>(service: SplitterService, normalize
         dir: prop("dir"),
         "data-id": id,
         "data-index": findPanelIndex(prop("panels"), id),
+        "data-collapsed": dataAttr(isCollapsedAt(rawPanels.findIndex((panel) => panel.id === id))),
         id: dom.getPanelId(scope, id),
         style: getPanelStyle(id),
       })
@@ -289,7 +293,7 @@ export function connect<T extends PropTypes>(service: SplitterService, normalize
         },
         onDoubleClick(event) {
           if (event.defaultPrevented || triggerState.disabled) return
-          send({ type: "PANEL.RESET", id })
+          send({ type: "PANEL.RESET", id, src: "double-click" })
         },
         onPointerUp(event) {
           if (triggerState.disabled) return
@@ -321,7 +325,7 @@ export function connect<T extends PropTypes>(service: SplitterService, normalize
 
           let delta = 0
           if (event.shiftKey) {
-            delta = 10
+            delta = prop("largeStep") ?? 10
           } else if (keyboardResizeBy != null) {
             delta = keyboardResizeBy
           } else {
@@ -330,25 +334,25 @@ export function connect<T extends PropTypes>(service: SplitterService, normalize
 
           const keyMap: EventKeyMap = {
             Enter() {
-              send({ type: "ENTER", id })
+              send({ type: "ENTER", id, src: "keyboard" })
             },
             ArrowUp() {
-              send({ type: "KEYBOARD_MOVE", id, delta: horizontal ? 0 : -delta })
+              send({ type: "KEYBOARD_MOVE", src: "keyboard", id, delta: horizontal ? 0 : -delta })
             },
             ArrowDown() {
-              send({ type: "KEYBOARD_MOVE", id, delta: horizontal ? 0 : delta })
+              send({ type: "KEYBOARD_MOVE", src: "keyboard", id, delta: horizontal ? 0 : delta })
             },
             ArrowLeft() {
-              send({ type: "KEYBOARD_MOVE", id, delta: horizontal ? -delta : 0 })
+              send({ type: "KEYBOARD_MOVE", src: "keyboard", id, delta: horizontal ? -delta : 0 })
             },
             ArrowRight() {
-              send({ type: "KEYBOARD_MOVE", id, delta: horizontal ? delta : 0 })
+              send({ type: "KEYBOARD_MOVE", src: "keyboard", id, delta: horizontal ? delta : 0 })
             },
             Home() {
-              send({ type: "KEYBOARD_MOVE", id, delta: -100 })
+              send({ type: "KEYBOARD_MOVE", src: "keyboard", id, delta: -100 })
             },
             End() {
-              send({ type: "KEYBOARD_MOVE", id, delta: 100 })
+              send({ type: "KEYBOARD_MOVE", src: "keyboard", id, delta: 100 })
             },
             F6() {
               send({ type: "FOCUS.CYCLE", id, shiftKey: event.shiftKey })

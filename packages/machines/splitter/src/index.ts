@@ -21,6 +21,7 @@ export type {
   ResizeDetails,
   ResizeEndDetails,
   ResizeEvent,
+  ResizeReason,
   ResizeTriggerId,
   ResizeTriggerItem,
   ResizeTriggerProps,

@@ -18,6 +18,7 @@ export const props = createProps<SplitterProps>()([
   "defaultSize",
   "panels",
   "keyboardResizeBy",
+  "largeStep",
   "nonce",
   "registry",
 ])
