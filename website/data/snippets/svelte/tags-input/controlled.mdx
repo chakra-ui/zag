@@ -1,12 +1,17 @@
-```svelte
+```svelte {7-10}
 <script lang="ts">
-  let value = $state(["React", "Vue"])
+  const id = $props.id()
+  let value = $state<string[]>(["design systems"])
 
   const service = useMachine(tagsInput.machine, () => ({
-    value,
+    id,
+    value: value,
     onValueChange(details) {
+      // details.reason: "enter-key" | "paste" | "remove-trigger" | ...
       value = details.value
     },
   }))
+
+  const api = $derived(tagsInput.connect(service, normalizeProps))
 </script>
 ```

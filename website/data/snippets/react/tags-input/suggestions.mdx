@@ -1,0 +1,35 @@
+```tsx {5-7,23-24}
+const [inputValue, setInputValue] = useState("")
+
+const service = useMachine(tagsInput.machine, {
+  id: useId(),
+  inputValue: inputValue,
+  onInputValueChange(details) {
+    setInputValue(details.inputValue)
+  },
+})
+
+const api = tagsInput.connect(service, normalizeProps)
+
+const suggestions = skills.filter(
+  (skill) =>
+    !api.value.includes(skill) &&
+    skill.toLowerCase().includes(inputValue.toLowerCase()),
+)
+
+return (
+  <div>
+    {suggestions.map((skill) => (
+      <button
+        key={skill}
+        onClick={() => {
+          api.addValue(skill)
+          api.clearInputValue()
+        }}
+      >
+        + {skill}
+      </button>
+    ))}
+  </div>
+)
+```

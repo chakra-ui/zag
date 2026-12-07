@@ -1,17 +1,19 @@
-```html
+```html {8-11}
 <script setup lang="ts">
-  import { computed, ref } from "vue"
-
-  const valueRef = ref(["React", "Vue"])
+  const value = ref<string[]>(["design systems"])
 
   const service = useMachine(
     tagsInput.machine,
     computed(() => ({
-      value: valueRef.value,
+      id: useId(),
+      value: value.value,
       onValueChange(details) {
-        valueRef.value = details.value
+        // details.reason: "enter-key" | "paste" | "remove-trigger" | ...
+        value.value = details.value
       },
     })),
   )
+
+  const api = computed(() => tagsInput.connect(service, normalizeProps))
 </script>
 ```

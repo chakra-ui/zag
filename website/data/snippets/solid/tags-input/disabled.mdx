@@ -1,0 +1,9 @@
+```tsx {3-4}
+const service = useMachine(tagsInput.machine, {
+  id: createUniqueId(),
+  readOnly: true,
+  // or disabled: true
+})
+
+const api = createMemo(() => tagsInput.connect(service, normalizeProps))
+```

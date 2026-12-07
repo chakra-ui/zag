@@ -1,0 +1,19 @@
+```tsx {3-4,12,14}
+const service = useMachine(tagsInput.machine, {
+  id: useId(),
+  name: "tags",
+  required: true,
+})
+
+const api = tagsInput.connect(service, normalizeProps)
+
+return (
+  <form>
+    {/* label, control and tags */}
+    <input {...api.getHiddenInputProps()} />
+    {api.value.map((value, index) => (
+      <input key={index} {...api.getHiddenInputProps({ value })} />
+    ))}
+  </form>
+)
+```

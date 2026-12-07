@@ -1,0 +1,23 @@
+```html {4-5,14,18}
+<script setup lang="ts">
+  const service = useMachine(tagsInput.machine, {
+    id: useId(),
+    name: "tags",
+    required: true,
+  })
+
+  const api = computed(() => tagsInput.connect(service, normalizeProps))
+</script>
+
+<template>
+  <form>
+    <!-- label, control and tags -->
+    <input v-bind="api.getHiddenInputProps()" />
+    <input
+      v-for="(value, index) in api.value"
+      :key="index"
+      v-bind="api.getHiddenInputProps({ value })"
+    />
+  </form>
+</template>
+```

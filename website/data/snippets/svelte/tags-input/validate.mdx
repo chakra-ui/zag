@@ -1,0 +1,25 @@
+```svelte {7-11}
+<script lang="ts">
+  const id = $props.id()
+  let error = $state("")
+
+  const service = useMachine(tagsInput.machine, () => ({
+    id,
+    validate: (details) => isEmail(details.inputValue),
+    onValueInvalid(details) {
+      // reason: "invalid-tag" | "duplicate" | "range-overflow"
+      if (details.reason === "invalid-tag") error = "Enter an email address"
+      if (details.reason === "duplicate") error = "Already invited"
+    },
+    onInputValueChange() {
+      error = ""
+    },
+  }))
+
+  const api = $derived(tagsInput.connect(service, normalizeProps))
+</script>
+
+{#if error}
+  <p>{error}</p>
+{/if}
+```

@@ -1,0 +1,11 @@
+```html {4-5}
+<script setup lang="ts">
+  const service = useMachine(tagsInput.machine, {
+    id: useId(),
+    readOnly: true,
+    // or disabled: true
+  })
+
+  const api = computed(() => tagsInput.connect(service, normalizeProps))
+</script>
+```

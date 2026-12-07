@@ -1,0 +1,36 @@
+```html {8-10,28}
+<script setup lang="ts">
+  const inputValue = ref("")
+
+  const service = useMachine(
+    tagsInput.machine,
+    computed(() => ({
+      id: useId(),
+      inputValue: inputValue.value,
+      onInputValueChange(details) {
+        inputValue.value = details.inputValue
+      },
+    })),
+  )
+
+  const api = computed(() => tagsInput.connect(service, normalizeProps))
+
+  const suggestions = computed(() =>
+    skills.filter(
+      (skill) =>
+        !api.value.value.includes(skill) &&
+        skill.toLowerCase().includes(inputValue.value.toLowerCase()),
+    ),
+  )
+</script>
+
+<template>
+  <button
+    v-for="skill in suggestions"
+    :key="skill"
+    @click="api.addValue(skill); api.clearInputValue()"
+  >
+    + {{ skill }}
+  </button>
+</template>
+```

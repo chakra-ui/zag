@@ -1,0 +1,14 @@
+```svelte {6-8}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tagsInput.machine, {
+    id,
+    delimiter: /[\s,]/,
+    // "#Design" becomes "design"
+    sanitizeValue: (value) => value.trim().replace(/^#+/, "").toLowerCase(),
+  })
+
+  const api = $derived(tagsInput.connect(service, normalizeProps))
+</script>
+```

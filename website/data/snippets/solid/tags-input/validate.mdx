@@ -1,0 +1,24 @@
+```tsx {5-9}
+const [error, setError] = createSignal("")
+
+const service = useMachine(tagsInput.machine, () => ({
+  id: createUniqueId(),
+  validate: (details) => isEmail(details.inputValue),
+  onValueInvalid(details) {
+    // reason: "invalid-tag" | "duplicate" | "range-overflow"
+    if (details.reason === "invalid-tag") setError("Enter an email address")
+    if (details.reason === "duplicate") setError("Already invited")
+  },
+  onInputValueChange() {
+    setError("")
+  },
+}))
+
+const api = createMemo(() => tagsInput.connect(service, normalizeProps))
+
+return (
+  <Show when={error()}>
+    <p>{error()}</p>
+  </Show>
+)
+```

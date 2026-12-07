@@ -1,0 +1,28 @@
+```html {8-12}
+<script setup lang="ts">
+  const error = ref("")
+
+  const service = useMachine(
+    tagsInput.machine,
+    computed(() => ({
+      id: useId(),
+      validate: (details) => isEmail(details.inputValue),
+      onValueInvalid(details) {
+        // reason: "invalid-tag" | "duplicate" | "range-overflow"
+        if (details.reason === "invalid-tag")
+          error.value = "Enter an email address"
+        if (details.reason === "duplicate") error.value = "Already invited"
+      },
+      onInputValueChange() {
+        error.value = ""
+      },
+    })),
+  )
+
+  const api = computed(() => tagsInput.connect(service, normalizeProps))
+</script>
+
+<template>
+  <p v-if="error">{{ error }}</p>
+</template>
+```

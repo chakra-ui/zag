@@ -1,0 +1,35 @@
+```tsx {5-7,23-24}
+const [inputValue, setInputValue] = createSignal("")
+
+const service = useMachine(tagsInput.machine, () => ({
+  id: createUniqueId(),
+  inputValue: inputValue(),
+  onInputValueChange(details) {
+    setInputValue(details.inputValue)
+  },
+}))
+
+const api = createMemo(() => tagsInput.connect(service, normalizeProps))
+
+const suggestions = () =>
+  skills.filter(
+    (skill) =>
+      !api().value.includes(skill) &&
+      skill.toLowerCase().includes(inputValue().toLowerCase()),
+  )
+
+return (
+  <For each={suggestions()}>
+    {(skill) => (
+      <button
+        onClick={() => {
+          api().addValue(skill)
+          api().clearInputValue()
+        }}
+      >
+        + {skill}
+      </button>
+    )}
+  </For>
+)
+```

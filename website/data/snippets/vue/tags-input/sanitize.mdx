@@ -1,0 +1,12 @@
+```html {4-6}
+<script setup lang="ts">
+  const service = useMachine(tagsInput.machine, {
+    id: useId(),
+    delimiter: /[\s,]/,
+    // "#Design" becomes "design"
+    sanitizeValue: (value) => value.trim().replace(/^#+/, "").toLowerCase(),
+  })
+
+  const api = computed(() => tagsInput.connect(service, normalizeProps))
+</script>
+```

@@ -1,0 +1,19 @@
+```tsx {3-4,12-13}
+const service = useMachine(tagsInput.machine, {
+  id: createUniqueId(),
+  name: "tags",
+  required: true,
+})
+
+const api = createMemo(() => tagsInput.connect(service, normalizeProps))
+
+return (
+  <form>
+    {/* label, control and tags */}
+    <input {...api().getHiddenInputProps()} />
+    <For each={api().value}>
+      {(value) => <input {...api().getHiddenInputProps({ value })} />}
+    </For>
+  </form>
+)
+```

@@ -1,0 +1,21 @@
+```svelte {6-7,15,17}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tagsInput.machine, {
+    id,
+    name: "tags",
+    required: true,
+  })
+
+  const api = $derived(tagsInput.connect(service, normalizeProps))
+</script>
+
+<form>
+  <!-- label, control and tags -->
+  <input {...api.getHiddenInputProps()} />
+  {#each api.value as value, index (index)}
+    <input {...api.getHiddenInputProps({ value })} />
+  {/each}
+</form>
+```

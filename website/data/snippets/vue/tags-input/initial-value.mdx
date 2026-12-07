@@ -1,0 +1,10 @@
+```html {4}
+<script setup lang="ts">
+  const service = useMachine(tagsInput.machine, {
+    id: useId(),
+    defaultValue: ["design systems", "accessibility"],
+  })
+
+  const api = computed(() => tagsInput.connect(service, normalizeProps))
+</script>
+```

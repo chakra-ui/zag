@@ -1,4 +1,4 @@
-```jsx
+```tsx
 import * as tagsInput from "@zag-js/tags-input"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createUniqueId, For } from "solid-js"
@@ -6,29 +6,35 @@ import { createMemo, createUniqueId, For } from "solid-js"
 export function TagsInput() {
   const service = useMachine(tagsInput.machine, {
     id: createUniqueId(),
-    defaultValue: ["React", "Vue"],
+    defaultValue: ["design systems", "accessibility"],
+    placeholder: "Add a topic",
   })
 
   const api = createMemo(() => tagsInput.connect(service, normalizeProps))
 
   return (
     <div {...api().getRootProps()}>
-      <For each={api().value}>
-        {(value, index) => (
-          <span {...api().getItemProps({ index: index(), value })}>
-            <div {...api().getItemPreviewProps({ index: index(), value })}>
-              <span>{value} </span>
-              <button
-                {...api().getItemRemoveTriggerProps({ index: index(), value })}
-              >
-                &#x2715;
-              </button>
-            </div>
-            <input {...api().getItemInputProps({ index: index(), value })} />
-          </span>
-        )}
-      </For>
-      <input placeholder="Add tag..." {...api().getInputProps()} />
+      <label {...api().getLabelProps()}>Topics</label>
+      <div {...api().getControlProps()}>
+        <For each={api().value}>
+          {(value, index) => {
+            const item = () => ({ index: index(), value })
+            return (
+              <span {...api().getItemProps(item())}>
+                <span {...api().getItemPreviewProps(item())}>
+                  <span {...api().getItemTextProps(item())}>{value}</span>
+                  <button {...api().getItemRemoveTriggerProps(item())}>
+                    &#x2715;
+                  </button>
+                </span>
+                <input {...api().getItemInputProps(item())} />
+              </span>
+            )
+          }}
+        </For>
+        <input {...api().getInputProps()} />
+      </div>
+      <input {...api().getHiddenInputProps()} />
     </div>
   )
 }

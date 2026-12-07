@@ -1,0 +1,17 @@
+```html {11-14}
+<script setup lang="ts">
+  const service = useMachine(tagsInput.machine, {
+    id: useId(),
+    defaultValue: ["Paris", "Lisbon"],
+  })
+
+  const api = computed(() => tagsInput.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button @click="api.addValue('Kyoto')">Add Kyoto</button>
+  <button @click="api.setValueAtIndex(0, 'Rome')">Swap first for Rome</button>
+  <button @click="api.clearValue()">Clear</button>
+  <button @click="api.focus()">Focus</button>
+</template>
+```

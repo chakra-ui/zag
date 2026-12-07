@@ -6,8 +6,8 @@ description:
 package: "@zag-js/tags-input"
 ---
 
-Tags input turns typed text into tags when the user presses Enter or comma,
-while focus stays in the input
+Tags input turns typed text into a list of tags, like topics on a post or emails
+in an invite. Enter or comma adds a tag, and focus stays in the input.
 
 <Resources pkg="@zag-js/tags-input" />
 
@@ -43,35 +43,24 @@ Item Remove Trigger uses `api.getItemRemoveTriggerProps()` and is styled with
 
 <CodeSnippet id="tags-input/usage.mdx" />
 
-### Tag navigation
-
-When the input has an empty value or the caret is at the start position, the
-tags can be selected with the left and right arrow keys. When a tag has visual
-focus:
-
-- Press `Enter` or double-click the tag to edit it, then press `Enter` to commit
-  the change.
-- Pressing `Delete` or `Backspace` removes the tag that has "visual" focus.
+Render the hidden input so the field works in a form and resets with it. Give
+each item, preview, text, remove trigger and edit input the same
+`{ index, value }`.
 
 ### Initial tags
 
-To set the initial tag values, pass the `defaultValue` property in the machine's
-context.
+Set `defaultValue` to start with tags.
 
 <Example id="TagsInputInitialValue">
 
-```tsx {2}
-const service = useMachine(tagsInput.machine, {
-  defaultValue: ["React", "Redux", "TypeScript"],
-})
-```
+<CodeSnippet id="tags-input/initial-value.mdx" />
 
 </Example>
 
-### Controlled value
+### Controlled tags
 
-To control the tags input programmatically, pass the `value` and `onValueChange`
-properties to the machine function.
+Pass `value` and `onValueChange` to own the tags. `details.reason` says what
+changed them, like `enter-key`, `paste` or `remove-trigger`.
 
 <Example id="TagsInputControlled">
 
@@ -79,237 +68,232 @@ properties to the machine function.
 
 </Example>
 
-### Controlled input
+### Suggestions
 
-Use `inputValue` and `onInputValueChange` when you need to control the typing
-state separately.
+Filter suggestions with `inputValue` and add one with `api.addValue`. For a full
+list with keyboard navigation, use a combobox with
+[chips](/components/react/combobox#chips).
 
-<Example id="TagsInputControlledInput">
+<Example id="TagsInputSuggestions">
 
-```tsx
-const service = useMachine(tagsInput.machine, {
-  inputValue,
-  onInputValueChange(details) {
-    setInputValue(details.inputValue)
-  },
-})
-```
+<CodeSnippet id="tags-input/suggestions.mdx" />
 
 </Example>
 
-### Clear tags
+### Clear button
 
-The tags input will remove all tags when the clear button is clicked. To remove
-all tags, use the provided `clearTriggerProps` function from the `api`.
+Render `getClearTriggerProps` to remove every tag at once. It's hidden while
+there are no tags. `api.clearValue()` does the same from code.
 
 <Example id="TagsInputClear">
 
-```tsx {4}
-//...
-<div {...api.getControlProps()}>
-  <input {...api.getInputProps()} />
-  <button {...api.getClearTriggerProps()} />
-</div>
-//...
-```
+<CodeSnippet id="tags-input/clear.mdx" />
 
 </Example>
 
-To programmatically remove all tags, use `api.clearValue()`.
+### Max tags
+
+Set `max` to cap the number of tags. `api.atMax` turns true at the limit, and
+further tags are rejected. Set `allowOverflow` to accept them anyway and mark
+the field invalid instead.
+
+<Example id="TagsInputMax">
+
+<CodeSnippet id="tags-input/max.mdx" />
+
+</Example>
+
+### Validation
+
+Return `false` from `validate` to reject a tag, like text that isn't an email.
+The text stays in the input so it can be fixed, and `onValueInvalid` fires with
+the reason and the rejected `values`.
+
+<Example id="TagsInputValidate">
+
+<CodeSnippet id="tags-input/validate.mdx" />
+
+</Example>
+
+| Reason           | Meaning                                          |
+| ---------------- | ------------------------------------------------ |
+| `invalid-tag`    | `validate` returned `false`                      |
+| `duplicate`      | The tag already exists and duplicates are off    |
+| `range-overflow` | The tags went past `max` with `allowOverflow` on |
+
+### Normalize tags
+
+`sanitizeValue` runs on each tag before it's validated and added. The default
+trims whitespace. Pair it with `delimiter`, a string or regex, to split tags on
+other keys, like spaces for hashtags.
+
+<Example id="TagsInputSanitize">
+
+<CodeSnippet id="tags-input/sanitize.mdx" />
+
+</Example>
+
+### Duplicates
+
+A tag that already exists is rejected like an invalid one: the text stays and
+`onValueInvalid` reports `duplicate`. Set `allowDuplicates` for lists where a
+value can repeat, like a team's coffee order.
+
+<Example id="TagsInputDuplicates">
+
+<CodeSnippet id="tags-input/duplicates.mdx" />
+
+</Example>
+
+### Add on blur
+
+Set `blurBehavior` to `"add"` to keep typed text as a tag when focus leaves the
+input, or `"clear"` to drop it. By default the text stays in the input.
+
+<Example id="TagsInputBlur">
+
+<CodeSnippet id="tags-input/blur.mdx" />
+
+</Example>
+
+### Paste a list
+
+Set `addOnPaste` to split pasted text on the delimiter and add each part as a
+tag. Each part is validated on its own.
+
+<Example id="TagsInputPaste">
+
+<CodeSnippet id="tags-input/paste.mdx" />
+
+</Example>
+
+### Edit tags
+
+Set `editable` to let people rename a tag: double-click it, or highlight it and
+press `Enter`. `Enter` saves the change and `Escape` cancels it. Render
+`getItemInputProps` for the edit field.
+
+<Example id="TagsInputEditable">
+
+<CodeSnippet id="tags-input/editable.mdx" />
+
+</Example>
+
+### Read-only and disabled
+
+`readOnly` keeps the tags readable and focusable but blocks changes. `disabled`
+also takes the field out of the tab order and out of form submission.
+
+<Example id="TagsInputDisabled">
+
+<CodeSnippet id="tags-input/disabled.mdx" />
+
+</Example>
 
 ### Forms
 
 Set `name`, then render the hidden input and one more per tag. The first checks
-`required` and resets with the form; the others submit each tag under `name`.
+`required` and resets with the form; the others submit each tag under `name`, so
+`formData.getAll("tags")` returns the list.
 
-```tsx
-const service = useMachine(tagsInput.machine, {
-  id: useId(),
-  name: "tags",
-  required: true,
-})
+<Example id="TagsInputForm">
 
-<input {...api.getHiddenInputProps()} />
-{api.value.map((value, index) => (
-  <input key={index} {...api.getHiddenInputProps({ value })} />
-))}
-```
-
-The form receives each tag separately: `formData.getAll("tags")` returns
-`["React", "Vue"]`.
-
-### Max tags
-
-To limit the number of tags within the component, you can set the `max` property
-to the limit you want. The default value is `Infinity`.
-
-When the tag reaches the limit, new tags cannot be added except the
-`allowOverflow` option is passed to the context.
-
-<Example id="TagsInputMax">
-
-```tsx {2-3}
-const service = useMachine(tagsInput.machine, {
-  max: 10,
-  allowOverflow: true,
-})
-```
-
-</Example>
-
-### Tag validation
-
-Before a tag is added, the machine provides a `validate` function you can use to
-determine whether to accept or reject a tag.
-
-> Duplicate tags are prevented by default. Set `allowDuplicates: true` to allow
-> repeatable tags (e.g. sentence builders). Use `validate` for custom rules like
-> format or length.
-
-Common use-cases for validating tags include enforcing format, length, or
-content rules.
-
-<Example id="TagsInputValidate">
-
-```tsx {2-4}
-const service = useMachine(tagsInput.machine, {
-  validate(details) {
-    // Example: only allow lowercase alphabetic tags
-    return /^[a-z]+$/.test(details.inputValue)
-  },
-})
-```
-
-</Example>
-
-### Allow duplicates
-
-By default, duplicate tags are prevented. For use cases like sentence builders
-or repeatable tokens, set `allowDuplicates: true`:
-
-<Example id="TagsInputDuplicates">
-
-```tsx {2}
-const service = useMachine(tagsInput.machine, {
-  allowDuplicates: true,
-})
-```
-
-</Example>
-
-### Blur behavior
-
-When the tags input is blurred, you can configure the action the machine should
-take by passing the `blurBehavior` option to the context.
-
-- `"add"` — Adds the tag to the list of tags.
-- `"clear"` — Clears the tags input value.
-
-<Example id="TagsInputBlur">
-
-```tsx {2}
-const service = useMachine(tagsInput.machine, {
-  blurBehavior: "add",
-})
-```
-
-</Example>
-
-### Paste behavior
-
-To add a tag when a arbitrary value is pasted in the input element, pass the
-`addOnPaste` option.
-
-When a value is pasted, the machine will:
-
-- check if the value is a valid tag based on the `validate` option
-- split the value by the `delimiter` option passed
-
-<Example id="TagsInputPaste">
-
-```tsx {2}
-const service = useMachine(tagsInput.machine, {
-  addOnPaste: true,
-})
-```
-
-</Example>
-
-### Tag editing
-
-By default, tags are add/remove only. To allow inline editing — double-clicking
-a tag or focusing it and pressing `Enter` — set `editable: true`.
-
-<Example id="TagsInputEditable">
-
-```tsx {2}
-const service = useMachine(tagsInput.machine, {
-  editable: true,
-})
-```
-
-</Example>
-
-### Custom tag delimiter
-
-Use `delimiter` to control how tags are created from key presses and paste.
-
-<Example id="TagsInputDelimiter">
-
-```tsx
-const service = useMachine(tagsInput.machine, {
-  delimiter: ";",
-})
-```
-
-</Example>
-
-### Events
-
-During the lifetime of the tags input interaction, here's a list of events we
-emit:
-
-- `onValueChange` — invoked when the tag value changes.
-- `onHighlightChange` — invoked when a tag has visual focus.
-- `onValueInvalid` — invoked when the max tag count is reached or the `validate`
-  function returns `false`.
-
-<Example id="TagsInputEvents">
-
-```tsx
-const service = useMachine(tagsInput.machine, {
-  onValueChange(details) {
-    // details => { value: string[] }
-    console.log("tags changed to:", details.value)
-  },
-  onHighlightChange(details) {
-    // details => { highlightedValue: string | null }
-    console.log("highlighted tag:", details.highlightedValue)
-  },
-  onValueInvalid(details) {
-    console.log("Invalid!", details.reason)
-  },
-})
-```
+<CodeSnippet id="tags-input/form.mdx" />
 
 </Example>
 
 ### Programmatic control
 
-Use the API for imperative updates.
+The API adds, replaces and removes tags from your own controls.
 
 <Example id="TagsInputProgrammatic">
 
-```tsx
-api.addValue("React")
-api.setValue(["React", "TypeScript"])
-api.clearValue() // clear all
-api.clearValue("React") // clear one
-api.setValueAtIndex(0, "Vue")
-api.focus()
-```
+<CodeSnippet id="tags-input/programmatic.mdx" />
 
 </Example>
+
+## Styling
+
+Each part gets `[data-tags-input-<part>]`. The root, label, control and input
+share `data-focus`, `data-invalid`, `data-readonly` and `data-disabled`.
+
+### Control
+
+The control holds the tags and the input, so it draws the field's border and
+focus ring. Let the input fill the rest of the row.
+
+```css
+[data-tags-input-control] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+
+  &[data-focus] {
+    border-color: #2563eb;
+  }
+
+  &[data-invalid] {
+    border-color: #dc2626;
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+}
+
+[data-tags-input-input] {
+  flex: 1;
+  min-width: 6rem;
+  border: 0;
+  outline: 0;
+}
+```
+
+### Tags
+
+The arrow keys, and `Backspace` at the start of the input, highlight a tag
+before removing it. Style `data-highlighted` so people can see which tag the
+next `Backspace` removes.
+
+```css
+[data-tags-input-item-preview] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-inline: 0.5rem 0.25rem;
+  border-radius: 4px;
+  background: #f5f5f5;
+
+  &[data-highlighted] {
+    background: #171717;
+    color: #fff;
+  }
+}
+
+[data-tags-input-item-remove-trigger] {
+  [data-readonly] & {
+    display: none;
+  }
+}
+```
+
+### Editing
+
+While a tag is edited, its preview gets `hidden` and its edit input shows.
+Respect `hidden` if your CSS sets `display` on either.
+
+```css
+[data-tags-input-item-preview],
+[data-tags-input-item-input] {
+  &[hidden] {
+    display: none;
+  }
+}
+```
 
 ## API Reference
 

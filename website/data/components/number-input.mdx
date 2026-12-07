@@ -133,7 +133,7 @@ const service = useMachine(numberInput.machine, {
   max: 10,
   allowOutOfRange: true,
   onValueInvalid(details) {
-    // details => { value: number, formattedValue: string, reason: "rangeUnderflow" | "rangeOverflow" }
+    // details => { value: number, formattedValue: string, reason: "range-underflow" | "range-overflow" }
     console.log(details.reason)
   },
 })

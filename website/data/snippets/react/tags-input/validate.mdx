@@ -1,0 +1,20 @@
+```tsx {5-9}
+const [error, setError] = useState("")
+
+const service = useMachine(tagsInput.machine, {
+  id: useId(),
+  validate: (details) => isEmail(details.inputValue),
+  onValueInvalid(details) {
+    // reason: "invalid-tag" | "duplicate" | "range-overflow"
+    if (details.reason === "invalid-tag") setError("Enter an email address")
+    if (details.reason === "duplicate") setError("Already invited")
+  },
+  onInputValueChange() {
+    setError("")
+  },
+})
+
+const api = tagsInput.connect(service, normalizeProps)
+
+return <>{error && <p>{error}</p>}</>
+```

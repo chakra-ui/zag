@@ -1,0 +1,14 @@
+```svelte {6,12}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tagsInput.machine, {
+    id,
+    max: 3,
+  })
+
+  const api = $derived(tagsInput.connect(service, normalizeProps))
+</script>
+
+<span>{api.atMax ? "You've picked 3" : `${api.count} of 3`}</span>
+```

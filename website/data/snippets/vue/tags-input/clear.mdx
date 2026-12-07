@@ -1,0 +1,18 @@
+```html {14}
+<script setup lang="ts">
+  const service = useMachine(tagsInput.machine, {
+    id: useId(),
+    defaultValue: ["shoes", "running"],
+  })
+
+  const api = computed(() => tagsInput.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="api.getControlProps()">
+    <!-- tags -->
+    <input v-bind="api.getInputProps()" />
+    <button v-bind="api.getClearTriggerProps()">Clear</button>
+  </div>
+</template>
+```

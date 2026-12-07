@@ -1,0 +1,18 @@
+```svelte {15}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tagsInput.machine, {
+    id,
+    defaultValue: ["shoes", "running"],
+  })
+
+  const api = $derived(tagsInput.connect(service, normalizeProps))
+</script>
+
+<div {...api.getControlProps()}>
+  <!-- tags -->
+  <input {...api.getInputProps()} />
+  <button {...api.getClearTriggerProps()}>Clear</button>
+</div>
+```

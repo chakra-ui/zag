@@ -1,18 +1,14 @@
-```tsx
-import { createSignal } from "solid-js"
+```tsx {5-8}
+const [value, setValue] = createSignal<string[]>(["design systems"])
 
-export function ControlledTagsInput() {
-  const [value, setValue] = createSignal(["React", "Vue"])
+const service = useMachine(tagsInput.machine, () => ({
+  id: createUniqueId(),
+  value: value(),
+  onValueChange(details) {
+    // details.reason: "enter-key" | "paste" | "remove-trigger" | ...
+    setValue(details.value)
+  },
+}))
 
-  const service = useMachine(tagsInput.machine, () => ({
-    value: value(),
-    onValueChange(details) {
-      setValue(details.value)
-    },
-  }))
-
-  return (
-    // ...
-  )
-}
+const api = createMemo(() => tagsInput.connect(service, normalizeProps))
 ```

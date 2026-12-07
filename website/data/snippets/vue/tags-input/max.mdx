@@ -1,0 +1,14 @@
+```html {4,11}
+<script setup lang="ts">
+  const service = useMachine(tagsInput.machine, {
+    id: useId(),
+    max: 3,
+  })
+
+  const api = computed(() => tagsInput.connect(service, normalizeProps))
+</script>
+
+<template>
+  <span>{{ api.atMax ? "You've picked 3" : `${api.count} of 3` }}</span>
+</template>
+```

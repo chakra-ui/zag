@@ -1,0 +1,33 @@
+```svelte {7-9,25-26}
+<script lang="ts">
+  const id = $props.id()
+  let inputValue = $state("")
+
+  const service = useMachine(tagsInput.machine, () => ({
+    id,
+    inputValue: inputValue,
+    onInputValueChange(details) {
+      inputValue = details.inputValue
+    },
+  }))
+
+  const api = $derived(tagsInput.connect(service, normalizeProps))
+
+  const suggestions = $derived(
+    skills.filter(
+      (skill) => !api.value.includes(skill) && skill.toLowerCase().includes(inputValue.toLowerCase()),
+    ),
+  )
+</script>
+
+{#each suggestions as skill (skill)}
+  <button
+    onclick={() => {
+      api.addValue(skill)
+      api.clearInputValue()
+    }}
+  >
+    + {skill}
+  </button>
+{/each}
+```

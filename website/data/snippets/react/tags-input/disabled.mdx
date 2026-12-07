@@ -1,0 +1,9 @@
+```tsx {3-4}
+const service = useMachine(tagsInput.machine, {
+  id: useId(),
+  readOnly: true,
+  // or disabled: true
+})
+
+const api = tagsInput.connect(service, normalizeProps)
+```

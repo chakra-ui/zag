@@ -1,6 +1,7 @@
 import { normalizeProps, useMachine } from "@zag-js/react"
 import * as tagsInput from "@zag-js/tags-input"
 import { useId } from "react"
+import { LuX } from "react-icons/lu"
 import styles from "../styles/machines/tags-input.module.css"
 
 interface TagsInputProps extends Omit<tagsInput.Props, "id"> {}
@@ -8,7 +9,8 @@ interface TagsInputProps extends Omit<tagsInput.Props, "id"> {}
 export function TagsInput(props: TagsInputProps) {
   const service = useMachine(tagsInput.machine, {
     id: useId(),
-    defaultValue: ["React", "Vue"],
+    defaultValue: ["design systems", "accessibility"],
+    placeholder: "Add a topic",
     ...props,
   })
 
@@ -16,37 +18,40 @@ export function TagsInput(props: TagsInputProps) {
 
   return (
     <div className={styles.Root} {...api.getRootProps()}>
-      <label {...api.getLabelProps()}>Enter frameworks:</label>
+      <label className={styles.Label} {...api.getLabelProps()}>
+        Topics
+      </label>
       <div className={styles.Control} {...api.getControlProps()}>
         {api.value.map((value, index) => {
-          const opt = { index, value }
+          const item = { index, value }
           return (
-            <span key={index} {...api.getItemProps(opt)}>
-              <div
+            <span
+              key={`${value}-${index}`}
+              className={styles.Item}
+              {...api.getItemProps(item)}
+            >
+              <span
                 className={styles.ItemPreview}
-                {...api.getItemPreviewProps(opt)}
+                {...api.getItemPreviewProps(item)}
               >
-                <span>{value}</span>
+                <span {...api.getItemTextProps(item)}>{value}</span>
                 <button
                   className={styles.ItemRemoveTrigger}
-                  {...api.getItemRemoveTriggerProps(opt)}
+                  {...api.getItemRemoveTriggerProps(item)}
                 >
-                  &#x2715;
+                  <LuX />
                 </button>
-              </div>
+              </span>
               <input
                 className={styles.ItemInput}
-                {...api.getItemInputProps(opt)}
+                {...api.getItemInputProps(item)}
               />
             </span>
           )
         })}
-        <input
-          className={styles.Input}
-          placeholder="Add tag..."
-          {...api.getInputProps()}
-        />
+        <input className={styles.Input} {...api.getInputProps()} />
       </div>
+      <input {...api.getHiddenInputProps()} />
     </div>
   )
 }

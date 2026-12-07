@@ -1,0 +1,12 @@
+```svelte {6}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(tagsInput.machine, {
+    id,
+    allowDuplicates: true,
+  })
+
+  const api = $derived(tagsInput.connect(service, normalizeProps))
+</script>
+```

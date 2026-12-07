@@ -1,32 +1,40 @@
 ```html
-<script setup>
+<script setup lang="ts">
   import * as tagsInput from "@zag-js/tags-input"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
   const service = useMachine(tagsInput.machine, {
-    id: "1",
-    defaultValue: ["React", "Vue"],
+    id: useId(),
+    defaultValue: ["design systems", "accessibility"],
+    placeholder: "Add a topic",
   })
+
   const api = computed(() => tagsInput.connect(service, normalizeProps))
 </script>
 
 <template>
-  <div ref="ref" v-bind="api.getRootProps()">
-    <span
-      v-for="(value, index) in api.value"
-      :key="index"
-      v-bind="api.getItemProps({ index, value })"
-    >
-      <div v-bind="api.getItemPreviewProps({ index, value })">
-        <span>{{ value }} </span>
-        <button v-bind="api.getItemRemoveTriggerProps({ index, value })">
-          &#x2715;
-        </button>
-      </div>
-      <input v-bind="api.getItemInputProps({ index, value })" />
-    </span>
-    <input placeholder="Add tag..." v-bind="api.getInputProps()" />
+  <div v-bind="api.getRootProps()">
+    <label v-bind="api.getLabelProps()">Topics</label>
+    <div v-bind="api.getControlProps()">
+      <span
+        v-for="(value, index) in api.value"
+        :key="index"
+        v-bind="api.getItemProps({ index, value })"
+      >
+        <span v-bind="api.getItemPreviewProps({ index, value })">
+          <span v-bind="api.getItemTextProps({ index, value })"
+            >{{ value }}</span
+          >
+          <button v-bind="api.getItemRemoveTriggerProps({ index, value })">
+            &#x2715;
+          </button>
+        </span>
+        <input v-bind="api.getItemInputProps({ index, value })" />
+      </span>
+      <input v-bind="api.getInputProps()" />
+    </div>
+    <input v-bind="api.getHiddenInputProps()" />
   </div>
 </template>
 ```
