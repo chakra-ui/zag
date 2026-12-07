@@ -757,6 +757,21 @@ and keyboard activation of the trigger. The codemod removes the prop.
 + useMachine(tooltip.machine, { closeOnClick: false })
 ```
 
+`closeOnEscape` and `closeOnScroll` are removed. Esc always closes the tooltip,
+and scrolling closes only a tooltip the pointer opened, so a trigger focused
+from the keyboard and scrolled into view keeps its tooltip. To keep it open in
+either case, control `open` and ignore the `reason` in `onOpenChange`.
+
+The `aria-label` prop is removed. Set the attribute on the content element
+instead. The codemod reports where it was used.
+
+```diff
+- useMachine(tooltip.machine, { id, "aria-label": "Save the document" })
+- <div {...api.getContentProps()}>
++ useMachine(tooltip.machine, { id })
++ <div {...api.getContentProps()} aria-label="Save the document">
+```
+
 ## Toggle, toggle group and toolbar
 
 - Toggle group uses toggle-button semantics in every mode: `role="group"` and

@@ -98,10 +98,8 @@ other tooltip that's open.
 
 ### Close behavior
 
-By default, the tooltip closes when the user presses `Esc`, presses the trigger
-with the pointer or the keyboard, or scrolls an ancestor of the trigger. Set
-`closeOnEscape`, `closeOnClick` or `closeOnScroll` to `false` to keep it open in
-those cases. For example, turn off `closeOnClick` for a copy button whose
+The tooltip closes when the user presses `Esc` or the trigger. Set
+`closeOnClick` to `false` to keep it open on press, like for a copy button whose
 tooltip changes to "Copied".
 
 <Example id="TooltipCloseBehavior">
@@ -314,7 +312,8 @@ The content gets `data-placement` with the computed placement, such as
 
 The trigger points to the content with `aria-describedby`, so screen readers
 read the tooltip as its description. Icon-only triggers still need an
-`aria-label`.
+`aria-label`. When the content holds more than text, like a shortcut, set
+`aria-label` on the content to control what's read.
 
 The tooltip opens on keyboard focus but not on touch, so don't put anything
 essential only in a tooltip.

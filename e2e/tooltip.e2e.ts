@@ -247,3 +247,31 @@ test.describe("tooltip / disabled", () => {
     await I.dontSeeContent("tip-1")
   })
 })
+
+test.describe("tooltip / scroll", () => {
+  let I: TooltipModel
+
+  test.beforeEach(async ({ page }) => {
+    I = new TooltipModel(page)
+    await I.goto("/tooltip/scroll")
+  })
+
+  test("closes a hovered tooltip when its container scrolls", async () => {
+    await I.hoverFirstTrigger()
+    await I.seeOpenTooltip()
+
+    await I.scrollTriggerContainer()
+    await I.waitOutCloseDelay()
+    await I.dontSeeOpenTooltip()
+  })
+
+  test("keeps a focused tooltip open when its container scrolls", async () => {
+    await I.focusPage()
+    await I.pressKey("Tab")
+    await I.seeOpenTooltip()
+
+    await I.scrollTriggerContainer()
+    await I.waitOutCloseDelay()
+    await I.seeOpenTooltip()
+  })
+})

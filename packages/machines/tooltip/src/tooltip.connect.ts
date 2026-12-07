@@ -249,7 +249,6 @@ export function connect<P extends PropTypes>(
         "data-instant": dataAttr(contentState.instant),
         role: "tooltip",
         id: dom.getContentId(scope, value),
-        "aria-label": prop("aria-label"),
         "data-placement": contentState.placement,
         "data-side": contentState.side,
         "data-align": contentState.align,

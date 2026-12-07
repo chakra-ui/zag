@@ -1,4 +1,4 @@
-import { normalizeProps, Portal, useMachine } from "@zag-js/react"
+import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import * as tooltip from "@zag-js/tooltip"
 import { useId, useState } from "react"
 import type { IconType } from "react-icons"
@@ -141,15 +141,24 @@ export function TooltipDelays() {
 }
 
 export function TooltipCloseBehavior() {
+  const [copied, setCopied] = useState(false)
   const api = useTooltip({
-    closeOnEscape: false,
     closeOnClick: false,
-    closeOnScroll: false,
+    onOpenChange(details) {
+      if (!details.open) setCopied(false)
+    },
   })
   return (
     <>
-      <Trigger api={api}>Hover, then click</Trigger>
-      <Content api={api}>Clicking or pressing Esc keeps me open</Content>
+      <button
+        className={styles.Trigger}
+        {...mergeProps(api.getTriggerProps(), {
+          onClick: () => setCopied(true),
+        })}
+      >
+        Copy link
+      </button>
+      <Content api={api}>{copied ? "Copied" : "Copy to clipboard"}</Content>
     </>
   )
 }

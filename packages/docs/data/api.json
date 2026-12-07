@@ -11376,16 +11376,6 @@
         "description": "The close delay of the tooltip.",
         "defaultValue": "150"
       },
-      "closeOnEscape": {
-        "type": "boolean | undefined",
-        "description": "Whether to close the tooltip when the Escape key is pressed.",
-        "defaultValue": "true"
-      },
-      "closeOnScroll": {
-        "type": "boolean | undefined",
-        "description": "Whether the tooltip should close on scroll",
-        "defaultValue": "true"
-      },
       "closeOnClick": {
         "type": "boolean | undefined",
         "description": "Whether pressing the trigger closes the tooltip, with the pointer or the keyboard.\nSet it to `false` to keep it open, like for a copy button whose tooltip turns into \"Copied\".",
@@ -11399,10 +11389,6 @@
       "onOpenChange": {
         "type": "((details: OpenChangeDetails) => void) | undefined",
         "description": "Function called when the tooltip is opened."
-      },
-      "aria-label": {
-        "type": "string | undefined",
-        "description": "Custom label for the tooltip."
       },
       "positioning": {
         "type": "PositioningOptions | undefined",

@@ -33,8 +33,6 @@ export const machine = createMachine<TooltipSchema>({
       openDelay: 400,
       closeDelay: 150,
       closeOnClick: true,
-      closeOnEscape: true,
-      closeOnScroll: true,
       interactive: true,
       disabled: false,
       ...props,
@@ -122,7 +120,7 @@ export const machine = createMachine<TooltipSchema>({
           {
             guard: and(not("isWarm"), not("hasPointerMoveOpened")),
             target: "opening",
-            actions: ["setTriggerValue", "setPointerMoveOpened"],
+            actions: ["setTriggerValue", "setPointerMoveOpened", "setIsPointer"],
           },
           {
             guard: not("hasPointerMoveOpened"),
@@ -562,8 +560,9 @@ export const machine = createMachine<TooltipSchema>({
         return addDomEvent(doc, "pointerlockchange", onChange, false)
       },
 
-      trackScroll: ({ send, prop, scope, context }) => {
-        if (!prop("closeOnScroll")) return
+      // A focused trigger scrolled into view would close the tooltip it just opened
+      trackScroll: ({ send, scope, context }) => {
+        if (!context.get("isPointer")) return
 
         const triggerValue = context.get("triggerValue")
         const triggerEl = dom.getTriggerEl(scope, triggerValue)
@@ -604,9 +603,7 @@ export const machine = createMachine<TooltipSchema>({
         }
       },
 
-      trackEscapeKey: ({ send, prop, scope }) => {
-        if (!prop("closeOnEscape")) return
-
+      trackEscapeKey: ({ send, scope }) => {
         const onKeyDown = (event: KeyboardEvent) => {
           if (isComposingEvent(event)) return
           if (event.key !== "Escape") return

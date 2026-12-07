@@ -8,7 +8,7 @@
   import "@styles/tooltip.css"
 
   const id = "tip-1"
-  const service = useMachine(tooltip.machine, { id, "aria-label": "Save the document" })
+  const service = useMachine(tooltip.machine, { id })
   const api = $derived(tooltip.connect(service, normalizeProps))
 </script>
 
@@ -17,7 +17,12 @@
     <button data-testid={`${id}-trigger`} {...api.getTriggerProps()}>Save</button>
     <Portal>
       <div {...api.getPositionerProps()}>
-        <Presence class="tooltip-content" data-testid={`${id}-tooltip`} {...api.getContentProps()}>
+        <Presence
+          class="tooltip-content"
+          data-testid={`${id}-tooltip`}
+          {...api.getContentProps()}
+          aria-label="Save the document"
+        >
           Save <kbd>⌘S</kbd>
         </Presence>
       </div>

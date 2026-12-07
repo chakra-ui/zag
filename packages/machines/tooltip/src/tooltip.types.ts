@@ -77,16 +77,6 @@ export interface TooltipProps extends DirectionProperty, CommonProperties {
    */
   closeDelay?: number | undefined
   /**
-   * Whether to close the tooltip when the Escape key is pressed.
-   * @default true
-   */
-  closeOnEscape?: boolean | undefined
-  /**
-   * Whether the tooltip should close on scroll
-   * @default true
-   */
-  closeOnScroll?: boolean | undefined
-  /**
    * Whether pressing the trigger closes the tooltip, with the pointer or the keyboard.
    * Set it to `false` to keep it open, like for a copy button whose tooltip turns into "Copied".
    * @default true
@@ -104,10 +94,6 @@ export interface TooltipProps extends DirectionProperty, CommonProperties {
    * Function called when the tooltip is opened.
    */
   onOpenChange?: ((details: OpenChangeDetails) => void) | undefined
-  /**
-   * Custom label for the tooltip.
-   */
-  "aria-label"?: string | undefined
   /**
    * The user provided options used to position the popover content
    */
@@ -140,15 +126,7 @@ export interface TooltipProps extends DirectionProperty, CommonProperties {
   onTriggerValueChange?: ((details: TriggerValueChangeDetails) => void) | undefined
 }
 
-type PropsWithDefault =
-  | "openDelay"
-  | "closeDelay"
-  | "closeOnEscape"
-  | "closeOnScroll"
-  | "closeOnClick"
-  | "interactive"
-  | "id"
-  | "positioning"
+type PropsWithDefault = "openDelay" | "closeDelay" | "closeOnClick" | "interactive" | "id" | "positioning"
 
 export interface TooltipSchema {
   state: "open" | "closed" | "opening" | "closing"

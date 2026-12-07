@@ -113,6 +113,29 @@ export class TooltipModel extends Model {
     await expect(this.getContentById(id)).not.toBeVisible()
   }
 
+  /** Scrolls the trigger's nearest scrolling ancestor */
+  scrollTriggerContainer = async () => {
+    await this.getTrigger().evaluate((el) => {
+      let parent = el.parentElement
+      while (parent && getComputedStyle(parent).overflowY !== "auto") parent = parent.parentElement
+      parent?.scrollBy(0, 40)
+    })
+    await this.advance(FRAME)
+  }
+
+  hoverFirstTrigger = async () => {
+    await this.getTrigger().hover()
+    await this.advance(OPEN_DELAY)
+  }
+
+  seeOpenTooltip = async () => {
+    await expect(this.getContent()).toBeVisible()
+  }
+
+  dontSeeOpenTooltip = async () => {
+    await expect(this.getContent()).toHaveCount(0)
+  }
+
   focusPage = async () => {
     await this.page.locator("main").click()
   }

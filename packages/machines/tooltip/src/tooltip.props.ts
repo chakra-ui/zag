@@ -3,11 +3,8 @@ import { createSplitProps } from "@zag-js/utils/object"
 import type { TooltipProps } from "./tooltip.types"
 
 export const props = createProps<TooltipProps>()([
-  "aria-label",
   "closeDelay",
   "closeOnClick",
-  "closeOnEscape",
-  "closeOnScroll",
   "defaultOpen",
   "defaultTriggerValue",
   "dir",
