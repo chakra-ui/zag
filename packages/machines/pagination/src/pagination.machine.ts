@@ -70,10 +70,10 @@ export const machine = createMachine<PaginationSchema>({
   },
 
   on: {
-    SET_PAGE: {
+    "PAGE.SET": {
       actions: ["setPage"],
     },
-    SET_PAGE_SIZE: {
+    "PAGE_SIZE.SET": {
       actions: ["setPageSize"],
     },
     "PAGE_SIZE.CHANGE": {
@@ -82,17 +82,17 @@ export const machine = createMachine<PaginationSchema>({
     "COUNT.CHANGE": {
       actions: ["clampPageIfNeeded"],
     },
-    FIRST_PAGE: {
+    "PAGE.FIRST": {
       actions: ["goToFirstPage"],
     },
-    LAST_PAGE: {
+    "PAGE.LAST": {
       actions: ["goToLastPage"],
     },
-    PREVIOUS_PAGE: {
-      guard: "canGoToPrevPage",
+    "PAGE.PREV": {
+      guard: "canGoToPreviousPage",
       actions: ["goToPreviousPage"],
     },
-    NEXT_PAGE: {
+    "PAGE.NEXT": {
       guard: "canGoToNextPage",
       actions: ["goToNextPage"],
     },
@@ -105,7 +105,7 @@ export const machine = createMachine<PaginationSchema>({
   implementations: {
     guards: {
       canGoToNextPage: ({ context, computed }) => context.get("page") < computed("totalPages"),
-      canGoToPrevPage: ({ context }) => context.get("page") > 1,
+      canGoToPreviousPage: ({ context }) => context.get("page") > 1,
     },
 
     actions: {

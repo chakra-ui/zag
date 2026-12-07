@@ -8,13 +8,13 @@ import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/typ
 /**
  * What changed the page:
  * - `item-click`: a page item was pressed
- * - `prev-trigger` / `next-trigger` / `first-trigger` / `last-trigger`: a navigation trigger was pressed
+ * - `previous-trigger` / `next-trigger` / `first-trigger` / `last-trigger`: a navigation trigger was pressed
  * - `script`: `setPage`, `goToNextPage`, `goToPreviousPage`, `goToFirstPage` or `goToLastPage` was called
  * - `page-size-change`: a new page size left the page out of range, so it went back to page 1
  */
 export type PageChangeReason =
   | "item-click"
-  | "prev-trigger"
+  | "previous-trigger"
   | "next-trigger"
   | "first-trigger"
   | "last-trigger"

@@ -91,22 +91,22 @@ export function connect<T extends PropTypes>(
       return data.slice(pageRange.start, pageRange.end)
     },
     setPageSize(size) {
-      send({ type: "SET_PAGE_SIZE", size, src: "script" })
+      send({ type: "PAGE_SIZE.SET", size, src: "script" })
     },
     setPage(page) {
-      send({ type: "SET_PAGE", page, src: "script" })
+      send({ type: "PAGE.SET", page, src: "script" })
     },
     goToNextPage() {
-      send({ type: "NEXT_PAGE", src: "script" })
+      send({ type: "PAGE.NEXT", src: "script" })
     },
     goToPreviousPage() {
-      send({ type: "PREVIOUS_PAGE", src: "script" })
+      send({ type: "PAGE.PREV", src: "script" })
     },
     goToFirstPage() {
-      send({ type: "FIRST_PAGE", src: "script" })
+      send({ type: "PAGE.FIRST", src: "script" })
     },
     goToLastPage() {
-      send({ type: "LAST_PAGE", src: "script" })
+      send({ type: "PAGE.LAST", src: "script" })
     },
 
     getRootProps() {
@@ -144,7 +144,7 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(disabled),
         onClick(event) {
           if (ignorePress(event, disabled)) return
-          send({ type: "SET_PAGE", page: index, src: "item-click" })
+          send({ type: "PAGE.SET", page: index, src: "item-click" })
         },
         ...(type === "button" && { type: "button" }),
         ...(type === "link" &&
@@ -162,7 +162,7 @@ export function connect<T extends PropTypes>(
         ...getTriggerProps(previousPage, isFirstPage),
         onClick(event) {
           if (ignorePress(event, disabled || isFirstPage)) return
-          send({ type: "PREVIOUS_PAGE", src: "prev-trigger" })
+          send({ type: "PAGE.PREV", src: "previous-trigger" })
         },
       })
     },
@@ -175,7 +175,7 @@ export function connect<T extends PropTypes>(
         ...getTriggerProps(1, isFirstPage),
         onClick(event) {
           if (ignorePress(event, disabled || isFirstPage)) return
-          send({ type: "FIRST_PAGE", src: "first-trigger" })
+          send({ type: "PAGE.FIRST", src: "first-trigger" })
         },
       })
     },
@@ -188,7 +188,7 @@ export function connect<T extends PropTypes>(
         ...getTriggerProps(nextPage, isLastPage),
         onClick(event) {
           if (ignorePress(event, disabled || isLastPage)) return
-          send({ type: "NEXT_PAGE", src: "next-trigger" })
+          send({ type: "PAGE.NEXT", src: "next-trigger" })
         },
       })
     },
@@ -201,7 +201,7 @@ export function connect<T extends PropTypes>(
         ...getTriggerProps(totalPages, isLastPage),
         onClick(event) {
           if (ignorePress(event, disabled || isLastPage)) return
-          send({ type: "LAST_PAGE", src: "last-trigger" })
+          send({ type: "PAGE.LAST", src: "last-trigger" })
         },
       })
     },
