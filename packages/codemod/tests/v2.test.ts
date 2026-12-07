@@ -486,6 +486,38 @@ useMachine(asyncList.machine, {
     expect(result).toContain(`load({ signal, filter: filterText, sorting: sd })`)
   })
 
+  test("rewrites toggle onPressedChange params to the details object", () => {
+    const code = `
+import * as toggle from "@zag-js/toggle"
+useMachine(toggle.machine, { onPressedChange(pressed) {} })
+useMachine(toggle.machine, { onPressedChange: (next: boolean) => {} })
+useMachine(toggle.machine, { onPressedChange: async next => {} })
+`
+    const result = out(code)
+    expect(result).toContain(`onPressedChange({ pressed }) {}`)
+    expect(result).toContain(`onPressedChange: ({ pressed: next }) => {}`)
+    expect(result).toContain(`onPressedChange: async ({ pressed: next }) => {}`)
+  })
+
+  test("wraps toggle onPressedChange references", () => {
+    const code = `
+import * as toggle from "@zag-js/toggle"
+useMachine(toggle.machine, { onPressedChange: setPressed })
+useMachine(toggle.machine, { onPressedChange })
+`
+    const result = out(code)
+    expect(result).toContain(`onPressedChange: (details) => setPressed(details.pressed)`)
+    expect(result).toContain(`onPressedChange: (details) => onPressedChange(details.pressed)`)
+  })
+
+  test("reports toggle onPressedChange it can't rewrite", () => {
+    const code = `
+import * as toggle from "@zag-js/toggle"
+useMachine(toggle.machine, { onPressedChange: makeHandler() })
+`
+    expect(messages(code).some((m) => m.includes("`onPressedChange` now receives `{ pressed }`"))).toBe(true)
+  })
+
   test("handles typed props objects", () => {
     const code = `
 import * as carousel from "@zag-js/carousel"

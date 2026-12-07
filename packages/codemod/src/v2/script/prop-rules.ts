@@ -1,4 +1,4 @@
-import { isBooleanLiteral, isFunction, keyName, literalValue, type Node } from "../../lib/ast"
+import { isBooleanLiteral, isFunction, isMemberExpression, keyName, literalValue, type Node } from "../../lib/ast"
 import type { Editor } from "../../lib/editor"
 import {
   CHANGED_DEFAULTS,
@@ -270,6 +270,37 @@ export const PROP_RULES: PropRule[] = [
           param,
           `async-list: \`${name}\` now receives \`filter\` and \`sorting\` instead of \`filterText\` and \`${descriptor}\`.`,
         )
+      }
+    },
+  },
+  {
+    // `onPressedChange(pressed)` → `onPressedChange({ pressed })`
+    match: (ctx) => is(ctx, ["toggle"], ["onPressedChange"]),
+    apply({ edit, prop }) {
+      const message = "toggle: `onPressedChange` now receives `{ pressed }` instead of a boolean."
+      const fn = prop.type === "ObjectMethod" ? prop : prop.value
+
+      if (isFunction(fn)) {
+        const param = fn.params[0]
+        if (!param) return
+        if (param.type !== "Identifier") {
+          edit.note(param, message)
+          return
+        }
+        const pattern = param.name === "pressed" ? "{ pressed }" : `{ pressed: ${param.name} }`
+        // `pressed => …` has no parens to hold the pattern
+        const bare =
+          fn.type === "ArrowFunctionExpression" && !edit.code.slice(fn.start, param.start).trimEnd().endsWith("(")
+        edit.overwrite(param.start, param.end, bare ? `(${pattern})` : pattern)
+        return
+      }
+
+      if (prop.shorthand) {
+        edit.overwrite(prop.start, prop.end, `onPressedChange: (details) => onPressedChange(details.pressed)`)
+      } else if (fn?.type === "Identifier" || isMemberExpression(fn)) {
+        edit.overwrite(fn.start, fn.end, `(details) => ${edit.src(fn)}(details.pressed)`)
+      } else {
+        edit.note(prop, message)
       }
     },
   },
