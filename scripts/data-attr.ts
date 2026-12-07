@@ -110,6 +110,11 @@ const widgetDocsMap: Record<string, Record<string, string>> = {
     "Edge:data-side": "The side of the viewport the edge sits on",
     "data-clone": "Present on copies of the content",
   },
+  "tree-view": {
+    "data-branch": "Present when the node is a branch",
+    "data-renaming": "Present while the node is being renamed",
+    "data-indeterminate": "Present when some of the branch's children are checked",
+  },
   "number-flow": {
     "data-trend": '"up" | "down" | "none", the direction of the last change',
     "data-reduced-motion": "Present when the user prefers reduced motion",
@@ -175,9 +180,11 @@ function getTenaryValues(literal: StringLiteral) {
     .getParentIfKind(SyntaxKind.PropertyAssignment)
     ?.getChildrenOfKind(SyntaxKind.ConditionalExpression)
     ?.forEach((conditional) => {
-      conditional.getDescendantsOfKind(SyntaxKind.StringLiteral).forEach((literal) => {
-        tenaryValues.push(literal.getLiteralValue())
-      })
+      // only the branches: a literal in the condition, like `type === "expanded"`, isn't a value
+      for (const branch of [conditional.getWhenTrue(), conditional.getWhenFalse()]) {
+        const literals = Node.isStringLiteral(branch) ? [branch] : branch.getDescendantsOfKind(SyntaxKind.StringLiteral)
+        literals.forEach((literal) => tenaryValues.push(literal.getLiteralValue()))
+      }
     })
 
   return tenaryValues
@@ -273,6 +280,9 @@ function extractDataAttrs(node: Node, opts: ExtractOptions) {
   node.getDescendantsOfKind(SyntaxKind.StringLiteral).forEach((literal) => {
     const name = literal.getLiteralValue()
     if (!name.startsWith("data-") || skipAttrs.includes(name)) return
+    // an attribute key, not a selector or `hasAttribute("data-x")` read inside a handler
+    const assignment = literal.getParentIfKind(SyntaxKind.PropertyAssignment)
+    if (!assignment || assignment.getNameNode() !== literal) return
 
     const rep = part === "Root" ? widget : part.startsWith("Item") ? "item" : dashCase(part).replace(/-/g, " ")
     let desc =

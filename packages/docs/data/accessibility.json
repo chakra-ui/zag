@@ -659,55 +659,71 @@
     "keyboard": [
       {
         "keys": ["Tab"],
-        "description": "Moves focus to the tree view, placing the first tree view item in focus."
+        "description": "Moves focus into the tree, onto the focused node or the first node."
       },
       {
-        "keys": ["Enter", "Space"],
-        "description": "Selects the item or branch node"
+        "keys": ["Enter"],
+        "description": "Selects the node. On a branch, also opens or closes it when `expandOnClick` is set."
+      },
+      {
+        "keys": ["Space"],
+        "description": "Toggles the node's checkbox in checkbox mode, otherwise works like Enter."
       },
       {
         "keys": ["ArrowDown"],
-        "description": "Moves focus to the next node"
+        "description": "Moves focus to the next node."
       },
       {
         "keys": ["ArrowUp"],
-        "description": "Moves focus to the previous node"
+        "description": "Moves focus to the previous node."
       },
       {
         "keys": ["ArrowRight"],
-        "description": "When focus is on a closed branch node, opens the branch.<br> When focus is on an open branch node, moves focus to the first item node."
+        "description": "On a closed branch, opens it. Otherwise, moves focus into the node's interactive cells, if it has any."
       },
       {
         "keys": ["ArrowLeft"],
-        "description": "When focus is on an open branch node, closes the node.<br> When focus is on an item or branch node, moves focus to its parent branch node."
+        "description": "On an open branch, closes it. Otherwise, moves focus to the parent branch."
       },
       {
         "keys": ["Home"],
-        "description": "Moves focus to first node without opening or closing a node."
+        "description": "Moves focus to the first node."
       },
       {
         "keys": ["End"],
-        "description": "Moves focus to the last node that can be focused without expanding any nodes that are closed."
+        "description": "Moves focus to the last visible node."
       },
       {
         "keys": ["a-z", "A-Z"],
-        "description": "Focus moves to the next node with a name that starts with the typed character. The search logic ignores nodes that are descendants of closed branch."
+        "description": "Moves focus to the next visible node whose name starts with the typed characters."
       },
       {
         "keys": ["*"],
-        "description": "Expands all sibling nodes that are at the same depth as the focused node."
+        "description": "Opens every sibling branch of the focused node."
       },
       {
         "keys": ["Shift + ArrowDown"],
-        "description": "Moves focus to and toggles the selection state of the next node."
+        "description": "In multiple selection, moves focus to the next node and extends the selection to it."
       },
       {
         "keys": ["Shift + ArrowUp"],
-        "description": "Moves focus to and toggles the selection state of the previous node."
+        "description": "In multiple selection, moves focus to the previous node and extends the selection to it."
+      },
+      {
+        "keys": ["Shift + Home"],
+        "description": "In multiple selection, extends the selection to the first node."
+      },
+      {
+        "keys": ["Shift + End"],
+        "description": "In multiple selection, extends the selection to the last node."
       },
       {
         "keys": ["Ctrl + A"],
-        "description": "Selects all nodes in the tree. If all nodes are selected, unselects all nodes."
+        "description": "In multiple selection, selects every node. Use Cmd on Mac."
+      },
+      {
+        "keys": ["F2"],
+        "description": "Starts renaming the node when `canRename` allows it."
       }
     ]
   },

@@ -1573,13 +1573,13 @@
       "data-menu-item-indicator": "<uid>",
       "data-disabled": "Present when disabled",
       "data-highlighted": "Present when highlighted",
-      "data-state": "\"checked\""
+      "data-state": "\"checked\" | \"unchecked\""
     },
     "ItemText": {
       "data-menu-item-text": "<uid>",
       "data-disabled": "Present when disabled",
       "data-highlighted": "Present when highlighted",
-      "data-state": "\"checked\""
+      "data-state": "\"checked\" | \"unchecked\""
     }
   },
   "menubar": {
@@ -3011,10 +3011,6 @@
     }
   },
   "tree-view": {
-    "Tree": {
-      "data-tree-view-tree": "<uid>",
-      "data-branch": ""
-    },
     "NodeGroup": {
       "data-tree-view-node-group": "<uid>",
       "data-depth": "The depth of the item",
@@ -3032,12 +3028,12 @@
       "data-selected": "Present when selected",
       "data-state": "\"open\" | \"closed\"",
       "data-disabled": "Present when disabled",
-      "data-renaming": "",
+      "data-renaming": "Present while the node is being renamed",
       "data-checked": "Present when checked",
-      "data-indeterminate": "",
+      "data-indeterminate": "Present when some of the branch's children are checked",
       "data-depth": "The depth of the item",
       "data-loading": "Present when loading",
-      "data-branch": ""
+      "data-branch": "Present when the node is a branch"
     },
     "NodeExpandTrigger": {
       "data-tree-view-node-expand-trigger": "<uid>",
@@ -3057,7 +3053,7 @@
     "NodeIndicator": {
       "data-tree-view-node-indicator": "<uid>",
       "data-type": "The type of the item",
-      "data-state": "\"expanded\" | \"open\" | \"closed\"",
+      "data-state": "\"open\" | \"closed\"",
       "data-disabled": "Present when disabled",
       "data-selected": "Present when selected",
       "data-focus": "Present when focused",
