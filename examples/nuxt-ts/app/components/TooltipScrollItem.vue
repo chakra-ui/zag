@@ -2,14 +2,14 @@
 import * as tooltip from "@zag-js/tooltip"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 
-const props = defineProps<{ closeOnPointerDown?: boolean }>()
+const props = defineProps<{ closeOnClick?: boolean }>()
 
 const service = useMachine(tooltip.machine, {
   id: useId(),
   positioning: { placement: "right" },
   openDelay: 100,
   closeDelay: 100,
-  closeOnPointerDown: props.closeOnPointerDown,
+  closeOnClick: props.closeOnClick,
 })
 
 const api = computed(() => tooltip.connect(service, normalizeProps))

@@ -559,7 +559,7 @@ const components = {
       name="tooltip"
       component={Tooltip}
       defaultProps={{
-        closeOnPointerDown: true,
+        closeOnClick: true,
         openDelay: 1000,
         closeDelay: 500,
       }}

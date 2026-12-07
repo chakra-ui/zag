@@ -7,7 +7,6 @@ export const props = createProps<TooltipProps>()([
   "closeDelay",
   "closeOnClick",
   "closeOnEscape",
-  "closeOnPointerDown",
   "closeOnScroll",
   "defaultOpen",
   "defaultTriggerValue",

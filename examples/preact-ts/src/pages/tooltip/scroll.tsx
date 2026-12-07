@@ -6,17 +6,17 @@ import "@styles/tooltip.css"
 
 interface TooltipProps {
   children: ComponentChildren
-  closeOnPointerDown?: boolean
+  closeOnClick?: boolean
 }
 
 function Tooltip(props: TooltipProps) {
-  const { children, closeOnPointerDown } = props
+  const { children, closeOnClick } = props
   const service = useMachine(tooltip.machine, {
     id: useId(),
     positioning: { placement: "right" },
     openDelay: 100,
     closeDelay: 100,
-    closeOnPointerDown,
+    closeOnClick,
   })
 
   const api = tooltip.connect(service, normalizeProps)
@@ -57,7 +57,7 @@ export default function Page() {
         >
           {Array.from({ length: 100 }, (_, idx) => (
             <div key={idx} style={{ padding: "10px", borderBottom: "1px solid #eee" }}>
-              <Tooltip closeOnPointerDown={true}>item {idx}</Tooltip>
+              <Tooltip closeOnClick={true}>item {idx}</Tooltip>
             </div>
           ))}
         </div>

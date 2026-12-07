@@ -17,6 +17,15 @@ test.describe("tooltip", () => {
     await I.dontSeeContent("tip-1")
   })
 
+  test("content is hoverable by default", async () => {
+    await I.hoverTrigger("tip-1")
+    await I.seeContent("tip-1")
+
+    await I.moveOntoContent("tip-1")
+    await I.waitOutCloseDelay()
+    await I.seeContent("tip-1")
+  })
+
   test("should show only one tooltip at a time", async () => {
     await I.hoverTrigger("tip-1")
     await I.hoverTrigger("tip-2", { wait: false })

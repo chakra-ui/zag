@@ -6,10 +6,10 @@
 
   interface Props {
     children: Snippet
-    closeOnPointerDown?: boolean
+    closeOnClick?: boolean
   }
 
-  const { children, closeOnPointerDown }: Props = $props()
+  const { children, closeOnClick }: Props = $props()
 
   const id = $props.id()
   const service = useMachine(tooltip.machine, (): tooltip.Props => ({
@@ -17,7 +17,7 @@
     positioning: { placement: "right" },
     openDelay: 100,
     closeDelay: 100,
-    closeOnPointerDown,
+    closeOnClick,
   }))
 
   const api = $derived(tooltip.connect(service, normalizeProps))

@@ -1,5 +1,7 @@
 ---
-"@zag-js/tooltip": minor
+"@zag-js/tooltip": major
 ---
 
 - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+- Remove `closeOnPointerDown`. `closeOnClick` now closes the tooltip on a pointer press and on keyboard activation.
+- Default `interactive` to `true`, so the tooltip stays open while the pointer moves onto its content.

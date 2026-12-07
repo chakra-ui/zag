@@ -159,7 +159,7 @@ export function connect<P extends PropTypes>(
           if (event.defaultPrevented) return
           if (disabled) return
           if (!isLeftClick(event)) return
-          if (!prop("closeOnPointerDown")) return
+          if (!prop("closeOnClick")) return
           send({ type: "CLOSE", src: "trigger-click", value, triggerId })
         },
         onPointerMove(event) {

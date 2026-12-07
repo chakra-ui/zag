@@ -77,11 +77,6 @@ export interface TooltipProps extends DirectionProperty, CommonProperties {
    */
   closeDelay?: number | undefined
   /**
-   * Whether to close the tooltip on pointerdown.
-   * @default true
-   */
-  closeOnPointerDown?: boolean | undefined
-  /**
    * Whether to close the tooltip when the Escape key is pressed.
    * @default true
    */
@@ -92,16 +87,17 @@ export interface TooltipProps extends DirectionProperty, CommonProperties {
    */
   closeOnScroll?: boolean | undefined
   /**
-   * Whether the tooltip should close on click
+   * Whether pressing the trigger closes the tooltip, with the pointer or the keyboard.
+   * Set it to `false` to keep it open, like for a copy button whose tooltip turns into "Copied".
    * @default true
    */
   closeOnClick?: boolean | undefined
   /**
-   * Whether the tooltip's content is interactive.
-   * In this mode, the tooltip will remain open when user hovers over the content.
+   * Whether the tooltip stays open while the pointer moves onto its content.
+   * Set it to `false` to close the tooltip as soon as the pointer leaves the trigger.
    * @see https://www.w3.org/TR/WCAG21/#content-on-hover-or-focus
    *
-   * @default false
+   * @default true
    */
   interactive?: boolean | undefined
   /**
@@ -147,7 +143,6 @@ export interface TooltipProps extends DirectionProperty, CommonProperties {
 type PropsWithDefault =
   | "openDelay"
   | "closeDelay"
-  | "closeOnPointerDown"
   | "closeOnEscape"
   | "closeOnScroll"
   | "closeOnClick"

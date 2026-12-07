@@ -7,7 +7,7 @@ import "@styles/tooltip.css"
 
 interface TooltipProps {
   children: JSX.Element
-  closeOnPointerDown?: boolean
+  closeOnClick?: boolean
 }
 
 function Tooltip(props: TooltipProps) {
@@ -17,7 +17,7 @@ function Tooltip(props: TooltipProps) {
     positioning: { placement: "right" },
     openDelay: 100,
     closeDelay: 100,
-    closeOnPointerDown: props.closeOnPointerDown,
+    closeOnClick: props.closeOnClick,
   }))
 
   const api = createMemo(() => tooltip.connect(service, normalizeProps))
@@ -61,7 +61,7 @@ export default function Page() {
           <For keyed={false} each={items}>
             {(idx) => (
               <div style={{ padding: "10px", "border-bottom": "1px solid #eee" }}>
-                <Tooltip closeOnPointerDown={true}>item {idx()}</Tooltip>
+                <Tooltip closeOnClick={true}>item {idx()}</Tooltip>
               </div>
             )}
           </For>

@@ -10,7 +10,7 @@
     <div style="height: 400px; overflow: auto; border: 1px solid #ccc; padding: 10px; margin-top: 20px">
       {#each Array.from({ length: 100 }) as _, idx (idx)}
         <div style="padding: 10px; border-bottom: 1px solid #eee">
-          <Tooltip closeOnPointerDown={true}>item {idx}</Tooltip>
+          <Tooltip closeOnClick={true}>item {idx}</Tooltip>
         </div>
       {/each}
     </div>

@@ -747,6 +747,16 @@ The group's `id` now includes the group's own id, so several groups with the
 same placement don't share one. Select the group with `[data-toast-group]` and
 `[data-placement]` instead of `#toast-group-bottom-end`.
 
+## Tooltip
+
+`closeOnPointerDown` is removed. `closeOnClick` now covers both a pointer press
+and keyboard activation of the trigger. The codemod removes the prop.
+
+```diff
+- useMachine(tooltip.machine, { closeOnPointerDown: false, closeOnClick: false })
++ useMachine(tooltip.machine, { closeOnClick: false })
+```
+
 ## Toggle, toggle group and toolbar
 
 - Toggle group uses toggle-button semantics in every mode: `role="group"` and
@@ -781,6 +791,9 @@ These compile without changes but behave differently.
 - **Pin input:** a paste drops spaces and characters that don't match `type` or
   `pattern` instead of being rejected, and reports them through
   `onValueInvalid`.
+- **Tooltip:** `interactive` defaults to `true`, so the tooltip stays open while
+  the pointer moves onto its content. Pass `interactive: false` for the v1
+  behavior.
 - **Table of contents:** `multiple` defaults to `false`, so only the topmost
   visible heading is active. Pass `multiple: true` for the v1 behavior.
 - **Toast:** `--duration` is the toast's total duration, not the time remaining.

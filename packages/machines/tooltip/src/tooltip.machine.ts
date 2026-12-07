@@ -29,19 +29,15 @@ export const machine = createMachine<TooltipSchema>({
 
   props({ props }) {
     ensureProps(props, ["id"])
-    // If consumer disables click-to-close, default pointerdown-to-close to follow it
-    const closeOnClick = props.closeOnClick ?? true
-    const closeOnPointerDown = props.closeOnPointerDown ?? closeOnClick
     return {
       openDelay: 400,
       closeDelay: 150,
+      closeOnClick: true,
       closeOnEscape: true,
-      interactive: false,
       closeOnScroll: true,
+      interactive: true,
       disabled: false,
       ...props,
-      closeOnPointerDown,
-      closeOnClick,
       positioning: {
         placement: "bottom",
         ...props.positioning,
