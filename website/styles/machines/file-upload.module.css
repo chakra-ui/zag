@@ -37,6 +37,7 @@
   }
 
   .Dropzone {
+    cursor: default;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -48,10 +49,9 @@
     color: var(--demo-fg-muted);
     font-size: 0.875rem;
     text-align: center;
-    cursor: pointer;
     transition:
-      border-color 150ms ease-out,
-      background 150ms ease-out;
+      border-color var(--demo-duration-fast) ease-out,
+      background var(--demo-duration-fast) ease-out;
 
     &:hover {
       border-color: var(--demo-fg-subtle);
@@ -80,7 +80,6 @@
     &[data-disabled],
     &[data-readonly] {
       opacity: 0.5;
-      cursor: default;
     }
   }
 
@@ -99,16 +98,11 @@
     font-weight: 500;
     text-decoration: underline;
     text-underline-offset: 2px;
-    cursor: pointer;
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
       outline-offset: 2px;
       border-radius: 2px;
-    }
-
-    &:disabled {
-      cursor: default;
     }
   }
 
@@ -131,7 +125,6 @@
     color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-control);
@@ -144,7 +137,6 @@
 
     &:disabled {
       opacity: 0.5;
-      cursor: default;
     }
   }
 
@@ -235,7 +227,6 @@
     border-radius: calc(var(--demo-radius-control) - 2px);
     color: var(--demo-fg-subtle);
     font-size: 0.875rem;
-    cursor: pointer;
 
     &:hover:not(:disabled) {
       background: var(--demo-bg-control);
@@ -329,7 +320,6 @@
     place-items: center;
     color: var(--demo-fg-subtle);
     font-size: 1.25rem;
-    cursor: pointer;
 
     &:hover {
       color: var(--demo-fg);
@@ -375,7 +365,6 @@
   .TextButton {
     color: var(--demo-fg-muted);
     font-size: 0.875rem;
-    cursor: pointer;
 
     &:hover {
       color: var(--demo-fg);
@@ -430,7 +419,6 @@
     height: 1.75rem;
     border-radius: calc(var(--demo-radius-control) - 2px);
     color: var(--demo-fg-subtle);
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-control);

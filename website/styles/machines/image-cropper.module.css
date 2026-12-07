@@ -73,7 +73,7 @@
   /* Rule-of-thirds lines, shown while dragging */
   .Grid {
     opacity: 0;
-    transition: opacity 200ms ease-out;
+    transition: opacity var(--demo-duration-popup) ease-out;
 
     &[data-axis="vertical"] {
       border-inline: 1px solid rgb(255 255 255 / 0.5);
@@ -221,10 +221,9 @@
     color: var(--demo-fg);
     font: inherit;
     font-weight: 500;
-    cursor: pointer;
     transition:
-      background-color 150ms ease-out,
-      scale 150ms ease-out;
+      background-color var(--demo-duration-fast) ease-out,
+      scale var(--demo-duration-popup) ease-out;
 
     & svg {
       font-size: 1rem;
@@ -270,7 +269,6 @@
       background: transparent;
       color: var(--demo-fg-subtle);
       font-weight: 500;
-      cursor: pointer;
 
       &:hover {
         color: var(--demo-fg);
@@ -300,10 +298,9 @@
     color: var(--demo-bg-surface);
     font: inherit;
     font-weight: 500;
-    cursor: pointer;
     transition:
-      opacity 150ms ease-out,
-      scale 150ms ease-out;
+      opacity var(--demo-duration-popup) ease-out,
+      scale var(--demo-duration-popup) ease-out;
 
     & svg {
       font-size: 1rem;

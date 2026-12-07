@@ -56,15 +56,15 @@
   }
 
   .Item {
+    cursor: default;
     display: flex;
     align-items: center;
     gap: 0.5rem;
     min-height: 2rem;
     padding-inline: 0.5rem;
     border-radius: 4px;
-    cursor: pointer;
     user-select: none;
-    transition: background-color 120ms ease-out;
+    transition: background-color var(--demo-duration-fast) ease-out;
 
     &:hover {
       background: var(--demo-bg-raised);

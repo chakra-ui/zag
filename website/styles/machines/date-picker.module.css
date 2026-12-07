@@ -45,7 +45,6 @@
 
     &[data-disabled] {
       opacity: 0.5;
-      cursor: default;
     }
   }
 
@@ -64,10 +63,6 @@
 
     &:focus-visible {
       outline: none;
-    }
-
-    &:disabled {
-      cursor: default;
     }
   }
 
@@ -90,7 +85,6 @@
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
     text-align: start;
-    cursor: pointer;
 
     & svg {
       color: var(--demo-fg-subtle);
@@ -119,7 +113,6 @@
     height: 1.625rem;
     border-radius: 3px;
     color: var(--demo-fg-subtle);
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-control);
@@ -132,7 +125,6 @@
     }
 
     &:disabled {
-      cursor: default;
       background: none;
     }
   }
@@ -196,8 +188,6 @@
   .ViewTrigger,
   .PrevTrigger,
   .NextTrigger {
-    cursor: pointer;
-
     &:hover {
       background: var(--demo-bg-control);
     }
@@ -209,14 +199,12 @@
 
     &:disabled {
       opacity: 0.4;
-      cursor: default;
       background: none;
     }
   }
 
   .ViewTrigger:disabled {
     opacity: 1;
-    cursor: default;
   }
 
   .PrevTrigger,
@@ -273,7 +261,6 @@
     border-radius: var(--demo-radius-control);
     color: var(--demo-fg);
     font-variant-numeric: tabular-nums;
-    cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
 
@@ -338,13 +325,11 @@
     &[data-unavailable] {
       color: var(--demo-fg-subtle);
       text-decoration: line-through;
-      cursor: default;
       background: none;
     }
 
     &[data-disabled] {
       opacity: 0.4;
-      cursor: default;
       background: none;
     }
 
@@ -354,8 +339,6 @@
 
     /* Days that can't end the range being picked */
     &:not([data-selectable]) {
-      cursor: default;
-
       &:hover {
         background: none;
       }
@@ -413,7 +396,6 @@
     color: var(--demo-fg);
     font-size: 0.8125rem;
     text-align: start;
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-control);

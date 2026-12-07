@@ -15,8 +15,7 @@
     font-size: 0.8125rem;
     font-weight: 500;
     white-space: nowrap;
-    cursor: pointer;
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &:hover,
     &[data-state="open"] {

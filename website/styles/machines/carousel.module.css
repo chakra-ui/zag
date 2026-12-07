@@ -89,8 +89,7 @@
     background: var(--demo-bg-surface);
     color: var(--demo-fg);
     font-size: 0.875rem;
-    cursor: pointer;
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &:hover:not(:disabled) {
       border-color: var(--demo-border-strong);
@@ -104,7 +103,6 @@
     &:disabled {
       color: var(--demo-fg-subtle);
       opacity: 0.5;
-      cursor: default;
     }
 
     &[data-orientation="vertical"] {
@@ -134,11 +132,10 @@
     height: 0.375rem;
     border-radius: 9999px;
     background: var(--demo-border-strong);
-    cursor: pointer;
     transition:
-      background 150ms ease-out,
-      width 200ms ease-out,
-      height 200ms ease-out;
+      background var(--demo-duration-fast) ease-out,
+      width var(--demo-duration-move) ease-out,
+      height var(--demo-duration-move) ease-out;
 
     &:hover {
       background: var(--demo-fg-subtle);
@@ -168,8 +165,7 @@
     overflow: hidden;
     border-radius: 3px;
     opacity: 0.5;
-    cursor: pointer;
-    transition: opacity 150ms ease-out;
+    transition: opacity var(--demo-duration-popup) ease-out;
 
     &:hover,
     &[aria-current] {
@@ -210,7 +206,7 @@
   .ProgressBar {
     height: 100%;
     background: var(--demo-fg);
-    transition: width 250ms ease-out;
+    transition: width var(--demo-duration-move) ease-out;
   }
 
   .ProgressText {

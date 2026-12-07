@@ -15,7 +15,6 @@
     font-size: 0.8125rem;
     font-weight: 500;
     white-space: nowrap;
-    cursor: pointer;
 
     &:hover,
     &[data-state="open"] {
@@ -118,8 +117,8 @@
     font-size: 0.8125rem;
     pointer-events: auto;
     transition:
-      scale 200ms ease-out,
-      translate 200ms ease-out;
+      scale var(--demo-duration-move) ease-out,
+      translate var(--demo-duration-move) ease-out;
 
     &[data-state="open"] {
       animation: dialog-in 140ms ease-out;
@@ -133,7 +132,7 @@
       background: rgb(0 0 0 / 0.05);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 200ms ease-out;
+      transition: opacity var(--demo-duration-popup) ease-out;
     }
 
     /* Step back and dim while a nested dialog is open */
@@ -169,7 +168,7 @@
     /* The photo grows from its thumbnail (set by the demo); the rest fades in after */
     &[data-state="open"] > button,
     &[data-state="open"] figcaption {
-      animation: dialog-fade 200ms 180ms ease-out both;
+      animation: dialog-fade var(--demo-duration-popup) 180ms ease-out both;
     }
 
     &:focus-visible {
@@ -488,7 +487,6 @@
     height: 1.625rem;
     border-radius: var(--demo-radius-control);
     color: var(--demo-fg-subtle);
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-control);

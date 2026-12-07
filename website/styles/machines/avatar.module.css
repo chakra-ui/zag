@@ -28,7 +28,6 @@
     display: inline-flex;
     padding: 0;
     border-radius: 4px;
-    cursor: pointer;
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
@@ -88,7 +87,7 @@
     z-index: 50;
 
     &[data-transitioning] {
-      transition: transform 250ms ease;
+      transition: transform var(--demo-duration-move) ease;
     }
   }
 
@@ -108,8 +107,8 @@
 
     &[data-transitioning] {
       transition:
-        width 250ms ease,
-        height 250ms ease;
+        width var(--demo-duration-move) ease,
+        height var(--demo-duration-move) ease;
     }
   }
 
@@ -129,14 +128,14 @@
 
     [data-transitioning] > &[data-state="open"] {
       animation:
-        avatar-slide-in 250ms ease,
-        avatar-fade-in 150ms ease;
+        avatar-slide-in var(--demo-duration-move) ease,
+        avatar-fade-in var(--demo-duration-popup) ease;
     }
 
     [data-transitioning] > &[data-state="closed"] {
       animation:
-        avatar-slide-out 250ms ease forwards,
-        avatar-fade-out 150ms ease forwards;
+        avatar-slide-out var(--demo-duration-move) ease forwards,
+        avatar-fade-out var(--demo-duration-popup) ease forwards;
     }
   }
 }

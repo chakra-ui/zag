@@ -76,9 +76,9 @@
   @media (prefers-reduced-motion: no-preference) {
     .Indicator {
       transition:
-        width 200ms ease-out,
-        height 200ms ease-out,
-        background-color 200ms ease-out;
+        width var(--demo-duration-move) ease-out,
+        height var(--demo-duration-move) ease-out,
+        background-color var(--demo-duration-fast) ease-out;
     }
   }
 }

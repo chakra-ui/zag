@@ -52,6 +52,7 @@
   }
 
   .Item {
+    cursor: default;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -59,7 +60,6 @@
     padding-inline: 0.5rem;
     border-radius: var(--demo-radius-control);
     color: var(--demo-fg);
-    cursor: default;
     user-select: none;
 
     & svg {

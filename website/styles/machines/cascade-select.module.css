@@ -35,8 +35,7 @@
     background: var(--demo-bg-control);
     color: var(--demo-fg);
     font-size: 0.875rem;
-    cursor: pointer;
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &:hover,
     &[data-state="open"] {
@@ -52,13 +51,8 @@
       border-color: var(--demo-red-500);
     }
 
-    &[data-readonly] {
-      cursor: default;
-    }
-
     &[data-disabled] {
       opacity: 0.5;
-      cursor: default;
     }
 
     & > span:first-child {
@@ -74,7 +68,7 @@
   .Indicator {
     font-size: 0.75em;
     color: var(--demo-fg-subtle);
-    transition: rotate 150ms ease-out;
+    transition: rotate var(--demo-duration-popup) ease-out;
 
     &[data-state="open"] {
       rotate: 180deg;
@@ -91,7 +85,6 @@
     height: 1.5rem;
     border-radius: 6px;
     color: var(--demo-fg-subtle);
-    cursor: pointer;
 
     &:hover {
       color: var(--demo-fg);
@@ -142,6 +135,7 @@
   }
 
   .Item {
+    cursor: default;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -149,7 +143,6 @@
     padding-block: 0.4375rem;
     border-radius: 6px;
     color: var(--demo-fg);
-    cursor: pointer;
     user-select: none;
 
     &[data-state="checked"] {
@@ -163,7 +156,6 @@
 
     &[data-disabled] {
       opacity: 0.45;
-      cursor: default;
     }
   }
 

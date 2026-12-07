@@ -22,7 +22,6 @@
     font-size: 0.875rem;
     font-weight: 500;
     text-align: start;
-    cursor: pointer;
 
     &:hover {
       border-color: var(--demo-border-strong);
@@ -35,14 +34,13 @@
 
     &[data-disabled] {
       opacity: 0.5;
-      cursor: default;
     }
   }
 
   .Indicator {
     display: inline-flex;
     color: var(--demo-fg-subtle);
-    transition: rotate 150ms ease-out;
+    transition: rotate var(--demo-duration-popup) ease-out;
 
     &[data-state="open"] {
       rotate: 180deg;
@@ -56,11 +54,11 @@
     color: var(--demo-fg-muted);
 
     &[data-state="open"] {
-      animation: collapsible-open 160ms ease-out;
+      animation: collapsible-open var(--demo-duration-popup) ease-out;
     }
 
     &[data-state="closed"] {
-      animation: collapsible-close 160ms ease-out;
+      animation: collapsible-close var(--demo-duration-popup) ease-out;
     }
 
     &[data-has-collapsed-size][data-state="closed"] {
@@ -160,7 +158,6 @@
     font-weight: 500;
     text-decoration: underline;
     text-underline-offset: 3px;
-    cursor: pointer;
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
@@ -187,7 +184,6 @@
     height: 2rem;
     border-radius: 4px;
     color: var(--demo-fg-subtle);
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-control);
@@ -207,11 +203,11 @@
     overflow: hidden;
 
     &[data-state="open"] {
-      animation: collapsible-expand 160ms ease-out;
+      animation: collapsible-expand var(--demo-duration-popup) ease-out;
     }
 
     &[data-state="closed"] {
-      animation: collapsible-shrink 160ms ease-out;
+      animation: collapsible-shrink var(--demo-duration-popup) ease-out;
     }
   }
 

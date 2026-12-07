@@ -46,7 +46,7 @@
     display: flex;
     padding: 2px;
     opacity: 0;
-    transition: opacity 150ms 300ms;
+    transition: opacity var(--demo-duration-popup) 300ms;
 
     &[data-orientation="vertical"] {
       flex-direction: column;
@@ -173,7 +173,6 @@
     box-shadow: var(--demo-shadow-control);
     color: var(--demo-fg);
     font-size: 0.75rem;
-    cursor: pointer;
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);

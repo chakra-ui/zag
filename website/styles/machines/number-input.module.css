@@ -28,7 +28,7 @@
     background: var(--demo-bg-surface);
     box-shadow: var(--demo-shadow-control);
     overflow: hidden;
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &:hover {
       border-color: var(--demo-border-strong);
@@ -79,7 +79,6 @@
     justify-content: center;
     width: var(--demo-size-control);
     color: var(--demo-fg-muted);
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-control);

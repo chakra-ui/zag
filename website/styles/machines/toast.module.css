@@ -27,16 +27,16 @@
     opacity: var(--opacity);
     will-change: translate, opacity, scale;
     transition:
-      translate 400ms,
-      scale 400ms,
-      opacity 400ms;
+      translate 300ms,
+      scale 300ms,
+      opacity 300ms;
     transition-timing-function: cubic-bezier(0.21, 1.02, 0.73, 1);
 
     &[data-state="closed"] {
       transition:
-        translate 400ms,
-        scale 400ms,
-        opacity 200ms;
+        translate 300ms,
+        scale 300ms,
+        opacity var(--demo-duration-popup);
       transition-timing-function: cubic-bezier(0.06, 0.71, 0.55, 1);
     }
 
@@ -47,7 +47,7 @@
     @media (prefers-reduced-motion: reduce) {
       &,
       &[data-state="closed"] {
-        transition: opacity 200ms;
+        transition: opacity var(--demo-duration-popup);
       }
     }
 
@@ -119,7 +119,6 @@
     color: var(--demo-fg);
     font-size: 0.8125rem;
     font-weight: 500;
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-control);
@@ -185,7 +184,6 @@
     height: 1.625rem;
     border-radius: var(--demo-radius-control);
     color: var(--demo-fg-subtle);
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-control);

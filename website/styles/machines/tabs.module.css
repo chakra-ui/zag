@@ -43,8 +43,7 @@
     text-align: start;
     text-decoration: none;
     white-space: nowrap;
-    cursor: pointer;
-    transition: color 150ms ease-out;
+    transition: color var(--demo-duration-fast) ease-out;
 
     &:hover {
       color: var(--demo-fg);
@@ -62,7 +61,6 @@
 
     &[data-disabled] {
       color: var(--demo-fg-faint);
-      cursor: default;
     }
 
     &[data-orientation="vertical"] {
@@ -321,7 +319,6 @@
     color: var(--demo-fg-muted);
     font: inherit;
     font-weight: 500;
-    cursor: pointer;
 
     &:hover {
       color: var(--demo-fg);
@@ -362,7 +359,8 @@
     min-height: 9.5rem;
     color: var(--demo-fg-muted);
     line-height: 1.6;
-    animation: tabs-slide-in 250ms cubic-bezier(0.2, 0, 0, 1);
+    animation: tabs-slide-in var(--demo-duration-move)
+      cubic-bezier(0.2, 0, 0, 1);
 
     &[data-activation-direction="left"] {
       --slide: -2rem;

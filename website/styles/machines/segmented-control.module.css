@@ -47,6 +47,7 @@
   }
 
   .Item {
+    cursor: default;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -63,8 +64,7 @@
     font-weight: 500;
     white-space: nowrap;
     user-select: none;
-    cursor: pointer;
-    transition: color 150ms ease-out;
+    transition: color var(--demo-duration-fast) ease-out;
 
     &[data-hover],
     &[data-state="checked"] {
@@ -84,7 +84,6 @@
 
     &[data-disabled] {
       opacity: 0.5;
-      cursor: default;
     }
 
     & svg {
@@ -106,7 +105,7 @@
     min-height: 2px;
     border-radius: 2px 2px 0 0;
     background: color-mix(in oklab, var(--demo-fg) 22%, transparent);
-    transition: height 200ms ease-out;
+    transition: height var(--demo-duration-move) ease-out;
   }
 
   /* Vertical items read as a nav, so they align to the start */

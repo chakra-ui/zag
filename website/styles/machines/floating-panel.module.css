@@ -14,8 +14,7 @@
     font-size: 0.875rem;
     font-weight: 500;
     white-space: nowrap;
-    cursor: pointer;
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &:hover,
     &[data-state="open"] {
@@ -58,7 +57,7 @@
     color: var(--demo-fg);
     font-size: 0.8125rem;
     outline: 0;
-    transition: box-shadow 150ms ease-out;
+    transition: box-shadow var(--demo-duration-fast) ease-out;
 
     &[data-state="open"] {
       animation: floating-panel-in 140ms ease-out;
@@ -118,7 +117,6 @@
       height: 1.5rem;
       border-radius: var(--demo-radius-control);
       color: var(--demo-fg-subtle);
-      cursor: pointer;
 
       & svg {
         width: 0.8125rem;

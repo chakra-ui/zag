@@ -68,12 +68,12 @@
   }
 
   .Option {
+    cursor: default;
     display: flex;
     align-items: center;
     gap: 0.5rem;
     color: var(--demo-fg);
     font-size: 0.875rem;
-    cursor: pointer;
 
     & input {
       accent-color: var(--demo-accent);
@@ -90,7 +90,7 @@
     box-shadow: var(--demo-shadow-control);
     color: var(--demo-fg);
     font-size: 0.875rem;
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &::placeholder {
       color: var(--demo-fg-subtle);
@@ -112,10 +112,6 @@
     &[data-invalid]:focus-visible {
       outline-color: var(--demo-red-500);
     }
-
-    &[data-disabled] {
-      cursor: default;
-    }
   }
 
   .Submit {
@@ -129,10 +125,9 @@
     color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
-    cursor: pointer;
     transition:
-      background 150ms ease-out,
-      border-color 150ms ease-out;
+      background var(--demo-duration-fast) ease-out,
+      border-color var(--demo-duration-fast) ease-out;
 
     &:hover {
       background: var(--demo-bg-control);
@@ -146,7 +141,6 @@
 
     &:disabled {
       opacity: 0.5;
-      cursor: default;
     }
   }
 }

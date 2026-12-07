@@ -59,7 +59,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .Ticker {
-      transition: color 200ms ease-out;
+      transition: color var(--demo-duration-fast) ease-out;
     }
   }
 }

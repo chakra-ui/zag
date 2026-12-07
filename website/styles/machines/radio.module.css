@@ -24,21 +24,16 @@
   }
 
   .Item {
+    cursor: default;
     display: flex;
     align-items: center;
     gap: 0.5rem;
     user-select: none;
-    cursor: pointer;
     color: var(--demo-fg);
     font-size: 0.875rem;
 
     &[data-disabled] {
       opacity: 0.5;
-      cursor: default;
-    }
-
-    &[data-readonly] {
-      cursor: default;
     }
   }
 
@@ -71,7 +66,7 @@
     & .Item {
       align-items: flex-start;
       padding: 0.625rem 0.75rem;
-      transition: background 120ms ease-out;
+      transition: background var(--demo-duration-fast) ease-out;
 
       & + .Item {
         border-top: 1px solid var(--demo-border);
@@ -114,8 +109,8 @@
     background: var(--demo-bg-surface);
     box-shadow: 0 1px 1px rgb(0 0 0 / 0.04);
     transition:
-      background 120ms ease-out,
-      border-color 120ms ease-out;
+      background var(--demo-duration-fast) ease-out,
+      border-color var(--demo-duration-fast) ease-out;
 
     & svg {
       display: none;

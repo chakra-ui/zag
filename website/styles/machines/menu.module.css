@@ -11,7 +11,6 @@
     color: var(--demo-fg);
     font-size: 0.8125rem;
     font-weight: 500;
-    cursor: pointer;
 
     &:hover,
     &[data-state="open"] {
@@ -25,14 +24,13 @@
 
     &[data-disabled] {
       opacity: 0.5;
-      cursor: default;
     }
   }
 
   .Indicator {
     display: grid;
     color: var(--demo-fg-subtle);
-    transition: rotate 150ms ease-out;
+    transition: rotate var(--demo-duration-popup) ease-out;
 
     [data-state="open"] > & {
       rotate: 180deg;
@@ -66,6 +64,7 @@
 
   .Item,
   .TriggerItem {
+    cursor: default;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -74,7 +73,6 @@
     border-radius: var(--demo-radius-control);
     color: var(--demo-fg);
     text-decoration: none;
-    cursor: default;
     user-select: none;
 
     & svg {

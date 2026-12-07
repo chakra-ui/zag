@@ -38,8 +38,7 @@
     color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
-    cursor: pointer;
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &:hover {
       border-color: var(--demo-fg-subtle);
@@ -82,11 +81,11 @@
     box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.3);
 
     &[data-state="open"] {
-      animation: fadeIn 240ms ease-out forwards;
+      animation: fadeIn var(--demo-duration-move) ease-out forwards;
     }
 
     &[data-state="closed"] {
-      animation: fadeOut 180ms ease-in forwards;
+      animation: fadeOut var(--demo-duration-popup) ease-in forwards;
     }
   }
 }

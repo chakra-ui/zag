@@ -30,7 +30,7 @@
     background: var(--demo-bg-surface);
     box-shadow: var(--demo-shadow-control);
     cursor: crosshair;
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &:hover {
       border-color: var(--demo-border-strong);
@@ -82,7 +82,6 @@
     height: 1.75rem;
     border-radius: var(--demo-radius-control);
     color: var(--demo-fg-subtle);
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-control);

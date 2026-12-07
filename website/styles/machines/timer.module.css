@@ -73,7 +73,6 @@
     font-size: 0.875rem;
     font-weight: 500;
     white-space: nowrap;
-    cursor: pointer;
     transition:
       background 150ms ease-out,
       border-color 150ms ease-out;
@@ -85,7 +84,6 @@
 
     &:disabled {
       color: var(--demo-fg-subtle);
-      cursor: default;
 
       &:hover {
         background: var(--demo-bg-surface);

@@ -64,14 +64,9 @@
     font: inherit;
     font-weight: 500;
     text-align: start;
-    cursor: pointer;
 
     &[data-current] {
       color: var(--demo-fg);
-    }
-
-    &:disabled {
-      cursor: default;
     }
 
     &[data-locked] {
@@ -182,7 +177,7 @@
       width: var(--steps-percent);
       height: 100%;
       background: var(--demo-fg);
-      transition: width 200ms ease-out;
+      transition: width var(--demo-duration-move) ease-out;
     }
   }
 
@@ -276,7 +271,6 @@
     color: var(--demo-fg);
     font: inherit;
     font-weight: 500;
-    cursor: pointer;
 
     &:hover:not(:disabled) {
       background: var(--demo-bg-control);
@@ -289,7 +283,6 @@
 
     &:disabled {
       opacity: 0.45;
-      cursor: default;
     }
 
     &[hidden] {
@@ -352,13 +345,13 @@
   }
 
   .Segment {
+    cursor: default;
     flex: 1;
     height: 4px;
     padding: 0;
     border: 0;
     border-radius: 9999px;
     background: var(--demo-bg-control);
-    cursor: pointer;
 
     &[data-complete],
     &[data-skipped],
@@ -368,10 +361,6 @@
 
     &[data-skipped] {
       opacity: 0.35;
-    }
-
-    &:disabled {
-      cursor: default;
     }
 
     &:focus-visible {
@@ -402,6 +391,7 @@
   }
 
   .Choice {
+    cursor: default;
     display: flex;
     gap: 0.75rem;
     align-items: flex-start;
@@ -409,7 +399,6 @@
     border: 1px solid var(--demo-border);
     border-radius: var(--demo-radius-surface);
     background: var(--demo-bg-surface);
-    cursor: pointer;
 
     &:hover {
       border-color: var(--demo-border-strong);
@@ -488,7 +477,6 @@
       font-size: 0.8125rem;
       text-decoration: underline;
       text-underline-offset: 2px;
-      cursor: pointer;
 
       &:hover {
         color: var(--demo-fg);

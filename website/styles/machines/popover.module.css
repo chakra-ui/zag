@@ -15,7 +15,6 @@
     font-size: 0.8125rem;
     font-weight: 500;
     white-space: nowrap;
-    cursor: pointer;
 
     &:hover,
     &[data-state="open"] {
@@ -185,7 +184,6 @@
     height: 1.625rem;
     border-radius: var(--demo-radius-control);
     color: var(--demo-fg-subtle);
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-control);
@@ -233,7 +231,6 @@
     height: 1.625rem;
     border-radius: var(--demo-radius-control);
     color: var(--demo-fg-subtle);
-    cursor: pointer;
 
     &:hover,
     &[data-state="open"] {

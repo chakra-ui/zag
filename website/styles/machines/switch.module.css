@@ -1,5 +1,6 @@
 @layer recipes {
   .Root {
+    cursor: default;
     --track-width: 2.25rem;
     --track-height: 1.25rem;
     --thumb-size: calc(var(--track-height) - 6px);
@@ -8,15 +9,10 @@
     align-items: center;
     gap: 0.625rem;
     width: fit-content;
-    cursor: pointer;
 
     &[data-disabled] {
       opacity: 0.5;
       cursor: not-allowed;
-    }
-
-    &[data-readonly] {
-      cursor: default;
     }
   }
 
@@ -73,7 +69,7 @@
     box-shadow:
       0 0 0 0.5px rgb(0 0 0 / 0.12),
       0 1px 2px rgb(0 0 0 / 0.25);
-    transition: translate 150ms ease-out;
+    transition: translate var(--demo-duration-popup) ease-out;
 
     &[data-state="checked"] {
       translate: calc(var(--track-width) - var(--track-height)) 0;

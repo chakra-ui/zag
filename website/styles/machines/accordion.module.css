@@ -22,7 +22,6 @@
     font-weight: 500;
     color: var(--demo-fg);
     border-radius: 4px;
-    cursor: pointer;
 
     &:hover .ItemIndicator {
       color: var(--demo-fg);
@@ -35,7 +34,6 @@
 
     &:disabled {
       opacity: 0.45;
-      cursor: default;
     }
   }
 
@@ -45,8 +43,8 @@
     font-size: 1rem;
     color: var(--demo-fg-subtle);
     transition:
-      rotate 150ms ease-out,
-      color 150ms ease-out;
+      rotate var(--demo-duration-popup) ease-out,
+      color var(--demo-duration-fast) ease-out;
 
     &[data-state="open"]:has(svg) {
       rotate: 180deg;

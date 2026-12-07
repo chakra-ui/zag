@@ -26,20 +26,15 @@
   }
 
   .Item {
+    cursor: default;
     width: 1.75rem;
     height: 1.75rem;
     padding: 0.1875rem;
     border-radius: var(--demo-radius-control);
-    cursor: pointer;
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
       outline-offset: -1px;
-    }
-
-    &[data-readonly],
-    &[data-disabled] {
-      cursor: default;
     }
   }
 

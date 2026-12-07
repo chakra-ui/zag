@@ -104,7 +104,7 @@
     box-shadow: var(--demo-shadow-control);
     color: var(--demo-fg);
     font-size: 0.875rem;
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &::placeholder {
       color: var(--demo-fg-subtle);
@@ -134,10 +134,9 @@
       color: var(--demo-fg-muted);
       font-size: 0.8125rem;
       font-weight: 500;
-      cursor: pointer;
       transition:
-        background 150ms ease-out,
-        color 150ms ease-out;
+        background var(--demo-duration-fast) ease-out,
+        color var(--demo-duration-fast) ease-out;
 
       &:hover {
         color: var(--demo-fg);
@@ -162,11 +161,11 @@
   }
 
   .Swatch {
+    cursor: default;
     width: 1.5rem;
     height: 1.5rem;
     border-radius: 999px;
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
-    cursor: pointer;
 
     &[aria-pressed="true"] {
       outline: 2px solid var(--demo-fg);
@@ -209,8 +208,7 @@
     color: var(--demo-bg-surface);
     font-size: 0.875rem;
     font-weight: 500;
-    cursor: pointer;
-    transition: opacity 150ms ease-out;
+    transition: opacity var(--demo-duration-popup) ease-out;
 
     &:hover {
       opacity: 0.9;

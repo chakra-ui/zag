@@ -98,7 +98,6 @@
     background: none;
     color: inherit;
     opacity: 0.6;
-    cursor: pointer;
 
     & svg {
       width: 0.75rem;
@@ -164,7 +163,6 @@
     border-radius: calc(var(--demo-radius-control) - 2px);
     background: none;
     color: var(--demo-fg-subtle);
-    cursor: pointer;
 
     & svg {
       width: 0.875rem;
@@ -219,7 +217,6 @@
     border-radius: 4px;
     background: none;
     color: var(--demo-fg-subtle);
-    cursor: pointer;
 
     & svg {
       width: 0.875rem;
@@ -253,6 +250,7 @@
   }
 
   .Suggestion {
+    cursor: default;
     height: 1.75rem;
     padding-inline: 0.625rem;
     border: 1px dashed var(--demo-border-strong);
@@ -261,7 +259,6 @@
     color: var(--demo-fg-muted);
     font: inherit;
     font-size: 0.8125rem;
-    cursor: pointer;
 
     &:hover {
       border-style: solid;

@@ -50,10 +50,9 @@
     background: var(--demo-bg-control);
     color: var(--demo-fg-muted);
     font-size: 1rem;
-    cursor: pointer;
     transition:
-      border-color 150ms ease-out,
-      color 150ms ease-out;
+      border-color var(--demo-duration-fast) ease-out,
+      color var(--demo-duration-fast) ease-out;
 
     &:hover {
       border-color: var(--demo-fg-subtle);

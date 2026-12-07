@@ -36,7 +36,7 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
     caret-color: var(--demo-accent);
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &::placeholder {
       color: var(--demo-fg-faint);
@@ -62,10 +62,6 @@
 
     &[data-readonly] {
       background: var(--demo-bg-control);
-    }
-
-    &[data-disabled] {
-      cursor: default;
     }
   }
 

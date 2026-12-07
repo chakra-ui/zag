@@ -156,7 +156,6 @@
     font-size: 0.8125rem;
     font-weight: 500;
     white-space: nowrap;
-    cursor: pointer;
 
     &:hover {
       border-color: var(--demo-border-strong);
@@ -257,7 +256,6 @@
     border-radius: var(--demo-radius-control);
     background: transparent;
     color: var(--demo-fg-subtle);
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-raised);
@@ -389,7 +387,6 @@
     background: transparent;
     color: var(--demo-fg-muted);
     font: inherit;
-    cursor: pointer;
 
     &:hover {
       background: var(--demo-bg-raised);

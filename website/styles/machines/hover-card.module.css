@@ -19,7 +19,7 @@
     text-decoration-color: var(--demo-border-strong);
     text-underline-offset: 3px;
     border-radius: 2px;
-    transition: text-decoration-color 150ms ease-out;
+    transition: text-decoration-color var(--demo-duration-fast) ease-out;
 
     &:hover,
     &[data-state="open"] {
@@ -55,7 +55,7 @@
     transform-origin: var(--transform-origin);
 
     &[data-state="open"] {
-      animation: hover-card-in 160ms ease-out;
+      animation: hover-card-in var(--demo-duration-popup) ease-out;
     }
 
     &[data-instant] {
@@ -164,7 +164,7 @@
     z-index: 1;
 
     &[data-state="open"] {
-      animation: hover-card-fade-in 160ms ease-out;
+      animation: hover-card-fade-in var(--demo-duration-popup) ease-out;
     }
 
     &[data-state="closed"] {
@@ -184,7 +184,7 @@
     transform-origin: var(--transform-origin);
 
     &[data-state="open"] {
-      animation: hover-card-in 160ms ease-out;
+      animation: hover-card-in var(--demo-duration-popup) ease-out;
     }
 
     &[data-state="closed"] {

@@ -28,7 +28,7 @@
     background: var(--demo-bg-surface);
     box-shadow: var(--demo-shadow-control);
     color: var(--demo-fg);
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &:hover {
       border-color: var(--demo-border-strong);
@@ -57,7 +57,6 @@
       height: 1.625rem;
       border-radius: 3px;
       color: var(--demo-fg-subtle);
-      cursor: pointer;
 
       &:hover {
         color: var(--demo-fg);
@@ -92,7 +91,7 @@
   }
 
   .Trigger {
-    transition: rotate 150ms ease-out;
+    transition: rotate var(--demo-duration-popup) ease-out;
 
     &[data-state="open"] {
       rotate: 180deg;
@@ -158,6 +157,7 @@
 
   .Item,
   .CreateItem {
+    cursor: default;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -165,7 +165,6 @@
     padding-block: 0.375rem;
     border-radius: 3px;
     color: var(--demo-fg);
-    cursor: pointer;
 
     &[data-highlighted] {
       background: var(--demo-bg-control);
@@ -314,7 +313,6 @@
     box-shadow: var(--demo-shadow-control);
     color: var(--demo-fg);
     font-size: 0.875rem;
-    cursor: pointer;
 
     &:hover {
       border-color: var(--demo-border-strong);
@@ -380,7 +378,6 @@
 
     & button {
       padding-inline: 0.25rem;
-      cursor: pointer;
     }
   }
 }

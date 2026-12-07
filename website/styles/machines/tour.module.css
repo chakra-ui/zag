@@ -16,8 +16,7 @@
     color: var(--demo-fg);
     font-size: 0.875rem;
     font-weight: 500;
-    cursor: pointer;
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &:hover {
       border-color: var(--demo-fg-subtle);
@@ -44,7 +43,7 @@
     z-index: calc(var(--tour-layer) + var(--tour-z-index));
 
     &[data-state="open"] {
-      animation: tour-in 160ms ease-out;
+      animation: tour-in var(--demo-duration-popup) ease-out;
     }
 
     &[data-state="closed"] {
@@ -145,7 +144,6 @@
     color: var(--demo-fg);
     font-size: 0.8125rem;
     font-weight: 500;
-    cursor: pointer;
 
     &:last-child {
       border-color: transparent;
@@ -183,7 +181,6 @@
     position: absolute;
     top: 0.625rem;
     inset-inline-end: 0.625rem;
-    cursor: pointer;
 
     &:hover {
       color: var(--demo-fg);
@@ -236,7 +233,7 @@
     & > div {
       height: 100%;
       background: var(--demo-accent);
-      transition: width 200ms ease-out;
+      transition: width var(--demo-duration-move) ease-out;
     }
   }
 }

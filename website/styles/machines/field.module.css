@@ -32,7 +32,7 @@
     box-shadow: var(--demo-shadow-control);
     color: var(--demo-fg);
     font-size: 0.875rem;
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &::placeholder {
       color: var(--demo-fg-subtle);
@@ -62,7 +62,6 @@
 
     &[data-disabled] {
       opacity: 0.5;
-      cursor: default;
     }
   }
 

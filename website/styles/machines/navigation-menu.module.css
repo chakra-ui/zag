@@ -91,10 +91,9 @@
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
-    cursor: pointer;
     transition:
-      background 150ms ease-out,
-      color 150ms ease-out;
+      background var(--demo-duration-fast) ease-out,
+      color var(--demo-duration-fast) ease-out;
 
     &:hover,
     &[data-state="open"] {
@@ -131,7 +130,7 @@
     width: 0.875rem;
     height: 0.875rem;
     color: var(--demo-fg-subtle);
-    transition: rotate 200ms ease;
+    transition: rotate var(--demo-duration-move) ease;
 
     [data-state="open"] > & {
       rotate: 180deg;
@@ -164,7 +163,7 @@
     box-shadow: var(--demo-shadow-popup);
 
     &[data-state="open"] {
-      animation: nav-menu-in 150ms var(--ease);
+      animation: nav-menu-in var(--demo-duration-popup) var(--ease);
 
       @media (prefers-reduced-motion: reduce) {
         animation: none;
@@ -190,8 +189,8 @@
     background: var(--demo-accent);
     translate: var(--trigger-x) 0;
     transition:
-      translate 250ms var(--ease),
-      width 250ms var(--ease);
+      translate var(--demo-duration-move) var(--ease),
+      width var(--demo-duration-move) var(--ease);
 
     &[data-instant] {
       transition: none;
@@ -208,7 +207,7 @@
 
   .ViewportPositioner {
     z-index: calc(var(--layer-index, 0) + 50);
-    transition: transform 250ms var(--ease);
+    transition: transform var(--demo-duration-move) var(--ease);
 
     &[data-instant] {
       transition: none;
@@ -233,8 +232,8 @@
     box-shadow: var(--demo-shadow-popup);
     transform-origin: top center;
     transition:
-      width 250ms var(--ease),
-      height 250ms var(--ease);
+      width var(--demo-duration-move) var(--ease),
+      height var(--demo-duration-move) var(--ease);
 
     /* Pinned to the edge facing the trigger, so it grows away from it */
     [data-side="top"] > & {
@@ -254,7 +253,7 @@
     }
 
     &[data-state="open"] {
-      animation: nav-menu-in 150ms var(--ease);
+      animation: nav-menu-in var(--demo-duration-popup) var(--ease);
     }
 
     &[data-state="closed"] {
@@ -303,11 +302,12 @@
     /* Only switches carry a direction, so a fresh open doesn't slide */
     &[data-activation-direction] {
       &[data-state="open"] {
-        animation: nav-menu-slide-in 250ms var(--ease);
+        animation: nav-menu-slide-in var(--demo-duration-move) var(--ease);
       }
 
       &[data-state="closed"] {
-        animation: nav-menu-slide-out 250ms var(--ease) forwards;
+        animation: nav-menu-slide-out var(--demo-duration-move) var(--ease)
+          forwards;
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -325,7 +325,7 @@
     display: flex;
     justify-content: center;
     pointer-events: none;
-    transition: translate 250ms var(--ease);
+    transition: translate var(--demo-duration-move) var(--ease);
 
     &[hidden] {
       display: none;
@@ -419,7 +419,7 @@
     border-radius: var(--demo-radius-control);
     color: var(--demo-fg);
     text-decoration: none;
-    transition: background 150ms ease-out;
+    transition: background var(--demo-duration-fast) ease-out;
 
     &:hover {
       background: var(--demo-bg-control);
@@ -480,7 +480,7 @@
     color: var(--demo-fg);
     line-height: 1.4;
     text-decoration: none;
-    transition: background 150ms ease-out;
+    transition: background var(--demo-duration-fast) ease-out;
 
     &:hover {
       background: var(--demo-bg-control);
@@ -526,7 +526,7 @@
     font-weight: 500;
 
     & svg {
-      transition: translate 150ms ease-out;
+      transition: translate var(--demo-duration-popup) ease-out;
     }
   }
 

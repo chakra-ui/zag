@@ -28,7 +28,7 @@
     background: var(--demo-bg-surface);
     box-shadow: var(--demo-shadow-control);
     color: var(--demo-fg);
-    transition: border-color 150ms ease-out;
+    transition: border-color var(--demo-duration-fast) ease-out;
 
     &:hover {
       border-color: var(--demo-border-strong);
@@ -45,7 +45,6 @@
 
     &[data-disabled] {
       opacity: 0.5;
-      cursor: default;
     }
 
     & button {
@@ -58,7 +57,6 @@
       border-radius: 3px;
       font-size: 0.875rem;
       color: var(--demo-fg-subtle);
-      cursor: pointer;
 
       &:hover {
         color: var(--demo-fg);
@@ -67,10 +65,6 @@
 
       &[hidden] {
         display: none;
-      }
-
-      &:disabled {
-        cursor: default;
       }
     }
   }
@@ -97,7 +91,7 @@
   }
 
   .Trigger {
-    transition: rotate 150ms ease-out;
+    transition: rotate var(--demo-duration-popup) ease-out;
 
     &[data-state="open"] {
       rotate: 180deg;
@@ -139,6 +133,7 @@
   }
 
   .Item {
+    cursor: default;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -146,7 +141,6 @@
     padding-block: 0.375rem;
     border-radius: 3px;
     color: var(--demo-fg);
-    cursor: pointer;
 
     &[data-highlighted] {
       background: var(--demo-bg-control);
@@ -154,7 +148,6 @@
 
     &[data-disabled] {
       opacity: 0.45;
-      cursor: default;
     }
 
     & mark {

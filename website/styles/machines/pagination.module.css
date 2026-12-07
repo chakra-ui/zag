@@ -27,10 +27,9 @@
     font-variant-numeric: tabular-nums;
     text-decoration: none;
     user-select: none;
-    cursor: pointer;
     transition:
-      background 150ms ease-out,
-      color 150ms ease-out;
+      background var(--demo-duration-fast) ease-out,
+      color var(--demo-duration-fast) ease-out;
 
     &:hover {
       color: var(--demo-fg);
@@ -44,7 +43,6 @@
 
     &[data-disabled] {
       opacity: 0.4;
-      cursor: default;
       background: none;
     }
 
@@ -67,12 +65,12 @@
   }
 
   .Ellipsis {
+    cursor: default;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 1.5rem;
     color: var(--demo-fg-faint);
-    cursor: default;
   }
 
   .Compact {

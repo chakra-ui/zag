@@ -52,8 +52,7 @@
     padding-inline: 0.75rem 0.25rem;
     color: var(--demo-fg-muted);
     text-decoration: none;
-    cursor: pointer;
-    transition: color 150ms ease-out;
+    transition: color var(--demo-duration-fast) ease-out;
 
     &:hover {
       color: var(--demo-fg);
