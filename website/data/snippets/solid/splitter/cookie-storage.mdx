@@ -1,0 +1,33 @@
+<FileTabs>
+
+```tsx title="src/components/editor.tsx" {5-7,13-15}
+import { getRequestEvent, isServer } from "solid-js/web"
+import { layout } from "~/lib/saved-layout"
+
+export function Editor() {
+  const defaultSize = isServer
+    ? layout.read(getRequestEvent()?.request.headers.get("cookie"))
+    : layout.get()
+
+  const service = useMachine(splitter.machine, {
+    id: createUniqueId(),
+    panels: [{ id: "a" }, { id: "b" }],
+    defaultSize,
+    onResizeEnd(details) {
+      layout.set(details.size)
+    },
+  })
+  // ...
+}
+```
+
+```ts title="src/lib/saved-layout.ts"
+import { createCookieStorage } from "@zag-js/dom-query/storage"
+
+export const layout = createCookieStorage({
+  key: "layout",
+  defaultValue: [30, 70],
+})
+```
+
+</FileTabs>

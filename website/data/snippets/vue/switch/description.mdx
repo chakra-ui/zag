@@ -1,0 +1,17 @@
+```html {4,7}
+<template>
+  <label v-bind="api.getRootProps()">
+    <span v-bind="api.getLabelProps()">Sync settings</span>
+    <span id="sync-description"
+      >Keep your preferences the same on every device</span
+    >
+    <input
+      v-bind="api.getHiddenInputProps()"
+      aria-describedby="sync-description"
+    />
+    <span v-bind="api.getControlProps()">
+      <span v-bind="api.getThumbProps()" />
+    </span>
+  </label>
+</template>
+```

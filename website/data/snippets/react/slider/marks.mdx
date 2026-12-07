@@ -1,0 +1,12 @@
+```tsx {3,5}
+<div {...api.getRootProps()}>
+  <div {...api.getControlProps()}>{/* track, range and thumbs */}</div>
+  <div {...api.getMarkerGroupProps()}>
+    {[0, 25, 50, 75, 100].map((value) => (
+      <span key={value} {...api.getMarkerProps({ value })}>
+        {value}%
+      </span>
+    ))}
+  </div>
+</div>
+```

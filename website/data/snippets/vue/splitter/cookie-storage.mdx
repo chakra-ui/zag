@@ -1,0 +1,31 @@
+<FileTabs>
+
+```html title="components/Editor.vue" {4-6,11-14}
+<script setup lang="ts">
+  import { layout } from "~/utils/saved-layout"
+
+  const defaultSize = import.meta.server
+    ? layout.read(useRequestHeaders(["cookie"]).cookie)
+    : layout.get()
+
+  const service = useMachine(splitter.machine, {
+    id: useId(),
+    panels: [{ id: "a" }, { id: "b" }],
+    defaultSize,
+    onResizeEnd(details) {
+      layout.set(details.size)
+    },
+  })
+</script>
+```
+
+```ts title="utils/saved-layout.ts"
+import { createCookieStorage } from "@zag-js/dom-query/storage"
+
+export const layout = createCookieStorage({
+  key: "layout",
+  defaultValue: [30, 70],
+})
+```
+
+</FileTabs>

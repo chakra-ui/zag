@@ -60,38 +60,22 @@ The label part names the switch. For a description, point the hidden input's
 
 <Example id="SwitchDescription">
 
-```tsx
-<label {...api.getRootProps()}>
-  <span {...api.getLabelProps()}>Wi-Fi</span>
-  <span id="wifi-description">Join known networks</span>
-  <input {...api.getHiddenInputProps()} aria-describedby="wifi-description" />
-  <span {...api.getControlProps()}>
-    <span {...api.getThumbProps()} />
-  </span>
-</label>
-```
+<CodeSnippet id="switch/description.mdx" />
 
 </Example>
 
 ### Controlled checked
 
-Pass `checked` and `onCheckedChange` to own the state. Here the digest turns off
-and disables itself when email notifications are off.
+Pass `checked` and `onCheckedChange` to own the state. Here precise location
+turns off and disables itself when location services are off.
 
 <Example id="SwitchControlled">
 
-```tsx
-const service = useMachine(zagSwitch.machine, {
-  checked,
-  onCheckedChange(details) {
-    setChecked(details.checked)
-  },
-})
-```
+<CodeSnippet id="switch/controlled.mdx" />
 
 </Example>
 
-### Saving on toggle
+### Applying the change
 
 A switch applies right away, so save in `onCheckedChange`.
 
@@ -160,12 +144,7 @@ show the error state, such as after a failed submit.
 
 <Example id="SwitchInvalid">
 
-```tsx {2-3}
-const service = useMachine(zagSwitch.machine, {
-  required: true,
-  invalid: submitted && !checked,
-})
-```
+<CodeSnippet id="switch/invalid.mdx" />
 
 </Example>
 
@@ -256,16 +235,20 @@ The root, control, thumb and label get `data-disabled`, `data-readonly`,
 `data-invalid` and `data-required`.
 
 ```css
-[data-switch-root][data-disabled] {
-  opacity: 0.5;
-  cursor: not-allowed;
+[data-switch-root] {
+  &[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
-[data-switch-control][data-invalid] {
-  background: #fee2e2;
-  box-shadow: inset 0 0 0 1px #dc2626;
+[data-switch-control] {
+  &[data-invalid] {
+    background: #fee2e2;
+    box-shadow: inset 0 0 0 1px #dc2626;
+  }
 
-  &[data-state="checked"] {
+  &[data-invalid][data-state="checked"] {
     background: #dc2626;
   }
 }

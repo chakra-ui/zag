@@ -1,0 +1,39 @@
+<FileTabs>
+
+```tsx title="app/page.tsx" {5}
+import { cookies } from "next/headers"
+import { layout } from "./saved-layout"
+
+export default async function Page() {
+  const defaultSize = layout.read(await cookies())
+  return <Editor defaultSize={defaultSize} />
+}
+```
+
+```tsx title="app/editor.tsx" {8-11}
+"use client"
+
+import { layout } from "./saved-layout"
+
+export function Editor(props: { defaultSize: number[] }) {
+  const service = useMachine(splitter.machine, {
+    panels: [{ id: "a" }, { id: "b" }],
+    defaultSize: props.defaultSize,
+    onResizeEnd(details) {
+      layout.set(details.size)
+    },
+  })
+  // ...
+}
+```
+
+```ts title="app/saved-layout.ts"
+import { createCookieStorage } from "@zag-js/dom-query/storage"
+
+export const layout = createCookieStorage({
+  key: "layout",
+  defaultValue: [30, 70],
+})
+```
+
+</FileTabs>

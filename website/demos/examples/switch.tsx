@@ -56,64 +56,75 @@ function Setting(props: SettingProps) {
 
 export function SwitchDefaultChecked() {
   const api = useSwitch({ defaultChecked: true })
-  return <Switch api={api} label="Wi-Fi" />
+  return <Switch api={api} label="Auto-save" />
 }
 
 export function SwitchDescription() {
-  const wifi = useSwitch({ defaultChecked: true })
-  const bluetooth = useSwitch()
+  const sync = useSwitch({ defaultChecked: true })
+  const crashReports = useSwitch()
   return (
     <div className={styles.Settings}>
-      <Setting api={wifi} label="Wi-Fi" description="Join known networks" />
       <Setting
-        api={bluetooth}
-        label="Bluetooth"
-        description="Connect to nearby devices"
+        api={sync}
+        label="Sync settings"
+        description="Keep your preferences the same on every device"
+      />
+      <Setting
+        api={crashReports}
+        label="Crash reports"
+        description="Send an anonymous report when the app crashes"
       />
     </div>
   )
 }
 
 export function SwitchControlled() {
-  const [email, setEmail] = useState(true)
-  const [digest, setDigest] = useState(false)
-  const emailApi = useSwitch({
-    checked: email,
-    onCheckedChange: (details) => setEmail(details.checked),
+  const [location, setLocation] = useState(true)
+  const [precise, setPrecise] = useState(false)
+  const locationApi = useSwitch({
+    checked: location,
+    onCheckedChange: (details) => setLocation(details.checked),
   })
-  const digestApi = useSwitch({
-    checked: email && digest,
-    disabled: !email,
-    onCheckedChange: (details) => setDigest(details.checked),
+  const preciseApi = useSwitch({
+    checked: location && precise,
+    disabled: !location,
+    onCheckedChange: (details) => setPrecise(details.checked),
   })
   return (
     <div className={styles.Settings}>
       <Setting
-        api={emailApi}
-        label="Email notifications"
-        description="Mentions, replies and invites"
+        api={locationApi}
+        label="Location services"
+        description="Used for maps and local weather"
       />
       <Setting
-        api={digestApi}
-        label="Weekly digest"
-        description="Needs email notifications"
+        api={preciseApi}
+        label="Precise location"
+        description="Needs location services"
       />
     </div>
   )
 }
 
 export function SwitchCheckedChange() {
-  const [status, setStatus] = useState("—")
+  const [status, setStatus] = useState("site live")
   const api = useSwitch({
     onCheckedChange(details) {
-      setStatus("saving…")
-      setTimeout(() => setStatus(`saved: ${details.checked}`), 600)
+      setStatus(
+        details.checked
+          ? "taking the site offline…"
+          : "bringing the site back…",
+      )
+      setTimeout(
+        () => setStatus(details.checked ? "site offline" : "site live"),
+        600,
+      )
     },
   })
   return (
     <Stack>
-      <Switch api={api} label="Dark mode" />
-      <Log label="preference" value={status} />
+      <Switch api={api} label="Maintenance mode" />
+      <Log label="status" value={status} />
     </Stack>
   )
 }
@@ -178,7 +189,7 @@ export function SwitchInvalid() {
   const [submitted, setSubmitted] = useState(false)
   const invalid = submitted && !checked
   const api = useSwitch({
-    name: "terms",
+    name: "backup",
     required: true,
     invalid,
     checked,
@@ -193,11 +204,13 @@ export function SwitchInvalid() {
       }}
     >
       <Stack>
-        <Switch api={api} label="Accept the terms" />
+        <Switch api={api} label="Back up before migrating" />
         {invalid && (
-          <span className={styles.Hint}>Accept the terms to continue</span>
+          <span className={styles.Hint}>
+            Turn on the backup to start the migration
+          </span>
         )}
-        <Button type="submit">Continue</Button>
+        <Button type="submit">Start migration</Button>
       </Stack>
     </form>
   )

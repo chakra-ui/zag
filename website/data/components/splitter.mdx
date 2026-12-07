@@ -6,7 +6,8 @@ description:
 package: "@zag-js/splitter"
 ---
 
-A splitter creates resizable layouts with horizontal or vertical panels
+A splitter divides a layout into panels that users resize by dragging the handle
+between them.
 
 <Resources pkg="@zag-js/splitter" />
 
@@ -35,97 +36,120 @@ Resize Trigger uses `api.getResizeTriggerProps()` and is styled with
 
 <CodeSnippet id="splitter/usage.mdx" />
 
-### Initial size
+Each panel needs an `id`. A handle's `id` joins the ids of the two panels it
+sits between, like `"a:b"`.
 
-To set the initial size of the splitter panels, use the `defaultSize` property.
-Ensure the `defaultSize` totals to `100`.
+### Default size
 
-> The splitter only supports setting percentage values.
+Set `defaultSize` to the starting size of each panel, as percentages that add up
+to `100`.
 
 <Example id="SplitterDefaultSize">
 
 ```tsx {3}
 const service = useMachine(splitter.machine, {
-  // ...
-  defaultSize: [40, 60],
+  panels: [{ id: "a" }, { id: "b" }],
+  defaultSize: [30, 70],
 })
 ```
 
 </Example>
 
-### Controlled panel sizes
+### Multiple panels
 
-Use `size` and `onResize` for controlled layouts.
+Add more panels and a handle between each pair. Handle ids join their neighbors:
+`"a:b"`, `"b:c"`.
+
+<Example id="SplitterMultiplePanels">
+
+<CodeSnippet id="splitter/multiple-panels.mdx" />
+
+</Example>
+
+### Controlled size
+
+Pass `size` and `onResize` to own the layout, like switching between preset
+views.
 
 <Example id="SplitterControlled">
 
-```tsx
-const service = useMachine(splitter.machine, {
-  panels,
-  size,
-  onResize(details) {
-    setSize(details.size)
-  },
-})
-```
+<CodeSnippet id="splitter/controlled.mdx" />
 
 </Example>
 
 ### Resize events
 
-When the resize trigger is dragged, the `onResize`, `onResizeStart` and
-`onResizeEnd` callbacks are invoked.
+`onResize` fires while dragging. `onResizeStart` and `onResizeEnd` fire once per
+drag, so save the layout in `onResizeEnd`.
 
 <Example id="SplitterResizeEvents">
 
-```tsx {3-10}
+```tsx {2-7}
 const service = useMachine(splitter.machine, {
-  // ...
-  onResize(detail) {
-    console.log("resize", detail)
+  onResize(details) {
+    // { size: number[], reason, resizeTriggerId, layout, expandToSizes }
   },
-  onResizeStart() {
-    console.log("resize start")
-  },
-  onResizeEnd(detail) {
-    console.log("change end", detail)
+  onResizeEnd(details) {
+    saveLayout(details.size)
   },
 })
 ```
 
 </Example>
 
-### Orientation
+`details.reason` is what caused the change:
 
-By default, the splitter is assumed to be horizontal. To change the orientation
-to vertical, set the `orientation` property in the machine's context to
-`vertical`.
+| Reason         | Meaning                                            |
+| -------------- | -------------------------------------------------- |
+| `drag`         | A handle was dragged                               |
+| `keyboard`     | An arrow, `Home`, `End` or `Enter` key was pressed |
+| `double-click` | A handle was double-clicked to reset               |
+| `script`       | Set from code, such as `api.setSizes`              |
+
+It's `undefined` when the splitter refits on its own, like when the root
+resizes.
+
+### Vertical
+
+Set `orientation` to `"vertical"` to stack the panels. Give the root a height.
 
 <Example id="SplitterVertical">
 
-```tsx {3}
+```tsx {2}
 const service = useMachine(splitter.machine, {
-  // ...
   orientation: "vertical",
 })
 ```
 
 </Example>
 
-### Constraints
+### Min and max size
 
-Use the `panels` property to specify constraints like `minSize` and `maxSize`
-for the splitter panels.
+Set `minSize` and `maxSize` on a panel, as percentages.
 
 <Example id="SplitterConstraints">
 
-```tsx {3-6}
+```tsx {3-4}
 const service = useMachine(splitter.machine, {
-  // ...
   panels: [
-    { id: "a", minSize: 20, maxSize: 80 },
-    { id: "b", minSize: 20, maxSize: 80 },
+    { id: "a", minSize: 20, maxSize: 40 },
+    { id: "b", minSize: 40 },
   ],
+})
+```
+
+</Example>
+
+### Pixel sizes
+
+Sizes also take strings like `"200px"` or `"12rem"`. They hold as the group
+resizes, which suits sidebars.
+
+<Example id="SplitterPixelSize">
+
+```tsx {3}
+const service = useMachine(splitter.machine, {
+  panels: [{ id: "a", minSize: "120px", maxSize: "200px" }, { id: "b" }],
 })
 ```
 
@@ -133,99 +157,77 @@ const service = useMachine(splitter.machine, {
 
 ### Keyboard step
 
-Use `keyboardResizeBy` to set how much each arrow key press resizes, as a
-percentage of the group.
+Arrow keys move the focused handle by `keyboardResizeBy`, and `Shift` with an
+arrow by `largeStep`, as percentages of the group. `Home` and `End` jump to the
+limits.
 
 <Example id="SplitterKeyboard">
 
-```tsx
+```tsx {2-3}
 const service = useMachine(splitter.machine, {
-  panels,
-  keyboardResizeBy: 5,
+  keyboardResizeBy: 5, // default 1
+  largeStep: 25, // default 10
 })
 ```
 
 </Example>
 
-### Collapsed size
+### Collapsible panel
 
-Set the `collapsedSize` and `collapsible` of a panel to specify the collapsed
-size of the panel.
+Set `collapsible` and `collapsedSize` on a panel. Dragging below `minSize`
+collapses it. `Enter` on the handle collapses it, and pressing `Enter` again
+restores it. A collapsed panel gets `data-collapsed`.
 
-> For best results, ensure you also set the `minSize` of the panel
+A button can do the same with `collapsePanel` and `expandPanel`, like a sidebar
+toggle.
 
 <Example id="SplitterCollapsible">
 
-```tsx {4}
+```tsx {3,9-14}
 const service = useMachine(splitter.machine, {
-  // ...
   panels: [
-    { id: "a", collapsible: true, collapsedSize: 5, minSize: 10, maxSize: 20 },
+    { id: "a", collapsible: true, collapsedSize: 6, minSize: 20 },
     { id: "b", minSize: 50 },
   ],
 })
+
+const collapsed = api.isPanelCollapsed("a")
+<button
+  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+  onClick={() => (collapsed ? api.expandPanel("a") : api.collapsePanel("a"))}
+>
+  {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+</button>
 ```
 
 </Example>
 
-This allows the user to drag the splitter to collapse the panel to the
-`collapsedSize`. `Enter` on the handle collapses the panel, and pressing it
-again restores its earlier size.
+A drag collapses or expands the panel once it passes halfway between
+`collapsedSize` and `minSize`. Set `collapsedThreshold` to change that distance:
 
-### Collapse threshold
-
-A drag collapses or expands a panel once it passes halfway between
-`collapsedSize` and `minSize`. Set `collapsedThreshold` to change the distance.
-
-```tsx
-panels: [
-  {
-    id: "a",
-    collapsible: true,
-    collapsedSize: 5,
-    minSize: 15,
-    collapsedThreshold: 2,
-  },
-]
-```
-
-### Reset with double-click
-
-Double-clicking a handle resets the panel before it to its default size.
-
-### Disabling resize
-
-Set `disabled` on the machine, a panel, or a handle.
-
-- **Machine**: turns off every handle. The API still works.
-- **Panel**: locks its size, including from the API.
-- **Handle**: turns off that handle. Its panels can still change through others.
-
-Disabled handles can't be focused or dragged, and get `aria-disabled`.
-
-```tsx
-const service = useMachine(splitter.machine, {
-  panels: [{ id: "a", disabled: true }, { id: "b" }],
-})
-
-<div {...api.getResizeTriggerProps({ id: "a:b", disabled: true })} />
+```tsx {6}
+{
+  id: "a",
+  collapsible: true,
+  collapsedSize: 6,
+  minSize: 20,
+  collapsedThreshold: 2,
+}
 ```
 
 ### Collapse events
 
-When the splitter panel is collapsed, the `onCollapse` callback is invoked.
-Alternatively, the `onExpand` callback is invoked when the panel is expanded.
+`onCollapse` and `onExpand` fire when a panel collapses or expands.
 
 <Example id="SplitterCollapseEvents">
 
-```tsx {3-8}
+```tsx {2-7}
 const service = useMachine(splitter.machine, {
-  // ...
-  onCollapse(detail) {
-    console.log("collapse", detail)
+  onCollapse(details) {
+    // { panelId, size }
   },
-  onExpand(detail) {
-    console.log("expand", detail)
+  onExpand(details) {
+    // { panelId, size }
   },
 })
 ```
@@ -234,77 +236,180 @@ const service = useMachine(splitter.machine, {
 
 ### Programmatic control
 
-Use the connected API to resize, collapse, or expand panels from code.
+Resize, collapse or expand panels from code, like a "Hide sidebar" button.
 
 <Example id="SplitterProgrammatic">
 
 ```tsx
-api.setSizes([30, 70])
-api.resizePanel("a", 40)
-api.resizePanel("a", "200px")
 api.collapsePanel("a")
 api.expandPanel("a")
+api.isPanelCollapsed("a")
+api.resizePanel("a", 40) // or "200px"
+api.setSizes([30, 70])
 api.resetSizes()
 ```
 
 </Example>
 
-### Registry multi-drag
+Double-clicking a handle also resets the panel before it to its default size.
 
-When you have nested splitters (e.g. horizontal and vertical), users can drag at
-handle intersections to resize both directions simultaneously. Use
-`splitter.registry()` to coordinate multiple splitter instances.
+### Disabled
 
-```tsx
-import * as splitter from "@zag-js/splitter"
+Set `disabled` on the machine, a panel or a handle:
 
-// Create a shared registry (once, at the layout level)
-const registry = splitter.registry()
-```
+- **Machine**: turns off every handle. The API still works.
+- **Panel**: locks its size, including from the API.
+- **Handle**: turns off that handle. Its panels can still change through others.
 
-Pass the `registry` to each splitter machine that should participate in
-multi-drag:
+Disabled handles can't be focused or dragged, and get `aria-disabled`.
+
+<Example id="SplitterDisabled">
+
+<CodeSnippet id="splitter/disabled.mdx" />
+
+</Example>
+
+### Saving the layout
+
+Save the sizes in `onResizeEnd` with a storage from `@zag-js/dom-query/storage`,
+and restore them after mount so the server and client render the same default.
+
+<Example id="SplitterPersistence">
+
+<CodeSnippet id="splitter/persistence.mdx" />
+
+</Example>
+
+Pick the storage by how long the layout should last:
+
+- `createLocalStorage`: until removed, shared with other tabs
+- `createSessionStorage`: while the tab is open
+- `createCookieStorage`: like local storage, but the server can read it
+
+To render the saved layout on the first paint, keep it in a cookie and read it
+on the server:
+
+<CodeSnippet id="splitter/cookie-storage.mdx" />
+
+### Nested splitters
+
+Nest a splitter inside a panel for layouts like an editor above a terminal. Pass
+the same `splitter.registry()` to both, and dragging where two handles meet
+resizes both at once.
 
 <Example id="SplitterRegistry">
 
 ```tsx
-const horizontalService = useMachine(splitter.machine, {
-  panels: [{ id: "left" }, { id: "right" }],
+const registry = splitter.registry()
+
+const outer = useMachine(splitter.machine, {
+  panels: [{ id: "files" }, { id: "main" }],
   registry,
 })
 
-const verticalService = useMachine(splitter.machine, {
+const inner = useMachine(splitter.machine, {
   orientation: "vertical",
-  panels: [{ id: "top" }, { id: "bottom" }],
+  panels: [{ id: "editor" }, { id: "terminal" }],
   registry,
 })
 ```
 
 </Example>
 
-When a user drags near the intersection of two resize handles, the registry
-detects both handles and resizes them together. The registry also manages the
-cursor globally during intersection dragging.
-
-### Registry options
-
-The `splitter.registry()` function accepts optional configuration:
-
-<Example>
+The registry also sets the cursor while dragging. It takes options:
 
 ```tsx
 const registry = splitter.registry({
-  // Nonce for injected cursor stylesheet (CSP compliance)
+  // nonce for the injected cursor stylesheet (CSP)
   nonce: "abc123",
-  // Hit area margins for intersection detection
-  hitAreaMargins: {
-    coarse: 20, // touch devices (default: 15)
-    fine: 10, // pointer devices (default: 5)
-  },
+  // how close to an intersection counts as a hit, in px
+  hitAreaMargins: { coarse: 20, fine: 10 }, // defaults: 15, 5
 })
 ```
 
-</Example>
+## Styling
+
+The root and panels get their flex layout and sizes as inline styles. You style
+the handle and the panel content.
+
+### Handle
+
+Draw a thin line and widen the hit area with a pseudo-element, so it's easy to
+grab.
+
+```css
+[data-splitter-resize-trigger] {
+  position: relative;
+  flex-shrink: 0;
+  background: #e4e4e7;
+
+  &[data-orientation="horizontal"] {
+    width: 1px;
+  }
+
+  &[data-orientation="vertical"] {
+    height: 1px;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+}
+```
+
+The handle sets its own `col-resize` or `row-resize` cursor.
+
+### Handle states
+
+The handle gets `data-dragging` while dragged, `data-focus` when focused and
+`data-disabled` when off.
+
+```css
+[data-splitter-resize-trigger] {
+  &:hover,
+  &[data-dragging] {
+    background: #a1a1aa;
+  }
+
+  &:focus-visible {
+    outline: none;
+    background: #2563eb;
+  }
+}
+```
+
+### Handle indicator
+
+Render `getResizeTriggerIndicator` inside the handle for a visible grip. It gets
+the same state attributes.
+
+```css
+[data-splitter-resize-trigger-indicator] {
+  flex-shrink: 0;
+  width: 6px;
+  height: 24px;
+  border: 1px solid #a1a1aa;
+  border-radius: 2px;
+  background: white;
+}
+```
+
+### Collapsed panel
+
+A collapsed panel gets `data-collapsed`. Hide content that doesn't fit.
+
+```css
+[data-splitter-panel] {
+  &[data-collapsed] > * {
+    visibility: hidden;
+  }
+}
+```
+
+The root and panels also get `data-dragging` during any drag, for turning off
+transitions or text selection.
 
 ## API Reference
 

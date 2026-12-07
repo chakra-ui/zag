@@ -74,9 +74,9 @@ The range defaults to `0`–`100` in steps of `1`.
 
 ```tsx {2-4}
 const service = useMachine(slider.machine, {
-  min: 0,
-  max: 1,
-  step: 0.05,
+  min: 0.25,
+  max: 2,
+  step: 0.25,
 })
 ```
 
@@ -123,7 +123,7 @@ hear the same thing.
 
 ```tsx {2}
 const service = useMachine(slider.machine, {
-  getAriaValueText: ({ value }) => currency.format(value),
+  getAriaValueText: ({ value }) => formatStorage(value),
 })
 ```
 
@@ -136,15 +136,7 @@ Render markers with `getMarkerProps`. Each is positioned at its value and gets
 
 <Example id="SliderMarks">
 
-```tsx
-<div {...api.getMarkerGroupProps()}>
-  {[0, 25, 50, 75, 100].map((value) => (
-    <span key={value} {...api.getMarkerProps({ value })}>
-      {value}%
-    </span>
-  ))}
-</div>
-```
+<CodeSnippet id="slider/marks.mdx" />
 
 </Example>
 
@@ -157,9 +149,9 @@ Pass two values to get two thumbs. Give each thumb its own name with
 
 ```tsx {2-4}
 const service = useMachine(slider.machine, {
-  defaultValue: [200, 600],
+  defaultValue: [360, 1080],
   getAriaLabel: ({ index }) =>
-    index === 0 ? "Minimum price" : "Maximum price",
+    index === 0 ? "Earliest departure" : "Latest departure",
 })
 ```
 
@@ -167,15 +159,14 @@ const service = useMachine(slider.machine, {
 
 ### Minimum distance between thumbs
 
-Set `minStepsBetweenThumbs` to keep thumbs apart. Here they stay at least `$100`
-apart.
+Set `minStepsBetweenThumbs` to keep thumbs apart. Here the age range spans at
+least 5 years.
 
 <Example id="SliderRangeMinSteps">
 
-```tsx {3}
+```tsx {2}
 const service = useMachine(slider.machine, {
-  step: 50,
-  minStepsBetweenThumbs: 2,
+  minStepsBetweenThumbs: 5,
 })
 ```
 
@@ -290,14 +281,7 @@ shows only while that thumb is dragged.
 
 <Example id="SliderDraggingIndicator">
 
-```tsx
-<div {...api.getControlProps()}>
-  {/* track and thumbs */}
-  <span {...api.getDraggingIndicatorProps({ index: 0 })}>
-    {api.getThumbValue(0)}°C
-  </span>
-</div>
-```
+<CodeSnippet id="slider/dragging-indicator.mdx" />
 
 </Example>
 
@@ -308,11 +292,7 @@ focused or moved, and other thumbs stop at it.
 
 <Example id="SliderDisabledThumb">
 
-```tsx
-<div {...api.getThumbProps({ index: 0, disabled: true })}>
-  <input {...api.getHiddenInputProps({ index: 0, disabled: true })} />
-</div>
-```
+<CodeSnippet id="slider/disabled-thumb.mdx" />
 
 </Example>
 
@@ -369,12 +349,7 @@ Set `invalid` to show the error state. Here it turns on above 80%.
 
 <Example id="SliderInvalid">
 
-```tsx {3}
-const service = useMachine(slider.machine, {
-  value,
-  invalid: value[0] > 80,
-})
-```
+<CodeSnippet id="slider/invalid.mdx" />
 
 </Example>
 
@@ -452,22 +427,30 @@ only.
 Parts get `data-orientation`. Swap width and height, and give the root a height.
 
 ```css
-[data-slider-root][data-orientation="vertical"] {
-  height: 200px;
+[data-slider-root] {
+  &[data-orientation="vertical"] {
+    height: 200px;
+  }
 }
 
-[data-slider-control][data-orientation="vertical"] {
-  flex-direction: column;
-  height: 100%;
-  padding-inline: 12px;
+[data-slider-control] {
+  &[data-orientation="vertical"] {
+    flex-direction: column;
+    height: 100%;
+    padding-inline: 12px;
+  }
 }
 
-[data-slider-track][data-orientation="vertical"] {
-  width: 6px;
+[data-slider-track] {
+  &[data-orientation="vertical"] {
+    width: 6px;
+  }
 }
 
-[data-slider-range][data-orientation="vertical"] {
-  width: 100%;
+[data-slider-range] {
+  &[data-orientation="vertical"] {
+    width: 100%;
+  }
 }
 ```
 
@@ -514,21 +497,29 @@ The root, label, control, track, range and thumbs get `data-disabled`,
 `data-readonly` and `data-invalid`.
 
 ```css
-[data-slider-root][data-disabled] {
-  opacity: 0.5;
+[data-slider-root] {
+  &[data-disabled] {
+    opacity: 0.5;
+  }
 }
 
-[data-slider-track][data-invalid] {
-  background: #fee2e2;
+[data-slider-track] {
+  &[data-invalid] {
+    background: #fee2e2;
+  }
 }
 
-[data-slider-range][data-invalid] {
-  background: #dc2626;
+[data-slider-range] {
+  &[data-invalid] {
+    background: #dc2626;
+  }
 }
 
-[data-slider-thumb][data-invalid] {
-  border-color: #dc2626;
-  outline-color: #dc2626;
+[data-slider-thumb] {
+  &[data-invalid] {
+    border-color: #dc2626;
+    outline-color: #dc2626;
+  }
 }
 ```
 

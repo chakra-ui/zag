@@ -1,0 +1,10 @@
+```html {2-3}
+<template>
+  <div v-bind="api.getThumbProps({ index: 0, disabled: true })">
+    <input v-bind="api.getHiddenInputProps({ index: 0, disabled: true })" />
+  </div>
+  <div v-bind="api.getThumbProps({ index: 1 })">
+    <input v-bind="api.getHiddenInputProps({ index: 1 })" />
+  </div>
+</template>
+```

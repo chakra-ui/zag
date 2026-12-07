@@ -1,0 +1,26 @@
+```html {9,19}
+<script setup lang="ts">
+  const locked = ref(false)
+
+  const service = useMachine(
+    splitter.machine,
+    computed(() => ({
+      id: useId(),
+      panels: [{ id: "a" }, { id: "b" }, { id: "c" }],
+      disabled: locked.value,
+    })),
+  )
+
+  const api = computed(() => splitter.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="api.getRootProps()">
+    <div v-bind="api.getPanelProps({ id: 'a' })">Pinned</div>
+    <div v-bind="api.getResizeTriggerProps({ id: 'a:b', disabled: true })" />
+    <div v-bind="api.getPanelProps({ id: 'b' })">Inbox</div>
+    <div v-bind="api.getResizeTriggerProps({ id: 'b:c' })" />
+    <div v-bind="api.getPanelProps({ id: 'c' })">Message</div>
+  </div>
+</template>
+```

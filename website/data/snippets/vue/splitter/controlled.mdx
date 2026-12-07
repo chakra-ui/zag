@@ -1,0 +1,19 @@
+```html {9-11}
+<script setup lang="ts">
+  const size = ref([50, 50])
+
+  const service = useMachine(
+    splitter.machine,
+    computed(() => ({
+      id: useId(),
+      panels: [{ id: "a" }, { id: "b" }],
+      size: size.value,
+      onResize(details) {
+        size.value = details.size
+      },
+    })),
+  )
+
+  // size.value = [100, 0] shows only the first panel
+</script>
+```

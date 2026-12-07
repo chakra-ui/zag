@@ -1,0 +1,17 @@
+```html {9}
+<script setup lang="ts">
+  const value = ref([90])
+
+  const service = useMachine(
+    slider.machine,
+    computed(() => ({
+      id: useId(),
+      value: value.value,
+      invalid: value.value[0] > 80,
+      onValueChange(details) {
+        value.value = details.value
+      },
+    })),
+  )
+</script>
+```

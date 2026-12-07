@@ -29,12 +29,13 @@
     height: var(--track-height);
     padding: 3px;
     border-radius: 6px;
-    background: var(--demo-bg-control);
+    /* Dark enough that the off state reads against the page */
+    background: color-mix(in oklab, var(--demo-fg) 28%, var(--demo-bg-control));
 
     &[data-hover] {
       background: color-mix(
         in oklab,
-        var(--demo-fg) 12%,
+        var(--demo-fg) 38%,
         var(--demo-bg-control)
       );
     }
@@ -69,7 +70,9 @@
     height: var(--thumb-size);
     border-radius: 4px;
     background: var(--demo-bg-surface);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.12),
+      0 1px 2px rgb(0 0 0 / 0.25);
     transition: translate 150ms ease-out;
 
     &[data-state="checked"] {

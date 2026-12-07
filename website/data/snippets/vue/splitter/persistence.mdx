@@ -1,0 +1,22 @@
+```html {2,4,9-12,17-19}
+<script setup lang="ts">
+  import { createLocalStorage } from "@zag-js/dom-query/storage"
+
+  const layout = createLocalStorage({ key: "layout", defaultValue: [30, 70] })
+
+  const service = useMachine(splitter.machine, {
+    id: useId(),
+    panels: [{ id: "a" }, { id: "b" }],
+    defaultSize: layout.getServerValue(),
+    onResizeEnd(details) {
+      layout.set(details.size)
+    },
+  })
+
+  const api = computed(() => splitter.connect(service, normalizeProps))
+
+  onMounted(() => {
+    api.value.setSizes(layout.get())
+  })
+</script>
+```

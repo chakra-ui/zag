@@ -1,0 +1,20 @@
+```tsx {1,4,8-10,15-17}
+import { createLocalStorage } from "@zag-js/dom-query/storage"
+
+const layout = createLocalStorage({ key: "layout", defaultValue: [30, 70] })
+
+const service = useMachine(splitter.machine, {
+  id: createUniqueId(),
+  panels: [{ id: "a" }, { id: "b" }],
+  defaultSize: layout.getServerValue(),
+  onResizeEnd(details) {
+    layout.set(details.size)
+  },
+})
+
+const api = createMemo(() => splitter.connect(service, normalizeProps))
+
+onMount(() => {
+  api().setSizes(layout.get())
+})
+```

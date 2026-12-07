@@ -1,0 +1,24 @@
+```svelte {2,5,12-15,20-22}
+<script lang="ts">
+  import { createLocalStorage } from "@zag-js/dom-query/storage"
+  import { onMount } from "svelte"
+
+  const layout = createLocalStorage({ key: "layout", defaultValue: [30, 70] })
+  const id = $props.id()
+
+  const service = useMachine(splitter.machine, {
+    id,
+    panels: [{ id: "a" }, { id: "b" }],
+    defaultSize: layout.getServerValue(),
+    onResizeEnd(details) {
+      layout.set(details.size)
+    },
+  })
+
+  const api = $derived(splitter.connect(service, normalizeProps))
+
+  onMount(() => {
+    api.setSizes(layout.get())
+  })
+</script>
+```

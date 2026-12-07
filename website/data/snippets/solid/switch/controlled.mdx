@@ -1,0 +1,11 @@
+```tsx {1,5-7}
+const [checked, setChecked] = createSignal(true)
+
+const service = useMachine(zagSwitch.machine, () => ({
+  id: createUniqueId(),
+  checked: checked(),
+  onCheckedChange(details) {
+    setChecked(details.checked)
+  },
+}))
+```

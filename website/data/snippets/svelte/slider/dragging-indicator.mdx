@@ -1,0 +1,13 @@
+```svelte {8-9}
+<div {...api.getControlProps()}>
+  <div {...api.getTrackProps()}>
+    <div {...api.getRangeProps()}></div>
+  </div>
+  <div {...api.getThumbProps({ index: 0 })}>
+    <input {...api.getHiddenInputProps({ index: 0 })} />
+  </div>
+  <span {...api.getDraggingIndicatorProps({ index: 0 })}>
+    {api.getThumbValue(0)}°C
+  </span>
+</div>
+```

@@ -1,0 +1,22 @@
+```svelte {8,16}
+<script lang="ts">
+  const id = $props.id()
+  let locked = $state(false)
+
+  const service = useMachine(splitter.machine, () => ({
+    id,
+    panels: [{ id: "a" }, { id: "b" }, { id: "c" }],
+    disabled: locked,
+  }))
+
+  const api = $derived(splitter.connect(service, normalizeProps))
+</script>
+
+<div {...api.getRootProps()}>
+  <div {...api.getPanelProps({ id: "a" })}>Pinned</div>
+  <div {...api.getResizeTriggerProps({ id: "a:b", disabled: true })}></div>
+  <div {...api.getPanelProps({ id: "b" })}>Inbox</div>
+  <div {...api.getResizeTriggerProps({ id: "b:c" })}></div>
+  <div {...api.getPanelProps({ id: "c" })}>Message</div>
+</div>
+```

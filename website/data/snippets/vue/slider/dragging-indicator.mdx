@@ -1,0 +1,15 @@
+```html {9-10}
+<template>
+  <div v-bind="api.getControlProps()">
+    <div v-bind="api.getTrackProps()">
+      <div v-bind="api.getRangeProps()" />
+    </div>
+    <div v-bind="api.getThumbProps({ index: 0 })">
+      <input v-bind="api.getHiddenInputProps({ index: 0 })" />
+    </div>
+    <span v-bind="api.getDraggingIndicatorProps({ index: 0 })">
+      {{ api.getThumbValue(0) }}°C
+    </span>
+  </div>
+</template>
+```

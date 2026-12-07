@@ -1,0 +1,15 @@
+```svelte {8}
+<script lang="ts">
+  const id = $props.id()
+  let value = $state([90])
+
+  const service = useMachine(slider.machine, () => ({
+    id,
+    value,
+    invalid: value[0] > 80,
+    onValueChange(details) {
+      value = details.value
+    },
+  }))
+</script>
+```

@@ -1,0 +1,17 @@
+```svelte {8-10}
+<script lang="ts">
+  const id = $props.id()
+  let size = $state([50, 50])
+
+  const service = useMachine(splitter.machine, () => ({
+    id,
+    panels: [{ id: "a" }, { id: "b" }],
+    size,
+    onResize(details) {
+      size = details.size
+    },
+  }))
+
+  // size = [100, 0] shows only the first panel
+</script>
+```

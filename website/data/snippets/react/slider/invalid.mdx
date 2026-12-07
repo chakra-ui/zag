@@ -1,0 +1,12 @@
+```tsx {6}
+const [value, setValue] = useState([90])
+
+const service = useMachine(slider.machine, {
+  id: useId(),
+  value,
+  invalid: value[0] > 80,
+  onValueChange(details) {
+    setValue(details.value)
+  },
+})
+```

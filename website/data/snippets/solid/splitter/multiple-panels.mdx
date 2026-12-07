@@ -1,0 +1,19 @@
+```tsx {3-4,14-15}
+const service = useMachine(splitter.machine, {
+  id: createUniqueId(),
+  panels: [{ id: "a" }, { id: "b" }, { id: "c" }],
+  defaultSize: [20, 35, 45],
+})
+
+const api = createMemo(() => splitter.connect(service, normalizeProps))
+
+return (
+  <div {...api().getRootProps()}>
+    <div {...api().getPanelProps({ id: "a" })}>Folders</div>
+    <div {...api().getResizeTriggerProps({ id: "a:b" })} />
+    <div {...api().getPanelProps({ id: "b" })}>Inbox</div>
+    <div {...api().getResizeTriggerProps({ id: "b:c" })} />
+    <div {...api().getPanelProps({ id: "c" })}>Message</div>
+  </div>
+)
+```

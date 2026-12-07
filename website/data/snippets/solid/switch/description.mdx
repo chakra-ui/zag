@@ -1,0 +1,12 @@
+```tsx {3-4}
+<label {...api().getRootProps()}>
+  <span {...api().getLabelProps()}>Sync settings</span>
+  <span id="sync-description">
+    Keep your preferences the same on every device
+  </span>
+  <input {...api().getHiddenInputProps()} aria-describedby="sync-description" />
+  <span {...api().getControlProps()}>
+    <span {...api().getThumbProps()} />
+  </span>
+</label>
+```

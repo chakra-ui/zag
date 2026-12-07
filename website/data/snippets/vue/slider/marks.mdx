@@ -1,0 +1,16 @@
+```html {4,6,8}
+<template>
+  <div v-bind="api.getRootProps()">
+    <div v-bind="api.getControlProps()"><!-- track, range and thumbs --></div>
+    <div v-bind="api.getMarkerGroupProps()">
+      <span
+        v-for="value in [0, 25, 50, 75, 100]"
+        :key="value"
+        v-bind="api.getMarkerProps({ value })"
+      >
+        {{ value }}%
+      </span>
+    </div>
+  </div>
+</template>
+```

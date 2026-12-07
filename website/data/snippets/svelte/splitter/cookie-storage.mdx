@@ -1,0 +1,37 @@
+<FileTabs>
+
+```ts title="src/routes/+page.server.ts" {4}
+import { layout } from "$lib/saved-layout"
+
+export const load = ({ cookies }) => ({
+  defaultSize: layout.read(cookies),
+})
+```
+
+```svelte title="src/routes/+page.svelte" {4,10-13}
+<script lang="ts">
+  import { layout } from "$lib/saved-layout"
+
+  let { data } = $props()
+
+  const service = useMachine(splitter.machine, {
+    id: "editor",
+    panels: [{ id: "a" }, { id: "b" }],
+    defaultSize: data.defaultSize,
+    onResizeEnd(details) {
+      layout.set(details.size)
+    },
+  })
+</script>
+```
+
+```ts title="src/lib/saved-layout.ts"
+import { createCookieStorage } from "@zag-js/dom-query/storage"
+
+export const layout = createCookieStorage({
+  key: "layout",
+  defaultValue: [30, 70],
+})
+```
+
+</FileTabs>

@@ -1,0 +1,21 @@
+```svelte {6-7,17-18}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(splitter.machine, {
+    id,
+    panels: [{ id: "a" }, { id: "b" }, { id: "c" }],
+    defaultSize: [20, 35, 45],
+  })
+
+  const api = $derived(splitter.connect(service, normalizeProps))
+</script>
+
+<div {...api.getRootProps()}>
+  <div {...api.getPanelProps({ id: "a" })}>Folders</div>
+  <div {...api.getResizeTriggerProps({ id: "a:b" })}></div>
+  <div {...api.getPanelProps({ id: "b" })}>Inbox</div>
+  <div {...api.getResizeTriggerProps({ id: "b:c" })}></div>
+  <div {...api.getPanelProps({ id: "c" })}>Message</div>
+</div>
+```

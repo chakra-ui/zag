@@ -77,41 +77,41 @@ function SliderView(props: SliderViewProps) {
 
 const percent = (value: number) => `${value}%`
 
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-})
-
 export function SliderDefaultValue() {
   const api = useSlider({ defaultValue: [40] })
   return <SliderView api={api} />
 }
 
 export function SliderControlled() {
-  const [value, setValue] = useState([40])
+  const [value, setValue] = useState([100])
   const api = useSlider({
+    min: 25,
+    max: 200,
+    step: 5,
     value,
     onValueChange: (details) => setValue(details.value),
   })
+  const zoom = (by: number) =>
+    setValue(([current]) => [Math.min(200, Math.max(25, current + by))])
   return (
     <Stack>
-      <SliderView api={api} />
+      <SliderView api={api} label="Zoom" valueText={percent(value[0])} />
       <Row>
-        <Button onClick={() => setValue([0])}>Mute</Button>
-        <Button onClick={() => setValue([100])}>Max</Button>
+        <Button onClick={() => zoom(-25)}>Zoom out</Button>
+        <Button onClick={() => setValue([100])}>Actual size</Button>
+        <Button onClick={() => zoom(25)}>Zoom in</Button>
       </Row>
     </Stack>
   )
 }
 
 export function SliderStep() {
-  const api = useSlider({ min: 0, max: 1, step: 0.05, defaultValue: [0.8] })
+  const api = useSlider({ min: 0.25, max: 2, step: 0.25, defaultValue: [1] })
   return (
     <SliderView
       api={api}
-      label="Opacity"
-      valueText={`${Math.round(api.value[0] * 100)}%`}
+      label="Playback speed"
+      valueText={`${api.value[0]}×`}
     />
   )
 }
@@ -120,42 +120,43 @@ export function SliderValueChange() {
   const [changing, setChanging] = useState<slider.ValueChangeDetails>()
   const [saved, setSaved] = useState<number[]>()
   const api = useSlider({
-    defaultValue: [50],
+    min: 12,
+    max: 24,
+    defaultValue: [16],
     onValueChange: setChanging,
     onValueChangeEnd: (details) => setSaved(details.value),
   })
   return (
     <Stack>
-      <SliderView
-        api={api}
-        label="Brightness"
-        valueText={percent(api.value[0])}
-      />
+      <SliderView api={api} label="Text size" valueText={`${api.value[0]}px`} />
       <Log label="onValueChange" value={show(changing)} />
       <Log label="saved on release" value={show(saved)} />
     </Stack>
   )
 }
 
+const storage = (gb: number) =>
+  gb >= 1000 ? `${Number((gb / 1000).toFixed(2))} TB` : `${gb} GB`
+
 export function SliderValueText() {
   const api = useSlider({
-    min: 0,
-    max: 500,
-    step: 10,
-    defaultValue: [120],
-    getAriaValueText: ({ value }) => usd.format(value),
+    min: 50,
+    max: 2000,
+    step: 50,
+    defaultValue: [500],
+    getAriaValueText: ({ value }) => storage(value),
   })
   return (
-    <SliderView api={api} label="Budget" valueText={usd.format(api.value[0])} />
+    <SliderView api={api} label="Storage" valueText={storage(api.value[0])} />
   )
 }
 
 export function SliderMarks() {
-  const api = useSlider({ step: 25, defaultValue: [50] })
+  const api = useSlider({ step: 25, defaultValue: [75] })
   return (
     <SliderView
       api={api}
-      label="Zoom"
+      label="Image quality"
       valueText={percent(api.value[0])}
       marks={[0, 25, 50, 75, 100]}
       formatMark={percent}
@@ -163,37 +164,41 @@ export function SliderMarks() {
   )
 }
 
+const time = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`
+
 export function SliderRange() {
   const api = useSlider({
     min: 0,
-    max: 1000,
-    step: 10,
-    defaultValue: [200, 600],
+    max: 1440,
+    step: 30,
+    defaultValue: [360, 1080],
     getAriaLabel: ({ index }) =>
-      index === 0 ? "Minimum price" : "Maximum price",
+      index === 0 ? "Earliest departure" : "Latest departure",
+    getAriaValueText: ({ value }) => time(value),
   })
   return (
     <SliderView
       api={api}
-      label="Price"
-      valueText={api.value.map((value) => usd.format(value)).join(" – ")}
+      label="Departure"
+      valueText={api.value.map(time).join(" – ")}
     />
   )
 }
 
 export function SliderRangeMinSteps() {
   const api = useSlider({
-    min: 0,
-    max: 1000,
-    step: 50,
-    minStepsBetweenThumbs: 2,
-    defaultValue: [200, 600],
+    min: 18,
+    max: 80,
+    minStepsBetweenThumbs: 5,
+    defaultValue: [25, 40],
+    getAriaLabel: ({ index }) => (index === 0 ? "Minimum age" : "Maximum age"),
   })
   return (
     <SliderView
       api={api}
-      label="Price"
-      valueText={api.value.map((value) => usd.format(value)).join(" – ")}
+      label="Audience age"
+      valueText={api.value.join(" – ")}
     />
   )
 }

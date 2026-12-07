@@ -1,0 +1,17 @@
+```svelte {8-9}
+<script lang="ts">
+  const id = $props.id()
+  let checked = $state(false)
+  let submitted = $state(false)
+
+  const service = useMachine(zagSwitch.machine, () => ({
+    id,
+    required: true,
+    invalid: submitted && !checked,
+    checked,
+    onCheckedChange(details) {
+      checked = details.checked
+    },
+  }))
+</script>
+```

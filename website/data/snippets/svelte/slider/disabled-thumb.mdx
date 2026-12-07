@@ -1,0 +1,8 @@
+```svelte {1-2}
+<div {...api.getThumbProps({ index: 0, disabled: true })}>
+  <input {...api.getHiddenInputProps({ index: 0, disabled: true })} />
+</div>
+<div {...api.getThumbProps({ index: 1 })}>
+  <input {...api.getHiddenInputProps({ index: 1 })} />
+</div>
+```

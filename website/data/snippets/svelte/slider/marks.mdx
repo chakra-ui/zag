@@ -1,0 +1,10 @@
+```svelte {3-5}
+<div {...api.getRootProps()}>
+  <div {...api.getControlProps()}><!-- track, range and thumbs --></div>
+  <div {...api.getMarkerGroupProps()}>
+    {#each [0, 25, 50, 75, 100] as value}
+      <span {...api.getMarkerProps({ value })}>{value}%</span>
+    {/each}
+  </div>
+</div>
+```

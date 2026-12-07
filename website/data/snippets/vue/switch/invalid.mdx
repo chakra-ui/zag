@@ -1,0 +1,19 @@
+```html {9-10}
+<script setup lang="ts">
+  const checked = ref(false)
+  const submitted = ref(false)
+
+  const service = useMachine(
+    zagSwitch.machine,
+    computed(() => ({
+      id: useId(),
+      required: true,
+      invalid: submitted.value && !checked.value,
+      checked: checked.value,
+      onCheckedChange(details) {
+        checked.value = details.checked
+      },
+    })),
+  )
+</script>
+```
