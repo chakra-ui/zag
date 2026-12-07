@@ -17,6 +17,8 @@
   const api = $derived(steps.connect(service, normalizeProps))
 </script>
 
+<p>{api.completedCount} of {api.count} done</p>
+
 <div {...api.getContentProps({ value: "product" })}>
   <button onclick={() => (store = { ...store, product: true })}>Add product</button>
 </div>

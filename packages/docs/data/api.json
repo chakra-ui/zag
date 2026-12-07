@@ -9898,6 +9898,11 @@
         "description": "The percentage to resize the panel by when an arrow key is pressed.",
         "defaultValue": "1"
       },
+      "largeStep": {
+        "type": "number | undefined",
+        "description": "The percentage to resize the panel by when `Shift` and an arrow key are pressed.",
+        "defaultValue": "10"
+      },
       "nonce": {
         "type": "string | undefined",
         "description": "The nonce for the injected splitter cursor stylesheet."
@@ -9944,7 +9949,7 @@
     "api": {
       "items": {
         "type": "V[]",
-        "description": "The steps in the flow, excluding disabled ones"
+        "description": "The steps in the flow, excluding hidden ones"
       },
       "value": {
         "type": "string | null",
@@ -9960,19 +9965,19 @@
       },
       "count": {
         "type": "number",
-        "description": "The number of steps in the flow, excluding disabled ones"
+        "description": "The number of steps in the flow, excluding hidden ones"
       },
       "percent": {
         "type": "number",
-        "description": "The percentage of the stepper"
+        "description": "How far through the flow the current step is, from 0 to 100"
+      },
+      "completedCount": {
+        "type": "number",
+        "description": "The number of completed steps in the flow, for checklists done in any order"
       },
       "complete": {
         "type": "boolean",
         "description": "Whether the stepper has moved past the last step"
-      },
-      "completedValues": {
-        "type": "string[]",
-        "description": "The values of the completed steps"
       },
       "hasNextStep": {
         "type": "boolean",
@@ -9982,13 +9987,9 @@
         "type": "boolean",
         "description": "Whether the stepper has a previous step"
       },
-      "canSkip": {
+      "isLastStep": {
         "type": "boolean",
-        "description": "Whether the current step is optional and can be skipped"
-      },
-      "canComplete": {
-        "type": "boolean",
-        "description": "Whether `goToNextStep` would complete the stepper"
+        "description": "Whether the current step is the last one, so next completes the flow"
       },
       "getItemState": {
         "type": "(props: ItemProps) => ItemState",
@@ -10013,10 +10014,6 @@
       "resetStep": {
         "type": "VoidFunction",
         "description": "Function to reset the stepper to its initial state"
-      },
-      "setCompletedValues": {
-        "type": "(values: string[]) => void",
-        "description": "Function to set the completed steps"
       },
       "getRootState": {
         "type": "() => RootState",
@@ -10047,18 +10044,6 @@
       "onValueChange": {
         "type": "((details: ValueChangeDetails) => void) | undefined",
         "description": "Callback to be called when the value changes"
-      },
-      "completedValues": {
-        "type": "string[] | undefined",
-        "description": "The controlled values of the completed steps"
-      },
-      "defaultCompletedValues": {
-        "type": "string[] | undefined",
-        "description": "The initial values of the completed steps when rendered.\nUse when you don't need to control the completed steps."
-      },
-      "onCompletedChange": {
-        "type": "((details: CompletedChangeDetails) => void) | undefined",
-        "description": "Callback to be called when the completed steps change.\nAlso fires on `goToNext`, which marks the step it leaves as completed."
       },
       "onNavigationBlocked": {
         "type": "((details: NavigationBlockedDetails) => void) | undefined",

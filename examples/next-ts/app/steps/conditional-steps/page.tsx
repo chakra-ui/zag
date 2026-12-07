@@ -17,7 +17,7 @@ export default function Page() {
     { value: "profile", title: "Profile", invalid: !name.trim() },
     { value: "usage", title: "Usage" },
     // Only teams invite people, so solo users never see this step
-    { value: "invite", title: "Invite team", optional: true, disabled: usage === "solo" },
+    { value: "invite", title: "Invite team", optional: true, hidden: usage === "solo" },
     { value: "calendar", title: "Connect calendar", optional: true },
   ]
 

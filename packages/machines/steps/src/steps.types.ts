@@ -23,9 +23,10 @@ export interface StepItem {
    */
   description?: string | undefined
   /**
-   * Whether the step is removed from the flow. Disabled steps are jumped over by next/prev.
+   * Whether the step is left out of the flow, like a question that doesn't apply.
+   * Hidden steps aren't in `api.items`, the count or the progress.
    */
-  disabled?: boolean | undefined
+  hidden?: boolean | undefined
   /**
    * Whether the step can be left without being completed
    */
@@ -62,7 +63,7 @@ export interface ValueChangeDetails {
   /** Undefined when the step moves because `items` changed */
   reason?: ValueChangeReason | undefined
   value: string | null
-  /** The position of the step in the flow, excluding disabled steps */
+  /** The position of the step in the flow, excluding hidden steps */
   index: number
   previousValue: string | null
 }
@@ -71,7 +72,7 @@ export interface CompleteDetails {
   completedValues: string[]
 }
 
-export type BlockReason = "disabled" | "locked" | "invalid" | "incomplete"
+export type BlockReason = "hidden" | "locked" | "invalid" | "incomplete"
 
 export interface NavigationBlockedDetails {
   value: string | null
@@ -229,7 +230,7 @@ export interface RootState {
 }
 
 export interface ItemState {
-  /** The position of the step in the flow, or `-1` when disabled */
+  /** The position of the step in the flow, or `-1` when hidden */
   index: number
   /** Whether the step is the current step */
   current: boolean
@@ -239,8 +240,8 @@ export interface ItemState {
   skipped: boolean
   /** Whether the step is invalid */
   invalid: boolean
-  /** Whether the step is disabled */
-  disabled: boolean
+  /** Whether the step is left out of the flow */
+  hidden: boolean
   /** Whether the step is optional */
   optional: boolean
   /** Whether the step is completed and cannot be returned to */
@@ -251,7 +252,7 @@ export interface ItemState {
 
 export interface StepsApi<T extends PropTypes = PropTypes, V extends StepItem = StepItem> {
   /**
-   * The steps in the flow, excluding disabled ones
+   * The steps in the flow, excluding hidden ones
    */
   items: V[]
   /**
@@ -267,13 +268,17 @@ export interface StepsApi<T extends PropTypes = PropTypes, V extends StepItem = 
    */
   item: V | null
   /**
-   * The number of steps in the flow, excluding disabled ones
+   * The number of steps in the flow, excluding hidden ones
    */
   count: number
   /**
-   * The percentage of the stepper
+   * How far through the flow the current step is, from 0 to 100
    */
   percent: number
+  /**
+   * The number of completed steps in the flow, for checklists done in any order
+   */
+  completedCount: number
   /**
    * Whether the stepper has moved past the last step
    */

@@ -4,7 +4,7 @@ const service = useMachine(steps.machine, {
   linear: true,
   items: questions.map((q) => ({
     ...q,
-    disabled: q.value === "size" && answers.use !== "team",
+    hidden: q.value === "size" && answers.use !== "team",
     invalid: !q.optional && !answers[q.value],
   })),
 })

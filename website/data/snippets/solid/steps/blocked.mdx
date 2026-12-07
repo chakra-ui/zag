@@ -4,7 +4,7 @@ const service = useMachine(steps.machine, {
   items,
   linear: true,
   onNavigationBlocked(details) {
-    // reason: "disabled" | "locked" | "invalid" | "incomplete"
+    // reason: "hidden" | "locked" | "invalid" | "incomplete"
     toast(`Finish "${details.blockedBy}" first`)
   },
 })

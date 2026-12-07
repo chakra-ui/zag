@@ -38,7 +38,7 @@ describe("findItemIndex", () => {
 
 describe("isFlowComplete", () => {
   test("requires every required step in the flow to be completed", () => {
-    const list = [{ value: "a" }, { value: "b", optional: true }, { value: "c", disabled: true }]
+    const list = [{ value: "a" }, { value: "b", optional: true }, { value: "c", hidden: true }]
     expect(isFlowComplete({ items: list, completedValues: ["a"] })).toBe(true)
     expect(isFlowComplete({ items: list, completedValues: [] })).toBe(false)
   })
@@ -50,7 +50,7 @@ describe("isFlowComplete", () => {
 
 describe("findEffectiveIndex", () => {
   test("counts only steps in the flow", () => {
-    const list = [{ value: "a" }, { value: "b", disabled: true }, { value: "c" }]
+    const list = [{ value: "a" }, { value: "b", hidden: true }, { value: "c" }]
     expect(findEffectiveIndex(list, "c")).toBe(1)
     expect(findEffectiveIndex(list, "b")).toBe(-1)
     expect(findEffectiveIndex(list, null)).toBe(-1)
@@ -58,13 +58,13 @@ describe("findEffectiveIndex", () => {
 })
 
 describe("getReachability: target gates", () => {
-  test("blocks a disabled target in both directions", () => {
-    const c = ctx({ items: [{ value: "a" }, { value: "b", disabled: true }, { value: "c" }], value: "c" })
-    expect(getReachability(c, "b")).toEqual({ ok: false, reason: "disabled", blockedBy: "b" })
+  test("blocks a hidden target in both directions", () => {
+    const c = ctx({ items: [{ value: "a" }, { value: "b", hidden: true }, { value: "c" }], value: "c" })
+    expect(getReachability(c, "b")).toEqual({ ok: false, reason: "hidden", blockedBy: "b" })
   })
 
   test("blocks an unknown target", () => {
-    expect(getReachability(ctx(), "nope")).toMatchObject({ ok: false, reason: "disabled" })
+    expect(getReachability(ctx(), "nope")).toMatchObject({ ok: false, reason: "hidden" })
   })
 
   test("blocks a completed locked target", () => {
@@ -129,9 +129,9 @@ describe("getReachability: linear prefix", () => {
     expect(getReachability(c, "c").ok).toBe(true)
   })
 
-  test("a disabled step never holds up the prefix", () => {
+  test("a hidden step never holds up the prefix", () => {
     const c = ctx({
-      items: [{ value: "a" }, { value: "b", disabled: true }, { value: "c" }],
+      items: [{ value: "a" }, { value: "b", hidden: true }, { value: "c" }],
       value: "a",
       linear: true,
       completedValues: ["a"],
@@ -168,9 +168,9 @@ describe("getReachability: completion gate", () => {
     }
   })
 
-  test("allows completion when the outstanding steps are optional or disabled", () => {
+  test("allows completion when the outstanding steps are optional or hidden", () => {
     const c = ctx({
-      items: [{ value: "a" }, { value: "b", optional: true }, { value: "c", disabled: true }, { value: "d" }],
+      items: [{ value: "a" }, { value: "b", optional: true }, { value: "c", hidden: true }, { value: "d" }],
       value: "d",
       completedValues: ["a", "d"],
     })
@@ -193,13 +193,13 @@ describe("getReachability: completion gate", () => {
 })
 
 describe("getReachability: precedence", () => {
-  test("disabled beats locked", () => {
+  test("hidden beats locked", () => {
     const c = ctx({
-      items: [{ value: "a" }, { value: "b", disabled: true, locked: true }],
+      items: [{ value: "a" }, { value: "b", hidden: true, locked: true }],
       value: "a",
       completedValues: ["b"],
     })
-    expect(getReachability(c, "b")).toMatchObject({ reason: "disabled" })
+    expect(getReachability(c, "b")).toMatchObject({ reason: "hidden" })
   })
 
   test("locked beats invalid on the source step", () => {
@@ -213,9 +213,9 @@ describe("getReachability: precedence", () => {
 })
 
 describe("findNavigableIndex", () => {
-  test("skips disabled and locked items without wrapping", () => {
+  test("skips hidden and locked items without wrapping", () => {
     const c = ctx({
-      items: [{ value: "a" }, { value: "b", disabled: true }, { value: "c", locked: true }, { value: "d" }],
+      items: [{ value: "a" }, { value: "b", hidden: true }, { value: "c", locked: true }, { value: "d" }],
       value: "a",
       completedValues: ["c"],
     })
@@ -243,7 +243,7 @@ describe("findNearestNavigable", () => {
   test("returns null when every step is locked", () => {
     const list: StepItem[] = [
       { value: "a", locked: true },
-      { value: "b", disabled: true },
+      { value: "b", hidden: true },
     ]
     expect(findNearestNavigable(ctx({ items: list, value: null, completedValues: ["a"] }), 0)).toBeNull()
   })

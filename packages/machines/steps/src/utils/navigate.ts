@@ -1,5 +1,5 @@
 import { COMPLETE, type BlockReason } from "../steps.types"
-import { findItem, findItemIndex, isItemDisabled, isItemInvalid, isItemOptional } from "./item"
+import { findItem, findItemIndex, isItemHidden, isItemInvalid, isItemOptional } from "./item"
 import { findNavigableIndex, getReachability, isItemLocked, type NavContext } from "./reachability"
 
 export type NavResult =
@@ -49,7 +49,7 @@ export function getPrevResult(ctx: NavContext, fromIndex: number): NavResult | n
   let blockedByLock: string | null = null
   for (let i = fromIndex - 1; i >= 0; i--) {
     const item = ctx.items[i]
-    if (!item || isItemDisabled(item)) continue
+    if (!item || isItemHidden(item)) continue
     if (isItemLocked(ctx, item)) {
       blockedByLock ??= item.value
       continue

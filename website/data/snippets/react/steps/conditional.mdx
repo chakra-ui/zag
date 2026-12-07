@@ -5,7 +5,7 @@ const service = useMachine(steps.machine, {
   id: useId(),
   items: [
     { value: "shipping", title: "Shipping" },
-    { value: "gift-note", title: "Gift note", disabled: !isGift },
+    { value: "gift-note", title: "Gift note", hidden: !isGift },
     { value: "review", title: "Review" },
   ],
 })

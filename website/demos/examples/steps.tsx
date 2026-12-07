@@ -253,12 +253,10 @@ export function StepsCompletedFromData() {
   })
   const api = steps.connect<PropTypes, Task>(service, normalizeProps)
 
-  const done = tasks.filter((task) => store[task.value]).length
-
   return (
     <Stack>
       <span className={styles.Counter}>
-        {done} of {tasks.length} done
+        {api.completedCount} of {api.count} done
       </span>
       <div className={styles.Root} {...api.getRootProps()}>
         <StepList api={api} description />
@@ -475,7 +473,7 @@ export function StepsConditional() {
   const api = useSteps({
     items: [
       { value: "shipping", title: "Shipping" },
-      { value: "gift-note", title: "Gift note", disabled: !gift },
+      { value: "gift-note", title: "Gift note", hidden: !gift },
       { value: "review", title: "Review" },
     ],
   })
@@ -622,7 +620,7 @@ function Questionnaire(props: {
     items: questions.map((q) => ({
       ...q,
       // Team size only applies to teams
-      disabled: q.value === "size" && answers.use !== "team",
+      hidden: q.value === "size" && answers.use !== "team",
       invalid: !q.optional && !answers[q.value],
     })),
     onNavigationBlocked(details) {

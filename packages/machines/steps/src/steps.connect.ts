@@ -21,7 +21,7 @@ import {
   findNavigableIndex,
   getReachability,
   isItemCompleted,
-  isItemDisabled,
+  isItemHidden,
   isItemInvalid,
   isItemOptional,
   type NavContext,
@@ -56,6 +56,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
 
   const count = effectiveItems.length
   const effectiveIndex = findEffectiveIndex(items, value)
+  const completedCount = effectiveItems.filter((item) => isItemCompleted(completedValues, item)).length
   const percent = count === 0 ? 0 : Math.round((Math.max(effectiveIndex, 0) / count) * 100)
   const hasNextStep = !complete && currentIndex !== -1
   const isLastStep = !complete && count > 0 && effectiveIndex === count - 1
@@ -80,7 +81,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
     const item = findItem(items, props.value)
     const index = findEffectiveIndex(items, props.value)
 
-    const disabled = item != null && isItemDisabled(item)
+    const hidden = item != null && isItemHidden(item)
     const current = props.value === value
     const completed = item != null && isItemCompleted(completedValues, item)
     const invalid = item != null && isItemInvalid(item)
@@ -88,7 +89,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
     const locked = item?.locked === true && completed && !current
 
     // Only an explicit skip; jumping past a step leaves it plain incomplete
-    const skipped = !disabled && !completed && !current && skippedValues.includes(props.value)
+    const skipped = !hidden && !completed && !current && skippedValues.includes(props.value)
 
     return {
       index,
@@ -96,7 +97,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
       completed,
       skipped,
       invalid,
-      disabled,
+      hidden,
       optional,
       locked,
       reachable: isReachable(props.value),
@@ -126,6 +127,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
     item: currentItem,
     count,
     percent,
+    completedCount,
     complete,
     hasNextStep,
     hasPreviousStep,
@@ -155,13 +157,11 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
     },
 
     getListProps() {
-      const triggerIds = effectiveItems.map((item) => dom.getTriggerId(scope, item.value))
       return normalize.element({
         ...parts.list.attrs(scope.id),
         id: dom.getListId(scope),
         dir: prop("dir"),
         role: "tablist",
-        "aria-owns": triggerIds.join(" "),
         "aria-orientation": orientation,
         "data-orientation": orientation,
       })
@@ -256,11 +256,10 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
         role: "tabpanel",
         tabIndex: 0,
         hidden: !itemState.current,
-        "data-value": props.value,
         "data-type": "step",
         "data-state": itemState.current ? "open" : "closed",
         "data-orientation": orientation,
-        "data-complete": dataAttr(itemState.completed),
+        ...itemStateAttrs(props.value, itemState),
         "aria-labelledby": dom.getTriggerId(scope, props.value),
       })
     },
@@ -356,7 +355,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
           title: currentItem?.title,
           complete,
         }),
-        "data-complete": dataAttr(percent === 100),
+        "data-complete": dataAttr(complete),
       })
     },
   }
@@ -366,10 +365,10 @@ const itemStateAttrs = (value: string, itemState: ItemState) => ({
   "data-value": value,
   "data-complete": dataAttr(itemState.completed),
   "data-current": dataAttr(itemState.current),
-  "data-incomplete": dataAttr(!itemState.disabled && !itemState.completed && !itemState.current && !itemState.skipped),
+  "data-incomplete": dataAttr(!itemState.hidden && !itemState.completed && !itemState.current && !itemState.skipped),
   "data-skipped": dataAttr(itemState.skipped),
   "data-invalid": dataAttr(itemState.invalid),
   "data-optional": dataAttr(itemState.optional),
   "data-locked": dataAttr(itemState.locked),
-  "data-disabled": dataAttr(itemState.disabled),
+  "data-hidden": dataAttr(itemState.hidden),
 })

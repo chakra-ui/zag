@@ -43,8 +43,8 @@ describe("getNextResult", () => {
     expect(c.completedValues).toEqual([])
   })
 
-  test("jumps over a disabled step", () => {
-    const c = ctx({ items: [{ value: "a" }, { value: "b", disabled: true }, { value: "c" }] })
+  test("jumps over a hidden step", () => {
+    const c = ctx({ items: [{ value: "a" }, { value: "b", hidden: true }, { value: "c" }] })
     expect(getNextResult(c)).toMatchObject({ ok: true, value: "c" })
   })
 
@@ -109,9 +109,9 @@ describe("getPrevResult", () => {
     expect(getPrevResult(c, 1)).toMatchObject({ ok: true, value: "a" })
   })
 
-  test("skips disabled and locked steps", () => {
+  test("skips hidden and locked steps", () => {
     const c = ctx({
-      items: [{ value: "a" }, { value: "b", disabled: true }, { value: "c", locked: true }, { value: "d" }],
+      items: [{ value: "a" }, { value: "b", hidden: true }, { value: "c", locked: true }, { value: "d" }],
       value: "d",
       completedValues: ["c"],
     })

@@ -9,9 +9,9 @@ export const findItemIndex = (items: StepItem[], value: string | null): number =
   return items.findIndex((item) => item.value === value)
 }
 
-export const getEffectiveItems = (items: StepItem[]): StepItem[] => items.filter((item) => !item.disabled)
+export const getEffectiveItems = (items: StepItem[]): StepItem[] => items.filter((item) => !item.hidden)
 
-export const isItemDisabled = (item: StepItem): boolean => item.disabled === true
+export const isItemHidden = (item: StepItem): boolean => item.hidden === true
 
 export const isItemOptional = (item: StepItem): boolean => item.optional === true
 
@@ -22,14 +22,14 @@ export const isItemCompleted = (completedValues: string[], item: StepItem): bool
 export const isItemInvalid = (item: StepItem): boolean => item.invalid === true
 
 export const getFirstNavigableValue = (items: StepItem[]): string | null =>
-  items.find((item) => !isItemDisabled(item))?.value ?? null
+  items.find((item) => !isItemHidden(item))?.value ?? null
 
 export const findEffectiveIndex = (items: StepItem[], value: string | null): number => {
   if (value == null) return -1
   if (value === COMPLETE) return getEffectiveItems(items).length
   let index = 0
   for (const item of items) {
-    if (isItemDisabled(item)) continue
+    if (isItemHidden(item)) continue
     if (item.value === value) return index
     index++
   }
@@ -40,7 +40,7 @@ export const hashItems = (items: StepItem[]): string =>
   items
     .map(
       (item) =>
-        `${item.value}:${item.disabled ? 1 : 0}${item.locked === true ? 1 : 0}${item.optional ? 1 : 0}${item.completed ? 1 : 0}`,
+        `${item.value}:${item.hidden ? 1 : 0}${item.locked === true ? 1 : 0}${item.optional ? 1 : 0}${item.completed ? 1 : 0}`,
     )
     .join("|")
 

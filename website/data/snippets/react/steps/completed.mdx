@@ -23,10 +23,15 @@ const service = useMachine(steps.machine, {
 const api = steps.connect(service, normalizeProps)
 
 return (
-  <div {...api.getContentProps({ value: "product" })}>
-    <button onClick={() => setStore({ ...store, product: true })}>
-      Add product
-    </button>
-  </div>
+  <>
+    <p>
+      {api.completedCount} of {api.count} done
+    </p>
+    <div {...api.getContentProps({ value: "product" })}>
+      <button onClick={() => setStore({ ...store, product: true })}>
+        Add product
+      </button>
+    </div>
+  </>
 )
 ```

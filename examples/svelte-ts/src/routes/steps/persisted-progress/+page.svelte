@@ -100,6 +100,7 @@
         <h3>Your store is live</h3>
       </div>
 
+      <p>{api.completedCount} of {api.count} done</p>
       <div class="steps-actions">
         <button {...api.getPreviousTriggerProps()}>Back</button>
         {#if !api.complete}

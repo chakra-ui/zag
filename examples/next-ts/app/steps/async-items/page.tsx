@@ -59,9 +59,7 @@ export default function Page() {
             <button {...api.getPreviousTriggerProps()}>Back</button>
             <button {...api.getNextTriggerProps()}>Next</button>
             <button onClick={() => setItems([])}>Clear items</button>
-            <button onClick={() => setItems(remoteItems.map((item) => ({ ...item, disabled: true })))}>
-              Disable all
-            </button>
+            <button onClick={() => setItems(remoteItems.map((item) => ({ ...item, hidden: true })))}>Hide all</button>
             <button onClick={() => setItems(remoteItems)}>Restore items</button>
           </div>
 

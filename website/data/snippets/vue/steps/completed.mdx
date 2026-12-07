@@ -36,6 +36,7 @@
 </script>
 
 <template>
+  <p>{{ api.completedCount }} of {{ api.count }} done</p>
   <div v-bind="api.getContentProps({ value: 'product' })">
     <button @click="store = { ...store, product: true }">Add product</button>
   </div>

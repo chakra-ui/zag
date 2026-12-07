@@ -30,8 +30,8 @@ const service = useMachine(
 
 const api = computed(() => steps.connect(service, normalizeProps))
 
-const disableAll = () => {
-  items.value = remoteItems.map((item) => ({ ...item, disabled: true }))
+const hideAll = () => {
+  items.value = remoteItems.map((item) => ({ ...item, hidden: true }))
 }
 </script>
 
@@ -60,7 +60,7 @@ const disableAll = () => {
         <button v-bind="api.getPreviousTriggerProps()">Back</button>
         <button v-bind="api.getNextTriggerProps()">Next</button>
         <button @click="items = []">Clear items</button>
-        <button @click="disableAll">Disable all</button>
+        <button @click="hideAll">Hide all</button>
         <button @click="items = remoteItems">Restore items</button>
       </div>
 

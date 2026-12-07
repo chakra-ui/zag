@@ -12,7 +12,7 @@ const items = computed<steps.StepItem[]>(() => [
   { value: "profile", title: "Profile", invalid: !name.value.trim() },
   { value: "usage", title: "Usage" },
   // Only teams invite people, so solo users never see this step
-  { value: "invite", title: "Invite team", optional: true, disabled: usage.value === "solo" },
+  { value: "invite", title: "Invite team", optional: true, hidden: usage.value === "solo" },
   { value: "calendar", title: "Connect calendar", optional: true },
 ])
 

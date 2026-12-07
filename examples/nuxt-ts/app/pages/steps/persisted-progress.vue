@@ -100,6 +100,7 @@ const api = computed(() => steps.connect(service, normalizeProps))
           <h3>Your store is live</h3>
         </div>
 
+        <p>{{ api.completedCount }} of {{ api.count }} done</p>
         <div class="steps-actions">
           <button v-bind="api.getPreviousTriggerProps()">Back</button>
           <button v-if="!api.complete" v-bind="api.getNextTriggerProps()">

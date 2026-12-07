@@ -4,7 +4,7 @@ import {
   findItemIndex,
   getEffectiveItems,
   isItemCompleted,
-  isItemDisabled,
+  isItemHidden,
   isItemInvalid,
   isItemOptional,
 } from "./item"
@@ -26,8 +26,7 @@ const blocked = (reason: BlockReason, blockedBy: string | null): Reachability =>
 export const isItemLocked = (ctx: NavContext, item: StepItem): boolean =>
   item.locked === true && isItemCompleted(ctx.completedValues, item) && item.value !== ctx.value
 
-export const isNavigable = (ctx: NavContext, item: StepItem): boolean =>
-  !isItemDisabled(item) && !isItemLocked(ctx, item)
+export const isNavigable = (ctx: NavContext, item: StepItem): boolean => !isItemHidden(item) && !isItemLocked(ctx, item)
 
 /** Returns -1 when there is none. Never wraps. */
 export const findNavigableIndex = (ctx: NavContext, fromIndex: number, step: 1 | -1): number => {
@@ -64,8 +63,8 @@ export function getReachability(ctx: NavContext, targetValue: string): Reachabil
 
   if (targetValue !== COMPLETE) {
     const target = findItem(ctx.items, targetValue)
-    if (target == null) return blocked("disabled", null)
-    if (isItemDisabled(target)) return blocked("disabled", targetValue)
+    if (target == null) return blocked("hidden", null)
+    if (isItemHidden(target)) return blocked("hidden", targetValue)
     if (isItemLocked(ctx, target)) return blocked("locked", targetValue)
   }
 
@@ -82,7 +81,7 @@ export function getReachability(ctx: NavContext, targetValue: string): Reachabil
     for (let i = 0; i < targetIndex; i++) {
       const item = ctx.items[i]
       if (!item) continue
-      if (isItemDisabled(item)) continue
+      if (isItemHidden(item)) continue
       const completed = isItemCompleted(ctx.completedValues, item)
       // An unfinished optional step is settled, even when invalid
       if (isItemOptional(item) && !completed) continue

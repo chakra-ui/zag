@@ -60,7 +60,7 @@ const service = useMachine(steps.machine, {
 
 `title` and `description` are optional. Each item can also set:
 
-- `disabled`: leaves the flow, for conditional steps
+- `hidden`: leaves the flow, for conditional steps
 - `optional`: can be left without completing, and enables the skip trigger
 - `invalid`: blocks moving forward
 - `locked`: the step can't be returned to once completed
@@ -100,7 +100,7 @@ when there is no current step, such as while `items` is still loading.
 ### Progress
 
 `api.index` and `api.count` count only the steps still in the flow, so "Step 2
-of 3" stays right when a step is disabled. Render `getProgressProps` for a
+of 3" stays right when a step is hidden. Render `getProgressProps` for a
 progress bar. The root sets `--steps-percent` to fill it.
 
 <Example id="StepsProgress">
@@ -111,6 +111,9 @@ progress bar. The root sets `--steps-percent` to fill it.
 
 The progress bar announces "Step 2 of 3: Payment", or "50% complete" when the
 step has no `title`.
+
+`api.percent` follows the current step's position. For a checklist done in any
+order, show `api.completedCount` instead.
 
 ### Completion
 
@@ -205,8 +208,8 @@ steps. Skipping ignores `invalid` and marks the step skipped, not completed.
 
 ### Conditional steps
 
-Set `disabled` to take a step out of the flow. It leaves `api.items`, the
-progress and the count, and next and previous pass over it.
+Set `hidden` to take a step out of the flow. It leaves `api.items`, the progress
+and the count, and next and previous pass over it.
 
 <Example id="StepsConditional">
 
@@ -248,7 +251,7 @@ become a segmented progress bar. The questions build on the flags above:
 
 - Required questions are `invalid` until answered
 - The last question is `optional`, so it can be skipped
-- "Team size" is `disabled` unless the answer to the first is a team
+- "Team size" is `hidden` unless the answer to the first is a team
 - The completed content summarizes the answers, and "Change" calls `setValue`
 
 <Example id="StepsQuestionnaire">
@@ -285,8 +288,8 @@ const service = useMachine(steps.machine, {
 
 ## Styling
 
-Each part gets `[data-steps-<part>]`. Items, triggers, indicators and separators
-share the step state attributes: `data-current`, `data-complete`,
+Each part gets `[data-steps-<part>]`. Items, triggers, contents, indicators and
+separators share the step state attributes: `data-current`, `data-complete`,
 `data-incomplete`, `data-skipped`, `data-invalid`, `data-optional` and
 `data-locked`. They're independent, so a step can be completed and invalid.
 

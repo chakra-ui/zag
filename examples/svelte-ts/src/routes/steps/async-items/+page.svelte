@@ -56,7 +56,7 @@
       <button {...api.getPreviousTriggerProps()}>Back</button>
       <button {...api.getNextTriggerProps()}>Next</button>
       <button onclick={() => (items = [])}>Clear items</button>
-      <button onclick={() => (items = remoteItems.map((item) => ({ ...item, disabled: true })))}>Disable all</button>
+      <button onclick={() => (items = remoteItems.map((item) => ({ ...item, hidden: true })))}>Hide all</button>
       <button onclick={() => (items = remoteItems)}>Restore items</button>
     </div>
 

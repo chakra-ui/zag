@@ -107,6 +107,9 @@ export default function Page() {
               <h3>Your store is live</h3>
             </div>
 
+            <p>
+              {api.completedCount} of {api.count} done
+            </p>
             <div className="steps-actions">
               <button {...api.getPreviousTriggerProps()}>Back</button>
               {!api.complete && <button {...api.getNextTriggerProps()}>{api.isLastStep ? "Launch" : "Next"}</button>}

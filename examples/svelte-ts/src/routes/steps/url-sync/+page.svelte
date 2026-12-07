@@ -18,7 +18,7 @@
   const items = $derived<steps.StepItem[]>([
     { value: "contact", title: "Contact", invalid: !email.includes("@") },
     // Digital goods need no shipping
-    { value: "shipping", title: "Shipping", invalid: !address.trim(), disabled: digitalOnly },
+    { value: "shipping", title: "Shipping", invalid: !address.trim(), hidden: digitalOnly },
     { value: "payment", title: "Payment" },
   ])
 

@@ -17,7 +17,7 @@ const digitalOnly = ref(false)
 const items = computed<steps.StepItem[]>(() => [
   { value: "contact", title: "Contact", invalid: !email.value.includes("@") },
   // Digital goods need no shipping
-  { value: "shipping", title: "Shipping", invalid: !address.value.trim(), disabled: digitalOnly.value },
+  { value: "shipping", title: "Shipping", invalid: !address.value.trim(), hidden: digitalOnly.value },
   { value: "payment", title: "Payment" },
 ])
 

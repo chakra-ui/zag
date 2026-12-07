@@ -16,7 +16,7 @@ import {
   getReachability,
   hashItems,
   isItemCompleted,
-  isItemDisabled,
+  isItemHidden,
   validateItems,
   type NavContext,
   type NavResult,
@@ -183,13 +183,13 @@ export const machine = createMachine<StepsSchema>({
         if (value === COMPLETE) return
 
         if (getEffectiveItems(items).length === 0) {
-          warn(`[zag-js/steps] every item is disabled, so there is nothing to navigate to`)
+          warn(`[zag-js/steps] every item is hidden, so there is nothing to navigate to`)
           if (value != null && prop("value") === undefined) context.set("value", null)
           return
         }
 
         const item = findItem(items, value)
-        if (item != null && !isItemDisabled(item)) return
+        if (item != null && !isItemHidden(item)) return
 
         // Retargeting a controlled value would loop through onValueChange
         if (prop("value") !== undefined) {
