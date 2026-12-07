@@ -11,14 +11,22 @@ export interface FormatTimeOptions {
   withSeconds?: boolean
 }
 
+// `H:m` or `H:m:s`, one or two digits each, with optional fractional seconds
+const TIME_RE = /^(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.\d+)?)?$/
+
 function getTimeParts(value: string | Date) {
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return null
     return { date: value, hours: value.getHours() }
   }
 
-  const [hours, minutes, seconds = 0] = value.split(":").map((part) => (part === "" ? NaN : Number(part)))
-  if (!(hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59 && seconds >= 0 && seconds <= 59)) return null
+  const match = TIME_RE.exec(value)
+  if (!match) return null
+
+  const hours = Number(match[1])
+  const minutes = Number(match[2])
+  const seconds = match[3] ? Number(match[3]) : 0
+  if (hours > 23 || minutes > 59 || seconds > 59) return null
 
   const date = new Date(0)
   date.setHours(hours, minutes, seconds, 0)

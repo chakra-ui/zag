@@ -227,3 +227,6 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 
 - Add the `@zag-js/utils/qr-code` entrypoint: `encode` turns text into a QR module grid, and `getPaths` turns the grid
   into SVG paths with `square`, `rounded` or `circle` shapes.
+
+- Fix `formatTime` returning a time for malformed strings like `12:30:abc`, `12.5:30` or `1e1:30`. They now return
+  `null`.
