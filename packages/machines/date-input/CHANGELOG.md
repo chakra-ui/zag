@@ -1,5 +1,22 @@
 # @zag-js/date-input
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3712](https://github.com/chakra-ui/zag/pull/3712)
+  [`00b214e`](https://github.com/chakra-ui/zag/commit/00b214e2f6586266c650a55d6e68fdc06e0a8b09) Thanks
+  [@Yahiro025](https://github.com/Yahiro025)! - - Fix `ZonedDateTime` values being shown in the `timeZone` prop's zone
+  instead of their own. `timeZone` now only applies to values without a zone.
+- Updated dependencies [[`2c886b6`](https://github.com/chakra-ui/zag/commit/2c886b6b92aff16d71f350d3fe1e4d90094f9593)]:
+  - @zag-js/date-utils@1.49.1
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/live-region@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

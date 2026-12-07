@@ -1,5 +1,20 @@
 # @zag-js/checkbox
 
+## 1.49.1
+
+### Patch Changes
+
+- [`ffeb30a`](https://github.com/chakra-ui/zag/commit/ffeb30ac6d519197f42c54087ac34f7cb43feb27) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the hidden input staying toggled when a controlled checkbox
+  or switch keeps its value. Form data and screen readers now match the controlled state.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/focus-visible@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

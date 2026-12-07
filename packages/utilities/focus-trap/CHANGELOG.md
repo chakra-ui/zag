@@ -1,5 +1,16 @@
 # @zag-js/focus-trap
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3696](https://github.com/chakra-ui/zag/pull/3696)
+  [`c58de07`](https://github.com/chakra-ui/zag/commit/c58de070c4c9f35a4064fdd3a67d34e7c1ff2cbc) Thanks
+  [@alexpuertasr](https://github.com/alexpuertasr)! - - Fix the iOS keyboard not opening for the initially focused field
+  when a dialog, drawer, popover or tour mounts its content through presence.
+- Updated dependencies []:
+  - @zag-js/dom-query@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

@@ -1,5 +1,23 @@
 # @zag-js/menu
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3732](https://github.com/chakra-ui/zag/pull/3732)
+  [`39c4bbc`](https://github.com/chakra-ui/zag/commit/39c4bbc7301cd9def99798fdbb2e55f9afb4b669) Thanks
+  [@yucheng-du](https://github.com/yucheng-du)! - - Fix Enter, Space and the arrow keys opening a disabled menu trigger.
+- Updated dependencies [[`76a6c81`](https://github.com/chakra-ui/zag/commit/76a6c8142cfc85c26b4cd0d5c32df35f419b8ae6)]:
+  - @zag-js/dismissable@1.49.1
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/focus-visible@1.49.1
+  - @zag-js/popper@1.49.1
+  - @zag-js/rect-utils@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

@@ -1,5 +1,24 @@
 # @zag-js/toast
 
+## 1.49.1
+
+### Patch Changes
+
+- [`c6e9843`](https://github.com/chakra-ui/zag/commit/c6e98430cff84fd3adee660d7fe1c76a9fca6840) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the expanded stack collapsing when the pointer moves while
+  the remaining toasts slide into a dismissed toast's place. Leaving the stack while it moves now collapses it once the
+  toasts settle.
+  - Fix the remaining toasts waiting for a dismissed toast to unmount before closing the gap. They now move as soon as
+    it starts dismissing, while it exits from where it was.
+  - Fix a gap left in the stack when a toast is removed with `store.remove()`.
+- Updated dependencies [[`76a6c81`](https://github.com/chakra-ui/zag/commit/76a6c8142cfc85c26b4cd0d5c32df35f419b8ae6)]:
+  - @zag-js/dismissable@1.49.1
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

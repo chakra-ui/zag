@@ -1,5 +1,20 @@
 # @zag-js/auto-resize
 
+## 1.49.1
+
+### Patch Changes
+
+- [`32b4885`](https://github.com/chakra-ui/zag/commit/32b4885079e69f0e211c0cd8ba8c54421485b469) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix an autoresizing textarea moving the page while typing near
+  the bottom of a scrolled page, most visible on phones and in Safari. Scroll positions are now restored after each
+  measure, including scroll containers outside a shadow root.
+  - Fix a `max-height` set in `%` or `calc()` capping the textarea at the wrong height, or hiding text that should
+    scroll.
+  - Fix each key press measuring the textarea twice. It now re-measures on width changes only, besides typing and value
+    updates.
+- Updated dependencies []:
+  - @zag-js/dom-query@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

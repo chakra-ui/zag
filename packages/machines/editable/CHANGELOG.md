@@ -1,5 +1,22 @@
 # @zag-js/editable
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3726](https://github.com/chakra-ui/zag/pull/3726)
+  [`b123268`](https://github.com/chakra-ui/zag/commit/b1232680d25a397707de8006481e47eaf2c6a24c) Thanks
+  [@abu-tahir-0](https://github.com/abu-tahir-0)! - - Fix Enter and Space on the focused preview not starting edit mode
+  when `activationMode` is `"click"` or `"dblclick"`. In those modes the preview now has `role="button"` and takes its
+  name from the value.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/interact-outside@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

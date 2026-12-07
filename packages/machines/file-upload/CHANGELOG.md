@@ -1,5 +1,24 @@
 # @zag-js/file-upload
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3724](https://github.com/chakra-ui/zag/pull/3724)
+  [`33ea3e7`](https://github.com/chakra-ui/zag/commit/33ea3e7f215b45d0a00ef7d56e93205f17cfb806) Thanks
+  [@abu-tahir-0](https://github.com/abu-tahir-0)! - - Keep the files that fit when a drop or selection exceeds
+  `maxFiles`, and reject only the rest with `TOO_MANY_FILES`. Previously the whole batch was rejected.
+- Updated dependencies [[`0e4a9e7`](https://github.com/chakra-ui/zag/commit/0e4a9e7c72083e5d23b5311378dbdc1cec42f0d5),
+  [`7ed2e03`](https://github.com/chakra-ui/zag/commit/7ed2e03fddedfc1c88edabb4939171a9dde6f54f),
+  [`94028e5`](https://github.com/chakra-ui/zag/commit/94028e50976eea7c07dc400d24132ca94c6b315e)]:
+  - @zag-js/i18n-utils@1.49.1
+  - @zag-js/file-utils@1.49.1
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes
