@@ -394,6 +394,10 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
             dom.getInputEl(scope)?.focus({ preventScroll: true })
             return
           }
+          // In a vertical menubar or toolbar, Up and Down move between items, so the menu opens sideways
+          const toolbar = event.currentTarget.closest("[role=toolbar]")
+          const opensSideways = isVerticalMenubar || toolbar?.getAttribute("aria-orientation") === "vertical"
+
           const keyMap: EventKeyMap = {
             Enter() {
               send({ type: "ARROW_DOWN", src: "trigger-click", value })
@@ -403,9 +407,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
             },
           }
 
-          if (isVerticalMenubar) {
-            // Up/Down move between triggers (handled by the menubar), so the menu opens
-            // on the cross-axis key (fly-out to the side).
+          if (opensSideways) {
             keyMap.ArrowRight = () => send({ type: "ARROW_DOWN", value, src: "arrow-key" })
           } else {
             keyMap.ArrowDown = () => send({ type: "ARROW_DOWN", value, src: "arrow-key" })
@@ -413,7 +415,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
           }
 
           const key = getEventKey(event, {
-            orientation: isVerticalMenubar ? "horizontal" : "vertical",
+            orientation: opensSideways ? "horizontal" : "vertical",
             dir: prop("dir"),
           })
           const exec = keyMap[key]

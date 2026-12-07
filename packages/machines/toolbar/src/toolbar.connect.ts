@@ -77,7 +77,9 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
         onFocus(event) {
           const target = getEventTarget<HTMLElement>(event)
           if (event.currentTarget !== target) {
-            if (contains(event.currentTarget, target)) send({ type: "DESCENDANT.FOCUS" })
+            if (contains(event.currentTarget, target) && !dom.isItemEl(scope, target)) {
+              send({ type: "DESCENDANT.FOCUS" })
+            }
             return
           }
           if (context.get("isClickFocus")) return

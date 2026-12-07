@@ -56,3 +56,5 @@
   on mobile.
 
 - Fix a context menu reopening at a new point showing at its previous position for a frame.
+- Open the menu with `ArrowRight` when its trigger is in a vertical toolbar, so `ArrowUp` and `ArrowDown` keep moving
+  between toolbar items.

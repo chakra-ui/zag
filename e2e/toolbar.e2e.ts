@@ -151,6 +151,18 @@ test.describe("toolbar", () => {
     await I.seeItemIsFocused("Cut")
   })
 
+  test("[nested toggle-group] leaves one tab stop after focus moves on", async () => {
+    await I.goto("/toolbar/basic")
+    await I.focusRoot()
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("Align right")
+    await I.seeOnlyTabStopIs("Align right")
+
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("Cut")
+    await I.seeOnlyTabStopIs("Cut")
+  })
+
   test("[with-menu] opening the menu suspends toolbar arrow nav; closing restores it", async ({ page }) => {
     await I.goto("/toolbar/with-menu")
     await I.focusRoot()

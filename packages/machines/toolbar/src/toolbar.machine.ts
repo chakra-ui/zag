@@ -56,10 +56,10 @@ export const machine = createMachine<ToolbarSchema>({
     "ROOT.BLUR": {
       actions: ["clearClickFocus"],
     },
-    // A nested composite's own item was focused directly, bypassing ITEM.FOCUS.
+    // A nested composite's own item took focus, and with it the tab stop
     "DESCENDANT.FOCUS": {
       target: "focused",
-      actions: ["setHasInteracted"],
+      actions: ["setHasInteracted", "clearFocusedValue"],
     },
     "ITEMS.CHANGE": {
       actions: ["syncHasInteracted"],
@@ -130,6 +130,9 @@ export const machine = createMachine<ToolbarSchema>({
       },
       setFocusedValue({ context, event }) {
         context.set("focusedValue", event.value)
+      },
+      clearFocusedValue({ context }) {
+        context.set("focusedValue", null)
       },
       focusNextItem({ scope, prop, refs }) {
         const before = scope.getActiveElement()

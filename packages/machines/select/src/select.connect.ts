@@ -37,8 +37,11 @@ import type {
 import { SELECT_ALL_VALUE } from "./utils/select-all"
 import { isTypeaheadKey } from "@zag-js/utils/search"
 
-// ArrowLeft/Right/Home/End cycle the closed select's value; ArrowUp/Down open it instead.
-const CYCLE_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End"])
+// Keys a closed select leaves to the toolbar it's in, by the toolbar's orientation
+const TOOLBAR_KEYS = {
+  horizontal: new Set(["ArrowLeft", "ArrowRight", "Home", "End"]),
+  vertical: new Set(["ArrowUp", "ArrowDown", "Home", "End"]),
+}
 
 const defaultTranslations: Required<IntlTranslations> = {
   clearTriggerLabel: "Clear value",
@@ -319,14 +322,10 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           if (event.defaultPrevented) return
           if (!interactive) return
 
-          // Nested in a toolbar: defer to its own roving-tabindex nav instead of cycling.
-          if (
-            !open &&
-            !event.altKey &&
-            CYCLE_KEYS.has(getEventKey(event, { dir: prop("dir"), orientation: "vertical" }))
-          ) {
-            const trigger = event.currentTarget as HTMLElement | null
-            if (trigger?.closest("[role=toolbar]")) return
+          const toolbar = !open && !event.altKey ? event.currentTarget.closest("[role=toolbar]") : null
+          if (toolbar) {
+            const orientation = toolbar.getAttribute("aria-orientation") === "vertical" ? "vertical" : "horizontal"
+            if (TOOLBAR_KEYS[orientation].has(event.key)) return
           }
 
           refs.set("openMethod", "keyboard")

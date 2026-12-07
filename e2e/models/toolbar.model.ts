@@ -49,6 +49,11 @@ export class ToolbarModel extends Model {
     return expect(this.item(name)).toBeEnabled()
   }
 
+  seeOnlyTabStopIs(name: string) {
+    const stops = this.root.locator('[tabindex="0"]')
+    return Promise.all([expect(stops).toHaveCount(1), expect(stops).toHaveAccessibleName(name)])
+  }
+
   seeRootIsNotFocused() {
     return expect(this.root).not.toBeFocused()
   }

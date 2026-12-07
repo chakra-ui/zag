@@ -78,7 +78,8 @@ export function connect<T extends PropTypes>(
           const target = event.relatedTarget as HTMLElement | null
           if (contains(event.currentTarget, target)) return
           if (disabled) return
-          send({ type: "ROOT.BLUR" })
+          const toolbar = isWithinToolbar ? event.currentTarget.closest("[role=toolbar]") : null
+          send({ type: "ROOT.BLUR", withinToolbar: contains(toolbar, target) })
         },
       })
     },

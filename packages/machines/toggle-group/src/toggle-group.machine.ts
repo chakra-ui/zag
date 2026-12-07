@@ -108,9 +108,16 @@ export const machine = createMachine<ToggleGroupSchema>({
     focused: {
       exit: ["cancelFocusFrame"],
       on: {
-        "ROOT.BLUR": {
-          actions: ["clearClickFocus", "cancelFocusFrame"],
-        },
+        "ROOT.BLUR": [
+          {
+            // The toolbar now holds the only tab stop
+            guard: "isFocusWithinToolbar",
+            actions: ["clearClickFocus", "cancelFocusFrame", "clearFocusedValue"],
+          },
+          {
+            actions: ["clearClickFocus", "cancelFocusFrame"],
+          },
+        ],
         "ROOT.FOCUS": {
           guard: not("isClickFocus"),
           actions: ["focusFirstToggle", "clearClickFocus"],
@@ -137,6 +144,7 @@ export const machine = createMachine<ToggleGroupSchema>({
   implementations: {
     guards: {
       isClickFocus: ({ context }) => context.get("isClickFocus"),
+      isFocusWithinToolbar: ({ event }) => !!event.withinToolbar,
     },
 
     actions: {
@@ -161,6 +169,9 @@ export const machine = createMachine<ToggleGroupSchema>({
       },
       setFocusedValue({ context, event }) {
         context.set("focusedValue", event.value)
+      },
+      clearFocusedValue({ context }) {
+        context.set("focusedValue", null)
       },
       setValue({ context, event, prop }) {
         ensureProps(event, ["value"])

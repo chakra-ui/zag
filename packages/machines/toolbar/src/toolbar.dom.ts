@@ -8,6 +8,7 @@ export const getItemId = (ctx: Scope, value: string) => ctx.ids?.item?.(value) ?
 export const getGroupId = (ctx: Scope, value: string) => ctx.ids?.group?.(value) ?? `toolbar:${ctx.id}:group:${value}`
 
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
+export const isItemEl = (ctx: Scope, el: HTMLElement | null) => !!el?.matches(ctx.selector(parts.item))
 
 export const getElements = (ctx: Scope): HTMLElement[] => {
   const root = getRootEl(ctx)
