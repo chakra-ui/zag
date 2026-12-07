@@ -1,5 +1,14 @@
 # @zag-js/highlight-word
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3686](https://github.com/chakra-ui/zag/pull/3686)
+  [`9a64731`](https://github.com/chakra-ui/zag/commit/9a647318e51c4274545e58cb089fd55fc6782534) Thanks
+  [@anubhavlal07](https://github.com/anubhavlal07)! - - Fix `highlightWord` splitting the text into one chunk per
+  character when every item in a `query` array is empty.
+
 ## 1.49.0
 
 No changes in this release.

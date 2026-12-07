@@ -1,5 +1,30 @@
 # @zag-js/drawer
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3721](https://github.com/chakra-ui/zag/pull/3721)
+  [`4a92a57`](https://github.com/chakra-ui/zag/commit/4a92a575f9f26897d539311e9aa1efcf34d3e3a0) Thanks
+  [@abu-tahir-0](https://github.com/abu-tahir-0)! - - Fix the drawer content and backdrop keeping `will-change` while
+  idle, so an open drawer is no longer pinned to its own layer or skipped in full-page screenshots.
+
+- [#3696](https://github.com/chakra-ui/zag/pull/3696)
+  [`c58de07`](https://github.com/chakra-ui/zag/commit/c58de070c4c9f35a4064fdd3a67d34e7c1ff2cbc) Thanks
+  [@alexpuertasr](https://github.com/alexpuertasr)! - - Fix the iOS keyboard not opening for the initially focused field
+  when a dialog, drawer, popover or tour mounts its content through presence.
+- Updated dependencies [[`76a6c81`](https://github.com/chakra-ui/zag/commit/76a6c8142cfc85c26b4cd0d5c32df35f419b8ae6),
+  [`c58de07`](https://github.com/chakra-ui/zag/commit/c58de070c4c9f35a4064fdd3a67d34e7c1ff2cbc)]:
+  - @zag-js/dismissable@1.49.1
+  - @zag-js/focus-trap@1.49.1
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/aria-hidden@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/remove-scroll@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

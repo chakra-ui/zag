@@ -1,5 +1,26 @@
 # @zag-js/i18n-utils
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3720](https://github.com/chakra-ui/zag/pull/3720)
+  [`0e4a9e7`](https://github.com/chakra-ui/zag/commit/0e4a9e7c72083e5d23b5311378dbdc1cec42f0d5) Thanks
+  [@Asimmirzac](https://github.com/Asimmirzac)! - - Fix `formatBytes` showing values like `1,000 kB` instead of `1 MB`
+  when rounding reaches the next unit.
+  - Fix `formatBytes` rounding away whole digits in binary units, so 1,023 KiB no longer shows as `1,020 kB`.
+
+- [#3690](https://github.com/chakra-ui/zag/pull/3690)
+  [`7ed2e03`](https://github.com/chakra-ui/zag/commit/7ed2e03fddedfc1c88edabb4939171a9dde6f54f) Thanks
+  [@AlexRixten](https://github.com/AlexRixten)! - - Fix `formatDate` not padding single-digit minutes and seconds for
+  the `mm` and `ss` tokens.
+
+- [`94028e5`](https://github.com/chakra-ui/zag/commit/94028e50976eea7c07dc400d24132ca94c6b315e) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix `formatTime` returning a time for malformed strings like
+  `12:30:abc`, `12::30` or `1e1:30`. They now return `null`.
+- Updated dependencies []:
+  - @zag-js/dom-query@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

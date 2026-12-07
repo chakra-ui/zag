@@ -1,5 +1,20 @@
 # @zag-js/angle-slider
 
+## 1.49.1
+
+### Patch Changes
+
+- [`4abca6f`](https://github.com/chakra-ui/zag/commit/4abca6f49363ba63c085f6c8058184c195778aee) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the focus ring showing in Chrome after clicking or dragging
+  the control, a star, or the label. Keyboard focus still shows it.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/rect-utils@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

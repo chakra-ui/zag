@@ -1,5 +1,22 @@
 # @zag-js/listbox
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3707](https://github.com/chakra-ui/zag/pull/3707)
+  [`5ad5d57`](https://github.com/chakra-ui/zag/commit/5ad5d571e9737a87a41eeb603b07099a7dfed476) Thanks
+  [@asssslay](https://github.com/asssslay)! - - Fix `selectAll()` and Cmd/Ctrl+A selecting disabled options. Disabled
+  options that are already selected stay selected.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/collection@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/focus-visible@1.49.1
+
 ## 1.49.0
 
 ### Patch Changes

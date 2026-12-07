@@ -1,5 +1,25 @@
 # @zag-js/tour
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3696](https://github.com/chakra-ui/zag/pull/3696)
+  [`c58de07`](https://github.com/chakra-ui/zag/commit/c58de070c4c9f35a4064fdd3a67d34e7c1ff2cbc) Thanks
+  [@alexpuertasr](https://github.com/alexpuertasr)! - - Fix the iOS keyboard not opening for the initially focused field
+  when a dialog, drawer, popover or tour mounts its content through presence.
+- Updated dependencies [[`76a6c81`](https://github.com/chakra-ui/zag/commit/76a6c8142cfc85c26b4cd0d5c32df35f419b8ae6),
+  [`c58de07`](https://github.com/chakra-ui/zag/commit/c58de070c4c9f35a4064fdd3a67d34e7c1ff2cbc)]:
+  - @zag-js/dismissable@1.49.1
+  - @zag-js/focus-trap@1.49.1
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/interact-outside@1.49.1
+  - @zag-js/popper@1.49.1
+
 ## 1.49.0
 
 ### Minor Changes
