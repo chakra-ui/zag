@@ -171,11 +171,13 @@ test.describe("tags-input", () => {
     await I.seeTag("Svelte")
   })
 
-  test("[allowDuplicates: false] adding duplicate tags should keep one value", async () => {
-    await I.addTag("React")
-    await I.addTag("React")
+  test("[allowDuplicates: false] a duplicate tag is rejected and its text kept", async () => {
+    await I.focusInput()
+    await I.type("React")
+    await I.pressKey("Enter")
 
     await expect(I.getTag("React")).toHaveCount(1)
+    await I.seeInputHasValue("React")
   })
 
   test("[allowDuplicates: true] adding duplicate tags should keep all values", async () => {

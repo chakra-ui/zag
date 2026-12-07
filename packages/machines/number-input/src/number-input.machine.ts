@@ -517,7 +517,7 @@ export const machine = createMachine({
         const value = context.get("value")
         if (value == null) return
         prop("onValueInvalid")?.({
-          reason: value > computed("max") ? "rangeOverflow" : "rangeUnderflow",
+          reason: value > computed("max") ? "range-overflow" : "range-underflow",
           value,
           formattedValue: computed("formattedValue"),
         })

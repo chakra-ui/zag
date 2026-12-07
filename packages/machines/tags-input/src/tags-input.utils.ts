@@ -12,6 +12,18 @@ export function trimTrailingDelimiter(value: string, delimiter: string | RegExp 
   return value.slice(0, match.index)
 }
 
+interface TagCheckOptions {
+  allowDuplicates: boolean | undefined
+  validate: ((details: ValidateArgs) => boolean) | undefined
+}
+
+/** Why a tag can't be added, or `null` when it can */
+export function getTagRejection(tag: string, value: string[], options: TagCheckOptions) {
+  if (options.validate && !options.validate({ inputValue: tag, value: Array.from(value) })) return "invalid-tag"
+  if (!options.allowDuplicates && value.includes(tag)) return "duplicate"
+  return null
+}
+
 interface PastedTagsOptions {
   value: string[]
   max: number
@@ -26,18 +38,25 @@ export function getPastedTags(tags: string[], options: PastedTagsOptions) {
   const value = Array.from(options.value)
   const added: string[] = []
   const invalid: string[] = []
+  const duplicates: string[] = []
 
   for (const tag of tags) {
     if (!tag) continue
     if (!allowOverflow && value.length >= max) break
-    if (validate && !validate({ inputValue: tag, value: Array.from(value) })) {
+
+    const rejection = getTagRejection(tag, value, { allowDuplicates, validate })
+    if (rejection === "invalid-tag") {
       invalid.push(tag)
       continue
     }
-    if (!allowDuplicates && value.includes(tag)) continue
+    if (rejection === "duplicate") {
+      duplicates.push(tag)
+      continue
+    }
+
     value.push(tag)
     added.push(tag)
   }
 
-  return { value, added, invalid }
+  return { value, added, invalid, duplicates }
 }

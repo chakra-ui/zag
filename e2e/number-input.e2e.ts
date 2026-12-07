@@ -754,7 +754,7 @@ test.describe("number input", () => {
 
       // max is 1000, so this reports as soon as the value crosses it
       await I.seeInvalidCount(1)
-      await I.seeInvalidReport("rangeOverflow:5000")
+      await I.seeInvalidReport("range-overflow:5000")
     })
 
     test("should not report again when clamping brings the value back in range", async () => {
@@ -766,7 +766,7 @@ test.describe("number input", () => {
       await I.blurInput()
       await I.seeInputHasValue("1000")
       await I.seeInvalidCount(1)
-      await I.seeInvalidReport("rangeOverflow:5000")
+      await I.seeInvalidReport("range-overflow:5000")
     })
 
     test("should report once when an out-of-range value is left unclamped", async () => {

@@ -15,7 +15,7 @@ import type {
   TagsInputSchema,
   ValueChangeReason,
 } from "./tags-input.types"
-import { getPastedTags } from "./tags-input.utils"
+import { getPastedTags, getTagRejection } from "./tags-input.utils"
 
 const { and, not, or } = createGuards<TagsInputSchema>()
 
@@ -127,7 +127,7 @@ export const machine = createMachine<TagsInputSchema>({
       action(["logHighlightedTag"])
     })
     track([() => computed("isOverflowing")], () => {
-      action(["invokeOnInvalid"])
+      action(["invokeOnOverflow"])
     })
     track([() => JSON.stringify(refs.get("log"))], () => {
       action(["announceLog"])
@@ -139,46 +139,52 @@ export const machine = createMachine<TagsInputSchema>({
   exit: ["clearLog", "cancelFrames"],
 
   on: {
-    DOUBLE_CLICK_TAG: {
+    "ITEM.DOUBLE_CLICK": {
       // internal: true,
       guard: "isTagEditable",
       target: "editing",
-      actions: ["setEditedId"],
+      actions: ["setEditedTag"],
     },
-    POINTER_DOWN_TAG: {
+    "ITEM.POINTER_DOWN": {
       // internal: true,
       target: "focused.navigating",
       actions: ["highlightTag", "focusInput"],
     },
-    CLICK_REMOVE_TAG: {
+    "ITEM_REMOVE_TRIGGER.CLICK": {
       target: "focused.input",
       actions: ["removeTag"],
     },
-    SET_INPUT_VALUE: {
+    "INPUT_VALUE.SET": {
       actions: ["setInputValue"],
     },
-    SET_VALUE: {
+    "VALUE.SET": {
       actions: ["setValue"],
     },
-    CLEAR_TAG: {
+    "ITEM.CLEAR": {
       actions: ["removeTag"],
     },
-    SET_VALUE_AT_INDEX: {
+    "VALUE.SET_AT_INDEX": {
       actions: ["setValueAtIndex"],
     },
-    CLEAR_VALUE: {
+    "VALUE.CLEAR": {
       actions: ["clearTags", "clearInputValue", "focusInput"],
     },
-    ADD_TAG: {
+    "VALUE.ADD": {
       actions: ["addTag"],
     },
-    INSERT_TAG: {
-      // (!isAtMax || allowOverflow) && !inputValueIsEmpty
-      guard: and(or(not("isAtMax"), "allowOverflow"), not("isInputValueEmpty")),
-      actions: ["addTag", "clearInputValue"],
-    },
-    EXTERNAL_BLUR: [
-      { guard: "addOnBlur", actions: ["raiseInsertTagEvent"] },
+    "INPUT.COMMIT": [
+      {
+        guard: and(or(not("isAtMax"), "allowOverflow"), not("isInputValueEmpty"), "isInputValueAccepted"),
+        actions: ["addTag", "clearInputValue"],
+      },
+      {
+        // Rejected: keep the text so it can be fixed, minus a typed delimiter; addTag reports why
+        guard: and(or(not("isAtMax"), "allowOverflow"), not("isInputValueEmpty")),
+        actions: ["addTag", "syncInputValue"],
+      },
+    ],
+    "INPUT.BLUR": [
+      { guard: "addOnBlur", actions: ["raiseCommitEvent"] },
       { guard: "clearOnBlur", actions: ["clearInputValue"] },
     ],
   },
@@ -186,10 +192,10 @@ export const machine = createMachine<TagsInputSchema>({
   states: {
     idle: {
       on: {
-        FOCUS: {
+        "INPUT.FOCUS": {
           target: "focused.input",
         },
-        POINTER_DOWN: {
+        "ROOT.POINTER_DOWN": {
           guard: not("hasHighlightedTag"),
           target: "focused.input",
         },
@@ -202,17 +208,17 @@ export const machine = createMachine<TagsInputSchema>({
       effects: ["trackInteractOutside"],
       states: {
         input: {
-          entry: ["focusInput", "clearHighlightedId"],
+          entry: ["focusInput", "clearHighlightedTag"],
           exit: ["cancelHighlight", "cancelFocusInput"],
           on: {
-            TYPE: {
+            "INPUT.CHANGE": {
               actions: ["setInputValue"],
             },
-            BLUR: [
+            INTERACT_OUTSIDE: [
               {
                 guard: "addOnBlur",
                 target: "idle",
-                actions: ["raiseInsertTagEvent"],
+                actions: ["raiseCommitEvent"],
               },
               {
                 guard: "clearOnBlur",
@@ -221,27 +227,27 @@ export const machine = createMachine<TagsInputSchema>({
               },
               { target: "idle" },
             ],
-            ENTER: {
-              actions: ["raiseInsertTagEvent"],
+            "INPUT.ENTER": {
+              actions: ["raiseCommitEvent"],
             },
-            DELIMITER_KEY: {
-              actions: ["raiseInsertTagEvent"],
+            "INPUT.DELIMITER": {
+              actions: ["raiseCommitEvent"],
             },
-            ARROW_LEFT: {
+            "INPUT.ARROW_LEFT": {
               guard: and("hasTags", "isCaretAtStart"),
               target: "focused.navigating",
               actions: ["highlightLastTag"],
             },
-            BACKSPACE: {
+            "INPUT.BACKSPACE": {
               target: "focused.navigating",
               guard: and("hasTags", "isCaretAtStart"),
               actions: ["highlightLastTag"],
             },
-            DELETE: {
+            "INPUT.DELETE": {
               guard: "hasHighlightedTag",
               actions: ["removeHighlightedTag", "highlightTagAtIndex"],
             },
-            PASTE: [
+            "INPUT.PASTE": [
               {
                 guard: "addOnPaste",
                 actions: ["setInputValue", "addTagFromPaste"],
@@ -256,14 +262,14 @@ export const machine = createMachine<TagsInputSchema>({
         navigating: {
           exit: ["cancelHighlight", "cancelFocusInput"],
           on: {
-            ARROW_RIGHT: [
+            "INPUT.ARROW_RIGHT": [
               {
                 guard: and("hasTags", "isCaretAtStart", not("isLastTagHighlighted")),
                 actions: ["highlightNextTag"],
               },
               { target: "focused.input" },
             ],
-            ARROW_LEFT: [
+            "INPUT.ARROW_LEFT": [
               {
                 guard: not("isCaretAtStart"),
                 target: "focused.input",
@@ -272,26 +278,26 @@ export const machine = createMachine<TagsInputSchema>({
                 actions: ["highlightPrevTag"],
               },
             ],
-            BLUR: {
+            INTERACT_OUTSIDE: {
               target: "idle",
-              actions: ["clearHighlightedId"],
+              actions: ["clearHighlightedTag"],
             },
-            ENTER: {
+            "INPUT.ENTER": {
               guard: and("isTagEditable", "hasHighlightedTag"),
               target: "editing",
-              actions: ["setEditedId", "focusEditedTagInput"],
+              actions: ["setEditedTag", "focusEditedTagInput"],
             },
-            ARROW_DOWN: {
+            "INPUT.ARROW_DOWN": {
               target: "focused.input",
             },
-            ESCAPE: {
+            "INPUT.ESCAPE": {
               target: "focused.input",
             },
-            TYPE: {
+            "INPUT.CHANGE": {
               target: "focused.input",
               actions: ["setInputValue"],
             },
-            BACKSPACE: [
+            "INPUT.BACKSPACE": [
               {
                 guard: not("isCaretAtStart"),
                 target: "focused.input",
@@ -308,7 +314,7 @@ export const machine = createMachine<TagsInputSchema>({
                 actions: ["highlightLastTag"],
               },
             ],
-            DELETE: [
+            "INPUT.DELETE": [
               {
                 guard: not("isCaretAtStart"),
                 target: "focused.input",
@@ -318,7 +324,7 @@ export const machine = createMachine<TagsInputSchema>({
                 actions: ["removeHighlightedTag", "highlightTagAtIndex"],
               },
             ],
-            PASTE: [
+            "INPUT.PASTE": [
               {
                 guard: "addOnPaste",
                 target: "focused.input",
@@ -339,33 +345,33 @@ export const machine = createMachine<TagsInputSchema>({
       entry: ["focusEditedTagInput"],
       effects: ["autoResize"],
       on: {
-        TAG_INPUT_TYPE: {
+        "ITEM_INPUT.CHANGE": {
           actions: ["setEditedTagValue"],
         },
-        TAG_INPUT_ESCAPE: {
+        "ITEM_INPUT.ESCAPE": {
           target: "focused.navigating",
-          actions: ["clearEditedTagValue", "focusInput", "clearEditedId", "highlightTagAtIndex"],
+          actions: ["clearEditedTagValue", "focusInput", "clearEditedTag", "highlightTagAtIndex"],
         },
-        TAG_INPUT_BLUR: [
+        "ITEM_INPUT.BLUR": [
           {
             guard: "isInputRelatedTarget",
             target: "focused.navigating",
-            actions: ["clearEditedTagValue", "clearHighlightedId", "clearEditedId"],
+            actions: ["clearEditedTagValue", "clearHighlightedTag", "clearEditedTag"],
           },
           {
             target: "idle",
-            actions: ["clearEditedTagValue", "clearHighlightedId", "clearEditedId", "raiseExternalBlurEvent"],
+            actions: ["clearEditedTagValue", "clearHighlightedTag", "clearEditedTag", "raiseInputBlurEvent"],
           },
         ],
-        TAG_INPUT_ENTER: [
+        "ITEM_INPUT.ENTER": [
           {
             guard: "isEditedTagEmpty",
             target: "focused.navigating",
-            actions: ["removeHighlightedTag", "focusInput", "clearEditedId", "highlightTagAtIndex"],
+            actions: ["removeHighlightedTag", "focusInput", "clearEditedTag", "highlightTagAtIndex"],
           },
           {
             target: "focused.navigating",
-            actions: ["submitEditedTagValue", "focusInput", "clearEditedId", "highlightTagAtIndex"],
+            actions: ["commitEditedTag", "focusInput", "clearEditedTag", "highlightTagAtIndex"],
           },
         ],
       },
@@ -390,6 +396,13 @@ export const machine = createMachine<TagsInputSchema>({
         return lastItemId === context.get("highlightedTagId")
       },
       isInputValueEmpty: ({ context, prop }) => prop("sanitizeValue")(context.get("inputValue")).length === 0,
+      isInputValueAccepted: ({ context, computed, prop }) => {
+        const rejection = getTagRejection(computed("sanitizedInputValue"), context.get("value"), {
+          allowDuplicates: prop("allowDuplicates"),
+          validate: prop("validate"),
+        })
+        return rejection == null
+      },
       hasTags: ({ context }) => context.get("value").length > 0,
       allowOverflow: ({ prop }) => !!prop("allowOverflow"),
       autoFocus: ({ prop }) => !!prop("autoFocus"),
@@ -410,7 +423,7 @@ export const machine = createMachine<TagsInputSchema>({
           onInteractOutside(details) {
             prop("onInteractOutside")?.(details)
             if (details.defaultPrevented) return
-            send({ type: "BLUR", src: "input-blur" })
+            send({ type: "INTERACT_OUTSIDE", src: "input-blur" })
           },
         })
       },
@@ -426,7 +439,7 @@ export const machine = createMachine<TagsInputSchema>({
           },
           onFormReset() {
             const value = context.initial("value")
-            send({ type: "SET_VALUE", value, src: "form-reset" })
+            send({ type: "VALUE.SET", value, src: "form-reset" })
           },
         })
       },
@@ -467,11 +480,11 @@ export const machine = createMachine<TagsInputSchema>({
           dom.warnOnMissingHiddenInputs(scope, prop("name"), context.get("value"))
         })
       },
-      raiseInsertTagEvent({ send, event }) {
-        send({ type: "INSERT_TAG", src: event.src })
+      raiseCommitEvent({ send, event }) {
+        send({ type: "INPUT.COMMIT", src: event.src })
       },
-      raiseExternalBlurEvent({ send, event }) {
-        send({ type: "EXTERNAL_BLUR", id: event.id, src: "input-blur" })
+      raiseInputBlurEvent({ send, event }) {
+        send({ type: "INPUT.BLUR", id: event.id, src: "input-blur" })
       },
       dispatchChangeEvent({ scope, computed }) {
         queueMicrotask(() => {
@@ -547,7 +560,7 @@ export const machine = createMachine<TagsInputSchema>({
         context.set("value", (prev) => prev.filter((_, i) => i !== index))
       },
 
-      setEditedId({ context, event, scope }) {
+      setEditedTag({ context, event, scope }) {
         const highlightedTagId = context.get("highlightedTagId")
         const editedTagId = event.id ?? highlightedTagId
         context.set("editedTagId", editedTagId)
@@ -558,7 +571,7 @@ export const machine = createMachine<TagsInputSchema>({
         context.set("editedTagIndex", index)
         context.set("editedTagValue", valueAtIndex)
       },
-      clearEditedId({ context }) {
+      clearEditedTag({ context }) {
         context.set("editedTagId", null)
       },
       clearEditedTagValue({ context }) {
@@ -567,7 +580,7 @@ export const machine = createMachine<TagsInputSchema>({
       setEditedTagValue({ context, event }) {
         context.set("editedTagValue", event.value)
       },
-      submitEditedTagValue({ context, scope, refs, prop }) {
+      commitEditedTag({ context, scope, refs, prop }) {
         const editedTagId = context.get("editedTagId")
         if (!editedTagId) return
 
@@ -626,7 +639,7 @@ export const machine = createMachine<TagsInputSchema>({
         context.set("inputValue", event.value)
       },
 
-      clearHighlightedId({ context }) {
+      clearHighlightedTag({ context }) {
         context.set("highlightedTagId", null)
       },
 
@@ -673,21 +686,22 @@ export const machine = createMachine<TagsInputSchema>({
       addTag({ context, event, computed, prop, refs }) {
         const inputValue = event.value ?? computed("sanitizedInputValue")
         const value = context.get("value")
-        const guard = prop("validate")?.({ inputValue: inputValue, value: Array.from(value) })
-        if (guard) {
-          const nextValue = prop("allowDuplicates")
-            ? value.concat(inputValue)
-            : Array.from(new Set(value.concat(inputValue)))
-          context.set("value", nextValue)
-          // log
-          const prevLog = refs.get("log")
-          refs.set("log", {
-            prev: prevLog.current,
-            current: { type: "add", value: inputValue },
-          })
-        } else {
-          prop("onValueInvalid")?.({ reason: "invalidTag", values: [inputValue] })
+        const rejection = getTagRejection(inputValue, value, {
+          allowDuplicates: prop("allowDuplicates"),
+          validate: prop("validate"),
+        })
+
+        if (rejection) {
+          prop("onValueInvalid")?.({ reason: rejection, values: [inputValue] })
+          return
         }
+
+        context.set("value", value.concat(inputValue))
+        const prevLog = refs.get("log")
+        refs.set("log", {
+          prev: prevLog.current,
+          current: { type: "add", value: inputValue },
+        })
       },
 
       addTagFromPaste({ context, computed, prop, refs }) {
@@ -696,7 +710,7 @@ export const machine = createMachine<TagsInputSchema>({
           const delimiter = prop("delimiter")
           const tags = delimiter ? pasted.split(delimiter).map(prop("sanitizeValue")) : [pasted]
 
-          const { value, added, invalid } = getPastedTags(tags, {
+          const { value, added, invalid, duplicates } = getPastedTags(tags, {
             value: context.get("value"),
             max: prop("max"),
             allowOverflow: prop("allowOverflow"),
@@ -717,7 +731,11 @@ export const machine = createMachine<TagsInputSchema>({
           }
 
           if (invalid.length) {
-            prop("onValueInvalid")?.({ reason: "invalidTag", values: invalid })
+            prop("onValueInvalid")?.({ reason: "invalid-tag", values: invalid })
+          }
+
+          if (duplicates.length) {
+            prop("onValueInvalid")?.({ reason: "duplicate", values: duplicates })
           }
         })
       },
@@ -735,9 +753,9 @@ export const machine = createMachine<TagsInputSchema>({
         context.set("value", event.value)
       },
 
-      invokeOnInvalid({ prop, computed }) {
+      invokeOnOverflow({ prop, computed }) {
         if (computed("isOverflowing")) {
-          prop("onValueInvalid")?.({ reason: "rangeOverflow" })
+          prop("onValueInvalid")?.({ reason: "range-overflow" })
         }
       },
 

@@ -1,5 +1,5 @@
 ---
-"@zag-js/number-input": minor
+"@zag-js/number-input": major
 ---
 
 - Read typed numbers with a built-in parser; `@internationalized/number` is no longer a dependency.
@@ -24,3 +24,6 @@
 - Add the `input-paste` and `form-reset` change reasons.
 
 - Fix the `snapOnStep` docs: it applies to every step, not only scrubbing.
+
+- **Breaking:** Write `onValueInvalid` reasons in kebab-case, like every change reason: `range-underflow` and
+  `range-overflow`.

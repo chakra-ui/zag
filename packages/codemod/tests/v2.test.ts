@@ -6,6 +6,16 @@ const out = (code: string, file?: string) => run(code, file).code
 const messages = (code: string, file?: string) => run(code, file).notes.map((n) => n.message)
 
 describe("selectors", () => {
+  test("reports camelCase validity reasons in tags-input files", () => {
+    const code = `import * as tagsInput from "@zag-js/tags-input"\nif (details.reason === "invalidTag") {}`
+    expect(messages(code).some((m) => m.includes("`invalid-tag`"))).toBe(true)
+  })
+
+  test("leaves validity names alone outside tags-input and number-input files", () => {
+    const code = `import * as field from "@zag-js/field"\napi.getErrorTextProps({ match: "rangeOverflow" })`
+    expect(messages(code).some((m) => m.includes("range-overflow"))).toBe(false)
+  })
+
   test("merges scope and part in CSS", () => {
     expect(out(`[data-scope="dialog"][data-part="trigger"] { color: red }`, "a.css")).toBe(
       `[data-dialog-trigger] { color: red }`,

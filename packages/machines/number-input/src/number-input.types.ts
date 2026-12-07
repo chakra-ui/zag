@@ -37,7 +37,7 @@ export interface FocusChangeDetails {
   focused: boolean
 }
 
-export type ValidityState = "rangeUnderflow" | "rangeOverflow"
+export type ValidityState = "range-underflow" | "range-overflow"
 
 /** Detached from `ValueChangeDetails`: here `reason` is why the value is invalid. */
 export interface ValueInvalidDetails {

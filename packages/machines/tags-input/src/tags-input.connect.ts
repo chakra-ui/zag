@@ -59,26 +59,26 @@ export function connect<T extends PropTypes>(
     atMax: computed("isAtMax"),
     highlightedValue: computed("highlightedValue"),
     setValue(value) {
-      send({ type: "SET_VALUE", value, src: "script" })
+      send({ type: "VALUE.SET", value, src: "script" })
     },
     clearValue(id) {
       if (id) {
-        send({ type: "CLEAR_TAG", id, src: "script" })
+        send({ type: "ITEM.CLEAR", id, src: "script" })
       } else {
-        send({ type: "CLEAR_VALUE", src: "script" })
+        send({ type: "VALUE.CLEAR", src: "script" })
       }
     },
     addValue(value) {
-      send({ type: "ADD_TAG", value, src: "script" })
+      send({ type: "VALUE.ADD", value, src: "script" })
     },
     setValueAtIndex(index, value) {
-      send({ type: "SET_VALUE_AT_INDEX", index, value, src: "script" })
+      send({ type: "VALUE.SET_AT_INDEX", index, value, src: "script" })
     },
     setInputValue(value) {
-      send({ type: "SET_INPUT_VALUE", value, src: "script" })
+      send({ type: "INPUT_VALUE.SET", value, src: "script" })
     },
     clearInputValue() {
-      send({ type: "SET_INPUT_VALUE", value: "", src: "script" })
+      send({ type: "INPUT_VALUE.SET", value: "", src: "script" })
     },
     focus() {
       dom.getInputEl(scope)?.focus()
@@ -98,7 +98,7 @@ export function connect<T extends PropTypes>(
         "data-empty": dataAttr(rootState.empty),
         onPointerDown() {
           if (!interactive) return
-          send({ type: "POINTER_DOWN" })
+          send({ type: "ROOT.POINTER_DOWN" })
         },
       })
     },
@@ -151,22 +151,22 @@ export function connect<T extends PropTypes>(
           const value = event.currentTarget.value
 
           if (evt.inputType === "insertFromPaste") {
-            send({ type: "PASTE", value, src: "paste" })
+            send({ type: "INPUT.PASTE", value, src: "paste" })
             return
           }
 
           const valueBeforeDelimiter = trimTrailingDelimiter(value, prop("delimiter"))
           if (valueBeforeDelimiter != null) {
-            send({ type: "TYPE", value: valueBeforeDelimiter, key: evt.inputType, src: "input-change" })
-            send({ type: "DELIMITER_KEY", src: "delimiter" })
+            send({ type: "INPUT.CHANGE", value: valueBeforeDelimiter, key: evt.inputType, src: "input-change" })
+            send({ type: "INPUT.DELIMITER", src: "delimiter" })
             return
           }
 
-          send({ type: "TYPE", value, key: evt.inputType, src: "input-change" })
+          send({ type: "INPUT.CHANGE", value, key: evt.inputType, src: "input-change" })
         },
         onFocus() {
           queueMicrotask(() => {
-            send({ type: "FOCUS" })
+            send({ type: "INPUT.FOCUS" })
           })
         },
         onKeyDown(event) {
@@ -180,33 +180,33 @@ export function connect<T extends PropTypes>(
 
           const keyMap: EventKeyMap = {
             ArrowDown() {
-              send({ type: "ARROW_DOWN" })
+              send({ type: "INPUT.ARROW_DOWN" })
             },
             ArrowLeft() {
               if (isCombobox && isExpanded) return
-              send({ type: "ARROW_LEFT" })
+              send({ type: "INPUT.ARROW_LEFT" })
             },
             ArrowRight(event) {
               if (context.get("highlightedTagId")) {
                 event.preventDefault()
               }
               if (isCombobox && isExpanded) return
-              send({ type: "ARROW_RIGHT" })
+              send({ type: "INPUT.ARROW_RIGHT" })
             },
             Escape(event) {
               event.preventDefault()
-              send({ type: "ESCAPE" })
+              send({ type: "INPUT.ESCAPE" })
             },
             Backspace() {
-              send({ type: "BACKSPACE", src: "backspace-key" })
+              send({ type: "INPUT.BACKSPACE", src: "backspace-key" })
             },
             Delete() {
-              send({ type: "DELETE", src: "delete-key" })
+              send({ type: "INPUT.DELETE", src: "delete-key" })
             },
             Enter(event) {
               const hasHighlightedItem = target.getAttribute("aria-activedescendant")
               if (isCombobox && isExpanded && hasHighlightedItem) return
-              send({ type: "ENTER", src: "enter-key" })
+              send({ type: "INPUT.ENTER", src: "enter-key" })
               event.preventDefault()
             },
           }
@@ -268,11 +268,11 @@ export function connect<T extends PropTypes>(
           if (!interactive || itemState.disabled) return
           if (!isLeftClick(event)) return
           event.preventDefault()
-          send({ type: "POINTER_DOWN_TAG", id: itemState.id })
+          send({ type: "ITEM.POINTER_DOWN", id: itemState.id })
         },
         onDoubleClick() {
           if (!interactive || itemState.disabled) return
-          send({ type: "DOUBLE_CLICK_TAG", id: itemState.id })
+          send({ type: "ITEM.DOUBLE_CLICK", id: itemState.id })
         },
       })
     },
@@ -300,11 +300,11 @@ export function connect<T extends PropTypes>(
         maxLength: prop("maxLength"),
         defaultValue: itemState.editing ? context.get("editedTagValue") : "",
         onInput(event) {
-          send({ type: "TAG_INPUT_TYPE", value: event.currentTarget.value })
+          send({ type: "ITEM_INPUT.CHANGE", value: event.currentTarget.value })
         },
         onBlur(event) {
           queueMicrotask(() => {
-            send({ type: "TAG_INPUT_BLUR", target: event.relatedTarget, id: itemState.id })
+            send({ type: "ITEM_INPUT.BLUR", target: event.relatedTarget, id: itemState.id })
           })
         },
         onKeyDown(event) {
@@ -313,10 +313,10 @@ export function connect<T extends PropTypes>(
 
           const keyMap: EventKeyMap = {
             Enter() {
-              send({ type: "TAG_INPUT_ENTER", src: "edit-commit" })
+              send({ type: "ITEM_INPUT.ENTER", src: "edit-commit" })
             },
             Escape() {
-              send({ type: "TAG_INPUT_ESCAPE" })
+              send({ type: "ITEM_INPUT.ESCAPE" })
             },
           }
 
@@ -359,7 +359,7 @@ export function connect<T extends PropTypes>(
         onClick(event) {
           if (event.defaultPrevented) return
           if (!interactive) return
-          send({ type: "CLICK_REMOVE_TAG", id: itemState.id, src: "remove-trigger" })
+          send({ type: "ITEM_REMOVE_TRIGGER.CLICK", id: itemState.id, src: "remove-trigger" })
         },
       })
     },
@@ -375,7 +375,7 @@ export function connect<T extends PropTypes>(
         hidden: empty,
         onClick() {
           if (!interactive) return
-          send({ type: "CLEAR_VALUE", src: "clear-trigger" })
+          send({ type: "VALUE.CLEAR", src: "clear-trigger" })
         },
       })
     },

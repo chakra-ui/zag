@@ -73,8 +73,15 @@ interface ManualReport {
 const TOGGLE_FILE = /data-(?:toggle|toggle-group)-|@zag-js\/toggle/
 const INDICATOR_FILE = /data-(?:tabs|radio-group)-indicator/
 const RATING_FILE = /data-rating-group-|@zag-js\/rating-group/
+const VALIDITY_REASON_FILE = /@zag-js\/(?:tags-input|number-input)/
 
 const MANUAL_REPORTS: ManualReport[] = [
+  {
+    when: VALIDITY_REASON_FILE,
+    find: /(["'])(?:rangeOverflow|rangeUnderflow|invalidTag)\1/g,
+    message:
+      "tags-input, number-input: `onValueInvalid` reasons are kebab-case now: `range-overflow`, `range-underflow`, `invalid-tag`. Leave field `match` values and `validity` keys as they are.",
+  },
   {
     find: /\bdata-ownedby\b/g,
     message: "`data-ownedby` is removed. The part attribute's value is now the machine id.",

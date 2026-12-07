@@ -40,3 +40,10 @@
 - Warn in development when `name` is set but the hidden input, or the per-tag inputs, aren't rendered.
 
 - Fix a click outside right after an arrow key leaving the tag highlighted.
+
+- Keep the typed text when a tag is rejected, so it can be fixed instead of retyped.
+
+- Add a `duplicate` reason to `onValueInvalid`, for a typed or pasted tag that already exists. It was dropped silently.
+
+- **Breaking:** Write `onValueInvalid` reasons in kebab-case, like every change reason: `range-overflow` and
+  `invalid-tag`.

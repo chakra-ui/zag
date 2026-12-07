@@ -74,12 +74,18 @@ export interface HighlightChangeDetails {
   reason?: HighlightChangeReason | undefined
 }
 
-export type ValidityState = "rangeOverflow" | "invalidTag"
+/**
+ * Why a tag was rejected
+ * - `range-overflow`: the tags went past `max`
+ * - `invalid-tag`: `validate` returned `false`
+ * - `duplicate`: the tag already exists and `allowDuplicates` is off
+ */
+export type ValidityState = "range-overflow" | "invalid-tag" | "duplicate"
 
 export interface ValidityChangeDetails {
   reason: ValidityState
   /**
-   * The tags that failed `validate`, for the `invalidTag` reason
+   * The rejected tags, for the `invalid-tag` and `duplicate` reasons
    */
   values?: string[] | undefined
 }
