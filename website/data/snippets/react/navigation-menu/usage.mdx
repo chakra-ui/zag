@@ -1,36 +1,55 @@
 ```tsx
 import * as navigationMenu from "@zag-js/navigation-menu"
-import { useMachine, normalizeProps } from "@zag-js/react"
+import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId } from "react"
 
+const menus = [
+  {
+    value: "products",
+    label: "Products",
+    links: [
+      { href: "/analytics", label: "Analytics" },
+      { href: "/automation", label: "Automation" },
+    ],
+  },
+  {
+    value: "resources",
+    label: "Resources",
+    links: [
+      { href: "/docs", label: "Documentation" },
+      { href: "/changelog", label: "Changelog" },
+    ],
+  },
+]
+
 export function NavigationMenu() {
-  const service = useMachine(navigationMenu.machine, {
-    id: useId(),
-  })
+  const service = useMachine(navigationMenu.machine, { id: useId() })
 
   const api = navigationMenu.connect(service, normalizeProps)
 
   return (
     <nav {...api.getRootProps()}>
       <ul {...api.getListProps()}>
-        {/* Item with dropdown content */}
-        <li {...api.getItemProps({ value: "products" })}>
-          <button {...api.getTriggerProps({ value: "products" })}>
-            Products
-          </button>
-          <div {...api.getContentProps({ value: "products" })}>
-            <a {...api.getLinkProps({ value: "products" })} href="/analytics">
-              Analytics
-            </a>
-            <a {...api.getLinkProps({ value: "products" })} href="/marketing">
-              Marketing
-            </a>
-          </div>
-        </li>
-
-        {/* Simple link item */}
+        {menus.map((menu) => (
+          <li key={menu.value} {...api.getItemProps({ value: menu.value })}>
+            <button {...api.getTriggerProps({ value: menu.value })}>
+              {menu.label}
+            </button>
+            <div {...api.getContentProps({ value: menu.value })}>
+              {menu.links.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  {...api.getLinkProps({ value: menu.value })}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </li>
+        ))}
         <li {...api.getItemProps({ value: "pricing" })}>
-          <a {...api.getLinkProps({ value: "pricing" })} href="/pricing">
+          <a href="/pricing" {...api.getLinkProps({ value: "pricing" })}>
             Pricing
           </a>
         </li>

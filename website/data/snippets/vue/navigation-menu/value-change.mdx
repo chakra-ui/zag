@@ -1,0 +1,13 @@
+```html {4-7}
+<script setup lang="ts">
+  const service = useMachine(navigationMenu.machine, {
+    id: useId(),
+    onValueChange(details) {
+      // details => { value: string, reason?: ValueChangeReason }
+      console.log(details.value, details.reason)
+    },
+  })
+
+  const api = computed(() => navigationMenu.connect(service, normalizeProps))
+</script>
+```

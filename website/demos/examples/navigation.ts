@@ -62,9 +62,9 @@ import {
 } from "./pagination"
 import { treeViewExamples } from "./tree-view"
 import {
+  NavigationMenuBasic,
   NavigationMenuViewport,
   NavigationMenuControlled,
-  NavigationMenuDefaultValue,
   NavigationMenuValueChange,
   NavigationMenuIndicator,
   NavigationMenuDelays,
@@ -162,9 +162,9 @@ export const navigationExamples = {
   PaginationSiblings,
   PaginationSlice,
   ...treeViewExamples,
+  NavigationMenuBasic,
   NavigationMenuViewport,
   NavigationMenuControlled,
-  NavigationMenuDefaultValue,
   NavigationMenuValueChange,
   NavigationMenuIndicator,
   NavigationMenuDelays,

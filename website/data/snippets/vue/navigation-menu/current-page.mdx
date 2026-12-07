@@ -1,0 +1,12 @@
+```html {4}
+<template>
+  <li v-bind="api.getItemProps({ value: 'pricing' })">
+    <a
+      v-bind="api.getLinkProps({ value: 'pricing', current: true })"
+      href="/pricing"
+    >
+      Pricing
+    </a>
+  </li>
+</template>
+```

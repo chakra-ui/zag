@@ -1,138 +1,96 @@
 @layer recipes {
-  @keyframes nav-menu-from-right {
-    from {
-      transform: translate3d(200px, 0, 0);
-      opacity: 0;
-    }
-    to {
-      transform: translate3d(0, 0, 0);
-      opacity: 1;
-    }
-  }
-
-  @keyframes nav-menu-from-left {
-    from {
-      transform: translate3d(-200px, 0, 0);
-      opacity: 0;
-    }
-    to {
-      transform: translate3d(0, 0, 0);
-      opacity: 1;
-    }
-  }
-
-  @keyframes nav-menu-to-right {
-    from {
-      transform: translate3d(0, 0, 0);
-      opacity: 1;
-    }
-    to {
-      transform: translate3d(200px, 0, 0);
-      opacity: 0;
-    }
-  }
-
-  @keyframes nav-menu-to-left {
-    from {
-      transform: translate3d(0, 0, 0);
-      opacity: 1;
-    }
-    to {
-      transform: translate3d(-200px, 0, 0);
-      opacity: 0;
-    }
-  }
-
-  @keyframes nav-menu-scale-in {
-    from {
-      transform: rotateX(-30deg) scale(0.9);
-      opacity: 0;
-    }
-    to {
-      transform: rotateX(0deg) scale(1);
-      opacity: 1;
-    }
-  }
-
-  @keyframes nav-menu-scale-out {
-    from {
-      transform: rotateX(0deg) scale(1);
-      opacity: 1;
-    }
-    to {
-      transform: rotateX(-10deg) scale(0.95);
-      opacity: 0;
-    }
-  }
-
-  @keyframes nav-menu-fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes nav-menu-fade-out {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-
   .Example {
     display: flex;
-    justify-content: center;
+    align-items: flex-start;
     width: 100%;
-    min-block-size: 18rem;
+    /* Room for the open panel, which hangs below the header */
+    min-block-size: 22rem;
 
+    /* The viewport centers on the trigger, so leave room above it too */
     &[data-orientation="vertical"] {
-      justify-content: flex-start;
-      min-block-size: 16rem;
+      align-items: center;
+    }
+  }
+
+  /* A site header with the menu in it */
+  .Header {
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.375rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+    color: var(--demo-fg);
+    font-size: 0.875rem;
+
+    /* A sidebar instead */
+    &[data-orientation="vertical"] {
+      width: 11rem;
+    }
+  }
+
+  .Brand {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: var(--demo-size-control);
+    padding-inline: 0.5rem;
+    border-radius: var(--demo-radius-control);
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -2px;
+    }
+
+    & svg {
+      width: auto;
+      height: 1.25rem;
     }
   }
 
   .Root {
-    --arrow-size: 12px;
-    --indicator-size: 8px;
+    /* Matches `positioning.gutter`, so the arrow spans the gap to the viewport */
+    --gutter: 16px;
+    /* Holds the viewport in the demo frame, which it shifts to stay inside */
     position: relative;
-    align-self: flex-start;
-    font-size: 0.875rem;
+    flex: 1;
   }
 
   .List {
-    all: unset;
-    position: relative;
-    list-style: none;
     display: flex;
     gap: 0.125rem;
-    padding: 0.25rem;
-    border: 1px solid var(--demo-border);
-    border-radius: 10px;
-    background: var(--demo-bg-raised);
+    margin: 0;
+    padding: 0;
+    list-style: none;
 
     &[data-orientation="vertical"] {
       flex-direction: column;
     }
   }
 
+  .Item {
+    position: relative;
+  }
+
   .Trigger,
-  .Link {
+  .TopLink {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
-    height: 2.25rem;
+    gap: 0.25rem;
+    width: 100%;
+    height: var(--demo-size-control);
     padding-inline: 0.75rem;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--demo-radius-control);
     background: transparent;
     color: var(--demo-fg-muted);
-    font-size: inherit;
+    font: inherit;
     font-weight: 500;
     text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
     transition:
       background 150ms ease-out,
@@ -146,12 +104,12 @@
 
     &:focus-visible {
       outline: 2px solid var(--demo-accent);
-      outline-offset: 2px;
+      outline-offset: -2px;
     }
 
     &[data-disabled] {
       opacity: 0.45;
-      cursor: default;
+      cursor: not-allowed;
 
       &:hover {
         background: transparent;
@@ -160,23 +118,18 @@
     }
 
     &[data-current] {
-      color: var(--demo-accent);
       background: var(--demo-accent-tint);
+      color: var(--demo-accent);
     }
 
-    & svg {
-      transition: rotate 200ms ease;
-      width: 14px;
-      height: 14px;
-    }
-
-    &[data-state="open"] > svg {
-      rotate: -180deg;
+    &[data-orientation="vertical"] {
+      justify-content: space-between;
     }
   }
 
   .Chevron {
-    font-size: 0.75em;
+    width: 0.875rem;
+    height: 0.875rem;
     color: var(--demo-fg-subtle);
     transition: rotate 200ms ease;
 
@@ -184,74 +137,84 @@
       rotate: 180deg;
     }
 
-    [data-orientation="vertical"] & {
+    /* In a sidebar it points at the panel */
+    [data-orientation="vertical"] > & {
       rotate: -90deg;
     }
 
-    [data-orientation="vertical"][dir="rtl"] & {
+    [data-orientation="vertical"][dir="rtl"] > & {
       rotate: 90deg;
     }
 
-    [data-orientation="vertical"][data-state="open"] > & {
-      rotate: 0deg;
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
     }
   }
 
+  /* Each item's content, right under its own trigger */
   .Content {
     position: absolute;
-    top: 0;
+    top: calc(100% + 0.5rem);
     inset-inline-start: 0;
-    display: grid;
-    flex-direction: column;
-    gap: 10px;
+    z-index: calc(var(--layer-index, 0) + 50);
     padding: 0.5rem;
-    will-change: transform, opacity;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-popover);
+    box-shadow: var(--demo-shadow-popup);
 
-    /* the incoming panel slides in from the side the pointer came from; the outgoing one slides away */
-    &[data-state="open"]:is(
-        [data-activation-direction="right"],
-        [data-activation-direction="down"]
-      ) {
-      animation: nav-menu-from-right 250ms ease;
+    &[data-state="open"] {
+      animation: nav-menu-in 150ms var(--ease);
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
     }
 
-    &[data-state="open"]:is(
-        [data-activation-direction="left"],
-        [data-activation-direction="up"]
-      ) {
-      animation: nav-menu-from-left 250ms ease;
-    }
+    &[data-state="closed"] {
+      animation: nav-menu-out 100ms ease-in forwards;
 
-    &[data-state="closed"]:is(
-        [data-activation-direction="right"],
-        [data-activation-direction="down"]
-      ) {
-      animation: nav-menu-to-left 250ms ease;
-    }
-
-    &[data-state="closed"]:is(
-        [data-activation-direction="left"],
-        [data-activation-direction="up"]
-      ) {
-      animation: nav-menu-to-right 250ms ease;
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
     }
   }
+
+  /* The open trigger's underline */
+  .Underline {
+    left: 0;
+    bottom: calc(-0.375rem - 1px);
+    width: var(--trigger-width);
+    height: 2px;
+    border-radius: 1px;
+    background: var(--demo-accent);
+    translate: var(--trigger-x) 0;
+    transition:
+      translate 250ms var(--ease),
+      width 250ms var(--ease);
+
+    &[data-instant] {
+      transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  /* -----------------------------------------------------------------------------
+   * Shared viewport
+   * -----------------------------------------------------------------------------*/
 
   .ViewportPositioner {
     z-index: calc(var(--layer-index, 0) + 50);
-    transition: transform 300ms ease;
-
-    &[data-side="top"] > .Viewport {
-      top: auto;
-      bottom: 0;
-    }
-
-    &[data-side="left"] > .Viewport {
-      left: auto;
-      right: 0;
-    }
+    transition: transform 250ms var(--ease);
 
     &[data-instant] {
+      transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
       transition: none;
     }
   }
@@ -263,144 +226,203 @@
     box-sizing: border-box;
     width: var(--viewport-width);
     height: var(--viewport-height);
-    background-color: var(--demo-bg-raised);
-    border: 1px solid var(--demo-border);
-    transition:
-      width 300ms ease,
-      height 300ms ease;
-    transform-origin: top center;
     overflow: hidden;
-    border-radius: 10px;
-    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.25);
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-popover);
+    box-shadow: var(--demo-shadow-popup);
+    transform-origin: top center;
+    transition:
+      width 250ms var(--ease),
+      height 250ms var(--ease);
+
+    /* Pinned to the edge facing the trigger, so it grows away from it */
+    [data-side="top"] > & {
+      top: auto;
+      bottom: 0;
+      transform-origin: bottom center;
+    }
+
+    [data-side="left"] > & {
+      left: auto;
+      right: 0;
+      transform-origin: right center;
+    }
+
+    [data-side="right"] > & {
+      transform-origin: left center;
+    }
 
     &[data-state="open"] {
-      animation: nav-menu-scale-in 200ms ease;
+      animation: nav-menu-in 150ms var(--ease);
     }
 
     &[data-state="closed"] {
-      animation: nav-menu-scale-out 200ms ease;
+      animation: nav-menu-out 100ms ease-in forwards;
     }
 
     &[data-instant] {
       transition: none;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[data-state="open"],
+      &[data-state="closed"] {
+        animation: none;
+        transition: none;
+      }
+    }
   }
 
+  .ViewportContent {
+    --slide-x: 0px;
+    --slide-y: 0px;
+    /* Laid out at its own size, so the viewport can measure it */
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+    padding: 0.5rem;
+
+    &[data-activation-direction="right"] {
+      --slide-x: 3rem;
+    }
+
+    &[data-activation-direction="left"] {
+      --slide-x: -3rem;
+    }
+
+    &[data-activation-direction="down"] {
+      --slide-y: 2rem;
+    }
+
+    &[data-activation-direction="up"] {
+      --slide-y: -2rem;
+    }
+
+    /* Only switches carry a direction, so a fresh open doesn't slide */
+    &[data-activation-direction] {
+      &[data-state="open"] {
+        animation: nav-menu-slide-in 250ms var(--ease);
+      }
+
+      &[data-state="closed"] {
+        animation: nav-menu-slide-out 250ms var(--ease) forwards;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &[data-state="open"],
+        &[data-state="closed"] {
+          animation: none;
+        }
+      }
+    }
+  }
+
+  /* Spans the gap between the open trigger and the viewport */
   .Indicator {
+    z-index: calc(var(--layer-index, 0) + 51);
     display: flex;
     justify-content: center;
-    height: var(--indicator-size);
-    z-index: 2;
-    transition:
-      translate 250ms ease,
-      width 250ms ease;
-    overflow: hidden;
+    pointer-events: none;
+    transition: translate 250ms var(--ease);
+
+    &[hidden] {
+      display: none;
+    }
 
     &[data-orientation="horizontal"] {
       top: 100%;
-      inset-inline-start: 0;
-      translate: var(--trigger-x) 3px;
+      left: 0;
       width: var(--trigger-width);
+      height: var(--gutter);
       align-items: flex-end;
-
-      &[dir="rtl"] {
-        inset-inline-start: auto;
-        inset-inline-end: 0;
-      }
+      translate: var(--trigger-x) 0;
     }
 
     &[data-orientation="vertical"] {
       top: 0;
-      inset-inline-start: 100%;
-      translate: 3px var(--trigger-y);
-      width: var(--indicator-size);
+      left: 100%;
+      width: var(--gutter);
       height: var(--trigger-height);
+      justify-content: flex-end;
       align-items: center;
-
-      &[dir="rtl"] {
-        translate: -3px var(--trigger-y);
-      }
-    }
-
-    &[data-state="open"] {
-      animation: nav-menu-fade-in 250ms ease;
-    }
-
-    &[data-state="closed"] {
-      animation: nav-menu-fade-out 250ms ease;
+      translate: 0 var(--trigger-y);
     }
 
     &[data-instant] {
       transition: none;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
+  /* Centered on the viewport's edge, covering its border */
   .Arrow {
-    position: relative;
+    --arrow-size: 10px;
     width: var(--arrow-size);
     height: var(--arrow-size);
-    background-color: var(--demo-bg-raised);
     border-top: 1px solid var(--demo-border);
-    border-inline-start: 1px solid var(--demo-border);
+    border-left: 1px solid var(--demo-border);
+    border-top-left-radius: 2px;
+    background: var(--demo-bg-popover);
     rotate: 45deg;
 
     &[data-orientation="horizontal"] {
-      top: 7px;
+      margin-bottom: calc(var(--arrow-size) / -2);
     }
 
     &[data-orientation="vertical"] {
-      inset-inline-start: 7px;
+      margin-right: calc(var(--arrow-size) / -2);
       rotate: -45deg;
     }
+  }
 
-    &[data-orientation="vertical"][dir="rtl"] {
-      rotate: 135deg;
+  /* -----------------------------------------------------------------------------
+   * Panel contents
+   * -----------------------------------------------------------------------------*/
+
+  .Panel {
+    display: grid;
+    gap: 0.5rem;
+
+    &[data-featured] {
+      grid-template-columns: 11rem auto;
+    }
+
+    /* A sidebar leaves less room beside it */
+    &[data-orientation="vertical"] {
+      grid-template-columns: auto;
+
+      & .Featured {
+        display: none;
+      }
     }
   }
 
-  .GridLinkList,
-  .FlexLinkList {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .GridLinkList {
+  .LinkList {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.25rem;
-    width: 400px;
-  }
-
-  .FlexLinkList {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    width: 240px;
+    gap: 0.125rem;
+    width: 18.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .LinkCard {
-    display: block;
-    padding: 0.625rem 0.75rem;
-    border-radius: 8px;
-    text-decoration: none;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: var(--demo-radius-control);
     color: var(--demo-fg);
-
-    & h3 {
-      margin: 0;
-      font-weight: 500;
-      font-size: 0.875rem;
-    }
-
-    & p {
-      margin: 0;
-      font-weight: 400;
-      font-size: 0.8125rem;
-      color: var(--demo-fg-subtle);
-    }
+    text-decoration: none;
+    transition: background 150ms ease-out;
 
     &:hover {
-      background-color: var(--demo-bg-control);
+      background: var(--demo-bg-control);
     }
 
     &:focus-visible {
@@ -408,22 +430,136 @@
       outline-offset: -2px;
     }
 
-    &[data-current] h3 {
+    &[data-current] strong {
       color: var(--demo-accent);
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .Content[data-activation-direction],
-    .Viewport[data-state],
-    .Indicator[data-state] {
-      animation: none;
+  .LinkIcon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    color: var(--demo-fg-muted);
+
+    & svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  .LinkText {
+    display: grid;
+    gap: 0.125rem;
+    line-height: 1.4;
+
+    & strong {
+      font-weight: 500;
     }
 
-    .Viewport,
-    .Indicator,
-    .Chevron {
-      transition: none;
+    & span {
+      color: var(--demo-fg-subtle);
+      font-size: 0.8125rem;
     }
+  }
+
+  .Featured {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding: 0.875rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-raised);
+    color: var(--demo-fg);
+    line-height: 1.4;
+    text-decoration: none;
+    transition: background 150ms ease-out;
+
+    &:hover {
+      background: var(--demo-bg-control);
+    }
+
+    & strong {
+      font-weight: 600;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -2px;
+    }
+
+    &:hover .FeaturedMore svg {
+      translate: 2px 0;
+    }
+  }
+
+  .FeaturedBadge {
+    align-self: flex-start;
+    margin-bottom: auto;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: var(--demo-bg-selected);
+    color: var(--demo-fg);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+
+  .FeaturedText {
+    color: var(--demo-fg-muted);
+    font-size: 0.8125rem;
+  }
+
+  .FeaturedMore {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    color: var(--demo-accent);
+    font-size: 0.8125rem;
+    font-weight: 500;
+
+    & svg {
+      transition: translate 150ms ease-out;
+    }
+  }
+
+  .Rtl {
+    width: 100%;
+  }
+}
+
+@keyframes nav-menu-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+    scale: 0.98;
+  }
+}
+
+@keyframes nav-menu-out {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+@keyframes nav-menu-slide-in {
+  from {
+    opacity: 0;
+    translate: var(--slide-x) var(--slide-y);
+  }
+}
+
+@keyframes nav-menu-slide-out {
+  to {
+    opacity: 0;
+    translate: calc(var(--slide-x) * -1) calc(var(--slide-y) * -1);
   }
 }

@@ -1,0 +1,13 @@
+```svelte {6-7}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(navigationMenu.machine, {
+    id,
+    openDelay: 400,
+    closeDelay: 300,
+  })
+
+  const api = $derived(navigationMenu.connect(service, normalizeProps))
+</script>
+```

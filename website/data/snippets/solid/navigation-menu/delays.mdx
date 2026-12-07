@@ -1,0 +1,9 @@
+```tsx {3-4}
+const service = useMachine(navigationMenu.machine, {
+  id: createUniqueId(),
+  openDelay: 400,
+  closeDelay: 300,
+})
+
+const api = createMemo(() => navigationMenu.connect(service, normalizeProps))
+```

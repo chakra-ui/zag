@@ -1,0 +1,12 @@
+```svelte {6}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(navigationMenu.machine, {
+    id,
+    disableHoverTrigger: true,
+  })
+
+  const api = $derived(navigationMenu.connect(service, normalizeProps))
+</script>
+```

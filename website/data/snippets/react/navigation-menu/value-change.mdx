@@ -1,0 +1,11 @@
+```tsx {3-6}
+const service = useMachine(navigationMenu.machine, {
+  id: useId(),
+  onValueChange(details) {
+    // details => { value: string, reason?: ValueChangeReason }
+    console.log(details.value, details.reason)
+  },
+})
+
+const api = navigationMenu.connect(service, normalizeProps)
+```

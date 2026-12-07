@@ -1,0 +1,10 @@
+```html {4}
+<script setup lang="ts">
+  const service = useMachine(navigationMenu.machine, {
+    id: useId(),
+    orientation: "vertical",
+  })
+
+  const api = computed(() => navigationMenu.connect(service, normalizeProps))
+</script>
+```

@@ -1,0 +1,15 @@
+```svelte {6-9}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(navigationMenu.machine, {
+    id,
+    onValueChange(details) {
+      // details => { value: string, reason?: ValueChangeReason }
+      console.log(details.value, details.reason)
+    },
+  })
+
+  const api = $derived(navigationMenu.connect(service, normalizeProps))
+</script>
+```

@@ -1,0 +1,11 @@
+```tsx {3-6}
+const service = useMachine(navigationMenu.machine, {
+  id: createUniqueId(),
+  onValueChange(details) {
+    // details => { value: string, reason?: ValueChangeReason }
+    console.log(details.value, details.reason)
+  },
+})
+
+const api = createMemo(() => navigationMenu.connect(service, normalizeProps))
+```

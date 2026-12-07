@@ -1,24 +1,18 @@
-```jsx {1,4-8}
-import { createSignal } from "solid-js"
+```tsx {1,5-6,11-12}
+const [value, setValue] = createSignal("")
 
-export function NavigationMenu() {
-  const [value, setValue] = createSignal("")
+const service = useMachine(navigationMenu.machine, () => ({
+  id: createUniqueId(),
+  value: value(),
+  onValueChange: (details) => setValue(details.value),
+}))
 
-  const service = useMachine(navigationMenu.machine, {
-    id: createUniqueId(),
-    value: value(),
-    onValueChange: (details) => setValue(details.value),
-  })
+const api = createMemo(() => navigationMenu.connect(service, normalizeProps))
 
-  const api = createMemo(() => navigationMenu.connect(service, normalizeProps))
-
-  return (
-    <div>
-      <button onClick={() => setValue("products")}>Open Products</button>
-      <button onClick={() => setValue("")}>Close All</button>
-
-      <nav {...api().getRootProps()}>{/* ... navigation items ... */}</nav>
-    </div>
-  )
-}
+return (
+  <>
+    <button onClick={() => setValue("products")}>Open Products</button>
+    <button onClick={() => setValue("")}>Close</button>
+  </>
+)
 ```

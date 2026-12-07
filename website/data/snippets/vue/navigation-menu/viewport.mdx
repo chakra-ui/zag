@@ -1,0 +1,41 @@
+```html
+<template>
+  <nav v-bind="api.getRootProps()">
+    <ul v-bind="api.getListProps()">
+      <li
+        v-for="menu in menus"
+        :key="menu.value"
+        v-bind="api.getItemProps({ value: menu.value })"
+      >
+        <button v-bind="api.getTriggerProps({ value: menu.value })">
+          {{ menu.label }}
+        </button>
+        <span v-bind="api.getTriggerProxyProps({ value: menu.value })" />
+        <span v-bind="api.getViewportProxyProps({ value: menu.value })" />
+      </li>
+      <li v-bind="api.getIndicatorProps()">
+        <div v-bind="api.getArrowProps()" />
+      </li>
+    </ul>
+
+    <div v-bind="api.getViewportPositionerProps()">
+      <div v-bind="api.getViewportProps()">
+        <div
+          v-for="menu in menus"
+          :key="menu.value"
+          v-bind="api.getContentProps({ value: menu.value })"
+        >
+          <a
+            v-for="link in menu.links"
+            :key="link.href"
+            :href="link.href"
+            v-bind="api.getLinkProps({ value: menu.value })"
+          >
+            {{ link.label }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</template>
+```

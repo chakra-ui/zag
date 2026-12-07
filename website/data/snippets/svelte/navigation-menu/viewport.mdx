@@ -1,0 +1,32 @@
+```svelte
+<nav {...api.getRootProps()}>
+  <ul {...api.getListProps()}>
+    {#each menus as menu (menu.value)}
+      <li {...api.getItemProps({ value: menu.value })}>
+        <button {...api.getTriggerProps({ value: menu.value })}>
+          {menu.label}
+        </button>
+        <span {...api.getTriggerProxyProps({ value: menu.value })}></span>
+        <span {...api.getViewportProxyProps({ value: menu.value })}></span>
+      </li>
+    {/each}
+    <li {...api.getIndicatorProps()}>
+      <div {...api.getArrowProps()}></div>
+    </li>
+  </ul>
+
+  <div {...api.getViewportPositionerProps()}>
+    <div {...api.getViewportProps()}>
+      {#each menus as menu (menu.value)}
+        <div {...api.getContentProps({ value: menu.value })}>
+          {#each menu.links as link (link.href)}
+            <a href={link.href} {...api.getLinkProps({ value: menu.value })}>
+              {link.label}
+            </a>
+          {/each}
+        </div>
+      {/each}
+    </div>
+  </div>
+</nav>
+```

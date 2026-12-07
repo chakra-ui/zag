@@ -1,0 +1,43 @@
+```tsx
+return (
+  <nav {...api().getRootProps()}>
+    <ul {...api().getListProps()}>
+      <For each={menus}>
+        {(menu) => (
+          <li {...api().getItemProps({ value: menu.value })}>
+            <button {...api().getTriggerProps({ value: menu.value })}>
+              {menu.label}
+            </button>
+            <span {...api().getTriggerProxyProps({ value: menu.value })} />
+            <span {...api().getViewportProxyProps({ value: menu.value })} />
+          </li>
+        )}
+      </For>
+      <li {...api().getIndicatorProps()}>
+        <div {...api().getArrowProps()} />
+      </li>
+    </ul>
+
+    <div {...api().getViewportPositionerProps()}>
+      <div {...api().getViewportProps()}>
+        <For each={menus}>
+          {(menu) => (
+            <div {...api().getContentProps({ value: menu.value })}>
+              <For each={menu.links}>
+                {(link) => (
+                  <a
+                    href={link.href}
+                    {...api().getLinkProps({ value: menu.value })}
+                  >
+                    {link.label}
+                  </a>
+                )}
+              </For>
+            </div>
+          )}
+        </For>
+      </div>
+    </div>
+  </nav>
+)
+```

@@ -1,27 +1,52 @@
 ```svelte
 <script lang="ts">
   import * as navigationMenu from "@zag-js/navigation-menu"
-  import { useMachine, normalizeProps } from "@zag-js/svelte"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
+
+  const menus = [
+    {
+      value: "products",
+      label: "Products",
+      links: [
+        { href: "/analytics", label: "Analytics" },
+        { href: "/automation", label: "Automation" },
+      ],
+    },
+    {
+      value: "resources",
+      label: "Resources",
+      links: [
+        { href: "/docs", label: "Documentation" },
+        { href: "/changelog", label: "Changelog" },
+      ],
+    },
+  ]
 
   const id = $props.id()
+
   const service = useMachine(navigationMenu.machine, { id })
+
   const api = $derived(navigationMenu.connect(service, normalizeProps))
 </script>
 
 <nav {...api.getRootProps()}>
   <ul {...api.getListProps()}>
-    <!-- Item with dropdown content -->
-    <li {...api.getItemProps({ value: "products" })}>
-      <button {...api.getTriggerProps({ value: "products" })}> Products </button>
-      <div {...api.getContentProps({ value: "products" })}>
-        <a {...api.getLinkProps({ value: "products" })} href="/analytics"> Analytics </a>
-        <a {...api.getLinkProps({ value: "products" })} href="/marketing"> Marketing </a>
-      </div>
-    </li>
-
-    <!-- Simple link item -->
+    {#each menus as menu (menu.value)}
+      <li {...api.getItemProps({ value: menu.value })}>
+        <button {...api.getTriggerProps({ value: menu.value })}>
+          {menu.label}
+        </button>
+        <div {...api.getContentProps({ value: menu.value })}>
+          {#each menu.links as link (link.href)}
+            <a href={link.href} {...api.getLinkProps({ value: menu.value })}>
+              {link.label}
+            </a>
+          {/each}
+        </div>
+      </li>
+    {/each}
     <li {...api.getItemProps({ value: "pricing" })}>
-      <a {...api.getLinkProps({ value: "pricing" })} href="/pricing"> Pricing </a>
+      <a href="/pricing" {...api.getLinkProps({ value: "pricing" })}>Pricing</a>
     </li>
   </ul>
 </nav>

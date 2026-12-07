@@ -2,33 +2,56 @@
 <script setup lang="ts">
   import * as navigationMenu from "@zag-js/navigation-menu"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
-  const service = useMachine(navigationMenu.machine, { id: "nav" })
+  const menus = [
+    {
+      value: "products",
+      label: "Products",
+      links: [
+        { href: "/analytics", label: "Analytics" },
+        { href: "/automation", label: "Automation" },
+      ],
+    },
+    {
+      value: "resources",
+      label: "Resources",
+      links: [
+        { href: "/docs", label: "Documentation" },
+        { href: "/changelog", label: "Changelog" },
+      ],
+    },
+  ]
+
+  const service = useMachine(navigationMenu.machine, { id: useId() })
+
   const api = computed(() => navigationMenu.connect(service, normalizeProps))
 </script>
 
 <template>
   <nav v-bind="api.getRootProps()">
     <ul v-bind="api.getListProps()">
-      <!-- Item with dropdown content -->
-      <li v-bind="api.getItemProps({ value: 'products' })">
-        <button v-bind="api.getTriggerProps({ value: 'products' })">
-          Products
+      <li
+        v-for="menu in menus"
+        :key="menu.value"
+        v-bind="api.getItemProps({ value: menu.value })"
+      >
+        <button v-bind="api.getTriggerProps({ value: menu.value })">
+          {{ menu.label }}
         </button>
-        <div v-bind="api.getContentProps({ value: 'products' })">
-          <a v-bind="api.getLinkProps({ value: 'products' })" href="/analytics">
-            Analytics
-          </a>
-          <a v-bind="api.getLinkProps({ value: 'products' })" href="/marketing">
-            Marketing
+        <div v-bind="api.getContentProps({ value: menu.value })">
+          <a
+            v-for="link in menu.links"
+            :key="link.href"
+            :href="link.href"
+            v-bind="api.getLinkProps({ value: menu.value })"
+          >
+            {{ link.label }}
           </a>
         </div>
       </li>
-
-      <!-- Simple link item -->
       <li v-bind="api.getItemProps({ value: 'pricing' })">
-        <a v-bind="api.getLinkProps({ value: 'pricing' })" href="/pricing">
+        <a href="/pricing" v-bind="api.getLinkProps({ value: 'pricing' })">
           Pricing
         </a>
       </li>
