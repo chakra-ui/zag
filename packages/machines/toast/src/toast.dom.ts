@@ -11,13 +11,14 @@ const contentObserver = /* @__PURE__ */ createSharedMutationObserver({
 })
 
 // ID generators — kept for ARIA attributes in connect
-export const getRegionId = (placement: Placement) => `toast-group-${placement}`
+// Scoped to the group, so several groups with one placement don't share an id
+export const getRegionId = (ctx: Scope, placement: Placement) => `toast-group:${ctx.id}:${placement}`
 export const getRootId = (ctx: Scope) => `${ctx.id}`
 export const getTitleId = (ctx: Scope) => `${ctx.id}:title`
 export const getDescriptionId = (ctx: Scope) => `${ctx.id}:description`
 
 // Element lookups — use querySelector with merged data attributes
-export const getRegionEl = (ctx: Scope, placement: Placement) => ctx.getById(`toast-group-${placement}`)
+export const getRegionEl = (ctx: Scope, placement: Placement) => ctx.getById(getRegionId(ctx, placement))
 export const getToastEls = (ctx: Scope, placement: Placement) =>
   queryAll(getRegionEl(ctx, placement), `[${parts.root.attr}]`)
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))

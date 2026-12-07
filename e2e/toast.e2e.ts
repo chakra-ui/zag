@@ -144,11 +144,37 @@ test.describe("toast / overlap", () => {
     await I.clickExact("Show toast", 4)
 
     await I.mouseIntoRegion()
+    await I.seeToastsStacked()
+    await I.seeToastsDontOverlap(4)
     await I.hoverNthCloseButton(2)
     await I.clickNthCloseButton(2)
 
     await page.waitForTimeout(16)
     await I.seeToastsStacked()
+
+    // Still expanded once the toast is removed and the layout settles
+    await I.seeNumOfToasts(3)
+    await page.waitForTimeout(500)
+    await I.seeToastsStacked()
+    await I.seeToastArePaused()
+  })
+
+  test("closing the toast under the pointer keeps the stack expanded", async ({ page }) => {
+    await I.clickExact("Show toast", 3)
+
+    await I.mouseIntoRegion()
+    await I.seeToastsStacked()
+    await I.seeToastsDontOverlap(3)
+    await I.hoverNthCloseButton(0)
+    await I.clickNthCloseButton(0)
+
+    await I.seeNumOfToasts(2)
+    await page.waitForTimeout(500)
+    await I.seeToastsStacked()
+    await I.seeToastArePaused()
+
+    await I.mouseOutOfRegion()
+    await I.seeToastsOverlap()
   })
 
   test("new toasts join the expanded stack without moving the pointer", async ({ page }) => {

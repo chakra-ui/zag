@@ -332,21 +332,25 @@ const toaster = toast.createStore({ gap: 8, offsets: "2rem" })
 
 ### Progress bar
 
-The root sets `--duration` and gets `data-paused` while paused. Use them to
-animate a bar that stops when the toast does.
+Toasts don't render a progress bar, but you can add one: put an element like
+`<span class="progress" />` inside the root. The root sets `--duration` and gets
+`data-paused` while paused, so the bar can shrink over the toast's duration and
+stop when the toast does.
 
 <Example id="ToastProgress">
 
 ```css
-.toast-progress {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 3px;
-  transform-origin: left;
-  animation: shrink var(--duration) linear forwards;
+[data-toast-root] {
+  .progress {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 3px;
+    transform-origin: left;
+    animation: shrink var(--duration) linear forwards;
+  }
 
-  [data-toast-root][data-paused] & {
+  &[data-paused] .progress {
     animation-play-state: paused;
   }
 }
@@ -443,8 +447,10 @@ Turn transitions off while a toast is swiped, so it follows the pointer. While
 swiping, the root also gets `data-swipe-direction`, `--swipe-x` and `--swipe-y`.
 
 ```css
-[data-toast-root][data-swiping] {
-  transition: none;
+[data-toast-root] {
+  &[data-swiping] {
+    transition: none;
+  }
 }
 ```
 
@@ -453,8 +459,35 @@ swiping, the root also gets `data-swipe-direction`, `--swipe-x` and `--swipe-y`.
 The root gets `data-type`, like `success` or `error`.
 
 ```css
-[data-toast-root][data-type="error"] {
-  border-color: red;
+[data-toast-root] {
+  &[data-type="error"] {
+    border-color: red;
+  }
+}
+```
+
+### Progress
+
+The root sets `--duration` and gets `data-paused` while paused. Shrink a bar
+over the duration and pause it with the toast. See the
+[progress bar demo](#progress-bar).
+
+```css
+[data-toast-root] {
+  .progress {
+    transform-origin: left;
+    animation: shrink var(--duration) linear forwards;
+  }
+
+  &[data-paused] .progress {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes shrink {
+  to {
+    scale: 0 1;
+  }
 }
 ```
 

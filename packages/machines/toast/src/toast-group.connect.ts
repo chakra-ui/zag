@@ -51,7 +51,7 @@ export function groupConnect<T extends PropTypes, O = any>(
         tabIndex: -1,
         role: "region",
         "aria-label": `${label}, ${placement} (${hotkeyLabel})`,
-        id: dom.getRegionId(placement),
+        id: dom.getRegionId(scope, placement),
         "data-placement": placement,
         "data-side": side,
         "data-align": align,

@@ -735,6 +735,18 @@ mount.
 Toasts now swipe to dismiss. Pass `swipeDirections: []` to the store or a toast
 to turn it off.
 
+`onStatusChange` reports why a toast closed in `reason`, not `src`, with fixed
+values: `timeout`, `close-trigger`, `escape-key`, `swipe`, `action` or `script`.
+
+```diff
+- onStatusChange(details) { if (details.src === "user") … }
++ onStatusChange(details) { if (details.reason === "close-trigger") … }
+```
+
+The group's `id` now includes the group's own id, so several groups with the
+same placement don't share one. Select the group with `[data-toast-group]` and
+`[data-placement]` instead of `#toast-group-bottom-end`.
+
 ## Toggle, toggle group and toolbar
 
 - Toggle group uses toggle-button semantics in every mode: `role="group"` and

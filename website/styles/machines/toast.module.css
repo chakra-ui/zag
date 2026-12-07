@@ -44,6 +44,13 @@
       transition: none;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      &[data-state="closed"] {
+        transition: opacity 200ms;
+      }
+    }
+
     &[data-type="success"] {
       --toast-color: var(--demo-accent);
     }
@@ -71,6 +78,10 @@
 
     [data-type="loading"] & svg {
       animation: toast-spin 800ms linear infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation-duration: 2s;
+      }
     }
   }
 
@@ -140,6 +151,10 @@
     [data-type="loading"] & {
       display: none;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      display: none;
+    }
   }
 
   .Progress {
@@ -193,17 +208,5 @@
 @keyframes toast-spin {
   to {
     rotate: 360deg;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .Root,
-  .Root[data-state="closed"] {
-    transition: opacity 200ms;
-  }
-
-  .Indicator svg,
-  .ProgressTrack {
-    display: none;
   }
 }

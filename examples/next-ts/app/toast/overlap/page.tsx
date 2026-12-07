@@ -12,6 +12,19 @@ import "@styles/toast.css"
 
 const toaster = toast.createStore({ placement: "bottom-end", overlap: true })
 
+// Rendered first with the same placement, so a group that finds another group's region breaks the tests
+const idleToaster = toast.createStore({ placement: "bottom-end", overlap: true })
+
+function IdleGroup() {
+  const service = useMachine(toast.group.machine, { id: useId(), store: idleToaster })
+  const api = toast.group.connect(service, normalizeProps)
+  return (
+    <Portal>
+      <div {...api.getGroupProps()} />
+    </Portal>
+  )
+}
+
 const messages = [
   { title: "Message sent", description: "Your message to Ada was delivered." },
   { title: "File uploaded" },
@@ -28,6 +41,7 @@ export default function Page() {
   return (
     <>
       <main>
+        <IdleGroup />
         <button onClick={() => toaster.create(messages[count++ % messages.length])}>Show toast</button>
         <Portal>
           <div {...api.getGroupProps()}>

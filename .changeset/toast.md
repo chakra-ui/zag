@@ -43,3 +43,6 @@
 - Replace the loose `src` in `onStatusChange` details with a typed `reason`: `timeout`, `close-trigger`, `escape-key`,
   `swipe`, `action` or `script`.
 - Add `announce` to set how urgently screen readers read a toast, `polite` or `assertive`.
+- Fix a stacked group collapsing when you close a toast while hovering it, on pages with several groups of the same
+  placement. The group's `id` now includes the group's own id; select it with `[data-toast-group]`.
+- Move focus with the hotkey only to a group that has toasts, so an empty group no longer takes it.

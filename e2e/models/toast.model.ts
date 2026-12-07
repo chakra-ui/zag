@@ -16,7 +16,7 @@ export class ToastModel extends Model {
   }
 
   private get region() {
-    return this.page.locator("[data-toast-group]")
+    return this.page.locator("[data-toast-group]:has([data-toast-root])")
   }
 
   clickExact(name: string, times = 1) {

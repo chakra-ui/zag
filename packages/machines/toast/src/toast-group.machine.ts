@@ -317,6 +317,8 @@ export const groupMachine = createMachine({
         refs.set("dismissableCleanup", undefined)
       },
       focusRegionEl({ scope, computed }) {
+        // Leave the hotkey to a group that has toasts
+        if (computed("count") === 0) return
         queueMicrotask(() => {
           dom.getRegionEl(scope, computed("placement"))?.focus()
         })

@@ -2,6 +2,7 @@
   import Portal from "#lib/components/portal.svelte"
   import StateVisualizer from "#lib/components/state-visualizer.svelte"
   import ToastItem from "#lib/components/toast-item.svelte"
+  import ToastPlacementToaster from "#lib/components/toast-placement-toaster.svelte"
   import Toolbar from "#lib/components/toolbar.svelte"
   import { useControls } from "#lib/use-controls.svelte.ts"
   import { toastControls } from "@zag-js/shared"
@@ -10,6 +11,9 @@
   import "@styles/toast.css"
 
   const toaster = toast.createStore({ placement: "bottom-end", overlap: true })
+
+  // Rendered first with the same placement, so a group that finds another group's region breaks the tests
+  const idleToaster = toast.createStore({ placement: "bottom-end", overlap: true })
 
   const messages = [
     { title: "Message sent", description: "Your message to Ada was delivered." },
@@ -27,6 +31,7 @@
 </script>
 
 <main>
+  <ToastPlacementToaster store={idleToaster} />
   <button onclick={() => toaster.create(messages[count++ % messages.length])}>Show toast</button>
   <Portal>
     <div {...api.getGroupProps()}>
