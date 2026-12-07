@@ -36,6 +36,8 @@ export const scroll = css({
   overflowY: "auto",
   overscrollBehavior: "contain",
   scrollbarWidth: "none",
+  // Room below the last link, so it doesn't sit on the viewport edge
+  pb: "16",
 })
 
 export const main = css({
