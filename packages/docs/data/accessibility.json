@@ -967,6 +967,34 @@
       }
     ]
   },
+  "query-input": {
+    "keyboard": [
+      {
+        "keys": ["ArrowDown"],
+        "description": "Opens the suggestions and highlights the first one, or highlights the next one."
+      },
+      {
+        "keys": ["ArrowUp"],
+        "description": "Opens the suggestions and highlights the last one, or highlights the previous one."
+      },
+      {
+        "keys": ["Enter"],
+        "description": "Inserts the highlighted suggestion. After a filter like `is:`, highlights its first value, so Enter again picks it.\nWith nothing highlighted, submits the query."
+      },
+      {
+        "keys": ["Tab"],
+        "description": "Inserts the highlighted suggestion. With nothing highlighted, moves focus on."
+      },
+      {
+        "keys": ["Escape"],
+        "description": "Closes the suggestions until the text changes."
+      },
+      {
+        "keys": ["ArrowLeft", "ArrowRight", "Home", "End"],
+        "description": "Moves the caret. The suggestions follow the token under it."
+      }
+    ]
+  },
   "context-menu": {
     "keyboard": [
       {

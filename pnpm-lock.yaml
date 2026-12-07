@@ -317,6 +317,9 @@ importers:
       '@zag-js/clipboard':
         specifier: workspace:*
         version: link:../../packages/machines/clipboard
+      '@zag-js/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
       '@zag-js/collapsible':
         specifier: workspace:*
         version: link:../../packages/machines/collapsible
@@ -431,6 +434,9 @@ importers:
       '@zag-js/qr-code':
         specifier: workspace:*
         version: link:../../packages/machines/qr-code
+      '@zag-js/query-input':
+        specifier: workspace:*
+        version: link:../../packages/machines/query-input
       '@zag-js/radio-group':
         specifier: workspace:*
         version: link:../../packages/machines/radio-group
@@ -591,6 +597,9 @@ importers:
       '@zag-js/clipboard':
         specifier: workspace:*
         version: link:../../packages/machines/clipboard
+      '@zag-js/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
       '@zag-js/collapsible':
         specifier: workspace:*
         version: link:../../packages/machines/collapsible
@@ -705,6 +714,9 @@ importers:
       '@zag-js/qr-code':
         specifier: workspace:*
         version: link:../../packages/machines/qr-code
+      '@zag-js/query-input':
+        specifier: workspace:*
+        version: link:../../packages/machines/query-input
       '@zag-js/radio-group':
         specifier: workspace:*
         version: link:../../packages/machines/radio-group
@@ -717,6 +729,9 @@ importers:
       '@zag-js/scroll-area':
         specifier: workspace:*
         version: link:../../packages/machines/scroll-area
+      '@zag-js/scroll-picker':
+        specifier: workspace:*
+        version: link:../../packages/machines/scroll-picker
       '@zag-js/segmented-control':
         specifier: workspace:*
         version: link:../../packages/machines/segmented-control
@@ -862,6 +877,9 @@ importers:
       '@zag-js/clipboard':
         specifier: workspace:*
         version: link:../../packages/machines/clipboard
+      '@zag-js/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
       '@zag-js/collapsible':
         specifier: workspace:*
         version: link:../../packages/machines/collapsible
@@ -979,6 +997,9 @@ importers:
       '@zag-js/qr-code':
         specifier: workspace:*
         version: link:../../packages/machines/qr-code
+      '@zag-js/query-input':
+        specifier: workspace:*
+        version: link:../../packages/machines/query-input
       '@zag-js/radio-group':
         specifier: workspace:*
         version: link:../../packages/machines/radio-group
@@ -991,6 +1012,9 @@ importers:
       '@zag-js/scroll-area':
         specifier: workspace:*
         version: link:../../packages/machines/scroll-area
+      '@zag-js/scroll-picker':
+        specifier: workspace:*
+        version: link:../../packages/machines/scroll-picker
       '@zag-js/segmented-control':
         specifier: workspace:*
         version: link:../../packages/machines/segmented-control
@@ -1130,6 +1154,9 @@ importers:
       '@zag-js/clipboard':
         specifier: workspace:*
         version: link:../../packages/machines/clipboard
+      '@zag-js/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
       '@zag-js/collapsible':
         specifier: workspace:*
         version: link:../../packages/machines/collapsible
@@ -1244,6 +1271,9 @@ importers:
       '@zag-js/qr-code':
         specifier: workspace:*
         version: link:../../packages/machines/qr-code
+      '@zag-js/query-input':
+        specifier: workspace:*
+        version: link:../../packages/machines/query-input
       '@zag-js/radio-group':
         specifier: workspace:*
         version: link:../../packages/machines/radio-group
@@ -1256,6 +1286,9 @@ importers:
       '@zag-js/scroll-area':
         specifier: workspace:*
         version: link:../../packages/machines/scroll-area
+      '@zag-js/scroll-picker':
+        specifier: workspace:*
+        version: link:../../packages/machines/scroll-picker
       '@zag-js/segmented-control':
         specifier: workspace:*
         version: link:../../packages/machines/segmented-control
@@ -1380,6 +1413,9 @@ importers:
       '@zag-js/clipboard':
         specifier: workspace:*
         version: link:../../packages/machines/clipboard
+      '@zag-js/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
       '@zag-js/collapsible':
         specifier: workspace:*
         version: link:../../packages/machines/collapsible
@@ -1494,6 +1530,9 @@ importers:
       '@zag-js/qr-code':
         specifier: workspace:*
         version: link:../../packages/machines/qr-code
+      '@zag-js/query-input':
+        specifier: workspace:*
+        version: link:../../packages/machines/query-input
       '@zag-js/radio-group':
         specifier: workspace:*
         version: link:../../packages/machines/radio-group
@@ -1506,6 +1545,9 @@ importers:
       '@zag-js/scroll-area':
         specifier: workspace:*
         version: link:../../packages/machines/scroll-area
+      '@zag-js/scroll-picker':
+        specifier: workspace:*
+        version: link:../../packages/machines/scroll-picker
       '@zag-js/segmented-control':
         specifier: workspace:*
         version: link:../../packages/machines/segmented-control
@@ -1633,6 +1675,9 @@ importers:
       '@zag-js/async-list':
         specifier: workspace:*
         version: link:../../packages/machines/async-list
+      '@zag-js/autocomplete':
+        specifier: workspace:*
+        version: link:../../packages/machines/autocomplete
       '@zag-js/avatar':
         specifier: workspace:*
         version: link:../../packages/machines/avatar
@@ -1648,6 +1693,9 @@ importers:
       '@zag-js/clipboard':
         specifier: workspace:*
         version: link:../../packages/machines/clipboard
+      '@zag-js/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
       '@zag-js/collapsible':
         specifier: workspace:*
         version: link:../../packages/machines/collapsible
@@ -1687,6 +1735,12 @@ importers:
       '@zag-js/editable':
         specifier: workspace:*
         version: link:../../packages/machines/editable
+      '@zag-js/field':
+        specifier: workspace:*
+        version: link:../../packages/machines/field
+      '@zag-js/fieldset':
+        specifier: workspace:*
+        version: link:../../packages/machines/fieldset
       '@zag-js/file-upload':
         specifier: workspace:*
         version: link:../../packages/machines/file-upload
@@ -1705,6 +1759,9 @@ importers:
       '@zag-js/image-cropper':
         specifier: workspace:*
         version: link:../../packages/machines/image-cropper
+      '@zag-js/infinite-scroll':
+        specifier: workspace:*
+        version: link:../../packages/machines/infinite-scroll
       '@zag-js/listbox':
         specifier: workspace:*
         version: link:../../packages/machines/listbox
@@ -1723,6 +1780,9 @@ importers:
       '@zag-js/navigation-menu':
         specifier: workspace:*
         version: link:../../packages/machines/navigation-menu
+      '@zag-js/number-flow':
+        specifier: workspace:*
+        version: link:../../packages/machines/number-flow
       '@zag-js/number-input':
         specifier: workspace:*
         version: link:../../packages/machines/number-input
@@ -1750,6 +1810,9 @@ importers:
       '@zag-js/qr-code':
         specifier: workspace:*
         version: link:../../packages/machines/qr-code
+      '@zag-js/query-input':
+        specifier: workspace:*
+        version: link:../../packages/machines/query-input
       '@zag-js/radio-group':
         specifier: workspace:*
         version: link:../../packages/machines/radio-group
@@ -1762,6 +1825,12 @@ importers:
       '@zag-js/scroll-area':
         specifier: workspace:*
         version: link:../../packages/machines/scroll-area
+      '@zag-js/scroll-picker':
+        specifier: workspace:*
+        version: link:../../packages/machines/scroll-picker
+      '@zag-js/segmented-control':
+        specifier: workspace:*
+        version: link:../../packages/machines/segmented-control
       '@zag-js/select':
         specifier: workspace:*
         version: link:../../packages/machines/select
@@ -3035,6 +3104,34 @@ importers:
         specifier: 2.2.0
         version: 2.2.0
 
+  packages/machines/query-input:
+    dependencies:
+      '@zag-js/anatomy':
+        specifier: workspace:*
+        version: link:../../anatomy
+      '@zag-js/collection':
+        specifier: workspace:*
+        version: link:../../utilities/collection
+      '@zag-js/core':
+        specifier: workspace:*
+        version: link:../../core
+      '@zag-js/dom-query':
+        specifier: workspace:*
+        version: link:../../utilities/dom-query
+      '@zag-js/popper':
+        specifier: workspace:*
+        version: link:../../utilities/popper
+      '@zag-js/types':
+        specifier: workspace:*
+        version: link:../../types
+      '@zag-js/utils':
+        specifier: workspace:*
+        version: link:../../utilities/core
+    devDependencies:
+      clean-package:
+        specifier: 2.2.0
+        version: 2.2.0
+
   packages/machines/radio-group:
     dependencies:
       '@zag-js/anatomy':
@@ -3807,6 +3904,9 @@ importers:
       '@zag-js/qr-code':
         specifier: workspace:*
         version: link:../packages/machines/qr-code
+      '@zag-js/query-input':
+        specifier: workspace:*
+        version: link:../packages/machines/query-input
       '@zag-js/radio-group':
         specifier: workspace:*
         version: link:../packages/machines/radio-group

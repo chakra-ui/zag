@@ -1976,6 +1976,84 @@
     }
   },
   "qr-code": {},
+  "query-input": {
+    "Root": {
+      "data-query-input-root": "<uid>",
+      "data-state": "\"open\" | \"closed\"",
+      "data-focus": "Present when focused",
+      "data-empty": "Present when the content is empty",
+      "data-invalid": "Present when invalid",
+      "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only"
+    },
+    "Label": {
+      "data-query-input-label": "<uid>",
+      "data-focus": "Present when focused",
+      "data-invalid": "Present when invalid",
+      "data-disabled": "Present when disabled",
+      "data-required": "Present when required"
+    },
+    "Control": {
+      "data-query-input-control": "<uid>",
+      "data-state": "\"open\" | \"closed\"",
+      "data-focus": "Present when focused",
+      "data-empty": "Present when the content is empty",
+      "data-invalid": "Present when invalid",
+      "data-disabled": "Present when disabled"
+    },
+    "Input": {
+      "data-query-input-input": "<uid>",
+      "data-invalid": "Present when invalid",
+      "data-empty": "Present when the content is empty",
+      "data-state": "\"open\" | \"closed\""
+    },
+    "Highlight": {
+      "data-query-input-highlight": "<uid>",
+      "data-empty": "Present when the content is empty"
+    },
+    "Token": {
+      "data-query-input-token": "<uid>",
+      "data-type": "The type of the item",
+      "data-key": "",
+      "data-active": "Present when active or pressed",
+      "data-invalid": "Present when invalid"
+    },
+    "Positioner": {
+      "data-query-input-positioner": "<uid>",
+      "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
+      "data-has-nested": "Present when a layer of the same type is open inside this one"
+    },
+    "Content": {
+      "data-query-input-content": "<uid>",
+      "data-state": "\"open\" | \"closed\"",
+      "data-placement": "The placement of the content",
+      "data-side": "The side of the trigger that the content is positioned on",
+      "data-align": "The alignment of the content",
+      "data-loading": "Present when loading",
+      "data-nested": "Present when this layer is open inside another layer of the same type, like a dialog in a dialog",
+      "data-has-nested": "Present when a layer of the same type is open inside this one"
+    },
+    "List": {
+      "data-query-input-list": "<uid>",
+      "data-loading": "Present when loading",
+      "data-empty": "Present when the content is empty"
+    },
+    "Item": {
+      "data-query-input-item": "<uid>",
+      "data-value": "The value of the item",
+      "data-highlighted": "Present when highlighted",
+      "data-disabled": "Present when disabled"
+    },
+    "ItemText": {
+      "data-query-input-item-text": "<uid>",
+      "data-highlighted": "Present when highlighted",
+      "data-disabled": "Present when disabled"
+    },
+    "ItemDescription": {
+      "data-query-input-item-description": "<uid>",
+      "data-highlighted": "Present when highlighted"
+    }
+  },
   "radio-group": {
     "Root": {
       "data-radio-group-root": "<uid>",

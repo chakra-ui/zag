@@ -121,6 +121,7 @@ export const tabs: SidebarTab[] = [
           { label: "Popover", id: "popover" },
           { label: "Progress", id: "progress" },
           { label: "QR Code", id: "qr-code" },
+          { label: "Query Input", id: "query-input", new: true },
           { label: "Radio Group", id: "radio-group" },
           { label: "Rating Group", id: "rating-group" },
           { label: "Scroll Area", id: "scroll-area" },

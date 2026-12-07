@@ -1,0 +1,48 @@
+```html
+<script setup lang="ts">
+  const id = useId()
+  const suggestions = ref<queryInput.Suggestion[]>([])
+  const loading = ref(false)
+  const message = ref("")
+
+  const service = useMachine(
+    queryInput.machine,
+    computed(() => ({
+      id,
+      collection: queryInput.collection({ items: suggestions.value }),
+      loading: loading.value,
+      // Keep the popup open to say why there is nothing to pick
+      showEmpty: message.value !== "",
+      tokenize: grammar.tokenize,
+      applySuggestion: grammar.applySuggestion,
+      onSuggestionRequest(context) {
+        const completion = grammar.getCompletion(context)
+        message.value = ""
+        if (completion.type !== "value" || completion.key !== "author") {
+          suggestions.value = grammar.getSuggestions(context)
+          return
+        }
+
+        loading.value = true
+        // The next request aborts this one
+        context.signal.addEventListener("abort", () => (loading.value = false))
+
+        searchPeople(completion.query, { signal: context.signal })
+          .then((people) => {
+            suggestions.value = people.map(toSuggestion)
+            if (people.length === 0) message.value = "No one matches"
+          })
+          .catch((err) => {
+            if (err.name !== "AbortError") message.value = err.message
+          })
+          .finally(() => {
+            if (!context.signal.aborted) loading.value = false
+          })
+      },
+    })),
+  )
+</script>
+
+<!-- Inside the content, next to the list -->
+<div v-bind="api.getEmptyProps()">{{ message }}</div>
+```

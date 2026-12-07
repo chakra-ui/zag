@@ -1,0 +1,78 @@
+```tsx
+import * as queryInput from "@zag-js/query-input"
+import { normalizeProps, useMachine } from "@zag-js/solid"
+import { createMemo, createSignal, createUniqueId, For } from "solid-js"
+
+const grammar = queryInput.createGrammar({
+  filters: {
+    is: { type: "enum", values: ["open", "closed"] },
+    author: { values: ["maya", "leo", "ana"] },
+  },
+})
+
+export function QueryInput() {
+  const [suggestions, setSuggestions] = createSignal<queryInput.Suggestion[]>(
+    [],
+  )
+
+  const service = useMachine(queryInput.machine, () => ({
+    id: createUniqueId(),
+    placeholder: "Filter issues",
+    tokenize: grammar.tokenize,
+    collection: queryInput.collection({
+      items: suggestions(),
+      groupBy: (item) => item.type,
+    }),
+    onSuggestionRequest(context) {
+      setSuggestions(grammar.getSuggestions(context))
+    },
+    applySuggestion: grammar.applySuggestion,
+  }))
+
+  const api = createMemo(() => queryInput.connect(service, normalizeProps))
+
+  return (
+    <div {...api().getRootProps()}>
+      <label {...api().getLabelProps()}>Issues</label>
+      <div {...api().getControlProps()}>
+        <div {...api().getHighlightProps()}>
+          <For each={api().tokens}>
+            {(token) => (
+              <span {...api().getTokenProps({ token })}>{token.value}</span>
+            )}
+          </For>
+        </div>
+        <input {...api().getInputProps()} />
+        <button {...api().getClearTriggerProps()}>✕</button>
+      </div>
+      <div {...api().getPositionerProps()}>
+        <div {...api().getContentProps()}>
+          <div {...api().getListProps()}>
+            <For each={api().collection.group()}>
+              {([type, items]) => (
+                <div {...api().getItemGroupProps({ id: type })}>
+                  <div {...api().getItemGroupLabelProps({ htmlFor: type })}>
+                    {type}
+                  </div>
+                  <For each={items}>
+                    {(item) => (
+                      <div {...api().getItemProps({ item })}>
+                        <span {...api().getItemTextProps({ item })}>
+                          {item.label}
+                        </span>
+                        <span {...api().getItemDescriptionProps({ item })}>
+                          {item.description}
+                        </span>
+                      </div>
+                    )}
+                  </For>
+                </div>
+              )}
+            </For>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+```

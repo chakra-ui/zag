@@ -1,0 +1,838 @@
+{
+  "id": "query-input",
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "idle",
+      "parent": null,
+      "initial": true
+    },
+    {
+      "id": "focused",
+      "label": "focused",
+      "parent": null,
+      "initial": false
+    },
+    {
+      "id": "dismissed",
+      "label": "dismissed",
+      "parent": null,
+      "initial": false
+    },
+    {
+      "id": "open",
+      "label": "open",
+      "parent": null,
+      "initial": false
+    }
+  ],
+  "transitions": [
+    {
+      "from": "*",
+      "to": null,
+      "event": "FOCUS",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "HIGHLIGHTED_VALUE.SET",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "SUBMIT",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "SUGGESTIONS.REFRESH",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "SUGGESTIONS.REQUEST",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "VALUE.APPLY",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "VALUE.CLEAR",
+      "guard": null
+    },
+    {
+      "from": "*",
+      "to": null,
+      "event": "VALUE.SET",
+      "guard": null
+    },
+    {
+      "from": "dismissed",
+      "to": null,
+      "event": "CARET.CHANGE",
+      "guard": "caretMoved"
+    },
+    {
+      "from": "dismissed",
+      "to": "focused",
+      "event": "CLEAR_TRIGGER.CLICK",
+      "guard": null
+    },
+    {
+      "from": "dismissed",
+      "to": "open",
+      "event": "INPUT.ARROW_DOWN",
+      "guard": "isInteractive && hasSuggestions"
+    },
+    {
+      "from": "dismissed",
+      "to": "focused",
+      "event": "INPUT.ARROW_DOWN",
+      "guard": null
+    },
+    {
+      "from": "dismissed",
+      "to": "open",
+      "event": "INPUT.ARROW_UP",
+      "guard": "isInteractive && hasSuggestions"
+    },
+    {
+      "from": "dismissed",
+      "to": "focused",
+      "event": "INPUT.ARROW_UP",
+      "guard": null
+    },
+    {
+      "from": "dismissed",
+      "to": "idle",
+      "event": "INPUT.BLUR",
+      "guard": null
+    },
+    {
+      "from": "dismissed",
+      "to": "open",
+      "event": "INPUT.CHANGE",
+      "guard": "isInteractive && hasSuggestions"
+    },
+    {
+      "from": "dismissed",
+      "to": "focused",
+      "event": "INPUT.CHANGE",
+      "guard": null
+    },
+    {
+      "from": "dismissed",
+      "to": null,
+      "event": "INPUT.ENTER",
+      "guard": null
+    },
+    {
+      "from": "dismissed",
+      "to": "open",
+      "event": "OPEN.SET",
+      "guard": "isInteractive && isOpenEvent && hasSuggestions"
+    },
+    {
+      "from": "focused",
+      "to": null,
+      "event": "CARET.CHANGE",
+      "guard": "caretMoved"
+    },
+    {
+      "from": "focused",
+      "to": null,
+      "event": "CLEAR_TRIGGER.CLICK",
+      "guard": null
+    },
+    {
+      "from": "focused",
+      "to": "open",
+      "event": "COLLECTION.CHANGE",
+      "guard": "isInteractive && hasSuggestions"
+    },
+    {
+      "from": "focused",
+      "to": "open",
+      "event": "INPUT.ARROW_DOWN",
+      "guard": "isInteractive && hasSuggestions"
+    },
+    {
+      "from": "focused",
+      "to": null,
+      "event": "INPUT.ARROW_DOWN",
+      "guard": null
+    },
+    {
+      "from": "focused",
+      "to": "open",
+      "event": "INPUT.ARROW_UP",
+      "guard": "isInteractive && hasSuggestions"
+    },
+    {
+      "from": "focused",
+      "to": null,
+      "event": "INPUT.ARROW_UP",
+      "guard": null
+    },
+    {
+      "from": "focused",
+      "to": "idle",
+      "event": "INPUT.BLUR",
+      "guard": null
+    },
+    {
+      "from": "focused",
+      "to": null,
+      "event": "INPUT.CHANGE",
+      "guard": null
+    },
+    {
+      "from": "focused",
+      "to": null,
+      "event": "INPUT.ENTER",
+      "guard": null
+    },
+    {
+      "from": "focused",
+      "to": "open",
+      "event": "OPEN.SET",
+      "guard": "isInteractive && isOpenEvent && hasSuggestions"
+    },
+    {
+      "from": "idle",
+      "to": null,
+      "event": "CLEAR_TRIGGER.CLICK",
+      "guard": null
+    },
+    {
+      "from": "idle",
+      "to": "focused",
+      "event": "INPUT.FOCUS",
+      "guard": "!isInteractive"
+    },
+    {
+      "from": "idle",
+      "to": "open",
+      "event": "INPUT.FOCUS",
+      "guard": "hasSuggestions"
+    },
+    {
+      "from": "idle",
+      "to": "focused",
+      "event": "INPUT.FOCUS",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "CARET.CHANGE",
+      "guard": "caretMoved"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "CLEAR_TRIGGER.CLICK",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": "focused",
+      "event": "COLLECTION.CHANGE",
+      "guard": "!hasSuggestions"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "COLLECTION.CHANGE",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "INPUT.ARROW_DOWN",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "INPUT.ARROW_UP",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": "idle",
+      "event": "INPUT.BLUR",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "INPUT.CHANGE",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "INPUT.ENTER",
+      "guard": "hasHighlightedItem"
+    },
+    {
+      "from": "open",
+      "to": "dismissed",
+      "event": "INPUT.ENTER",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "INPUT.TAB",
+      "guard": "hasHighlightedItem"
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "ITEM.CLICK",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "ITEM.POINTER_LEAVE",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": null,
+      "event": "ITEM.POINTER_MOVE",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": "dismissed",
+      "event": "LAYER.ESCAPE",
+      "guard": null
+    },
+    {
+      "from": "open",
+      "to": "dismissed",
+      "event": "OPEN.SET",
+      "guard": "!isOpenEvent"
+    }
+  ],
+  "layouts": {
+    "right": {
+      "width": 1515,
+      "height": 474,
+      "states": {
+        "idle": {
+          "x": 988,
+          "y": 216,
+          "w": 78,
+          "h": 44
+        },
+        "focused": {
+          "x": 525,
+          "y": 157,
+          "w": 101,
+          "h": 44
+        },
+        "dismissed": {
+          "x": 48,
+          "y": 239,
+          "w": 116,
+          "h": 44
+        },
+        "open": {
+          "x": 1405,
+          "y": 209,
+          "w": 78,
+          "h": 44
+        }
+      },
+      "edges": [
+        {
+          "from": "dismissed",
+          "to": "focused",
+          "events": [
+            "CLEAR_TRIGGER.CLICK",
+            "INPUT.ARROW_DOWN",
+            "INPUT.ARROW_UP",
+            "INPUT.CHANGE"
+          ],
+          "lines": [
+            "CLEAR_TRIGGER.CLICK",
+            "INPUT.ARROW_DOWN",
+            "INPUT.ARROW_UP",
+            "+1 more"
+          ],
+          "points": [
+            [164, 248],
+            [190, 248],
+            [190, 179],
+            [525, 179]
+          ],
+          "label": {
+            "x": 274,
+            "y": 100,
+            "w": 141,
+            "h": 72
+          }
+        },
+        {
+          "from": "dismissed",
+          "to": "open",
+          "events": [
+            "INPUT.ARROW_DOWN",
+            "INPUT.ARROW_UP",
+            "INPUT.CHANGE",
+            "OPEN.SET"
+          ],
+          "lines": [
+            "INPUT.ARROW_DOWN",
+            "INPUT.ARROW_UP",
+            "INPUT.CHANGE",
+            "+1 more"
+          ],
+          "points": [
+            [164, 265],
+            [200, 265],
+            [200, 361],
+            [1331, 361],
+            [1331, 240],
+            [1405, 240]
+          ],
+          "label": {
+            "x": 736,
+            "y": 282,
+            "w": 122,
+            "h": 72
+          }
+        },
+        {
+          "from": "dismissed",
+          "to": "idle",
+          "events": ["INPUT.BLUR"],
+          "lines": ["INPUT.BLUR"],
+          "points": [
+            [164, 257],
+            [884, 257],
+            [884, 249],
+            [988, 249]
+          ],
+          "label": {
+            "x": 535,
+            "y": 264,
+            "w": 82,
+            "h": 24
+          }
+        },
+        {
+          "from": "focused",
+          "to": "open",
+          "events": [
+            "COLLECTION.CHANGE",
+            "INPUT.ARROW_DOWN",
+            "INPUT.ARROW_UP",
+            "OPEN.SET"
+          ],
+          "lines": [
+            "COLLECTION.CHANGE",
+            "INPUT.ARROW_DOWN",
+            "INPUT.ARROW_UP",
+            "+1 more"
+          ],
+          "points": [
+            [626, 166],
+            [652, 166],
+            [652, 111],
+            [1331, 111],
+            [1331, 215],
+            [1405, 215]
+          ],
+          "label": {
+            "x": 968,
+            "y": 32,
+            "w": 128,
+            "h": 72
+          }
+        },
+        {
+          "from": "focused",
+          "to": "idle",
+          "events": ["INPUT.BLUR"],
+          "lines": ["INPUT.BLUR"],
+          "points": [
+            [626, 183],
+            [652, 183],
+            [652, 184],
+            [894, 184],
+            [894, 227],
+            [988, 227]
+          ],
+          "label": {
+            "x": 756,
+            "y": 153,
+            "w": 82,
+            "h": 24
+          }
+        },
+        {
+          "from": "idle",
+          "to": "focused",
+          "events": ["INPUT.FOCUS"],
+          "lines": ["INPUT.FOCUS"],
+          "points": [
+            [988, 238],
+            [884, 238],
+            [884, 201],
+            [652, 201],
+            [652, 192],
+            [626, 192]
+          ],
+          "label": {
+            "x": 753,
+            "y": 208,
+            "w": 89,
+            "h": 24
+          }
+        },
+        {
+          "from": "idle",
+          "to": "open",
+          "events": ["INPUT.FOCUS"],
+          "lines": ["INPUT.FOCUS"],
+          "points": [
+            [1066, 231],
+            [1122, 231],
+            [1122, 228],
+            [1405, 228]
+          ],
+          "label": {
+            "x": 1206,
+            "y": 197,
+            "w": 89,
+            "h": 24
+          }
+        },
+        {
+          "from": "open",
+          "to": "focused",
+          "events": ["COLLECTION.CHANGE"],
+          "lines": ["COLLECTION.CHANGE"],
+          "points": [
+            [1405, 222],
+            [1321, 222],
+            [1321, 128],
+            [662, 128],
+            [662, 175],
+            [626, 175]
+          ],
+          "label": {
+            "x": 968,
+            "y": 135,
+            "w": 128,
+            "h": 24
+          }
+        },
+        {
+          "from": "open",
+          "to": "idle",
+          "events": ["INPUT.BLUR"],
+          "lines": ["INPUT.BLUR"],
+          "points": [
+            [1405, 234],
+            [1321, 234],
+            [1321, 245],
+            [1066, 245]
+          ],
+          "label": {
+            "x": 1210,
+            "y": 252,
+            "w": 82,
+            "h": 24
+          }
+        },
+        {
+          "from": "open",
+          "to": "dismissed",
+          "events": ["INPUT.ENTER", "LAYER.ESCAPE", "OPEN.SET"],
+          "lines": ["INPUT.ENTER", "LAYER.ESCAPE", "OPEN.SET"],
+          "points": [
+            [1405, 247],
+            [1341, 247],
+            [1341, 378],
+            [190, 378],
+            [190, 274],
+            [164, 274]
+          ],
+          "label": {
+            "x": 750,
+            "y": 385,
+            "w": 95,
+            "h": 56
+          }
+        }
+      ]
+    },
+    "down": {
+      "width": 753,
+      "height": 1096,
+      "states": {
+        "idle": {
+          "x": 390,
+          "y": 715,
+          "w": 78,
+          "h": 44
+        },
+        "focused": {
+          "x": 204,
+          "y": 368,
+          "w": 101,
+          "h": 44
+        },
+        "dismissed": {
+          "x": 403,
+          "y": 32,
+          "w": 116,
+          "h": 44
+        },
+        "open": {
+          "x": 383,
+          "y": 1020,
+          "w": 78,
+          "h": 44
+        }
+      },
+      "edges": [
+        {
+          "from": "dismissed",
+          "to": "focused",
+          "events": [
+            "CLEAR_TRIGGER.CLICK",
+            "INPUT.ARROW_DOWN",
+            "INPUT.ARROW_UP",
+            "INPUT.CHANGE"
+          ],
+          "lines": [
+            "CLEAR_TRIGGER.CLICK",
+            "INPUT.ARROW_DOWN",
+            "INPUT.ARROW_UP",
+            "+1 more"
+          ],
+          "points": [
+            [426, 76],
+            [426, 102],
+            [255, 102],
+            [255, 368]
+          ],
+          "label": {
+            "x": 108,
+            "y": 186,
+            "w": 141,
+            "h": 72
+          }
+        },
+        {
+          "from": "dismissed",
+          "to": "open",
+          "events": [
+            "INPUT.ARROW_DOWN",
+            "INPUT.ARROW_UP",
+            "INPUT.CHANGE",
+            "OPEN.SET"
+          ],
+          "lines": [
+            "INPUT.ARROW_DOWN",
+            "INPUT.ARROW_UP",
+            "INPUT.CHANGE",
+            "+1 more"
+          ],
+          "points": [
+            [473, 76],
+            [473, 112],
+            [602, 112],
+            [602, 946],
+            [439, 946],
+            [439, 1020]
+          ],
+          "label": {
+            "x": 474,
+            "y": 522,
+            "w": 122,
+            "h": 72
+          }
+        },
+        {
+          "from": "dismissed",
+          "to": "idle",
+          "events": ["INPUT.BLUR"],
+          "lines": ["INPUT.BLUR"],
+          "points": [
+            [449, 76],
+            [449, 715]
+          ],
+          "label": {
+            "x": 361,
+            "y": 378,
+            "w": 82,
+            "h": 24
+          }
+        },
+        {
+          "from": "focused",
+          "to": "open",
+          "events": [
+            "COLLECTION.CHANGE",
+            "INPUT.ARROW_DOWN",
+            "INPUT.ARROW_UP",
+            "OPEN.SET"
+          ],
+          "lines": [
+            "COLLECTION.CHANGE",
+            "INPUT.ARROW_DOWN",
+            "INPUT.ARROW_UP",
+            "+1 more"
+          ],
+          "points": [
+            [224, 412],
+            [224, 438],
+            [182, 438],
+            [182, 946],
+            [394, 946],
+            [394, 1020]
+          ],
+          "label": {
+            "x": 48,
+            "y": 704,
+            "w": 128,
+            "h": 72
+          }
+        },
+        {
+          "from": "focused",
+          "to": "idle",
+          "events": ["INPUT.BLUR"],
+          "lines": ["INPUT.BLUR"],
+          "points": [
+            [265, 412],
+            [265, 448],
+            [312, 448],
+            [312, 630],
+            [410, 630],
+            [410, 715]
+          ],
+          "label": {
+            "x": 224,
+            "y": 546,
+            "w": 82,
+            "h": 24
+          }
+        },
+        {
+          "from": "idle",
+          "to": "focused",
+          "events": ["INPUT.FOCUS"],
+          "lines": ["INPUT.FOCUS"],
+          "points": [
+            [429, 715],
+            [429, 620],
+            [329, 620],
+            [329, 438],
+            [285, 438],
+            [285, 412]
+          ],
+          "label": {
+            "x": 336,
+            "y": 546,
+            "w": 89,
+            "h": 24
+          }
+        },
+        {
+          "from": "idle",
+          "to": "open",
+          "events": ["INPUT.FOCUS"],
+          "lines": ["INPUT.FOCUS"],
+          "points": [
+            [416, 759],
+            [416, 1020]
+          ],
+          "label": {
+            "x": 321,
+            "y": 886,
+            "w": 89,
+            "h": 24
+          }
+        },
+        {
+          "from": "open",
+          "to": "focused",
+          "events": ["COLLECTION.CHANGE"],
+          "lines": ["COLLECTION.CHANGE"],
+          "points": [
+            [405, 1020],
+            [405, 936],
+            [199, 936],
+            [199, 448],
+            [244, 448],
+            [244, 412]
+          ],
+          "label": {
+            "x": 206,
+            "y": 728,
+            "w": 128,
+            "h": 24
+          }
+        },
+        {
+          "from": "open",
+          "to": "idle",
+          "events": ["INPUT.BLUR"],
+          "lines": ["INPUT.BLUR"],
+          "points": [
+            [428, 1020],
+            [428, 936],
+            [442, 936],
+            [442, 759]
+          ],
+          "label": {
+            "x": 449,
+            "y": 886,
+            "w": 82,
+            "h": 24
+          }
+        },
+        {
+          "from": "open",
+          "to": "dismissed",
+          "events": ["INPUT.ENTER", "LAYER.ESCAPE", "OPEN.SET"],
+          "lines": ["INPUT.ENTER", "LAYER.ESCAPE", "OPEN.SET"],
+          "points": [
+            [450, 1020],
+            [450, 956],
+            [619, 956],
+            [619, 102],
+            [496, 102],
+            [496, 76]
+          ],
+          "label": {
+            "x": 626,
+            "y": 530,
+            "w": 95,
+            "h": 56
+          }
+        }
+      ]
+    }
+  }
+}

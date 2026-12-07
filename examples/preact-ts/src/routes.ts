@@ -446,6 +446,7 @@ export const routes: RouteDefinition[] = [
   { path: "/qr-code/live-input", component: lazy(() => import("./pages/qr-code/live-input")) },
   { path: "/qr-code/wifi", component: lazy(() => import("./pages/qr-code/wifi")) },
   { path: "/qr-code/with-logo", component: lazy(() => import("./pages/qr-code/with-logo")) },
+  { path: "/query-input/basic", component: lazy(() => import("./pages/query-input/basic")) },
   { path: "/radio-group/basic", component: lazy(() => import("./pages/radio-group/basic")) },
   { path: "/radio-group/plan-picker", component: lazy(() => import("./pages/radio-group/plan-picker")) },
   { path: "/radio-group/form", component: lazy(() => import("./pages/radio-group/form")) },

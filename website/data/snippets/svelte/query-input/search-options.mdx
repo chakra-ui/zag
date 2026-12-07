@@ -1,0 +1,39 @@
+```svelte
+<script lang="ts">
+  const id = $props.id()
+  let options = $state<string[]>([])
+
+  const toggle = (option: string) => {
+    options = options.includes(option) ? options.filter((item) => item !== option) : [...options, option]
+  }
+
+  const service = useMachine(queryInput.machine, () => ({
+    id,
+    onSubmit({ value }) {
+      search(value, { regex: options.includes("regex") })
+    },
+  }))
+</script>
+
+<div {...api.getControlProps()}>
+  <!-- highlight layer and input -->
+  <div role="group" aria-label="Search options">
+    <button
+      type="button"
+      aria-label="Match case"
+      aria-pressed={options.includes("case")}
+      onclick={() => toggle("case")}
+    >
+      Aa
+    </button>
+    <button
+      type="button"
+      aria-label="Use regular expression"
+      aria-pressed={options.includes("regex")}
+      onclick={() => toggle("regex")}
+    >
+      .*
+    </button>
+  </div>
+</div>
+```

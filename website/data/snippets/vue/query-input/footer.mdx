@@ -1,0 +1,27 @@
+```html
+<script setup lang="ts">
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key !== "/") return
+    const target = event.target as HTMLElement
+    // Typing `/` in another field stays there
+    if (target.isContentEditable || target.closest("input, textarea, select"))
+      return
+    event.preventDefault()
+    api.value.focus()
+  }
+
+  onMounted(() => document.addEventListener("keydown", onKeyDown))
+  onBeforeUnmount(() => document.removeEventListener("keydown", onKeyDown))
+</script>
+
+<template>
+  <div v-bind="api.getContentProps()">
+    <div v-bind="api.getListProps()"><!-- items --></div>
+    <footer>
+      <kbd>↑</kbd> <kbd>↓</kbd> navigate <kbd>↵</kbd> select
+      <kbd>esc</kbd> close
+      <a href="/docs/search-syntax">Syntax tips</a>
+    </footer>
+  </div>
+</template>
+```

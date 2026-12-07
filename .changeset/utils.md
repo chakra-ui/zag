@@ -230,3 +230,7 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
 
 - Fix `formatTime` returning a time for malformed strings like `12:30:abc`, `12.5:30` or `1e1:30`. They now return
   `null`.
+
+- Add `@zag-js/utils/query` with `createGrammar`, which tokenizes, suggests, validates and parses `key:value` search
+  queries from a list of filters. Filters can take several values (`label:bug,docs`), ranges (`comments:10..20`) and
+  their own value check. Errors list the accepted values and the closest name for a mistyped key.

@@ -1,0 +1,30 @@
+```svelte
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(queryInput.machine, () => ({
+    id,
+    onSuggestionRequest(context) {
+      suggestions = grammar
+        .getSuggestions(context)
+        .map((item) =>
+          item.key === "label" && item.type === "value" ? { ...item, color: labelColors[item.insert] } : item,
+        )
+    },
+  }))
+</script>
+
+<div {...api.getItemProps({ item })}>
+  {#if item.color}
+    <span style:background={item.color}></span>
+  {/if}
+  <span {...api.getItemTextProps({ item })}>
+    {#if item.match}
+      {item.label.slice(0, item.match.start)}<mark>{item.label.slice(item.match.start, item.match.end)}</mark
+      >{item.label.slice(item.match.end)}
+    {:else}
+      {item.label}
+    {/if}
+  </span>
+</div>
+```

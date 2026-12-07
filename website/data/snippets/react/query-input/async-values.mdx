@@ -1,0 +1,51 @@
+```tsx
+const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+const [loading, setLoading] = useState(false)
+const [message, setMessage] = useState("")
+
+const service = useMachine(queryInput.machine, {
+  id: useId(),
+  collection: queryInput.collection({ items: suggestions }),
+  loading,
+  // Keep the popup open to say why there is nothing to pick
+  showEmpty: message !== "",
+  tokenize: grammar.tokenize,
+  applySuggestion: grammar.applySuggestion,
+  onSuggestionRequest(context) {
+    const completion = grammar.getCompletion(context)
+    setMessage("")
+    if (completion.type !== "value" || completion.key !== "author") {
+      setSuggestions(grammar.getSuggestions(context))
+      return
+    }
+
+    setLoading(true)
+    // The next request aborts this one
+    context.signal.addEventListener("abort", () => setLoading(false))
+
+    searchPeople(completion.query, { signal: context.signal })
+      .then((people) => {
+        setSuggestions(people.map(toSuggestion))
+        if (people.length === 0) setMessage("No one matches")
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") setMessage(error.message)
+      })
+      .finally(() => {
+        if (!context.signal.aborted) setLoading(false)
+      })
+  },
+})
+
+const toSuggestion = (person: Person): queryInput.Suggestion => ({
+  type: "value",
+  key: "author",
+  value: `value:author:${person.login}`,
+  label: person.login,
+  description: person.name,
+  insert: person.login,
+})
+
+// Inside the content, next to the list
+<div {...api.getEmptyProps()}>{message}</div>
+```

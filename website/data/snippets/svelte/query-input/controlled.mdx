@@ -1,0 +1,17 @@
+```svelte
+<script lang="ts">
+  const id = $props.id()
+  let value = $state("is:open author:maya")
+
+  const service = useMachine(queryInput.machine, () => ({
+    id,
+    value,
+    onValueChange(details) {
+      // details => { value: string; tokens: Token[]; reason?: ValueChangeReason }
+      value = details.value
+    },
+  }))
+</script>
+
+<button onclick={() => (value = "is:open label:bug")}>Open bugs</button>
+```

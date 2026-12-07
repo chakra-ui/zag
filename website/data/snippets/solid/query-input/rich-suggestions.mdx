@@ -1,0 +1,38 @@
+```tsx
+const service = useMachine(queryInput.machine, () => ({
+  id: createUniqueId(),
+  onSuggestionRequest(context) {
+    const items = grammar
+      .getSuggestions(context)
+      .map((item) =>
+        item.key === "label" && item.type === "value"
+          ? { ...item, color: labelColors[item.insert] }
+          : item,
+      )
+    setSuggestions(items)
+  },
+}))
+
+function Highlighted(props: { item: queryInput.Suggestion }) {
+  return (
+    <Show when={props.item.match} fallback={props.item.label}>
+      {(match) => (
+        <>
+          {props.item.label.slice(0, match().start)}
+          <mark>{props.item.label.slice(match().start, match().end)}</mark>
+          {props.item.label.slice(match().end)}
+        </>
+      )}
+    </Show>
+  )
+}
+
+;<div {...api().getItemProps({ item })}>
+  <Show when={item.color}>
+    <span style={{ background: item.color }} />
+  </Show>
+  <span {...api().getItemTextProps({ item })}>
+    <Highlighted item={item} />
+  </span>
+</div>
+```

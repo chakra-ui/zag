@@ -1,0 +1,35 @@
+```html
+<script setup lang="ts">
+  const id = useId()
+
+  const service = useMachine(
+    queryInput.machine,
+    computed(() => ({
+      id,
+      onSuggestionRequest(context) {
+        suggestions.value = grammar
+          .getSuggestions(context)
+          .map((item) =>
+            item.key === "label" && item.type === "value"
+              ? { ...item, color: labelColors[item.insert] }
+              : item,
+          )
+      },
+    })),
+  )
+</script>
+
+<template>
+  <div v-bind="api.getItemProps({ item })">
+    <span v-if="item.color" :style="{ background: item.color }" />
+    <span v-bind="api.getItemTextProps({ item })">
+      <template v-if="item.match">
+        {{ item.label.slice(0, item.match.start) }}<mark
+          >{{ item.label.slice(item.match.start, item.match.end) }}</mark
+        >{{ item.label.slice(item.match.end) }}
+      </template>
+      <template v-else>{{ item.label }}</template>
+    </span>
+  </div>
+</template>
+```

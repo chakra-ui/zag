@@ -251,3 +251,6 @@ exports `getConvexHull`, `getRectCorners`, `isPointInPolygon` or `isPointInRect`
 
 - Fix opening a select, combobox or autocomplete with a selected option scrolling the page. `scrollIntoView` now only
   scrolls `rootEl`.
+
+- Add `replaceInputText`, `trackCaret` and `setCaret` to `@zag-js/dom-query/caret`. `replaceInputText` edits a focused
+  field so the browser can undo it, and returns `false` for fields without text selection, like `number` or `email`.

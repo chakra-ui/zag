@@ -1,0 +1,28 @@
+```tsx
+import * as asyncList from "@zag-js/async-list"
+
+const listService = useMachine(asyncList.machine, {
+  initialFilter: "is:open",
+  autoReload: true,
+  keepPreviousItems: true,
+  async load({ signal, filter }) {
+    // Debounce: the next keystroke aborts this wait
+    await wait(200, signal)
+    const query = grammar.parse(filter)
+    return { items: await searchIssues(query, { signal }) }
+  },
+})
+const list = asyncList.connect(listService)
+
+const service = useMachine(queryInput.machine, {
+  id: useId(),
+  defaultValue: "is:open",
+  onValueChange: (details) => list.setFilter(details.value),
+})
+
+<ul aria-busy={list.isLoading}>
+  {list.items.map((issue) => (
+    <li key={issue.id}>{issue.title}</li>
+  ))}
+</ul>
+```

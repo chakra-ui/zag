@@ -1,0 +1,25 @@
+```tsx
+const [results, setResults] = useState<Issue[] | null>(null)
+const [searching, setSearching] = useState(false)
+const controllerRef = useRef<AbortController | null>(null)
+
+async function search(value: string) {
+  // A new search drops the one still running
+  controllerRef.current?.abort()
+  const controller = new AbortController()
+  controllerRef.current = controller
+
+  setSearching(true)
+  try {
+    setResults(await searchIssues(grammar.parse(value), controller.signal))
+    setSearching(false)
+  } catch (error) {
+    if (error.name !== "AbortError") setSearching(false)
+  }
+}
+
+const service = useMachine(queryInput.machine, {
+  id: useId(),
+  onSubmit: (details) => search(details.value),
+})
+```

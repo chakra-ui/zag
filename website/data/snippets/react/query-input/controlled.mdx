@@ -1,0 +1,14 @@
+```tsx
+const [value, setValue] = useState("is:open author:maya")
+
+const service = useMachine(queryInput.machine, {
+  id: useId(),
+  value,
+  onValueChange(details) {
+    // details => { value: string; tokens: Token[]; reason?: ValueChangeReason }
+    setValue(details.value)
+  },
+})
+
+<button onClick={() => setValue("is:open label:bug")}>Open bugs</button>
+```

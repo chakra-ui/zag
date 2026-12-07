@@ -389,6 +389,23 @@
       "--qrcode-height": "The height of the Root"
     }
   },
+  "query-input": {
+    "Positioner": {
+      "--transform-origin": "The transform origin for animations",
+      "--reference-width": "The width of the reference element",
+      "--reference-height": "The height of the reference element",
+      "--available-width": "The available width in viewport",
+      "--available-height": "The available height in viewport",
+      "--x": "The x position for transform",
+      "--y": "The y position for transform",
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested query-inputs"
+    },
+    "Content": {
+      "--layer-index": "The index of the dismissable in the layer stack",
+      "--nested-layer-count": "The number of nested query-inputs"
+    }
+  },
   "rating-group": {
     "Item": {
       "--rating-group-item-fill": "The rating group item fill value for the Item"

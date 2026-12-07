@@ -1,0 +1,627 @@
+---
+title: Query Input
+description:
+  A search field that understands filters like `is:open`, with highlighted
+  tokens and suggestions for each part.
+package: "@zag-js/query-input"
+---
+
+A search field for structured queries like `is:open author:maya crash`. It
+highlights each part and suggests filters and values at the caret.
+
+<Resources pkg="@zag-js/query-input" />
+
+<Showcase id="QueryInput" />
+
+## Installation
+
+<CodeSnippet id="query-input/installation.mdx" />
+
+## Anatomy
+
+```txt
+Root
+├── Label
+├── Control
+│   ├── Highlight
+│   │   └── Token
+│   ├── Input
+│   ├── Clear Trigger
+└── Positioner
+    └── Content
+        ├── Empty
+        └── List
+            └── Item Group
+                ├── Item Group Label
+                └── Item
+                    ├── Item Text
+                    └── Item Description
+```
+
+## Usage
+
+A real input sits over a layer of highlighted tokens. `createGrammar` defines
+the syntax; pass its `tokenize` and `applySuggestion` to the machine.
+
+<CodeSnippet id="query-input/usage.mdx" />
+
+`Enter` on `is:` highlights its first value, so `Enter`, `Enter` writes
+`is:open`. With nothing highlighted, `Enter` submits. `Cmd+Z` undoes a pick.
+
+### Defining a grammar
+
+Each filter takes a `type`:
+
+| Type      | Accepts                               | Example               |
+| --------- | ------------------------------------- | --------------------- |
+| `text`    | Anything. `values` are only suggested | `author:maya`         |
+| `enum`    | Only its `values`                     | `is:open`             |
+| `number`  | Numbers, with an operator             | `comments:>3`         |
+| `date`    | `YYYY-MM-DD`, with an operator        | `created:>2026-01-01` |
+| `boolean` | `true` or `false`                     | `draft:false`         |
+
+`grammar.parse` returns the filters and free text, ready to filter your data.
+
+<Example id="QueryInputGrammar">
+
+```ts
+const grammar = queryInput.createGrammar({
+  filters: {
+    is: { type: "enum", values: ["open", "closed", "merged"] },
+    author: { type: "text", values: ["maya", "leo", "ana"] },
+    comments: { type: "number" },
+    created: { type: "date" },
+    draft: { type: "boolean" },
+  },
+})
+
+grammar.parse("is:open comments:>3 crash")
+// => {
+//   filters: [
+//     { key: "is", operator: "=", value: "open", values: ["open"], negated: false },
+//     { key: "comments", operator: ">", value: "3", values: ["3"], negated: false },
+//   ],
+//   terms: ["crash"],
+// }
+```
+
+</Example>
+
+Use `{ value, label, description }` for richer values, `aliases` for other names
+and `repeatable` to allow repeats.
+
+```ts
+const grammar = queryInput.createGrammar({
+  filters: {
+    author: {
+      aliases: ["by"],
+      values: [{ value: "maya", description: "Maya Chen" }],
+    },
+    label: { type: "enum", repeatable: true, values: ["bug", "docs"] },
+  },
+})
+```
+
+### Styling tokens
+
+Stack the input and the highlight layer in one grid cell with the same font and
+padding, and make the input's text transparent.
+
+<Example id="QueryInputTokens">
+
+```css
+[data-query-input-control] {
+  display: grid;
+  font:
+    14px/32px ui-monospace,
+    monospace;
+
+  /* Same cell, same metrics, so the tokens sit under the text */
+  & [data-query-input-input],
+  & [data-query-input-highlight] {
+    grid-area: 1 / 1;
+    padding: 0 8px;
+    font: inherit;
+    border: 0;
+  }
+
+  & [data-query-input-input] {
+    background: transparent;
+    color: transparent;
+    caret-color: black;
+  }
+}
+
+[data-query-input-token] {
+  &[data-type="key"] {
+    color: #2f855a;
+  }
+
+  &[data-type="value"] {
+    color: #b45309;
+  }
+
+  &[data-invalid] {
+    text-decoration: underline wavy #c53030;
+  }
+}
+```
+
+</Example>
+
+Tokens can't change width: use color, background, `box-shadow` or underlines,
+not padding, borders, bold or `letter-spacing`.
+
+Each token gets `data-type`:
+
+| `data-type` | Example              |
+| ----------- | -------------------- |
+| `key`       | `is:`                |
+| `operator`  | `>` in `comments:>3` |
+| `value`     | `open`               |
+| `negation`  | `-` in `-label:docs` |
+| `phrase`    | `"focus ring"`       |
+| `logical`   | `OR`                 |
+| `text`      | free words           |
+| `space`     | the gaps             |
+
+Tokens also get `data-key`, `data-active` under the caret, and `data-invalid`.
+
+### Validation
+
+Unknown filters and bad values get `data-invalid`, and the input gets
+`aria-invalid`. `grammar.validate` returns the reasons; spread
+`aria-describedby` after the input props to link the message.
+
+<Example id="QueryInputValidation">
+
+<CodeSnippet id="query-input/validation.mdx" />
+
+</Example>
+
+| Code            | When                         | Extra                             |
+| --------------- | ---------------------------- | --------------------------------- |
+| `unknown-key`   | `lable:bug`                  | `suggestion`: the closest filter  |
+| `missing-value` | `author:` with nothing after |                                   |
+| `invalid-value` | `is:maybe`, `comments:lots`  | `expected`: the values it accepts |
+
+Typing an unknown key like `lable:` also suggests `label`.
+
+Skip the underline on the token being typed:
+
+```css
+[data-query-input-control] {
+  &[data-focus] [data-query-input-token] {
+    &[data-active][data-invalid] {
+      text-decoration: none;
+    }
+  }
+}
+```
+
+### Free text and quoted values
+
+Words that aren't filters are free text. Double quotes keep spaces together.
+
+<Example id="QueryInputPhrases">
+
+```ts
+grammar.parse('label:"good first issue" "date picker" keyboard')
+// => {
+//   filters: [{ key: "label", operator: "=", value: "good first issue", values: ["good first issue"], negated: false }],
+//   terms: ["date picker", "keyboard"],
+// }
+```
+
+</Example>
+
+### Negation and logical operators
+
+A leading `-` excludes a filter. `logicalOperators` highlights words like `OR`,
+and `parse` returns `groups` split on `OR`.
+
+<Example id="QueryInputLogic">
+
+```ts
+const grammar = queryInput.createGrammar({
+  filters,
+  logicalOperators: ["AND", "OR"],
+})
+
+const { groups } = grammar.parse(value)
+const results = issues.filter((issue) =>
+  groups.some((group) => matches(issue, group)),
+)
+```
+
+</Example>
+
+Set `negation: false` to keep `-` in the word.
+
+### Numbers and dates
+
+`number` and `date` filters accept `>`, `>=`, `<` and `<=`. Limit them with
+`operators`.
+
+<Example id="QueryInputOperators">
+
+```ts
+const grammar = queryInput.createGrammar({
+  filters: {
+    total: { type: "number" },
+    placed: { type: "date", operators: [">=", "<"] },
+  },
+})
+
+grammar.parse("total:>=100 placed:<2026-12-01")
+// => filters: [
+//   { key: "total", operator: ">=", value: "100", values: ["100"], negated: false },
+//   { key: "placed", operator: "<", value: "2026-12-01", values: ["2026-12-01"], negated: false },
+// ]
+```
+
+</Example>
+
+`from..to` is a range. `validate` accepts other formats, like `7d`; listed
+`values` always pass.
+
+<Example id="QueryInputRanges">
+
+```ts
+const grammar = queryInput.createGrammar({
+  filters: {
+    comments: { type: "number" },
+    created: {
+      type: "date",
+      values: [
+        { value: "today", label: "Today" },
+        { value: "7d", label: "Past 7 days" },
+      ],
+      // Accepted on top of `YYYY-MM-DD` dates
+      validate: (value) => /^\d+[dwmy]$/.test(value),
+    },
+  },
+})
+
+grammar.parse("comments:10..20 created:>7d")
+// => filters: [
+//   { key: "comments", operator: "..", value: "10..20", values: ["10", "20"], negated: false },
+//   { key: "created", operator: ">", value: "7d", values: ["7d"], negated: false },
+// ]
+```
+
+</Example>
+
+### Several values
+
+`multiple` takes a comma list like `label:bug,docs`. After a `,` the next value
+is suggested, without the ones already picked.
+
+<Example id="QueryInputMultipleValues">
+
+```ts
+const grammar = queryInput.createGrammar({
+  filters: {
+    label: { type: "enum", multiple: true, values: ["bug", "docs"] },
+  },
+})
+
+grammar.parse("label:bug,docs")
+// => filters: [
+//   { key: "label", operator: "=", value: "bug,docs", values: ["bug", "docs"], negated: false },
+// ]
+```
+
+</Example>
+
+## Async
+
+### Async values
+
+`grammar.getCompletion(context)` tells you which filter is being typed. Pass
+`context.signal` so stale requests abort, and set `loading` while they run.
+
+<Example id="QueryInputAsyncValues">
+
+<CodeSnippet id="query-input/async-values.mdx" />
+
+</Example>
+
+Set `showEmpty` to keep the popup open with a message in the `empty` part, like
+"No one matches".
+
+### Results as you type
+
+Fetch results with the [async list](/utilities/async-list). A short wait in
+`load` debounces typing.
+
+<Example id="QueryInputAsyncResults">
+
+<CodeSnippet id="query-input/async-results.mdx" />
+
+</Example>
+
+### Search on Enter
+
+For expensive searches, fetch in `onSubmit` and abort the previous search.
+
+<Example id="QueryInputSubmitSearch">
+
+<CodeSnippet id="query-input/submit-search.mdx" />
+
+</Example>
+
+## Patterns
+
+### Recent searches
+
+When the input is empty, list recent queries first with their own `type`, and
+handle them in `applySuggestion`.
+
+<Example id="QueryInputRecent">
+
+<CodeSnippet id="query-input/recent-searches.mdx" />
+
+</Example>
+
+### Search options
+
+Keep toggles like match case or regex in your own state, and read them in
+`onSubmit`. Focusing the input asks for suggestions again. While it has focus,
+`api.requestSuggestions()` does the same.
+
+<Example id="QueryInputSearchOptions">
+
+<CodeSnippet id="query-input/search-options.mdx" />
+
+</Example>
+
+### Rich suggestions
+
+Map suggestions in `onSuggestionRequest` to add colors, avatars or icons.
+`item.match` is the part of `label` that matches what was typed.
+
+<Example id="QueryInputRichItems">
+
+<CodeSnippet id="query-input/rich-suggestions.mdx" />
+
+</Example>
+
+### Has, no and exclude
+
+Put your own items above a filter's values, and handle them in
+`applySuggestion`.
+
+<Example id="QueryInputPresence">
+
+<CodeSnippet id="query-input/has-no-exclude.mdx" />
+
+</Example>
+
+### Footer and shortcut
+
+Render a footer after the list in `content`. Press `/` anywhere to focus the
+input.
+
+<Example id="QueryInputFooter">
+
+<CodeSnippet id="query-input/footer.mdx" />
+
+</Example>
+
+### Custom tokenizer
+
+For other syntaxes, return your own tokens with `type`, `value`, `start` and
+`end`. Gaps are filled for you.
+
+<Example id="QueryInputCustomTokenizer">
+
+```ts
+// `level:error`, `/pattern/` and plain words
+const WORD_RE = /\/(?:\\.|[^/\\])*\/?|\S+/g
+
+function tokenize(value: string): queryInput.Token[] {
+  const tokens: queryInput.Token[] = []
+  for (const match of value.matchAll(WORD_RE)) {
+    const text = match[0]
+    const start = match.index
+    const end = start + text.length
+
+    if (text.startsWith("level:")) {
+      const level = text.slice(6)
+      tokens.push({
+        type: "key",
+        value: "level:",
+        start,
+        end: start + 6,
+        key: "level",
+      })
+      if (level) {
+        const invalid = !levels.includes(level)
+        tokens.push({
+          type: "value",
+          value: level,
+          start: start + 6,
+          end,
+          key: "level",
+          invalid,
+        })
+      }
+    } else if (text.startsWith("/")) {
+      tokens.push({ type: "regex", value: text, start, end })
+    } else {
+      tokens.push({ type: "text", value: text, start, end })
+    }
+  }
+  return tokens
+}
+
+const service = useMachine(queryInput.machine, {
+  id: useId(),
+  tokenize,
+  collection: queryInput.collection({ items: suggestions }),
+  onSuggestionRequest(context) {
+    setSuggestions(getSuggestions(context.value, context.caret))
+  },
+  applySuggestion({ value, caret, item }) {
+    const word = getWordAt(value, caret)
+    const next =
+      value.slice(0, word.start) + item.insert + value.slice(word.end)
+    return { value: next, caret: word.start + item.insert.length }
+  },
+})
+```
+
+</Example>
+
+Without `applySuggestion`, a pick replaces the token under the caret.
+
+### Controlled value
+
+Use `value` and `onValueChange`. `details.reason` says what changed the text.
+
+<Example id="QueryInputControlled">
+
+<CodeSnippet id="query-input/controlled.mdx" />
+
+</Example>
+
+| Reason          | Meaning                           |
+| --------------- | --------------------------------- |
+| `input-change`  | Typing, pasting or deleting       |
+| `item-select`   | A suggestion was picked           |
+| `clear-trigger` | The clear trigger was pressed     |
+| `script`        | `api.setValue` or `api.clear` ran |
+
+### Forms and the URL
+
+Set `name` to submit with a form. Resetting the form restores `defaultValue`.
+
+<Example id="QueryInputForm">
+
+```tsx
+const service = useMachine(queryInput.machine, {
+  id: useId(),
+  name: "q",
+  defaultValue: new URLSearchParams(location.search).get("q") ?? "",
+})
+
+<form action="/issues">
+  <div {...api.getRootProps()}>{/* label, control */}</div>
+  <button type="submit">Search</button>
+</form>
+```
+
+</Example>
+
+### Disabled and read-only
+
+`disabled` blocks focus and edits. `readOnly` blocks edits only.
+
+```tsx
+const service = useMachine(queryInput.machine, {
+  id: useId(),
+  readOnly: true,
+})
+```
+
+### Translations
+
+Use `translations` to change the labels screen readers hear.
+
+```tsx
+const service = useMachine(queryInput.machine, {
+  id: useId(),
+  translations: {
+    listLabel: "Filter suggestions",
+    clearTriggerLabel: "Clear search",
+  },
+})
+```
+
+## Styling
+
+Each part renders `data-query-input-<part>` and `data-*` state attributes.
+
+### Focus and invalid
+
+Root, control and label get `data-focus` and `data-invalid`.
+
+```css
+[data-query-input-control] {
+  &[data-focus] {
+    outline: 2px solid #2563eb;
+  }
+
+  &[data-invalid] {
+    border-color: #dc2626;
+  }
+}
+```
+
+### Placeholder
+
+The input's text is transparent, so color the placeholder:
+
+```css
+[data-query-input-input] {
+  &::placeholder {
+    color: #71717a;
+  }
+}
+```
+
+### Suggestions
+
+Items get `data-highlighted`. Content and list get `data-loading`.
+
+```css
+[data-query-input-item] {
+  &[data-highlighted] {
+    background: #f4f4f5;
+  }
+}
+
+[data-query-input-list] {
+  max-height: min(16rem, var(--available-height));
+  overflow-y: auto;
+}
+```
+
+### Clear trigger
+
+Keep `display` rules from overriding the clear trigger's `hidden`:
+
+```css
+[data-query-input-clear-trigger] {
+  display: inline-flex;
+
+  &[hidden] {
+    display: none;
+  }
+}
+```
+
+## API Reference
+
+### Machine props
+
+<ContextTable name="query-input" />
+
+### Machine API
+
+<ApiTable name="query-input" />
+
+### Parts
+
+<PartsTable name="query-input" />
+
+## Accessibility
+
+The input is a `combobox` with a `listbox` of suggestions, following the
+[Combobox WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
+The highlight layer is `aria-hidden`.
+
+### Keyboard interactions
+
+<KeyboardTable name="query-input" />

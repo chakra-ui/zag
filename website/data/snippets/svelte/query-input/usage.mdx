@@ -1,0 +1,60 @@
+```svelte
+<script lang="ts">
+  import * as queryInput from "@zag-js/query-input"
+  import { normalizeProps, portal, useMachine } from "@zag-js/svelte"
+
+  const grammar = queryInput.createGrammar({
+    filters: {
+      is: { type: "enum", values: ["open", "closed"] },
+      author: { values: ["maya", "leo", "ana"] },
+    },
+  })
+
+  const id = $props.id()
+  let suggestions = $state.raw<queryInput.Suggestion[]>([])
+
+  const service = useMachine(queryInput.machine, () => ({
+    id,
+    placeholder: "Filter issues",
+    tokenize: grammar.tokenize,
+    collection: queryInput.collection({
+      items: suggestions,
+      groupBy: (item) => item.type,
+    }),
+    onSuggestionRequest(context) {
+      suggestions = grammar.getSuggestions(context)
+    },
+    applySuggestion: grammar.applySuggestion,
+  }))
+
+  const api = $derived(queryInput.connect(service, normalizeProps))
+</script>
+
+<div {...api.getRootProps()}>
+  <label {...api.getLabelProps()}>Issues</label>
+  <div {...api.getControlProps()}>
+    <div {...api.getHighlightProps()}>
+      {#each api.tokens as token (token.start)}<span {...api.getTokenProps({ token })}>{token.value}</span>{/each}
+    </div>
+    <input {...api.getInputProps()} />
+    <button {...api.getClearTriggerProps()}>✕</button>
+  </div>
+</div>
+<div use:portal {...api.getPositionerProps()}>
+  <div {...api.getContentProps()}>
+    <div {...api.getListProps()}>
+      {#each api.collection.group() as [type, items] (type)}
+        <div {...api.getItemGroupProps({ id: type })}>
+          <div {...api.getItemGroupLabelProps({ htmlFor: type })}>{type}</div>
+          {#each items as item (item.value)}
+            <div {...api.getItemProps({ item })}>
+              <span {...api.getItemTextProps({ item })}>{item.label}</span>
+              <span {...api.getItemDescriptionProps({ item })}>{item.description}</span>
+            </div>
+          {/each}
+        </div>
+      {/each}
+    </div>
+  </div>
+</div>
+```

@@ -1,0 +1,30 @@
+```html
+<script setup lang="ts">
+  const errorsId = useId()
+  const errors = computed(() => grammar.validate(value.value))
+  // => [{ code: "invalid-value", key: "state", value: "maybe",
+  //       expected: ["open", "closed", "merged"], start: 6, end: 11 }]
+
+  // "open, closed or merged"
+  const orList = new Intl.ListFormat("en-GB", { type: "disjunction" })
+
+  function describe(error: queryInput.QueryError) {
+    if (error.code === "unknown-key") {
+      return error.suggestion
+        ? `Unknown filter ${error.key}. Did you mean ${error.suggestion}?`
+        : `Unknown filter ${error.key}.`
+    }
+    if (error.code === "missing-value") return `${error.key} needs a value`
+    return error.expected
+      ? `${error.key} expects ${orList.format(error.expected)}`
+      : `${error.value} isn't a valid ${error.key}`
+  }
+</script>
+
+<template>
+  <input v-bind="api.getInputProps()" :aria-describedby="errorsId" />
+  <ul :id="errorsId">
+    <li v-for="error in errors" :key="error.start">{{ describe(error) }}</li>
+  </ul>
+</template>
+```

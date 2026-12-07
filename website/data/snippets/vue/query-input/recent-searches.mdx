@@ -1,0 +1,51 @@
+```html
+<script setup lang="ts">
+  const id = useId()
+  const recent = ref<string[]>(
+    JSON.parse(localStorage.getItem("recent-searches") ?? "[]"),
+  )
+
+  function remember(value: string) {
+    recent.value = [
+      value,
+      ...recent.value.filter((item) => item !== value),
+    ].slice(0, 5)
+    localStorage.setItem("recent-searches", JSON.stringify(recent.value))
+  }
+
+  const service = useMachine(
+    queryInput.machine,
+    computed(() => ({
+      id,
+      collection: queryInput.collection({
+        items: suggestions.value,
+        groupBy: (item) => item.type,
+      }),
+      onSuggestionRequest(context) {
+        const recentItems =
+          context.value.trim() === ""
+            ? recent.value.map((query) => ({
+                type: "recent",
+                value: `recent:${query}`,
+                label: query,
+                insert: query,
+              }))
+            : []
+        suggestions.value = [...recentItems, ...grammar.getSuggestions(context)]
+      },
+      applySuggestion(details) {
+        const { item } = details
+        if (item.type !== "recent")
+          return grammar.applySuggestion({ ...details, item })
+        // The trailing space finishes the query
+        const value = `${item.insert} `
+        return { value, caret: value.length }
+      },
+      onSuggestionSelect(details) {
+        if (details.item.type === "recent") remember(details.value.trim())
+      },
+      onSubmit: (details) => remember(details.value.trim()),
+    })),
+  )
+</script>
+```

@@ -1,0 +1,84 @@
+[data-query-input-root] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 480px;
+}
+
+[data-query-input-control] {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding-inline-end: 4px;
+
+  &[data-focus] {
+    outline: 2px solid royalblue;
+  }
+
+  &[data-invalid] {
+    border-color: crimson;
+  }
+}
+
+[data-query-input-input],
+[data-query-input-highlight] {
+  grid-area: 1 / 1;
+  padding: 8px 10px;
+  font:
+    14px/20px ui-monospace,
+    monospace;
+  border: 0;
+  margin: 0;
+}
+
+[data-query-input-input] {
+  background: transparent;
+  color: transparent;
+  caret-color: black;
+  outline: none;
+}
+
+[data-query-input-token] {
+  &[data-type="key"] {
+    color: purple;
+  }
+  &[data-type="value"] {
+    color: teal;
+  }
+  &[data-type="operator"],
+  &[data-type="logical"] {
+    color: orangered;
+  }
+  &[data-invalid] {
+    text-decoration: wavy underline crimson;
+  }
+}
+
+[data-query-input-content] {
+  border: 1px solid #ccc;
+  background: white;
+  padding: 4px;
+}
+
+[data-query-input-item] {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px;
+
+  &[data-highlighted] {
+    background: #eee;
+  }
+}
+
+[data-query-input-item-description] {
+  color: gray;
+  font-size: 12px;
+}
+
+[data-query-input-item-group-label] {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: gray;
+}

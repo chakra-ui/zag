@@ -1,0 +1,31 @@
+```html
+<script setup lang="ts">
+  const id = useId()
+  const results = ref<Issue[] | null>(null)
+  const searching = ref(false)
+  let controller: AbortController | undefined
+
+  async function search(value: string) {
+    // A new search drops the one still running
+    controller?.abort()
+    controller = new AbortController()
+    const { signal } = controller
+
+    searching.value = true
+    try {
+      results.value = await searchIssues(grammar.parse(value), signal)
+      searching.value = false
+    } catch (error) {
+      if (error.name !== "AbortError") searching.value = false
+    }
+  }
+
+  const service = useMachine(
+    queryInput.machine,
+    computed(() => ({
+      id,
+      onSubmit: (details) => search(details.value),
+    })),
+  )
+</script>
+```

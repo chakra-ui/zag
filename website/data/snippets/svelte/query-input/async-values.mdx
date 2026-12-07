@@ -1,0 +1,44 @@
+```svelte
+<script lang="ts">
+  const id = $props.id()
+  let suggestions = $state.raw<queryInput.Suggestion[]>([])
+  let loading = $state(false)
+  let message = $state("")
+
+  const service = useMachine(queryInput.machine, () => ({
+    id,
+    collection: queryInput.collection({ items: suggestions }),
+    loading,
+    // Keep the popup open to say why there is nothing to pick
+    showEmpty: message !== "",
+    tokenize: grammar.tokenize,
+    applySuggestion: grammar.applySuggestion,
+    onSuggestionRequest(context) {
+      const completion = grammar.getCompletion(context)
+      message = ""
+      if (completion.type !== "value" || completion.key !== "author") {
+        suggestions = grammar.getSuggestions(context)
+        return
+      }
+
+      loading = true
+      // The next request aborts this one
+      context.signal.addEventListener("abort", () => (loading = false))
+
+      searchPeople(completion.query, { signal: context.signal })
+        .then((people) => {
+          suggestions = people.map(toSuggestion)
+          if (people.length === 0) message = "No one matches"
+        })
+        .catch((err) => {
+          if (err.name !== "AbortError") message = err.message
+        })
+        .finally(() => {
+          if (!context.signal.aborted) loading = false
+        })
+    },
+  }))
+</script>
+
+<!-- Inside the content, next to the list --><div {...api.getEmptyProps()}>{message}</div>
+```

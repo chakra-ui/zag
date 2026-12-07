@@ -1,0 +1,26 @@
+```tsx
+const errorsId = createUniqueId()
+const errors = createMemo(() => grammar.validate(value()))
+// => [{ code: "invalid-value", key: "state", value: "maybe",
+//       expected: ["open", "closed", "merged"], start: 6, end: 11 }]
+
+// "open, closed or merged"
+const orList = new Intl.ListFormat("en-GB", { type: "disjunction" })
+
+function describe(error: queryInput.QueryError) {
+  if (error.code === "unknown-key") {
+    return error.suggestion
+      ? `Unknown filter ${error.key}. Did you mean ${error.suggestion}?`
+      : `Unknown filter ${error.key}.`
+  }
+  if (error.code === "missing-value") return `${error.key} needs a value`
+  return error.expected
+    ? `${error.key} expects ${orList.format(error.expected)}`
+    : `${error.value} isn't a valid ${error.key}`
+}
+
+<input {...api().getInputProps()} aria-describedby={errorsId} />
+<ul id={errorsId}>
+  <For each={errors()}>{(error) => <li>{describe(error)}</li>}</For>
+</ul>
+```

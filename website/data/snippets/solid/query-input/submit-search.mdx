@@ -1,0 +1,25 @@
+```tsx
+const [results, setResults] = createSignal<Issue[] | null>(null)
+const [searching, setSearching] = createSignal(false)
+let controller: AbortController | undefined
+
+async function search(value: string) {
+  // A new search drops the one still running
+  controller?.abort()
+  controller = new AbortController()
+  const { signal } = controller
+
+  setSearching(true)
+  try {
+    setResults(await searchIssues(grammar.parse(value), signal))
+    setSearching(false)
+  } catch (error) {
+    if (error.name !== "AbortError") setSearching(false)
+  }
+}
+
+const service = useMachine(queryInput.machine, () => ({
+  id: createUniqueId(),
+  onSubmit: (details) => search(details.value),
+}))
+```

@@ -1,0 +1,46 @@
+```html
+<script setup lang="ts">
+  const id = useId()
+  const options = ref<string[]>([])
+
+  const toggle = (option: string) => {
+    options.value = options.value.includes(option)
+      ? options.value.filter((item) => item !== option)
+      : [...options.value, option]
+  }
+
+  const service = useMachine(
+    queryInput.machine,
+    computed(() => ({
+      id,
+      onSubmit({ value }) {
+        search(value, { regex: options.value.includes("regex") })
+      },
+    })),
+  )
+</script>
+
+<template>
+  <div v-bind="api.getControlProps()">
+    <!-- highlight layer and input -->
+    <div role="group" aria-label="Search options">
+      <button
+        type="button"
+        aria-label="Match case"
+        :aria-pressed="options.includes('case')"
+        @click="toggle('case')"
+      >
+        Aa
+      </button>
+      <button
+        type="button"
+        aria-label="Use regular expression"
+        :aria-pressed="options.includes('regex')"
+        @click="toggle('regex')"
+      >
+        .*
+      </button>
+    </div>
+  </div>
+</template>
+```

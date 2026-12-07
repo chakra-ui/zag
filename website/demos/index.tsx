@@ -37,6 +37,7 @@ import { Presence } from "./presence"
 import { ProgressCircular } from "./progress-circular"
 import { ProgressLinear } from "./progress-linear"
 import { QrCode } from "./qr-code"
+import { QueryInput } from "./query-input"
 import { Radio } from "./radio"
 import { RangeSlider } from "./range-slider"
 import { Rating } from "./rating"
@@ -202,6 +203,13 @@ const components = {
           options: ["replace", "clear"],
         },
       }}
+    />
+  ),
+  QueryInput: () => (
+    <Playground
+      name="query-input"
+      component={QueryInput}
+      defaultProps={{ disabled: false, readOnly: false }}
     />
   ),
   Autocomplete: () => (
