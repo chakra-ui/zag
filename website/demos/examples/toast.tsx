@@ -26,6 +26,7 @@ function useToaster(props: toast.StoreProps = {}) {
 export function Toaster(props: {
   store: toast.Store
   groupProps?: Partial<toast.GroupProps>
+  progress?: boolean
 }) {
   const service = useMachine(toast.group.machine, {
     id: useId(),
@@ -37,7 +38,13 @@ export function Toaster(props: {
     <Portal>
       <div className={styles.Group} {...api.getGroupProps()}>
         {api.getToasts().map((item, index) => (
-          <Toast key={item.id} item={item} index={index} parent={service} />
+          <Toast
+            key={item.id}
+            item={item}
+            index={index}
+            parent={service}
+            progress={props.progress}
+          />
         ))}
       </div>
     </Portal>
@@ -56,6 +63,7 @@ function Toast(props: {
   item: toast.Options<React.ReactNode>
   index: number
   parent: toast.GroupService
+  progress?: boolean
 }) {
   const { item, index, parent } = props
   const service = useMachine(toast.machine, { ...item, index, parent })
@@ -88,6 +96,11 @@ function Toast(props: {
         <button className={styles.CloseTrigger} {...api.getCloseTriggerProps()}>
           <LuX />
         </button>
+      )}
+      {props.progress && (
+        <span className={styles.ProgressTrack} aria-hidden>
+          <span className={styles.Progress} />
+        </span>
       )}
       <span {...api.getGhostAfterProps()} />
     </div>
@@ -230,36 +243,50 @@ export function ToastAction() {
 
 export function ToastAsyncAction() {
   const toaster = useToaster()
-  return (
-    <>
-      <Button
-        onClick={() => {
-          const id = toaster.create({
-            title: "Message archived",
-            action: {
-              label: "Undo",
-              onClick(event) {
-                event.preventDefault()
-                toaster.update(id, {
-                  title: "Restoring…",
-                  type: "loading",
-                  action: undefined,
-                })
-                wait(1000).then(() => {
-                  toaster.update(id, {
-                    title: "Message restored",
-                    type: "success",
-                  })
-                })
-              },
+  const [fail, setFail] = useState(false)
+
+  function restoreMessage() {
+    return wait(1200).then(() => {
+      if (fail) throw new Error("Network error")
+    })
+  }
+
+  function archive() {
+    const id = toaster.create({
+      title: "Message archived",
+      action: {
+        label: "Undo",
+        onClick(event) {
+          event.preventDefault()
+          toaster.promise(
+            restoreMessage(),
+            {
+              loading: { title: "Restoring…", action: undefined },
+              success: { title: "Message restored" },
+              error: { title: "Couldn't undo" },
             },
-          })
-        }}
-      >
-        Archive message
-      </Button>
+            { id },
+          )
+        },
+      },
+    })
+  }
+
+  return (
+    <Stack>
+      <Row>
+        <Button onClick={archive}>Archive message</Button>
+        <label className={styles.Option}>
+          <input
+            type="checkbox"
+            checked={fail}
+            onChange={(event) => setFail(event.currentTarget.checked)}
+          />
+          Fail the undo
+        </label>
+      </Row>
       <Toaster store={toaster} />
-    </>
+    </Stack>
   )
 }
 
@@ -424,7 +451,12 @@ export function ToastStatus() {
           toaster.info({
             title: "Watch the status",
             duration: 3000,
-            onStatusChange: (details) => setStatus(details.status),
+            onStatusChange: (details) =>
+              setStatus(
+                details.reason
+                  ? `${details.status} (${details.reason})`
+                  : details.status,
+              ),
           })
         }
       >
@@ -466,6 +498,26 @@ export function ToastSwipe() {
   )
 }
 
+export function ToastProgress() {
+  const toaster = useToaster()
+  return (
+    <>
+      <Button
+        onClick={() =>
+          toaster.success({
+            title: "Changes saved",
+            description: "Hover the toast to pause the bar.",
+            duration: 6000,
+          })
+        }
+      >
+        Show toast
+      </Button>
+      <Toaster store={toaster} progress />
+    </>
+  )
+}
+
 export function ToastSpacing() {
   const toaster = useToaster({ gap: 8, offsets: "2rem" })
   const count = useRef(0)
@@ -499,4 +551,5 @@ export const toastExamples = {
   ToastStatus,
   ToastSwipe,
   ToastSpacing,
+  ToastProgress,
 }

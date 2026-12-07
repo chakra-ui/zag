@@ -7,8 +7,7 @@ package: "@zag-js/toast"
 ---
 
 A toast is a brief notification about something that just happened, like a saved
-change, a failed upload or an archived message. It closes on its own after a few
-seconds.
+change or a failed upload. It closes on its own after a few seconds.
 
 <Resources pkg="@zag-js/toast" />
 
@@ -32,32 +31,29 @@ Group
     └── Close Trigger
 ```
 
-Each part has a props getter and a data attribute named after it. For example,
-Action Trigger uses `api.getActionTriggerProps()` and is styled with
-`[data-toast-action-trigger]`.
+Each part has a props getter and a data attribute, like
+`api.getActionTriggerProps()` and `[data-toast-action-trigger]`.
 
 ## Usage
 
 Toasts take three pieces:
 
-- **A store** from `toast.createStore`. It holds the toasts and the options for
-  all of them, like `placement`. Create one and import it wherever you show a
-  toast.
+- **A store** from `toast.createStore`. It holds the toasts and their shared
+  options. Import it wherever you show a toast.
 - **The group**, `toast.group.machine`. It renders the region the toasts sit in.
-  Render it once, near the root of your app, in a portal.
-- **The toast**, `toast.machine`. The group renders one for each toast in the
-  store.
+  Render it once, in a portal.
+- **The toast**, `toast.machine`. The group renders one for each toast.
 
 Render the ghost elements before and after each toast. They fill the gaps
-between toasts, so the stack doesn't collapse while the pointer crosses them.
+between toasts, so the stack stays open while the pointer crosses them.
 
 <CodeSnippet id="toast/usage.mdx" />
 
 ### Toast types
 
-Call `toaster.success`, `error`, `warning`, `info` or `loading` to create a
-toast of that type, or `toaster.create` with a `type`. Each returns the toast's
-id. The root gets `data-type`, so you can style each type.
+Call `toaster.success`, `error`, `warning`, `info` or `loading`, or
+`toaster.create` with a `type`. Each returns the toast's id, and the root gets
+`data-type` for styling.
 
 <Example id="ToastTypes">
 
@@ -76,9 +72,8 @@ toaster.create({ title: "Synced", type: "info" })
 
 ### Duration
 
-Each type has its own duration. Pass `duration` in milliseconds to change it, or
-`Infinity` to keep the toast until it's closed. Set `duration` on the store to
-change it for every toast.
+Pass `duration` in milliseconds, or `Infinity` to keep the toast until it's
+closed. Set it on the store to change it for every toast.
 
 <Example id="ToastDuration">
 
@@ -103,10 +98,12 @@ toaster.info({ title: "Stays until closed", duration: Infinity })
   }}
 />
 
+The defaults above depend on the toast's type.
+
 ### Action
 
 Pass `action` to render a button, like Undo. Clicking it calls `onClick` and
-closes the toast. Render it with `getActionTriggerProps`.
+closes the toast.
 
 <Example id="ToastAction">
 
@@ -124,8 +121,9 @@ toaster.create({
 
 ### Async action
 
-Call `event.preventDefault()` in `onClick` to keep the toast open while the work
-runs, then update it with the result.
+To run async work from the action, call `event.preventDefault()` to keep the
+toast open, then pass the work to `toaster.promise` with the toast's `id`. The
+same toast shows a loading state, then turns into a success or error toast.
 
 <Example id="ToastAsyncAction">
 
@@ -134,15 +132,17 @@ const id = toaster.create({
   title: "Message archived",
   action: {
     label: "Undo",
-    async onClick(event) {
+    onClick(event) {
       event.preventDefault()
-      toaster.update(id, {
-        title: "Restoring…",
-        type: "loading",
-        action: undefined,
-      })
-      await restoreMessage()
-      toaster.update(id, { title: "Message restored", type: "success" })
+      toaster.promise(
+        restoreMessage(),
+        {
+          loading: { title: "Restoring…", action: undefined },
+          success: { title: "Message restored" },
+          error: { title: "Couldn't undo" },
+        },
+        { id },
+      )
     },
   },
 })
@@ -150,13 +150,25 @@ const id = toaster.create({
 
 </Example>
 
+### Keep a toast open
+
+Set `closable` to `false` so the user can't close the toast with the close
+trigger, `Escape` or a swipe. Its duration or `toaster.dismiss(id)` still closes
+it.
+
+```ts
+const id = toaster.loading({ title: "Installing update…", closable: false })
+
+toaster.dismiss(id)
+```
+
 ### Update a toast
 
-Keep the id a toast was created with to change or close it later.
+Use the id a toast was created with to change or close it later.
 
 - `toaster.update(id, options)` merges new options into the toast.
 - `toaster.dismiss(id)` closes it with its exit animation.
-- `toaster.remove(id)` takes it away at once.
+- `toaster.remove(id)` removes it at once.
 
 <Example id="ToastProgrammatic">
 
@@ -170,7 +182,7 @@ toaster.dismiss(id)
 
 </Example>
 
-Pass a function to `update` to build the change from the toast's current
+`update` also takes a function, to build the change from the toast's current
 options.
 
 ```ts
@@ -182,9 +194,8 @@ toaster.update(id, (prev) => ({
 ### Promise
 
 `toaster.promise` shows a loading toast while a promise runs, then turns it into
-a success or error toast. `loading` is required. `success` and `error` can be
-functions of the result or the error. Call `unwrap()` on what it returns to
-await the original promise.
+a success or error toast. `success` and `error` can be functions that receive
+the result or the error. Call `unwrap()` to await the original promise.
 
 <Example id="ToastPromise">
 
@@ -206,9 +217,11 @@ const name = await result?.unwrap()
 ### Pause
 
 A toast's timer pauses while the pointer or focus is on the group, and while the
-page is hidden. Set `pauseOnPageIdle` to `false` on the store to keep counting
-when the page is hidden. Call `toaster.pause()` and `toaster.resume()` to pause
-every toast, including ones created later, or pass an id to pause one.
+page is hidden or its window loses focus. Set `pauseOnPageIdle` to `false` to
+keep counting in the second case.
+
+Call `toaster.pause()` and `toaster.resume()` to pause every toast, or pass an
+id to pause one.
 
 <Example id="ToastPause">
 
@@ -263,7 +276,7 @@ const toaster = toast.createStore({ max: 3 })
 ### Priority
 
 Queued toasts show in order of `priority`, from `1` (first) to `8` (last). Pass
-`priority` to move a toast ahead of the queue.
+`priority` to move a toast ahead.
 
 <Example id="ToastPriority">
 
@@ -286,14 +299,12 @@ first.
 
 ### Swipe to dismiss
 
-Toasts can be swiped toward the edges nearest their placement, like down or
-right for `bottom-end`. A swipe dismisses once it passes 40px, or on a quick
-flick. Pulling back before letting go cancels it.
+Users can swipe a toast toward the edges nearest its placement, like down or
+right for `bottom-end`. A swipe past 40px, or a quick flick, dismisses it.
 
 Set `swipeDirections` on the store or on a toast to change the directions, or
-pass `[]` to turn swiping off. Swipes never start on buttons, links or form
-fields. Add `data-swipe-ignore` to any other element that should keep its own
-pointer behavior.
+pass `[]` to turn swiping off. Swipes don't start on buttons, links, form fields
+or elements with `data-swipe-ignore`.
 
 <Example id="ToastSwipe">
 
@@ -308,8 +319,8 @@ toaster.info({ title: "This one can't be swiped", swipeDirections: [] })
 ### Spacing
 
 Set `gap` for the space between toasts, in pixels, and `offsets` for the space
-from the edges of the viewport. They default to `16` and `"1rem"`. Pass an
-object to `offsets` to set each edge.
+from the viewport's edges. They default to `16` and `"1rem"`. Pass an object to
+`offsets` to set each edge.
 
 <Example id="ToastSpacing">
 
@@ -319,10 +330,41 @@ const toaster = toast.createStore({ gap: 8, offsets: "2rem" })
 
 </Example>
 
+### Progress bar
+
+The root sets `--duration` and gets `data-paused` while paused. Use them to
+animate a bar that stops when the toast does.
+
+<Example id="ToastProgress">
+
+```css
+.toast-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  transform-origin: left;
+  animation: shrink var(--duration) linear forwards;
+
+  [data-toast-root][data-paused] & {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes shrink {
+  to {
+    scale: 0 1;
+  }
+}
+```
+
+</Example>
+
 ### Status changes
 
-`onStatusChange` reports each step of a toast's life: `visible`, then
-`dismissing` while it animates out, then `unmounted`.
+`onStatusChange` reports each step of a toast's life: `visible`, `dismissing`
+while it animates out, then `unmounted`. With `dismissing`, `reason` says why it
+closed: `timeout`, `close-trigger`, `escape-key`, `swipe`, `action` or `script`.
 
 <Example id="ToastStatus">
 
@@ -330,7 +372,7 @@ const toaster = toast.createStore({ gap: 8, offsets: "2rem" })
 toaster.info({
   title: "Watch the status",
   onStatusChange(details) {
-    console.log(details.status)
+    console.log(details.status, details.reason)
   },
 })
 ```
@@ -363,7 +405,7 @@ the root.
 }
 ```
 
-Give the group a `z-index`, so the toasts sit above the rest of the page.
+Give the group a `z-index`, so the toasts sit above the page.
 
 ```css
 [data-toast-group] {
@@ -371,8 +413,8 @@ Give the group a `z-index`, so the toasts sit above the rest of the page.
 }
 ```
 
-The toast's height follows the content part. Put anything that can change size,
-like the title and description, inside it.
+The toast's height follows the content part, so keep the title and description
+inside it.
 
 ### Transitions
 
@@ -397,9 +439,8 @@ Animate the toasts in and out with `transition`. The root gets
 }
 ```
 
-Turn transitions off while a toast is swiped, so it follows the pointer. The
-snap back and the exit still animate. While swiping, the root also gets
-`data-swipe-direction` and the `--swipe-x` and `--swipe-y` variables.
+Turn transitions off while a toast is swiped, so it follows the pointer. While
+swiping, the root also gets `data-swipe-direction`, `--swipe-x` and `--swipe-y`.
 
 ```css
 [data-toast-root][data-swiping] {
@@ -435,10 +476,10 @@ The store returned by `toast.createStore`.
 
 ## Accessibility
 
-The group is a landmark region named "Notifications", with its placement and
-hotkey. Screen readers announce each toast's title and description as it
-appears: errors right away, other types when the reader is idle. Each toast is a
-`group` labelled by its title and described by its description.
+The group is a landmark region named "Notifications". Screen readers announce
+each toast's title and description as it appears: errors right away, other types
+when the reader is idle. Set `announce` to `"assertive"` or `"polite"` to change
+it for one toast. Each toast is a `group` labelled by its title.
 
 ### Keyboard interactions
 
