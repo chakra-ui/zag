@@ -1,5 +1,5 @@
 import { getComputedStyle } from "../style"
-import { getWindow } from "../node"
+import { contains, getWindow } from "../node"
 import { prefersReducedMotion } from "../motion"
 import { isScrollable } from "./overflow"
 
@@ -12,34 +12,52 @@ export interface ScrollToElementOptions {
   behavior?: ScrollBehavior | undefined
 }
 
+/** Like `el.scrollIntoView()`, but only scrolls `rootEl`, never the page around it */
 export function scrollIntoView(el: HTMLElement | null | undefined, options?: ScrollOptions): void {
-  const { rootEl, ...scrollOptions } = options || {}
-  if (!el || !rootEl) return
+  const { rootEl, block = "start", behavior } = options || {}
+  if (!el || !rootEl || !contains(rootEl, el)) return
   if (!isScrollable(rootEl)) return
-  el.scrollIntoView(scrollOptions)
+
+  if (block === "nearest") {
+    scrollToNearest(el, { rootEl, behavior })
+    return
+  }
+
+  rootEl.scrollTo({
+    top: getScrollTopToElement(el, rootEl, block),
+    ...(behavior && { behavior: getBehavior(rootEl, behavior) }),
+  })
 }
 
-/** The `scrollTop` of `rootEl` that aligns the top of `el` with it, like `scrollIntoView({ block: "start" })` */
-export function getScrollTopToElement(el: HTMLElement, rootEl: HTMLElement): number {
-  const elTop = el.getBoundingClientRect().top
-  let distance = elTop
+/** The `scrollTop` of `rootEl` that aligns `el` with its start, center or end, like `scrollIntoView({ block })` */
+export function getScrollTopToElement(
+  el: HTMLElement,
+  rootEl: HTMLElement,
+  block: "start" | "center" | "end" = "start",
+): number {
+  const elRect = el.getBoundingClientRect()
+  let distance = elRect.top
+  let scale = 1
 
   if (rootEl !== rootEl.ownerDocument.scrollingElement) {
     const rootRect = rootEl.getBoundingClientRect()
     // Rects include transforms, scroll offsets don't
-    const scale = rootEl.offsetHeight ? rootRect.height / rootEl.offsetHeight : 1
-    distance = (elTop - rootRect.top) / scale - rootEl.clientTop
+    scale = rootEl.offsetHeight ? rootRect.height / rootEl.offsetHeight : 1
+    distance = (elRect.top - rootRect.top) / scale - rootEl.clientTop
   }
 
   const padding = getLength(getComputedStyle(rootEl).scrollPaddingTop, rootEl.clientHeight)
   const margin = getNumericStyle(getComputedStyle(el).scrollMarginTop)
+  const space = rootEl.clientHeight - elRect.height / scale
+  const offset = block === "center" ? space / 2 : block === "end" ? space : padding + margin
+
   const maxScroll = rootEl.scrollHeight - rootEl.clientHeight
-  return Math.min(Math.max(rootEl.scrollTop + distance - padding - margin, 0), maxScroll)
+  return Math.min(Math.max(rootEl.scrollTop + distance - offset, 0), maxScroll)
 }
 
 export function scrollToElement(el: HTMLElement | null | undefined, options?: ScrollToElementOptions): boolean {
   const { rootEl, behavior } = options || {}
-  if (!el || !rootEl || !rootEl.contains(el)) return false
+  if (!el || !rootEl || !contains(rootEl, el)) return false
   rootEl.scrollTo({
     top: getScrollTopToElement(el, rootEl),
     ...(behavior && { behavior: getBehavior(rootEl, behavior) }),
@@ -52,7 +70,7 @@ function getNearestScrollOffset(
   el: HTMLElement | null | undefined,
   rootEl: HTMLElement | null | undefined,
 ): { top: number; left: number } | null {
-  if (!el || !rootEl || !rootEl.contains(el)) return null
+  if (!el || !rootEl || !contains(rootEl, el)) return null
 
   const win = getWindow(rootEl)
   const rootRect = rootEl.getBoundingClientRect()

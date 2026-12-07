@@ -248,3 +248,6 @@ exports `getConvexHull`, `getRectCorners`, `isPointInPolygon` or `isPointInRect`
 
 - Fix an autoresizing textarea measuring twice on each key press. It now re-measures on width changes only, besides
   typing and value updates.
+
+- Fix opening a select, combobox or autocomplete with a selected option scrolling the page. `scrollIntoView` now only
+  scrolls `rootEl`.
