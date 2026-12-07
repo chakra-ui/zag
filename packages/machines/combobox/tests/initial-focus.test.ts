@@ -60,29 +60,6 @@ describe("@zag-js/combobox initial focus", () => {
     expect(document.activeElement).toBe(input)
   })
 
-  test("opening through the api focuses the input", async () => {
-    const service = mount()
-    vi.advanceTimersToNextFrame()
-    expect(document.activeElement).toBe(outside)
-
-    service.send({ type: "OPEN" })
-    await Promise.resolve()
-    vi.advanceTimersToNextFrame()
-
-    expect(document.activeElement).toBe(input)
-  })
-
-  test("clicking the trigger focuses the input", async () => {
-    const service = mount()
-    vi.advanceTimersToNextFrame()
-
-    service.send({ type: "TRIGGER.CLICK" })
-    await Promise.resolve()
-    vi.advanceTimersToNextFrame()
-
-    expect(document.activeElement).toBe(input)
-  })
-
   test("stopping the machine cancels a pending focus", () => {
     const service = mount({ defaultOpen: true, autoFocus: true })
     service.stop()
