@@ -1,0 +1,18 @@
+```svelte {7}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(steps.machine, {
+    id,
+    items,
+    orientation: "vertical",
+  })
+
+  const api = $derived(steps.connect(service, normalizeProps))
+</script>
+
+<div {...api.getRootProps()}>
+  <div {...api.getListProps()}><!-- items --></div>
+  <div><!-- contents and actions --></div>
+</div>
+```

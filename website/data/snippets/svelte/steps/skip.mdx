@@ -1,0 +1,22 @@
+```svelte {8,18}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(steps.machine, {
+    id,
+    items: [
+      { value: "shipping", title: "Shipping" },
+      { value: "gift-note", title: "Gift note", optional: true },
+      { value: "review", title: "Review" },
+    ],
+  })
+
+  const api = $derived(steps.connect(service, normalizeProps))
+</script>
+
+<div>
+  <button {...api.getPreviousTriggerProps()}>Back</button>
+  <button {...api.getSkipTriggerProps()}>Skip</button>
+  <button {...api.getNextTriggerProps()}>Continue</button>
+</div>
+```

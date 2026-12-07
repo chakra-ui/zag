@@ -1,0 +1,17 @@
+```tsx {10-13}
+const service = useMachine(steps.machine, {
+  id: createUniqueId(),
+  items,
+})
+
+const api = createMemo(() => steps.connect(service, normalizeProps))
+
+return (
+  <div>
+    <button onClick={() => api().setValue("review")}>Jump to review</button>
+    <button onClick={() => api().goToPreviousStep()}>Back</button>
+    <button onClick={() => api().goToNextStep()}>Next</button>
+    <button onClick={() => api().resetStep()}>Start over</button>
+  </div>
+)
+```

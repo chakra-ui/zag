@@ -1,0 +1,19 @@
+```html {12-15}
+<script setup lang="ts">
+  const service = useMachine(steps.machine, {
+    id: useId(),
+    items,
+  })
+
+  const api = computed(() => steps.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div>
+    <button @click="api.setValue('review')">Jump to review</button>
+    <button @click="api.goToPreviousStep()">Back</button>
+    <button @click="api.goToNextStep()">Next</button>
+    <button @click="api.resetStep()">Start over</button>
+  </div>
+</template>
+```

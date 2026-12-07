@@ -1,0 +1,22 @@
+```html {6,17}
+<script setup lang="ts">
+  const service = useMachine(steps.machine, {
+    id: useId(),
+    items: [
+      { value: "shipping", title: "Shipping" },
+      { value: "gift-note", title: "Gift note", optional: true },
+      { value: "review", title: "Review" },
+    ],
+  })
+
+  const api = computed(() => steps.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div>
+    <button v-bind="api.getPreviousTriggerProps()">Back</button>
+    <button v-bind="api.getSkipTriggerProps()">Skip</button>
+    <button v-bind="api.getNextTriggerProps()">Continue</button>
+  </div>
+</template>
+```

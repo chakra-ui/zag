@@ -62,6 +62,3 @@ export function getPrevResult(ctx: NavContext, fromIndex: number): NavResult | n
   }
   return null
 }
-
-export const isCompletingResult = (result: NavResult | null): boolean =>
-  result?.ok === true && result.value === COMPLETE

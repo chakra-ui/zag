@@ -86,7 +86,7 @@ function Checkout() {
           {!api.complete && (
             <div className="steps-actions">
               <button {...api.getPreviousTriggerProps()}>Back</button>
-              <button {...api.getNextTriggerProps()}>{api.canComplete ? "Place order" : "Continue"}</button>
+              <button {...api.getNextTriggerProps()}>{api.isLastStep ? "Place order" : "Continue"}</button>
             </div>
           )}
         </div>

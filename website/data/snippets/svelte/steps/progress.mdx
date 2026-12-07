@@ -1,0 +1,7 @@
+```svelte {2-3}
+<div {...api.getRootProps()}>
+  <span>Step {api.index + 1} of {api.count}: {api.item?.title}</span>
+  <div {...api.getProgressProps()}></div>
+  <!-- contents and triggers -->
+</div>
+```

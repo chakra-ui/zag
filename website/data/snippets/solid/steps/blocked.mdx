@@ -1,0 +1,13 @@
+```tsx {5-7}
+const service = useMachine(steps.machine, {
+  id: createUniqueId(),
+  items,
+  linear: true,
+  onNavigationBlocked(details) {
+    // reason: "disabled" | "locked" | "invalid" | "incomplete"
+    toast(`Finish "${details.blockedBy}" first`)
+  },
+})
+
+const api = createMemo(() => steps.connect(service, normalizeProps))
+```

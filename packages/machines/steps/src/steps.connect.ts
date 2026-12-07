@@ -19,9 +19,8 @@ import {
   findItem,
   findItemIndex,
   findNavigableIndex,
-  getNextResult,
   getReachability,
-  isCompletingResult,
+  isItemCompleted,
   isItemDisabled,
   isItemInvalid,
   isItemOptional,
@@ -43,6 +42,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
   const items = prop("items")
   const value = context.get("value")
   const completedValues = context.get("completedValues")
+  const skippedValues = context.get("skippedValues")
   const orientation = prop("orientation")
   const linear = prop("linear")
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
@@ -58,8 +58,8 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
   const effectiveIndex = findEffectiveIndex(items, value)
   const percent = count === 0 ? 0 : Math.round((Math.max(effectiveIndex, 0) / count) * 100)
   const hasNextStep = !complete && currentIndex !== -1
+  const isLastStep = !complete && count > 0 && effectiveIndex === count - 1
   const hasPreviousStep = currentIndex !== -1 && findNavigableIndex(navContext, currentIndex, -1) !== -1
-  const canComplete = isCompletingResult(getNextResult(navContext))
   const isReachable = (target: string) => getReachability(navContext, target).ok
   const reachableItems = effectiveItems.filter((item) => isReachable(item.value))
 
@@ -79,17 +79,16 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
   const getItemState = (props: ItemProps): ItemState => {
     const item = findItem(items, props.value)
     const index = findEffectiveIndex(items, props.value)
-    const position = findItemIndex(items, props.value)
 
     const disabled = item != null && isItemDisabled(item)
     const current = props.value === value
-    const completed = completedValues.includes(props.value)
+    const completed = item != null && isItemCompleted(completedValues, item)
     const invalid = item != null && isItemInvalid(item)
     const optional = item != null && isItemOptional(item)
-    const locked = item?.editable === false && completed && !current
+    const locked = item?.locked === true && completed && !current
 
-    const passed = currentIndex !== -1 && position !== -1 && position < currentIndex
-    const skipped = !disabled && !completed && !current && passed
+    // Only an explicit skip; jumping past a step leaves it plain incomplete
+    const skipped = !disabled && !completed && !current && skippedValues.includes(props.value)
 
     return {
       index,
@@ -128,11 +127,9 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
     count,
     percent,
     complete,
-    completedValues,
     hasNextStep,
     hasPreviousStep,
-    canSkip,
-    canComplete,
+    isLastStep,
     getItemState,
     setValue,
     goToNextStep: () => goToNextStep(),
@@ -140,9 +137,6 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
     skipStep: () => skipStep(),
     resetStep() {
       send({ type: "STEP.RESET", src: "script" })
-    },
-    setCompletedValues(values) {
-      send({ type: "COMPLETED.SET", value: values, src: "script" })
     },
 
     getRootState,
@@ -327,7 +321,7 @@ export function connect<T extends PropTypes, V extends StepItem = StepItem>(
         disabled: !hasPreviousStep,
         onClick(event) {
           if (event.defaultPrevented) return
-          goToPreviousStep("prev-trigger")
+          goToPreviousStep("previous-trigger")
         },
       })
     },

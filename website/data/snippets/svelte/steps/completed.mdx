@@ -1,0 +1,23 @@
+```svelte {9-12}
+<script lang="ts">
+  const id = $props.id()
+  let store = $state<Record<string, boolean>>({ payments: true })
+
+  const service = useMachine(steps.machine, () => ({
+    id,
+    orientation: "vertical",
+    items: [
+      { value: "product", title: "Add a product", completed: !!store.product },
+      { value: "shipping", title: "Set up shipping", completed: !!store.shipping },
+      { value: "payments", title: "Connect payments", completed: !!store.payments },
+      { value: "domain", title: "Add a domain", completed: !!store.domain },
+    ],
+  }))
+
+  const api = $derived(steps.connect(service, normalizeProps))
+</script>
+
+<div {...api.getContentProps({ value: "product" })}>
+  <button onclick={() => (store = { ...store, product: true })}>Add product</button>
+</div>
+```

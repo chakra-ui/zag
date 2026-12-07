@@ -1,0 +1,12 @@
+```tsx {5}
+const service = useMachine(steps.machine, {
+  id: useId(),
+  items: [
+    { value: "shipping", title: "Shipping" },
+    { value: "payment", title: "Payment", locked: true },
+    { value: "review", title: "Review" },
+  ],
+})
+
+const api = steps.connect(service, normalizeProps)
+```

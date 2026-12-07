@@ -1,0 +1,11 @@
+```html {3-4}
+<template>
+  <div v-bind="api.getRootProps()">
+    <span
+      >Step {{ api.index + 1 }} of {{ api.count }}: {{ api.item?.title }}</span
+    >
+    <div v-bind="api.getProgressProps()" />
+    <!-- contents and triggers -->
+  </div>
+</template>
+```

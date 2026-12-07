@@ -1,0 +1,15 @@
+```html {6-8}
+<script setup lang="ts">
+  const service = useMachine(steps.machine, {
+    id: useId(),
+    items,
+    linear: true,
+    onNavigationBlocked(details) {
+      // reason: "disabled" | "locked" | "invalid" | "incomplete"
+      toast(`Finish "${details.blockedBy}" first`)
+    },
+  })
+
+  const api = computed(() => steps.connect(service, normalizeProps))
+</script>
+```

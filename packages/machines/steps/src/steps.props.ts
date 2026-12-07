@@ -3,8 +3,6 @@ import { createSplitProps } from "@zag-js/utils/object"
 import type { ItemProps, StepsProps } from "./steps.types"
 
 export const props = createProps<StepsProps>()([
-  "completedValues",
-  "defaultCompletedValues",
   "defaultValue",
   "dir",
   "getRootNode",
@@ -13,7 +11,6 @@ export const props = createProps<StepsProps>()([
   "items",
   "linear",
   "onComplete",
-  "onCompletedChange",
   "onNavigationBlocked",
   "onValueChange",
   "orientation",

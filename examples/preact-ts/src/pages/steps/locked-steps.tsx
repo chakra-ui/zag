@@ -15,9 +15,9 @@ export default function Page() {
 
   // Once verified, 2FA is on: the earlier steps can no longer be revisited
   const items: steps.StepItem[] = [
-    { value: "password", title: "Confirm password", invalid: !password, editable: !verified },
-    { value: "scan", title: "Scan QR code", editable: !verified },
-    { value: "verify", title: "Enter code", invalid: !/^\d{6}$/.test(code), editable: !verified },
+    { value: "password", title: "Confirm password", invalid: !password, locked: verified },
+    { value: "scan", title: "Scan QR code", locked: verified },
+    { value: "verify", title: "Enter code", invalid: !/^\d{6}$/.test(code), locked: verified },
   ]
 
   const service = useMachine(steps.machine, {

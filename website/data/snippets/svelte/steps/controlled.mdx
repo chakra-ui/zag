@@ -1,0 +1,17 @@
+```svelte {8-10}
+<script lang="ts">
+  const id = $props.id()
+  let value = $state<string | null>("shipping")
+
+  const service = useMachine(steps.machine, () => ({
+    id,
+    items,
+    value: value,
+    onValueChange(details) {
+      value = details.value
+    },
+  }))
+
+  const api = $derived(steps.connect(service, normalizeProps))
+</script>
+```

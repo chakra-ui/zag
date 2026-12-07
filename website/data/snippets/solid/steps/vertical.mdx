@@ -1,0 +1,16 @@
+```tsx {4}
+const service = useMachine(steps.machine, {
+  id: createUniqueId(),
+  items,
+  orientation: "vertical",
+})
+
+const api = createMemo(() => steps.connect(service, normalizeProps))
+
+return (
+  <div {...api().getRootProps()}>
+    <div {...api().getListProps()}>{/* items */}</div>
+    <div>{/* contents and actions */}</div>
+  </div>
+)
+```

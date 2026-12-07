@@ -1,0 +1,9 @@
+```tsx {4}
+const service = useMachine(steps.machine, {
+  id: createUniqueId(),
+  items,
+  linear: true,
+})
+
+const api = createMemo(() => steps.connect(service, normalizeProps))
+```

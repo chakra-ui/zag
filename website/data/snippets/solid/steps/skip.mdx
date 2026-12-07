@@ -1,0 +1,20 @@
+```tsx {5,15}
+const service = useMachine(steps.machine, {
+  id: createUniqueId(),
+  items: [
+    { value: "shipping", title: "Shipping" },
+    { value: "gift-note", title: "Gift note", optional: true },
+    { value: "review", title: "Review" },
+  ],
+})
+
+const api = createMemo(() => steps.connect(service, normalizeProps))
+
+return (
+  <div>
+    <button {...api().getPreviousTriggerProps()}>Back</button>
+    <button {...api().getSkipTriggerProps()}>Skip</button>
+    <button {...api().getNextTriggerProps()}>Continue</button>
+  </div>
+)
+```

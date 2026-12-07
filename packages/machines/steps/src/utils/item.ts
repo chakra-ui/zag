@@ -15,7 +15,9 @@ export const isItemDisabled = (item: StepItem): boolean => item.disabled === tru
 
 export const isItemOptional = (item: StepItem): boolean => item.optional === true
 
-export const isItemCompleted = (completedValues: string[], value: string): boolean => completedValues.includes(value)
+/** Done from your data, or because the user moved past it with next */
+export const isItemCompleted = (completedValues: string[], item: StepItem): boolean =>
+  item.completed === true || completedValues.includes(item.value)
 
 export const isItemInvalid = (item: StepItem): boolean => item.invalid === true
 
@@ -36,7 +38,10 @@ export const findEffectiveIndex = (items: StepItem[], value: string | null): num
 
 export const hashItems = (items: StepItem[]): string =>
   items
-    .map((item) => `${item.value}:${item.disabled ? 1 : 0}${item.editable === false ? 1 : 0}${item.optional ? 1 : 0}`)
+    .map(
+      (item) =>
+        `${item.value}:${item.disabled ? 1 : 0}${item.locked === true ? 1 : 0}${item.optional ? 1 : 0}${item.completed ? 1 : 0}`,
+    )
     .join("|")
 
 export function validateItems(items: StepItem[]): void {

@@ -1,0 +1,25 @@
+```tsx {1,7,18}
+const [isGift, setIsGift] = createSignal(false)
+
+const service = useMachine(steps.machine, () => ({
+  id: createUniqueId(),
+  items: [
+    { value: "shipping", title: "Shipping" },
+    { value: "gift-note", title: "Gift note", disabled: !isGift() },
+    { value: "review", title: "Review" },
+  ],
+}))
+
+const api = createMemo(() => steps.connect(service, normalizeProps))
+
+return (
+  <label>
+    <input
+      type="checkbox"
+      checked={isGift()}
+      onChange={(e) => setIsGift(e.currentTarget.checked)}
+    />
+    This order is a gift
+  </label>
+)
+```

@@ -86,7 +86,7 @@ const indicator = (value: string, index: number) => {
       <div v-if="!api.complete" class="steps-actions">
         <button v-bind="api.getPreviousTriggerProps()">Back</button>
         <button v-bind="api.getSkipTriggerProps()">Do it later</button>
-        <button v-bind="api.getNextTriggerProps()">{{ api.canComplete ? "Finish" : "Continue" }}</button>
+        <button v-bind="api.getNextTriggerProps()">{{ api.isLastStep ? "Finish" : "Continue" }}</button>
       </div>
     </div>
   </main>

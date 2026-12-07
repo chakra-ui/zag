@@ -1,0 +1,32 @@
+```html {10,13-14,28}
+<script setup lang="ts">
+  const email = ref("")
+  const showError = ref(false)
+
+  const service = useMachine(
+    steps.machine,
+    computed(() => ({
+      id: useId(),
+      items: [
+        { value: "account", title: "Account", invalid: !isEmail(email.value) },
+        { value: "review", title: "Review" },
+      ],
+      onNavigationBlocked(details) {
+        if (details.reason === "invalid") showError.value = true
+      },
+    })),
+  )
+
+  const api = computed(() => steps.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="api.getContentProps({ value: 'account' })">
+    <label>
+      Email
+      <input v-model="email" />
+    </label>
+    <p v-if="showError && !isEmail(email)">Enter an email to continue</p>
+  </div>
+</template>
+```

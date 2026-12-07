@@ -1,0 +1,41 @@
+```html {11,20-28}
+<script setup lang="ts">
+  const username = ref("")
+  const error = ref<string | null>(null)
+  const checking = ref(false)
+
+  const service = useMachine(
+    steps.machine,
+    computed(() => ({
+      id: useId(),
+      items: [
+        { value: "account", title: "Account", invalid: !!error.value },
+        { value: "review", title: "Review" },
+      ],
+    })),
+  )
+
+  const api = computed(() => steps.connect(service, normalizeProps))
+
+  async function onContinue() {
+    if (api.value.value === "account") {
+      checking.value = true
+      const message = await checkUsername(username.value) // null when it's free
+      checking.value = false
+      if (message) return (error.value = message)
+    }
+    api.value.goToNextStep()
+  }
+</script>
+
+<template>
+  <div v-bind="api.getContentProps({ value: 'account' })">
+    <input v-model="username" @input="error = null" />
+    <p v-if="error">{{ error }}</p>
+  </div>
+
+  <button :disabled="checking" @click="onContinue">
+    {{ checking ? "Checking…" : "Continue" }}
+  </button>
+</template>
+```

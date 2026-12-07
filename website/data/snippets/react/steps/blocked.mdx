@@ -1,0 +1,13 @@
+```tsx {5-7}
+const service = useMachine(steps.machine, {
+  id: useId(),
+  items,
+  linear: true,
+  onNavigationBlocked(details) {
+    // reason: "disabled" | "locked" | "invalid" | "incomplete"
+    toast(`Finish "${details.blockedBy}" first`)
+  },
+})
+
+const api = steps.connect(service, normalizeProps)
+```

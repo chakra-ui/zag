@@ -1,0 +1,11 @@
+```html {5}
+<script setup lang="ts">
+  const service = useMachine(steps.machine, {
+    id: useId(),
+    items,
+    defaultValue: "payment",
+  })
+
+  const api = computed(() => steps.connect(service, normalizeProps))
+</script>
+```

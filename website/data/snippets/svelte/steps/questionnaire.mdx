@@ -1,0 +1,52 @@
+```svelte {10-11,42,48}
+<script lang="ts">
+  const id = $props.id()
+  let answers = $state<Record<string, string>>({})
+
+  const service = useMachine(steps.machine, () => ({
+    id,
+    linear: true,
+    items: questions.map((q) => ({
+      ...q,
+      disabled: q.value === "size" && answers.use !== "team",
+      invalid: !q.optional && !answers[q.value],
+    })),
+  }))
+
+  const api = $derived(steps.connect<PropTypes, Question>(service, normalizeProps))
+</script>
+
+<div {...api.getRootProps()}>
+  <div {...api.getListProps()}>
+    {#each api.items as q (q.value)}
+      <button aria-label={q.title} {...api.getTriggerProps({ value: q.value })}></button>
+    {/each}
+  </div>
+
+  {#each api.items as q (q.value)}
+    <fieldset {...api.getContentProps({ value: q.value })}>
+      <legend>{q.question}</legend>
+      {#each q.choices as choice (choice.value)}
+        <label>
+          <input type="radio" name={q.value} value={choice.value} bind:group={answers[q.value]} />
+          {choice.label}
+        </label>
+      {/each}
+    </fieldset>
+  {/each}
+
+  <dl {...api.getCompletedContentProps()}>
+    {#each api.items as q (q.value)}
+      <div>
+        <dt>{q.title}</dt>
+        <dd>{answers[q.value] ?? "Skipped"}</dd>
+        <button onclick={() => api.setValue(q.value)}>Change</button>
+      </div>
+    {/each}
+  </dl>
+
+  <button {...api.getPreviousTriggerProps()}>Back</button>
+  <button {...api.getSkipTriggerProps()}>Skip</button>
+  <button {...api.getNextTriggerProps()}>Continue</button>
+</div>
+```

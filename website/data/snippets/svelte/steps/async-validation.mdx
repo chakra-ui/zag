@@ -1,0 +1,39 @@
+```svelte {10,17-25}
+<script lang="ts">
+  const id = $props.id()
+  let username = $state("")
+  let error = $state<string | null>(null)
+  let checking = $state(false)
+
+  const service = useMachine(steps.machine, () => ({
+    id,
+    items: [
+      { value: "account", title: "Account", invalid: !!error },
+      { value: "review", title: "Review" },
+    ],
+  }))
+
+  const api = $derived(steps.connect(service, normalizeProps))
+
+  async function onContinue() {
+    if (api.value === "account") {
+      checking = true
+      const message = await checkUsername(username) // null when it's free
+      checking = false
+      if (message) return (error = message)
+    }
+    api.goToNextStep()
+  }
+</script>
+
+<div {...api.getContentProps({ value: "account" })}>
+  <input bind:value={username} oninput={() => (error = null)} />
+  {#if error}
+    <p>{error}</p>
+  {/if}
+</div>
+
+<button disabled={checking} onclick={onContinue}>
+  {checking ? "Checking…" : "Continue"}
+</button>
+```

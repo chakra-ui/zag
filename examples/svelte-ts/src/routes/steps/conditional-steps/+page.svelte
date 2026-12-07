@@ -86,7 +86,7 @@
       <div class="steps-actions">
         <button {...api.getPreviousTriggerProps()}>Back</button>
         <button {...api.getSkipTriggerProps()}>Do it later</button>
-        <button {...api.getNextTriggerProps()}>{api.canComplete ? "Finish" : "Continue"}</button>
+        <button {...api.getNextTriggerProps()}>{api.isLastStep ? "Finish" : "Continue"}</button>
       </div>
     {/if}
   </div>

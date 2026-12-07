@@ -1,0 +1,14 @@
+```tsx {6-8}
+const [value, setValue] = createSignal<string | null>("shipping")
+
+const service = useMachine(steps.machine, () => ({
+  id: createUniqueId(),
+  items,
+  value: value(),
+  onValueChange(details) {
+    setValue(details.value)
+  },
+}))
+
+const api = createMemo(() => steps.connect(service, normalizeProps))
+```

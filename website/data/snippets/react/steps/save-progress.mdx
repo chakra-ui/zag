@@ -1,0 +1,29 @@
+```tsx {1,3,12,18,26}
+import { createSessionStorage } from "@zag-js/dom-query/storage"
+
+const draft = createSessionStorage({
+  key: "survey",
+  defaultValue: { step: null as string | null, answers: {} as Answers },
+})
+
+const service = useMachine(steps.machine, {
+  id: useId(),
+  items,
+  onValueChange(details) {
+    draft.set({ ...draft.get(), step: details.value })
+  },
+})
+
+// Restore after mount, so the first render matches the server
+useEffect(() => {
+  const saved = draft.get()
+  setAnswers(saved.answers)
+  if (saved.step) api.setValue(saved.step)
+}, [])
+
+function answer(question: string, value: string) {
+  const next = { ...answers, [question]: value }
+  setAnswers(next)
+  draft.set({ ...draft.get(), answers: next })
+}
+```

@@ -12,9 +12,9 @@ const verified = ref(false)
 
 // Once verified, 2FA is on: the earlier steps can no longer be revisited
 const items = computed<steps.StepItem[]>(() => [
-  { value: "password", title: "Confirm password", invalid: !password.value, editable: !verified.value },
-  { value: "scan", title: "Scan QR code", editable: !verified.value },
-  { value: "verify", title: "Enter code", invalid: !/^\d{6}$/.test(code.value), editable: !verified.value },
+  { value: "password", title: "Confirm password", invalid: !password.value, locked: verified.value },
+  { value: "scan", title: "Scan QR code", locked: verified.value },
+  { value: "verify", title: "Enter code", invalid: !/^\d{6}$/.test(code.value), locked: verified.value },
 ])
 
 const id = useId()

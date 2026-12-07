@@ -24,7 +24,7 @@ const blocked = (reason: BlockReason, blockedBy: string | null): Reachability =>
 
 /** Never applies to the current step, or the user would be trapped */
 export const isItemLocked = (ctx: NavContext, item: StepItem): boolean =>
-  item.editable === false && isItemCompleted(ctx.completedValues, item.value) && item.value !== ctx.value
+  item.locked === true && isItemCompleted(ctx.completedValues, item) && item.value !== ctx.value
 
 export const isNavigable = (ctx: NavContext, item: StepItem): boolean =>
   !isItemDisabled(item) && !isItemLocked(ctx, item)
@@ -83,7 +83,7 @@ export function getReachability(ctx: NavContext, targetValue: string): Reachabil
       const item = ctx.items[i]
       if (!item) continue
       if (isItemDisabled(item)) continue
-      const completed = isItemCompleted(ctx.completedValues, item.value)
+      const completed = isItemCompleted(ctx.completedValues, item)
       // An unfinished optional step is settled, even when invalid
       if (isItemOptional(item) && !completed) continue
       if (isItemInvalid(item)) return blocked("invalid", item.value)
@@ -105,7 +105,7 @@ export function getCompletionBlocker(ctx: Pick<NavContext, "items" | "completedV
   const effective = getEffectiveItems(ctx.items)
   if (effective.length === 0) return null
   for (const item of effective) {
-    if (isItemCompleted(ctx.completedValues, item.value)) continue
+    if (isItemCompleted(ctx.completedValues, item)) continue
     if (isItemOptional(item)) continue
     return item.value
   }

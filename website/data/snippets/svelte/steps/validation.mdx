@@ -1,0 +1,30 @@
+```svelte {9,12-13,26}
+<script lang="ts">
+  const id = $props.id()
+  let email = $state("")
+  let showError = $state(false)
+
+  const service = useMachine(steps.machine, () => ({
+    id,
+    items: [
+      { value: "account", title: "Account", invalid: !isEmail(email) },
+      { value: "review", title: "Review" },
+    ],
+    onNavigationBlocked(details) {
+      if (details.reason === "invalid") showError = true
+    },
+  }))
+
+  const api = $derived(steps.connect(service, normalizeProps))
+</script>
+
+<div {...api.getContentProps({ value: "account" })}>
+  <label>
+    Email
+    <input bind:value={email} />
+  </label>
+  {#if showError && !isEmail(email)}
+    <p>Enter an email to continue</p>
+  {/if}
+</div>
+```

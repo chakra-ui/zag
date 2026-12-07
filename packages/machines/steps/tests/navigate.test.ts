@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 import { COMPLETE, type StepItem } from "../src/steps.types"
-import { getNextResult, isCompletingResult, getPrevResult, type NavContext } from "../src/utils"
+import { getNextResult, getPrevResult, type NavContext } from "../src/utils"
 
 const items: StepItem[] = [{ value: "a" }, { value: "b" }, { value: "c" }]
 
@@ -50,7 +50,7 @@ describe("getNextResult", () => {
 
   test("jumps over a locked step instead of stranding the user", () => {
     const c = ctx({
-      items: [{ value: "a" }, { value: "b", editable: false }, { value: "c" }],
+      items: [{ value: "a" }, { value: "b", locked: true }, { value: "c" }],
       value: "a",
       completedValues: ["b"],
     })
@@ -95,7 +95,7 @@ describe("getNextResult: linear", () => {
 
   test("completes from a valid last step that is not yet marked completed", () => {
     const c = ctx({ value: "c", completedValues: ["a", "b"], linear: true })
-    expect(isCompletingResult(getNextResult(c))).toBe(true)
+    expect(getNextResult(c)).toMatchObject({ ok: true, value: COMPLETE })
   })
 })
 
@@ -111,7 +111,7 @@ describe("getPrevResult", () => {
 
   test("skips disabled and locked steps", () => {
     const c = ctx({
-      items: [{ value: "a" }, { value: "b", disabled: true }, { value: "c", editable: false }, { value: "d" }],
+      items: [{ value: "a" }, { value: "b", disabled: true }, { value: "c", locked: true }, { value: "d" }],
       value: "d",
       completedValues: ["c"],
     })
@@ -120,7 +120,7 @@ describe("getPrevResult", () => {
 
   test("explains a fully locked prefix instead of failing silently", () => {
     const c = ctx({
-      items: [{ value: "a", editable: false }, { value: "b" }],
+      items: [{ value: "a", locked: true }, { value: "b" }],
       value: "b",
       completedValues: ["a"],
     })

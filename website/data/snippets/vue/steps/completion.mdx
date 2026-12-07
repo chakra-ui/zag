@@ -1,0 +1,20 @@
+```html {5-6,14,16}
+<script setup lang="ts">
+  const service = useMachine(steps.machine, {
+    id: useId(),
+    items,
+    onComplete(details) {
+      placeOrder(details.completedValues)
+    },
+  })
+
+  const api = computed(() => steps.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="api.getCompletedContentProps()">
+    <p>Order placed</p>
+    <button @click="api.resetStep()">Start a new order</button>
+  </div>
+</template>
+```

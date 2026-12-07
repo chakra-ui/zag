@@ -1,0 +1,20 @@
+```svelte {7-8,15,17}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(steps.machine, {
+    id,
+    items,
+    onComplete(details) {
+      placeOrder(details.completedValues)
+    },
+  })
+
+  const api = $derived(steps.connect(service, normalizeProps))
+</script>
+
+<div {...api.getCompletedContentProps()}>
+  <p>Order placed</p>
+  <button onclick={() => api.resetStep()}>Start a new order</button>
+</div>
+```

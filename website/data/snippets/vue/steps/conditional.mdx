@@ -1,0 +1,26 @@
+```html {2,10,21}
+<script setup lang="ts">
+  const isGift = ref(false)
+
+  const service = useMachine(
+    steps.machine,
+    computed(() => ({
+      id: useId(),
+      items: [
+        { value: "shipping", title: "Shipping" },
+        { value: "gift-note", title: "Gift note", disabled: !isGift.value },
+        { value: "review", title: "Review" },
+      ],
+    })),
+  )
+
+  const api = computed(() => steps.connect(service, normalizeProps))
+</script>
+
+<template>
+  <label>
+    <input type="checkbox" v-model="isGift" />
+    This order is a gift
+  </label>
+</template>
+```

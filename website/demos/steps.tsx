@@ -1,12 +1,13 @@
 import * as steps from "@zag-js/steps"
 import { useMachine, normalizeProps } from "@zag-js/react"
 import { useId } from "react"
+import { LuCheck } from "react-icons/lu"
 import styles from "../styles/machines/steps.module.css"
 
-const stepsData = [
-  { value: "first", title: "Step 1" },
-  { value: "second", title: "Step 2" },
-  { value: "third", title: "Step 3" },
+const items = [
+  { value: "shipping", title: "Shipping", detail: "12 Analytical Way, London" },
+  { value: "payment", title: "Payment", detail: "Visa ending 4242" },
+  { value: "review", title: "Review", detail: "2 items · $48.00" },
 ]
 
 interface StepsProps extends Omit<steps.Props, "id" | "items"> {}
@@ -14,7 +15,7 @@ interface StepsProps extends Omit<steps.Props, "id" | "items"> {}
 export function Steps(props: StepsProps) {
   const service = useMachine(steps.machine, {
     id: useId(),
-    items: stepsData,
+    items,
     ...props,
   })
 
@@ -23,56 +24,69 @@ export function Steps(props: StepsProps) {
   return (
     <div className={styles.Root} {...api.getRootProps()}>
       <div className={styles.List} {...api.getListProps()}>
-        {stepsData.map((step, index) => (
+        {items.map((item, index) => (
           <div
+            key={item.value}
             className={styles.Item}
-            key={step.value}
-            {...api.getItemProps({ value: step.value })}
+            {...api.getItemProps({ value: item.value })}
           >
             <button
               className={styles.Trigger}
-              {...api.getTriggerProps({ value: step.value })}
+              {...api.getTriggerProps({ value: item.value })}
             >
-              <div
+              <span
                 className={styles.Indicator}
-                {...api.getIndicatorProps({ value: step.value })}
+                {...api.getIndicatorProps({ value: item.value })}
               >
-                {index + 1}
-              </div>
-              <span>{step.title}</span>
+                {api.getItemState({ value: item.value }).completed ? (
+                  <LuCheck />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              {item.title}
             </button>
             <div
               className={styles.Separator}
-              {...api.getSeparatorProps({ value: step.value })}
+              {...api.getSeparatorProps({ value: item.value })}
             />
           </div>
         ))}
       </div>
 
-      {stepsData.map((step) => (
-        <div
-          className={styles.Content}
-          key={step.value}
-          {...api.getContentProps({ value: step.value })}
-        >
-          {step.title}
+      <div className={styles.Panels}>
+        {items.map((item) => (
+          <div
+            key={item.value}
+            className={styles.Content}
+            {...api.getContentProps({ value: item.value })}
+          >
+            <strong>{item.title}</strong>
+            {item.detail}
+          </div>
+        ))}
+
+        <div className={styles.Content} {...api.getCompletedContentProps()}>
+          <strong>Order placed</strong>
+          The receipt is on its way to your inbox.
         </div>
-      ))}
 
-      <div className={styles.Content} {...api.getCompletedContentProps()}>
-        Complete - Thank you 🎉
-      </div>
-
-      <div>
-        <button
-          className={styles.PrevTrigger}
-          {...api.getPreviousTriggerProps()}
-        >
-          Back
-        </button>
-        <button className={styles.NextTrigger} {...api.getNextTriggerProps()}>
-          Next
-        </button>
+        {!api.complete && (
+          <div className={styles.Actions}>
+            <button
+              className={styles.PrevTrigger}
+              {...api.getPreviousTriggerProps()}
+            >
+              Back
+            </button>
+            <button
+              className={styles.NextTrigger}
+              {...api.getNextTriggerProps()}
+            >
+              {api.isLastStep ? "Place order" : "Continue"}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -1,37 +1,44 @@
-import { normalizeProps, useMachine } from "@zag-js/react"
+import { createSessionStorage } from "@zag-js/dom-query/storage"
+import { normalizeProps, useMachine, type PropTypes } from "@zag-js/react"
 import * as steps from "@zag-js/steps"
-import { useId, useState } from "react"
+import { useEffect, useId, useState } from "react"
+import { LuCheck, LuLoaderCircle } from "react-icons/lu"
 import styles from "../../styles/machines/steps.module.css"
 import { Ghost, Log, Row, Stack, show } from "./shared"
 
-const baseItems: steps.StepItem[] = [
-  { value: "shipping", title: "Shipping", description: "Where to send it" },
+/* -----------------------------------------------------------------------------
+ * Checkout stepper
+ * -----------------------------------------------------------------------------*/
+
+const checkout: steps.StepItem[] = [
+  { value: "shipping", title: "Shipping", description: "Where it goes" },
   { value: "payment", title: "Payment", description: "How you pay" },
-  { value: "review", title: "Review", description: "Check and confirm" },
+  { value: "review", title: "Review", description: "Check and order" },
 ]
+
+const summaries: Record<string, [string, string]> = {
+  shipping: ["Ada Lovelace", "12 Analytical Way, London"],
+  payment: ["Visa ending 4242", "Billed to the shipping address"],
+  review: ["2 items · $48.00", "Arrives Thursday"],
+  "gift-note": ["Gift note", "Add a message to the packing slip"],
+}
 
 function useSteps(props: Partial<steps.Props> = {}) {
   const service = useMachine(steps.machine, {
     id: useId(),
-    items: baseItems,
+    items: checkout,
     ...props,
   })
   return steps.connect(service, normalizeProps)
 }
 
-interface ViewProps {
-  api: steps.Api
-  description?: boolean
-  skip?: boolean
-  content?: (item: steps.StepItem) => React.ReactNode
-}
-
-function View(props: ViewProps) {
+function StepList(props: { api: steps.Api; description?: boolean }) {
   const { api } = props
   return (
-    <div className={styles.Root} {...api.getRootProps()}>
-      <div className={styles.List} {...api.getListProps()}>
-        {api.items.map((item, index) => (
+    <div className={styles.List} {...api.getListProps()}>
+      {api.items.map((item, index) => {
+        const state = api.getItemState({ value: item.value })
+        return (
           <div
             key={item.value}
             className={styles.Item}
@@ -41,16 +48,14 @@ function View(props: ViewProps) {
               className={styles.Trigger}
               {...api.getTriggerProps({ value: item.value })}
             >
-              <div
+              <span
                 className={styles.Indicator}
                 {...api.getIndicatorProps({ value: item.value })}
               >
-                {api.getItemState({ value: item.value }).completed
-                  ? "✓"
-                  : index + 1}
-              </div>
+                {state.completed ? <LuCheck /> : index + 1}
+              </span>
               <span className={styles.Label}>
-                <span>{item.title}</span>
+                {item.title}
                 {props.description && (
                   <span className={styles.Description}>{item.description}</span>
                 )}
@@ -61,9 +66,89 @@ function View(props: ViewProps) {
               {...api.getSeparatorProps({ value: item.value })}
             />
           </div>
-        ))}
-      </div>
+        )
+      })}
+    </div>
+  )
+}
 
+function Actions(props: { api: steps.Api; skip?: boolean; finish?: string }) {
+  const { api } = props
+  const last = api.isLastStep
+  return (
+    <div className={styles.Actions}>
+      <button className={styles.PrevTrigger} {...api.getPreviousTriggerProps()}>
+        Back
+      </button>
+      {props.skip && (
+        <button className={styles.SkipTrigger} {...api.getSkipTriggerProps()}>
+          Skip
+        </button>
+      )}
+      <button className={styles.NextTrigger} {...api.getNextTriggerProps()}>
+        {last ? (props.finish ?? "Place order") : "Continue"}
+      </button>
+    </div>
+  )
+}
+
+interface ViewProps {
+  api: steps.Api
+  description?: boolean
+  skip?: boolean
+  content?: (item: steps.StepItem) => React.ReactNode
+  done?: React.ReactNode
+}
+
+function Stepper(props: ViewProps) {
+  const { api } = props
+  return (
+    <div className={styles.Root} {...api.getRootProps()}>
+      <StepList api={api} description={props.description} />
+      <div className={styles.Panels}>
+        {api.items.map((item) => {
+          const [title, detail] = summaries[item.value] ?? [item.title, ""]
+          return (
+            <div
+              key={item.value}
+              className={styles.Content}
+              {...api.getContentProps({ value: item.value })}
+            >
+              {props.content?.(item) ?? (
+                <>
+                  <strong>{title}</strong>
+                  {detail}
+                </>
+              )}
+            </div>
+          )
+        })}
+        <div className={styles.Content} {...api.getCompletedContentProps()}>
+          {props.done ?? (
+            <>
+              <strong>Order placed</strong>
+              The receipt is on its way to your inbox.
+            </>
+          )}
+        </div>
+        {!api.complete && <Actions api={api} skip={props.skip} />}
+      </div>
+    </div>
+  )
+}
+
+export function StepsProgress() {
+  const api = useSteps()
+  return (
+    <div className={styles.Root} {...api.getRootProps()}>
+      <Stack>
+        <span className={styles.Counter}>
+          {api.complete
+            ? "All steps done"
+            : `Step ${api.index + 1} of ${api.count}: ${api.item?.title}`}
+        </span>
+        <div className={styles.Progress} {...api.getProgressProps()} />
+      </Stack>
       <div className={styles.Panels}>
         {api.items.map((item) => (
           <div
@@ -71,60 +156,22 @@ function View(props: ViewProps) {
             className={styles.Content}
             {...api.getContentProps({ value: item.value })}
           >
-            {props.content?.(item) ?? `${item.title} details`}
+            <strong>{summaries[item.value][0]}</strong>
+            {summaries[item.value][1]}
           </div>
         ))}
         <div className={styles.Content} {...api.getCompletedContentProps()}>
-          All done. Your order is on its way.
+          <strong>Order placed</strong>
         </div>
-
-        <div className={styles.Actions}>
-          <button
-            className={styles.PrevTrigger}
-            {...api.getPreviousTriggerProps()}
-          >
-            Back
-          </button>
-          {props.skip && (
-            <button
-              className={styles.SkipTrigger}
-              {...api.getSkipTriggerProps()}
-            >
-              Skip
-            </button>
-          )}
-          <button className={styles.NextTrigger} {...api.getNextTriggerProps()}>
-            {api.index === api.count - 1 ? "Finish" : "Next"}
-          </button>
-        </div>
+        <Actions api={api} />
       </div>
     </div>
   )
 }
 
-export function StepsDefinition() {
-  const api = useSteps()
-  return <View api={api} description />
-}
-
-export function StepsRendering() {
-  const api = useSteps()
-  return (
-    <Stack>
-      <View api={api} />
-      <Log
-        label="progress"
-        value={
-          api.complete ? "complete" : `Step ${api.index + 1} of ${api.count}`
-        }
-      />
-    </Stack>
-  )
-}
-
 export function StepsInitialStep() {
   const api = useSteps({ defaultValue: "payment" })
-  return <View api={api} />
+  return <Stepper api={api} />
 }
 
 export function StepsControlled() {
@@ -135,14 +182,7 @@ export function StepsControlled() {
   })
   return (
     <Stack>
-      <Row>
-        {baseItems.map((item) => (
-          <Ghost key={item.value} onClick={() => setValue(item.value)}>
-            {item.title}
-          </Ghost>
-        ))}
-      </Row>
-      <View api={api} />
+      <Stepper api={api} />
       <Log label="value" value={show(value)} />
     </Stack>
   )
@@ -155,83 +195,266 @@ export function StepsCompletion() {
   })
   return (
     <Stack>
-      <View api={api} />
+      <Stepper
+        api={api}
+        done={
+          <>
+            <strong>Order placed</strong>
+            <Ghost onClick={() => api.resetStep()}>Start a new order</Ghost>
+          </>
+        }
+      />
       <Log label="onComplete" value={show(done)} />
     </Stack>
   )
 }
 
-export function StepsCompletedValues() {
-  const [completedValues, setCompletedValues] = useState<string[]>([])
-  const api = useSteps({
-    completedValues,
-    onCompletedChange: (details) => setCompletedValues(details.completedValues),
+interface Task extends steps.StepItem {
+  action: string
+}
+
+const tasks: Task[] = [
+  {
+    value: "product",
+    title: "Add a product",
+    description: "Something to sell",
+    action: "Add product",
+  },
+  {
+    value: "shipping",
+    title: "Set up shipping",
+    description: "Where you deliver",
+    action: "Add a zone",
+  },
+  {
+    value: "payments",
+    title: "Connect payments",
+    description: "How you get paid",
+    action: "Connect",
+  },
+  {
+    value: "domain",
+    title: "Add a domain",
+    description: "Your store's address",
+    action: "Add domain",
+  },
+]
+
+export function StepsCompletedFromData() {
+  // Your store's data, as a server would return it
+  const [store, setStore] = useState<Record<string, boolean>>({
+    payments: true,
   })
+
+  const service = useMachine(steps.machine, {
+    id: useId(),
+    orientation: "vertical",
+    items: tasks.map((task) => ({ ...task, completed: !!store[task.value] })),
+  })
+  const api = steps.connect<PropTypes, Task>(service, normalizeProps)
+
+  const done = tasks.filter((task) => store[task.value]).length
+
   return (
     <Stack>
-      <View api={api} />
-      <Row>
-        <Log label="completedValues" value={show(completedValues)} />
-        <Ghost onClick={() => setCompletedValues([])}>Clear</Ghost>
-      </Row>
+      <span className={styles.Counter}>
+        {done} of {tasks.length} done
+      </span>
+      <div className={styles.Root} {...api.getRootProps()}>
+        <StepList api={api} description />
+        <div className={styles.Panels}>
+          {api.items.map((task) => (
+            <div
+              key={task.value}
+              className={styles.Content}
+              {...api.getContentProps({ value: task.value })}
+            >
+              <strong>{task.title}</strong>
+              {store[task.value] ? (
+                "Done. Pick any other task."
+              ) : (
+                <Ghost
+                  onClick={() =>
+                    setStore((prev) => ({ ...prev, [task.value]: true }))
+                  }
+                >
+                  {task.action}
+                </Ghost>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+      <Ghost onClick={() => setStore({})}>Reset store</Ghost>
     </Stack>
   )
 }
 
 export function StepsLinear() {
   const api = useSteps({ linear: true })
-  return <View api={api} />
+  return <Stepper api={api} />
 }
 
 export function StepsValidation() {
-  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [blocked, setBlocked] = useState(false)
+  const invalid = !/^\S+@\S+\.\S+$/.test(email)
   const api = useSteps({
     items: [
-      { value: "personal", title: "Personal", invalid: name.trim() === "" },
+      { value: "account", title: "Account", invalid },
+      { value: "review", title: "Review" },
+    ],
+    onNavigationBlocked: (details) => setBlocked(details.reason === "invalid"),
+  })
+  return (
+    <Stepper
+      api={api}
+      content={(item) =>
+        item.value === "account" ? (
+          <label className={styles.Field}>
+            Email
+            <input
+              type="email"
+              value={email}
+              aria-invalid={blocked && invalid}
+              onChange={(event) => setEmail(event.currentTarget.value)}
+            />
+            {blocked && invalid && (
+              <span className={styles.Error}>Enter an email to continue</span>
+            )}
+          </label>
+        ) : (
+          <>
+            <strong>Confirm your account</strong>
+            We'll send a sign-in link to {email}.
+          </>
+        )
+      }
+      done={<strong>Check your inbox</strong>}
+    />
+  )
+}
+
+// Mock server: answers after a short delay, with an error or null when free
+const taken = ["admin", "ada", "zag"]
+
+async function checkUsername(username: string): Promise<string | null> {
+  await new Promise((resolve) => setTimeout(resolve, 900))
+  if (username.trim().length < 3) return "Use at least 3 characters"
+  if (taken.includes(username.trim().toLowerCase()))
+    return `"${username}" is taken`
+  return null
+}
+
+export function StepsAsyncValidation() {
+  const [username, setUsername] = useState("")
+  const [error, setError] = useState<string | null>(null)
+  const [checking, setChecking] = useState(false)
+
+  const api = useSteps({
+    items: [
+      { value: "account", title: "Account", invalid: !!error },
       { value: "review", title: "Review" },
     ],
   })
+
+  async function onContinue() {
+    if (api.value === "account") {
+      setChecking(true)
+      const message = await checkUsername(username)
+      setChecking(false)
+      if (message) return setError(message)
+    }
+    api.goToNextStep()
+  }
+
   return (
-    <View
-      api={api}
-      content={(item) =>
-        item.value === "personal" ? (
+    <div className={styles.Root} {...api.getRootProps()}>
+      <StepList api={api} />
+
+      <div className={styles.Panels}>
+        <div
+          className={styles.Content}
+          {...api.getContentProps({ value: "account" })}
+        >
           <label className={styles.Field}>
-            Name
+            Username
             <input
-              value={name}
-              placeholder="Required to continue"
-              onChange={(event) => setName(event.currentTarget.value)}
+              value={username}
+              placeholder="Try ada or admin"
+              aria-invalid={!!error}
+              disabled={checking}
+              onChange={(event) => {
+                setUsername(event.currentTarget.value)
+                setError(null)
+              }}
             />
+            {error && <span className={styles.Error}>{error}</span>}
           </label>
-        ) : (
-          `Hello, ${name}`
-        )
-      }
-    />
+        </div>
+
+        <div
+          className={styles.Content}
+          {...api.getContentProps({ value: "review" })}
+        >
+          <strong>@{username}</strong>
+          The username is yours. Create the account to claim it.
+        </div>
+
+        <div className={styles.Content} {...api.getCompletedContentProps()}>
+          <strong>Welcome, @{username}</strong>
+          <Ghost
+            onClick={() => {
+              setUsername("")
+              api.resetStep()
+            }}
+          >
+            Start over
+          </Ghost>
+        </div>
+
+        {!api.complete && (
+          <div className={styles.Actions}>
+            <button
+              className={styles.PrevTrigger}
+              {...api.getPreviousTriggerProps()}
+            >
+              Back
+            </button>
+            <button
+              className={styles.NextTrigger}
+              disabled={checking}
+              aria-busy={checking}
+              onClick={onContinue}
+            >
+              {checking && (
+                <LuLoaderCircle className={styles.Spinner} aria-hidden />
+              )}
+              {checking
+                ? "Checking"
+                : api.isLastStep
+                  ? "Create account"
+                  : "Continue"}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   )
 }
 
 export function StepsBlocked() {
   const [blocked, setBlocked] = useState<steps.NavigationBlockedDetails>()
-  const api = useSteps({
-    linear: true,
-    onNavigationBlocked: setBlocked,
-  })
+  const api = useSteps({ linear: true, onNavigationBlocked: setBlocked })
   return (
     <Stack>
-      <View api={api} />
-      <Row>
-        <Ghost onClick={() => api.setValue("review")}>
-          api.setValue("review")
-        </Ghost>
-        <Log
-          label="blocked"
-          value={
-            blocked ? `${blocked.reason} by ${show(blocked.blockedBy)}` : "—"
-          }
-        />
-      </Row>
+      <Stepper api={api} />
+      <Log
+        label="blocked"
+        value={
+          blocked ? `${blocked.reason} by ${show(blocked.blockedBy)}` : "—"
+        }
+      />
     </Stack>
   )
 }
@@ -244,36 +467,312 @@ export function StepsSkip() {
       { value: "review", title: "Review" },
     ],
   })
-  return <View api={api} skip />
+  return <Stepper api={api} skip />
+}
+
+export function StepsConditional() {
+  const [gift, setGift] = useState(false)
+  const api = useSteps({
+    items: [
+      { value: "shipping", title: "Shipping" },
+      { value: "gift-note", title: "Gift note", disabled: !gift },
+      { value: "review", title: "Review" },
+    ],
+  })
+  return (
+    <Stepper
+      api={api}
+      content={(item) =>
+        item.value === "shipping" ? (
+          <>
+            <strong>Ada Lovelace</strong>
+            <label className={styles.Choice}>
+              <input
+                type="checkbox"
+                checked={gift}
+                onChange={(event) => setGift(event.currentTarget.checked)}
+              />
+              <span>This order is a gift</span>
+            </label>
+          </>
+        ) : undefined
+      }
+    />
+  )
 }
 
 export function StepsLocked() {
   const api = useSteps({
     items: [
       { value: "shipping", title: "Shipping" },
-      { value: "payment", title: "Payment", editable: false },
+      { value: "payment", title: "Payment", locked: true },
       { value: "review", title: "Review" },
     ],
   })
-  return <View api={api} />
+  return <Stepper api={api} />
 }
 
 export function StepsVertical() {
   const api = useSteps({ orientation: "vertical" })
-  return <View api={api} description />
+  return <Stepper api={api} description />
 }
 
 export function StepsProgrammatic() {
   const api = useSteps()
   return (
     <Stack>
-      <View api={api} />
+      <Stepper api={api} />
       <Row>
-        <Ghost onClick={() => api.setValue("review")}>setValue("review")</Ghost>
-        <Ghost onClick={() => api.goToPreviousStep()}>goToPreviousStep()</Ghost>
-        <Ghost onClick={() => api.goToNextStep()}>goToNextStep()</Ghost>
-        <Ghost onClick={() => api.resetStep()}>resetStep()</Ghost>
+        <Ghost onClick={() => api.setValue("review")}>Jump to review</Ghost>
+        <Ghost onClick={() => api.resetStep()}>Start over</Ghost>
       </Row>
+    </Stack>
+  )
+}
+
+/* -----------------------------------------------------------------------------
+ * Questionnaire: one question per screen
+ * -----------------------------------------------------------------------------*/
+
+interface Choice {
+  value: string
+  label: string
+  hint?: string
+}
+
+interface Question extends steps.StepItem {
+  question: string
+  choices: Choice[]
+}
+
+const questions: Question[] = [
+  {
+    value: "use",
+    title: "Use",
+    question: "What will you use the workspace for?",
+    choices: [
+      {
+        value: "personal",
+        label: "Personal projects",
+        hint: "Notes, plans and side projects",
+      },
+      {
+        value: "team",
+        label: "Work with a team",
+        hint: "Share docs and track tasks together",
+      },
+      {
+        value: "school",
+        label: "School",
+        hint: "Classes, assignments and research",
+      },
+    ],
+  },
+  {
+    value: "size",
+    title: "Team size",
+    question: "How many people will join?",
+    choices: [
+      { value: "small", label: "2 to 5" },
+      { value: "medium", label: "6 to 20" },
+      { value: "large", label: "More than 20" },
+    ],
+  },
+  {
+    value: "start",
+    title: "Start",
+    question: "How do you want to start?",
+    optional: true,
+    choices: [
+      { value: "blank", label: "Empty workspace" },
+      {
+        value: "template",
+        label: "From a template",
+        hint: "Roadmap, wiki or meeting notes",
+      },
+      {
+        value: "import",
+        label: "Import",
+        hint: "Bring pages from another app",
+      },
+    ],
+  },
+]
+
+type Answers = Record<string, string>
+
+function labelOf(question: Question, answers: Answers) {
+  return question.choices.find((c) => c.value === answers[question.value])
+    ?.label
+}
+
+function Questionnaire(props: {
+  answers: Answers
+  onAnswer: (question: string, value: string) => void
+  onStepChange?: (details: steps.ValueChangeDetails) => void
+  defaultValue?: string
+}) {
+  const { answers } = props
+  const [blocked, setBlocked] = useState<string | null>(null)
+
+  const service = useMachine(steps.machine, {
+    id: useId(),
+    defaultValue: props.defaultValue,
+    linear: true,
+    items: questions.map((q) => ({
+      ...q,
+      // Team size only applies to teams
+      disabled: q.value === "size" && answers.use !== "team",
+      invalid: !q.optional && !answers[q.value],
+    })),
+    onNavigationBlocked(details) {
+      if (details.reason === "invalid") setBlocked(details.blockedBy)
+    },
+    onValueChange(details) {
+      setBlocked(null)
+      props.onStepChange?.(details)
+    },
+  })
+  const api = steps.connect<PropTypes, Question>(service, normalizeProps)
+
+  return (
+    <div className={styles.Survey} {...api.getRootProps()}>
+      <div className={styles.SurveyHeader}>
+        <span className={styles.Counter}>
+          {api.complete
+            ? "Review your answers"
+            : `Question ${api.index + 1} of ${api.count}`}
+        </span>
+        <div className={styles.Segments} {...api.getListProps()}>
+          {api.items.map((item) => (
+            <button
+              key={item.value}
+              className={styles.Segment}
+              aria-label={item.title}
+              {...api.getTriggerProps({ value: item.value })}
+            />
+          ))}
+        </div>
+      </div>
+
+      {api.items.map((q) => (
+        <fieldset
+          key={q.value}
+          className={styles.Question}
+          {...api.getContentProps({ value: q.value })}
+        >
+          <legend>{q.question}</legend>
+          {q.choices.map((choice) => (
+            <label key={choice.value} className={styles.Choice}>
+              <input
+                type="radio"
+                name={q.value}
+                value={choice.value}
+                checked={answers[q.value] === choice.value}
+                onChange={() => {
+                  setBlocked(null)
+                  props.onAnswer(q.value, choice.value)
+                }}
+              />
+              <span>
+                {choice.label}
+                {choice.hint && <small>{choice.hint}</small>}
+              </span>
+            </label>
+          ))}
+          {blocked === q.value && (
+            <span className={styles.Error}>Pick an answer to continue</span>
+          )}
+        </fieldset>
+      ))}
+
+      <div className={styles.Summary} {...api.getCompletedContentProps()}>
+        <h3>Your workspace</h3>
+        <dl>
+          {api.items.map((q) => (
+            <div key={q.value}>
+              <dt>{q.title}</dt>
+              <dd>{labelOf(q, answers) ?? "Skipped"}</dd>
+              <button type="button" onClick={() => api.setValue(q.value)}>
+                Change
+              </button>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div className={styles.Actions}>
+        <button
+          className={styles.PrevTrigger}
+          {...api.getPreviousTriggerProps()}
+        >
+          Back
+        </button>
+        <button className={styles.SkipTrigger} {...api.getSkipTriggerProps()}>
+          Skip
+        </button>
+        {api.complete ? (
+          <button type="button" className={styles.NextTrigger}>
+            Create workspace
+          </button>
+        ) : (
+          <button className={styles.NextTrigger} {...api.getNextTriggerProps()}>
+            {api.isLastStep ? "Review" : "Continue"}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function useAnswers(initial: Answers = {}) {
+  const [answers, setAnswers] = useState<Answers>(initial)
+  const answer = (question: string, value: string) =>
+    setAnswers((prev) => ({ ...prev, [question]: value }))
+  return [answers, answer, setAnswers] as const
+}
+
+export function StepsQuestionnaire() {
+  const [answers, answer] = useAnswers()
+  return <Questionnaire answers={answers} onAnswer={answer} />
+}
+
+const draft = createSessionStorage<{ step: string | null; answers: Answers }>({
+  key: "zag-steps-draft",
+  defaultValue: { step: null, answers: {} },
+})
+
+export function StepsSaveProgress() {
+  const [answers, answer, setAnswers] = useAnswers()
+  const [saved, setSaved] = useState<{ step: string | null } | null>(null)
+
+  // Read after mount so the server and client render the same first screen
+  useEffect(() => {
+    const value = draft.get()
+    setAnswers(value.answers)
+    setSaved(value)
+  }, [setAnswers])
+
+  useEffect(() => {
+    if (!saved) return
+    draft.set({ ...draft.get(), answers })
+  }, [answers, saved])
+
+  if (!saved) return null
+
+  return (
+    <Stack>
+      <Questionnaire
+        defaultValue={saved.step ?? undefined}
+        answers={answers}
+        onAnswer={answer}
+        onStepChange={(details) =>
+          draft.set({ ...draft.get(), step: details.value })
+        }
+      />
+      <span className={styles.Counter}>
+        Answer a question, then reload the page
+      </span>
     </Stack>
   )
 }

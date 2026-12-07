@@ -1,0 +1,30 @@
+```html {2,4,13,20,26}
+<script setup lang="ts">
+  import { createSessionStorage } from "@zag-js/dom-query/storage"
+
+  const draft = createSessionStorage({
+    key: "survey",
+    defaultValue: { step: null as string | null, answers: {} as Answers },
+  })
+
+  const service = useMachine(steps.machine, {
+    id: useId(),
+    items,
+    onValueChange(details) {
+      draft.set({ ...draft.get(), step: details.value })
+    },
+  })
+
+  const api = computed(() => steps.connect(service, normalizeProps))
+
+  onMounted(() => {
+    const saved = draft.get()
+    Object.assign(answers, saved.answers)
+    if (saved.step) api.value.setValue(saved.step)
+  })
+
+  watch(answers, (value) => {
+    draft.set({ ...draft.get(), answers: { ...value } })
+  })
+</script>
+```

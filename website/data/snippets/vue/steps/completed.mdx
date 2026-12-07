@@ -1,0 +1,43 @@
+```html {10-13}
+<script setup lang="ts">
+  const store = ref<Record<string, boolean>>({ payments: true })
+
+  const service = useMachine(
+    steps.machine,
+    computed(() => ({
+      id: useId(),
+      orientation: "vertical",
+      items: [
+        {
+          value: "product",
+          title: "Add a product",
+          completed: !!store.value.product,
+        },
+        {
+          value: "shipping",
+          title: "Set up shipping",
+          completed: !!store.value.shipping,
+        },
+        {
+          value: "payments",
+          title: "Connect payments",
+          completed: !!store.value.payments,
+        },
+        {
+          value: "domain",
+          title: "Add a domain",
+          completed: !!store.value.domain,
+        },
+      ],
+    })),
+  )
+
+  const api = computed(() => steps.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="api.getContentProps({ value: 'product' })">
+    <button @click="store = { ...store, product: true }">Add product</button>
+  </div>
+</template>
+```

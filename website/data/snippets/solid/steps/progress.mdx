@@ -1,0 +1,9 @@
+```tsx {3,5}
+<div {...api().getRootProps()}>
+  <span>
+    Step {api().index + 1} of {api().count}: {api().item?.title}
+  </span>
+  <div {...api().getProgressProps()} />
+  {/* contents and triggers */}
+</div>
+```

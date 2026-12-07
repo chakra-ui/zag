@@ -1,0 +1,19 @@
+```svelte {13-16}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(steps.machine, {
+    id,
+    items,
+  })
+
+  const api = $derived(steps.connect(service, normalizeProps))
+</script>
+
+<div>
+  <button onclick={() => api.setValue("review")}>Jump to review</button>
+  <button onclick={() => api.goToPreviousStep()}>Back</button>
+  <button onclick={() => api.goToNextStep()}>Next</button>
+  <button onclick={() => api.resetStep()}>Start over</button>
+</div>
+```

@@ -1,0 +1,22 @@
+```svelte {3,9,18}
+<script lang="ts">
+  const id = $props.id()
+  let isGift = $state(false)
+
+  const service = useMachine(steps.machine, () => ({
+    id,
+    items: [
+      { value: "shipping", title: "Shipping" },
+      { value: "gift-note", title: "Gift note", disabled: !isGift },
+      { value: "review", title: "Review" },
+    ],
+  }))
+
+  const api = $derived(steps.connect(service, normalizeProps))
+</script>
+
+<label>
+  <input type="checkbox" bind:checked={isGift} />
+  This order is a gift
+</label>
+```

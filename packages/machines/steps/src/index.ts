@@ -10,7 +10,6 @@ export type {
   StepsService as Service,
   BlockReason,
   CompleteDetails,
-  CompletedChangeDetails,
   ElementIds,
   IntlTranslations,
   ItemProps,

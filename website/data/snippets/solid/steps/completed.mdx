@@ -1,0 +1,34 @@
+```tsx {7-10}
+const [store, setStore] = createSignal<Record<string, boolean>>({
+  payments: true,
+})
+
+const service = useMachine(steps.machine, () => ({
+  id: createUniqueId(),
+  orientation: "vertical",
+  items: [
+    { value: "product", title: "Add a product", completed: !!store().product },
+    {
+      value: "shipping",
+      title: "Set up shipping",
+      completed: !!store().shipping,
+    },
+    {
+      value: "payments",
+      title: "Connect payments",
+      completed: !!store().payments,
+    },
+    { value: "domain", title: "Add a domain", completed: !!store().domain },
+  ],
+}))
+
+const api = createMemo(() => steps.connect(service, normalizeProps))
+
+return (
+  <div {...api().getContentProps({ value: "product" })}>
+    <button onClick={() => setStore({ ...store(), product: true })}>
+      Add product
+    </button>
+  </div>
+)
+```

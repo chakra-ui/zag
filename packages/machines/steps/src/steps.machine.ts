@@ -15,6 +15,7 @@ import {
   getPrevResult,
   getReachability,
   hashItems,
+  isItemCompleted,
   isItemDisabled,
   validateItems,
   type NavContext,
@@ -36,7 +37,6 @@ export const machine = createMachine<StepsSchema>({
       items: [],
       linear: false,
       orientation: "horizontal",
-      defaultCompletedValues: [],
       ...props,
     }
   },
@@ -56,12 +56,12 @@ export const machine = createMachine<StepsSchema>({
         },
       })),
       completedValues: bindable<string[]>(() => ({
-        defaultValue: prop("defaultCompletedValues"),
-        value: prop("completedValues"),
+        defaultValue: [],
         isEqual,
-        onChange(completedValues) {
-          prop("onCompletedChange")?.({ completedValues })
-        },
+      })),
+      skippedValues: bindable<string[]>(() => ({
+        defaultValue: [],
+        isEqual,
       })),
     }
   },
@@ -98,12 +98,11 @@ export const machine = createMachine<StepsSchema>({
   states: {
     idle: {
       on: {
-        "VALUE.SET": { actions: ["goToValue"] },
+        "VALUE.SET": { actions: ["setValue"] },
         "STEP.NEXT": { actions: ["goToNextStep"] },
         "STEP.SKIP": { actions: ["skipStep"] },
         "STEP.PREV": { actions: ["goToPreviousStep"] },
         "STEP.RESET": { actions: ["resetStep"] },
-        "COMPLETED.SET": { actions: ["setCompletedValues"] },
       },
     },
   },
@@ -117,7 +116,7 @@ export const machine = createMachine<StepsSchema>({
         validateItems(prop("items"))
       },
 
-      goToValue(params) {
+      setValue(params) {
         const ctx = toNavContext(params)
         const targetValue: string = params.event.value
 
@@ -142,7 +141,13 @@ export const machine = createMachine<StepsSchema>({
       },
 
       skipStep(params) {
-        navigate(params, getNextResult(toNavContext(params), { skip: true }))
+        const { context } = params
+        const from = context.get("value")
+        const result = getNextResult(toNavContext(params), { skip: true })
+        if (result?.ok && from != null && !context.get("skippedValues").includes(from)) {
+          context.set("skippedValues", [...context.get("skippedValues"), from])
+        }
+        navigate(params, result)
       },
 
       goToPreviousStep(params) {
@@ -152,6 +157,7 @@ export const machine = createMachine<StepsSchema>({
 
       resetStep({ context, prop }) {
         context.set("completedValues", [])
+        context.set("skippedValues", [])
         context.set("value", getFirstNavigableValue(prop("items")))
       },
 
@@ -161,10 +167,6 @@ export const machine = createMachine<StepsSchema>({
         const index = findItemIndex(items, context.get("value"))
         // Skip `COMPLETE`, which resolves to `items.length`
         if (index !== -1 && index < items.length) refs.set("lastPosition", index)
-      },
-
-      setCompletedValues({ context, event }) {
-        context.set("completedValues", event.value)
       },
 
       syncCurrentValue(params) {
@@ -218,7 +220,10 @@ function navigate(params: StepsParams, result: NavResult | null) {
   if (result.value !== COMPLETE) return
 
   // Pass the result: React has not flushed the context write yet
-  prop("onComplete")?.({ completedValues: result.completedValues })
+  const completedValues = getEffectiveItems(prop("items"))
+    .filter((item) => isItemCompleted(result.completedValues, item))
+    .map((item) => item.value)
+  prop("onComplete")?.({ completedValues })
   // Next is now disabled, so focus would otherwise drop to the body
   refs.get("focusFrame").request(() => scope.getById(dom.getContentId(scope, COMPLETE))?.focus())
 }

@@ -14,6 +14,13 @@ const items: steps.StepItem[] = [
   { value: "review", title: "Review", description: "Check and launch" },
 ]
 
+// Moving forward means the step the user left is done
+const isForward = (from: string | null, to: string | null) => {
+  if (from == null) return false
+  const position = (value: string | null) => items.findIndex((item) => item.value === value)
+  return to === steps.COMPLETE || position(to) > position(from)
+}
+
 interface Progress {
   value: string | null
   completedValues: string[]
@@ -47,13 +54,18 @@ export default function Page() {
 
   const service = useMachine(steps.machine, {
     id: useId(),
-    items,
+    items: items.map((item) => ({ ...item, completed: progress.completedValues.includes(item.value) })),
     linear: true,
     orientation: "vertical",
     value: progress.value ?? undefined,
-    completedValues: progress.completedValues,
-    onValueChange: ({ value }) => save({ value }),
-    onCompletedChange: ({ completedValues }) => save({ completedValues }),
+    onValueChange: ({ value, previousValue }) =>
+      save({
+        value,
+        completedValues:
+          isForward(previousValue, value) && previousValue
+            ? [...new Set([...progress.completedValues, previousValue])]
+            : progress.completedValues,
+      }),
   })
 
   const api = steps.connect(service, normalizeProps)
@@ -95,8 +107,15 @@ export default function Page() {
 
             <div className="steps-actions">
               <button {...api.getPreviousTriggerProps()}>Back</button>
-              {!api.complete && <button {...api.getNextTriggerProps()}>{api.canComplete ? "Launch" : "Next"}</button>}
-              <button onClick={() => api.resetStep()}>Reset progress</button>
+              {!api.complete && <button {...api.getNextTriggerProps()}>{api.isLastStep ? "Launch" : "Next"}</button>}
+              <button
+                onClick={() => {
+                  save({ completedValues: [] })
+                  api.resetStep()
+                }}
+              >
+                Reset progress
+              </button>
             </div>
           </div>
         </div>

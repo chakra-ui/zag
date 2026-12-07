@@ -1,0 +1,19 @@
+```html {9-11}
+<script setup lang="ts">
+  const value = ref<string | null>("shipping")
+
+  const service = useMachine(
+    steps.machine,
+    computed(() => ({
+      id: useId(),
+      items,
+      value: value.value,
+      onValueChange(details) {
+        value.value = details.value
+      },
+    })),
+  )
+
+  const api = computed(() => steps.connect(service, normalizeProps))
+</script>
+```

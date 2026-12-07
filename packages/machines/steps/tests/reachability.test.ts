@@ -67,9 +67,9 @@ describe("getReachability: target gates", () => {
     expect(getReachability(ctx(), "nope")).toMatchObject({ ok: false, reason: "disabled" })
   })
 
-  test("blocks a completed non-editable target", () => {
+  test("blocks a completed locked target", () => {
     const c = ctx({
-      items: [{ value: "a", editable: false }, { value: "b" }],
+      items: [{ value: "a", locked: true }, { value: "b" }],
       value: "b",
       completedValues: ["a"],
     })
@@ -77,13 +77,13 @@ describe("getReachability: target gates", () => {
   })
 
   test("does not lock a step that was never completed", () => {
-    const c = ctx({ items: [{ value: "a", editable: false }, { value: "b" }], value: "b" })
+    const c = ctx({ items: [{ value: "a", locked: true }, { value: "b" }], value: "b" })
     expect(getReachability(c, "a").ok).toBe(true)
   })
 
   test("the current step is never locked against itself", () => {
     const c = ctx({
-      items: [{ value: "a", editable: false }, { value: "b" }],
+      items: [{ value: "a", locked: true }, { value: "b" }],
       value: "a",
       completedValues: ["a"],
     })
@@ -195,7 +195,7 @@ describe("getReachability: completion gate", () => {
 describe("getReachability: precedence", () => {
   test("disabled beats locked", () => {
     const c = ctx({
-      items: [{ value: "a" }, { value: "b", disabled: true, editable: false }],
+      items: [{ value: "a" }, { value: "b", disabled: true, locked: true }],
       value: "a",
       completedValues: ["b"],
     })
@@ -204,7 +204,7 @@ describe("getReachability: precedence", () => {
 
   test("locked beats invalid on the source step", () => {
     const c = ctx({
-      items: [{ value: "a", invalid: true }, { value: "b", editable: false }, { value: "c" }],
+      items: [{ value: "a", invalid: true }, { value: "b", locked: true }, { value: "c" }],
       value: "a",
       completedValues: ["b"],
     })
@@ -215,7 +215,7 @@ describe("getReachability: precedence", () => {
 describe("findNavigableIndex", () => {
   test("skips disabled and locked items without wrapping", () => {
     const c = ctx({
-      items: [{ value: "a" }, { value: "b", disabled: true }, { value: "c", editable: false }, { value: "d" }],
+      items: [{ value: "a" }, { value: "b", disabled: true }, { value: "c", locked: true }, { value: "d" }],
       value: "a",
       completedValues: ["c"],
     })
@@ -229,20 +229,20 @@ describe("findNavigableIndex", () => {
 })
 
 describe("findNearestNavigable", () => {
-  const lockedB: StepItem[] = [{ value: "a" }, { value: "b", editable: false }, { value: "c" }]
+  const lockedB: StepItem[] = [{ value: "a" }, { value: "b", locked: true }, { value: "c" }]
 
-  test("skips a completed, non-editable step", () => {
+  test("skips a completed, locked step", () => {
     expect(findNearestNavigable(ctx({ items: lockedB, value: null, completedValues: ["b"] }), 1)).toBe("c")
   })
 
   test("falls back to an earlier step", () => {
-    const list: StepItem[] = [{ value: "a" }, { value: "b", editable: false }]
+    const list: StepItem[] = [{ value: "a" }, { value: "b", locked: true }]
     expect(findNearestNavigable(ctx({ items: list, value: null, completedValues: ["b"] }), 1)).toBe("a")
   })
 
   test("returns null when every step is locked", () => {
     const list: StepItem[] = [
-      { value: "a", editable: false },
+      { value: "a", locked: true },
       { value: "b", disabled: true },
     ]
     expect(findNearestNavigable(ctx({ items: list, value: null, completedValues: ["a"] }), 0)).toBeNull()
@@ -260,5 +260,26 @@ describe("validateItems", () => {
 
   test("accepts a well-formed list", () => {
     expect(() => validateItems(items)).not.toThrow()
+  })
+})
+
+describe("item completed flag", () => {
+  test("a step completed from data unlocks a linear jump", () => {
+    const list: StepItem[] = [{ value: "a", completed: true }, { value: "b", completed: true }, { value: "c" }]
+    const c = ctx({ items: list, value: "a", linear: true })
+    expect(getReachability(c, "c").ok).toBe(true)
+  })
+
+  test("steps completed from data can be finished in any order", () => {
+    const list: StepItem[] = [{ value: "a", completed: true }, { value: "b" }, { value: "c", completed: true }]
+    expect(isFlowComplete({ items: list, completedValues: [] })).toBe(false)
+    expect(isFlowComplete({ items: list, completedValues: ["b"] })).toBe(true)
+  })
+
+  test("completed: false does not undo a step the user moved past", () => {
+    const list: StepItem[] = [{ value: "a", completed: false }, { value: "b" }]
+    const c = ctx({ items: list, value: "b", linear: true, completedValues: ["a"] })
+    expect(getReachability(c, "b").ok).toBe(true)
+    expect(isFlowComplete({ items: list, completedValues: ["a"] })).toBe(false)
   })
 })

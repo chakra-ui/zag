@@ -1,0 +1,64 @@
+```html {11-12,47,52}
+<script setup lang="ts">
+  const answers = reactive<Record<string, string>>({})
+
+  const service = useMachine(
+    steps.machine,
+    computed(() => ({
+      id: useId(),
+      linear: true,
+      items: questions.map((q) => ({
+        ...q,
+        disabled: q.value === "size" && answers.use !== "team",
+        invalid: !q.optional && !answers[q.value],
+      })),
+    })),
+  )
+
+  const api = computed(() =>
+    steps.connect<PropTypes, Question>(service, normalizeProps),
+  )
+</script>
+
+<template>
+  <div v-bind="api.getRootProps()">
+    <div v-bind="api.getListProps()">
+      <button
+        v-for="q in api.items"
+        :key="q.value"
+        :aria-label="q.title"
+        v-bind="api.getTriggerProps({ value: q.value })"
+      />
+    </div>
+
+    <fieldset
+      v-for="q in api.items"
+      :key="q.value"
+      v-bind="api.getContentProps({ value: q.value })"
+    >
+      <legend>{{ q.question }}</legend>
+      <label v-for="choice in q.choices" :key="choice.value">
+        <input
+          type="radio"
+          :name="q.value"
+          :value="choice.value"
+          v-model="answers[q.value]"
+        />
+        {{ choice.label }}
+      </label>
+    </fieldset>
+
+    <dl v-bind="api.getCompletedContentProps()">
+      <div v-for="q in api.items" :key="q.value">
+        <dt>{{ q.title }}</dt>
+        <dd>{{ answers[q.value] ?? "Skipped" }}</dd>
+        <button @click="api.setValue(q.value)">Change</button>
+      </div>
+    </dl>
+
+    <button v-bind="api.getPreviousTriggerProps()">Back</button>
+    <button v-bind="api.getSkipTriggerProps()">Skip</button>
+    <button v-bind="api.getNextTriggerProps()">Continue</button>
+  </div>
+</template>
+```

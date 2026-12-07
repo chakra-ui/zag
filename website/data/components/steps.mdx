@@ -6,7 +6,7 @@ description:
 package: "@zag-js/steps"
 ---
 
-Steps guide users through a multi-step process
+Steps guide users through a multi-step process.
 
 <Resources pkg="@zag-js/steps" />
 
@@ -45,64 +45,29 @@ Previous Trigger uses `api.getPreviousTriggerProps()` and is styled with
 
 ### Define steps
 
-Pass an array of items to the machine. Each item needs a unique `value`, which
-is how every part and API method addresses it.
+Pass an array of items. Each needs a unique `value`, which every part and API
+method uses to address it.
 
-<Example id="StepsDefinition">
-
-```tsx
+```tsx {2-6}
 const service = useMachine(steps.machine, {
   items: [
-    { value: "shipping", title: "Shipping", description: "Where to send it" },
+    { value: "shipping", title: "Shipping", description: "Where it goes" },
     { value: "payment", title: "Payment" },
     { value: "review", title: "Review" },
   ],
 })
 ```
 
-</Example>
+`title` and `description` are optional. Each item can also set:
 
-`title` and `description` are optional. When the current step has a `title`, the
-progress bar announces it, for example "Step 2 of 3: Payment".
+- `disabled`: leaves the flow, for conditional steps
+- `optional`: can be left without completing, and enables the skip trigger
+- `invalid`: blocks moving forward
+- `locked`: the step can't be returned to once completed
+- `completed`: marks the step done from your data
 
-Items carry four optional flags:
-
-- `disabled` — the step leaves the flow entirely. `next`/`prev` jump over it and
-  it is excluded from the progress. Use it for conditional steps.
-- `optional` — the step can be left without being completed, and a `skipTrigger`
-  becomes available.
-- `editable` — defaults to `true`. When `false`, a completed step cannot be
-  returned to.
-- `invalid` — the step fails validation and blocks forward navigation.
-
-### Render steps
-
-`api.items` holds the steps still in the flow, so disabled steps drop out of the
-render without filtering. `api.index` and `api.count` use the same positions,
-which makes "Step 2 of 3" straightforward.
-
-<Example id="StepsRendering">
-
-```tsx
-{
-  api.items.map((item, index) => (
-    <div key={item.value} {...api.getItemProps({ value: item.value })}>
-      <button {...api.getTriggerProps({ value: item.value })}>
-        {index + 1}
-      </button>
-    </div>
-  ))
-}
-
-;<p>
-  Step {api.index + 1} of {api.count}
-</p>
-```
-
-</Example>
-
-Pass your item type to `connect` to keep any extra fields typed on `api.item`
-and `api.items`.
+Pass your item type to `connect` to keep extra fields typed on `api.item` and
+`api.items`:
 
 ```tsx
 interface Step extends steps.StepItem {
@@ -115,283 +80,288 @@ api.item?.icon // string
 
 ### Initial step
 
-Set the initial step by passing `defaultValue` to the machine context.
-
 <Example id="StepsInitialStep">
 
-```tsx {2}
-const service = useMachine(steps.machine, {
-  defaultValue: "payment",
-})
-```
+<CodeSnippet id="steps/initial-step.mdx" />
 
 </Example>
 
 ### Controlled step
 
-Use `value` and `onValueChange` for controlled usage.
+Pass `value` and `onValueChange` to own the current step. The value is `null`
+when there is no current step, such as while `items` is still loading.
 
 <Example id="StepsControlled">
 
-```tsx
-const service = useMachine(steps.machine, {
-  value,
-  onValueChange(details) {
-    // details => { value: string | null, index: number, previousValue: string | null }
-    setValue(details.value)
-  },
-})
-```
+<CodeSnippet id="steps/controlled.mdx" />
 
 </Example>
 
-The value is `null` when there is no current step, such as while `items` is
-still loading.
+### Progress
 
-### Steps completion
+`api.index` and `api.count` count only the steps still in the flow, so "Step 2
+of 3" stays right when a step is disabled. Render `getProgressProps` for a
+progress bar. The root sets `--steps-percent` to fill it.
 
-Moving past the last step sets the value to `steps.COMPLETE` and invokes
-`onComplete`. Render the terminal screen with `getCompletedContentProps()`, and
-`goToPreviousStep` returns to the last step.
+<Example id="StepsProgress">
 
-```tsx
-<div {...api.getCompletedContentProps()}>All done</div>
-```
+<CodeSnippet id="steps/progress.mdx" />
 
-The completed content is a focusable region, not a tab panel. Finishing moves
-focus to it, so the button the user pressed being disabled doesn't drop focus.
+</Example>
 
-Both kinds of content share the `content` part. Tell them apart with
-`data-type`, which is `step` or `complete`:
+The progress bar announces "Step 2 of 3: Payment", or "50% complete" when the
+step has no `title`.
 
-```css
-[data-steps-content] {
-  &[data-type="complete"] {
-    padding: 16px 0;
-  }
-}
-```
+### Completion
+
+Moving past the last step sets the value to `steps.COMPLETE` and calls
+`onComplete`. Render the final screen with `getCompletedContentProps`. Finishing
+moves focus to it.
 
 <Example id="StepsCompletion">
 
-```tsx {2-4}
-const service = useMachine(steps.machine, {
-  onComplete(details) {
-    console.log("All steps are complete", details.completedValues)
-  },
-})
-```
+<CodeSnippet id="steps/completion.mdx" />
 
 </Example>
 
-Because completion is a value, the usual value props control it. Start on the
-completed screen with `defaultValue: steps.COMPLETE`, or set it from your own
-state when controlled. Completion history is not required: the machine only
-checks that the flow can complete when the user navigates.
-
-With a controlled value, `onComplete` fires on each request to finish, whether
-or not you apply it.
+`goToPreviousStep` returns to the last step, and `resetStep` starts over. Start
+on the final screen with `defaultValue: steps.COMPLETE`.
 
 > When you look up the current item from `value`, handle `steps.COMPLETE`.
-> Prefer `api.item`, which is `null` once complete.
+> `api.item` is `null` once complete.
 
 ### Completed steps
 
-Completion is its own controllable value, so it survives navigating backwards.
+A step completes when the user moves past it with next, and stays completed when
+they go back. Set `completed` on an item to mark it done from your own data,
+like a setup checklist that users finish in any order, or progress saved on the
+server.
 
-<Example id="StepsCompletedValues">
+<Example id="StepsCompletedFromData">
 
-```tsx
-const service = useMachine(steps.machine, {
-  completedValues,
-  onCompletedChange(details) {
-    setCompletedValues(details.completedValues)
-  },
-})
-```
+<CodeSnippet id="steps/completed.mdx" />
 
 </Example>
 
-> `goToNextStep` marks the step it leaves as completed, so `onCompletedChange`
-> also fires on navigation.
+`completed: false` doesn't undo a step the user finished. To send them back to a
+step, mark it `invalid`.
 
 ### Linear steps
 
-To enforce linear steps, set the `linear` prop to `true`. Every step before the
-one being navigated to must then be completed, optional, or disabled.
+Set `linear` to require every earlier step to be completed, optional or disabled
+before a later one can be opened.
 
 <Example id="StepsLinear">
 
-```tsx {2}
-const service = useMachine(steps.machine, {
-  linear: true,
-})
-```
+<CodeSnippet id="steps/linear.mdx" />
 
 </Example>
 
-> An unvisited `optional` step satisfies this rule, so a jump past a run of
-> optional steps is allowed even in linear mode.
+### Validation
 
-### Step validation
-
-The machine does not validate anything itself. Derive `invalid` for each item
-from your form state, and the step blocks forward navigation and gets
-`data-invalid`.
+Derive `invalid` from your form state. An invalid step blocks moving forward.
+Show the error once the user tries, from `onNavigationBlocked`.
 
 <Example id="StepsValidation">
 
-```tsx
-const errors = validate(formData)
-
-const service = useMachine(steps.machine, {
-  items: [
-    { value: "personal", invalid: errors.personal.length > 0 },
-    { value: "review" },
-  ],
-})
-```
+<CodeSnippet id="steps/validation.mdx" />
 
 </Example>
 
-Error messages stay with your form. To show them only after the user tries to
-move on, record the step in `onNavigationBlocked` when `reason` is `"invalid"`.
-
 ### Async validation
 
-Run server checks from your own "Next" button. Store the error so the step is
-`invalid`, and advance only when the check passes.
+For a server check, like whether a username is taken, use your own "Continue"
+button. Run the check, store the error so the step is `invalid`, and move on
+only when it passes. Clear the error as the user types, so the next check starts
+clean.
 
-```tsx
-const [error, setError] = useState<string>()
-const [checking, setChecking] = useState(false)
+<Example id="StepsAsyncValidation">
 
-const service = useMachine(steps.machine, {
-  items: [{ value: "account", invalid: !!error }, { value: "review" }],
-})
+<CodeSnippet id="steps/async-validation.mdx" />
 
-const api = steps.connect(service, normalizeProps)
-
-async function next() {
-  if (api.value !== "account") return api.goToNextStep()
-
-  setChecking(true)
-  const result = await checkUsername(username)
-  setChecking(false)
-
-  setError(result)
-  if (!result) api.goToNextStep()
-}
-
-return (
-  <button onClick={next} disabled={checking}>
-    {checking ? "Checking…" : "Next"}
-  </button>
-)
-```
+</Example>
 
 ### Blocked navigation
 
-When navigation is refused, `onNavigationBlocked` fires with the reason and the
-step responsible.
+`onNavigationBlocked` reports why a move was refused and which step caused it.
+Here, click a later step before finishing the earlier ones.
 
 <Example id="StepsBlocked">
 
-```tsx {2-5}
-const service = useMachine(steps.machine, {
-  onNavigationBlocked(details) {
-    // reason => "disabled" | "locked" | "invalid" | "incomplete"
-    console.log(`blocked (${details.reason}) by ${details.blockedBy}`)
-  },
-})
-```
+<CodeSnippet id="steps/blocked.mdx" />
 
 </Example>
 
 ### Optional steps
 
-Mark a step `optional` and render a `skipTrigger`. Unlike `next`, skipping
-ignores `invalid` and does not mark the step completed. It gets `skipped`
-instead.
+Mark a step `optional` and render the skip trigger. It only shows on optional
+steps. Skipping ignores `invalid` and marks the step skipped, not completed.
 
 <Example id="StepsSkip">
 
-```tsx
-const service = useMachine(steps.machine, {
-  items: [{ value: "shipping" }, { value: "gift-note", optional: true }],
-})
-
-// <button {...api.getSkipTriggerProps()}>Skip</button>
-```
+<CodeSnippet id="steps/skip.mdx" />
 
 </Example>
 
-### Lock completed step
+### Conditional steps
 
-Set `editable: false` to stop a step being revisited once it is completed.
-`next` and `prev` pass over locked steps, so the user is never stranded.
+Set `disabled` to take a step out of the flow. It leaves `api.items`, the
+progress and the count, and next and previous pass over it.
+
+<Example id="StepsConditional">
+
+<CodeSnippet id="steps/conditional.mdx" />
+
+</Example>
+
+### Locked steps
+
+Set `locked` to stop a step being revisited once completed, like a payment
+that's been charged. Back and next pass over it.
 
 <Example id="StepsLocked">
 
-```tsx
-const service = useMachine(steps.machine, {
-  items: [{ value: "payment", editable: false }, { value: "review" }],
-})
-```
+<CodeSnippet id="steps/locked.mdx" />
 
 </Example>
 
-### Orientation
-
-The steps machine supports both horizontal and vertical orientations. You can
-set the `orientation` prop to `horizontal` or `vertical` to change the
-orientation of the steps.
+### Vertical
 
 <Example id="StepsVertical">
 
-```tsx {2}
-const service = useMachine(steps.machine, {
-  orientation: "vertical",
-})
-```
+<CodeSnippet id="steps/vertical.mdx" />
 
 </Example>
 
 ### Programmatic navigation
 
-Use the API methods to move through the flow in code.
-
 <Example id="StepsProgrammatic">
 
-```tsx
-api.setValue("review")
-api.goToNextStep()
-api.goToPreviousStep()
-api.skipStep()
-api.resetStep()
-```
+<CodeSnippet id="steps/programmatic.mdx" />
+
+</Example>
+
+### Questionnaire
+
+One question per screen: each content part holds a question, and the triggers
+become a segmented progress bar. The questions build on the flags above:
+
+- Required questions are `invalid` until answered
+- The last question is `optional`, so it can be skipped
+- "Team size" is `disabled` unless the answer to the first is a team
+- The completed content summarizes the answers, and "Change" calls `setValue`
+
+<Example id="StepsQuestionnaire">
+
+<CodeSnippet id="steps/questionnaire.mdx" />
+
+</Example>
+
+### Saving progress
+
+Save the answers and the current step so a reload picks up where the user left
+off. This uses `createSessionStorage` from `@zag-js/dom-query/storage`, and
+reads after mount so the server and client render the same first screen.
+
+<Example id="StepsSaveProgress">
+
+<CodeSnippet id="steps/save-progress.mdx" />
 
 </Example>
 
 ### Localization
 
-The progress bar is labelled "Progress" and announces its value as "Step 2 of 3:
-Payment", or "50% complete" when the step has no `title`. Pass `translations` to
-change either.
-
-<Example>
+Pass `translations` to change the progress bar's label and spoken value.
 
 ```tsx
 const service = useMachine(steps.machine, {
   translations: {
     progressLabel: "Progression",
-    progressText: ({ index, count, percent, complete }) =>
-      complete ? "Terminé" : `Étape ${index + 1} sur ${count} (${percent}%)`,
+    progressText: ({ index, count, complete }) =>
+      complete ? "Terminé" : `Étape ${index + 1} sur ${count}`,
   },
 })
 ```
 
-</Example>
+## Styling
+
+Each part gets `[data-steps-<part>]`. Items, triggers, indicators and separators
+share the step state attributes: `data-current`, `data-complete`,
+`data-incomplete`, `data-skipped`, `data-invalid`, `data-optional` and
+`data-locked`. They're independent, so a step can be completed and invalid.
+
+### Indicator
+
+```css
+[data-steps-indicator] {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #d4d4d8;
+  border-radius: 9999px;
+
+  &[data-current] {
+    border: 2px solid #18181b;
+  }
+
+  &[data-complete] {
+    background: #18181b;
+    color: white;
+  }
+
+  &[data-skipped] {
+    border-style: dashed;
+  }
+}
+```
+
+### Separator
+
+```css
+[data-steps-separator] {
+  flex: 1;
+  height: 1px;
+  background: #d4d4d8;
+
+  &[data-complete] {
+    background: #18181b;
+  }
+}
+```
+
+### Progress bar
+
+The root sets `--steps-percent`, so the bar needs no JavaScript to fill.
+
+```css
+[data-steps-progress] {
+  height: 4px;
+  border-radius: 9999px;
+  background: #f4f4f5;
+
+  &::after {
+    content: "";
+    display: block;
+    width: var(--steps-percent);
+    height: 100%;
+    background: #18181b;
+  }
+}
+```
+
+### Content
+
+Step and completed content share the `content` part. Tell them apart with
+`data-type`, `step` or `complete`.
+
+```css
+[data-steps-content] {
+  &[data-type="complete"] {
+    text-align: center;
+  }
+}
+```
 
 ## API Reference
 

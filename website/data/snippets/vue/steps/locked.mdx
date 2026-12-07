@@ -1,0 +1,14 @@
+```html {6}
+<script setup lang="ts">
+  const service = useMachine(steps.machine, {
+    id: useId(),
+    items: [
+      { value: "shipping", title: "Shipping" },
+      { value: "payment", title: "Payment", locked: true },
+      { value: "review", title: "Review" },
+    ],
+  })
+
+  const api = computed(() => steps.connect(service, normalizeProps))
+</script>
+```

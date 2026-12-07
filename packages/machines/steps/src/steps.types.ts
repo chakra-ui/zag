@@ -31,14 +31,19 @@ export interface StepItem {
    */
   optional?: boolean | undefined
   /**
-   * Whether a completed step can be returned to
-   * @default true
+   * Whether the step can't be returned to once completed, like a payment that's been charged.
+   * Never applies to the current step.
    */
-  editable?: boolean | undefined
+  locked?: boolean | undefined
   /**
    * Whether the step fails validation. An invalid step blocks forward navigation.
    */
   invalid?: boolean | undefined
+  /**
+   * Whether the step is completed from your own data, like saved progress.
+   * A step also completes once the user moves past it with next.
+   */
+  completed?: boolean | undefined
 }
 
 /* -----------------------------------------------------------------------------
@@ -48,10 +53,10 @@ export interface StepItem {
 /**
  * What changed the current step:
  * - `trigger-click`: a step trigger was pressed
- * - `next-trigger` / `prev-trigger` / `skip-trigger`: a navigation trigger was pressed
+ * - `next-trigger` / `previous-trigger` / `skip-trigger`: a navigation trigger was pressed
  * - `script`: `setValue`, `goToNextStep`, `goToPreviousStep`, `skipStep` or `resetStep` was called
  */
-export type ValueChangeReason = "trigger-click" | "next-trigger" | "prev-trigger" | "skip-trigger" | "script"
+export type ValueChangeReason = "trigger-click" | "next-trigger" | "previous-trigger" | "skip-trigger" | "script"
 
 export interface ValueChangeDetails {
   /** Undefined when the step moves because `items` changed */
@@ -60,10 +65,6 @@ export interface ValueChangeDetails {
   /** The position of the step in the flow, excluding disabled steps */
   index: number
   previousValue: string | null
-}
-
-export interface CompletedChangeDetails {
-  completedValues: string[]
 }
 
 export interface CompleteDetails {
@@ -154,20 +155,6 @@ export interface StepsProps<T extends StepItem = StepItem> extends DirectionProp
    */
   onValueChange?: ((details: ValueChangeDetails) => void) | undefined
   /**
-   * The controlled values of the completed steps
-   */
-  completedValues?: string[] | undefined
-  /**
-   * The initial values of the completed steps when rendered.
-   * Use when you don't need to control the completed steps.
-   */
-  defaultCompletedValues?: string[] | undefined
-  /**
-   * Callback to be called when the completed steps change.
-   * Also fires on `goToNext`, which marks the step it leaves as completed.
-   */
-  onCompletedChange?: ((details: CompletedChangeDetails) => void) | undefined
-  /**
    * Callback to be called when navigation is blocked
    */
   onNavigationBlocked?: ((details: NavigationBlockedDetails) => void) | undefined
@@ -187,11 +174,14 @@ export interface StepsProps<T extends StepItem = StepItem> extends DirectionProp
   orientation?: "horizontal" | "vertical" | undefined
 }
 
-type PropsWithDefault = "orientation" | "linear" | "items" | "defaultCompletedValues"
+type PropsWithDefault = "orientation" | "linear" | "items"
 
 interface PrivateContext {
   value: string | null
+  /** Steps the user moved past with next. An item's `completed` adds to it. */
   completedValues: string[]
+  /** Steps the user left with skip */
+  skippedValues: string[]
 }
 
 type ComputedContext = Readonly<{
@@ -245,7 +235,7 @@ export interface ItemState {
   current: boolean
   /** Whether the step is completed */
   completed: boolean
-  /** Whether the flow moved past the step without completing it */
+  /** Whether the user skipped the step and hasn't completed it since */
   skipped: boolean
   /** Whether the step is invalid */
   invalid: boolean
@@ -289,10 +279,6 @@ export interface StepsApi<T extends PropTypes = PropTypes, V extends StepItem = 
    */
   complete: boolean
   /**
-   * The values of the completed steps
-   */
-  completedValues: string[]
-  /**
    * Whether the stepper has a next step
    */
   hasNextStep: boolean
@@ -301,13 +287,9 @@ export interface StepsApi<T extends PropTypes = PropTypes, V extends StepItem = 
    */
   hasPreviousStep: boolean
   /**
-   * Whether the current step is optional and can be skipped
+   * Whether the current step is the last one, so next completes the flow
    */
-  canSkip: boolean
-  /**
-   * Whether `goToNextStep` would complete the stepper
-   */
-  canComplete: boolean
+  isLastStep: boolean
   /**
    * Returns the state of the item with the given value
    */
@@ -332,10 +314,6 @@ export interface StepsApi<T extends PropTypes = PropTypes, V extends StepItem = 
    * Function to reset the stepper to its initial state
    */
   resetStep: VoidFunction
-  /**
-   * Function to set the completed steps
-   */
-  setCompletedValues: (values: string[]) => void
 
   /**
    * Returns the state of the root

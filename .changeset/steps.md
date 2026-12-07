@@ -2,4 +2,5 @@
 "@zag-js/steps": minor
 ---
 
-- Add `reason` to `onValueChange` details: `trigger-click`, `next-trigger`, `prev-trigger`, `skip-trigger` or `script`.
+- Add `reason` to `onValueChange` details: `trigger-click`, `next-trigger`, `previous-trigger`, `skip-trigger` or
+  `script`.

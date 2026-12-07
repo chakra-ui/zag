@@ -1,0 +1,29 @@
+```tsx {7,10-11,24}
+const [email, setEmail] = createSignal("")
+const [showError, setShowError] = createSignal(false)
+
+const service = useMachine(steps.machine, () => ({
+  id: createUniqueId(),
+  items: [
+    { value: "account", title: "Account", invalid: !isEmail(email()) },
+    { value: "review", title: "Review" },
+  ],
+  onNavigationBlocked(details) {
+    if (details.reason === "invalid") setShowError(true)
+  },
+}))
+
+const api = createMemo(() => steps.connect(service, normalizeProps))
+
+return (
+  <div {...api().getContentProps({ value: "account" })}>
+    <label>
+      Email
+      <input value={email()} onInput={(e) => setEmail(e.currentTarget.value)} />
+    </label>
+    <Show when={showError() && !isEmail(email())}>
+      <p>Enter an email to continue</p>
+    </Show>
+  </div>
+)
+```
