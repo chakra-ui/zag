@@ -116,7 +116,11 @@ export function useMachine<T extends MachineSchema>(
   const refs: BindableRefs<T> = useRefs(machine.refs?.({ prop, context: ctx }) ?? {})
 
   const transition = useStableFn<Service<T>["send"]>((event) => {
-    if (statusRef.current !== MachineStatus.Started) return
+    if (statusRef.current !== MachineStatus.Started) {
+      // Held until the first start, e.g. the focus from `autoFocus` during commit
+      pendingEventsRef.current?.push(event)
+      return
+    }
 
     previousEventRef.current = eventRef.current
     eventRef.current = event
@@ -285,6 +289,8 @@ export function useMachine<T extends MachineSchema>(
   const hydratedStateRef = useRef<string | undefined>(undefined)
   const statusRef = useRef(MachineStatus.NotStarted)
   const mountedRef = useRef(false)
+  // `null` once started, so events sent after unmount are dropped
+  const pendingEventsRef = useRef<Parameters<Service<T>["send"]>[0][] | null>([])
 
   const getStatus = useStableFn(() => statusRef.current)
 
@@ -303,6 +309,10 @@ export function useMachine<T extends MachineSchema>(
       // start the transition
       const initialState = hydratedStateRef.current ?? state.initial!
       state.invoke(initialState, started ? state.get() : INIT_STATE)
+
+      const pendingEvents = pendingEventsRef.current
+      pendingEventsRef.current = null
+      pendingEvents?.forEach((event) => transition(event))
     })
 
     const fns = effects.current

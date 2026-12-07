@@ -240,7 +240,11 @@ export class VanillaMachine<T extends MachineSchema> {
   }
 
   send = (event: T["event"]) => {
-    if (this.status !== MachineStatus.Started) return
+    if (this.status !== MachineStatus.Started) {
+      // Held until the first start, e.g. a focus during the first render
+      this.pendingEvents?.push(event)
+      return
+    }
 
     const key = event?.replaces
     const token = key ? this.replaceTracker.claim(key) : undefined
@@ -331,6 +335,10 @@ export class VanillaMachine<T extends MachineSchema> {
     this.debug("initializing...")
     this.state.invoke(this.state.initial!, INIT_STATE)
     this.setupTrackers()
+
+    const pendingEvents = this.pendingEvents
+    this.pendingEvents = null
+    pendingEvents?.forEach((event) => this.send(event))
   }
 
   stop() {
@@ -358,6 +366,8 @@ export class VanillaMachine<T extends MachineSchema> {
   }
 
   private status = MachineStatus.NotStarted
+  // `null` once started, so events sent after `stop` are dropped
+  private pendingEvents: T["event"][] | null = []
 
   get service(): Service<T> {
     return {

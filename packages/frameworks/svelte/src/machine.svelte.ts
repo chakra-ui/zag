@@ -236,11 +236,18 @@ export function useMachine<T extends MachineSchema>(
     },
   }))
 
+  // `null` once started, so events sent after unmount are dropped
+  let pendingEvents: any[] | null = []
+
   onMount(() => {
     const started = status === MachineStatus.Started
     status = MachineStatus.Started
     debug(started ? "rehydrating..." : "initializing...")
     state.invoke(state.initial!, INIT_STATE)
+
+    const events = pendingEvents
+    pendingEvents = null
+    events?.forEach((event) => send(event))
   })
 
   onDestroy(() => {
@@ -260,7 +267,11 @@ export function useMachine<T extends MachineSchema>(
   })
 
   const send = (event: any) => {
-    if (status !== MachineStatus.Started) return
+    if (status !== MachineStatus.Started) {
+      // Held until the first start, e.g. a focus from an action or attachment
+      pendingEvents?.push(event)
+      return
+    }
 
     previousEventRef.current = eventRef.current
     eventRef.current = event
