@@ -6,7 +6,6 @@ import { isCaretAtStart } from "@zag-js/dom-query/caret"
 import { trackInteractOutside } from "@zag-js/dom-query/interact-outside"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { isEqual, mergeWithDefault } from "@zag-js/utils/object"
-import { warn } from "@zag-js/utils/guard"
 import * as dom from "./tags-input.dom"
 import { defaultTranslations } from "./tags-input.translations"
 import type {
@@ -31,7 +30,7 @@ export const machine = createMachine<TagsInputSchema>({
       defaultValue: [],
       defaultInputValue: "",
       max: Infinity,
-      sanitizeValue: (value: string) => value.trim(),
+      normalizeValue: (value: string) => value.trim(),
       ...props,
       disabled: props.disabled || props.field?.disabled,
       invalid: props.invalid || props.field?.invalid,
@@ -104,7 +103,7 @@ export const machine = createMachine<TagsInputSchema>({
   computed: {
     count: ({ context }) => context.get("value").length,
     valueAsString: ({ context }) => context.hash("value"),
-    sanitizedInputValue: ({ context, prop }) => prop("sanitizeValue")(context.get("inputValue")),
+    normalizedInputValue: ({ context, prop }) => prop("normalizeValue")(context.get("inputValue")),
     isDisabled: ({ prop, context }) => !!prop("disabled") || context.get("fieldsetDisabled"),
     isInteractive: ({ prop, computed }) => !(prop("readOnly") || computed("isDisabled")),
     isAtMax: ({ context, prop }) => context.get("value").length === prop("max"),
@@ -160,11 +159,8 @@ export const machine = createMachine<TagsInputSchema>({
     "VALUE.SET": {
       actions: ["setValue"],
     },
-    "ITEM.CLEAR": {
-      actions: ["removeTag"],
-    },
-    "VALUE.SET_AT_INDEX": {
-      actions: ["setValueAtIndex"],
+    "VALUE.REMOVE": {
+      actions: ["removeValue"],
     },
     "VALUE.CLEAR": {
       actions: ["clearTags", "clearInputValue", "focusInput"],
@@ -388,16 +384,16 @@ export const machine = createMachine<TagsInputSchema>({
         const firstItemId = dom.getItemId(scope, { value: value[0], index: 0 })
         return firstItemId === context.get("highlightedTagId")
       },
-      isEditedTagEmpty: ({ context, prop }) => prop("sanitizeValue")(context.get("editedTagValue")) === "",
+      isEditedTagEmpty: ({ context, prop }) => prop("normalizeValue")(context.get("editedTagValue")) === "",
       isLastTagHighlighted: ({ context, scope }) => {
         const value = context.get("value")
         const lastIndex = value.length - 1
         const lastItemId = dom.getItemId(scope, { value: value[lastIndex], index: lastIndex })
         return lastItemId === context.get("highlightedTagId")
       },
-      isInputValueEmpty: ({ context, prop }) => prop("sanitizeValue")(context.get("inputValue")).length === 0,
+      isInputValueEmpty: ({ context, prop }) => prop("normalizeValue")(context.get("inputValue")).length === 0,
       isInputValueAccepted: ({ context, computed, prop }) => {
-        const rejection = getTagRejection(computed("sanitizedInputValue"), context.get("value"), {
+        const rejection = getTagRejection(computed("normalizedInputValue"), context.get("value"), {
           allowDuplicates: prop("allowDuplicates"),
           validate: prop("validate"),
         })
@@ -528,6 +524,17 @@ export const machine = createMachine<TagsInputSchema>({
           context.set("editedTagIndex", null)
         })
       },
+      removeValue({ context, event, refs }) {
+        if (!context.get("value").includes(event.value)) return
+
+        const prevLog = refs.get("log")
+        refs.set("log", {
+          prev: prevLog.current,
+          current: { type: "remove", value: event.value },
+        })
+
+        context.set("value", (prev) => prev.filter((value) => value !== event.value))
+      },
       removeTag({ context, scope, event, refs }) {
         const index = dom.getIndexOfId(scope, event.id)
         const value = context.get("value")[index]
@@ -604,28 +611,6 @@ export const machine = createMachine<TagsInputSchema>({
         })
       },
 
-      setValueAtIndex({ context, event, refs, prop }) {
-        if (event.value) {
-          const value = context.get("value")
-          const hasDuplicate = value.some((item, idx) => idx !== event.index && item === event.value)
-          if (!prop("allowDuplicates") && hasDuplicate) return
-          if (value[event.index] === event.value) return
-          context.set("value", (prev) => {
-            const nextValue = prev.slice()
-            nextValue[event.index] = event.value
-            return nextValue
-          })
-          // log
-          const prevLog = refs.get("log")
-          refs.set("log", {
-            prev: prevLog.current,
-            current: { type: "update", value: event.value },
-          })
-        } else {
-          warn("You need to provide a value for the tag")
-        }
-      },
-
       focusEditedTagInput({ context, scope, refs }) {
         refs.get("editInputFrame").request(() => {
           const editedTagId = context.get("editedTagId")
@@ -684,7 +669,7 @@ export const machine = createMachine<TagsInputSchema>({
       },
 
       addTag({ context, event, computed, prop, refs }) {
-        const inputValue = event.value ?? computed("sanitizedInputValue")
+        const inputValue = event.value ?? computed("normalizedInputValue")
         const value = context.get("value")
         const rejection = getTagRejection(inputValue, value, {
           allowDuplicates: prop("allowDuplicates"),
@@ -706,9 +691,9 @@ export const machine = createMachine<TagsInputSchema>({
 
       addTagFromPaste({ context, computed, prop, refs }) {
         refs.get("pasteFrame").request(() => {
-          const pasted = computed("sanitizedInputValue")
+          const pasted = computed("normalizedInputValue")
           const delimiter = prop("delimiter")
-          const tags = delimiter ? pasted.split(delimiter).map(prop("sanitizeValue")) : [pasted]
+          const tags = delimiter ? pasted.split(delimiter).map(prop("normalizeValue")) : [pasted]
 
           const { value, added, invalid, duplicates } = getPastedTags(tags, {
             value: context.get("value"),

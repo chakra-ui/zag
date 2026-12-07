@@ -1,4 +1,4 @@
-```tsx {5-7,23-24}
+```tsx {5-7,23}
 const [inputValue, setInputValue] = useState("")
 
 const service = useMachine(tagsInput.machine, {
@@ -24,7 +24,7 @@ return (
         key={skill}
         onClick={() => {
           api.addValue(skill)
-          api.clearInputValue()
+          api.setInputValue("")
         }}
       >
         + {skill}

@@ -56,29 +56,22 @@ export function connect<T extends PropTypes>(
     value: context.get("value"),
     valueAsString: computed("valueAsString"),
     count: computed("count"),
-    atMax: computed("isAtMax"),
+    isAtMax: computed("isAtMax"),
     highlightedValue: computed("highlightedValue"),
     setValue(value) {
       send({ type: "VALUE.SET", value, src: "script" })
     },
-    clearValue(id) {
-      if (id) {
-        send({ type: "ITEM.CLEAR", id, src: "script" })
-      } else {
-        send({ type: "VALUE.CLEAR", src: "script" })
-      }
+    clearValue() {
+      send({ type: "VALUE.CLEAR", src: "script" })
+    },
+    removeValue(value) {
+      send({ type: "VALUE.REMOVE", value, src: "script" })
     },
     addValue(value) {
       send({ type: "VALUE.ADD", value, src: "script" })
     },
-    setValueAtIndex(index, value) {
-      send({ type: "VALUE.SET_AT_INDEX", index, value, src: "script" })
-    },
     setInputValue(value) {
       send({ type: "INPUT_VALUE.SET", value, src: "script" })
-    },
-    clearInputValue() {
-      send({ type: "INPUT_VALUE.SET", value: "", src: "script" })
     },
     focus() {
       dom.getInputEl(scope)?.focus()

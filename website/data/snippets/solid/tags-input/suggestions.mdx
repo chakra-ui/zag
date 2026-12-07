@@ -1,4 +1,4 @@
-```tsx {5-7,23-24}
+```tsx {5-7,23}
 const [inputValue, setInputValue] = createSignal("")
 
 const service = useMachine(tagsInput.machine, () => ({
@@ -24,7 +24,7 @@ return (
       <button
         onClick={() => {
           api().addValue(skill)
-          api().clearInputValue()
+          api().setInputValue("")
         }}
       >
         + {skill}

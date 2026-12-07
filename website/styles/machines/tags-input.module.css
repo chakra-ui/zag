@@ -191,6 +191,52 @@
     }
   }
 
+  .CopySample {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    align-self: flex-start;
+    height: 1.75rem;
+    padding-inline: 0.5rem 0.125rem;
+    border: 1px solid var(--demo-border);
+    border-radius: calc(var(--demo-radius-control) - 2px);
+    color: var(--demo-fg-muted);
+
+    & code {
+      font-family: var(--demo-font-mono);
+      font-size: 0.75rem;
+    }
+  }
+
+  .CopyButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--demo-fg-subtle);
+    cursor: pointer;
+
+    & svg {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+
+    &:hover {
+      background: var(--demo-bg-control);
+      color: var(--demo-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: 1px;
+    }
+  }
+
   .Error {
     color: var(--demo-fg-error);
   }

@@ -138,6 +138,10 @@ than a rename.
 | Steps                                               | `api.goToPrevStep()`, `api.hasPrevStep`       | `api.goToPreviousStep()`, `api.hasPreviousStep`       |
 | Tabs                                                | `composite: false`                            | `virtualFocus: true`                                  |
 | Tabs                                                | `api.selectPrev()`                            | `api.selectPrevious()`                                |
+| Tags input                                          | `sanitizeValue`                               | `normalizeValue`                                      |
+| Tags input                                          | `api.atMax`                                   | `api.isAtMax`                                         |
+| Tags input                                          | `api.clearValue(id)`                          | `api.removeValue(value)`                              |
+| Tags input, number input                            | `onValueInvalid` reasons in camelCase         | kebab-case: `range-overflow`, `invalid-tag`           |
 | Toggle, toggle group                                | `data-state="on"`                             | `data-pressed`                                        |
 | Tour                                                | `api.prev()`, `api.hasPrevStep`               | `api.previous()`, `api.hasPreviousStep`               |
 | Tour                                                | `action: "prev"`, `actions.prev()`            | `action: "previous"`, `actions.previous()`            |
@@ -695,6 +699,12 @@ validates `required` and resets with the form.
 - const tags = String(data.get("tags")).split(", ")
 + const tags = data.getAll("tags")
 ```
+
+`api.setValueAtIndex` and `api.clearInputValue` are removed. Call
+`api.setValue(api.value.with(index, tag))` and `api.setInputValue("")`.
+
+A rejected tag keeps its text in the input, and a duplicate now calls
+`onValueInvalid` with the `duplicate` reason.
 
 ## Toast
 

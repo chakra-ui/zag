@@ -1,4 +1,4 @@
-```html {4,11}
+```html {4}
 <script setup lang="ts">
   const service = useMachine(tagsInput.machine, {
     id: useId(),
@@ -9,6 +9,6 @@
 </script>
 
 <template>
-  <span>{{ api.atMax ? "You've picked 3" : `${api.count} of 3` }}</span>
+  <span>{{ api.isAtMax ? "You've picked 3" : `${api.count} of 3` }}</span>
 </template>
 ```

@@ -1,0 +1,24 @@
+```svelte
+<script lang="ts">
+  const id = $props.id()
+
+  const fieldService = useMachine(field.machine, { id: `${id}-field`, required: true })
+  const fieldApi = $derived(field.connect(fieldService, normalizeProps))
+
+  const service = useMachine(tagsInput.machine, () => ({
+    id,
+    name: "tags",
+    field: fieldApi,
+  }))
+
+  const api = $derived(tagsInput.connect(service, normalizeProps))
+</script>
+
+<div {...fieldApi.getRootProps()}>
+  <label {...fieldApi.getLabelProps()}>Tags</label>
+  <!-- control, tags and hidden inputs -->
+  <span {...fieldApi.getErrorTextProps({ match: "valueMissing" })}>
+    Add at least one tag.
+  </span>
+</div>
+```

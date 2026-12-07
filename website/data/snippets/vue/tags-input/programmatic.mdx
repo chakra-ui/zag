@@ -10,8 +10,8 @@
 
 <template>
   <button @click="api.addValue('Kyoto')">Add Kyoto</button>
-  <button @click="api.setValueAtIndex(0, 'Rome')">Swap first for Rome</button>
-  <button @click="api.clearValue()">Clear</button>
+  <button @click="api.removeValue('Paris')">Remove Paris</button>
+  <button @click="api.clearValue()">Clear all</button>
   <button @click="api.focus()">Focus</button>
 </template>
 ```

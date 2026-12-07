@@ -1,0 +1,30 @@
+```html
+<script setup lang="ts">
+  const fieldService = useMachine(field.machine, {
+    id: useId(),
+    required: true,
+  })
+  const fieldApi = computed(() => field.connect(fieldService, normalizeProps))
+
+  const service = useMachine(
+    tagsInput.machine,
+    computed(() => ({
+      id: useId(),
+      name: "tags",
+      field: fieldApi.value,
+    })),
+  )
+
+  const api = computed(() => tagsInput.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="fieldApi.getRootProps()">
+    <label v-bind="fieldApi.getLabelProps()">Tags</label>
+    <!-- control, tags and hidden inputs -->
+    <span v-bind="fieldApi.getErrorTextProps({ match: 'valueMissing' })">
+      Add at least one tag.
+    </span>
+  </div>
+</template>
+```

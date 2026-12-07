@@ -10438,7 +10438,7 @@
         "type": "number",
         "description": "The number of the tags."
       },
-      "atMax": {
+      "isAtMax": {
         "type": "boolean",
         "description": "Whether the tags have reached the max limit."
       },
@@ -10451,24 +10451,20 @@
         "description": "Function to set the value of the tags."
       },
       "clearValue": {
-        "type": "(id?: string) => void",
-        "description": "Function to clear the value of the tags."
+        "type": "VoidFunction",
+        "description": "Removes every tag"
+      },
+      "removeValue": {
+        "type": "(value: string) => void",
+        "description": "Removes every tag equal to `value`"
       },
       "addValue": {
         "type": "(value: string) => void",
         "description": "Function to add a tag to the tags."
       },
-      "setValueAtIndex": {
-        "type": "(index: number, value: string) => void",
-        "description": "Function to set the value of a tag at the given index."
-      },
       "setInputValue": {
         "type": "(value: string) => void",
         "description": "Function to set the value of the tags entry input."
-      },
-      "clearInputValue": {
-        "type": "VoidFunction",
-        "description": "Function to clear the value of the tags entry input."
       },
       "focus": {
         "type": "VoidFunction",
@@ -10589,9 +10585,9 @@
         "type": "boolean | undefined",
         "description": "Whether to allow tags to exceed max. In this case,\nwe'll attach `data-invalid` to the root"
       },
-      "sanitizeValue": {
+      "normalizeValue": {
         "type": "((value: string) => string) | undefined",
-        "description": "Function to sanitize the tag value before adding.\nUseful for trimming whitespace, normalizing case, or stripping special characters.",
+        "description": "Function to normalize a tag before it's validated and added, such as trimming or lowercasing it.",
         "defaultValue": "(value) => value.trim()"
       },
       "name": {

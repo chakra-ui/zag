@@ -47,3 +47,13 @@
 
 - **Breaking:** Write `onValueInvalid` reasons in kebab-case, like every change reason: `range-overflow` and
   `invalid-tag`.
+
+- **Breaking:** Rename `api.atMax` to `api.isAtMax`, matching number-input and splitter.
+
+- **Breaking:** Remove a single tag with `api.removeValue(value)`. `api.clearValue()` now only removes every tag; it
+  used to take an item id.
+
+- **Breaking:** Remove `api.setValueAtIndex` and `api.clearInputValue`. Use `api.setValue(api.value.with(index, tag))`
+  and `api.setInputValue("")`.
+
+- **Breaking:** Rename `sanitizeValue` to `normalizeValue`, matching pin-input.

@@ -2441,22 +2441,29 @@
     "Root": {
       "data-signature-pad-root": "<uid>",
       "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
       "data-invalid": "Present when invalid"
     },
     "Control": {
       "data-signature-pad-control": "<uid>",
       "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
       "data-invalid": "Present when invalid"
     },
     "Guide": {
       "data-signature-pad-guide": "<uid>",
       "data-disabled": "Present when disabled"
+    },
+    "ClearTrigger": {
+      "data-signature-pad-clear-trigger": "<uid>",
+      "data-readonly": "Present when read-only"
     }
   },
   "slider": {
     "Label": {
       "data-slider-label": "<uid>",
       "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
       "data-orientation": "The orientation of the label",
       "data-dragging": "Present when in the dragging state",
       "data-invalid": "Present when invalid",
@@ -2465,6 +2472,7 @@
     "Root": {
       "data-slider-root": "<uid>",
       "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
       "data-orientation": "The orientation of the slider",
       "data-dragging": "Present when in the dragging state",
       "data-invalid": "Present when invalid",
@@ -2473,6 +2481,7 @@
     "ValueText": {
       "data-slider-value-text": "<uid>",
       "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
       "data-orientation": "The orientation of the value text",
       "data-dragging": "Present when in the dragging state",
       "data-invalid": "Present when invalid",
@@ -2481,6 +2490,7 @@
     "Track": {
       "data-slider-track": "<uid>",
       "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
       "data-orientation": "The orientation of the track",
       "data-dragging": "Present when in the dragging state",
       "data-invalid": "Present when invalid",
@@ -2499,6 +2509,7 @@
     "Range": {
       "data-slider-range": "<uid>",
       "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
       "data-orientation": "The orientation of the range",
       "data-dragging": "Present when in the dragging state",
       "data-invalid": "Present when invalid",
@@ -2507,6 +2518,7 @@
     "Control": {
       "data-slider-control": "<uid>",
       "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
       "data-orientation": "The orientation of the control",
       "data-dragging": "Present when in the dragging state",
       "data-invalid": "Present when invalid",
@@ -2541,7 +2553,8 @@
       "data-orientation": "The orientation of the panel",
       "data-dragging": "Present when in the dragging state",
       "data-id": "",
-      "data-index": "The index of the item"
+      "data-index": "The index of the item",
+      "data-collapsed": ""
     },
     "ResizeTrigger": {
       "data-splitter-resize-trigger": "<uid>",
@@ -2573,7 +2586,7 @@
       "data-invalid": "Present when invalid",
       "data-optional": "Present when optional",
       "data-locked": "Present when completed and it cannot be returned to",
-      "data-disabled": "Present when disabled"
+      "data-hidden": ""
     },
     "Trigger": {
       "data-steps-trigger": "<uid>",
@@ -2587,15 +2600,22 @@
       "data-invalid": "Present when invalid",
       "data-optional": "Present when optional",
       "data-locked": "Present when completed and it cannot be returned to",
-      "data-disabled": "Present when disabled"
+      "data-hidden": ""
     },
     "Content": {
       "data-steps-content": "<uid>",
-      "data-value": "The value of the item",
       "data-type": "\"step\"",
       "data-state": "\"open\" | \"closed\"",
       "data-orientation": "The orientation of the content",
-      "data-complete": "Present when the content value is complete"
+      "data-value": "The value of the item",
+      "data-complete": "Present when the content value is complete",
+      "data-current": "Present when current",
+      "data-incomplete": "Present when incomplete",
+      "data-skipped": "Present when the flow moved past it without completing it",
+      "data-invalid": "Present when invalid",
+      "data-optional": "Present when optional",
+      "data-locked": "Present when completed and it cannot be returned to",
+      "data-hidden": ""
     },
     "CompletedContent": {
       "data-steps-content": "<uid>",
@@ -2614,7 +2634,7 @@
       "data-invalid": "Present when invalid",
       "data-optional": "Present when optional",
       "data-locked": "Present when completed and it cannot be returned to",
-      "data-disabled": "Present when disabled"
+      "data-hidden": ""
     },
     "Separator": {
       "data-steps-separator": "<uid>",
@@ -2627,7 +2647,7 @@
       "data-invalid": "Present when invalid",
       "data-optional": "Present when optional",
       "data-locked": "Present when completed and it cannot be returned to",
-      "data-disabled": "Present when disabled"
+      "data-hidden": ""
     },
     "Progress": {
       "data-steps-progress": "<uid>",

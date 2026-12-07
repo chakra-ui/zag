@@ -6,6 +6,11 @@ const out = (code: string, file?: string) => run(code, file).code
 const messages = (code: string, file?: string) => run(code, file).notes.map((n) => n.message)
 
 describe("selectors", () => {
+  test("reports tags-input clearValue called with an argument", () => {
+    const code = `import * as tagsInput from "@zag-js/tags-input"\napi.clearValue(id)`
+    expect(messages(code).some((m) => m.includes("tags-input: `api.clearValue(id)`"))).toBe(true)
+  })
+
   test("reports camelCase validity reasons in tags-input files", () => {
     const code = `import * as tagsInput from "@zag-js/tags-input"\nif (details.reason === "invalidTag") {}`
     expect(messages(code).some((m) => m.includes("`invalid-tag`"))).toBe(true)
@@ -491,6 +496,29 @@ const props: carousel.Props = { slideCount: 3 }
 })
 
 describe("api members", () => {
+  test("renames tags-input sanitizeValue", () => {
+    const code = `
+import * as tagsInput from "@zag-js/tags-input"
+const service = useMachine(tagsInput.machine, { id: "1", sanitizeValue: (v) => v.trim() })
+`
+    expect(out(code)).toContain("normalizeValue: (v) => v.trim()")
+  })
+
+  test("renames tags-input atMax and reports removed setters", () => {
+    const code = `
+import * as tagsInput from "@zag-js/tags-input"
+const api = tagsInput.connect(service, normalizeProps)
+const full = api.atMax
+api.setValueAtIndex(0, "Rome")
+api.clearInputValue()
+`
+    const result = run(code)
+    expect(result.code).toContain("api.isAtMax")
+    const notes = result.notes.map((n) => n.message)
+    expect(notes.some((m) => m.includes("`api.setValueAtIndex` is removed"))).toBe(true)
+    expect(notes.some((m) => m.includes("`api.clearInputValue` is removed"))).toBe(true)
+  })
+
   test("renames distinctive members", () => {
     const code = `
 import * as pagination from "@zag-js/pagination"

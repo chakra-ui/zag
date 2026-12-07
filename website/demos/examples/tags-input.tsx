@@ -1,7 +1,8 @@
 import { normalizeProps, useMachine } from "@zag-js/react"
+import * as field from "@zag-js/field"
 import * as tagsInput from "@zag-js/tags-input"
 import { useId, useState } from "react"
-import { LuX } from "react-icons/lu"
+import { LuCheck, LuCopy, LuX } from "react-icons/lu"
 import styles from "../../styles/machines/tags-input.module.css"
 import { Button, Ghost, Log, Logs, Row, Stack, show } from "./shared"
 
@@ -15,6 +16,8 @@ function useTagsInput(props: Partial<tagsInput.Props> = {}) {
 
 interface FieldProps {
   api: tagsInput.Api
+  /** Takes the label from a surrounding field */
+  fieldApi?: field.Api
   label: string
   clearable?: boolean
   hint?: React.ReactNode
@@ -25,7 +28,10 @@ function Field(props: FieldProps) {
   const { api } = props
   return (
     <div className={styles.Root} {...api.getRootProps()}>
-      <label className={styles.Label} {...api.getLabelProps()}>
+      <label
+        className={styles.Label}
+        {...(props.fieldApi?.getLabelProps() ?? api.getLabelProps())}
+      >
         {props.label}
       </label>
       <div className={styles.Control} {...api.getControlProps()}>
@@ -141,7 +147,7 @@ export function TagsInputSuggestions() {
             className={styles.Suggestion}
             onClick={() => {
               api.addValue(skill)
-              api.clearInputValue()
+              api.setInputValue("")
             }}
           >
             + {skill}
@@ -175,7 +181,7 @@ export function TagsInputMax() {
       api={api}
       label="Interests"
       hint={
-        api.atMax
+        api.isAtMax
           ? "You've picked 3. Remove one to change it."
           : `${api.count} of 3`
       }
@@ -215,13 +221,13 @@ export function TagsInputValidate() {
   )
 }
 
-export function TagsInputSanitize() {
+export function TagsInputNormalize() {
   const api = useTagsInput({
     defaultValue: ["frontend"],
     placeholder: "#tag",
     delimiter: /[\s,]/,
     // "#Design Systems" becomes "designsystems"
-    sanitizeValue: (value) => value.trim().replace(/^#+/, "").toLowerCase(),
+    normalizeValue: (value) => value.trim().replace(/^#+/, "").toLowerCase(),
   })
   return (
     <Field
@@ -253,21 +259,34 @@ export function TagsInputBlur() {
   return <Field api={api} label="Labels" />
 }
 
+const pasteSample = "seo, marketing, launch"
+
 export function TagsInputPaste() {
+  const [copied, setCopied] = useState(false)
   const api = useTagsInput({
     addOnPaste: true,
     placeholder: "Paste a list",
   })
   return (
-    <Field
-      api={api}
-      label="Keywords"
-      hint={
-        <>
-          Copy <code>seo, marketing, launch</code> and paste it here
-        </>
-      }
-    />
+    <Stack>
+      <Field api={api} label="Keywords" />
+      <div className={styles.CopySample}>
+        <code>{pasteSample}</code>
+        <button
+          type="button"
+          className={styles.CopyButton}
+          aria-label={copied ? "Copied" : "Copy list"}
+          onClick={async () => {
+            await navigator.clipboard.writeText(pasteSample)
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1500)
+            api.focus()
+          }}
+        >
+          {copied ? <LuCheck /> : <LuCopy />}
+        </button>
+      </div>
+    </Stack>
   )
 }
 
@@ -316,9 +335,14 @@ export function TagsInputDisabled() {
 
 export function TagsInputForm() {
   const [submitted, setSubmitted] = useState<string[] | null>(null)
+  const fieldService = useMachine(field.machine, {
+    id: useId(),
+    required: true,
+  })
+  const fieldApi = field.connect(fieldService, normalizeProps)
   const api = useTagsInput({
     name: "tags",
-    required: true,
+    field: fieldApi,
     defaultValue: ["react", "forms"],
     placeholder: "Add a tag",
   })
@@ -331,11 +355,19 @@ export function TagsInputForm() {
         setSubmitted(data.getAll("tags") as string[])
       }}
     >
-      <Field api={api} label="Tags">
-        {api.value.map((value, index) => (
-          <input key={index} {...api.getHiddenInputProps({ value })} />
-        ))}
-      </Field>
+      <div {...fieldApi.getRootProps()}>
+        <Field api={api} fieldApi={fieldApi} label="Tags">
+          {api.value.map((value, index) => (
+            <input key={index} {...api.getHiddenInputProps({ value })} />
+          ))}
+          <span
+            className={styles.Error}
+            {...fieldApi.getErrorTextProps({ match: "valueMissing" })}
+          >
+            Add at least one tag.
+          </span>
+        </Field>
+      </div>
       <Row>
         <Button type="submit">Save</Button>
         <Ghost type="reset">Reset</Ghost>
@@ -355,10 +387,8 @@ export function TagsInputProgrammatic() {
       <Field api={api} label="Trip" />
       <Row>
         <Ghost onClick={() => api.addValue("Kyoto")}>Add Kyoto</Ghost>
-        <Ghost onClick={() => api.setValueAtIndex(0, "Rome")}>
-          Swap first for Rome
-        </Ghost>
-        <Ghost onClick={() => api.clearValue()}>Clear</Ghost>
+        <Ghost onClick={() => api.removeValue("Paris")}>Remove Paris</Ghost>
+        <Ghost onClick={() => api.clearValue()}>Clear all</Ghost>
         <Ghost onClick={() => api.focus()}>Focus</Ghost>
       </Row>
     </Stack>

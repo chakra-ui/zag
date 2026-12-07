@@ -4,7 +4,7 @@
     id: useId(),
     delimiter: /[\s,]/,
     // "#Design" becomes "design"
-    sanitizeValue: (value) => value.trim().replace(/^#+/, "").toLowerCase(),
+    normalizeValue: (value) => value.trim().replace(/^#+/, "").toLowerCase(),
   })
 
   const api = computed(() => tagsInput.connect(service, normalizeProps))

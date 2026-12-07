@@ -9,10 +9,8 @@ const api = tagsInput.connect(service, normalizeProps)
 return (
   <div>
     <button onClick={() => api.addValue("Kyoto")}>Add Kyoto</button>
-    <button onClick={() => api.setValueAtIndex(0, "Rome")}>
-      Swap first for Rome
-    </button>
-    <button onClick={() => api.clearValue()}>Clear</button>
+    <button onClick={() => api.removeValue("Paris")}>Remove Paris</button>
+    <button onClick={() => api.clearValue()}>Clear all</button>
     <button onClick={() => api.focus()}>Focus</button>
   </div>
 )

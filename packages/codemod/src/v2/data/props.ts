@@ -24,6 +24,7 @@ export const PROP_RENAMES: Record<string, Rename[]> = {
     { from: "outsideDaySelectable", to: "allowOutsideDaySelection" },
   ],
   "date-input": [{ from: "isDateUnavailable", to: "unavailable" }],
+  "tags-input": [{ from: "sanitizeValue", to: "normalizeValue" }],
   "async-list": [
     { from: "initialFilterText", to: "initialFilter" },
     { from: "initialSortDescriptor", to: "initialSorting" },

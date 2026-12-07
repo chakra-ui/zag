@@ -246,12 +246,11 @@ export interface TagsInputProps extends DirectionProperty, CommonProperties, Fie
    */
   allowOverflow?: boolean | undefined
   /**
-   * Function to sanitize the tag value before adding.
-   * Useful for trimming whitespace, normalizing case, or stripping special characters.
+   * Function to normalize a tag before it's validated and added, such as trimming or lowercasing it.
    * @default (value) => value.trim()
    * @example (value) => value.toLowerCase().trim()
    */
-  sanitizeValue?: ((value: string) => string) | undefined
+  normalizeValue?: ((value: string) => string) | undefined
   /**
    * The `name` each tag submits under. Render one `getHiddenInputProps({ value })` per tag.
    */
@@ -275,11 +274,11 @@ type PropsWithDefault =
   | "delimiter"
   | "defaultValue"
   | "max"
-  | "sanitizeValue"
+  | "normalizeValue"
 
 type ComputedContext = Readonly<{
   valueAsString: string
-  sanitizedInputValue: string
+  normalizedInputValue: string
   isInteractive: boolean
   isAtMax: boolean
   count: number
@@ -408,7 +407,7 @@ export interface TagsInputApi<T extends PropTypes = PropTypes> {
   /**
    * Whether the tags have reached the max limit.
    */
-  atMax: boolean
+  isAtMax: boolean
   /**
    * The value of the highlighted tag.
    */
@@ -418,25 +417,21 @@ export interface TagsInputApi<T extends PropTypes = PropTypes> {
    */
   setValue: (value: string[]) => void
   /**
-   * Function to clear the value of the tags.
+   * Removes every tag
    */
-  clearValue: (id?: string) => void
+  clearValue: VoidFunction
+  /**
+   * Removes every tag equal to `value`
+   */
+  removeValue: (value: string) => void
   /**
    * Function to add a tag to the tags.
    */
   addValue: (value: string) => void
   /**
-   * Function to set the value of a tag at the given index.
-   */
-  setValueAtIndex: (index: number, value: string) => void
-  /**
    * Function to set the value of the tags entry input.
    */
   setInputValue: (value: string) => void
-  /**
-   * Function to clear the value of the tags entry input.
-   */
-  clearInputValue: VoidFunction
   /**
    * Function to focus the tags entry input.
    */

@@ -77,6 +77,12 @@ const VALIDITY_REASON_FILE = /@zag-js\/(?:tags-input|number-input)/
 
 const MANUAL_REPORTS: ManualReport[] = [
   {
+    when: /@zag-js\/tags-input/,
+    find: /\.clearValue\(\s*[^)\s]/g,
+    message:
+      "tags-input: `api.clearValue(id)` is now `api.removeValue(value)`, which takes the tag's value instead of its item id. `api.clearValue()` still removes every tag.",
+  },
+  {
     when: VALIDITY_REASON_FILE,
     find: /(["'])(?:rangeOverflow|rangeUnderflow|invalidTag)\1/g,
     message:

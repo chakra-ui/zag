@@ -76,6 +76,7 @@ export const MEMBER_RULES: MemberRule[] = [
   { pkgs: ASYNC_LIST, from: "sortDescriptor", to: "sorting", generic: true },
   { pkgs: ASYNC_LIST, from: "loading", to: "isLoading", generic: true },
   { pkgs: ASYNC_LIST, from: "empty", to: "isEmpty", generic: true },
+  { pkgs: ["tags-input"], from: "atMax", to: "isAtMax", generic: true },
 ]
 
 /** Members that were removed and need a manual change. */
@@ -90,6 +91,17 @@ export const REMOVED_MEMBERS: Array<{ pkgs: string[]; name: string; message: str
     name: "setValueAtIndex",
     message:
       "pin-input: `api.setValueAtIndex` is removed. Call `api.setValue` with the full value, e.g. `api.setValue(api.value.map((v, i) => (i === index ? char : v)))`.",
+  },
+  {
+    pkgs: ["tags-input"],
+    name: "setValueAtIndex",
+    message:
+      "tags-input: `api.setValueAtIndex` is removed. Call `api.setValue` with the full value, e.g. `api.setValue(api.value.with(index, tag))`.",
+  },
+  {
+    pkgs: ["tags-input"],
+    name: "clearInputValue",
+    message: 'tags-input: `api.clearInputValue` is removed. Call `api.setInputValue("")`.',
   },
   {
     pkgs: ["avatar"],

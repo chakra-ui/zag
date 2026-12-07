@@ -1,4 +1,4 @@
-```tsx {3,9}
+```tsx {3}
 const service = useMachine(tagsInput.machine, {
   id: useId(),
   max: 3,
@@ -6,5 +6,5 @@ const service = useMachine(tagsInput.machine, {
 
 const api = tagsInput.connect(service, normalizeProps)
 
-return <span>{api.atMax ? "You've picked 3" : `${api.count} of 3`}</span>
+return <span>{api.isAtMax ? "You've picked 3" : `${api.count} of 3`}</span>
 ```

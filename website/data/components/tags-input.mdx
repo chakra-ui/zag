@@ -83,7 +83,8 @@ list with keyboard navigation, use a combobox with
 ### Clear button
 
 Render `getClearTriggerProps` to remove every tag at once. It's hidden while
-there are no tags. `api.clearValue()` does the same from code.
+there are no tags. `api.clearValue()` does the same from code, and
+`api.removeValue("shoes")` removes one tag.
 
 <Example id="TagsInputClear">
 
@@ -93,7 +94,7 @@ there are no tags. `api.clearValue()` does the same from code.
 
 ### Max tags
 
-Set `max` to cap the number of tags. `api.atMax` turns true at the limit, and
+Set `max` to cap the number of tags. `api.isAtMax` turns true at the limit, and
 further tags are rejected. Set `allowOverflow` to accept them anyway and mark
 the field invalid instead.
 
@@ -123,13 +124,13 @@ the reason and the rejected `values`.
 
 ### Normalize tags
 
-`sanitizeValue` runs on each tag before it's validated and added. The default
+`normalizeValue` runs on each tag before it's validated and added. The default
 trims whitespace. Pair it with `delimiter`, a string or regex, to split tags on
 other keys, like spaces for hashtags.
 
-<Example id="TagsInputSanitize">
+<Example id="TagsInputNormalize">
 
-<CodeSnippet id="tags-input/sanitize.mdx" />
+<CodeSnippet id="tags-input/normalize.mdx" />
 
 </Example>
 
@@ -202,9 +203,15 @@ Set `name`, then render the hidden input and one more per tag. The first checks
 
 </Example>
 
+To show an error when a required field is submitted empty, pass a
+[field](/components/react/field#inside-other-components)'s api as `field`. The
+field marks the tags input invalid, moves focus to it and shows its error text.
+
+<CodeSnippet id="tags-input/form-field.mdx" />
+
 ### Programmatic control
 
-The API adds, replaces and removes tags from your own controls.
+The API adds and removes tags from your own controls.
 
 <Example id="TagsInputProgrammatic">
 

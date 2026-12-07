@@ -30,7 +30,7 @@ export const props = createProps<TagsInputProps>()([
   "placeholder",
   "required",
   "readOnly",
-  "sanitizeValue",
+  "normalizeValue",
   "translations",
   "validate",
   "value",

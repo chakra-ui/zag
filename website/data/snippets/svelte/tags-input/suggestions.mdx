@@ -1,4 +1,4 @@
-```svelte {7-9,25-26}
+```svelte {7-9,25}
 <script lang="ts">
   const id = $props.id()
   let inputValue = $state("")
@@ -24,7 +24,7 @@
   <button
     onclick={() => {
       api.addValue(skill)
-      api.clearInputValue()
+      api.setInputValue("")
     }}
   >
     + {skill}

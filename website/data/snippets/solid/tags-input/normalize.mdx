@@ -3,7 +3,7 @@ const service = useMachine(tagsInput.machine, {
   id: createUniqueId(),
   delimiter: /[\s,]/,
   // "#Design" becomes "design"
-  sanitizeValue: (value) => value.trim().replace(/^#+/, "").toLowerCase(),
+  normalizeValue: (value) => value.trim().replace(/^#+/, "").toLowerCase(),
 })
 
 const api = createMemo(() => tagsInput.connect(service, normalizeProps))
