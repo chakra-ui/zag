@@ -1,9 +1,20 @@
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import * as toast from "@zag-js/toast"
 import { useId, useRef, useState } from "react"
-import { HiX } from "react-icons/hi"
+import {
+  LuCircleCheck,
+  LuCircleX,
+  LuInfo,
+  LuLoaderCircle,
+  LuTriangleAlert,
+  LuX,
+} from "react-icons/lu"
 import styles from "../../styles/machines/toast.module.css"
 import { Button, Log, Row, Stack } from "./shared"
+
+/* -----------------------------------------------------------------------------
+ * Shared parts
+ * -----------------------------------------------------------------------------*/
 
 function useToaster(props: toast.StoreProps = {}) {
   const [store] = useState(() =>
@@ -12,37 +23,51 @@ function useToaster(props: toast.StoreProps = {}) {
   return store
 }
 
-function Toaster(props: { store: toast.Store }) {
+export function Toaster(props: {
+  store: toast.Store
+  groupProps?: Partial<toast.GroupProps>
+}) {
   const service = useMachine(toast.group.machine, {
     id: useId(),
     store: props.store,
+    ...props.groupProps,
   })
   const api = toast.group.connect(service, normalizeProps)
   return (
     <Portal>
       <div className={styles.Group} {...api.getGroupProps()}>
         {api.getToasts().map((item, index) => (
-          <Toast key={item.id} actor={item} index={index} parent={service} />
+          <Toast key={item.id} item={item} index={index} parent={service} />
         ))}
       </div>
     </Portal>
   )
 }
 
+const icons: Record<string, React.ReactNode> = {
+  success: <LuCircleCheck />,
+  error: <LuCircleX />,
+  warning: <LuTriangleAlert />,
+  info: <LuInfo />,
+  loading: <LuLoaderCircle />,
+}
+
 function Toast(props: {
-  actor: toast.Options<React.ReactNode>
+  item: toast.Options<React.ReactNode>
   index: number
   parent: toast.GroupService
 }) {
-  const { actor, index, parent } = props
-  const service = useMachine(toast.machine, { ...actor, index, parent })
+  const { item, index, parent } = props
+  const service = useMachine(toast.machine, { ...item, index, parent })
   const api = toast.connect(service, normalizeProps)
   return (
     <div className={styles.Root} {...api.getRootProps()}>
       <span {...api.getGhostBeforeProps()} />
-      <div className={styles.Body}>
+      <span className={styles.Indicator} aria-hidden>
+        {icons[api.type] ?? icons.info}
+      </span>
+      <div className={styles.Content} {...api.getContentProps()}>
         <div className={styles.Title} {...api.getTitleProps()}>
-          {api.type === "loading" && <span className={styles.Spinner} />}
           {api.title}
         </div>
         {api.description && (
@@ -50,53 +75,80 @@ function Toast(props: {
             {api.description}
           </div>
         )}
-        {actor.action && (
+        {item.action && (
           <button
             className={styles.ActionTrigger}
             {...api.getActionTriggerProps()}
           >
-            {actor.action.label}
+            {item.action.label}
           </button>
         )}
       </div>
-      <button className={styles.CloseTrigger} {...api.getCloseTriggerProps()}>
-        <HiX />
-      </button>
+      {api.closable && (
+        <button className={styles.CloseTrigger} {...api.getCloseTriggerProps()}>
+          <LuX />
+        </button>
+      )}
       <span {...api.getGhostAfterProps()} />
     </div>
   )
 }
 
-const types = ["info", "success", "warning", "error", "loading"] as const
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/* -----------------------------------------------------------------------------
+ * Demos
+ * -----------------------------------------------------------------------------*/
 
 export function ToastTypes() {
   const toaster = useToaster()
   return (
     <Row>
-      {types.map((type) => (
-        <Button
-          key={type}
-          onClick={() =>
-            toaster.create({
-              title: "Hello World",
-              description: "This is a toast",
-              type,
-            })
-          }
-        >
-          {type}
-        </Button>
-      ))}
+      <Button onClick={() => toaster.success({ title: "Changes saved" })}>
+        Success
+      </Button>
+      <Button
+        onClick={() =>
+          toaster.error({
+            title: "Couldn't save changes",
+            description: "Check your connection and try again.",
+          })
+        }
+      >
+        Error
+      </Button>
+      <Button
+        onClick={() =>
+          toaster.warning({
+            title: "Storage almost full",
+            description: "4.5 GB of 5 GB used.",
+          })
+        }
+      >
+        Warning
+      </Button>
+      <Button
+        onClick={() => toaster.info({ title: "A new version is available" })}
+      >
+        Info
+      </Button>
+      <Button
+        onClick={() =>
+          toaster.loading({ title: "Uploading files…", duration: 3000 })
+        }
+      >
+        Loading
+      </Button>
       <Toaster store={toaster} />
     </Row>
   )
 }
 
 export function ToastPlacement() {
-  const toaster = useToaster({ placement: "top-start" })
+  const toaster = useToaster({ placement: "top" })
   return (
     <>
-      <Button onClick={() => toaster.create({ title: "Placed top-start" })}>
+      <Button onClick={() => toaster.info({ title: "Shown at the top" })}>
         Show toast
       </Button>
       <Toaster store={toaster} />
@@ -113,8 +165,8 @@ export function ToastOverlap() {
         onClick={() => {
           count.current += 1
           toaster.create({
-            title: `Toast ${count.current}`,
-            description: "Hover the stack to expand it",
+            title: `Notification ${count.current}`,
+            description: "Hover the stack to expand it.",
           })
         }}
       >
@@ -128,18 +180,83 @@ export function ToastOverlap() {
 export function ToastDuration() {
   const toaster = useToaster()
   return (
-    <>
+    <Row>
       <Button
         onClick={() =>
-          toaster.create({
-            title: "Hello World",
-            description: "This is a toast",
-            type: "info",
-            duration: 6000,
+          toaster.info({ title: "Gone in 10 seconds", duration: 10_000 })
+        }
+      >
+        10 seconds
+      </Button>
+      <Button
+        onClick={() =>
+          toaster.info({
+            title: "Stays until closed",
+            duration: Infinity,
           })
         }
       >
-        Show for 6 seconds
+        Until closed
+      </Button>
+      <Toaster store={toaster} />
+    </Row>
+  )
+}
+
+export function ToastAction() {
+  const toaster = useToaster()
+  const [archived, setArchived] = useState(0)
+  return (
+    <Stack>
+      <Button
+        onClick={() => {
+          setArchived((n) => n + 1)
+          toaster.create({
+            title: "Message archived",
+            action: {
+              label: "Undo",
+              onClick: () => setArchived((n) => n - 1),
+            },
+          })
+        }}
+      >
+        Archive message
+      </Button>
+      <Log label="archived" value={archived} />
+      <Toaster store={toaster} />
+    </Stack>
+  )
+}
+
+export function ToastAsyncAction() {
+  const toaster = useToaster()
+  return (
+    <>
+      <Button
+        onClick={() => {
+          const id = toaster.create({
+            title: "Message archived",
+            action: {
+              label: "Undo",
+              onClick(event) {
+                event.preventDefault()
+                toaster.update(id, {
+                  title: "Restoring…",
+                  type: "loading",
+                  action: undefined,
+                })
+                wait(1000).then(() => {
+                  toaster.update(id, {
+                    title: "Message restored",
+                    type: "success",
+                  })
+                })
+              },
+            },
+          })
+        }}
+      >
+        Archive message
       </Button>
       <Toaster store={toaster} />
     </>
@@ -155,12 +272,7 @@ export function ToastProgrammatic() {
         <Button
           onClick={() =>
             setId(
-              toaster.create({
-                title: "Hello World",
-                description: "This is a toast",
-                type: "info",
-                duration: 6000,
-              }),
+              toaster.loading({ title: "Saving draft…", duration: Infinity }),
             )
           }
         >
@@ -171,9 +283,9 @@ export function ToastProgrammatic() {
           onClick={() =>
             id &&
             toaster.update(id, {
-              title: "Hello World",
-              description: "This is a toast",
+              title: "Draft saved",
               type: "success",
+              duration: 3000,
             })
           }
         >
@@ -192,43 +304,34 @@ export function ToastProgrammatic() {
   )
 }
 
-const settle = (ok: boolean) =>
-  new Promise<string>((resolve, reject) =>
-    setTimeout(
-      () => (ok ? resolve("done") : reject(new Error("failed"))),
-      1500,
-    ),
-  )
+const upload = (ok: boolean) =>
+  wait(1500).then(() => {
+    if (!ok) throw new Error("Upload failed")
+    return "report.pdf"
+  })
 
 export function ToastPromise() {
   const toaster = useToaster()
   const [result, setResult] = useState("—")
   const run = (ok: boolean) => {
-    const toastPromise = toaster.promise(settle(ok), {
-      loading: {
-        title: "Loading",
-        description: "Please wait...",
-      },
-      success: () => ({
-        title: "Success",
-        description: "Your request has been completed",
-      }),
-      error: () => ({
-        title: "Error",
-        description: "An error has occurred",
-      }),
-    })
     setResult("pending")
-    toastPromise
+    toaster
+      .promise(upload(ok), {
+        loading: { title: "Uploading report.pdf…" },
+        success: (name) => ({ title: `Uploaded ${name}` }),
+        error: (error) => ({
+          title: "Couldn't upload the file",
+          description: (error as Error).message,
+        }),
+      })
       ?.unwrap()
-      .then((value) => setResult(value))
-      .catch((error: Error) => setResult(error.message))
+      .then(setResult, (error: Error) => setResult(error.message))
   }
   return (
     <Stack>
       <Row>
-        <Button onClick={() => run(true)}>Resolve</Button>
-        <Button onClick={() => run(false)}>Reject</Button>
+        <Button onClick={() => run(true)}>Upload</Button>
+        <Button onClick={() => run(false)}>Upload and fail</Button>
       </Row>
       <Log label="unwrap()" value={result} />
       <Toaster store={toaster} />
@@ -237,39 +340,26 @@ export function ToastPromise() {
 }
 
 export function ToastPause() {
-  const toaster = useToaster({ pauseOnPageIdle: true })
-  const [id, setId] = useState<string>()
+  const toaster = useToaster()
   const [paused, setPaused] = useState(false)
   return (
     <Stack>
       <Row>
         <Button
-          onClick={() => {
-            setPaused(false)
-            setId(toaster.create({ title: "Pausable toast", duration: 5000 }))
-          }}
+          onClick={() =>
+            toaster.info({ title: "Pausable toast", duration: 5000 })
+          }
         >
-          Create
+          Show toast
         </Button>
         <Button
-          disabled={!id}
           onClick={() => {
-            if (!id) return
-            toaster.pause(id)
-            setPaused(true)
+            if (paused) toaster.resume()
+            else toaster.pause()
+            setPaused(!paused)
           }}
         >
-          Pause
-        </Button>
-        <Button
-          disabled={!id}
-          onClick={() => {
-            if (!id) return
-            toaster.resume(id)
-            setPaused(false)
-          }}
-        >
-          Resume
+          {paused ? "Resume all" : "Pause all"}
         </Button>
       </Row>
       <Log label="paused" value={String(paused)} />
@@ -282,34 +372,36 @@ export function ToastMax() {
   const toaster = useToaster({ max: 3 })
   const count = useRef(0)
   return (
-    <Stack>
+    <>
       <Button
         onClick={() => {
           for (let i = 0; i < 5; i++) {
             count.current += 1
-            toaster.create({ title: `Toast ${count.current}`, duration: 2500 })
+            toaster.create({
+              title: `Notification ${count.current}`,
+              duration: 2500,
+            })
           }
         }}
       >
         Add 5 toasts
       </Button>
       <Toaster store={toaster} />
-    </Stack>
+    </>
   )
 }
 
 export function ToastPriority() {
   const toaster = useToaster({ max: 1 })
   return (
-    <Stack>
+    <>
       <Button
         onClick={() => {
-          toaster.create({ title: "Info 1", type: "info", duration: 2000 })
-          toaster.create({ title: "Info 2", type: "info", duration: 2000 })
-          toaster.create({ title: "Info 3", type: "info", duration: 2000 })
-          toaster.create({
+          toaster.info({ title: "Info 1", duration: 2000 })
+          toaster.info({ title: "Info 2", duration: 2000 })
+          toaster.info({ title: "Info 3", duration: 2000 })
+          toaster.info({
             title: "Critical update",
-            type: "info",
             priority: 1,
             duration: 2000,
           })
@@ -318,7 +410,7 @@ export function ToastPriority() {
         Queue 4 toasts
       </Button>
       <Toaster store={toaster} />
-    </Stack>
+    </>
   )
 }
 
@@ -330,13 +422,9 @@ export function ToastStatus() {
       <Button
         onClick={() =>
           toaster.info({
-            title: "Hello World",
-            description: "This is a toast",
-            type: "info",
+            title: "Watch the status",
             duration: 3000,
-            onStatusChange: (details) => {
-              setStatus(details.status)
-            },
+            onStatusChange: (details) => setStatus(details.status),
           })
         }
       >
@@ -348,30 +436,48 @@ export function ToastStatus() {
   )
 }
 
-export function ToastGap() {
-  const toaster = useToaster({ gap: 24 })
+export function ToastSwipe() {
+  const toaster = useToaster({ swipeDirections: ["right"] })
+  return (
+    <Row>
+      <Button
+        onClick={() =>
+          toaster.info({
+            title: "Swipe me right",
+            duration: Infinity,
+          })
+        }
+      >
+        Swipe right
+      </Button>
+      <Button
+        onClick={() =>
+          toaster.info({
+            title: "This one can't be swiped",
+            duration: Infinity,
+            swipeDirections: [],
+          })
+        }
+      >
+        No swipe
+      </Button>
+      <Toaster store={toaster} />
+    </Row>
+  )
+}
+
+export function ToastSpacing() {
+  const toaster = useToaster({ gap: 8, offsets: "2rem" })
   const count = useRef(0)
   return (
     <>
       <Button
         onClick={() => {
           count.current += 1
-          toaster.create({ title: `Toast ${count.current}` })
+          toaster.create({ title: `Notification ${count.current}` })
         }}
       >
         Add toast
-      </Button>
-      <Toaster store={toaster} />
-    </>
-  )
-}
-
-export function ToastOffset() {
-  const toaster = useToaster({ offsets: "24px" })
-  return (
-    <>
-      <Button onClick={() => toaster.create({ title: "24px from the edges" })}>
-        Show toast
       </Button>
       <Toaster store={toaster} />
     </>
@@ -383,12 +489,14 @@ export const toastExamples = {
   ToastPlacement,
   ToastOverlap,
   ToastDuration,
+  ToastAction,
+  ToastAsyncAction,
   ToastProgrammatic,
   ToastPromise,
   ToastPause,
   ToastMax,
   ToastPriority,
   ToastStatus,
-  ToastGap,
-  ToastOffset,
+  ToastSwipe,
+  ToastSpacing,
 }

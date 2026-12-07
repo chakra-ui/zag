@@ -1142,5 +1142,21 @@
         "description": "Moves focus to the last item. A text field keeps it for its caret."
       }
     ]
+  },
+  "toast": {
+    "keyboard": [
+      {
+        "keys": ["Alt", "T"],
+        "description": "Moves focus to the toast group. Change the keys with the store's `hotkey` option."
+      },
+      {
+        "keys": ["Tab"],
+        "description": "Moves focus between the toasts and their buttons."
+      },
+      {
+        "keys": ["Escape"],
+        "description": "Dismisses the focused toast."
+      }
+    ]
   }
 }

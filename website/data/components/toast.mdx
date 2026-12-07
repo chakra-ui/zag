@@ -6,7 +6,9 @@ description:
 package: "@zag-js/toast"
 ---
 
-Toast provides brief feedback after an action
+A toast is a brief notification about something that just happened, like a saved
+change, a failed upload or an archived message. It closes on its own after a few
+seconds.
 
 <Resources pkg="@zag-js/toast" />
 
@@ -36,324 +38,243 @@ Action Trigger uses `api.getActionTriggerProps()` and is styled with
 
 ## Usage
 
+Toasts take three pieces:
+
+- **A store** from `toast.createStore`. It holds the toasts and the options for
+  all of them, like `placement`. Create one and import it wherever you show a
+  toast.
+- **The group**, `toast.group.machine`. It renders the region the toasts sit in.
+  Render it once, near the root of your app, in a portal.
+- **The toast**, `toast.machine`. The group renders one for each toast in the
+  store.
+
+Render the ghost elements before and after each toast. They fill the gaps
+between toasts, so the stack doesn't collapse while the pointer crosses them.
+
 <CodeSnippet id="toast/usage.mdx" />
 
-To use toast effectively, understand these key parts:
+### Toast types
 
-### Toast group
-
-- `toast.group.machine` - State machine logic for the toast region.
-- `toast.group.connect` - Maps group state to JSX props and subscriptions.
-
-  > We recommend setting up the toast group machine once at the root of your
-  > project.
-
-### Toast item
-
-- `toast.machine` - State machine logic for a single toast.
-- `toast.connect` - Maps toast state to JSX props and controls.
-
-### Create a toast
-
-Common toast types are `info`, `success`, `warning`, `loading`, and `error`. You
-can also pass a custom type string.
-
-Helper methods are also available: `toaster.info(...)`, `toaster.success(...)`,
-`toaster.warning(...)`, `toaster.error(...)`, and `toaster.loading(...)`.
-
-To create a toast, use the `toaster.create(...)` method.
+Call `toaster.success`, `error`, `warning`, `info` or `loading` to create a
+toast of that type, or `toaster.create` with a `type`. Each returns the toast's
+id. The root gets `data-type`, so you can style each type.
 
 <Example id="ToastTypes">
 
-```tsx
-toaster.create({
-  title: "Hello World",
-  description: "This is a toast",
-  type: "info",
+```ts
+toaster.success({ title: "Changes saved" })
+
+toaster.error({
+  title: "Couldn't save changes",
+  description: "Check your connection and try again.",
 })
+
+toaster.create({ title: "Synced", type: "info" })
 ```
 
 </Example>
-
-The options you can pass in are:
-
-- `title` — The title of the toast.
-- `description` — The description of the toast.
-- `type` — The type of the toast. Can be either `error`, `success` , `info`,
-  `warning`, `loading`, or any custom string.
-- `duration` — The duration of the toast. The default duration is computed based
-  on the specified `type`.
-- `onStatusChange` — A callback that listens for the status changes across the
-  toast lifecycle.
-- `removeDelay` — The delay before unmounting the toast from the DOM. Useful for
-  transition.
-- `action` — Optional action button with `label` and `onClick`.
-- `closable` — Whether to render a close trigger.
-- `priority` — Queue priority (1–8, lower is higher). Auto-assigned based on
-  `type` and `action` when omitted.
-
-### Placement
-
-Placement is configured on the toast store and applies to the whole toast group.
-
-<Example id="ToastPlacement">
-
-```tsx
-const toaster = toast.createStore({
-  placement: "top-start",
-})
-```
-
-</Example>
-
-### Overlapping toasts
-
-When multiple toasts are created, they are rendered in a stack. To make the
-toasts overlap, set the `overlap` property to `true`.
-
-<Example id="ToastOverlap">
-
-```tsx
-const toaster = toast.createStore({
-  overlap: true,
-})
-```
-
-</Example>
-
-> Be sure to set up the [required styles](#requirement) to make overlap work
-> correctly.
 
 ### Duration
 
-Every toast has a default visible duration depending on the `type` set. Here's
-the following toast types and matching default durations:
+Each type has its own duration. Pass `duration` in milliseconds to change it, or
+`Infinity` to keep the toast until it's closed. Set `duration` on the store to
+change it for every toast.
+
+<Example id="ToastDuration">
+
+```ts
+toaster.info({ title: "Gone in 10 seconds", duration: 10_000 })
+
+toaster.info({ title: "Stays until closed", duration: Infinity })
+```
+
+</Example>
 
 <PropValueTable
   items={{
     headings: ["type", "duration"],
     data: [
-      ["info", "5000"],
-      ["error", "5000"],
       ["success", "2000"],
+      ["info", "5000"],
+      ["warning", "5000"],
+      ["error", "5000"],
       ["loading", "Infinity"],
     ],
   }}
 />
 
-You can override the duration of the toast by passing the `duration` property to
-the `toaster.create(...)` function.
+### Action
 
-<Example id="ToastDuration">
+Pass `action` to render a button, like Undo. Clicking it calls `onClick` and
+closes the toast. Render it with `getActionTriggerProps`.
 
-```tsx {5}
+<Example id="ToastAction">
+
+```ts
 toaster.create({
-  title: "Hello World",
-  description: "This is a toast",
-  type: "info",
-  duration: 6000,
-})
-```
-
-</Example>
-
-Use `toaster.create(...)` for new toasts and `toaster.update(id, ...)` to modify
-an existing one.
-
-### Portals
-
-Using a portal is helpful to ensure that the toast is rendered outside the DOM
-hierarchy of the parent component. To render the toast in a portal, wrap the
-rendered toasts in the `ToastProvider` within your framework-specific portal.
-
-<Example>
-
-<CodeSnippet id="toast/using-portal.mdx" />
-
-</Example>
-
-### Programmatic control
-
-To update a toast programmatically, you need access to the unique identifier of
-the toast.
-
-This identifier can be either:
-
-- the `id` passed into `toaster.create(...)` or,
-- the returned random `id` when the `toaster.create(...)` is called.
-
-You can use any of the following methods to control a toast:
-
-- `toaster.update(...)` — Updates a toast.
-- `toaster.remove(...)` — Removes a toast instantly without delay.
-- `toaster.dismiss(...)` — Removes a toast with delay.
-- `toaster.pause(...)` — Pauses a toast.
-- `toaster.resume(...)` — Resumes a toast.
-- `toaster.isVisible(...)` — Checks if a toast is currently visible.
-- `toaster.isDismissed(...)` — Checks if a toast has been dismissed.
-
-<Example id="ToastProgrammatic">
-
-```tsx {2,11-15}
-// grab the id from the created toast
-const id = toaster.create({
-  title: "Hello World",
-  description: "This is a toast",
-  type: "info",
-  duration: 6000,
-})
-
-// update the toast
-toaster.update(id, {
-  title: "Hello World",
-  description: "This is a toast",
-  type: "success",
-})
-
-// remove the toast
-toaster.remove(id)
-
-// dismiss the toast
-toaster.dismiss(id)
-```
-
-</Example>
-
-#### Update from props
-
-Pass a function to derive an update from the latest toast properties. Its return
-value is shallowly merged into the toast.
-
-```tsx
-toaster.update(id, (prev) => ({
-  title: `${prev.title} (updated)`,
-  meta: { ...prev.meta, count: (prev.meta?.count ?? 0) + 1 },
-}))
-```
-
-Queued toasts are supported. Missing or closing toasts skip the updater.
-
-#### Pause and resume all toasts
-
-Call `pause()`/`resume()` without an `id` to affect all toasts, including new
-and queued toasts.
-
-```tsx
-toaster.pause()
-toaster.resume()
-```
-
-### Promises
-
-The toast group API exposes a `toaster.promise()` function to allow you update
-the toast when it resolves or rejects.
-
-> With the promise API, you can pass the toast options for each promise
-> lifecycle. **The `loading` option is required**
-
-<Example id="ToastPromise">
-
-```tsx
-toaster.promise(promise, {
-  loading: {
-    title: "Loading",
-    description: "Please wait...",
+  title: "Message archived",
+  action: {
+    label: "Undo",
+    onClick: () => restoreMessage(),
   },
-  success: (data) => ({
-    title: "Success",
-    description: "Your request has been completed",
-  }),
-  error: (err) => ({
-    title: "Error",
-    description: "An error has occurred",
-  }),
 })
 ```
 
 </Example>
 
-`toaster.promise(...)` returns `{ id, unwrap }`, so you can await the original
-result:
+### Async action
 
-```tsx
-const result = toaster.promise(fetchData(), {
-  loading: { title: "Loading..." },
-})
-await result?.unwrap()
-```
+Call `event.preventDefault()` in `onClick` to keep the toast open while the work
+runs, then update it with the result.
 
-### Async actions
+<Example id="ToastAsyncAction">
 
-An action dismisses its toast after `onClick`. Call `event.preventDefault()` to
-keep it open while async work runs, then dismiss or update it yourself.
-
-```tsx
+```ts
 const id = toaster.create({
   title: "Message archived",
   action: {
     label: "Undo",
-    onClick(event) {
+    async onClick(event) {
       event.preventDefault()
-      toaster.pause(id)
-      undoArchive().then(
-        () => toaster.dismiss(id),
-        () => {
-          toaster.update(id, { title: "Couldn't undo. Try again." })
-          toaster.resume(id)
-        },
-      )
+      toaster.update(id, {
+        title: "Restoring…",
+        type: "loading",
+        action: undefined,
+      })
+      await restoreMessage()
+      toaster.update(id, { title: "Message restored", type: "success" })
     },
   },
 })
 ```
 
-### Pause toasts
+</Example>
 
-There are three scenarios that pause toast timeout:
+### Update a toast
 
-- When a user hovers or focuses the toast region.
-- When the document loses focus or the page is idle (e.g. switching to a new
-  browser tab), controlled via the `pauseOnPageIdle` store option.
-- When the `toaster.pause(id)` is called.
+Keep the id a toast was created with to change or close it later.
+
+- `toaster.update(id, options)` merges new options into the toast.
+- `toaster.dismiss(id)` closes it with its exit animation.
+- `toaster.remove(id)` takes it away at once.
+
+<Example id="ToastProgrammatic">
+
+```ts
+const id = toaster.loading({ title: "Saving draft…" })
+
+toaster.update(id, { title: "Draft saved", type: "success" })
+
+toaster.dismiss(id)
+```
+
+</Example>
+
+Pass a function to `update` to build the change from the toast's current
+options.
+
+```ts
+toaster.update(id, (prev) => ({
+  meta: { count: (prev.meta?.count ?? 0) + 1 },
+}))
+```
+
+### Promise
+
+`toaster.promise` shows a loading toast while a promise runs, then turns it into
+a success or error toast. `loading` is required. `success` and `error` can be
+functions of the result or the error. Call `unwrap()` on what it returns to
+await the original promise.
+
+<Example id="ToastPromise">
+
+```ts
+const result = toaster.promise(uploadFile(file), {
+  loading: { title: "Uploading report.pdf…" },
+  success: (name) => ({ title: `Uploaded ${name}` }),
+  error: (error) => ({
+    title: "Couldn't upload the file",
+    description: error.message,
+  }),
+})
+
+const name = await result?.unwrap()
+```
+
+</Example>
+
+### Pause
+
+A toast's timer pauses while the pointer or focus is on the group, and while the
+page is hidden. Set `pauseOnPageIdle` to `false` on the store to keep counting
+when the page is hidden. Call `toaster.pause()` and `toaster.resume()` to pause
+every toast, including ones created later, or pass an id to pause one.
 
 <Example id="ToastPause">
 
-```tsx
-// Global pause options
-const toaster = toast.createStore({
-  pauseOnPageIdle: true,
-})
+```ts
+toaster.pause()
+toaster.resume()
 
-// Programmatically pause a toast (by `id`)
-// `id` is the return value of `toaster.create(...)`
 toaster.pause(id)
 ```
 
 </Example>
 
-### Max toasts
+### Placement
 
-Toasts are great but displaying too many of them can sometimes hamper the user
-experience. To limit visible toasts, set `max` on the store.
+Set `placement` on the store: `top-start`, `top`, `top-end`, `bottom-start`,
+`bottom` or `bottom-end`. It defaults to `bottom`.
 
-<Example id="ToastMax">
+<Example id="ToastPlacement">
 
-```tsx {3}
-const toaster = toast.createStore({
-  max: 10,
-})
+```ts
+const toaster = toast.createStore({ placement: "top" })
 ```
 
 </Example>
 
-### Toast priority
+### Stacked toasts
 
-When the max number of visible toasts is reached, queued toasts are sorted by
-priority before being displayed. Priority ranges from `1` (highest) to `8`
-(lowest).
+Set `overlap` to stack the toasts on top of each other. The stack expands while
+the pointer or focus is on it. It needs the [required styles](#required-styles).
 
-Default priorities are assigned automatically based on toast type and whether it
-has an action:
+<Example id="ToastOverlap">
+
+```ts
+const toaster = toast.createStore({ overlap: true })
+```
+
+</Example>
+
+### Max visible
+
+Set `max` to limit how many toasts show at once. The rest wait in a queue and
+show as others close. It defaults to `24`.
+
+<Example id="ToastMax">
+
+```ts
+const toaster = toast.createStore({ max: 3 })
+```
+
+</Example>
+
+### Priority
+
+Queued toasts show in order of `priority`, from `1` (first) to `8` (last). Pass
+`priority` to move a toast ahead of the queue.
+
+<Example id="ToastPriority">
+
+```ts
+toaster.info({ title: "Critical update", priority: 1 })
+```
+
+</Example>
+
+Without it, the priority comes from the type, and a toast with an action goes
+first.
 
 | Type      | With action | Without action |
 | --------- | ----------- | -------------- |
@@ -363,15 +284,54 @@ has an action:
 | `success` | 5           | 7              |
 | `info`    | 6           | 8              |
 
-You can override the priority by passing the `priority` option:
+### Swipe to dismiss
 
-<Example id="ToastPriority">
+Toasts can be swiped toward the edges nearest their placement, like down or
+right for `bottom-end`. A swipe dismisses once it passes 40px, or on a quick
+flick. Pulling back before letting go cancels it.
 
-```tsx
-toaster.create({
-  title: "Critical update",
-  type: "info",
-  priority: 1, // treat as highest priority
+Set `swipeDirections` on the store or on a toast to change the directions, or
+pass `[]` to turn swiping off. Swipes never start on buttons, links or form
+fields. Add `data-swipe-ignore` to any other element that should keep its own
+pointer behavior.
+
+<Example id="ToastSwipe">
+
+```ts
+const toaster = toast.createStore({ swipeDirections: ["right"] })
+
+toaster.info({ title: "This one can't be swiped", swipeDirections: [] })
+```
+
+</Example>
+
+### Spacing
+
+Set `gap` for the space between toasts, in pixels, and `offsets` for the space
+from the edges of the viewport. They default to `16` and `"1rem"`. Pass an
+object to `offsets` to set each edge.
+
+<Example id="ToastSpacing">
+
+```ts
+const toaster = toast.createStore({ gap: 8, offsets: "2rem" })
+```
+
+</Example>
+
+### Status changes
+
+`onStatusChange` reports each step of a toast's life: `visible`, then
+`dismissing` while it animates out, then `unmounted`.
+
+<Example id="ToastStatus">
+
+```ts
+toaster.info({
+  title: "Watch the status",
+  onStatusChange(details) {
+    console.log(details.status)
+  },
 })
 ```
 
@@ -379,106 +339,18 @@ toaster.create({
 
 ### Focus hotkey
 
-When a toast is created, you can focus the toast region by pressing the
-`alt + T`. This is useful for screen readers and keyboard navigation.
+`Alt+T` moves focus to the group. Set `hotkey` on the store to change it.
 
-Set the `hotkey` store option to change the underlying hotkey.
-
-<Example>
-
-```tsx
-const service = useMachine(toast.group.machine, {
-  store: toast.createStore({ hotkey: ["F6"] }),
-})
+```ts
+const toaster = toast.createStore({ hotkey: ["F6"] })
 ```
-
-</Example>
-
-### Toast lifecycle
-
-When a toast is created, you can listen for the status changes across its
-lifecycle using the `onStatusChange` callback when you call
-`toaster.create(...)`.
-
-The status values are:
-
-- `visible` - The toast is mounted and rendered
-- `dismissing` - The toast is closing but still mounted
-- `unmounted` - The toast has been completely unmounted and no longer exists
-
-<Example id="ToastStatus">
-
-```tsx {3-7}
-toaster.info({
-  title: "Hello World",
-  description: "This is a toast",
-  type: "info",
-  onStatusChange: (details) => {
-    // details => { status: "visible" | "dismissing" | "unmounted" }
-    console.log("Toast status:", details)
-  },
-})
-```
-
-</Example>
-
-### Swipe to dismiss
-
-Toasts can be swiped away toward the nearest edges of their placement, for
-example down or right for `bottom-end`. A swipe dismisses once it passes 40px;
-pulling back before you let go cancels it.
-
-Set `swipeDirections` on the store, or on a single toast, to change the
-directions. Pass `[]` to turn swiping off.
-
-```tsx
-const toaster = toast.createStore({
-  placement: "bottom-end",
-  swipeDirections: ["right"],
-})
-
-toaster.create({ title: "Pinned", swipeDirections: [] })
-```
-
-Swiping never starts on buttons, links or form fields. Add `data-swipe-ignore`
-to any other element that should keep its own pointer behavior.
-
-### Toast gap
-
-When multiple toasts are rendered, a gap of `16px` is applied between each
-toast. To change this value, set `gap` on the store.
-
-<Example id="ToastGap">
-
-```tsx
-const toaster = toast.createStore({
-  gap: 24,
-})
-```
-
-</Example>
-
-### Offset
-
-The toast region has a default `1rem` offset from the viewport. Use the
-`offsets` store option to change this offset.
-
-<Example id="ToastOffset">
-
-```tsx
-const toaster = toast.createStore({
-  offsets: "24px",
-})
-```
-
-</Example>
 
 ## Styling
 
-### Requirement
+### Required styles
 
-The toast machine injects a bunch of css variables that are required for it to
-work. You need to connect these variables in your styles.
+The toast sets CSS variables for its position, size and stacking. Apply them to
+the root.
 
 ```css
 [data-toast-root] {
@@ -491,8 +363,7 @@ work. You need to connect these variables in your styles.
 }
 ```
 
-Zag doesn't set a `z-index` on the group. Set one so toasts sit above the rest
-of the page.
+Give the group a `z-index`, so the toasts sit above the rest of the page.
 
 ```css
 [data-toast-group] {
@@ -500,11 +371,13 @@ of the page.
 }
 ```
 
-Render the title, description and other content inside `api.getContentProps()`.
-The toast's height follows the content part, so put anything that can change
-size inside it.
+The toast's height follows the content part. Put anything that can change size,
+like the title and description, inside it.
 
-To make transitions smooth, include `transition` properties.
+### Transitions
+
+Animate the toasts in and out with `transition`. The root gets
+`data-state="closed"` while it leaves.
 
 ```css
 [data-toast-root] {
@@ -524,19 +397,33 @@ To make transitions smooth, include `transition` properties.
 }
 ```
 
-Turn transitions off while the toast is being swiped, so it follows the pointer.
-The snap-back and exit still animate. While swiping, the toast also has
-`data-swipe-direction` and the `--swipe-x` and `--swipe-y` CSS variables.
+Turn transitions off while a toast is swiped, so it follows the pointer. The
+snap back and the exit still animate. While swiping, the root also gets
+`data-swipe-direction` and the `--swipe-x` and `--swipe-y` variables.
 
 ```css
-[data-toast-root] {
-  &[data-swiping] {
-    transition: none;
-  }
+[data-toast-root][data-swiping] {
+  transition: none;
+}
+```
+
+### Types
+
+The root gets `data-type`, like `success` or `error`.
+
+```css
+[data-toast-root][data-type="error"] {
+  border-color: red;
 }
 ```
 
 ## API Reference
+
+### Toaster API
+
+The store returned by `toast.createStore`.
+
+<ContextTable name="toast" />
 
 ### Machine API
 
@@ -544,7 +431,15 @@ The snap-back and exit still animate. While swiping, the toast also has
 
 ### Parts
 
-The root gets `data-type` from the toast's `type`, such as `info`, `success`,
-`error`, or `loading`.
-
 <PartsTable name="toast" />
+
+## Accessibility
+
+The group is a landmark region named "Notifications", with its placement and
+hotkey. Screen readers announce each toast's title and description as it
+appears: errors right away, other types when the reader is idle. Each toast is a
+`group` labelled by its title and described by its description.
+
+### Keyboard interactions
+
+<KeyboardTable name="toast" />
