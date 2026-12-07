@@ -1,5 +1,6 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { DismissableElementHandlers, PersistentElementOptions } from "@zag-js/dismissable"
+import type { AnimationFrame } from "@zag-js/dom-query"
 import type { Placement, PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, MaybeElement, PropTypes, RequiredBy } from "@zag-js/types"
 
@@ -171,6 +172,11 @@ export interface PopoverSchema {
   state: "open" | "closed"
   context: PrivateContext
   computed: ComputedContext
+  refs: {
+    renderedElementsFrame: AnimationFrame
+    initialFocusFrame: AnimationFrame
+    finalFocusFrame: AnimationFrame
+  }
   event: EventObject
   action: string
   effect: string

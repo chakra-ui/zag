@@ -1,7 +1,7 @@
 import { ariaHidden } from "@zag-js/aria-hidden"
 import { createMachine } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
-import { getInitialFocus, proxyTabFocus, raf, trackRenderedParts } from "@zag-js/dom-query"
+import { AnimationFrame, getInitialFocus, proxyTabFocus, trackRenderedParts } from "@zag-js/dom-query"
 import { trapFocus } from "@zag-js/focus-trap"
 import { getPlacement } from "@zag-js/popper"
 import { preventBodyScroll } from "@zag-js/remove-scroll"
@@ -61,7 +61,16 @@ export const machine = createMachine<PopoverSchema>({
     })
   },
 
+  refs() {
+    return {
+      renderedElementsFrame: AnimationFrame.create(),
+      initialFocusFrame: AnimationFrame.create(),
+      finalFocusFrame: AnimationFrame.create(),
+    }
+  },
+
   entry: ["checkRenderedElements"],
+  exit: ["cancelRenderedElementsCheck", "cancelInitialFocus", "cancelFinalFocus"],
 
   on: {
     "TRIGGER_VALUE.SET": {
@@ -71,6 +80,7 @@ export const machine = createMachine<PopoverSchema>({
 
   states: {
     closed: {
+      exit: ["cancelFinalFocus"],
       on: {
         "CONTROLLED.OPEN": {
           target: "open",
@@ -100,6 +110,7 @@ export const machine = createMachine<PopoverSchema>({
     },
 
     open: {
+      exit: ["cancelInitialFocus"],
       effects: [
         "trackRenderedElements",
         "trapFocus",
@@ -280,8 +291,8 @@ export const machine = createMachine<PopoverSchema>({
         context.set("triggerValue", event.value)
       },
 
-      checkRenderedElements({ context, scope }) {
-        raf(() => {
+      checkRenderedElements({ context, scope, refs }) {
+        refs.get("renderedElementsFrame").request(() => {
           context.set("renderedElements", {
             title: !!dom.getTitleEl(scope),
             description: !!dom.getDescriptionEl(scope),
@@ -289,10 +300,22 @@ export const machine = createMachine<PopoverSchema>({
         })
       },
 
-      setInitialFocus({ prop, scope }) {
+      cancelRenderedElementsCheck({ refs }) {
+        refs.get("renderedElementsFrame").cancel()
+      },
+
+      cancelInitialFocus({ refs }) {
+        refs.get("initialFocusFrame").cancel()
+      },
+
+      cancelFinalFocus({ refs }) {
+        refs.get("finalFocusFrame").cancel()
+      },
+
+      setInitialFocus({ prop, scope, refs }) {
         // handoff to `trapFocus` activity for initial focus
         if (prop("modal")) return
-        raf(() => {
+        refs.get("initialFocusFrame").request(() => {
           const element = getInitialFocus({
             root: dom.getContentEl(scope),
             getInitialEl: prop("initialFocusEl"),
@@ -303,7 +326,7 @@ export const machine = createMachine<PopoverSchema>({
         })
       },
 
-      setFinalFocus({ event, prop, scope, context }) {
+      setFinalFocus({ event, prop, scope, context, refs }) {
         // skip if interact-outside says no restore (e.g. clicked a focusable element)
         const eventRestoreFocus = event.restoreFocus ?? event.previousEvent?.restoreFocus
         if (eventRestoreFocus != null && !eventRestoreFocus) return
@@ -313,7 +336,7 @@ export const machine = createMachine<PopoverSchema>({
 
         const focusOptions = getReturnFocusOptions(event)
 
-        raf(() => {
+        refs.get("finalFocusFrame").request(() => {
           // prefer finalFocusEl if provided
           const finalFocusEl = prop("finalFocusEl")?.()
           if (finalFocusEl) {
