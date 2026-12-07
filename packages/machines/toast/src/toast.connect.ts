@@ -38,7 +38,7 @@ export function connect<T extends PropTypes, O>(
 
   const [side, align = "center"] = placement.split("-")
 
-  const swiping = state.matches("visible:swiping")
+  const swiping = state.matches("visible.swiping")
   const swipeDirection = context.get("swipeDirection")
 
   // -----------------------------------------------------------------------------
@@ -82,7 +82,7 @@ export function connect<T extends PropTypes, O>(
     },
 
     dismiss() {
-      send({ type: "DISMISS", src: "programmatic" })
+      send({ type: "DISMISS", src: "script" })
     },
 
     getRootState,
@@ -113,8 +113,8 @@ export function connect<T extends PropTypes, O>(
         style: getPlacementStyle(service, visible),
         onKeyDown(event) {
           if (event.defaultPrevented) return
-          if (event.key == "Escape") {
-            send({ type: "DISMISS", src: "keyboard" })
+          if (event.key == "Escape" && prop("closable")) {
+            send({ type: "DISMISS", src: "escape-key" })
             event.preventDefault()
           }
         },
@@ -177,7 +177,7 @@ export function connect<T extends PropTypes, O>(
           const nativeEvent = getNativeEvent(event)
           action?.onClick?.(nativeEvent)
           if (nativeEvent.defaultPrevented) return
-          send({ type: "DISMISS", src: "user" })
+          send({ type: "DISMISS", src: "action" })
         },
       })
     },
@@ -189,7 +189,7 @@ export function connect<T extends PropTypes, O>(
         "aria-label": translations?.closeTriggerLabel,
         onClick(event) {
           if (event.defaultPrevented) return
-          send({ type: "DISMISS", src: "user" })
+          send({ type: "DISMISS", src: "close-trigger" })
         },
       })
     },

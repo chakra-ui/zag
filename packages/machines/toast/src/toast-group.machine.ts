@@ -1,10 +1,10 @@
 import { setup } from "@zag-js/core"
 import { trackPersistentLayer } from "@zag-js/dom-query/dismissable"
-import { addDomEvent, contains, Timeout } from "@zag-js/dom-query"
+import { addGlobalEvent, contains, Timeout } from "@zag-js/dom-query"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { callAll, uuid } from "@zag-js/utils/functions"
 import * as dom from "./toast.dom"
-import type { ToastGroupSchema } from "./toast.types"
+import type { ToastGroupSchema, ToastProps } from "./toast.types"
 import { getAnnouncement } from "./toast.utils"
 
 const { guards, createMachine } = setup<ToastGroupSchema>()
@@ -32,6 +32,7 @@ export const groupMachine = createMachine({
       lastFocusedEl: null,
       isFocusWithin: false,
       isPointerWithin: false,
+      isWindowBlurred: false,
       pointerPosition: null,
       layoutSettleCleanup: null,
       dismissableCleanup: undefined,
@@ -59,7 +60,7 @@ export const groupMachine = createMachine({
     placement: ({ prop }) => prop("store").attrs.placement,
   },
 
-  effects: ["subscribeToStore", "subscribeToLayout", "trackDocumentVisibility", "trackHotKeyPress", "announceToasts"],
+  effects: ["subscribeToStore", "subscribeToLayout", "trackPageIdle", "trackHotKeyPress", "announceToasts"],
 
   watch({ track, context, action }) {
     track([() => context.hash("toasts")], () => {
@@ -184,26 +185,37 @@ export const groupMachine = createMachine({
           polite: createLiveRegion({ level: "polite", document: doc }),
           assertive: createLiveRegion({ level: "assertive", document: doc }),
         }
-        const pending = { polite: [] as string[], assertive: [] as string[] }
+        const pending = { polite: new Map<string, ToastProps>(), assertive: new Map<string, ToastProps>() }
         const announced = new Map<string, string>()
         const batch = Timeout.create()
 
+        // Text is read at flush, after the batch delay, so rendered (non-string) content is in the DOM
         const flush = () => {
           for (const level of ["assertive", "polite"] as const) {
-            if (pending[level].length) regions[level].announce(pending[level].join(". "))
-            pending[level] = []
+            const texts: string[] = []
+            pending[level].forEach((toast, id) => {
+              const text = getAnnouncement(toast, scope.getById(id))
+              if (!text || announced.get(id) === text) return
+              announced.set(id, text)
+              texts.push(text)
+            })
+            if (texts.length) regions[level].announce(texts.join(". "))
+            pending[level].clear()
           }
         }
 
         const unsubscribe = prop("store").subscribe((toast) => {
-          if (toast.dismiss) return void announced.delete(toast.id)
+          if (toast.dismiss) {
+            announced.delete(toast.id)
+            pending.polite.delete(toast.id)
+            pending.assertive.delete(toast.id)
+            return
+          }
 
-          const text = getAnnouncement(toast)
-          if (!text || announced.get(toast.id) === text) return
-          announced.set(toast.id, text)
-
-          const level = toast.type === "error" ? "assertive" : "polite"
-          pending[level].push(text)
+          const level: "polite" | "assertive" = toast.announce ?? (toast.type === "error" ? "assertive" : "polite")
+          const other = level === "assertive" ? "polite" : "assertive"
+          pending[other].delete(toast.id)
+          pending[level].set(toast.id, toast)
           if (!batch.isActive()) batch.start(ANNOUNCE_BATCH_MS, flush)
         })
 
@@ -238,26 +250,44 @@ export const groupMachine = createMachine({
           send({ type: stacked ? "REGION.STACK" : "REGION.OVERLAP" })
         })
       },
-      trackHotKeyPress({ prop, send }) {
+      trackHotKeyPress({ prop, send, scope }) {
         const handleKeyDown = (event: KeyboardEvent) => {
           const { hotkey } = prop("store").attrs
           const isHotkeyPressed = hotkey.every((key) => (event as any)[key] || event.code === key)
           if (!isHotkeyPressed) return
           send({ type: "DOC.HOTKEY" })
         }
-        return addDomEvent(document, "keydown", handleKeyDown, { capture: true })
+        return addGlobalEvent(scope.getDoc(), "keydown", handleKeyDown, { capture: true })
       },
-      trackDocumentVisibility({ prop, send, scope }) {
+      trackPageIdle({ prop, send, scope, refs }) {
         const { pauseOnPageIdle } = prop("store").attrs
         if (!pauseOnPageIdle) return
 
         const doc = scope.getDoc()
+        const win = scope.getWin()
         if (doc.visibilityState === "hidden") send({ type: "PAUSE_ALL" })
 
-        return addDomEvent(doc, "visibilitychange", () => {
-          const isHidden = doc.visibilityState === "hidden"
-          send({ type: isHidden ? "PAUSE_ALL" : "RESUME_ALL" })
-        })
+        const onVisibilityChange = () => {
+          send({ type: doc.visibilityState === "hidden" ? "PAUSE_ALL" : "RESUME_ALL" })
+        }
+
+        // Flagged by events, not `hasFocus()`, so a page that loads unfocused still closes its toasts
+        const onWindowBlur = () => {
+          refs.set("isWindowBlurred", true)
+          send({ type: "PAUSE_ALL" })
+        }
+
+        const onWindowFocus = () => {
+          refs.set("isWindowBlurred", false)
+          send({ type: "RESUME_ALL" })
+        }
+
+        return callAll(
+          addGlobalEvent(doc, "visibilitychange", onVisibilityChange),
+          addGlobalEvent(win, "blur", onWindowBlur),
+          addGlobalEvent(win, "focus", onWindowFocus),
+          () => refs.set("isWindowBlurred", false),
+        )
       },
     },
 
@@ -297,7 +327,8 @@ export const groupMachine = createMachine({
       resumeToasts({ prop, refs, scope, event }) {
         if (event.type === "REGION.BLUR") refs.set("isFocusWithin", false)
 
-        const idle = prop("store").attrs.pauseOnPageIdle && scope.getDoc().visibilityState === "hidden"
+        const hidden = scope.getDoc().visibilityState === "hidden"
+        const idle = prop("store").attrs.pauseOnPageIdle && (hidden || refs.get("isWindowBlurred"))
         if (idle || refs.get("isPointerWithin") || refs.get("isFocusWithin")) return
 
         prop("store").resume()
@@ -351,7 +382,8 @@ export const groupMachine = createMachine({
         refs.set("isPointerWithin", false)
         refs.set("pointerPosition", null)
         refs.set("lastFocusedEl", null)
-        const idle = prop("store").attrs.pauseOnPageIdle && scope.getDoc().visibilityState === "hidden"
+        const hidden = scope.getDoc().visibilityState === "hidden"
+        const idle = prop("store").attrs.pauseOnPageIdle && (hidden || refs.get("isWindowBlurred"))
         if (!idle) prop("store").resume()
       },
       restoreFocusIfPointerOut({ refs }) {
@@ -392,10 +424,10 @@ export const groupMachine = createMachine({
         }
 
         const stop = callAll(
-          addDomEvent(doc, "pointermove", (event) => {
+          addGlobalEvent<PointerEvent>(doc, "pointermove", (event) => {
             refs.set("pointerPosition", { x: event.clientX, y: event.clientY })
           }),
-          addDomEvent(doc, "pointerout", (event) => {
+          addGlobalEvent<PointerEvent>(doc, "pointerout", (event) => {
             // Left the window
             if (!event.relatedTarget) refs.set("pointerPosition", null)
           }),

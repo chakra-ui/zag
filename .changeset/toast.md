@@ -35,3 +35,11 @@
 
 - Fix a gap left in the stack when a toast is removed with `store.remove()`.
 - Type `toaster.success`, `error`, `warning`, `info` and `loading` as returning the toast id, which they already did.
+- Announce rich titles and descriptions by reading their rendered text. A toast updated within one announcement batch is
+  read once, with its latest text.
+- Stop `Escape` and swipe from closing a toast with `closable: false`, not just the close trigger. Its duration and
+  `dismiss()` still close it.
+- Pause toasts while the window loses focus, not just while the page is hidden, under `pauseOnPageIdle`.
+- Replace the loose `src` in `onStatusChange` details with a typed `reason`: `timeout`, `close-trigger`, `escape-key`,
+  `swipe`, `action` or `script`.
+- Add `announce` to set how urgently screen readers read a toast, `polite` or `assertive`.

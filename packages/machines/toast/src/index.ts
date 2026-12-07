@@ -25,6 +25,7 @@ export type {
   PromiseOptions,
   RootState,
   Status,
+  DismissReason,
   StatusChangeDetails,
   SwipeDirection,
   Type,

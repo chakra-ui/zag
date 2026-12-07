@@ -4,11 +4,11 @@ import { isDismissSwipe, trackSwipe } from "@zag-js/dom-query/swipe"
 import { callAll } from "@zag-js/utils/functions"
 import { ensureProps, warn } from "@zag-js/utils/guard"
 import * as dom from "./toast.dom"
-import type { ToastLayout, ToastSchema } from "./toast.types"
+import type { DismissReason, ToastLayout, ToastSchema } from "./toast.types"
 import { getDefaultSwipeDirections, getToastDuration, isTwoWay, removeHeight, setHeight } from "./toast.utils"
 
 const { guards, createMachine, choose } = setup<ToastSchema>()
-const { not, and } = guards
+const { not } = guards
 
 export const machine = createMachine({
   props({ props }) {
@@ -24,7 +24,7 @@ export const machine = createMachine({
     if (prop("message") === "DISMISS") return "dismissing"
 
     const persist = prop("type") === "loading" || prop("duration") === Infinity || prop("paused")
-    return persist ? "visible:persist" : "visible"
+    return persist ? "visible.paused" : "visible.running"
   },
 
   context({ prop, bindable }) {
@@ -107,7 +107,7 @@ export const machine = createMachine({
   watch({ track, prop, send }) {
     track([() => prop("message")], () => {
       const message = prop("message")
-      if (message) send({ type: message, src: "programmatic" })
+      if (message) send({ type: message, src: "script" })
     })
 
     track([() => prop("paused")], () => {
@@ -117,21 +117,6 @@ export const machine = createMachine({
     track([() => prop("type"), () => prop("duration")], () => {
       send({ type: "UPDATE" })
     })
-  },
-
-  on: {
-    UPDATE: [
-      {
-        guard: and("isVisible", "shouldPause"),
-        target: "visible:persist",
-        actions: ["resetCloseTimer"],
-      },
-      {
-        guard: "isVisible",
-        target: "visible:updating",
-        actions: ["resetCloseTimer"],
-      },
-    ],
   },
 
   // A toast that starts out dismissing never joins the stack
@@ -150,103 +135,116 @@ export const machine = createMachine({
   effects: ["trackContent"],
 
   states: {
-    "visible:updating": {
-      tags: ["visible", "updating"],
-      effects: ["waitForNextTick"],
-      on: {
-        DISMISS: {
-          target: "dismissing",
-        },
-        PAUSE: {
-          target: "visible:persist",
-        },
-        SHOW: {
-          target: "visible",
-        },
-      },
-    },
-
-    "visible:persist": {
-      tags: ["visible", "paused"],
-      on: {
-        RESUME: {
-          guard: not("shouldPause"),
-          target: "visible",
-          actions: ["setCloseTimer"],
-        },
-        DISMISS: {
-          target: "dismissing",
-        },
-        "SWIPE.START": {
-          guard: "canSwipe",
-          target: "visible:swiping",
-          actions: ["setSwipeStart"],
-        },
-      },
-    },
-
     visible: {
       tags: ["visible"],
-      effects: ["waitForDuration"],
+      initial: "running",
       on: {
         DISMISS: {
           target: "dismissing",
         },
-        PAUSE: {
-          target: "visible:persist",
-          actions: ["syncRemainingTime"],
-        },
-        "SWIPE.START": {
-          guard: "canSwipe",
-          target: "visible:swiping",
-          actions: ["syncRemainingTime", "setSwipeStart"],
-        },
+        UPDATE: [
+          {
+            guard: "shouldPause",
+            target: ".paused",
+            actions: ["resetCloseTimer"],
+          },
+          {
+            target: ".updating",
+            actions: ["resetCloseTimer"],
+          },
+        ],
       },
-    },
+      states: {
+        // Waits a frame after an update so the new content can be measured
+        updating: {
+          tags: ["updating"],
+          effects: ["waitForNextTick"],
+          on: {
+            PAUSE: {
+              target: "paused",
+            },
+            SHOW: {
+              target: "running",
+            },
+          },
+        },
 
-    "visible:swiping": {
-      tags: ["visible", "paused"],
-      entry: ["pauseGroup"],
-      exit: ["resumeGroup"],
-      effects: ["trackSwipe"],
-      on: {
-        "SWIPE.MOVE": {
-          actions: ["setSwipeOffset"],
+        running: {
+          effects: ["waitForDuration"],
+          on: {
+            PAUSE: {
+              target: "paused",
+              actions: ["syncRemainingTime"],
+            },
+            "SWIPE.START": {
+              guard: "canSwipe",
+              target: "swiping",
+              actions: ["syncRemainingTime", "setSwipeStart"],
+            },
+          },
         },
-        "SWIPE.END": [
-          {
-            guard: "isSwipeDismiss",
-            target: "dismissing",
-            actions: ["setSwipeDirection"],
+
+        paused: {
+          tags: ["paused"],
+          on: {
+            RESUME: {
+              guard: not("shouldPause"),
+              target: "running",
+              actions: ["setCloseTimer"],
+            },
+            "SWIPE.START": {
+              guard: "canSwipe",
+              target: "swiping",
+              actions: ["setSwipeStart"],
+            },
           },
-          {
-            guard: "shouldPause",
-            target: "visible:persist",
-            actions: ["resetSwipe"],
-          },
-          {
-            target: "visible",
-            actions: ["resetSwipe", "setCloseTimer"],
-          },
-        ],
-        "SWIPE.CANCEL": [
-          {
-            guard: "shouldPause",
-            target: "visible:persist",
-            actions: ["resetSwipe"],
-          },
-          {
-            target: "visible",
-            actions: ["resetSwipe", "setCloseTimer"],
-          },
-        ],
-        DISMISS: {
-          target: "dismissing",
-          actions: ["resetSwipe"],
         },
-        // Stay in the gesture; the timer restarts on release
-        UPDATE: {
-          actions: ["resetCloseTimer"],
+
+        swiping: {
+          tags: ["paused"],
+          entry: ["pauseGroup"],
+          exit: ["resumeGroup"],
+          effects: ["trackSwipe"],
+          on: {
+            "SWIPE.MOVE": {
+              actions: ["setSwipeOffset"],
+            },
+            "SWIPE.END": [
+              {
+                guard: "isSwipeDismiss",
+                target: "dismissing",
+                actions: ["setSwipeDirection"],
+              },
+              {
+                guard: "shouldPause",
+                target: "paused",
+                actions: ["resetSwipe"],
+              },
+              {
+                target: "running",
+                actions: ["resetSwipe", "setCloseTimer"],
+              },
+            ],
+            "SWIPE.CANCEL": [
+              {
+                guard: "shouldPause",
+                target: "paused",
+                actions: ["resetSwipe"],
+              },
+              {
+                target: "running",
+                actions: ["resetSwipe", "setCloseTimer"],
+              },
+            ],
+            DISMISS: {
+              target: "dismissing",
+              actions: ["resetSwipe"],
+            },
+            // Stay in the gesture; the timer restarts on release
+            UPDATE: {
+              actions: ["resetCloseTimer"],
+            },
+          },
         },
       },
     },
@@ -279,7 +277,7 @@ export const machine = createMachine({
       waitForDuration({ send, context, computed }) {
         if (computed("shouldPersist")) return
         const timeout = AnimationFrameTimeout.create()
-        timeout.start(context.get("remainingTime"), () => send({ type: "DISMISS", src: "timer" }))
+        timeout.start(context.get("remainingTime"), () => send({ type: "DISMISS", src: "timeout" }))
         return timeout.cancel
       },
 
@@ -351,7 +349,7 @@ export const machine = createMachine({
                   // on a two-way axis, pulling back may be a swipe the other way
                   pullBack: isTwoWay(directions, direction) ? Infinity : undefined,
                 })
-              send({ type: "SWIPE.END", direction: dismiss ? direction : null })
+              send({ type: "SWIPE.END", direction: dismiss ? direction : null, src: "swipe" })
             },
           }),
           // `preventDefault` on pointermove doesn't stop iOS from scrolling the page
@@ -363,7 +361,7 @@ export const machine = createMachine({
     guards: {
       isVisible: ({ state }) => state.hasTag("visible"),
       shouldPause: ({ computed, prop }) => computed("shouldPersist") || !!prop("paused"),
-      canSwipe: ({ computed }) => computed("swipeDirections").length > 0,
+      canSwipe: ({ prop, computed }) => !!prop("closable") && computed("swipeDirections").length > 0,
       isSwipeDismiss: ({ event }) => event.direction != null,
     },
 
@@ -457,7 +455,7 @@ export const machine = createMachine({
       },
       invokeOnDismiss({ prop, event }) {
         prop("parent").prop("store").dismiss(prop("id"))
-        prop("onStatusChange")?.({ status: "dismissing", src: event.src })
+        prop("onStatusChange")?.({ status: "dismissing", reason: event.src as DismissReason | undefined })
       },
       invokeOnUnmount({ prop }) {
         prop("onStatusChange")?.({ status: "unmounted" })

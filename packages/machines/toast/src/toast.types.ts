@@ -24,15 +24,17 @@ export type Status = "visible" | "dismissing" | "unmounted"
 
 export type SwipeDirection = "up" | "down" | "left" | "right"
 
+export type DismissReason = "timeout" | "close-trigger" | "escape-key" | "swipe" | "action" | "script"
+
 export interface StatusChangeDetails {
   /**
    * The status of the toast
    */
   status: Status
   /**
-   * The reason for the status change
+   * Why the toast is closing, set with the `dismissing` status
    */
-  src?: string | undefined
+  reason?: DismissReason | undefined
 }
 
 // zag-ignore-export
@@ -162,7 +164,14 @@ export interface Options<T = any> {
    */
   action?: ActionOptions | undefined
   /**
-   * Whether the toast is closable
+   * How urgently screen readers announce the toast. `assertive` interrupts what they're reading.
+   * @default "assertive" for errors, "polite" for other types
+   */
+  announce?: "polite" | "assertive" | undefined
+  /**
+   * Whether the user can close the toast, with the close trigger, `Escape` or a swipe.
+   * When `false`, only its duration or `dismiss()` closes it.
+   * @default true
    */
   closable?: boolean | undefined
   /**
@@ -253,7 +262,14 @@ export type ToastSchema<O = any> = {
     swipeStart: { point: Point; pointerId: number } | null
     mountFrame: AnimationFrame
   }
-  state: "visible" | "visible:updating" | "visible:swiping" | "dismissing" | "unmounted" | "visible:persist"
+  state:
+    | "visible"
+    | "visible.updating"
+    | "visible.running"
+    | "visible.paused"
+    | "visible.swiping"
+    | "dismissing"
+    | "unmounted"
   tag: "visible" | "paused" | "updating"
   guard: string
   action: string
@@ -312,7 +328,8 @@ export interface ToastStoreProps {
    */
   removeDelay?: number | undefined
   /**
-   * Whether to pause toast when the user leaves the browser tab
+   * Whether to pause the toasts while the page is hidden or its window loses focus, like when the user
+   * switches tabs or apps
    * @default true
    */
   pauseOnPageIdle?: boolean | undefined
@@ -348,6 +365,7 @@ export type ToastGroupSchema = {
     lastFocusedEl: HTMLElement | null
     isFocusWithin: boolean
     isPointerWithin: boolean
+    isWindowBlurred: boolean
     pointerPosition: Point | null
     layoutSettleCleanup: VoidFunction | null
   }

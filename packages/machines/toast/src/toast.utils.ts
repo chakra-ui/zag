@@ -1,6 +1,8 @@
 import type { Service } from "@zag-js/core"
+import { getElementText, query } from "@zag-js/dom-query"
 import { toPx } from "@zag-js/utils/number"
 import type { Style } from "@zag-js/types"
+import { parts } from "./toast.anatomy"
 import type {
   Placement,
   SwipeDirection,
@@ -282,8 +284,22 @@ export function isTwoWay(directions: SwipeDirection[], direction: SwipeDirection
 }
 
 /** What a screen reader reads for a toast: its title and description, when they're text */
-export function getAnnouncement(toast: { title?: unknown; description?: unknown }) {
-  return [toast.title, toast.description].filter((part) => typeof part === "string" && part.trim()).join(". ")
+interface AnnouncedToast {
+  title?: unknown
+  description?: unknown
+}
+
+// Rich content is read from its rendered element
+function getPartText(value: unknown, el: Element | null) {
+  if (typeof value === "string") return value.trim()
+  if (value == null || value === false || !el) return ""
+  return getElementText(el)
+}
+
+export function getAnnouncement(toast: AnnouncedToast, rootEl?: HTMLElement | null) {
+  const titleEl = query(rootEl, `[${parts.title.attr}]`)
+  const descriptionEl = query(rootEl, `[${parts.description.attr}]`)
+  return [getPartText(toast.title, titleEl), getPartText(toast.description, descriptionEl)].filter(Boolean).join(". ")
 }
 
 export function removeHeight(parent: Service<ToastGroupSchema>, id: string) {
