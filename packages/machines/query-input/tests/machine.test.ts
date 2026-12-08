@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { createGrammar, type Suggestion } from "@zag-js/utils/query"
-import { createNormalizer } from "@zag-js/types"
+import { createNormalizer, type PropTypes } from "@zag-js/types"
 import { afterEach, describe, expect, test, vi } from "vitest"
 import { VanillaMachine } from "../../../frameworks/vanilla/src"
 import { collection } from "../src/query-input.collection"
@@ -37,7 +37,7 @@ function setup(props: Partial<QueryInputProps<Suggestion>> = {}) {
   service.start()
   current = service
 
-  const api = () => connect(service.service as any, normalizeProps)
+  const api = () => connect<PropTypes, Suggestion>(service.service as any, normalizeProps)
   const send = (event: Record<string, any>) => act(() => service.service.send(event as any))
   const type = (value: string) => send({ type: "INPUT.CHANGE", value, caret: value.length })
   const update = (next: Partial<QueryInputProps<Suggestion>>) => act(() => service.updateProps(next))

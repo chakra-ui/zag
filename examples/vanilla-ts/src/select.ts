@@ -92,6 +92,9 @@ export class Select extends Component<select.Props, select.Api> {
     // Sync hidden select options
     const hiddenSelect = this.rootEl.querySelector<HTMLSelectElement>(".select-hidden-select")
     if (hiddenSelect) {
+      // Drop the empty option itself once there's a value; popping the last one shifts every value onto the wrong option
+      if (!this.api.empty && hiddenSelect.options[0]?.value === "") hiddenSelect.remove(0)
+
       const existingOptions = Array.from(hiddenSelect.querySelectorAll("option"))
 
       // Remove excess options
@@ -137,6 +140,7 @@ export class Select extends Component<select.Props, select.Api> {
 
     const valueText = this.rootEl.querySelector<HTMLElement>(".select-value-text")
     if (valueText) {
+      this.spreadProps(valueText, this.api.getValueTextProps())
       valueText.textContent = this.api.valueAsString || "Select option"
     }
 

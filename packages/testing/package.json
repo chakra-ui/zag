@@ -1,0 +1,77 @@
+{
+  "name": "@zag-js/testing",
+  "version": "2.0.0-next.4",
+  "description": "Models for testing components built on zag.js in Vitest, Playwright and the browser",
+  "keywords": [
+    "zag",
+    "testing",
+    "playwright",
+    "vitest",
+    "accessibility"
+  ],
+  "author": "Segun Adebayo <sage@adebayosegun.com>",
+  "homepage": "https://github.com/chakra-ui/zag#readme",
+  "license": "MIT",
+  "repository": "https://github.com/chakra-ui/zag/tree/main/packages/testing",
+  "sideEffects": [
+    "./src/vitest/index.ts",
+    "./dist/vitest/index.*"
+  ],
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest",
+    "lint": "oxlint src",
+    "typecheck": "tsc --noEmit",
+    "prepack": "clean-package",
+    "postpack": "clean-package restore"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "bugs": {
+    "url": "https://github.com/chakra-ui/zag/issues"
+  },
+  "clean-package": "./clean-package.config.json",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./dom": "./src/dom/index.ts",
+    "./vitest": "./src/vitest/index.ts",
+    "./playwright": "./src/playwright/index.ts",
+    "./machine": "./src/machine/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@zag-js/core": "workspace:*",
+    "@zag-js/types": "workspace:*",
+    "@zag-js/vanilla": "workspace:*"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.40.0",
+    "vitest": ">=3.0.0",
+    "axe-core": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    },
+    "axe-core": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/jsdom": "^30.0.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "axe-core": "4.14.1",
+    "clean-package": "2.2.0",
+    "jsdom": "^31.0.0",
+    "vitest": "^5.0.0"
+  }
+}

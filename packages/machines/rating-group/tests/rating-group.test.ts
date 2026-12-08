@@ -76,7 +76,7 @@ describe("rating-group / value", () => {
   test("snaps the value when step changes", async () => {
     const { service, api } = setup({ defaultValue: 2.5, step: 0.5 })
 
-    await act(() => service.updateProps({ step: 1 }))
+    await act(() => service.updateProps({ id: "rating", step: 1 }))
 
     expect(api().value).toBe(3)
   })

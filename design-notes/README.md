@@ -12,6 +12,8 @@ Running notes on how Zag is built and why. Add a note when a decision would othe
 - [common-tasks.md](common-tasks.md): step-by-step guides for common tasks
 - [commands.md](commands.md): commands and workflows
 - [playwright-testing-guide.md](playwright-testing-guide.md): E2E testing with Playwright
+- [testing.md](testing.md): proposed `@zag-js/testing` package: component models for Vitest and Playwright, for us and
+  users
 - [documentation-structure-guide.md](documentation-structure-guide.md): documentation standards
 - [changelog-guide.md](changelog-guide.md): changelog and changeset writing
 - [codemod.md](codemod.md): how `@zag-js/codemod` is structured and how to extend it

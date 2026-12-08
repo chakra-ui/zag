@@ -1,71 +1,99 @@
-import { expect, type Page } from "@playwright/test"
-import { Model } from "./model"
+import { Model, type ElementSnapshot } from "@zag-js/testing"
+import { playwrightModel } from "@zag-js/testing/playwright"
 
-export class ScrollLockModel extends Model {
-  constructor(public page: Page) {
-    super(page)
+// Not a machine, so the model lives with the e2e suite instead of in @zag-js/testing
+// Inline `overflow` or `overflow-y`, as the lock writes it
+const hiddenOverflow = /(^|;)\s*overflow(-y)?\s*:\s*hidden/
+
+function isClipped(el: ElementSnapshot | undefined) {
+  return hiddenOverflow.test(el?.attrs.style ?? "")
+}
+
+/**
+ * Checks the document scroll lock a modal applies: `data-scroll-lock` on `<body>`, and `overflow: hidden` on whichever
+ * of `<html>` or `<body>` scrolls the page. The root is `<body>`.
+ */
+class BaseScrollLockModel extends Model {
+  static readonly anchor = "body"
+  readonly component = "ScrollLock"
+
+  get body() {
+    return this.find({ from: this.root(), name: "body", css: "body", self: true })
   }
 
-  gotoHtmlScroller() {
-    return this.page.goto("/scroll-lock/html-scroller")
+  get html() {
+    return this.closest({ from: this.body, name: "html", css: "html" })
   }
 
-  clickTrigger() {
-    return this.page.getByTestId("dialog-trigger").click()
+  protected parts() {
+    return { html: this.html, body: this.body }
   }
 
-  clickClose() {
-    return this.page.getByTestId("dialog-close").click()
+  // Grabbers
+
+  async grabIsLocked() {
+    return (await this.first(this.body))?.attrs["data-scroll-lock"] != null
   }
 
-  async seeZagLockEventually() {
-    await expect(this.page.locator("body")).toHaveAttribute("data-scroll-lock", "")
-  }
+  // Assertions
 
-  async seeNoZagLockEventually() {
-    await expect(this.page.locator("body")).not.toHaveAttribute("data-scroll-lock", "")
-  }
-
-  isHtmlLocked() {
-    return this.page.evaluate(() => document.documentElement.style.overflow === "hidden")
-  }
-
-  isBodyLocked() {
-    return this.page.evaluate(() => document.body.style.overflow === "hidden")
-  }
-
-  /** App-shell layout: the page scrolls inside an element, not the document */
-  async gotoAppShellDialog() {
-    await this.page.goto("/dialog/basic")
-    await expect(this.page.locator("[data-dialog-trigger]")).toBeVisible()
-    await this.page.locator("main").evaluate((main) => {
-      const scroller = document.createElement("div")
-      scroller.setAttribute("data-page-scroller", "")
-      scroller.style.cssText = "height: 300px; width: 300px; overflow: auto"
-      scroller.innerHTML = '<div style="height: 3000px"></div>'
-      main.append(scroller)
+  /** `<body>` has `data-scroll-lock` */
+  seeIsLocked() {
+    return this.see({
+      name: "seeIsLocked",
+      check: async () => ({ pass: await this.grabIsLocked(), actual: "body has no data-scroll-lock" }),
     })
   }
 
-  get pageScroller() {
-    return this.page.locator("[data-page-scroller]")
+  dontSeeIsLocked() {
+    return this.see({
+      name: "dontSeeIsLocked",
+      check: async () => ({ pass: !(await this.grabIsLocked()), actual: "body has data-scroll-lock" }),
+    })
   }
 
-  openDialog() {
-    return this.page.locator("[data-dialog-trigger]").click()
+  /** `<html>` has an inline `overflow: hidden` */
+  seeHtmlIsLocked() {
+    return this.see({
+      name: "seeHtmlIsLocked",
+      check: async () => {
+        const el = await this.first(this.html)
+        return { pass: isClipped(el), actual: `html style is ${JSON.stringify(el?.attrs.style ?? null)}` }
+      },
+    })
   }
 
-  async wheelOverPage() {
-    const box = await this.pageScroller.boundingBox()
-    await this.page.mouse.move(box!.x + 40, box!.y + box!.height - 40)
-    await this.page.mouse.wheel(0, 300)
+  dontSeeHtmlIsLocked() {
+    return this.see({
+      name: "dontSeeHtmlIsLocked",
+      check: async () => {
+        const el = await this.first(this.html)
+        return { pass: !isClipped(el), actual: `html style is ${JSON.stringify(el?.attrs.style ?? null)}` }
+      },
+    })
   }
 
-  pageScrollTop() {
-    return this.pageScroller.evaluate((el) => el.scrollTop)
+  /** `<body>` has an inline `overflow: hidden` */
+  seeBodyIsLocked() {
+    return this.see({
+      name: "seeBodyIsLocked",
+      check: async () => {
+        const el = await this.first(this.body)
+        return { pass: isClipped(el), actual: `body style is ${JSON.stringify(el?.attrs.style ?? null)}` }
+      },
+    })
   }
 
-  resetPageScroll() {
-    return this.pageScroller.evaluate((el) => (el.scrollTop = 0))
+  dontSeeBodyIsLocked() {
+    return this.see({
+      name: "dontSeeBodyIsLocked",
+      check: async () => {
+        const el = await this.first(this.body)
+        return { pass: !isClipped(el), actual: `body style is ${JSON.stringify(el?.attrs.style ?? null)}` }
+      },
+    })
   }
 }
+
+export const ScrollLockModel = playwrightModel(BaseScrollLockModel)
+export type ScrollLockModel = InstanceType<typeof ScrollLockModel>

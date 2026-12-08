@@ -1,8 +1,13 @@
 import { createTreeCollection } from "@zag-js/collection"
 import { createTreeState } from "../src/utils/tree-state"
 
+interface Node {
+  value: string
+  children?: Node[] | undefined
+}
+
 function createTree() {
-  return createTreeCollection({
+  return createTreeCollection<Node>({
     rootNode: { value: "root", children: [{ value: "branch", children: [{ value: "leaf" }] }] },
   })
 }

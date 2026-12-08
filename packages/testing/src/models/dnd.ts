@@ -1,0 +1,244 @@
+import { Model, partSelector } from "../model"
+import { formatTextMatch } from "../text"
+import type { ClickOptions, TextMatch, TextMatchOptions } from "../types"
+
+const root = partSelector("dnd", "root")
+const draggable = partSelector("dnd", "draggable")
+const dropTarget = partSelector("dnd", "drop-target")
+const dropIndicator = partSelector("dnd", "drop-indicator")
+
+export type DropPlacement = "before" | "after"
+
+export interface DragItemToOptions extends TextMatchOptions {
+  /** Which edge of the drop target to release on. @default "before" */
+  placement?: DropPlacement | undefined
+  /** Pointer moves between press and release. @default 5 */
+  steps?: number | undefined
+}
+
+/** Drives drag and drop. Items are draggables, found by their text: see `TextMatch` */
+export class DndModel extends Model {
+  static readonly anchor = root
+  readonly component = "Dnd"
+
+  get rootPart() {
+    return this.find({ from: this.root(), name: "root", css: root, self: true })
+  }
+
+  get items() {
+    return this.find({ from: this.rootPart, name: "items", css: draggable })
+  }
+
+  item(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.find({
+      from: this.rootPart,
+      name: `item(${formatTextMatch(label)})`,
+      css: draggable,
+      text: label,
+      ...options,
+    })
+  }
+
+  /** The handle inside the item */
+  dragHandle(label: TextMatch, options: TextMatchOptions = {}) {
+    const name = `dragHandle(${formatTextMatch(label)})`
+    return this.find({ from: this.item(label, options), name, css: partSelector("dnd", "drag-handle") })
+  }
+
+  dropTarget(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.find({
+      from: this.rootPart,
+      name: `dropTarget(${formatTextMatch(label)})`,
+      css: dropTarget,
+      text: label,
+      ...options,
+    })
+  }
+
+  get dropIndicators() {
+    return this.find({ from: this.rootPart, name: "dropIndicators", css: dropIndicator })
+  }
+
+  get dragPreview() {
+    return this.find({ from: this.rootPart, name: "dragPreview", css: partSelector("dnd", "drag-preview") })
+  }
+
+  protected parts() {
+    return { root: this.rootPart, items: this.items, dragPreview: this.dragPreview }
+  }
+
+  // Actions
+
+  /** Clicks the item, like to select it before a multi-item drag */
+  clickItem(label: TextMatch, options: ClickOptions & TextMatchOptions = {}) {
+    return this.act({
+      name: "clickItem",
+      args: [label],
+      options,
+      run: (interactionType) =>
+        this.press({ target: this.item(label, options), interactionType, delay: options.delay, force: options.force }),
+    })
+  }
+
+  focusDragHandle(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.act({
+      name: "focusDragHandle",
+      args: [label],
+      run: async () => {
+        await this.waitFor(this.dragHandle(label, options))
+        await this.driver.focus(this.dragHandle(label, options))
+      },
+    })
+  }
+
+  /** Drags the item by its handle with a pointer and releases it near one edge of the drop target */
+  dragItemTo(label: TextMatch, target: TextMatch, options: DragItemToOptions = {}) {
+    const { placement = "before", steps = 5 } = options
+    return this.act({
+      name: "dragItemTo",
+      args: placement === "before" ? [label, target] : [label, target, { placement }],
+      run: async () => {
+        const handle = this.dragHandle(label, options)
+        const drop = this.dropTarget(target, options)
+        await this.waitFor(handle)
+        await this.waitFor(drop)
+        const [from, to] = await Promise.all([this.driver.box(handle), this.driver.box(drop)])
+        if (!from || !to) throw new Error("drag handle or drop target has no box")
+        // Just inside the edge, so the placement is unambiguous
+        const y = placement === "before" ? to.y + 3 : to.y + to.height - 3
+        await this.driver.drag(handle, {
+          from: { x: from.width / 2, y: from.height / 2 },
+          to: { x: to.x + to.width / 2 - from.x, y: y - from.y },
+          steps,
+        })
+      },
+    })
+  }
+
+  // Grabbers
+
+  /** Text of every item, in document order */
+  async grabItems(): Promise<string[]> {
+    return (await this.driver.snapshot(this.items)).map((el) => el.text)
+  }
+
+  async grabIsDragging() {
+    return (await this.first(this.rootPart))?.attrs["data-dragging"] != null
+  }
+
+  /** The item and edge the active drop indicator points at, or `null` */
+  async grabActiveDropIndicator(): Promise<{ label: string; placement: string } | null> {
+    const [indicators, items] = await Promise.all([
+      this.driver.snapshot(this.dropIndicators),
+      this.driver.snapshot(this.items),
+    ])
+    const active = indicators.find((el) => el.attrs["data-active"] != null)
+    if (!active) return null
+    const item = items.find((el) => el.attrs["data-value"] === active.attrs["data-value"])
+    return { label: item?.text ?? "", placement: active.attrs["data-placement"] }
+  }
+
+  /** The drop target the pointer or keyboard is over, and on which edge, or `null` */
+  async grabActiveDropTarget(): Promise<{ label: string; placement: string } | null> {
+    const targets = await this.driver.snapshot(this.find({ from: this.rootPart, name: "dropTargets", css: dropTarget }))
+    const over = targets.find((el) => el.attrs["data-drop-target"] != null)
+    return over ? { label: over.text, placement: over.attrs["data-drop-placement"] } : null
+  }
+
+  // Assertions
+
+  /** The items' text, in this order */
+  seeItems(labels: string[]) {
+    return this.see({
+      name: "seeItems",
+      args: [labels],
+      check: async () => {
+        const actual = await this.grabItems()
+        return {
+          pass: JSON.stringify(actual) === JSON.stringify(labels),
+          actual: `items are ${JSON.stringify(actual)}`,
+        }
+      },
+    })
+  }
+
+  seeIsDragging() {
+    return this.see({
+      name: "seeIsDragging",
+      check: async () => ({ pass: await this.grabIsDragging(), actual: "root has no data-dragging" }),
+    })
+  }
+
+  dontSeeIsDragging() {
+    return this.see({
+      name: "dontSeeIsDragging",
+      check: async () => ({ pass: !(await this.grabIsDragging()), actual: "root has data-dragging" }),
+    })
+  }
+
+  seeItemIsDragging(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "seeItemIsDragging",
+      args: [label],
+      check: async () => {
+        const el = await this.first(this.item(label, options))
+        return { pass: el?.attrs["data-dragging"] != null, actual: el ? "item is not dragging" : "item not found" }
+      },
+    })
+  }
+
+  /** The drop indicator on this edge of the item is the active one */
+  seeDropIndicator(label: string, placement: DropPlacement) {
+    return this.see({
+      name: "seeDropIndicator",
+      args: [label, placement],
+      check: async () => {
+        const actual = await this.grabActiveDropIndicator()
+        return {
+          pass: actual?.label === label && actual.placement === placement,
+          actual: `active drop indicator is ${JSON.stringify(actual)}`,
+        }
+      },
+    })
+  }
+
+  /** The drop target is the one being dragged over, on this edge */
+  seeDropTargetIsOver(label: string, placement: DropPlacement) {
+    return this.see({
+      name: "seeDropTargetIsOver",
+      args: [label, placement],
+      check: async () => {
+        const actual = await this.grabActiveDropTarget()
+        return {
+          pass: actual?.label === label && actual.placement === placement,
+          actual: `active drop target is ${JSON.stringify(actual)}`,
+        }
+      },
+    })
+  }
+
+  /** The drag preview is visible and shows `text` */
+  seeDragPreview(text: string) {
+    return this.see({
+      name: "seeDragPreview",
+      args: [text],
+      check: async () => {
+        const el = await this.first(this.dragPreview)
+        return {
+          pass: !!el?.visible && el.text.includes(text),
+          actual: el?.visible ? `drag preview shows ${JSON.stringify(el.text)}` : "drag preview is not visible",
+        }
+      },
+    })
+  }
+
+  dontSeeDragPreview() {
+    return this.see({
+      name: "dontSeeDragPreview",
+      check: async () => ({
+        pass: !(await this.first(this.dragPreview))?.visible,
+        actual: "drag preview is visible",
+      }),
+    })
+  }
+}

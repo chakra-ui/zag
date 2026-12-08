@@ -1,0 +1,260 @@
+import { resolveOptions } from "../config"
+import { matchRoots, pickByText, serializeElements } from "../in-page"
+import { axeRunOptions, loadAxe, toViolations } from "../axe"
+import { AmbiguousMatchError, formatRootFilter, serializeRootFilter } from "../text"
+import type {
+  AccessibilityOptions,
+  ClickOptions,
+  DispatchPointerOptions,
+  DragOntoOptions,
+  DragOptions,
+  Driver,
+  InteractionType,
+  RightClickOptions,
+  RootFilter,
+  Target,
+  TestingOptions,
+  WheelOptions,
+} from "../types"
+import * as input from "./input"
+
+export type RootSource = Element | (() => Element | null)
+
+let runnerDefaults: TestingOptions = {}
+
+/** Defaults a runner entry sets once on import, like `/vitest` wiring fake timers. `configure` overrides them */
+export function setRunnerDefaults(options: TestingOptions) {
+  runnerDefaults = options
+}
+
+export interface FindRootOptions {
+  /** Selector of the element a model is rooted at, like the select's root part */
+  anchor: string
+  filter: RootFilter
+  /** Where to look: an element (itself included) or a document. @default document */
+  scope?: ParentNode | undefined
+}
+
+/** Finds the one root that matches the filter, among the elements matching `anchor` */
+export function findRoot({ anchor, filter, scope = document }: FindRootOptions): () => Element | null {
+  return () => {
+    const candidates = Array.from(scope.querySelectorAll(anchor))
+    if (scope instanceof Element && scope.matches(anchor)) candidates.unshift(scope)
+    const matches = matchRoots(candidates, serializeRootFilter(filter))
+    if (matches.length > 1) {
+      const texts = serializeElements(matches.map((index) => candidates[index])).map((el) => el.name || el.text)
+      throw new AmbiguousMatchError(formatRootFilter(filter), texts)
+    }
+    return matches.length === 1 ? candidates[matches[0]] : null
+  }
+}
+
+/** Drives elements in the current document: jsdom, happy-dom, or a real browser page */
+export class DomDriver implements Driver {
+  private readonly getRoot: () => Element | null
+
+  /** @param options the model's options, which win over `configure` and runner defaults */
+  constructor(
+    root: RootSource,
+    private readonly modelOptions: TestingOptions = {},
+  ) {
+    this.getRoot = typeof root === "function" ? root : () => root
+  }
+
+  // Resolved on each use, so `configure` calls after construction apply
+  get options(): Driver["options"] {
+    return resolveOptions(this.modelOptions, runnerDefaults)
+  }
+
+  private get doc() {
+    return this.getRoot()?.ownerDocument ?? document
+  }
+
+  resolve(target: Target): Element[] {
+    const { locate } = target
+    if (locate.kind === "root") {
+      const root = this.getRoot()
+      return root ? [root] : []
+    }
+
+    const [from] = this.resolve(locate.from)
+    if (!from) return []
+
+    let elements: Element[]
+    if (locate.kind === "closest") {
+      const match = from.parentElement?.closest(locate.css)
+      return match ? [match] : []
+    }
+    if (locate.kind === "document") {
+      const scope = from.getRootNode() as Document | ShadowRoot
+      return Array.from(scope.querySelectorAll(locate.css))
+    }
+    if (locate.kind === "controlled") {
+      const ids = (from.getAttribute("aria-controls") ?? "").split(/\s+/).filter(Boolean)
+      const scope = from.getRootNode() as Document | ShadowRoot
+      elements = ids
+        .map((id) => scope.getElementById?.(id) ?? from.ownerDocument.getElementById(id))
+        .filter((el): el is HTMLElement => !!el && el.matches(locate.css))
+    } else {
+      elements = Array.from(from.querySelectorAll(locate.css))
+      if (locate.self && from.matches(locate.css)) elements.unshift(from)
+    }
+
+    if (locate.kind === "find" && locate.text != null) {
+      const matches = pickByText(elements, locate.text).map((index) => elements[index])
+      if (matches.length > 1)
+        throw new AmbiguousMatchError(
+          target.name,
+          serializeElements(matches).map((el) => el.text),
+        )
+      return matches
+    }
+    return elements
+  }
+
+  private one(target: Target) {
+    const [el] = this.resolve(target)
+    if (!el) throw new Error(`${target.name} not found`)
+    return el
+  }
+
+  async snapshot(target: Target) {
+    return serializeElements(this.resolve(target))
+  }
+
+  async click(target: Target, options: ClickOptions & { interactionType: InteractionType }) {
+    const el = this.one(target)
+    // The input adapter has no position or modifiers, so those clicks use built-in events
+    if (this.options.input && !options.position && !options.modifiers?.length) {
+      await this.options.input.click(el, { timeout: this.options.timeout, force: options.force })
+      return
+    }
+    const pointerType = options.interactionType === "touch" ? "touch" : "mouse"
+    await input.click(el, {
+      pointerType,
+      delay: options.delay,
+      position: options.position,
+      modifiers: options.modifiers,
+      wait: (ms) => this.wait(ms),
+    })
+  }
+
+  async doubleClick(target: Target) {
+    input.doubleClick(this.one(target))
+  }
+
+  async box(target: Target) {
+    const [el] = this.resolve(target)
+    if (!el) return null
+    const rect = el.getBoundingClientRect()
+    return { x: rect.left, y: rect.top, width: rect.width, height: rect.height }
+  }
+
+  async drag(target: Target, options: DragOptions) {
+    await input.drag(this.one(target), { ...options, wait: (ms) => this.wait(ms) })
+  }
+
+  async dragOnto(target: Target, destination: Target, options: DragOntoOptions = {}) {
+    await input.dragOnto(this.one(target), {
+      ...options,
+      destination: () => this.one(destination),
+      wait: (ms) => this.wait(ms),
+    })
+  }
+
+  async wheel(target: Target, options: WheelOptions) {
+    input.wheel(this.one(target), options)
+  }
+
+  async focus(target: Target) {
+    ;(this.one(target) as HTMLElement).focus()
+  }
+
+  async hover(target: Target) {
+    const el = this.one(target)
+    if (this.options.input) await this.options.input.hover(el, { timeout: this.options.timeout })
+    else input.hover(el)
+  }
+
+  async press(key: string, target?: Target) {
+    const el = target ? this.one(target) : undefined
+    if (this.options.input) {
+      ;(el as HTMLElement | undefined)?.focus()
+      await this.options.input.keyboard(input.toKeyboardSyntax(key))
+      return
+    }
+    input.press(key, { doc: this.doc, target: el })
+  }
+
+  async type(text: string, target?: Target) {
+    const el = target ? this.one(target) : undefined
+    if (this.options.input) {
+      if (el) await this.options.input.type(el, text, { timeout: this.options.timeout })
+      else await this.options.input.keyboard(Array.from(text).map(input.toKeyboardSyntax).join(""))
+      return
+    }
+    input.type(text, { doc: this.doc, target: el })
+  }
+
+  async fill(target: Target, value: string) {
+    // The input adapter can't clear a field, so this always uses built-in events
+    input.fill(this.one(target), value)
+  }
+
+  async blur(target: Target) {
+    ;(this.one(target) as HTMLElement).blur()
+  }
+
+  async rightClick(target: Target, options: RightClickOptions = {}) {
+    input.rightClick(this.one(target), options)
+  }
+
+  async dispatchPointer(target: Target, options: DispatchPointerOptions) {
+    input.dispatchPointer(this.one(target), options)
+  }
+
+  async pointerOutside() {
+    input.pointerOutside(this.doc)
+  }
+
+  async wait(ms: number) {
+    if (this.options.advanceTimers) {
+      await this.options.advanceTimers(ms)
+      return
+    }
+    await new Promise((resolve) => setTimeout(resolve, ms))
+  }
+
+  async settle() {
+    // Machines defer sends to a microtask, and some effects (outside-press listeners, focus) to the next frame
+    await this.wait(0)
+    await this.wait(16)
+  }
+
+  async checkAccessibility(targets: Target[], options: AccessibilityOptions) {
+    const axe = await loadAxe()
+    const elements = [...new Set(targets.flatMap((target) => this.resolve(target)))]
+    if (elements.length === 0) return []
+    const results = await (axe.run as (context: unknown, options: unknown) => Promise<{ violations: any[] }>)(
+      { include: elements },
+      axeRunOptions(options),
+    )
+    return toViolations(results.violations)
+  }
+
+  async findInPage(targets: Target[]) {
+    const elements = targets.map((target) => this.one(target))
+    const win = this.doc.defaultView
+    // Effects attach their listeners on the frame after the machine starts
+    const frame = () =>
+      new Promise<void>((resolve) =>
+        win?.requestAnimationFrame ? win.requestAnimationFrame(() => resolve()) : setTimeout(resolve, 16),
+      )
+    await frame()
+    await frame()
+    for (const el of elements) {
+      el.dispatchEvent(new Event("beforematch"))
+      el.removeAttribute("hidden")
+    }
+  }
+}

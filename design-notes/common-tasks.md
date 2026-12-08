@@ -5,7 +5,7 @@
 1. Use `pnpm generate-machine` to scaffold the package structure
 2. Implement the state machine in `{component}.machine.ts`
 3. Add framework connections in `{component}.connect.ts`
-4. Create E2E tests in `e2e/{component}.e2e.ts`
+4. Create E2E tests in `e2e/src/{component}.e2e.ts` (or `e2e/src/{component}/{case}.e2e.ts` when it has several)
 5. Update documentation and examples
 6. Run `pnpm sync-pkgs` to update dependencies
 

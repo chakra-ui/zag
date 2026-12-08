@@ -1,0 +1,19 @@
+{
+  "name": "@zag-js/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Playwright tests for every framework's examples, written with @zag-js/testing models",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@internationalized/date": "3.12.4",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11",
+    "@zag-js/shared": "workspace:*",
+    "@zag-js/testing": "workspace:*",
+    "axe-core": "4.14.1",
+    "vite": "8.4.0"
+  }
+}

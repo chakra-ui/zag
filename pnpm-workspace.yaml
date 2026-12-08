@@ -3,6 +3,7 @@ packages:
   - shared
   - examples/**
   - website
+  - e2e
 
 allowBuilds:
   "@parcel/watcher": true

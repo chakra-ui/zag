@@ -36,7 +36,7 @@ export function getWebServer(): WebServer {
 const webServer = getWebServer()
 
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "./e2e/src",
   outputDir: "./e2e/results",
   testMatch: "*.e2e.ts",
   fullyParallel: !CI,

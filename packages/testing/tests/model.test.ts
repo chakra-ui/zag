@@ -1,0 +1,329 @@
+import { afterEach, describe, expect, test } from "vitest"
+import { serializeElements } from "../src/in-page"
+import {
+  AccordionModel,
+  configure,
+  DialogModel,
+  installDomShims,
+  resetConfig,
+  SelectModel,
+  SwitchModel,
+} from "../src/vitest"
+
+// The package's own behavior, on static markup: machines are tested in their packages
+
+function render(html: string) {
+  document.body.innerHTML = html
+  return document.body.firstElementChild as HTMLElement
+}
+
+afterEach(() => {
+  document.body.innerHTML = ""
+  resetConfig()
+})
+
+const closedDialog = `
+  <div>
+    <button data-dialog-trigger aria-controls="content">Open</button>
+    <div id="content" data-dialog-content hidden><button data-dialog-close-trigger>Close</button></div>
+  </div>`
+
+const switches = `
+  <div>
+    <label data-switch-root><input type="checkbox" /><span data-switch-label>Wi-Fi</span></label>
+    <label data-switch-root><input type="checkbox" checked /><span data-switch-label>Bluetooth</span></label>
+    <label data-switch-root aria-label="Wi-Fi calling"><input type="checkbox" checked /></label>
+  </div>`
+
+const selectItems = `
+  <div data-select-root>
+    <button data-select-trigger aria-controls="list content">Country</button>
+    <div id="content" data-select-content>
+      <div data-select-item data-value="NG"><span>Nigeria</span><span>✓</span></div>
+      <div data-select-item data-value="NE"><span>Niger</span><span>✓</span></div>
+      <div data-select-item data-value="GH" data-highlighted>Ghana (GH)</div>
+    </div>
+  </div>`
+
+describe("model / failures", () => {
+  test("a failed assertion lists the steps and the parts", async () => {
+    const I = new DialogModel({ element: render(closedDialog), timeout: 40 })
+
+    await I.dontSeeContent()
+    const error = await I.seeContent().catch((error: Error) => error)
+
+    expect(String(error)).toContain("Dialog › seeContent() failed after 40ms")
+    expect(String(error)).toContain("✓ Dialog › dontSeeContent()")
+    expect(String(error)).toContain("✗ Dialog › seeContent()")
+    expect(String(error)).toContain("content: <div> hidden")
+  })
+
+  test("an action on a missing part fails with its name", async () => {
+    const I = new DialogModel({ element: render(`<div></div>`), timeout: 40 })
+
+    const error = await I.clickTrigger().catch((error: Error) => error)
+
+    expect(String(error)).toContain("Dialog › clickTrigger() failed: trigger not found after 40ms")
+  })
+})
+
+describe("model / finding", () => {
+  test("with() matches the label text", async () => {
+    render(switches)
+    const I = new SwitchModel({ label: "Bluetooth" })
+
+    expect(await I.grabIsChecked()).toBe(true)
+    await I.focus()
+    expect(document.activeElement).toBe(document.querySelectorAll("input")[1])
+  })
+
+  test("with() matches aria-label", async () => {
+    render(switches)
+    const I = new SwitchModel({ label: "Wi-Fi calling" })
+
+    await I.focus()
+    expect(document.activeElement).toBe(document.querySelectorAll("input")[2])
+  })
+
+  test("with() fails when more than one root matches", async () => {
+    render(switches)
+    const I = new SwitchModel({})
+
+    const error = await I.focus().catch((error: Error) => error)
+
+    expect(String(error)).toContain("Switch › focus() failed: Root (no filter) matches 3 elements:")
+    expect(String(error)).toContain(`- "Wi-Fi calling"`)
+  })
+
+  test("an item's exact text wins over a longer match", async () => {
+    const I = new SelectModel({ element: render(selectItems) })
+
+    await I.clickItem("Niger")
+    expect(document.activeElement).toBe(document.body)
+    expect((await I.grabHighlightedItem()) ?? "").toBe("Ghana (GH)")
+    await I.seeItemIsHighlighted("Ghana")
+  })
+})
+
+describe("text matching", () => {
+  const countries = `
+    <div data-select-root>
+      <button data-select-trigger aria-controls="c">Country</button>
+      <div id="c" data-select-content>
+        <div data-select-item>Nigeria (NG)</div>
+        <div data-select-item>Niger (NE)</div>
+        <div data-select-item>Ghana (GH)<script>var ignored = 1</script></div>
+        <div data-select-item>South   Africa (ZA)</div>
+      </div>
+    </div>`
+
+  const highlight = (text: string) => {
+    for (const el of document.querySelectorAll("[data-select-item]")) {
+      el.toggleAttribute("data-highlighted", el.textContent!.startsWith(text))
+    }
+  }
+
+  test("a unique substring matches, case-insensitive", async () => {
+    const I = new SelectModel({ element: render(countries) })
+    highlight("Ghana")
+
+    await I.seeItemIsHighlighted("ghana")
+  })
+
+  test("whitespace is collapsed and script text is skipped", async () => {
+    const I = new SelectModel({ element: render(countries) })
+    highlight("Ghana")
+
+    await I.seeItemIsHighlighted("Ghana (GH)", { exact: true })
+    highlight("South")
+    await I.seeItemIsHighlighted("South Africa (ZA)", { exact: true })
+  })
+
+  test("a substring matching more than one item fails at once, listing them", async () => {
+    const I = new SelectModel({ element: render(countries), timeout: 5000 })
+    const started = Date.now()
+
+    const error = await I.seeItemIsHighlighted("Nige").catch((error: Error) => error)
+
+    expect(Date.now() - started).toBeLessThan(1000)
+    expect(String(error)).toContain(`item("Nige") matches 2 elements:`)
+    expect(String(error)).toContain(`- "Nigeria (NG)"`)
+    expect(String(error)).toContain(`- "Niger (NE)"`)
+  })
+
+  test("exact turns off substring matching", async () => {
+    const I = new SelectModel({ element: render(countries), timeout: 40 })
+    highlight("Ghana")
+
+    const error = await I.seeItemIsHighlighted("Ghana", { exact: true }).catch((error: Error) => error)
+    expect(String(error)).toContain("highlighted item is")
+  })
+
+  test("a RegExp is tested against the text", async () => {
+    const I = new SelectModel({ element: render(countries) })
+    highlight("Niger (")
+
+    await I.seeItemIsHighlighted(/^niger \(/i)
+  })
+})
+
+describe("labels", () => {
+  test("aria-labelledby wins over aria-label", async () => {
+    render(`
+      <div>
+        <span id="l1">Shipping country</span>
+        <div data-select-root><button data-select-trigger aria-labelledby="l1" aria-label="Ignored"></button></div>
+        <div data-select-root><button data-select-trigger aria-label="Billing country"></button></div>
+      </div>`)
+
+    await new SelectModel({ label: "Shipping country", exact: true }).focusTrigger()
+    expect(document.activeElement?.getAttribute("aria-labelledby")).toBe("l1")
+
+    const error = await new SelectModel({ label: "Ignored", timeout: 40 }).focusTrigger().catch((error: Error) => error)
+    expect(String(error)).toContain("trigger not found")
+  })
+
+  test("a hidden element referenced by aria-labelledby still names", async () => {
+    render(`
+      <div>
+        <span id="l2" hidden>Currency</span>
+        <div data-select-root><button data-select-trigger aria-labelledby="l2"></button></div>
+      </div>`)
+
+    await new SelectModel({ label: "Currency" }).focusTrigger()
+    expect(document.activeElement?.tagName).toBe("BUTTON")
+  })
+
+  test("a label element names its control, including the control's value", () => {
+    render(`<div><label for="v">Volume <input type="number" value="7" /> percent</label><input id="v" /></div>`)
+    const [snapshot] = serializeElements([document.getElementById("v")!])
+
+    expect(snapshot.name).toBe("Volume 7 percent")
+  })
+})
+
+describe("state", () => {
+  test("checked reads aria-checked, and mixed", () => {
+    render(
+      `<div><button role="switch" aria-checked="true"></button><div role="checkbox" aria-checked="mixed"></div><button></button></div>`,
+    )
+    const snapshots = serializeElements(Array.from(document.body.firstElementChild!.children))
+
+    expect(snapshots.map((el) => el.checked)).toEqual([true, "mixed", null])
+  })
+
+  test("disabled reads aria-disabled on an ancestor and disabled fieldsets", () => {
+    render(`
+      <div>
+        <div aria-disabled="true"><button id="a"></button></div>
+        <fieldset disabled><input id="b" /></fieldset>
+        <button id="c"></button>
+      </div>`)
+    const snapshots = serializeElements(["a", "b", "c"].map((id) => document.getElementById(id)!))
+
+    expect(snapshots.map((el) => el.disabled)).toEqual([true, true, false])
+  })
+
+  test("focus inside a shadow root counts as focus within its host's ancestors", () => {
+    const host = render(`<div><div id="host"></div></div>`).querySelector("#host")!
+    const shadow = host.attachShadow({ mode: "open" })
+    const button = document.createElement("button")
+    shadow.append(button)
+    button.focus()
+
+    const [outer] = serializeElements([document.body.firstElementChild!])
+    expect(outer.focusWithin).toBe(true)
+  })
+
+  test("text and names read open shadow roots", () => {
+    const host = render(`<div><div id="b" role="button"></div></div>`).querySelector("#b")!
+    host.attachShadow({ mode: "open" }).innerHTML = "<span>Save</span> draft"
+    const [snapshot] = serializeElements([host])
+
+    expect(snapshot.text).toBe("Save draft")
+    expect(snapshot.name).toBe("Save draft")
+  })
+})
+
+describe("accessibility", () => {
+  test("reports violations in the component's parts, as a failed step", async () => {
+    const I = new DialogModel({
+      element: render(`
+        <div>
+          <button data-dialog-trigger aria-controls="content">Open</button>
+          <div id="content" data-dialog-content role="dialog"><button data-dialog-close-trigger></button></div>
+        </div>`),
+    })
+
+    const error = await I.checkAccessibility().catch((error: Error) => error)
+
+    expect(String(error)).toContain("Dialog › checkAccessibility() found")
+    expect(String(error)).toContain("- button-name (critical)")
+    expect(String(error)).toContain("✗ Dialog › checkAccessibility()")
+  })
+
+  test("passes when the parts are accessible, and skips disabled rules", async () => {
+    const I = new DialogModel({
+      element: render(`
+        <div>
+          <button data-dialog-trigger aria-controls="content">Open</button>
+          <div id="content" data-dialog-content role="dialog" aria-label="Settings">
+            <button data-dialog-close-trigger></button>
+          </div>
+        </div>`),
+    })
+
+    await I.checkAccessibility({ disableRules: ["button-name"] })
+  })
+})
+
+describe("find in page", () => {
+  test("fires beforematch on each item's content and removes hidden", async () => {
+    render(`
+      <div data-accordion-root>
+        <button data-accordion-item-trigger aria-controls="a">Shipping</button>
+        <div id="a" data-accordion-item-content hidden="until-found">Days</div>
+        <button data-accordion-item-trigger aria-controls="b">Returns</button>
+        <div id="b" data-accordion-item-content hidden="until-found">Weeks</div>
+      </div>`)
+    const matched: string[] = []
+    document.addEventListener("beforematch", (event) => matched.push((event.target as Element).id), true)
+    const I = new AccordionModel({ element: document.querySelector("[data-accordion-root]")! })
+
+    await I.findInPage("Shipping", "Returns")
+
+    expect(matched).toEqual(["a", "b"])
+    expect(document.getElementById("a")!.hasAttribute("hidden")).toBe(false)
+    expect(document.getElementById("b")!.hasAttribute("hidden")).toBe(false)
+  })
+})
+
+describe("model / options", () => {
+  test("model options win over configure", () => {
+    configure({ timeout: 300, interactionType: "keyboard" })
+    const I = new DialogModel({ element: render(closedDialog), timeout: 50 })
+
+    expect(I.driver.options.timeout).toBe(50)
+    expect(I.driver.options.interactionType).toBe("keyboard")
+  })
+
+  test("configure applies to models made before it", () => {
+    const I = new DialogModel({ element: render(closedDialog) })
+    configure({ timeout: 300 })
+
+    expect(I.driver.options.timeout).toBe(300)
+  })
+})
+
+describe("dom shims", () => {
+  test.skipIf(navigator.userAgent.includes("Chrome"))("visible elements get a client rect, hidden ones don't", () => {
+    const remove = installDomShims()
+    render(`<div><button>Shown</button><div hidden><button>Hidden</button></div></div>`)
+    const [shown, hidden] = document.querySelectorAll("button")
+
+    expect(shown!.getClientRects()).toHaveLength(1)
+    expect(hidden!.getClientRects()).toHaveLength(0)
+
+    remove()
+  })
+})

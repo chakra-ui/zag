@@ -4,12 +4,16 @@ This guide explains how to write E2E tests for Zag.js components using Playwrigh
 
 ## Overview
 
-Zag.js uses Playwright for end-to-end testing with a Model-based pattern (Page Object Model). Tests verify:
+Zag.js uses Playwright for end-to-end testing. Page objects in `e2e/models` wrap repeated interactions and assertions.
+The suite verifies the following behavior.
 
 - Accessibility (ARIA attributes, keyboard navigation)
 - User interactions (click, drag, keyboard)
 - State transitions
 - Cross-framework compatibility
+
+Write the regression as a regular Playwright test. The [testing proposal](testing.md) moves these page objects into
+`@zag-js/testing`, so the same model also runs in Vitest.
 
 ## Test File Structure
 
@@ -17,14 +21,17 @@ Tests are located in `e2e/` directory:
 
 ```
 e2e/
+├── _test.ts                     # `test` with the `controls` and `ui` fixtures
+├── _ui.ts                       # Page-level helpers (the `ui` fixture)
 ├── _utils.ts                    # Shared utilities
-├── models/
-│   ├── model.ts                 # Base model class
-│   ├── drawer.model.ts    # Component-specific model
-│   └── dialog.model.ts
-├── drawer.e2e.ts          # Test file
-├── dialog.e2e.ts
-└── ...
+├── models/                      # Models for non-machine utilities only
+├── src/
+│   ├── accordion.e2e.ts         # A component with one spec
+│   ├── dialog/                  # A component with several specs
+│   │   ├── basic.e2e.ts
+│   │   └── non-modal.e2e.ts
+│   └── ...
+└── fixtures/                    # Files used by tests
 ```
 
 ## Basic Test File Pattern
@@ -508,7 +515,7 @@ pnpm e2e-svelte
 ### Run Specific Test File
 
 ```bash
-pnpm pw-test drawer.e2e.ts
+pnpm pw-test drawer/basic.e2e.ts
 ```
 
 ### Run in UI Mode
@@ -535,7 +542,7 @@ test.skip("should handle edge case", async () => {
 
 ```bash
 # Run with debug flag
-pnpm pw-test drawer.e2e.ts --debug
+pnpm pw-test drawer/basic.e2e.ts --debug
 
 # Use pause in test
 test("should do something", async ({ page }) => {

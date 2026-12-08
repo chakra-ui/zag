@@ -200,3 +200,6 @@ next-env.d.ts
 # Next.js generated agent files
 website/AGENTS.md
 website/CLAUDE.md
+
+# Vitest browser mode attachments (failure screenshots)
+.vitest

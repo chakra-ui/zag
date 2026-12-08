@@ -1,0 +1,345 @@
+import type { InteractionType, Modifier, Point } from "../types"
+
+// Built-in input: the event sequences a browser fires for real input. Used when no input adapter is configured.
+// Default actions the browser would run (focus on mousedown, click on Enter) are run here unless prevented.
+
+type PointerType = Exclude<InteractionType, "keyboard">
+
+const FOCUSABLE =
+  "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable=false])"
+
+function center(el: Element) {
+  const rect = el.getBoundingClientRect()
+  return { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }
+}
+
+/** Client coordinates of a point given in px from the element's top-left corner, or its center */
+function at(el: Element, position?: Point) {
+  if (!position) return center(el)
+  const rect = el.getBoundingClientRect()
+  return { clientX: rect.left + position.x, clientY: rect.top + position.y }
+}
+
+function win(el: Element) {
+  return el.ownerDocument.defaultView ?? window
+}
+
+interface PointerInit extends MouseEventInit {
+  pointerType: PointerType
+}
+
+function pointer(el: Element, type: string, { pointerType, ...init }: PointerInit) {
+  const view = win(el)
+  const Ctor = (view as any).PointerEvent ?? view.MouseEvent
+  const bubbles = type !== "pointerenter" && type !== "pointerleave"
+  const event = new Ctor(type, {
+    bubbles,
+    cancelable: bubbles,
+    composed: true,
+    pointerId: 1,
+    pointerType,
+    isPrimary: true,
+    button: 0,
+    ...center(el),
+    ...init,
+  })
+  // jsdom without PointerEvent: give the MouseEvent the pointer fields handlers read
+  if (event.pointerType !== pointerType) {
+    Object.defineProperty(event, "pointerType", { value: pointerType })
+    Object.defineProperty(event, "pointerId", { value: 1 })
+    Object.defineProperty(event, "isPrimary", { value: true })
+  }
+  return el.dispatchEvent(event)
+}
+
+function mouse(el: Element, type: string, init: MouseEventInit = {}) {
+  const view = win(el)
+  const bubbles = type !== "mouseenter" && type !== "mouseleave"
+  return el.dispatchEvent(
+    new view.MouseEvent(type, { bubbles, cancelable: bubbles, composed: true, button: 0, ...center(el), ...init }),
+  )
+}
+
+function activeElement(doc: Document) {
+  let active = doc.activeElement
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement
+  return active
+}
+
+function isDisabled(el: Element) {
+  return el.matches(":disabled")
+}
+
+function focusFrom(el: Element) {
+  const focusable = el.closest(FOCUSABLE) as HTMLElement | null
+  if (focusable && !isDisabled(focusable)) {
+    focusable.focus()
+    return
+  }
+  // Pressing something that can't take focus moves focus to the body
+  const active = activeElement(el.ownerDocument) as HTMLElement | null
+  active?.blur?.()
+}
+
+export function hover(el: Element, pointerType: PointerType = "mouse") {
+  pointer(el, "pointerover", { pointerType })
+  pointer(el, "pointerenter", { pointerType })
+  mouse(el, "mouseover")
+  mouse(el, "mouseenter")
+  pointer(el, "pointermove", { pointerType })
+  mouse(el, "mousemove")
+}
+
+export interface ClickInit {
+  pointerType?: PointerType | undefined
+  /** Time between press and release, in ms */
+  delay?: number | undefined
+  /** Waits for the delay, so fake timers can advance */
+  wait?: ((ms: number) => Promise<void>) | undefined
+  /** In px from the element's top-left corner. Defaults to the center */
+  position?: Point | undefined
+  modifiers?: Modifier[] | undefined
+}
+
+function modifierKeys(modifiers: Modifier[] = []) {
+  return {
+    altKey: modifiers.includes("Alt"),
+    ctrlKey: modifiers.includes("Control"),
+    metaKey: modifiers.includes("Meta"),
+    shiftKey: modifiers.includes("Shift"),
+  }
+}
+
+export async function click(
+  el: Element,
+  { pointerType = "mouse", delay = 0, wait, position, modifiers }: ClickInit = {},
+) {
+  if (isDisabled(el)) throw new Error("cannot click a disabled element")
+  const point = { ...at(el, position), ...modifierKeys(modifiers) }
+  hover(el, pointerType)
+  const down = pointer(el, "pointerdown", { pointerType, buttons: 1, ...point })
+  if (down && mouse(el, "mousedown", { buttons: 1, detail: 1, ...point })) focusFrom(el)
+  if (delay && wait) await wait(delay)
+  pointer(el, "pointerup", { pointerType, ...point })
+  mouse(el, "mouseup", { detail: 1, ...point })
+  mouse(el, "click", { detail: 1, ...point })
+}
+
+export function rightClick(el: Element, { position }: { position?: Point | undefined } = {}) {
+  const point = at(el, position)
+  hover(el)
+  const down = pointer(el, "pointerdown", { pointerType: "mouse", button: 2, buttons: 2, ...point })
+  if (down && mouse(el, "mousedown", { button: 2, buttons: 2, ...point })) focusFrom(el)
+  mouse(el, "contextmenu", { button: 2, ...point })
+  pointer(el, "pointerup", { pointerType: "mouse", button: 2, ...point })
+  mouse(el, "mouseup", { button: 2, ...point })
+}
+
+export function dispatchPointer(
+  el: Element,
+  { type, pointerType, position }: { type: string; pointerType: PointerType | "pen"; position?: Point | undefined },
+) {
+  pointer(el, type, { pointerType: pointerType as PointerType, ...at(el, position) })
+}
+
+export function doubleClick(el: Element) {
+  if (isDisabled(el)) throw new Error("cannot click a disabled element")
+  hover(el)
+  for (const detail of [1, 2]) {
+    const down = pointer(el, "pointerdown", { pointerType: "mouse", buttons: 1 })
+    if (down && mouse(el, "mousedown", { buttons: 1, detail })) focusFrom(el)
+    pointer(el, "pointerup", { pointerType: "mouse" })
+    mouse(el, "mouseup", { detail })
+    mouse(el, "click", { detail })
+  }
+  mouse(el, "dblclick", { detail: 2 })
+}
+
+export interface DragInit {
+  from: Point
+  to: Point
+  steps?: number | undefined
+  /** Runs between moves, so listeners attached after the press are in place */
+  wait: (ms: number) => Promise<void>
+}
+
+/** Press, moves and release, all dispatched on `el` so they bubble to document-level listeners */
+export async function drag(el: Element, { from, to, steps = 1, wait }: DragInit) {
+  if (isDisabled(el)) throw new Error("cannot drag a disabled element")
+  const start = at(el, from)
+  const dx = (to.x - from.x) / steps
+  const dy = (to.y - from.y) / steps
+  hover(el)
+  const down = pointer(el, "pointerdown", { pointerType: "mouse", buttons: 1, ...start })
+  if (down && mouse(el, "mousedown", { buttons: 1, detail: 1, ...start })) focusFrom(el)
+  await wait(16)
+  let point = start
+  for (let i = 1; i <= steps; i++) {
+    point = { clientX: start.clientX + dx * i, clientY: start.clientY + dy * i }
+    pointer(el, "pointermove", { pointerType: "mouse", buttons: 1, ...point })
+    mouse(el, "mousemove", { buttons: 1, ...point })
+    await wait(16)
+  }
+  pointer(el, "pointerup", { pointerType: "mouse", ...point })
+  mouse(el, "mouseup", { detail: 1, ...point })
+}
+
+export interface DragOntoInit {
+  /** Found once the pointer is down, since the press may render it */
+  destination: () => Element
+  steps?: number | undefined
+  wait: (ms: number) => Promise<void>
+}
+
+/** Press on `el`, then moves and release on the destination, the element under the pointer by then */
+export async function dragOnto(el: Element, { destination, steps = 1, wait }: DragOntoInit) {
+  if (isDisabled(el)) throw new Error("cannot drag a disabled element")
+  const start = center(el)
+  hover(el)
+  const down = pointer(el, "pointerdown", { pointerType: "mouse", buttons: 1, ...start })
+  if (down && mouse(el, "mousedown", { buttons: 1, detail: 1, ...start })) focusFrom(el)
+  await wait(16)
+  const target = destination()
+  const end = center(target)
+  pointer(target, "pointerover", { pointerType: "mouse", buttons: 1, ...start })
+  pointer(target, "pointerenter", { pointerType: "mouse", buttons: 1, ...start })
+  let point = start
+  for (let i = 1; i <= steps; i++) {
+    point = {
+      clientX: start.clientX + ((end.clientX - start.clientX) * i) / steps,
+      clientY: start.clientY + ((end.clientY - start.clientY) * i) / steps,
+    }
+    pointer(target, "pointermove", { pointerType: "mouse", buttons: 1, ...point })
+    mouse(target, "mousemove", { buttons: 1, ...point })
+    await wait(16)
+  }
+  pointer(target, "pointerup", { pointerType: "mouse", ...point })
+  mouse(target, "mouseup", { detail: 1, ...point })
+}
+
+/** Dispatches a wheel event; simulated DOMs don't scroll, so the element's scroll offsets are moved too */
+export function wheel(
+  el: Element,
+  { deltaX = 0, deltaY = 0 }: { deltaX?: number | undefined; deltaY?: number | undefined },
+) {
+  hover(el)
+  const view = win(el)
+  const event = new view.WheelEvent("wheel", {
+    bubbles: true,
+    cancelable: true,
+    composed: true,
+    deltaX,
+    deltaY,
+    ...center(el),
+  })
+  if (!el.dispatchEvent(event)) return
+  for (let node: Element | null = el; node; node = node.parentElement) {
+    if (node.scrollHeight > node.clientHeight || node.scrollWidth > node.clientWidth) {
+      node.scrollBy(deltaX, deltaY)
+      return
+    }
+  }
+}
+
+export function pointerOutside(doc: Document) {
+  const target = doc.body
+  const down = pointer(target, "pointerdown", { pointerType: "mouse", buttons: 1, clientX: 1, clientY: 1 })
+  if (down && mouse(target, "mousedown", { buttons: 1, clientX: 1, clientY: 1 })) {
+    ;(activeElement(doc) as HTMLElement | null)?.blur?.()
+  }
+  pointer(target, "pointerup", { pointerType: "mouse", clientX: 1, clientY: 1 })
+  mouse(target, "mouseup", { clientX: 1, clientY: 1 })
+  mouse(target, "click", { clientX: 1, clientY: 1 })
+}
+
+function code(key: string) {
+  if (key === " ") return "Space"
+  if (/^[a-z]$/i.test(key)) return `Key${key.toUpperCase()}`
+  if (/^[0-9]$/.test(key)) return `Digit${key}`
+  return key
+}
+
+function keyEvent(el: Element, type: string, key: string) {
+  const view = win(el)
+  return el.dispatchEvent(
+    new view.KeyboardEvent(type, { key, code: code(key), bubbles: true, cancelable: true, composed: true }),
+  )
+}
+
+function isTextInput(el: Element): el is HTMLInputElement | HTMLTextAreaElement {
+  if (el.tagName === "TEXTAREA") return true
+  if (el.tagName !== "INPUT") return false
+  return !/^(checkbox|radio|button|submit|reset|file|range|color)$/.test((el as HTMLInputElement).type)
+}
+
+function isToggle(el: Element) {
+  if (el.tagName === "BUTTON") return true
+  return el.tagName === "INPUT" && /^(checkbox|radio|button|submit|reset)$/.test((el as HTMLInputElement).type)
+}
+
+function insertText(el: HTMLInputElement | HTMLTextAreaElement, text: string) {
+  const proto = Object.getPrototypeOf(el)
+  const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set
+  const next = el.value + text
+  if (setter) setter.call(el, next)
+  else el.value = next
+  const view = win(el)
+  const InputEvent = (view as any).InputEvent ?? view.Event
+  el.dispatchEvent(new InputEvent("input", { bubbles: true, data: text, inputType: "insertText" }))
+}
+
+function tabbables(doc: Document) {
+  return Array.from(doc.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => {
+    if (isDisabled(el) || el.tabIndex < 0) return false
+    return !el.closest("[hidden], [inert]")
+  })
+}
+
+function moveFocus(doc: Document, backward: boolean) {
+  const list = tabbables(doc)
+  if (list.length === 0) return
+  const index = list.indexOf(activeElement(doc) as HTMLElement)
+  const next = backward ? (index <= 0 ? list.length - 1 : index - 1) : index === -1 ? 0 : (index + 1) % list.length
+  list[next].focus()
+}
+
+export interface KeyInit {
+  doc: Document
+  /** The element that receives the keys; the focused element when omitted */
+  target?: Element | undefined
+}
+
+export function press(key: string, { doc, target }: KeyInit) {
+  const el = target ?? activeElement(doc) ?? doc.body
+  const down = keyEvent(el, "keydown", key)
+  if (down) {
+    if (key.length === 1 && keyEvent(el, "keypress", key) && isTextInput(el)) insertText(el, key)
+    if (key === "Enter" && (el.tagName === "BUTTON" || el.tagName === "A")) (el as HTMLElement).click()
+    if (key === "Tab") moveFocus(doc, false)
+  }
+  const up = keyEvent(el, "keyup", key)
+  if (down && up && key === " " && isToggle(el)) (el as HTMLElement).click()
+}
+
+export function type(text: string, init: KeyInit) {
+  for (const char of text) press(char, init)
+}
+
+export function fill(el: Element, value: string) {
+  if (!isTextInput(el)) throw new Error("fill needs an input or textarea")
+  el.focus()
+  el.select()
+  const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value")?.set
+  if (setter) setter.call(el, value)
+  else el.value = value
+  const view = win(el)
+  const InputEvent = (view as any).InputEvent ?? view.Event
+  el.dispatchEvent(new InputEvent("input", { bubbles: true, data: value, inputType: "insertText" }))
+}
+
+/** Keys in the user-event syntax: named keys in braces, single characters as they are */
+export function toKeyboardSyntax(key: string) {
+  if (key === " ") return " "
+  if (key.length === 1) return key.replace(/[{[]/g, (c) => c + c)
+  return `{${key}}`
+}

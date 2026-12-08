@@ -1,20 +1,13 @@
 import { expect, type Locator, type Page } from "@playwright/test"
-import { Model } from "./model"
 
 type ScrollPosition = { top?: number; left?: number }
 
-export class VirtualizerModel extends Model {
+// A utility, not a machine, and mostly page-level scrolling: plain Playwright helpers rather than a package model
+export class VirtualizerModel {
   constructor(
-    page: Page,
+    readonly page: Page,
     private readonly getScroller: (page: Page) => Locator,
-  ) {
-    super(page)
-  }
-
-  async goto(url: string) {
-    await this.page.goto(url)
-    await this.page.waitForSelector("main", { state: "visible" })
-  }
+  ) {}
 
   get scroller() {
     return this.getScroller(this.page)
@@ -30,6 +23,11 @@ export class VirtualizerModel extends Model {
 
   focus() {
     return this.scroller.focus()
+  }
+
+  /** Presses a key on the focused element, `times` times */
+  async pressKey(key: string, times = 1) {
+    for (let i = 0; i < times; i++) await this.page.keyboard.press(key)
   }
 
   scrollTop() {
@@ -107,10 +105,6 @@ export class VirtualizerModel extends Model {
 
   async seeRowHeight(index: number, height: number) {
     expect(await this.row(index).evaluate((row) => row.getBoundingClientRect().height)).toBe(height)
-  }
-
-  async seeNoFlushSyncWarning() {
-    await this.dontSeeInConsole("flushSync was called from inside a lifecycle method", 3000)
   }
 
   /**
@@ -247,10 +241,6 @@ export class WindowVirtualizerModel extends VirtualizerModel {
 
   async seeDocumentScrollTopGreaterThan(value: number) {
     await expect.poll(() => this.documentScrollTop()).toBeGreaterThan(value)
-  }
-
-  clickButton(name: string) {
-    return this.page.getByRole("button", { name }).click()
   }
 }
 

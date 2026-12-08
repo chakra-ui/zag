@@ -632,7 +632,7 @@ In `{component}.connect.ts`:
 
 ### 7. Add Tests
 
-Create E2E tests in `e2e/{component}.e2e.ts`
+Create E2E tests in `e2e/src/{component}.e2e.ts` (or `e2e/src/{component}/{case}.e2e.ts` when it has several)
 
 ### 8. Create Examples
 

@@ -275,7 +275,7 @@ The existing registry tests cover siblings, survivors, metadata, and reattach. T
 inline and portalled content across the document, shadow roots, and same-origin iframes.
 [Layer stack tests](../packages/utilities/dom-query/tests/dismissable/layer-stack.test.ts) ·
 [Nesting tests](../packages/utilities/dom-query/tests/dismissable/nesting.test.ts) ·
-[Sibling popup browser tests](../e2e/popover-siblings.e2e.ts)
+[Sibling popup browser tests](../e2e/src/popover/siblings.e2e.ts)
 
 | Scenario                                                                     | Expected result                                                                                                          |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
