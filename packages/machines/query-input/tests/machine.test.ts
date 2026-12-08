@@ -493,3 +493,23 @@ describe("query input / field", () => {
     expect(input.required).toBe(true)
   })
 })
+
+describe("query input / touch", () => {
+  test("stays open when a tap moves focus into the popup", async () => {
+    const { api, send } = setup()
+    await send({ type: "INPUT.FOCUS", caret: 0 })
+    expect(api().open).toBe(true)
+
+    await send({ type: "INPUT.BLUR", focusInContent: true })
+    expect(api().open).toBe(true)
+  })
+
+  test("closes on a tap outside after focus moved into the popup", async () => {
+    const { api, send } = setup()
+    await send({ type: "INPUT.FOCUS", caret: 0 })
+    await send({ type: "INPUT.BLUR", focusInContent: true })
+
+    await send({ type: "LAYER.INTERACT_OUTSIDE" })
+    expect(api().open).toBe(false)
+  })
+})

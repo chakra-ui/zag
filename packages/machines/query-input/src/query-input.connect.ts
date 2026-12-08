@@ -1,4 +1,4 @@
-import { ariaAttr, dataAttr, getEventKey, isComposingEvent, isLeftClick } from "@zag-js/dom-query"
+import { ariaAttr, contains, dataAttr, getEventKey, isComposingEvent, isLeftClick } from "@zag-js/dom-query"
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
 import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
@@ -187,8 +187,10 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         onFocus() {
           send({ type: "INPUT.FOCUS" })
         },
-        onBlur() {
-          send({ type: "INPUT.BLUR" })
+        onBlur(event) {
+          // A tap can focus an item before its `click` lands
+          const focusInContent = contains(dom.getContentEl(scope), event.relatedTarget)
+          send({ type: "INPUT.BLUR", focusInContent })
         },
         onChange(event) {
           const inputEl = event.currentTarget

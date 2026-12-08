@@ -1,6 +1,6 @@
 import { createListNavigation } from "@zag-js/collection"
 import { setup, type Params } from "@zag-js/core"
-import { addDomEvent, AnimationFrame, raf } from "@zag-js/dom-query"
+import { addDomEvent, AnimationFrame, isActiveElement, raf } from "@zag-js/dom-query"
 import { replaceInputText, setCaret, trackCaret } from "@zag-js/dom-query/caret"
 import { trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
@@ -309,6 +309,12 @@ export const machine = createMachine({
       exit: ["clearPendingHighlight"],
       on: {
         "INPUT.BLUR": {
+          guard: not("isFocusInContent"),
+          target: "idle",
+          actions: ["abortRequest", "clearHighlightedValue", "invokeOnClose"],
+        },
+        // Focus can rest in the popup after a tap, so the input's blur isn't the only way out
+        "LAYER.INTERACT_OUTSIDE": {
           target: "idle",
           actions: ["abortRequest", "clearHighlightedValue", "invokeOnClose"],
         },
@@ -386,6 +392,7 @@ export const machine = createMachine({
       hasHighlightedItem: ({ context, prop, computed }) =>
         computed("interactive") && isSelectable(prop("collection"), context.get("highlightedValue")),
       isOpenEvent: ({ event }) => !!event.open,
+      isFocusInContent: ({ event }) => !!event.focusInContent,
       isInteractive: ({ computed }) => computed("interactive"),
       caretMoved: ({ context, event }) => event.caret !== context.get("caret"),
     },
@@ -427,9 +434,12 @@ export const machine = createMachine({
           },
           exclude: () => [dom.getControlEl(scope)],
           onDismiss(details) {
-            if (details.reason !== "escape-key") return
-            details.event?.stopPropagation()
-            send({ type: "LAYER.ESCAPE" })
+            if (details.reason === "escape-key") {
+              details.event?.stopPropagation()
+              send({ type: "LAYER.ESCAPE" })
+              return
+            }
+            send({ type: "LAYER.INTERACT_OUTSIDE" })
           },
         })
       },
@@ -708,6 +718,10 @@ function selectItem(params: MachineParams, itemValue: string | null, keepGoing: 
   }
 
   const result = (prop("applySuggestion") ?? replaceActiveToken)(details)
+
+  // Focus moved into the popup on a tap: take it back now, while the tap still counts, so the keyboard stays up
+  const inputEl = dom.getInputEl(params.scope)
+  if (inputEl && !isActiveElement(inputEl)) inputEl.focus({ preventScroll: true })
 
   setHighlight(params, null, undefined)
 
