@@ -1,11 +1,12 @@
-```html {9-11}
+```html {10-12}
 <script setup lang="ts">
   const value = ref<string | null>("shipping")
 
+  const id = useId()
   const service = useMachine(
     steps.machine,
     computed(() => ({
-      id: useId(),
+      id,
       items,
       value: value.value,
       onValueChange(details) {

@@ -1,9 +1,10 @@
-```tsx {7,10-11,24}
+```tsx {8,11-12,25}
 const [email, setEmail] = createSignal("")
 const [showError, setShowError] = createSignal(false)
 
+const id = createUniqueId()
 const service = useMachine(steps.machine, () => ({
-  id: createUniqueId(),
+  id,
   items: [
     { value: "account", title: "Account", invalid: !isEmail(email()) },
     { value: "review", title: "Review" },

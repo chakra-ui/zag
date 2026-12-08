@@ -1,7 +1,7 @@
 ```jsx
 import * as steps from "@zag-js/steps"
 import { useMachine, normalizeProps } from "@zag-js/solid"
-import { createMemo, createUniqueId, Index } from "solid-js"
+import { createMemo, createUniqueId, For } from "solid-js"
 
 const stepsData = [
   { value: "first", title: "Step 1" },
@@ -20,28 +20,28 @@ function Steps() {
   return (
     <div {...api().getRootProps()}>
       <div {...api().getListProps()}>
-        <Index each={stepsData}>
+        <For each={stepsData}>
           {(step, index) => (
-            <div {...api().getItemProps({ value: step().value })}>
-              <button {...api().getTriggerProps({ value: step().value })}>
-                <div {...api().getIndicatorProps({ value: step().value })}>
-                  {index + 1}
+            <div {...api().getItemProps({ value: step.value })}>
+              <button {...api().getTriggerProps({ value: step.value })}>
+                <div {...api().getIndicatorProps({ value: step.value })}>
+                  {index() + 1}
                 </div>
-                <span>{step().title}</span>
+                <span>{step.title}</span>
               </button>
-              <div {...api().getSeparatorProps({ value: step().value })} />
+              <div {...api().getSeparatorProps({ value: step.value })} />
             </div>
           )}
-        </Index>
+        </For>
       </div>
 
-      <Index each={stepsData}>
+      <For each={stepsData}>
         {(step) => (
-          <div {...api().getContentProps({ value: step().value })}>
-            {step().title}
+          <div {...api().getContentProps({ value: step.value })}>
+            {step.title}
           </div>
         )}
-      </Index>
+      </For>
 
       <div {...api().getCompletedContentProps()}>
         Steps Complete - Thank you for filling out the form!

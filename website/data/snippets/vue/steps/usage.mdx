@@ -2,7 +2,7 @@
 <script setup>
   import * as steps from "@zag-js/steps"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
   const stepsData = [
     { value: "first", title: "Step 1" },
@@ -11,7 +11,7 @@
   ]
 
   const service = useMachine(steps.machine, {
-    id: "1",
+    id: useId(),
     items: stepsData,
   })
 

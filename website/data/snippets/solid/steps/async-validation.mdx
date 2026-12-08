@@ -1,10 +1,11 @@
-```tsx {8,14-22}
+```tsx {9,15-23}
 const [username, setUsername] = createSignal("")
 const [error, setError] = createSignal<string | null>(null)
 const [checking, setChecking] = createSignal(false)
 
+const id = createUniqueId()
 const service = useMachine(steps.machine, () => ({
-  id: createUniqueId(),
+  id,
   items: [
     { value: "account", title: "Account", invalid: !!error() },
     { value: "review", title: "Review" },

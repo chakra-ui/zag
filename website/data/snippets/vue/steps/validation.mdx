@@ -1,12 +1,13 @@
-```html {10,13-14,28}
+```html {11,14-15,29}
 <script setup lang="ts">
   const email = ref("")
   const showError = ref(false)
 
+  const id = useId()
   const service = useMachine(
     steps.machine,
     computed(() => ({
-      id: useId(),
+      id,
       items: [
         { value: "account", title: "Account", invalid: !isEmail(email.value) },
         { value: "review", title: "Review" },

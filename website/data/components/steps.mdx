@@ -20,6 +20,8 @@ Steps guide users through a multi-step process.
 
 The steps component is made of these parts:
 
+<AnatomyTabs src="/anatomy/steps.svg" alt="Steps anatomy: a root holds a list of items, each with a trigger holding an indicator, followed by a separator. Below the list are a progress bar, the content of the current step, the completed content, and the previous, skip and next triggers." width={960} height={410}>
+
 ```txt
 Root
 ├── List
@@ -34,6 +36,8 @@ Root
 ├── Next Trigger
 └── Skip Trigger
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Previous Trigger uses `api.getPreviousTriggerProps()` and is styled with
@@ -146,12 +150,14 @@ server.
 
 </Example>
 
-`completed: false` doesn't undo a step the user finished. To send them back to a
-step, mark it `invalid`.
+`completed: false` doesn't undo a step the user finished. To make them fix one,
+mark it `invalid` with `linear` set: no later step opens, and the flow can't
+finish, until it's valid. Without `linear`, `invalid` only blocks moving forward
+from that step.
 
 ### Linear steps
 
-Set `linear` to require every earlier step to be completed, optional or disabled
+Set `linear` to require every earlier step to be completed, optional or hidden
 before a later one can be opened.
 
 <Example id="StepsLinear">

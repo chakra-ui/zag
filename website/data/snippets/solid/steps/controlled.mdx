@@ -1,8 +1,9 @@
-```tsx {6-8}
+```tsx {7-9}
 const [value, setValue] = createSignal<string | null>("shipping")
 
+const id = createUniqueId()
 const service = useMachine(steps.machine, () => ({
-  id: createUniqueId(),
+  id,
   items,
   value: value(),
   onValueChange(details) {

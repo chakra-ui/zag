@@ -1,8 +1,9 @@
-```tsx {1,7,18}
+```tsx {1,8,19}
 const [isGift, setIsGift] = createSignal(false)
 
+const id = createUniqueId()
 const service = useMachine(steps.machine, () => ({
-  id: createUniqueId(),
+  id,
   items: [
     { value: "shipping", title: "Shipping" },
     { value: "gift-note", title: "Gift note", hidden: !isGift() },

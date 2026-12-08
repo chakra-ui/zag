@@ -1,11 +1,12 @@
-```html {11-12,47,52}
+```html {12-13,48,53}
 <script setup lang="ts">
   const answers = reactive<Record<string, string>>({})
 
+  const id = useId()
   const service = useMachine(
     steps.machine,
     computed(() => ({
-      id: useId(),
+      id,
       linear: true,
       items: questions.map((q) => ({
         ...q,

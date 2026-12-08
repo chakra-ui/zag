@@ -1,10 +1,11 @@
-```tsx {7-10}
+```tsx {10-14}
 const [store, setStore] = createSignal<Record<string, boolean>>({
   payments: true,
 })
 
+const id = createUniqueId()
 const service = useMachine(steps.machine, () => ({
-  id: createUniqueId(),
+  id,
   orientation: "vertical",
   items: [
     { value: "product", title: "Add a product", completed: !!store().product },

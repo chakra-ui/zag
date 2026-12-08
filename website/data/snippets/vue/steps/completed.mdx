@@ -1,11 +1,12 @@
-```html {10-13}
+```html {11-14}
 <script setup lang="ts">
   const store = ref<Record<string, boolean>>({ payments: true })
 
+  const id = useId()
   const service = useMachine(
     steps.machine,
     computed(() => ({
-      id: useId(),
+      id,
       orientation: "vertical",
       items: [
         {

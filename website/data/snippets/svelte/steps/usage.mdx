@@ -9,8 +9,9 @@
     { value: "third", title: "Step 3" },
   ]
 
+  const id = $props.id()
   const service = useMachine(steps.machine, {
-    id: "1",
+    id,
     items: stepsData,
   })
 
@@ -25,7 +26,7 @@
           <div {...api.getIndicatorProps({ value: step.value })}>{index + 1}</div>
           <span>{step.title}</span>
         </button>
-        <div {...api.getSeparatorProps({ value: step.value })} />
+        <div {...api.getSeparatorProps({ value: step.value })}></div>
       </div>
     {/each}
   </div>

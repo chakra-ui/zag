@@ -1,6 +1,7 @@
-```tsx {6-7,48,55}
+```tsx {7-8,50,56}
+const id = createUniqueId()
 const service = useMachine(steps.machine, () => ({
-  id: createUniqueId(),
+  id,
   linear: true,
   items: questions.map((q) => ({
     ...q,

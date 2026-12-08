@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-labelledby="title desc">
+  <title id="title">Steps anatomy</title>
+  <desc id="desc">A root holds a list of three items: Cart, completed, Pay, current, and Ship. Each item has a trigger with an indicator inside it, followed by a separator. Below the list are a progress bar, the content of the current step, the completed content shown once the flow is finished, and the previous, skip and next triggers.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="410" fill="url(#bg)"/>
+
+  <g transform="translate(0 18)" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="250" y="24" width="460" height="332" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- List, items, triggers, indicators, separators -->
+    <rect x="264" y="46" width="432" height="60" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="270" y="52" width="132" height="48" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="274" y="60" width="72" height="32" rx="16" fill="#2a4e3a"/>
+    <circle cx="290" cy="76" r="11" fill="#ffffff"/>
+    <path d="M285 76 l3.5 3.5 l6.5 -7" fill="none" stroke="#2a4e3a" stroke-width="2"/>
+    <text x="308" y="81" font-size="13" fill="#ffffff">Cart</text>
+    <rect x="354" y="75" width="42" height="2" rx="1" fill="#ffffff" fill-opacity="1"/>
+    <rect x="414" y="52" width="132" height="48" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="418" y="60" width="72" height="32" rx="16" fill="#2a4e3a"/>
+    <circle cx="434" cy="76" r="10" fill="#3b7052" stroke="#ffffff" stroke-width="2"/>
+    <text x="434" y="80" font-size="11" fill="#ffffff" text-anchor="middle">2</text>
+    <text x="452" y="81" font-size="13" fill="#ffffff">Pay</text>
+    <rect x="498" y="75" width="42" height="2" rx="1" fill="#cfe5d8" fill-opacity="0.5"/>
+    <rect x="558" y="52" width="132" height="48" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="562" y="60" width="72" height="32" rx="16" fill="#2a4e3a"/>
+    <circle cx="578" cy="76" r="10.5" fill="none" stroke="#cfe5d8" stroke-width="1.5"/>
+    <text x="578" y="80" font-size="11" fill="#cfe5d8" text-anchor="middle">3</text>
+    <text x="596" y="81" font-size="13" fill="#cfe5d8">Ship</text>
+
+    <!-- Progress -->
+    <rect x="264" y="122" width="432" height="6" rx="3" fill="#2a4e3a"/>
+    <rect x="264" y="122" width="144" height="6" rx="3" fill="#cfe5d8"/>
+
+    <!-- Content -->
+    <rect x="264" y="144" width="256" height="152" rx="8" fill="#2a4e3a"/>
+    <text x="282" y="172" font-size="15" fill="#ffffff">Payment</text>
+    <rect x="282" y="188" width="220" height="24" rx="4" fill="#3b7052"/>
+    <rect x="282" y="222" width="220" height="24" rx="4" fill="#3b7052"/>
+    <rect x="282" y="256" width="104" height="24" rx="4" fill="#3b7052"/>
+    <rect x="398" y="256" width="104" height="24" rx="4" fill="#3b7052"/>
+
+    <!-- Completed content (shown once finished) -->
+    <rect x="532" y="144" width="164" height="152" rx="8" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <circle cx="614" cy="198" r="16" fill="none" stroke="#cfe5d8" stroke-width="1.5"/>
+    <path d="M606 198 l5 5 l9 -10" fill="none" stroke="#cfe5d8" stroke-width="2"/>
+    <text x="614" y="240" font-size="13" fill="#cfe5d8" text-anchor="middle">All done</text>
+
+    <!-- Previous, skip and next triggers -->
+    <rect x="264" y="312" width="72" height="28" rx="6" fill="#3b7052"/>
+    <text x="300" y="331" font-size="13" fill="#ffffff" text-anchor="middle">Back</text>
+    <rect x="520" y="312" width="70" height="28" rx="6" fill="none" stroke="#cfe5d8" stroke-width="1"/>
+    <text x="555" y="331" font-size="13" fill="#cfe5d8" text-anchor="middle">Skip</text>
+    <rect x="600" y="312" width="96" height="28" rx="6" fill="#ffffff"/>
+    <text x="648" y="331" font-size="13" fill="#2a4e3a" text-anchor="middle">Next</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M264 56 H150"/>
+      <path d="M270 94 H150"/>
+      <path d="M264 125 H150"/>
+      <path d="M264 220 H150"/>
+      <path d="M264 326 H150"/>
+      <path d="M250 276 H150"/>
+      <!-- right -->
+      <path d="M519 75 V0 H750"/>
+      <path d="M578 65 V36 H750"/>
+      <path d="M634 84 H750"/>
+      <path d="M696 220 H750"/>
+      <path d="M696 326 H750"/>
+      <path d="M555 340 V372 H750"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="61" text-anchor="end">list</text>
+      <text x="142" y="99" text-anchor="end">item</text>
+      <text x="142" y="130" text-anchor="end">progress</text>
+      <text x="142" y="225" text-anchor="end">content</text>
+      <text x="142" y="331" text-anchor="end">previous trigger</text>
+      <text x="142" y="281" text-anchor="end">root</text>
+      <text x="758" y="5">separator</text>
+      <text x="758" y="41">indicator</text>
+      <text x="758" y="89">trigger</text>
+      <text x="758" y="225">completed content</text>
+      <text x="758" y="331">next trigger</text>
+      <text x="758" y="377">skip trigger</text>
+    </g>
+  </g>
+</svg>

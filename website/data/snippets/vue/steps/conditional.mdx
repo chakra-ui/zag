@@ -1,11 +1,12 @@
-```html {2,10,21}
+```html {2,11,22}
 <script setup lang="ts">
   const isGift = ref(false)
 
+  const id = useId()
   const service = useMachine(
     steps.machine,
     computed(() => ({
-      id: useId(),
+      id,
       items: [
         { value: "shipping", title: "Shipping" },
         { value: "gift-note", title: "Gift note", hidden: !isGift.value },
