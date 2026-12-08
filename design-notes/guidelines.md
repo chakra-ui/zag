@@ -45,6 +45,12 @@ Applies to `website/styles/machines/*.module.css` and the `css` blocks in docs p
 - TypeScript type checking
 - Commit message linting (conventional commits)
 
+### Pull Requests
+
+- Title the PR as a conventional commit: `fix: <description>` or `feat: <description>`
+- Add a changeset in `.changeset/` for every change to a published package. See `commands.md` for the format and
+  `changelog-guide.md` for the wording
+
 ### CI/CD Pipeline
 
 - Build verification across all packages

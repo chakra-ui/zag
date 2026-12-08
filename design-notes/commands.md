@@ -30,6 +30,8 @@ pnpm test-solid         # Run Solid-specific tests
 pnpm test-svelte        # Run Svelte-specific tests
 ```
 
+To run one package's tests, use `pnpm exec vitest` from its folder, like `packages/utilities/core`.
+
 ## E2E Testing
 
 ```bash
