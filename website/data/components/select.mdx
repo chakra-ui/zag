@@ -20,6 +20,8 @@ A select lets the user pick one or more values from a list of options.
 
 The select is made of these parts:
 
+<AnatomyTabs src="/anatomy/select.svg" alt="Select anatomy: a root holds a label, a control with the trigger, its value text and indicator, and a clear trigger, plus a hidden select. A positioner holds the content: an input, a scroll arrow, a list with select all and item groups of items, each with item text and an item indicator, and an empty message." width={960} height={560}>
+
 ```txt
 Root
 ├── Label
@@ -42,6 +44,8 @@ Root
         │           └── Item Indicator
         └── Empty
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Clear Trigger uses `api.getClearTriggerProps()` and is styled with
@@ -111,10 +115,12 @@ const service = useMachine(select.machine, {
 | Reason          | Meaning                                                                     |
 | --------------- | --------------------------------------------------------------------------- |
 | `item-select`   | An item was clicked, pressed with `Enter`, or released after press-and-drag |
-| `keyboard`      | An arrow, `Home` or `End` key on the closed trigger selected an item        |
+| `select-all`    | The select-all option was chosen                                            |
+| `keyboard`      | `ArrowLeft`, `ArrowRight`, `Home` or `End` on the closed trigger picked one |
 | `typeahead`     | Typing on the closed trigger selected a matching item                       |
 | `clear-trigger` | The clear trigger was pressed                                               |
 | `autofill`      | The browser autofilled the hidden select                                    |
+| `form-reset`    | The surrounding form was reset                                              |
 | `script`        | Changed programmatically, such as `setValue`                                |
 
 `onSelect` fires on every pick, even of the selected item.
@@ -159,7 +165,9 @@ const service = useMachine(select.machine, {
 ### Select all
 
 Render `api.getSelectAllProps()` before the items. Use `api.getSelectAllState()`
-for its checked or indeterminate mark.
+for its checked or indeterminate mark. It's styled as an item, with
+`[data-select-item][data-type="select-all"]`, and it selects only the enabled
+items.
 
 <Example id="SelectSelectAll">
 
@@ -365,10 +373,12 @@ const service = useMachine(select.machine, {
 | `trigger-click`    | The trigger was pressed by pointer or `Enter`/`Space` |
 | `arrow-key`        | An arrow key on the trigger opened the select         |
 | `item-select`      | An item was selected                                  |
+| `select-all`       | The select-all option was chosen                      |
 | `escape-key`       | The user pressed `Esc`                                |
 | `interact-outside` | The user pressed outside the select                   |
 | `focus-outside`    | Focus moved outside                                   |
 | `tab-key`          | `Tab` moved focus out of the content                  |
+| `parent-close`     | The popup it's nested in closed                       |
 | `script`           | Changed programmatically, such as `setOpen`           |
 
 ### Highlighted item

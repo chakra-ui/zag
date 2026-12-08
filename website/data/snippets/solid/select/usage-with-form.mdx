@@ -27,9 +27,7 @@ export function SelectWithForm() {
         {/* Hidden select */}
         <select {...api().getHiddenSelectProps()}>
           {selectData.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
+            <option value={item.value}>{item.label}</option>
           ))}
         </select>
 
@@ -38,7 +36,7 @@ export function SelectWithForm() {
           <label {...api().getLabelProps()}>Label</label>
           <button type="button" {...api().getTriggerProps()}>
             <span>{api().valueAsString || "Select option"}</span>
-            <CaretIcon />
+            <span>▼</span>
           </button>
         </div>
 
@@ -47,7 +45,7 @@ export function SelectWithForm() {
             <div {...api().getContentProps()}>
               <div {...api().getListProps()}>
                 {selectData.map((item) => (
-                  <div key={item.value} {...api().getItemProps({ item })}>
+                  <div {...api().getItemProps({ item })}>
                     <span>{item.label}</span>
                     <span {...api().getItemIndicatorProps({ item })}>✓</span>
                   </div>

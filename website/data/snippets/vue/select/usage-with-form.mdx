@@ -2,7 +2,7 @@
 <script setup>
   import * as select from "@zag-js/select"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { Teleport } from "vue"
+  import { computed, useId } from "vue"
 
   const selectData = [
     { label: "Nigeria", value: "NG" },
@@ -11,7 +11,7 @@
   ]
 
   const service = useMachine(select.machine, {
-    id: "1",
+    id: useId(),
     collection: select.collection({
       items: selectData,
     }),
@@ -47,7 +47,7 @@
               :key="item.value"
               v-bind="api.getItemProps({ item })"
             >
-              <span>{{ label }}</span>
+              <span>{{ item.label }}</span>
               <span v-bind="api.getItemIndicatorProps({ item })">✓</span>
             </div>
           </div>

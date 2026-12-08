@@ -38,7 +38,7 @@ export function SelectWithForm() {
         <label {...api.getLabelProps()}>Label</label>
         <button type="button" {...api.getTriggerProps()}>
           <span>{api.valueAsString || "Select option"}</span>
-          <CaretIcon />
+          <span>▼</span>
         </button>
       </div>
 

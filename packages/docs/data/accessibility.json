@@ -338,6 +338,14 @@
         "description": "<span>When focus is on trigger, opens the select.<br />When focus is on content, moves focus to the previous item.</span>"
       },
       {
+        "keys": ["ArrowLeft", "ArrowRight"],
+        "description": "When focus is on the trigger of a single select, selects the previous or next item without opening."
+      },
+      {
+        "keys": ["Home", "End"],
+        "description": "<span>When focus is on the trigger of a single select, selects the first or last item.<br />When focus is on the content, moves focus to the first or last item.</span>"
+      },
+      {
         "keys": ["Esc"],
         "description": "<span>Closes the select and moves focus to trigger.</span>"
       },

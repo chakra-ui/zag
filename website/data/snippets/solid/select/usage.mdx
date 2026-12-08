@@ -32,7 +32,7 @@ export function Select() {
         <div {...api().getContentProps()}>
           <div {...api().getListProps()}>
             {selectData.map((item) => (
-              <div key={item.value} {...api().getItemProps({ item })}>
+              <div {...api().getItemProps({ item })}>
                 <span>{item.label}</span>
                 <span {...api().getItemIndicatorProps({ item })}>✓</span>
               </div>

@@ -13,8 +13,9 @@
     { label: "Uganda", value: "UG" },
   ]
 
+  const id = $props.id()
   const service = useMachine(select.machine, {
-    id: "1",
+    id,
     collection: select.collection({ items: selectData }),
     name: "country",
   })
@@ -38,7 +39,7 @@
     <label {...api.getLabelProps()}>Label</label>
     <button type="button" {...api.getTriggerProps()}>
       <span>{api.valueAsString || "Select option"}</span>
-      <CaretIcon />
+      <span>▼</span>
     </button>
   </div>
 
