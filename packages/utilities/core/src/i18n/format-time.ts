@@ -5,9 +5,23 @@ const getDateFormat = /*#__PURE__*/ cached<Intl.DateTimeFormatOptions, typeof In
 export type TimeFormat = "12h" | "24h"
 
 export interface FormatTimeOptions {
+  /**
+   * Whether to use a 12-hour or 24-hour clock
+   * @default "24h"
+   */
   format?: TimeFormat
+  /**
+   * Replaces the locale's AM label in 12-hour format
+   */
   amLabel?: string
+  /**
+   * Replaces the locale's PM label in 12-hour format
+   */
   pmLabel?: string
+  /**
+   * Whether to show seconds
+   * @default false
+   */
   withSeconds?: boolean
 }
 

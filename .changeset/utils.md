@@ -235,3 +235,8 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
   queries from a list of filters. Filters can take several values (`label:bug,docs`), ranges (`comments:10..20`) and
   their own value check. `parentheses` groups terms, and `NOT` excludes the filter after it:
   `NOT is:open (label:bug OR label:docs)`. Errors list the accepted values and the closest name for a mistyped key.
+
+- Fix `trackLocale` ignoring its `locale` option. It's now the fallback reported on the server or for an invalid
+  language.
+- Fix `trackLocale` throwing on the server, and calling `onLocaleChange` again when the language didn't change.
+- Add a `fallback` argument to `getDefaultLocale`, used on the server or for an invalid language instead of `"en-US"`.

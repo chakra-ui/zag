@@ -80,10 +80,14 @@ export interface FilterConfig {
 }
 
 export interface GrammarOptions {
+  /**
+   * The filters the query accepts, by name
+   */
   filters: Record<string, FilterConfig>
   /**
    * Words that join terms, matched in uppercase only. `OR` splits the query into groups, `NOT` excludes the filter
    * after it, and `AND` changes nothing since everything else must match anyway.
+   * @default []
    */
   logicalOperators?: string[] | undefined
   /**

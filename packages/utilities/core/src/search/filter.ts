@@ -16,6 +16,10 @@ export interface FilterReturn {
 }
 
 export interface FilterOptions extends Intl.CollatorOptions {
+  /**
+   * The locale to compare strings in
+   * @default "en-US"
+   */
   locale?: string | undefined
 }
 

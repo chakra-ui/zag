@@ -66,13 +66,16 @@ declare global {
   }
 }
 
-export function getDefaultLocale(): Locale {
-  let locale = (typeof navigator !== "undefined" && (navigator.language || navigator.userLanguage)) || "en-US"
+/**
+ * The browser's language and its direction. Falls back to `fallback` on the server or for an invalid language.
+ */
+export function getDefaultLocale(fallback = "en-US"): Locale {
+  let locale = (typeof navigator !== "undefined" && (navigator.language || navigator.userLanguage)) || fallback
 
   try {
     Intl.DateTimeFormat.supportedLocalesOf([locale])
   } catch {
-    locale = "en-US"
+    locale = fallback
   }
 
   return {
