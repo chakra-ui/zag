@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" role="img" aria-labelledby="title desc">
+  <title id="title">Table of contents anatomy</title>
+  <desc id="desc">A root holds a nav with a title, On this page, and a list. The list holds items, each with a link: Introduction, Getting started, Installation, indented one level, and Usage. An indicator bar on the list's edge marks the active item, Installation.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="330" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="220" y="24" width="420" height="282" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Nav -->
+    <rect x="236" y="40" width="388" height="236" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Title -->
+    <rect x="250" y="52" width="150" height="30" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="262" y="72" font-size="14" fill="#ffffff" font-weight="600">On this page</text>
+
+    <!-- List -->
+    <rect x="250" y="96" width="360" height="164" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="262" y="108" width="1.5" height="140" fill="#cfe5d8" fill-opacity="0.5"/>
+
+    <!-- Items and links -->
+    <text x="282" y="127" font-size="14" fill="#cfe5d8">Introduction</text>
+    <rect x="272" y="144" width="324" height="28" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="282" y="163" font-size="14" fill="#cfe5d8">Getting started</text>
+    <rect x="272" y="180" width="324" height="28" rx="4" fill="#2a4e3a"/>
+    <text x="300" y="199" font-size="14" fill="#ffffff">Installation</text>
+    <text x="282" y="235" font-size="14" fill="#cfe5d8">Usage</text>
+
+    <!-- Indicator -->
+    <rect x="261" y="180" width="4" height="28" rx="2" fill="#ffffff"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M250 67 H150"/>
+      <path d="M261 194 H150"/>
+      <path d="M236 245 H150"/>
+      <path d="M220 296 H150"/>
+      <!-- right -->
+      <path d="M610 104 H710"/>
+      <path d="M596 158 H710"/>
+      <path d="M334 230 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="72" text-anchor="end">title</text>
+      <text x="142" y="199" text-anchor="end">indicator</text>
+      <text x="142" y="250" text-anchor="end">nav</text>
+      <text x="142" y="301" text-anchor="end">root</text>
+      <text x="718" y="109">list</text>
+      <text x="718" y="163">item</text>
+      <text x="718" y="235">link</text>
+    </g>
+  </g>
+</svg>

@@ -1,11 +1,12 @@
-```html {9-12,20}
+```html {10-13,21}
 <script setup lang="ts">
   const activeIds = ref<string[]>([])
 
+  const id = useId()
   const service = useMachine(
     toc.machine,
     computed(() => ({
-      id: useId(),
+      id,
       items,
       activeIds: activeIds.value,
       onActiveChange(details) {

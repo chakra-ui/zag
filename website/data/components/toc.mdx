@@ -21,6 +21,8 @@ sidebar
 
 The table of contents is made of these parts:
 
+<AnatomyTabs src="/anatomy/toc.svg" alt="Table of contents anatomy: a root holds a nav with a title and a list. The list holds items, each with a link, and an indicator that marks the active item." width={860} height={330}>
+
 ```txt
 Root
 └── Nav
@@ -30,6 +32,8 @@ Root
         │   └── Link
         └── Indicator
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Indicator uses `api.getIndicatorProps()` and is styled with
@@ -132,9 +136,14 @@ Use the `--depth` CSS variable to indent items based on heading level.
 ### Indicator styling
 
 The indicator position is exposed as CSS variables on the root element: `--top`,
-`--left`, `--width`, `--height`.
+`--left`, `--width`, `--height`. They're measured from the list, so position the
+list and render the indicator inside it.
 
 ```css
+[data-toc-list] {
+  position: relative;
+}
+
 [data-toc-indicator] {
   width: 2px;
   background-color: blue;

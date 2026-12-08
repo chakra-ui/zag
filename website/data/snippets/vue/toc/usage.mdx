@@ -2,7 +2,7 @@
 <script setup>
   import * as toc from "@zag-js/toc"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
   const items = [
     { value: "introduction", depth: 2 },
@@ -11,7 +11,7 @@
     { value: "usage", depth: 2 },
   ]
 
-  const service = useMachine(toc.machine, { id: "1", items })
+  const service = useMachine(toc.machine, { id: useId(), items })
   const api = computed(() => toc.connect(service, normalizeProps))
 </script>
 
