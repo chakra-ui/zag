@@ -2,9 +2,10 @@
 <script setup lang="ts">
   import * as qrCode from "@zag-js/qr-code"
   import { normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, useId } from "vue"
 
   const service = useMachine(qrCode.machine, {
-    id: "1",
+    id: useId(),
     value: "https://github.com/chakra-ui",
     encoding: { ecc: "H" },
   })

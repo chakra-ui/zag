@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 340" width="860" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">QR code anatomy</title>
+  <desc id="desc">A root holds the frame, an SVG with the pattern of data modules and the three corner finders, each an outer square with a finder dot inside. A logo overlay sits in the center over cleared modules, and a download trigger sits below the code.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="340" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="250" y="24" width="360" height="306" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Frame: the light quiet zone and the code -->
+    <rect x="280" y="40" width="240" height="240" fill="#e8f3ec"/>
+    <rect x="280" y="40" width="240" height="240" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <g fill="#2a4e3a"><rect x="375" y="55" width="10" height="10"/><rect x="385" y="55" width="10" height="10"/><rect x="405" y="55" width="10" height="10"/><rect x="375" y="65" width="10" height="10"/><rect x="385" y="65" width="10" height="10"/><rect x="405" y="65" width="10" height="10"/><rect x="415" y="65" width="10" height="10"/><rect x="375" y="75" width="10" height="10"/><rect x="385" y="75" width="10" height="10"/><rect x="395" y="75" width="10" height="10"/><rect x="415" y="75" width="10" height="10"/><rect x="375" y="85" width="10" height="10"/><rect x="415" y="85" width="10" height="10"/><rect x="385" y="95" width="10" height="10"/><rect x="405" y="95" width="10" height="10"/><rect x="415" y="95" width="10" height="10"/><rect x="375" y="105" width="10" height="10"/><rect x="385" y="105" width="10" height="10"/><rect x="405" y="105" width="10" height="10"/><rect x="385" y="115" width="10" height="10"/><rect x="405" y="115" width="10" height="10"/><rect x="415" y="115" width="10" height="10"/><rect x="375" y="125" width="10" height="10"/><rect x="395" y="125" width="10" height="10"/><rect x="405" y="125" width="10" height="10"/><rect x="295" y="135" width="10" height="10"/><rect x="305" y="135" width="10" height="10"/><rect x="335" y="135" width="10" height="10"/><rect x="435" y="135" width="10" height="10"/><rect x="455" y="135" width="10" height="10"/><rect x="465" y="135" width="10" height="10"/><rect x="485" y="135" width="10" height="10"/><rect x="295" y="145" width="10" height="10"/><rect x="345" y="145" width="10" height="10"/><rect x="435" y="145" width="10" height="10"/><rect x="465" y="145" width="10" height="10"/><rect x="485" y="145" width="10" height="10"/><rect x="325" y="155" width="10" height="10"/><rect x="335" y="155" width="10" height="10"/><rect x="355" y="155" width="10" height="10"/><rect x="365" y="155" width="10" height="10"/><rect x="425" y="155" width="10" height="10"/><rect x="435" y="155" width="10" height="10"/><rect x="445" y="155" width="10" height="10"/><rect x="465" y="155" width="10" height="10"/><rect x="475" y="155" width="10" height="10"/><rect x="485" y="155" width="10" height="10"/><rect x="295" y="165" width="10" height="10"/><rect x="305" y="165" width="10" height="10"/><rect x="355" y="165" width="10" height="10"/><rect x="365" y="165" width="10" height="10"/><rect x="425" y="165" width="10" height="10"/><rect x="455" y="165" width="10" height="10"/><rect x="465" y="165" width="10" height="10"/><rect x="475" y="165" width="10" height="10"/><rect x="485" y="165" width="10" height="10"/><rect x="305" y="175" width="10" height="10"/><rect x="315" y="175" width="10" height="10"/><rect x="325" y="175" width="10" height="10"/><rect x="335" y="175" width="10" height="10"/><rect x="455" y="175" width="10" height="10"/><rect x="375" y="185" width="10" height="10"/><rect x="385" y="185" width="10" height="10"/><rect x="395" y="185" width="10" height="10"/><rect x="415" y="185" width="10" height="10"/><rect x="425" y="185" width="10" height="10"/><rect x="435" y="185" width="10" height="10"/><rect x="445" y="185" width="10" height="10"/><rect x="455" y="185" width="10" height="10"/><rect x="465" y="185" width="10" height="10"/><rect x="475" y="185" width="10" height="10"/><rect x="485" y="185" width="10" height="10"/><rect x="495" y="185" width="10" height="10"/><rect x="375" y="195" width="10" height="10"/><rect x="385" y="195" width="10" height="10"/><rect x="415" y="195" width="10" height="10"/><rect x="425" y="195" width="10" height="10"/><rect x="435" y="195" width="10" height="10"/><rect x="445" y="195" width="10" height="10"/><rect x="455" y="195" width="10" height="10"/><rect x="485" y="195" width="10" height="10"/><rect x="375" y="205" width="10" height="10"/><rect x="385" y="205" width="10" height="10"/><rect x="395" y="205" width="10" height="10"/><rect x="405" y="205" width="10" height="10"/><rect x="425" y="205" width="10" height="10"/><rect x="435" y="205" width="10" height="10"/><rect x="465" y="205" width="10" height="10"/><rect x="485" y="205" width="10" height="10"/><rect x="405" y="215" width="10" height="10"/><rect x="415" y="215" width="10" height="10"/><rect x="425" y="215" width="10" height="10"/><rect x="465" y="215" width="10" height="10"/><rect x="475" y="215" width="10" height="10"/><rect x="415" y="225" width="10" height="10"/><rect x="435" y="225" width="10" height="10"/><rect x="445" y="225" width="10" height="10"/><rect x="455" y="225" width="10" height="10"/><rect x="465" y="225" width="10" height="10"/><rect x="475" y="225" width="10" height="10"/><rect x="375" y="235" width="10" height="10"/><rect x="415" y="235" width="10" height="10"/><rect x="425" y="235" width="10" height="10"/><rect x="435" y="235" width="10" height="10"/><rect x="445" y="235" width="10" height="10"/><rect x="455" y="235" width="10" height="10"/><rect x="495" y="235" width="10" height="10"/><rect x="395" y="245" width="10" height="10"/><rect x="445" y="245" width="10" height="10"/><rect x="455" y="245" width="10" height="10"/><rect x="475" y="245" width="10" height="10"/><rect x="375" y="255" width="10" height="10"/><rect x="385" y="255" width="10" height="10"/><rect x="415" y="255" width="10" height="10"/><rect x="425" y="255" width="10" height="10"/><rect x="435" y="255" width="10" height="10"/><rect x="465" y="255" width="10" height="10"/></g>
+    <g fill="#2a4e3a"><path d="M295 55h70v70h-70z M305 65v50h50v-50z" fill-rule="evenodd"/><path d="M435 55h70v70h-70z M445 65v50h50v-50z" fill-rule="evenodd"/><path d="M295 195h70v70h-70z M305 205v50h50v-50z" fill-rule="evenodd"/></g>
+    <g fill="#2a4e3a"><rect x="315" y="75" width="30" height="30"/><rect x="455" y="75" width="30" height="30"/><rect x="315" y="215" width="30" height="30"/></g>
+
+    <!-- Overlay: a logo over the cleared center -->
+    <rect x="382" y="142" width="36" height="36" rx="8" fill="#4b8763"/>
+    <text x="400" y="167" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">Z</text>
+
+    <!-- Download trigger -->
+    <rect x="345" y="292" width="110" height="28" rx="6" fill="#3b7052"/>
+    <text x="400" y="311" font-size="14" fill="#ffffff" text-anchor="middle">Download</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M250 100 H150"/>
+      <path d="M280 220 H150"/>
+      <!-- right -->
+      <path d="M470 55 V12 H710"/>
+      <path d="M485 90 H710"/>
+      <path d="M418 160 H710"/>
+      <path d="M505 240 H710"/>
+      <path d="M455 306 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="105" text-anchor="end">root</text>
+      <text x="142" y="225" text-anchor="end">frame</text>
+      <text x="718" y="17">finder</text>
+      <text x="718" y="95">finder dot</text>
+      <text x="718" y="165">overlay</text>
+      <text x="718" y="245">pattern</text>
+      <text x="718" y="311">download trigger</text>
+    </g>
+  </g>
+</svg>

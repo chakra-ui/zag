@@ -21,6 +21,8 @@ SVG, so it stays sharp at any size and takes its colors from CSS.
 
 The QR code is made of these parts:
 
+<AnatomyTabs src="/anatomy/qr-code.svg" alt="QR code anatomy: a root holds the frame, an SVG with the pattern of data modules and the three corner finders with their finder dots, a logo overlay in the center, and a download trigger." width={860} height={340}>
+
 ```txt
 Root
 ├── Frame
@@ -30,6 +32,8 @@ Root
 ├── Overlay
 └── Download Trigger
 ```
+
+</AnatomyTabs>
 
 The finder and finder dot are the three corner markers: the outer square and the
 dot inside it. They're empty unless `finderMode` is `"separate"`. Each part has
