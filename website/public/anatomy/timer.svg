@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Timer anatomy</title>
+  <desc id="desc">A root holds an area and a control. The area shows two items, 05 minutes and 30 seconds, separated by a colon separator. Each item has a value and a label, MIN and SEC. The control holds the action triggers, Pause and Reset.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="300" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="220" y="34" width="420" height="240" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Area -->
+    <rect x="236" y="50" width="388" height="124" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Item: minutes -->
+    <rect x="280" y="60" width="100" height="104" rx="8" fill="#2a4e3a"/>
+    <rect x="292" y="72" width="76" height="52" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="330" y="112" font-size="38" fill="#ffffff" text-anchor="middle" font-variant-numeric="tabular-nums">05</text>
+    <rect x="306" y="132" width="48" height="22" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="330" y="148" font-size="12" fill="#cfe5d8" text-anchor="middle" letter-spacing="1">MIN</text>
+
+    <!-- Separator -->
+    <text x="430" y="110" font-size="36" fill="#ffffff" text-anchor="middle">:</text>
+
+    <!-- Item: seconds -->
+    <rect x="480" y="60" width="100" height="104" rx="8" fill="#2a4e3a"/>
+    <rect x="492" y="72" width="76" height="52" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="530" y="112" font-size="38" fill="#ffffff" text-anchor="middle" font-variant-numeric="tabular-nums">30</text>
+    <rect x="506" y="132" width="48" height="22" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="530" y="148" font-size="12" fill="#cfe5d8" text-anchor="middle" letter-spacing="1">SEC</text>
+
+    <!-- Control and action triggers -->
+    <rect x="236" y="190" width="388" height="68" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="256" y="206" width="80" height="36" rx="6" fill="#ffffff"/>
+    <text x="296" y="229" font-size="14" fill="#2a4e3a" text-anchor="middle">Pause</text>
+    <rect x="348" y="206" width="80" height="36" rx="6" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="388" y="229" font-size="14" fill="#ffffff" text-anchor="middle">Reset</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M236 64 H150"/>
+      <path d="M280 112 H150"/>
+      <path d="M236 200 H150"/>
+      <path d="M220 266 H150"/>
+      <!-- right -->
+      <path d="M430 88 V20 H710"/>
+      <path d="M568 98 H710"/>
+      <path d="M554 143 H710"/>
+      <path d="M428 224 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="69" text-anchor="end">area</text>
+      <text x="142" y="117" text-anchor="end">item</text>
+      <text x="142" y="205" text-anchor="end">control</text>
+      <text x="142" y="271" text-anchor="end">root</text>
+      <text x="718" y="25">separator</text>
+      <text x="718" y="103">item value</text>
+      <text x="718" y="148">item label</text>
+      <text x="718" y="229">action trigger</text>
+    </g>
+  </g>
+</svg>

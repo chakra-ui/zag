@@ -21,6 +21,8 @@ a workout rest timer or a "resend code" delay.
 
 The timer is made of these parts:
 
+<AnatomyTabs src="/anatomy/timer.svg" alt="Timer anatomy: a root holds an area and a control. The area shows items separated by a separator, each with a value and a label. The control holds the action triggers." width={860} height={300}>
+
 ```txt
 Root
 ├── Area
@@ -31,6 +33,8 @@ Root
 └── Control
     └── Action Trigger
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Action Trigger uses `api.getActionTriggerProps()` and is styled with
@@ -122,8 +126,9 @@ parts as `time`, and the padded parts as `formattedTime`.
 
 ### Progress bar
 
-`api.progress` rises from 0 to 1 as the time passes, counting up or down. Size a
-bar by it to fill, or by `1 - api.progress` to drain, like this rest timer.
+`api.progress` rises from 0 to 1 as the time moves toward its target, counting
+up or down. A stopwatch without `targetMs` has no target, so it stays at 0. Size
+a bar by it to fill, or by `1 - api.progress` to drain, like this rest timer.
 
 <Example id="TimerProgress">
 
