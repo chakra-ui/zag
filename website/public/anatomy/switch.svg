@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" role="img" aria-labelledby="title desc">
+  <title id="title">Switch anatomy</title>
+  <desc id="desc">A root, a clickable row, holds a label, Sync settings, a visually hidden checkbox input, and a control, the track, with a thumb inside it. The switch is on, so the thumb sits at the end of the track.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="250" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="220" y="44" width="420" height="162" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <rect x="238" y="82" width="150" height="40" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="252" y="108" font-size="16" fill="#ffffff">Sync settings</text>
+
+    <!-- Hidden input (visually hidden checkbox) -->
+    <rect x="238" y="150" width="30" height="30" rx="4" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <path d="M245 165 l5 5 l10 -11" fill="none" stroke="#cfe5d8" stroke-opacity="0.7" stroke-width="2"/>
+
+    <!-- Control (track) and thumb -->
+    <rect x="530" y="82" width="88" height="44" rx="12" fill="#2a4e3a"/>
+    <rect x="576" y="88" width="36" height="32" rx="8" fill="#ffffff"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M238 102 H150"/>
+      <path d="M238 165 H150"/>
+      <path d="M220 58 H150"/>
+      <!-- right -->
+      <path d="M594 88 V22 H710"/>
+      <path d="M618 112 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="107" text-anchor="end">label</text>
+      <text x="142" y="170" text-anchor="end">hidden input</text>
+      <text x="142" y="63" text-anchor="end">root</text>
+      <text x="718" y="27">thumb</text>
+      <text x="718" y="117">control</text>
+    </g>
+  </g>
+</svg>

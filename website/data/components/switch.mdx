@@ -20,6 +20,8 @@ A switch turns a single setting on or off, and the change applies right away.
 
 The switch is made of these parts:
 
+<AnatomyTabs src="/anatomy/switch.svg" alt="Switch anatomy: a root holds a label, a visually hidden checkbox input, and a control, the track, with a thumb inside it." width={860} height={250}>
+
 ```txt
 Root
 ├── Control
@@ -27,6 +29,8 @@ Root
 ├── Label
 └── Hidden Input
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Label uses `api.getLabelProps()` and is styled with `[data-switch-label]`.

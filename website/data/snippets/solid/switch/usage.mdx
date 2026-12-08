@@ -3,7 +3,7 @@ import * as zagSwitch from "@zag-js/switch"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createUniqueId } from "solid-js"
 
-function Checkbox() {
+function Switch() {
   const service = useMachine(zagSwitch.machine, { id: createUniqueId() })
 
   const api = createMemo(() => zagSwitch.connect(service, normalizeProps))

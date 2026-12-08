@@ -402,7 +402,7 @@
   "switch": {
     "keyboard": [
       {
-        "keys": ["Space", "Enter"],
+        "keys": ["Space"],
         "description": "Toggle the switch"
       }
     ]
