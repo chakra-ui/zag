@@ -22,6 +22,8 @@ For a measurement within a known range, like storage used, use
 
 A progress indicator comes in two shapes, each made of these parts:
 
+<AnatomyTabs src="/anatomy/progress.svg" alt="Progress anatomy: a linear root holds a label, a value text and a track filled by its range. A circular root holds a label, a value text and a circle whose circle range covers part of the circle track." width={860} height={260}>
+
 The linear bar:
 
 ```txt
@@ -42,6 +44,8 @@ Root
     ├── Circle Track
     └── Circle Range
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Circle Range uses `api.getCircleRangeProps()` and is styled with

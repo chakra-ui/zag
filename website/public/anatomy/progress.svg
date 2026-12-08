@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 260" width="860" height="260" role="img" aria-labelledby="title desc">
+  <title id="title">Progress anatomy</title>
+  <desc id="desc">Two shapes. A linear root holds a label, Uploading, a value text, 40%, and a track whose range fills 40% of it. A circular root holds a label, Syncing, a value text and a circle whose circle range covers 40% of the circle track.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="260" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Linear: root, label, value text, track and range -->
+    <rect x="200" y="60" width="220" height="90" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="212" y="88" font-size="15" fill="#ffffff">Uploading</text>
+    <text x="408" y="88" font-size="14" fill="#cfe5d8" text-anchor="end">40%</text>
+    <rect x="212" y="108" width="196" height="14" rx="7" fill="#2a4e3a"/>
+    <rect x="212" y="108" width="78" height="14" rx="7" fill="#cfe5d8"/>
+
+    <!-- Circular: root, label, value text, circle with its track and range -->
+    <rect x="470" y="40" width="190" height="190" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="482" y="68" font-size="15" fill="#ffffff">Syncing</text>
+    <text x="648" y="68" font-size="14" fill="#cfe5d8" text-anchor="end">40%</text>
+    <rect x="505" y="85" width="120" height="120" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <circle cx="565" cy="145" r="48" fill="none" stroke="#2a4e3a" stroke-width="12"/>
+    <path d="M565 97 A48 48 0 0 1 593.2 183.8" fill="none" stroke="#cfe5d8" stroke-width="12" stroke-linecap="round"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left: the linear parts -->
+      <path d="M395 76 V30 H150"/>
+      <path d="M208 83 H150"/>
+      <path d="M200 140 H150"/>
+      <path d="M250 122 V175 H150"/>
+      <path d="M400 122 V205 H150"/>
+      <!-- right: the circular parts -->
+      <path d="M652 63 H710"/>
+      <path d="M625 100 H710"/>
+      <path d="M607 121 H710"/>
+      <path d="M660 220 H710"/>
+      <path d="M531 185 V246 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="35" text-anchor="end">value text</text>
+      <text x="142" y="88" text-anchor="end">label</text>
+      <text x="142" y="145" text-anchor="end">root</text>
+      <text x="142" y="180" text-anchor="end">range</text>
+      <text x="142" y="210" text-anchor="end">track</text>
+      <text x="718" y="68">value text</text>
+      <text x="718" y="105">circle</text>
+      <text x="718" y="126">circle range</text>
+      <text x="718" y="225">root</text>
+      <text x="718" y="251">circle track</text>
+    </g>
+  </g>
+</svg>
