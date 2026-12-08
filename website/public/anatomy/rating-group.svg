@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 200" width="860" height="200" role="img" aria-labelledby="title desc">
+  <title id="title">Rating group anatomy</title>
+  <desc id="desc">A root holds a label, Rate, a control with five star items rated 3.5, the fourth star half filled, and a hidden input that holds 3.5 for forms.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="200" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root and label -->
+    <rect x="250" y="24" width="360" height="152" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="266" y="56" font-size="15" fill="#ffffff">Rate:</text>
+
+    <!-- Control with five items -->
+    <rect x="262" y="70" width="336" height="62" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <path transform="translate(292 80) scale(1.8)" d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" fill="#2a4e3a"/>
+    <path transform="translate(292 80) scale(1.8)" d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" fill="#ffffff"/>
+    <path transform="translate(348 80) scale(1.8)" d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" fill="#2a4e3a"/>
+    <path transform="translate(348 80) scale(1.8)" d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" fill="#ffffff"/>
+    <path transform="translate(404 80) scale(1.8)" d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" fill="#2a4e3a"/>
+    <path transform="translate(404 80) scale(1.8)" d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" fill="#ffffff"/>
+    <path transform="translate(460 80) scale(1.8)" d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" fill="#2a4e3a"/>
+    <clipPath id="half"><rect x="0" y="0" width="12" height="24"/></clipPath>
+    <path transform="translate(460 80) scale(1.8)" d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" fill="#ffffff" clip-path="url(#half)"/>
+    <path transform="translate(516 80) scale(1.8)" d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" fill="#2a4e3a"/>
+
+    <!-- Hidden input -->
+    <rect x="262" y="140" width="80" height="26" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="276" y="158" font-size="13" fill="#cfe5d8">3.5</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M262 51 H150"/>
+      <path d="M262 101 H150"/>
+      <path d="M250 150 H150"/>
+      <!-- right -->
+      <path d="M557 101 H710"/>
+      <path d="M342 153 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="56" text-anchor="end">label</text>
+      <text x="142" y="106" text-anchor="end">control</text>
+      <text x="142" y="155" text-anchor="end">root</text>
+      <text x="718" y="106">item</text>
+      <text x="718" y="158">hidden input</text>
+    </g>
+  </g>
+</svg>

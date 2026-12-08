@@ -2,12 +2,10 @@
 <script lang="ts">
   import * as rating from "@zag-js/rating-group"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
+  import Star from "./star.svelte"
 
   const id = $props.id()
-  const service = useMachine(rating.machine, {
-    id,
-    defaultValue: 2.5,
-  })
+  const service = useMachine(rating.machine, { id })
   const api = $derived(rating.connect(service, normalizeProps))
 </script>
 
@@ -16,7 +14,7 @@
   <div {...api.getControlProps()}>
     {#each api.items as index}
       <span {...api.getItemProps({ index })}>
-        {@render Star()}
+        <Star />
       </span>
     {/each}
   </div>

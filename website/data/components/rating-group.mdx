@@ -21,6 +21,8 @@ or a support answer. Hovering previews a score before it is picked.
 
 The rating group is made of these parts:
 
+<AnatomyTabs src="/anatomy/rating-group.svg" alt="Rating group anatomy: a root holds a label, a control with one star item per point, here rated 3.5 with the fourth star half filled, and a hidden input that holds the value for forms." width={860} height={200}>
+
 ```txt
 Root
 ├── Label
@@ -28,6 +30,8 @@ Root
 │   └── Item
 └── Hidden Input
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Item uses `api.getItemProps()` and is styled with `[data-rating-group-item]`.
@@ -60,14 +64,15 @@ const service = useMachine(rating.machine, {
 
 ### Value changes
 
-`onValueChange` runs when the rating changes.
+`onValueChange` runs when the rating changes. `details.reason` says what changed
+it: `item-click`, `keyboard`, `form-reset` or `script`.
 
 <Example id="RatingValueChange">
 
 ```tsx
 const service = useMachine(rating.machine, {
   onValueChange(details) {
-    // details => { value: number }
+    // details => { value: number, reason?: ValueChangeReason }
     console.log(details.value)
   },
 })
@@ -190,7 +195,8 @@ Style each part with its data attribute, like `[data-rating-group-item]`.
 ### Highlighted items
 
 Stars up to the hovered or checked one get `data-highlighted`, and the checked
-star gets `data-checked`.
+star gets `data-checked`. With nothing rated, the first star gets `data-checked`
+too, since it's the one that takes focus; its `aria-checked` stays `false`.
 
 ```css
 [data-rating-group-item] {
