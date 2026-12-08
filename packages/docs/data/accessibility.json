@@ -583,7 +583,7 @@
       },
       {
         "keys": ["Enter", "Space"],
-        "description": "In manual mode, when a trigger is focused, moves focus to its associated content."
+        "description": "In manual mode, selects the focused trigger and shows its content."
       }
     ]
   },

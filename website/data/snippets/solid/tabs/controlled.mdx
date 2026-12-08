@@ -1,8 +1,9 @@
-```tsx {5-8,15}
+```tsx {6-9,15}
 const [value, setValue] = createSignal<string | null>("details")
 
+const id = createUniqueId()
 const service = useMachine(tabs.machine, () => ({
-  id: createUniqueId(),
+  id,
   value: value(),
   onValueChange(details) {
     // details.reason: "trigger-click" | "keyboard" | "script"

@@ -1,11 +1,12 @@
-```html {9,11}
+```html {10,12}
 <script setup lang="ts">
   const value = ref<string | null>(null)
 
+  const id = useId()
   const service = useMachine(
     tabs.machine,
     computed(() => ({
-      id: useId(),
+      id,
       value: value.value,
       deselectable: true,
       onValueChange(details) {

@@ -1,4 +1,4 @@
-```tsx {1,5,8-11,17-18}
+```tsx {1,5,8-11,18-19}
 import { useSearchParams } from "@solidjs/router"
 
 const values = ["details", "shipping", "reviews"]
@@ -11,8 +11,9 @@ const value = () => {
   return typeof tab === "string" && values.includes(tab) ? tab : "details"
 }
 
+const id = createUniqueId()
 const service = useMachine(tabs.machine, () => ({
-  id: createUniqueId(),
+  id,
   value: value(),
   onValueChange(details) {
     if (!details.value) return

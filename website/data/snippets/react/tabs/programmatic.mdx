@@ -1,4 +1,4 @@
-```tsx {9-12}
+```tsx {10-13}
 const service = useMachine(tabs.machine, {
   id: useId(),
   defaultValue: "details",
@@ -7,9 +7,11 @@ const service = useMachine(tabs.machine, {
 const api = tabs.connect(service, normalizeProps)
 
 return (
-  <button onClick={() => api.setValue("reviews")}>Read reviews</button>
-  <button onClick={() => api.selectPrevious()}>Previous</button>
-  <button onClick={() => api.selectNext()}>Next</button>
-  <button onClick={() => api.focus()}>Focus tabs</button>
+  <>
+    <button onClick={() => api.setValue("reviews")}>Read reviews</button>
+    <button onClick={() => api.selectPrevious()}>Previous</button>
+    <button onClick={() => api.selectNext()}>Next</button>
+    <button onClick={() => api.focus()}>Focus tabs</button>
+  </>
 )
 ```

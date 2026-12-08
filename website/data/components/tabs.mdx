@@ -21,6 +21,8 @@ settings page.
 
 The tabs component is made of these parts:
 
+<AnatomyTabs src="/anatomy/tabs.svg" alt="Tabs anatomy: a root holds a list of triggers with an indicator under the selected one, and the content of the selected tab." width={860} height={280}>
+
 ```txt
 Root
 ├── List
@@ -28,6 +30,8 @@ Root
 │   └── Indicator
 └── Content
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Trigger uses `api.getTriggerProps()` and is styled with `[data-tabs-trigger]`.

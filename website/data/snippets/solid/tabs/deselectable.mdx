@@ -1,8 +1,9 @@
-```tsx {6,8}
+```tsx {7,9}
 const [value, setValue] = createSignal<string | null>(null)
 
+const id = createUniqueId()
 const service = useMachine(tabs.machine, () => ({
-  id: createUniqueId(),
+  id,
   value: value(),
   deselectable: true,
   onValueChange(details) {

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 280" width="860" height="280" role="img" aria-labelledby="title desc">
+  <title id="title">Tabs anatomy</title>
+  <desc id="desc">A root holds a list of three triggers, Details, Shipping and Reviews, with an indicator bar under the selected Details trigger, and below the list, the content of the selected tab.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="280" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="220" y="34" width="420" height="226" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- List -->
+    <rect x="236" y="50" width="388" height="46" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="236" y="94" width="388" height="1.5" fill="#cfe5d8" fill-opacity="0.5"/>
+
+    <!-- Triggers -->
+    <text x="291" y="78" font-size="15" fill="#ffffff" text-anchor="middle">Details</text>
+    <rect x="340" y="56" width="88" height="34" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="384" y="78" font-size="15" fill="#cfe5d8" text-anchor="middle">Shipping</text>
+    <text x="477" y="78" font-size="15" fill="#cfe5d8" text-anchor="middle">Reviews</text>
+
+    <!-- Indicator -->
+    <rect x="252" y="92" width="78" height="4" rx="2" fill="#ffffff"/>
+
+    <!-- Content -->
+    <rect x="236" y="120" width="388" height="124" rx="8" fill="#2a4e3a"/>
+    <rect x="256" y="142" width="240" height="10" rx="5" fill="#3b7052"/>
+    <rect x="256" y="164" width="300" height="10" rx="5" fill="#3b7052"/>
+    <rect x="256" y="186" width="200" height="10" rx="5" fill="#3b7052"/>
+    <rect x="256" y="208" width="260" height="10" rx="5" fill="#3b7052"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M236 66 H150"/>
+      <path d="M236 182 H150"/>
+      <path d="M220 252 H150"/>
+      <!-- right -->
+      <path d="M384 56 V20 H710"/>
+      <path d="M291 96 V108 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="71" text-anchor="end">list</text>
+      <text x="142" y="187" text-anchor="end">content</text>
+      <text x="142" y="257" text-anchor="end">root</text>
+      <text x="718" y="25">trigger</text>
+      <text x="718" y="113">indicator</text>
+    </g>
+  </g>
+</svg>

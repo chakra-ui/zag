@@ -17,9 +17,9 @@
     value,
     onValueChange(details) {
       if (!details.value) return
-      const url = new URL(page.url)
+      const url = new URL(page.url.href)
       url.searchParams.set("tab", details.value)
-      goto(url, { replaceState: true, noScroll: true, keepFocus: true })
+      goto(url, { replace: true, reset: false })
     },
   }))
 </script>

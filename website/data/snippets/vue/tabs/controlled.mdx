@@ -1,11 +1,12 @@
-```html {8-11,20}
+```html {9-12,21}
 <script setup lang="ts">
   const value = ref<string | null>("details")
 
+  const id = useId()
   const service = useMachine(
     tabs.machine,
     computed(() => ({
-      id: useId(),
+      id,
       value: value.value,
       onValueChange(details) {
         // details.reason: "trigger-click" | "keyboard" | "script"
