@@ -1,4 +1,5 @@
 import {
+  agents,
   components,
   getComponentPaths,
   guides,
@@ -17,6 +18,7 @@ export function docStaticParams() {
     ...overviews.map((doc) => ({ slug: ["overview", doc.slug] })),
     ...guides.map((doc) => ({ slug: ["guides", doc.slug] })),
     ...utilities.map((doc) => ({ slug: ["utilities", doc.slug] })),
+    ...agents.map((doc) => ({ slug: ["agents", doc.slug] })),
   ]
 }
 
@@ -35,6 +37,7 @@ const collections: Record<
   components: { data: components },
   guides: { data: guides },
   utilities: { data: utilities },
+  agents: { data: agents },
   snippets: {
     data: snippets,
     findBy: (d, slug) => d.key === slug,

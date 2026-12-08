@@ -12,6 +12,9 @@ const docSchema = z.object({
   description: z.string(),
   package: z.string().optional(),
   slugAlias: z.string().optional(),
+  /** sidebar label, when it differs from the title */
+  label: z.string().optional(),
+  new: z.boolean().optional(),
 })
 
 export const overview = defineCollections({
@@ -23,6 +26,12 @@ export const overview = defineCollections({
 export const guides = defineCollections({
   type: "doc",
   dir: "data/guides",
+  schema: docSchema,
+})
+
+export const agents = defineCollections({
+  type: "doc",
+  dir: "data/agents",
   schema: docSchema,
 })
 

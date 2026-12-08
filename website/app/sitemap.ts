@@ -1,5 +1,6 @@
 import {
   posts,
+  getAgentPaths,
   getComponentPaths,
   getGuidePaths,
   getOverviewPaths,
@@ -54,6 +55,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${siteConfig.url}/utilities/${slug}`,
   }))
 
+  const agentRoutes = getAgentPaths().map(({ slug }) => ({
+    url: `${siteConfig.url}/agents/${slug}`,
+  }))
+
   const postRoutes = posts.map((post) => ({
     url: `${siteConfig.url}/blog/${post.slug}`,
     lastModified: post.date,
@@ -67,5 +72,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...releaseRoutes,
     ...guideRoutes,
     ...utilityRoutes,
+    ...agentRoutes,
   ]
 }

@@ -1,0 +1,111 @@
+---
+title: Concepts
+label: Overview
+new: true
+description: How Zag thinks about a component, in terms you already know.
+---
+
+Most components start with a few booleans.
+
+<CodeSnippet id="concepts/booleans.mdx" />
+
+Two booleans make four combinations, but a select only has three states. Each
+new flag doubles the count, and every handler has to check for the combinations
+that shouldn't happen.
+
+## One state at a time
+
+Zag replaces the flags with a short list of states, and the component is in
+exactly one of them. A select is `idle`, `focused` or `open`.
+
+<Statechart chart="select" />
+
+- Each box is a state. The highlighted one is where the select is now.
+- Each arrow is an event, labeled with its name.
+- Clicking the trigger while `focused` sends `TRIGGER.CLICK`, and the select
+  moves to `open`.
+- A state ignores events it doesn't handle, so clicking an item does nothing
+  while the select is closed.
+
+A diagram like this is a statechart. The code that runs it is a machine.
+
+## Key terms
+
+A machine is built from pieces you already use in any UI code. Zag gives each
+one a name.
+
+| You already know                                    | Zag calls it |
+| --------------------------------------------------- | ------------ |
+| A `status` value like `"open"`                      | State        |
+| A click or a key press event                        | Event        |
+| A variable holding data, like the selected item     | Context      |
+| Properties passed to a component                    | Props        |
+| The code inside an event handler                    | Action       |
+| An `if` at the top of a handler                     | Guard        |
+| `addEventListener` and its `removeEventListener`    | Effect       |
+| `document.querySelector`                            | Scope        |
+| The attributes and handlers you put on each element | `connect`    |
+
+## Learn each piece
+
+<LinkCards
+  items={[
+    {
+      title: "Machines and states",
+      description: "Swap boolean flags for named states.",
+      href: "/overview/machines",
+    },
+    {
+      title: "Events",
+      description: "Clicks and key presses, sent to the machine.",
+      href: "/overview/events",
+    },
+    {
+      title: "Context and props",
+      description: "The values a component keeps and receives.",
+      href: "/overview/context",
+    },
+    {
+      title: "Actions and guards",
+      description: "What runs on an event, and when it's allowed.",
+      href: "/overview/actions-and-guards",
+    },
+    {
+      title: "Effects",
+      description: "Listeners and timers that last as long as a state.",
+      href: "/overview/effects",
+    },
+    {
+      title: "Scope",
+      description: "Find the component's elements, even in iframes.",
+      href: "/overview/scope",
+    },
+    {
+      title: "Reference",
+      description: "Every key a machine accepts, with an example.",
+      href: "/overview/reference",
+    },
+  ]}
+/>
+
+## Next steps
+
+<LinkCards
+  items={[
+    {
+      title: "Custom machine",
+      description: "Build a counter in two files.",
+      href: "/overview/custom-machine",
+    },
+    {
+      title: "Testing",
+      description: "Drive a component the way a user does.",
+      href: "/overview/testing",
+    },
+    {
+      title: "Custom framework",
+      description: "Run machines in a framework Zag doesn't ship.",
+      href: "/overview/custom-framework",
+    },
+  ]}
+/>

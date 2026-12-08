@@ -1,6 +1,7 @@
 import * as dialog from "@zag-js/dialog"
 import { Portal, normalizeProps, useMachine } from "@zag-js/react"
 import * as tabs from "@zag-js/tabs"
+import { useDocsTree } from "components/docs-tree-provider"
 import { GithubIcon, HeartIcon } from "components/icons"
 import { getActiveTab } from "lib/pagination-utils"
 import { useRouteChange } from "lib/use-route-change"
@@ -8,7 +9,6 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useSyncExternalStore } from "react"
 import { HiMenu, HiX } from "react-icons/hi"
-import { tabs as docsTabs } from "sidebar.config"
 import siteConfig from "site.config"
 import { cx } from "styled-system/css"
 import { FrameworkSelect } from "../docs/framework-select"
@@ -147,10 +147,11 @@ export function MobileNav(props: { className?: string }) {
 }
 
 function MobileDocs() {
+  const docsTabs = useDocsTree()
   const pathname = usePathname()
   const service = useMachine(tabs.machine, {
     id: "mobile-docs-tabs",
-    defaultValue: getActiveTab(pathname).id,
+    defaultValue: getActiveTab(docsTabs, pathname).id,
   })
   const api = tabs.connect(service, normalizeProps)
 

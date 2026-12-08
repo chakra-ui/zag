@@ -2,7 +2,7 @@ import { defineRecipe } from "@pandacss/dev"
 
 export const steps = defineRecipe({
   className: "steps",
-  description: "Numbered guide steps: each h2 inside gets a marker on one rule",
+  description: "Numbered guide steps: each h3 inside gets a marker on one rule",
   base: {
     counterReset: "step",
     position: "relative",
@@ -11,13 +11,13 @@ export const steps = defineRecipe({
     ps: "9",
     borderInlineStartWidth: "1px",
     borderColor: "border",
-    "& > h2": {
+    "& > h3": {
       position: "relative",
       counterIncrement: "step",
       scrollMarginTop: "28",
     },
-    "& > h2:first-child": { mt: "0 !important" },
-    "& > h2::before": {
+    "& > h3:first-child": { mt: "0 !important" },
+    "& > h3::before": {
       content: "counter(step)",
       position: "absolute",
       insetInlineStart: "calc(-2.25rem - 14.5px)",

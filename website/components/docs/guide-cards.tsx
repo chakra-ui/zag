@@ -57,3 +57,25 @@ export function GuideCards(props: { items: GuideCardItem[] }) {
     </ol>
   )
 }
+
+export interface LinkCardItem {
+  title: string
+  description: string
+  href: string
+}
+
+/** Compact cards for a set of related pages */
+export function LinkCards(props: { items: LinkCardItem[] }) {
+  return (
+    <ul className={styles.linkRoot}>
+      {props.items.map((item) => (
+        <li key={item.href}>
+          <Link href={item.href} className={styles.linkCard}>
+            <span className={styles.title}>{item.title}</span>
+            <span className={styles.description}>{item.description}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}

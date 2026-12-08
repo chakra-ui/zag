@@ -1,0 +1,125 @@
+---
+title: Events
+new: true
+description: Where a machine's events come from, and what they can carry.
+---
+
+The stopwatch from [Machines and states](/overview/machines) moves when it gets
+`START`, `PAUSE`, `RESUME` or `RESET`. This page covers where those events come
+from and what they can carry.
+
+<EventFlow />
+
+## Sending an event
+
+Events come from the UI. `connect` gets the running machine as `service`, and
+`service.send` delivers an event to it. Each button calls it when clicked.
+
+```ts {2,8}
+export function connect(service, normalize) {
+  const { send } = service
+
+  return {
+    getStartTriggerProps() {
+      return normalize.button({
+        onClick() {
+          send({ type: "START" })
+        },
+      })
+    },
+  }
+}
+```
+
+An event is an object with a `type`. The current state decides what happens, and
+if it doesn't handle the event, nothing does.
+
+## Events with data
+
+An event can carry any data the machine needs. To let users set the time
+directly, send it along with the event.
+
+```ts
+send({ type: "ELAPSED.SET", value: 60_000 })
+```
+
+Setting the time should work in every state, so it goes in the top-level `on`.
+
+```ts
+on: {
+  "ELAPSED.SET": { actions: ["setElapsed"] },
+}
+```
+
+## Reading the event
+
+Actions, guards and effects get the event that triggered them as `event`.
+
+```ts
+actions: {
+  setElapsed: ({ context, event }) => {
+    context.set("elapsed", event.value)
+  },
+},
+```
+
+`event.previous()` returns the event before the current one. Use it when an
+event means something different depending on what came first.
+
+## Naming events
+
+Good names make a machine easy to read, since its events are the first thing you
+scan. A few rules keep them consistent.
+
+- **Uppercase, part first.** Do: TRIGGER.CLICK. Don't: triggerClick.
+- **What happened, not the result.** Do: TRIGGER.CLICK. Don't: OPEN_MENU.
+- **Data in the event.** Do: VALUE.SET with a value. Don't: SET_VALUE_TO_5.
+- **Plain commands when the meaning never changes.** The stopwatch's START
+  always means start, so it needs no part.
+
+## TypeScript
+
+List every event in the schema's `event` field, so `send` only accepts events
+the machine knows.
+
+```ts
+interface StopwatchSchema {
+  event:
+    | { type: "START" }
+    | { type: "PAUSE" }
+    | { type: "RESUME" }
+    | { type: "RESET" }
+    | { type: "ELAPSED.SET"; value: number }
+  // ...
+}
+```
+
+## Pitfalls
+
+### Reading state right after send
+
+`send` runs a moment later, so an API method that checks the state first sees
+the old one. Always send, and add `replaces` so the newest call wins.
+
+```ts
+// wrong: two quick calls both see the old state
+setPaused(paused: boolean) {
+  if (state.matches("paused") === paused) return
+  send({ type: paused ? "PAUSE" : "RESUME" })
+},
+
+// right: always send, and let the newest call win
+setPaused(paused: boolean) {
+  send({ type: paused ? "PAUSE" : "RESUME", replaces: "paused" })
+},
+```
+
+### An event that does nothing
+
+If no state or top-level `on` handles an event, or every guard fails, it's
+dropped silently. With `debug: true`, a dropped event never shows up in the log.
+
+```ts
+// the stopwatch is idle, and idle doesn't handle PAUSE
+send({ type: "PAUSE" })
+```

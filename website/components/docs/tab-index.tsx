@@ -1,11 +1,11 @@
+import { docsTree, type DocsItem } from "lib/docs-tree"
 import { components, utilities } from "lib/source"
-import { tabs, type SidebarDoc } from "sidebar.config"
 import { TabIndexCard } from "./tab-index-card"
 import * as styles from "./tab-index.css"
 
 /** A tab's pages as cards in one alphabetical list, without the guides listed beside them */
 export function TabIndex(props: { tab: string }) {
-  const tab = tabs.find((tab) => tab.id === props.tab)
+  const tab = docsTree.find((tab) => tab.id === props.tab)
   if (!tab) return null
 
   const items = tab.groups
@@ -24,7 +24,7 @@ export function TabIndex(props: { tab: string }) {
   )
 }
 
-function getDescription(item: SidebarDoc) {
+function getDescription(item: DocsItem) {
   const docs = item.section === "utilities" ? utilities : components
   return docs.find((doc) => doc.slug === item.id)?.description
 }

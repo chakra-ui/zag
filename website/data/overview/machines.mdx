@@ -1,0 +1,230 @@
+---
+title: Machines and states
+new: true
+description: Build a stopwatch to learn how states and transitions work.
+---
+
+Let's build a stopwatch, one piece at a time. It can start, pause, resume and
+reset.
+
+<Statechart chart="stopwatch" />
+
+## States
+
+A stopwatch is always doing one of three things: waiting, counting, or paused.
+Each one is a state.
+
+```ts
+import { createMachine } from "@zag-js/core"
+
+const machine = createMachine<StopwatchSchema>({
+  initialState: () => "idle",
+  states: {
+    idle: {},
+    running: {},
+    paused: {},
+  },
+})
+```
+
+The machine is in exactly one state at a time. `initialState` picks where it
+starts.
+
+> `StopwatchSchema` lists the machine's types. See it in full in
+> [Full machine](#full-machine).
+
+## Transitions
+
+Events move the machine from one state to another. Each state lists the events
+it responds to under `on`, and `target` says where to go.
+
+```ts
+states: {
+  idle: {
+    on: {
+      START: { target: "running" },
+    },
+  },
+  running: {
+    on: {
+      PAUSE: { target: "paused" },
+    },
+  },
+  paused: {
+    on: {
+      RESUME: { target: "running" },
+    },
+  },
+}
+```
+
+A state ignores events it doesn't list. Sending `PAUSE` while the stopwatch is
+`idle` does nothing, so you never have to check for it.
+
+## Actions
+
+Reset has to clear the time. Add `actions` to a transition to run code when it
+fires.
+
+```ts
+paused: {
+  on: {
+    RESUME: { target: "running" },
+    RESET: { target: "idle", actions: ["reset"] },
+  },
+},
+```
+
+The transition names the action. The function itself lives in `implementations`,
+which keeps the states short and easy to read.
+
+```ts
+implementations: {
+  actions: {
+    reset: ({ context }) => context.set("elapsed", 0),
+  },
+},
+```
+
+`context` holds the machine's data, like the elapsed time. See
+[Context and props](/overview/context).
+
+A transition can also check a condition before it runs. See
+[Actions and guards](/overview/actions-and-guards).
+
+## Entry and exit
+
+The stopwatch has to note when it starts counting, and add up the time when it
+stops. Both belong to the `running` state, not to any one event.
+
+```ts
+running: {
+  entry: ["recordStart"],
+  exit: ["saveElapsed"],
+  on: {
+    PAUSE: { target: "paused" },
+  },
+},
+```
+
+`entry` runs every time the machine enters `running`, and `exit` every time it
+leaves, whichever event caused it. You write the code once instead of on each
+transition.
+
+When a transition fires, the machine runs:
+
+1. `exit` of the state it leaves
+2. the transition's `actions`
+3. `entry` of the state it enters
+
+## Global events
+
+Reset should work while the stopwatch is running too. Instead of adding `RESET`
+to each state, put it in the top-level `on`.
+
+```ts
+const machine = createMachine<StopwatchSchema>({
+  on: {
+    RESET: { target: "idle", actions: ["reset"] },
+  },
+  states: {
+    // ...
+  },
+})
+```
+
+The machine checks the current state first. If the state doesn't handle the
+event, the top-level `on` does.
+
+## Tags
+
+The Reset button should show while the stopwatch is running or paused. Tag both
+states with the same name.
+
+```ts
+running: {
+  tags: ["active"],
+  // ...
+},
+paused: {
+  tags: ["active"],
+  // ...
+},
+```
+
+Then ask for the tag instead of listing states.
+
+```ts
+const showReset = state.hasTag("active")
+```
+
+## Full machine
+
+```ts
+import { createMachine } from "@zag-js/core"
+
+interface StopwatchSchema {
+  context: { elapsed: number; startedAt: number }
+  state: "idle" | "running" | "paused"
+  tag: "active"
+  action: "reset" | "recordStart" | "saveElapsed"
+}
+
+export const machine = createMachine<StopwatchSchema>({
+  initialState: () => "idle",
+  context: ({ bindable }) => ({
+    elapsed: bindable(() => ({ defaultValue: 0 })),
+    startedAt: bindable(() => ({ defaultValue: 0 })),
+  }),
+  on: {
+    RESET: { target: "idle", actions: ["reset"] },
+  },
+  states: {
+    idle: {
+      on: {
+        START: { target: "running" },
+      },
+    },
+    running: {
+      tags: ["active"],
+      entry: ["recordStart"],
+      exit: ["saveElapsed"],
+      on: {
+        PAUSE: { target: "paused" },
+      },
+    },
+    paused: {
+      tags: ["active"],
+      on: {
+        RESUME: { target: "running" },
+      },
+    },
+  },
+  implementations: {
+    actions: {
+      reset: ({ context }) => context.set("elapsed", 0),
+      recordStart: ({ context }) => context.set("startedAt", Date.now()),
+      saveElapsed: ({ context }) => {
+        const startedAt = context.get("startedAt")
+        context.set("elapsed", (elapsed) => elapsed + Date.now() - startedAt)
+      },
+    },
+  },
+})
+```
+
+To update the display while it counts, add an effect to `running`. See
+[Effects](/overview/effects).
+
+## Debugging
+
+Set `debug: true` to log every transition and action to the console.
+
+```ts
+const machine = createMachine<StopwatchSchema>({
+  debug: true,
+  // ...
+})
+```
+
+Every key a machine accepts is explained in [Reference](/overview/reference).

@@ -9,6 +9,7 @@ export const inlineCode = css({
   boxShadow: "inset 0 0 0 1px {colors.line.edge}",
   fontFamily: "mono",
   fontSize: "0.86em",
+  fontWeight: "medium",
   color: "ink",
   whiteSpace: { base: "normal", md: "nowrap" },
   overflowWrap: "anywhere",

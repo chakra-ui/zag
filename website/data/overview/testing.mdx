@@ -1,0 +1,576 @@
+---
+title: Testing
+new: true
+description:
+  Drive Zag components the way a user does, in Playwright, Vitest or a plain
+  browser page, and test machines without rendering
+---
+
+`@zag-js/testing` ships a model for each component. A model finds the
+component's parts on the page, runs actions through mouse, keyboard or touch,
+and retries assertions until they pass or time out. You write a test once and
+run it in any of these runners:
+
+| Runner               | Import                       | Input                        | Layout and animations |
+| -------------------- | ---------------------------- | ---------------------------- | --------------------- |
+| Playwright           | `@zag-js/testing/playwright` | Real browser input           | Real                  |
+| Vitest, browser mode | `@zag-js/testing/vitest`     | Real browser input           | Real                  |
+| Vitest, jsdom        | `@zag-js/testing/vitest`     | Dispatched event sequences   | None (shimmed)        |
+| Any page, no runner  | `@zag-js/testing/dom`        | Dispatched event sequences   | Real                  |
+| Machine only, no DOM | `@zag-js/testing/machine`    | Machine events and API calls | Not applicable        |
+
+Models read only what a user or an assistive technology can see: roles,
+accessible names, `aria-*` state, `data-state`, focus, visibility and values.
+They never read machine context, so a test that passes reflects what the page
+actually shows.
+
+## Install
+
+```bash
+npm install -D @zag-js/testing
+```
+
+Peer dependencies are optional. Install the ones for your setup:
+
+| Peer               | Needed for                              |
+| ------------------ | --------------------------------------- |
+| `@playwright/test` | `@zag-js/testing/playwright`            |
+| `vitest`           | `@zag-js/testing/vitest` and `/machine` |
+| `axe-core`         | `checkAccessibility()` in any runner    |
+| `jsdom`            | Vitest without browser mode             |
+
+## A first test
+
+The same test in Playwright and in Vitest. Only the import and the way the model
+gets its root differ.
+
+```ts
+// Playwright
+import { test } from "@playwright/test"
+import { SelectModel } from "@zag-js/testing/playwright"
+
+test("picks a country", async ({ page }) => {
+  await page.goto("/checkout")
+  const country = new SelectModel({ page, label: "Country" })
+
+  await country.selectOption("Nigeria")
+  await country.seeValueText("Nigeria")
+  await country.dontSeeContent()
+})
+```
+
+```tsx
+// Vitest (React shown; render with your framework's testing utility)
+import { render } from "@testing-library/react"
+import { SelectModel } from "@zag-js/testing/vitest"
+import { test } from "vitest"
+
+test("picks a country", async () => {
+  const { container } = render(<CountrySelect />)
+  const country = new SelectModel({ element: container })
+
+  await country.selectOption("Nigeria")
+  await country.seeValueText("Nigeria")
+  await country.dontSeeContent()
+})
+```
+
+`selectOption` opens the select if it's closed, clicks the item, and waits for
+the item to be selected. `seeValueText` retries until the trigger shows
+"Nigeria", or fails after the timeout.
+
+## Models
+
+### Finding the component
+
+Every model takes one options object. The options decide which element is the
+component's root; all parts are found from there.
+
+| Option                       | Runner      | Meaning                                                                    |
+| ---------------------------- | ----------- | -------------------------------------------------------------------------- |
+| `page`                       | Playwright  | Look for the component on this page                                        |
+| `locator`                    | Playwright  | The root, or an element that contains it                                   |
+| `element`                    | DOM, Vitest | The root, or an element that contains it                                   |
+| `container`                  | DOM, Vitest | Where to look when there's no `element`. Defaults to `document`            |
+| `label`                      | All         | Pick the instance whose accessible name matches                            |
+| `text`                       | All         | Pick the instance whose text matches                                       |
+| `testId`                     | All         | Pick the instance with this `data-testid`                                  |
+| `exact`                      | All         | Match `label` and `text` exactly (see [Matching text](#matching-text))     |
+| `name`                       | All         | Name used in step logs and errors. Defaults to `label`, `text` or `testId` |
+| `interactionType`, `timeout` | All         | See [Configuration](#configuration)                                        |
+
+The rules:
+
+- With `locator` or `element` and no filter, that element is the root as is.
+- With a filter (`label`, `text` or `testId`), the model looks for the root
+  inside `page`, `locator`, `element` or `container`, and the element itself
+  counts as a candidate.
+- With only `page` or `container`, there must be exactly one instance. Two
+  instances fail with an `AmbiguousMatchError` that lists them.
+- The root is looked up again on every action and assertion, so a model created
+  before the component renders, or kept across a re-render, still works.
+
+```ts
+new SelectModel({ page }) // the only select on the page
+new SelectModel({ page, label: "Country" }) // the select labelled "Country"
+new SelectModel({ locator: page.getByRole("dialog") }) // the only select in the dialog
+new SelectModel({ element: container, label: /country/i })
+```
+
+### Portals
+
+Content that opens in a portal (menus, popovers, select content, dialogs) is
+found through the trigger's `aria-controls` and element ids, not through DOM
+nesting. A model rooted inside a container still finds content rendered at the
+end of `document.body`. Parts inside shadow roots are supported through the
+root's `getRootNode()`.
+
+### Method names
+
+Each model uses the same vocabulary, so you can guess most methods without
+looking them up:
+
+| Kind       | Form                                                  | Examples                                                            | Behavior                        |
+| ---------- | ----------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------- |
+| Actions    | `click<Part>`, `focus<Part>`, `hover<Part>`, outcomes | `clickTrigger()`, `clickItem("Nigeria")`, `selectOption("Nigeria")` | Wait for the target, act once   |
+| Grabbers   | `grab<Thing>`                                         | `grabValue()`, `grabIsOpen()`, `grabHighlightedItem()`              | Read once and return plain data |
+| Assertions | `see<Thing>` / `dontSee<Thing>`                       | `seeContent()`, `seeItemIsHighlighted("Ghana")`, `dontSeeContent()` | Retry until true or the timeout |
+| Keyboard   | `pressKey(key, times?)`, `type(text)`                 | `pressKey("ArrowDown", 2)`, `type("ni")`                            | Act on the focused element      |
+| Pointer    | `clickOutside()`                                      | `clickOutside()`                                                    | Press outside the component     |
+
+Parameters follow fixed rules:
+
+- The part's label comes first, options come last:
+  `clickItem("Nigeria", { exact: true })`.
+- No boolean parameters. Every state has a `see` / `dontSee` pair instead.
+- Outcome actions (`selectOption`, `check`, `uncheck`) only act when the state
+  differs, and take whichever input path `interactionType` says.
+
+Prefer assertions over grabbers. A grabber reads once, so
+`expect(await model.grabIsOpen()).toBe(true)` is flaky while an open animation
+runs. The equivalent `await model.seeContent()` waits for it.
+
+### Matching text
+
+Methods that take a label accept a string or a `RegExp`. A string matches in
+this order, and the first tier with a match wins:
+
+1. An element whose text or accessible name equals the string, after trimming
+   and collapsing whitespace
+2. An element with a descendant that equals it exactly
+3. An element whose text contains it, ignoring case
+
+`{ exact: true }` stops after the first tier. A `RegExp` is tested against the
+normalized text.
+
+When a tier has more than one match, the call fails right away with an
+`AmbiguousMatchError` instead of retrying, because waiting wouldn't change the
+outcome:
+
+```
+Error: item("an") matches 3 elements:
+  - "Ghana"
+  - "Japan"
+  - "Kazakhstan"
+Use a longer text, a RegExp, or { exact: true } to pick one
+```
+
+Accessible names follow the accessible name computation: `aria-labelledby`
+first, then `aria-label`, then native labels (including the value of a control
+inside the label), `alt`, `legend` and `caption`, then content for roles named
+by their content, then `title` and `placeholder`.
+
+## Playwright
+
+```ts
+import { test } from "@playwright/test"
+import { DialogModel } from "@zag-js/testing/playwright"
+
+test("closes on Escape and restores focus", async ({ page }) => {
+  await page.goto("/settings")
+  const dialog = new DialogModel({ page, label: "Delete project" })
+
+  await dialog.clickTrigger()
+  await dialog.seeContent()
+
+  await dialog.pressKey("Escape")
+  await dialog.dontSeeContent()
+  await dialog.seeTriggerIsFocused()
+})
+```
+
+- **Input** is real browser input: `locator.click`, `tap`, `keyboard.press`.
+  Actions wait until the target is visible, stable and enabled, like any
+  Playwright action, and fail after the model's timeout.
+- **Timeout** defaults to your project's `expect.timeout`, or 5000ms when the
+  project doesn't set one. `configure` and model options override it.
+- **`page`** is available on every Playwright model as `model.page`, for steps
+  outside the component.
+- **Fixtures.** To avoid repeating the constructor, put models in a fixture:
+
+```ts
+import { test as base } from "@playwright/test"
+import { SelectModel } from "@zag-js/testing/playwright"
+
+export const test = base.extend<{ country: SelectModel }>({
+  country: async ({ page }, use) => {
+    await use(new SelectModel({ page, label: "Country" }))
+  },
+})
+```
+
+- **Fake time.** Hover delays and toast durations use timers. Call
+  `page.clock.install()` before `page.goto`, then `page.clock.runFor(ms)`
+  between steps instead of waiting in real time.
+
+## Vitest
+
+`@zag-js/testing/vitest` is the DOM model with two Vitest-specific defaults:
+
+- In browser mode, actions use the browser provider's real input (`userEvent`
+  from `vitest/browser`).
+- When the test uses fake timers (`vi.useFakeTimers()`), the model's waits
+  advance them with `vi.advanceTimersByTimeAsync`, so retries don't hang.
+
+### Browser mode
+
+Browser mode runs tests in a real browser, with real layout, real focus and real
+animations. Use it whenever a component positions content, measures elements, or
+animates presence.
+
+```ts
+// vitest.config.ts
+import { playwright } from "@vitest/browser-playwright"
+import { defineConfig } from "vitest/config"
+
+export default defineConfig({
+  test: {
+    browser: {
+      enabled: true,
+      headless: true,
+      provider: playwright(),
+      instances: [{ browser: "chromium" }],
+    },
+  },
+})
+```
+
+Load the component's CSS in the test, or import it from a setup file. Without
+CSS, parts that size themselves with styles can be zero by zero, and real input
+won't click an element with no box.
+
+### jsdom
+
+jsdom has no layout engine. Call `installDomShims()` once in a setup file:
+
+```ts
+// vitest.config.ts
+export default defineConfig({
+  test: { environment: "jsdom", setupFiles: ["./test/setup.ts"] },
+})
+
+// test/setup.ts
+import { installDomShims } from "@zag-js/testing/vitest"
+
+installDomShims()
+```
+
+| Shimmed                                  | Behavior in the shim                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `ResizeObserver`, `IntersectionObserver` | No-op observers, so machines that observe elements can start                                      |
+| `scrollTo`, `scrollIntoView`             | No-ops                                                                                            |
+| `getClientRects`                         | One rect, only when the environment has no layout, so `checkVisibility`-style checks see elements |
+
+`installDomShims` only fills in what's missing, and returns a function that
+removes the shims.
+
+What jsdom can't tell you:
+
+- **Visibility** is decided by the `hidden` attribute, `display: none` on the
+  element or an ancestor, and `visibility: hidden`. Elements are never
+  zero-sized or off screen.
+- **Animations** don't run. Presence animations end at once, so exit states are
+  never observed.
+- **Positioning** is not computed. Placement, collision and arrow offsets can
+  only be tested in a browser.
+- **Input** is a dispatched sequence of pointer, mouse, focus and click events,
+  not native input. Behavior the browser performs on its own, such as submitting
+  a form on Enter, isn't simulated.
+
+Use jsdom for logic-heavy checks that run fast in CI, and browser mode or
+Playwright for anything about layout, motion or focus timing.
+
+## In the browser, without a runner
+
+`@zag-js/testing/dom` works in any page: a dev page, a component story's play
+function, or the browser console. There is no test runner, so failures throw a
+`ModelError` you can catch or read in the console.
+
+```ts
+import { SelectModel } from "@zag-js/testing/dom"
+
+const country = new SelectModel({ label: "Country" })
+await country.clickTrigger()
+await country.seeContent()
+await country.debug()
+```
+
+Input is a dispatched event sequence, as in jsdom, but layout and animations are
+real.
+
+## Interaction types
+
+Every action runs through one of three input paths:
+
+| `interactionType`   | Click on a part                        | Notes                                                   |
+| ------------------- | -------------------------------------- | ------------------------------------------------------- |
+| `"mouse"` (default) | Pointer press and release with a mouse |                                                         |
+| `"touch"`           | Tap (touch pointer events)             | Use for components that treat touch differently         |
+| `"keyboard"`        | Focus the part, then press Enter       | Outcome actions such as `selectOption` use the keyboard |
+
+Set it for a model or for one call:
+
+```ts
+const country = new SelectModel({
+  page,
+  label: "Country",
+  interactionType: "keyboard",
+})
+await country.selectOption("Nigeria") // opens with the keyboard, navigates, selects
+await country.clickTrigger({ interactionType: "mouse" }) // this call only
+```
+
+Running the same test with each interaction type is the quickest way to cover
+keyboard support. Every step in the log records the path it took.
+
+### Click options
+
+| Option      | Meaning                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| `delay`     | Time between press and release, in ms                                                      |
+| `force`     | Click even when the element isn't actionable (disabled, covered), to check nothing happens |
+| `position`  | `{ x, y }` in px from the element's top-left corner. Defaults to the center                |
+| `modifiers` | Keys held during the click, like `["Shift"]` to extend a selection                         |
+
+## Timing
+
+| Setting    | Default                                                     | Applies to                                      |
+| ---------- | ----------------------------------------------------------- | ----------------------------------------------- |
+| `timeout`  | 1000ms in the DOM; `expect.timeout` or 5000ms in Playwright | Assertions retry, actions wait for their target |
+| `interval` | 20ms                                                        | Time between assertion retries                  |
+
+- **Assertions retry** until they pass or the timeout ends. They don't wait for
+  a fixed time.
+- **Actions don't retry.** They wait for their target to exist (and, with real
+  input, to be actionable), act once, and record the step.
+- **Settling.** After each action the model lets the machine settle: deferred
+  sends run, and effects scheduled for the next frame (focus moves, outside
+  press listeners) attach.
+- **Animations.** Assertions retry, so a state that is only reached when an
+  animation ends passes once it's reached. Don't add sleeps after opening or
+  closing; raise the timeout if an animation is longer than it.
+- **Fake timers.** Vitest is handled for you. For other setups, pass
+  `advanceTimers: (ms) => …` to `configure` so waits advance your fake clock.
+
+## Failures
+
+A failed action or assertion throws a `ModelError`. Its message has three parts:
+what failed and what was found instead, every step the model ran, and the state
+of each part right now.
+
+```
+ModelError: Select(Country) › seeContent() failed after 1000ms
+  content is not visible
+
+Steps:
+  ✓ Select(Country) › clickTrigger() [mouse]
+  ✗ Select(Country) › seeContent()
+
+Parts:
+  trigger: <button> visible focused name="Country" aria-controls="c" aria-expanded="false" data-state="closed"
+  content: <ul> hidden role="listbox" hidden
+  valueText: not found
+```
+
+Reading it: the click happened and the trigger kept focus, but `aria-expanded`
+stayed `false`, so the click never reached the machine, or the machine refused
+to open. That narrows the problem before you open a debugger.
+
+The `Parts` line for each part shows:
+
+- The tag and how many elements matched, when more than one did
+- `visible` or `hidden`, `focused` or `focus within`
+- `checked`, `unchecked` or `mixed`, and `disabled`, when they apply
+- The accessible name, when it differs from the text
+- `role`, `hidden`, `data-state`, `data-highlighted`, `data-disabled`,
+  `data-focus` and every `aria-*` attribute
+
+`await model.debug()` prints the same report at any point without failing, and
+returns it as a string. `model.steps` holds the step list.
+
+## Accessibility checks
+
+`checkAccessibility()` runs axe-core on the component's root and parts,
+including portalled content, and records a failed step with every violation:
+
+```ts
+await country.clickTrigger()
+await country.checkAccessibility() // checks the open state too
+```
+
+- Install `axe-core`. Playwright injects it into the page for you.
+- Check each state you care about. Closed content isn't in the page, so a check
+  before opening doesn't cover it.
+- Turn off rules for every model with `configure`, or for one call:
+
+```ts
+configure({ accessibility: { disableRules: ["color-contrast"] } })
+await country.checkAccessibility({ disableRules: ["region"] })
+```
+
+Color contrast is only meaningful in a real browser with your real styles.
+Automated rules catch a part of accessibility problems; they don't replace a
+keyboard and screen reader pass.
+
+## Configuration
+
+`configure` sets options for every model in the process. Call it in a setup
+file, or at the top of a spec.
+
+```ts
+import { configure } from "@zag-js/testing/playwright"
+
+configure({
+  interactionType: "mouse",
+  timeout: 2000,
+  accessibility: { disableRules: ["color-contrast"] },
+})
+```
+
+Options are resolved in this order, later wins:
+
+1. Package defaults
+2. Runner defaults (Playwright's `expect.timeout`, Vitest's timers and input)
+3. `configure(…)`
+4. Model options: `new SelectModel({ page, timeout: 3000 })`
+5. Call options: `selectOption("Nigeria", { interactionType: "keyboard" })`
+
+`resetConfig()` clears what `configure` set.
+
+## Machine tests
+
+For logic that doesn't need markup, test the machine directly with
+`@zag-js/testing/machine`. Nothing renders: you send events or call the
+connected API, then read the API and check callbacks.
+
+```ts
+import { startMachine } from "@zag-js/testing/machine"
+import * as select from "@zag-js/select"
+import { expect, test, vi } from "vitest"
+
+test("a controlled value only changes when the parent accepts it", async () => {
+  const onValueChange = vi.fn()
+  const { api, act } = startMachine({
+    machine: select.machine,
+    connect: select.connect,
+    props: { id: "country", collection, value: ["NG"], onValueChange },
+  })
+
+  await act(() => api().selectValue("GH"))
+
+  expect(onValueChange).toHaveBeenLastCalledWith(
+    expect.objectContaining({ value: ["GH"] }),
+  )
+  expect(api().value).toEqual(["NG"])
+})
+```
+
+| Member        | Meaning                                                             |
+| ------------- | ------------------------------------------------------------------- |
+| `api()`       | The connected API right now. Call it again after each change        |
+| `send(event)` | Sends an event, then waits for the machine to handle it             |
+| `act(fn)`     | Runs `fn`, then waits for deferred sends and the updates they cause |
+| `setProps(p)` | Updates props the way a parent re-render would, then waits          |
+| `service`     | The underlying machine service                                      |
+| `stop()`      | Stops the machine. Runs on its own when the test finishes           |
+
+`mountMachine` takes the same options plus `render(bind)`, which builds real
+elements and binds them to prop getters
+(`bind(button, (api) => api.getTriggerProps())`). Use it to test a machine's DOM
+without a framework.
+
+Some machines look up elements by id while handling events. Run those tests in a
+DOM environment (`// @vitest-environment jsdom`), even when nothing renders.
+
+## Writing a model
+
+A model for your own component extends `Model` and is bound to each runner in
+one line:
+
+```ts
+import { Model, partSelector } from "@zag-js/testing"
+
+export class RatingModel extends Model {
+  static readonly anchor = partSelector("rating", "root") // [data-rating-root]
+  readonly component = "Rating"
+
+  item(label: string) {
+    return this.find({
+      from: this.root(),
+      name: `item(${label})`,
+      css: "[role=radio]",
+      text: label,
+    })
+  }
+
+  protected parts() {
+    return { root: this.root() }
+  }
+
+  clickItem(label: string) {
+    return this.act({
+      name: "clickItem",
+      args: [label],
+      run: (type) =>
+        this.press({ target: this.item(label), interactionType: type }),
+    })
+  }
+
+  seeValue(value: number) {
+    return this.see({
+      name: "seeValue",
+      args: [value],
+      check: async () => {
+        const root = await this.first(this.root())
+        const actual = Number(root?.attrs["aria-valuenow"])
+        return { pass: actual === value, actual: `value is ${actual}` }
+      },
+    })
+  }
+}
+```
+
+```ts
+import { playwrightModel } from "@zag-js/testing/playwright"
+import { domModel } from "@zag-js/testing/vitest"
+
+export const PlaywrightRatingModel = playwrightModel(RatingModel)
+export const DomRatingModel = domModel(RatingModel)
+```
+
+- `find`, `controlled` (through `aria-controls`) and `closest` describe parts
+  lazily. Nothing is queried until an action or assertion runs.
+- `act` records an action step; `see` records an assertion and retries `check`
+  until `pass` is true. The `actual` text goes into the error.
+- `this.first(target)` returns a snapshot of the first match: tag, text,
+  accessible name, role, attributes, visibility, focus, checked and disabled
+  state.
+
+## Limits
+
+- Models check what's in the DOM and the accessibility tree. They don't drive a
+  screen reader or verify what it announces.
+- jsdom can't test layout, positioning, scrolling or animations. Use browser
+  mode or Playwright for those.
+- Only Chromium is used in the package's own tests. Models use standard DOM and
+  Playwright APIs, but run your suite in the browsers you support.

@@ -1,8 +1,8 @@
+import { useDocsTree } from "components/docs-tree-provider"
 import { docHref, getActiveTab, isCurrentDoc } from "lib/pagination-utils"
 import Link, { type LinkProps } from "next/link"
 import { usePathname } from "next/navigation"
 import { useLayoutEffect, useRef } from "react"
-import { tabs } from "sidebar.config"
 import { useFramework } from "./framework"
 import { FrameworkSelect } from "./framework-select"
 import * as styles from "./sidebar.css"
@@ -49,20 +49,24 @@ function DocLink(props: DocLinkProps) {
  * section, and keeps its own scroll so its switcher stays in view.
  */
 export function Sidebar(props: { tabId?: string }) {
+  const tabs = useDocsTree()
   const { framework } = useFramework()
   const pathname = usePathname()
   const tab =
-    tabs.find((tab) => tab.id === props.tabId) ?? getActiveTab(pathname)
+    tabs.find((tab) => tab.id === props.tabId) ?? getActiveTab(tabs, pathname)
   const standalone = !props.tabId
 
   return (
     <div className={styles.root}>
-      {standalone && (tab.id === "components" || tab.id === "utilities") && (
-        <div className={styles.framework}>
-          <span>Framework</span>
-          <FrameworkSelect />
-        </div>
-      )}
+      {standalone &&
+        (tab.id === "overview" ||
+          tab.id === "components" ||
+          tab.id === "utilities") && (
+          <div className={styles.framework}>
+            <span>Framework</span>
+            <FrameworkSelect />
+          </div>
+        )}
       <nav aria-label={`${tab.label} navigation`}>
         <ul className={styles.groups}>
           {tab.groups.map((group) => (
@@ -82,7 +86,6 @@ export function Sidebar(props: { tabId?: string }) {
                         <span className={styles.srOnly}>, new</span>
                       </span>
                     )}
-                    {item.beta && <span className={styles.badge}>Beta</span>}
                   </DocLink>
                 ))}
               </ul>

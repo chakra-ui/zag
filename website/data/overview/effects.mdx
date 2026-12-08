@@ -1,0 +1,86 @@
+---
+title: Effects
+new: true
+description: Work that keeps running while a machine is in a state.
+---
+
+An action runs once and is done. Some work has to keep going: while the
+stopwatch is running, something has to count the time. When it pauses, the
+counting has to stop.
+
+<EffectFlow />
+
+## State effects
+
+Use effects for work that lasts as long as a state: intervals, event listeners,
+observers. List them on the state, and return a function that cleans up.
+
+```ts {3,14}
+states: {
+  running: {
+    effects: ["tick"],
+    on: { PAUSE: { target: "paused" } },
+  },
+},
+
+implementations: {
+  effects: {
+    tick: ({ context, prop }) => {
+      const id = setInterval(() => {
+        context.set("elapsed", (elapsed) => elapsed + prop("interval"))
+      }, prop("interval"))
+      return () => clearInterval(id)
+    },
+  },
+},
+```
+
+The effect starts when the stopwatch enters running. The cleanup runs when it
+leaves, so pausing stops the interval.
+
+## Global effects
+
+Use a top-level effect for work that runs in every state. Here the space bar
+starts and pauses the stopwatch.
+
+```ts {1,10,11}
+effects: ["trackSpaceKey"],
+
+implementations: {
+  effects: {
+    trackSpaceKey: ({ send, state }) => {
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== " ") return
+        send({ type: state.matches("running") ? "PAUSE" : "START" })
+      }
+      document.addEventListener("keydown", onKeyDown)
+      return () => document.removeEventListener("keydown", onKeyDown)
+    },
+  },
+},
+```
+
+It starts when the machine starts and cleans up when the component unmounts.
+
+## Restarting an effect
+
+Use `watchEffect` when an effect reads a prop that can change. If the user
+changes `interval` while the stopwatch runs, the old interval has to go.
+
+```ts {3,8}
+effects: {
+  tick: ({ context, prop, watchEffect }) => {
+    return watchEffect([() => prop("interval")], () => {
+      const interval = prop("interval")
+      const id = setInterval(() => {
+        context.set("elapsed", (elapsed) => elapsed + interval)
+      }, interval)
+      return () => clearInterval(id)
+    })
+  },
+},
+```
+
+When `interval` changes, the cleanup runs and the effect starts again, without
+leaving the running state. The cleanup receives `"restart"` or `"exit"` if you
+need to tell them apart.

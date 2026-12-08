@@ -1,0 +1,109 @@
+---
+title: Actions and guards
+new: true
+description: The work a transition does, and the conditions that allow it.
+---
+
+A transition can do some work on the way, and it can have a condition.
+
+When the stopwatch is disabled, START should do nothing. When it isn't, START
+should call the user's `onStart` and move to running.
+
+<GuardFlow />
+
+- **Actions** are the work: update context, call a user callback, focus an
+  element.
+- **Guards** are the condition: a check that decides whether a transition
+  happens.
+
+## Actions
+
+Use actions for anything a transition should do besides changing state. Name
+them in the transition, and write them in `implementations`.
+
+```ts
+idle: {
+  on: {
+    START: { target: "running", actions: ["invokeOnStart"] },
+  },
+},
+
+implementations: {
+  actions: {
+    invokeOnStart: ({ prop }) => prop("onStart")?.(),
+  },
+},
+```
+
+Actions are plain synchronous functions. They can also run on `entry` and
+`exit`, and from `watch`.
+
+## Guards
+
+Use guards when a transition should only happen sometimes. A guard returns
+`true` or `false`, and the transition runs only on `true`.
+
+```ts
+idle: {
+  on: {
+    START: {
+      guard: "isEnabled",
+      target: "running",
+      actions: ["invokeOnStart"],
+    },
+  },
+},
+
+implementations: {
+  guards: {
+    isEnabled: ({ prop }) => !prop("disabled"),
+  },
+},
+```
+
+When the guard fails, nothing happens: no actions run, and the stopwatch stays
+idle.
+
+### Combining guards
+
+Use `and`, `or` and `not` when one condition isn't enough. Here the stopwatch
+also refuses to start once it reaches its `max` time.
+
+```ts
+import { setup } from "@zag-js/core"
+
+const { createMachine, and, not } = setup<StopwatchSchema>()
+
+START: {
+  guard: and("isEnabled", not("isAtMax")),
+  target: "running",
+  actions: ["invokeOnStart"],
+},
+
+guards: {
+  isEnabled: ({ prop }) => !prop("disabled"),
+  isAtMax: ({ context, prop }) => context.get("elapsed") >= prop("max"),
+},
+```
+
+## Choosing actions
+
+Use `choose` when some actions should only run under a condition, but there's no
+transition to guard. Here the stopwatch starts itself when `autoStart` is set.
+
+```ts
+const { createMachine, choose } = setup<StopwatchSchema>()
+
+export const machine = createMachine({
+  entry: choose([{ guard: "autoStart", actions: ["start"] }]),
+  // ...
+  implementations: {
+    guards: {
+      autoStart: ({ prop }) => !!prop("autoStart"),
+    },
+    actions: {
+      start: ({ send }) => send({ type: "START" }),
+    },
+  },
+})
+```

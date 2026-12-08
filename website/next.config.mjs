@@ -41,11 +41,12 @@ const nextConfig = {
         destination: "/api/md/overview/:page",
       },
       {
-        source: "/:section(overview|guides|utilities|components)/:path*.md",
+        source:
+          "/:section(overview|guides|utilities|components|agents)/:path*.md",
         destination: "/api/md/:section/:path*",
       },
       {
-        source: "/:section(overview|guides|utilities|components)/:path*",
+        source: "/:section(overview|guides|utilities|components|agents)/:path*",
         has: [{ type: "header", key: "accept", value: ".*text/markdown.*" }],
         destination: "/api/md/:section/:path*",
       },
@@ -56,6 +57,54 @@ const nextConfig = {
     {
       source: "/guides/collection",
       destination: "/utilities/list-collection",
+      permanent: true,
+    },
+    // pages moved so their folder matches their sidebar tab
+    ...[
+      ["/guides/migration", "/overview/migration"],
+      ["/guides/design-system", "/overview/design-system"],
+      ["/guides/custom-machine-example", "/overview/custom-machine"],
+      [
+        "/guides/custom-machine-typescript",
+        "/overview/custom-machine-typescript",
+      ],
+      ["/guides/framework-adapter-concepts", "/overview/custom-framework"],
+      [
+        "/guides/framework-adapter-typescript",
+        "/overview/custom-framework-typescript",
+      ],
+      ["/guides/framework-adapter-example", "/overview/custom-framework-lit"],
+      ["/overview/agents", "/agents/overview"],
+      ["/overview/skills", "/agents/skills"],
+      ["/overview/llms-txt", "/agents/llms-txt"],
+    ].map(([source, destination]) => ({
+      source,
+      destination,
+      permanent: true,
+    })),
+    {
+      source: "/guides/design-system-overview",
+      destination: "/overview/design-system",
+      permanent: true,
+    },
+    {
+      source: "/guides/design-system-hook",
+      destination: "/overview/design-system#creating-the-hook",
+      permanent: true,
+    },
+    {
+      source: "/guides/design-system-components",
+      destination: "/overview/design-system#creating-components",
+      permanent: true,
+    },
+    {
+      source: "/guides/design-system-styling",
+      destination: "/overview/design-system#styling-components",
+      permanent: true,
+    },
+    {
+      source: "/guides/custom-machine-concepts",
+      destination: "/overview/concepts",
       permanent: true,
     },
     {
@@ -70,17 +119,17 @@ const nextConfig = {
     },
     {
       source: "/overview/whats-a-machine",
-      destination: "/guides/custom-machine-concepts",
+      destination: "/overview/concepts",
       permanent: true,
     },
-    // the build-your-own guides were split into sections
+    // the build-your-own guides were split into sections, then merged again
     ...[
-      ["building-machines", "custom-machine-concepts"],
-      ["framework-adapters", "framework-adapter-concepts"],
-      ["design-system-with-panda", "design-system-overview"],
+      ["building-machines", "/overview/concepts"],
+      ["framework-adapters", "/overview/custom-framework"],
+      ["design-system-with-panda", "/overview/design-system"],
     ].map(([from, to]) => ({
       source: `/guides/${from}`,
-      destination: `/guides/${to}`,
+      destination: to,
       permanent: true,
     })),
     {

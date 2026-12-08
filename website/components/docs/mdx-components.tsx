@@ -23,7 +23,12 @@ import { CssVarTable } from "./css-var-table"
 import { DataAttrTable } from "./data-attr-table"
 import { PartsTable } from "./parts-table"
 import { Example } from "./example"
-import { GuideCards } from "./guide-cards"
+import { GuideCards, LinkCards } from "./guide-cards"
+import { DataFlow } from "./data-flow"
+import { EffectFlow } from "./effect-flow"
+import { EventFlow } from "./event-flow"
+import { GuardFlow } from "./guard-flow"
+import { Statechart } from "./statechart"
 import { FileTabs } from "./file-tabs"
 import { InstallTabs } from "./install-tabs"
 import { KeyboardTable } from "./keyboard-table"
@@ -74,6 +79,12 @@ const components: Record<string, FC<any>> = {
   TabIndex,
   Steps,
   GuideCards,
+  LinkCards,
+  DataFlow,
+  EffectFlow,
+  EventFlow,
+  GuardFlow,
+  Statechart,
   Admonition(props) {
     return <div {...props} />
   },

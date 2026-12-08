@@ -1,6 +1,6 @@
 import DocsLayout from "app/(docs)/docs-layout"
 import type { Framework } from "lib/framework-utils"
-import { getBody, type Doc } from "lib/source"
+import { getBody, type Category, type Doc } from "lib/source"
 import { notFound } from "next/navigation"
 import { ComponentChangelog } from "./changelog"
 import { FrameworkProvider } from "./framework"
@@ -8,7 +8,7 @@ import { absoluteUrl, JsonLd } from "../json-ld"
 import { mdxComponents } from "./mdx-components"
 
 interface DocPageProps {
-  category: "overview" | "guides" | "components" | "utilities"
+  category: Category
   doc: Doc | undefined
   /** set when the URL names a framework */
   framework?: Framework

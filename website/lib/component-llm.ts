@@ -1,7 +1,7 @@
-import sidebar from "sidebar.config"
-import { components as allComponents, getOverviewDoc } from "./source"
+import { getDocsBySection, type DocsItem } from "./docs-tree"
 import { frameworks } from "./framework-utils"
 import { expandComponentContent } from "./mdx-expansion"
+import { components as allComponents, docsByCategory } from "./source"
 
 export function transformComponentDoc(itemId: string, framework?: string) {
   const comp = allComponents.find((c) => c.slug === itemId)
@@ -11,72 +11,42 @@ export function transformComponentDoc(itemId: string, framework?: string) {
   return expandComponentContent(content, comp, framework)
 }
 
+const componentItems = () =>
+  getDocsBySection().find((section) => section.id === "components")?.items ?? []
+
 export function getComponentsPerFramework(framework: string) {
-  return sidebar.docs
-    .map((item) => {
-      if (item.type === "category" && item.id === "components") {
-        return item.items
-          .map((item) => {
-            if (item.type === "doc") {
-              return transformComponentDoc(item.id, framework)
-            }
-            return ""
-          })
-          .filter(Boolean)
-          .join("\n\n")
-      }
-      return ""
-    })
+  return componentItems()
+    .map((item) => transformComponentDoc(item.id, framework))
     .filter(Boolean)
     .join("\n\n")
 }
 
-function formatDocItemForFull(
-  categoryId: string,
-  docItem: any,
-  framework?: string,
-) {
-  if (categoryId === "components") {
-    const content = transformComponentDoc(docItem.id, framework)
-    return content
+function formatDocItemForFull(item: DocsItem, framework?: string) {
+  if (item.section === "components") {
+    return transformComponentDoc(item.id, framework)
   }
-
-  const doc = getOverviewDoc(docItem.id)
-  const content = doc?.body.raw
-  return content
-}
-
-function formatCategoryForFull(category: any) {
-  if (category.id === "components") {
-    const itemsPerFramework = Object.entries(frameworks).map(
-      ([framework, { label }]) => {
-        const items = category.items
-          .map((item: any) =>
-            item.type === "doc"
-              ? formatDocItemForFull(category.id, item, framework)
-              : "",
-          )
-          .filter(Boolean)
-        return `\n## ${label}\n\n${items.join("\n")}`
-      },
-    )
-    return itemsPerFramework.join("\n\n")
-  }
-
-  const items = category.items
-    .map((item: any) =>
-      item.type === "doc" ? formatDocItemForFull(category.id, item) : "",
-    )
-    .filter(Boolean)
-
-  return items.join("\n")
+  return docsByCategory[item.section].find((doc) => doc.slug === item.id)?.body
+    .raw
 }
 
 export function getFullComponentsText() {
-  return sidebar.docs
-    .map((item) =>
-      item.type === "category" ? formatCategoryForFull(item) : "",
-    )
+  return getDocsBySection()
+    .map((section) => {
+      if (section.id === "components") {
+        return Object.entries(frameworks)
+          .map(([framework, { label }]) => {
+            const items = section.items
+              .map((item) => formatDocItemForFull(item, framework))
+              .filter(Boolean)
+            return `\n## ${label}\n\n${items.join("\n")}`
+          })
+          .join("\n\n")
+      }
+      return section.items
+        .map((item) => formatDocItemForFull(item))
+        .filter(Boolean)
+        .join("\n")
+    })
     .filter(Boolean)
     .join("\n\n")
 }

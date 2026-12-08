@@ -1,0 +1,49 @@
+---
+title: Agents
+label: Overview
+new: true
+description:
+  Give coding agents the Zag docs, the patterns and a way to check their work.
+---
+
+Coding agents build Zag components well when they read the docs for your
+installed version instead of guessing from memory. Zag gives them three things:
+instructions, the docs as plain text, and models to check the result.
+
+## Instructions
+
+The [Zag skill](/agents/skills) teaches an agent the pattern every component
+shares: `useMachine`, `connect`, prop getters, controlled and default state, and
+styling by data attribute. Install it once per project.
+
+```bash
+npx skills@latest add chakra-ui/zag --skill zag
+```
+
+## Docs as text
+
+- [LLMs.txt](/agents/llms-txt): every page as plain text, in one file or one per
+  framework
+- Markdown pages: every docs page has a markdown twin. Add `.md` to its URL,
+  like `/components/react/select.md`, or request the page with
+  `Accept: text/markdown`
+
+Point the agent at the page for the component it's building, not the whole site,
+to keep its context small.
+
+## Checking the work
+
+Ask the agent to verify behavior, not just types. The
+[testing models](/overview/testing) drive a component through its parts the way
+a user does, and fail with the steps taken and the state of each part, which is
+the context an agent needs to fix the problem.
+
+```ts
+const country = new SelectModel({
+  page,
+  label: "Country",
+  interactionType: "keyboard",
+})
+await country.selectOption("Nigeria")
+await country.seeValueText("Nigeria")
+```

@@ -1,5 +1,6 @@
 ---
 title: TypeScript
+label: Custom framework types
 description: Type the runner, normalizer and API.
 ---
 
@@ -80,7 +81,7 @@ and Vue do this:
 
 ```ts
 // Solid
-userProps: InputProps<T> | Accessor<InputProps<T>>
+userProps: (InputProps<T>) | (Accessor<InputProps<T>>)
 
 // Vue
 userProps: MaybeRef<InputProps<T>>
@@ -255,6 +256,5 @@ them. Solid's version accepts `MaybeAccessor<T>` for each source.
 
 ## Next
 
-- [Lit example](/guides/framework-adapter-example) builds a typed Lit adapter.
-- [Core concepts](/guides/framework-adapter-concepts) explains what each piece
-  does.
+- [Lit example](/overview/custom-framework-lit) builds a typed Lit adapter.
+- [Core concepts](/overview/custom-framework) explains what each piece does.

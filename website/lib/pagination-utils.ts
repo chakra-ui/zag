@@ -1,4 +1,4 @@
-import { tabs, type SidebarDoc, type SidebarTab } from "sidebar.config"
+import type { DocsItem, DocsTab } from "./docs-tree"
 import { isFramework } from "./framework-utils"
 
 export function formatUrl(group: string, item: string, framework?: string) {
@@ -6,7 +6,7 @@ export function formatUrl(group: string, item: string, framework?: string) {
   return "/" + [group, _framework, item].filter(Boolean).join("/")
 }
 
-export function docHref(item: SidebarDoc, framework?: string) {
+export function docHref(item: DocsItem, framework?: string) {
   return item.href ?? formatUrl(item.section, item.id, framework)
 }
 
@@ -20,44 +20,55 @@ function pageKey(pathname: string) {
   return parts.join("/")
 }
 
-const itemKey = (item: SidebarDoc) => `${item.section}/${item.id}`
+export const itemKey = (item: { section: string; id: string }) =>
+  `${item.section}/${item.id}`
 
-export const tabItems = (tab: SidebarTab) =>
+export const tabItems = (tab: DocsTab) =>
   tab.groups.flatMap((group) => group.items)
 
+/** A tab's pages in prev/next order: listed pages, each followed by its hidden sub-pages */
+export function tabPages(tab: DocsTab): DocsItem[] {
+  const pages: DocsItem[] = []
+  for (const item of tabItems(tab)) {
+    pages.push(item)
+    pages.push(...tab.hidden.filter((h) => h.after === itemKey(item)))
+  }
+  pages.push(...tab.hidden.filter((h) => !h.after))
+  return pages
+}
+
 /** A tab opens on its index page, or its first docs page */
-export function tabHref(tab: SidebarTab, framework?: string) {
+export function tabHref(tab: DocsTab, framework?: string) {
   const first = tab.index ?? tabItems(tab).find((item) => !item.href)
   return first ? docHref(first, framework) : "/"
 }
 
-export function isCurrentDoc(item: SidebarDoc, pathname: string) {
+export function isCurrentDoc(item: DocsItem, pathname: string) {
   return !item.href && itemKey(item) === pageKey(pathname)
 }
 
-/** The tab that lists the current page, falling back to the URL section */
-export function getActiveTab(pathname: string) {
-  const owner = tabs.find((tab) =>
-    tabItems(tab).some((item) => isCurrentDoc(item, pathname)),
-  )
+/** The tab that lists the current page, then the tab that hides it, falling back to the URL section */
+export function getActiveTab(tabs: DocsTab[], pathname: string) {
+  const owner =
+    tabs.find((tab) =>
+      tabItems(tab).some((item) => isCurrentDoc(item, pathname)),
+    ) ??
+    tabs.find((tab) => tab.hidden.some((item) => isCurrentDoc(item, pathname)))
   const section = pageKey(pathname).split("/")[0]
   return owner ?? tabs.find((tab) => tab.id === section) ?? tabs[0]
 }
 
-type PaginationData = { framework: string; current: string }
+type PaginationData = { tabs: DocsTab[]; framework: string; current: string }
 
-/** Prev/next links stay inside the current tab */
-export function paginate({ framework, current }: PaginationData) {
-  const data = getActiveTab(current).groups.flatMap((group) =>
-    group.items
-      .filter((item) => !item.href)
-      .map((item) => ({
-        label: item.label,
-        group: group.label,
-        url: docHref(item, framework),
-        current: isCurrentDoc(item, current),
-      })),
-  )
+/** Prev/next links stay inside the current tab, hidden pages included */
+export function paginate({ tabs, framework, current }: PaginationData) {
+  const data = tabPages(getActiveTab(tabs, current))
+    .filter((item) => !item.href)
+    .map((item) => ({
+      label: item.label,
+      url: docHref(item, framework),
+      current: isCurrentDoc(item, current),
+    }))
   const index = data.findIndex((item) => item.current)
   if (index === -1) return { prev: undefined, next: undefined }
   const prev = index > 0 ? data[index - 1] : undefined

@@ -14,6 +14,7 @@ const sectionLabels: Record<string, string> = {
   guides: "Guides",
   components: "Components",
   utilities: "Utilities",
+  agents: "Agents",
   blog: "Blog",
 }
 

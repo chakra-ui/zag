@@ -398,6 +398,7 @@ export default defineConfig({
     },
 
     ".mdx-content": {
+      "& :is(strong, b)": { fontWeight: "semibold" },
       "& output": {
         fontFeatureSettings: "tnum",
         fontVariantNumeric: "tabular-nums",

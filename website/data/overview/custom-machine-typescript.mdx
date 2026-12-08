@@ -1,5 +1,6 @@
 ---
 title: TypeScript
+label: Custom machine types
 description: Type a machine and its API.
 ---
 
@@ -184,8 +185,7 @@ once.
 import { setup } from "@zag-js/core"
 import type { DisclosureSchema } from "./disclosure.types"
 
-const { createMachine, guards, choose } = setup<DisclosureSchema>()
-const { and, not } = guards
+const { createMachine, and, not, choose } = setup<DisclosureSchema>()
 
 export const machine = createMachine({
   // ...
@@ -288,7 +288,5 @@ Keep the schema internal. Users never need it.
 
 ## Next
 
-- [Counter example](/guides/custom-machine-example): build the counter end to
-  end.
-- [Core concepts](/guides/custom-machine-concepts): what each part of the config
-  does.
+- [Counter example](/overview/custom-machine): build the counter end to end.
+- [Concepts](/overview/concepts): what each part of the config does.

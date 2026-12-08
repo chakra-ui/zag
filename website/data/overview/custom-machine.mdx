@@ -1,0 +1,221 @@
+---
+title: Counter example
+label: Custom machine
+description: Build a counter machine end to end, in two files.
+---
+
+This page builds a counter: two buttons and a value that takes focus and
+responds to the arrow keys, with a min and a max. The machine is one file, and
+the React component is another. Each piece is explained in
+[Concepts](/overview/concepts).
+
+```bash
+pnpm add @zag-js/core @zag-js/anatomy @zag-js/types @zag-js/react
+```
+
+## The machine
+
+```ts title="counter.machine.ts"
+import { createAnatomy } from "@zag-js/anatomy"
+import { createMachine, type EventObject, type Service } from "@zag-js/core"
+import type { CommonProperties, NormalizeProps, PropTypes } from "@zag-js/types"
+
+export const machine = createMachine<CounterSchema>({
+  props: ({ props }) => ({ defaultValue: 0, min: 0, max: 10, ...props }),
+  initialState: () => "idle",
+  context: ({ prop, bindable }) => ({
+    value: bindable(() => ({
+      defaultValue: prop("defaultValue"),
+      onChange: (value) => prop("onValueChange")?.({ value }),
+    })),
+  }),
+  on: {
+    INCREMENT: { guard: "canIncrement", actions: ["increment"] },
+    DECREMENT: { guard: "canDecrement", actions: ["decrement"] },
+  },
+  states: {
+    idle: { on: { FOCUS: { target: "focused" } } },
+    focused: { on: { BLUR: { target: "idle" } } },
+  },
+  implementations: {
+    guards: {
+      canIncrement: ({ context, prop }) => context.get("value") < prop("max"),
+      canDecrement: ({ context, prop }) => context.get("value") > prop("min"),
+    },
+    actions: {
+      increment: ({ context }) => context.set("value", (value) => value + 1),
+      decrement: ({ context }) => context.set("value", (value) => value - 1),
+    },
+  },
+})
+
+export function connect<T extends PropTypes>(
+  service: Service<CounterSchema>,
+  normalize: NormalizeProps<T>,
+) {
+  const { state, context, prop, send, scope } = service
+  const value = context.get("value")
+
+  return {
+    value,
+    getRootProps() {
+      return normalize.element({
+        ...parts.root.attrs(scope.id),
+        role: "group",
+      })
+    },
+    getDecrementProps() {
+      return normalize.button({
+        ...parts.decrement.attrs(scope.id),
+        tabIndex: -1,
+        "aria-label": "Decrease",
+        disabled: value <= prop("min"),
+        onClick: () => send({ type: "DECREMENT" }),
+      })
+    },
+    getValueProps() {
+      return normalize.element({
+        ...parts.value.attrs(scope.id),
+        role: "spinbutton",
+        tabIndex: 0,
+        "aria-valuenow": value,
+        "aria-valuemin": prop("min"),
+        "aria-valuemax": prop("max"),
+        "data-focus": state.matches("focused") ? "" : undefined,
+        onFocus: () => send({ type: "FOCUS" }),
+        onBlur: () => send({ type: "BLUR" }),
+        onKeyDown(event) {
+          if (event.key === "ArrowUp") send({ type: "INCREMENT" })
+          else if (event.key === "ArrowDown") send({ type: "DECREMENT" })
+          else return
+          event.preventDefault()
+        },
+      })
+    },
+    getIncrementProps() {
+      return normalize.button({
+        ...parts.increment.attrs(scope.id),
+        tabIndex: -1,
+        "aria-label": "Increase",
+        disabled: value >= prop("max"),
+        onClick: () => send({ type: "INCREMENT" }),
+      })
+    },
+  }
+}
+
+export const anatomy = createAnatomy("counter").parts(
+  "root",
+  "decrement",
+  "value",
+  "increment",
+)
+const parts = anatomy.build()
+
+export interface CounterProps extends CommonProperties {
+  defaultValue?: number | undefined
+  min?: number | undefined
+  max?: number | undefined
+  onValueChange?: ((details: { value: number }) => void) | undefined
+}
+
+interface CounterSchema {
+  props: CounterProps
+  defaultPropKey: "defaultValue" | "min" | "max"
+  context: { value: number }
+  state: "idle" | "focused"
+  event: EventObject
+  action: "increment" | "decrement"
+  guard: "canIncrement" | "canDecrement"
+}
+```
+
+Reading it from the top:
+
+- **Machine** first. Context holds the value as a bindable, so the counter works
+  uncontrolled with `defaultValue` and reports changes through `onValueChange`.
+  The states track focus: `idle` and `focused`. `INCREMENT` and `DECREMENT` sit
+  in the top-level `on`, because they work the same in both states. Guards stop
+  the value at `min` and `max`, so the actions never clamp.
+- **`connect`** turns the service into props for each part. The value is a
+  `spinbutton`: it takes focus and handles the arrow keys. The buttons use
+  `tabIndex: -1` so they don't add tab stops, and turn off at the limits.
+- **Anatomy** names the parts. `parts.value.attrs(id)` returns
+  `{ "data-counter-value": id }`, which `connect` spreads on the element and
+  your CSS selects.
+- **Props and schema** type the machine. `defaultPropKey` lists the props that
+  `props()` fills in, so `prop("max")` is a `number` inside the machine.
+
+## Use it in React
+
+```tsx title="counter.tsx"
+import { normalizeProps, useMachine } from "@zag-js/react"
+import { useId } from "react"
+import * as counter from "./counter.machine"
+
+export function Counter(props: Omit<counter.CounterProps, "id">) {
+  const service = useMachine(counter.machine, { id: useId(), ...props })
+  const api = counter.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <button {...api.getDecrementProps()}>-</button>
+      <span {...api.getValueProps()}>{api.value}</span>
+      <button {...api.getIncrementProps()}>+</button>
+    </div>
+  )
+}
+```
+
+```tsx
+<Counter
+  min={1}
+  max={8}
+  defaultValue={2}
+  onValueChange={(details) => console.log(details.value)}
+/>
+```
+
+Other frameworks follow the same two steps: run the machine with the adapter's
+`useMachine`, then call `connect` with its `normalizeProps`.
+
+## Styling
+
+Select the parts by their data attributes, and the states with `data-focus` and
+`:disabled`.
+
+```css title="counter.css"
+[data-counter-root] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-counter-value] {
+  min-width: 3ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+
+  &[data-focus] {
+    outline: 2px solid royalblue;
+  }
+}
+
+[data-counter-decrement],
+[data-counter-increment] {
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+```
+
+## Going further
+
+A component you publish usually splits this file by concern (anatomy, dom
+helpers, types, machine and connect), adds a controlled `value` prop and a
+`setValue` on the API, and exports short type aliases. Zag's own machines follow
+that layout.
+
+- [Concepts](/overview/concepts): every part of the machine config
+- [TypeScript](/overview/custom-machine-typescript): stricter event and name
+  types, the API type and public exports

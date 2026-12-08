@@ -1,13 +1,13 @@
 "use client"
 
+import type { DocsItem } from "lib/docs-tree"
 import { docHref } from "lib/pagination-utils"
 import Link from "next/link"
-import type { SidebarDoc } from "sidebar.config"
 import { useFramework } from "./framework"
 import * as styles from "./tab-index.css"
 
 interface TabIndexCardProps {
-  item: SidebarDoc
+  item: DocsItem
   description?: string
 }
 

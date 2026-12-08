@@ -1,47 +1,42 @@
+import { getDocsBySection, type DocsItem } from "lib/docs-tree"
 import { frameworks } from "lib/framework-utils"
 import { formatUrl } from "lib/pagination-utils"
 import siteConfig from "site.config"
-import sidebar from "../../sidebar.config"
 
 export const dynamic = "force-static"
 
-function formatDocItem(categoryId: string, docItem: any, framework?: string) {
-  if (docItem.href) return `- [${docItem.label}](${docItem.href})`
-  const href = formatUrl(categoryId, docItem.id, framework)
-  return `- [${docItem.label}](${siteConfig.url}${href}.md)`
+function formatDocItem(item: DocsItem, framework?: string) {
+  if (item.href) return `- [${item.label}](${item.href})`
+  const href = formatUrl(item.section, item.id, framework)
+  return `- [${item.label}](${siteConfig.url}${href}.md)`
 }
 
-function formatCategory(category: any) {
-  const header = `# ${category.label}\n`
+type Section = ReturnType<typeof getDocsBySection>[number]
 
-  if (category.id === "components") {
+function formatSection(section: Section) {
+  const header = `# ${section.label}\n`
+
+  if (section.id === "components") {
     const itemsPerFramework = Object.entries(frameworks).map(
       ([framework, { label }]) => {
-        const items = category.items
-          .map((item: any) =>
-            item.type === "doc"
-              ? formatDocItem(category.id, item, framework)
-              : "",
-          )
-          .filter(Boolean)
+        const items = section.items.map((item) =>
+          formatDocItem(item, framework),
+        )
         return `\n## ${label}\n\n${items.join("\n")}`
       },
     )
     return `${header}${itemsPerFramework.join("\n\n")}`
   }
 
-  const items = category.items
-    .map((item: any) =>
-      item.type === "doc" ? formatDocItem(category.id, item) : "",
-    )
-    .filter(Boolean)
+  const items = section.items.map((item) => formatDocItem(item))
   return `${header}\n${items.join("\n")}`
 }
 
+// every docs page, hidden ones included, grouped by folder
 export function GET() {
-  const text = sidebar.docs
-    .map((item) => (item.type === "category" ? formatCategory(item) : ""))
-    .filter(Boolean)
+  const text = getDocsBySection()
+    .filter((section) => section.items.length > 0)
+    .map(formatSection)
     .join("\n\n")
 
   return new Response(text, {

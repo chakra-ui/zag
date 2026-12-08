@@ -1,3 +1,4 @@
+import { useDocsTree } from "components/docs-tree-provider"
 import Link from "next/link"
 import { paginate } from "lib/pagination-utils"
 import { usePathname } from "next/navigation"
@@ -6,9 +7,10 @@ import { useFramework } from "./framework"
 import * as styles from "./pagination.css"
 
 export function usePagination() {
+  const tabs = useDocsTree()
   const { framework } = useFramework()
   const asPath = usePathname()
-  const { prev, next } = paginate({ framework, current: asPath })
+  const { prev, next } = paginate({ tabs, framework, current: asPath })
   return {
     prev,
     next,

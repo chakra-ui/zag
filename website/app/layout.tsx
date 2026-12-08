@@ -1,3 +1,5 @@
+import { DocsTreeProvider } from "components/docs-tree-provider"
+import { docsTree } from "lib/docs-tree"
 import { ThemeProvider } from "next-themes"
 import { type Metadata } from "next"
 import { Geist_Mono, Wix_Madefor_Text } from "next/font/google"
@@ -97,7 +99,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <DocsTreeProvider value={docsTree}>{children}</DocsTreeProvider>
         </ThemeProvider>
       </body>
     </html>

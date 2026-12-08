@@ -84,3 +84,36 @@ export const result = css({
   fontSize: "12.5px",
   color: "ink",
 })
+
+export const linkRoot = css({
+  display: "grid",
+  gridTemplateColumns: {
+    base: "minmax(0, 1fr)",
+    md: "repeat(2, minmax(0, 1fr))",
+  },
+  gap: "3",
+  my: "6",
+  listStyle: "none",
+  p: "0",
+})
+
+export const linkCard = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "1",
+  h: "full",
+  px: "4",
+  py: "3.5",
+  rounded: "surface",
+  bg: "surface",
+  boxShadow: "inset 0 0 0 1px {colors.line}",
+  textDecoration: "none",
+  transition: "box-shadow 120ms",
+  _hover: {
+    boxShadow: "inset 0 0 0 1px {colors.line.strong}",
+  },
+  _focusVisible: {
+    outline: "2px solid {colors.primary}",
+    outlineOffset: "2px",
+  },
+})

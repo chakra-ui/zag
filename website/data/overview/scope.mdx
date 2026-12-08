@@ -1,0 +1,152 @@
+---
+title: Scope
+new: true
+description: How a machine finds its own elements in the DOM.
+---
+
+Sometimes a machine needs an element. When the stopwatch starts, it should move
+focus to the pause button. `scope` is how the machine finds that button, and
+only its own.
+
+## Why not querySelector
+
+`document.querySelector` finds the first match on the page. With two stopwatches
+on the page, the second one focuses the first one's button. Inside an iframe or
+a shadow root, it looks in the wrong document altogether.
+
+`scope` limits every lookup to one machine instance, and runs it against the
+right root.
+
+## Naming the parts
+
+An anatomy lists the elements a component is made of. The stopwatch has a root,
+a display, and a button for each event.
+
+```ts
+import { createAnatomy } from "@zag-js/anatomy"
+
+export const anatomy = createAnatomy("stopwatch").parts(
+  "root",
+  "display",
+  "startTrigger",
+  "pauseTrigger",
+  "resetTrigger",
+)
+
+export const parts = anatomy.build()
+```
+
+Each part gets a data attribute named after the component and the part.
+`parts.pauseTrigger` becomes `data-stopwatch-pause-trigger`.
+
+## Marking each element
+
+In `connect`, spread the part's attributes on its element, with the instance's
+`scope.id`.
+
+```ts {9}
+export function connect(service, normalize) {
+  const { scope, send } = service
+
+  return {
+    getPauseTriggerProps() {
+      return normalize.button({
+        type: "button",
+        onClick: () => send({ type: "PAUSE" }),
+        ...parts.pauseTrigger.attrs(scope.id),
+      })
+    },
+  }
+}
+```
+
+The button renders with `data-stopwatch-pause-trigger="stopwatch-1"`. The
+attribute names the part, and its value names the instance.
+
+## Finding an element
+
+`scope.selector(part)` builds a selector for that part in this instance, and
+`scope.query` runs it.
+
+```ts {3}
+actions: {
+  focusPauseTrigger: ({ scope }) => {
+    scope.query(scope.selector(parts.pauseTrigger))?.focus()
+  },
+},
+```
+
+Two stopwatches have different ids, so each one only ever finds its own button.
+Use `scope.queryAll` when a part appears more than once, like a list of laps.
+
+## Keeping lookups in one place
+
+Put each lookup in a `dom.ts` file, so actions, effects and `connect` share
+them.
+
+```ts
+import type { Scope } from "@zag-js/core"
+import { parts } from "./stopwatch.anatomy"
+
+export const getPauseTriggerEl = (scope: Scope) =>
+  scope.query(scope.selector(parts.pauseTrigger))
+```
+
+```ts
+focusPauseTrigger: ({ scope }) => {
+  dom.getPauseTriggerEl(scope)?.focus()
+},
+```
+
+## Element ids
+
+Some ARIA attributes point to another element by id, like `aria-labelledby`.
+Build those ids from `scope.id`, and let the user override them through the
+`ids` prop.
+
+```ts
+export const getLabelId = (scope: Scope) =>
+  scope.ids?.label ?? `${scope.id}:label`
+```
+
+```ts
+getLabelProps() {
+  return normalize.element({ id: dom.getLabelId(scope) })
+},
+getDisplayProps() {
+  return normalize.element({ "aria-labelledby": dom.getLabelId(scope) })
+},
+```
+
+Use ids only for these references. To find an element, use its part.
+
+## Iframes and shadow roots
+
+When a component renders inside an iframe or a shadow root, the user passes
+`getRootNode`. Every `scope` lookup then runs against that root instead of the
+page.
+
+Use scope's helpers instead of the globals, so your machine works there too:
+
+- `scope.getDoc()` instead of `document`
+- `scope.getWin()` instead of `window`
+- `scope.getActiveElement()` instead of `document.activeElement`
+
+The [Effects](/overview/effects) page listens on `document` to keep the example
+short. In a real machine, use `scope.getDoc()`.
+
+## What scope has
+
+| Property              | What it does                                 |
+| --------------------- | -------------------------------------------- |
+| `id`                  | The instance's id                            |
+| `ids`                 | Element ids the user overrides               |
+| `selector(part)`      | A selector for a part in this instance       |
+| `query(selector)`     | Finds the first matching element in the root |
+| `queryAll(selector)`  | Finds every matching element in the root     |
+| `getById(id)`         | Finds an element by id                       |
+| `getRootNode()`       | The root the lookups run against             |
+| `getDoc()`            | The document for that root                   |
+| `getWin()`            | The window for that root                     |
+| `getActiveElement()`  | The focused element                          |
+| `isActiveElement(el)` | Whether an element has focus                 |

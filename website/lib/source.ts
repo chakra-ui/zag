@@ -4,6 +4,7 @@ import type { MDXComponents } from "mdx/types"
 import type { ComponentType, ReactNode } from "react"
 import siteConfig from "site.config"
 import {
+  agents as agentEntries,
   blog as blogEntries,
   components as componentEntries,
   guides as guideEntries,
@@ -30,6 +31,10 @@ export interface Doc {
   slug: string
   title: string
   description: string
+  /** sidebar label, falls back to the title */
+  label?: string
+  /** marks the page as new in the sidebar */
+  new?: boolean
   package?: string
   editUrl: string
   pathname: string
@@ -130,7 +135,12 @@ function machineLogicUrl(slug: string) {
   return states.length > 1 ? `/machines/${slug}.json` : undefined
 }
 
-type Category = "overview" | "guides" | "components" | "utilities"
+export type Category =
+  | "overview"
+  | "guides"
+  | "components"
+  | "utilities"
+  | "agents"
 
 // headings the changelog components render outside the MDX body
 function changelogToc(category: Category, slug: string): TocItem[] {
@@ -158,6 +168,7 @@ const pathnames: Record<Category, string> = {
   guides: "/guides/[slug]",
   components: "/components/[...slug]",
   utilities: "/utilities/[...slug]",
+  agents: "/agents/[slug]",
 }
 
 function toDoc(entry: Entry, category: Category): Doc {
@@ -170,6 +181,8 @@ function toDoc(entry: Entry, category: Category): Doc {
     slug,
     title: entry.title,
     description: entry.description,
+    label: entry.label,
+    new: entry.new,
     package: entry.package,
     editUrl: `${siteConfig.repo.editUrl}/${dataPath}`,
     pathname: pathnames[category],
@@ -207,6 +220,7 @@ const entries: Record<Category, Entry[]> = {
   guides: guideEntries,
   components: componentEntries,
   utilities: utilityEntries,
+  agents: agentEntries,
 }
 
 export const components = componentEntries.map(
@@ -217,6 +231,16 @@ export const guides = guideEntries.map((e) => toDoc(e, "guides"))
 export const utilities = utilityEntries.map(
   (e) => toDoc(e, "utilities") as PackageDoc,
 )
+export const agents = agentEntries.map((e) => toDoc(e, "agents"))
+
+/** Every docs page by folder, for the docs tree */
+export const docsByCategory: Record<Category, Doc[]> = {
+  overview: overviews,
+  guides,
+  components,
+  utilities,
+  agents,
+}
 
 export const snippets: Snippet[] = snippetEntries.map((entry) => {
   const key = entry.info.path.replace(/\.mdx$/, "")
@@ -316,6 +340,18 @@ export function getGuidePaths() {
 
 export function getGuideDoc(slug: string | string[]) {
   return guides.find((doc) => doc.slug === firstSlug(slug))
+}
+
+/* -----------------------------------------------------------------------------
+ * Agents
+ * -----------------------------------------------------------------------------*/
+
+export function getAgentPaths() {
+  return agents.map((doc) => ({ slug: doc.slug }))
+}
+
+export function getAgentDoc(slug: string | string[]) {
+  return agents.find((doc) => doc.slug === firstSlug(slug))
 }
 
 /* -----------------------------------------------------------------------------

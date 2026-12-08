@@ -1,12 +1,20 @@
 import { type DataAttrDocKey, getDataAttrDoc } from "@zag-js/docs"
 import { renderOgImage } from "lib/og-image"
-import { components, guides, overviews, posts, utilities } from "lib/source"
+import {
+  agents,
+  components,
+  guides,
+  overviews,
+  posts,
+  utilities,
+} from "lib/source"
 
 const sections = {
   overview: { label: "Overview", docs: overviews },
   guides: { label: "Guides", docs: guides },
   components: { label: "Components", docs: components },
   utilities: { label: "Utilities", docs: utilities },
+  agents: { label: "Agents", docs: agents },
   blog: { label: "Blog", docs: posts },
 }
 

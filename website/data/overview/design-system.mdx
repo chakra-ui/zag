@@ -1,0 +1,929 @@
+---
+title: Design system
+description:
+  Build your design system on Zag, from the hook to styled components.
+---
+
+Build a component library on Zag, where you own the markup and styles while Zag
+handles state, keyboard and accessibility
+
+<GuideCards
+  items={[
+    {
+      title: "Creating the hook",
+      description: "Wrap the machine and return its api.",
+      href: "#creating-the-hook",
+      icon: "code",
+      result: "useSlider()",
+    },
+    {
+      title: "Creating components",
+      description: "Render one typed component per part.",
+      href: "#creating-components",
+      icon: "blocks",
+      result: "<Slider.Thumb />",
+    },
+    {
+      title: "Styling components",
+      description: "Style parts and states with a recipe.",
+      href: "#styling-components",
+      icon: "palette",
+      result: "sliderRecipe",
+    },
+  ]}
+/>
+
+The examples use React. Every machine follows the same pattern.
+
+## Creating the hook
+
+Every design system component starts as a hook, and this section builds
+`useSlider`, which owns the machine and returns the api
+
+<Steps>
+
+### Install packages
+
+Add the machine and the adapter for your framework.
+
+```bash
+pnpm add @zag-js/slider @zag-js/react
+```
+
+### Write the hook
+
+The hook does three things: calls `useMachine` with the props, calls `connect`
+with `normalizeProps`, and returns the result.
+
+```tsx title="components/slider/use-slider.ts"
+"use client"
+
+import { normalizeProps, useMachine, type PropTypes } from "@zag-js/react"
+import * as slider from "@zag-js/slider"
+import { useId } from "react"
+
+export interface UseSliderProps extends Omit<slider.Props, "id"> {
+  /**
+   * The id of the slider. Defaults to a generated id.
+   */
+  id?: string | undefined
+}
+
+export type UseSliderReturn = slider.Api<PropTypes>
+
+export function useSlider(props: UseSliderProps = {}): UseSliderReturn {
+  const generatedId = useId()
+  const service = useMachine(slider.machine, {
+    ...props,
+    id: props.id ?? generatedId,
+  })
+  return slider.connect(service, normalizeProps)
+}
+```
+
+- `useMachine` starts the machine and re-renders when its state changes.
+- `connect` reads the current state and returns the api: values, methods, and
+  prop getters like `getThumbProps()`.
+- `normalizeProps` converts the prop getters' output to the shape React expects.
+
+`slider.Props` requires an `id`. The hook makes it optional and falls back to
+`useId`, so callers only pass one when they need a stable id.
+
+### Use the hook
+
+Spread each prop getter onto its element. The api also exposes state, such as
+`api.value` and `api.dragging`.
+
+```tsx
+import { useSlider } from "./use-slider"
+
+export function Volume() {
+  const api = useSlider({ defaultValue: [40] })
+
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Volume</label>
+      <output {...api.getValueTextProps()}>{api.value.at(0)}</output>
+      <div {...api.getControlProps()}>
+        <div {...api.getTrackProps()}>
+          <div {...api.getRangeProps()} />
+        </div>
+        {api.value.map((_, index) => (
+          <div key={index} {...api.getThumbProps({ index })}>
+            <input {...api.getHiddenInputProps({ index })} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+```
+
+The slider value is always an array. One entry renders one thumb, two entries
+render a range slider.
+
+### Controlled value
+
+The hook passes props straight to the machine, so both modes work without extra
+code.
+
+Pass `defaultValue` to let the machine own the value.
+
+```tsx
+const api = useSlider({ defaultValue: [40] })
+```
+
+Pass `value` and `onValueChange` to own the value yourself.
+
+```tsx
+const [value, setValue] = useState([40])
+
+const api = useSlider({
+  value,
+  onValueChange(details) {
+    setValue(details.value)
+  },
+})
+```
+
+When `value` is set, the machine reads it on every render and calls
+`onValueChange` instead of updating itself.
+
+### Forward events
+
+Callbacks are props too, so callers pass them through the hook. The slider has
+three:
+
+- `onValueChange` fires on every change while the user drags or presses keys.
+- `onValueChangeEnd` fires once when the change is done. Use it for saves and
+  network requests.
+- `onFocusChange` fires when a thumb gains or loses focus.
+
+```tsx
+const api = useSlider({
+  defaultValue: [40],
+  onValueChangeEnd(details) {
+    saveVolume(details.value[0])
+  },
+})
+```
+
+Don't wrap these in your own state or effects. The machine already calls them at
+the right time.
+
+### Set ids
+
+Zag finds elements by id, so each slider needs a unique `id`. The hook generates
+one with `useId`. Pass your own when the id must be stable across renders, for
+example in tests.
+
+```tsx
+const api = useSlider({ id: "volume" })
+```
+
+To point a part at an element you render elsewhere, pass `ids`. The machine uses
+these ids for the elements and for the ARIA attributes that reference them.
+
+```tsx
+const api = useSlider({
+  ids: {
+    label: "volume-label",
+    thumb: (index) => `volume-thumb-${index}`,
+  },
+})
+```
+
+> Don't set `id` on an element by hand after spreading its props. Zag can't
+> update the ARIA references if it doesn't know the id. See
+> [Composition](/guides/composition) for details.
+
+### Other frameworks
+
+The hook has the same shape in every adapter. What changes is how props stay
+reactive and how you derive the api.
+
+- **Vue**: pass a getter or `computed` to `useMachine`, and wrap `connect` in
+  `computed`.
+- **Solid**: pass an accessor to `useMachine`, and wrap `connect` in
+  `createMemo`.
+- **Svelte**: pass a function to `useMachine`, and wrap `connect` in `$derived`.
+
+```ts title="composables/use-slider.ts"
+import * as slider from "@zag-js/slider"
+import { normalizeProps, useMachine } from "@zag-js/vue"
+import { computed, toValue, useId, type MaybeRefOrGetter } from "vue"
+
+export function useSlider(props: MaybeRefOrGetter<Partial<slider.Props>>) {
+  const generatedId = useId()
+  const service = useMachine(
+    slider.machine,
+    computed(() => {
+      const value = toValue(props)
+      return { ...value, id: value.id ?? generatedId }
+    }),
+  )
+  return computed(() => slider.connect(service, normalizeProps))
+}
+```
+
+</Steps>
+
+## Creating components
+
+Turn the `useSlider` hook from the [previous step](#creating-the-hook) into
+compound components like `Slider.Root` and `Slider.Thumb`
+
+```tsx
+<Slider.Root defaultValue={[40]}>
+  <Slider.Label>Volume</Slider.Label>
+  <Slider.ValueText />
+  <Slider.Control>
+    <Slider.Track>
+      <Slider.Range />
+    </Slider.Track>
+    <Slider.Thumb index={0} />
+  </Slider.Control>
+</Slider.Root>
+```
+
+<Steps>
+
+### Share the API
+
+`Slider.Root` calls the hook. Every other part reads the api from context.
+
+```tsx title="components/slider/slider-context.ts"
+"use client"
+
+import { createContext, useContext } from "react"
+import type { UseSliderReturn } from "./use-slider"
+
+export const SliderContext = createContext<UseSliderReturn | null>(null)
+
+export function useSliderContext() {
+  const api = useContext(SliderContext)
+  if (!api) {
+    throw new Error("Slider parts must be rendered inside <Slider.Root>")
+  }
+  return api
+}
+```
+
+The error makes a missing `Root` obvious instead of failing deep inside a prop
+getter.
+
+### Build the root
+
+The root takes machine props and DOM props in one object. `slider.splitProps`
+separates them: the first half goes to the hook, the second half goes to the
+element.
+
+```tsx title="components/slider/slider.tsx"
+"use client"
+
+import { mergeProps } from "@zag-js/react"
+import * as slider from "@zag-js/slider"
+import type { ComponentProps } from "react"
+import { SliderContext, useSliderContext } from "./slider-context"
+import { useSlider, type UseSliderProps } from "./use-slider"
+
+export interface RootProps
+  extends UseSliderProps, Omit<ComponentProps<"div">, keyof UseSliderProps> {}
+
+export function Root(props: RootProps) {
+  const [machineProps, localProps] = slider.splitProps(props)
+  const api = useSlider(machineProps)
+
+  return (
+    <SliderContext.Provider value={api}>
+      <div {...mergeProps(api.getRootProps(), localProps)} />
+    </SliderContext.Provider>
+  )
+}
+```
+
+`Omit<ComponentProps<"div">, keyof UseSliderProps>` drops DOM props that clash
+with machine props, such as `defaultValue` and `dir`. Without it, TypeScript
+merges two different `defaultValue` types.
+
+### Merge props
+
+Spreading `{...api.getRootProps()} {...props}` lets the caller's `style` or
+`onPointerDown` replace Zag's. `mergeProps` combines them:
+
+- Event handlers are chained. Both run, the caller's first.
+- `className` values are joined.
+- `style` objects are merged, so Zag's CSS variables survive.
+- Any other prop takes the last defined value.
+
+Because the caller's handler runs first, it can opt out of Zag's behavior. The
+thumb skips its keyboard handling when the event is already prevented:
+
+```tsx
+<Slider.Thumb
+  index={0}
+  onKeyDown={(event) => {
+    if (event.key === "Home") event.preventDefault()
+  }}
+/>
+```
+
+### Add the parts
+
+Each part reads the context, then merges its prop getter with the caller's
+props. Parts without arguments all look the same.
+
+```tsx title="components/slider/slider.tsx"
+export interface LabelProps extends ComponentProps<"label"> {}
+
+export function Label(props: LabelProps) {
+  const api = useSliderContext()
+  return <label {...mergeProps(api.getLabelProps(), props)} />
+}
+
+export interface ValueTextProps extends ComponentProps<"output"> {}
+
+export function ValueText(props: ValueTextProps) {
+  const { children, ...rest } = props
+  const api = useSliderContext()
+  return (
+    <output {...mergeProps(api.getValueTextProps(), rest)}>
+      {children ?? api.value.join(" - ")}
+    </output>
+  )
+}
+
+export interface ControlProps extends ComponentProps<"div"> {}
+
+export function Control(props: ControlProps) {
+  const api = useSliderContext()
+  return <div {...mergeProps(api.getControlProps(), props)} />
+}
+
+export interface TrackProps extends ComponentProps<"div"> {}
+
+export function Track(props: TrackProps) {
+  const api = useSliderContext()
+  return <div {...mergeProps(api.getTrackProps(), props)} />
+}
+
+export interface RangeProps extends ComponentProps<"div"> {}
+
+export function Range(props: RangeProps) {
+  const api = useSliderContext()
+  return <div {...mergeProps(api.getRangeProps(), props)} />
+}
+```
+
+`ValueText` falls back to the current value, so callers can drop it in without
+children.
+
+### Index the thumbs
+
+A slider can have more than one thumb, so `getThumbProps` needs to know which
+one it's rendering. `Slider.Thumb` takes an `index` and passes it through.
+`slider.splitThumbProps` pulls `index`, `name` and `disabled` out of the props.
+
+```tsx title="components/slider/slider.tsx"
+export interface ThumbProps
+  extends
+    slider.ThumbProps,
+    Omit<ComponentProps<"div">, keyof slider.ThumbProps> {}
+
+export function Thumb(props: ThumbProps) {
+  const [thumbProps, localProps] = slider.splitThumbProps(props)
+  const { children, ...rest } = localProps
+  const api = useSliderContext()
+
+  return (
+    <div {...mergeProps(api.getThumbProps(thumbProps), rest)}>
+      {children}
+      <input {...api.getHiddenInputProps(thumbProps)} />
+    </div>
+  )
+}
+```
+
+The thumb renders its hidden input, so forms receive the value without an extra
+part. Render one thumb per entry in the value.
+
+```tsx
+<Slider.Root defaultValue={[20, 80]}>
+  <Slider.Control>
+    <Slider.Track>
+      <Slider.Range />
+    </Slider.Track>
+    <Slider.Thumb index={0} />
+    <Slider.Thumb index={1} />
+  </Slider.Control>
+</Slider.Root>
+```
+
+Markers work the same way. Each one takes the `value` it marks.
+
+```tsx title="components/slider/slider.tsx"
+export interface MarkerGroupProps extends ComponentProps<"div"> {}
+
+export function MarkerGroup(props: MarkerGroupProps) {
+  const api = useSliderContext()
+  return <div {...mergeProps(api.getMarkerGroupProps(), props)} />
+}
+
+export interface MarkerProps
+  extends
+    slider.MarkerProps,
+    Omit<ComponentProps<"span">, keyof slider.MarkerProps> {}
+
+export function Marker(props: MarkerProps) {
+  const [markerProps, localProps] = slider.splitMarkerProps(props)
+  const api = useSliderContext()
+  return <span {...mergeProps(api.getMarkerProps(markerProps), localProps)} />
+}
+```
+
+### Forward refs
+
+In React 19, `ref` is a regular prop. It's part of `ComponentProps<"div">`, so
+it travels through `mergeProps` to the element with no extra code.
+
+```tsx
+function Volume() {
+  const thumbRef = useRef<HTMLDivElement>(null)
+  return (
+    <Slider.Root defaultValue={[40]}>
+      <Slider.Control>
+        <Slider.Thumb index={0} ref={thumbRef} />
+      </Slider.Control>
+    </Slider.Root>
+  )
+}
+```
+
+On React 18, wrap each part in `forwardRef` and pass the ref to the element.
+
+### Export the namespace
+
+Group the parts under one name so callers import a single object.
+
+```tsx title="components/slider/index.ts"
+export * as Slider from "./slider"
+export { useSliderContext } from "./slider-context"
+export { useSlider } from "./use-slider"
+export type { UseSliderProps, UseSliderReturn } from "./use-slider"
+```
+
+Export the context hook too. It lets callers build their own parts, such as a
+thumb tooltip that shows `api.getThumbValue(index)`.
+
+### Context access
+
+Any component inside `Slider.Root` can read the api with `useSliderContext`. Use
+it to show state or call methods from your own components.
+
+```tsx
+import { useSliderContext } from "./components/slider"
+
+function SliderValue() {
+  const api = useSliderContext()
+  return <output>{api.value.join(" - ")}</output>
+}
+
+function ResetButton() {
+  const api = useSliderContext()
+  return (
+    <button type="button" onClick={() => api.setValue([50])}>
+      Reset
+    </button>
+  )
+}
+```
+
+```tsx
+<Slider.Root defaultValue={[20]}>
+  <Slider.Label>Volume</Slider.Label>
+  <SliderValue />
+  <Slider.Control>
+    <Slider.Track>
+      <Slider.Range />
+    </Slider.Track>
+    <Slider.Thumb index={0} />
+  </Slider.Control>
+  <ResetButton />
+</Slider.Root>
+```
+
+</Steps>
+
+## Styling components
+
+Style the Slider with the data attributes Zag puts on every part and state,
+first in plain CSS and then as a Panda slot recipe
+
+<Steps>
+
+### Target the parts
+
+Each part gets a `data-{component}-{part}` attribute. The slider parts are
+`root`, `label`, `value-text`, `control`, `track`, `range`, `thumb`,
+`marker-group`, `marker` and `dragging-indicator`.
+
+```css title="components/slider/slider.css"
+[data-slider-root] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-slider-control] {
+  display: flex;
+  align-items: center;
+}
+
+[data-slider-track] {
+  flex: 1;
+  height: 6px;
+  border-radius: 9999px;
+  background: #e4e4e7;
+}
+
+[data-slider-range] {
+  height: 100%;
+  border-radius: inherit;
+  background: #16a34a;
+}
+
+[data-slider-thumb] {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: white;
+  border: 2px solid #16a34a;
+}
+```
+
+Zag sets the layout styles inline: `position` on the control, track, range and
+thumb, plus the offsets that place the thumb and size the range. You only style
+how the parts look.
+
+### Style the states
+
+States are data attributes on the same parts. Most slider parts get
+`data-disabled`, `data-invalid`, `data-focus`, `data-dragging` and
+`data-orientation`, so you can style a vertical slider with
+`[data-orientation="vertical"]`.
+
+```css title="components/slider/slider.css"
+[data-slider-root] {
+  &[data-disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+[data-slider-thumb] {
+  &:focus-visible {
+    outline: 2px solid #16a34a;
+    outline-offset: 2px;
+  }
+
+  &[data-dragging] {
+    box-shadow: 0 0 0 4px rgb(22 163 74 / 0.2);
+  }
+}
+
+[data-slider-range] {
+  &[data-invalid] {
+    background: #dc2626;
+  }
+}
+
+[data-slider-marker] {
+  &[data-in-range] {
+    color: #16a34a;
+  }
+}
+```
+
+The thumb only gets `data-focus` and `data-dragging` when it is the active
+thumb, so a range slider highlights one thumb at a time. See the
+[slider data attributes](/components/react/slider#data-attributes) for every
+attribute.
+
+### Set up Panda
+
+Plain CSS works, but a design system needs shared tokens and variants. Install
+Panda and generate its config.
+
+```bash
+pnpm add -D @pandacss/dev
+pnpm panda init
+```
+
+`panda init` writes a `panda.config.ts` and a `styled-system` folder. Follow
+[Panda's install guide](https://panda-css.com/docs/overview/getting-started) to
+connect it to your bundler.
+
+### Define color tokens
+
+Semantic tokens describe roles, not shades. Every recipe reads from these, so a
+theme change is one edit.
+
+```ts title="panda.config.ts"
+import { defineConfig } from "@pandacss/dev"
+
+export default defineConfig({
+  preflight: true,
+  presets: ["@pandacss/preset-base", "@pandacss/preset-panda"],
+  include: ["./src/**/*.{ts,tsx}"],
+  outdir: "styled-system",
+  jsxFramework: "react",
+  theme: {
+    extend: {
+      semanticTokens: {
+        colors: {
+          accent: {
+            value: { base: "{colors.green.600}", _dark: "{colors.green.400}" },
+          },
+          danger: {
+            value: { base: "{colors.red.600}", _dark: "{colors.red.400}" },
+          },
+          surface: { value: { base: "white", _dark: "{colors.gray.900}" } },
+          fg: {
+            value: { base: "{colors.gray.900}", _dark: "{colors.gray.50}" },
+          },
+          muted: {
+            value: { base: "{colors.gray.200}", _dark: "{colors.gray.700}" },
+          },
+        },
+      },
+    },
+  },
+})
+```
+
+### Create a slot recipe
+
+Every Zag package exports its `anatomy`. Pass `anatomy.keys()` to a slot recipe
+and you get one class per part, named after Zag's parts.
+
+Panda's conditions read the same data attributes you used in CSS: `_disabled`
+matches `[data-disabled]`, `_invalid` matches `[data-invalid]`, `_dragging`
+matches `[data-dragging]` and `_vertical` matches `[data-orientation=vertical]`.
+
+```ts title="recipes/slider.ts"
+import { defineSlotRecipe } from "@pandacss/dev"
+import { anatomy } from "@zag-js/slider"
+
+export const slider = defineSlotRecipe({
+  className: "slider",
+  slots: anatomy.keys(),
+  base: {
+    root: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "2",
+      w: "full",
+      color: "fg",
+      _disabled: { opacity: "0.5", cursor: "default" },
+    },
+    label: { fontWeight: "medium" },
+    control: { display: "flex", alignItems: "center" },
+    track: { flex: "1", rounded: "full", bg: "muted" },
+    range: {
+      h: "full",
+      rounded: "full",
+      bg: "var(--slider-accent)",
+      _invalid: { bg: "danger" },
+    },
+    thumb: {
+      rounded: "full",
+      bg: "surface",
+      borderWidth: "2px",
+      borderColor: "var(--slider-accent)",
+      _invalid: { borderColor: "danger" },
+      _focusVisible: {
+        outline: "2px solid",
+        outlineColor: "var(--slider-accent)",
+        outlineOffset: "2px",
+      },
+      _dragging: {
+        boxShadow:
+          "0 0 0 4px color-mix(in srgb, var(--slider-accent) 20%, transparent)",
+      },
+    },
+  },
+})
+```
+
+The range and thumb read `--slider-accent` instead of a token. The `tone`
+variant in the next step sets that variable on the root, so it never competes
+with the `_invalid` styles on the range and thumb.
+
+### Add variants
+
+Variants live on the recipe. `size` changes the track and thumb, `tone` swaps
+the fill color.
+
+```ts title="recipes/slider.ts"
+export const slider = defineSlotRecipe({
+  // ...
+  variants: {
+    size: {
+      sm: {
+        label: { fontSize: "sm" },
+        track: { h: "1" },
+        thumb: { boxSize: "4" },
+      },
+      md: {
+        label: { fontSize: "md" },
+        track: { h: "1.5" },
+        thumb: { boxSize: "5" },
+      },
+    },
+    tone: {
+      accent: { root: { "--slider-accent": "{colors.accent}" } },
+      neutral: { root: { "--slider-accent": "{colors.fg}" } },
+    },
+  },
+  defaultVariants: { size: "md", tone: "accent" },
+})
+```
+
+Register the recipe, then run `pnpm panda codegen`.
+
+```ts title="panda.config.ts"
+import { slider } from "./recipes/slider"
+
+export default defineConfig({
+  // ...
+  theme: {
+    extend: {
+      // ...
+      slotRecipes: { slider },
+    },
+  },
+})
+```
+
+Codegen writes a `slider` function and a `SliderVariantProps` type to
+`styled-system/recipes`.
+
+### Apply the recipe
+
+The root runs the recipe once and shares the classes through a second context.
+Add it next to the api context.
+
+```tsx title="components/slider/slider-context.ts"
+import type { slider as sliderRecipe } from "styled-system/recipes"
+
+type SliderStyles = ReturnType<typeof sliderRecipe>
+
+export const SliderStylesContext = createContext<SliderStyles | null>(null)
+
+export function useSliderStyles() {
+  const styles = useContext(SliderStylesContext)
+  if (!styles) {
+    throw new Error("Slider parts must be rendered inside <Slider.Root>")
+  }
+  return styles
+}
+```
+
+The root splits three ways: variant props for the recipe, machine props for the
+hook, and the rest for the element.
+
+```tsx title="components/slider/slider.tsx"
+import {
+  slider as sliderRecipe,
+  type SliderVariantProps,
+} from "styled-system/recipes"
+import {
+  SliderContext,
+  SliderStylesContext,
+  useSliderContext,
+  useSliderStyles,
+} from "./slider-context"
+
+export interface RootProps
+  extends
+    UseSliderProps,
+    SliderVariantProps,
+    Omit<ComponentProps<"div">, keyof UseSliderProps> {}
+
+export function Root(props: RootProps) {
+  const [variantProps, rest] = sliderRecipe.splitVariantProps(props)
+  const [machineProps, localProps] = slider.splitProps(rest)
+  const api = useSlider(machineProps)
+  const styles = sliderRecipe(variantProps)
+
+  return (
+    <SliderContext.Provider value={api}>
+      <SliderStylesContext.Provider value={styles}>
+        <div
+          {...mergeProps(
+            api.getRootProps(),
+            { className: styles.root },
+            localProps,
+          )}
+        />
+      </SliderStylesContext.Provider>
+    </SliderContext.Provider>
+  )
+}
+```
+
+Each part adds its slot class between the prop getter and the caller's props.
+`mergeProps` joins the class names, so a caller's `className` adds to the recipe
+instead of replacing it.
+
+```tsx title="components/slider/slider.tsx"
+export function Track(props: TrackProps) {
+  const api = useSliderContext()
+  const styles = useSliderStyles()
+  return (
+    <div
+      {...mergeProps(api.getTrackProps(), { className: styles.track }, props)}
+    />
+  )
+}
+
+export function Thumb(props: ThumbProps) {
+  const [thumbProps, localProps] = slider.splitThumbProps(props)
+  const { children, ...rest } = localProps
+  const api = useSliderContext()
+  const styles = useSliderStyles()
+
+  return (
+    <div
+      {...mergeProps(
+        api.getThumbProps(thumbProps),
+        { className: styles.thumb },
+        rest,
+      )}
+    >
+      {children}
+      <input {...api.getHiddenInputProps(thumbProps)} />
+    </div>
+  )
+}
+```
+
+Repeat for `Label`, `ValueText`, `Control`, `Range`, `MarkerGroup` and `Marker`.
+Callers now pick variants next to machine props.
+
+```tsx
+<Slider.Root size="sm" tone="neutral" defaultValue={[40]}>
+  <Slider.Label>Volume</Slider.Label>
+  <Slider.Control>
+    <Slider.Track>
+      <Slider.Range />
+    </Slider.Track>
+    <Slider.Thumb index={0} />
+  </Slider.Control>
+</Slider.Root>
+```
+
+### Ship a preset
+
+To share the theme across apps, move the tokens and recipes into a preset.
+
+```ts title="preset.ts"
+import { definePreset } from "@pandacss/dev"
+import { slider } from "./recipes/slider"
+
+export const acmePreset = definePreset({
+  name: "acme",
+  theme: {
+    extend: {
+      semanticTokens: {
+        colors: {
+          // the tokens from "Define color tokens"
+        },
+      },
+      slotRecipes: { slider },
+    },
+  },
+})
+```
+
+Each app adds the preset, and includes the component package so Panda finds the
+recipe calls and generates their CSS.
+
+```ts title="panda.config.ts"
+import { defineConfig } from "@pandacss/dev"
+import { acmePreset } from "@acme/panda-preset"
+
+export default defineConfig({
+  presets: ["@pandacss/preset-base", "@pandacss/preset-panda", acmePreset],
+  include: [
+    "./src/**/*.{ts,tsx}",
+    "./node_modules/@acme/ui/dist/**/*.{js,mjs}",
+  ],
+  outdir: "styled-system",
+})
+```
+
+Repeat the same steps for every machine: a hook, compound parts, and a slot
+recipe built from the anatomy.
+
+</Steps>

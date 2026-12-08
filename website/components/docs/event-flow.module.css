@@ -1,0 +1,116 @@
+.root {
+  margin: 2rem 0;
+  padding: 1.5rem 1rem;
+  border-radius: var(--radii-surface);
+  background: var(--colors-surface);
+  box-shadow: inset 0 0 0 1px var(--colors-line);
+
+  & svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  & text {
+    font-family: var(--fonts-mono);
+    dominant-baseline: central;
+  }
+}
+
+.code {
+  font-size: 13px;
+  fill: var(--colors-ink);
+}
+
+.chip {
+  transition-property: transform, opacity;
+  transition-duration: 600ms;
+  transition-timing-function: ease-in-out;
+
+  & rect {
+    fill: color-mix(in oklab, var(--colors-ink) 6%, var(--colors-surface));
+    stroke: var(--colors-ink);
+    stroke-width: 1.5;
+  }
+
+  & text {
+    font-size: 12px;
+    text-anchor: middle;
+    fill: var(--colors-ink);
+  }
+
+  &[data-phase="send"] {
+    transform: translateX(0);
+    opacity: 1;
+    transition-duration: 0ms;
+  }
+
+  &[data-phase="travel"],
+  &[data-phase="done"] {
+    transform: translateX(90px);
+  }
+
+  &[data-phase="done"] {
+    opacity: 0;
+  }
+
+  &[data-phase="done"]:not([data-accepted]) {
+    transform: translateX(60px);
+  }
+}
+
+.state {
+  & rect {
+    fill: color-mix(in oklab, var(--colors-ink) 4%, var(--colors-surface));
+    stroke: var(--colors-ink);
+    stroke-width: 1.5;
+  }
+
+  & line {
+    stroke: var(--colors-line-strong);
+  }
+}
+
+.stateName {
+  font-size: 15px;
+  font-weight: 500;
+  text-anchor: middle;
+  fill: var(--colors-ink);
+}
+
+.on {
+  font-size: 12px;
+  fill: var(--colors-ink-muted);
+}
+
+.handled {
+  font-size: 12px;
+  fill: var(--colors-ink-muted);
+  transition: fill var(--durations-slow);
+
+  &[data-hit] {
+    fill: var(--colors-ink);
+    font-weight: 600;
+  }
+}
+
+.outcome {
+  font-size: 14px;
+  text-anchor: middle;
+  fill: var(--colors-ink-muted);
+  opacity: 0;
+
+  &[data-visible] {
+    opacity: 1;
+    transition: opacity var(--durations-slow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .handled,
+  .outcome {
+    transition: none;
+  }
+}

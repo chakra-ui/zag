@@ -1,0 +1,214 @@
+---
+title: Machine reference
+label: Reference
+new: true
+description: Every key a machine accepts, with an example of each.
+---
+
+Every example on this page extends the stopwatch from
+[Machines and states](/overview/machines). Only `initialState` and `states` are
+required. Add the rest as the machine needs them.
+
+## initialState
+
+The state the machine starts in. It can read props, so the first state can
+depend on what's passed in.
+
+```ts
+initialState: () => "idle",
+```
+
+## states
+
+The machine's states and what each one does. A state can have:
+
+- `on`: the events it handles
+- `entry` and `exit`: actions run when it's entered and left
+- `effects`: work that runs while it's active
+- `tags`: labels to ask about with `state.hasTag`
+
+```ts
+states: {
+  running: {
+    tags: ["active"],
+    entry: ["recordStart"],
+    exit: ["saveElapsed"],
+    effects: ["tick"],
+    on: {
+      PAUSE: { target: "paused" },
+    },
+  },
+},
+```
+
+## Transitions
+
+Each event in `on` maps to a transition. A transition can have:
+
+- `target`: the state to move to. Leave it out to stay put.
+- `actions`: actions to run.
+- `guard`: a check that must pass for the transition to run.
+- `reenter`: leave and enter the same state again.
+
+```ts
+on: {
+  START: { guard: "isEnabled", target: "running" },
+}
+```
+
+When an event has more than one possible outcome, pass an array. The first
+transition whose guard passes wins, and one without a guard always passes, so
+put it last.
+
+```ts
+on: {
+  START: [
+    { guard: "isEnabled", target: "running" },
+    { actions: ["warnDisabled"] },
+  ],
+}
+```
+
+### Re-entering a state
+
+A transition that targets its own state runs its actions, but not `exit` or
+`entry`. Set `reenter: true` to run them too. Here each tick saves the elapsed
+time and restarts the count, through `exit` and `entry`.
+
+```ts
+running: {
+  on: {
+    TICK: { target: "running", reenter: true },
+  },
+},
+```
+
+## on
+
+Events handled in every state. The machine checks the current state first, then
+the top-level `on`.
+
+```ts
+on: {
+  RESET: { target: "idle", actions: ["reset"] },
+},
+```
+
+## context
+
+Data that changes while the machine runs and that the UI shows, like the elapsed
+time. Each key is a `bindable`, which also lets the user control the value or
+listen to it.
+
+```ts
+context: ({ prop, bindable }) => ({
+  elapsed: bindable(() => ({
+    defaultValue: 0,
+    onChange: (elapsed) => prop("onElapsedChange")?.({ elapsed }),
+  })),
+}),
+```
+
+Read it with `context.get("elapsed")` and change it with
+`context.set("elapsed", 0)`. See [Context and props](/overview/context).
+
+## props
+
+Fills in defaults for the props the user passes. Read a prop anywhere with
+`prop("interval")`.
+
+```ts
+props: ({ props }) => ({ interval: 1000, ...props }),
+```
+
+## computed
+
+Values derived from props and context. They update on their own, so you never
+store them.
+
+```ts
+computed: {
+  seconds: ({ context }) => Math.floor(context.get("elapsed") / 1000),
+},
+```
+
+Read one with `computed("seconds")`.
+
+## refs
+
+Values the machine needs but the UI never shows. Changing a ref doesn't
+re-render.
+
+```ts
+refs: () => ({ startedAt: 0 }),
+```
+
+Read and write them with `refs.get("startedAt")` and
+`refs.set("startedAt", Date.now())`.
+
+## watch
+
+Reacts when a prop or context value changes. Here the stopwatch pauses when it's
+disabled.
+
+```ts
+watch({ track, prop, send }) {
+  track([() => prop("disabled")], () => {
+    if (prop("disabled")) send({ type: "PAUSE" })
+  })
+},
+```
+
+## entry and exit
+
+At the top level, `entry` runs when the machine starts and `exit` when it stops.
+
+```ts
+entry: ["reset"],
+exit: [],
+```
+
+## effects
+
+Work that runs while the machine is active, or while a state is, if you put them
+on a state. Return a function to clean up.
+
+```ts
+effects: {
+  tick: ({ prop, send }) => {
+    const id = setInterval(() => send({ type: "TICK" }), prop("interval"))
+    return () => clearInterval(id)
+  },
+},
+```
+
+See [Effects](/overview/effects).
+
+## implementations
+
+The functions behind every action, guard and effect name. States and transitions
+refer to them by name, so the chart stays short.
+
+```ts
+implementations: {
+  guards: {
+    isEnabled: ({ prop }) => !prop("disabled"),
+  },
+  actions: {
+    reset: ({ context }) => context.set("elapsed", 0),
+  },
+  effects: {
+    tick: ({ prop, send }) => {
+      // ...
+    },
+  },
+},
+```
+
+## debug
+
+Logs every transition and action to the console.
+
+```ts
+debug: true,
+```

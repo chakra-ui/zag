@@ -1,10 +1,12 @@
 import {
+  agents,
   components,
   getSectionText,
   guides,
   overviews,
   posts,
   utilities,
+  type Category,
 } from "./source"
 
 export type SearchMetaItem = {
@@ -34,16 +36,16 @@ function excerpt(raw?: string) {
   return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text
 }
 
-type Category = "overview" | "guides" | "components" | "utilities"
-
 function getSearchMeta() {
   const pages = [
-    ...[...overviews, ...guides, ...components, ...utilities].map((doc) => ({
-      title: doc.frontmatter.title,
-      url: doc.frontmatter.slug,
-      toc: doc.frontmatter.toc,
-      sections: getSectionText(doc.params[0] as Category, doc.slug),
-    })),
+    ...[...overviews, ...guides, ...components, ...utilities, ...agents].map(
+      (doc) => ({
+        title: doc.frontmatter.title,
+        url: doc.frontmatter.slug,
+        toc: doc.frontmatter.toc,
+        sections: getSectionText(doc.params[0] as Category, doc.slug),
+      }),
+    ),
     ...posts.map((post) => ({
       title: post.title,
       url: `/blog/${post.slug}`,

@@ -3,8 +3,9 @@ import * as dialog from "@zag-js/dialog"
 import { createHotkeyStore } from "@zag-js/hotkeys"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { matchSorter, rankings } from "match-sorter"
+import { useDocsTree } from "components/docs-tree-provider"
+import type { DocsTab } from "./docs-tree"
 import { useRouter } from "next/navigation"
-import { tabs } from "sidebar.config"
 import { useEffect, useMemo, useState } from "react"
 import type { SearchMetaItem, SearchMetaResult } from "./search-meta"
 import { useUpdateEffect } from "./use-update-effect"
@@ -36,15 +37,16 @@ export function loadSearchIndex() {
 // Short queries match too loosely, so they keep showing the starting pages
 const MIN_QUERY = 3
 
-// Before there's a query, search lists the overview and guide pages in sidebar order
-const suggestedUrls = tabs
-  .filter((tab) => tab.id === "overview" || tab.id === "guides")
-  .flatMap((tab) => tab.groups.flatMap((group) => group.items))
-  .filter((item) => !item.href)
-  .map((item) => `/${item.section}/${item.id}`)
+// Before there's a query, search lists the overview and agents pages in sidebar order
+const getSuggestedUrls = (tabs: DocsTab[]) =>
+  tabs
+    .filter((tab) => tab.id === "overview" || tab.id === "agents")
+    .flatMap((tab) => tab.groups.flatMap((group) => group.items))
+    .filter((item) => !item.href)
+    .map((item) => `/${item.section}/${item.id}`)
 
-const getSuggestions = (data: SearchMetaResult) =>
-  suggestedUrls.flatMap((url) => data.find((item) => item.url === url) ?? [])
+const getSuggestions = (data: SearchMetaResult, urls: string[]) =>
+  urls.flatMap((url) => data.find((item) => item.url === url) ?? [])
 
 export const getSection = (item: SearchMetaItem) => item.url.split("/")[1] ?? ""
 
@@ -80,6 +82,9 @@ export const prefetchSearchIndex = () => {
 }
 
 export function useSearch(): UseSearchReturn {
+  const tabs = useDocsTree()
+  const suggestedUrls = useMemo(() => getSuggestedUrls(tabs), [tabs])
+
   const dialog_service = useMachine(dialog.machine, {
     id: "search-dialog",
   })
@@ -136,7 +141,7 @@ export function useSearch(): UseSearchReturn {
         (data) =>
           setResults(
             query.length < MIN_QUERY
-              ? getSuggestions(data)
+              ? getSuggestions(data, suggestedUrls)
               : rankResults(data, query),
           ),
         () => {},
@@ -166,7 +171,7 @@ export function useSearch(): UseSearchReturn {
     if (!dialog_api.open) return
     loadSearchIndex().then(
       (data) => {
-        setResults(getSuggestions(data))
+        setResults(getSuggestions(data, suggestedUrls))
         combobox_api.setOpen(true)
       },
       () => {},

@@ -1,0 +1,216 @@
+---
+title: Context and props
+new: true
+description:
+  The data a machine keeps, the options it receives, and the values it derives.
+---
+
+States say what the stopwatch is doing. It also needs data: the time that has
+passed, options from outside, and values worked out from both.
+
+<DataFlow />
+
+- **Context** is reactive data the machine owns, like `elapsed`. Changing it
+  updates the UI.
+- **Props** are options passed in, like `interval`.
+- **Computed** values are derived from both, like `seconds`.
+- **Refs** are non-reactive data the machine needs but the UI never shows, like
+  `startedAt`. Changing one updates nothing.
+
+## Context
+
+Use context for data that changes while the machine runs and that the UI shows.
+The stopwatch's elapsed time lives here. Each key is a `bindable`.
+
+```ts
+context: ({ bindable }) => ({
+  elapsed: bindable(() => ({ defaultValue: 0 })),
+}),
+```
+
+Context is reactive: when it changes, the UI updates and `watch` can react to
+it. Read and write it from any action, guard, effect or computed value.
+
+```ts
+actions: {
+  addSecond: ({ context }) => {
+    context.set("elapsed", (elapsed) => elapsed + 1000)
+  },
+  reset: ({ context }) => {
+    context.set("elapsed", context.initial("elapsed"))
+  },
+},
+```
+
+- `context.get(key)` returns the current value.
+- `context.set(key, valueOrFn)` sets it. Pass a function to update from the
+  previous value.
+- `context.initial(key)` returns the value it started with.
+
+## Props
+
+Use props for options the user passes in, like how often the stopwatch ticks.
+The `props` function fills in defaults. Spread `props` last, so the user's
+values win.
+
+```ts
+props: ({ props }) => ({
+  interval: 1000,
+  defaultElapsed: 0,
+  ...props,
+}),
+```
+
+Read a prop with `prop(key)` in any action, guard, effect, computed value or
+`connect`. Props aren't state. The machine reads the latest value every time.
+
+Props can also set where context starts.
+
+```ts
+context: ({ prop, bindable }) => ({
+  elapsed: bindable(() => ({
+    defaultValue: prop("defaultElapsed"),
+  })),
+}),
+```
+
+### Defaults that depend on another prop
+
+Use this when one default depends on another prop. Work it out before the
+spread. A precise stopwatch ticks every 10ms instead of every second.
+
+```ts
+props({ props }) {
+  const precise = props.precise ?? false
+  return {
+    interval: precise ? 10 : 1000,
+    defaultElapsed: 0,
+    ...props,
+    precise,
+  }
+}
+```
+
+## Controlled and uncontrolled
+
+Use a controlled value when the user needs to own the data, for example to save
+the elapsed time. Pass the prop as `value`, and report changes with `onChange`.
+
+```ts
+context: ({ prop, bindable }) => ({
+  elapsed: bindable(() => ({
+    defaultValue: prop("defaultElapsed"),
+    value: prop("elapsed"),
+    onChange: (elapsed) => prop("onElapsedChange")?.({ elapsed }),
+  })),
+}),
+```
+
+Without `elapsed`, the stopwatch keeps the time itself. With it, the user does:
+the stopwatch only reports changes through `onChange` and waits for the new
+value to come back.
+
+A bindable takes:
+
+- `defaultValue`: where it starts
+- `value`: the value the user controls
+- `onChange`: called on every change
+- `isEqual` and `hash`: for arrays and objects, see [below](#arrays-and-objects)
+- `sync`: skip batching in adapters that batch updates
+
+## Computed
+
+Use computed for values you can work out from props and context. The display
+needs whole seconds, not milliseconds, so derive them instead of storing a
+second copy.
+
+```ts
+computed: {
+  seconds: ({ context }) => Math.floor(context.get("elapsed") / 1000),
+},
+```
+
+Read one with `computed("seconds")`. Computed values can use props, context,
+refs and other computed values.
+
+They run each time you read them. For expensive work, wrap the function in
+`memo` so it only reruns when its inputs change.
+
+```ts
+import { memo } from "@zag-js/core"
+
+computed: {
+  label: memo(
+    ({ context }) => [context.get("elapsed")],
+    ([elapsed]) => formatDuration(elapsed), // your own formatter
+  ),
+},
+```
+
+## Refs
+
+Use refs for values the machine needs but the UI never shows, like timers,
+observers and measurements. If the UI shows a value, put it in context instead.
+
+The stopwatch notes when it started, so it can work out the elapsed time. The UI
+never shows that value, so it doesn't need to be reactive. Keep it in a ref.
+
+```ts
+refs: () => ({ startedAt: 0 }),
+```
+
+```ts
+actions: {
+  recordStart: ({ refs }) => refs.set("startedAt", Date.now()),
+  saveElapsed: ({ context, refs }) => {
+    const startedAt = refs.get("startedAt")
+    context.set("elapsed", (elapsed) => elapsed + Date.now() - startedAt)
+  },
+},
+```
+
+Refs are non-reactive. Setting one doesn't update the UI.
+
+## Watch
+
+Use `watch` to react when a prop or context value changes. The stopwatch pauses
+when it's disabled.
+
+```ts
+watch({ track, prop, send }) {
+  track([() => prop("disabled")], () => {
+    if (prop("disabled")) send({ type: "PAUSE" })
+  })
+},
+```
+
+- Getters must return primitives: strings, numbers, booleans, `null` or
+  `undefined`. For arrays and objects, see
+  [Arrays and objects](#arrays-and-objects).
+- The callback runs on change, not on the first render.
+- Call `action([...])` inside the callback to run actions by name.
+
+## Arrays and objects
+
+Use `isEqual` and `hash` when context holds an array or object. Say the
+stopwatch also records laps in an array. By default, a new array counts as a
+change even when its items are the same. Pass `isEqual` and `hash` so only real
+changes count.
+
+```ts
+laps: bindable<number[]>(() => ({
+  defaultValue: [],
+  isEqual: (a, b) => a.length === b?.length && a.every((v, i) => v === b[i]),
+  hash: (laps) => laps.join(","),
+})),
+```
+
+`watch` only tracks primitives, so track the hash instead of the array itself.
+
+```ts
+watch({ track, action, context }) {
+  track([() => context.hash("laps")], () => {
+    action(["announceLap"])
+  })
+},
+```
