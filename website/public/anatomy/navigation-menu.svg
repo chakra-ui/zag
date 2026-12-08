@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 345" width="960" height="345" role="img" aria-labelledby="title desc">
+  <title id="title">Navigation menu anatomy</title>
+  <desc id="desc">A root holds a list of items: Products and Resources, each with a trigger and an item indicator, and Pricing, a link. An indicator under the open Products trigger holds an arrow that points to the viewport. Below the list, a viewport positioner holds the viewport, which shows the Products content: a list of links.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="345" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="290" y="54" width="420" height="268" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- List -->
+    <rect x="302" y="66" width="396" height="56" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Items -->
+    <rect x="312" y="72" width="120" height="44" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="440" y="72" width="120" height="44" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="568" y="72" width="88" height="44" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Triggers, with their item indicators -->
+    <rect x="318" y="78" width="108" height="32" rx="6" fill="#4b8763"/>
+    <text x="362" y="99" font-size="15" fill="#ffffff" text-anchor="middle">Products</text>
+    <path d="M403 96 L408 91 L413 96" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="446" y="78" width="108" height="32" rx="6" fill="#3b7052"/>
+    <text x="490" y="99" font-size="15" fill="#ffffff" text-anchor="middle">Resources</text>
+    <path d="M531 91 L536 96 L541 91" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Top-level link -->
+    <rect x="574" y="78" width="76" height="32" rx="6" fill="#3b7052"/>
+    <text x="612" y="99" font-size="15" fill="#ffffff" text-anchor="middle">Pricing</text>
+
+    <!-- Indicator under the open trigger -->
+    <rect x="318" y="118" width="108" height="3" rx="1.5" fill="#ffffff"/>
+
+    <!-- Viewport positioner -->
+    <rect x="310" y="144" width="260" height="166" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Viewport, and the arrow inside the indicator pointing at it -->
+    <path d="M360 152 L372 130 L384 152 Z" fill="#2a4e3a"/>
+    <rect x="318" y="152" width="244" height="150" rx="10" fill="#2a4e3a"/>
+
+    <!-- Content -->
+    <rect x="328" y="162" width="224" height="130" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="336" y="170" width="208" height="32" rx="6" fill="#3b7052"/>
+    <text x="350" y="191" font-size="15" fill="#ffffff">Analytics</text>
+    <rect x="336" y="210" width="208" height="32" rx="6" fill="#3b7052"/>
+    <text x="350" y="231" font-size="15" fill="#ffffff">Automation</text>
+    <rect x="336" y="250" width="208" height="32" rx="6" fill="#3b7052"/>
+    <text x="350" y="271" font-size="15" fill="#ffffff">Integrations</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M302 94 H150"/>
+      <path d="M318 120 H150"/>
+      <path d="M328 206 H150"/>
+      <path d="M336 266 H150"/>
+      <path d="M318 297 H150"/>
+      <path d="M290 316 H150"/>
+      <!-- right -->
+      <path d="M408 88 V14 H750"/>
+      <path d="M480 78 V34 H750"/>
+      <path d="M656 94 H750"/>
+      <path d="M376 136 H750"/>
+      <path d="M570 200 H750"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="99" text-anchor="end">list</text>
+      <text x="142" y="125" text-anchor="end">indicator</text>
+      <text x="142" y="211" text-anchor="end">content</text>
+      <text x="142" y="271" text-anchor="end">link</text>
+      <text x="142" y="302" text-anchor="end">viewport</text>
+      <text x="142" y="321" text-anchor="end">root</text>
+      <text x="758" y="19">item indicator</text>
+      <text x="758" y="39">trigger</text>
+      <text x="758" y="99">item</text>
+      <text x="758" y="141">arrow</text>
+      <text x="758" y="205">viewport positioner</text>
+    </g>
+  </g>
+</svg>

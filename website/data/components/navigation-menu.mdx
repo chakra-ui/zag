@@ -21,6 +21,8 @@ panel of links on hover, click or keyboard.
 
 The navigation menu is made of these parts:
 
+<AnatomyTabs src="/anatomy/navigation-menu.svg" alt="Navigation menu anatomy: a root holds a list of items, each a trigger or a link, and an indicator with an arrow under the open trigger. A viewport positioner below holds the viewport, which shows the open item's content of links." width={960} height={345}>
+
 ```txt
 Root
 ├── List
@@ -36,6 +38,8 @@ Root
     └── Viewport
         └── Content
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Trigger uses `api.getTriggerProps()` and is styled with
@@ -93,9 +97,10 @@ Call `api.setValue()` to open an item, `api.clearValue()` to close the menu, and
 
 ### Delays
 
-The menu opens after the pointer rests on a trigger for `openDelay` (50ms), and
-closes `closeDelay` (50ms) after it leaves the triggers and the open panel. Set
-them in milliseconds.
+The menu opens after the pointer rests on a trigger for `openDelay` (50ms). A
+menu opened by hover closes `closeDelay` (50ms) after the pointer leaves the
+triggers and the open panel. One opened by a click or the keyboard stays open
+until it's dismissed. Set the delays in milliseconds.
 
 <Example id="NavigationMenuDelays">
 
