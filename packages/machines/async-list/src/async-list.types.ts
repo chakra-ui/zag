@@ -146,7 +146,7 @@ export interface AsyncListApi<Item, Filter = string, Sorting = SortDescriptor<It
    */
   isEmpty: boolean
   /**
-   * Whether there are more items to load.
+   * Whether there are more items to load. `true` during a first load or reload, before the page says otherwise.
    */
   hasMore: boolean
   /**

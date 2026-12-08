@@ -44,8 +44,9 @@ export const machine = createMachine<AsyncListSchema<any, any, any, any>>({
     })
   },
 
-  initialState() {
-    return "idle"
+  // with autoReload, the first render already reports loading
+  initialState({ prop }) {
+    return prop("autoReload") ? "loading" : "idle"
   },
 
   on: {
@@ -55,8 +56,6 @@ export const machine = createMachine<AsyncListSchema<any, any, any, any>>({
       actions: ["clearItems", "clearIsLoadingMore"],
     },
   },
-
-  entry: ["loadIfNeeded"],
 
   states: {
     idle: {
@@ -155,11 +154,6 @@ export const machine = createMachine<AsyncListSchema<any, any, any, any>>({
     },
 
     actions: {
-      loadIfNeeded({ prop, send }) {
-        if (!prop("autoReload")) return
-        send({ type: "RELOAD" })
-      },
-
       setIsLoadingMore({ context }) {
         context.set("isLoadingMore", true)
       },

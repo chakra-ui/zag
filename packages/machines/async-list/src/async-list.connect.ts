@@ -13,7 +13,9 @@ export function connect<Item, Filter, Sorting, Cursor>(
   const cursor = context.get("cursor")
 
   const isEmpty = items.length === 0
-  const hasMore = cursor != null
+  // a first load or reload hasn't said yet whether more pages exist
+  const isReloading = state.matches("loading") && !context.get("isLoadingMore")
+  const hasMore = cursor != null || isReloading
 
   return {
     items,
