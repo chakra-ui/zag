@@ -20,6 +20,8 @@ speed or a plan. Arrow keys move between the options and select them.
 
 The radio group is made of these parts:
 
+<AnatomyTabs src="/anatomy/radio-group.svg" alt="Radio group anatomy: a root holds a label and the items. Each item has a round item control, an item text and a visually hidden radio input." width={860} height={280}>
+
 ```txt
 Root
 ├── Label
@@ -28,6 +30,8 @@ Root
     ├── Item Text
     └── Item Hidden Input
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Item Text uses `api.getItemTextProps()` and is styled with
@@ -96,20 +100,19 @@ the item text.
 
 ### Disabled items
 
-Pass `disabled` to an item to skip it. Arrow keys pass over it, and it can't be
-checked. Set `disabled` on the machine to disable every item.
+Pass `disabled` to an item's props to skip it. Arrow keys pass over it, and it
+can't be checked. Pass it to each part, so they all get `data-disabled`. Set
+`disabled` on the machine to disable every item.
 
 <Example id="RadioGroupDisabledItem">
 
 ```tsx
-<label {...api.getItemProps({ value: "same-day", disabled: true })}>
-  <span {...api.getItemTextProps({ value: "same-day" })}>
-    Same-day delivery
-  </span>
-  <input
-    {...api.getItemHiddenInputProps({ value: "same-day", disabled: true })}
-  />
-  <div {...api.getItemControlProps({ value: "same-day" })} />
+const item = { value: "same-day", disabled: true }
+
+<label {...api.getItemProps(item)}>
+  <span {...api.getItemTextProps(item)}>Same-day delivery</span>
+  <input {...api.getItemHiddenInputProps(item)} />
+  <div {...api.getItemControlProps(item)} />
 </label>
 ```
 
