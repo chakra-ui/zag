@@ -21,6 +21,8 @@ prices, scores and live metrics.
 
 The number flow is made of these parts:
 
+<AnatomyTabs src="/anatomy/number-flow.svg" alt="Number flow anatomy: a root shows the number as digits and symbols. Each digit holds a track, a column of digit cells that slides so one shows through. A visually hidden value text holds the number for screen readers." width={860} height={300}>
+
 ```txt
 Root
 ├── Digit
@@ -29,6 +31,8 @@ Root
 ├── Symbol
 └── Value Text
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Digit Track uses `api.getDigitTrackProps()` and is styled with
@@ -54,10 +58,11 @@ Pass the number as `value`. Pass a new one to roll to it.
 
 <Example id="NumberFlowValue">
 
-```tsx {4}
+```tsx {5}
 const [price, setPrice] = useState(12)
 
 const service = useMachine(numberFlow.machine, {
+  id: useId(),
   value: price,
 })
 ```

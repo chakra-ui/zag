@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Number flow anatomy</title>
+  <desc id="desc">A root shows the number 1,234 as digits and a comma symbol. One digit is opened up: its digit track is a column of digit cells, 1 to 5, with only the cell for 3 showing through the digit. A value text after the digits holds 1,234 for screen readers.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="300" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="250" y="110" width="380" height="80" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Digits and the comma symbol -->
+    <rect x="266" y="125" width="44" height="50" rx="6" fill="#3b7052"/>
+    <text x="288" y="160" font-size="26" fill="#ffffff" text-anchor="middle">1</text>
+    <text x="324" y="160" font-size="26" fill="#ffffff" text-anchor="middle">,</text>
+    <rect x="338" y="125" width="44" height="50" rx="6" fill="#3b7052"/>
+    <text x="360" y="160" font-size="26" fill="#ffffff" text-anchor="middle">2</text>
+    <rect x="434" y="125" width="44" height="50" rx="6" fill="#3b7052"/>
+    <text x="456" y="160" font-size="26" fill="#ffffff" text-anchor="middle">4</text>
+
+    <!-- The opened digit: its track slides so one cell shows through -->
+    <rect x="386" y="125" width="44" height="50" rx="6" fill="#4b8763"/>
+    <rect x="389" y="24" width="38" height="252" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="393" y="28" width="30" height="44" rx="4" fill="#2a4e3a" fill-opacity="0.55"/>
+    <text x="408" y="60" font-size="26" fill="#ffffff" text-anchor="middle" opacity="0.5">1</text>
+    <rect x="393" y="78" width="30" height="44" rx="4" fill="#2a4e3a" fill-opacity="0.55"/>
+    <text x="408" y="110" font-size="26" fill="#ffffff" text-anchor="middle" opacity="0.5">2</text>
+    <rect x="393" y="128" width="30" height="44" rx="4" fill="#2a4e3a"/>
+    <text x="408" y="160" font-size="26" fill="#ffffff" text-anchor="middle">3</text>
+    <rect x="393" y="178" width="30" height="44" rx="4" fill="#2a4e3a" fill-opacity="0.55"/>
+    <text x="408" y="210" font-size="26" fill="#ffffff" text-anchor="middle" opacity="0.5">4</text>
+    <rect x="393" y="228" width="30" height="44" rx="4" fill="#2a4e3a" fill-opacity="0.55"/>
+    <text x="408" y="260" font-size="26" fill="#ffffff" text-anchor="middle" opacity="0.5">5</text>
+
+    <!-- Value text, visually hidden -->
+    <rect x="500" y="135" width="114" height="30" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="557" y="155" font-size="14" fill="#cfe5d8" text-anchor="middle">1,234</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M266 150 H150"/>
+      <path d="M250 182 H150"/>
+      <path d="M324 168 V230 H150"/>
+      <!-- right -->
+      <path d="M427 50 H710"/>
+      <path d="M614 150 H710"/>
+      <path d="M423 250 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="155" text-anchor="end">digit</text>
+      <text x="142" y="187" text-anchor="end">root</text>
+      <text x="142" y="235" text-anchor="end">symbol</text>
+      <text x="718" y="55">digit track</text>
+      <text x="718" y="155">value text</text>
+      <text x="718" y="255">digit cell</text>
+    </g>
+  </g>
+</svg>
