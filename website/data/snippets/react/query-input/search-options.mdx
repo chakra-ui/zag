@@ -9,7 +9,7 @@ const toggle = (option: string) => {
   )
 }
 
-const service = useMachine(queryInput.machine, {
+const service = useMachine(query.machine, {
   id: useId(),
   onSubmit({ value }) {
     search(value, { regex: options.includes("regex") })

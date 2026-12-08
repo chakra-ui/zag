@@ -12,7 +12,7 @@ const presenceItems = [
   },
 ]
 
-const service = useMachine(queryInput.machine, {
+const service = useMachine(query.machine, {
   id: useId(),
   onSuggestionRequest(context) {
     const items = grammar.getSuggestions(context)

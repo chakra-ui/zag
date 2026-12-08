@@ -1,0 +1,82 @@
+```svelte
+<script lang="ts">
+  // Each filter's span in the text, from its `-` to the end of its value
+  function findFilters(text: string, key: string) {
+    const ranges: { start: number; end: number; value: string }[] = []
+    for (const token of grammar.tokenize(text)) {
+      if (token.key !== key) continue
+      const last = ranges.at(-1)
+      if (last && last.end === token.start) {
+        last.end = token.end
+        if (token.type === "value") last.value = token.value
+      } else {
+        ranges.push({ start: token.start, end: token.end, value: "" })
+      }
+    }
+    return ranges
+  }
+
+  // Removes `key:value` when it's there, or adds it at the end
+  function toggleFilter(text: string, key: string, value: string) {
+    const found = findFilters(text, key).find((range) => range.value === value)
+    if (!found) return `${text.trimEnd()} ${key}:${value}`.trim()
+    return (text.slice(0, found.start) + text.slice(found.end))
+      .replace(/\s+/g, " ")
+      .trim()
+  }
+
+  function isOn(text: string, key: string, value: string) {
+    return grammar
+      .parse(text)
+      .filters.some(
+        (filter) => filter.key === key && filter.value === value && !filter.negated,
+      )
+  }
+
+  const id = $props.id()
+  let value = $state("is:open")
+
+  const service = useMachine(query.machine, () => ({
+    id,
+    value,
+    onValueChange: (details) => (value = details.value),
+  }))
+
+  const options = ["bug", "feature", "docs"]
+  let search = $state("")
+
+  const menuService = useMachine(menu.machine, {
+    id: `${id}-menu`,
+    // A search input inside the menu
+    popupType: "dialog",
+    // Tick several labels in one go
+    closeOnSelect: false,
+    onOpenChange: (details) => !details.open && (search = ""),
+  })
+  const menuApi = $derived(menu.connect(menuService, normalizeProps))
+  const matches = $derived(options.filter((option) => option.includes(search)))
+
+  const itemFor = (option: string) => ({
+    type: "checkbox" as const,
+    value: option,
+    checked: isOn(value, "label", option),
+    onCheckedChange: () => (value = toggleFilter(value, "label", option)),
+  })
+</script>
+
+<button {...menuApi.getTriggerProps()}>Labels</button>
+<div {...menuApi.getPositionerProps()}>
+  <div {...menuApi.getContentProps()}>
+    <input
+      placeholder="Search labels…"
+      {...menuApi.getInputProps()}
+      bind:value={search}
+    />
+    <div {...menuApi.getListProps()}>
+      {#each matches as option (option)}
+        <div {...menuApi.getOptionItemProps(itemFor(option))}>{option}</div>
+      {/each}
+    </div>
+  </div>
+</div>
+```

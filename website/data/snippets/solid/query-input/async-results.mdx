@@ -8,13 +8,13 @@ const listService = useMachine(asyncList.machine, {
   async load({ signal, filter }) {
     // Debounce: the next keystroke aborts this wait
     await wait(200, signal)
-    const query = grammar.parse(filter)
-    return { items: await searchIssues(query, { signal }) }
+    const parsed = grammar.parse(filter)
+    return { items: await searchIssues(parsed, { signal }) }
   },
 })
 const list = createMemo(() => asyncList.connect(listService))
 
-const service = useMachine(queryInput.machine, () => ({
+const service = useMachine(query.machine, () => ({
   id: createUniqueId(),
   defaultValue: "is:open",
   onValueChange: (details) => list().setFilter(details.value),

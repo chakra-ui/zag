@@ -1,9 +1,9 @@
 ```tsx
-import * as queryInput from "@zag-js/query-input"
+import * as query from "@zag-js/query-input"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
 
-const grammar = queryInput.createGrammar({
+const grammar = query.grammar({
   filters: {
     is: { type: "enum", values: ["open", "closed"] },
     author: { values: ["maya", "leo", "ana"] },
@@ -11,13 +11,13 @@ const grammar = queryInput.createGrammar({
 })
 
 export function QueryInput() {
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
-  const service = useMachine(queryInput.machine, {
+  const service = useMachine(query.machine, {
     id: useId(),
     placeholder: "Filter issues",
     tokenize: grammar.tokenize,
-    collection: queryInput.collection({
+    collection: query.collection({
       items: suggestions,
       groupBy: (item) => item.type,
     }),
@@ -27,7 +27,7 @@ export function QueryInput() {
     applySuggestion: grammar.applySuggestion,
   })
 
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   return (
     <div {...api.getRootProps()}>

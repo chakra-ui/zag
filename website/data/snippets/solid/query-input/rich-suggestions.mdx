@@ -1,5 +1,5 @@
 ```tsx
-const service = useMachine(queryInput.machine, () => ({
+const service = useMachine(query.machine, () => ({
   id: createUniqueId(),
   onSuggestionRequest(context) {
     const items = grammar
@@ -13,7 +13,7 @@ const service = useMachine(queryInput.machine, () => ({
   },
 }))
 
-function Highlighted(props: { item: queryInput.Suggestion }) {
+function Highlighted(props: { item: query.Suggestion }) {
   return (
     <Show when={props.item.match} fallback={props.item.label}>
       {(match) => (

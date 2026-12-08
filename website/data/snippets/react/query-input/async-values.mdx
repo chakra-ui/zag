@@ -1,11 +1,11 @@
 ```tsx
-const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 const [loading, setLoading] = useState(false)
 const [message, setMessage] = useState("")
 
-const service = useMachine(queryInput.machine, {
+const service = useMachine(query.machine, {
   id: useId(),
-  collection: queryInput.collection({ items: suggestions }),
+  collection: query.collection({ items: suggestions }),
   loading,
   // Keep the popup open to say why there is nothing to pick
   showEmpty: message !== "",
@@ -37,7 +37,7 @@ const service = useMachine(queryInput.machine, {
   },
 })
 
-const toSuggestion = (person: Person): queryInput.Suggestion => ({
+const toSuggestion = (person: Person): query.Suggestion => ({
   type: "value",
   key: "author",
   value: `value:author:${person.login}`,

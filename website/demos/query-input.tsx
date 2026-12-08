@@ -1,4 +1,4 @@
-import * as queryInput from "@zag-js/query-input"
+import * as query from "@zag-js/query-input"
 import { Portal, normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useState } from "react"
 import {
@@ -10,7 +10,7 @@ import {
 } from "react-icons/lu"
 import styles from "../styles/machines/query-input.module.css"
 
-const grammar = queryInput.createGrammar({
+const grammar = query.grammar({
   filters: {
     is: {
       type: "enum",
@@ -47,36 +47,33 @@ const groupLabels: Record<string, string> = {
 }
 
 interface QueryInputProps extends Omit<
-  queryInput.Props<queryInput.Suggestion>,
+  query.Props<query.Suggestion>,
   "id" | "collection"
 > {}
 
 export function QueryInput(props: QueryInputProps) {
   const defaultValue = "is:open label:bug"
   const [value, setValue] = useState(defaultValue)
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
-  const service = useMachine(
-    queryInput.machine as queryInput.Machine<queryInput.Suggestion>,
-    {
-      id: useId(),
-      placeholder: "Filter issues",
-      defaultValue,
-      onValueChange: (details) => setValue(details.value),
-      tokenize: grammar.tokenize,
-      collection: queryInput.collection({
-        items: suggestions,
-        groupBy: (item) => item.type,
-      }),
-      onSuggestionRequest: (context) => {
-        setSuggestions(grammar.getSuggestions(context))
-      },
-      applySuggestion: grammar.applySuggestion,
-      ...props,
+  const service = useMachine(query.machine as query.Machine<query.Suggestion>, {
+    id: useId(),
+    placeholder: "Filter issues",
+    defaultValue,
+    onValueChange: (details) => setValue(details.value),
+    tokenize: grammar.tokenize,
+    collection: query.collection({
+      items: suggestions,
+      groupBy: (item) => item.type,
+    }),
+    onSuggestionRequest: (context) => {
+      setSuggestions(grammar.getSuggestions(context))
     },
-  )
+    applySuggestion: grammar.applySuggestion,
+    ...props,
+  })
 
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
   const results = filterIssues(grammar.parse(value))
 
   return (
@@ -273,13 +270,13 @@ const issues: Issue[] = [
   },
 ]
 
-function filterIssues(query: queryInput.ParsedQuery) {
+function filterIssues(parsed: query.ParsedQuery) {
   return issues.filter((issue) => {
     const text = issue.title.toLowerCase()
-    const termsMatch = query.terms.every((term) =>
+    const termsMatch = parsed.terms.every((term) =>
       text.includes(term.toLowerCase()),
     )
-    const filtersMatch = query.filters.every((filter) => {
+    const filtersMatch = parsed.filters.every((filter) => {
       const hit = matchesFilter(issue, filter)
       return filter.negated ? !hit : hit
     })
@@ -287,7 +284,7 @@ function filterIssues(query: queryInput.ParsedQuery) {
   })
 }
 
-function matchesFilter(issue: Issue, filter: queryInput.ParsedFilter) {
+function matchesFilter(issue: Issue, filter: query.ParsedFilter) {
   const value = filter.value.toLowerCase()
   switch (filter.key) {
     case "is":
@@ -305,7 +302,7 @@ function matchesFilter(issue: Issue, filter: queryInput.ParsedFilter) {
 
 function compare(
   actual: number,
-  operator: queryInput.ParsedFilter["operator"],
+  operator: query.ParsedFilter["operator"],
   expected: number,
 ) {
   switch (operator) {

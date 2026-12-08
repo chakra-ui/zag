@@ -1,0 +1,83 @@
+```tsx
+// Each filter's span in the text, from its `-` to the end of its value
+function findFilters(text: string, key: string) {
+  const ranges: { start: number; end: number; value: string }[] = []
+  for (const token of grammar.tokenize(text)) {
+    if (token.key !== key) continue
+    const last = ranges.at(-1)
+    if (last && last.end === token.start) {
+      last.end = token.end
+      if (token.type === "value") last.value = token.value
+    } else {
+      ranges.push({ start: token.start, end: token.end, value: "" })
+    }
+  }
+  return ranges
+}
+
+// Removes `key:value` when it's there, or adds it at the end
+function toggleFilter(text: string, key: string, value: string) {
+  const found = findFilters(text, key).find((range) => range.value === value)
+  if (!found) return `${text.trimEnd()} ${key}:${value}`.trim()
+  return (text.slice(0, found.start) + text.slice(found.end))
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+function isOn(text: string, key: string, value: string) {
+  return grammar
+    .parse(text)
+    .filters.some(
+      (filter) => filter.key === key && filter.value === value && !filter.negated,
+    )
+}
+
+const [value, setValue] = createSignal("is:open")
+
+const service = useMachine(query.machine, () => ({
+  id: createUniqueId(),
+  value: value(),
+  onValueChange: (details) => setValue(details.value),
+}))
+
+const options = ["bug", "feature", "docs"]
+const [search, setSearch] = createSignal("")
+
+const menuService = useMachine(menu.machine, () => ({
+  id: createUniqueId(),
+  // A search input inside the menu
+  popupType: "dialog",
+  // Tick several labels in one go
+  closeOnSelect: false,
+  onOpenChange: (details) => !details.open && setSearch(""),
+}))
+const menuApi = createMemo(() => menu.connect(menuService, normalizeProps))
+const matches = () => options.filter((option) => option.includes(search()))
+
+<button {...menuApi().getTriggerProps()}>Labels</button>
+<div {...menuApi().getPositionerProps()}>
+  <div {...menuApi().getContentProps()}>
+    <input
+      placeholder="Search labels…"
+      {...mergeProps(menuApi().getInputProps(), {
+        value: search(),
+        onInput: (event) => setSearch(event.currentTarget.value),
+      })}
+    />
+    <div {...menuApi().getListProps()}>
+      <For each={matches()}>
+        {(option) => {
+          const item = () => ({
+            type: "checkbox" as const,
+            value: option,
+            checked: isOn(value(), "label", option),
+            onCheckedChange: () =>
+              setValue(toggleFilter(value(), "label", option)),
+          })
+          return <div {...menuApi().getOptionItemProps(item())}>{option}</div>
+        }}
+      </For>
+    </div>
+  </div>
+</div>
+```

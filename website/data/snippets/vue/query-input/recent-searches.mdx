@@ -14,21 +14,21 @@
   }
 
   const service = useMachine(
-    queryInput.machine,
+    query.machine,
     computed(() => ({
       id,
-      collection: queryInput.collection({
+      collection: query.collection({
         items: suggestions.value,
         groupBy: (item) => item.type,
       }),
       onSuggestionRequest(context) {
         const recentItems =
           context.value.trim() === ""
-            ? recent.value.map((query) => ({
+            ? recent.value.map((search) => ({
                 type: "recent",
-                value: `recent:${query}`,
-                label: query,
-                insert: query,
+                value: `recent:${search}`,
+                label: search,
+                insert: search,
               }))
             : []
         suggestions.value = [...recentItems, ...grammar.getSuggestions(context)]

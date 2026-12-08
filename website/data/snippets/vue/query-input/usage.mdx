@@ -1,10 +1,10 @@
 ```html
 <script setup lang="ts">
-  import * as queryInput from "@zag-js/query-input"
+  import * as query from "@zag-js/query-input"
   import { normalizeProps, useMachine } from "@zag-js/vue"
   import { computed, ref, useId } from "vue"
 
-  const grammar = queryInput.createGrammar({
+  const grammar = query.grammar({
     filters: {
       is: { type: "enum", values: ["open", "closed"] },
       author: { values: ["maya", "leo", "ana"] },
@@ -12,15 +12,15 @@
   })
 
   const id = useId()
-  const suggestions = ref<queryInput.Suggestion[]>([])
+  const suggestions = ref<query.Suggestion[]>([])
 
   const service = useMachine(
-    queryInput.machine,
+    query.machine,
     computed(() => ({
       id,
       placeholder: "Filter issues",
       tokenize: grammar.tokenize,
-      collection: queryInput.collection({
+      collection: query.collection({
         items: suggestions.value,
         groupBy: (item) => item.type,
       }),
@@ -31,7 +31,7 @@
     })),
   )
 
-  const api = computed(() => queryInput.connect(service, normalizeProps))
+  const api = computed(() => query.connect(service, normalizeProps))
 </script>
 
 <template>

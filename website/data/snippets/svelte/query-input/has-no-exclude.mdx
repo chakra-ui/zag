@@ -10,7 +10,7 @@
     { type: "presence", value: "exclude", label: "Exclude label", insert: "-label:" },
   ]
 
-  const service = useMachine(queryInput.machine, () => ({
+  const service = useMachine(query.machine, () => ({
     id,
     onSuggestionRequest(context) {
       const items = grammar.getSuggestions(context)

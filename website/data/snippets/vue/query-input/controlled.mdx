@@ -4,7 +4,7 @@
   const value = ref("is:open author:maya")
 
   const service = useMachine(
-    queryInput.machine,
+    query.machine,
     computed(() => ({
       id,
       value: value.value,

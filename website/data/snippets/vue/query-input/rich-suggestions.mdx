@@ -3,7 +3,7 @@
   const id = useId()
 
   const service = useMachine(
-    queryInput.machine,
+    query.machine,
     computed(() => ({
       id,
       onSuggestionRequest(context) {

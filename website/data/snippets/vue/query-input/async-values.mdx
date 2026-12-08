@@ -1,15 +1,15 @@
 ```html
 <script setup lang="ts">
   const id = useId()
-  const suggestions = ref<queryInput.Suggestion[]>([])
+  const suggestions = ref<query.Suggestion[]>([])
   const loading = ref(false)
   const message = ref("")
 
   const service = useMachine(
-    queryInput.machine,
+    query.machine,
     computed(() => ({
       id,
-      collection: queryInput.collection({ items: suggestions.value }),
+      collection: query.collection({ items: suggestions.value }),
       loading: loading.value,
       // Keep the popup open to say why there is nothing to pick
       showEmpty: message.value !== "",

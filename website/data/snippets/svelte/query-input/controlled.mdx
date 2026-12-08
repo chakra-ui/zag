@@ -3,7 +3,7 @@
   const id = $props.id()
   let value = $state("is:open author:maya")
 
-  const service = useMachine(queryInput.machine, () => ({
+  const service = useMachine(query.machine, () => ({
     id,
     value,
     onValueChange(details) {

@@ -1,13 +1,17 @@
 import * as asyncList from "@zag-js/async-list"
-import * as queryInput from "@zag-js/query-input"
+import * as menu from "@zag-js/menu"
+import * as query from "@zag-js/query-input"
 import {
   Portal,
+  mergeProps,
   normalizeProps,
   useMachine,
   type PropTypes,
 } from "@zag-js/react"
 import { useEffect, useId, useRef, useState } from "react"
 import {
+  LuCheck,
+  LuChevronDown,
   LuCircleCheck,
   LuCircleDot,
   LuHistory,
@@ -20,6 +24,7 @@ import {
   LuUser,
   LuX,
 } from "react-icons/lu"
+import menuStyles from "../../styles/machines/menu.module.css"
 import styles from "../../styles/machines/query-input.module.css"
 import { Button, Ghost, Log, Logs, Row, Stack, show } from "./shared"
 
@@ -50,7 +55,7 @@ const groupLabels: Record<string, string> = {
 }
 
 function Field<T extends Item>(props: {
-  api: queryInput.Api<PropTypes, T>
+  api: query.Api<PropTypes, T>
   label: string
   icon?: React.ReactNode
   end?: React.ReactNode
@@ -81,8 +86,7 @@ function Field<T extends Item>(props: {
         </div>
         <input
           className={styles.Input}
-          {...api.getInputProps()}
-          {...props.inputProps}
+          {...mergeProps(api.getInputProps(), props.inputProps ?? {})}
         />
         <div className={styles.End}>
           {props.end}
@@ -96,7 +100,7 @@ function Field<T extends Item>(props: {
 }
 
 function Suggestions<T extends Item>(props: {
-  api: queryInput.Api<PropTypes, T>
+  api: query.Api<PropTypes, T>
   status?: React.ReactNode
   empty?: React.ReactNode
   footer?: React.ReactNode
@@ -132,7 +136,6 @@ function Suggestions<T extends Item>(props: {
                       <>
                         <span
                           className={styles.ItemText}
-                          data-type={item.type}
                           {...api.getItemTextProps({ item })}
                         >
                           {item.type === "key" ? item.insert : item.label}
@@ -159,10 +162,10 @@ function Suggestions<T extends Item>(props: {
   )
 }
 
-const machine = queryInput.machine as queryInput.Machine<queryInput.Suggestion>
+const machine = query.machine as query.Machine<query.Suggestion>
 
 const toCollection = <T extends Item>(items: T[]) =>
-  queryInput.collection({ items, groupBy: (item) => item.type })
+  query.collection({ items, groupBy: (item) => item.type })
 
 /* -----------------------------------------------------------------------------
  * Data
@@ -282,7 +285,7 @@ const people = [
   { login: "tomas", name: "Tomás Silva" },
 ]
 
-const issueGrammar = queryInput.createGrammar({
+const issueGrammar = query.grammar({
   filters: {
     is: { type: "enum", values: ["open", "closed"], description: "State" },
     author: {
@@ -304,19 +307,19 @@ const issueGrammar = queryInput.createGrammar({
   parentheses: true,
 })
 
-function matchesIssue(issue: Issue, query: queryInput.ParsedGroup) {
+function matchesIssue(issue: Issue, group: query.ParsedGroup) {
   const title = issue.title.toLowerCase()
-  const termsMatch = query.terms.every((term) =>
+  const termsMatch = group.terms.every((term) =>
     title.includes(term.toLowerCase()),
   )
-  const filtersMatch = query.filters.every((filter) => {
+  const filtersMatch = group.filters.every((filter) => {
     const hit = matchesIssueFilter(issue, filter)
     return filter.negated ? !hit : hit
   })
   return termsMatch && filtersMatch
 }
 
-function matchesIssueFilter(issue: Issue, filter: queryInput.ParsedFilter) {
+function matchesIssueFilter(issue: Issue, filter: query.ParsedFilter) {
   const value = filter.value.toLowerCase()
   switch (filter.key) {
     case "is":
@@ -334,7 +337,7 @@ function matchesIssueFilter(issue: Issue, filter: queryInput.ParsedFilter) {
 
 function compare<T extends number | string>(
   actual: T,
-  operator: queryInput.ParsedFilter["operator"],
+  operator: query.ParsedFilter["operator"],
   expected: T,
 ) {
   switch (operator) {
@@ -411,7 +414,7 @@ const isAbort = (error: unknown) =>
  * Defining a grammar
  * -----------------------------------------------------------------------------*/
 
-const pullGrammar = queryInput.createGrammar({
+const pullGrammar = query.grammar({
   filters: {
     is: { type: "enum", values: ["open", "closed", "merged"] },
     author: { type: "text", values: ["maya", "leo", "ana"] },
@@ -425,7 +428,7 @@ export function QueryInputGrammar() {
   const defaultValue =
     "is:open draft:false comments:>3 created:>=2026-01-01 author:maya"
   const [value, setValue] = useState(defaultValue)
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
   const service = useMachine(machine, {
     id: useId(),
@@ -439,7 +442,7 @@ export function QueryInputGrammar() {
     },
     applySuggestion: pullGrammar.applySuggestion,
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
   const parsed = pullGrammar.parse(value)
 
   return (
@@ -482,7 +485,7 @@ export function QueryInputGrammar() {
  * -----------------------------------------------------------------------------*/
 
 export function QueryInputTokens() {
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
   const service = useMachine(machine, {
     id: useId(),
@@ -494,7 +497,7 @@ export function QueryInputTokens() {
     },
     applySuggestion: issueGrammar.applySuggestion,
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   return (
     <div className={styles.App}>
@@ -564,7 +567,7 @@ export function QueryInputTokens() {
  * Validation
  * -----------------------------------------------------------------------------*/
 
-const stateGrammar = queryInput.createGrammar({
+const stateGrammar = query.grammar({
   filters: {
     state: { type: "enum", values: ["open", "closed", "merged"] },
     author: { values: ["maya", "leo", "ana"] },
@@ -575,7 +578,7 @@ const stateGrammar = queryInput.createGrammar({
 
 const orList = new Intl.ListFormat("en-GB", { type: "disjunction" })
 
-function describeError(error: queryInput.QueryError) {
+function describeError(error: query.QueryError) {
   switch (error.code) {
     case "unknown-key":
       return (
@@ -614,7 +617,7 @@ function describeError(error: queryInput.QueryError) {
 export function QueryInputValidation() {
   const defaultValue = "state:maybe lable:bug comments:lots"
   const [value, setValue] = useState(defaultValue)
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
   const errorsId = useId()
 
   const service = useMachine(machine, {
@@ -628,7 +631,7 @@ export function QueryInputValidation() {
     },
     applySuggestion: stateGrammar.applySuggestion,
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
   const errors = stateGrammar.validate(value)
 
   return (
@@ -652,7 +655,7 @@ export function QueryInputValidation() {
  * Free text and quoted values
  * -----------------------------------------------------------------------------*/
 
-const labelGrammar = queryInput.createGrammar({
+const labelGrammar = query.grammar({
   filters: {
     label: {
       type: "enum",
@@ -665,7 +668,7 @@ const labelGrammar = queryInput.createGrammar({
 export function QueryInputPhrases() {
   const defaultValue = 'label:"good first issue" "date picker" keyboard'
   const [value, setValue] = useState(defaultValue)
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
   const service = useMachine(machine, {
     id: useId(),
@@ -678,7 +681,7 @@ export function QueryInputPhrases() {
     },
     applySuggestion: labelGrammar.applySuggestion,
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
   const parsed = labelGrammar.parse(value)
 
   return (
@@ -705,7 +708,7 @@ export function QueryInputPhrases() {
 export function QueryInputLogic() {
   const defaultValue = "is:open (label:bug OR label:perf) -author:sam"
   const [value, setValue] = useState(defaultValue)
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
   const service = useMachine(machine, {
     id: useId(),
@@ -718,7 +721,7 @@ export function QueryInputLogic() {
     },
     applySuggestion: issueGrammar.applySuggestion,
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
   const { groups } = issueGrammar.parse(value)
   const results = issues.filter((issue) =>
     groups.some((group) => matchesIssue(issue, group)),
@@ -756,7 +759,7 @@ const orders = [
   { id: "1037", customer: "Jonas Berg", total: 18, placed: "2026-10-02" },
 ]
 
-const orderGrammar = queryInput.createGrammar({
+const orderGrammar = query.grammar({
   filters: {
     total: { type: "number", description: "Order total" },
     placed: {
@@ -770,7 +773,7 @@ const orderGrammar = queryInput.createGrammar({
 export function QueryInputOperators() {
   const defaultValue = "total:>=100 placed:>=2026-11-01"
   const [value, setValue] = useState(defaultValue)
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
   const service = useMachine(machine, {
     id: useId(),
@@ -784,7 +787,7 @@ export function QueryInputOperators() {
     },
     applySuggestion: orderGrammar.applySuggestion,
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   const { filters } = orderGrammar.parse(value)
   const results = orders.filter((order) =>
@@ -829,7 +832,7 @@ export function QueryInputOperators() {
  * Several values
  * -----------------------------------------------------------------------------*/
 
-const multiGrammar = queryInput.createGrammar({
+const multiGrammar = query.grammar({
   filters: {
     is: { type: "enum", values: ["open", "closed"], description: "State" },
     label: {
@@ -846,7 +849,7 @@ const multiGrammar = queryInput.createGrammar({
   },
 })
 
-function matchesAnyValue(issue: Issue, filter: queryInput.ParsedFilter) {
+function matchesAnyValue(issue: Issue, filter: query.ParsedFilter) {
   switch (filter.key) {
     case "is":
       return filter.values.includes(issue.state)
@@ -862,7 +865,7 @@ function matchesAnyValue(issue: Issue, filter: queryInput.ParsedFilter) {
 export function QueryInputMultipleValues() {
   const defaultValue = "label:bug,a11y author:leo,ana"
   const [value, setValue] = useState(defaultValue)
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
   const service = useMachine(machine, {
     id: useId(),
@@ -875,7 +878,7 @@ export function QueryInputMultipleValues() {
     },
     applySuggestion: multiGrammar.applySuggestion,
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   const { filters } = multiGrammar.parse(value)
   const results = issues.filter((issue) =>
@@ -915,7 +918,7 @@ export function QueryInputMultipleValues() {
 
 const RELATIVE_DATE = /^\d+[dwmy]$/
 
-const rangeGrammar = queryInput.createGrammar({
+const rangeGrammar = query.grammar({
   filters: {
     created: {
       type: "date",
@@ -943,7 +946,7 @@ function toDaysAgo(value: string) {
   return Math.floor((Date.now() - Date.parse(value)) / 86_400_000)
 }
 
-function matchesCreated(issue: Issue, filter: queryInput.ParsedFilter) {
+function matchesCreated(issue: Issue, filter: query.ParsedFilter) {
   const days = toDaysAgo(filter.value)
   switch (filter.operator) {
     case ">":
@@ -960,7 +963,7 @@ function matchesCreated(issue: Issue, filter: queryInput.ParsedFilter) {
   }
 }
 
-function matchesComments(issue: Issue, filter: queryInput.ParsedFilter) {
+function matchesComments(issue: Issue, filter: query.ParsedFilter) {
   if (filter.operator === "..") {
     const [from, to] = filter.values.map(Number)
     return issue.comments >= from && issue.comments <= to
@@ -977,7 +980,7 @@ function formatAge(daysAgo: number) {
 export function QueryInputRanges() {
   const defaultValue = "created:30d comments:5..20"
   const [value, setValue] = useState(defaultValue)
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
   const service = useMachine(machine, {
     id: useId(),
@@ -991,7 +994,7 @@ export function QueryInputRanges() {
     },
     applySuggestion: rangeGrammar.applySuggestion,
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   const { filters } = rangeGrammar.parse(value)
   const results = issues.filter((issue) =>
@@ -1041,7 +1044,7 @@ export function QueryInputRanges() {
  * Async values
  * -----------------------------------------------------------------------------*/
 
-const assigneeGrammar = queryInput.createGrammar({
+const assigneeGrammar = query.grammar({
   filters: {
     is: { type: "enum", values: ["open", "closed"], description: "State" },
     author: { description: "Who opened it" },
@@ -1050,20 +1053,20 @@ const assigneeGrammar = queryInput.createGrammar({
 
 // A fake people search that takes 300ms
 async function searchPeople(
-  query: string,
+  text: string,
   options: { signal: AbortSignal; fail: boolean },
 ) {
   await wait(300, options.signal)
   if (options.fail) throw new Error("Couldn't load people")
   return people.filter(
     (person) =>
-      person.login.includes(query.toLowerCase()) ||
-      person.name.toLowerCase().includes(query.toLowerCase()),
+      person.login.includes(text.toLowerCase()) ||
+      person.name.toLowerCase().includes(text.toLowerCase()),
   )
 }
 
 export function QueryInputAsyncValues() {
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState("")
   const [offline, setOffline] = useState(false)
@@ -1089,14 +1092,14 @@ export function QueryInputAsyncValues() {
 
       setLoading(true)
       // Narrow what's already shown right away; the search fills in the rest
-      const query = completion.query.toLowerCase()
+      const typed = completion.query.toLowerCase()
       setSuggestions((current) =>
         current.filter(
           (item) =>
             item.key === "author" &&
             item.type === "value" &&
-            (item.label.includes(query) ||
-              !!item.description?.toLowerCase().includes(query)),
+            (item.label.includes(typed) ||
+              !!item.description?.toLowerCase().includes(typed)),
         ),
       )
       // Stale requests abort, so only the latest one updates the list
@@ -1127,7 +1130,7 @@ export function QueryInputAsyncValues() {
         })
     },
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   return (
     <Stack>
@@ -1159,9 +1162,9 @@ export function QueryInputAsyncValues() {
  * -----------------------------------------------------------------------------*/
 
 // A fake issue search that filters on the server
-async function fetchIssues(query: string, signal: AbortSignal) {
+async function fetchIssues(text: string, signal: AbortSignal) {
   await wait(300, signal)
-  const parsed = issueGrammar.parse(query)
+  const parsed = issueGrammar.parse(text)
   return issues.filter((issue) => matchesIssue(issue, parsed))
 }
 
@@ -1180,7 +1183,7 @@ export function QueryInputAsyncResults() {
     },
   )
   const list = asyncList.connect(listService)
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
   const service = useMachine(machine, {
     id: useId(),
@@ -1193,7 +1196,7 @@ export function QueryInputAsyncResults() {
     applySuggestion: issueGrammar.applySuggestion,
     onValueChange: (details) => list.setFilter(details.value),
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   return (
     <div className={styles.App}>
@@ -1227,15 +1230,15 @@ export function QueryInputSubmitSearch() {
   const [results, setResults] = useState<Issue[] | null>(null)
   const [searching, setSearching] = useState(false)
   const controllerRef = useRef<AbortController | null>(null)
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
-  async function search(query: string) {
+  async function search(text: string) {
     controllerRef.current?.abort()
     const controller = new AbortController()
     controllerRef.current = controller
     setSearching(true)
     try {
-      setResults(await fetchIssues(query, controller.signal))
+      setResults(await fetchIssues(text, controller.signal))
       setSearching(false)
     } catch (error) {
       if (!isAbort(error)) setSearching(false)
@@ -1253,7 +1256,7 @@ export function QueryInputSubmitSearch() {
     applySuggestion: issueGrammar.applySuggestion,
     onSubmit: (details) => search(details.value),
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   return (
     <div className={styles.App}>
@@ -1312,15 +1315,15 @@ interface RecentItem {
   insert: string
 }
 
-type RecentOrSuggestion = RecentItem | queryInput.Suggestion
+type RecentOrSuggestion = RecentItem | query.Suggestion
 
 export function QueryInputRecent() {
   const [recent, setRecent] = useState(loadRecent)
   const [searched, setSearched] = useState("")
   const [suggestions, setSuggestions] = useState<RecentOrSuggestion[]>([])
 
-  function run(query: string) {
-    const value = query.trim()
+  function run(text: string) {
+    const value = text.trim()
     if (!value) return
     setSearched(value)
     const next = [value, ...recent.filter((item) => item !== value)].slice(0, 5)
@@ -1329,7 +1332,7 @@ export function QueryInputRecent() {
   }
 
   const service = useMachine(
-    queryInput.machine as queryInput.Machine<RecentOrSuggestion>,
+    query.machine as query.Machine<RecentOrSuggestion>,
     {
       id: useId(),
       placeholder: "Search issues",
@@ -1338,11 +1341,11 @@ export function QueryInputRecent() {
       onSuggestionRequest(context) {
         const recentItems: RecentItem[] =
           context.value.trim() === ""
-            ? recent.map((query) => ({
+            ? recent.map((search) => ({
                 type: "recent",
-                value: `recent:${query}`,
-                label: query,
-                insert: query,
+                value: `recent:${search}`,
+                label: search,
+                insert: search,
               }))
             : []
         setSuggestions([
@@ -1365,7 +1368,7 @@ export function QueryInputRecent() {
       onSubmit: (details) => run(details.value),
     },
   )
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   return (
     <Stack>
@@ -1426,7 +1429,7 @@ const lines = [
   },
 ]
 
-const codeGrammar = queryInput.createGrammar({
+const codeGrammar = query.grammar({
   filters: {
     file: {
       description: "File name",
@@ -1473,7 +1476,7 @@ export function QueryInputSearchOptions() {
         ? prev.filter((item) => item !== option)
         : [...prev, option],
     )
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
   const parsed = codeGrammar.parse(value)
   const pattern = toPattern(parsed.terms, options)
@@ -1497,7 +1500,7 @@ export function QueryInputSearchOptions() {
     },
     applySuggestion: codeGrammar.applySuggestion,
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   return (
     <div className={styles.App}>
@@ -1577,8 +1580,8 @@ function isRegex(text: string) {
 }
 
 // `level:error`, `/pattern/` (spaces allowed inside) and plain words
-function tokenizeLogs(value: string): queryInput.Token[] {
-  const tokens: queryInput.Token[] = []
+function tokenizeLogs(value: string): query.Token[] {
+  const tokens: query.Token[] = []
   for (const match of value.matchAll(WORD_RE)) {
     const text = match[0]
     const start = match.index
@@ -1676,7 +1679,7 @@ export function QueryInputCustomTokenizer() {
   const [value, setValue] = useState(defaultValue)
   const [suggestions, setSuggestions] = useState<Item[]>([])
 
-  const service = useMachine(queryInput.machine as queryInput.Machine<Item>, {
+  const service = useMachine(query.machine as query.Machine<Item>, {
     id: useId(),
     placeholder: "level:error /pattern/",
     defaultValue,
@@ -1695,7 +1698,7 @@ export function QueryInputCustomTokenizer() {
       return { value: next, caret: word.start + offset }
     },
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   const tokens = tokenizeLogs(value)
   const wanted = tokens
@@ -1762,13 +1765,13 @@ const filterIcons: Record<string, React.ReactNode> = {
   comments: <LuMessageSquare />,
 }
 
-interface RichSuggestion extends queryInput.Suggestion {
+interface RichSuggestion extends query.Suggestion {
   color?: string | undefined
   person?: { login: string; name: string } | undefined
 }
 
 // Wraps the part of the label that matches what was typed
-function Highlighted(props: { item: queryInput.Suggestion }) {
+function Highlighted(props: { item: query.Suggestion }) {
   const { label, match } = props.item
   if (!match) return <>{label}</>
   return (
@@ -1806,33 +1809,30 @@ function RichIcon(props: { item: RichSuggestion }) {
 export function QueryInputRichItems() {
   const [suggestions, setSuggestions] = useState<RichSuggestion[]>([])
 
-  const service = useMachine(
-    queryInput.machine as queryInput.Machine<RichSuggestion>,
-    {
-      id: useId(),
-      placeholder: "Type to filter, like la or ma",
-      tokenize: issueGrammar.tokenize,
-      collection: toCollection(suggestions),
-      onSuggestionRequest(context) {
-        const items = issueGrammar.getSuggestions(context)
-        setSuggestions(
-          items.map((item) => {
-            if (item.type !== "value") return item
-            if (item.key === "label") {
-              return { ...item, color: labelColors[item.insert] }
-            }
-            if (item.key === "author") {
-              const person = people.find((p) => p.login === item.insert)
-              return { ...item, person }
-            }
-            return item
-          }),
-        )
-      },
-      applySuggestion: issueGrammar.applySuggestion,
+  const service = useMachine(query.machine as query.Machine<RichSuggestion>, {
+    id: useId(),
+    placeholder: "Type to filter, like la or ma",
+    tokenize: issueGrammar.tokenize,
+    collection: toCollection(suggestions),
+    onSuggestionRequest(context) {
+      const items = issueGrammar.getSuggestions(context)
+      setSuggestions(
+        items.map((item) => {
+          if (item.type !== "value") return item
+          if (item.key === "label") {
+            return { ...item, color: labelColors[item.insert] }
+          }
+          if (item.key === "author") {
+            const person = people.find((p) => p.login === item.insert)
+            return { ...item, person }
+          }
+          return item
+        }),
+      )
     },
-  )
-  const api = queryInput.connect(service, normalizeProps)
+    applySuggestion: issueGrammar.applySuggestion,
+  })
+  const api = query.connect(service, normalizeProps)
 
   return (
     <div className={styles.Root} {...api.getRootProps()}>
@@ -1844,7 +1844,6 @@ export function QueryInputRichItems() {
             <RichIcon item={item} />
             <span
               className={styles.ItemText}
-              data-type={item.type}
               {...api.getItemTextProps({ item })}
             >
               <Highlighted item={item} />
@@ -1867,7 +1866,7 @@ export function QueryInputRichItems() {
  * Has, no and exclude
  * -----------------------------------------------------------------------------*/
 
-const presenceGrammar = queryInput.createGrammar({
+const presenceGrammar = query.grammar({
   filters: {
     is: { type: "enum", values: ["open", "closed"], description: "State" },
     label: {
@@ -1888,7 +1887,7 @@ interface PresenceItem {
   insert: string
 }
 
-type PresenceOrSuggestion = PresenceItem | queryInput.Suggestion
+type PresenceOrSuggestion = PresenceItem | query.Suggestion
 
 const presenceItems: PresenceItem[] = [
   {
@@ -1912,14 +1911,14 @@ const presenceItems: PresenceItem[] = [
 ]
 
 // True right after `label:`, before any value or `-`
-function isBareLabel(context: queryInput.CaretContext) {
+function isBareLabel(context: query.CaretContext) {
   const completion = presenceGrammar.getCompletion(context)
   if (completion.type !== "value" || completion.key !== "label") return false
   const before = context.value.slice(0, completion.start)
   return LABEL_KEY_END_RE.test(before) && completion.query === ""
 }
 
-function matchesPresence(issue: Issue, filter: queryInput.ParsedFilter) {
+function matchesPresence(issue: Issue, filter: query.ParsedFilter) {
   switch (filter.key) {
     case "is":
       return issue.state === filter.value
@@ -1940,7 +1939,7 @@ export function QueryInputPresence() {
   const [suggestions, setSuggestions] = useState<PresenceOrSuggestion[]>([])
 
   const service = useMachine(
-    queryInput.machine as queryInput.Machine<PresenceOrSuggestion>,
+    query.machine as query.Machine<PresenceOrSuggestion>,
     {
       id: useId(),
       defaultValue,
@@ -1969,7 +1968,7 @@ export function QueryInputPresence() {
       },
     },
   )
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   const { filters } = presenceGrammar.parse(value)
   const results = issues.filter((issue) =>
@@ -1999,11 +1998,320 @@ export function QueryInputPresence() {
 }
 
 /* -----------------------------------------------------------------------------
+ * Filter menus
+ * -----------------------------------------------------------------------------*/
+
+// Where each `key:` filter sits in the text, from its `-` to the end of its value
+function findFilters(text: string, key: string) {
+  const ranges: {
+    start: number
+    end: number
+    value: string
+    negated: boolean
+  }[] = []
+
+  for (const token of issueGrammar.tokenize(text)) {
+    if (token.key !== key) continue
+    const last = ranges.at(-1)
+    // A filter's tokens touch: negation, key, operator, value
+    if (last && last.end === token.start) {
+      last.end = token.end
+      if (token.type === "value") last.value = token.value
+    } else {
+      ranges.push({
+        start: token.start,
+        end: token.end,
+        value: "",
+        negated: token.type === "negation",
+      })
+    }
+  }
+
+  return ranges
+}
+
+function removeRange(text: string, start: number, end: number) {
+  // Take one space with it, so no gap is left behind
+  if (text[end] === " ") end++
+  else if (text[start - 1] === " ") start--
+  return text.slice(0, start) + text.slice(end)
+}
+
+/** Turns `key:value` on or off. `single` keys keep one value, and `-key:value` gives way. */
+function toggleFilter(
+  text: string,
+  key: string,
+  value: string,
+  single = false,
+) {
+  const filters = findFilters(text, key)
+  const same = filters.filter((filter) => filter.value === value)
+  const on = same.some((filter) => !filter.negated)
+
+  const stale = on || !single ? same : filters
+  let next = text
+  // From the end, so earlier ranges keep their offsets
+  for (const filter of stale.reverse()) {
+    next = removeRange(next, filter.start, filter.end)
+  }
+  if (on) return next
+
+  const term = `${key}:${value}`
+  return next.trim() ? `${next.trimEnd()} ${term}` : term
+}
+
+function Initials(props: { name: string }) {
+  return (
+    <span className={styles.Avatar}>
+      {props.name
+        .split(" ")
+        .map((part) => part[0])
+        .join("")}
+    </span>
+  )
+}
+
+interface FilterMenuOption {
+  value: string
+  label: string
+  icon: React.ReactNode
+}
+
+function FilterMenu(props: {
+  label: string
+  type: "checkbox" | "radio"
+  options: FilterMenuOption[]
+  checked: string[]
+  onCheckedChange: (value: string) => void
+}) {
+  const { label, type, options, checked } = props
+  const [search, setSearch] = useState("")
+
+  const service = useMachine(menu.machine, {
+    id: useId(),
+    popupType: "dialog",
+    autoHighlight: true,
+    // Several labels can be picked in one go; one author closes the menu
+    closeOnSelect: type === "radio",
+    positioning: { placement: "bottom-end" },
+    onOpenChange(details) {
+      if (!details.open) setSearch("")
+    },
+  })
+  const api = menu.connect(service, normalizeProps)
+
+  const typed = search.toLowerCase()
+  const matches = options.filter(
+    (option) =>
+      option.value.includes(typed) ||
+      option.label.toLowerCase().includes(typed),
+  )
+
+  // One pick reads best as itself: "Author: maya"
+  const summary =
+    type === "radio" && checked.length === 1 ? (
+      <span className={styles.FilterValue}>{checked[0]}</span>
+    ) : checked.length > 0 ? (
+      <>
+        <span className={styles.Badge} aria-hidden>
+          {checked.length}
+        </span>
+        <span className={styles.VisuallyHidden}>{checked.length} selected</span>
+      </>
+    ) : null
+
+  return (
+    <>
+      <button
+        className={styles.FilterTrigger}
+        data-active={checked.length > 0 || undefined}
+        {...api.getTriggerProps()}
+      >
+        {label}
+        {summary}
+        <span className={menuStyles.Indicator} {...api.getIndicatorProps()}>
+          <LuChevronDown />
+        </span>
+      </button>
+      <Portal>
+        <div className={menuStyles.Positioner} {...api.getPositionerProps()}>
+          <div
+            className={`${menuStyles.Content} ${styles.FilterContent}`}
+            {...api.getContentProps()}
+          >
+            <div className={styles.FilterHeading}>
+              Filter by {label.toLowerCase()}
+            </div>
+            <input
+              className={menuStyles.Input}
+              placeholder="Search…"
+              {...mergeProps(api.getInputProps(), {
+                value: search,
+                onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+                  setSearch(event.currentTarget.value),
+              })}
+            />
+            <div className={menuStyles.Empty} {...api.getEmptyProps()}>
+              {matches.length === 0 && "Nothing matches"}
+            </div>
+            <div className={styles.FilterList} {...api.getListProps()}>
+              {matches.map((option) => {
+                const item = {
+                  type,
+                  name: label,
+                  value: option.value,
+                  checked: checked.includes(option.value),
+                  onCheckedChange: () => props.onCheckedChange(option.value),
+                }
+                return (
+                  <div
+                    key={option.value}
+                    className={menuStyles.Item}
+                    {...api.getOptionItemProps(item)}
+                  >
+                    {option.icon}
+                    <span {...api.getItemTextProps(item)}>{option.value}</span>
+                    {option.label !== option.value && (
+                      <span className={styles.MenuItemDescription}>
+                        {option.label}
+                      </span>
+                    )}
+                    <span
+                      className={styles.MenuCheck}
+                      {...api.getItemIndicatorProps(item)}
+                    >
+                      <LuCheck />
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      </Portal>
+    </>
+  )
+}
+
+const authorOptions = people.map((person) => ({
+  value: person.login,
+  label: person.name,
+  icon: <Initials name={person.name} />,
+}))
+
+const labelOptions = Object.keys(labelColors).map((label) => ({
+  value: label,
+  label,
+  icon: (
+    <span
+      className={styles.Swatch}
+      style={{ backgroundColor: labelColors[label] }}
+    />
+  ),
+}))
+
+export function QueryInputFilterMenus() {
+  const [value, setValue] = useState("is:open label:bug")
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
+
+  const service = useMachine(query.machine, {
+    id: useId(),
+    value,
+    onValueChange: (details) => setValue(details.value),
+    tokenize: issueGrammar.tokenize,
+    collection: toCollection(suggestions),
+    onSuggestionRequest: (context) => {
+      setSuggestions(issueGrammar.getSuggestions(context))
+    },
+    applySuggestion: issueGrammar.applySuggestion,
+  })
+  const api = query.connect(service, normalizeProps)
+
+  const parsed = issueGrammar.parse(value)
+  const valuesOf = (key: string) =>
+    parsed.filters
+      .filter((filter) => filter.key === key && !filter.negated)
+      .map((filter) => filter.value)
+  const results = issues.filter((issue) =>
+    parsed.groups.some((group) => matchesIssue(issue, group)),
+  )
+
+  // The tabs count each state under every other filter
+  const others = parsed.groups.map((group) => ({
+    ...group,
+    filters: group.filters.filter((filter) => filter.key !== "is"),
+  }))
+  const countState = (state: string) =>
+    issues.filter(
+      (issue) =>
+        issue.state === state &&
+        others.some((group) => matchesIssue(issue, group)),
+    ).length
+  const states = valuesOf("is")
+
+  return (
+    <div className={styles.App}>
+      <div className={styles.Root} {...api.getRootProps()}>
+        <Field api={api} label="Issues" />
+      </div>
+      <div className={styles.Board}>
+        <div className={styles.BoardHeader}>
+          <div role="group" aria-label="State" className={styles.StateTabs}>
+            <button
+              type="button"
+              className={styles.StateTab}
+              aria-pressed={states.includes("open")}
+              onClick={() => setValue(toggleFilter(value, "is", "open", true))}
+            >
+              <LuCircleDot aria-hidden />
+              {countState("open")} Open
+            </button>
+            <button
+              type="button"
+              className={styles.StateTab}
+              aria-pressed={states.includes("closed")}
+              onClick={() =>
+                setValue(toggleFilter(value, "is", "closed", true))
+              }
+            >
+              <LuCheck aria-hidden />
+              {countState("closed")} Closed
+            </button>
+          </div>
+          <div role="group" aria-label="Filters" className={styles.FilterMenus}>
+            <FilterMenu
+              label="Author"
+              type="radio"
+              options={authorOptions}
+              checked={valuesOf("author")}
+              onCheckedChange={(login) =>
+                setValue(toggleFilter(value, "author", login, true))
+              }
+            />
+            <FilterMenu
+              label="Labels"
+              type="checkbox"
+              options={labelOptions}
+              checked={valuesOf("label")}
+              onCheckedChange={(label) =>
+                setValue(toggleFilter(value, "label", label))
+              }
+            />
+          </div>
+        </div>
+        <IssueRows issues={results} />
+      </div>
+      <Suggestions api={api} />
+    </div>
+  )
+}
+
+/* -----------------------------------------------------------------------------
  * Popup footer and shortcut
  * -----------------------------------------------------------------------------*/
 
 export function QueryInputFooter() {
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
   const service = useMachine(machine, {
     id: useId(),
@@ -2015,7 +2323,7 @@ export function QueryInputFooter() {
     },
     applySuggestion: issueGrammar.applySuggestion,
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   // `/` focuses the input, unless you're typing somewhere else
   useEffect(() => {
@@ -2067,7 +2375,7 @@ export function QueryInputFooter() {
 export function QueryInputControlled() {
   const [value, setValue] = useState("is:open author:maya")
   const [reason, setReason] = useState<string>()
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
   const service = useMachine(machine, {
     id: useId(),
@@ -2083,7 +2391,7 @@ export function QueryInputControlled() {
     },
     applySuggestion: issueGrammar.applySuggestion,
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   return (
     <Stack>
@@ -2112,7 +2420,7 @@ export function QueryInputControlled() {
 
 export function QueryInputForm() {
   const [url, setUrl] = useState("/issues?q=is%3Aopen")
-  const [suggestions, setSuggestions] = useState<queryInput.Suggestion[]>([])
+  const [suggestions, setSuggestions] = useState<query.Suggestion[]>([])
 
   const service = useMachine(machine, {
     id: useId(),
@@ -2125,7 +2433,7 @@ export function QueryInputForm() {
     },
     applySuggestion: issueGrammar.applySuggestion,
   })
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   return (
     <form

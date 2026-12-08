@@ -9,20 +9,20 @@ function remember(value: string) {
   localStorage.setItem("recent-searches", JSON.stringify(next))
 }
 
-const service = useMachine(queryInput.machine, {
+const service = useMachine(query.machine, {
   id: useId(),
-  collection: queryInput.collection({
+  collection: query.collection({
     items: suggestions,
     groupBy: (item) => item.type,
   }),
   onSuggestionRequest(context) {
     const recentItems =
       context.value.trim() === ""
-        ? recent.map((query) => ({
+        ? recent.map((search) => ({
             type: "recent",
-            value: `recent:${query}`,
-            label: query,
-            insert: query,
+            value: `recent:${search}`,
+            label: search,
+            insert: search,
           }))
         : []
     setSuggestions([...recentItems, ...grammar.getSuggestions(context)])

@@ -20,7 +20,7 @@
     }
   }
 
-  const service = useMachine(queryInput.machine, () => ({
+  const service = useMachine(query.machine, () => ({
     id,
     onSubmit: (details) => search(details.value),
   }))

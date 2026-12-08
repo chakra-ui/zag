@@ -7,7 +7,7 @@
     options = options.includes(option) ? options.filter((item) => item !== option) : [...options, option]
   }
 
-  const service = useMachine(queryInput.machine, () => ({
+  const service = useMachine(query.machine, () => ({
     id,
     onSubmit({ value }) {
       search(value, { regex: options.includes("regex") })

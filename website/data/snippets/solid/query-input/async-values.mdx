@@ -1,11 +1,11 @@
 ```tsx
-const [suggestions, setSuggestions] = createSignal<queryInput.Suggestion[]>([])
+const [suggestions, setSuggestions] = createSignal<query.Suggestion[]>([])
 const [loading, setLoading] = createSignal(false)
 const [message, setMessage] = createSignal("")
 
-const service = useMachine(queryInput.machine, () => ({
+const service = useMachine(query.machine, () => ({
   id: createUniqueId(),
-  collection: queryInput.collection({ items: suggestions() }),
+  collection: query.collection({ items: suggestions() }),
   loading: loading(),
   // Keep the popup open to say why there is nothing to pick
   showEmpty: message() !== "",

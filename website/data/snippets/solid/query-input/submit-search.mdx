@@ -18,7 +18,7 @@ async function search(value: string) {
   }
 }
 
-const service = useMachine(queryInput.machine, () => ({
+const service = useMachine(query.machine, () => ({
   id: createUniqueId(),
   onSubmit: (details) => search(details.value),
 }))

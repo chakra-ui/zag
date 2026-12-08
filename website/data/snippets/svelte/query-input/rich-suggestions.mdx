@@ -2,7 +2,7 @@
 <script lang="ts">
   const id = $props.id()
 
-  const service = useMachine(queryInput.machine, () => ({
+  const service = useMachine(query.machine, () => ({
     id,
     onSuggestionRequest(context) {
       suggestions = grammar

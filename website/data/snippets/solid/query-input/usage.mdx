@@ -1,9 +1,9 @@
 ```tsx
-import * as queryInput from "@zag-js/query-input"
+import * as query from "@zag-js/query-input"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createSignal, createUniqueId, For } from "solid-js"
 
-const grammar = queryInput.createGrammar({
+const grammar = query.grammar({
   filters: {
     is: { type: "enum", values: ["open", "closed"] },
     author: { values: ["maya", "leo", "ana"] },
@@ -11,15 +11,13 @@ const grammar = queryInput.createGrammar({
 })
 
 export function QueryInput() {
-  const [suggestions, setSuggestions] = createSignal<queryInput.Suggestion[]>(
-    [],
-  )
+  const [suggestions, setSuggestions] = createSignal<query.Suggestion[]>([])
 
-  const service = useMachine(queryInput.machine, () => ({
+  const service = useMachine(query.machine, () => ({
     id: createUniqueId(),
     placeholder: "Filter issues",
     tokenize: grammar.tokenize,
-    collection: queryInput.collection({
+    collection: query.collection({
       items: suggestions(),
       groupBy: (item) => item.type,
     }),
@@ -29,7 +27,7 @@ export function QueryInput() {
     applySuggestion: grammar.applySuggestion,
   }))
 
-  const api = createMemo(() => queryInput.connect(service, normalizeProps))
+  const api = createMemo(() => query.connect(service, normalizeProps))
 
   return (
     <div {...api().getRootProps()}>

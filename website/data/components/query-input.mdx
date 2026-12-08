@@ -40,7 +40,7 @@ Root
 
 ## Usage
 
-A real input sits over a layer of highlighted tokens. `createGrammar` defines
+A real input sits over a layer of highlighted tokens. `query.grammar` defines
 the syntax; pass its `tokenize` and `applySuggestion` to the machine.
 
 <CodeSnippet id="query-input/usage.mdx" />
@@ -65,7 +65,7 @@ Each filter takes a `type`:
 <Example id="QueryInputGrammar">
 
 ```ts
-const grammar = queryInput.createGrammar({
+const grammar = query.grammar({
   filters: {
     is: { type: "enum", values: ["open", "closed", "merged"] },
     author: { type: "text", values: ["maya", "leo", "ana"] },
@@ -91,7 +91,7 @@ Use `{ value, label, description }` for richer values, `aliases` for other names
 and `repeatable` to allow repeats.
 
 ```ts
-const grammar = queryInput.createGrammar({
+const grammar = query.grammar({
   filters: {
     author: {
       aliases: ["by"],
@@ -237,7 +237,7 @@ bracket, so `validate` reports those.
 <Example id="QueryInputLogic">
 
 ```ts
-const grammar = queryInput.createGrammar({
+const grammar = query.grammar({
   filters,
   logicalOperators: ["AND", "OR"],
   parentheses: true,
@@ -261,7 +261,7 @@ Set `negation: false` to keep `-` in the word.
 <Example id="QueryInputOperators">
 
 ```ts
-const grammar = queryInput.createGrammar({
+const grammar = query.grammar({
   filters: {
     total: { type: "number" },
     placed: { type: "date", operators: [">=", "<"] },
@@ -283,7 +283,7 @@ grammar.parse("total:>=100 placed:<2026-12-01")
 <Example id="QueryInputRanges">
 
 ```ts
-const grammar = queryInput.createGrammar({
+const grammar = query.grammar({
   filters: {
     comments: { type: "number" },
     created: {
@@ -315,7 +315,7 @@ is suggested, without the ones already picked.
 <Example id="QueryInputMultipleValues">
 
 ```ts
-const grammar = queryInput.createGrammar({
+const grammar = query.grammar({
   filters: {
     label: { type: "enum", multiple: true, values: ["bug", "docs"] },
   },
@@ -413,6 +413,18 @@ Put your own items above a filter's values, and handle them in
 
 </Example>
 
+### Filter menus
+
+Put searchable menus beside the input for filters with many values. Read what's
+checked with `parse()`, and edit the text when an item is checked. Tokens carry
+their `start` and `end`, so a filter can be removed without re-parsing.
+
+<Example id="QueryInputFilterMenus">
+
+<CodeSnippet id="query-input/filter-menus.mdx" />
+
+</Example>
+
 ### Footer and shortcut
 
 Render a footer after the list in `content`. Press `/` anywhere to focus the
@@ -435,8 +447,8 @@ For other syntaxes, return your own tokens with `type`, `value`, `start` and
 // `level:error`, `/pattern/` and plain words
 const WORD_RE = /\/(?:\\.|[^/\\])*\/?|\S+/g
 
-function tokenize(value: string): queryInput.Token[] {
-  const tokens: queryInput.Token[] = []
+function tokenize(value: string): query.Token[] {
+  const tokens: query.Token[] = []
   for (const match of value.matchAll(WORD_RE)) {
     const text = match[0]
     const start = match.index
@@ -471,10 +483,10 @@ function tokenize(value: string): queryInput.Token[] {
   return tokens
 }
 
-const service = useMachine(queryInput.machine, {
+const service = useMachine(query.machine, {
   id: useId(),
   tokenize,
-  collection: queryInput.collection({ items: suggestions }),
+  collection: query.collection({ items: suggestions }),
   onSuggestionRequest(context) {
     setSuggestions(getSuggestions(context.value, context.caret))
   },
@@ -515,7 +527,7 @@ Set `name` to submit with a form. Resetting the form restores `defaultValue`.
 <Example id="QueryInputForm">
 
 ```tsx
-const service = useMachine(queryInput.machine, {
+const service = useMachine(query.machine, {
   id: useId(),
   name: "q",
   defaultValue: new URLSearchParams(location.search).get("q") ?? "",
@@ -534,7 +546,7 @@ const service = useMachine(queryInput.machine, {
 `disabled` blocks focus and edits. `readOnly` blocks edits only.
 
 ```tsx
-const service = useMachine(queryInput.machine, {
+const service = useMachine(query.machine, {
   id: useId(),
   readOnly: true,
 })
@@ -545,7 +557,7 @@ const service = useMachine(queryInput.machine, {
 Use `translations` to change the labels screen readers hear.
 
 ```tsx
-const service = useMachine(queryInput.machine, {
+const service = useMachine(query.machine, {
   id: useId(),
   translations: {
     listLabel: "Filter suggestions",

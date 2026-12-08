@@ -7,7 +7,7 @@ const errors = grammar.validate(value)
 // "open, closed or merged"
 const orList = new Intl.ListFormat("en-GB", { type: "disjunction" })
 
-function describe(error: queryInput.QueryError) {
+function describe(error: query.QueryError) {
   if (error.code === "unknown-key") {
     return error.suggestion
       ? `Unknown filter ${error.key}. Did you mean ${error.suggestion}?`

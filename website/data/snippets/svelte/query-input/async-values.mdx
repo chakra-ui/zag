@@ -1,13 +1,13 @@
 ```svelte
 <script lang="ts">
   const id = $props.id()
-  let suggestions = $state.raw<queryInput.Suggestion[]>([])
+  let suggestions = $state.raw<query.Suggestion[]>([])
   let loading = $state(false)
   let message = $state("")
 
-  const service = useMachine(queryInput.machine, () => ({
+  const service = useMachine(query.machine, () => ({
     id,
-    collection: queryInput.collection({ items: suggestions }),
+    collection: query.collection({ items: suggestions }),
     loading,
     // Keep the popup open to say why there is nothing to pick
     showEmpty: message !== "",

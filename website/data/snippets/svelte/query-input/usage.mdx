@@ -1,9 +1,9 @@
 ```svelte
 <script lang="ts">
-  import * as queryInput from "@zag-js/query-input"
+  import * as query from "@zag-js/query-input"
   import { normalizeProps, portal, useMachine } from "@zag-js/svelte"
 
-  const grammar = queryInput.createGrammar({
+  const grammar = query.grammar({
     filters: {
       is: { type: "enum", values: ["open", "closed"] },
       author: { values: ["maya", "leo", "ana"] },
@@ -11,13 +11,13 @@
   })
 
   const id = $props.id()
-  let suggestions = $state.raw<queryInput.Suggestion[]>([])
+  let suggestions = $state.raw<query.Suggestion[]>([])
 
-  const service = useMachine(queryInput.machine, () => ({
+  const service = useMachine(query.machine, () => ({
     id,
     placeholder: "Filter issues",
     tokenize: grammar.tokenize,
-    collection: queryInput.collection({
+    collection: query.collection({
       items: suggestions,
       groupBy: (item) => item.type,
     }),
@@ -27,7 +27,7 @@
     applySuggestion: grammar.applySuggestion,
   }))
 
-  const api = $derived(queryInput.connect(service, normalizeProps))
+  const api = $derived(query.connect(service, normalizeProps))
 </script>
 
 <div {...api.getRootProps()}>
