@@ -6,7 +6,10 @@ type Targets = Array<MaybeElement>
 type TargetsOrFn = Targets | (() => Targets)
 
 export interface InertOutsideOptions {
-  /** Wait a frame so portalled targets are in the DOM. Defaults to `true` */
+  /**
+   * Whether to wait a frame before the walk, so portalled targets are in the DOM
+   * @default true
+   */
   defer?: boolean | undefined
 }
 

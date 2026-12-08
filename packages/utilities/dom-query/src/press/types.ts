@@ -75,3 +75,18 @@ export type LongPressInput =
   | { type: "ENTER" }
   | { type: "RELEASE"; event: PointerEvent }
   | { type: "CANCEL"; event: Event }
+
+/**
+ * `idle`: nothing pressed. `pointer`: a pointer is down on the element. `key`: a valid key is down on the
+ * focused element.
+ */
+export type PressPhase = "idle" | "pointer" | "key"
+
+export type PressInput =
+  | { type: "POINTER_DOWN"; event: PointerEvent }
+  | { type: "POINTER_UP"; event: PointerEvent }
+  | { type: "POINTER_CANCEL"; event: PointerEvent }
+  | { type: "FOCUS" }
+  | { type: "BLUR"; event: FocusEvent }
+  | { type: "KEY_DOWN"; event: KeyboardEvent }
+  | { type: "KEY_UP"; event: KeyboardEvent }

@@ -116,7 +116,6 @@ export const machine = createMachine<SwitchSchema>({
           pointerNode: dom.getRootEl(scope),
           keyboardNode: dom.getHiddenInputEl(scope),
           isValidKey: (event) => event.key === " ",
-          onPress: () => context.set("active", false),
           onPressStart: () => context.set("active", true),
           onPressEnd: () => context.set("active", false),
         })

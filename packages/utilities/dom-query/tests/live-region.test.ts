@@ -1,7 +1,15 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { createLiveRegion } from "../src/live-region"
+import { createLiveRegion as create, type LiveRegionOptions } from "../src/live-region"
+
+// instances share a per-document count, so each test destroys what it creates
+const instances: Array<ReturnType<typeof create>> = []
+const createLiveRegion = (opts?: Partial<LiveRegionOptions>) => {
+  const region = create(opts)
+  instances.push(region)
+  return region
+}
 
 const regions = () => Array.from(document.querySelectorAll("[data-live-announcer]"))
 
@@ -11,6 +19,7 @@ describe("live region", () => {
   })
 
   afterEach(() => {
+    instances.splice(0).forEach((region) => region.destroy())
     vi.useRealTimers()
     document.body.innerHTML = ""
   })
@@ -103,6 +112,62 @@ describe("live region", () => {
 
     second.announce("2 results")
     vi.advanceTimersByTime(1000)
+    expect(regions()[0].textContent).toBe("2 results")
+
+    second.destroy()
+    expect(regions()).toHaveLength(0)
+  })
+  test("an earlier instance's timeout keeps a newer message from another instance", () => {
+    const first = createLiveRegion({ timeout: 1000 })
+    const second = createLiveRegion({ timeout: 1000 })
+
+    first.announce("1 result")
+    vi.advanceTimersByTime(200)
+    expect(regions()[0].textContent).toBe("1 result")
+
+    vi.advanceTimersByTime(700)
+    second.announce("2 results")
+    vi.advanceTimersByTime(100)
+    expect(regions()[0].textContent).toBe("2 results")
+
+    // the first instance's timeout fires here
+    vi.advanceTimersByTime(200)
+    expect(regions()[0].textContent).toBe("2 results")
+
+    vi.advanceTimersByTime(800)
+    expect(regions()[0].textContent).toBe("")
+  })
+
+  test("clear leaves another instance's message", () => {
+    const first = createLiveRegion()
+    const second = createLiveRegion()
+
+    first.announce("1 result")
+    vi.advanceTimersByTime(200)
+    second.announce("2 results")
+    vi.advanceTimersByTime(100)
+
+    first.clear()
+    expect(regions()[0].textContent).toBe("2 results")
+
+    second.clear()
+    expect(regions()[0].textContent).toBe("")
+  })
+
+  test("keeps the instance count when the region is removed and recreated", () => {
+    const first = createLiveRegion()
+    const second = createLiveRegion()
+
+    regions()[0].remove()
+    first.announce("1 result")
+    vi.advanceTimersByTime(200)
+    expect(regions()).toHaveLength(1)
+
+    first.destroy()
+    expect(regions()).toHaveLength(1)
+
+    second.announce("2 results")
+    vi.advanceTimersByTime(200)
     expect(regions()[0].textContent).toBe("2 results")
 
     second.destroy()

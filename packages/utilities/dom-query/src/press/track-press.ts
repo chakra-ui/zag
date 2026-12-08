@@ -1,19 +1,24 @@
-import { addDomEvent, getEventTarget } from "../event"
+import { addDomEvent, addGlobalEvent, getEventTarget } from "../event"
 import { getEventPoint } from "../pointer"
 import { contains, getWindow } from "../node"
 import { isActiveElement } from "../focus"
 import { callAll, noop } from "@zag-js/utils/functions"
 import type { Point } from "../types"
+import type { PressInput, PressPhase } from "./types"
 
 export interface PressDetails {
   /**
-   * Where the pointer is
+   * What pressed it
+   */
+  pointerType: "mouse" | "touch" | "pen" | "keyboard"
+  /**
+   * Where the pointer is. For a key press, the center of the keyboard node
    */
   point: Point
   /**
-   * The event behind this report
+   * The event behind this report: a pointer event, the key event, or the blur that cancelled a key press
    */
-  event: PointerEvent
+  event: PointerEvent | KeyboardEvent | FocusEvent
 }
 
 export interface TrackPressOptions {
@@ -32,22 +37,22 @@ export interface TrackPressOptions {
    */
   isValidKey?(event: KeyboardEvent): boolean
   /**
-   * Called when a press ends on the element
-   */
-  onPress?(details: PressDetails): void
-  /**
    * Called when a press starts
    */
   onPressStart?(details: PressDetails): void
   /**
-   * Called when a press ends off the element or is cancelled
+   * Called when a press ends, whether it counted or not
    */
   onPressEnd?(details: PressDetails): void
+  /**
+   * Called after `onPressEnd` when the press counted: released on the element, or the key released while focused
+   */
+  onPress?(details: PressDetails): void
 }
 
 /**
- * Follows presses on an element by pointer or key, reporting the start, the end, and whether it ended on the
- * element. Returns a cleanup.
+ * Follows presses on an element by pointer or key. Every press calls `onPressStart` and then `onPressEnd`; one that
+ * counts also calls `onPress`. One press at a time: every input goes through `send`. Returns a cleanup.
  */
 export function trackPress(options: TrackPressOptions) {
   const {
@@ -63,88 +68,149 @@ export function trackPress(options: TrackPressOptions) {
 
   const win = getWindow(pointerNode)
 
-  let removeStartListeners: VoidFunction = noop
-  let removeEndListeners: VoidFunction = noop
-  let removeAccessibleListeners: VoidFunction = noop
+  /* -----------------------------------------------------------------------------
+   * State
+   * -----------------------------------------------------------------------------*/
 
-  const getInfo = (event: PointerEvent): PressDetails => ({
+  const state = {
+    phase: "idle" as PressPhase,
+    pointerId: null as number | null,
+  }
+
+  let removePointerListeners: VoidFunction = noop
+  let removeKeyListeners: VoidFunction = noop
+
+  const pointerDetails = (event: PointerEvent): PressDetails => ({
+    pointerType: (event.pointerType || "mouse") as PressDetails["pointerType"],
     point: getEventPoint(event),
     event,
   })
 
-  function startPress(event: PointerEvent) {
-    onPressStart?.(getInfo(event))
-  }
-
-  function cancelPress(event: PointerEvent) {
-    onPressEnd?.(getInfo(event))
-  }
-
-  const startPointerPress = (startEvent: PointerEvent) => {
-    removeEndListeners()
-
-    const endPointerPress = (endEvent: PointerEvent) => {
-      const target = getEventTarget<Element>(endEvent)
-      if (contains(pointerNode, target)) {
-        onPress?.(getInfo(endEvent))
-      } else {
-        onPressEnd?.(getInfo(endEvent))
-      }
+  const keyDetails = (event: KeyboardEvent | FocusEvent): PressDetails => {
+    const rect = (keyboardNode ?? pointerNode).getBoundingClientRect()
+    return {
+      pointerType: "keyboard",
+      point: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+      event,
     }
-
-    const removePointerUpListener = addDomEvent(win, "pointerup", endPointerPress, { passive: !onPress, once: true })
-    const removePointerCancelListener = addDomEvent(win, "pointercancel", cancelPress, {
-      passive: !onPressEnd,
-      once: true,
-    })
-
-    removeEndListeners = callAll(removePointerUpListener, removePointerCancelListener)
-
-    if (isActiveElement(keyboardNode) && startEvent.pointerType === "mouse") {
-      startEvent.preventDefault()
-    }
-
-    startPress(startEvent)
   }
 
-  const removePointerListener = addDomEvent(pointerNode, "pointerdown", startPointerPress, { passive: !onPressStart })
-  const removeFocusListener = addDomEvent(keyboardNode, "focus", startAccessiblePress)
+  /* -----------------------------------------------------------------------------
+   * Transitions: every input goes through here
+   * -----------------------------------------------------------------------------*/
 
-  removeStartListeners = callAll(removePointerListener, removeFocusListener)
+  function send(input: PressInput) {
+    switch (input.type) {
+      case "POINTER_DOWN": {
+        const { event } = input
+        if (state.phase === "key") return
+        // another pointer while one is down; the same id means its release was missed
+        if (state.phase === "pointer" && event.pointerId !== state.pointerId) return
 
-  function startAccessiblePress() {
-    const handleKeydown = (keydownEvent: KeyboardEvent) => {
-      if (!isValidKey(keydownEvent)) return
+        removePointerListeners()
+        state.phase = "pointer"
+        state.pointerId = event.pointerId
+        removePointerListeners = addPointerListeners()
 
-      const handleKeyup = (keyupEvent: KeyboardEvent) => {
-        if (!isValidKey(keyupEvent)) return
-        const evt = new win.PointerEvent("pointerup")
-        const info = getInfo(evt)
-        onPress?.(info)
-        onPressEnd?.(info)
+        if (isActiveElement(keyboardNode) && event.pointerType === "mouse") {
+          event.preventDefault()
+        }
+
+        onPressStart?.(pointerDetails(event))
+        return
       }
 
-      removeEndListeners()
-      removeEndListeners = addDomEvent(keyboardNode, "keyup", handleKeyup)
+      case "POINTER_UP": {
+        if (state.phase !== "pointer") return
+        endPointerPress()
+        const details = pointerDetails(input.event)
+        onPressEnd?.(details)
+        if (contains(pointerNode, getEventTarget<Element>(input.event))) onPress?.(details)
+        return
+      }
 
-      const evt = new win.PointerEvent("pointerdown")
-      startPress(evt)
+      case "POINTER_CANCEL":
+        if (state.phase !== "pointer") return
+        endPointerPress()
+        onPressEnd?.(pointerDetails(input.event))
+        return
+
+      case "FOCUS":
+        removeKeyListeners()
+        removeKeyListeners = addKeyListeners()
+        return
+
+      case "BLUR":
+        removeKeyListeners()
+        removeKeyListeners = noop
+        if (state.phase !== "key") return
+        state.phase = "idle"
+        onPressEnd?.(keyDetails(input.event))
+        return
+
+      case "KEY_DOWN":
+        // auto-repeat lands here too, while the key phase is on
+        if (state.phase !== "idle" || !isValidKey(input.event)) return
+        state.phase = "key"
+        onPressStart?.(keyDetails(input.event))
+        return
+
+      case "KEY_UP": {
+        if (state.phase !== "key" || !isValidKey(input.event)) return
+        state.phase = "idle"
+        const details = keyDetails(input.event)
+        onPressEnd?.(details)
+        onPress?.(details)
+        return
+      }
     }
-
-    const handleBlur = () => {
-      const evt = new win.PointerEvent("pointercancel")
-      cancelPress(evt)
-    }
-
-    const removeKeydownListener = addDomEvent(keyboardNode, "keydown", handleKeydown)
-    const removeBlurListener = addDomEvent(keyboardNode, "blur", handleBlur)
-
-    removeAccessibleListeners = callAll(removeKeydownListener, removeBlurListener)
   }
+
+  function endPointerPress() {
+    state.phase = "idle"
+    state.pointerId = null
+    removePointerListeners()
+    removePointerListeners = noop
+  }
+
+  /* -----------------------------------------------------------------------------
+   * Listeners: they only turn DOM events into inputs
+   * -----------------------------------------------------------------------------*/
+
+  const isOurs = (event: PointerEvent) => event.pointerId === state.pointerId
+
+  // added while a pointer is down, removed when it lifts or is cancelled; shared with other trackers on the window
+  function addPointerListeners() {
+    return callAll(
+      addGlobalEvent<PointerEvent>(win, "pointerup", (event) => {
+        if (isOurs(event)) send({ type: "POINTER_UP", event })
+      }),
+      addGlobalEvent<PointerEvent>(win, "pointercancel", (event) => {
+        if (isOurs(event)) send({ type: "POINTER_CANCEL", event })
+      }),
+    )
+  }
+
+  // added while the keyboard node has focus, removed on blur
+  function addKeyListeners() {
+    return callAll(
+      addDomEvent(keyboardNode, "keydown", (event) => send({ type: "KEY_DOWN", event })),
+      addDomEvent(keyboardNode, "keyup", (event) => send({ type: "KEY_UP", event })),
+      addDomEvent(keyboardNode, "blur", (event) => send({ type: "BLUR", event })),
+    )
+  }
+
+  const removeStartListeners = callAll(
+    addDomEvent(pointerNode, "pointerdown", (event) => send({ type: "POINTER_DOWN", event })),
+    addDomEvent(keyboardNode, "focus", () => send({ type: "FOCUS" })),
+  )
+
+  if (isActiveElement(keyboardNode)) send({ type: "FOCUS" })
 
   return () => {
     removeStartListeners()
-    removeEndListeners()
-    removeAccessibleListeners()
+    removePointerListeners()
+    removeKeyListeners()
+    state.phase = "idle"
   }
 }

@@ -37,7 +37,7 @@ const correctTargets = (parent: HTMLElement | ShadowRoot, originals: Element[]) 
       targets.push(node)
       valid.push(target)
     } else {
-      console.error("[zag-js > inertOutside] target", target, "in not contained inside", parent, ". Doing nothing")
+      console.error("[zag-js > inertOutside] target", target, "is not contained inside", parent, ". Doing nothing")
     }
   })
   return { targets, valid }
@@ -72,9 +72,10 @@ export interface WalkTreeOutsideOptions {
   followControlledElements?: boolean
 }
 
-// live regions keep announcing; `data-inert-ignore` opts out content that can't register a persistent layer
+// live regions keep announcing (alert, log and status are live without `aria-live`);
+// `data-inert-ignore` opts out content that can't register a persistent layer
 const KEEP_SELECTOR =
-  'output, status, next-route-announcer, [role="status"], [aria-live], [data-live-announcer], [data-inert-ignore]'
+  'output, next-route-announcer, [role="alert"], [role="log"], [role="status"], [aria-live], [data-live-announcer], [data-inert-ignore]'
 const isIgnoredNode = (node: Element) => node.localName === "script" || node.matches(KEEP_SELECTOR)
 
 const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOptions): VoidFunction => {

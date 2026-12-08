@@ -1,15 +1,36 @@
 import { globalStore } from "../global-store"
 
 export interface LiveRegionOptions {
+  /**
+   * `polite` waits for the screen reader to finish; `assertive` interrupts it
+   * @default "polite"
+   */
   level: "polite" | "assertive"
+  /**
+   * The document to add the region to
+   * @default document
+   */
   document?: Document | undefined
   /**
-   * Where to add the region. Defaults to `document.body`. Inside a modal dialog, pass an element
-   * in the dialog, since screen readers can ignore regions outside it.
+   * Where to add the region. Inside a modal dialog, pass an element in the dialog, since screen readers
+   * can ignore regions outside it.
+   * @default document.body
    */
   root?: HTMLElement | null | (() => HTMLElement | null) | undefined
+  /**
+   * How long to wait before announcing, in ms. `announce()` can override it
+   * @default 0
+   */
   delay?: number | undefined
+  /**
+   * How long an announcement stays in the region before it's cleared, in ms
+   * @default 7000
+   */
   timeout?: number | undefined
+  /**
+   * Whether to show each announcement on screen too
+   * @default false
+   */
   debug?: boolean | undefined
 }
 
@@ -51,12 +72,21 @@ const HIDDEN_STYLES: Partial<CSSStyleDeclaration> = {
   wordWrap: "normal",
 }
 
-const { readyAt, users } = globalStore("live-region@1", () => ({
+const { readyAt, users, writers } = globalStore("live-region@2", () => ({
   // when each shared region can first be announced into
   readyAt: new WeakMap<Element, number>(),
-  // instances sharing each region, so one destroying it doesn't remove it from the others
-  users: new WeakMap<Element, number>(),
+  // instances sharing each region id, so one destroying it doesn't remove it from the others.
+  // Kept per document rather than on the element, since the element can be removed and recreated
+  users: new WeakMap<Document, Map<string, number>>(),
+  // the instance whose message each region holds, so one can't clear another's newer message
+  writers: new WeakMap<Element, object>(),
 }))
+
+function getUsers(doc: Document) {
+  let map = users.get(doc)
+  if (!map) users.set(doc, (map = new Map()))
+  return map
+}
 
 export function createLiveRegion(opts: Partial<LiveRegionOptions> = {}) {
   const {
@@ -75,6 +105,7 @@ export function createLiveRegion(opts: Partial<LiveRegionOptions> = {}) {
   let announceTimer: number | undefined
   let clearTimer: number | undefined
   let destroyed = false
+  const self = {}
 
   // Screen readers only announce a change to a region they already know about,
   // so the region is created up front and kept.
@@ -142,9 +173,13 @@ export function createLiveRegion(opts: Partial<LiveRegionOptions> = {}) {
         announceTimer = undefined
         if (!region.isConnected) return
         region.textContent = message
+        writers.set(region, self)
 
         const debugRegion = getDebugRegion()
-        if (debugRegion) debugRegion.textContent = message
+        if (debugRegion) {
+          debugRegion.textContent = message
+          writers.set(debugRegion, self)
+        }
 
         if (message) clearTimer = win.setTimeout(clear, timeout)
       },
@@ -152,18 +187,21 @@ export function createLiveRegion(opts: Partial<LiveRegionOptions> = {}) {
     )
   }
 
+  // only empties a region that still holds this instance's message
+  function clearOwn(el: HTMLElement | null) {
+    if (!el || writers.get(el) !== self) return
+    el.textContent = ""
+    writers.delete(el)
+  }
+
   /**
-   * Cancels the pending announcement and empties the region.
+   * Cancels the pending announcement and empties the region, unless another instance has announced since.
    */
   function clear() {
     cancel()
     win.clearTimeout(clearTimer)
-
-    const region = doc.getElementById(ID)
-    if (region) region.textContent = ""
-
-    const debugRegion = doc.getElementById(DEBUG_ID)
-    if (debugRegion) debugRegion.textContent = ""
+    clearOwn(doc.getElementById(ID))
+    clearOwn(doc.getElementById(DEBUG_ID))
   }
 
   /**
@@ -176,18 +214,22 @@ export function createLiveRegion(opts: Partial<LiveRegionOptions> = {}) {
     if (destroyed) return
     destroyed = true
 
-    const region = doc.getElementById(ID)
-    const count = region ? (users.get(region) ?? 1) - 1 : 0
-    if (region) users.set(region, count)
-    if (count > 0) return
+    const counts = getUsers(doc)
+    const count = Math.max((counts.get(ID) ?? 1) - 1, 0)
+    if (count > 0) {
+      counts.set(ID, count)
+      return
+    }
 
-    region?.remove()
+    counts.delete(ID)
+    doc.getElementById(ID)?.remove()
     if (debug) doc.getElementById(DEBUG_ID)?.remove()
   }
 
   // the region has to exist well before the first announcement
-  const region = getRegion()
-  users.set(region, (users.get(region) ?? 0) + 1)
+  getRegion()
+  const counts = getUsers(doc)
+  counts.set(ID, (counts.get(ID) ?? 0) + 1)
 
   return {
     announce,

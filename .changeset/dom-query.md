@@ -254,3 +254,21 @@ exports `getConvexHull`, `getRectCorners`, `isPointInPolygon` or `isPointInRect`
 
 - Add `replaceInputText`, `trackCaret` and `setCaret` to `@zag-js/dom-query/caret`. `replaceInputText` edits a focused
   field so the browser can undo it, and returns `false` for fields without text selection, like `number` or `email`.
+
+- Fix a live region clearing another instance's newer message when its timeout ends or `clear()` is called.
+
+- Fix a removed live region being recreated without its instance count, so the first `destroy()` removed it from the
+  others.
+
+- Keep `role="alert"`, `role="log"` and `role="status"` regions without `aria-live` reachable under `inertOutside`.
+
+- Fix `trackPress` adding a key listener on every focus, so a key press started once per earlier focus and cleanup left
+  the older listeners behind.
+
+- Fix `trackPress` ending a pointer press on another pointer's release or on a later `pointercancel`, and starting a key
+  press again on key repeat.
+
+- Change `trackPress` to call `onPressEnd` at the end of every press, then `onPress` when the press counts. A pointer
+  press used to call one or the other, and a key press both in the opposite order.
+- Add `pointerType` to `trackPress` details, and report the real key or blur event for a key press, with the center of
+  the keyboard node as its `point`, instead of a synthetic pointer event at `0, 0`.

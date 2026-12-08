@@ -577,6 +577,25 @@ describe("inertOutside", () => {
     if (descriptor) Object.defineProperty(HTMLElement.prototype, "inert", descriptor)
   })
 
+  test("keeps alert, log and status roles reachable without aria-live", () => {
+    document.body.innerHTML = `
+      <main id="main"></main>
+      <div id="alert" role="alert"></div>
+      <div id="log" role="log"></div>
+      <div id="status" role="status"></div>
+      <div id="portal"><div id="dialog"></div></div>
+    `
+    const get = (id: string) => document.getElementById(id)!
+    const undo = inertOutside([get("dialog")], { defer: false })
+
+    expect(isHidden(get("main"))).toBe(true)
+    expect(isHidden(get("alert"))).toBe(false)
+    expect(isHidden(get("log"))).toBe(false)
+    expect(isHidden(get("status"))).toBe(false)
+
+    undo()
+  })
+
   test("leaves data-inert-ignore elements usable", () => {
     const get = setupPage()
     const undo = inertOutside([get("dialog")], { defer: false })
