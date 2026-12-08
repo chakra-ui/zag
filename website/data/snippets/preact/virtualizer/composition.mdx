@@ -1,0 +1,24 @@
+```tsx
+const service = useMachine(combobox.machine, {
+  collection,
+  scrollToIndexFn(details) {
+    virtualizer.scrollToIndex(details.index)
+  },
+})
+
+<div ref={ref} {...mergeProps(virtualizer.getRootProps(), api.getListProps())}>
+  <div {...virtualizer.getContentProps()}>
+    {virtualizer.getVirtualItems().map((virtualItem) => {
+      const item = items[virtualItem.index]
+      return (
+        <div
+          key={virtualItem.key}
+          {...mergeProps(virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))}
+        >
+          {item.label}
+        </div>
+      )
+    })}
+  </div>
+</div>
+```

@@ -1,0 +1,17 @@
+```tsx
+import * as {{component}} from "@zag-js/{{component}}"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+function {{titleCase component}}() {
+  const service = useMachine({{component}}.machine, { id: useId() })
+
+  const api = {{component}}.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <div {...api.getControlProps()}>...</div>
+    </div>
+  )
+}
+```

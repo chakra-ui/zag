@@ -1,0 +1,43 @@
+```tsx {14-36}
+const ColorPicker = () => {
+  const service = useMachine(colorPicker.machine, {
+    id: useId(),
+    defaultValue: colorPicker.parse("hsl(0, 100%, 50%)"),
+  })
+
+  const api = colorPicker.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      {/* ... */}
+      <div {...api.getPositionerProps()}>
+        <div {...api.getContentProps()}>
+          {api.format === "rgba" && (
+            <div>
+              <div>
+                <span>R</span>
+                <input {...api.getChannelInputProps({ channel: "red" })} />
+              </div>
+
+              <div>
+                <span>G</span>
+                <input {...api.getChannelInputProps({ channel: "green" })} />
+              </div>
+
+              <div>
+                <span>B</span>
+                <input {...api.getChannelInputProps({ channel: "blue" })} />
+              </div>
+
+              <div>
+                <span>A</span>
+                <input {...api.getChannelInputProps({ channel: "alpha" })} />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+```

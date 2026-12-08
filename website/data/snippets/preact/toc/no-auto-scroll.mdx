@@ -1,0 +1,9 @@
+```tsx {4}
+const service = useMachine(toc.machine, {
+  id: useId(),
+  items,
+  autoScroll: false,
+})
+
+const api = toc.connect(service, normalizeProps)
+```

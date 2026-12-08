@@ -1,0 +1,43 @@
+```tsx
+import { normalizeProps, type PropTypes } from "@zag-js/preact"
+import {
+  GridVirtualizer,
+  type GridVirtualizerOptions,
+} from "@zag-js/virtualizer"
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useState,
+} from "preact/hooks"
+import { useSyncExternalStore } from "preact/compat"
+
+type Options = Omit<GridVirtualizerOptions, "id" | "normalizeProps">
+
+export function useGridVirtualizer(options: Options) {
+  const id = useId()
+  const [virtualizer] = useState(
+    () => new GridVirtualizer<PropTypes>({ ...options, id, normalizeProps }),
+  )
+  useSyncExternalStore(
+    virtualizer.subscribe,
+    virtualizer.getSnapshot,
+    virtualizer.getSnapshot,
+  )
+
+  // Pass options fresh on every render; unchanged ones don't re-render
+  useLayoutEffect(() => virtualizer.updateOptions(options))
+
+  const ref = useCallback(
+    (element: HTMLElement | null) => {
+      if (element) virtualizer.init(element)
+    },
+    [virtualizer],
+  )
+
+  useEffect(() => () => virtualizer.destroy(), [virtualizer])
+
+  return { virtualizer, ref }
+}
+```

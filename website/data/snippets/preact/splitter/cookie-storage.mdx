@@ -1,0 +1,40 @@
+<FileTabs>
+
+```tsx title="src/server.tsx" {6}
+import { renderToString } from "preact-render-to-string"
+import { Editor } from "./editor"
+import { layout } from "./saved-layout"
+
+export function handler(request: Request) {
+  const defaultSize = layout.read(request.headers.get("cookie"))
+  const html = renderToString(<Editor defaultSize={defaultSize} />)
+  return new Response(html, { headers: { "content-type": "text/html" } })
+}
+```
+
+```tsx title="src/editor.tsx" {7-10}
+import { layout } from "./saved-layout"
+
+export function Editor(props: { defaultSize: number[] }) {
+  const service = useMachine(splitter.machine, {
+    id: useId(),
+    panels: [{ id: "a" }, { id: "b" }],
+    defaultSize: props.defaultSize,
+    onResizeEnd(details) {
+      layout.set(details.size)
+    },
+  })
+  // ...
+}
+```
+
+```ts title="src/saved-layout.ts"
+import { createCookieStorage } from "@zag-js/dom-query/storage"
+
+export const layout = createCookieStorage({
+  key: "layout",
+  defaultValue: [30, 70],
+})
+```
+
+</FileTabs>

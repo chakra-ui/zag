@@ -8,6 +8,7 @@ import {
   utilities,
 } from "lib/source"
 import { getChangelogMarkdown } from "lib/changelog"
+import { isFramework } from "lib/framework-utils"
 import { expandComponentContent } from "lib/mdx-expansion"
 
 export function docStaticParams() {
@@ -85,7 +86,7 @@ export function resolveDoc(slug: string[]) {
   // If second segment is a framework, extract it
   if (category === "components" && rest.length >= 2) {
     const possibleFramework = rest[0]
-    if (["react", "vue", "solid", "svelte"].includes(possibleFramework)) {
+    if (isFramework(possibleFramework)) {
       framework = possibleFramework
       rest = rest.slice(1) // Remove framework from the path
     }

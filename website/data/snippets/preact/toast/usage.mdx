@@ -1,0 +1,92 @@
+<FileTabs>
+
+```ts title="store.ts"
+import * as toast from "@zag-js/toast"
+
+export const toaster = toast.createStore({ placement: "bottom-end" })
+```
+
+```tsx title="toast.tsx"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import * as toast from "@zag-js/toast"
+
+interface ToastProps {
+  item: toast.Options
+  index: number
+  parent: toast.GroupService
+}
+
+export function Toast(props: ToastProps) {
+  const service = useMachine(toast.machine, {
+    ...props.item,
+    index: props.index,
+    parent: props.parent,
+  })
+
+  const api = toast.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <span {...api.getGhostBeforeProps()} />
+      <div {...api.getContentProps()}>
+        <p {...api.getTitleProps()}>{api.title}</p>
+        {api.description && (
+          <p {...api.getDescriptionProps()}>{api.description}</p>
+        )}
+      </div>
+      {props.item.action && (
+        <button {...api.getActionTriggerProps()}>
+          {props.item.action.label}
+        </button>
+      )}
+      {api.closable && <button {...api.getCloseTriggerProps()}>×</button>}
+      <span {...api.getGhostAfterProps()} />
+    </div>
+  )
+}
+```
+
+```tsx title="toaster.tsx"
+import { normalizeProps, Portal, useMachine } from "@zag-js/preact"
+import * as toast from "@zag-js/toast"
+import { useId } from "preact/hooks"
+import { toaster } from "./store"
+import { Toast } from "./toast"
+
+export function Toaster() {
+  const service = useMachine(toast.group.machine, {
+    id: useId(),
+    store: toaster,
+  })
+
+  const api = toast.group.connect(service, normalizeProps)
+
+  return (
+    <Portal>
+      <div {...api.getGroupProps()}>
+        {api.getToasts().map((item, index) => (
+          <Toast key={item.id} item={item} index={index} parent={service} />
+        ))}
+      </div>
+    </Portal>
+  )
+}
+```
+
+```tsx title="app.tsx"
+import { Toaster } from "./toaster"
+import { toaster } from "./store"
+
+export function App() {
+  return (
+    <>
+      <button onClick={() => toaster.success({ title: "Changes saved" })}>
+        Save
+      </button>
+      <Toaster />
+    </>
+  )
+}
+```
+
+</FileTabs>

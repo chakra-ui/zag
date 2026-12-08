@@ -1,0 +1,96 @@
+```tsx
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import * as tree from "@zag-js/tree-view"
+import { ChevronRightIcon, FileIcon, FolderIcon } from "lucide-preact"
+import { useId } from "preact/hooks"
+
+interface Node {
+  id: string
+  name: string
+  children?: Node[]
+}
+
+const collection = tree.collection<Node>({
+  nodeToValue: (node) => node.id,
+  nodeToString: (node) => node.name,
+  rootNode: {
+    id: "ROOT",
+    name: "",
+    children: [
+      {
+        id: "src",
+        name: "src",
+        children: [
+          { id: "src/app.tsx", name: "app.tsx" },
+          { id: "src/index.ts", name: "index.ts" },
+        ],
+      },
+      { id: "package.json", name: "package.json" },
+      { id: "README.md", name: "README.md" },
+    ],
+  },
+})
+
+interface TreeNodeProps {
+  node: Node
+  indexPath: number[]
+  api: tree.Api
+}
+
+function TreeNode(props: TreeNodeProps) {
+  const { node, indexPath, api } = props
+  const nodeProps = { node, indexPath }
+  const nodeState = api.getNodeState(nodeProps)
+
+  if (!nodeState.isBranch) {
+    return (
+      <div {...api.getNodeProps(nodeProps)}>
+        <FileIcon />
+        <span {...api.getNodeTextProps(nodeProps)}>{node.name}</span>
+      </div>
+    )
+  }
+
+  return (
+    <div {...api.getNodeGroupProps(nodeProps)}>
+      <div {...api.getNodeProps(nodeProps)}>
+        <span
+          {...api.getNodeIndicatorProps({ ...nodeProps, type: "expanded" })}
+        >
+          <ChevronRightIcon />
+        </span>
+        <FolderIcon />
+        <span {...api.getNodeTextProps(nodeProps)}>{node.name}</span>
+      </div>
+      <div {...api.getNodeGroupContentProps(nodeProps)}>
+        <div {...api.getIndentGuideProps(nodeProps)} />
+        {node.children?.map((child, index) => (
+          <TreeNode
+            key={child.id}
+            node={child}
+            indexPath={[...indexPath, index]}
+            api={api}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function TreeView() {
+  const service = useMachine(tree.machine, { id: useId(), collection })
+
+  const api = tree.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <h3 {...api.getLabelProps()}>Files</h3>
+      <div {...api.getTreeProps()}>
+        {collection.rootNode.children?.map((node, index) => (
+          <TreeNode key={node.id} node={node} indexPath={[index]} api={api} />
+        ))}
+      </div>
+    </div>
+  )
+}
+```

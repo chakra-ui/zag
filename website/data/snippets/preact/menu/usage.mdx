@@ -1,0 +1,29 @@
+```tsx
+import * as menu from "@zag-js/menu"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+export function Menu() {
+  const service = useMachine(menu.machine, { id: useId() })
+
+  const api = menu.connect(service, normalizeProps)
+
+  return (
+    <div>
+      <button {...api.getTriggerProps()}>
+        Actions <span {...api.getIndicatorProps()}>▾</span>
+      </button>
+      <div {...api.getPositionerProps()}>
+        <div {...api.getContentProps()}>
+          <ul {...api.getListProps()}>
+            <li {...api.getItemProps({ value: "edit" })}>Edit</li>
+            <li {...api.getItemProps({ value: "duplicate" })}>Duplicate</li>
+            <li {...api.getItemProps({ value: "delete" })}>Delete</li>
+            <li {...api.getItemProps({ value: "export" })}>Export...</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}
+```

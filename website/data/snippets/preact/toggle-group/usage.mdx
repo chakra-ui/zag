@@ -1,0 +1,19 @@
+```tsx
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import * as toggleGroup from "@zag-js/toggle-group"
+import { useId } from "preact/hooks"
+
+export function ToggleGroup() {
+  const service = useMachine(toggleGroup.machine, { id: useId() })
+
+  const api = toggleGroup.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()} aria-label="Text style">
+      <button {...api.getItemProps({ value: "bold" })}>Bold</button>
+      <button {...api.getItemProps({ value: "italic" })}>Italic</button>
+      <button {...api.getItemProps({ value: "underline" })}>Underline</button>
+    </div>
+  )
+}
+```

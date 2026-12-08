@@ -1,0 +1,15 @@
+```tsx {5-8,13}
+const [value, setValue] = useState<string[]>(["left"])
+
+const service = useMachine(toggleGroup.machine, {
+  id: useId(),
+  value: value,
+  onValueChange(details) {
+    setValue(details.value)
+  },
+})
+
+const api = toggleGroup.connect(service, normalizeProps)
+
+return <button onClick={() => setValue(["left"])}>Reset</button>
+```

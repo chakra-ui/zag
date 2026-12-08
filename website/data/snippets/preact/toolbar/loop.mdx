@@ -1,0 +1,8 @@
+```tsx {3}
+const service = useMachine(toolbar.machine, {
+  id: useId(),
+  loopFocus: false,
+})
+
+const api = toolbar.connect(service, normalizeProps)
+```

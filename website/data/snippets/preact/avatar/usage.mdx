@@ -1,0 +1,22 @@
+```tsx
+import * as avatar from "@zag-js/avatar"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+function Avatar() {
+  const service = useMachine(avatar.machine, { id: useId() })
+
+  const api = avatar.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <span {...api.getFallbackProps()}>PA</span>
+      <img
+        alt="PA"
+        src="https://avatars.githubusercontent.com/u/139426"
+        {...api.getImageProps()}
+      />
+    </div>
+  )
+}
+```

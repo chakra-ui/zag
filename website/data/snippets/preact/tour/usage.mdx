@@ -1,0 +1,85 @@
+```tsx
+import * as tour from "@zag-js/tour"
+import { normalizeProps, Portal, useMachine } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+const steps: tour.StepDetails[] = [
+  {
+    id: "welcome",
+    type: "dialog",
+    title: "Welcome to Acme",
+    description: "Here's a quick look at where things are.",
+    actions: [
+      { label: "Skip", action: "skip" },
+      { label: "Start tour", action: "next" },
+    ],
+  },
+  {
+    id: "search",
+    target: () => document.getElementById("search"),
+    placement: "bottom-start",
+    title: "Find anything",
+    description: "Search across your projects, tasks and people.",
+    actions: [
+      { label: "Back", action: "previous" },
+      { label: "Next", action: "next" },
+    ],
+  },
+  {
+    id: "new-project",
+    target: () => document.getElementById("new-project"),
+    placement: "bottom-end",
+    title: "Start a project",
+    description: "Create a project for each team or launch.",
+    actions: [
+      { label: "Back", action: "previous" },
+      { label: "Finish", action: "dismiss" },
+    ],
+  },
+]
+
+export function Tour() {
+  const service = useMachine(tour.machine, { id: useId(), steps })
+  const api = tour.connect(service, normalizeProps)
+
+  return (
+    <>
+      <header>
+        <input id="search" placeholder="Search projects" />
+        <button id="new-project">New project</button>
+        <button onClick={() => api.start()}>Start tour</button>
+      </header>
+
+      {api.open && api.step && (
+        <Portal>
+          {api.step.backdrop && <div {...api.getBackdropProps()} />}
+          <div {...api.getSpotlightProps()} />
+          <div {...api.getPositionerProps()}>
+            <div {...api.getContentProps()}>
+              {api.step.arrow && (
+                <div {...api.getArrowProps()}>
+                  <div {...api.getArrowTipProps()} />
+                </div>
+              )}
+              <p {...api.getProgressTextProps()}>{api.getProgressText()}</p>
+              <p {...api.getTitleProps()}>{api.step.title}</p>
+              <p {...api.getDescriptionProps()}>{api.step.description}</p>
+              <div>
+                {api.step.actions?.map((action) => (
+                  <button
+                    key={action.label}
+                    {...api.getActionTriggerProps({ action })}
+                  >
+                    {action.label}
+                  </button>
+                ))}
+              </div>
+              <button {...api.getCloseTriggerProps()}>×</button>
+            </div>
+          </div>
+        </Portal>
+      )}
+    </>
+  )
+}
+```

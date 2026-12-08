@@ -1,0 +1,30 @@
+```tsx
+import * as splitter from "@zag-js/splitter"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+export function Splitter() {
+  const service = useMachine(splitter.machine, {
+    id: useId(),
+    defaultSize: [80, 20],
+    panels: [
+      { id: "a", minSize: 10 },
+      { id: "b", minSize: 10 },
+    ],
+  })
+
+  const api = splitter.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <div {...api.getPanelProps({ id: "a" })}>
+        <p>A</p>
+      </div>
+      <div {...api.getResizeTriggerProps({ id: "a:b" })} />
+      <div {...api.getPanelProps({ id: "b" })}>
+        <p>B</p>
+      </div>
+    </div>
+  )
+}
+```

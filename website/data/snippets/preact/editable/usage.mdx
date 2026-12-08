@@ -1,0 +1,23 @@
+```tsx
+import * as editable from "@zag-js/editable"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId, useState } from "preact/hooks"
+
+export default function Editable() {
+  const [title, setTitle] = useState("Quarterly report")
+  const service = useMachine(editable.machine, {
+    id: useId(),
+    getValueText: () => title,
+    onCommit: (details) => setTitle(details.text),
+  })
+
+  const api = editable.connect(service, normalizeProps)
+
+  return (
+    <div>
+      <input {...api.getInputProps()} aria-label="Document title" />
+      <span {...api.getPreviewProps()}>{title}</span>
+    </div>
+  )
+}
+```

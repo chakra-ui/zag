@@ -1,0 +1,26 @@
+```tsx
+import * as rating from "@zag-js/rating-group"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+import { Star } from "./icons"
+
+function Rating() {
+  const service = useMachine(rating.machine, { id: useId() })
+
+  const api = rating.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Rate:</label>
+      <div {...api.getControlProps()}>
+        {api.items.map((index) => (
+          <span key={index} {...api.getItemProps({ index })}>
+            <Star />
+          </span>
+        ))}
+      </div>
+      <input {...api.getHiddenInputProps()} />
+    </div>
+  )
+}
+```

@@ -1,0 +1,35 @@
+```tsx
+import * as scrollPicker from "@zag-js/scroll-picker"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+const collection = scrollPicker.collection({
+  items: ["Apple", "Banana", "Cherry", "Grape", "Lemon", "Mango"],
+})
+
+function ScrollPicker() {
+  const service = useMachine(scrollPicker.machine, {
+    id: useId(),
+    collection,
+  })
+
+  const api = scrollPicker.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Fruit</label>
+      <div {...api.getControlProps()}>
+        <div {...api.getViewportProps()}>
+          {collection.items.map((item) => (
+            <div key={item} {...api.getItemProps({ item })}>
+              <span>{item}</span>
+            </div>
+          ))}
+        </div>
+        <div {...api.getIndicatorProps()} />
+      </div>
+      <input {...api.getHiddenInputProps()} />
+    </div>
+  )
+}
+```

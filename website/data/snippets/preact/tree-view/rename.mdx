@@ -1,0 +1,28 @@
+```tsx {1,6-13,21-25}
+const [collection, setCollection] = useState(initialCollection)
+
+const service = useMachine(tree.machine, {
+  id: useId(),
+  collection,
+  canRename: (node) => !node.children,
+  onRenameComplete(details) {
+    const node = collection.at(details.indexPath)
+    if (!node) return
+    setCollection(
+      collection.replace(details.indexPath, { ...node, name: details.label }),
+    )
+  },
+})
+
+const api = tree.connect(service, normalizeProps)
+
+// In each row
+<div {...api.getNodeProps(nodeProps)}>
+  <FileIcon />
+  {nodeState.renaming ? (
+    <input {...api.getNodeRenameInputProps(nodeProps)} />
+  ) : (
+    <span {...api.getNodeTextProps(nodeProps)}>{node.name}</span>
+  )}
+</div>
+```

@@ -1,0 +1,32 @@
+```tsx
+import * as clipboard from "@zag-js/clipboard"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { ClipboardCheck, ClipboardCopyIcon } from "lucide-preact"
+import { useId } from "preact/hooks"
+
+function Clipboard() {
+  const service = useMachine(clipboard.machine, {
+    id: useId(),
+    value: "https://github.com/chakra-ui/zag",
+  })
+
+  const api = clipboard.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Copy this link</label>
+      <div {...api.getControlProps()}>
+        <input {...api.getInputProps()} />
+        <button {...api.getTriggerProps()}>
+          <span {...api.getIndicatorProps({ copied: true })}>
+            <ClipboardCheck />
+          </span>
+          <span {...api.getIndicatorProps({ copied: false })}>
+            <ClipboardCopyIcon />
+          </span>
+        </button>
+      </div>
+    </div>
+  )
+}
+```

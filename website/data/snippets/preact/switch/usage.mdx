@@ -1,0 +1,21 @@
+```tsx
+import * as zagSwitch from "@zag-js/switch"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+function Switch() {
+  const service = useMachine(zagSwitch.machine, { id: useId() })
+
+  const api = zagSwitch.connect(service, normalizeProps)
+
+  return (
+    <label {...api.getRootProps()}>
+      <input {...api.getHiddenInputProps()} />
+      <span {...api.getControlProps()}>
+        <span {...api.getThumbProps()} />
+      </span>
+      <span {...api.getLabelProps()}>{api.checked ? "On" : "Off"}</span>
+    </label>
+  )
+}
+```

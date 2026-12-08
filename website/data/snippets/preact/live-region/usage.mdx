@@ -1,0 +1,32 @@
+```tsx
+import {
+  createLiveRegion,
+  type LiveRegion,
+} from "@zag-js/dom-query/live-region"
+import { useEffect, useRef } from "preact/hooks"
+
+export function Announcer() {
+  const polite = useRef<LiveRegion | null>(null)
+  const assertive = useRef<LiveRegion | null>(null)
+
+  useEffect(() => {
+    polite.current = createLiveRegion({ level: "polite" })
+    assertive.current = createLiveRegion({ level: "assertive" })
+    return () => {
+      polite.current?.destroy()
+      assertive.current?.destroy()
+    }
+  }, [])
+
+  return (
+    <>
+      <button onClick={() => polite.current?.announce("Draft saved")}>
+        Announce politely
+      </button>
+      <button onClick={() => assertive.current?.announce("Connection lost")}>
+        Announce assertively
+      </button>
+    </>
+  )
+}
+```

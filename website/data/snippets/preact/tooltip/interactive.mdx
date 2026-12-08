@@ -1,0 +1,15 @@
+```tsx
+const service = useMachine(tooltip.machine, {
+  id: useId(),
+})
+
+const api = tooltip.connect(service, normalizeProps)
+
+return (
+  <div {...api.getPositionerProps()}>
+    <div {...api.getContentProps()}>
+      Press ⌘K to search. <a href="/shortcuts">See all shortcuts</a>
+    </div>
+  </div>
+)
+```

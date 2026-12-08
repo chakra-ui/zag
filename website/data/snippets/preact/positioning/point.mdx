@@ -1,0 +1,52 @@
+```tsx
+import { getPlacement, getPlacementStyles } from "@zag-js/popper"
+import { useEffect, useRef, useState } from "preact/hooks"
+
+type Point = { x: number; y: number }
+
+export function ContextMenu() {
+  const areaRef = useRef<HTMLDivElement>(null)
+  const floatingRef = useRef<HTMLDivElement>(null)
+  const [point, setPoint] = useState<Point | null>(null)
+
+  useEffect(() => {
+    const area = areaRef.current
+    if (!point || !area) return
+
+    const anchor = {
+      contextElement: area,
+      getBoundingClientRect() {
+        // relative to the area, so it scrolls with it
+        const rect = area.getBoundingClientRect()
+        return new DOMRect(rect.x + point.x, rect.y + point.y, 0, 0)
+      },
+    }
+
+    return getPlacement(anchor, floatingRef.current, {
+      placement: "bottom-start",
+      gutter: 4,
+    })
+  }, [point])
+
+  // without a placement, the styles turn pointer events off
+  const styles = getPlacementStyles({ placement: "bottom-start" })
+
+  return (
+    <>
+      <div
+        ref={areaRef}
+        onContextMenu={(event) => {
+          event.preventDefault()
+          const rect = event.currentTarget.getBoundingClientRect()
+          setPoint({ x: event.clientX - rect.x, y: event.clientY - rect.y })
+        }}
+      >
+        Right-click anywhere here
+      </div>
+      <div ref={floatingRef} hidden={!point} style={styles.floating}>
+        Menu
+      </div>
+    </>
+  )
+}
+```

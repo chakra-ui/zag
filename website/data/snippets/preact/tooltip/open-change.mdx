@@ -1,0 +1,9 @@
+```tsx {3-6}
+const service = useMachine(tooltip.machine, {
+  id: useId(),
+  onOpenChange(details) {
+    // details => { open: boolean, reason?: OpenChangeReason }
+    console.log(details.open, details.reason)
+  },
+})
+```

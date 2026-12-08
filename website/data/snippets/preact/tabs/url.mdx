@@ -1,0 +1,21 @@
+```tsx {1,5-9,15-18}
+import { useLocation } from "preact-iso"
+
+const values = ["details", "shipping", "reviews"]
+
+const { path, query, route } = useLocation()
+
+// Ignore unknown values, so a stale link opens the first tab
+const tab = query.tab
+const value = tab && values.includes(tab) ? tab : "details"
+
+const service = useMachine(tabs.machine, {
+  id: useId(),
+  value,
+  onValueChange(details) {
+    if (!details.value) return
+    const params = new URLSearchParams({ ...query, tab: details.value })
+    route(`${path}?${params}`, true)
+  },
+})
+```

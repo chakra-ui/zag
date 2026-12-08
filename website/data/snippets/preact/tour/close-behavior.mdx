@@ -1,0 +1,10 @@
+```tsx {4-7}
+const service = useMachine(tour.machine, {
+  id: useId(),
+  steps,
+  dismissable(details) {
+    // Close on Esc, but not on a click outside
+    return details.reason === "escape-key"
+  },
+})
+```

@@ -1,0 +1,60 @@
+```tsx
+import * as navigationMenu from "@zag-js/navigation-menu"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+const menus = [
+  {
+    value: "products",
+    label: "Products",
+    links: [
+      { href: "/analytics", label: "Analytics" },
+      { href: "/automation", label: "Automation" },
+    ],
+  },
+  {
+    value: "resources",
+    label: "Resources",
+    links: [
+      { href: "/docs", label: "Documentation" },
+      { href: "/changelog", label: "Changelog" },
+    ],
+  },
+]
+
+export function NavigationMenu() {
+  const service = useMachine(navigationMenu.machine, { id: useId() })
+
+  const api = navigationMenu.connect(service, normalizeProps)
+
+  return (
+    <nav {...api.getRootProps()}>
+      <ul {...api.getListProps()}>
+        {menus.map((menu) => (
+          <li key={menu.value} {...api.getItemProps({ value: menu.value })}>
+            <button {...api.getTriggerProps({ value: menu.value })}>
+              {menu.label}
+            </button>
+            <div {...api.getContentProps({ value: menu.value })}>
+              {menu.links.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  {...api.getLinkProps({ value: menu.value })}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </li>
+        ))}
+        <li {...api.getItemProps({ value: "pricing" })}>
+          <a href="/pricing" {...api.getLinkProps({ value: "pricing" })}>
+            Pricing
+          </a>
+        </li>
+      </ul>
+    </nav>
+  )
+}
+```

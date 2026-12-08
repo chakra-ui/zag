@@ -1,0 +1,39 @@
+```tsx
+import {
+  getPlacement,
+  getPlacementStyles,
+  type Placement,
+} from "@zag-js/popper"
+import { useEffect, useRef, useState } from "preact/hooks"
+
+export function Card(props: { placement: Placement }) {
+  const anchorRef = useRef<HTMLButtonElement>(null)
+  const floatingRef = useRef<HTMLDivElement>(null)
+  const arrowRef = useRef<HTMLDivElement>(null)
+  const [current, setCurrent] = useState<Placement>()
+
+  useEffect(() => {
+    return getPlacement(anchorRef.current, floatingRef.current, {
+      placement: props.placement,
+      getArrowElement: () => arrowRef.current,
+      onComplete(data) {
+        setCurrent(data.placement)
+      },
+    })
+  }, [props.placement])
+
+  const styles = getPlacementStyles({ placement: current })
+
+  return (
+    <>
+      <button ref={anchorRef}>Anchor</button>
+      <div ref={floatingRef} style={styles.floating}>
+        <div ref={arrowRef} style={styles.arrow}>
+          <div style={styles.arrowTip} />
+        </div>
+        Placed {current}
+      </div>
+    </>
+  )
+}
+```

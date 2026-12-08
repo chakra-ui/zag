@@ -1,0 +1,32 @@
+```tsx
+import * as segmentedControl from "@zag-js/segmented-control"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+const items = [
+  { label: "React", value: "react" },
+  { label: "Angular", value: "ng" },
+  { label: "Vue", value: "vue" },
+  { label: "Svelte", value: "svelte" },
+]
+
+function SegmentedControl() {
+  const service = useMachine(segmentedControl.machine, { id: useId() })
+
+  const api = segmentedControl.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <div {...api.getIndicatorProps()} />
+      {items.map((opt) => (
+        <button key={opt.value} {...api.getItemProps({ value: opt.value })}>
+          <span {...api.getItemTextProps({ value: opt.value })}>
+            {opt.label}
+          </span>
+        </button>
+      ))}
+      <input {...api.getHiddenInputProps()} />
+    </div>
+  )
+}
+```

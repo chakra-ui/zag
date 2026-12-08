@@ -1,0 +1,25 @@
+```tsx {1,7,18}
+const [isGift, setIsGift] = useState(false)
+
+const service = useMachine(steps.machine, {
+  id: useId(),
+  items: [
+    { value: "shipping", title: "Shipping" },
+    { value: "gift-note", title: "Gift note", hidden: !isGift },
+    { value: "review", title: "Review" },
+  ],
+})
+
+const api = steps.connect(service, normalizeProps)
+
+return (
+  <label>
+    <input
+      type="checkbox"
+      checked={isGift}
+      onChange={(e) => setIsGift(e.currentTarget.checked)}
+    />
+    This order is a gift
+  </label>
+)
+```

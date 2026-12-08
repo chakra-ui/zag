@@ -1,0 +1,28 @@
+```tsx
+import * as popover from "@zag-js/popover"
+import { normalizeProps, Portal, useMachine } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+export function SharePopover() {
+  const service = useMachine(popover.machine, { id: useId() })
+  const api = popover.connect(service, normalizeProps)
+
+  return (
+    <>
+      <button {...api.getTriggerProps()}>Share</button>
+      <Portal>
+        <div {...api.getPositionerProps()}>
+          <div {...api.getContentProps()}>
+            <div {...api.getTitleProps()}>Share this page</div>
+            <p {...api.getDescriptionProps()}>
+              Anyone with the link can view it.
+            </p>
+            <input readOnly defaultValue="zagjs.com/components/popover" />
+            <button {...api.getCloseTriggerProps()}>Close</button>
+          </div>
+        </div>
+      </Portal>
+    </>
+  )
+}
+```

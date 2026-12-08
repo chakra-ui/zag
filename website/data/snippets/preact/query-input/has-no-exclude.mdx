@@ -1,0 +1,39 @@
+```tsx
+const LABEL_KEY_END_RE = /(^|\s)label:$/
+
+const presenceItems = [
+  { type: "presence", value: "has", label: "Has label", insert: "has:label " },
+  { type: "presence", value: "no", label: "No label", insert: "no:label " },
+  {
+    type: "presence",
+    value: "exclude",
+    label: "Exclude label",
+    insert: "-label:",
+  },
+]
+
+const service = useMachine(query.machine, {
+  id: useId(),
+  onSuggestionRequest(context) {
+    const items = grammar.getSuggestions(context)
+    const completion = grammar.getCompletion(context)
+    const bare = context.value
+      .slice(0, completion.start)
+      .match(LABEL_KEY_END_RE)
+    setSuggestions(bare ? [...presenceItems, ...items] : items)
+  },
+  applySuggestion(details) {
+    const { item } = details
+    if (item.type !== "presence")
+      return grammar.applySuggestion({ ...details, item })
+    // Replace the whole `label:`
+    const completion = grammar.getCompletion(details)
+    const start = completion.start - "label:".length
+    const value =
+      details.value.slice(0, start) +
+      item.insert +
+      details.value.slice(completion.end)
+    return { value, caret: start + item.insert.length }
+  },
+})
+```

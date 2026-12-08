@@ -1,0 +1,13 @@
+```tsx
+api.expand(["src", "src/components"]) // expand branches by value
+api.collapse(["src/components"]) // collapse branches by value
+api.setExpandedValue(["public"]) // replace the expanded branches
+
+api.select(["src/app.tsx"]) // add nodes to the selection
+api.deselect(["src/app.tsx"]) // remove nodes from the selection
+api.setSelectedValue(["README.md"]) // replace the selection
+
+api.expandParent("src/app.tsx") // expand the node's parent
+api.selectParent("src/app.tsx") // add the node's parent to the selection
+api.focus("package.json") // move focus to a node
+```

@@ -1,0 +1,24 @@
+```tsx
+const archive = { value: "archive", disabled: true }
+const { disabled } = api.getItemState(archive)
+
+return (
+  <>
+    <button
+      {...api.getItemProps(archive)}
+      onClick={disabled ? undefined : onArchive}
+    >
+      Archive
+    </button>
+    <button
+      {...api.getItemProps({
+        value: "delete",
+        disabled: true,
+        focusableWhenDisabled: false,
+      })}
+    >
+      Delete
+    </button>
+  </>
+)
+```

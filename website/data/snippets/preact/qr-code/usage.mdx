@@ -1,0 +1,22 @@
+```tsx
+import * as qrCode from "@zag-js/qr-code"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+export function QRCode() {
+  const service = useMachine(qrCode.machine, {
+    id: useId(),
+    value: "https://github.com/chakra-ui",
+  })
+
+  const api = qrCode.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <svg {...api.getFrameProps()}>
+        <path {...api.getPatternProps()} />
+      </svg>
+    </div>
+  )
+}
+```

@@ -1,0 +1,16 @@
+```tsx {12}
+const service = useMachine(tagsInput.machine, {
+  id: useId(),
+  defaultValue: ["shoes", "running"],
+})
+
+const api = tagsInput.connect(service, normalizeProps)
+
+return (
+  <div {...api.getControlProps()}>
+    {/* tags */}
+    <input {...api.getInputProps()} />
+    <button {...api.getClearTriggerProps()}>Clear all</button>
+  </div>
+)
+```

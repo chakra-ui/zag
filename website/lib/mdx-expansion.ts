@@ -1,4 +1,5 @@
 import siteConfig from "site.config"
+import { FRAMEWORKS } from "./framework-utils"
 import { snippets } from "./source"
 import {
   componentsJson,
@@ -22,9 +23,7 @@ export function expandCodeSnippets(
 ): string {
   return content.replace(CODE_SNIPPET_REGEX, (_: string, id: string) => {
     // If a specific framework is requested, only show that one
-    const frameworks = framework
-      ? [framework]
-      : ["react", "solid", "vue", "svelte"]
+    const frameworks = framework ? [framework] : FRAMEWORKS
 
     const expandedSnippets = frameworks
       .map((fw) => {

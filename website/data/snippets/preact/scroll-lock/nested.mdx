@@ -1,0 +1,30 @@
+```tsx
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+import { useEffect, useState } from "preact/hooks"
+
+function useScrollLock(locked: boolean) {
+  useEffect(() => {
+    if (!locked) return
+    return lockScroll()
+  }, [locked])
+}
+
+export function Locks() {
+  const [dialog, setDialog] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  // the page stays locked while either is on
+  useScrollLock(dialog)
+  useScrollLock(drawer)
+
+  return (
+    <>
+      <button aria-pressed={dialog} onClick={() => setDialog((v) => !v)}>
+        Dialog lock
+      </button>
+      <button aria-pressed={drawer} onClick={() => setDrawer((v) => !v)}>
+        Drawer lock
+      </button>
+    </>
+  )
+}
+```

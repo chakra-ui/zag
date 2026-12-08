@@ -1,0 +1,68 @@
+```tsx
+import * as listbox from "@zag-js/listbox"
+import { createFilter } from "@zag-js/utils/search"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import { useId, useMemo, useState } from "preact/hooks"
+
+interface Item {
+  label: string
+  value: string
+}
+
+const countries: Item[] = [
+  { label: "Brazil", value: "BR" },
+  { label: "Canada", value: "CA" },
+  { label: "Germany", value: "DE" },
+  { label: "India", value: "IN" },
+  { label: "Japan", value: "JP" },
+  { label: "Kenya", value: "KE" },
+  { label: "Nigeria", value: "NG" },
+  { label: "United States", value: "US" },
+]
+
+const filter = createFilter({ sensitivity: "base" })
+
+function CountryListbox() {
+  const [search, setSearch] = useState("")
+
+  const collection = useMemo(() => {
+    const items = countries.filter((item) =>
+      filter.startsWith(item.label, search),
+    )
+    return listbox.collection({ items })
+  }, [search])
+
+  const service = useMachine(listbox.machine as listbox.Machine<Item>, {
+    id: useId(),
+    collection,
+    typeahead: false,
+  })
+
+  const api = listbox.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Country</label>
+      <div {...api.getContentProps()}>
+        <input
+          {...api.getInputProps({ autoHighlight: true })}
+          placeholder="Search countries"
+          value={search}
+          onInput={(e) => setSearch(e.currentTarget.value)}
+        />
+        <ul {...api.getListProps()}>
+          {collection.items.map((item) => (
+            <li key={item.value} {...api.getItemProps({ item })}>
+              <span {...api.getItemTextProps({ item })}>{item.label}</span>
+              <span {...api.getItemIndicatorProps({ item })}>✓</span>
+            </li>
+          ))}
+        </ul>
+        <div {...api.getEmptyProps()}>
+          {collection.size === 0 && "No results"}
+        </div>
+      </div>
+    </div>
+  )
+}
+```

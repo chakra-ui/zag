@@ -1,0 +1,65 @@
+```tsx
+import { isDragStart } from "@zag-js/dom-query/drag"
+import {
+  isDismissSwipe,
+  isSwipeIgnored,
+  trackSwipe,
+  type SwipeDirection,
+} from "@zag-js/dom-query/swipe"
+import type { CSSProperties, TargetedPointerEvent } from "preact"
+import { useEffect, useRef, useState } from "preact/hooks"
+
+export function SwipeCard(props: { title: string; onDismiss: VoidFunction }) {
+  const [offset, setOffset] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const [leaving, setLeaving] = useState<SwipeDirection | null>(null)
+  const stopRef = useRef<VoidFunction>(undefined)
+
+  useEffect(() => () => stopRef.current?.(), [])
+
+  function onPointerDown(event: TargetedPointerEvent<HTMLDivElement>) {
+    if (!isDragStart(event) || isSwipeIgnored(event)) return
+    const el = event.currentTarget
+
+    stopRef.current = trackSwipe(el.ownerDocument, {
+      startPoint: { x: event.clientX, y: event.clientY },
+      pointerId: event.pointerId,
+      capture: el,
+      directions: ["left", "right"],
+      cancelOnEscape: true,
+      onStart: () => setDragging(true),
+      onMove: ({ offset }) => setOffset(offset.x),
+      onEnd({ direction, displacement, furthest, velocity, cancelled }) {
+        setDragging(false)
+        const dismiss =
+          !cancelled &&
+          direction &&
+          isDismissSwipe({
+            displacement,
+            furthest,
+            velocity,
+            distance: el.offsetWidth / 3,
+          })
+        if (dismiss) setLeaving(direction)
+        else setOffset(0)
+      },
+    })
+  }
+
+  return (
+    <div
+      className="card"
+      data-dragging={dragging || undefined}
+      data-leaving={leaving ?? undefined}
+      style={{ "--offset": `${offset}px` } as CSSProperties}
+      onPointerDown={onPointerDown}
+      onTransitionEnd={() => leaving && props.onDismiss()}
+    >
+      {props.title}
+      <button data-swipe-ignore="" onClick={() => setLeaving("right")}>
+        Dismiss
+      </button>
+    </div>
+  )
+}
+```

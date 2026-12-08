@@ -1,0 +1,19 @@
+```tsx
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+import { useEffect, useState } from "preact/hooks"
+
+export function Modal() {
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    return lockScroll()
+  }, [open])
+
+  return (
+    <button aria-pressed={open} onClick={() => setOpen((v) => !v)}>
+      Lock scroll
+    </button>
+  )
+}
+```

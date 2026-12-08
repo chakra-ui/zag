@@ -1,5 +1,5 @@
 import { FaVuejs } from "react-icons/fa"
-import { SiReact, SiSolid } from "react-icons/si"
+import { SiPreact, SiReact, SiSolid } from "react-icons/si"
 import { RiSvelteLine } from "react-icons/ri"
 
 export const frameworks = {
@@ -7,6 +7,7 @@ export const frameworks = {
   solid: { icon: SiSolid, label: "Solid" },
   vue: { icon: FaVuejs, label: "Vue" },
   svelte: { icon: RiSvelteLine, label: "Svelte" },
+  preact: { icon: SiPreact, label: "Preact" },
 }
 
 export const FRAMEWORKS = Object.keys(frameworks) as Framework[]

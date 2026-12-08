@@ -1,0 +1,29 @@
+```tsx
+import * as presence from "@zag-js/presence"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import type { ComponentProps } from "preact"
+
+interface PresenceProps extends ComponentProps<"div"> {
+  /** Render nothing once the exit animation ends */
+  unmountOnExit?: boolean
+}
+
+export function Presence(props: PresenceProps) {
+  const { hidden, unmountOnExit, ...rest } = props
+  const present = !hidden
+
+  const service = useMachine(presence.machine, { present })
+  const api = presence.connect(service, normalizeProps)
+
+  if (!api.present && unmountOnExit) return null
+
+  return (
+    <div
+      {...rest}
+      ref={api.setNode}
+      hidden={!api.present}
+      data-state={api.skip ? undefined : present ? "open" : "closed"}
+    />
+  )
+}
+```

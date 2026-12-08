@@ -1,0 +1,22 @@
+```tsx
+const fieldService = useMachine(field.machine, { id: useId(), required: true })
+const fieldApi = field.connect(fieldService, normalizeProps)
+
+const service = useMachine(tagsInput.machine, {
+  id: useId(),
+  name: "tags",
+  field: fieldApi,
+})
+
+const api = tagsInput.connect(service, normalizeProps)
+
+return (
+  <div {...fieldApi.getRootProps()}>
+    <label {...fieldApi.getLabelProps()}>Tags</label>
+    {/* control, tags and hidden inputs */}
+    <span {...fieldApi.getErrorTextProps({ match: "valueMissing" })}>
+      Add at least one tag.
+    </span>
+  </div>
+)
+```

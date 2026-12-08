@@ -1,0 +1,10 @@
+```tsx
+<div {...api.getControlProps()}>
+  {api.items.map((index) => (
+    <Fragment key={index}>
+      {index === 3 && <span aria-hidden>-</span>}
+      <input {...api.getInputProps({ index })} />
+    </Fragment>
+  ))}
+</div>
+```

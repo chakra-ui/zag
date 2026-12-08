@@ -1,0 +1,18 @@
+```tsx {3,6,13}
+export function Dialog() {
+  // initial focused element ref
+  const inputRef = useRef(null)
+
+  const service = useMachine(dialog.machine, {
+    initialFocusEl: () => inputRef.current,
+  })
+
+  // ...
+
+  return (
+    //...
+    <input ref={inputRef} />
+    // ...
+  )
+}
+```

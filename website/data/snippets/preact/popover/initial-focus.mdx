@@ -1,0 +1,10 @@
+```tsx
+const inputRef = useRef<HTMLInputElement>(null)
+
+const service = useMachine(popover.machine, {
+  id: useId(),
+  initialFocusEl: () => inputRef.current,
+})
+
+<input ref={inputRef} defaultValue="quarterly-report.pdf" />
+```

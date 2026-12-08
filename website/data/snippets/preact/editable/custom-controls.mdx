@@ -1,0 +1,39 @@
+```tsx
+import * as editable from "@zag-js/editable"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId, useRef, useState } from "preact/hooks"
+
+export default function Editable() {
+  const [title, setTitle] = useState("Quarterly report")
+  const actionsRef = useRef<HTMLDivElement>(null)
+  const service = useMachine(editable.machine, {
+    id: useId(),
+    getValueText: () => title,
+    onCommit: (details) => setTitle(details.text),
+    // Save and Cancel keep the edit open until pressed
+    onInteractOutside(details) {
+      if (actionsRef.current?.contains(details.target as Node))
+        details.preventDefault()
+    },
+  })
+
+  const api = editable.connect(service, normalizeProps)
+
+  return (
+    <div>
+      <input {...api.getInputProps()} aria-label="Document title" />
+      <span {...api.getPreviewProps()}>{title}</span>
+      <div ref={actionsRef}>
+        {api.editing ? (
+          <>
+            <button onClick={() => api.commit()}>Save</button>
+            <button onClick={() => api.cancel()}>Cancel</button>
+          </>
+        ) : (
+          <button onClick={() => api.edit()}>Edit</button>
+        )}
+      </div>
+    </div>
+  )
+}
+```

@@ -1,0 +1,9 @@
+```tsx {3-4}
+const service = useMachine(timer.machine, {
+  id: useId(),
+  countdown: true,
+  startMs: timer.parse({ minutes: 1, seconds: 30 }),
+})
+
+const api = timer.connect(service, normalizeProps)
+```

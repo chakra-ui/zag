@@ -52,6 +52,13 @@ export const projects: Record<Framework, Project[]> = {
       create: "npm create vite@latest . -- --template svelte-ts",
     },
   ],
+  preact: [
+    {
+      id: "vite",
+      label: "Vite",
+      create: "npm create vite@latest . -- --template preact-ts",
+    },
+  ],
 }
 
 export function getProject(framework: Framework, id?: string) {

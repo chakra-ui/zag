@@ -1,0 +1,10 @@
+```tsx {3-5}
+const service = useMachine(tagsInput.machine, {
+  id: useId(),
+  delimiter: /[\s,]/,
+  // "#Design" becomes "design"
+  normalizeValue: (value) => value.trim().replace(/^#+/, "").toLowerCase(),
+})
+
+const api = tagsInput.connect(service, normalizeProps)
+```

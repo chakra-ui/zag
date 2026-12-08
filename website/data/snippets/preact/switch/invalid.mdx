@@ -1,0 +1,14 @@
+```tsx {6-7}
+const [checked, setChecked] = useState(false)
+const [submitted, setSubmitted] = useState(false)
+
+const service = useMachine(zagSwitch.machine, {
+  id: useId(),
+  required: true,
+  invalid: submitted && !checked,
+  checked,
+  onCheckedChange(details) {
+    setChecked(details.checked)
+  },
+})
+```

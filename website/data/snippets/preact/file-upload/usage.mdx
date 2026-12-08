@@ -1,0 +1,33 @@
+```tsx
+import * as fileUpload from "@zag-js/file-upload"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+export function FileUpload() {
+  const service = useMachine(fileUpload.machine, {
+    id: useId(),
+  })
+
+  const api = fileUpload.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <div {...api.getDropzoneProps()}>
+        <input {...api.getHiddenInputProps()} />
+        <span>Drag your file(s) here</span>
+      </div>
+
+      <button {...api.getTriggerProps()}>Choose file(s)</button>
+
+      <ul {...api.getItemGroupProps()}>
+        {api.acceptedFiles.map((file) => (
+          <li key={file.name} {...api.getItemProps({ file })}>
+            <div {...api.getItemNameProps({ file })}>{file.name}</div>
+            <button {...api.getItemRemoveTriggerProps({ file })}>Remove</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+```

@@ -1,0 +1,58 @@
+```tsx {6-7,43,49}
+const service = useMachine(steps.machine, {
+  id: useId(),
+  linear: true,
+  items: questions.map((q) => ({
+    ...q,
+    hidden: q.value === "size" && answers.use !== "team",
+    invalid: !q.optional && !answers[q.value],
+  })),
+})
+
+const api = steps.connect<PropTypes, Question>(service, normalizeProps)
+
+return (
+  <div {...api.getRootProps()}>
+    <div {...api.getListProps()}>
+      {api.items.map((q) => (
+        <button
+          key={q.value}
+          aria-label={q.title}
+          {...api.getTriggerProps({ value: q.value })}
+        />
+      ))}
+    </div>
+
+    {api.items.map((q) => (
+      <fieldset key={q.value} {...api.getContentProps({ value: q.value })}>
+        <legend>{q.question}</legend>
+        {q.choices.map((choice) => (
+          <label key={choice.value}>
+            <input
+              type="radio"
+              name={q.value}
+              checked={answers[q.value] === choice.value}
+              onChange={() => answer(q.value, choice.value)}
+            />
+            {choice.label}
+          </label>
+        ))}
+      </fieldset>
+    ))}
+
+    <dl {...api.getCompletedContentProps()}>
+      {api.items.map((q) => (
+        <div key={q.value}>
+          <dt>{q.title}</dt>
+          <dd>{answers[q.value] ?? "Skipped"}</dd>
+          <button onClick={() => api.setValue(q.value)}>Change</button>
+        </div>
+      ))}
+    </dl>
+
+    <button {...api.getPreviousTriggerProps()}>Back</button>
+    <button {...api.getSkipTriggerProps()}>Skip</button>
+    <button {...api.getNextTriggerProps()}>Continue</button>
+  </div>
+)
+```

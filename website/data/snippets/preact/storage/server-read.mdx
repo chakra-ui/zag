@@ -1,0 +1,11 @@
+```tsx
+// server.tsx
+import { renderToString } from "preact-render-to-string"
+import { layout } from "./saved-layout"
+
+export function handler(request: Request) {
+  const defaultSize = layout.read(request.headers.get("cookie"))
+  const html = renderToString(<Editor defaultSize={defaultSize} />)
+  return new Response(html, { headers: { "content-type": "text/html" } })
+}
+```

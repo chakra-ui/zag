@@ -1,0 +1,20 @@
+```tsx
+import * as progress from "@zag-js/progress"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+function Progress() {
+  const service = useMachine(progress.machine, { id: useId() })
+
+  const api = progress.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <div {...api.getLabelProps()}>Upload progress</div>
+      <div {...api.getTrackProps()}>
+        <div {...api.getRangeProps()} />
+      </div>
+    </div>
+  )
+}
+```

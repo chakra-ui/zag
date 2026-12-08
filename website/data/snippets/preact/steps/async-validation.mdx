@@ -1,0 +1,44 @@
+```tsx {8,14-22}
+const [username, setUsername] = useState("")
+const [error, setError] = useState<string | null>(null)
+const [checking, setChecking] = useState(false)
+
+const service = useMachine(steps.machine, {
+  id: useId(),
+  items: [
+    { value: "account", title: "Account", invalid: !!error },
+    { value: "review", title: "Review" },
+  ],
+})
+
+const api = steps.connect(service, normalizeProps)
+
+async function onContinue() {
+  if (api.value === "account") {
+    setChecking(true)
+    const message = await checkUsername(username) // null when it's free
+    setChecking(false)
+    if (message) return setError(message)
+  }
+  api.goToNextStep()
+}
+
+return (
+  <>
+    <div {...api.getContentProps({ value: "account" })}>
+      <input
+        value={username}
+        onInput={(e) => {
+          setUsername(e.currentTarget.value)
+          setError(null)
+        }}
+      />
+      {error && <p>{error}</p>}
+    </div>
+
+    <button disabled={checking} onClick={onContinue}>
+      {checking ? "Checking…" : "Continue"}
+    </button>
+  </>
+)
+```

@@ -1,0 +1,30 @@
+```tsx
+import * as slider from "@zag-js/slider"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+export function RangeSlider() {
+  const service = useMachine(slider.machine, {
+    id: useId(),
+    name: "quantity",
+    defaultValue: [10, 60],
+  })
+
+  const api = slider.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <div {...api.getControlProps()}>
+        <div {...api.getTrackProps()}>
+          <div {...api.getRangeProps()} />
+        </div>
+        {api.value.map((_, index) => (
+          <div key={index} {...api.getThumbProps({ index })}>
+            <input {...api.getHiddenInputProps({ index })} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+```

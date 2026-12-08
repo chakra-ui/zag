@@ -1,0 +1,16 @@
+```tsx {5-8,14}
+const [value, setValue] = useState<string | null>("details")
+
+const service = useMachine(tabs.machine, {
+  id: useId(),
+  value: value,
+  onValueChange(details) {
+    // details.reason: "trigger-click" | "keyboard" | "script"
+    setValue(details.value)
+  },
+})
+
+const api = tabs.connect(service, normalizeProps)
+
+return <button onClick={() => setValue("reviews")}>Read reviews</button>
+```

@@ -1,0 +1,56 @@
+```tsx
+import * as select from "@zag-js/select"
+import { useMachine, normalizeProps, Portal } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+const selectData = [
+  { label: "Nigeria", value: "NG" },
+  { label: "Japan", value: "JP" },
+  { label: "Korea", value: "KO" },
+  { label: "Kenya", value: "KE" },
+  { label: "United Kingdom", value: "UK" },
+  { label: "Ghana", value: "GH" },
+  { label: "Uganda", value: "UG" },
+]
+
+export function Select() {
+  const collection = select.collection({
+    items: selectData,
+    itemToString: (item) => item.label,
+    itemToValue: (item) => item.value,
+  })
+
+  const service = useMachine(select.machine, {
+    id: useId(),
+    collection,
+  })
+
+  const api = select.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <div {...api.getControlProps()}>
+        <label {...api.getLabelProps()}>Label</label>
+        <button {...api.getTriggerProps()}>
+          {api.valueAsString || "Select option"}
+        </button>
+      </div>
+
+      <Portal>
+        <div {...api.getPositionerProps()}>
+          <div {...api.getContentProps()}>
+            <div {...api.getListProps()}>
+              {selectData.map((item) => (
+                <div key={item.value} {...api.getItemProps({ item })}>
+                  <span>{item.label}</span>
+                  <span {...api.getItemIndicatorProps({ item })}>✓</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Portal>
+    </div>
+  )
+}
+```

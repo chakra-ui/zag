@@ -1,0 +1,24 @@
+```tsx {14-17}
+import * as numberInput from "@zag-js/number-input"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+export function NumberInput() {
+  const service = useMachine(numberInput.machine, { id: useId() })
+
+  const api = numberInput.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Enter number:</label>
+      <div {...api.getControlProps()}>
+        <div {...api.getScrubberProps()}>
+          <span aria-hidden="true">↔</span>
+          <div {...api.getScrubberCursorProps()}>↔</div>
+        </div>
+        <input {...api.getInputProps()} />
+      </div>
+    </div>
+  )
+}
+```

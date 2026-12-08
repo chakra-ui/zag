@@ -1,0 +1,14 @@
+```tsx
+<div {...api.getPositionerProps()}>
+  <div {...api.getArrowProps()}>
+    <div {...api.getArrowTipProps()} />
+  </div>
+  <div {...api.getViewportProps()}>
+    {api.getContentValues().map((value) => (
+      <div key={value} {...api.getContentProps({ value })}>
+        <div {...api.getTitleProps({ value })}>{names[value]}</div>
+      </div>
+    ))}
+  </div>
+</div>
+```

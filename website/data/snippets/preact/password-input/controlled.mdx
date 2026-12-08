@@ -1,0 +1,30 @@
+```tsx
+import { useState } from "preact/hooks"
+
+export function ControlledPasswordInput() {
+  const [visible, setVisible] = useState(false)
+
+  const service = useMachine(passwordInput.machine, {
+    id: useId(),
+    visible,
+    onVisibilityChange(details) {
+      // details => { visible: boolean, reason?: VisibilityChangeReason }
+      setVisible(details.visible)
+    },
+  })
+
+  return (
+    <>
+      {/* password input */}
+      <label>
+        <input
+          type="checkbox"
+          checked={visible}
+          onChange={(e) => setVisible(e.currentTarget.checked)}
+        />
+        Show passwords
+      </label>
+    </>
+  )
+}
+```

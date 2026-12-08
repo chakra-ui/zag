@@ -1,0 +1,40 @@
+```tsx
+const [options, setOptions] = useState<string[]>([])
+
+const toggle = (option: string) => {
+  setOptions((prev) =>
+    prev.includes(option)
+      ? prev.filter((item) => item !== option)
+      : [...prev, option],
+  )
+}
+
+const service = useMachine(query.machine, {
+  id: useId(),
+  onSubmit({ value }) {
+    search(value, { regex: options.includes("regex") })
+  },
+})
+
+<div {...api.getControlProps()}>
+  {/* highlight layer and input */}
+  <div role="group" aria-label="Search options">
+    <button
+      type="button"
+      aria-label="Match case"
+      aria-pressed={options.includes("case")}
+      onClick={() => toggle("case")}
+    >
+      Aa
+    </button>
+    <button
+      type="button"
+      aria-label="Use regular expression"
+      aria-pressed={options.includes("regex")}
+      onClick={() => toggle("regex")}
+    >
+      .*
+    </button>
+  </div>
+</div>
+```

@@ -1,0 +1,19 @@
+```tsx
+const service = useMachine(qrCode.machine, {
+  id: useId(),
+  value: "https://zagjs.com",
+  finderMode: "separate",
+})
+
+const api = qrCode.connect(service, normalizeProps)
+
+return (
+  <div {...api.getRootProps()}>
+    <svg {...api.getFrameProps()}>
+      <path {...api.getPatternProps()} />
+      <path {...api.getFinderProps()} />
+      <path {...api.getFinderDotProps()} />
+    </svg>
+  </div>
+)
+```

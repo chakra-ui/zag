@@ -1,0 +1,14 @@
+```tsx {5-8}
+const [value, setValue] = useState<string[]>(["design systems"])
+
+const service = useMachine(tagsInput.machine, {
+  id: useId(),
+  value: value,
+  onValueChange(details) {
+    // details.reason: "enter-key" | "paste" | "remove-trigger" | ...
+    setValue(details.value)
+  },
+})
+
+const api = tagsInput.connect(service, normalizeProps)
+```

@@ -1,0 +1,7 @@
+```tsx
+<textarea
+  onPaste={(event) => {
+    if (api.setClipboardFiles(event.clipboardData)) event.preventDefault()
+  }}
+/>
+```

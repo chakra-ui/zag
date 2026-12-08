@@ -1,0 +1,20 @@
+```tsx
+import { stack } from "./stack"
+
+export function App() {
+  const snapshot = useSyncExternalStore(stack.subscribe, stack.getSnapshot)
+  const stackApi = drawer.connectStack(snapshot, normalizeProps)
+
+  return (
+    <>
+      <div
+        className="indent-background"
+        {...stackApi.getIndentBackgroundProps()}
+      />
+      <div className="indent" {...stackApi.getIndentProps()}>
+        <Routes />
+      </div>
+    </>
+  )
+}
+```

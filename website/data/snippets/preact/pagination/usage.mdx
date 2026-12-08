@@ -1,0 +1,41 @@
+```tsx
+import * as pagination from "@zag-js/pagination"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+import { data } from "./data"
+
+function Pagination() {
+  const service = useMachine(pagination.machine, {
+    id: useId(),
+    count: data.length,
+  })
+
+  const api = pagination.connect(service, normalizeProps)
+
+  if (api.totalPages <= 1) return null
+
+  return (
+    <nav {...api.getRootProps()}>
+      <ul>
+        <li>
+          <button {...api.getPreviousTriggerProps()}>&lsaquo;</button>
+        </li>
+        {api.pages.map((page, i) =>
+          page.type === "page" ? (
+            <li key={page.value}>
+              <button {...api.getItemProps(page)}>{page.value}</button>
+            </li>
+          ) : (
+            <li key={`ellipsis-${i}`}>
+              <span {...api.getEllipsisProps({ index: i })}>&#8230;</span>
+            </li>
+          ),
+        )}
+        <li>
+          <button {...api.getNextTriggerProps()}>&rsaquo;</button>
+        </li>
+      </ul>
+    </nav>
+  )
+}
+```

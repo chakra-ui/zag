@@ -1,0 +1,71 @@
+```tsx
+import * as menu from "@zag-js/menu"
+import { useMachine, normalizeProps, Portal } from "@zag-js/preact"
+import { useEffect, useId } from "preact/hooks"
+
+export function NestedMenu() {
+  // Level 1 - File Menu
+  const fileMenuService = useMachine(menu.machine, {
+    id: useId(),
+    "aria-label": "File",
+  })
+
+  const fileMenu = menu.connect(fileMenuService, normalizeProps)
+
+  // Level 2 - Share Menu
+  const shareMenuService = useMachine(menu.machine, {
+    id: useId(),
+    "aria-label": "Share",
+  })
+
+  const shareMenu = menu.connect(shareMenuService, normalizeProps)
+
+  useEffect(() => {
+    setTimeout(() => {
+      fileMenu.setChild(shareMenuService)
+      shareMenu.setParent(fileMenuService)
+    })
+  }, [])
+
+  // Share menu trigger
+  const shareMenuTriggerProps = fileMenu.getTriggerItemProps(shareMenu)
+
+  return (
+    <>
+      <button {...fileMenu.getTriggerProps()}>Click me</button>
+
+      <Portal>
+        <div {...fileMenu.getPositionerProps()}>
+          <div {...fileMenu.getContentProps()}>
+            <ul {...fileMenu.getListProps()}>
+              <li {...fileMenu.getItemProps({ value: "new-tab" })}>New tab</li>
+              <li {...fileMenu.getItemProps({ value: "new-win" })}>
+                New window
+              </li>
+              <li {...shareMenuTriggerProps}>Share</li>
+              <li {...fileMenu.getItemProps({ value: "print" })}>Print...</li>
+              <li {...fileMenu.getItemProps({ value: "help" })}>Help</li>
+            </ul>
+          </div>
+        </div>
+      </Portal>
+
+      <Portal>
+        <div {...shareMenu.getPositionerProps()}>
+          <div {...shareMenu.getContentProps()}>
+            <ul {...shareMenu.getListProps()}>
+              <li {...shareMenu.getItemProps({ value: "messages" })}>
+                Messages
+              </li>
+              <li {...shareMenu.getItemProps({ value: "airdrop" })}>Airdrop</li>
+              <li {...shareMenu.getItemProps({ value: "whatsapp" })}>
+                WhatsApp
+              </li>
+            </ul>
+          </div>
+        </div>
+      </Portal>
+    </>
+  )
+}
+```

@@ -1,0 +1,20 @@
+```tsx
+function FileName(props: { api: editable.Api; file: File }) {
+  const { api, file } = props
+
+  // a printable key starts a rename with that key
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key.length !== 1 || event.key === " ") return
+    event.preventDefault()
+    api.edit({ value: file.id, text: event.key })
+  }
+
+  return (
+    <span
+      {...mergeProps(api.getPreviewProps({ value: file.id }), { onKeyDown })}
+    >
+      {file.name}
+    </span>
+  )
+}
+```

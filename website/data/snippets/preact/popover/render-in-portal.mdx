@@ -1,0 +1,27 @@
+```tsx
+import * as popover from "@zag-js/popover"
+import { useMachine, normalizeProps, Portal } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+export function Popover() {
+  const service = useMachine(popover.machine, { id: useId() })
+
+  const api = popover.connect(service, normalizeProps)
+
+  return (
+    <div>
+      <button {...api.getTriggerProps()}>Click me</button>
+      <Portal>
+        <div {...api.getPositionerProps()}>
+          <div {...api.getContentProps()}>
+            <div {...api.getTitleProps()}>Presenters</div>
+            <div {...api.getDescriptionProps()}>Description</div>
+            <button>Action Button</button>
+            <button {...api.getCloseTriggerProps()}>X</button>
+          </div>
+        </div>
+      </Portal>
+    </div>
+  )
+}
+```

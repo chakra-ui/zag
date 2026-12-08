@@ -1,0 +1,21 @@
+```tsx
+import * as collapsible from "@zag-js/collapsible"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+function Collapsible() {
+  const service = useMachine(collapsible.machine, { id: useId() })
+
+  const api = collapsible.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <button {...api.getTriggerProps()}>
+        Collapse Trigger
+        <span {...api.getIndicatorProps()}>▾</span>
+      </button>
+      <div {...api.getContentProps()}>Collapse Content</div>
+    </div>
+  )
+}
+```

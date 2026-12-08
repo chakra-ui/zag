@@ -1,0 +1,12 @@
+```tsx {1,6-9}
+const [selectedValue, setSelectedValue] = useState<string[]>([])
+
+const service = useMachine(tree.machine, {
+  id: useId(),
+  collection,
+  selectedValue,
+  onSelectionChange(details) {
+    setSelectedValue(details.selectedValue)
+  },
+})
+```

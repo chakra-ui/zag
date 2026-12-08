@@ -1,0 +1,36 @@
+```tsx
+import * as hoverCard from "@zag-js/hover-card"
+import { useMachine, normalizeProps, Portal } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+function HoverCard() {
+  const service = useMachine(hoverCard.machine, { id: useId() })
+
+  const api = hoverCard.connect(service, normalizeProps)
+
+  return (
+    <>
+      <a
+        href="https://twitter.com/zag_js"
+        target="_blank"
+        {...api.getTriggerProps()}
+      >
+        Twitter
+      </a>
+
+      {api.open && (
+        <Portal>
+          <div {...api.getPositionerProps()}>
+            <div {...api.getContentProps()}>
+              <div {...api.getArrowProps()}>
+                <div {...api.getArrowTipProps()} />
+              </div>
+              Twitter Preview
+            </div>
+          </div>
+        </Portal>
+      )}
+    </>
+  )
+}
+```

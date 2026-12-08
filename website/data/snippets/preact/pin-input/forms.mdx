@@ -1,0 +1,20 @@
+```tsx
+const service = useMachine(pinInput.machine, {
+  id: useId(),
+  count: 6,
+  name: "code",
+  required: true,
+})
+
+<form
+  onSubmit={(event) => {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    verify(data.get("code"))
+  }}
+>
+  {/* pin input, including api.getHiddenInputProps() */}
+  <button type="submit">Verify</button>
+  <button type="reset">Reset</button>
+</form>
+```

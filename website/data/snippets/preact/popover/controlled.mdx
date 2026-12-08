@@ -1,0 +1,11 @@
+```tsx
+const [open, setOpen] = useState(false)
+
+const service = useMachine(popover.machine, {
+  id: useId(),
+  open,
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+})
+```

@@ -17,6 +17,7 @@ import {
   SiVite,
 } from "react-icons/si"
 import {
+  PreactLogo,
   ReactLogo,
   SolidLogo,
   SvelteLogo,
@@ -36,6 +37,7 @@ const logos = {
   solid: SolidLogo,
   vue: VueLogo,
   svelte: SvelteLogo,
+  preact: PreactLogo,
 } satisfies Record<Framework, unknown>
 
 const starterLogos: Record<string, typeof SiVite> = {

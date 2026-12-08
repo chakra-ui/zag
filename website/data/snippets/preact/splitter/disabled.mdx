@@ -1,0 +1,21 @@
+```tsx {6,14}
+const [locked, setLocked] = useState(false)
+
+const service = useMachine(splitter.machine, {
+  id: useId(),
+  panels: [{ id: "a" }, { id: "b" }, { id: "c" }],
+  disabled: locked,
+})
+
+const api = splitter.connect(service, normalizeProps)
+
+return (
+  <div {...api.getRootProps()}>
+    <div {...api.getPanelProps({ id: "a" })}>Pinned</div>
+    <div {...api.getResizeTriggerProps({ id: "a:b", disabled: true })} />
+    <div {...api.getPanelProps({ id: "b" })}>Inbox</div>
+    <div {...api.getResizeTriggerProps({ id: "b:c" })} />
+    <div {...api.getPanelProps({ id: "c" })}>Message</div>
+  </div>
+)
+```

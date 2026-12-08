@@ -1,0 +1,61 @@
+```tsx
+import * as combobox from "@zag-js/combobox"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useState, useId } from "preact/hooks"
+
+const comboboxData = [
+  { label: "Nigeria", code: "ng" },
+  { label: "Ghana", code: "gh" },
+  { label: "Kenya", code: "ke" },
+  //...
+]
+
+export function Combobox() {
+  const [options, setOptions] = useState(comboboxData)
+
+  const collection = combobox.collection({
+    items: options,
+    itemToValue: (item) => item.code,
+    itemToString: (item) => item.label,
+  })
+
+  const service = useMachine(combobox.machine, {
+    id: useId(),
+    collection,
+    onInputValueChange({ inputValue, reason }) {
+      // Selecting an item fills the input with its label, which isn't a query
+      const query = reason === "input-change" ? inputValue.toLowerCase() : ""
+      setOptions(
+        comboboxData.filter((item) => item.label.toLowerCase().includes(query)),
+      )
+    },
+  })
+
+  const api = combobox.connect(service, normalizeProps)
+
+  return (
+    <div>
+      <div {...api.getRootProps()}>
+        <label {...api.getLabelProps()}>Select country</label>
+        <div {...api.getControlProps()}>
+          <input {...api.getInputProps()} />
+          <button {...api.getTriggerProps()}>▼</button>
+        </div>
+      </div>
+      <div {...api.getPositionerProps()}>
+        <div {...api.getContentProps()}>
+          {options.length > 0 && (
+            <div {...api.getListProps()}>
+              {options.map((item) => (
+                <div key={item.code} {...api.getItemProps({ item })}>
+                  {item.label}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+```

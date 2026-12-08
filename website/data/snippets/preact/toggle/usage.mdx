@@ -1,0 +1,20 @@
+```tsx
+import * as toggle from "@zag-js/toggle"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+export function Toggle() {
+  const service = useMachine(toggle.machine, { id: useId() })
+
+  const api = toggle.connect(service, normalizeProps)
+
+  return (
+    <button {...api.getRootProps()}>
+      <span {...api.getIndicatorProps()}>
+        <BoldIcon />
+      </span>
+      Bold
+    </button>
+  )
+}
+```

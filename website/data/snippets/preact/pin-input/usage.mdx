@@ -1,0 +1,23 @@
+```tsx
+import * as pinInput from "@zag-js/pin-input"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+export function PinInput() {
+  const service = useMachine(pinInput.machine, { id: useId(), count: 4 })
+
+  const api = pinInput.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Code</label>
+      <div {...api.getControlProps()}>
+        {api.items.map((index) => (
+          <input key={index} {...api.getInputProps({ index })} />
+        ))}
+      </div>
+      <input {...api.getHiddenInputProps()} />
+    </div>
+  )
+}
+```

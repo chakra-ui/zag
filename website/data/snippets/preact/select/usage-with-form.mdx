@@ -1,0 +1,62 @@
+```tsx
+import * as select from "@zag-js/select"
+import { useMachine, normalizeProps, Portal } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+const selectData = [
+  { label: "Nigeria", value: "NG" },
+  { label: "Japan", value: "JP" },
+  { label: "Korea", value: "KO" },
+  { label: "Kenya", value: "KE" },
+  { label: "United Kingdom", value: "UK" },
+  { label: "Ghana", value: "GH" },
+  { label: "Uganda", value: "UG" },
+]
+
+export function SelectWithForm() {
+  const service = useMachine(select.machine, {
+    id: useId(),
+    collection: select.collection({ items: selectData }),
+    name: "country",
+  })
+
+  const api = select.connect(service, normalizeProps)
+
+  return (
+    <form>
+      {/* Hidden select */}
+      <select {...api.getHiddenSelectProps()}>
+        {selectData.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+
+      {/* Custom Select */}
+      <div {...api.getControlProps()}>
+        <label {...api.getLabelProps()}>Label</label>
+        <button type="button" {...api.getTriggerProps()}>
+          <span>{api.valueAsString || "Select option"}</span>
+          <span>▼</span>
+        </button>
+      </div>
+
+      <Portal>
+        <div {...api.getPositionerProps()}>
+          <div {...api.getContentProps()}>
+            <div {...api.getListProps()}>
+              {selectData.map((item) => (
+                <div key={item.value} {...api.getItemProps({ item })}>
+                  <span>{item.label}</span>
+                  <span {...api.getItemIndicatorProps({ item })}>✓</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Portal>
+    </form>
+  )
+}
+```

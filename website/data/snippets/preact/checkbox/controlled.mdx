@@ -1,0 +1,18 @@
+```tsx
+import { useState } from "preact/hooks"
+
+export function ControlledCheckbox() {
+  const [checked, setChecked] = useState<checkbox.CheckedState>(false)
+
+  const service = useMachine(checkbox.machine, {
+    checked,
+    onCheckedChange(details) {
+      setChecked(details.checked)
+    },
+  })
+
+  return (
+    // ...
+  )
+}
+```

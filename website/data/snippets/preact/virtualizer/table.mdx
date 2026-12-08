@@ -1,0 +1,25 @@
+```tsx
+const { virtualizer, ref } = useTableVirtualizer({
+  count: rows.length,
+  estimatedItemSize: 37,
+})
+
+<div ref={ref} {...virtualizer.getRootProps()} className="table-scroller">
+  <table {...virtualizer.getTableProps()}>
+    <thead {...virtualizer.getHeaderProps()}>{/* sticky header cells */}</thead>
+    <tbody aria-hidden>
+      <tr {...virtualizer.getRowSpacerProps("start")} />
+    </tbody>
+    <tbody {...virtualizer.getBodyProps()}>
+      {virtualizer.getVirtualItems().map((item) => (
+        <tr key={item.key} {...virtualizer.getRowProps(item)} aria-rowindex={item.index + 2}>
+          {/* cells */}
+        </tr>
+      ))}
+    </tbody>
+    <tbody aria-hidden>
+      <tr {...virtualizer.getRowSpacerProps("end")} />
+    </tbody>
+  </table>
+</div>
+```

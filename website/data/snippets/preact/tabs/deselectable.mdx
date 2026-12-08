@@ -1,0 +1,15 @@
+```tsx {6,8}
+const [value, setValue] = useState<string | null>(null)
+
+const service = useMachine(tabs.machine, {
+  id: useId(),
+  value: value,
+  deselectable: true,
+  onValueChange(details) {
+    // null once the open tab is clicked again
+    setValue(details.value)
+  },
+})
+
+const api = tabs.connect(service, normalizeProps)
+```

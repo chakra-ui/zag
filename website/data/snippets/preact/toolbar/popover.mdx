@@ -1,0 +1,30 @@
+```tsx
+function LinkPopover(props: { toolbarApi: toolbar.Api }) {
+  const { toolbarApi } = props
+
+  const service = useMachine(popover.machine, {
+    id: useId(),
+    ids: { trigger: toolbarApi.getItemId("link") },
+  })
+
+  const api = popover.connect(service, normalizeProps)
+
+  return (
+    <>
+      <button
+        {...mergeProps(
+          api.getTriggerProps(),
+          toolbarApi.getItemProps({ value: "link" }),
+        )}
+      >
+        Link
+      </button>
+      <div {...api.getPositionerProps()}>
+        <div {...api.getContentProps()}>
+          <input placeholder="https://" />
+        </div>
+      </div>
+    </>
+  )
+}
+```

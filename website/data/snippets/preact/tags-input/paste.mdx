@@ -1,0 +1,8 @@
+```tsx {3}
+const service = useMachine(tagsInput.machine, {
+  id: useId(),
+  addOnPaste: true,
+})
+
+const api = tagsInput.connect(service, normalizeProps)
+```

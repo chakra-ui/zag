@@ -1,0 +1,43 @@
+```tsx
+const [recent, setRecent] = useState<string[]>(() =>
+  JSON.parse(localStorage.getItem("recent-searches") ?? "[]"),
+)
+
+function remember(value: string) {
+  const next = [value, ...recent.filter((item) => item !== value)].slice(0, 5)
+  setRecent(next)
+  localStorage.setItem("recent-searches", JSON.stringify(next))
+}
+
+const service = useMachine(query.machine, {
+  id: useId(),
+  collection: query.collection({
+    items: suggestions,
+    groupBy: (item) => item.type,
+  }),
+  onSuggestionRequest(context) {
+    const recentItems =
+      context.value.trim() === ""
+        ? recent.map((search) => ({
+            type: "recent",
+            value: `recent:${search}`,
+            label: search,
+            insert: search,
+          }))
+        : []
+    setSuggestions([...recentItems, ...grammar.getSuggestions(context)])
+  },
+  applySuggestion(details) {
+    const { item } = details
+    if (item.type !== "recent")
+      return grammar.applySuggestion({ ...details, item })
+    // The trailing space finishes the query
+    const value = `${item.insert} `
+    return { value, caret: value.length }
+  },
+  onSuggestionSelect(details) {
+    if (details.item.type === "recent") remember(details.value.trim())
+  },
+  onSubmit: (details) => remember(details.value.trim()),
+})
+```

@@ -1,0 +1,22 @@
+```tsx
+import { normalizeProps, Portal, useMachine } from "@zag-js/preact"
+import * as tooltip from "@zag-js/tooltip"
+import { useId } from "preact/hooks"
+
+export function Tooltip() {
+  const service = useMachine(tooltip.machine, { id: useId() })
+
+  const api = tooltip.connect(service, normalizeProps)
+
+  return (
+    <>
+      <button {...api.getTriggerProps()}>Copy</button>
+      <Portal>
+        <div {...api.getPositionerProps()}>
+          <div {...api.getContentProps()}>Copy to clipboard</div>
+        </div>
+      </Portal>
+    </>
+  )
+}
+```

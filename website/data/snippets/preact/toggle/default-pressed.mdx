@@ -1,0 +1,8 @@
+```tsx {3}
+const service = useMachine(toggle.machine, {
+  id: useId(),
+  defaultPressed: true,
+})
+
+const api = toggle.connect(service, normalizeProps)
+```

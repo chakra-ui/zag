@@ -1,0 +1,17 @@
+```tsx {5}
+<div {...api.getRootProps()}>
+  <nav {...api.getNavProps()}>
+    <h5 {...api.getTitleProps()}>On this page</h5>
+    <ul {...api.getListProps()}>
+      <li {...api.getIndicatorProps()} />
+      {api.items.map((item) => (
+        <li key={item.value} {...api.getItemProps({ item })}>
+          <a href={`#${item.value}`} {...api.getLinkProps({ item })}>
+            {item.value}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+```

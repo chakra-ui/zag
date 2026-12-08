@@ -1,0 +1,36 @@
+```tsx
+import * as tagsInput from "@zag-js/tags-input"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+export function TagsInput() {
+  const service = useMachine(tagsInput.machine, {
+    id: useId(),
+    defaultValue: ["design systems", "accessibility"],
+    placeholder: "Add a topic",
+  })
+
+  const api = tagsInput.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Topics</label>
+      <div {...api.getControlProps()}>
+        {api.value.map((value, index) => (
+          <span key={index} {...api.getItemProps({ index, value })}>
+            <span {...api.getItemPreviewProps({ index, value })}>
+              <span {...api.getItemTextProps({ index, value })}>{value}</span>
+              <button {...api.getItemRemoveTriggerProps({ index, value })}>
+                &#x2715;
+              </button>
+            </span>
+            <input {...api.getItemInputProps({ index, value })} />
+          </span>
+        ))}
+        <input {...api.getInputProps()} />
+      </div>
+      <input {...api.getHiddenInputProps()} />
+    </div>
+  )
+}
+```

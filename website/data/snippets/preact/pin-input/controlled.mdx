@@ -1,0 +1,16 @@
+```tsx
+import { useId, useState } from "preact/hooks"
+
+export function ControlledPinInput() {
+  const [value, setValue] = useState(["", "", "", ""])
+
+  const service = useMachine(pinInput.machine, {
+    id: useId(),
+    count: 4,
+    value,
+    onValueChange(details) {
+      setValue(details.value)
+    },
+  })
+}
+```

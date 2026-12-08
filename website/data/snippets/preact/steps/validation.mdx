@@ -1,0 +1,27 @@
+```tsx {7,10-11,23}
+const [email, setEmail] = useState("")
+const [showError, setShowError] = useState(false)
+
+const service = useMachine(steps.machine, {
+  id: useId(),
+  items: [
+    { value: "account", title: "Account", invalid: !isEmail(email) },
+    { value: "review", title: "Review" },
+  ],
+  onNavigationBlocked(details) {
+    if (details.reason === "invalid") setShowError(true)
+  },
+})
+
+const api = steps.connect(service, normalizeProps)
+
+return (
+  <div {...api.getContentProps({ value: "account" })}>
+    <label>
+      Email
+      <input value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
+    </label>
+    {showError && !isEmail(email) && <p>Enter an email to continue</p>}
+  </div>
+)
+```

@@ -1,0 +1,15 @@
+```tsx {4,9-11}
+const service = useMachine(tree.machine, {
+  id: useId(),
+  collection,
+  expandOnClick: false,
+})
+
+// In the branch row
+<div {...api.getNodeProps(nodeProps)}>
+  <span {...api.getNodeExpandTriggerProps(nodeProps)}>
+    <ChevronRightIcon />
+  </span>
+  <span {...api.getNodeTextProps(nodeProps)}>{node.name}</span>
+</div>
+```

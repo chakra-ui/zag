@@ -1,0 +1,18 @@
+```tsx {1,5-6,11-12}
+const [value, setValue] = useState("")
+
+const service = useMachine(navigationMenu.machine, {
+  id: useId(),
+  value,
+  onValueChange: (details) => setValue(details.value),
+})
+
+const api = navigationMenu.connect(service, normalizeProps)
+
+return (
+  <>
+    <button onClick={() => setValue("products")}>Open Products</button>
+    <button onClick={() => setValue("")}>Close</button>
+  </>
+)
+```

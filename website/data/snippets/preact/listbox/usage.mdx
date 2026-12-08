@@ -1,0 +1,39 @@
+```tsx
+import * as listbox from "@zag-js/listbox"
+import { useMachine, normalizeProps } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+const data = [
+  { label: "Nigeria", value: "NG" },
+  { label: "United States", value: "US" },
+  { label: "Canada", value: "CA" },
+  { label: "Japan", value: "JP" },
+]
+
+function Listbox() {
+  const collection = listbox.collection({ items: data })
+
+  const service = useMachine(listbox.machine, {
+    id: useId(),
+    collection,
+  })
+
+  const api = listbox.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Select country</label>
+      <div {...api.getContentProps()}>
+        <ul {...api.getListProps()}>
+          {data.map((item) => (
+            <li key={item.value} {...api.getItemProps({ item })}>
+              <span {...api.getItemTextProps({ item })}>{item.label}</span>
+              <span {...api.getItemIndicatorProps({ item })}>✓</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+```

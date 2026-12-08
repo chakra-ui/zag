@@ -1,0 +1,14 @@
+```tsx
+import { useState } from "preact/hooks"
+
+export function ControlledNumberInput() {
+  const [value, setValue] = useState<number | null>(null)
+
+  const service = useMachine(numberInput.machine, {
+    value,
+    onValueChange(details) {
+      setValue(details.value)
+    },
+  })
+}
+```

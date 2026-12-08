@@ -1,0 +1,15 @@
+```tsx {3-4}
+const service = useMachine(timer.machine, {
+  id: useId(),
+  countdown: true,
+  startMs: timer.parse({ seconds: 30 }),
+})
+
+const api = timer.connect(service, normalizeProps)
+
+return (
+  <div className="track">
+    <div className="range" style={{ width: `${(1 - api.progress) * 100}%` }} />
+  </div>
+)
+```

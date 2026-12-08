@@ -1,0 +1,21 @@
+```tsx
+const service = useMachine(qrCode.machine, {
+  id: useId(),
+  value: "https://github.com/chakra-ui",
+  encoding: { ecc: "H" },
+  excavate: true,
+})
+
+const api = qrCode.connect(service, normalizeProps)
+
+return (
+  <div {...api.getRootProps()}>
+    <svg {...api.getFrameProps()}>
+      <path {...api.getPatternProps()} />
+    </svg>
+    <div {...api.getOverlayProps()}>
+      <img src="/logo.png" alt="" />
+    </div>
+  </div>
+)
+```

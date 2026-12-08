@@ -1,0 +1,15 @@
+```tsx
+import { createLocalStorage } from "@zag-js/dom-query/storage"
+import { useSyncExternalStore } from "preact/compat"
+
+const theme = createLocalStorage({ key: "theme", defaultValue: "light" })
+
+export function useTheme() {
+  const value = useSyncExternalStore(
+    theme.subscribe,
+    theme.get,
+    theme.getServerValue,
+  )
+  return [value, theme.set] as const
+}
+```

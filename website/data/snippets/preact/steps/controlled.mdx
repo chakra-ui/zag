@@ -1,0 +1,14 @@
+```tsx {6-8}
+const [value, setValue] = useState<string | null>("shipping")
+
+const service = useMachine(steps.machine, {
+  id: useId(),
+  items,
+  value: value,
+  onValueChange(details) {
+    setValue(details.value)
+  },
+})
+
+const api = steps.connect(service, normalizeProps)
+```

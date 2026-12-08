@@ -1,0 +1,8 @@
+```tsx
+const [note, setNote] = useState("")
+
+const service = useMachine(popover.machine, {
+  id: useId(),
+  dismissable: () => note === "",
+})
+```
