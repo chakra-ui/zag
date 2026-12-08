@@ -2,7 +2,9 @@ import { Footer } from "components/footer"
 import { TopNav } from "components/nav/top-nav"
 import Link from "next/link"
 import { LuArrowRight } from "react-icons/lu"
-import { button } from "styled-system/recipes"
+import { cx } from "styled-system/css"
+import { button, buttonSolid } from "./(site)/_home/home.css"
+import { buttonGhost } from "./(site)/_home/hero.css"
 import * as styles from "./not-found.css"
 
 export default function NotFound() {
@@ -27,20 +29,13 @@ export default function NotFound() {
         </p>
 
         <div className={styles.actions}>
-          <Link
-            href="/overview/introduction"
-            className={button({ variant: "solid" })}
-          >
+          <Link href="/overview/introduction" className={buttonSolid}>
             Read the docs
           </Link>
-          <Link href="/" className={button({ variant: "outline" })}>
+          <Link href="/" className={cx(button, buttonGhost)}>
             Go home
           </Link>
         </div>
-
-        <p className={styles.hint}>
-          Press <kbd className={styles.kbd}>⌘K</kbd> to search
-        </p>
       </main>
       <Footer />
     </div>

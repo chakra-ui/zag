@@ -40,13 +40,7 @@ export const tabs: SidebarTabConfig[] = [
     icon: LuCompass,
     folder: "overview",
     groups: {
-      "Get started": [
-        "introduction",
-        "installation",
-        "migration",
-        "faq",
-        "changelog",
-      ],
+      "Get started": ["introduction", "installation", "migration", "changelog"],
       Concepts: [
         "concepts",
         "machines",

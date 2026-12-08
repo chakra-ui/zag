@@ -27,28 +27,28 @@ export const machine = css({
   mb: "10",
   fontFamily: "mono",
   fontSize: "13px",
-  fontWeight: "semibold",
 })
 
 export const state = css({
   display: "inline-flex",
   alignItems: "center",
-  h: "9",
-  px: "4",
-  rounded: "full",
-  bg: "ink/6",
-  color: "ink.muted",
+  h: "8",
+  px: "3",
+  rounded: "control",
+  bg: "surface",
+  boxShadow: "inset 0 0 0 1px {colors.line.strong}",
+  color: "ink",
 })
 
+// dashed: the state isn't defined
 export const missing = css({
   display: "inline-flex",
   alignItems: "center",
-  h: "9",
-  px: "4",
-  rounded: "full",
-  bg: { base: "#db2777", _dark: "#f472b6" },
-  color: { base: "white", _dark: "#0f1211" },
-  boxShadow: "0 6px 20px -8px color-mix(in srgb, #db2777 60%, transparent)",
+  h: "8",
+  px: "3",
+  rounded: "control",
+  border: "1px dashed {colors.line.strong}",
+  color: "ink.muted",
 })
 
 export const edge = css({
@@ -57,7 +57,6 @@ export const edge = css({
   gap: "1",
   color: "ink.muted",
   fontSize: "11px",
-  fontWeight: "normal",
   "& svg": { boxSize: "3.5" },
 })
 
@@ -92,22 +91,4 @@ export const actions = css({
   justifyContent: "center",
   gap: "3",
   mt: "10",
-})
-
-export const hint = css({
-  display: "inline-flex",
-  alignItems: "center",
-  gap: "1.5",
-  mt: "6",
-  fontSize: "14px",
-  color: "ink.muted",
-})
-
-export const kbd = css({
-  px: "1.5",
-  rounded: "md",
-  bg: "ink/6",
-  fontFamily: "mono",
-  fontSize: "12px",
-  color: "ink",
 })

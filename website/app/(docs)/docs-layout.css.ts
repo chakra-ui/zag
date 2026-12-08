@@ -38,6 +38,8 @@ export const scroll = css({
   scrollbarWidth: "none",
   // Room below the last link, so it doesn't sit on the viewport edge
   pb: "16",
+  // Auto-scroll keeps the active link this far from the edges
+  scrollPaddingBlock: "24",
 })
 
 export const main = css({
