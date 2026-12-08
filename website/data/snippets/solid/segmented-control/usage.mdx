@@ -1,7 +1,7 @@
 ```jsx
 import * as segmentedControl from "@zag-js/segmented-control"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { Index, createMemo, createUniqueId } from "solid-js"
+import { createMemo, createUniqueId, For } from "solid-js"
 
 const items = [
   { label: "React", value: "react" },
@@ -20,15 +20,15 @@ function SegmentedControl() {
   return (
     <div {...api().getRootProps()}>
       <div {...api().getIndicatorProps()} />
-      <Index each={items}>
+      <For each={items}>
         {(item) => (
-          <button {...api().getItemProps({ value: item().value })}>
-            <span {...api().getItemTextProps({ value: item().value })}>
-              {item().label}
+          <button {...api().getItemProps({ value: item.value })}>
+            <span {...api().getItemTextProps({ value: item.value })}>
+              {item.label}
             </span>
           </button>
         )}
-      </Index>
+      </For>
       <input {...api().getHiddenInputProps()} />
     </div>
   )
