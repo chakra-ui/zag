@@ -1,8 +1,11 @@
 ```svelte
 <script lang="ts">
+  const id = $props.id()
   let value = $state(["", "", "", ""])
 
   const service = useMachine(pinInput.machine, () => ({
+    id,
+    count: 4,
     value,
     onValueChange(details) {
       value = details.value

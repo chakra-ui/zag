@@ -1,10 +1,13 @@
 ```tsx
-import { createSignal } from "solid-js"
+import { createSignal, createUniqueId } from "solid-js"
 
 export function ControlledPinInput() {
   const [value, setValue] = createSignal(["", "", "", ""])
+  const id = createUniqueId()
 
   const service = useMachine(pinInput.machine, () => ({
+    id,
+    count: 4,
     value: value(),
     onValueChange(details) {
       setValue(details.value)

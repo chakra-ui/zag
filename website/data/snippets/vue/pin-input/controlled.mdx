@@ -1,12 +1,15 @@
 ```html
 <script setup lang="ts">
-  import { computed, ref } from "vue"
+  import { computed, ref, useId } from "vue"
 
+  const id = useId()
   const valueRef = ref(["", "", "", ""])
 
   const service = useMachine(
     pinInput.machine,
     computed(() => ({
+      id,
+      count: 4,
       value: valueRef.value,
       onValueChange(details) {
         valueRef.value = details.value

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 220" width="860" height="220" role="img" aria-labelledby="title desc">
+  <title id="title">Pin input anatomy</title>
+  <desc id="desc">A root holds a label, a control with four inputs, two filled with 4 and 2 and two empty, and a hidden input that holds the joined code, 42, for forms.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="220" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="250" y="40" width="360" height="156" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <text x="266" y="73" font-size="15" fill="#ffffff">Verification code</text>
+
+    <!-- Control with one input per character -->
+    <rect x="262" y="88" width="336" height="60" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="300" y="96" width="56" height="44" rx="6" fill="#3b7052"/>
+    <text x="328" y="125" font-size="20" fill="#ffffff" text-anchor="middle">4</text>
+    <rect x="368" y="96" width="56" height="44" rx="6" fill="#3b7052"/>
+    <text x="396" y="125" font-size="20" fill="#ffffff" text-anchor="middle">2</text>
+    <rect x="436" y="96" width="56" height="44" rx="6" fill="#2a4e3a" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5"/>
+    <rect x="463" y="108" width="2" height="20" fill="#ffffff"/>
+    <rect x="504" y="96" width="56" height="44" rx="6" fill="#2a4e3a"/>
+
+    <!-- Hidden input with the joined value -->
+    <rect x="262" y="156" width="160" height="28" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="276" y="175" font-size="14" fill="#cfe5d8">42</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M262 68 H150"/>
+      <path d="M250 100 H150"/>
+      <path d="M262 136 H150"/>
+      <path d="M262 170 H150"/>
+      <!-- right -->
+      <path d="M560 118 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="73" text-anchor="end">label</text>
+      <text x="142" y="105" text-anchor="end">root</text>
+      <text x="142" y="141" text-anchor="end">control</text>
+      <text x="142" y="175" text-anchor="end">hidden input</text>
+      <text x="718" y="123">input</text>
+    </g>
+  </g>
+</svg>

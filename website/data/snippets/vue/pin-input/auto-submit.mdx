@@ -2,6 +2,7 @@
 <script setup lang="ts">
   const service = useMachine(pinInput.machine, {
     id: useId(),
+    count: 6,
     name: "code",
     autoSubmit: true,
   })

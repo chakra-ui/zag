@@ -21,6 +21,8 @@ field as the user types
 
 The pin input is made of these parts:
 
+<AnatomyTabs src="/anatomy/pin-input.svg" alt="Pin input anatomy: a root holds a label, a control with one input per character, and a hidden input that holds the joined code for forms." width={860} height={220}>
+
 ```txt
 Root
 ├── Label
@@ -28,6 +30,8 @@ Root
 │   └── Input
 └── Hidden Input
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Input uses `api.getInputProps()` and is styled with `[data-pin-input-input]`.
@@ -68,7 +72,8 @@ changed it, like `paste` or `backspace-key`.
 
 ### Input count
 
-Set `count` to the number of characters in the code.
+`count` is required. Set it to the number of characters in the code, and render
+that many inputs.
 
 <Example id="PinInputCount">
 
@@ -171,7 +176,8 @@ const service = useMachine(pinInput.machine, {
 ### Mobile keyboard
 
 The keyboard follows `validationType`: a number pad for numeric codes, letters
-otherwise. Set `inputMode` to choose another, like `tel` for a phone keypad.
+otherwise. With `otp`, it's a number pad either way. Set `inputMode` to choose
+another, like `tel` for a phone keypad.
 
 <Example>
 

@@ -1,10 +1,12 @@
 ```tsx
-import { useState } from "react"
+import { useId, useState } from "react"
 
 export function ControlledPinInput() {
   const [value, setValue] = useState(["", "", "", ""])
 
   const service = useMachine(pinInput.machine, {
+    id: useId(),
+    count: 4,
     value,
     onValueChange(details) {
       setValue(details.value)
