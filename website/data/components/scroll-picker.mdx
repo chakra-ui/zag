@@ -22,6 +22,8 @@ such as hours, minutes, months or sizes.
 
 The scroll picker is made of these parts:
 
+<AnatomyTabs src="/anatomy/scroll-picker.svg" alt="Scroll picker anatomy: a root holds a label, a control and a hidden input. In the control, the viewport scrolls the items, and the indicator sits behind the selected middle item." width={860} height={290}>
+
 ```txt
 Root
 ├── Label
@@ -31,6 +33,8 @@ Root
 │   └── Indicator
 └── Hidden Input
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Indicator uses `api.getIndicatorProps()` and is styled with
