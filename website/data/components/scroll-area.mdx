@@ -21,6 +21,8 @@ and replaces only the scrollbars, so they can match your design.
 
 The scroll area is made of these parts:
 
+<AnatomyTabs src="/anatomy/scroll-area.svg" alt="Scroll area anatomy: a root holds a viewport that clips its content, a vertical and a horizontal scrollbar, each with a thumb, and a corner where the scrollbars meet." width={860} height={280}>
+
 ```txt
 Root
 ├── Viewport
@@ -29,6 +31,8 @@ Root
 │   └── Thumb
 └── Corner
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Corner uses `api.getCornerProps()` and is styled with

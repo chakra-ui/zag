@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 280" width="860" height="280" role="img" aria-labelledby="title desc">
+  <title id="title">Scroll area anatomy</title>
+  <desc id="desc">A root holds a viewport that clips its content, a vertical scrollbar on the right and a horizontal scrollbar along the bottom, each with a thumb, and a corner where the two scrollbars meet.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="280" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="250" y="24" width="360" height="232" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Viewport with its content -->
+    <rect x="260" y="34" width="324" height="188" fill="#2a4e3a"/>
+    <rect x="260" y="34" width="324" height="188" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="270" y="44" width="304" height="168" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="280" y="56" width="260" height="8" rx="4" fill="#3b7052"/>
+    <rect x="280" y="76" width="220" height="8" rx="4" fill="#3b7052"/>
+    <rect x="280" y="96" width="280" height="8" rx="4" fill="#3b7052"/>
+    <rect x="280" y="116" width="190" height="8" rx="4" fill="#3b7052"/>
+    <rect x="280" y="136" width="250" height="8" rx="4" fill="#3b7052"/>
+    <rect x="280" y="156" width="230" height="8" rx="4" fill="#3b7052"/>
+    <rect x="280" y="176" width="270" height="8" rx="4" fill="#3b7052"/>
+    <rect x="280" y="196" width="160" height="8" rx="4" fill="#3b7052"/>
+
+    <!-- Scrollbars with their thumbs, and the corner -->
+    <rect x="588" y="34" width="14" height="188" rx="7" fill="#2a4e3a"/>
+    <rect x="590" y="58" width="10" height="64" rx="5" fill="#cfe5d8"/>
+    <rect x="260" y="228" width="324" height="14" rx="7" fill="#2a4e3a"/>
+    <rect x="300" y="230" width="120" height="10" rx="5" fill="#cfe5d8"/>
+    <rect x="588" y="228" width="14" height="14" rx="3" fill="#4b8763"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M250 30 H150"/>
+      <path d="M260 120 H150"/>
+      <path d="M270 190 H150"/>
+      <!-- right -->
+      <path d="M600 90 H710"/>
+      <path d="M602 180 H710"/>
+      <path d="M602 235 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="35" text-anchor="end">root</text>
+      <text x="142" y="125" text-anchor="end">viewport</text>
+      <text x="142" y="195" text-anchor="end">content</text>
+      <text x="718" y="95">thumb</text>
+      <text x="718" y="185">scrollbar</text>
+      <text x="718" y="240">corner</text>
+    </g>
+  </g>
+</svg>
