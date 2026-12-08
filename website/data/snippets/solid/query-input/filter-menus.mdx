@@ -34,8 +34,9 @@ function isOn(text: string, key: string, value: string) {
 
 const [value, setValue] = createSignal("is:open")
 
+const id = createUniqueId()
 const service = useMachine(query.machine, () => ({
-  id: createUniqueId(),
+  id,
   value: value(),
   onValueChange: (details) => setValue(details.value),
 }))
@@ -43,8 +44,9 @@ const service = useMachine(query.machine, () => ({
 const options = ["bug", "feature", "docs"]
 const [search, setSearch] = createSignal("")
 
+const menuId = createUniqueId()
 const menuService = useMachine(menu.machine, () => ({
-  id: createUniqueId(),
+  id: menuId,
   // A search input inside the menu
   popupType: "dialog",
   // Tick several labels in one go

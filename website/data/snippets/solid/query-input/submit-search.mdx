@@ -18,8 +18,9 @@ async function search(value: string) {
   }
 }
 
+const id = createUniqueId()
 const service = useMachine(query.machine, () => ({
-  id: createUniqueId(),
+  id,
   onSubmit: (details) => search(details.value),
 }))
 ```

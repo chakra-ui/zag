@@ -19,6 +19,10 @@ highlights each part and suggests filters and values at the caret.
 
 ## Anatomy
 
+The query input is made of these parts:
+
+<AnatomyTabs src="/anatomy/query-input.svg" alt="Query input anatomy: a root holds a label and a control, where the input sits over a highlight layer of tokens next to a clear trigger. A positioner holds the content: a list of item groups, each with a label and items of text and description, and an empty message." width={960} height={520}>
+
 ```txt
 Root
 ├── Label
@@ -26,7 +30,7 @@ Root
 │   ├── Highlight
 │   │   └── Token
 │   ├── Input
-│   ├── Clear Trigger
+│   └── Clear Trigger
 └── Positioner
     └── Content
         ├── Empty
@@ -38,6 +42,11 @@ Root
                     └── Item Description
 ```
 
+</AnatomyTabs>
+
+Each part has a props getter and a data attribute named after it, like
+`api.getTokenProps()` and `[data-query-input-token]`.
+
 ## Usage
 
 A real input sits over a layer of highlighted tokens. `query.grammar` defines
@@ -45,8 +54,9 @@ the syntax; pass its `tokenize` and `applySuggestion` to the machine.
 
 <CodeSnippet id="query-input/usage.mdx" />
 
-`Enter` on `is:` highlights its first value, so `Enter`, `Enter` writes
-`is:open`. With nothing highlighted, `Enter` submits. `Cmd+Z` undoes a pick.
+Picking the `is:` suggestion with `Enter` highlights its first value, so
+`Enter`, `Enter` writes `is:open`. With nothing highlighted, `Enter` submits.
+`Cmd+Z` undoes a pick.
 
 ### Defining a grammar
 
@@ -87,8 +97,9 @@ grammar.parse("is:open comments:>3 crash")
 
 </Example>
 
-Use `{ value, label, description }` for richer values, `aliases` for other names
-and `repeatable` to allow repeats.
+Use `{ value, label, description }` for richer values and `aliases` for other
+names. A filter drops out of the suggestions once it's used; set `repeatable` to
+keep suggesting it.
 
 ```ts
 const grammar = query.grammar({
@@ -513,12 +524,12 @@ Use `value` and `onValueChange`. `details.reason` says what changed the text.
 
 </Example>
 
-| Reason          | Meaning                           |
-| --------------- | --------------------------------- |
-| `input-change`  | Typing, pasting or deleting       |
-| `item-select`   | A suggestion was picked           |
-| `clear-trigger` | The clear trigger was pressed     |
-| `script`        | `api.setValue` or `api.clear` ran |
+| Reason          | Meaning                                         |
+| --------------- | ----------------------------------------------- |
+| `input-change`  | Typing, pasting or deleting                     |
+| `item-select`   | A suggestion was picked                         |
+| `clear-trigger` | The clear trigger was pressed                   |
+| `script`        | `api.setValue`, `api.clear` or a form reset ran |
 
 ### Forms and the URL
 

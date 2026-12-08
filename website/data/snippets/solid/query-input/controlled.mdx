@@ -1,8 +1,9 @@
 ```tsx
 const [value, setValue] = createSignal("is:open author:maya")
 
+const id = createUniqueId()
 const service = useMachine(query.machine, () => ({
-  id: createUniqueId(),
+  id,
   value: value(),
   onValueChange(details) {
     // details => { value: string; tokens: Token[]; reason?: ValueChangeReason }

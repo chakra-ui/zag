@@ -3,8 +3,9 @@ const [suggestions, setSuggestions] = createSignal<query.Suggestion[]>([])
 const [loading, setLoading] = createSignal(false)
 const [message, setMessage] = createSignal("")
 
+const id = createUniqueId()
 const service = useMachine(query.machine, () => ({
-  id: createUniqueId(),
+  id,
   collection: query.collection({ items: suggestions() }),
   loading: loading(),
   // Keep the popup open to say why there is nothing to pick

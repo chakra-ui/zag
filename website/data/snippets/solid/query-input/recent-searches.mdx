@@ -9,8 +9,9 @@ function remember(value: string) {
   localStorage.setItem("recent-searches", JSON.stringify(next))
 }
 
+const id = createUniqueId()
 const service = useMachine(query.machine, () => ({
-  id: createUniqueId(),
+  id,
   collection: query.collection({
     items: suggestions(),
     groupBy: (item) => item.type,

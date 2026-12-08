@@ -9,8 +9,9 @@ const toggle = (option: string) => {
   )
 }
 
+const id = createUniqueId()
 const service = useMachine(query.machine, () => ({
-  id: createUniqueId(),
+  id,
   onSubmit({ value }) {
     search(value, { regex: options().includes("regex") })
   },

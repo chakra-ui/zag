@@ -14,8 +14,9 @@ const listService = useMachine(asyncList.machine, {
 })
 const list = createMemo(() => asyncList.connect(listService))
 
+const id = createUniqueId()
 const service = useMachine(query.machine, () => ({
-  id: createUniqueId(),
+  id,
   defaultValue: "is:open",
   onValueChange: (details) => list().setFilter(details.value),
 }))

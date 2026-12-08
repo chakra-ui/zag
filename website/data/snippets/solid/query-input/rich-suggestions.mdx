@@ -1,6 +1,7 @@
 ```tsx
+const id = createUniqueId()
 const service = useMachine(query.machine, () => ({
-  id: createUniqueId(),
+  id,
   onSuggestionRequest(context) {
     const items = grammar
       .getSuggestions(context)

@@ -1,7 +1,7 @@
 ```tsx
 import * as query from "@zag-js/query-input"
-import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createSignal, createUniqueId, For } from "solid-js"
+import { Key, normalizeProps, useMachine } from "@zag-js/solid"
+import { createMemo, createSignal, createUniqueId } from "solid-js"
 
 const grammar = query.grammar({
   filters: {
@@ -12,9 +12,10 @@ const grammar = query.grammar({
 
 export function QueryInput() {
   const [suggestions, setSuggestions] = createSignal<query.Suggestion[]>([])
+  const id = createUniqueId()
 
   const service = useMachine(query.machine, () => ({
-    id: createUniqueId(),
+    id,
     placeholder: "Filter issues",
     tokenize: grammar.tokenize,
     collection: query.collection({
@@ -34,11 +35,13 @@ export function QueryInput() {
       <label {...api().getLabelProps()}>Issues</label>
       <div {...api().getControlProps()}>
         <div {...api().getHighlightProps()}>
-          <For each={api().tokens}>
+          <Key each={api().tokens} by="start">
             {(token) => (
-              <span {...api().getTokenProps({ token })}>{token.value}</span>
+              <span {...api().getTokenProps({ token: token() })}>
+                {token().value}
+              </span>
             )}
-          </For>
+          </Key>
         </div>
         <input {...api().getInputProps()} />
         <button {...api().getClearTriggerProps()}>✕</button>
@@ -46,27 +49,31 @@ export function QueryInput() {
       <div {...api().getPositionerProps()}>
         <div {...api().getContentProps()}>
           <div {...api().getListProps()}>
-            <For each={api().collection.group()}>
-              {([type, items]) => (
-                <div {...api().getItemGroupProps({ id: type })}>
-                  <div {...api().getItemGroupLabelProps({ htmlFor: type })}>
-                    {type}
+            <Key each={api().collection.group()} by={([type]) => type}>
+              {(group) => (
+                <div {...api().getItemGroupProps({ id: group()[0] })}>
+                  <div
+                    {...api().getItemGroupLabelProps({ htmlFor: group()[0] })}
+                  >
+                    {group()[0]}
                   </div>
-                  <For each={items}>
+                  <Key each={group()[1]} by="value">
                     {(item) => (
-                      <div {...api().getItemProps({ item })}>
-                        <span {...api().getItemTextProps({ item })}>
-                          {item.label}
+                      <div {...api().getItemProps({ item: item() })}>
+                        <span {...api().getItemTextProps({ item: item() })}>
+                          {item().label}
                         </span>
-                        <span {...api().getItemDescriptionProps({ item })}>
-                          {item.description}
+                        <span
+                          {...api().getItemDescriptionProps({ item: item() })}
+                        >
+                          {item().description}
                         </span>
                       </div>
                     )}
-                  </For>
+                  </Key>
                 </div>
               )}
-            </For>
+            </Key>
           </div>
         </div>
       </div>

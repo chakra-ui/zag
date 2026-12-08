@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">Query input anatomy</title>
+  <desc id="desc">A root holds a label, Issues, and a control. In the control, the input sits over the highlight layer, which colors each token of the query is:open author:maya, and a clear trigger sits at the end. Below, a positioner holds the content: a list with item groups, each with a group label and items made of item text and an item description, and an empty message.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="520" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="230" y="20" width="500" height="480" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <text x="246" y="48" font-size="15" fill="#ffffff">Issues</text>
+
+    <!-- Control: the input over the highlight layer, and the clear trigger -->
+    <rect x="242" y="60" width="476" height="52" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="252" y="68" width="428" height="36" rx="6" fill="#2a4e3a"/>
+    <rect x="258" y="72" width="300" height="28" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">
+      <text x="266" y="91" fill="#ffffff">is:</text>
+      <text x="296" y="91" fill="#f6c36b">open</text>
+      <text x="344" y="91" fill="#ffffff">author:</text>
+      <rect x="414" y="76" width="40" height="20" rx="4" fill="#3b7052"/>
+      <text x="416" y="91" fill="#f6c36b">maya</text>
+      <rect x="463" y="77" width="2" height="18" fill="#ffffff"/>
+    </g>
+    <rect x="686" y="72" width="26" height="28" rx="6" fill="#3b7052"/>
+    <text x="699" y="91" font-size="15" fill="#ffffff" text-anchor="middle">×</text>
+
+    <!-- Positioner and content -->
+    <rect x="242" y="124" width="318" height="366" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <rect x="252" y="134" width="298" height="346" rx="10" fill="#2a4e3a"/>
+
+    <!-- List -->
+    <rect x="262" y="144" width="278" height="286" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- First group: label and two items -->
+    <rect x="270" y="152" width="262" height="146" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="282" y="172" font-size="12" fill="#cfe5d8" letter-spacing="1">AUTHOR</text>
+    <rect x="278" y="182" width="246" height="50" rx="6" fill="#4b8763"/>
+    <text x="292" y="203" font-size="15" fill="#ffffff">maya</text>
+    <text x="292" y="222" font-size="12" fill="#cfe5d8">Maya Chen</text>
+    <rect x="278" y="240" width="246" height="50" rx="6" fill="#3b7052"/>
+    <text x="292" y="261" font-size="15" fill="#ffffff">mateo</text>
+    <text x="292" y="280" font-size="12" fill="#cfe5d8">Mateo Ruiz</text>
+
+    <!-- Second group -->
+    <rect x="270" y="306" width="262" height="116" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="282" y="326" font-size="12" fill="#cfe5d8" letter-spacing="1">FILTERS</text>
+    <rect x="278" y="336" width="246" height="34" rx="6" fill="#3b7052"/>
+    <text x="292" y="358" font-size="15" fill="#ffffff">is:</text>
+    <rect x="278" y="376" width="246" height="34" rx="6" fill="#3b7052"/>
+    <text x="292" y="398" font-size="15" fill="#ffffff">label:</text>
+
+    <!-- Empty -->
+    <rect x="262" y="440" width="278" height="30" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="276" y="460" font-size="13" fill="#cfe5d8">No one matches</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M242 43 H150"/>
+      <path d="M242 86 H150"/>
+      <path d="M252 148 H150"/>
+      <path d="M278 168 H150"/>
+      <path d="M262 192 H150"/>
+      <path d="M270 300 H150"/>
+      <path d="M262 455 H150"/>
+      <path d="M242 478 H150"/>
+      <path d="M230 496 H150"/>
+      <!-- right -->
+      <path d="M420 72 V14 H750"/>
+      <path d="M454 86 H500 V36 H750"/>
+      <path d="M640 104 V118 H750"/>
+      <path d="M712 86 H750"/>
+      <path d="M332 198 H750"/>
+      <path d="M368 218 H750"/>
+      <path d="M524 266 H750"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="48" text-anchor="end">label</text>
+      <text x="142" y="91" text-anchor="end">control</text>
+      <text x="142" y="153" text-anchor="end">content</text>
+      <text x="142" y="173" text-anchor="end">item group label</text>
+      <text x="142" y="197" text-anchor="end">list</text>
+      <text x="142" y="305" text-anchor="end">item group</text>
+      <text x="142" y="460" text-anchor="end">empty</text>
+      <text x="142" y="483" text-anchor="end">positioner</text>
+      <text x="142" y="501" text-anchor="end">root</text>
+      <text x="758" y="19">highlight</text>
+      <text x="758" y="41">token</text>
+      <text x="758" y="91">clear trigger</text>
+      <text x="758" y="123">input</text>
+      <text x="758" y="203">item text</text>
+      <text x="758" y="223">item description</text>
+      <text x="758" y="271">item</text>
+    </g>
+  </g>
+</svg>
