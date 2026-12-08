@@ -85,7 +85,9 @@
 }
 
 .arrow {
-  display: inline-block;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
   color: var(--colors-ink-muted);
   opacity: 0.6;
   transition-property: transform, opacity;

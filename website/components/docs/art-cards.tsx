@@ -1,5 +1,6 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { LuArrowRight } from "react-icons/lu"
 import styles from "./art-cards.module.css"
 
 type Art =
@@ -124,7 +125,8 @@ export function ArtCards(props: { items: ArtCard[] }) {
           </div>
           <div className={styles.body}>
             <div className={styles.title}>
-              {item.title} <span className={styles.arrow}>→</span>
+              {item.title}{" "}
+              <LuArrowRight className={styles.arrow} aria-hidden="true" />
             </div>
             <div className={styles.description}>{item.description}</div>
           </div>

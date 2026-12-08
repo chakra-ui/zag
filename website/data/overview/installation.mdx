@@ -1,231 +1,76 @@
 ---
-title: Getting Started
+title: Get started
 label: Installation
-description: Setting up Zag UI machines in your project
+description: Add your first Zag component in three steps.
 ---
 
-Zag can be used within most JS frameworks like Vue, React, Preact, Svelte and
-Solid
+Set up Zag with your coding agent, or add your first component by hand below.
 
-To get Zag running, you'll need to:
+<QuickstartActions />
 
-1. Install the machine for the component you're interested in. Let's say you
-   want to use the `tooltip` machine.
+## Your first component
 
-```bash
-npm install @zag-js/tooltip
-# or
-yarn add @zag-js/tooltip
-```
+Every component takes the same three steps. The example uses a tooltip, and the
+code follows the framework you pick in the sidebar.
 
-2. Install the adapter for the framework of your choice. At the moment, Zag is
-   available for React, Preact, Vue 3, Svelte and Solid.js. Let's say you use
-   React.
+<Steps>
 
-```bash
-npm install @zag-js/react
-# or
-yarn add @zag-js/react
-```
+### Install
 
-> Congrats! You're ready to use tooltip machine in your project.
+Add the component's machine and the adapter for your framework.
 
-## How components work
+<CodeSnippet id="tooltip/installation.mdx" />
 
-Every component follows the same three steps:
+### Run the machine
 
-- Import the package. It exports `machine` (the state logic) and `connect` (maps
-  state to props and event handlers).
-- Run the machine with your framework's `useMachine`, and pass a unique `id` so
-  generated element ids stay stable across renders and the server.
-- Call `connect` with `normalizeProps` and spread the returned props on your
-  elements.
+Start the machine, connect it, and spread the props on your elements.
 
-## Machine usage
+<CodeSnippet id="tooltip/usage.mdx" />
 
-Here's an example of the tooltip machine used in a React.js project.
+- `useMachine` runs the machine. Give it a unique `id`, so element ids stay the
+  same on the server and the client.
+- `connect` turns the machine's state into props and event handlers for each
+  part.
+- `normalizeProps` converts those props to your framework's format.
 
-```jsx
-import * as tooltip from "@zag-js/tooltip"
-import { useMachine, normalizeProps } from "@zag-js/react"
+### Style it
 
-export function Tooltip() {
-  const service = useMachine(tooltip.machine, { id: "1" })
+Every part has a data attribute, and most parts report their state. Style them
+with any CSS.
 
-  const api = tooltip.connect(service, normalizeProps)
+```css
+[data-tooltip-content] {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: black;
+  color: white;
 
-  return (
-    <>
-      <button {...api.getTriggerProps()}>Hover me</button>
-      {api.open && (
-        <div {...api.getPositionerProps()}>
-          <div {...api.getContentProps()}>Tooltip</div>
-        </div>
-      )}
-    </>
-  )
+  &[data-state="open"] {
+    animation: fade-in 150ms;
+  }
 }
 ```
 
-### Vue 3 (JSX)
+</Steps>
 
-Zag works seamlessly with Vue's JSX approach. Here's how to use the same tooltip
-logic in Vue:
+> Using Preact? The `@zag-js/preact` adapter has the same API as React. It needs
+> Preact 11, with or without `preact/compat`.
 
-```jsx
-import * as tooltip from "@zag-js/tooltip"
-import { normalizeProps, useMachine } from "@zag-js/vue"
-import { computed, defineComponent, h, Fragment } from "vue"
+## Next steps
 
-export default defineComponent({
-  name: "Tooltip",
-  setup() {
-    const service = useMachine(tooltip.machine, { id: "1" })
-    const apiRef = computed(() => tooltip.connect(service, normalizeProps))
-
-    return () => {
-      const api = apiRef.current
-      return (
-        <>
-          <div>
-            <button {...api.getTriggerProps()}>Hover me</button>
-            {api.open && (
-              <div {...api.getPositionerProps()}>
-                <div {...api.getContentProps()}>Tooltip</div>
-              </div>
-            )}
-          </div>
-        </>
-      )
-    }
-  },
-})
-```
-
-There are some extra functions that need to be used in order to make it work:
-
-- `normalizeProps` - Converts the props of the component into the format that is
-  compatible with Vue.
-- `computed` - Ensures that the tooltip's `api` is always up to date with the
-  current state of the machine.
-
-### Solid
-
-We love Solid.js and we've added support for it. Here's how to use the same
-tooltip logic in Solid:
-
-```jsx
-import * as tooltip from "@zag-js/tooltip"
-import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId, Show } from "solid-js"
-
-export function Tooltip() {
-  const service = useMachine(tooltip.machine, { id: createUniqueId() })
-
-  const api = createMemo(() => tooltip.connect(service, normalizeProps))
-
-  return (
-    <div>
-      <button {...api().getTriggerProps()}>Hover me</button>
-      <Show when={api().open}>
-        <div {...api().getPositionerProps()}>
-          <div {...api().getContentProps()}>Tooltip</div>
-        </div>
-      </Show>
-    </div>
-  )
-}
-```
-
-There are some extra functions that need to be used in order to make it work:
-
-- `normalizeProps` - Converts the props of the component into the format that is
-  compatible with Solid.
-- `createMemo` - Ensures that the tooltip's `api` is always up to date with the
-  current state of the machine.
-
-### Svelte
-
-Here's how to use the same tooltip logic in Svelte:
-
-```html
-<script lang="ts">
-  import * as tooltip from "@zag-js/tooltip"
-  import { useMachine, normalizeProps } from "@zag-js/svelte"
-
-  const service = useMachine(tooltip.machine, { id: "1" })
-
-  const api = $derived(tooltip.connect(service, normalizeProps))
-</script>
-
-<div>
-  <button {...api.getTriggerProps()}>Hover me</button>
-  {#if api.open}
-  <div {...api.getPositionerProps()}>
-    <div {...api.getContentProps()}>Tooltip</div>
-  </div>
-  {/if}
-</div>
-```
-
-There are some extra functions that need to be used in order to make it work:
-
-- `normalizeProps` - Converts the props of the component into the format that is
-  compatible with Svelte.
-- `$derived` - Ensures that the tooltip's `api` is always up to date with the
-  current state of the machine.
-
-### Preact
-
-The Preact adapter requires Preact 11 and works with or without `preact/compat`.
-
-```tsx
-import * as tooltip from "@zag-js/tooltip"
-import { useMachine, normalizeProps } from "@zag-js/preact"
-
-export function Tooltip() {
-  const service = useMachine(tooltip.machine, { id: "1" })
-
-  const api = tooltip.connect(service, normalizeProps)
-
-  return (
-    <>
-      <button {...api.getTriggerProps()}>Hover me</button>
-      {api.open && (
-        <div {...api.getPositionerProps()}>
-          <div {...api.getContentProps()}>Tooltip</div>
-        </div>
-      )}
-    </>
-  )
-}
-```
-
-`normalizeProps` maps the React-style event props Zag uses to Preact's, e.g.
-`onChange` to `onInput` and `onFocus` to `onfocusin`.
-
-### Prop normalization
-
-There are subtle difference between how JSX attributes are named across
-frameworks like React, Solid, Vue and Svelte. Here are some examples:
-
-**Keydown listener**
-
-- React and Solid: The keydown listener property is `onKeyDown`.
-- Vue: The keydown listener property is `onKeydown`.
-
-**Styles**
-
-- React: Pass a numeric value for margin attributes like `{ marginBottom: 4 }`.
-- Solid: It has to be `{ "margin-bottom": "4px" }`.
-- Vue: You need to ensure the value is a string with unit.
-  `{ marginBottom: "4px" }`.
-
-These little nuances between frameworks are handled automatically when you use
-`normalizeProps`.
-
-> The goal of Zag is to help you abstract the interaction and accessibility
-> patterns into a statechart so you never have to re-invent the wheel.
-
-Thanks for reading! If you're curious about how state machines work, the next
-page will give you a quick overview.
+<ArtCards
+  items={[
+    {
+      title: "Components",
+      description: "Browse every component and its demo.",
+      href: "/overview/components",
+      art: "components",
+    },
+    {
+      title: "Concepts",
+      description: "How machines, events and context work.",
+      href: "/overview/concepts",
+      art: "concepts",
+    },
+  ]}
+/>
