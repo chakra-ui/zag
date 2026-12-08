@@ -1,194 +1,84 @@
 ---
 title: Migrate to v2
 label: Migration guide
-description: Upgrading your project from Zag v1 to v2
+description: Upgrade your project from Zag v1 to v2.
 ---
 
-Most v2 changes are additive, so you can upgrade one machine at a time. This
-guide lists every breaking change, starting with a rename table you can work
-through as a checklist.
+Most of the upgrade is renames, and the codemod applies them for you. This guide
+covers what's left: changes that apply across components, then the components
+that need a manual edit.
 
-> Still on v0? Follow the [v0 to v1 guide](https://zagjs.com/guides/migration)
-> first.
+Using a coding agent? Copy the prompt and it will run the upgrade with this
+guide.
 
-## Upgrade packages
+<MigrationPrompt />
 
-Update every `@zag-js/*` package together. Machines and framework adapters share
-one version, so mixing v1 and v2 packages isn't supported.
+## Upgrade
+
+<Steps>
+
+### Update the packages
+
+Update every `@zag-js/*` package at once. Machines and adapters share one
+version, so v1 and v2 packages can't be mixed.
 
 ```bash
 npm install @zag-js/react@next @zag-js/dialog@next
 ```
 
-Some adapters need a newer framework:
+Two adapters need a newer framework:
 
-- **Solid:** `solid-js` and `@solidjs/web` `>=2.0.0-rc.19`
-- **Preact:** `preact` `>=11`. `preact/compat` is no longer needed.
+- **Solid:** `solid-js` and `@solidjs/web` `>=2.0.0-rc.19`.
+- **Preact:** `preact` `>=11`. You no longer need `preact/compat`.
 
-## Utility packages
+### Run the codemod
 
-Some utility packages moved into `@zag-js/utils`, and collections are now
-created with functions.
-
-| v1                                               | v2                                                    |
-| ------------------------------------------------ | ----------------------------------------------------- |
-| `@zag-js/color-utils`                            | `@zag-js/utils/color`                                 |
-| `@zag-js/file-utils`                             | `@zag-js/utils/file`                                  |
-| `@zag-js/date-utils`                             | `@zag-js/utils/date`                                  |
-| `@zag-js/fuzzy`                                  | `@zag-js/utils/search`                                |
-| `@zag-js/highlight-word`                         | `@zag-js/utils/search`                                |
-| `@zag-js/i18n-utils`                             | `@zag-js/utils/i18n`                                  |
-| `@zag-js/rect-utils`                             | `@zag-js/utils/geometry`                              |
-| `@zag-js/json-tree-utils`                        | `@zag-js/utils/json-tree`                             |
-| `@zag-js/live-region`                            | `@zag-js/dom-query/live-region`                       |
-| `@zag-js/focus-trap`                             | `@zag-js/dom-query/focus-trap`                        |
-| `@zag-js/focus-visible`                          | `@zag-js/dom-query/focus-visible`                     |
-| `@zag-js/dismissable`                            | `@zag-js/dom-query/dismissable`                       |
-| `@zag-js/interact-outside`                       | `@zag-js/dom-query/interact-outside`                  |
-| `@zag-js/auto-resize`                            | `@zag-js/dom-query/auto-resize`                       |
-| `@zag-js/safe-area`                              | `@zag-js/dom-query/safe-area`                         |
-| `@zag-js/scroll-snap`                            | `@zag-js/dom-query/scroll-snap`                       |
-| `ariaHidden` from `@zag-js/aria-hidden`          | `inertOutside` in `@zag-js/dom-query/inert`           |
-| `preventBodyScroll` from `@zag-js/remove-scroll` | `lockScroll` in `@zag-js/dom-query/scroll-lock`       |
-| `@zag-js/stringify-state`                        | Removed                                               |
-| `applyMove`, `applyResize`                       | `moveBox`, `resizeBox` in `@zag-js/utils/interaction` |
-| `getElementRect`, `getWindowRect`                | `@zag-js/dom-query`                                   |
-| `createFilter` from `@zag-js/i18n-utils`         | `@zag-js/utils/search`                                |
-| Number helpers from `@zag-js/utils`              | `@zag-js/utils/number` (still in the root)            |
-| `new ListCollection(options)`                    | `createListCollection(options)`                       |
-| `new GridCollection(options)`                    | `createGridCollection(options)`                       |
-| `new PageListCollection(options)`                | `createPageListCollection(options)`                   |
-| `new TreeCollection(options)`                    | `createTreeCollection(options)`                       |
-
-The collection class names are now types only.
-
-`@zag-js/utils/color` exports `Color` as a type. The `OklabColor` and
-`OklchColor` classes and the OKLab math helpers that `@zag-js/color-utils`
-exported are removed; use `parseColor` and the color's `toFormat` and
-`getChannelValue` instead.
-
-## Run the codemod
-
-The codemod applies most of this guide for you: selectors in stylesheets,
-templates, Tailwind classes and tests, prop and api renames, and imports from
-packages that moved into `@zag-js/utils` or `@zag-js/dom-query`. It lists what
-it can't rewrite with a file and line, including props whose default changed.
+The codemod rewrites selectors in stylesheets, templates, Tailwind classes and
+tests, renames props and API calls, and updates imports from packages that
+moved. Commit first, since it won't touch files with uncommitted changes.
 
 ```bash
 npx @zag-js/codemod@next v2 src
 ```
 
-Add `--dry-run` to see the changes as a diff first. It won't overwrite files
-with uncommitted changes, so commit before you run it. Run your type checker
-afterwards; the remaining errors point at the sections below.
+Add `--dry-run` to preview the diff. When it finishes, it lists what it couldn't
+rewrite, with a file and line for each.
 
-## Renames
+### Fix what's left
 
-Search your code for each v1 name. Sections below cover changes that need more
-than a rename.
+Run your type checker. The remaining errors map to the sections below, and the
+[renames](#renames) table lists every renamed name.
 
-| Package                                             | v1                                            | v2                                                    |
-| --------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------- |
-| All                                                 | `[data-scope="x"][data-part="y"]`             | `[data-x-y]`                                          |
-| All                                                 | `parts.y.attrs`                               | `parts.y.attrs(id)`                                   |
-| Async list                                          | `initialFilterText`                           | `initialFilter`                                       |
-| Async list                                          | `initialSortDescriptor`                       | `initialSorting`                                      |
-| Async list                                          | `filterText`, `sortDescriptor` in `load`      | `filter`, `sorting`                                   |
-| Async list                                          | `api.setFilterText()`                         | `api.setFilter()`                                     |
-| Async list                                          | `api.sort()`                                  | `api.setSorting()`                                    |
-| Async list                                          | `api.filterText`                              | `api.filter`                                          |
-| Async list                                          | `api.sortDescriptor`                          | `api.sorting`                                         |
-| Async list                                          | `api.sorting` (boolean)                       | `api.isSorting`                                       |
-| Async list                                          | `api.loading`                                 | `api.isLoading`                                       |
-| Async list                                          | `api.empty`                                   | `api.isEmpty`                                         |
-| Async list                                          | `descriptor`, `filterText` in `sort`          | `sorting`, `filter`                                   |
-| Carousel                                            | `slideCount`                                  | `count`                                               |
-| Carousel                                            | `autoplay`                                    | `autoPlay`                                            |
-| Carousel                                            | `padding`                                     | CSS `padding` and `scroll-padding` on the item group  |
-| Carousel                                            | `api.scrollPrev()`                            | `api.scrollPrevious()`                                |
-| Carousel                                            | `api.canScrollPrev`                           | `api.canScrollPrevious`                               |
-| Carousel, date picker, pagination, scheduler, steps | `getPrevTriggerProps()`                       | `getPreviousTriggerProps()`                           |
-| Carousel, date picker, pagination, scheduler, steps | `[data-*-prev-trigger]`                       | `[data-*-previous-trigger]`                           |
-| Carousel, date picker, pagination, scheduler, steps | `ids.prevTrigger`, `translations.prevTrigger` | `ids.previousTrigger`, `translations.previousTrigger` |
-| Color picker                                        | `api.gamutOverlay`                            | `api.getGamutOverlay(props)`                          |
-| Combobox                                            | `disableLayer`                                | `inline`                                              |
-| Combobox                                            | `scrollContentToTop`                          | `scrollToTop`                                         |
-| Combobox, menu, select                              | `composite: false`                            | `popupType: "dialog"`                                 |
-| Combobox, select, cascade select                    | `api.setHighlightValue(v)`                    | `api.setHighlightedValue(v)`                          |
-| Combobox, select, cascade select                    | `api.clearHighlightValue()`                   | `api.setHighlightedValue(null)`                       |
-| Date picker, scheduler                              | `api.goToPrev()`                              | `api.goToPrevious()`                                  |
-| Date picker                                         | `outsideDaySelectable`                        | `allowOutsideDaySelection`                            |
-| Floating panel                                      | `resizeTriggerAxes` (export)                  | `resizeTriggerPlacements`                             |
-| Floating panel                                      | `ResizeTriggerProps.axis`, `data-axis`        | `placement`, `data-placement`                         |
-| Floating panel                                      | `ResizeTriggerAxis`                           | `HandlePlacement`                                     |
-| Image cropper                                       | `handles` (export)                            | `placements`                                          |
-| Image cropper                                       | `HandleProps.position`, `data-position`       | `placement`, `data-placement`                         |
-| Image cropper                                       | `HandlePosition`                              | `HandlePlacement`                                     |
-| Image cropper                                       | `api.getCropData().rotate`                    | `api.getCropData().rotation`                          |
-| Listbox                                             | `api.highlightValue(v)`                       | `api.setHighlightedValue(v)`                          |
-| Pagination                                          | `api.goToPrevPage()`                          | `api.goToPreviousPage()`                              |
-| Pagination, scheduler                               | `translations.prevTriggerLabel`               | `translations.previousTriggerLabel`                   |
-| Number input                                        | `allowOverflow`, `clampValueOnBlur: false`    | `allowOutOfRange`                                     |
-| Pin input                                           | `sanitizeValue`                               | `normalizeValue`                                      |
-| Pin input                                           | `type`                                        | `validationType`                                      |
-| Rating group                                        | `allowHalf`                                   | `step: 0.5`                                           |
-| Scroll area                                         | `--thumb-*`, `--corner-*`                     | `--scroll-area-thumb-*`, `--scroll-area-corner-*`     |
-| Segmented control, tabs                             | `data-ssr`                                    | `data-indicator-pending`                              |
-| Slider                                              | `aria-label` (array)                          | `getAriaLabel`                                        |
-| Slider                                              | `aria-labelledby` (array)                     | `getAriaLabelledBy`                                   |
-| Steps                                               | `api.goToPrevStep()`, `api.hasPrevStep`       | `api.goToPreviousStep()`, `api.hasPreviousStep`       |
-| Tabs                                                | `composite: false`                            | `virtualFocus: true`                                  |
-| Tabs                                                | `api.selectPrev()`                            | `api.selectPrevious()`                                |
-| Tags input                                          | `sanitizeValue`                               | `normalizeValue`                                      |
-| Tags input                                          | `api.atMax`                                   | `api.isAtMax`                                         |
-| Tags input                                          | `api.clearValue(id)`                          | `api.removeValue(value)`                              |
-| Tags input, number input                            | `onValueInvalid` reasons in camelCase         | kebab-case: `range-overflow`, `invalid-tag`           |
-| Toggle, toggle group                                | `data-state="on"`                             | `data-pressed`                                        |
-| Tour                                                | `api.prev()`, `api.hasPrevStep`               | `api.previous()`, `api.hasPreviousStep`               |
-| Tour                                                | `action: "prev"`, `actions.prev()`            | `action: "previous"`, `actions.previous()`            |
-| Tour                                                | `translations.prevStep`                       | `translations.previousStep`                           |
-| Tree view                                           | `api.getCellProps()`                          | `api.getNodeCellProps()`                              |
-| Tree view                                           | `getBranchProps()`, `branch` part             | `getNodeGroupProps()`, `node-group` part              |
-| Tree view                                           | `getBranchControlProps()`, `getItemProps()`   | `getNodeProps()`, `node` part                         |
-| Tree view                                           | `getBranchContentProps()`                     | `getNodeGroupContentProps()`                          |
-| Tree view                                           | `getBranchTextProps()`, `getItemTextProps()`  | `getNodeTextProps()`                                  |
-| Tree view                                           | `getBranchIndicatorProps()`                   | `getNodeIndicatorProps({ type: "expanded" })`         |
-| Tree view                                           | `getItemIndicatorProps()`                     | `getNodeIndicatorProps({ type: "selected" })`         |
-| Tree view                                           | `getBranchTriggerProps()`                     | `getNodeExpandTriggerProps()`                         |
-| Tree view                                           | `getBranchIndentGuideProps()`                 | `getIndentGuideProps()`                               |
+</Steps>
 
-Steps has its own table in [Steps](#steps).
+## Changes everywhere
 
-## Data attributes
+### Selectors
 
-Every part now renders one attribute, `data-{scope}-{part}`, in place of
-`data-scope`, `data-part` and `data-ownedby`. Its value is the machine's id.
+Each part renders one attribute, `data-{component}-{part}`, in place of
+`data-scope` and `data-part`. Its value is the machine's id.
 
 ```diff
 - [data-scope="dialog"][data-part="trigger"] { ... }
 + [data-dialog-trigger] { ... }
-
-- document.querySelector('[data-scope="dialog"][data-part="content"]')
-+ document.querySelector("[data-dialog-content]")
 ```
 
-State attributes like `data-state`, `data-focus` and `data-disabled` are
-unchanged, except in
-[toggle, toggle group and toolbar](#toggle-toggle-group-and-toolbar) and the
+State attributes like `data-state` and `data-disabled` don't change, except on
+[toggle group](#toggle-and-toggle-group) and the
 [date picker](#date-picker-and-date-input).
 
-If you build on the anatomy API, `parts.X.attrs` is a function that takes the
-machine id, and each part exposes the attribute name as `attr`.
+If you build your own machine, `parts.x.attrs` is now a function that takes the
+machine id.
 
 ```diff
 - ...parts.trigger.attrs
-- "data-ownedby": scope.id,
 + ...parts.trigger.attrs(scope.id)
 ```
 
-## Layering
+### Layering
 
-Zag no longer sets a `z-index`. Move it from the content to the positioner.
+Zag no longer sets a `z-index`. Set it on the positioner, and add the layer
+index so nested popups stack.
 
 ```diff
 - [data-popover-content] {
@@ -198,22 +88,15 @@ Zag no longer sets a `z-index`. Move it from the content to the positioner.
   }
 ```
 
-`--z-index` is removed. The floating panel needs the same rule to bring the
-focused panel to the front. See [Stacking](/guides/layer-positioning#stacking).
+The floating panel needs the same rule to bring the focused panel to the front.
+See [Stacking](/guides/layer-positioning#stacking).
 
-## Dismissal
+### Dismissal
 
-One `dismissable` prop replaces the close flags and outside handlers on dialog,
-drawer, popover, menu, select, combobox, autocomplete, cascade select, hover
-card, color picker and tour. It takes a boolean, or a function asked on each
-attempt with its `reason` and `target`; return `false` to keep it open.
-
-| v1                                                             | v2                                                     |
-| -------------------------------------------------------------- | ------------------------------------------------------ |
-| `closeOnInteractOutside: false`                                | `dismissable: dialog.isDismissedFromInside`            |
-| `closeOnEscape: false`                                         | `dismissable: ({ reason }) => reason !== "escape-key"` |
-| `onEscapeKeyDown`, `onInteractOutside` with `preventDefault()` | a `dismissable` function returning `false`             |
-| `onRequestDismiss` with `preventDefault()`                     | refuse `reason === "parent-close"`                     |
+One `dismissable` prop replaces the close flags and outside handlers on every
+popup: dialog, drawer, popover, menu, select, combobox, autocomplete, cascade
+select, hover card, color picker and tour. Pass a boolean, or a function that
+gets the `reason` and `target` and returns `false` to stay open.
 
 ```diff
   dialog.machine({
@@ -227,56 +110,36 @@ attempt with its `reason` and `target`; return `false` to keep it open.
   })
 ```
 
-`onOpenChange` reports the `reason` a dismissal closed it with. Editable and
-tags input keep only `onInteractOutside`, whose details have `target` and `type`
-directly instead of under `event.detail`.
+| v1                                                     | v2                                                     |
+| ------------------------------------------------------ | ------------------------------------------------------ |
+| `closeOnInteractOutside: false`                        | `dismissable: dialog.isDismissedFromInside`            |
+| `closeOnEscape: false`                                 | `dismissable: ({ reason }) => reason !== "escape-key"` |
+| `onEscapeKeyDown` or `onInteractOutside` that prevents | a `dismissable` function that returns `false`          |
+| `onRequestDismiss` that prevents                       | refuse `reason === "parent-close"`                     |
 
-## Accordion
+`onOpenChange` now tells you the `reason` it closed. Editable and tags input
+keep `onInteractOutside`, with `target` and `type` on the details directly
+instead of under `event.detail`.
 
-Arrow, `Home` and `End` navigation between triggers is removed, along with
-`loopFocus`, following the WAI-ARIA accordion pattern. Users move between
-triggers with `Tab`.
+### Focus
 
-`collapsible` now defaults to `true`. Set it to `false` to keep one item open.
+Focus options now share two names across dialog, drawer, popover, color picker
+and floating panel: `initialFocusEl` for where focus goes on open, and
+`finalFocusEl` for where it returns on close. Pass `false` to either to skip it.
 
-```diff
-  accordion.machine({
-    id: "faq",
--   loopFocus: true,
-+   collapsible: false,
-  })
-```
+| v1                                         | v2                      |
+| ------------------------------------------ | ----------------------- |
+| `autoFocus: false`, `openAutoFocus: false` | `initialFocusEl: false` |
+| `restoreFocus: false`                      | `finalFocusEl: false`   |
 
-## Async list
+A getter that returns `null` still uses the default target. In a modal dialog,
+or a fully modal popover, `initialFocusEl: false` focuses the content, since the
+rest of the page is inert.
 
-The machine takes four type parameters, `Item, Filter, Sorting, Cursor`, instead
-of two. See [Renames](#renames) for the props and API.
+### List part
 
-```diff
-- asyncList.machine as asyncList.Machine<Item, string>
-+ asyncList.machine as asyncList.Machine<Item, string, SortDescriptor<Item>, string>
-- async load({ signal, cursor, filterText, sortDescriptor }) {
-+ async load({ signal, cursor, filter, sorting }) {
-```
-
-## Avatar
-
-`api.setSrc` is removed. Update `src` on the image you render instead.
-
-```diff
-- api.setSrc(nextSrc)
-+ setSrc(nextSrc) // your own state, passed to <img src={src} />
-```
-
-## Color picker
-
-`openAutoFocus` is removed. Replace `openAutoFocus: false` with
-`initialFocusEl: false`.
-
-## Combobox
-
-`role="listbox"` moves from the content part to a new `list` part, and
-`aria-controls` points to it. Wrap the items in `getListProps()`.
+Combobox, select and listbox have a new `list` part that carries
+`role="listbox"`. Wrap the items in it.
 
 ```tsx
 <div {...api.getContentProps()}>
@@ -284,7 +147,68 @@ of two. See [Renames](#renames) for the props and API.
 </div>
 ```
 
-`disableLayer` is replaced by `inline`. An inline combobox is always open, isn't
+In listbox, the list is the focus target, so attach a virtualizer's scroll ref
+to it. In select, scroll arrows render inside the content.
+
+### Form values
+
+Components with several values submit each one under `name`, so read them with
+`getAll`.
+
+| Component        | v1                         | v2                     |
+| ---------------- | -------------------------- | ---------------------- |
+| Range slider     | `data.getAll("price[]")`   | `data.getAll("price")` |
+| Date input range | `trip[0]`, `trip[1]`       | `data.getAll("trip")`  |
+| Tags input       | one comma-separated string | `data.getAll("tags")`  |
+
+Combobox and tags input also need a hidden input. See [Combobox](#combobox) and
+[Tags input](#tags-input).
+
+### Previous
+
+Every `prev` is now spelled out as `previous`: `getPreviousTriggerProps`,
+`[data-carousel-previous-trigger]`, `api.goToPrevious()`, `api.selectPrevious()`
+and the rest. The codemod renames them all.
+
+## Components
+
+These need a manual edit. Components that aren't listed only have renames.
+
+### Accordion
+
+Arrow-key navigation between triggers is removed, along with `loopFocus`,
+following the WAI-ARIA accordion pattern. `Tab` moves between triggers.
+
+`collapsible` now defaults to `true`. Set it to `false` to keep one item open.
+
+```diff
+  accordion.machine({
+-   loopFocus: true,
++   collapsible: false,
+  })
+```
+
+### Async list
+
+The machine takes four type parameters instead of two.
+
+```diff
+- asyncList.machine as asyncList.Machine<Item, string>
++ asyncList.machine as asyncList.Machine<Item, string, SortDescriptor<Item>, string>
+```
+
+### Avatar
+
+`api.setSrc` is removed. Keep the source in your own state.
+
+```diff
+- api.setSrc(nextSrc)
++ setSrc(nextSrc) // passed to <img src={src} />
+```
+
+### Combobox
+
+`disableLayer` is now `inline`. An inline combobox is always open, isn't
 positioned or dismissable, and doesn't call `onOpenChange`.
 
 ```diff
@@ -295,23 +219,20 @@ positioned or dismissable, and doesn't call `onOpenChange`.
   })
 ```
 
-`name` and `form` move from the input to a hidden input, and the form submits
-the selected item's value instead of its label. Render the hidden input, or one
-per value with `multiple`.
+`name`, `form` and `required` move to a hidden input, and the form submits the
+selected value instead of the label. Render the hidden input, or one per value
+with `multiple`.
 
 ```diff
   <input {...api.getInputProps()} />
 + <input {...api.getHiddenInputProps()} />
 ```
 
-`required` moves to the hidden input as well, so the browser checks the selected
-value rather than the typed text. The input gets `aria-required` instead.
+### Date picker and date input
 
-## Date picker and date input
-
-`isDateUnavailable` is renamed to `unavailable`, which also takes rules: a date,
-a `{ start, end }` span, `{ weekday: [0, 6] }` (0 is Sunday), or a list. A
-function still works, so the codemod only renames the key.
+`isDateUnavailable` is now `unavailable`, which also accepts rules: a date, a
+`{ start, end }` span, `{ weekday: [0, 6] }` (0 is Sunday), or a list. A
+function still works.
 
 ```diff
   datePicker.machine({
@@ -320,40 +241,21 @@ function still works, so the codemod only renames the key.
   })
 ```
 
-The date picker's range attributes follow the hover preview while one is shown,
-so one set styles both. `data-hover-range-start` and `data-hover-range-end` are
-removed; `data-in-hover-range` still marks a preview.
+`timeZone` defaults to the browser's instead of `"UTC"`, so today matches the
+reader's day. Pass `timeZone: "UTC"` to keep the old behavior.
+
+The range attributes follow the hover preview, so one rule styles both.
+`data-hover-range-start` and `data-hover-range-end` are removed.
 
 ```diff
 - [data-date-picker-table-cell-trigger]:is([data-range-start], [data-hover-range-start]) { ... }
 + [data-date-picker-table-cell-trigger][data-range-start] { ... }
 ```
 
-`timeZone` now defaults to the browser's instead of `"UTC"`, so today and
-`valueAsDate` match the reader's day. Without a `timeZone`, the date picker
-marks today after it mounts, so server-rendered pages hydrate without a
-mismatch. Pass `timeZone: "UTC"` for the old behavior.
+### Dialog and drawer
 
-```diff
-  datePicker.machine({
-+   timeZone: "UTC",
-  })
-```
-
-A date input range submits both dates under `name`, instead of `name[0]` and
-`name[1]`.
-
-```diff
-- const start = data.get("trip[0]")
-- const end = data.get("trip[1]")
-+ const [start, end] = data.getAll("trip")
-```
-
-## Dialog and drawer
-
-`trapFocus` and `preventScroll` are removed. `modal` covers them, as in popover:
-`true` traps focus and locks scroll, `"trap-focus"` only traps focus, and
-`false` does neither.
+`trapFocus` and `preventScroll` are folded into `modal`: `true` traps focus and
+locks scroll, `"trap-focus"` only traps focus, and `false` does neither.
 
 ```diff
   dialog.machine({
@@ -363,18 +265,12 @@ A date input range submits both dates under `name`, instead of `name[0]` and
   })
 ```
 
-With `modal: true`, the page behind is now `inert` instead of `aria-hidden`.
-When `initialFocusEl` returns `false`, focus moves to the content instead of
-staying where it was, since the element that had focus is now inert. A non-modal
-dialog still leaves focus where it was.
+A modal dialog makes the page behind it `inert` instead of `aria-hidden`.
 
-`restoreFocus` is removed. Replace `restoreFocus: false` with
-`finalFocusEl: false`.
+### Editable
 
-## Editable
-
-Editable no longer holds the text. It reads it with `getValueText` and hands
-back the new text in `onCommit`, so keep the text in your state.
+Editable no longer stores the text. You keep it in state, the machine reads it
+with `getValueText` and hands back the new text in `onCommit`.
 
 ```diff
 + const [title, setTitle] = useState("Quarterly report")
@@ -389,37 +285,8 @@ back the new text in `onCommit`, so keep the text in your state.
   })
 ```
 
-| v1                                                                      | v2                                                                                                                                                         |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`, `defaultValue`                                                 | `getValueText`                                                                                                                                             |
-| `onValueCommit({ value })`                                              | `onCommit({ text })`, only when the text changed                                                                                                           |
-| `onValueRevert`                                                         | `onCancel`                                                                                                                                                 |
-| `onValueChange`, `api.value`                                            | `api.inputValue`, the text in the input while editing                                                                                                      |
-| `api.setValue`                                                          | `api.setInputValue`                                                                                                                                        |
-| `api.valueText`                                                         | Removed; render your own text                                                                                                                              |
-| `edit`, `defaultEdit`, `onEditChange`                                   | `editingValue`, `defaultEditingValue`, `onEditingValueChange` (`""` while editing, `null` otherwise)                                                       |
-| `submitMode`                                                            | Removed; leaving the input saves and `Enter` always saves. To discard on click outside, return early from `onCommit` when `reason` is `"interact-outside"` |
-| `getLabelProps`                                                         | Removed; set `aria-label` on the input                                                                                                                     |
-| `translations.input`                                                    | Removed; set `aria-label` on the input                                                                                                                     |
-| `maxLength`                                                             | Removed; set `maxLength` on the input                                                                                                                      |
-| `getAreaProps`                                                          | Removed; wrap the input and preview in your own element                                                                                                    |
-| `data-placeholder-shown`                                                | Removed; mark your own fallback text                                                                                                                       |
-| `getRootProps`, `getRootState`                                          | Removed; render your own wrapper                                                                                                                           |
-| `getControlProps`                                                       | Removed; in `onInteractOutside`, call `preventDefault()` when the target is your Save or Cancel button                                                     |
-| `placeholder`                                                           | Removed; render your own fallback (`{title \|\| "Add a title"}`) and set `placeholder` on the input                                                        |
-| `readOnly`                                                              | `canEdit: () => false`                                                                                                                                     |
-| `required`, `invalid`                                                   | Removed; set `aria-required` and `aria-invalid` on your input                                                                                              |
-| `name`, `form`                                                          | Removed; render `<input type="hidden" name="title" value={title} />`                                                                                       |
-| `api.submit`                                                            | `api.commit`                                                                                                                                               |
-| `getEditTriggerProps`, `getSubmitTriggerProps`, `getCancelTriggerProps` | Removed; render your own buttons calling `api.edit()`, `api.commit()` and `api.cancel()`                                                                   |
-| `translations.edit`, `submit`, `cancel`                                 | Removed with the triggers                                                                                                                                  |
-| `selectOnFocus`                                                         | Removed; starting an edit always selects the text                                                                                                          |
-| `activationMode: "focus"`                                               | Removed; the default is now `"click"`                                                                                                                      |
-| `activationMode: "none"`                                                | `activationMode: "manual"`                                                                                                                                 |
-| `autoResize`                                                            | Removed; add `field-sizing: content` to the input (fallback: `autoResizeInput` from `@zag-js/dom-query/auto-resize`)                                       |
-
-Render your own Save and Cancel buttons, and keep the edit open when they're
-pressed:
+The triggers and wrapper parts are removed, so render your own buttons. Keep the
+edit open when they're pressed.
 
 ```diff
   editable.machine({
@@ -437,94 +304,64 @@ pressed:
   </div>
 ```
 
-Render it to submit the text with a form.
+| v1                                                       | v2                                                            |
+| -------------------------------------------------------- | ------------------------------------------------------------- |
+| `value`, `defaultValue`                                  | `getValueText`                                                |
+| `onValueCommit({ value })`                               | `onCommit({ text })`, called only when the text changed       |
+| `onValueRevert`                                          | `onCancel`                                                    |
+| `onValueChange`, `api.value`                             | `api.inputValue`, the text in the input while editing         |
+| `api.setValue`                                           | `api.setInputValue`                                           |
+| `api.submit`                                             | `api.commit`                                                  |
+| `edit`, `defaultEdit`, `onEditChange`                    | `editingValue`, `defaultEditingValue`, `onEditingValueChange` |
+| `readOnly`                                               | `canEdit: () => false`                                        |
+| `activationMode: "none"`                                 | `activationMode: "manual"`                                    |
+| `activationMode: "focus"`                                | Removed. The default is `"click"`                             |
+| `submitMode`                                             | Removed. `Enter` and leaving the input both save              |
+| `placeholder`, `api.valueText`                           | Render your own text, with a fallback                         |
+| `maxLength`, `required`, `invalid`, `translations.input` | Set the attribute on your input                               |
+| `getLabelProps`                                          | Set `aria-label` on the input                                 |
+| `name`, `form`                                           | `<input {...api.getHiddenInputProps()} />`                    |
+| `autoResize`                                             | `field-sizing: content` on the input                          |
+| `selectOnFocus`                                          | Removed. Starting an edit always selects the text             |
 
-```diff
-  <input {...api.getInputProps()} />
-+ <input {...api.getHiddenInputProps()} />
-```
+To discard the edit on a click outside, return early from `onCommit` when
+`reason` is `"interact-outside"`.
 
-## Floating panel
+### Number input
 
-`restoreFocus` is removed. Replace `restoreFocus: false` with
-`finalFocusEl: false`.
-
-## Listbox
-
-`role="listbox"` moves to a new `list` part, which is now the focus target and
-carries `aria-activedescendant`.
-
-```tsx
-<div {...api.getContentProps()}>
-  <ul {...api.getListProps()}>{/* items */}</ul>
-</div>
-```
-
-If you virtualize the list, attach the scroll ref to the list element.
-
-## Number input
-
-The scrubber no longer creates its cursor element. Render the `scrubberCursor`
-part.
+The scrubber no longer creates its cursor. Render the `scrubberCursor` part.
 
 ```tsx
 <div {...api.getScrubberCursorProps()} />
 ```
 
-## Pin input
+### Pin input
 
 `count` is required. The machine no longer counts the inputs in the DOM.
 
 ```diff
   pinInput.machine({
-    id: "pin",
 +   count: 4,
   })
 ```
 
-`blurOnComplete` is removed. Move focus somewhere useful in `onValueComplete`.
-
-```diff
--   blurOnComplete: true,
-+   onValueComplete() {
-+     document.getElementById("verify")?.focus()
-+   },
-```
-
-`selectOnFocus` is removed. A focused input always selects its character, so
-delete the prop.
-
-`sanitizeValue` is renamed `normalizeValue` and also runs on typed text. Pasted
-codes already drop dashes and spaces, so delete a function that only stripped
-those.
-
-`type` is renamed `validationType`, so it isn't mistaken for the input's `type`
-attribute.
-
-```diff
--   type: "alphanumeric",
-+   validationType: "alphanumeric",
-```
-
-`placeholder` is removed, and inputs no longer show `○` by default. Set the
-attribute on each input, and hide it on focus with CSS.
+`placeholder` is removed, and inputs no longer show `○`. Set it on each input.
 
 ```diff
 - pinInput.machine({ placeholder: "○" })
 + <input placeholder="○" {...api.getInputProps({ index })} />
 ```
 
-`api.setValueAtIndex` is removed. Pass the full value to `api.setValue`.
+- `blurOnComplete` is removed. Move focus in `onValueComplete` instead.
+- `selectOnFocus` is removed. A focused input always selects its character.
+- `normalizeValue` (was `sanitizeValue`) also runs on typed text. Pasted codes
+  already drop dashes and spaces.
+- `api.setValueAtIndex` is removed. Pass the full value to `api.setValue`.
 
-```diff
-- api.setValueAtIndex(2, "7")
-+ api.setValue(api.value.map((char, i) => (i === 2 ? "7" : char)))
-```
+### Popover
 
-## Popover
-
-`portalled` and `api.portalled` are removed. Portalling is detected
-automatically.
+`portalled` and `api.portalled` are removed. Zag detects portalling, so always
+render the portal.
 
 ```diff
 - const Wrapper = api.portalled ? Portal : Fragment
@@ -532,20 +369,19 @@ automatically.
 + <Portal>
 ```
 
-Replace `autoFocus: false` with `initialFocusEl: false` and
-`restoreFocus: false` with `finalFocusEl: false`. A getter returning `null`
-still uses the default target. A fully modal popover focuses its content when
-`initialFocusEl` is or returns `false`.
+### Scheduler
 
-## Segmented control
+Dates are `CalendarDateTime`, since the scheduler works in wall-clock time.
+Convert zoned or date-only values first.
 
-Segmented controls have their own package, `@zag-js/segmented-control`. The
-radio group no longer has an indicator, so `api.getIndicatorProps()` and
-`[data-radio-group-indicator]` are removed from it. Build a segmented control
-with the new package; its parts are named `[data-segmented-control-*]`, and it's
-horizontal by default. Items are buttons, so render `getItemProps` on a
-`<button>`, drop the per-item input, and render `api.getHiddenInputProps()`
-once.
+```diff
+- start: parseZonedDateTime("2026-03-02T09:00[America/New_York]")
++ start: parseDateTime("2026-03-02T09:00")
+```
+
+### Segmented control
+
+Segmented control is its own package. Radio group no longer has an indicator.
 
 ```diff
 - import * as radio from "@zag-js/radio-group"
@@ -555,65 +391,17 @@ once.
 + const service = useMachine(segmentedControl.machine)
 ```
 
-## Segmented control and tabs indicator
+Items are buttons, so render `getItemProps` on a `<button>`, drop the per-item
+input, and render `api.getHiddenInputProps()` once.
 
-The indicator no longer sets inline transition styles, and the
-`--transition-property`, `--transition-duration` and
-`--transition-timing-function` variables are removed. Add the transition in your
-CSS, and skip it while `data-instant` is set.
+### Signature pad
 
-```css
-[data-tabs-indicator] {
-  &:not([data-instant]) {
-    transition: all 150ms ease;
-  }
-}
-```
+The `easing`, `start`, `end` and `last` drawing options are removed. Strokes
+always have round ends, and pen pressure changes the width.
 
-## Scheduler
+### Slider
 
-Dates in the scheduler API are `CalendarDateTime` instead of `DateValue`, since
-the scheduler always works in wall-clock time. Convert zoned or date-only values
-before passing them in.
-
-```diff
-- import { parseZonedDateTime } from "@internationalized/date"
-- start: parseZonedDateTime("2026-03-02T09:00[America/New_York]")
-+ import { parseDateTime } from "@internationalized/date"
-+ start: parseDateTime("2026-03-02T09:00")
-```
-
-## Select
-
-`role="listbox"` moves from the content part to a new `list` part, and
-`aria-controls` points to it. Wrap the items in `getListProps()`. Scroll arrows
-render inside the content instead of the positioner.
-
-```tsx
-<div {...api.getContentProps()}>
-  <div {...api.getListProps()}>{/* items */}</div>
-</div>
-```
-
-## Signature pad
-
-The `easing`, `start`, `end` and `last` drawing options are removed, and strokes
-always have round ends. A pen's pressure now changes the stroke width.
-
-```diff
-  signaturePad.machine({
-    drawing: {
-      size: 4,
--     start: { taper: 20 },
--     end: { taper: 40 },
-    },
-  })
-```
-
-## Slider
-
-The array props for thumb labels are replaced by functions, matching
-`getAriaValueText`.
+The array label props are now functions, like `getAriaValueText`.
 
 ```diff
   slider.machine({
@@ -622,17 +410,9 @@ The array props for thumb labels are replaced by functions, matching
   })
 ```
 
-A range slider submits each thumb under `name`, instead of `name[]`.
+### Steps
 
-```diff
-- const [min, max] = data.getAll("price[]")
-+ const [min, max] = data.getAll("price")
-```
-
-## Steps
-
-Steps are defined by an `items` array and addressed by string `value` instead of
-index.
+Steps take an `items` array and use a string `value` instead of an index.
 
 ```diff
   steps.machine({
@@ -643,51 +423,47 @@ index.
   })
 ```
 
-| v1                                          | v2                                                              |
-| ------------------------------------------- | --------------------------------------------------------------- |
-| `count`                                     | `items`                                                         |
-| `step` / `defaultStep`                      | `value` / `defaultValue`                                        |
-| `onStepChange`                              | `onValueChange`                                                 |
-| `onStepComplete`                            | `onComplete`                                                    |
-| `isStepValid(index)`                        | `invalid` on the item                                           |
-| `isStepSkippable(index)`                    | `optional` on the item, plus `skipTrigger`                      |
-| `onStepInvalid`                             | `onNavigationBlocked` (`reason`, `blockedBy`)                   |
-| `api.setStep(index)`                        | `api.setValue(value)`                                           |
-| `api.isCompleted`                           | `api.complete`                                                  |
-| `step === count` (completed screen)         | `value === steps.COMPLETE`                                      |
-| `getContentProps({ index: count })`         | `getCompletedContentProps()`                                    |
-| `api.isStepValid` / `isStepSkippable`       | `api.getItemState({ value })`                                   |
-| `{ index }` in part props                   | `{ value }`                                                     |
-| `itemState.incomplete`                      | `[data-incomplete]`, or not `current`, `completed` or `skipped` |
-| `itemState.first` / `itemState.last`        | `index === 0` / `index === api.count - 1`                       |
-| `itemState.skippable` / `isValid()`         | `itemState.optional` / `!itemState.invalid`                     |
-| `ids.triggerId(index)` / `contentId(index)` | `(value) => string`                                             |
-| `--percent`                                 | `--steps-percent`                                               |
+| v1                                         | v2                                         |
+| ------------------------------------------ | ------------------------------------------ |
+| `step`, `defaultStep`, `onStepChange`      | `value`, `defaultValue`, `onValueChange`   |
+| `onStepComplete`                           | `onComplete`                               |
+| `isStepValid(index)`                       | `invalid` on the item                      |
+| `isStepSkippable(index)`                   | `optional` on the item, plus `skipTrigger` |
+| `onStepInvalid`                            | `onNavigationBlocked`                      |
+| `api.setStep(index)`                       | `api.setValue(value)`                      |
+| `api.isCompleted`                          | `api.complete`                             |
+| `step === count`                           | `value === steps.COMPLETE`                 |
+| `getContentProps({ index: count })`        | `getCompletedContentProps()`               |
+| `{ index }` in part props                  | `{ value }`                                |
+| `api.isStepValid`, `api.isStepSkippable`   | `api.getItemState({ value })`              |
+| `itemState.skippable`, `isValid()`         | `itemState.optional`, `!itemState.invalid` |
+| `itemState.incomplete`                     | `[data-incomplete]`                        |
+| `itemState.first`, `itemState.last`        | `index === 0`, `index === api.count - 1`   |
+| `ids.triggerId(index)`, `contentId(index)` | functions of `value`                       |
+| `--percent`                                | `--steps-percent`                          |
 
-## Tabs
+### Tabs and segmented control indicator
 
-`composite` is replaced by `virtualFocus`, with the boolean inverted.
+The indicator no longer sets an inline transition. Add it in CSS, and skip it
+while `data-instant` is set.
 
-```diff
-- tabs.machine({ composite: false })
-+ tabs.machine({ virtualFocus: true })
+```css
+[data-tabs-indicator] {
+  &:not([data-instant]) {
+    transition: all 150ms ease;
+  }
+}
 ```
 
-`onValueChange` and `onFocusChange` details are typed as nullable. `value` is
-`null` after a `deselectable` tab is deselected, and `focusedValue` is `null`
-when focus leaves the tab list.
+`onValueChange` and `onFocusChange` details are nullable. `value` is `null`
+after a deselectable tab is deselected.
 
-## Tags input
+### Tags input
 
-`editable` defaults to `false`. Set it to keep inline editing of tags.
+`editable` defaults to `false`. Set it to keep editing tags inline.
 
-```diff
-+   editable: true,
-```
-
-Each tag submits as its own value under `name`, instead of one comma-separated
-string. Render a hidden input per tag, and keep the one without `value`: it
-validates `required` and resets with the form.
+Each tag submits as its own value. Render a hidden input per tag, and keep the
+one without `value` for `required` and form reset.
 
 ```diff
   <input {...api.getHiddenInputProps()} />
@@ -696,22 +472,13 @@ validates `required` and resets with the form.
 + ))}
 ```
 
-```diff
-- const tags = String(data.get("tags")).split(", ")
-+ const tags = data.getAll("tags")
-```
-
-`api.setValueAtIndex` and `api.clearInputValue` are removed. Call
+`api.setValueAtIndex` and `api.clearInputValue` are removed. Use
 `api.setValue(api.value.with(index, tag))` and `api.setInputValue("")`.
 
-A rejected tag keeps its text in the input, and a duplicate now calls
-`onValueInvalid` with the `duplicate` reason.
+### Timer
 
-## Timer
-
-`api.progressPercent` is now `api.progress`. It runs from 0 to 1 as the time
-passes, for a countdown too, where it used to report the time left. Flip it
-where a countdown's bar should drain.
+`api.progressPercent` is now `api.progress`. It runs from 0 to 1 as time passes,
+for a countdown too. Flip it for a bar that drains.
 
 ```diff
 - style={{ width: `${api.progressPercent * 100}%` }}
@@ -721,11 +488,10 @@ where a countdown's bar should drain.
 `api.reset()` while running now stops the timer. Call `api.restart()` to keep it
 running.
 
-## Toast
+### Toast
 
-Render the new `content` part around the title, description and other content.
-The toast's height follows it, and without it the height stops updating after
-mount.
+Wrap the title and description in the new `content` part. Without it, the
+toast's height stops updating after mount.
 
 ```tsx
 <div {...api.getRootProps()}>
@@ -733,38 +499,18 @@ mount.
 </div>
 ```
 
-Toasts now swipe to dismiss. Pass `swipeDirections: []` to the store or a toast
-to turn it off.
+`onStatusChange` reports why a toast closed in `reason` instead of `src`:
+`timeout`, `close-trigger`, `escape-key`, `swipe`, `action` or `script`.
 
-`onStatusChange` reports why a toast closed in `reason`, not `src`, with fixed
-values: `timeout`, `close-trigger`, `escape-key`, `swipe`, `action` or `script`.
+Toasts swipe to dismiss. Pass `swipeDirections: []` to turn it off. To select a
+group, use `[data-toast-group][data-placement]` instead of its id.
 
-```diff
-- onStatusChange(details) { if (details.src === "user") … }
-+ onStatusChange(details) { if (details.reason === "close-trigger") … }
-```
+### Tooltip
 
-The group's `id` now includes the group's own id, so several groups with the
-same placement don't share one. Select the group with `[data-toast-group]` and
-`[data-placement]` instead of `#toast-group-bottom-end`.
-
-## Tooltip
-
-`closeOnPointerDown` is removed. `closeOnClick` now covers both a pointer press
-and keyboard activation of the trigger. The codemod removes the prop.
-
-```diff
-- useMachine(tooltip.machine, { closeOnPointerDown: false, closeOnClick: false })
-+ useMachine(tooltip.machine, { closeOnClick: false })
-```
-
-`closeOnEscape` and `closeOnScroll` are removed. Esc always closes the tooltip,
-and scrolling closes only a tooltip the pointer opened, so a trigger focused
-from the keyboard and scrolled into view keeps its tooltip. To keep it open in
-either case, control `open` and ignore the `reason` in `onOpenChange`.
-
-The `aria-label` prop is removed. Set the attribute on the content element
-instead. The codemod reports where it was used.
+- `closeOnPointerDown` is removed. `closeOnClick` covers pointer and keyboard.
+- `closeOnEscape` and `closeOnScroll` are removed. To keep the tooltip open,
+  control `open` and ignore the `reason` in `onOpenChange`.
+- The `aria-label` prop is removed. Set it on the content element.
 
 ```diff
 - useMachine(tooltip.machine, { id, "aria-label": "Save the document" })
@@ -773,98 +519,127 @@ instead. The codemod reports where it was used.
 + <div {...api.getContentProps()} aria-label="Save the document">
 ```
 
-## Tour
+### Toggle and toggle group
 
-The `stepId` prop is removed. It never moved the tour. Call `api.start(stepId)`
-to open at a step, and save the id in `onStepChange` to track it. The codemod
-removes the prop and reports where it was used.
-
-```diff
-- useMachine(tour.machine, { id, steps, stepId: "welcome" })
-+ useMachine(tour.machine, { id, steps })
-+ api.start("welcome")
-```
-
-`api.next()` and `api.previous()` stop at the last and first step instead of
-wrapping around. Dismissing on the last step reports only `dismissed` through
-`onStatusChange`, no longer followed by `completed`.
-
-## Toggle, toggle group and toolbar
-
-- Toggle group uses toggle-button semantics in every mode: `role="group"` and
-  `aria-pressed`, with no radio roles.
-- `data-state="on|off"` is removed. Style with `data-pressed`.
-- `data-focus` is removed from toggle group and toolbar parts. Use
-  `:focus-visible` and `:focus-within`.
+Style the pressed state with `data-pressed` instead of `data-state="on"`, and
+focus with `:focus-visible` instead of `data-focus` (toolbar too). Toggle group
+always uses `aria-pressed`, never radio roles, so update tests that query by
+role.
 
 ```diff
 - screen.getByRole("radio", { checked: true })
 + screen.getByRole("button", { pressed: true })
 ```
 
-Toggle's `onPressedChange` now receives a details object, like the other
-machines' change callbacks.
+`onPressedChange` receives a details object, like other change callbacks.
 
 ```diff
 - onPressedChange(pressed) { setPressed(pressed) }
 + onPressedChange(details) { setPressed(details.pressed) }
 ```
 
+### Tour
+
+`stepId` is removed. It never moved the tour. Call `api.start(stepId)` to open
+at a step.
+
+`api.next()` and `api.previous()` stop at the ends instead of wrapping.
+
 ## Behavior changes
 
 These compile without changes but behave differently.
 
-- **Drawer:** a non-modal drawer no longer closes on an outside click, like
-  dialog. Pass `dismissable: true` for the v1 behavior.
-- **Hover card:** the `closing` state is now `open.closing`. `matches("open")`
-  still works; only code matching `"closing"` needs updating.
-- **Number input:** `onValueInvalid` fires as the out-of-range value is entered,
-  not on blur.
-- **Pin input:** a paste drops spaces and characters that don't match `type` or
-  `pattern` instead of being rejected, and reports them through
-  `onValueInvalid`.
+- **Drawer:** a non-modal drawer no longer closes on an outside click. Pass
+  `dismissable: true` for the v1 behavior.
 - **Tooltip:** `interactive` defaults to `true`, so the tooltip stays open while
-  the pointer moves onto its content. Pass `interactive: false` for the v1
-  behavior.
-- **Table of contents:** `multiple` defaults to `false`, so only the topmost
-  visible heading is active. Pass `multiple: true` for the v1 behavior.
-- **Toast:** `--duration` is the toast's total duration, not the time remaining.
-- **Forms:** a read-only radio group or file upload now submits its value. A
-  disabled slider or angle slider is left out of the form. An unrated rating
-  group submits an empty value instead of `-1`, so `required` catches it. Pin
-  input resets with its form and follows a disabled fieldset.
-- **Form events:** combobox, date picker, date input and angle slider fire an
-  `input` event on their form inputs when the value changes, so form libraries
-  that listen for it see each change.
-- **Tags input:** `onHighlightChange` reports the tag's value, not its DOM id.
+  the pointer is on its content.
+- **Table of contents:** `multiple` defaults to `false`, so only the top visible
+  heading is active.
+- **Hover card:** the `closing` state is now `open.closing`.
+- **Number input:** `onValueInvalid` fires as the value is typed, not on blur.
+- **Pin input:** a paste drops characters that don't match instead of being
+  rejected, and reports them through `onValueInvalid`.
+- **Tags input:** a rejected tag keeps its text in the input, a duplicate calls
+  `onValueInvalid` with `duplicate`, and `onHighlightChange` reports the tag's
+  value instead of a DOM id.
+- **Toast:** `--duration` is the total duration, not the time left.
+- **Tour:** dismissing on the last step reports only `dismissed`.
 - **Date picker:** days outside `min` and `max` no longer get
   `data-unavailable`, and unavailable days no longer get `data-disabled`. A
-  range can't span an unavailable date unless `allowUnavailableInRange` is set,
-  and typed dates, `api.setValue()` and presets now respect `unavailable`.
-- **Date picker and date input:** `timeZone` defaults to the browser's, not
-  `"UTC"`. Without a `timeZone`, the date picker marks today after it mounts.
+  range can't span an unavailable day unless `allowUnavailableInRange` is set.
+- **Forms:** a read-only radio group or file upload submits its value, and a
+  disabled slider doesn't. An unrated rating group submits an empty value
+  instead of `-1`. Combobox, date picker, date input and angle slider fire an
+  `input` event on each change.
 
-## Adapter authors
+## Renames
 
-- `@zag-js/dom-query/dismissable`: `trackDismissableElement` requires
-  `onLayerChange`. Apply the emitted layer index, nesting and pointer-blocking
-  state in your render output.
-- `@zag-js/utils/geometry` (was `@zag-js/rect-utils`): `resizeRect`,
-  `AffineTransform`, `compassDirectionMap`, `oppositeDirectionMap` and
-  `ScalingOptions` are removed, along with the rect helpers no component used:
-  `alignRect`, `closest`, `closestSideToRect`, `collisions`, `contains`,
-  `containsRect`, `distanceBtwEdges`, `distanceFromRect`, `expand`,
-  `getRectCenters`, `getRectEdges`, `getRectFromPoints`, `getRotationRect`,
-  `inset`, `intersection`, `intersects`, `isPoint`, `isRect`, `isSymmetric`,
-  `rotate`, `shift`, `shrink`, `toRad` and `union`.
-- `@zag-js/dom-query`: `getDataUrl` moved to `@zag-js/dom-query/image` as
-  `svgToDataUrl`.
-- `@zag-js/dom-query`: `trackPointerMove` is removed. Use `trackDrag` from
-  `@zag-js/dom-query/drag`, whose `onMove` and `onEnd` replace `onPointerMove`
-  and `onPointerUp`.
-- `@zag-js/utils`: `isEqual` compares functions by reference and only reads an
-  object's own properties.
-- `@zag-js/utils`: `fromLength`, `isValueAtMax`, `isValueAtMin`,
-  `getNextStepValue`, `getPreviousStepValue`, `getValueSetterAtIndex`,
-  `getClosestValue`, `getClosestValueIndex`, `getMinValueAtIndex`,
-  `getMaxValueAtIndex`, `getValueTransformer` and `roundValue` are removed.
+The codemod applies these. Use the table to check code it couldn't reach.
+
+| Component                        | v1                                              | v2                                                       |
+| -------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
+| Async list                       | `initialFilterText`, `initialSortDescriptor`    | `initialFilter`, `initialSorting`                        |
+| Async list                       | `filterText`, `sortDescriptor`                  | `filter`, `sorting`                                      |
+| Async list                       | `api.setFilterText()`, `api.sort()`             | `api.setFilter()`, `api.setSorting()`                    |
+| Async list                       | `api.sorting`, `api.loading`, `api.empty`       | `api.isSorting`, `api.isLoading`, `api.isEmpty`          |
+| Carousel                         | `slideCount`, `autoplay`                        | `count`, `autoPlay`                                      |
+| Carousel                         | `padding`                                       | CSS `padding` and `scroll-padding`                       |
+| Color picker                     | `api.gamutOverlay`                              | `api.getGamutOverlay(props)`                             |
+| Combobox                         | `scrollContentToTop`                            | `scrollToTop`                                            |
+| Combobox, menu, select           | `composite: false`                              | `popupType: "dialog"`                                    |
+| Combobox, select, cascade select | `api.setHighlightValue(v)`                      | `api.setHighlightedValue(v)`                             |
+| Combobox, select, cascade select | `api.clearHighlightValue()`                     | `api.setHighlightedValue(null)`                          |
+| Date picker                      | `outsideDaySelectable`                          | `allowOutsideDaySelection`                               |
+| Floating panel                   | `resizeTriggerAxes`, `axis`, `data-axis`        | `resizeTriggerPlacements`, `placement`, `data-placement` |
+| Image cropper                    | `handles`, `position`, `data-position`          | `placements`, `placement`, `data-placement`              |
+| Image cropper                    | `api.getCropData().rotate`                      | `api.getCropData().rotation`                             |
+| Listbox                          | `api.highlightValue(v)`                         | `api.setHighlightedValue(v)`                             |
+| Number input                     | `allowOverflow`, `clampValueOnBlur: false`      | `allowOutOfRange`                                        |
+| Pin input                        | `sanitizeValue`, `type`                         | `normalizeValue`, `validationType`                       |
+| Rating group                     | `allowHalf`                                     | `step: 0.5`                                              |
+| Scroll area                      | `--thumb-*`, `--corner-*`                       | `--scroll-area-thumb-*`, `--scroll-area-corner-*`        |
+| Segmented control, tabs          | `data-ssr`                                      | `data-indicator-pending`                                 |
+| Tabs                             | `composite: false`                              | `virtualFocus: true`                                     |
+| Tags input                       | `sanitizeValue`, `api.atMax`                    | `normalizeValue`, `api.isAtMax`                          |
+| Tags input                       | `api.clearValue(id)`                            | `api.removeValue(value)`                                 |
+| Tags input, number input         | `onValueInvalid` reasons in camelCase           | kebab-case, like `range-overflow`                        |
+| Tour                             | `action: "prev"`, `translations.prevStep`       | `action: "previous"`, `translations.previousStep`        |
+| Tree view                        | `branch` part, `getBranchProps()`               | `node-group` part, `getNodeGroupProps()`                 |
+| Tree view                        | `getBranchControlProps()`, `getItemProps()`     | `getNodeProps()`                                         |
+| Tree view                        | `getBranchContentProps()`                       | `getNodeGroupContentProps()`                             |
+| Tree view                        | `getBranchTextProps()`, `getItemTextProps()`    | `getNodeTextProps()`                                     |
+| Tree view                        | `getBranchIndicatorProps()`                     | `getNodeIndicatorProps({ type: "expanded" })`            |
+| Tree view                        | `getItemIndicatorProps()`                       | `getNodeIndicatorProps({ type: "selected" })`            |
+| Tree view                        | `getBranchTriggerProps()`                       | `getNodeExpandTriggerProps()`                            |
+| Tree view                        | `getCellProps()`, `getBranchIndentGuideProps()` | `getNodeCellProps()`, `getIndentGuideProps()`            |
+
+## Utility packages
+
+The standalone utility packages moved into entry points of `@zag-js/utils` and
+`@zag-js/dom-query`. The codemod updates the imports.
+
+| v1                                                | v2                                                   |
+| ------------------------------------------------- | ---------------------------------------------------- |
+| `@zag-js/color-utils`                             | `@zag-js/utils/color`                                |
+| `@zag-js/date-utils`                              | `@zag-js/utils/date`                                 |
+| `@zag-js/file-utils`                              | `@zag-js/utils/file`                                 |
+| `@zag-js/i18n-utils`                              | `@zag-js/utils/i18n`                                 |
+| `@zag-js/fuzzy`, `@zag-js/highlight-word`         | `@zag-js/utils/search`                               |
+| `@zag-js/json-tree-utils`                         | `@zag-js/utils/json-tree`                            |
+| `@zag-js/rect-utils`                              | `@zag-js/utils/geometry`                             |
+| `@zag-js/focus-trap`, `@zag-js/focus-visible`     | `@zag-js/dom-query/focus-trap`, `/focus-visible`     |
+| `@zag-js/dismissable`, `@zag-js/interact-outside` | `@zag-js/dom-query/dismissable`, `/interact-outside` |
+| `@zag-js/live-region`                             | `@zag-js/dom-query/live-region`                      |
+| `@zag-js/auto-resize`                             | `@zag-js/dom-query/auto-resize`                      |
+| `@zag-js/safe-area`, `@zag-js/scroll-snap`        | `@zag-js/dom-query/safe-area`, `/scroll-snap`        |
+| `ariaHidden` from `@zag-js/aria-hidden`           | `inertOutside` from `@zag-js/dom-query/inert`        |
+| `preventBodyScroll` from `@zag-js/remove-scroll`  | `lockScroll` from `@zag-js/dom-query/scroll-lock`    |
+| `new ListCollection(options)`                     | `createListCollection(options)`                      |
+| `new TreeCollection(options)`                     | `createTreeCollection(options)`                      |
+
+`createGridCollection` and `createPageListCollection` replace their classes the
+same way. `@zag-js/stringify-state` is removed. For the full list of changed
+helpers, see the [changelog](/overview/changelog).
+
+Still on v0? Follow the [v0 to v1 guide](https://zagjs.com/guides/migration)
+first.

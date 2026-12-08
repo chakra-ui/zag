@@ -272,3 +272,5 @@ exports `getConvexHull`, `getRectCorners`, `isPointInPolygon` or `isPointInRect`
   press used to call one or the other, and a key press both in the opposite order.
 - Add `pointerType` to `trackPress` details, and report the real key or blur event for a key press, with the center of
   the keyboard node as its `point`, instead of a synthetic pointer event at `0, 0`.
+- **Breaking:** Require `onLayerChange` in `trackDismissableElement`. Apply the layer index, nesting and
+  pointer-blocking state it reports in your render output.

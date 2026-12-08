@@ -240,3 +240,4 @@ entrypoints by topic: `array`, `functions`, `guard`, `number`, `object` and `sto
   language.
 - Fix `trackLocale` throwing on the server, and calling `onLocaleChange` again when the language didn't change.
 - Add a `fallback` argument to `getDefaultLocale`, used on the server or for an invalid language instead of `"en-US"`.
+- **Breaking:** Make `isEqual` compare functions by reference and read only an object's own properties.

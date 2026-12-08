@@ -22,6 +22,7 @@ import { CodeSnippet, type SnippetPanel } from "./code-snippet"
 import { CssVarTable } from "./css-var-table"
 import { DataAttrTable } from "./data-attr-table"
 import { PartsTable } from "./parts-table"
+import { MigrationPrompt } from "./migration-prompt"
 import { QuickstartActions } from "./quickstart-actions"
 import { Example } from "./example"
 import { GuideCards, LinkCards } from "./guide-cards"
@@ -89,6 +90,7 @@ const components: Record<string, FC<any>> = {
   EventFlow,
   GuardFlow,
   HowItFits,
+  MigrationPrompt,
   QuickstartActions,
   Statechart,
   Admonition(props) {
