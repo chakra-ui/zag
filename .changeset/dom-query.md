@@ -274,3 +274,5 @@ exports `getConvexHull`, `getRectCorners`, `isPointInPolygon` or `isPointInRect`
   the keyboard node as its `point`, instead of a synthetic pointer event at `0, 0`.
 - **Breaking:** Require `onLayerChange` in `trackDismissableElement`. Apply the layer index, nesting and
   pointer-blocking state it reports in your render output.
+- Fix `trackScrollEnd` ending a scroll while a trackpad's momentum still runs in Safari; it now waits for scrolling to
+  pause.

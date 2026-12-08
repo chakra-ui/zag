@@ -76,6 +76,32 @@ describe("trackScrollEnd", () => {
     expect(fn).toHaveBeenCalledTimes(1)
   })
 
+  test("with scrollend, an end while a wheel still turns, as in Safari, waits for scrolling to pause", () => {
+    ;(window as any).onscrollend = null
+    const fn = vi.fn()
+    trackScrollEnd(el, fn, { delay: 100 })
+    el.dispatchEvent(new Event("wheel"))
+    scroll(el)
+    el.dispatchEvent(new Event("scrollend"))
+    vi.advanceTimersByTime(60)
+    scroll(el)
+    vi.advanceTimersByTime(60)
+    expect(fn).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(50)
+    expect(fn).toHaveBeenCalledTimes(1)
+  })
+
+  test("with scrollend, an end after the wheel stopped is reported on the event", () => {
+    ;(window as any).onscrollend = null
+    const fn = vi.fn()
+    trackScrollEnd(el, fn, { delay: 100 })
+    el.dispatchEvent(new Event("wheel"))
+    vi.advanceTimersByTime(150)
+    el.dispatchEvent(new Event("scrollend"))
+    vi.advanceTimersByTime(0)
+    expect(fn).toHaveBeenCalledTimes(1)
+  })
+
   test("with capture, waits for every scroller that moved to end", () => {
     ;(window as any).onscrollend = null
     const inner = document.createElement("div")

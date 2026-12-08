@@ -18,10 +18,12 @@ type ScrollEndInput =
   | { type: "NATIVE_END"; scroller: EventTarget | null }
   | { type: "TIMER_END" }
   | { type: "TOUCH"; down: boolean }
+  | { type: "WHEEL" }
 
 /**
  * Calls `fn` once scrolling on `target` ends: on the native `scrollend` event where the browser has it, else after
- * scroll events pause for `delay`. It never ends while a finger is still down, since a held touch pauses scrolling.
+ * scroll events pause for `delay`. It never ends while a finger is still down, since a held touch pauses scrolling,
+ * and a native end that comes while a wheel still turns waits for the pause too: Safari sends one mid-momentum.
  */
 export function trackScrollEnd(target: EventTarget, fn: VoidFunction, options: ScrollEndOptions = {}): VoidFunction {
   const { delay = 150, immediate = false, capture = false, timeout = Timeout.create() } = options
@@ -37,7 +39,12 @@ export function trackScrollEnd(target: EventTarget, fn: VoidFunction, options: S
     deferred: false,
     // with `capture`, several scrollers can move at once; it ends when the last one does
     scrolling: new Set<EventTarget>(),
+    // a wheel turned within `delay`
+    wheeling: false,
+    // a native end came while the wheel turned, so the scroll ends on the pause instead
+    held: false,
   }
+  const wheelTimeout = Timeout.create()
 
   /* -----------------------------------------------------------------------------
    * Transitions: every input goes through here
@@ -47,7 +54,7 @@ export function trackScrollEnd(target: EventTarget, fn: VoidFunction, options: S
     switch (input.type) {
       case "SCROLL":
         // native ends come from the browser; without them, every scroll restarts the pause
-        if (!native) {
+        if (!native || state.held) {
           wait()
           break
         }
@@ -59,13 +66,22 @@ export function trackScrollEnd(target: EventTarget, fn: VoidFunction, options: S
         if (input.scroller) state.scrolling.delete(input.scroller)
         if (isStillScrolling()) break
         if (state.touching) state.deferred = true
+        else if (state.wheeling) hold()
         else report()
         break
 
       // already on the timer, so cancelling it would have stopped this
       case "TIMER_END":
         if (state.touching) state.deferred = true
-        else fn()
+        else if (state.wheeling) wait()
+        else end()
+        break
+
+      case "WHEEL":
+        state.wheeling = true
+        wheelTimeout.start(delay, () => {
+          state.wheeling = false
+        })
         break
 
       case "TOUCH":
@@ -94,9 +110,19 @@ export function trackScrollEnd(target: EventTarget, fn: VoidFunction, options: S
     timeout.start(delay, () => send({ type: "TIMER_END" }))
   }
 
+  function hold() {
+    state.held = true
+    wait()
+  }
+
+  function end() {
+    state.held = false
+    fn()
+  }
+
   // a native end goes through the timer, so cancelling it also drops an end that's about to be reported
   function report() {
-    timeout.start(0, fn)
+    timeout.start(0, end)
   }
 
   /* -----------------------------------------------------------------------------
@@ -114,6 +140,7 @@ export function trackScrollEnd(target: EventTarget, fn: VoidFunction, options: S
       passive: true,
     }),
     addGlobalEvent(target, "touchstart", () => send({ type: "TOUCH", down: true }), { capture, passive: true }),
+    addGlobalEvent(target, "wheel", () => send({ type: "WHEEL" }), { capture, passive: true }),
     addGlobalEvent<TouchEvent>(doc, "touchend", touchEnd, { passive: true }),
     addGlobalEvent<TouchEvent>(doc, "touchcancel", touchEnd, { passive: true }),
   ]
@@ -127,5 +154,6 @@ export function trackScrollEnd(target: EventTarget, fn: VoidFunction, options: S
   return () => {
     for (const cleanup of cleanups) cleanup()
     timeout.cancel()
+    wheelTimeout.cancel()
   }
 }

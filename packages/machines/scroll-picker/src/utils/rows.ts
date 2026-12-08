@@ -18,10 +18,22 @@ export function stepRow(collection: ListCollection<CollectionItem>, fromRow: num
   return found
 }
 
-export function getNearestEnabledRow(collection: ListCollection<CollectionItem>, row: number) {
-  if (!collection.getItemDisabled(collection.at(row))) return row
-  const next = stepRow(collection, row, 1)
-  return next !== row ? next : stepRow(collection, row, -1)
+/**
+ * The enabled row nearest a scroll position in rows, which can be fractional.
+ * Ties go the way the position leans. -1 when every row is disabled.
+ */
+export function getNearestEnabledRow(collection: ListCollection<CollectionItem>, position: number) {
+  const count = collection.size
+  const start = Math.max(0, Math.min(count - 1, Math.round(position)))
+  const lean = position >= start ? 1 : -1
+  const isEnabled = (row: number) => row >= 0 && row < count && !collection.getItemDisabled(collection.at(row))
+
+  for (let distance = 0; distance < count; distance++) {
+    if (isEnabled(start + distance * lean)) return start + distance * lean
+    if (isEnabled(start - distance * lean)) return start - distance * lean
+  }
+
+  return -1
 }
 
 export function getBoundaryRow(collection: ListCollection<CollectionItem>, boundary: "first" | "last") {

@@ -12,6 +12,10 @@ import * as dom from "./scroll-picker.dom"
 import type { ValueChangeReason, ScrollPickerSchema } from "./scroll-picker.types"
 import { getBoundaryRow, getNearestEnabledRow, stepRow } from "./utils/rows"
 import { getFlingDistance } from "./utils/fling"
+import { isVerticalWheel } from "./utils/wheel"
+
+// No scroll for this long ends a settle, even short of its target
+const SETTLE_REST_DELAY = 120
 
 const { createMachine } = setup<ScrollPickerSchema>()
 
@@ -101,7 +105,7 @@ export const machine = createMachine({
     "VIEWPORT.POINTER_DOWN": {
       guard: "isInteractive",
       target: "dragging",
-      actions: ["setDragStart", "clearFocusVisible", "focusViewport"],
+      actions: ["clearTargetRow", "setDragStart", "clearFocusVisible", "focusViewport"],
     },
     "ITEM.CLICK": {
       guard: "isInteractive",
@@ -112,6 +116,7 @@ export const machine = createMachine({
     },
     "SETTLE.START": {
       target: "settling",
+      reenter: true,
     },
     "SCROLL.END": [
       {
@@ -148,12 +153,37 @@ export const machine = createMachine({
         "SCROLL.END": {},
       },
     },
-    settling: {},
+    // The value is set before the scroll starts, so the settle only has to arrive
+    settling: {
+      effects: ["trackSettleRest", "trackSettleInterrupt"],
+      on: {
+        // An end short of the target is from a scroll this one replaced
+        "SCROLL.END": {
+          guard: "isAtTarget",
+          target: "idle",
+          actions: ["clearTargetRow"],
+        },
+        "SETTLE.REST": {
+          target: "idle",
+          actions: ["landOnTarget", "clearTargetRow"],
+        },
+        // The user's own scroll, if any, starts from idle like any other
+        "SETTLE.INTERRUPT": {
+          target: "idle",
+          actions: ["clearTargetRow"],
+        },
+      },
+    },
   },
 
   implementations: {
     guards: {
       isInteractive: ({ computed }) => computed("interactive"),
+      isAtTarget(params) {
+        const viewportEl = dom.getViewportEl(params.scope)
+        const top = getTargetTop(params)
+        return !!viewportEl && top != null && Math.abs(viewportEl.scrollTop - top) < 1
+      },
       isCenterDisabled({ prop, scope }) {
         const collection = prop("collection")
         if (collection.getEnabledValues().length === 0) return false
@@ -168,14 +198,70 @@ export const machine = createMachine({
 
         jumpToValue({ scope, prop, context })
 
+        // A viewport that mounts hidden can't scroll, so it jumps to the value once it shows
+        let sized = viewportEl.clientHeight > 0
+        function syncSize() {
+          if (sized || viewportEl!.clientHeight === 0) return
+          sized = true
+          jumpToValue({ scope, prop, context })
+        }
+
         function onScroll() {
+          // The scroll a hidden viewport gets as it lays out isn't the user's
+          if (!sized) return syncSize()
           if (!state.matches("idle")) return
           send({ type: "SCROLL" })
         }
 
+        const win = scope.getWin()
+        const resizeObserver = win.ResizeObserver ? new win.ResizeObserver(syncSize) : undefined
+        resizeObserver?.observe(viewportEl)
+
         return callAll(
           addDomEvent(viewportEl, "scroll", onScroll, { passive: true }),
           trackScrollEnd(viewportEl, () => send({ type: "SCROLL.END" })),
+          () => resizeObserver?.disconnect(),
+        )
+      },
+
+      // Ends a settle the browser dropped or that can't reach its target, once scrolling goes quiet
+      trackSettleRest({ scope, send }) {
+        const viewportEl = dom.getViewportEl(scope)
+        if (!viewportEl) return
+        const win = scope.getWin()
+        let timer: number | undefined
+
+        function wait() {
+          win.clearTimeout(timer)
+          timer = win.setTimeout(() => send({ type: "SETTLE.REST" }), SETTLE_REST_DELAY)
+        }
+
+        wait()
+        const cleanup = addDomEvent(viewportEl, "scroll", wait, { passive: true })
+        return () => {
+          cleanup()
+          win.clearTimeout(timer)
+        }
+      },
+
+      // The user takes over: a wheel down the list, a touch, or a press other than a mouse drag (that starts a drag)
+      trackSettleInterrupt({ scope, send }) {
+        const viewportEl = dom.getViewportEl(scope)
+        if (!viewportEl) return
+        const interrupt = () => send({ type: "SETTLE.INTERRUPT" })
+        return callAll(
+          addDomEvent(
+            viewportEl,
+            "wheel",
+            (event) => {
+              if (isVerticalWheel(event)) interrupt()
+            },
+            { passive: true },
+          ),
+          addDomEvent(viewportEl, "pointerdown", (event) => {
+            if (event.pointerType === "mouse" && event.button === 0) return
+            interrupt()
+          }),
         )
       },
 
@@ -257,9 +343,8 @@ export const machine = createMachine({
         const collection = prop("collection")
         const itemHeight = prop("itemHeight")
         const position = viewportEl.scrollTop / itemHeight + getFlingDistance(event.velocity.y, itemHeight)
-        const row = Math.max(0, Math.min(collection.size - 1, Math.round(position)))
 
-        moveToRow(params, getNearestEnabledRow(collection, row), "drag")
+        moveToRow(params, getNearestEnabledRow(collection, position), "drag")
       },
 
       moveByStep(params) {
@@ -287,7 +372,7 @@ export const machine = createMachine({
       },
       moveToNearestEnabled(params) {
         const { prop, scope } = params
-        moveToRow(params, getNearestEnabledRow(prop("collection"), getCenterRow(scope, prop)), "scroll")
+        moveToRow(params, getNearestEnabledRow(prop("collection"), getCenterPosition(scope, prop)), "scroll")
       },
 
       setValue(params) {
@@ -320,6 +405,13 @@ export const machine = createMachine({
       syncScrollPosition({ context, prop, scope }) {
         return raf(() => jumpToValue({ scope, prop, context }))
       },
+      // Jumps the rest of the way when the smooth scroll stopped short
+      landOnTarget(params) {
+        const viewportEl = dom.getViewportEl(params.scope)
+        const top = getTargetTop(params)
+        if (!viewportEl || top == null) return
+        if (Math.abs(viewportEl.scrollTop - top) >= 1) viewportEl.scrollTop = top
+      },
       clearTargetRow({ refs }) {
         refs.set("targetRow", null)
       },
@@ -343,10 +435,29 @@ export const machine = createMachine({
 
 type Ctx = Params<ScrollPickerSchema>
 
-function getCenterRow(scope: Ctx["scope"], prop: Ctx["prop"]) {
+/** The scroll position in rows: fractional between two rows */
+function getCenterPosition(scope: Ctx["scope"], prop: Ctx["prop"]) {
   const viewportEl = dom.getViewportEl(scope)
   if (!viewportEl) return 0
-  return Math.round(viewportEl.scrollTop / prop("itemHeight"))
+  return viewportEl.scrollTop / prop("itemHeight")
+}
+
+function getCenterRow(scope: Ctx["scope"], prop: Ctx["prop"]) {
+  return Math.round(getCenterPosition(scope, prop))
+}
+
+/** The scroll offset that centers a row, kept within what the viewport can scroll */
+function getRowTop(viewportEl: HTMLElement, row: number, itemHeight: number) {
+  const top = row * itemHeight
+  const maxTop = viewportEl.scrollHeight - viewportEl.clientHeight
+  return maxTop > 0 ? Math.min(top, maxTop) : top
+}
+
+function getTargetTop({ refs, scope, prop }: Pick<Ctx, "refs" | "scope" | "prop">) {
+  const row = refs.get("targetRow")
+  const viewportEl = dom.getViewportEl(scope)
+  if (row == null || !viewportEl) return null
+  return getRowTop(viewportEl, row, prop("itemHeight"))
 }
 
 /** Jumps, without animating, to the value's row */
@@ -376,6 +487,7 @@ function setValue(
 
 function moveToRow(params: Ctx, row: number, reason: ValueChangeReason, behavior: ScrollBehavior = "smooth") {
   const { prop } = params
+  if (row < 0) return
   const collection = prop("collection")
   const value = collection.getItemValue(collection.at(row))
   if (value == null) return
@@ -387,8 +499,8 @@ function scrollToRow({ prop, refs, scope, send }: Ctx, row: number, behavior: Sc
   const viewportEl = dom.getViewportEl(scope)
   if (!viewportEl) return
 
-  const top = row * prop("itemHeight")
-  if (Math.round(viewportEl.scrollTop) === top) return
+  const top = getRowTop(viewportEl, row, prop("itemHeight"))
+  if (Math.abs(viewportEl.scrollTop - top) < 1) return
 
   const reduceMotion = prefersReducedMotion(scope.getWin())
   refs.set("targetRow", row)

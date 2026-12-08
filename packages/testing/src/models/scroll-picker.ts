@@ -1,0 +1,125 @@
+import { Model, partSelector } from "../model"
+import { formatTextMatch } from "../text"
+import type { TextMatch, TextMatchOptions } from "../types"
+
+const root = partSelector("scroll-picker", "root")
+const item = partSelector("scroll-picker", "item")
+
+/** Drives a scroll picker through its viewport, the spinbutton that scrolls. Items are found by their text */
+export class ScrollPickerModel extends Model {
+  static readonly anchor = root
+  readonly component = "ScrollPicker"
+
+  get rootPart() {
+    return this.find({ from: this.root(), name: "root", css: root, self: true })
+  }
+
+  get label() {
+    return this.find({ from: this.rootPart, name: "label", css: partSelector("scroll-picker", "label") })
+  }
+
+  get viewport() {
+    return this.find({ from: this.rootPart, name: "viewport", css: partSelector("scroll-picker", "viewport") })
+  }
+
+  item(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.find({
+      from: this.viewport,
+      name: `item(${formatTextMatch(label)})`,
+      css: item,
+      text: label,
+      ...options,
+    })
+  }
+
+  protected parts() {
+    return { root: this.rootPart, viewport: this.viewport }
+  }
+
+  // Actions
+
+  focusViewport() {
+    return this.act({
+      name: "focusViewport",
+      run: async () => {
+        await this.waitFor(this.viewport)
+        await this.driver.focus(this.viewport)
+      },
+    })
+  }
+
+  /** A quick mouse drag from the middle of the viewport, released while still moving. Positive goes down the list */
+  flick(distance: number) {
+    return this.act({
+      name: "flick",
+      args: [distance],
+      run: async () => {
+        await this.waitFor(this.viewport)
+        const box = await this.driver.box(this.viewport)
+        if (!box) throw new Error("viewport has no box")
+        const from = { x: box.width / 2, y: box.height / 2 }
+        await this.driver.drag(this.viewport, { from, to: { x: from.x, y: from.y - distance }, steps: 2 })
+      },
+    })
+  }
+
+  /** A mouse wheel over the viewport. Positive goes down the list */
+  wheel(deltaY: number) {
+    return this.act({
+      name: "wheel",
+      args: [deltaY],
+      run: async () => {
+        await this.waitFor(this.viewport)
+        await this.driver.wheel(this.viewport, { deltaY })
+      },
+    })
+  }
+
+  // Grabbers
+
+  /** `aria-valuetext` on the viewport: the selected item's text */
+  async grabValueText(): Promise<string | null> {
+    return (await this.first(this.viewport))?.attrs["aria-valuetext"] ?? null
+  }
+
+  // Assertions
+
+  seeValueText(text: string) {
+    return this.see({
+      name: "seeValueText",
+      args: [text],
+      check: async () => {
+        const actual = await this.grabValueText()
+        return { pass: actual === text, actual: `value text is ${JSON.stringify(actual)}` }
+      },
+    })
+  }
+
+  /** Nothing is scrolling, dragging or gliding to a value */
+  seeAtRest() {
+    return this.see({
+      name: "seeAtRest",
+      check: async () => {
+        const el = await this.first(this.rootPart)
+        return { pass: el?.attrs["data-scrolling"] == null, actual: "picker is still scrolling" }
+      },
+    })
+  }
+
+  /** The item rests at the middle of the viewport, within a pixel */
+  seeItemCentered(label: TextMatch) {
+    return this.see({
+      name: "seeItemCentered",
+      args: [label],
+      check: async () => {
+        const [viewport, target] = await Promise.all([
+          this.driver.box(this.viewport),
+          this.driver.box(this.item(label)),
+        ])
+        if (!viewport || !target) return { pass: false, actual: "item or viewport has no box" }
+        const offset = target.y + target.height / 2 - (viewport.y + viewport.height / 2)
+        return { pass: Math.abs(offset) <= 1, actual: `item is ${offset.toFixed(1)}px from the middle` }
+      },
+    })
+  }
+}
