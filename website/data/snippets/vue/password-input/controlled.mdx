@@ -2,12 +2,13 @@
 <script setup lang="ts">
   import { computed, ref, useId } from "vue"
 
+  const id = useId()
   const visible = ref(false)
 
   const service = useMachine(
     passwordInput.machine,
     computed(() => ({
-      id: useId(),
+      id,
       visible: visible.value,
       onVisibilityChange(details) {
         // details => { visible: boolean, reason?: VisibilityChangeReason }

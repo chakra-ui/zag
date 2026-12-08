@@ -1,11 +1,12 @@
 ```tsx
-import { createSignal } from "solid-js"
+import { createSignal, createUniqueId } from "solid-js"
 
 export function ControlledPasswordInput() {
   const [visible, setVisible] = createSignal(false)
+  const id = createUniqueId()
 
   const service = useMachine(passwordInput.machine, () => ({
-    id: createUniqueId(),
+    id,
     visible: visible(),
     onVisibilityChange(details) {
       // details => { visible: boolean, reason?: VisibilityChangeReason }
