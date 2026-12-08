@@ -1,4 +1,12 @@
 @layer recipes {
+  /* Room under the input for the popup, so it doesn't spill over the text below the demo */
+  :global([data-demo-stage]):has(
+    [data-query-input-input]:not(:disabled, [readonly])
+  ) {
+    align-items: flex-start;
+    min-height: 27rem;
+  }
+
   .Root {
     display: flex;
     flex-direction: column;

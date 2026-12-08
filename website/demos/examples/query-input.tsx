@@ -1048,12 +1048,12 @@ const assigneeGrammar = queryInput.createGrammar({
   },
 })
 
-// A fake people search that takes 400ms
+// A fake people search that takes 300ms
 async function searchPeople(
   query: string,
   options: { signal: AbortSignal; fail: boolean },
 ) {
-  await wait(400, options.signal)
+  await wait(300, options.signal)
   if (options.fail) throw new Error("Couldn't load people")
   return people.filter(
     (person) =>
@@ -1088,7 +1088,17 @@ export function QueryInputAsyncValues() {
       }
 
       setLoading(true)
-      setSuggestions([])
+      // Narrow what's already shown right away; the search fills in the rest
+      const query = completion.query.toLowerCase()
+      setSuggestions((current) =>
+        current.filter(
+          (item) =>
+            item.key === "author" &&
+            item.type === "value" &&
+            (item.label.includes(query) ||
+              !!item.description?.toLowerCase().includes(query)),
+        ),
+      )
       // Stale requests abort, so only the latest one updates the list
       context.signal.addEventListener("abort", () => setLoading(false))
 
@@ -1150,7 +1160,7 @@ export function QueryInputAsyncValues() {
 
 // A fake issue search that filters on the server
 async function fetchIssues(query: string, signal: AbortSignal) {
-  await wait(500, signal)
+  await wait(300, signal)
   const parsed = issueGrammar.parse(query)
   return issues.filter((issue) => matchesIssue(issue, parsed))
 }
@@ -1163,8 +1173,8 @@ export function QueryInputAsyncResults() {
       autoReload: true,
       keepPreviousItems: true,
       async load({ signal, filter }) {
-        // Debounce: a keystroke within 200ms aborts this wait
-        await wait(200, signal!)
+        // Debounce: a keystroke within 150ms aborts this wait
+        await wait(150, signal!)
         return { items: await fetchIssues(filter ?? "", signal!) }
       },
     },
