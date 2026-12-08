@@ -2,9 +2,9 @@
 <script setup>
   import * as signaturePad from "@zag-js/signature-pad"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
-  const service = useMachine(signaturePad.machine, { id: "1" })
+  const service = useMachine(signaturePad.machine, { id: useId() })
 
   const api = computed(() => signaturePad.connect(service, normalizeProps))
 </script>

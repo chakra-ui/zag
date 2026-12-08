@@ -1,7 +1,7 @@
 ```jsx
 import * as signaturePad from "@zag-js/signature-pad"
 import { useMachine, normalizeProps } from "@zag-js/solid"
-import { createMemo, createUniqueId } from "solid-js"
+import { createMemo, createUniqueId, Show } from "solid-js"
 
 export function SignaturePad() {
   const service = useMachine(signaturePad.machine, {
@@ -16,12 +16,14 @@ export function SignaturePad() {
 
       <div {...api().getControlProps()}>
         <svg {...api().getSegmentProps()}>
-          {api().paths.map((path, i) => (
-            <path key={i} {...api().getSegmentPathProps({ path })} />
+          {api().paths.map((path) => (
+            <path {...api().getSegmentPathProps({ path })} />
           ))}
-          {api().currentPath && (
-            <path {...api().getSegmentPathProps({ path: api().currentPath })} />
-          )}
+          <Show when={api().currentPath}>
+            {(path) => (
+              <path {...api().getSegmentPathProps({ path: path() })} />
+            )}
+          </Show>
         </svg>
 
         <button {...api().getClearTriggerProps()}>X</button>
