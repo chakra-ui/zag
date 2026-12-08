@@ -1,11 +1,12 @@
 ```html {9}
 <script setup lang="ts">
+  const id = useId()
   const value = ref([90])
 
   const service = useMachine(
     slider.machine,
     computed(() => ({
-      id: useId(),
+      id,
       value: value.value,
       invalid: value.value[0] > 80,
       onValueChange(details) {

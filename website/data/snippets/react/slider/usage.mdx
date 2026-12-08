@@ -4,7 +4,7 @@ import { useMachine, normalizeProps } from "@zag-js/react"
 import { useId } from "react"
 
 export function Slider() {
-  const service = useMachine(slider.machine, { id: useId(), value: [0] })
+  const service = useMachine(slider.machine, { id: useId(), defaultValue: [0] })
 
   const api = slider.connect(service, normalizeProps)
 

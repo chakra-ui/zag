@@ -21,6 +21,8 @@ A slider lets users pick a value or range along a track, like a fully stylable
 
 The slider is made of these parts:
 
+<AnatomyTabs src="/anatomy/slider.svg" alt="Slider anatomy: a root holds a label, a value text, a control and a marker group. The control holds the track with its range, and the thumb with a dragging indicator and a hidden input. The marker group holds the markers." width={860} height={330}>
+
 ```txt
 Root
 ├── Label
@@ -34,6 +36,8 @@ Root
 └── Marker Group
     └── Marker
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Marker uses `api.getMarkerProps()` and is styled with `[data-slider-marker]`.
@@ -179,6 +183,9 @@ const service = useMachine(slider.machine, {
 - `none`: it stops (default)
 - `push`: it pushes the other thumb along
 - `swap`: it passes and the thumbs trade places
+
+This applies to dragging. With the keyboard, a thumb always stops at the next
+one.
 
 <Example id="SliderThumbCollision">
 
@@ -493,8 +500,9 @@ Markers also get `data-state`: `under-value`, `at-value` or `over-value`.
 
 ### Disabled and invalid
 
-The root, label, control, track, range and thumbs get `data-disabled`,
-`data-readonly` and `data-invalid`.
+The root, label, control, track, range and thumbs get `data-disabled` and
+`data-invalid`. All but the thumbs get `data-readonly`; the thumbs get
+`aria-readonly`.
 
 ```css
 [data-slider-root] {

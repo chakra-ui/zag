@@ -1,8 +1,9 @@
 ```tsx {6}
 const [value, setValue] = createSignal([90])
+const id = createUniqueId()
 
 const service = useMachine(slider.machine, () => ({
-  id: createUniqueId(),
+  id,
   value: value(),
   invalid: value()[0] > 80,
   onValueChange(details) {

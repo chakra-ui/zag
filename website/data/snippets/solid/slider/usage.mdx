@@ -21,10 +21,10 @@ export function Slider() {
         <div {...api().getTrackProps()}>
           <div {...api().getRangeProps()} />
         </div>
-        <For each={api().value}>
-          {(_, index) => (
-            <div {...api().getThumbProps({ index: index() })}>
-              <input {...api().getHiddenInputProps({ index: index() })} />
+        <For each={api().value.map((_, index) => index)}>
+          {(index) => (
+            <div {...api().getThumbProps({ index })}>
+              <input {...api().getHiddenInputProps({ index })} />
             </div>
           )}
         </For>
