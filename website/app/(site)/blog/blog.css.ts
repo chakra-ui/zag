@@ -5,23 +5,46 @@ const focusRing = {
   outlineOffset: "2px",
 } as const
 
-export const rss = css({
+export const header = css({
+  display: "flex",
+  flexDirection: { base: "column", md: "row" },
+  alignItems: { base: "flex-start", md: "flex-end" },
+  justifyContent: "space-between",
+  gap: "5",
+  pt: { base: "10", md: "14" },
+  pb: { base: "6", md: "8" },
+})
+
+export const headerCopy = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "2",
+  maxW: "560px",
+})
+
+export const title = css({
+  fontSize: { base: "30px", md: "36px" },
+  lineHeight: "1.1",
+  fontWeight: "medium",
+  letterSpacing: "-0.03em",
   color: "ink",
-  textDecoration: "underline",
-  textDecorationColor: "line.strong",
-  textUnderlineOffset: "3px",
-  transition: "text-decoration-color 150ms",
-  _hover: { textDecorationColor: "ink" },
-  _focusVisible: focusRing,
+})
+
+export const lead = css({
+  fontSize: "15px",
+  lineHeight: "1.6",
+  color: "ink.muted",
+  textWrap: "pretty",
 })
 
 export const filters = css({
   display: "inline-flex",
   flexShrink: "0",
   gap: "2px",
-  p: "3px",
-  rounded: "full",
-  bg: "ink/6",
+  p: "2px",
+  mt: { base: "10", md: "12" },
+  rounded: "surface",
+  bg: "ink/5",
 })
 
 export const filter = css({
@@ -29,74 +52,110 @@ export const filter = css({
   alignItems: "center",
   h: "28px",
   px: "3",
-  rounded: "full",
+  rounded: "control",
   fontSize: "13px",
   fontWeight: "medium",
   color: "ink.muted",
-  transition: "color 150ms, background 150ms",
+  transitionProperty: "color, background",
+  transitionDuration: "fast",
   _hover: { color: "ink" },
   _focusVisible: { ...focusRing, outlineOffset: "-2px" },
+  _motionReduce: { transition: "none" },
   "&[aria-current=page]": {
     bg: "surface",
     color: "ink",
-    boxShadow: "0 0 0 1px {colors.line}",
+    boxShadow: "0 1px 2px color-mix(in oklab, {colors.ink} 10%, transparent)",
   },
 })
 
 export const featured = css({
+  position: "relative",
   display: "grid",
-  gridAutoFlow: { md: "column" },
-  gridAutoColumns: "minmax(0, 1fr)",
+  gridTemplateColumns: "minmax(0, 1fr)",
   bg: "surface",
-  rounded: "20px",
-  boxShadow: "0 0 0 1px {colors.line}",
+  rounded: "surface",
+  borderWidth: "1px",
+  borderColor: "line",
+  boxShadow: "0 1px 2px color-mix(in oklab, {colors.ink} 5%, transparent)",
   overflow: "hidden",
-  transition: "box-shadow 200ms",
+  transitionProperty: "border-color",
+  transitionDuration: "normal",
   _hover: {
-    boxShadow: "0 0 0 1px {colors.line.strong}",
-    "& [data-part=cta]": { translate: "2px 0" },
+    borderColor: "line.strong",
+    "& [data-part=arrow]": { color: "ink", translate: "2px -2px" },
   },
   _focusVisible: focusRing,
+  _motionReduce: { transition: "none" },
+  "&[data-cover]": {
+    gridTemplateColumns: { md: "300px minmax(0, 1fr)" },
+  },
+})
+
+// the post page shows the cover large; on phones the index keeps it out of the way
+export const featuredCover = css({
+  display: { base: "none", md: "block" },
 })
 
 export const featuredBody = css({
   display: "flex",
   flexDirection: "column",
   justifyContent: "center",
-  gap: "3",
-  p: { base: "6", md: "10" },
+  gap: "2",
+  px: { base: "5", md: "7" },
+  py: { base: "5", md: "6" },
+})
+
+export const featuredTag = css({
+  px: "1.5",
+  py: "0.5",
+  rounded: "control",
+  bg: "ink/6",
+  fontSize: "12px",
+  fontWeight: "medium",
+  color: "ink",
 })
 
 export const meta = css({
   display: "flex",
+  flexWrap: "wrap",
   alignItems: "center",
   gap: "2.5",
   fontSize: "13px",
   color: "ink.muted",
 })
 
-export const typePill = cva({
+// plain mono label; releases get a small dot as the only accent
+export const typeLabel = cva({
   base: {
     display: "inline-flex",
     alignItems: "center",
-    h: "22px",
-    px: "2.5",
-    rounded: "full",
-    fontSize: "12px",
-    fontWeight: "medium",
-    textTransform: "capitalize",
+    gap: "1.5",
+    fontFamily: "mono",
+    fontSize: "11px",
+    letterSpacing: "0.04em",
+    textTransform: "uppercase",
+    color: "ink.muted",
+    whiteSpace: "nowrap",
   },
   variants: {
     type: {
-      release: { bg: "primary.soft", color: "primary" },
-      article: { bg: "ink/6", color: "ink.muted" },
+      release: {
+        _before: {
+          content: '""',
+          boxSize: "5px",
+          rounded: "full",
+          bg: "primary",
+        },
+      },
+      article: {},
     },
   },
 })
 
 export const featuredTitle = css({
-  fontSize: { base: "26px", md: "32px" },
-  lineHeight: "1.15",
+  mt: "1",
+  fontSize: { base: "20px", md: "22px" },
+  lineHeight: "1.25",
   fontWeight: "medium",
   letterSpacing: "-0.03em",
   color: "ink",
@@ -104,57 +163,74 @@ export const featuredTitle = css({
 })
 
 export const featuredLead = css({
-  fontSize: "16px",
+  maxW: "64ch",
+  fontSize: "15px",
   lineHeight: "1.65",
   color: "ink.muted",
   textWrap: "pretty",
 })
 
-export const featuredCta = css({
-  mt: "2",
-  fontSize: "14px",
-  fontWeight: "medium",
-  color: "primary",
-  transition: "translate 150ms ease-out",
-})
-
-export const list = css({
+export const featuredAuthors = css({
   display: "flex",
-  flexDirection: "column",
-  gap: "10",
-  mt: "14",
+  flexWrap: "wrap",
+  gap: "4",
+  mt: "2",
 })
 
-export const year = css({
-  pb: "3",
-  mb: "2",
-  borderBottomWidth: "1px",
-  borderColor: "line",
-  fontSize: "14px",
-  fontWeight: "medium",
+export const featuredAuthor = css({
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "2",
+  fontSize: "13px",
   color: "ink.muted",
 })
 
-export const row = css({
+export const featuredArrow = css({
+  position: "absolute",
+  top: { base: "5", md: "6" },
+  right: { base: "5", md: "6" },
+  boxSize: "4",
+  color: "ink.muted",
+  transitionProperty: "color, translate",
+  transitionDuration: "fast",
+  _motionReduce: { transition: "none" },
+})
+
+export const list = css({
   display: "grid",
   gridTemplateColumns: {
     base: "minmax(0, 1fr)",
-    md: "88px minmax(0, 1fr) auto",
+    md: "repeat(2, minmax(0, 1fr))",
   },
-  alignItems: "center",
-  gap: { base: "1.5", md: "6" },
-  mx: "-4",
-  px: "4",
-  py: "4",
-  rounded: "14px",
-  transition: "background 150ms",
-  _hover: { bg: "ink/4" },
-  _focusVisible: { ...focusRing, outlineOffset: "0" },
+  columnGap: "10",
+  rowGap: { base: "2", md: "4" },
+  mt: "4",
 })
 
-export const date = css({ fontSize: "13px", color: "ink.muted" })
+// date and labels on top, then the title and summary
+export const row = css({
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr) auto",
+  gridTemplateAreas: '"date aside" "text text"',
+  alignItems: "center",
+  rowGap: "2.5",
+  columnGap: "4",
+  py: "4",
+  rounded: "control",
+  _focusVisible: focusRing,
+  "&:hover [data-part=title]": { textDecorationColor: "ink" },
+})
+
+export const date = css({
+  gridArea: "date",
+  fontFamily: "mono",
+  fontSize: "12px",
+  color: "ink.muted",
+  whiteSpace: "nowrap",
+})
 
 export const rowText = css({
+  gridArea: "text",
   display: "flex",
   flexDirection: "column",
   gap: "1",
@@ -162,35 +238,54 @@ export const rowText = css({
 })
 
 export const rowTitle = css({
-  fontSize: "17px",
+  fontSize: "15px",
   fontWeight: "medium",
   letterSpacing: "-0.01em",
   color: "ink",
-  textWrap: "balance",
+  textDecoration: "underline",
+  textDecorationColor: "transparent",
+  textUnderlineOffset: "4px",
+  textDecorationThickness: "1px",
+  transitionProperty: "text-decoration-color",
+  transitionDuration: "fast",
+  _motionReduce: { transition: "none" },
+})
+
+export const featuredMark = css({
+  display: "inline-block",
+  boxSize: "3.5",
+  ms: "1.5",
+  verticalAlign: "-2px",
+  color: "ink.muted",
 })
 
 export const rowLead = css({
   fontSize: "14px",
   lineHeight: "1.55",
   color: "ink.muted",
-  textWrap: "pretty",
+  lineClamp: "2",
 })
 
 export const rowAside = css({
+  gridArea: "aside",
   display: "flex",
   alignItems: "center",
   gap: "3",
-  mt: { base: "1", md: "0" },
 })
 
 export const avatars = css({ display: "flex" })
 
 export const avatar = css({
-  boxSize: "22px",
+  boxSize: "20px",
   rounded: "full",
   bg: "ink/6",
   boxShadow: "0 0 0 2px {colors.canvas}",
   "& + &": { ms: "-6px" },
 })
 
-export const empty = css({ py: "16", fontSize: "14px", color: "ink.muted" })
+export const empty = css({
+  py: "12",
+  mt: "8",
+  fontSize: "14px",
+  color: "ink.muted",
+})

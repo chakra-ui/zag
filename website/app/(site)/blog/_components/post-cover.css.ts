@@ -1,6 +1,6 @@
 import { sva } from "styled-system/css"
 
-// always dark, so it reads the same on both themes
+// same dotted plate as the docs link cards, so covers follow the theme
 export const postCover = sva({
   slots: ["root", "mark", "label", "glyph", "foot"],
   base: {
@@ -11,58 +11,63 @@ export const postCover = sva({
       gridTemplateRows: "auto 1fr",
       gap: "6",
       overflow: "hidden",
-      bg: "#0d100f",
+      bg: "color-mix(in oklab, {colors.ink} 3%, {colors.surface})",
       bgImage:
-        "radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.12) 1px, transparent 0)",
-      bgSize: "18px 18px",
-      color: "#e6eae7",
+        "radial-gradient(circle, color-mix(in oklab, {colors.ink} 14%, transparent) 1px, transparent 1.5px)",
+      bgSize: "14px 14px",
+      color: "ink",
     },
     mark: {
       display: "grid",
       placeItems: "center",
-      rounded: "xl",
-      bg: "primary.solid",
-      color: "primary.solidInk",
-      "& svg": { w: "62%", h: "auto" },
+      rounded: "surface",
+      bg: "surface",
+      boxShadow: "0 0 0 1px {colors.line}",
+      color: "primary",
+      "& svg": { w: "56%", h: "auto" },
     },
     label: {
       justifySelf: "end",
-      fontWeight: "medium",
-      color: "primary.solid",
+      fontFamily: "mono",
+      letterSpacing: "0.04em",
+      textTransform: "uppercase",
+      color: "ink.muted",
     },
     glyph: {
       alignSelf: "end",
-      fontWeight: "semibold",
+      fontWeight: "medium",
       lineHeight: "0.82",
       letterSpacing: "-0.06em",
-      color: "primary.solid",
+      color: "ink",
     },
     foot: {
       alignSelf: "end",
       justifySelf: "end",
-      color: "#8e9792",
+      fontFamily: "mono",
+      color: "ink.muted",
     },
   },
   variants: {
     size: {
       lg: {
         root: {
-          aspectRatio: "16/8",
-          p: { base: "6", md: "12" },
-          rounded: "20px",
+          aspectRatio: { base: "16/7", md: "3/1" },
+          p: { base: "4", md: "6" },
+          gap: "3",
+          rounded: "surface",
           boxShadow: "0 0 0 1px {colors.line}",
         },
-        mark: { boxSize: { base: "10", md: "14" } },
-        label: { fontSize: { base: "13px", md: "15px" } },
-        glyph: { fontSize: { base: "110px", md: "200px" } },
-        foot: { fontSize: { base: "13px", md: "14px" } },
+        mark: { boxSize: "8" },
+        label: { fontSize: "11px" },
+        glyph: { fontSize: { base: "64px", md: "96px" } },
+        foot: { fontSize: "11px" },
       },
-      md: {
-        root: { h: "full", minH: "260px", p: { base: "6", md: "9" } },
-        mark: { boxSize: "11" },
-        label: { fontSize: "13px" },
-        glyph: { fontSize: { base: "120px", md: "140px" } },
-        foot: { fontSize: "13px" },
+      sm: {
+        root: { h: "full", minH: "168px", gap: "3", p: "5" },
+        mark: { boxSize: "7" },
+        label: { fontSize: "10px" },
+        glyph: { fontSize: "72px" },
+        foot: { fontSize: "10px" },
       },
     },
   },

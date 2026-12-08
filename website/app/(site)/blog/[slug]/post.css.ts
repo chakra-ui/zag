@@ -1,65 +1,91 @@
 import { css } from "styled-system/css"
-import { container } from "theme/layout"
+import { wideContainer } from "theme/layout"
 
 const focusRing = {
   outline: "2px solid {colors.primary}",
   outlineOffset: "2px",
 } as const
 
+// same columns as the docs shell: the article lines up with docs content, the
+// table of contents with the docs one; the left rail stays empty to keep it centered
 export const root = css({
   display: "grid",
-  gridTemplateColumns: { base: "minmax(0, 1fr)", xl: "minmax(0, 860px) 232px" },
-  justifyContent: "space-between",
-  columnGap: "16",
-  ...container,
+  gridTemplateColumns: {
+    base: "minmax(0, 1fr)",
+    xl: "232px minmax(0, 1fr) 232px",
+  },
+  columnGap: "12",
+  ...wideContainer,
 })
 
 export const article = css({
   display: "flex",
   flexDirection: "column",
-  gap: "6",
   minW: "0",
-  pt: { base: "12", md: "16" },
-  pb: "28",
+  w: "full",
+  maxW: "690px",
+  mx: "auto",
+  gridColumn: { xl: "2" },
+  gridRow: { xl: "1" },
+  pt: { base: "12", md: "20" },
+  pb: "24",
 })
 
-export const back = css({
-  display: "inline-flex",
-  alignItems: "center",
-  gap: "1.5",
-  w: "fit-content",
-  fontSize: "14px",
-  color: "ink.muted",
-  transition: "color 150ms",
-  _hover: { color: "ink" },
-  _focusVisible: focusRing,
-})
-
-export const meta = css({
+// three blocks: breadcrumb, title with lede, byline
+export const header = css({
   display: "flex",
-  flexWrap: "wrap",
+  flexDirection: "column",
+  gap: { base: "8", md: "10" },
+})
+
+export const heading = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "5",
+})
+
+export const crumbs = css({
+  display: "flex",
   alignItems: "center",
-  gap: "2.5",
-  mt: "4",
+  gap: "2",
   fontSize: "13px",
   color: "ink.muted",
 })
 
+export const crumb = css({
+  color: "ink.muted",
+  transitionProperty: "color",
+  transitionDuration: "fast",
+  _hover: { color: "ink" },
+  _focusVisible: focusRing,
+  _motionReduce: { transition: "none" },
+})
+
+export const crumbType = css({ color: "ink" })
+
 export const title = css({
-  fontSize: "clamp(36px, 4.4vw, 52px)",
-  lineHeight: "1.08",
+  fontSize: "clamp(28px, 3.4vw, 40px)",
+  lineHeight: "1.15",
   fontWeight: "medium",
-  letterSpacing: "-0.035em",
+  letterSpacing: "-0.03em",
   color: "ink",
   textWrap: "balance",
 })
 
 export const lead = css({
   maxW: "60ch",
-  fontSize: { base: "17px", md: "18px" },
-  lineHeight: "1.65",
+  fontSize: "16px",
+  lineHeight: "1.6",
   color: "ink.muted",
   textWrap: "pretty",
+})
+
+export const byline = css({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  columnGap: "4",
+  rowGap: "3",
 })
 
 export const authors = css({
@@ -67,88 +93,57 @@ export const authors = css({
   flexWrap: "wrap",
   alignItems: "center",
   gap: "4",
-  py: "4",
-  borderYWidth: "1px",
-  borderColor: "line",
 })
 
 export const author = css({
   display: "flex",
   alignItems: "center",
-  gap: "2.5",
-  fontSize: "14px",
+  gap: "2",
+  fontSize: "13px",
   fontWeight: "medium",
   color: "ink",
-  rounded: "full",
+  rounded: "control",
+  transitionProperty: "color",
+  transitionDuration: "fast",
   _hover: { color: "ink.muted" },
   _focusVisible: focusRing,
+  _motionReduce: { transition: "none" },
 })
 
 export const avatar = css({
-  boxSize: "7",
+  boxSize: "5",
   rounded: "full",
   bg: "ink/6",
   boxShadow: "0 0 0 1px {colors.line}",
 })
 
+export const meta = css({
+  display: "flex",
+  alignItems: "center",
+  gap: "2",
+  fontSize: "13px",
+  color: "ink.muted",
+})
+
+export const cover = css({ mt: { base: "10", md: "12" } })
+
+// headings and code come from the shared mdx components; body text matches docs prose
 export const prose = css({
-  fontSize: "17px",
-  lineHeight: "1.8",
+  mt: { base: "10", md: "12" },
   color: "ink",
-  "& :is(h2, h3)": {
-    fontWeight: "medium",
-    letterSpacing: "-0.025em",
-    textWrap: "balance",
-  },
-  "& h2": { fontSize: "26px", mt: "12" },
-  "& h3": { fontSize: "20px" },
+  "& :is(p, li:not([role]))": { textStyle: "body", color: "ink/80" },
+  "& :is(p, li) strong": { color: "ink" },
   "& li::marker": { color: "ink.muted" },
   "& hr": { my: "10", borderColor: "line" },
-  "& img": { maxW: "100%", h: "auto", rounded: "xl" },
+  "& img": { maxW: "100%", h: "auto", rounded: "surface" },
 })
 
-export const pager = css({
-  display: "grid",
-  gridTemplateColumns: {
-    base: "minmax(0, 1fr)",
-    sm: "repeat(2, minmax(0, 1fr))",
-  },
-  gap: "4",
-  mt: "8",
-})
+export const aside = css({ gridColumn: "3", gridRow: "1", hideBelow: "xl" })
 
-export const pagerLink = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "1.5",
-  p: "5",
-  bg: "surface",
-  rounded: "16px",
-  boxShadow: "0 0 0 1px {colors.line}",
-  transition: "box-shadow 200ms",
-  _hover: { boxShadow: "0 0 0 1px {colors.line.strong}" },
-  _focusVisible: focusRing,
-  "&[data-end]": {
-    gridColumn: { sm: "2" },
-    alignItems: { sm: "flex-end" },
-    textAlign: { sm: "end" },
-  },
-})
-
-export const pagerLabel = css({ fontSize: "13px", color: "ink.muted" })
-
-export const pagerTitle = css({
-  fontSize: "15px",
-  fontWeight: "medium",
-  color: "ink",
-  textWrap: "balance",
-})
-
-export const aside = css({ hideBelow: "xl" })
-
+// starts level with the breadcrumb, like the docs table of contents
 export const sticky = css({
   position: "sticky",
-  top: "calc(4rem + 1rem)",
+  top: "64px",
   pt: "6",
 })
 
@@ -156,16 +151,22 @@ export const asideLinks = css({
   display: "flex",
   flexDirection: "column",
   gap: "2",
-  pt: "4",
+  pt: "5",
   borderTopWidth: "1px",
   borderColor: "line",
 })
 
 export const asideLink = css({
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "1.5",
   w: "fit-content",
   fontSize: "13px",
   color: "ink.muted",
-  transition: "color 150ms",
+  transitionProperty: "color",
+  transitionDuration: "fast",
   _hover: { color: "ink" },
   _focusVisible: focusRing,
+  _motionReduce: { transition: "none" },
+  "& svg": { boxSize: "3.5", flexShrink: "0" },
 })

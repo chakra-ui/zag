@@ -1,25 +1,30 @@
 import { css } from "styled-system/css"
 
-export const actions = css({ display: "flex", gap: "2", ms: "auto" })
+export const actions = css({
+  display: "flex",
+  gap: "1",
+  ms: { base: "-2", sm: "auto" },
+  me: "-2",
+})
 
 export const action = css({
   display: "inline-flex",
   alignItems: "center",
   gap: "1.5",
-  h: "8",
-  px: "3",
-  rounded: "full",
-  bg: "ink/5",
+  h: "7",
+  px: "2",
+  rounded: "control",
   fontSize: "13px",
   fontWeight: "medium",
   color: "ink.muted",
   whiteSpace: "nowrap",
-  cursor: "pointer",
-  transition: "color 150ms, background 150ms",
-  _hover: { bg: "ink/8", color: "ink" },
+  transitionProperty: "color, background",
+  transitionDuration: "fast",
+  _hover: { color: "ink", bg: "ink/5" },
   _focusVisible: {
     outline: "2px solid {colors.primary}",
     outlineOffset: "2px",
   },
+  _motionReduce: { transition: "none" },
   "& svg": { boxSize: "3.5", flexShrink: "0" },
 })

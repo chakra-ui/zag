@@ -1,6 +1,5 @@
 import { PostActions } from "app/(site)/blog/_components/post-actions"
 import { PostCover } from "app/(site)/blog/_components/post-cover"
-import { typePill } from "app/(site)/blog/blog.css"
 import { mdxComponents } from "components/docs/mdx-components"
 import { TableOfContents } from "components/docs/toc"
 import { absoluteUrl, JsonLd } from "components/json-ld"
@@ -8,6 +7,7 @@ import { createPageMetadata } from "lib/seo"
 import { getPostBody, posts } from "lib/source"
 import type { Metadata } from "next"
 import Link from "next/link"
+import { LuPencilLine, LuRss } from "react-icons/lu"
 import { notFound } from "next/navigation"
 import siteConfig from "site.config"
 import * as styles from "./post.css"
@@ -28,13 +28,16 @@ export async function generateMetadata({
   const { slug } = await params
   const post = posts.find((post) => post.slug === slug)
   if (!post) return {}
-  return createPageMetadata({
-    title: post.title,
-    description: post.description,
-    path: `/blog/${slug}`,
-    image: `/og/blog/${slug}.png`,
-    publishedTime: post.date,
-  })
+  return {
+    ...createPageMetadata({
+      title: post.title,
+      description: post.description,
+      path: `/blog/${slug}`,
+      image: `/og/blog/${slug}.png`,
+      publishedTime: post.date,
+    }),
+    title: { absolute: `${post.title} - Zag Blog` },
+  }
 }
 
 export default async function PostPage({ params }: PageProps) {
@@ -42,9 +45,6 @@ export default async function PostPage({ params }: PageProps) {
   const post = posts.find((post) => post.slug === slug)
   const Body = getPostBody(slug)
   if (!post || !Body) notFound()
-  const index = posts.indexOf(post)
-  const newer = posts[index - 1]
-  const older = posts[index + 1]
 
   const date = post.date.toLocaleDateString("en-US", {
     month: "short",
@@ -72,60 +72,57 @@ export default async function PostPage({ params }: PageProps) {
       />
       <div className={styles.root}>
         <article className={styles.article}>
-          <Link href="/blog" className={styles.back}>
-            ← All posts
-          </Link>
-          <div className={styles.meta}>
-            <span className={typePill({ type: post.type })}>{post.type}</span>
-            <time dateTime={post.date.toISOString()}>{date}</time>
-            <span aria-hidden>·</span>
-            <span>{post.readingTime} min read</span>
-          </div>
-          <h1 className={styles.title}>{post.title}</h1>
-          <p className={styles.lead}>{post.description}</p>
-          {post.cover && <PostCover cover={post.cover} />}
-          <div className={styles.authors}>
-            {post.authors.map((author) => (
-              <a
-                key={author.github}
-                href={`https://github.com/${author.github}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.author}
-              >
-                <img
-                  src={`https://github.com/${author.github}.png?size=64`}
-                  alt=""
-                  width={28}
-                  height={28}
-                  className={styles.avatar}
-                />
-                {author.name}
-              </a>
-            ))}
-            <PostActions slug={slug} title={post.title} />
-          </div>
+          <header className={styles.header}>
+            <nav aria-label="Breadcrumb" className={styles.crumbs}>
+              <Link href="/blog" className={styles.crumb}>
+                Blog
+              </Link>
+              <span aria-hidden>/</span>
+              <span className={styles.crumbType}>
+                {post.type === "release" ? "Release" : "Article"}
+              </span>
+            </nav>
+            <div className={styles.heading}>
+              <h1 className={styles.title}>{post.title}</h1>
+              <p className={styles.lead}>{post.description}</p>
+            </div>
+            <div className={styles.byline}>
+              <span className={styles.authors}>
+                {post.authors.map((author) => (
+                  <a
+                    key={author.github}
+                    href={`https://github.com/${author.github}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.author}
+                  >
+                    <img
+                      src={`https://github.com/${author.github}.png?size=64`}
+                      alt=""
+                      width={24}
+                      height={24}
+                      className={styles.avatar}
+                    />
+                    {author.name}
+                  </a>
+                ))}
+              </span>
+              <span className={styles.meta}>
+                <time dateTime={post.date.toISOString()}>{date}</time>
+                <span aria-hidden>·</span>
+                <span>{post.readingTime} min read</span>
+              </span>
+              <PostActions slug={slug} title={post.title} />
+            </div>
+          </header>
+          {post.cover && (
+            <div className={styles.cover}>
+              <PostCover cover={post.cover} />
+            </div>
+          )}
           <div className={`mdx-content ${styles.prose}`}>
             <Body components={mdxComponents} />
           </div>
-          <nav aria-label="More posts" className={styles.pager}>
-            {older && (
-              <Link href={`/blog/${older.slug}`} className={styles.pagerLink}>
-                <span className={styles.pagerLabel}>← Previous post</span>
-                <span className={styles.pagerTitle}>{older.title}</span>
-              </Link>
-            )}
-            {newer && (
-              <Link
-                href={`/blog/${newer.slug}`}
-                className={styles.pagerLink}
-                data-end=""
-              >
-                <span className={styles.pagerLabel}>Next post →</span>
-                <span className={styles.pagerTitle}>{newer.title}</span>
-              </Link>
-            )}
-          </nav>
         </article>
 
         <aside className={styles.aside}>
@@ -138,6 +135,7 @@ export default async function PostPage({ params }: PageProps) {
                 rel="noopener noreferrer"
                 className={styles.asideLink}
               >
+                <LuPencilLine aria-hidden="true" />
                 Edit on GitHub
               </a>
               <Link
@@ -145,6 +143,7 @@ export default async function PostPage({ params }: PageProps) {
                 prefetch={false}
                 className={styles.asideLink}
               >
+                <LuRss aria-hidden="true" />
                 Subscribe via RSS
               </Link>
             </div>
