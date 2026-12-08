@@ -1,0 +1,330 @@
+---
+title: Query
+description:
+  Define a `key:value` search syntax once, then highlight, suggest, validate and
+  parse queries with it.
+package: "@zag-js/utils"
+---
+
+A grammar for search queries like `is:open label:bug -author:leo crash`. You
+list the filters; it tokenizes the text for highlighting, suggests what comes
+next at the caret, reports errors and parses the query into filters you can
+match against.
+
+It powers [Query Input](/components/react/query-input), which re-exports it as
+`query.grammar`. Use it on its own to read queries on the server, from the URL
+or in a plain input.
+
+<Resources pkg="@zag-js/utils" />
+
+## Installation
+
+```bash
+npm install @zag-js/utils
+```
+
+Import from the `query` entrypoint:
+
+```ts
+import { createGrammar } from "@zag-js/utils/query"
+```
+
+## Usage
+
+List each filter and the values it takes:
+
+```ts
+const grammar = createGrammar({
+  filters: {
+    is: { type: "enum", values: ["open", "closed"], description: "State" },
+    author: { values: ["maya", "leo"] },
+    label: { type: "enum", values: ["bug", "docs", "perf"], multiple: true },
+    comments: { type: "number" },
+    created: { type: "date" },
+    draft: { type: "boolean" },
+  },
+})
+
+grammar.parse("is:open label:bug,docs comments:>5 crash")
+// {
+//   filters: [
+//     { key: "is", operator: "=", value: "open", values: ["open"], negated: false },
+//     { key: "label", operator: "=", value: "bug,docs", values: ["bug", "docs"], negated: false },
+//     { key: "comments", operator: ">", value: "5", values: ["5"], negated: false },
+//   ],
+//   terms: ["crash"],
+//   groups: [/* one group: everything above */],
+// }
+```
+
+Words without a known `key:` are free-text `terms`. Quote a value or a phrase to
+keep its spaces: `author:"maya chen" "exact phrase"`.
+
+## Filters
+
+`type` decides what a filter accepts:
+
+| Type      | Accepts                              | Example                |
+| --------- | ------------------------------------ | ---------------------- |
+| `text`    | Anything (the default)               | `author:maya`          |
+| `enum`    | Only the listed `values`             | `is:open`              |
+| `number`  | Numbers, with an operator or a range | `comments:>5`, `1..3`  |
+| `date`    | Real calendar dates, `YYYY-MM-DD`    | `created:>=2026-01-01` |
+| `boolean` | `true` or `false`                    | `draft:false`          |
+
+Each filter also takes:
+
+- `values`: the values to suggest. Strings, or `{ value, label, description }`
+- `description`: shown next to the filter in suggestions
+- `aliases`: other names, so `language:ts` reads as `lang:ts`
+- `repeatable`: allow the filter more than once, as in `label:bug label:docs`.
+  Otherwise a used filter drops out of suggestions
+- `multiple`: take several values in one filter, separated by commas
+- `operators`: the comparisons a `number` or `date` filter allows. Defaults to
+  `>`, `>=`, `<` and `<=`
+- `validate`: accept values the type would reject
+
+### Relative dates
+
+`validate` extends a filter's type. Here `created:>7d` passes alongside real
+dates:
+
+```ts
+const grammar = createGrammar({
+  filters: {
+    created: {
+      type: "date",
+      validate: (value) => /^\d+d$/.test(value),
+      values: [
+        { value: "today", label: "Today" },
+        { value: "7d", label: "Past 7 days" },
+      ],
+    },
+  },
+})
+```
+
+Listed values are always accepted, so `created:today` is valid too. Turn the
+value into a date when you match.
+
+## Logic
+
+Turn on `OR`, `NOT` and brackets:
+
+```ts
+const grammar = createGrammar({
+  filters: { ... },
+  logicalOperators: ["AND", "OR", "NOT"],
+  parentheses: true,
+})
+```
+
+- `-key:value` excludes matches. It's on by default; turn it off with
+  `negation: false`
+- `NOT` excludes the filter after it, like `-`
+- `OR` splits the query into groups. Match any group
+- `AND` changes nothing, since everything in a group must match anyway
+- Brackets group terms. They're expanded into `groups`, so you never walk a tree
+
+Logical words match exactly as listed, so `or` stays a search term.
+
+```ts
+grammar.parse("(is:open OR draft:true) NOT author:leo").groups
+// [
+//   { filters: [is:open, -author:leo], terms: [] },
+//   { filters: [draft:true, -author:leo], terms: [] },
+// ]
+```
+
+## Matching
+
+Match an item when any group matches, and a group when all its filters and terms
+do:
+
+```ts
+function matches(issue: Issue, query: string) {
+  return grammar.parse(query).groups.some((group) => {
+    const filtersMatch = group.filters.every((filter) => {
+      const hit = matchesFilter(issue, filter)
+      return filter.negated ? !hit : hit
+    })
+    const termsMatch = group.terms.every((term) =>
+      issue.title.toLowerCase().includes(term.toLowerCase()),
+    )
+    return filtersMatch && termsMatch
+  })
+}
+
+function matchesFilter(issue: Issue, filter: ParsedFilter) {
+  switch (filter.key) {
+    case "is":
+      return issue.state === filter.value
+    case "label":
+      return filter.values.some((label) => issue.labels.includes(label))
+    case "comments":
+      return compare(issue.comments, filter.operator, filter.values)
+    default:
+      return true
+  }
+}
+```
+
+`operator` is `=` without one, `..` for a range (`values` holds both ends), or
+one of the filter's `operators`.
+
+Invalid filters are left out of `parse()`, so a half-typed query still matches.
+Check `validate()` to tell the user.
+
+## Validation
+
+`validate()` returns each problem with its range in the text:
+
+```ts
+grammar.validate("is:opne labl:bug comments:many (crash")
+// [
+//   { code: "invalid-value", key: "is", value: "opne", expected: ["open", "closed"], start: 3, end: 7 },
+//   { code: "unknown-key", key: "labl", suggestion: "label", start: 8, end: 13 },
+//   { code: "invalid-value", key: "comments", value: "many", start: 26, end: 30 },
+//   { code: "unclosed-paren", start: 31, end: 32 },
+// ]
+```
+
+| Code              | When                                | Extra fields        |
+| ----------------- | ----------------------------------- | ------------------- |
+| `unknown-key`     | A `key:` the grammar doesn't have   | `suggestion`        |
+| `missing-value`   | A `key:` with nothing after it      |                     |
+| `invalid-value`   | A value the filter's type rejects   | `value`, `expected` |
+| `unmatched-paren` | A `)` that closes nothing           |                     |
+| `unclosed-paren`  | A `(` that's never closed           |                     |
+| `misplaced-not`   | `NOT` before free text or a bracket |                     |
+
+`suggestion` is the closest filter name, for a "did you mean" message.
+`expected` lists the allowed values of an `enum` or `boolean` filter.
+
+## Highlighting
+
+`tokenize()` splits the text into tokens that cover every character, so you can
+render each one in a `<span>`:
+
+```ts
+grammar.tokenize("is:open -label:bug fix")
+// [
+//   { type: "key", value: "is:", start: 0, end: 3, key: "is" },
+//   { type: "value", value: "open", start: 3, end: 7, key: "is" },
+//   { type: "space", value: " ", start: 7, end: 8 },
+//   { type: "negation", value: "-", start: 8, end: 9, key: "label" },
+//   { type: "key", value: "label:", start: 9, end: 15, key: "label" },
+//   { type: "value", value: "bug", start: 15, end: 18, key: "label" },
+//   { type: "space", value: " ", start: 18, end: 19 },
+//   { type: "text", value: "fix", start: 19, end: 22 },
+// ]
+```
+
+Token types are `key`, `operator`, `value`, `negation`, `logical`, `paren`,
+`text`, `phrase` and `space`. A token that breaks the grammar has
+`invalid: true`. Every token of a filter carries its `key`.
+
+## Suggestions
+
+`getSuggestions()` returns what fits at the caret: filter names, then values or
+operators once a `key:` is typed, then `OR` and the other logical words after a
+term.
+
+```ts
+grammar.getSuggestions({ value: "is:", caret: 3 })
+// [
+//   { type: "value", value: "value:is:open", label: "open", insert: "open", key: "is" },
+//   { type: "value", value: "value:is:closed", label: "closed", insert: "closed", key: "is" },
+// ]
+```
+
+Filters already in the query drop out unless they're `repeatable`, and the
+values already in a `multiple` filter drop out of its list. A mistyped key
+suggests the closest name. `match` marks the part of the label that matches what
+was typed, for highlighting.
+
+`applySuggestion()` puts one into the text and returns where the caret goes:
+
+```ts
+grammar.applySuggestion({ value: "is:op", caret: 5, item })
+// { value: "is:open ", caret: 8 }
+```
+
+A finished value gets a trailing space so the next filter can start. A value in
+a `multiple` filter doesn't, so a comma can follow.
+
+### Custom suggestions
+
+`getCompletion()` tells you what the caret is completing and the range a
+suggestion would replace. Use it to fetch values from a server, or to add your
+own items:
+
+```ts
+grammar.getCompletion({ value: "is:open auth", caret: 12 })
+// { type: "key", start: 8, end: 12, query: "auth" }
+
+const completion = grammar.getCompletion({ value, caret })
+if (completion.type === "value" && completion.key === "author") {
+  const people = await searchPeople(completion.query)
+}
+```
+
+## Building a query
+
+Tokens carry their offsets, so you can edit the text without re-parsing it by
+hand. This finds every `label:` filter, to remove or replace it:
+
+```ts
+function findFilters(text: string, key: string) {
+  const ranges = []
+  for (const token of grammar.tokenize(text)) {
+    if (token.key !== key) continue
+    const last = ranges.at(-1)
+    // A filter's tokens touch: negation, key, operator, value
+    if (last && last.end === token.start) last.end = token.end
+    else ranges.push({ start: token.start, end: token.end })
+  }
+  return ranges
+}
+```
+
+## Performance
+
+`tokenize()`, `validate()` and `parse()` remember their last result, so asking
+about the same text twice is free. Don't mutate what they return.
+
+A keystroke costs about 20 microseconds for a typical query, so there's no need
+to debounce.
+
+## API Reference
+
+### createGrammar(options)
+
+| Option             | Type                           | Default |
+| ------------------ | ------------------------------ | ------- |
+| `filters`          | `Record<string, FilterConfig>` |         |
+| `logicalOperators` | `string[]`                     | `[]`    |
+| `negation`         | `boolean`                      | `true`  |
+| `parentheses`      | `boolean`                      | `false` |
+| `separator`        | `string`                       | `":"`   |
+
+### Returned grammar
+
+| Method                                    | Returns            |
+| ----------------------------------------- | ------------------ |
+| `tokenize(value)`                         | `Token[]`          |
+| `parse(value)`                            | `ParsedQuery`      |
+| `validate(value)`                         | `QueryError[]`     |
+| `getSuggestions({ value, caret })`        | `Suggestion[]`     |
+| `getCompletion({ value, caret })`         | `Completion`       |
+| `applySuggestion({ value, caret, item })` | `{ value, caret }` |
+
+### Token helpers
+
+For a syntax of your own, these build tokens without a grammar:
+
+- `tokenizeWords(value)`: one `text` token per word, quotes kept together
+- `fillTokenGaps(value, tokens)`: adds `space` and `text` tokens so the list
+  covers the whole text
+- `getActiveToken(tokens, caret)`: the token the caret is in or just finished
+- `getPreviousToken(tokens, caret, active)`: the last token before it

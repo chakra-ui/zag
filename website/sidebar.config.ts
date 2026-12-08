@@ -185,6 +185,7 @@ export const tabs: SidebarTab[] = [
         items: docs("utilities", [
           { label: "i18n", id: "i18n", new: true },
           { label: "Search", id: "search", new: true },
+          { label: "Query", id: "query", new: true },
         ]),
       },
       {
