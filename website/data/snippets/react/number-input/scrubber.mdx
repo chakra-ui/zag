@@ -1,4 +1,4 @@
-```tsx {13}
+```tsx {14-17}
 import * as numberInput from "@zag-js/number-input"
 import { useMachine, normalizeProps } from "@zag-js/react"
 import { useId } from "react"
@@ -11,8 +11,11 @@ export function NumberInput() {
   return (
     <div {...api.getRootProps()}>
       <label {...api.getLabelProps()}>Enter number:</label>
-      <div>
-        <div {...api.getScrubberProps()} />
+      <div {...api.getControlProps()}>
+        <div {...api.getScrubberProps()}>
+          <span aria-hidden="true">↔</span>
+          <div {...api.getScrubberCursorProps()}>↔</div>
+        </div>
         <input {...api.getInputProps()} />
       </div>
     </div>

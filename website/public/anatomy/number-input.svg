@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 290" width="860" height="290" role="img" aria-labelledby="title desc">
+  <title id="title">Number input anatomy</title>
+  <desc id="desc">A root holds a label, a value text, a control and a scrubber. The control holds a decrement trigger, the input showing 12, and an increment trigger. While the scrubber is dragged, its scrubber cursor follows the pointer.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="290" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="250" y="40" width="360" height="218" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label and value text -->
+    <text x="266" y="75" font-size="15" fill="#ffffff">Quantity</text>
+    <text x="594" y="75" font-size="14" fill="#cfe5d8" text-anchor="end">12 items</text>
+
+    <!-- Control -->
+    <rect x="262" y="98" width="336" height="52" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="272" y="104" width="48" height="40" rx="6" fill="#3b7052"/>
+    <text x="296" y="130" font-size="20" fill="#ffffff" text-anchor="middle">−</text>
+    <rect x="328" y="104" width="204" height="40" rx="6" fill="#2a4e3a"/>
+    <text x="342" y="130" font-size="16" fill="#ffffff">12</text>
+    <rect x="540" y="104" width="48" height="40" rx="6" fill="#3b7052"/>
+    <text x="564" y="130" font-size="20" fill="#ffffff" text-anchor="middle">+</text>
+
+    <!-- Scrubber, and its cursor following the pointer -->
+    <rect x="262" y="176" width="158" height="36" rx="6" fill="#3b7052"/>
+    <text x="341" y="199" font-size="15" fill="#ffffff" text-anchor="middle">↔  drag</text>
+    <rect x="436" y="212" width="34" height="28" rx="6" fill="#4b8763"/>
+    <text x="453" y="231" font-size="15" fill="#ffffff" text-anchor="middle">↔</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M260 70 H150"/>
+      <path d="M262 112 H150"/>
+      <path d="M272 138 H150"/>
+      <path d="M262 194 H150"/>
+      <path d="M250 248 H150"/>
+      <!-- right -->
+      <path d="M598 70 H710"/>
+      <path d="M430 104 V90 H710"/>
+      <path d="M588 124 H710"/>
+      <path d="M470 226 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="75" text-anchor="end">label</text>
+      <text x="142" y="117" text-anchor="end">control</text>
+      <text x="142" y="143" text-anchor="end">decrement trigger</text>
+      <text x="142" y="199" text-anchor="end">scrubber</text>
+      <text x="142" y="253" text-anchor="end">root</text>
+      <text x="718" y="75">value text</text>
+      <text x="718" y="95">input</text>
+      <text x="718" y="129">increment trigger</text>
+      <text x="718" y="231">scrubber cursor</text>
+    </g>
+  </g>
+</svg>

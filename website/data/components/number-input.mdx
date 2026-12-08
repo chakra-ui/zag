@@ -21,17 +21,21 @@ numeric values using the keyboard or pointer
 
 The number input is made of these parts:
 
+<AnatomyTabs src="/anatomy/number-input.svg" alt="Number input anatomy: a root holds a label, a value text, a control and a scrubber. The control holds the decrement trigger, the input and the increment trigger. The scrubber holds a cursor that follows the pointer while dragging." width={860} height={290}>
+
 ```txt
 Root
 ├── Label
 ├── Scrubber
+│   └── Scrubber Cursor
 ├── Value Text
-├── Control
-│   ├── Decrement Trigger
-│   ├── Input
-│   └── Increment Trigger
-└── Scrubber Cursor
+└── Control
+    ├── Decrement Trigger
+    ├── Input
+    └── Increment Trigger
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Decrement Trigger uses `api.getDecrementTriggerProps()` and is styled with
@@ -89,8 +93,9 @@ const service = useMachine(numberInput.machine, {
 
 ### Step
 
-`step` sets how far the arrow keys and triggers move the value. Hold `Shift` to
-move by `largeStep`, or `Alt` to move by `smallStep`.
+`step` sets how far the arrow keys and triggers move the value. Hold `Shift`
+with an arrow key to move by `largeStep`, or `Alt` to move by `smallStep`.
+`PageUp` and `PageDown` also move by `largeStep`.
 
 <Example id="NumberInputStep">
 
@@ -146,8 +151,11 @@ const service = useMachine(numberInput.machine, {
 Number input supports the scrubber interaction pattern. To use this pattern,
 spread `api.getScrubberProps()` on the scrubbing element.
 
-It uses the Pointer lock API and tracks the pointer movement. It also renders a
-virtual cursor which mimics the real cursor's pointer.
+It locks the pointer with the Pointer Lock API and tracks its movement. The real
+cursor is hidden while it's locked, so spread `api.getScrubberCursorProps()` on
+an element inside the scrubber: the machine moves it in the cursor's place, from
+CSS variables it sets on the scrubber. Safari has no pointer lock, so there the
+real cursor shows and this element stays hidden.
 
 `scrubberDirection` sets the drag axis, `scrubberPixelSensitivity` the pixels
 per step, and `scrubberTeleportDistance` how far the virtual cursor travels
@@ -452,9 +460,10 @@ const service = useMachine(numberInput.machine, {
 ### Parts
 
 The increment and decrement triggers get `data-disabled` when the input is
-disabled or the min or max is reached. `data-invalid` is also set when the value
-is typed outside the range and `allowOutOfRange` is `true`. The parts get
-`data-readonly` when read-only.
+disabled or read-only, or the min or max is reached. The root, label, control,
+input and value text get `data-invalid` when `invalid` is set or the value is
+outside the range, like a typed value kept by `allowOutOfRange`. The root,
+label, control and input get `data-readonly` when read-only.
 
 <PartsTable name="number-input" />
 

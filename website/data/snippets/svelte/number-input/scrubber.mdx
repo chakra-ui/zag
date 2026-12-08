@@ -1,4 +1,4 @@
-```svelte {15}
+```svelte {13-16}
 <script lang="ts">
   import * as numberInput from "@zag-js/number-input"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
@@ -10,8 +10,11 @@
 
 <div {...api.getRootProps()}>
   <label {...api.getLabelProps()}>Enter number:</label>
-  <div>
-    <div {...api.getScrubberProps()}></div>
+  <div {...api.getControlProps()}>
+    <div {...api.getScrubberProps()}>
+      <span aria-hidden="true">↔</span>
+      <div {...api.getScrubberCursorProps()}>↔</div>
+    </div>
     <input {...api.getInputProps()} />
   </div>
 </div>
