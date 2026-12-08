@@ -21,12 +21,16 @@ between them.
 
 The splitter is made of these parts:
 
+<AnatomyTabs src="/anatomy/splitter.svg" alt="Splitter anatomy: a root holds two panels side by side, with a resize trigger between them and a resize trigger indicator, a small grip, in the middle of the trigger." width={960} height={300}>
+
 ```txt
 Root
 ├── Panel
 └── Resize Trigger
     └── Resize Trigger Indicator
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Resize Trigger uses `api.getResizeTriggerProps()` and is styled with
@@ -142,8 +146,9 @@ const service = useMachine(splitter.machine, {
 
 ### Pixel sizes
 
-Sizes also take strings like `"200px"` or `"12rem"`. They hold as the group
-resizes, which suits sidebars.
+`minSize` and `maxSize` also take strings like `"200px"` or `"12rem"`. They hold
+as the group resizes, which suits sidebars. `defaultSize` and `size` take them
+too, but only as a starting point: the panel then scales with the group.
 
 <Example id="SplitterPixelSize">
 
@@ -203,7 +208,9 @@ const collapsed = api.isPanelCollapsed("a")
 </Example>
 
 A drag collapses or expands the panel once it passes halfway between
-`collapsedSize` and `minSize`. Set `collapsedThreshold` to change that distance:
+`collapsedSize` and `minSize`. Set `collapsedThreshold` to change how far it
+must go: below `minSize` by that much to collapse, and above `collapsedSize` by
+that much to expand. Here it collapses below `18` and expands above `8`:
 
 ```tsx {6}
 {

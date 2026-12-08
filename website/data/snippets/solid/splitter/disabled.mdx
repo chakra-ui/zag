@@ -1,8 +1,9 @@
 ```tsx {6,14}
 const [locked, setLocked] = createSignal(false)
+const id = createUniqueId()
 
 const service = useMachine(splitter.machine, () => ({
-  id: createUniqueId(),
+  id,
   panels: [{ id: "a" }, { id: "b" }, { id: "c" }],
   disabled: locked(),
 }))

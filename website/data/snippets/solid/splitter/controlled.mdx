@@ -1,8 +1,9 @@
 ```tsx {1,6-8}
 const [size, setSize] = createSignal([50, 50])
+const id = createUniqueId()
 
 const service = useMachine(splitter.machine, () => ({
-  id: createUniqueId(),
+  id,
   panels: [{ id: "a" }, { id: "b" }],
   size: size(),
   onResize(details) {

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Splitter anatomy</title>
+  <desc id="desc">A root holds two panels, Files and Editor, side by side. Between them sits the resize trigger, a thin bar with a resize trigger indicator, a small grip, in its middle.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="300" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="220" y="40" width="420" height="220" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Panels -->
+    <rect x="234" y="54" width="180" height="192" rx="8" fill="#2a4e3a"/>
+    <text x="250" y="80" font-size="15" fill="#ffffff">Files</text>
+    <rect x="250" y="96" width="120" height="8" rx="4" fill="#3b7052"/>
+    <rect x="250" y="114" width="90" height="8" rx="4" fill="#3b7052"/>
+    <rect x="250" y="132" width="110" height="8" rx="4" fill="#3b7052"/>
+    <rect x="446" y="54" width="180" height="192" rx="8" fill="#2a4e3a"/>
+    <text x="462" y="80" font-size="15" fill="#ffffff">Editor</text>
+    <rect x="462" y="96" width="140" height="8" rx="4" fill="#3b7052"/>
+    <rect x="462" y="114" width="100" height="8" rx="4" fill="#3b7052"/>
+
+    <!-- Resize trigger and its indicator -->
+    <rect x="420" y="54" width="20" height="192" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="428" y="54" width="4" height="192" rx="2" fill="#cfe5d8"/>
+    <rect x="424" y="134" width="12" height="32" rx="3" fill="#ffffff"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M234 110 H150"/>
+      <path d="M220 220 H150"/>
+      <!-- right -->
+      <path d="M430 54 V20 H750"/>
+      <path d="M436 150 H750"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="115" text-anchor="end">panel</text>
+      <text x="142" y="225" text-anchor="end">root</text>
+      <text x="758" y="25">resize trigger</text>
+      <text x="758" y="155">resize trigger indicator</text>
+    </g>
+  </g>
+</svg>

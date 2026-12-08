@@ -2,10 +2,10 @@
 <script setup>
   import * as splitter from "@zag-js/splitter"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
   const service = useMachine(splitter.machine, {
-    id: "1",
+    id: useId(),
     defaultSize: [80, 20],
     panels: [
       { id: "a", minSize: 10 },

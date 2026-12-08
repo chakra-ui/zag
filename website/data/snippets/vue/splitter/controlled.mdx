@@ -1,11 +1,12 @@
 ```html {9-11}
 <script setup lang="ts">
+  const id = useId()
   const size = ref([50, 50])
 
   const service = useMachine(
     splitter.machine,
     computed(() => ({
-      id: useId(),
+      id,
       panels: [{ id: "a" }, { id: "b" }],
       size: size.value,
       onResize(details) {

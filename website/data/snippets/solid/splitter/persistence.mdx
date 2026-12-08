@@ -14,7 +14,7 @@ const service = useMachine(splitter.machine, {
 
 const api = createMemo(() => splitter.connect(service, normalizeProps))
 
-onMount(() => {
+onSettled(() => {
   api().setSizes(layout.get())
 })
 ```

@@ -1,11 +1,12 @@
 ```html {9,19}
 <script setup lang="ts">
+  const id = useId()
   const locked = ref(false)
 
   const service = useMachine(
     splitter.machine,
     computed(() => ({
-      id: useId(),
+      id,
       panels: [{ id: "a" }, { id: "b" }, { id: "c" }],
       disabled: locked.value,
     })),
