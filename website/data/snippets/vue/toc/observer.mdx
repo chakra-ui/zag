@@ -1,0 +1,12 @@
+```html {5-6}
+<script setup lang="ts">
+  const service = useMachine(toc.machine, {
+    id: useId(),
+    items,
+    rootMargin: "-20px 0% -40% 0%",
+    threshold: 0,
+  })
+
+  const api = computed(() => toc.connect(service, normalizeProps))
+</script>
+```

@@ -1,0 +1,9 @@
+```tsx {4}
+const service = useMachine(toc.machine, {
+  id: useId(),
+  items,
+  scrollEl: () => document.getElementById("content"),
+})
+
+const api = toc.connect(service, normalizeProps)
+```

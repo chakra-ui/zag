@@ -1,0 +1,13 @@
+```svelte {7}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(toc.machine, {
+    id,
+    items,
+    multiple: true,
+  })
+
+  const api = $derived(toc.connect(service, normalizeProps))
+</script>
+```

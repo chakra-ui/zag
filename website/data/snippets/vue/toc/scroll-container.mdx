@@ -1,0 +1,11 @@
+```html {5}
+<script setup lang="ts">
+  const service = useMachine(toc.machine, {
+    id: useId(),
+    items,
+    scrollEl: () => document.getElementById("content"),
+  })
+
+  const api = computed(() => toc.connect(service, normalizeProps))
+</script>
+```

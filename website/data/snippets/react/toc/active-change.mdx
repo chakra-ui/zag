@@ -1,0 +1,12 @@
+```tsx {4-7}
+const service = useMachine(toc.machine, {
+  id: useId(),
+  items,
+  onActiveChange(details) {
+    // details => { activeIds: string[], activeItems: TocItem[] }
+    console.log(details.activeIds)
+  },
+})
+
+const api = toc.connect(service, normalizeProps)
+```

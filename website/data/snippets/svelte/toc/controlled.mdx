@@ -1,0 +1,19 @@
+```svelte {8-11,17}
+<script lang="ts">
+  const id = $props.id()
+  let activeIds = $state<string[]>([])
+
+  const service = useMachine(toc.machine, () => ({
+    id,
+    items,
+    activeIds,
+    onActiveChange(details) {
+      activeIds = details.activeIds
+    },
+  }))
+
+  const api = $derived(toc.connect(service, normalizeProps))
+</script>
+
+<button onclick={() => api.scrollTo("usage")}>Go to Usage</button>
+```

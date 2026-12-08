@@ -1,0 +1,9 @@
+```tsx {4}
+const service = useMachine(toc.machine, {
+  id: createUniqueId(),
+  items,
+  autoScroll: false,
+})
+
+const api = createMemo(() => toc.connect(service, normalizeProps))
+```

@@ -1,0 +1,16 @@
+```tsx {6-9,14}
+const [activeIds, setActiveIds] = useState<string[]>([])
+
+const service = useMachine(toc.machine, {
+  id: useId(),
+  items,
+  activeIds,
+  onActiveChange(details) {
+    setActiveIds(details.activeIds)
+  },
+})
+
+const api = toc.connect(service, normalizeProps)
+
+return <button onClick={() => api.scrollTo("usage")}>Go to Usage</button>
+```

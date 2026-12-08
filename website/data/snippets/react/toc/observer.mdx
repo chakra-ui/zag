@@ -1,0 +1,10 @@
+```tsx {4-5}
+const service = useMachine(toc.machine, {
+  id: useId(),
+  items,
+  rootMargin: "-20px 0% -40% 0%",
+  threshold: 0,
+})
+
+const api = toc.connect(service, normalizeProps)
+```

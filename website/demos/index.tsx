@@ -51,6 +51,7 @@ import { Steps } from "./steps"
 import { Switch } from "./switch"
 import { Tabs } from "./tabs"
 import { TagsInput } from "./tags-input"
+import { Toc } from "./toc"
 
 // Prevents SSR to avoid hydration mismatch with useId()
 const emptySubscribe = () => () => {}
@@ -619,6 +620,13 @@ const components = {
     />
   ),
   Steps: () => <Playground name="steps" component={Steps} />,
+  Toc: () => (
+    <Playground
+      name="toc"
+      component={Toc}
+      defaultProps={{ multiple: false, autoScroll: true }}
+    />
+  ),
   Tour: () => <Playground name="tour" component={Tour} />,
   TreeView: () => (
     <Playground

@@ -49,7 +49,6 @@ interface ViewProps {
   items: Section[]
   scrollRef: React.RefObject<HTMLDivElement | null>
   indicator?: boolean
-  itemState?: boolean
   compact?: boolean
 }
 
@@ -70,7 +69,6 @@ function View(props: ViewProps) {
             <li className={styles.Indicator} {...api.getIndicatorProps()} />
           )}
           {items.map((item) => {
-            const state = api.getItemState({ item })
             return (
               <li
                 key={item.value}
@@ -83,15 +81,6 @@ function View(props: ViewProps) {
                   {...api.getLinkProps({ item })}
                 >
                   {item.label}
-                  {props.itemState && (state.first || state.last) && (
-                    <span className={styles.Badge}>
-                      {state.first && state.last
-                        ? "only"
-                        : state.first
-                          ? "first"
-                          : "last"}
-                    </span>
-                  )}
                 </a>
               </li>
             )
@@ -173,20 +162,10 @@ export function TocControlled() {
   return (
     <Stack>
       <Row>
-        <Ghost onClick={() => setActiveIds([items[3].value])}>
-          Mark Usage active
-        </Ghost>
+        <Ghost onClick={() => api.scrollTo(items[3].value)}>Go to Usage</Ghost>
         <Ghost onClick={() => setActiveIds([])}>Clear</Ghost>
       </Row>
       <View api={api} items={items} scrollRef={scrollRef} indicator />
     </Stack>
-  )
-}
-
-export function TocItemState() {
-  const items = useSections()
-  const [api, scrollRef] = useToc(items)
-  return (
-    <View api={api} items={items} scrollRef={scrollRef} indicator itemState />
   )
 }

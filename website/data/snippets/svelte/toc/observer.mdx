@@ -1,0 +1,14 @@
+```svelte {7-8}
+<script lang="ts">
+  const id = $props.id()
+
+  const service = useMachine(toc.machine, {
+    id,
+    items,
+    rootMargin: "-20px 0% -40% 0%",
+    threshold: 0,
+  })
+
+  const api = $derived(toc.connect(service, normalizeProps))
+</script>
+```

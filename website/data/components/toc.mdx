@@ -11,6 +11,8 @@ sidebar
 
 <Resources pkg="@zag-js/toc" />
 
+<Showcase id="Toc" />
+
 ## Installation
 
 <CodeSnippet id="toc/installation.mdx" />
@@ -47,23 +49,7 @@ item. The indicator position is exposed as CSS variables on the root element.
 
 <Example id="TocIndicator">
 
-```tsx {6}
-<div {...api.getRootProps()}>
-  <nav {...api.getNavProps()}>
-    <h5 {...api.getTitleProps()}>On this page</h5>
-    <ul {...api.getListProps()}>
-      <li {...api.getIndicatorProps()} />
-      {api.items.map((item) => (
-        <li key={item.value} {...api.getItemProps({ item })}>
-          <a href={`#${item.value}`} {...api.getLinkProps({ item })}>
-            {item.value}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
-</div>
-```
+<CodeSnippet id="toc/indicator.mdx" />
 
 </Example>
 
@@ -74,11 +60,7 @@ page, the last headings take turns as you scroll, so short sections at the
 bottom are still reachable. Set `multiple` to `true` to make every heading in
 view active.
 
-```tsx {2}
-const service = useMachine(toc.machine, {
-  multiple: true,
-})
-```
+<CodeSnippet id="toc/multiple.mdx" />
 
 ### Observer options
 
@@ -86,12 +68,7 @@ Control how headings are detected with `rootMargin` and `threshold`.
 
 <Example id="TocObserver">
 
-```tsx {2-3}
-const service = useMachine(toc.machine, {
-  rootMargin: "-20px 0% -40% 0%",
-  threshold: 0,
-})
-```
+<CodeSnippet id="toc/observer.mdx" />
 
 </Example>
 
@@ -102,27 +79,18 @@ observe headings within a specific scrollable container.
 
 <Example id="TocScrollContainer">
 
-```tsx {2}
-const service = useMachine(toc.machine, {
-  scrollEl: () => document.getElementById("content"),
-})
-```
+<CodeSnippet id="toc/scroll-container.mdx" />
 
 </Example>
 
-### TOC auto-scroll
+### Auto scroll
 
-When the TOC, or a wrapper around it, is scrollable, the machine scrolls it to
-keep the first active item visible. It never scrolls the content, so it doesn't
-interrupt scrolling to a heading. Disable this with `autoScroll`.
+When the TOC scrolls, the machine keeps the active link in view, without moving
+the content. Set `autoScroll` to `false` to turn it off.
 
 <Example id="TocNoAutoScroll">
 
-```tsx {2}
-const service = useMachine(toc.machine, {
-  autoScroll: false,
-})
-```
+<CodeSnippet id="toc/no-auto-scroll.mdx" />
 
 </Example>
 
@@ -133,44 +101,19 @@ receives both `activeIds` and `activeItems`.
 
 <Example id="TocActiveChange">
 
-```tsx {2-5}
-const service = useMachine(toc.machine, {
-  onActiveChange(details) {
-    // details => { activeIds: string[], activeItems: TocItem[] }
-    console.log(details.activeIds)
-  },
-})
-```
+<CodeSnippet id="toc/active-change.mdx" />
 
 </Example>
 
 ### Controlled active state
 
-Use `activeIds` and `onActiveChange` for controlled usage.
+Use `activeIds` and `onActiveChange` for controlled usage. To jump to a section,
+call `api.scrollTo`. It scrolls the heading into view and marks it active
+through `onActiveChange`.
 
 <Example id="TocControlled">
 
-```tsx
-const service = useMachine(toc.machine, {
-  activeIds,
-  onActiveChange(details) {
-    setActiveIds(details.activeIds)
-  },
-})
-```
-
-</Example>
-
-### Item state
-
-Use `getItemState` to check if an item is active, first, or last.
-
-<Example id="TocItemState">
-
-```tsx
-const itemState = api.getItemState({ item })
-// itemState => { active: boolean, first: boolean, last: boolean, depth: number }
-```
+<CodeSnippet id="toc/controlled.mdx" />
 
 </Example>
 
@@ -202,6 +145,19 @@ The indicator position is exposed as CSS variables on the root element: `--top`,
   transition:
     top 0.15s,
     height 0.15s;
+}
+```
+
+### Auto scroll spacing
+
+Auto scroll moves the TOC only until the active link is visible, so it can stop
+right at the edge. Set `scroll-padding` on the scrolling element to keep the
+active link clear of the edges.
+
+```css
+nav {
+  overflow-y: auto;
+  scroll-padding-block: 1.5rem;
 }
 ```
 

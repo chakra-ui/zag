@@ -1,0 +1,23 @@
+```html {9-12,20}
+<script setup lang="ts">
+  const activeIds = ref<string[]>([])
+
+  const service = useMachine(
+    toc.machine,
+    computed(() => ({
+      id: useId(),
+      items,
+      activeIds: activeIds.value,
+      onActiveChange(details) {
+        activeIds.value = details.activeIds
+      },
+    })),
+  )
+
+  const api = computed(() => toc.connect(service, normalizeProps))
+</script>
+
+<template>
+  <button @click="api.scrollTo('usage')">Go to Usage</button>
+</template>
+```

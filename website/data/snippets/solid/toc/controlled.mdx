@@ -1,0 +1,16 @@
+```tsx {6-9,14}
+const [activeIds, setActiveIds] = createSignal<string[]>([])
+
+const service = useMachine(toc.machine, () => ({
+  id: createUniqueId(),
+  items,
+  activeIds: activeIds(),
+  onActiveChange(details) {
+    setActiveIds(details.activeIds)
+  },
+}))
+
+const api = createMemo(() => toc.connect(service, normalizeProps))
+
+return <button onClick={() => api().scrollTo("usage")}>Go to Usage</button>
+```

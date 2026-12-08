@@ -89,7 +89,6 @@ import {
   TocNoAutoScroll,
   TocActiveChange,
   TocControlled,
-  TocItemState,
 } from "./toc"
 import {
   ToolbarToggleGroups,
@@ -185,7 +184,6 @@ export const navigationExamples = {
   TocNoAutoScroll,
   TocActiveChange,
   TocControlled,
-  TocItemState,
   ToolbarToggleGroups,
   ToolbarGroups,
   ToolbarMenu,
