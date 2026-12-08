@@ -6,10 +6,11 @@
   })
   const fieldApi = computed(() => field.connect(fieldService, normalizeProps))
 
+  const id = useId()
   const service = useMachine(
     tagsInput.machine,
     computed(() => ({
-      id: useId(),
+      id,
       name: "tags",
       field: fieldApi.value,
     })),

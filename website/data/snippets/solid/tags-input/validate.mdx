@@ -1,8 +1,9 @@
-```tsx {5-9}
+```tsx {6-10}
 const [error, setError] = createSignal("")
 
+const id = createUniqueId()
 const service = useMachine(tagsInput.machine, () => ({
-  id: createUniqueId(),
+  id,
   validate: (details) => isEmail(details.inputValue),
   onValueInvalid(details) {
     // reason: "invalid-tag" | "duplicate" | "range-overflow"

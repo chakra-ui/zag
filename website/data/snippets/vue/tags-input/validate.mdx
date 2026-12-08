@@ -1,11 +1,12 @@
-```html {8-12}
+```html {9-13}
 <script setup lang="ts">
   const error = ref("")
 
+  const id = useId()
   const service = useMachine(
     tagsInput.machine,
     computed(() => ({
-      id: useId(),
+      id,
       validate: (details) => isEmail(details.inputValue),
       onValueInvalid(details) {
         // reason: "invalid-tag" | "duplicate" | "range-overflow"

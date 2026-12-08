@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">Tags input anatomy</title>
+  <desc id="desc">A root holds a label, Topics, a control and a hidden input. The control holds two items, an input with the placeholder Add a topic, and a clear trigger. The first item shows its preview, with the item text, design, and an item remove trigger. The second item is being edited, so it shows its item input, ux.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="340" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="250" y="80" width="460" height="240" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <rect x="266" y="96" width="64" height="30" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="276" y="116" font-size="14" fill="#ffffff">Topics</text>
+
+    <!-- Control -->
+    <rect x="266" y="140" width="428" height="90" rx="8" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5"/>
+
+    <!-- Item 1: preview with text and remove trigger -->
+    <rect x="276" y="150" width="108" height="70" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="284" y="164" width="92" height="42" rx="6" fill="#2a4e3a"/>
+    <rect x="292" y="174" width="54" height="22" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="319" y="190" font-size="13" fill="#ffffff" text-anchor="middle">design</text>
+    <path d="M357 180 l10 10 M367 180 l-10 10" stroke="#cfe5d8" stroke-width="1.8"/>
+
+    <!-- Item 2: being edited, shows the item input -->
+    <rect x="394" y="150" width="110" height="70" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="402" y="164" width="94" height="42" rx="6" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="414" y="190" font-size="13" fill="#ffffff">ux</text>
+    <rect x="432" y="176" width="1.5" height="18" fill="#ffffff"/>
+
+    <!-- Input -->
+    <rect x="516" y="164" width="124" height="42" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="526" y="190" font-size="13" fill="#cfe5d8">Add a topic</text>
+
+    <!-- Clear trigger -->
+    <circle cx="668" cy="185" r="12" fill="#3b7052"/>
+    <path d="M663 180 l10 10 M673 180 l-10 10" stroke="#ffffff" stroke-width="1.8"/>
+
+    <!-- Hidden input -->
+    <rect x="600" y="262" width="40" height="30" rx="4" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="620" y="282" font-size="11" fill="#cfe5d8" text-anchor="middle">tags</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M266 111 H150"/>
+      <path d="M266 145 H150"/>
+      <path d="M284 185 H150"/>
+      <path d="M276 213 H150"/>
+      <path d="M250 306 H150"/>
+      <!-- right -->
+      <path d="M340 174 V22 H750"/>
+      <path d="M362 180 V50 H750"/>
+      <path d="M449 164 V104 H750"/>
+      <path d="M680 185 H750"/>
+      <path d="M578 206 V245 H750"/>
+      <path d="M640 277 H750"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="116" text-anchor="end">label</text>
+      <text x="142" y="150" text-anchor="end">control</text>
+      <text x="142" y="190" text-anchor="end">item preview</text>
+      <text x="142" y="218" text-anchor="end">item</text>
+      <text x="142" y="311" text-anchor="end">root</text>
+      <text x="758" y="27">item text</text>
+      <text x="758" y="55">item remove trigger</text>
+      <text x="758" y="109">item input</text>
+      <text x="758" y="190">clear trigger</text>
+      <text x="758" y="250">input</text>
+      <text x="758" y="282">hidden input</text>
+    </g>
+  </g>
+</svg>

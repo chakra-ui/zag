@@ -1,8 +1,9 @@
-```tsx {5-7,23}
+```tsx {6-8,26}
 const [inputValue, setInputValue] = createSignal("")
 
+const id = createUniqueId()
 const service = useMachine(tagsInput.machine, () => ({
-  id: createUniqueId(),
+  id,
   inputValue: inputValue(),
   onInputValueChange(details) {
     setInputValue(details.inputValue)

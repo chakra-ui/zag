@@ -5,8 +5,9 @@ const fieldService = useMachine(field.machine, {
 })
 const fieldApi = createMemo(() => field.connect(fieldService, normalizeProps))
 
+const id = createUniqueId()
 const service = useMachine(tagsInput.machine, () => ({
-  id: createUniqueId(),
+  id,
   name: "tags",
   field: fieldApi(),
 }))

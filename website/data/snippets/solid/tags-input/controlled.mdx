@@ -1,8 +1,9 @@
-```tsx {5-8}
+```tsx {6-9}
 const [value, setValue] = createSignal<string[]>(["design systems"])
 
+const id = createUniqueId()
 const service = useMachine(tagsInput.machine, () => ({
-  id: createUniqueId(),
+  id,
   value: value(),
   onValueChange(details) {
     // details.reason: "enter-key" | "paste" | "remove-trigger" | ...

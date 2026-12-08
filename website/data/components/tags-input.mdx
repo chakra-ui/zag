@@ -21,6 +21,8 @@ in an invite. Enter or comma adds a tag, and focus stays in the input.
 
 The tags input is made of these parts:
 
+<AnatomyTabs src="/anatomy/tags-input.svg" alt="Tags input anatomy: a root holds a label, a control and a hidden input. The control holds the items, the input and a clear trigger. Each item has a preview, with the item text and a remove trigger, and an item input shown while the tag is edited." width={960} height={340}>
+
 ```txt
 Root
 ├── Label
@@ -34,6 +36,8 @@ Root
 │   └── Clear Trigger
 └── Hidden Input
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Item Remove Trigger uses `api.getItemRemoveTriggerProps()` and is styled with
@@ -221,8 +225,10 @@ The API adds and removes tags from your own controls.
 
 ## Styling
 
-Each part gets `[data-tags-input-<part>]`. The root, label, control and input
-share `data-focus`, `data-invalid`, `data-readonly` and `data-disabled`.
+Each part gets `[data-tags-input-<part>]`. The root and control get
+`data-focus`, `data-invalid`, `data-readonly` and `data-disabled`. The label
+gets all but `data-focus`, and the input gets `data-invalid` and
+`data-readonly`.
 
 ### Control
 

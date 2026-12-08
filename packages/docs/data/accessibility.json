@@ -647,11 +647,11 @@
       },
       {
         "keys": ["Backspace"],
-        "description": "Deletes the tag item that has visual focus or the last tag item"
+        "description": "With the caret at the start of the input, highlights the last tag. Pressed again, deletes the highlighted tag."
       },
       {
         "keys": ["Enter"],
-        "description": "<span>When a tag item has visual focus, it puts the tag in edit mode.<br />When the input has focus, it adds the value to the list of tags</span>"
+        "description": "<span>When the input has focus, adds the typed text as a tag.<br />When a tag is highlighted and `editable` is set, edits the tag.</span>"
       },
       {
         "keys": ["Delete"],

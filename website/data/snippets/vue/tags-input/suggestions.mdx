@@ -1,11 +1,12 @@
-```html {8-10,28}
+```html {9-11,31}
 <script setup lang="ts">
   const inputValue = ref("")
 
+  const id = useId()
   const service = useMachine(
     tagsInput.machine,
     computed(() => ({
-      id: useId(),
+      id,
       inputValue: inputValue.value,
       onInputValueChange(details) {
         inputValue.value = details.inputValue
@@ -17,7 +18,9 @@
 
   const suggestions = computed(() =>
     skills.filter(
-      (skill) => !api.value.value.includes(skill) && skill.toLowerCase().includes(inputValue.value.toLowerCase()),
+      (skill) =>
+        !api.value.value.includes(skill) &&
+        skill.toLowerCase().includes(inputValue.value.toLowerCase()),
     ),
   )
 </script>
@@ -26,7 +29,7 @@
   <button
     v-for="skill in suggestions"
     :key="skill"
-    @click="api.addValue(skill); api.setInputValue("")"
+    @click="api.addValue(skill); api.setInputValue('')"
   >
     + {{ skill }}
   </button>

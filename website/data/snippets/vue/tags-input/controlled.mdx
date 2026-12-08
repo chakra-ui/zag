@@ -1,11 +1,12 @@
-```html {8-11}
+```html {9-12}
 <script setup lang="ts">
   const value = ref<string[]>(["design systems"])
 
+  const id = useId()
   const service = useMachine(
     tagsInput.machine,
     computed(() => ({
-      id: useId(),
+      id,
       value: value.value,
       onValueChange(details) {
         // details.reason: "enter-key" | "paste" | "remove-trigger" | ...
