@@ -61,7 +61,7 @@ export function Autocomplete(props: AutocompleteProps) {
               Searching for <strong>“{value}”</strong>
             </>
           ) : (
-            "Type anything. Suggestions are optional."
+            "Try “react”, or type anything."
           )}
         </p>
       </div>
