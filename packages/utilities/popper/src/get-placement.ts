@@ -58,9 +58,10 @@ function resolveBoundaryOption(boundary: Options["boundary"]) {
   return boundary
 }
 
-function getArrowMiddleware(arrowElement: HTMLElement | null, doc: Document, opts: Options) {
-  const element = arrowElement || doc.createElement("div")
-  return arrow({ element, padding: opts.arrowPadding })
+function getArrowMiddleware(arrowElement: HTMLElement | null, opts: Options) {
+  // without an arrow it would still nudge aligned placements off a small anchor
+  if (!arrowElement) return
+  return arrow({ element: arrowElement, padding: opts.arrowPadding })
 }
 
 function getOffsetMiddleware(arrowElement: HTMLElement | null, opts: Options) {
@@ -264,7 +265,7 @@ function getPlacementImpl(
       getOffsetMiddleware(arrowEl, options),
       getFlipMiddleware(options),
       getShiftMiddleware(options),
-      getArrowMiddleware(arrowEl, floating.ownerDocument, options),
+      getArrowMiddleware(arrowEl, options),
       shiftArrowMiddleware(arrowEl, isStale),
       createTransformOriginMiddleware(
         { gutter: options.gutter, offset: options.offset, overlap: options.overlap },

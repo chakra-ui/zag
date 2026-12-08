@@ -176,3 +176,48 @@ describe("getPlacement", () => {
     expect(placed).toEqual([false])
   })
 })
+
+describe("getPlacement / arrow", () => {
+  const point = { x: 100, y: 100, width: 0, height: 0 }
+
+  test("without an arrow, an aligned placement stays on a point anchor", async () => {
+    const { floating } = setup()
+    const results: ComputePositionReturn[] = []
+
+    getPlacement(null, floating, {
+      listeners: false,
+      placement: "bottom-start",
+      gutter: 0,
+      flip: false,
+      slide: false,
+      getAnchorRect: () => point,
+      onComplete: (data) => results.push(data),
+    })
+    await flush()
+
+    expect(results[0].x).toBe(100)
+    expect(results[0].middlewareData.arrow).toBeUndefined()
+  })
+
+  test("the arrow keeps only the current side's offset when the side changes", async () => {
+    const { reference, floating, arrow } = setup()
+
+    const cleanup = getPlacement(reference, floating, {
+      listeners: false,
+      placement: "right",
+      getArrowElement: () => arrow,
+    })
+    await flush()
+    cleanup()
+    expect(arrow.style.right).toContain("calc(100%")
+
+    getPlacement(reference, floating, {
+      listeners: false,
+      placement: "left",
+      getArrowElement: () => arrow,
+    })
+    await flush()
+    expect(arrow.style.left).toContain("calc(100%")
+    expect(arrow.style.right).toBe("")
+  })
+})

@@ -26,6 +26,8 @@ export const cssVars = {
  * Transform Origin with overlap handling
  * -----------------------------------------------------------------------------*/
 
+const clamp = (value: number, max: number) => Math.min(Math.max(value, 0), max)
+
 const getSideAxis = (side: PlacementSide) => (side === "top" || side === "bottom" ? "y" : "x")
 
 export function createTransformOriginMiddleware(
@@ -40,17 +42,21 @@ export function createTransformOriginMiddleware(
   return {
     name: "transformOrigin",
     fn(state) {
-      const { elements, middlewareData, placement, rects, y } = state
+      const { elements, middlewareData, placement, rects, x, y } = state
 
       const side = placement.split("-")[0] as PlacementSide
       const axis = getSideAxis(side)
 
-      const arrowX = middlewareData.arrow?.x || 0
-      const arrowY = middlewareData.arrow?.y || 0
+      const arrowX = middlewareData.arrow?.x
+      const arrowY = middlewareData.arrow?.y
       const arrowWidth = arrowEl?.clientWidth || 0
       const arrowHeight = arrowEl?.clientHeight || 0
-      const transformX = arrowX + arrowWidth / 2
-      const transformY = arrowY + arrowHeight / 2
+
+      // without an arrow, point at the anchor's center, kept within the floating element
+      const anchorX = clamp(rects.reference.x + rects.reference.width / 2 - x, rects.floating.width)
+      const anchorY = clamp(rects.reference.y + rects.reference.height / 2 - y, rects.floating.height)
+      const transformX = arrowX != null ? arrowX + arrowWidth / 2 : anchorX
+      const transformY = arrowY != null ? arrowY + arrowHeight / 2 : anchorY
 
       const shiftY = Math.abs(middlewareData.shift?.y || 0)
       const halfAnchorHeight = rects.reference.height / 2
@@ -116,9 +122,12 @@ export const shiftArrowMiddleware = (arrowEl: HTMLElement | null, isStale?: IsSt
       const { x, y } = middlewareData.arrow
       const dir = placement.split("-")[0] as PlacementSide
 
+      // every side is written, so a flip doesn't leave the previous side's offset behind
       Object.assign(arrowEl.style, {
         left: x != null ? `${x}px` : "",
         top: y != null ? `${y}px` : "",
+        right: "",
+        bottom: "",
         [dir]: `calc(100% + ${cssVars.arrowOffset.reference})`,
       })
 

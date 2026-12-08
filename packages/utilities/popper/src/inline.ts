@@ -72,12 +72,18 @@ export function findLineIndex(lines: RectLike[], x: number, y: number, padding =
 }
 
 export interface InlineRectCoordsOptions {
+  /** The wrapped reference element */
   element: Element
+  /** The pointer's client x */
   x: number
+  /** The pointer's client y */
   y: number
-  /** Pre-measured lines, to avoid a layout read per pointer move. */
+  /** Pre-measured lines from `getLineRects`, to avoid a layout read per pointer move. */
   lines?: RectLike[] | undefined
-  /** @default 2 */
+  /**
+   * How far outside a line, in px, the pointer still counts as on it
+   * @default 2
+   */
   padding?: number | undefined
 }
 
@@ -155,8 +161,12 @@ function getContextElement(reference: any): Element | undefined {
 }
 
 export interface InlineOptions {
+  /** Returns the coords captured with `getInlineRectCoords` */
   getCoords: () => InlineRectCoords | undefined
-  /** Must match the padding used to capture. @default 2 */
+  /**
+   * How far outside a line, in px, the pointer still counts as on it. Must match the padding used to capture.
+   * @default 2
+   */
   padding?: number | undefined
 }
 

@@ -25,7 +25,8 @@ export interface AnchorRect {
 
 export interface PositioningOptions {
   /**
-   * Whether styles applied by the positioning utility should be restored on cleanup.
+   * Whether to restore the styles it wrote on cleanup
+   * @default false
    */
   restoreStyles?: boolean | undefined
   /**
@@ -35,31 +36,37 @@ export interface PositioningOptions {
    */
   applyStyles?: boolean | undefined
   /**
-   * Whether the popover should be hidden when the reference element is detached
+   * Whether to hide the floating element while the anchor is clipped out of view
+   * @default false
    */
   hideWhenDetached?: boolean | undefined
   /**
-   * The strategy to use for positioning
+   * The CSS position the floating element uses
+   * @default "absolute"
    */
   strategy?: "absolute" | "fixed" | undefined
   /**
-   * The initial placement of the floating element
+   * Where the floating element goes: a side, with an optional `-start` or `-end`
+   * @default "bottom"
    */
   placement?: Placement | undefined
   /**
-   * The offset of the floating element
+   * The gap from the anchor (`mainAxis`) and the offset along its side (`crossAxis`).
+   * They win over `gutter` and `shift`.
    */
   offset?: { mainAxis?: number | undefined; crossAxis?: number | undefined } | undefined
   /**
-   * The main axis offset or gap between the reference and floating elements
+   * The gap between the anchor and the floating element
+   * @default 8
    */
   gutter?: number | undefined
   /**
-   * The secondary axis offset or gap between the reference and floating elements
+   * The offset along the anchor's side
    */
   shift?: number | undefined
   /**
-   * The virtual padding around the viewport edges to check for overflow
+   * The margin kept from the boundary's edges
+   * @default 8
    */
   overflowPadding?: number | undefined
   /**
@@ -68,11 +75,13 @@ export interface PositioningOptions {
    */
   arrowPadding?: number | undefined
   /**
-   * Whether to flip the placement
+   * Whether to flip to the other side when out of room, or the placements to try in order
+   * @default true
    */
   flip?: boolean | Placement[] | undefined
   /**
-   * Whether the popover should slide when it overflows.
+   * Whether to slide along the side to stay in view
+   * @default true
    */
   slide?: boolean | undefined
   /**
@@ -81,61 +90,57 @@ export interface PositioningOptions {
    */
   overlap?: boolean | undefined
   /**
-   * Whether to make the floating element same width as the reference element
+   * Whether to match the anchor's width
+   * @default false
    */
   sameWidth?: boolean | undefined
   /**
-   * Whether the popover should fit the viewport.
+   * Whether to keep the floating element within the space left
+   * @default false
    */
   fitViewport?: boolean | undefined
   /**
-   * Whether to use the size middleware from Floating UI.
-   * It computes and sets CSS variables (`--reference-width`, `--reference-height`, `--available-width`, `--available-height`) used by `sameWidth` and `fitViewport`.
-   *
-   * Disabling it improves scroll performance with heavy content by avoiding layout thrashing on each update.
-   * Only applies when both `sameWidth` and `fitViewport` are false — the middleware is always used when either is enabled.
+   * Whether to write `--reference-width`, `--reference-height`, `--available-width` and `--available-height` on each update.
+   * Turn it off to save layout work while scrolling heavy content. Ignored when `sameWidth` or `fitViewport` is on, since both need it.
    * @default true
    */
   sizeMiddleware?: boolean | undefined
   /**
-   * The overflow boundary of the reference element
-   * Accepts a function returning a Boundary, a Boundary directly,
-   * or the shorthand string 'clipping-ancestors' which maps to Floating UI's 'clippingAncestors'.
+   * The overflow boundary: an element, elements, a rect, a function returning one, or `"clipping-ancestors"`
    */
   boundary?: (() => Boundary) | Boundary | "clipping-ancestors" | undefined
   /**
-   * Extra Floating UI middleware, prepended to the built-in stack so it runs before `offset`.
+   * Extra middleware, run before the built-in ones.
    */
   middleware?: Middleware[] | undefined
   /**
-   * Options to activate auto-update listeners
+   * What triggers an update: `true`, `false`, or `{ ancestorScroll, ancestorResize, elementResize, layoutShift, animationFrame }`
+   * @default true
    */
   listeners?: boolean | AutoUpdateOptions | undefined
   /**
-   * Function called when the placement is computed
+   * Called with the result after each computation
    */
   onComplete?: ((data: ComputePositionReturn) => void) | undefined
   /**
-   * Function called when the floating element is positioned or not
+   * Called with `{ placed: true }` after each `updatePosition` finishes, and `{ placed: false }` on cleanup
    */
   onPositioned?: ((data: { placed: boolean }) => void) | undefined
   /**
-   * Function that returns the anchor element.
-   * Useful when you want to use a different element as the anchor.
+   * Returns an element or virtual element to anchor to instead of the reference
    */
   getAnchorElement?: (() => HTMLElement | VirtualElement | null) | undefined
   /**
-   * Function that returns the arrow element.
+   * Returns the arrow element
    */
   getArrowElement?: (() => HTMLElement | null) | undefined
   /**
-   *  Function that returns the anchor rect
+   * Returns the anchor rect
    * @deprecated Use `getAnchorElement` instead
    */
   getAnchorRect?: ((element: HTMLElement | VirtualElement | null) => AnchorRect | null) | undefined
   /**
-   * A callback that will be called when the popover needs to calculate its
-   * position.
+   * Runs instead of each update, with the `updatePosition` function and the floating element
    */
   updatePosition?:
     | ((data: { updatePosition: () => Promise<void>; floatingElement: HTMLElement | null }) => void | Promise<void>)

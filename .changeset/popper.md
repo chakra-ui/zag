@@ -11,3 +11,8 @@
 - Fix a custom `updatePosition` that settles after cleanup reporting `placed: true`.
 
 - Export `getPlacementDetails`, which reads the side and alignment from a placement (or none when it is undefined).
+
+- Fix an aligned placement like `bottom-start` shifting a few pixels off a small or zero-size anchor when there's no
+  arrow element.
+
+- Fix the arrow keeping the previous side's offset when the placement side changes.
