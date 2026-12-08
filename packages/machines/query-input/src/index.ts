@@ -1,5 +1,5 @@
 export type { DismissDetails } from "@zag-js/dom-query/dismissable"
-export { createGrammar } from "@zag-js/utils/query"
+export { createGrammar as grammar } from "@zag-js/utils/query"
 export type {
   CaretContext,
   Completion,

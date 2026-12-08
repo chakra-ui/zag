@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import * as queryInput from "@zag-js/query-input"
+import * as query from "@zag-js/query-input"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import { XIcon } from "lucide-vue-next"
 import "@styles/query-input.css"
@@ -11,7 +11,7 @@ const groupLabels: Record<string, string> = {
   logical: "Combine",
 }
 
-const grammar = queryInput.createGrammar({
+const grammar = query.grammar({
   filters: {
     is: { type: "enum", values: ["open", "closed", "merged", "draft"], description: "Filter by state" },
     author: { type: "text", values: ["ada", "grace", "linus"], description: "Filter by author" },
@@ -23,15 +23,15 @@ const grammar = queryInput.createGrammar({
   logicalOperators: ["AND", "OR"],
 })
 
-const items = shallowRef<queryInput.Suggestion[]>([])
+const items = shallowRef<query.Suggestion[]>([])
 const submitted = ref("")
 
-const collection = computed(() => queryInput.collection({ items: items.value, groupBy: (item) => item.type }))
+const collection = computed(() => query.collection({ items: items.value, groupBy: (item) => item.type }))
 
 const id = useId()
 
 const service = useMachine(
-  queryInput.machine as queryInput.Machine<queryInput.Suggestion>,
+  query.machine as query.Machine<query.Suggestion>,
   computed(() => ({
     id,
     placeholder: "Filter issues",
@@ -47,7 +47,7 @@ const service = useMachine(
   })),
 )
 
-const api = computed(() => queryInput.connect(service, normalizeProps))
+const api = computed(() => query.connect(service, normalizeProps))
 </script>
 
 <template>

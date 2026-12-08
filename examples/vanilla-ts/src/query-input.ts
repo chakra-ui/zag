@@ -1,8 +1,8 @@
-import * as queryInput from "@zag-js/query-input"
+import * as query from "@zag-js/query-input"
 import { Component } from "./component"
 import { normalizeProps, VanillaMachine } from "@zag-js/vanilla"
 
-const grammar = queryInput.createGrammar({
+const grammar = query.grammar({
   filters: {
     is: { type: "enum", values: ["open", "closed", "merged", "draft"], description: "Filter by state" },
     author: { type: "text", values: ["ada", "grace", "linus"], description: "Filter by author" },
@@ -21,16 +21,16 @@ const groupLabels: Record<string, string> = {
   logical: "Combine",
 }
 
-const getCollection = (items: queryInput.Suggestion[]) => queryInput.collection({ items, groupBy: (item) => item.type })
+const getCollection = (items: query.Suggestion[]) => query.collection({ items, groupBy: (item) => item.type })
 
-const connect = (service: queryInput.Service<queryInput.Suggestion>) => queryInput.connect(service, normalizeProps)
+const connect = (service: query.Service<query.Suggestion>) => query.connect(service, normalizeProps)
 
-export type QueryInputComponentProps = Omit<queryInput.Props<queryInput.Suggestion>, "collection" | "tokenize">
+export type QueryInputComponentProps = Omit<query.Props<query.Suggestion>, "collection" | "tokenize">
 
 export class QueryInput extends Component<QueryInputComponentProps, ReturnType<typeof connect>> {
   initMachine(props: QueryInputComponentProps) {
     const self = this
-    return new VanillaMachine(queryInput.machine as queryInput.Machine<queryInput.Suggestion>, {
+    return new VanillaMachine(query.machine as query.Machine<query.Suggestion>, {
       ...props,
       placeholder: "Filter issues",
       tokenize: grammar.tokenize,
@@ -114,23 +114,23 @@ export class QueryInput extends Component<QueryInputComponentProps, ReturnType<t
   }
 
   render = () => {
-    const query = <T extends HTMLElement>(selector: string) => this.rootEl.querySelector<T>(selector)!
+    const find = <T extends HTMLElement>(selector: string) => this.rootEl.querySelector<T>(selector)!
 
     this.spreadProps(this.rootEl, this.api.getRootProps())
-    this.spreadProps(query(".query-input-label"), this.api.getLabelProps())
-    this.spreadProps(query(".query-input-control"), this.api.getControlProps())
+    this.spreadProps(find(".query-input-label"), this.api.getLabelProps())
+    this.spreadProps(find(".query-input-control"), this.api.getControlProps())
 
-    const highlightEl = query(".query-input-highlight")
+    const highlightEl = find(".query-input-highlight")
     this.spreadProps(highlightEl, this.api.getHighlightProps())
     this.renderTokens(highlightEl)
 
-    this.spreadProps(query(".query-input-input"), this.api.getInputProps())
-    this.spreadProps(query(".query-input-clear-trigger"), this.api.getClearTriggerProps())
+    this.spreadProps(find(".query-input-input"), this.api.getInputProps())
+    this.spreadProps(find(".query-input-clear-trigger"), this.api.getClearTriggerProps())
 
-    this.spreadProps(query(".query-input-positioner"), this.api.getPositionerProps())
-    this.spreadProps(query(".query-input-content"), this.api.getContentProps())
+    this.spreadProps(find(".query-input-positioner"), this.api.getPositionerProps())
+    this.spreadProps(find(".query-input-content"), this.api.getContentProps())
 
-    const listEl = query(".query-input-list")
+    const listEl = find(".query-input-list")
     this.spreadProps(listEl, this.api.getListProps())
     this.renderItems(listEl)
   }

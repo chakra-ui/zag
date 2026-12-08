@@ -7,6 +7,7 @@ import { mergeWithDefault } from "@zag-js/utils/object"
 import { parts } from "./query-input.anatomy"
 import { isSelectable } from "./query-input.collection"
 import * as dom from "./query-input.dom"
+import { getItemType, isSameToken } from "./query-input.utils"
 import { defaultTranslations } from "./query-input.translations"
 import type {
   CollectionItem,
@@ -14,7 +15,6 @@ import type {
   ItemState,
   QueryInputApi,
   QueryInputService,
-  Token,
   TokenProps,
 } from "./query-input.types"
 
@@ -37,8 +37,9 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
   const readOnly = !!prop("readOnly")
   const interactive = computed("interactive")
   const focused = state.hasTag("focused")
+  const inline = !!prop("inline")
   // The list can empty a render before the machine closes: hide it then, or it flashes for a frame
-  const open = state.hasTag("open") && (collection.size > 0 || !!prop("loading") || !!prop("showEmpty"))
+  const open = inline || (state.hasTag("open") && (collection.size > 0 || !!prop("loading") || !!prop("showEmpty")))
   // Only an item that's shown: the value can be `""`, and a controlled highlight can outlive the popup
   const activeDescendant =
     open && highlightedValue != null && prop("collection").find(highlightedValue) != null
@@ -59,6 +60,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
     const itemValue = collection.getItemValue(props.item) ?? ""
     return {
       value: itemValue,
+      type: getItemType(props.item),
       disabled: collection.getItemDisabled(props.item),
       highlighted: highlightedValue === itemValue,
     }
@@ -97,6 +99,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
       send({ type: "SUBMIT" })
     },
     setOpen(open) {
+      if (inline) return
       send({ type: "OPEN.SET", open })
     },
     setHighlightedValue(value) {
@@ -215,6 +218,11 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
             Tab() {
               send({ type: "INPUT.TAB" })
             },
+            Escape() {
+              // A popup's Escape goes through its dismissable layer
+              if (!inline) return
+              send({ type: "INPUT.ESCAPE" })
+            },
           }
 
           const exec = keyMap[getEventKey(event, { dir: prop("dir") })]
@@ -290,7 +298,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         id: dom.getPositionerId(scope),
         ...getDismissableLayerAttrs(layer),
         style: {
-          ...popperStyles.floating,
+          ...(inline ? undefined : popperStyles.floating),
           ...getDismissableLayerStyle(layer),
         },
       })
@@ -309,6 +317,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         "data-side": side,
         "data-align": align,
         "data-loading": dataAttr(loading),
+        "data-inline": dataAttr(inline),
         ...getDismissableLayerAttrs(layer),
         style: getDismissableLayerStyle(layer, { pointerEvents: true }),
         onPointerDown(event) {
@@ -375,6 +384,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         "aria-selected": itemState.highlighted,
         "aria-disabled": ariaAttr(itemState.disabled),
         "data-value": itemValue,
+        "data-type": itemState.type,
         "data-highlighted": dataAttr(itemState.highlighted),
         "data-disabled": dataAttr(itemState.disabled),
         onPointerMove() {
@@ -400,6 +410,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
       return normalize.element({
         ...parts.itemText.attrs(scope.id),
         dir: prop("dir"),
+        "data-type": itemState.type,
         "data-highlighted": dataAttr(itemState.highlighted),
         "data-disabled": dataAttr(itemState.disabled),
       })
@@ -415,8 +426,4 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
       })
     },
   }
-}
-
-function isSameToken(a: Token, b: Token | null) {
-  return !!b && a.start === b.start && a.end === b.end
 }

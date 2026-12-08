@@ -1,7 +1,7 @@
 <script lang="ts">
   import StateVisualizer from "#lib/components/state-visualizer.svelte"
   import Toolbar from "#lib/components/toolbar.svelte"
-  import * as queryInput from "@zag-js/query-input"
+  import * as query from "@zag-js/query-input"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import { XIcon } from "lucide-svelte"
   import "@styles/query-input.css"
@@ -13,7 +13,7 @@
     logical: "Combine",
   }
 
-  const grammar = queryInput.createGrammar({
+  const grammar = query.grammar({
     filters: {
       is: { type: "enum", values: ["open", "closed", "merged", "draft"], description: "Filter by state" },
       author: { type: "text", values: ["ada", "grace", "linus"], description: "Filter by author" },
@@ -25,13 +25,13 @@
     logicalOperators: ["AND", "OR"],
   })
 
-  let items = $state.raw<queryInput.Suggestion[]>([])
+  let items = $state.raw<query.Suggestion[]>([])
   let submitted = $state("")
 
-  const collection = $derived(queryInput.collection({ items, groupBy: (item) => item.type }))
+  const collection = $derived(query.collection({ items, groupBy: (item) => item.type }))
 
   const id = $props.id()
-  const service = useMachine(queryInput.machine as queryInput.Machine<queryInput.Suggestion>, () => ({
+  const service = useMachine(query.machine as query.Machine<query.Suggestion>, () => ({
     id,
     placeholder: "Filter issues",
     tokenize: grammar.tokenize,
@@ -45,7 +45,7 @@
     },
   }))
 
-  const api = $derived(queryInput.connect(service, normalizeProps))
+  const api = $derived(query.connect(service, normalizeProps))
 </script>
 
 <main class="query-input">

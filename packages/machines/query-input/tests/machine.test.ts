@@ -40,8 +40,9 @@ function setup(props: Partial<QueryInputProps<Suggestion>> = {}) {
   const api = () => connect(service.service as any, normalizeProps)
   const send = (event: Record<string, any>) => act(() => service.service.send(event as any))
   const type = (value: string) => send({ type: "INPUT.CHANGE", value, caret: value.length })
+  const update = (next: Partial<QueryInputProps<Suggestion>>) => act(() => service.updateProps(next))
 
-  return { api, send, type, requests }
+  return { api, send, type, update, requests }
 }
 
 async function act(fn: () => void) {
@@ -511,5 +512,93 @@ describe("query input / touch", () => {
 
     await send({ type: "LAYER.INTERACT_OUTSIDE" })
     expect(api().open).toBe(false)
+  })
+})
+
+describe("query input / open state", () => {
+  test("defaultOpen shows the list before focus", async () => {
+    const { api, requests } = setup({ defaultOpen: true })
+    await act(() => {})
+    expect(requests).toHaveLength(1)
+    expect(api().open).toBe(true)
+    expect(api().focused).toBe(false)
+  })
+
+  test("defaultOpen closes on a click outside", async () => {
+    const onOpenChange = vi.fn()
+    const { api, send } = setup({ defaultOpen: true, onOpenChange })
+    await send({ type: "LAYER.INTERACT_OUTSIDE" })
+    expect(api().open).toBe(false)
+    expect(onOpenChange).toHaveBeenLastCalledWith({ open: false })
+  })
+
+  test("focus with a controlled open asks the owner to open", async () => {
+    const onOpenChange = vi.fn()
+    const { api, send, update } = setup({ open: false, onOpenChange })
+    await send({ type: "INPUT.FOCUS", caret: 0 })
+    expect(onOpenChange).toHaveBeenLastCalledWith({ open: true })
+    expect(api().open).toBe(false)
+
+    await update({ open: true })
+    expect(api().open).toBe(true)
+  })
+
+  test("blur with a controlled open asks the owner to close", async () => {
+    const onOpenChange = vi.fn()
+    const { api, send, update } = setup({ open: true, onOpenChange })
+    await send({ type: "INPUT.FOCUS", caret: 0 })
+    await send({ type: "INPUT.BLUR" })
+    expect(onOpenChange).toHaveBeenLastCalledWith({ open: false })
+    expect(api().open).toBe(true)
+
+    await update({ open: false })
+    expect(api().open).toBe(false)
+  })
+
+  test("Escape with a controlled open waits for the owner", async () => {
+    const onOpenChange = vi.fn()
+    const { api, send, update } = setup({ open: true, onOpenChange })
+    await send({ type: "INPUT.FOCUS", caret: 0 })
+    await send({ type: "LAYER.ESCAPE" })
+    expect(api().open).toBe(true)
+
+    await update({ open: false })
+    expect(api().open).toBe(false)
+    expect(api().focused).toBe(true)
+  })
+
+  test("inline stays open through blur, Escape, Enter and setOpen", async () => {
+    const onSubmit = vi.fn()
+    const onOpenChange = vi.fn()
+    const { api, send } = setup({ inline: true, onSubmit, onOpenChange })
+    await act(() => {})
+    expect(api().open).toBe(true)
+
+    await send({ type: "INPUT.FOCUS", caret: 0 })
+    await send({ type: "INPUT.ARROW_DOWN" })
+    await send({ type: "INPUT.ESCAPE" })
+    expect(api().highlightedValue).toBe(null)
+
+    await send({ type: "INPUT.ENTER" })
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+
+    api().setOpen(false)
+    await send({ type: "INPUT.BLUR" })
+    expect(api().open).toBe(true)
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  test("inline content isn't positioned", async () => {
+    const { api } = setup({ inline: true })
+    const style = api().getPositionerProps().style as Record<string, unknown>
+    expect(style.position).toBeUndefined()
+    expect(api().getContentProps()["data-inline"]).toBe("")
+  })
+
+  test("an item clicked while blurred is picked", async () => {
+    const { api, send } = setup({ inline: true })
+    await act(() => {})
+    await send({ type: "ITEM.CLICK", value: api().collection.items[0].value })
+    expect(api().value).toBe("is:")
   })
 })

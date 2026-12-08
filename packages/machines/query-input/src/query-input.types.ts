@@ -216,6 +216,18 @@ export interface QueryInputProps<T extends CollectionItem = CollectionItem>
    */
   onHighlightChange?: ((details: HighlightChangeDetails<T>) => void) | undefined
   /**
+   * The controlled open state of the suggestions
+   */
+  open?: boolean | undefined
+  /**
+   * Whether the suggestions are open on first render
+   */
+  defaultOpen?: boolean | undefined
+  /**
+   * Whether the suggestions render in place: always open, not positioned or dismissable
+   */
+  inline?: boolean | undefined
+  /**
    * Called when the suggestion popup opens or closes
    */
   onOpenChange?: ((details: OpenChangeDetails) => void) | undefined
@@ -272,7 +284,7 @@ type PropsWithDefault = "collection" | "defaultValue" | "loopFocus" | "positioni
 export interface QueryInputSchema<T extends CollectionItem = CollectionItem> {
   props: QueryInputProps<T>
   defaultPropKey: PropsWithDefault
-  state: "idle" | "focused" | "dismissed" | "open"
+  state: "closed.idle" | "closed.focused" | "closed.dismissed" | "open.idle" | "open.focused"
   tag: "focused" | "open"
   context: {
     value: string
@@ -337,6 +349,10 @@ export interface ItemProps<T extends CollectionItem = CollectionItem> {
 
 export interface ItemState {
   value: string
+  /**
+   * The item's `type` (`key`, `value`, `operator`, `logical`, or your own), when it has one
+   */
+  type: string | undefined
   disabled: boolean
   highlighted: boolean
 }

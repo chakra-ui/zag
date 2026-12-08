@@ -1,4 +1,4 @@
-import * as queryInput from "@zag-js/query-input"
+import * as query from "@zag-js/query-input"
 import { normalizeProps, useMachine } from "@zag-js/preact"
 import { XIcon } from "lucide-preact"
 import { useId, useState } from "preact/hooks"
@@ -13,7 +13,7 @@ const groupLabels: Record<string, string> = {
   logical: "Combine",
 }
 
-const grammar = queryInput.createGrammar({
+const grammar = query.grammar({
   filters: {
     is: { type: "enum", values: ["open", "closed", "merged", "draft"], description: "Filter by state" },
     author: { type: "text", values: ["ada", "grace", "linus"], description: "Filter by author" },
@@ -26,12 +26,12 @@ const grammar = queryInput.createGrammar({
 })
 
 export default function Page() {
-  const [items, setItems] = useState<queryInput.Suggestion[]>([])
+  const [items, setItems] = useState<query.Suggestion[]>([])
   const [submitted, setSubmitted] = useState("")
 
-  const collection = queryInput.collection({ items, groupBy: (item) => item.type })
+  const collection = query.collection({ items, groupBy: (item) => item.type })
 
-  const service = useMachine(queryInput.machine as queryInput.Machine<queryInput.Suggestion>, {
+  const service = useMachine(query.machine as query.Machine<query.Suggestion>, {
     id: useId(),
     placeholder: "Filter issues",
     tokenize: grammar.tokenize,
@@ -45,7 +45,7 @@ export default function Page() {
     },
   })
 
-  const api = queryInput.connect(service, normalizeProps)
+  const api = query.connect(service, normalizeProps)
 
   return (
     <>
