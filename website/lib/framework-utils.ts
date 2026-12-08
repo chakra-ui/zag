@@ -1,11 +1,10 @@
-import { AiFillCode } from "react-icons/ai"
 import { FaVuejs } from "react-icons/fa"
-import { SiReact } from "react-icons/si"
+import { SiReact, SiSolid } from "react-icons/si"
 import { RiSvelteLine } from "react-icons/ri"
 
 export const frameworks = {
   react: { icon: SiReact, label: "React" },
-  solid: { icon: AiFillCode, label: "Solid" },
+  solid: { icon: SiSolid, label: "Solid" },
   vue: { icon: FaVuejs, label: "Vue" },
   svelte: { icon: RiSvelteLine, label: "Svelte" },
 }

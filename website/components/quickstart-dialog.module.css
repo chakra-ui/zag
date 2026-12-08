@@ -1,0 +1,295 @@
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgb(0 0 0 / 0.2);
+  backdrop-filter: blur(2px);
+  animation: fade-in 140ms cubic-bezier(0.2, 0, 0, 1);
+
+  :global(.dark) & {
+    background: rgb(0 0 0 / 0.55);
+  }
+}
+
+.positioner {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 14vh 1rem 1rem;
+  overflow-y: auto;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  overflow: hidden;
+  border-radius: var(--radii-surface);
+  background: var(--colors-surface);
+  box-shadow:
+    0 0 0 1px var(--colors-line),
+    0 24px 64px -24px rgb(0 0 0 / 0.4);
+  color: var(--colors-ink);
+  outline: none;
+  animation: rise-in 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--colors-line);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.description {
+  margin-top: 0.125rem;
+  font-size: 13px;
+  color: var(--colors-ink-muted);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: var(--radii-control);
+  background: transparent;
+  color: var(--colors-ink-muted);
+
+  &:hover {
+    background: color-mix(in oklab, var(--colors-ink) 6%, transparent);
+    color: var(--colors-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--colors-border-primary-bold);
+    outline-offset: 2px;
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.groupLabel {
+  font-family: var(--fonts-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--colors-ink-muted);
+}
+
+.frameworks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+
+  @media (max-width: 520px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radii-control);
+  background: var(--colors-surface);
+  box-shadow: inset 0 0 0 1px var(--colors-line);
+  font-size: 13px;
+  font-weight: 500;
+  transition-property: box-shadow, background;
+  transition-duration: var(--durations-fast);
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--colors-line-strong);
+  }
+
+  &[data-state="checked"] {
+    background: var(--colors-primary-soft);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklab, var(--colors-primary) 50%, transparent);
+  }
+
+  &[data-focus-visible] {
+    outline: 2px solid var(--colors-border-primary-bold);
+    outline-offset: 2px;
+  }
+}
+
+.tileIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.projects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border-radius: var(--radii-control);
+  background: var(--colors-surface);
+  box-shadow: inset 0 0 0 1px var(--colors-line);
+  font-size: 13px;
+  font-weight: 500;
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--colors-line-strong);
+  }
+
+  &[data-state="checked"] {
+    background: var(--colors-primary-soft);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklab, var(--colors-primary) 50%, transparent);
+  }
+
+  &[data-focus-visible] {
+    outline: 2px solid var(--colors-border-primary-bold);
+    outline-offset: 2px;
+  }
+}
+
+.chipLogo {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.preview {
+  overflow: hidden;
+  border-radius: var(--radii-control);
+  box-shadow: inset 0 0 0 1px var(--colors-line);
+  background: color-mix(in oklab, var(--colors-ink) 3%, var(--colors-surface));
+}
+
+.previewBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.875rem;
+  border-bottom: 1px solid var(--colors-line);
+  font-size: 12px;
+  color: var(--colors-ink-muted);
+}
+
+.fileName {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--colors-ink);
+  font-weight: 500;
+
+  & svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--colors-ink-muted);
+  }
+}
+
+.lines {
+  max-height: 15rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  font-family: var(--fonts-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--colors-line);
+}
+
+.status {
+  font-size: 0.8125rem;
+  color: var(--colors-ink-muted);
+}
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 1.875rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radii-control);
+  background: var(--colors-ink);
+  color: var(--colors-surface);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+
+  &:hover {
+    background: color-mix(
+      in oklab,
+      var(--colors-ink) 85%,
+      var(--colors-surface)
+    );
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--colors-ink);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .content {
+    animation: none;
+  }
+
+  .tile {
+    transition: none;
+  }
+}

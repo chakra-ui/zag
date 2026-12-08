@@ -1,127 +1,102 @@
 ---
 title: Introduction
-description: The why and the what behind Zag
+description: Accessible component behavior for any framework.
 ---
 
-Zag is a framework-agnostic toolkit for building accessible, interactive UI
-components for design systems and web apps
+Zag handles state, keyboard, focus and ARIA for UI components in React, Solid,
+Vue and Svelte. You bring the markup and styles.
 
-> Zag is part of the next evolution of Chakra UI, and one of the four arms of
-> the future of Chakra UI.
-> [**Watch the talk here**](https://www.youtube.com/watch?v=I5xEc9t-HZg)
+<QuickstartActions />
 
-<a href="https://www.youtube.com/watch?v=I5xEc9t-HZg">
-  <Image src="/lee-rob-interview.png" width="640" height="210" />
-</a>
+## Get started
 
-## Motivation
+<ArtCards
+  items={[
+    {
+      title: "Installation",
+      description: "Add Zag and your first component.",
+      href: "/overview/installation",
+      art: "install",
+    },
+    {
+      title: "Components",
+      description: "Browse every component and its demo.",
+      href: "/overview/components",
+      art: "components",
+    },
+    {
+      title: "Concepts",
+      description: "How machines, events and context fit together.",
+      href: "/overview/concepts",
+      art: "concepts",
+    },
+    {
+      title: "Utilities",
+      description: "Smaller helpers for interactions and data.",
+      href: "/overview/utilities",
+      art: "utilities",
+    },
+  ]}
+/>
 
-In [Chakra UI React](https://chakra-ui.com/), we've experienced too many hiccups
-and bugs in the past related to how we coordinate events, manage state, and side
-effects. Most these bugs are associated with the orchestration within
-`useEffect`, `useMemo`, `useCallback`, etc.
+## How it fits together
 
-These issues were replicated in our [Chakra UI Vue](https://vue.chakra-ui.com/)
-pursuit as well, and created a maintenance hell for us. We're grateful for this
-experience because it made us take a step back to define how we would like to
-build components in the future.
+Each component is a machine. `connect` turns it into props for each part, and
+you spread them on your own elements.
 
-We believe that most widgets should function the same way regardless of the
-framework they're built with. That's why we built Zag.
+<HowItFits />
 
-> Don't re-invent the wheel, **let the machines do the work 😊**
+The machine is plain TypeScript, so one machine works in every framework. Each
+framework gets a small adapter.
 
-## Why Zag?
+## Why Zag
 
-- **Powered by state machines 🌳**: Zag is built on top of the latest ideas in
-  Statecharts. We don't follow the SCXML specifications, but we've created an
-  API that we think will help us build more complex components fast.
+- **Accessible by default.** Keyboard, focus and ARIA follow the WAI-ARIA
+  practices, and every component is tested in the browser.
+- **One behavior, every framework.** A select works the same in React, Solid,
+  Vue and Svelte.
+- **Headless.** No styles to override. Style each part by its data attributes.
+- **Install what you use.** Each component is its own package.
 
-- **Write once, use everywhere 🦄**: The component interactions are modelled in
-  a framework agnostic way. We provide adapters for JS frameworks so you can use
-  it in React, Solid, or Vue 3.
+## Go further
 
-- **Focus on accessibility ♿️**: Zag is built with accessibility in mind. We
-  handle many details related to keyboard interactions, focus management, aria
-  roles and attributes.
-
-- **Headless ✨**: The machine APIs are completely unstyled and gives you the
-  control to use any styling solution you prefer.
-
-- **Incremental adoption ✨**: Adopt the machines as you need them. Each
-  component machine is an NPM package and can be installed individually so you
-  can use them incrementally.
-
-## Learn
-
-[Watch the course](https://egghead.io/courses/statechart-driven-ui-components-with-zag-js-53f85394)
-on Egghead to learn how to build statechart-driven UI components with Zag.js.
-
-This course will give you a deep dive into how Zag works and how you can use it
-to build complex UI components.
-
-<a href="https://egghead.io/courses/statechart-driven-ui-components-with-zag-js-53f85394">
-  <Image src="/og-banner-zag-course.png" width="640" height="210" />
-</a>
-
-## Fun facts
-
-**Zag** means to _take a sharp change in direction_. This clearly describes our
-approach of using state machines to power the logic behind UI components.
-
-### Teasers
-
-- When you see someone using classic react, vue or solid to build an interactive
-  UI component that exists in Zag, tell them to **"zag it!"** ⚡️
-
-- Anyone using Zag will be called a **"zagger"** 💥
-
-- The feeling you get when you use Zag will be called **"zagadat!"** 🚀
-
-- The Zag community will be called **"zag nation"** 🔥
+<ArtCards
+  items={[
+    {
+      title: "Build with an agent",
+      description: "The Zag skill and llms.txt for your coding agent.",
+      href: "/agents/skills",
+      art: "agent",
+    },
+    {
+      title: "Custom machine",
+      description: "Write your own component with Zag's core.",
+      href: "/overview/custom-machine",
+      art: "machine",
+    },
+    {
+      title: "Testing",
+      description: "Test your components with ready-made models.",
+      href: "/overview/testing",
+      art: "testing",
+    },
+    {
+      title: "Design system",
+      description: "Build styled components on top of Zag.",
+      href: "/overview/design-system",
+      art: "styling",
+    },
+  ]}
+/>
 
 ## Community
 
-### Discord
+Ask questions and chat with the maintainers on
+[Discord](https://zagjs.com/discord), and follow
+[@zag_js](https://twitter.com/zag_js) for updates.
 
-To get involved with the Zag community, ask questions, and chat with the
-maintainers, join our Discord.
+## Thanks
 
-[Join our Discord](https://zagjs.com/discord)
-
-### Twitter
-
-To receive updates on new components, enhancements, blog posts, and tips, follow
-our Twitter account.
-
-[Follow us on Twitter](https://twitter.com/zag_js)
-
-## Prior art
-
-We strongly believe in open source and the power of open collaboration. In the
-past, we've been inspired by other meaningful projects and amazing people who
-have inspire(d) us to keep improving our ideas.
-
-Some of the projects we've been inspired by include:
-
-- Chakra UI - [https://chakra-ui.com/](https://chakra-ui.com/)
-- Radix UI - [https://www.radix-ui.com/](https://www.radix-ui.com/)
-- Material Web Components -
-  [https://github.com/material-components/material-components-web](https://github.com/material-components/material-components-web)
-- React Aria -
-  [https://react-spectrum.adobe.com/react-aria](https://react-spectrum.adobe.com/react-aria)
-- Goldman Sachs Design System - [https://design.gs.com/](https://design.gs.com/)
-- Reakit - [https://reakit.io/](https://reakit.io/)
-- Fast - [https://fast.design/](https://fast.design/)
-
-## Additional thanks
-
-- [Guillermo](https://rauchg.com/2015/pure-ui) for writing a great article that
-  sparked the idea for Zag.
-- [Open UI](https://open-ui.org/) for inspiring the pattern behind this library
-- [XState](https://xstate.js.org/) for inspiring the base implementation of the
-  state machine
-- [Vue.js](https://vuejs.org/) and [Lit](https://lit.dev/) for inspiring new
-  patterns in the machine (`computed` and `watch`)
-- [David Khourshid](https://twitter.com/DavidKPiano) for talking about state
-  machines long enough to get me started on this project
+Zag grew out of [Chakra UI](https://chakra-ui.com/). It was sparked by Guillermo
+Rauch's [Pure UI](https://rauchg.com/2015/pure-ui), and its machines borrow
+ideas from [XState](https://xstate.js.org/) and [Vue](https://vuejs.org/).

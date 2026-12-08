@@ -22,12 +22,15 @@ import { CodeSnippet, type SnippetPanel } from "./code-snippet"
 import { CssVarTable } from "./css-var-table"
 import { DataAttrTable } from "./data-attr-table"
 import { PartsTable } from "./parts-table"
+import { QuickstartActions } from "./quickstart-actions"
 import { Example } from "./example"
 import { GuideCards, LinkCards } from "./guide-cards"
+import { ArtCards } from "./art-cards"
 import { DataFlow } from "./data-flow"
 import { EffectFlow } from "./effect-flow"
 import { EventFlow } from "./event-flow"
 import { GuardFlow } from "./guard-flow"
+import { HowItFits } from "./how-it-fits"
 import { Statechart } from "./statechart"
 import { FileTabs } from "./file-tabs"
 import { InstallTabs } from "./install-tabs"
@@ -80,10 +83,13 @@ const components: Record<string, FC<any>> = {
   Steps,
   GuideCards,
   LinkCards,
+  ArtCards,
   DataFlow,
   EffectFlow,
   EventFlow,
   GuardFlow,
+  HowItFits,
+  QuickstartActions,
   Statechart,
   Admonition(props) {
     return <div {...props} />

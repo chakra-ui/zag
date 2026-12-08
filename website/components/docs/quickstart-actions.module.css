@@ -1,0 +1,81 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radii-control);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background var(--durations-fast);
+
+  &:focus-visible {
+    outline: 2px solid var(--colors-ink);
+    outline-offset: 2px;
+  }
+}
+
+.primary {
+  background: var(--colors-ink);
+  color: var(--colors-surface);
+
+  &:hover {
+    background: color-mix(
+      in oklab,
+      var(--colors-ink) 85%,
+      var(--colors-surface)
+    );
+  }
+}
+
+.secondary {
+  border: 0;
+  background: color-mix(in oklab, var(--colors-ink) 6%, var(--colors-surface));
+  box-shadow: inset 0 0 0 1px var(--colors-line);
+  color: var(--colors-ink);
+  font-family: inherit;
+
+  &:hover {
+    background: color-mix(
+      in oklab,
+      var(--colors-ink) 10%,
+      var(--colors-surface)
+    );
+  }
+}
+
+.label {
+  display: grid;
+  justify-items: start;
+
+  & > span {
+    grid-area: 1 / 1;
+  }
+
+  & > [data-hidden] {
+    visibility: hidden;
+  }
+}
+
+.icons {
+  display: inline-flex;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  color: var(--colors-ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .secondary {
+    transition: none;
+  }
+}
