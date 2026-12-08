@@ -7,11 +7,10 @@ import * as dom from "./toast.dom"
 import type { ToastGroupSchema, ToastProps } from "./toast.types"
 import { getAnnouncement } from "./toast.utils"
 
-const { guards, createMachine } = setup<ToastGroupSchema>()
+const { and, createMachine } = setup<ToastGroupSchema>()
 
 // toasts arriving this close together are read as one announcement
 const ANNOUNCE_BATCH_MS = 100
-const { and } = guards
 
 export const groupMachine = createMachine({
   props({ props }) {

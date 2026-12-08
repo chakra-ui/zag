@@ -19,9 +19,7 @@ import type {
   ValueChangeReason,
 } from "./query-input.types"
 
-const { guards, createMachine } = setup<QueryInputSchema>()
-
-const { and, not } = guards
+const { and, not, createMachine } = setup<QueryInputSchema>()
 
 const SPACE_RE = /\s/
 

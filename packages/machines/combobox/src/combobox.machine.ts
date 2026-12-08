@@ -35,9 +35,7 @@ import type {
 import { CREATE_VALUE, isItemLabel, isPinnedValue } from "./utils/pinned"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
 
-const { guards, createMachine, choose } = setup<ComboboxSchema>()
-
-const { and, not } = guards
+const { and, not, createMachine, choose } = setup<ComboboxSchema>()
 
 function escapeWith(closeActions: string[]): Transition<ComboboxSchema, never>[] {
   const revertsText = and("isCustomValue", not("allowCustomValue"))

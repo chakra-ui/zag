@@ -7,8 +7,7 @@ import * as dom from "./toast.dom"
 import type { DismissReason, ToastLayout, ToastSchema } from "./toast.types"
 import { getDefaultSwipeDirections, getToastDuration, isTwoWay, removeHeight, setHeight } from "./toast.utils"
 
-const { guards, createMachine, choose } = setup<ToastSchema>()
-const { not } = guards
+const { not, createMachine, choose } = setup<ToastSchema>()
 
 export const machine = createMachine({
   props({ props }) {

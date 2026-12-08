@@ -21,9 +21,7 @@ import type {
   ValueChangeReason,
 } from "./autocomplete.types"
 
-const { guards, createMachine, choose } = setup<AutocompleteSchema>()
-
-const { and, or } = guards
+const { and, or, createMachine, choose } = setup<AutocompleteSchema>()
 
 /** How long the text and results must stay unchanged before the count is announced */
 const RESULTS_ANNOUNCEMENT_DELAY = 1000

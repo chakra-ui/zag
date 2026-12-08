@@ -27,9 +27,7 @@ import {
 
 const disabledObserver = /* @__PURE__ */ createSharedMutationObserver({ attributeFilter: ["disabled"] })
 
-const { choose, guards, createMachine } = setup<NumberInputSchema>()
-
-const { not, and } = guards
+const { choose, not, and, createMachine } = setup<NumberInputSchema>()
 
 export const machine = createMachine({
   props({ props }) {

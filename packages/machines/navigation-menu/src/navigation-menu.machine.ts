@@ -18,8 +18,7 @@ import {
   navigate,
 } from "./navigation-menu.utils"
 
-const { createMachine, guards } = setup<NavigationMenuSchema>()
-const { and, not } = guards
+const { createMachine, and, not } = setup<NavigationMenuSchema>()
 
 // a pointer that stops on a trigger it was only crossing toward the viewport switches after all
 const SWITCH_REST_DELAY = 150

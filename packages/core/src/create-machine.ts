@@ -28,7 +28,7 @@ export function createMachine<T extends MachineSchema>(config: Machine<T>) {
 
 export function setup<T extends MachineSchema>() {
   return {
-    guards: createGuards<T>(),
+    ...createGuards<T>(),
     createMachine: (config: Machine<T>) => {
       return createMachine(config)
     },

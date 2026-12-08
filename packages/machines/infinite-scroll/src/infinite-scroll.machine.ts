@@ -8,8 +8,7 @@ import * as dom from "./infinite-scroll.dom"
 import type { InfiniteScrollParams, InfiniteScrollSchema, LoadMoreReason } from "./infinite-scroll.types"
 import { getRootMargin, getScrollingElement, resolveScroller } from "./infinite-scroll.utils"
 
-const { createMachine, guards } = setup<InfiniteScrollSchema>()
-const { and, not } = guards
+const { createMachine, and, not } = setup<InfiniteScrollSchema>()
 
 const defaultTranslations = {
   itemsLoaded: (count: number) => `${count} more ${count === 1 ? "item" : "items"} loaded`,
