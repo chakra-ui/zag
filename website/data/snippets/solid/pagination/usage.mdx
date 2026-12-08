@@ -1,7 +1,7 @@
 ```tsx
 import * as pagination from "@zag-js/pagination"
-import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId, For, Show } from "solid-js"
+import { Key, normalizeProps, useMachine } from "@zag-js/solid"
+import { createMemo, createUniqueId, Show } from "solid-js"
 import { data } from "./data"
 
 function Pagination() {
@@ -12,6 +12,16 @@ function Pagination() {
 
   const api = createMemo(() => pagination.connect(service, normalizeProps))
 
+  // `Key` matches entries by `key`, so a page keeps its button (and focus) as
+  // the list shifts. A plain `For` compares by reference and rebuilds them.
+  const items = createMemo(() =>
+    api().pages.map((page, index) => ({
+      key: page.type === "page" ? page.value : `ellipsis-${index}`,
+      page: page.type === "page" ? page : undefined,
+      index,
+    })),
+  )
+
   return (
     <Show when={api().totalPages > 1}>
       <nav {...api().getRootProps()}>
@@ -19,13 +29,13 @@ function Pagination() {
           <li>
             <button {...api().getPreviousTriggerProps()}>&lsaquo;</button>
           </li>
-          <For each={api().pages}>
-            {(page, i) => (
+          <Key each={items()} by="key">
+            {(item) => (
               <li>
                 <Show
-                  when={page.type === "page" && page}
+                  when={item().page}
                   fallback={
-                    <span {...api().getEllipsisProps({ index: i() })}>
+                    <span {...api().getEllipsisProps({ index: item().index })}>
                       &#8230;
                     </span>
                   }
@@ -38,7 +48,7 @@ function Pagination() {
                 </Show>
               </li>
             )}
-          </For>
+          </Key>
           <li>
             <button {...api().getNextTriggerProps()}>&rsaquo;</button>
           </li>

@@ -20,6 +20,8 @@ Pagination lets users navigate data split across multiple pages
 
 The pagination is made of these parts:
 
+<AnatomyTabs src="/anatomy/pagination.svg" alt="Pagination anatomy: a root holds a row of the first and previous triggers, the page items with the current page marked, an ellipsis for skipped pages, and the next and last triggers." width={860} height={205}>
+
 ```txt
 Root
 ├── First Trigger
@@ -29,6 +31,8 @@ Root
 ├── Next Trigger
 └── Last Trigger
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 First Trigger uses `api.getFirstTriggerProps()` and is styled with
