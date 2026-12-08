@@ -29,6 +29,7 @@ export interface ScrollToIndexDetails {
  * - `focus-outside`: focus moved outside
  * - `tab-key`: Tab moved focus out of the menu
  * - `script`: `setOpen` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
 export type OpenChangeReason =
   | "trigger-click"

@@ -88,3 +88,4 @@
 
 - Warn in development when `name` is set but the hidden input isn't rendered, or, with `multiple`, the per-value inputs
   aren't.
+- Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.

@@ -1,39 +1,80 @@
 import { describe, expect, test } from "vitest"
-import { type MachineRecord, reportMachine, subscribeMachines } from "../src"
+import { type RunningMachine, registerMachine, subscribeMachines } from "../src"
 
-const record = { machine: {}, service: {} } as unknown as MachineRecord
+const running = (): RunningMachine => ({ machine: {} as any, getService: () => ({}) as any })
 
-describe("subscribeMachines", () => {
-  test("hears machines that mount and unmount until it stops", () => {
-    const heard: [MachineRecord, boolean][] = []
-    const stop = subscribeMachines((machine, mounted) => heard.push([machine, mounted]))
+function listen() {
+  const events: string[] = []
+  const stop = subscribeMachines({
+    onStart: () => events.push("start"),
+    onStop: () => events.push("stop"),
+  })
+  return { events, stop }
+}
 
-    reportMachine(record, true)
-    reportMachine(record, false)
+describe("registry / subscribeMachines", () => {
+  test("hears machines start and stop until it stops listening", () => {
+    const { events, stop } = listen()
+
+    const unregister = registerMachine(running())
+    unregister()
     stop()
-    reportMachine(record, true)
+    registerMachine(running())()
 
-    expect(heard).toEqual([
-      [record, true],
-      [record, false],
-    ])
+    expect(events).toEqual(["start", "stop"])
+  })
+
+  test("hears the machines already running when it subscribes", () => {
+    const unregister = registerMachine(running())
+    const { events, stop } = listen()
+
+    expect(events).toEqual(["start"])
+    unregister()
+    expect(events).toEqual(["start", "stop"])
+    stop()
   })
 
   test("tells every listener", () => {
-    const first: boolean[] = []
-    const second: boolean[] = []
-    const stopFirst = subscribeMachines((_, mounted) => first.push(mounted))
-    const stopSecond = subscribeMachines((_, mounted) => second.push(mounted))
+    const first = listen()
+    const second = listen()
 
-    reportMachine(record, true)
-    stopFirst()
-    stopSecond()
+    registerMachine(running())()
+    first.stop()
+    second.stop()
 
-    expect(first).toEqual([true])
-    expect(second).toEqual([true])
+    expect(first.events).toEqual(["start", "stop"])
+    expect(second.events).toEqual(["start", "stop"])
   })
 
-  test("reporting with no listener does nothing", () => {
-    expect(() => reportMachine(record, true)).not.toThrow()
+  test("a listener may handle only starts", () => {
+    const heard: RunningMachine[] = []
+    const stop = subscribeMachines({ onStart: (machine) => heard.push(machine) })
+
+    const machine = running()
+    registerMachine(machine)()
+    stop()
+
+    expect(heard).toEqual([machine])
+  })
+})
+
+describe("registry / registerMachine", () => {
+  test("reports a stop once, however often it's called", () => {
+    const { events, stop } = listen()
+
+    const unregister = registerMachine(running())
+    unregister()
+    unregister()
+    stop()
+
+    expect(events).toEqual(["start", "stop"])
+  })
+
+  test("a stopped machine isn't replayed to a later listener", () => {
+    registerMachine(running())()
+    const { events, stop } = listen()
+
+    expect(events).toEqual([])
+    stop()
   })
 })

@@ -20,10 +20,10 @@ import {
   getExitEnterStates,
   hasTag,
   INIT_STATE,
-  reportMachine,
   isWatchEffect,
   MachineStatus,
   matchesState,
+  registerMachine,
   resolveStateValue,
   watchEffect,
 } from "@zag-js/core"
@@ -303,18 +303,12 @@ export function useMachine<T extends MachineSchema>(
   }))
 
   let status = MachineStatus.NotStarted
-
-  // What listeners like an agent bridge hold, reported once the machine starts.
-  const record = {
-    machine,
-    get service() {
-      return service
-    },
-  }
+  let unregister: VoidFunction | undefined
 
   onCleanup(() => {
     if (status !== MachineStatus.Started) return
-    reportMachine(record, false)
+    unregister?.()
+    unregister = undefined
 
     debug("unmounting...")
     status = MachineStatus.Stopped
@@ -375,7 +369,7 @@ export function useMachine<T extends MachineSchema>(
       status = MachineStatus.Started
       debug(started ? "rehydrating..." : "initializing...")
       state.invoke(state.initial!, INIT_STATE)
-      reportMachine(record, true)
+      unregister = registerMachine({ machine, getService: () => service })
     })
     return () => {
       cancelled = true

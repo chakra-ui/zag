@@ -36,3 +36,4 @@
 
 - Fix a panel with `lockAspectRatio` losing its ratio when its boundary shrinks or it's restored from minimized or
   maximized.
+- Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.

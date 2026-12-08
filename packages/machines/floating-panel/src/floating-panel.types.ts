@@ -17,6 +17,7 @@ import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/typ
  * - `escape-key`: Escape canceled a drag or resize
  * - `boundary`: its boundary moved or resized, so it followed or was pulled back inside
  * - `script`: `setPosition` or `setSize` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
 export type RectChangeReason = "drag" | "keyboard" | "stage" | "escape-key" | "boundary" | "script"
 

@@ -58,3 +58,4 @@
 - Fix a context menu reopening at a new point showing at its previous position for a frame.
 - Open the menu with `ArrowRight` when its trigger is in a vertical toolbar, so `ArrowUp` and `ArrowDown` keep moving
   between toolbar items.
+- Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.

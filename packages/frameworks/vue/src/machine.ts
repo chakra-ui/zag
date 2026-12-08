@@ -20,10 +20,10 @@ import {
   getExitEnterStates,
   hasTag,
   INIT_STATE,
-  reportMachine,
   isWatchEffect,
   MachineStatus,
   matchesState,
+  registerMachine,
   resolveStateValue,
   watchEffect,
 } from "@zag-js/core"
@@ -313,21 +313,13 @@ export function useMachine<T extends MachineSchema>(
 
   let status = MachineStatus.NotStarted
   let pendingEvents: T["event"][] = []
-
-  // What listeners like an agent bridge hold, reported once the machine starts.
-  const record = {
-    machine,
-    get service() {
-      return service
-    },
-  }
+  let unregister: VoidFunction | undefined
 
   onMounted(() => {
     const started = status === MachineStatus.Started
     status = MachineStatus.Started
     debug(started ? "rehydrating..." : "initializing...")
     state.invoke(state.initial!, INIT_STATE)
-    reportMachine(record, true)
 
     // Replay events buffered before machine started (child mounts before parent in Vue)
     const events = pendingEvents
@@ -335,10 +327,13 @@ export function useMachine<T extends MachineSchema>(
     for (const event of events) {
       send(event)
     }
+
+    unregister = registerMachine({ machine, getService: () => service })
   })
 
   onBeforeUnmount(() => {
-    if (status === MachineStatus.Started) reportMachine(record, false)
+    unregister?.()
+    unregister = undefined
     status = MachineStatus.Stopped
     pendingEvents = []
     debug("unmounting...")

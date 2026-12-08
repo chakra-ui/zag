@@ -23,8 +23,8 @@ export type OpenChangeReason =
   | "trigger-blur" // Focus left the trigger
   | "interact-outside" // User pressed outside
   | "escape-key" // User pressed escape
-  | "script"
-  | "agent" // Programmatically changed
+  | "script" // Programmatically changed
+  | "agent" // An agent changed it on the user's behalf
 
 export type InstantType = "focus" | "dismiss" | null
 

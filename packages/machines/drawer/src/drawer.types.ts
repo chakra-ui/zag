@@ -22,6 +22,7 @@ export type SnapPoint = number | string
  * - `focus-outside`: focus moved outside
  * - `swipe`: the drawer was swiped open or closed
  * - `script`: `setOpen` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
 export type OpenChangeReason =
   | "trigger-click"

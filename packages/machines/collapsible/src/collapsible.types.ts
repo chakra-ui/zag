@@ -10,6 +10,7 @@ import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/typ
  * - `trigger-click`: the trigger was pressed
  * - `find-in-page`: the browser's find-in-page revealed a match in the content
  * - `script`: `setOpen` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
 export type OpenChangeReason = "trigger-click" | "find-in-page" | "script" | "agent"
 

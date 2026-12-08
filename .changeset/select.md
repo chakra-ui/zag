@@ -55,3 +55,4 @@
 - Fix `alignItemWithTrigger` misplacing the selected item when the content has a `max-height`.
 - Leave `ArrowUp`, `ArrowDown`, `Home` and `End` to a vertical toolbar while the select is closed, like the left and
   right arrows in a horizontal one.
+- Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.

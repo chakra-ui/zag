@@ -27,6 +27,7 @@ import {
   isWatchEffect,
   MachineStatus,
   matchesState,
+  registerMachine,
   resolveStateValue,
   watchEffect,
 } from "@zag-js/core"
@@ -349,10 +350,17 @@ export function useMachine<T extends MachineSchema>(
 
   const getStatus = useStableFn(() => statusRef.current)
 
+  // The last committed service, for the machine registry
+  const serviceRef = useRef<Service<T> | null>(null)
+  useSafeLayoutEffect(() => {
+    serviceRef.current = service
+  })
+
   useSafeLayoutEffect(() => {
     // per mount, so a strict-mode remount doesn't revive the discarded mount's start
     let mounted = true
     let startedHere = false
+    let unregister: VoidFunction | undefined
 
     queueMicrotask(() => {
       // Unmounted before starting: its effects would never be cleaned up
@@ -369,11 +377,14 @@ export function useMachine<T extends MachineSchema>(
       const pendingEvents = pendingEventsRef.current
       pendingEventsRef.current = null
       pendingEvents?.forEach((event) => transition(event))
+
+      unregister = registerMachine({ machine, getService: () => serviceRef.current! })
     })
 
     const fns = effects.current
     return () => {
       mounted = false
+      unregister?.()
       const currentState = getCurrentState()
       debug("unmounting...")
       hydratedStateRef.current = currentState
@@ -400,7 +411,7 @@ export function useMachine<T extends MachineSchema>(
 
   notify = useEffectSync(reconcileEffects)
 
-  return {
+  const service = {
     state: getState(),
     send,
     context: ctx,
@@ -411,6 +422,8 @@ export function useMachine<T extends MachineSchema>(
     event: getEvent(),
     getStatus,
   } as Service<T>
+
+  return service
 }
 
 function useLiveRef<T>(value: T) {

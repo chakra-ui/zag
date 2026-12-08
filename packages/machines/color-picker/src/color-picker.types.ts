@@ -37,6 +37,7 @@ declare global {
  * - `format-change`: the format changed and the color was converted
  * - `form-reset`: the parent form was reset
  * - `script`: `setValue`, `setChannelValue` or `setAlpha` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
 export type ValueChangeReason =
   | "area-drag"

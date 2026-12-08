@@ -34,6 +34,7 @@ export type InstantType = "click" | "dismiss" | "focus" | "trigger-change" | nul
  * - `focus-outside`: focus moved outside
  * - `parent-close`: the parent popover closed
  * - `script`: `setOpen` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
 export type OpenChangeReason =
   | "trigger-click"

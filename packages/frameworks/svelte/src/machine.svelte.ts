@@ -23,6 +23,7 @@ import {
   isWatchEffect,
   MachineStatus,
   matchesState,
+  registerMachine,
   resolveStateValue,
   watchEffect,
 } from "@zag-js/core"
@@ -298,6 +299,7 @@ export function useMachine<T extends MachineSchema>(
 
   // `null` once started, so events sent after unmount are dropped
   let pendingEvents: any[] | null = []
+  let unregister: VoidFunction | undefined
 
   onMount(() => {
     const started = status === MachineStatus.Started
@@ -308,10 +310,14 @@ export function useMachine<T extends MachineSchema>(
     const events = pendingEvents
     pendingEvents = null
     events?.forEach((event) => processEvent(event))
+
+    unregister = registerMachine({ machine, getService: () => service })
   })
 
   onDestroy(() => {
     if (status !== MachineStatus.Started) return
+    unregister?.()
+    unregister = undefined
 
     debug("unmounting...")
     // Teardown reads are current and don't warn
@@ -378,7 +384,7 @@ export function useMachine<T extends MachineSchema>(
 
   notify = effectSync(reconcileEffects)
 
-  return {
+  const service = {
     get state() {
       return getState()
     },
@@ -395,6 +401,8 @@ export function useMachine<T extends MachineSchema>(
     },
     getStatus: () => status,
   } as Service<T>
+
+  return service
 }
 
 function useProp<T>(value: () => T) {
