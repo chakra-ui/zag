@@ -37,7 +37,8 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
   const readOnly = !!prop("readOnly")
   const interactive = computed("interactive")
   const focused = state.hasTag("focused")
-  const open = state.hasTag("open")
+  // The list can empty a render before the machine closes: hide it then, or it flashes for a frame
+  const open = state.hasTag("open") && (collection.size > 0 || !!prop("loading") || !!prop("showEmpty"))
   // Only an item that's shown: the value can be `""`, and a controlled highlight can outlive the popup
   const activeDescendant =
     open && highlightedValue != null && prop("collection").find(highlightedValue) != null
