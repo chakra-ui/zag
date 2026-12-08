@@ -1,0 +1,313 @@
+---
+title: Storage
+description:
+  Save a value in localStorage, sessionStorage or a cookie, read it back typed,
+  and follow changes from other tabs.
+package: "@zag-js/dom-query"
+---
+
+Saves a single value under a key and reads it back with the same type. Reads
+never throw, and the value falls back to a default when nothing loads
+
+<Resources pkg="@zag-js/dom-query" />
+
+## Installation
+
+```bash
+npm install @zag-js/dom-query
+```
+
+## Usage
+
+Create a storage with a `key` and a `defaultValue`, at module scope.
+
+```ts
+import { createLocalStorage } from "@zag-js/dom-query/storage"
+
+const theme = createLocalStorage({ key: "theme", defaultValue: "light" })
+
+theme.get() // "light"
+theme.set("dark")
+theme.get() // "dark"
+theme.remove()
+theme.get() // "light"
+```
+
+An empty `key` throws.
+
+## Pick a storage
+
+All three return the same API.
+
+- `createLocalStorage`: kept until removed, shared with other tabs
+- `createSessionStorage`: kept while the tab is open
+- `createCookieStorage`: like local storage, but the server can read it
+
+```ts
+import {
+  createCookieStorage,
+  createLocalStorage,
+  createSessionStorage,
+} from "@zag-js/dom-query/storage"
+
+const width = createLocalStorage({ key: "sidebar-width", defaultValue: 240 })
+const step = createSessionStorage({ key: "checkout-step", defaultValue: 0 })
+const layout = createCookieStorage({ key: "layout", defaultValue: [30, 70] })
+```
+
+## Saved format
+
+The type of `defaultValue` picks the format:
+
+| `defaultValue` | Saved as         |
+| -------------- | ---------------- |
+| string         | the string as is |
+| number         | `"320"`          |
+| boolean        | `"true"`         |
+| anything else  | JSON             |
+
+`get()` returns `defaultValue` when nothing is saved, the saved string doesn't
+parse, or storage is blocked. For objects and arrays, it returns the same
+reference until the saved string changes.
+
+### Validate the saved value
+
+Pass `deserialize` to check what comes back. Return `undefined`, or throw, to
+fall back to `defaultValue`.
+
+```ts
+const managers = ["npm", "pnpm", "yarn"] as const
+type Manager = (typeof managers)[number]
+
+const manager = createLocalStorage<Manager>({
+  key: "package-manager",
+  defaultValue: "npm",
+  deserialize: (raw) => managers.find((value) => value === raw),
+})
+```
+
+### Custom format
+
+Pass `serialize` and `deserialize` together to save a value your own way.
+
+```ts
+const visited = createLocalStorage<Set<string>>({
+  key: "visited",
+  defaultValue: new Set(),
+  serialize: (value) => JSON.stringify([...value]),
+  deserialize: (raw) => new Set(JSON.parse(raw)),
+})
+```
+
+### Parse a string from elsewhere
+
+`parse` decodes a string with the same rules as `get()`, like one read from a
+database.
+
+```ts
+const width = createLocalStorage({ key: "sidebar-width", defaultValue: 240 })
+
+width.parse("320") // 320
+width.parse("wide") // 240
+width.parse(null) // 240
+```
+
+## Listen to changes
+
+`subscribe` calls the listener when the value changes. It returns a function
+that stops listening.
+
+```ts
+const stop = theme.subscribe((value) => {
+  document.documentElement.dataset.theme = value
+})
+
+stop()
+```
+
+The listener hears:
+
+- `set()` and `remove()` from any storage with the same kind and key on the page
+- Changes from other tabs, for local storage, including `localStorage.clear()`
+- Changes from other tabs, for cookies, in browsers with the Cookie Store API
+
+It isn't called with the starting value, or when a write leaves the value the
+same. Set `sync: false` to ignore other tabs.
+
+```ts
+const draft = createLocalStorage({
+  key: "draft",
+  defaultValue: "",
+  sync: false,
+})
+```
+
+## React
+
+`subscribe`, `get` and `getServerValue` fit `useSyncExternalStore`.
+
+```tsx
+import { createLocalStorage } from "@zag-js/dom-query/storage"
+import { useSyncExternalStore } from "react"
+
+const theme = createLocalStorage({ key: "theme", defaultValue: "light" })
+
+export function useTheme() {
+  const value = useSyncExternalStore(
+    theme.subscribe,
+    theme.get,
+    theme.getServerValue,
+  )
+  return [value, theme.set] as const
+}
+```
+
+## Server rendering
+
+`getServerValue()` always returns `defaultValue`. Render with it on the server
+so the first client render matches. A cookie storage's `set()` returns `false`
+on the server, since the response sets cookies there.
+
+### Read a cookie on the server
+
+`read` takes the request's `Cookie` header or a framework's cookie object with
+`get(name)`. It keeps nothing on the storage, so one storage can serve every
+request.
+
+```ts
+// saved-layout.ts
+import { createCookieStorage } from "@zag-js/dom-query/storage"
+
+export const layout = createCookieStorage({
+  key: "layout",
+  defaultValue: [30, 70],
+})
+```
+
+```tsx
+// app/page.tsx
+import { cookies } from "next/headers"
+import { layout } from "./saved-layout"
+
+export default async function Page() {
+  const defaultSize = layout.read(await cookies())
+  return <Editor defaultSize={defaultSize} />
+}
+```
+
+```ts
+// any server with a Request
+const size = layout.read(request.headers.get("cookie"))
+```
+
+### Avoid a flash on first paint
+
+Local and session storage can't be read on the server. `script` returns an
+inline script that copies the saved string onto a `data-*` attribute of the
+element right before it, before hydration. Only strings listed in `values` are
+copied.
+
+```tsx
+const density = createLocalStorage({
+  key: "density",
+  defaultValue: "comfortable",
+})
+
+const script = density.script({
+  attribute: "data-density",
+  values: ["compact", "comfortable"],
+})
+
+export function Table() {
+  return (
+    <>
+      <table data-density="comfortable">{/* ... */}</table>
+      <script dangerouslySetInnerHTML={{ __html: script }} />
+    </>
+  )
+}
+```
+
+Style the attribute so the saved value shows on the first paint.
+
+```css
+table {
+  &[data-density="compact"] td {
+    padding-block: 4px;
+  }
+}
+```
+
+The script escapes `<`, so a key or value can't close the script tag.
+`attribute` must start with `data-`, or `script` throws.
+
+## Blocked storage
+
+Storage can be full, disabled, or blocked, like in a sandboxed iframe. Reads
+fall back to `defaultValue`, and writes return `false` instead of throwing.
+
+```ts
+if (!theme.set("dark")) {
+  showToast("Your theme won't be saved")
+}
+```
+
+`available()` checks whether saving appears to work. A later write can still
+fail.
+
+## Cookie options
+
+`createCookieStorage` takes these on top of the shared options:
+
+| Option     | Default               | Description                        |
+| ---------- | --------------------- | ---------------------------------- |
+| `maxAge`   | `31536000` (one year) | How long the cookie lasts, in secs |
+| `path`     | `"/"`                 | The cookie's path                  |
+| `domain`   |                       | The cookie's domain                |
+| `sameSite` | `"lax"`               | `"lax"`, `"strict"` or `"none"`    |
+| `secure`   | `true` on HTTPS pages | Send the cookie over HTTPS only    |
+
+The name and value are URI-encoded. `remove()` expires the cookie.
+
+## API Reference
+
+### createLocalStorage / createSessionStorage
+
+```ts
+function createLocalStorage<T>(options: StorageOptions<T>): WebValueStorage<T>
+function createSessionStorage<T>(options: StorageOptions<T>): WebValueStorage<T>
+```
+
+### createCookieStorage
+
+```ts
+function createCookieStorage<T>(
+  options: CookieStorageOptions<T>,
+): CookieValueStorage<T>
+```
+
+### Options
+
+- `key` (required): the storage key, or the cookie's name
+- `defaultValue` (required): the value when nothing loads. Its type picks the
+  saved format.
+- `serialize`: turns a value into the saved string
+- `deserialize`: reads a saved string. Return `undefined` or throw to fall back
+  to `defaultValue`.
+- `sync`: follow changes from other tabs. Defaults to `true`.
+
+### Returned storage
+
+- `key`: the key passed in
+- `kind`: `"local"`, `"session"` or `"cookie"`
+- `get()`: the saved value, or `defaultValue`
+- `set(value)`: saves a value. Returns `false` when the write fails.
+- `remove()`: removes the saved value. Returns `false` when the write fails.
+- `parse(raw)`: decodes a string the same way `get()` does
+- `getServerValue()`: returns `defaultValue`
+- `subscribe(listener)`: calls the listener on change. Returns a stop function.
+- `available()`: whether saving appears to work
+- `script(options)`: local and session storage only. Returns the inline script
+  for first paint.
+- `read(source)`: cookie storage only. Reads the value from a `Cookie` header or
+  a cookie object.

@@ -164,6 +164,7 @@ export const tabs: SidebarTab[] = [
           { label: "Async List", id: "async-list" },
           { label: "Infinite Scroll", id: "infinite-scroll", new: true },
           { label: "Virtualizer", id: "virtualizer", new: true },
+          { label: "Storage", id: "storage", new: true },
         ]),
       },
       {
