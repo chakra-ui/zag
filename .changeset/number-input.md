@@ -12,6 +12,8 @@
 
 - Fix an empty or sign-only percent being read as `0`.
 
+- Fix the caret landing at the start of the input when focus moves to it after a step.
+
 - Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
   read-only state.
 

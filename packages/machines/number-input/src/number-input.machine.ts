@@ -1,6 +1,6 @@
 import { memo, setup, type Params } from "@zag-js/core"
 import { addDomEvent, AnimationFrame, isFirefox, isIPhone, isIos, isSafari } from "@zag-js/dom-query"
-import { recordCursor, restoreCursor } from "@zag-js/dom-query/caret"
+import { recordCursor, restoreCursor, setCaretToEnd } from "@zag-js/dom-query/caret"
 import { requestPointerLock } from "@zag-js/dom-query/drag"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
@@ -435,7 +435,10 @@ export const machine = createMachine({
         if (!prop("focusInputOnChange")) return
         const inputEl = dom.getInputEl(scope)
         if (scope.isActiveElement(inputEl)) return
-        refs.get("focusFrame").request(() => inputEl?.focus({ preventScroll: true }))
+        refs.get("focusFrame").request(() => {
+          inputEl?.focus({ preventScroll: true })
+          setCaretToEnd(inputEl)
+        })
       },
       cancelFrames({ refs }) {
         refs.get("syncFrame").cancel()
@@ -551,6 +554,8 @@ export const machine = createMachine({
           setElementValue(inputEl, value)
           // the caret may have moved since it was recorded; only restore it if the value was rewritten
           if (!unchanged) restoreCursor(inputEl, sel)
+          // the framework already wrote the value (e.g. via the `value` attribute) and left the caret at the start
+          else if (!event.selection) setCaretToEnd(inputEl)
         })
       },
       syncHiddenInput({ scope, context }) {
