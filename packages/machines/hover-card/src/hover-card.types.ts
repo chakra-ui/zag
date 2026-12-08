@@ -24,6 +24,7 @@ export type OpenChangeReason =
   | "interact-outside" // User pressed outside
   | "escape-key" // User pressed escape
   | "script" // Programmatically changed
+  | "agent" // An agent changed it on the user's behalf
 
 export type InstantType = "focus" | "dismiss" | null
 

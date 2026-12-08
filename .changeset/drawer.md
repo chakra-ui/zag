@@ -76,3 +76,4 @@
 
 - Fix touch scrolling in the content when `preventDragOnScroll` is `false`: a drag away from closing scrolls the content
   again.
+- Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.

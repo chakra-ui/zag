@@ -16,6 +16,7 @@ import type { AnimationFrame, Timeout } from "@zag-js/dom-query"
  * - `clear-trigger`: the clear trigger was pressed
  * - `form-reset`: the parent form was reset
  * - `script`: `setValue`, `selectValue` or `clearValue` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
 export type ValueChangeReason = "item-select" | "clear-trigger" | "form-reset" | "script"
 
@@ -61,6 +62,7 @@ export type OpenChangeReason =
   | "focus-outside"
   | "parent-close"
   | "script"
+  | "agent"
 
 export interface OpenChangeDetails {
   open: boolean

@@ -28,6 +28,7 @@ import type {
  * - `interact-outside`: the pointer was pressed outside
  * - `focus-outside`: focus moved outside
  * - `script`: `setValue` or `clearValue` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
 export type ValueChangeReason =
   | "trigger-click"
@@ -38,6 +39,7 @@ export type ValueChangeReason =
   | "interact-outside"
   | "focus-outside"
   | "script"
+  | "agent"
 
 export interface ValueChangeDetails {
   value: string

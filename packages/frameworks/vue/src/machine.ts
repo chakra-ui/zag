@@ -23,6 +23,7 @@ import {
   isWatchEffect,
   MachineStatus,
   matchesState,
+  registerMachine,
   resolveStateValue,
   watchEffect,
 } from "@zag-js/core"
@@ -312,6 +313,7 @@ export function useMachine<T extends MachineSchema>(
 
   let status = MachineStatus.NotStarted
   let pendingEvents: T["event"][] = []
+  let unregister: VoidFunction | undefined
 
   onMounted(() => {
     const started = status === MachineStatus.Started
@@ -325,9 +327,13 @@ export function useMachine<T extends MachineSchema>(
     for (const event of events) {
       send(event)
     }
+
+    unregister = registerMachine({ machine, getService: () => service })
   })
 
   onBeforeUnmount(() => {
+    unregister?.()
+    unregister = undefined
     status = MachineStatus.Stopped
     pendingEvents = []
     debug("unmounting...")
@@ -388,7 +394,7 @@ export function useMachine<T extends MachineSchema>(
 
   notify = useEffectSync(reconcileEffects)
 
-  return {
+  const service = {
     state: getState(),
     send,
     context: ctx,
@@ -401,6 +407,8 @@ export function useMachine<T extends MachineSchema>(
     event: getEvent(),
     getStatus: () => status,
   } as Service<T>
+
+  return service
 }
 
 function useProp<T>(valueRef: Ref<T>) {

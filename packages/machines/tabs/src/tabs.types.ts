@@ -11,8 +11,9 @@ import type { ActivationDirection, CommonProperties, DirectionProperty, PropType
  * - `trigger-click`: a tab trigger was pressed
  * - `keyboard`: an arrow, `Home` or `End` key moved focus and selected the tab (automatic activation)
  * - `script`: `setValue`, `clearValue`, `selectNext` or `selectPrevious` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
-export type ValueChangeReason = "trigger-click" | "keyboard" | "script"
+export type ValueChangeReason = "trigger-click" | "keyboard" | "script" | "agent"
 
 export interface ValueChangeDetails {
   /** `null` when a `deselectable` tab is deselected */

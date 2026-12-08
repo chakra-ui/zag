@@ -24,6 +24,7 @@ import {
   isWatchEffect,
   MachineStatus,
   matchesState,
+  registerMachine,
   resolveStateValue,
   watchEffect,
 } from "@zag-js/core"
@@ -291,6 +292,12 @@ export function useMachine<T extends MachineSchema>(
   const hydratedStateRef = useRef<string | undefined>(undefined)
   const statusRef = useRef(MachineStatus.NotStarted)
 
+  // The last committed service, for the machine registry
+  const serviceRef = useRef<Service<T> | null>(null)
+  useLayoutEffect(() => {
+    serviceRef.current = service
+  })
+
   useLayoutEffect(() => {
     const started = statusRef.current === MachineStatus.Started
     statusRef.current = MachineStatus.Started
@@ -299,9 +306,11 @@ export function useMachine<T extends MachineSchema>(
     // start the transition
     const initialState = hydratedStateRef.current ?? state.initial!
     state.invoke(initialState, started ? state.get() : INIT_STATE)
+    const unregister = registerMachine({ machine, getService: () => serviceRef.current! })
 
     const fns = effects.current
     return () => {
+      unregister()
       const currentState = getCurrentState()
       debug("unmounting...")
       hydratedStateRef.current = currentState
@@ -361,7 +370,7 @@ export function useMachine<T extends MachineSchema>(
 
   notify = useEffectSync(reconcileEffects)
 
-  return {
+  const service = {
     state: getState(),
     send,
     context: ctx,
@@ -372,6 +381,8 @@ export function useMachine<T extends MachineSchema>(
     event: getEvent(),
     getStatus,
   } as Service<T>
+
+  return service
 }
 
 function useLiveRef<T>(value: T) {

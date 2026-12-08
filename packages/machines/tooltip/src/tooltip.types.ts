@@ -18,6 +18,7 @@ import type { CommonProperties, DirectionProperty, PopupActivationDirection, Pro
  * - `interact-outside`: the pointer was locked
  * - `disabled`: the tooltip was disabled while open
  * - `script`: `setOpen` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
 export type OpenChangeReason =
   | "trigger-hover"
@@ -30,6 +31,7 @@ export type OpenChangeReason =
   | "interact-outside"
   | "disabled"
   | "script"
+  | "agent"
 
 export interface OpenChangeDetails {
   open: boolean

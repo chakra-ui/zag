@@ -29,6 +29,7 @@ import {
   INIT_STATE,
   MachineStatus,
   matchesState,
+  registerMachine,
   resolveStateValue,
 } from "@zag-js/core"
 import { toArray } from "@zag-js/utils/array"
@@ -378,6 +379,8 @@ export class VanillaMachine<T extends MachineSchema> {
     this.send = send
     this.getParams = getParams
 
+    let unregister: VoidFunction | undefined
+
     const start = () => {
       status = MachineStatus.Started
       if (process.env.NODE_ENV !== "production") debug("initializing...")
@@ -387,9 +390,13 @@ export class VanillaMachine<T extends MachineSchema> {
       const events = pendingEvents
       pendingEvents = null
       events?.forEach((event) => send(event))
+
+      unregister = registerMachine({ machine, getService: () => this.service })
     }
 
     const stop = () => {
+      unregister?.()
+      unregister = undefined
       effects.forEach((record) => record.cleanup?.("exit"))
       effects.clear()
       transition = null

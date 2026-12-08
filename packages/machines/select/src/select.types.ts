@@ -22,6 +22,7 @@ import type { Typeahead } from "@zag-js/utils/search"
  * - `autofill`: the browser autofilled the hidden select
  * - `form-reset`: the parent form was reset
  * - `script`: `setValue`, `selectValue`, `selectAll` or `clearValue` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
 export type ValueChangeReason =
   | "item-select"
@@ -82,6 +83,7 @@ export type OpenChangeReason =
   | "parent-close"
   | "tab-key"
   | "script"
+  | "agent"
 
 export interface OpenChangeDetails {
   open: boolean

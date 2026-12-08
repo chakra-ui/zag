@@ -11,8 +11,9 @@ import type { AnimationFrame } from "@zag-js/dom-query"
  * - `trigger-click`: an item trigger was pressed
  * - `find-in-page`: the browser's find-in-page revealed a match in a closed item
  * - `script`: `setValue` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
-export type ValueChangeReason = "trigger-click" | "find-in-page" | "script"
+export type ValueChangeReason = "trigger-click" | "find-in-page" | "script" | "agent"
 
 export interface ValueChangeDetails {
   value: string[]

@@ -39,3 +39,4 @@
 - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
 
 - Add `reason` to `onTriggerValueChange` details: `trigger-click` or `script`.
+- Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.

@@ -20,6 +20,7 @@ import type { LiveRegion } from "@zag-js/dom-query/live-region"
  * - `escape-key`: Escape brought back a value cleared by emptying the text
  * - `form-reset`: the parent form was reset
  * - `script`: `setValue`, `selectValue` or `clearValue` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
 export type ValueChangeReason =
   | "item-select"
@@ -63,6 +64,7 @@ export type InputValueChangeReason =
   | "item-select" // Item was selected and input value changed based on selection behavior
   | "clear-trigger" // Clear button was clicked
   | "script" // Programmatically changed
+  | "agent" // An agent changed it on the user's behalf
   | "interact-outside" // User clicked outside or blurred the input
   | "form-reset" // The parent form was reset
 
@@ -78,6 +80,7 @@ export type OpenChangeReason =
   | "input-click" // User clicked the input
   | "trigger-click" // User clicked the trigger button
   | "script" // Programmatically changed
+  | "agent" // An agent changed it on the user's behalf
   | "arrow-key" // User pressed arrow keys or used the listbox navigation keys
   | "input-change" // Input value changed
   | "interact-outside" // User clicked outside

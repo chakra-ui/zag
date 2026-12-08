@@ -25,3 +25,5 @@
   ```ts
   useMachine(cascadeSelect.machine, { id, field: fieldApi })
   ```
+
+- Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.

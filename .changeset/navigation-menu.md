@@ -79,3 +79,4 @@
 - Fix the viewport jumping at the end of a switch when the outgoing content finished its exit animation first.
 
 - Fix the viewport fading out empty on close; the closing panel now stays until the viewport has exited.
+- Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.

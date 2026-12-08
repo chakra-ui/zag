@@ -71,3 +71,4 @@
 - Fix a slider press after typing in a channel input being undone by the input's stale text.
 
 - Keep the eye dropper's color inside `gamut`.
+- Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.

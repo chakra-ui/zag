@@ -21,6 +21,7 @@ import type { CommonProperties, DirectionProperty, ModalMode, PropTypes } from "
  * - `interact-outside`: the pointer was pressed outside
  * - `focus-outside`: focus moved outside
  * - `script`: `setOpen` was called
+ * - `agent`: an agent changed it on the user's behalf
  */
 export type OpenChangeReason =
   | "trigger-click"
@@ -30,6 +31,7 @@ export type OpenChangeReason =
   | "focus-outside"
   | "parent-close"
   | "script"
+  | "agent"
 
 export interface OpenChangeDetails {
   open: boolean
