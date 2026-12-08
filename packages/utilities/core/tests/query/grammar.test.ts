@@ -392,3 +392,47 @@ describe("query grammar / parentheses", () => {
     expect(grouped.getSuggestions({ value: "is:open ", caret: 8 }).map((item) => item.label)).not.toContain("is")
   })
 })
+
+const withNot = createGrammar({
+  filters: {
+    is: { type: "enum", values: ["open", "closed"] },
+    label: { type: "text" },
+  },
+  logicalOperators: ["AND", "OR", "NOT"],
+  parentheses: true,
+})
+
+const negations = (value: string) => withNot.parse(value).filters.map((filter) => `${filter.key}:${filter.negated}`)
+
+describe("query grammar / NOT", () => {
+  test("excludes the filter after it", () => {
+    expect(negations("NOT is:open label:bug")).toEqual(["is:true", "label:false"])
+  })
+
+  test("cancels out a leading minus", () => {
+    expect(negations("NOT -is:open")).toEqual(["is:false"])
+  })
+
+  test("works inside a bracket", () => {
+    expect(withNot.parse("(NOT is:open OR label:bug)").groups.map((group) => group.filters[0].negated)).toEqual([
+      true,
+      false,
+    ])
+  })
+
+  test("reports NOT before free text or a bracket", () => {
+    expect(withNot.validate("NOT crash").map((error) => error.code)).toEqual(["misplaced-not"])
+    expect(withNot.validate("NOT (is:open)").map((error) => error.code)).toEqual(["misplaced-not"])
+    expect(
+      withNot
+        .tokenize("NOT crash")
+        .filter((token) => token.invalid)
+        .map((token) => token.value),
+    ).toEqual(["NOT"])
+  })
+
+  test("waits while the filter after it is still being typed", () => {
+    expect(withNot.validate("is:open NOT")).toEqual([])
+    expect(withNot.tokenize("is:open NOT ").some((token) => token.invalid)).toBe(false)
+  })
+})

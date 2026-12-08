@@ -82,7 +82,8 @@ export interface FilterConfig {
 export interface GrammarOptions {
   filters: Record<string, FilterConfig>
   /**
-   * Words that join terms, such as `AND`, `OR` and `NOT`. Matched in uppercase only.
+   * Words that join terms, matched in uppercase only. `OR` splits the query into groups, `NOT` excludes the filter
+   * after it, and `AND` changes nothing since everything else must match anyway.
    */
   logicalOperators?: string[] | undefined
   /**
@@ -181,12 +182,18 @@ export interface ParsedQuery {
   groups: ParsedGroup[]
 }
 
-export type QueryErrorCode = "unknown-key" | "missing-value" | "invalid-value" | "unmatched-paren" | "unclosed-paren"
+export type QueryErrorCode =
+  | "unknown-key"
+  | "missing-value"
+  | "invalid-value"
+  | "unmatched-paren"
+  | "unclosed-paren"
+  | "misplaced-not"
 
 export interface QueryError {
   code: QueryErrorCode
   /**
-   * The filter the error is about. Not set for bracket errors.
+   * The filter the error is about. Not set for bracket and `NOT` errors.
    */
   key?: string | undefined
   value?: string | undefined

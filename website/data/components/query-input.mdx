@@ -187,6 +187,7 @@ Unknown filters and bad values get `data-invalid`, and the input gets
 | `invalid-value`   | `is:maybe`, `comments:lots`  | `expected`: the values it accepts |
 | `unmatched-paren` | `is:open)`                   |                                   |
 | `unclosed-paren`  | `(is:open` when submitting   |                                   |
+| `misplaced-not`   | `NOT crash`, `NOT (…)`       |                                   |
 
 Typing an unknown key like `lable:` also suggests `label`. Inside a field, pass
 `field` and show the message in its error text: the input picks up the field's
@@ -229,6 +230,9 @@ A leading `-` excludes a filter. `logicalOperators` highlights words like `OR`,
 and `parse` returns `groups` split on `OR`. `parentheses` groups terms, and
 `groups` comes back expanded: `is:open (label:bug OR label:perf)` gives
 `is:open label:bug` and `is:open label:perf`.
+
+`NOT` excludes the filter after it, like `-`. It can't exclude free text or a
+bracket, so `validate` reports those.
 
 <Example id="QueryInputLogic">
 
