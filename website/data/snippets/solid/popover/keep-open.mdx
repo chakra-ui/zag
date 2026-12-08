@@ -1,8 +1,9 @@
 ```tsx
 const [note, setNote] = createSignal("")
+const id = createUniqueId()
 
 const service = useMachine(popover.machine, () => ({
-  id: createUniqueId(),
+  id,
   dismissable: () => note() === "",
 }))
 ```

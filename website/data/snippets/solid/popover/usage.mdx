@@ -2,7 +2,7 @@
 import * as popover from "@zag-js/popover"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createUniqueId } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function SharePopover() {
   const service = useMachine(popover.machine, { id: createUniqueId() })
@@ -18,7 +18,7 @@ export function SharePopover() {
             <p {...api().getDescriptionProps()}>
               Anyone with the link can view it.
             </p>
-            <input readOnly value="zagjs.com/components/popover" />
+            <input readonly value="zagjs.com/components/popover" />
             <button {...api().getCloseTriggerProps()}>Close</button>
           </div>
         </div>

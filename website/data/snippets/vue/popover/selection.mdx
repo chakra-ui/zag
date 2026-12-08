@@ -1,11 +1,12 @@
 ```html
 <script setup lang="ts">
+  const id = useId()
   let rect: DOMRect | null = null
 
   const service = useMachine(
     popover.machine,
     computed(() => ({
-      id: useId(),
+      id,
       open: open.value,
       onOpenChange: (details) => (open.value = details.open),
       positioning: {

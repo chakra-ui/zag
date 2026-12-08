@@ -1,8 +1,9 @@
 ```tsx
 let rect: DOMRect | null = null
+const id = createUniqueId()
 
 const service = useMachine(popover.machine, () => ({
-  id: createUniqueId(),
+  id,
   open: open(),
   onOpenChange: (details) => setOpen(details.open),
   positioning: {

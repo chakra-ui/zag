@@ -21,6 +21,8 @@ link, a short form or a set of filters. It closes on `Esc` or an outside press.
 
 The popover is made of these parts:
 
+<AnatomyTabs src="/anatomy/popover.svg" alt="Popover anatomy: an optional anchor around the trigger, which holds an indicator. A positioner holds the content, with an arrow and its tip pointing at the trigger, a title, a description and a close trigger." width={860} height={330}>
+
 ```txt
 Anchor
 Trigger
@@ -34,8 +36,13 @@ Positioner
     └── Close Trigger
 ```
 
+</AnatomyTabs>
+
 Each part has a props getter and a data attribute, like
 `api.getCloseTriggerProps()` and `[data-popover-close-trigger]`.
+
+With [several animated triggers](#multiple-triggers-animated), a Viewport inside
+the positioner holds one content per trigger.
 
 ## Usage
 
