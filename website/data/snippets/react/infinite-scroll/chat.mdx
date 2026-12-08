@@ -1,0 +1,25 @@
+```tsx
+const service = useMachine(infiniteScroll.machine, {
+  id: useId(),
+  edge: "start",
+  count: list.items.length,
+  hasMore: list.hasMore,
+  loading: list.isLoading,
+  onLoadMore: () => list.loadMore(),
+})
+const api = infiniteScroll.connect(service, normalizeProps)
+
+return (
+  <div className="scroller" tabIndex={0}>
+    <div {...api.getSentinelProps()} />
+    <div {...api.getIndicatorProps({ type: "loading" })}>
+      Loading older messages…
+    </div>
+    <ul>
+      {[...list.items].reverse().map((message) => (
+        <li key={message}>{message}</li>
+      ))}
+    </ul>
+  </div>
+)
+```

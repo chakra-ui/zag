@@ -1,0 +1,78 @@
+@layer recipes {
+  /* Room on every side, so each placement fits before it flips */
+  .Stage {
+    display: grid;
+    place-items: center;
+    width: 26rem;
+    max-width: 100%;
+    height: 12rem;
+  }
+
+  .Anchor {
+    height: var(--demo-size-control);
+    padding-inline: 0.75rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    color: var(--demo-fg);
+    font-size: 0.8125rem;
+    font-weight: 500;
+
+    &:hover,
+    &[aria-expanded="true"] {
+      border-color: var(--demo-border-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+  }
+
+  .Floating,
+  .Menu {
+    z-index: 10;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-popover);
+    box-shadow: var(--demo-shadow-popup);
+    color: var(--demo-fg);
+    font-family: var(--demo-font-mono);
+    font-size: 0.75rem;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .Arrow {
+    --arrow-size: 10px;
+    --arrow-background: var(--demo-bg-popover);
+  }
+
+  .ArrowTip {
+    border-top: 1px solid var(--demo-border);
+    border-left: 1px solid var(--demo-border);
+    border-top-left-radius: 2px;
+  }
+
+  .Area {
+    display: grid;
+    place-items: center;
+    width: 26rem;
+    max-width: 100%;
+    height: 10rem;
+    border: 1px dashed var(--demo-border-strong);
+    border-radius: var(--demo-radius-surface);
+    color: var(--demo-fg-subtle);
+    font-size: 0.8125rem;
+    user-select: none;
+    -webkit-touch-callout: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+  }
+}

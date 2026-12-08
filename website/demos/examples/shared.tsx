@@ -33,7 +33,9 @@ export function Controls(props: { children: React.ReactNode }) {
 
 /** Outside control for controlled demos */
 export function Button(props: React.ComponentProps<"button">) {
-  return <button type="button" className={styles.Button} {...props} />
+  const { className, ...rest } = props
+  const classes = className ? `${styles.Button} ${className}` : styles.Button
+  return <button type="button" className={classes} {...rest} />
 }
 
 export function Ghost(props: React.ComponentProps<"button">) {

@@ -25,12 +25,23 @@ export interface CookieStorageOptions<T> extends StorageOptions<T> {
    * @default 31536000
    */
   maxAge?: number | undefined
-  /** @default "/" */
+  /**
+   * The cookie's path
+   * @default "/"
+   */
   path?: string | undefined
+  /**
+   * The cookie's domain. Defaults to the current host
+   */
   domain?: string | undefined
-  /** @default "lax" */
+  /**
+   * When the browser sends the cookie on cross-site requests
+   * @default "lax"
+   */
   sameSite?: "lax" | "strict" | "none" | undefined
-  /** Defaults to `true` on HTTPS pages */
+  /**
+   * Whether the cookie is sent over HTTPS only. Defaults to `true` on HTTPS pages
+   */
   secure?: boolean | undefined
 }
 

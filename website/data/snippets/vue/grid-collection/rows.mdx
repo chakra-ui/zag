@@ -1,0 +1,31 @@
+```html
+<script setup lang="ts">
+  import { type GridCollection } from "@zag-js/collection"
+
+  interface Emoji {
+    value: string
+    label: string
+  }
+
+  const props = defineProps<{ collection: GridCollection<Emoji> }>()
+</script>
+
+<template>
+  <div role="grid">
+    <div
+      v-for="(row, rowIndex) in props.collection.getRows()"
+      :key="rowIndex"
+      role="row"
+    >
+      <span
+        v-for="item in row"
+        :key="item.value"
+        role="gridcell"
+        :aria-label="item.label"
+      >
+        {{ item.value }}
+      </span>
+    </div>
+  </div>
+</template>
+```

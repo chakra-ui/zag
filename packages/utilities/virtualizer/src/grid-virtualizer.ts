@@ -117,7 +117,7 @@ export class GridVirtualizer<T extends PropTypes = PropTypes> {
   private lastScrollMargin = -1
   private rangeCache!: CacheManager<string, GridRange>
 
-  // Size tracking — separate Fenwick trees for rows and columns
+  // Size tracking: separate Fenwick trees for rows and columns
   private rowSizeTracker!: SizeTracker
   private columnSizeTracker!: SizeTracker
 
@@ -133,7 +133,7 @@ export class GridVirtualizer<T extends PropTypes = PropTypes> {
   // Scroll element
   private scrollElement: Element | Window | null = null
 
-  /** For useSyncExternalStore (React) — row/col/range/viewport updates. */
+  /** For useSyncExternalStore (React): row/col/range/viewport updates. */
   private storeVersion = 0
   private storeListeners = new Set<VoidFunction>()
   private pendingSyncNotify = false
@@ -203,7 +203,7 @@ export class GridVirtualizer<T extends PropTypes = PropTypes> {
     if (reused) this.notifyStore()
   }
 
-  /** Class field — stable reference for `useSyncExternalStore(virtualizer.subscribe, …)`. */
+  /** Class field: stable reference for `useSyncExternalStore(virtualizer.subscribe, …)`. */
   subscribe = (listener: VoidFunction): VoidFunction => {
     this.storeListeners.add(listener)
     return () => {
@@ -211,7 +211,7 @@ export class GridVirtualizer<T extends PropTypes = PropTypes> {
     }
   }
 
-  /** Class field — stable reference for `useSyncExternalStore(…, virtualizer.getSnapshot, …)`. */
+  /** Class field: stable reference for `useSyncExternalStore(…, virtualizer.getSnapshot, …)`. */
   getSnapshot = (): number => {
     return this.storeVersion
   }
@@ -647,7 +647,7 @@ export class GridVirtualizer<T extends PropTypes = PropTypes> {
 
   /**
    * Get virtual rows with their visible columns.
-   * This is the primary API — renders rows as containers, cells inside.
+   * This is the primary API: renders rows as containers, cells inside.
    * Measurement happens per row (one offsetHeight per row, not per cell).
    */
   getVirtualRows(): VirtualRow[] {
@@ -657,7 +657,7 @@ export class GridVirtualizer<T extends PropTypes = PropTypes> {
     const rows: VirtualRow[] = []
     const scrollMargin = this.getScrollMargin()
 
-    // Build column info once — shared across all rows
+    // Build column info once: shared across all rows
     const columns: VirtualColumn[] = []
     for (let col = startColumn; col <= endColumn; col++) {
       columns.push({

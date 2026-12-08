@@ -2,9 +2,10 @@ import apiData from "../data/api.json" with { type: "json" }
 import accessibilityData from "../data/accessibility.json" with { type: "json" }
 import dataAttrData from "../data/data-attr.json" with { type: "json" }
 import cssVarsData from "../data/css-vars.json" with { type: "json" }
-import type { AccessibilityDocKey, ApiDocKey, CssVarDocKey, DataAttrDocKey } from "./keys"
+import utilitiesData from "../data/utilities.json" with { type: "json" }
+import type { AccessibilityDocKey, ApiDocKey, CssVarDocKey, DataAttrDocKey, UtilityDocKey } from "./keys"
 
-export type { AccessibilityDocKey, ApiDocKey, CssVarDocKey, DataAttrDocKey } from "./keys"
+export type { AccessibilityDocKey, ApiDocKey, CssVarDocKey, DataAttrDocKey, UtilityDocKey } from "./keys"
 
 // Fails typecheck when keys.ts drifts from the JSON. Run `pnpm document-keys` to regenerate it.
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
@@ -14,6 +15,7 @@ type _KeysInSync = [
   Assert<Same<keyof typeof accessibilityData, AccessibilityDocKey>>,
   Assert<Same<keyof typeof dataAttrData, DataAttrDocKey>>,
   Assert<Same<keyof typeof cssVarsData, CssVarDocKey>>,
+  Assert<Same<keyof typeof utilitiesData, UtilityDocKey>>,
 ]
 
 /* -----------------------------------------------------------------------------
@@ -98,10 +100,10 @@ export interface ApiDoc {
   }
 }
 
-const apiJson: Record<ApiDocKey, ApiDoc> = apiData
+const componentsJson: Record<ApiDocKey, ApiDoc> = apiData
 
 export function getApiDoc(key: ApiDocKey): ApiDoc {
-  const data = apiJson[key]
+  const data = componentsJson[key]
 
   if (!data) {
     throw new Error(`No API data found for ${key}`)
@@ -110,6 +112,28 @@ export function getApiDoc(key: ApiDocKey): ApiDoc {
   return data
 }
 
-export { accessibilityJson, apiJson, cssVarsJson, dataAttrJson }
+/* -----------------------------------------------------------------------------
+ * The utility options documentation
+ * -----------------------------------------------------------------------------*/
 
-export default apiJson
+/** Each option type a utility page documents, keyed by type name */
+export interface UtilityDoc {
+  [typeName: string]: { [option: string]: Prop }
+}
+
+const utilitiesJson: Record<UtilityDocKey, UtilityDoc> = utilitiesData
+
+export function getUtilityDoc(key: UtilityDocKey): UtilityDoc {
+  const data = utilitiesJson[key]
+  if (!data) {
+    throw new Error(`No utility data found for ${key}`)
+  }
+  return data
+}
+
+export { accessibilityJson, componentsJson, cssVarsJson, dataAttrJson, utilitiesJson }
+
+/** @deprecated Use `componentsJson` */
+export const apiJson = componentsJson
+
+export default componentsJson

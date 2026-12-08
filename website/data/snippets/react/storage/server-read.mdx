@@ -1,0 +1,10 @@
+```tsx
+// app/page.tsx
+import { cookies } from "next/headers"
+import { layout } from "./saved-layout"
+
+export default async function Page() {
+  const defaultSize = layout.read(await cookies())
+  return <Editor defaultSize={defaultSize} />
+}
+```

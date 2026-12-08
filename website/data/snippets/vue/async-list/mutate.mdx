@@ -1,0 +1,24 @@
+```html
+<script setup lang="ts">
+  import { shallowRef, watch } from "vue"
+
+  const collection = shallowRef(combobox.collection({ items: [] }))
+
+  // keep the collection in sync with freshly loaded data
+  watch(
+    () => listApi.value.items,
+    (items) => {
+      collection.value = combobox.collection({ items })
+    },
+    { immediate: true },
+  )
+
+  // optimistic mutations
+  const removeItem = (value: string) => {
+    collection.value = collection.value.remove(value)
+  }
+  const appendItem = (item: Item) => {
+    collection.value = collection.value.append(item)
+  }
+</script>
+```

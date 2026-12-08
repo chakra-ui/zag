@@ -1,0 +1,20 @@
+```tsx
+const density = createLocalStorage({
+  key: "density",
+  defaultValue: "comfortable",
+})
+
+const script = density.script({
+  attribute: "data-density",
+  values: ["compact", "comfortable"],
+})
+
+export function Table() {
+  return (
+    <>
+      <table data-density="comfortable">{/* ... */}</table>
+      <script innerHTML={script} />
+    </>
+  )
+}
+```

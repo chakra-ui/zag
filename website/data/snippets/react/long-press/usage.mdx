@@ -1,0 +1,42 @@
+```tsx
+import { isDragStart } from "@zag-js/dom-query/drag"
+import { LONG_PRESS_STYLE, trackLongPress } from "@zag-js/dom-query/press"
+import { useEffect, useRef, useState } from "react"
+
+export function HoldToDelete() {
+  const [status, setStatus] = useState<"idle" | "pressing" | "done">("idle")
+  const stopRef = useRef<VoidFunction>(undefined)
+
+  useEffect(() => () => stopRef.current?.(), [])
+
+  function onPointerDown(event: React.PointerEvent<HTMLButtonElement>) {
+    if (!isDragStart(event.nativeEvent)) return
+    const el = event.currentTarget
+    setStatus("pressing")
+
+    stopRef.current = trackLongPress(el.ownerDocument, {
+      startPoint: { x: event.clientX, y: event.clientY },
+      pointerId: event.pointerId,
+      target: el,
+      delay: 1000,
+      onHold() {
+        setStatus("done")
+      },
+      onEnd({ held }) {
+        if (!held) setStatus("idle")
+      },
+    })
+  }
+
+  return (
+    <button
+      data-state={status}
+      disabled={status === "done"}
+      style={LONG_PRESS_STYLE}
+      onPointerDown={onPointerDown}
+    >
+      {status === "done" ? "Deleted" : "Hold to delete"}
+    </button>
+  )
+}
+```

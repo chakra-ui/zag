@@ -1,0 +1,13 @@
+```tsx
+const [items, setItems] = useState<string[]>([])
+
+const service = useMachine(infiniteScroll.machine, {
+  id: useId(),
+  count: items.length,
+  hasMore: items.length < TOTAL,
+  async onLoadMore() {
+    const page = await loadPage(items.length)
+    setItems((current) => [...current, ...page])
+  },
+})
+```

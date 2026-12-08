@@ -116,7 +116,7 @@ export const token = {
   prop: css({ color: "#9fd7ff" }),
   num: css({ color: "#f2c97d" }),
   punct: css({ color: "var(--tk-punct, #6e7d75)" }),
-  comment: css({ color: "#5d6b63", fontStyle: "italic" }),
+  comment: css({ color: "#5d6b63" }),
 }
 
 // Framework tab: icon only, the selected tab also shows its name

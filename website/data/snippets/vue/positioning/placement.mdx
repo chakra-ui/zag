@@ -1,0 +1,43 @@
+```html
+<script setup lang="ts">
+  import {
+    getPlacement,
+    getPlacementStyles,
+    type Placement,
+  } from "@zag-js/popper"
+  import { computed, ref, watchEffect } from "vue"
+
+  const props = defineProps<{ placement: Placement }>()
+
+  const anchorRef = ref<HTMLButtonElement | null>(null)
+  const floatingRef = ref<HTMLDivElement | null>(null)
+  const arrowRef = ref<HTMLDivElement | null>(null)
+  const current = ref<Placement>()
+
+  watchEffect((onCleanup) => {
+    if (!anchorRef.value || !floatingRef.value) return
+    const cleanup = getPlacement(anchorRef.value, floatingRef.value, {
+      placement: props.placement,
+      getArrowElement: () => arrowRef.value,
+      onComplete(data) {
+        current.value = data.placement
+      },
+    })
+    onCleanup(cleanup)
+  })
+
+  const styles = computed(() =>
+    getPlacementStyles({ placement: current.value }),
+  )
+</script>
+
+<template>
+  <button ref="anchorRef">Anchor</button>
+  <div ref="floatingRef" :style="styles.floating">
+    <div ref="arrowRef" :style="styles.arrow">
+      <div :style="styles.arrowTip" />
+    </div>
+    Placed {{ current }}
+  </div>
+</template>
+```

@@ -411,8 +411,8 @@ export interface ComboboxProps<T extends CollectionItem = CollectionItem>
    * The ARIA pattern of the popup. Drives `aria-haspopup` on the trigger, the
    * `role` of the content element, the trigger's keyboard handling, and the
    * label's click target.
-   * - `"listbox"` (default) — input-driven combobox; popup is a passive listbox.
-   * - `"dialog"` — popover-style combobox; popup is announced as a dialog,
+   * - `"listbox"` (default): input-driven combobox; popup is a passive listbox.
+   * - `"dialog"`: popover-style combobox; popup is announced as a dialog,
    *   trigger is keyboard-active, label-click focuses the trigger.
    *
    * @default "listbox"

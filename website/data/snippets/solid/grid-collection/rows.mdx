@@ -1,0 +1,29 @@
+```tsx
+import { type GridCollection } from "@zag-js/collection"
+import { For } from "solid-js"
+
+interface Emoji {
+  value: string
+  label: string
+}
+
+export function EmojiGrid(props: { collection: GridCollection<Emoji> }) {
+  return (
+    <div role="grid">
+      <For each={props.collection.getRows()}>
+        {(row) => (
+          <div role="row">
+            <For each={row}>
+              {(item) => (
+                <span role="gridcell" aria-label={item.label}>
+                  {item.value}
+                </span>
+              )}
+            </For>
+          </div>
+        )}
+      </For>
+    </div>
+  )
+}
+```

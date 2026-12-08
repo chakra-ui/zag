@@ -1,0 +1,40 @@
+```svelte
+<script lang="ts">
+  import { isDragStart } from "@zag-js/dom-query/drag"
+  import { trackLongPress } from "@zag-js/dom-query/press"
+
+  let status = $state<"idle" | "pressing" | "done">("idle")
+  let stop: VoidFunction | undefined
+
+  $effect(() => () => stop?.())
+
+  function onpointerdown(event: PointerEvent & { currentTarget: HTMLButtonElement }) {
+    if (!isDragStart(event)) return
+    const el = event.currentTarget
+    status = "pressing"
+
+    stop = trackLongPress(el.ownerDocument, {
+      startPoint: { x: event.clientX, y: event.clientY },
+      pointerId: event.pointerId,
+      target: el,
+      delay: 1000,
+      onHold() {
+        status = "done"
+      },
+      onEnd({ held }) {
+        if (!held) status = "idle"
+      },
+    })
+  }
+</script>
+
+<!-- the same as LONG_PRESS_STYLE -->
+<button
+  data-state={status}
+  disabled={status === "done"}
+  style="-webkit-touch-callout: none; -webkit-user-select: none; user-select: none"
+  {onpointerdown}
+>
+  {status === "done" ? "Deleted" : "Hold to delete"}
+</button>
+```

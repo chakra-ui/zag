@@ -1,0 +1,43 @@
+---
+title: Format Bytes
+description:
+  Show a file size like 1.5 kB in the largest unit that fits, in the user's
+  locale.
+package: "@zag-js/utils"
+---
+
+`formatBytes` picks the largest unit that keeps the value above 1.
+
+<Resources pkg="@zag-js/utils" />
+
+## Installation
+
+```bash
+npm install @zag-js/utils
+```
+
+```ts
+import { formatBytes } from "@zag-js/utils/i18n"
+```
+
+## Usage
+
+```ts
+formatBytes(1500) // "1.5 kB"
+formatBytes(1500, "en-US", { unitDisplay: "long" }) // "1.5 kilobytes"
+formatBytes(1_000_000, "en-US", { unit: "bit" }) // "1 Mb"
+```
+
+The locale defaults to `"en-US"`.
+
+## API Reference
+
+```ts
+function formatBytes(
+  bytes: number,
+  locale?: string,
+  options?: FormatBytesOptions,
+): string
+```
+
+<OptionsTable name="format-bytes" type="FormatBytesOptions" />

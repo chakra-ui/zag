@@ -1,0 +1,83 @@
+---
+title: Press
+description:
+  Know when an element is pressed by pointer, touch or key, and if the press
+  ended on it.
+package: "@zag-js/dom-query"
+---
+
+`trackPress` reports presses on an element, by pointer or key, and whether they
+ended on it.
+
+<Resources pkg="@zag-js/dom-query" />
+
+## Installation
+
+```bash
+npm install @zag-js/dom-query
+```
+
+```ts
+import { trackPress } from "@zag-js/dom-query/press"
+```
+
+## Usage
+
+```ts
+import { trackPress } from "@zag-js/dom-query/press"
+
+const cleanup = trackPress({
+  pointerNode: button,
+  onPressStart() {
+    button.dataset.pressed = ""
+  },
+  onPressEnd() {
+    delete button.dataset.pressed
+  },
+  onPress() {
+    save()
+  },
+})
+```
+
+Every press calls `onPressStart` and then `onPressEnd`. A press that counts also
+calls `onPress`, right after `onPressEnd`.
+
+| Press                                        | Calls                                   |
+| -------------------------------------------- | --------------------------------------- |
+| Pointer lifts over the element               | `onPressStart`, `onPressEnd`, `onPress` |
+| Pointer lifts elsewhere, or is cancelled     | `onPressStart`, `onPressEnd`            |
+| Valid key down, then up, while focused       | `onPressStart`, `onPressEnd`, `onPress` |
+| Valid key down, then the element loses focus | `onPressStart`, `onPressEnd`            |
+
+A key press reports `pointerType: "keyboard"`, the key event, and the center of
+the keyboard node as its `point`.
+
+Keys come from `keyboardNode`, which defaults to `pointerNode`. Use it when a
+hidden input holds focus, like a switch. `isValidKey` picks the keys and
+defaults to Enter.
+
+```ts
+trackPress({
+  pointerNode: root,
+  keyboardNode: hiddenInput,
+  isValidKey: (event) => event.key === " ",
+  onPress: toggle,
+})
+```
+
+## API Reference
+
+### trackPress
+
+```ts
+function trackPress(options: TrackPressOptions): () => void
+
+interface PressDetails {
+  pointerType: "mouse" | "touch" | "pen" | "keyboard"
+  point: { x: number; y: number }
+  event: PointerEvent | KeyboardEvent | FocusEvent
+}
+```
+
+<OptionsTable name="press" type="TrackPressOptions" />

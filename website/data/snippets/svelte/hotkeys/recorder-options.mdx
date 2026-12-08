@@ -1,0 +1,12 @@
+```svelte
+<script lang="ts">
+  let editingId = $state<string | null>(null)
+
+  // The callback reads the state when it runs, so set it once
+  recorder.setOptions({
+    onRecord(hotkey) {
+      saveBinding(editingId, hotkey.value)
+    },
+  })
+</script>
+```

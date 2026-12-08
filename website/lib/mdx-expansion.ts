@@ -1,6 +1,8 @@
 import siteConfig from "site.config"
 import { snippets } from "./source"
-import apiJson, {
+import {
+  componentsJson,
+  utilitiesJson,
   getAccessibilityDoc,
   getCssVarDoc,
   getDataAttrDoc,
@@ -78,9 +80,10 @@ const formatKeyboard = (name: string) =>
     .join("\n\n")
 
 const tables: Record<string, (name: string) => string> = {
-  ApiTable: (name) => formatProps(apiJson[name as keyof typeof apiJson].api),
+  ApiTable: (name) =>
+    formatProps(componentsJson[name as keyof typeof componentsJson].api),
   ContextTable: (name) =>
-    formatProps(apiJson[name as keyof typeof apiJson].context),
+    formatProps(componentsJson[name as keyof typeof componentsJson].context),
   KeyboardTable: formatKeyboard,
   DataAttrTable: (name) =>
     formatGroupedDoc(getDataAttrDoc(name as DataAttrDocKey)),
@@ -90,15 +93,23 @@ const tables: Record<string, (name: string) => string> = {
 const TABLE_REGEX =
   /<(ApiTable|ContextTable|KeyboardTable|DataAttrTable|CssVarTable)\s+name="([^"]*)"\s*\/>/g
 
+const OPTIONS_TABLE_REGEX =
+  /<OptionsTable\s+name="([^"]*)"\s+type="([^"]*)"\s*\/>/g
+
 /** Expands each doc table tag using the machine named in the tag; a missing doc renders nothing */
 export function expandTables(content: string): string {
-  return content.replace(TABLE_REGEX, (_, tag: string, name: string) => {
-    try {
-      return tables[tag](name)
-    } catch {
-      return ""
-    }
-  })
+  return content
+    .replace(TABLE_REGEX, (_, tag: string, name: string) => {
+      try {
+        return tables[tag](name)
+      } catch {
+        return ""
+      }
+    })
+    .replace(OPTIONS_TABLE_REGEX, (_, name: string, type: string) => {
+      const options = (utilitiesJson as Record<string, any>)[name]?.[type]
+      return options ? formatProps(options) : ""
+    })
 }
 
 /**

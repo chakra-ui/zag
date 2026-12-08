@@ -1,13 +1,13 @@
 ---
 title: Grid collection
 description:
-  Lay out a collection in rows and columns, so arrow keys move in both
-  directions.
+  Arrange a flat list into rows and columns, for grids you move through with
+  arrow keys.
 package: "@zag-js/collection"
 ---
 
 A [list collection](/utilities/list-collection) laid out in rows and columns,
-like an emoji picker or image gallery
+like an emoji picker or image gallery.
 
 <Resources pkg="@zag-js/collection" />
 
@@ -47,39 +47,13 @@ It accepts every list collection option, including `itemToValue`, `itemToString`
 and `isItemDisabled`. See
 [custom item shapes](/utilities/list-collection#custom-item-shapes).
 
-| Option        | Type          | Default  |
-| ------------- | ------------- | -------- |
-| `items`       | `Iterable<T>` | required |
-| `columnCount` | `number`      | required |
+<OptionsTable name="grid-collection" type="GridCollectionOptions" />
 
-## Rows
+## Render rows
 
 `getRows()` chunks the items into rows.
 
-```tsx title="emoji-grid.tsx"
-import { type GridCollection } from "@zag-js/collection"
-
-interface Emoji {
-  value: string
-  label: string
-}
-
-export function EmojiGrid(props: { collection: GridCollection<Emoji> }) {
-  return (
-    <div role="grid">
-      {props.collection.getRows().map((row, rowIndex) => (
-        <div role="row" key={rowIndex}>
-          {row.map((item) => (
-            <span role="gridcell" key={item.value} aria-label={item.label}>
-              {item.value}
-            </span>
-          ))}
-        </div>
-      ))}
-    </div>
-  )
-}
-```
+<CodeSnippet id="grid-collection/rows.mdx" />
 
 ## Methods
 

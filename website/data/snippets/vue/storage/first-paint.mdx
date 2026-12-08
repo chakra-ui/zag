@@ -1,0 +1,21 @@
+```html
+<script setup lang="ts">
+  const density = createLocalStorage({
+    key: "density",
+    defaultValue: "comfortable",
+  })
+
+  const script = density.script({
+    attribute: "data-density",
+    values: ["compact", "comfortable"],
+  })
+</script>
+
+<template>
+  <table data-density="comfortable">
+    <!-- ... -->
+  </table>
+  <!-- templates drop <script> tags, so render it as a dynamic element -->
+  <component :is="'script'" v-html="script" />
+</template>
+```

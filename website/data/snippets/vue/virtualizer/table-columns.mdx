@@ -1,0 +1,40 @@
+```html
+<script setup lang="ts">
+  const { virtualizer, ref: rootRef } = useTableVirtualizer(() => ({
+    count: props.rows.length,
+    estimatedItemSize: 37,
+    columnCount: columns.length,
+    columnSize: (index) => columns[index].width,
+    pinnedColumns: { start: 1 },
+  }))
+
+  const virtualColumns = computed(() => virtualizer.value.getVirtualColumns())
+  const pinned = computed(() =>
+    virtualColumns.value.filter((column) => column.pinned === "start"),
+  )
+  const windowed = computed(() =>
+    virtualColumns.value.filter((column) => !column.pinned),
+  )
+</script>
+
+<template>
+  <tr v-bind="virtualizer.getRowProps(item)">
+    <th
+      v-for="column in pinned"
+      :key="column.index"
+      v-bind="virtualizer.getCellProps(column)"
+    >
+      …
+    </th>
+    <td v-bind="virtualizer.getColumnSpacerProps('start')" />
+    <td
+      v-for="column in windowed"
+      :key="column.index"
+      v-bind="virtualizer.getCellProps(column)"
+    >
+      …
+    </td>
+    <td v-bind="virtualizer.getColumnSpacerProps('end')" />
+  </tr>
+</template>
+```

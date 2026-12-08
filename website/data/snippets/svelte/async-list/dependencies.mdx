@@ -1,0 +1,17 @@
+```svelte
+<script lang="ts">
+  import * as asyncList from "@zag-js/async-list"
+  import { useMachine } from "@zag-js/svelte"
+
+  let { userId }: { userId: string } = $props()
+
+  // a getter keeps the props reactive
+  const service = useMachine(asyncList.machine, () => ({
+    dependencies: [userId],
+    async load({ signal }) {
+      const res = await fetch(`/api/users/${userId}/items`, { signal })
+      return { items: await res.json() }
+    },
+  }))
+</script>
+```

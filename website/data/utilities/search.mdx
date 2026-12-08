@@ -1,13 +1,13 @@
 ---
 title: Search
 description:
-  Filter and highlight matches with fuzzy, locale-aware search, and jump to
-  items by typing.
+  "Match text the way users type it: fuzzy, accent-insensitive, highlighted or
+  by typeahead."
 package: "@zag-js/utils"
 ---
 
-Find and highlight text: fuzzy search, locale-aware filtering, match
-highlighting and typeahead
+Find and highlight text: fuzzy search, locale-aware filtering, highlighting and
+typeahead.
 
 <Resources pkg="@zag-js/utils" />
 
@@ -17,18 +17,15 @@ highlighting and typeahead
 npm install @zag-js/utils
 ```
 
-Import from the `search` entrypoint:
-
 ```ts
 import { createFuzzySearch, highlightWord } from "@zag-js/utils/search"
 ```
 
 ## Fuzzy search
 
-`createFuzzySearch` returns the matching items, best match first. Matches favor
-consecutive letters and word starts, and ignore case and accents. Each
-space-separated word can match on its own, so "theme dark" matches "Toggle dark
-theme".
+`createFuzzySearch` returns matching items, best first. It favors consecutive
+letters and word starts, ignores case and accents, and matches each word on its
+own, so "theme dark" matches "Toggle dark theme".
 
 ```ts
 import { createFuzzySearch } from "@zag-js/utils/search"
@@ -61,7 +58,7 @@ ties keep their order.
 const results = rankItems(items, (item) => myScore(item, query))
 ```
 
-## Filtering
+## Filter
 
 `createFilter` matches with an `Intl.Collator`. With `sensitivity: "base"`, case
 and accents are ignored. An empty query matches every string.
@@ -76,7 +73,7 @@ filter.startsWith("Ärger", "ar") // true
 filter.endsWith("Résumé", "ume") // true
 ```
 
-## Highlighting
+## Highlight matches
 
 `highlightWord` splits text into chunks, marking where the query occurs. The
 chunks keep the casing of `text`.
@@ -88,32 +85,23 @@ highlightWord({ text: "Hello World", query: "world", ignoreCase: true })
 // [{ text: "Hello ", match: false }, { text: "World", match: true }]
 ```
 
-- `ignoreCase`: match any case. Defaults to `false`.
-- `matchAll`: highlight every match, not just the first. Defaults to `true` for
-  an array query.
-- `exactMatch`: match whole words only, with Unicode word boundaries.
+| Option       | Description                                                                      |
+| ------------ | -------------------------------------------------------------------------------- |
+| `ignoreCase` | Match any case. Defaults to `false`                                              |
+| `matchAll`   | Highlight every match, not only the first. Defaults to `true` for an array query |
+| `exactMatch` | Match whole words only, with Unicode word boundaries                             |
 
 Pass an array to highlight several terms. Special characters match literally.
 
 For fuzzy matches, pass `getFuzzyMatchRanges` to `highlightRanges`:
 
-```tsx
-import { getFuzzyMatchRanges, highlightRanges } from "@zag-js/utils/search"
-
-const chunks = highlightRanges({
-  text: item.label,
-  ranges: getFuzzyMatchRanges(item.label, query),
-})
-
-chunks.map((chunk) => (chunk.match ? <mark>{chunk.text}</mark> : chunk.text))
-```
+<CodeSnippet id="search/highlight.mdx" />
 
 ## Typeahead
 
-Typeahead has two parts. `createTypeahead` collects the keys typed in quick
-succession and forgets them after `timeout` (350ms). `findByText` finds the next
-item whose text starts with them, ignoring case and accents. Repeating one key
-cycles through the items that start with it.
+`createTypeahead` collects keys typed in quick succession and forgets them after
+`timeout` (350ms). `findByText` finds the next item whose text starts with them,
+ignoring case and accents. Repeating one key cycles through matching items.
 
 ```ts
 import {
@@ -137,12 +125,12 @@ function onKeyDown(event: KeyboardEvent) {
 typeahead.reset()
 ```
 
-`typeahead.typing()` says whether the user is mid-word, so a Space can continue
+`typeahead.typing()` tells whether the user is mid-word, so a Space can continue
 the word instead of selecting.
 
-## Combobox
+## With a combobox
 
-Search, then pass the results to the combobox collection.
+Pass the results to the combobox collection.
 
 ```ts
 const collection = combobox.collection({

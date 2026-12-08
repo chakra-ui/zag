@@ -1,0 +1,12 @@
+```html
+<script setup lang="ts">
+  const editingId = ref<string | null>(null)
+
+  // The callback reads the ref when it runs, so set it once
+  recorder.setOptions({
+    onRecord(hotkey) {
+      saveBinding(editingId.value, hotkey.value)
+    },
+  })
+</script>
+```

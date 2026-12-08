@@ -1,13 +1,13 @@
 ---
 title: Dismissable
 description:
-  Close layers on Escape, outside click or outside focus, with nested layers
-  closed in order.
+  Close popovers, menus and dialogs on Escape or an outside click, the topmost
+  layer first.
 package: "@zag-js/dom-query"
 ---
 
-Closes a layer like a popover, menu or dialog on Escape, outside click or focus
-leaving, and only the topmost layer reacts
+Closes a popover, menu or dialog on Escape, outside click or focus leaving. Only
+the topmost layer reacts.
 
 <Resources pkg="@zag-js/dom-query" />
 
@@ -19,8 +19,8 @@ npm install @zag-js/dom-query
 
 ## Usage
 
-Pass the layer's element, or a function that returns it, and a dismiss handler.
-The return value removes the layer and its listeners.
+Pass the layer's element (or a getter) and a dismiss handler. Call the result to
+clean up.
 
 ```ts
 import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
@@ -43,13 +43,12 @@ const cleanup = trackDismissableElement(content, {
 cleanup()
 ```
 
-Exclude the trigger. Otherwise a click on it dismisses the layer and the
-trigger's click handler opens it again.
+Exclude the trigger, or clicking it dismisses the layer and reopens it.
 
 ## Prevent dismissal
 
-`dismissable` is asked before each dismissal. Pass `false`, or a function that
-returns `false`, to keep the layer open.
+`dismissable` runs before each dismissal. Return `false`, or pass `false`, to
+keep the layer open.
 
 ```ts
 trackDismissableElement(content, {
@@ -63,31 +62,28 @@ trackDismissableElement(content, {
 })
 ```
 
-The details, also passed to `onDismiss`, hold:
+`onDismiss` receives the same details:
 
-- `reason`: `"escape-key"`, `"interact-outside"`, `"focus-outside"` or
-  `"parent-close"`
-- `event`: the native event, when there is one
-- `target`: the element the user interacted with
-- `focusable`: whether that element can take focus
-- `contextmenu`: whether the press opens a context menu
+| Field         | Description                                                                 |
+| ------------- | --------------------------------------------------------------------------- |
+| `reason`      | `"escape-key"`, `"interact-outside"`, `"focus-outside"` or `"parent-close"` |
+| `event`       | The native event, when there is one                                         |
+| `target`      | The element the user interacted with                                        |
+| `focusable`   | Whether that element can take focus                                         |
+| `contextmenu` | Whether the press opens a context menu                                      |
 
-Use `focusable` to skip restoring focus to the trigger when the user clicked
-into another input. `isDismissedFromOutside` and `isDismissedFromInside` check
-the reason for you.
+Use `focusable` to skip restoring focus when the user clicked another input.
+`isDismissedFromOutside` and `isDismissedFromInside` check the reason.
 
 ## Nested layers
 
-Layers opened inside another layer nest under it. The stack decides which layer
-handles each event:
+A layer opened inside another nests under it:
 
-- Escape only dismisses the topmost layer.
-- A click inside a child layer doesn't dismiss its parent, even when the child
-  is portalled.
-- Closing a parent dismisses its children.
+- Escape dismisses only the topmost layer
+- Clicking a child doesn't dismiss its parent, even when portalled
+- Closing a parent dismisses its children
 
-To keep a child open when its parent closes, refuse the `parent-close` reason.
-`dismissable: false` still lets the parent take it along.
+To keep a child open, refuse `parent-close`. `dismissable: false` alone doesn't.
 
 ```ts
 trackDismissableElement(submenu, {
@@ -98,13 +94,13 @@ trackDismissableElement(submenu, {
 })
 ```
 
-Layers that share a `group` are peers, not parent and child. Closing one doesn't
-dismiss the other, so a menubar can switch between its menus.
+Layers sharing a `group` are peers, so a menubar can switch menus without
+closing them.
 
 ## Modal layers
 
-Set `pointerBlocking` to disable pointer events on the rest of the page while
-the layer is open. A click outside still dismisses the layer.
+`pointerBlocking` disables pointer events outside the layer. An outside click
+still dismisses.
 
 ```ts
 trackDismissableElement(dialog, {
@@ -116,13 +112,13 @@ trackDismissableElement(dialog, {
 })
 ```
 
-`persistentElements` stay interactive and never trigger a dismiss. Use them for
-toasts or other UI that sits on top of a modal.
+`persistentElements` stay interactive and never dismiss, like toasts over a
+modal.
 
 ## Persistent layers
 
-Register UI that stays usable over every layer, like a toast region. It never
-dismisses a layer, and modals leave it reachable.
+Register UI that stays usable over every layer, modals included, like a toast
+region. It never dismisses a layer.
 
 ```ts
 import { trackPersistentLayer } from "@zag-js/dom-query/dismissable"
@@ -132,8 +128,8 @@ const cleanup = trackPersistentLayer(() => document.getElementById("toaster"))
 
 ## Layer styles
 
-`onLayerChange` receives a `LayerSnapshot` whenever the layer's position in the
-stack changes.
+`onLayerChange` receives a `LayerSnapshot` when the layer's stack position
+changes.
 
 ```ts
 interface LayerSnapshot {
@@ -147,10 +143,8 @@ interface LayerSnapshot {
 }
 ```
 
-`nested` and `hasNested` only count layers of the same type, so a menu inside a
-dialog is not nested.
-
-Store it, then spread the attribute and style helpers on your element.
+`nested` and `hasNested` count only same-type layers: a menu in a dialog isn't
+nested. Spread the helpers on your element:
 
 ```ts
 import {
@@ -165,19 +159,18 @@ const style = getDismissableLayerStyle(layer, { pointerEvents: true })
 // { "--layer-index": "2", "--nested-layer-count": "0", pointerEvents: "auto" }
 ```
 
-`--layer-index` stays set after close, so exit animations keep their place. Pass
-`pointerEvents: true` to block pointer events while a modal layer sits above.
+`--layer-index` persists after close for exit animations. `pointerEvents: true`
+blocks pointer events under a modal layer.
 
 ## Machine usage
 
-Dialog, popover, menu, select, combobox, hover card and the other overlay
-machines call `trackDismissableElement` in an effect while open. They combine
-their own rules with their `dismissable` prop, forward `persistentElements`, and
-send a close event with the `reason` from `onDismiss`.
+Overlay machines (dialog, popover, menu, select, combobox, hover card and more)
+call `trackDismissableElement` while open. They:
 
-The machine stores the snapshot in context and spreads the layer helpers in
-`connect`. That's where the `data-nested` attribute and `--layer-index` variable
-on overlay parts come from.
+- Merge their rules with the `dismissable` prop and forward `persistentElements`
+- Send a close event with the `reason` from `onDismiss`
+- Store the snapshot and spread the layer helpers in `connect`, which sets
+  `data-nested` and `--layer-index` on overlay parts
 
 ## API Reference
 
@@ -190,36 +183,20 @@ function trackDismissableElement(
 ): () => void
 ```
 
-**Options**
-
-- `onDismiss` (required): called with the details once a dismissal goes through
-- `dismissable`: a boolean, or a function asked on each attempt. See
-  [Prevent dismissal](#prevent-dismissal)
-- `onLayerChange` (required): called with the layer's `LayerSnapshot`
-- `type`: the layer type, `"dialog"` (default), `"popover"`, `"menu"`,
-  `"listbox"` or any string
-- `exclude`: elements, or a function returning them, that don't count as outside
-- `persistentElements`: functions returning elements that stay interactive and
-  don't dismiss
-- `pointerBlocking`: block pointer events outside the layer. Accepts a boolean
-  or a function.
-- `group`: layers with the same group are peers, not parent and child
-- `defer`: wait a frame before resolving the node and listening. Use it when the
-  element mounts after the effect runs.
-- `getRootNode`: the root to query from, for shadow DOM and iframes
-- `warnOnMissingNode`: warn when the node is missing. Defaults to `true`.
-- `debug`: log the events that dismiss the layer
+<OptionsTable name="dismissable" type="DismissableElementOptions" />
 
 ### trackPersistentLayer
 
 ```ts
 function trackPersistentLayer(
   node: HTMLElement | null | (() => HTMLElement | null),
-  options?: { defer?: boolean; getRootNode?: () => Node },
+  options?: PersistentLayerOptions,
 ): () => void
 ```
 
 Keeps an element usable over every layer, modal ones included.
+
+<OptionsTable name="dismissable" type="PersistentLayerOptions" />
 
 ### getDismissableLayerAttrs
 

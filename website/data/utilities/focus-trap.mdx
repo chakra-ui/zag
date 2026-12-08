@@ -1,13 +1,12 @@
 ---
 title: Focus Trap
 description:
-  Keep keyboard focus inside a region, like an open dialog, and return it when
-  released.
+  Keep Tab inside a dialog or panel while it's open, then return focus where it
+  was.
 package: "@zag-js/dom-query"
 ---
 
-The focus trap utility is used to trap focus within a DOM element, preventing
-users from tabbing outside of a specific region
+Keeps Tab and Shift+Tab inside an element until you release the trap.
 
 <Resources pkg="@zag-js/dom-query" />
 
@@ -47,33 +46,13 @@ function trapFocus(
 ): () => void
 ```
 
-Creates a focus trap for the specified element.
+| Parameter | Description                               |
+| --------- | ----------------------------------------- |
+| `element` | The container, or a function returning it |
+| `options` | See [Options](#options)                   |
 
-**Parameters:**
-
-- `element` - The container element to trap focus within, or a function that
-  returns the element
-- `options` - Configuration options for the focus trap
-
-**Returns:** A cleanup function that deactivates the focus trap when called.
+Returns a function that releases the trap.
 
 ### Options
 
-| Property                   | Description                                      |
-| -------------------------- | ------------------------------------------------ |
-| `initialFocus`             | Element to receive focus on activation           |
-| `fallbackFocus`            | Fallback element if no tabbable elements found   |
-| `returnFocusOnDeactivate`  | Return focus to previous element on deactivation |
-| `escapeDeactivates`        | Allow ESC key to deactivate trap                 |
-| `clickOutsideDeactivates`  | Deactivate trap on outside click                 |
-| `allowOutsideClick`        | Allow outside clicks without deactivating        |
-| `preventScroll`            | Prevent scrolling when focusing                  |
-| `delayInitialFocus`        | Delay initial focus to prevent event capture     |
-| `followControlledElements` | Include ARIA-controlled elements                 |
-| `getShadowRoot`            | Enable shadow DOM traversal                      |
-| `isKeyForward`             | Custom forward navigation key                    |
-| `isKeyBackward`            | Custom backward navigation key                   |
-| `onActivate`               | Called before activation                         |
-| `onPostActivate`           | Called after activation                          |
-| `onDeactivate`             | Called before deactivation                       |
-| `onPostDeactivate`         | Called after deactivation                        |
+<OptionsTable name="focus-trap" type="TrapFocusOptions" />

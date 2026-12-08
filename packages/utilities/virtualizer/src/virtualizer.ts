@@ -103,7 +103,7 @@ const parsePx = (value: string | undefined) => Number.parseFloat(value ?? "") ||
 export abstract class Virtualizer<O extends VirtualizerOptions = VirtualizerOptions, T extends PropTypes = PropTypes> {
   protected options: ResolvedBaseOptions & O
 
-  // Measurements — lazy invalidation via dirty floor instead of Map iteration
+  // Measurements: lazy invalidation via dirty floor instead of Map iteration
   protected measureCache: Map<number, ItemMeasurement> = new Map()
   /** Size-tracker version the measureCache entries were computed from. */
   protected measureCacheVersion = -1
@@ -127,7 +127,7 @@ export abstract class Virtualizer<O extends VirtualizerOptions = VirtualizerOpti
   protected viewportSize = 0
   protected crossAxisSize = 0
 
-  // Visible range — integer cache key (no string allocation)
+  // Visible range: integer cache key (no string allocation)
   protected range: Range = { startIndex: 0, endIndex: -1 }
   private lastCalculatedOffset: number = -1
   private lastCalculatedScrollMargin: number = -1
@@ -147,11 +147,11 @@ export abstract class Virtualizer<O extends VirtualizerOptions = VirtualizerOpti
   private intersectionObserver?: IntersectionObserverManager
   private scrollElementResizeCleanup?: VoidFunction
 
-  // Dynamic sizing — RAF batch for ResizeObserver-originated updates only
+  // Dynamic sizing: RAF batch for ResizeObserver-originated updates only
   private pendingSizeUpdates = new Map<number, { size: number; element: Element | undefined }>()
   private sizeUpdateFrame = AnimationFrame.create()
 
-  // Sync measurement batch — one idle notification after all refs in a commit
+  // Sync measurement batch: one idle notification after all refs in a commit
   private pendingSyncNotify = false
 
   // Element tracking for proper cleanup
@@ -251,7 +251,7 @@ export abstract class Virtualizer<O extends VirtualizerOptions = VirtualizerOpti
     }
   }
 
-  /** Class field — stable reference for `useSyncExternalStore(virtualizer.subscribe, …)`. */
+  /** Class field: stable reference for `useSyncExternalStore(virtualizer.subscribe, …)`. */
   subscribe = (listener: VoidFunction): VoidFunction => {
     this.storeListeners.add(listener)
     return () => {
@@ -259,7 +259,7 @@ export abstract class Virtualizer<O extends VirtualizerOptions = VirtualizerOpti
     }
   }
 
-  /** Class field — stable reference for `useSyncExternalStore(…, virtualizer.getSnapshot, …)`. */
+  /** Class field: stable reference for `useSyncExternalStore(…, virtualizer.getSnapshot, …)`. */
   getSnapshot = (): number => {
     return this.storeVersion
   }
@@ -504,7 +504,7 @@ export abstract class Virtualizer<O extends VirtualizerOptions = VirtualizerOpti
     const indexes = this.getVirtualIndexes(this.range)
     const visibleRange = this.visibleRange
 
-    // Integer comparison — no string allocation
+    // Integer comparison: no string allocation
     if (
       startIndex === this.cachedRangeStart &&
       endIndex === this.cachedRangeEnd &&
@@ -519,7 +519,7 @@ export abstract class Virtualizer<O extends VirtualizerOptions = VirtualizerOpti
     const hasCustomKeys = isFunction(this.options.indexToKey)
     const seenKeys = hasCustomKeys && isDev() ? new Set<string | number>() : null
 
-    // Lazy cleanup — only when cache grows too large
+    // Lazy cleanup: only when cache grows too large
     const visibleCount = indexes.length
     if (this.virtualItemObjectCache.size > visibleCount + 200) {
       const visibleIndexes = new Set(indexes)
@@ -723,7 +723,7 @@ export abstract class Virtualizer<O extends VirtualizerOptions = VirtualizerOpti
   }
 
   /**
-   * Lazy invalidation — O(1) instead of O(k) Map iteration.
+   * Lazy invalidation: O(1) instead of O(k) Map iteration.
    * Sets a "dirty floor" index. getMeasurement checks this and recomputes on demand.
    */
   protected invalidateMeasurements(fromIndex: number = 0): void {
@@ -866,7 +866,7 @@ export abstract class Virtualizer<O extends VirtualizerOptions = VirtualizerOpti
 
     if (this.range.startIndex !== newRange.startIndex || this.range.endIndex !== newRange.endIndex) {
       this.range = newRange
-      // Only notify after init() — before that, no scroll element is bound
+      // Only notify after init(): before that, no scroll element is bound
       // and consumers haven't wired up rendering yet.
       if (this.scrollElement) {
         this.options.onRangeChange?.({ range: this.range, reason })
@@ -1060,7 +1060,7 @@ export abstract class Virtualizer<O extends VirtualizerOptions = VirtualizerOpti
   }
 
   /**
-   * When `false`, `scrollToOffset` only updates internal scroll state — the subclass scrolls the real container
+   * When `false`, `scrollToOffset` only updates internal scroll state: the subclass scrolls the real container
    * (e.g. `window` or an overflow parent). Default `true` applies offset to `scrollElement`.
    */
   protected shouldApplyScrollToScrollElement(): boolean {
@@ -1216,7 +1216,7 @@ export abstract class Virtualizer<O extends VirtualizerOptions = VirtualizerOpti
 
     // Convergence pass: if the target wasn't measured before this call,
     // resolveScrollToOffset used estimateSize. After the scroll causes the
-    // item to mount and measure, the real offset may differ — correct on
+    // item to mount and measure, the real offset may differ: correct on
     // the next frame. Skip for smooth scrolls (would cause visible jump).
     if (settle !== false && !smooth && this.shouldMeasureItems()) {
       this.scheduleConvergence(index, align, 0)
@@ -1490,7 +1490,7 @@ export abstract class Virtualizer<O extends VirtualizerOptions = VirtualizerOpti
 
     this.calculateRange({ reason: "measurement" })
 
-    // Notify even when range indices didn't change — sizes changed, items need repositioning
+    // Notify even when range indices didn't change: sizes changed, items need repositioning
     const rangeNotified = prevRange.startIndex !== this.range.startIndex || prevRange.endIndex !== this.range.endIndex
     if (!rangeNotified) {
       this.options.onRangeChange?.({

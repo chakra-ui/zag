@@ -1,0 +1,14 @@
+```svelte
+<script lang="ts">
+  import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+
+  let open = $state(false)
+
+  $effect(() => {
+    if (!open) return
+    return lockScroll()
+  })
+</script>
+
+<button aria-pressed={open} onclick={() => (open = !open)}>Lock scroll</button>
+```

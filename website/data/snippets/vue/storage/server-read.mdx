@@ -1,0 +1,14 @@
+```html
+<script setup lang="ts">
+  import { layout } from "./saved-layout"
+
+  // the client reads the same cookie, so hydration matches
+  const defaultSize = import.meta.server
+    ? layout.read(useRequestHeaders(["cookie"]).cookie)
+    : layout.get()
+</script>
+
+<template>
+  <Editor :default-size="defaultSize" />
+</template>
+```

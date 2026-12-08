@@ -3,15 +3,30 @@ import type { Platform } from "./types"
 import { getPlatform, SEQUENCE_SEPARATOR } from "./utils"
 
 export interface FormatHotkeyOptions {
-  /** Platform-specific formatting ('auto' detects current platform) */
+  /**
+   * The platform whose modifier names to use. `"auto"` detects the current one
+   * @default "auto"
+   */
   platform?: Platform | "auto" | undefined
-  /** Display style for keys */
+  /**
+   * How keys are shown
+   * @default "mixed"
+   */
   style?: "symbols" | "text" | "mixed" | undefined
-  /** Separator between modifier and key */
+  /**
+   * Between a modifier and a key
+   * @default " "
+   */
   separator?: string | undefined
-  /** Separator for key sequences */
+  /**
+   * Between the steps of a sequence
+   * @default " then "
+   */
   sequenceSeparator?: string | undefined
-  /** Use abbreviated modifier nampes */
+  /**
+   * Whether to abbreviate modifier names
+   * @default true
+   */
   useShortNames?: boolean | undefined
 }
 

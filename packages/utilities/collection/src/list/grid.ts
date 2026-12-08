@@ -2,6 +2,9 @@ import { ListCollection } from "./collection"
 import type { CollectionItem, CollectionOptions } from "../types"
 
 export interface GridCollectionOptions<T> extends CollectionOptions<T> {
+  /**
+   * The number of columns in the grid
+   */
   columnCount: number
 }
 

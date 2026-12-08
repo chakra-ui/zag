@@ -1,0 +1,13 @@
+```tsx
+import { getFuzzyMatchRanges, highlightRanges } from "@zag-js/utils/search"
+
+const chunks = () =>
+  highlightRanges({
+    text: props.item.label,
+    ranges: getFuzzyMatchRanges(props.item.label, props.query),
+  })
+
+<For each={chunks()}>
+  {(chunk) => (chunk.match ? <mark>{chunk.text}</mark> : chunk.text)}
+</For>
+```

@@ -1,14 +1,13 @@
 ---
 title: Range
 description:
-  Move, resize and draw ranges on a track, like room bookings, calendar events
-  or clips.
+  Create, move and resize ranges on a track, like bookings, calendar events or
+  video clips.
 package: "@zag-js/utils"
 ---
 
-Edit ranges on tracks: drag to draw one, move it, resize an edge, snap to a grid
-or to nearby edges, and stop at, reject or push overlaps. Room bookings,
-calendar events, Gantt bars and video clips are all ranges on tracks.
+Draw, move and resize ranges on tracks, like bookings, calendar events, Gantt
+bars or video clips.
 
 <Resources pkg="@zag-js/utils" />
 
@@ -18,19 +17,18 @@ calendar events, Gantt bars and video clips are all ranges on tracks.
 npm install @zag-js/utils
 ```
 
-Import from the `range` entrypoint:
-
 ```ts
 import { createRangeEdit, createRangeScale } from "@zag-js/utils/range"
 ```
 
-A range is a `start` and an `end` in your own units: minutes from midnight,
-epoch milliseconds or seconds of video. A `TrackRange` adds an `id` and the
-`track` it sits on. Edits keep a range's other fields, like a title.
+A range is a `start` and `end` in your own units, like minutes, epoch
+milliseconds or seconds of video. A `TrackRange` adds an `id` and `track`. Edits
+keep other fields, like a title.
 
 ## Rules
 
-Every edit takes the same rules:
+Every edit takes the same rules. They snap it to a grid or nearby edges, and
+stop, reject or push overlaps.
 
 ```ts
 const rules = {
@@ -44,26 +42,25 @@ const rules = {
 }
 ```
 
-- `overlap: "reject"` keeps the edit but reports it as invalid, so you can show
-  it and drop it on release
-- `overlap: "clamp"` stops a range at its neighbor
-- `overlap: "push"` moves the ranges in the way along, and leaves those past a
-  gap alone. For a ripple edit, see `rippleRange`
-- `snapTargets` and `snapDistance` make edges stick to values, like a playhead
-  or another clip's edge, ahead of the grid
-- `allowed` lists the stretches a range must fit inside, like opening hours.
-  Leave it out to allow anywhere; an empty list allows nowhere
-- `validate` adds any other check, like a longest booking on Fridays. It runs on
-  every range an edit places: the edited one and each one it pushed
+| `overlap`           | Effect                                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `"allow"` (default) | Ignores `others`                                                                         |
+| `"reject"`          | Keeps the edit but marks it invalid, to show and drop on release                         |
+| `"clamp"`           | Stops a range at its neighbor                                                            |
+| `"push"`            | Pushes ranges in the way, leaving those past a gap. For a ripple edit, see `rippleRange` |
 
-`step` is only the grid. A range can shrink to nothing unless you set `minSize`.
-To let some ranges overlap and not others, pass only the ones that block in
-`others`.
+| Rule                          | Effect                                                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `snapTargets`, `snapDistance` | Make edges stick to values, like a playhead, ahead of the grid                                              |
+| `allowed`                     | Stretches a range must fit inside, like opening hours. Omit to allow anywhere; an empty list allows nowhere |
+| `validate`                    | Any other check. Runs on every range the edit places, pushed ones included                                  |
+| `others`                      | The ranges that block. Leave some out to let them overlap                                                   |
+
+`step` is only the grid: set `minSize`, or a range can shrink to nothing.
 
 ## Results
 
-Every edit returns where each range it touches goes, and whether it can be
-saved:
+Every edit returns where each touched range goes, and whether it's valid:
 
 ```ts
 const result = moveRange(clip, 12, rules)
@@ -75,15 +72,15 @@ result.reason // "bounds", "size", "availability", "overlap" or "rule"
 result.snappedTo // the snap target an edge stuck to, for a guide line
 ```
 
-An invalid `range` is still where the edit would put it, so you can show it as a
-preview and use `reason` to say why it was refused. Ranges that touch within a
-float error count as touching, so frame-sized steps line up.
+An invalid `range` still sits where the edit would put it: show it as a preview
+and use `reason` to explain. Ranges within a float error count as touching, so
+frame-sized steps line up.
 
 ## Pointer edits
 
-`createRangeEdit` starts an edit when a press lands. It keeps where the range
-was grabbed, so the range doesn't jump to put an edge under the pointer. Give it
-the value under the pointer on each move, with the rules of the track it's over.
+`createRangeEdit` starts an edit on press and keeps the grab offset, so the
+range doesn't jump. On each move, pass the value under the pointer and that
+track's rules.
 
 ```ts
 import { createRangeEdit, createRangeScale } from "@zag-js/utils/range"
@@ -111,24 +108,26 @@ trackDrag(document, {
 })
 ```
 
-A draw needs only where the press started. To draw an item, like a booking, pass
-the `range` it fills in, so the result has its fields. It paints whole slots,
-the way calendars do: the slot pressed is always in, and the range runs through
-the slot under the pointer, either way. A press that doesn't move draws a range
-of `rules.size`, or one step.
+Drawing:
 
-## Showing the edit
+- Needs only the press point. Pass a `range` to fill in an item's fields, like a
+  booking
+- Paints whole slots, from the pressed slot through the one under the pointer,
+  in either direction
+- A press without movement draws `rules.size`, or one step
 
-`applyRangeEdit` puts each change's `after` into a list by `id`, and adds any it
-doesn't have, like a range being drawn. Use it for the preview while the edit
-runs and for the save when it ends, so the two can't drift apart.
+## Preview and undo
+
+`applyRangeEdit` writes each change's `after` into a list by `id`, adding new
+ones like a drawn range. Use it for both the preview and the save, so they can't
+drift apart.
 
 ```ts
 const shown = draft ? applyRangeEdit(clips, draft.changes) : clips
 ```
 
-To undo an edit, remove what it added and put back what it changed. A change
-without a `before` is an insert.
+To undo, remove what was added and restore what changed. A change without a
+`before` is an insert.
 
 ```ts
 const added = new Set(
@@ -148,8 +147,8 @@ clips = applyRangeEdit(
 
 ## Scales
 
-`createRangeScale` maps values to positions on a track that shows `min` to
-`max`. Change them to zoom and pan.
+`createRangeScale` maps values to positions on a track from `min` to `max`.
+Change them to zoom and pan.
 
 ```ts
 const scale = createRangeScale({
@@ -166,9 +165,8 @@ scale.getPlacement(clip) // { offset, size } as fractions, cut to the track
 
 ## Keyboard
 
-`stepRange` moves a range, or one edge, to the next grid line in the direction
-of travel, or by exactly `amount`. Snap targets don't apply, so each press goes
-where it says.
+`stepRange` moves a range or edge to the next grid line, or by exactly `amount`.
+Snap targets don't apply.
 
 ```ts
 const next = stepRange(
@@ -184,10 +182,9 @@ const next = stepRange(
 
 ## Overlapping ranges
 
-`stackRanges` places overlapping ranges side by side, per track. Each gets a
-`lane`, and every range in a group that overlaps shares the group's `lanes`
-count, so each can take `1 / lanes` of the width. More than one lane means the
-range overlaps another.
+`stackRanges` lays overlapping ranges side by side, per track. Each gets a
+`lane` and its group's `lanes` count, so it can take `1 / lanes` of the width.
+More than one lane means an overlap.
 
 ```ts
 const lanes = stackRanges(events)
@@ -199,11 +196,9 @@ Touching ends don't overlap.
 
 ## Edits across tracks
 
-Edits that touch several ranges, maybe on several tracks, share one result and
-one check. Each range is checked against its own track's rules and the ranges
-there, settled or moving with it. Then `validate` sees the whole edit, like a
-room's capacity or linked clips staying in sync. `failed` names the change that
-broke a rule.
+Multi-range edits share one result and one check. Each range is checked against
+its own track's rules and ranges; then `validate` sees the whole edit, like a
+room's capacity. `failed` names the change that broke a rule.
 
 ```ts
 const rules = {
@@ -213,10 +208,9 @@ const rules = {
 }
 ```
 
-`moveRanges` moves a selection by one delta, each range to the track `track`
-gives it: all to one room, or each keeping its offset from the grabbed one. An
-edge near a snap target sticks to it, or else the `anchor` snaps to its track's
-grid, and the group stops together at the bounds.
+`moveRanges` moves a selection by one delta, each to the track `track` returns.
+An edge near a snap target sticks to it, otherwise the `anchor` snaps to its
+grid. The group stops together at the bounds.
 
 ```ts
 const result = moveRanges(selected, delta, {
@@ -227,9 +221,8 @@ const result = moveRanges(selected, delta, {
 ```
 
 `rippleRange` moves a clip's end and shifts every later range that
-`participates` by the same amount, keeping their gaps. It pulls them earlier
-when the clip gets shorter. By default only the clip's own track takes part;
-return `true` for the tracks a sync lock holds.
+`participates` by the same amount, both ways, keeping gaps. Only the clip's own
+track takes part by default.
 
 ```ts
 const result = rippleRange(clip, newEnd, {
@@ -239,10 +232,9 @@ const result = rippleRange(clip, newEnd, {
 })
 ```
 
-For any other edit, like a roll of the cut between two clips, build the changes
-yourself and pass them to `checkRangeChanges`, so they go through the same
-check. Give each range one change and keep its `id`: both `checkRangeChanges`
-and `applyRangeEdit` throw otherwise.
+For any other edit, like rolling a cut, build the changes and pass them to
+`checkRangeChanges`. One change per range, keeping its `id`, or it throws (as
+does `applyRangeEdit`).
 
 ```ts
 const result = checkRangeChanges(
@@ -256,10 +248,10 @@ const result = checkRangeChanges(
 
 ## Tracks and axes
 
-`getNearestTrack` finds the track under a pointer from the tracks' boxes, or the
-nearest one past the first or last. `getRangeTicks` picks the labels for an
-axis: the smallest step whose labels stay `minSpacing` apart, so they thin out
-as the view zooms out.
+- `getNearestTrack` finds the track under the pointer, or the nearest past the
+  ends
+- `getRangeTicks` picks the smallest step whose labels stay `minSpacing` apart,
+  thinning out as you zoom out
 
 ```ts
 const room = getNearestTrack(
@@ -277,15 +269,13 @@ const ticks = getRangeTicks({
 })
 ```
 
-A marker with no length, like a milestone, is a range with `minSize: 0`. A
-shaded stretch nobody can book is outside `allowed`, or one of `others`.
+A milestone is a range with `minSize: 0`. An unbookable stretch is outside
+`allowed`, or in `others`.
 
 ## Good practice
 
-- Start an edit only once the pointer moves a few pixels (`trackDrag`'s
-  `threshold`), so a click on a range focuses it rather than nudging it
-- Cancel on Escape and when the window loses focus, and put the range back
-- Announce each change through a live region: what was added, where a range
-  moved, and why a move was refused
-- Leave arrows with Ctrl, Meta or Alt to the browser, unless your app uses one,
-  like a video editor stepping a second with Alt
+- Start an edit only after a few pixels (`trackDrag`'s `threshold`), so a click
+  focuses rather than nudges
+- Cancel on Escape and window blur, restoring the range
+- Announce changes through a live region: added, moved, or refused and why
+- Leave Ctrl, Meta and Alt arrows to the browser unless your app needs them

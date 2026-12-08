@@ -1,0 +1,42 @@
+---
+title: Text Direction
+description:
+  Tell whether a locale reads right to left, to set `dir` on the page.
+package: "@zag-js/utils"
+---
+
+`isRTL` and `getLocaleDir` read the direction from the locale's script.
+
+<Resources pkg="@zag-js/utils" />
+
+## Installation
+
+```bash
+npm install @zag-js/utils
+```
+
+```ts
+import { getLocaleDir, isRTL } from "@zag-js/utils/i18n"
+```
+
+## Usage
+
+```ts
+isRTL("ar-EG") // true
+isRTL("en-US") // false
+getLocaleDir("he") // "rtl"
+```
+
+## Set the page direction
+
+```ts
+document.documentElement.dir = getLocaleDir(locale)
+```
+
+## API Reference
+
+```ts
+function isRTL(locale: string): boolean
+
+function getLocaleDir(locale: string): "ltr" | "rtl"
+```

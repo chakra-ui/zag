@@ -129,7 +129,7 @@ export interface GroupProps {
    */
   value: string
   /**
-   * Whether the group is disabled. This is a purely visual/ARIA concern —
+   * Whether the group is disabled. This is a purely visual/ARIA concern:
    * it does not automatically cascade into the disabled state of items
    * rendered inside it. Thread it into each item's own `disabled` prop, e.g.
    * `api.getItemProps({ value, disabled: groupDisabled || itemDisabled })`.

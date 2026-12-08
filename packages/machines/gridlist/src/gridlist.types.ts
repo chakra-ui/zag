@@ -80,7 +80,7 @@ export interface GridListProps<T extends CollectionItem = CollectionItem> extend
    * Pass a `gridCollection({ items, columnCount })` to render the rows in a 2D
    * grid layout. Arrow Left/Right then move between columns on the same row, and
    * Arrow Up/Down jump by `columnCount` rows. Interactive-children keyboard walking
-   * inside rows is disabled in grid mode — use `keyboardNavigationBehavior: "tab"`
+   * inside rows is disabled in grid mode: use `keyboardNavigationBehavior: "tab"`
    * if you need focusable children.
    */
   collection: ListCollection<T> | GridCollection<T>
@@ -171,7 +171,7 @@ export interface GridListProps<T extends CollectionItem = CollectionItem> extend
   disabledBehavior?: "all" | "selection" | undefined
   /**
    * Handler called when an item action is triggered (e.g., Enter key, double-click, or click in replace mode).
-   * Not called for items with an `href` — `onNavigate` fires instead.
+   * Not called for items with an `href`: `onNavigate` fires instead.
    */
   onAction?: ((details: ActionDetails<T>) => void) | undefined
   /**
@@ -211,7 +211,7 @@ export interface GridListProps<T extends CollectionItem = CollectionItem> extend
    *
    * Per the WAI-ARIA grid pattern, this is "an author-determined number of items".
    * Pick a value that matches your visible viewport (or whatever feels right for
-   * your design — Finder uses one viewport, Outlook uses ~10, etc.).
+   * your design: Finder uses one viewport, Outlook uses ~10, etc.).
    *
    * @default 10
    */

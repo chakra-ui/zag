@@ -57,7 +57,7 @@ export function Sidebar(props: { tabId?: string }) {
 
   return (
     <div className={styles.root}>
-      {standalone && tab.id === "components" && (
+      {standalone && (tab.id === "components" || tab.id === "utilities") && (
         <div className={styles.framework}>
           <span>Framework</span>
           <FrameworkSelect />

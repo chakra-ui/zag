@@ -3895,6 +3895,9 @@ importers:
       '@zag-js/popover':
         specifier: workspace:*
         version: link:../packages/machines/popover
+      '@zag-js/popper':
+        specifier: workspace:*
+        version: link:../packages/utilities/popper
       '@zag-js/presence':
         specifier: workspace:*
         version: link:../packages/machines/presence

@@ -1,0 +1,16 @@
+```svelte
+<script lang="ts">
+  import { getFuzzyMatchRanges, highlightRanges } from "@zag-js/utils/search"
+
+  const chunks = $derived(
+    highlightRanges({
+      text: item.label,
+      ranges: getFuzzyMatchRanges(item.label, query),
+    }),
+  )
+</script>
+
+{#each chunks as chunk}
+  {#if chunk.match}<mark>{chunk.text}</mark>{:else}{chunk.text}{/if}
+{/each}
+```

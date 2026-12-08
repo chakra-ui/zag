@@ -1,0 +1,16 @@
+```tsx
+function UserItems(props: { userId: string }) {
+  const { userId } = props
+
+  const service = useMachine(asyncList.machine, {
+    dependencies: [userId],
+    async load({ signal }) {
+      // read the external dependency directly from your scope
+      const res = await fetch(`/api/users/${userId}/items`, { signal })
+      return { items: await res.json() }
+    },
+  })
+
+  // ...
+}
+```

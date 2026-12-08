@@ -1,0 +1,40 @@
+---
+title: Collator
+description:
+  Sort and compare names in the order a locale's readers expect, accents and
+  case included.
+package: "@zag-js/utils"
+---
+
+`createCollator` returns a cached `Intl.Collator`.
+
+<Resources pkg="@zag-js/utils" />
+
+## Installation
+
+```bash
+npm install @zag-js/utils
+```
+
+```ts
+import { createCollator } from "@zag-js/utils/i18n"
+```
+
+## Usage
+
+```ts
+const collator = createCollator("sv-SE")
+
+names.sort(collator.compare)
+```
+
+The locale defaults to `"en-US"`.
+
+## API Reference
+
+```ts
+function createCollator(
+  locale?: string,
+  options?: Intl.CollatorOptions,
+): Intl.Collator
+```

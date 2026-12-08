@@ -1,0 +1,14 @@
+```tsx
+function UserItems(props: { userId: string }) {
+  // pass a function so the props stay reactive
+  const service = useMachine(asyncList.machine, () => ({
+    dependencies: [props.userId],
+    async load({ signal }) {
+      const res = await fetch(`/api/users/${props.userId}/items`, { signal })
+      return { items: await res.json() }
+    },
+  }))
+
+  // ...
+}
+```

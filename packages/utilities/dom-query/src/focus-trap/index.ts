@@ -2,12 +2,37 @@ import { getDocument, isElementVisible } from "../node"
 import { raf } from "../raf"
 import { whenNode } from "../when-node"
 import { FocusTrap } from "./focus-trap"
-import type { DeactivateOptions, FocusTrapOptions } from "./types"
+import type { DeactivateOptions, FocusTarget, FocusTrapOptions } from "./types"
 
 type ElementOrGetter = HTMLElement | null | (() => HTMLElement | null)
 type ElementsOrGetter = ElementOrGetter | ElementOrGetter[]
 
 export interface TrapFocusOptions extends Omit<FocusTrapOptions, "document"> {
+  /**
+   * Whether `Escape` deactivates the trap; a function is only called when `Escape` is pressed.
+   * @default false
+   */
+  escapeDeactivates?: boolean | ((event: KeyboardEvent) => boolean) | undefined
+  /**
+   * Whether a click outside is let through without deactivating; ignored when `clickOutsideDeactivates` is `true`.
+   * @default true
+   */
+  allowOutsideClick?: boolean | ((event: MouseEvent | TouchEvent) => boolean) | undefined
+  /**
+   * Whether to skip scrolling the focused element into view, which can jump a modal back to the top.
+   * @default true
+   */
+  preventScroll?: boolean | undefined
+  /**
+   * Whether to delay initial focus so the activating event isn't captured by an element inside the trap.
+   * @default false
+   */
+  delayInitialFocus?: boolean | undefined
+  /**
+   * Element focused when the trap has no tabbable elements; it needs a negative `tabindex`.
+   * Defaults to the first container.
+   */
+  fallbackFocus?: FocusTarget | undefined
   /**
    * The root the node is queried from, observed while the node is deferred
    */

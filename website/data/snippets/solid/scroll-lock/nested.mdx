@@ -1,0 +1,30 @@
+```tsx
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+import { createEffect, createSignal } from "solid-js"
+
+function createScrollLock(locked: () => boolean) {
+  createEffect(locked, (isLocked) => {
+    if (!isLocked) return
+    return lockScroll()
+  })
+}
+
+export function Locks() {
+  const [dialog, setDialog] = createSignal(false)
+  const [drawer, setDrawer] = createSignal(false)
+  // the page stays locked while either is on
+  createScrollLock(dialog)
+  createScrollLock(drawer)
+
+  return (
+    <>
+      <button aria-pressed={dialog()} onClick={() => setDialog((v) => !v)}>
+        Dialog lock
+      </button>
+      <button aria-pressed={drawer()} onClick={() => setDrawer((v) => !v)}>
+        Drawer lock
+      </button>
+    </>
+  )
+}
+```

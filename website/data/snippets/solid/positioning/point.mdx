@@ -1,0 +1,52 @@
+```tsx
+import { getPlacement, getPlacementStyles } from "@zag-js/popper"
+import { createEffect, createSignal } from "solid-js"
+
+type Point = { x: number; y: number }
+
+export function ContextMenu() {
+  let areaRef: HTMLDivElement | undefined
+  let floatingRef: HTMLDivElement | undefined
+  const [point, setPoint] = createSignal<Point | null>(null)
+
+  createEffect(point, (p) => {
+    const area = areaRef
+    if (!p || !area) return
+
+    const anchor = {
+      contextElement: area,
+      getBoundingClientRect() {
+        // relative to the area, so it scrolls with it
+        const rect = area.getBoundingClientRect()
+        return new DOMRect(rect.x + p.x, rect.y + p.y, 0, 0)
+      },
+    }
+
+    return getPlacement(anchor, floatingRef!, {
+      placement: "bottom-start",
+      gutter: 4,
+    })
+  })
+
+  // without a placement, the styles turn pointer events off
+  const styles = getPlacementStyles({ placement: "bottom-start" })
+
+  return (
+    <>
+      <div
+        ref={areaRef}
+        onContextMenu={(event) => {
+          event.preventDefault()
+          const rect = event.currentTarget.getBoundingClientRect()
+          setPoint({ x: event.clientX - rect.x, y: event.clientY - rect.y })
+        }}
+      >
+        Right-click anywhere here
+      </div>
+      <div ref={floatingRef} hidden={!point()} style={styles.floating}>
+        Menu
+      </div>
+    </>
+  )
+}
+```

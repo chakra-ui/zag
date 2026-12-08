@@ -1,0 +1,8 @@
+```tsx
+// Call on every render, so the callback sees the current state
+recorder.setOptions({
+  onRecord(hotkey) {
+    saveBinding(editingId, hotkey.value)
+  },
+})
+```

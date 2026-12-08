@@ -1,64 +1,76 @@
 import * as presence from "@zag-js/presence"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useState } from "react"
+import { LuCheck } from "react-icons/lu"
 import styles from "../styles/machines/presence.module.css"
+import { Button, Log, Logs, Stack } from "./examples/shared"
 
 export const Presence = () => {
   const [open, setOpen] = useState(true)
-  const [unmounted, setUnmounted] = useState(false)
+  const [mounted, setMounted] = useState(true)
 
   return (
-    <div className={styles.Root}>
-      <output className={styles.Output}>
-        Open {String(open)}, Unmounted: {String(unmounted)}
-      </output>
-      <button
-        className={styles.Trigger}
-        onClick={() =>
-          setOpen((prevOpen) => {
-            setUnmounted(false)
-            return !prevOpen
-          })
-        }
+    <Stack align="center">
+      <Button
+        className={styles.Toggle}
+        onClick={() => {
+          setOpen((value) => !value)
+          setMounted(true)
+        }}
       >
-        Toggle
-      </button>
-      <AnimatePresence
-        present={open}
-        keepMounted
-        onExitComplete={() => setUnmounted(true)}
-      >
-        <div>Content</div>
-      </AnimatePresence>
-    </div>
+        {open ? "Hide" : "Show"}
+      </Button>
+      <div className={styles.Slot}>
+        <AnimatePresence
+          present={open}
+          onExitComplete={() => setMounted(false)}
+        >
+          <LuCheck className={styles.Icon} aria-hidden />
+          <div>
+            <span className={styles.Title}>Changes saved</span>
+            <span className={styles.Description}>
+              Your draft is up to date.
+            </span>
+          </div>
+        </AnimatePresence>
+      </div>
+      <Logs>
+        <Log
+          label="present"
+          value={<span className={styles.Value}>{String(open)}</span>}
+        />
+        <Log
+          label="mounted"
+          value={<span className={styles.Value}>{String(mounted)}</span>}
+        />
+      </Logs>
+    </Stack>
   )
 }
 
-interface AnimatePresenceProps extends React.ComponentPropsWithoutRef<"div"> {
+interface AnimatePresenceProps {
   present: boolean
-  keepMounted?: boolean
   onExitComplete?: () => void
+  children: React.ReactNode
 }
 
 function AnimatePresence(props: AnimatePresenceProps) {
-  const { keepMounted, present, onExitComplete, ...rest } = props
-
   const service = useMachine(presence.machine, {
-    present,
-    onExitComplete,
+    present: props.present,
+    onExitComplete: props.onExitComplete,
   })
 
   const api = presence.connect(service, normalizeProps)
 
-  if (!api.present && !keepMounted) return null
+  if (!api.present) return null
 
   return (
     <div
-      hidden={!api.present}
       className={styles.Content}
-      data-state={api.skip ? undefined : present ? "open" : "closed"}
+      data-state={api.skip ? undefined : props.present ? "open" : "closed"}
       ref={api.setNode}
-      {...rest}
-    />
+    >
+      {props.children}
+    </div>
   )
 }

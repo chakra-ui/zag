@@ -6,6 +6,7 @@ import { navigationExamples } from "./navigation"
 import { overlaysExamples } from "./overlays"
 import { rangeExamples } from "./range"
 import { selectionExamples } from "./selection"
+import { utilitiesExamples } from "./utilities"
 
 export const examples = {
   ...menuExamples,
@@ -16,4 +17,5 @@ export const examples = {
   ...rangeExamples,
   ...navigationExamples,
   ...mediaExamples,
+  ...utilitiesExamples,
 }

@@ -1,0 +1,24 @@
+```svelte
+<script lang="ts">
+  const id = $props.id()
+  const service = useMachine(infiniteScroll.machine, () => ({
+    id,
+    edge: "start",
+    count: list.items.length,
+    hasMore: list.hasMore,
+    loading: list.isLoading,
+    onLoadMore: () => list.loadMore(),
+  }))
+  const api = $derived(infiniteScroll.connect(service, normalizeProps))
+</script>
+
+<div class="scroller" tabindex="0">
+  <div {...api.getSentinelProps()}></div>
+  <div {...api.getIndicatorProps({ type: "loading" })}>Loading older messages…</div>
+  <ul>
+    {#each [...list.items].reverse() as message (message)}
+      <li>{message}</li>
+    {/each}
+  </ul>
+</div>
+```

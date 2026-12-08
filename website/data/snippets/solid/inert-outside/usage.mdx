@@ -1,0 +1,22 @@
+```tsx
+import { inertOutside } from "@zag-js/dom-query/inert"
+import { createEffect, createSignal } from "solid-js"
+
+export function Panel() {
+  let ref!: HTMLDivElement
+  const [active, setActive] = createSignal(false)
+
+  createEffect(active, (isActive) => {
+    if (!isActive) return
+    return inertOutside([ref])
+  })
+
+  return (
+    <div ref={ref}>
+      <button onClick={() => setActive((v) => !v)}>
+        {active() ? "Release" : "Make the page inert"}
+      </button>
+    </div>
+  )
+}
+```

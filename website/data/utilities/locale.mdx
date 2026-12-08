@@ -1,0 +1,65 @@
+---
+title: Locale
+description:
+  Get the user's language and text direction, and update when they change it.
+package: "@zag-js/utils"
+---
+
+`getDefaultLocale` returns the browser's language and direction. `trackLocale`
+reports it now and on every change.
+
+<Resources pkg="@zag-js/utils" />
+
+## Installation
+
+```bash
+npm install @zag-js/utils
+```
+
+```ts
+import { getDefaultLocale, trackLocale } from "@zag-js/utils/i18n"
+```
+
+## Usage
+
+```ts
+getDefaultLocale() // { locale: "en-US", dir: "ltr" }
+```
+
+On the server, or for an invalid language, it returns the fallback you pass,
+`"en-US"` by default:
+
+```ts
+getDefaultLocale("fr-FR") // { locale: "fr-FR", dir: "ltr" } on the server
+```
+
+## Follow language changes
+
+`trackLocale` calls `onLocaleChange` right away, then whenever the browser's
+language changes, and returns a cleanup.
+
+```ts
+const cleanup = trackLocale({
+  onLocaleChange({ locale, dir }) {
+    document.documentElement.lang = locale
+    document.documentElement.dir = dir
+  },
+})
+```
+
+- `locale` is the fallback for the server or an invalid language
+- `getRootNode` listens on the window of an iframe or shadow root
+- It's safe to call on the server: it reports the fallback and listens to
+  nothing
+
+## API Reference
+
+```ts
+function getDefaultLocale(fallback?: string): Locale
+
+function trackLocale(options?: LocaleOptions): () => void
+```
+
+`Locale` is `{ locale: string; dir: "ltr" | "rtl" }`.
+
+<OptionsTable name="locale" type="LocaleOptions" />

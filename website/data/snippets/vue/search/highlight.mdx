@@ -1,0 +1,20 @@
+```html
+<script setup lang="ts">
+  import { getFuzzyMatchRanges, highlightRanges } from "@zag-js/utils/search"
+  import { computed } from "vue"
+
+  const chunks = computed(() =>
+    highlightRanges({
+      text: props.item.label,
+      ranges: getFuzzyMatchRanges(props.item.label, props.query),
+    }),
+  )
+</script>
+
+<template>
+  <template v-for="(chunk, index) in chunks" :key="index">
+    <mark v-if="chunk.match">{{ chunk.text }}</mark>
+    <template v-else>{{ chunk.text }}</template>
+  </template>
+</template>
+```

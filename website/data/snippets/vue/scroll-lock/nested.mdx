@@ -1,0 +1,24 @@
+```html
+<script setup lang="ts">
+  import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+  import { ref, watchEffect, type Ref } from "vue"
+
+  function useScrollLock(locked: Ref<boolean>) {
+    watchEffect((onCleanup) => {
+      if (!locked.value) return
+      onCleanup(lockScroll())
+    })
+  }
+
+  const dialog = ref(false)
+  const drawer = ref(false)
+  // the page stays locked while either is on
+  useScrollLock(dialog)
+  useScrollLock(drawer)
+</script>
+
+<template>
+  <button :aria-pressed="dialog" @click="dialog = !dialog">Dialog lock</button>
+  <button :aria-pressed="drawer" @click="drawer = !drawer">Drawer lock</button>
+</template>
+```

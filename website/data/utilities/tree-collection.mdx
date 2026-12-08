@@ -1,13 +1,13 @@
 ---
 title: Tree collection
 description:
-  Traverse and update a tree of nodes by path, returning a new tree on each
-  change.
+  Find, walk and update nested data like files and folders, by value or index
+  path.
 package: "@zag-js/collection"
 ---
 
 Wraps a tree of nodes, like a file system or nested navigation, with lookup,
-traversal and immutable updates
+traversal and immutable updates.
 
 <Resources pkg="@zag-js/collection" />
 
@@ -49,33 +49,24 @@ const tree = createTreeCollection({
 })
 ```
 
-By default, a node's `value`, `label`, `disabled` and `children` are read. Map
-other shapes with these options. They work like the
+Nodes are read as `value`, `label`, `disabled` and `children` by default. Map
+other shapes like the
 [list collection options](/utilities/list-collection#custom-item-shapes), with
 `node` in place of `item`.
 
-| Option                | Type                               | Default               |
-| --------------------- | ---------------------------------- | --------------------- |
-| `rootNode`            | `T`                                | required              |
-| `nodeToValue`         | `(node: T) => string`              | `node.value`          |
-| `nodeToString`        | `(node: T) => string`              | `node.label` or value |
-| `isNodeDisabled`      | `(node: T) => boolean`             | `node.disabled`       |
-| `nodeToChildren`      | `(node: T) => any[]`               | `node.children`       |
-| `nodeToChildrenCount` | `(node: T) => number \| undefined` | `node.childrenCount`  |
+<OptionsTable name="tree-collection" type="TreeCollectionOptions" />
 
-Set `childrenCount` on nodes whose children load later. Those count as branches
-before they have children.
+Set `childrenCount` on nodes whose children load later, so they count as
+branches.
 
-Create the collection at module scope when the data is static. If the data
-changes, memoize the collection in your framework and recreate it when the data
-changes. Tree view reuses its visible rows and checked states while the
-collection instance stays the same. Creating a new collection on every render
-rebuilds the index and invalidates those caches.
+Create static collections at module scope; memoize dynamic ones and recreate
+only when the data changes. A new instance rebuilds the index and drops tree
+view's cached rows and checked states.
 
 ## Paths
 
-Tree methods take either a value or an index path. An index path lists the child
-index at each level from the root.
+Methods take a value or an index path: the child index at each level from the
+root.
 
 ```ts
 tree.getIndexPath("src/index.ts") // [0, 0]
@@ -109,8 +100,8 @@ tree.getDepth("src/index.ts") // 2
 | `sort(values)`                                 | Values in tree order                           |
 
 `getFirstNode`, `getLastNode`, `getNextNode`, `getPreviousNode`, `visit` and
-`getBranchValues` accept a `skip` function. Return `true` to skip a node and its
-children. To skip nodes inside collapsed branches, check the node's ancestors:
+`getBranchValues` take a `skip` function; return `true` to skip a node and its
+children. To skip collapsed branches, check the ancestors:
 
 ```ts
 const expandedValue = ["src"]
@@ -125,10 +116,8 @@ const next = tree.getNextNode("src", {
 
 ## Update a tree
 
-Each returns a new `TreeCollection` when it changes the tree. Keep the original
-collection for reads against the original structure. For custom children fields,
-pass `nodeToCreate(node, children)` so edits can write the new children back to
-that field.
+Each returns a new `TreeCollection`; the original stays readable. For a custom
+children field, pass `nodeToCreate(node, children)` so edits write back to it.
 
 | Method                              | Change                                                                      |
 | ----------------------------------- | --------------------------------------------------------------------------- |

@@ -1,0 +1,18 @@
+```html
+<script setup lang="ts">
+  import { ref } from "vue"
+
+  const gridRef = ref<HTMLDivElement | null>(null)
+
+  store.register({
+    id: "grid-down",
+    hotkey: "ArrowDown",
+    action: moveDown,
+    options: { target: () => gridRef.value },
+  })
+</script>
+
+<template>
+  <div ref="gridRef"><!-- ... --></div>
+</template>
+```

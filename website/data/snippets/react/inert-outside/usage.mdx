@@ -1,0 +1,22 @@
+```tsx
+import { inertOutside } from "@zag-js/dom-query/inert"
+import { useEffect, useRef, useState } from "react"
+
+export function Panel() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(false)
+
+  useEffect(() => {
+    if (!active) return
+    return inertOutside([ref.current])
+  }, [active])
+
+  return (
+    <div ref={ref}>
+      <button onClick={() => setActive((v) => !v)}>
+        {active ? "Release" : "Make the page inert"}
+      </button>
+    </div>
+  )
+}
+```

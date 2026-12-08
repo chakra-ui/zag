@@ -1,0 +1,35 @@
+```svelte
+<script lang="ts">
+  import { getPlacement, getPlacementStyles, type Placement } from "@zag-js/popper"
+  import { normalizeProps } from "@zag-js/svelte"
+
+  let { placement }: { placement: Placement } = $props()
+
+  let anchorEl = $state<HTMLButtonElement | null>(null)
+  let floatingEl = $state<HTMLDivElement | null>(null)
+  let arrowEl = $state<HTMLDivElement | null>(null)
+  let current = $state<Placement>()
+
+  $effect(() => {
+    return getPlacement(anchorEl, floatingEl, {
+      placement,
+      getArrowElement: () => arrowEl,
+      onComplete(data) {
+        current = data.placement
+      },
+    })
+  })
+
+  const styles = $derived(getPlacementStyles({ placement: current }))
+  // turns a style object into Svelte style props
+  const style = (value: object) => normalizeProps.element({ style: value })
+</script>
+
+<button bind:this={anchorEl}>Anchor</button>
+<div bind:this={floatingEl} {...style(styles.floating)}>
+  <div bind:this={arrowEl} {...style(styles.arrow)}>
+    <div {...style(styles.arrowTip)}></div>
+  </div>
+  Placed {current}
+</div>
+```

@@ -1,0 +1,21 @@
+```html
+<script setup lang="ts">
+  import * as asyncList from "@zag-js/async-list"
+  import { useMachine } from "@zag-js/vue"
+  import { computed } from "vue"
+
+  const props = defineProps<{ userId: string }>()
+
+  // a computed keeps the props reactive
+  const service = useMachine(
+    asyncList.machine,
+    computed(() => ({
+      dependencies: [props.userId],
+      async load({ signal }) {
+        const res = await fetch(`/api/users/${props.userId}/items`, { signal })
+        return { items: await res.json() }
+      },
+    })),
+  )
+</script>
+```

@@ -1,0 +1,19 @@
+```html
+<script setup lang="ts">
+  const items = ref<string[]>([])
+
+  const id = useId()
+  const service = useMachine(
+    infiniteScroll.machine,
+    computed(() => ({
+      id,
+      count: items.value.length,
+      hasMore: items.value.length < TOTAL,
+      async onLoadMore() {
+        const page = await loadPage(items.value.length)
+        items.value = [...items.value, ...page]
+      },
+    })),
+  )
+</script>
+```

@@ -10,6 +10,7 @@ const sources = {
   AccessibilityDocKey: "accessibility.json",
   CssVarDocKey: "css-vars.json",
   DataAttrDocKey: "data-attr.json",
+  UtilityDocKey: "utilities.json",
 }
 
 const lines = Object.entries(sources).map(([name, file]) => {

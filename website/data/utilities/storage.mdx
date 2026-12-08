@@ -1,13 +1,13 @@
 ---
 title: Storage
 description:
-  Save a value in localStorage, sessionStorage or a cookie, read it back typed,
-  and follow changes from other tabs.
+  Save a typed setting to local storage, session storage or a cookie, synced
+  across tabs.
 package: "@zag-js/dom-query"
 ---
 
-Saves a single value under a key and reads it back with the same type. Reads
-never throw, and the value falls back to a default when nothing loads
+Saves one value under a key and reads it back with the same type. Reads never
+throw, and fall back to a default when nothing loads.
 
 <Resources pkg="@zag-js/dom-query" />
 
@@ -39,9 +39,11 @@ An empty `key` throws.
 
 All three return the same API.
 
-- `createLocalStorage`: kept until removed, shared with other tabs
-- `createSessionStorage`: kept while the tab is open
-- `createCookieStorage`: like local storage, but the server can read it
+| Function               | Keeps the value                                |
+| ---------------------- | ---------------------------------------------- |
+| `createLocalStorage`   | Until removed, shared with other tabs          |
+| `createSessionStorage` | While the tab is open                          |
+| `createCookieStorage`  | Like local storage, but the server can read it |
 
 ```ts
 import {
@@ -70,7 +72,7 @@ The type of `defaultValue` picks the format:
 parse, or storage is blocked. For objects and arrays, it returns the same
 reference until the saved string changes.
 
-### Validate the saved value
+### Validate
 
 Pass `deserialize` to check what comes back. Return `undefined`, or throw, to
 fall back to `defaultValue`.
@@ -99,10 +101,9 @@ const visited = createLocalStorage<Set<string>>({
 })
 ```
 
-### Parse a string from elsewhere
+### Parse a string
 
-`parse` decodes a string with the same rules as `get()`, like one read from a
-database.
+`parse` decodes a string like `get()` does, such as one read from a database.
 
 ```ts
 const width = createLocalStorage({ key: "sidebar-width", defaultValue: 240 })
@@ -142,25 +143,12 @@ const draft = createLocalStorage({
 })
 ```
 
-## React
+## Use it in a component
 
-`subscribe`, `get` and `getServerValue` fit `useSyncExternalStore`.
+`subscribe`, `get` and `getServerValue` fit your adapter's
+`useSyncExternalStore`.
 
-```tsx
-import { createLocalStorage } from "@zag-js/dom-query/storage"
-import { useSyncExternalStore } from "react"
-
-const theme = createLocalStorage({ key: "theme", defaultValue: "light" })
-
-export function useTheme() {
-  const value = useSyncExternalStore(
-    theme.subscribe,
-    theme.get,
-    theme.getServerValue,
-  )
-  return [value, theme.set] as const
-}
-```
+<CodeSnippet id="storage/use-in-component.mdx" />
 
 ## Server rendering
 
@@ -170,9 +158,8 @@ on the server, since the response sets cookies there.
 
 ### Read a cookie on the server
 
-`read` takes the request's `Cookie` header or a framework's cookie object with
-`get(name)`. It keeps nothing on the storage, so one storage can serve every
-request.
+`read` takes the request's `Cookie` header, or a cookie object with `get(name)`.
+It keeps nothing, so one storage can serve every request.
 
 ```ts
 // saved-layout.ts
@@ -184,16 +171,7 @@ export const layout = createCookieStorage({
 })
 ```
 
-```tsx
-// app/page.tsx
-import { cookies } from "next/headers"
-import { layout } from "./saved-layout"
-
-export default async function Page() {
-  const defaultSize = layout.read(await cookies())
-  return <Editor defaultSize={defaultSize} />
-}
-```
+<CodeSnippet id="storage/server-read.mdx" />
 
 ```ts
 // any server with a Request
@@ -204,29 +182,9 @@ const size = layout.read(request.headers.get("cookie"))
 
 Local and session storage can't be read on the server. `script` returns an
 inline script that copies the saved string onto a `data-*` attribute of the
-element right before it, before hydration. Only strings listed in `values` are
-copied.
+element right before it, before hydration. Only strings in `values` are copied.
 
-```tsx
-const density = createLocalStorage({
-  key: "density",
-  defaultValue: "comfortable",
-})
-
-const script = density.script({
-  attribute: "data-density",
-  values: ["compact", "comfortable"],
-})
-
-export function Table() {
-  return (
-    <>
-      <table data-density="comfortable">{/* ... */}</table>
-      <script dangerouslySetInnerHTML={{ __html: script }} />
-    </>
-  )
-}
-```
+<CodeSnippet id="storage/first-paint.mdx" />
 
 Style the attribute so the saved value shows on the first paint.
 
@@ -243,8 +201,8 @@ The script escapes `<`, so a key or value can't close the script tag.
 
 ## Blocked storage
 
-Storage can be full, disabled, or blocked, like in a sandboxed iframe. Reads
-fall back to `defaultValue`, and writes return `false` instead of throwing.
+Storage can be full, disabled or blocked, like in a sandboxed iframe. Reads fall
+back to `defaultValue`; writes return `false` instead of throwing.
 
 ```ts
 if (!theme.set("dark")) {
@@ -257,15 +215,9 @@ fail.
 
 ## Cookie options
 
-`createCookieStorage` takes these on top of the shared options:
+`createCookieStorage` takes the shared options plus the cookie ones:
 
-| Option     | Default               | Description                        |
-| ---------- | --------------------- | ---------------------------------- |
-| `maxAge`   | `31536000` (one year) | How long the cookie lasts, in secs |
-| `path`     | `"/"`                 | The cookie's path                  |
-| `domain`   |                       | The cookie's domain                |
-| `sameSite` | `"lax"`               | `"lax"`, `"strict"` or `"none"`    |
-| `secure`   | `true` on HTTPS pages | Send the cookie over HTTPS only    |
+<OptionsTable name="storage" type="CookieStorageOptions" />
 
 The name and value are URI-encoded. `remove()` expires the cookie.
 
@@ -288,26 +240,26 @@ function createCookieStorage<T>(
 
 ### Options
 
-- `key` (required): the storage key, or the cookie's name
-- `defaultValue` (required): the value when nothing loads. Its type picks the
-  saved format.
-- `serialize`: turns a value into the saved string
-- `deserialize`: reads a saved string. Return `undefined` or throw to fall back
-  to `defaultValue`.
-- `sync`: follow changes from other tabs. Defaults to `true`.
+| Option                    | Description                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------- |
+| `key` (required)          | The storage key, or the cookie's name                                            |
+| `defaultValue` (required) | The value when nothing loads. Its type picks the saved format                    |
+| `serialize`               | Turns a value into the saved string                                              |
+| `deserialize`             | Reads a saved string. Return `undefined` or throw to fall back to `defaultValue` |
+| `sync`                    | Follow changes from other tabs. Defaults to `true`                               |
 
 ### Returned storage
 
-- `key`: the key passed in
-- `kind`: `"local"`, `"session"` or `"cookie"`
-- `get()`: the saved value, or `defaultValue`
-- `set(value)`: saves a value. Returns `false` when the write fails.
-- `remove()`: removes the saved value. Returns `false` when the write fails.
-- `parse(raw)`: decodes a string the same way `get()` does
-- `getServerValue()`: returns `defaultValue`
-- `subscribe(listener)`: calls the listener on change. Returns a stop function.
-- `available()`: whether saving appears to work
-- `script(options)`: local and session storage only. Returns the inline script
-  for first paint.
-- `read(source)`: cookie storage only. Reads the value from a `Cookie` header or
-  a cookie object.
+| Member                | Description                                                                    |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `key`                 | The key passed in                                                              |
+| `kind`                | `"local"`, `"session"` or `"cookie"`                                           |
+| `get()`               | The saved value, or `defaultValue`                                             |
+| `set(value)`          | Saves a value. Returns `false` when the write fails                            |
+| `remove()`            | Removes the saved value. Returns `false` when the write fails                  |
+| `parse(raw)`          | Decodes a string the same way `get()` does                                     |
+| `getServerValue()`    | Returns `defaultValue`                                                         |
+| `subscribe(listener)` | Calls the listener on change. Returns a stop function                          |
+| `available()`         | Whether saving appears to work                                                 |
+| `script(options)`     | Local and session storage only. Returns the inline script for first paint      |
+| `read(source)`        | Cookie storage only. Reads the value from a `Cookie` header or a cookie object |

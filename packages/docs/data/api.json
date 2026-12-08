@@ -2204,7 +2204,7 @@
       },
       "popupType": {
         "type": "\"listbox\" | \"dialog\" | undefined",
-        "description": "The ARIA pattern of the popup. Drives `aria-haspopup` on the trigger, the\n`role` of the content element, the trigger's keyboard handling, and the\nlabel's click target.\n- `\"listbox\"` (default) — input-driven combobox; popup is a passive listbox.\n- `\"dialog\"` — popover-style combobox; popup is announced as a dialog,\n  trigger is keyboard-active, label-click focuses the trigger.",
+        "description": "The ARIA pattern of the popup. Drives `aria-haspopup` on the trigger, the\n`role` of the content element, the trigger's keyboard handling, and the\nlabel's click target.\n- `\"listbox\"` (default): input-driven combobox; popup is a passive listbox.\n- `\"dialog\"`: popover-style combobox; popup is announced as a dialog,\n  trigger is keyboard-active, label-click focuses the trigger.",
         "defaultValue": "\"listbox\""
       },
       "loading": {
@@ -3965,7 +3965,7 @@
         "options": {
           "type": {
             "type": "IndicatorType",
-            "description": "The state the indicator reflects. Hidden (not unmounted) unless the state\nmatches, so CSS transitions survive:\n- `required`: the field is required (e.g. an asterisk)\n- `invalid`: committed validity is invalid\n- `valid`: committed validity is valid — a pristine field shows neither\n- `validating`: an async validation is in flight (e.g. a spinner)"
+            "description": "The state the indicator reflects. Hidden (not unmounted) unless the state\nmatches, so CSS transitions survive:\n- `required`: the field is required (e.g. an asterisk)\n- `invalid`: committed validity is invalid\n- `valid`: committed validity is valid: a pristine field shows neither\n- `validating`: an async validation is in flight (e.g. a spinner)"
           }
         }
       }
@@ -4637,7 +4637,7 @@
     "context": {
       "collection": {
         "type": "ListCollection<T> | GridCollection<T>",
-        "description": "The item collection.\n\nPass a `gridCollection({ items, columnCount })` to render the rows in a 2D\ngrid layout. Arrow Left/Right then move between columns on the same row, and\nArrow Up/Down jump by `columnCount` rows. Interactive-children keyboard walking\ninside rows is disabled in grid mode — use `keyboardNavigationBehavior: \"tab\"`\nif you need focusable children."
+        "description": "The item collection.\n\nPass a `gridCollection({ items, columnCount })` to render the rows in a 2D\ngrid layout. Arrow Left/Right then move between columns on the same row, and\nArrow Up/Down jump by `columnCount` rows. Interactive-children keyboard walking\ninside rows is disabled in grid mode: use `keyboardNavigationBehavior: \"tab\"`\nif you need focusable children."
       },
       "ids": {
         "type": "ElementIds | undefined",
@@ -4709,7 +4709,7 @@
       },
       "onAction": {
         "type": "((details: ActionDetails<T>) => void) | undefined",
-        "description": "Handler called when an item action is triggered (e.g., Enter key, double-click, or click in replace mode).\nNot called for items with an `href` — `onNavigate` fires instead."
+        "description": "Handler called when an item action is triggered (e.g., Enter key, double-click, or click in replace mode).\nNot called for items with an `href`: `onNavigate` fires instead."
       },
       "onNavigate": {
         "type": "((details: NavigateDetails) => void) | undefined",
@@ -4736,7 +4736,7 @@
       },
       "pageSize": {
         "type": "number | undefined",
-        "description": "Number of items to skip when the user presses Page Up / Page Down.\n\nPer the WAI-ARIA grid pattern, this is \"an author-determined number of items\".\nPick a value that matches your visible viewport (or whatever feels right for\nyour design — Finder uses one viewport, Outlook uses ~10, etc.).",
+        "description": "Number of items to skip when the user presses Page Up / Page Down.\n\nPer the WAI-ARIA grid pattern, this is \"an author-determined number of items\".\nPick a value that matches your visible viewport (or whatever feels right for\nyour design: Finder uses one viewport, Outlook uses ~10, etc.).",
         "defaultValue": "10"
       },
       "dir": {
@@ -7952,6 +7952,18 @@
         "type": "((details: HighlightChangeDetails<T>) => void) | undefined",
         "description": "Called when the highlighted suggestion changes"
       },
+      "open": {
+        "type": "boolean | undefined",
+        "description": "The controlled open state of the suggestions"
+      },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "description": "Whether the suggestions are open on first render"
+      },
+      "inline": {
+        "type": "boolean | undefined",
+        "description": "Whether the suggestions render in place: always open, not positioned or dismissable"
+      },
       "onOpenChange": {
         "type": "((details: OpenChangeDetails) => void) | undefined",
         "description": "Called when the suggestion popup opens or closes"
@@ -8335,7 +8347,7 @@
       },
       "today": {
         "type": "CalendarDateTime",
-        "description": "Locale/timezone-aware \"today\" date — useful for highlighting current day."
+        "description": "Locale/timezone-aware \"today\" date: useful for highlighting current day."
       },
       "visibleRange": {
         "type": "{ start: CalendarDateTime; end: CalendarDateTime }",
@@ -8343,7 +8355,7 @@
       },
       "visibleRangeText": {
         "type": "VisibleRangeText",
-        "description": "Localized text for the visible range — prefer this over formatting by hand."
+        "description": "Localized text for the visible range: prefer this over formatting by hand."
       },
       "visibleDays": {
         "type": "CalendarDateTime[]",
@@ -8351,7 +8363,7 @@
       },
       "columns": {
         "type": "SchedulerColumn<P>[]",
-        "description": "The columns to render — one per visible day, or one per day × resource when grouping by resource."
+        "description": "The columns to render: one per visible day, or one per day × resource when grouping by resource."
       },
       "getTimelineState": {
         "type": "() => TimelineState<P>",
@@ -8404,7 +8416,7 @@
       },
       "visibleEvents": {
         "type": "SchedulerEvent<P>[]",
-        "description": "Events whose range overlaps `visibleRange` — the set you actually render."
+        "description": "Events whose range overlaps `visibleRange`: the set you actually render."
       },
       "getAgendaGroups": {
         "type": "() => { date: CalendarDateTime; events: SchedulerEvent<P>[] }[]",
@@ -8424,7 +8436,7 @@
       },
       "dragState": {
         "type": "DragState<P> | null",
-        "description": "State of the active drag or resize — null when idle."
+        "description": "State of the active drag or resize: null when idle."
       },
       "selectedSlot": {
         "type": "{ start: CalendarDateTime; end: CalendarDateTime } | null",
@@ -8468,15 +8480,15 @@
       },
       "getEventState": {
         "type": "(props: EventProps<P>) => EventState",
-        "description": "Interaction state for an event — dragging, focused, conflicting, and so on."
+        "description": "Interaction state for an event: dragging, focused, conflicting, and so on."
       },
       "getDayColumnState": {
         "type": "(props: DayColumnProps) => DayColumnState",
-        "description": "Day-level flags for the given column — use to conditionally render custom UI (drop-target hint, day-specific styling) without reconstructing the comparisons from `dragState` / `selectedSlot`."
+        "description": "Day-level flags for the given column: use to conditionally render custom UI (drop-target hint, day-specific styling) without reconstructing the comparisons from `dragState` / `selectedSlot`."
       },
       "getEventPosition": {
         "type": "(event: SchedulerEvent<P>) => EventPosition",
-        "description": "Numeric position within a day column — use for custom layouts."
+        "description": "Numeric position within a day column: use for custom layouts."
       },
       "getTimePercent": {
         "type": "(date: CalendarDateTime) => number",
@@ -8508,11 +8520,11 @@
       },
       "getEventsForColumn": {
         "type": "(column: SchedulerColumn<P>) => SchedulerEvent<P>[]",
-        "description": "Events for a column — scoped to its resource when grouping by resource."
+        "description": "Events for a column: scoped to its resource when grouping by resource."
       },
       "getEventsForRow": {
         "type": "(row: TimelineRow<P>) => SchedulerEvent<P>[]",
-        "description": "Events for a timeline lane — scoped to its resource when the lane has one."
+        "description": "Events for a timeline lane: scoped to its resource when the lane has one."
       },
       "getEventsForSlot": {
         "type": "(start: CalendarDateTime, end: CalendarDateTime) => SchedulerEvent<P>[]",
@@ -8570,7 +8582,7 @@
       },
       "slotInterval": {
         "type": "15 | 30 | 60 | undefined",
-        "description": "Minutes per time slot — 15, 30, or 60.",
+        "description": "Minutes per time slot: 15, 30, or 60.",
         "defaultValue": "30"
       },
       "dayStartHour": {
@@ -8604,7 +8616,7 @@
       },
       "onSlotSelect": {
         "type": "((details: SlotSelectDetails) => void) | undefined",
-        "description": "Fires when a user selects an empty slot — either by single click or by drag-release."
+        "description": "Fires when a user selects an empty slot: either by single click or by drag-release."
       },
       "onEventReceive": {
         "type": "((details: EventReceiveDetails<T>) => void) | undefined",
@@ -8617,7 +8629,7 @@
       },
       "onSlotDoubleClick": {
         "type": "((details: SlotDoubleClickDetails) => void) | undefined",
-        "description": "Fires on double-click of an empty slot — the conventional \"create event\" fast-path that bypasses slot selection (selectedSlot is not set)."
+        "description": "Fires on double-click of an empty slot: the conventional \"create event\" fast-path that bypasses slot selection (selectedSlot is not set)."
       },
       "onDayActivate": {
         "type": "((details: DayActivateDetails) => void) | undefined",
@@ -8811,7 +8823,7 @@
         "options": {
           "referenceDate": {
             "type": "CalendarDateTime | undefined",
-            "description": "Reference date for month-based layouts — used to decide whether the cell is \"outside\" the current month (greys it out)."
+            "description": "Reference date for month-based layouts: used to decide whether the cell is \"outside\" the current month (greys it out)."
           },
           "allDay": {
             "type": "boolean | undefined",
@@ -9557,7 +9569,7 @@
       },
       "popupType": {
         "type": "\"listbox\" | \"dialog\" | undefined",
-        "description": "The ARIA pattern of the popup. Drives `aria-haspopup` on the trigger and\nthe `role` of the content element.\n- `\"listbox\"` (default) — content is a passthrough wrapper; the list bears `role=\"listbox\"`.\n- `\"dialog\"` — content is announced as a dialog; useful when composing search inputs, tabs, or other widgets inside the popup.",
+        "description": "The ARIA pattern of the popup. Drives `aria-haspopup` on the trigger and\nthe `role` of the content element.\n- `\"listbox\"` (default): content is a passthrough wrapper; the list bears `role=\"listbox\"`.\n- `\"dialog\"`: content is announced as a dialog; useful when composing search inputs, tabs, or other widgets inside the popup.",
         "defaultValue": "\"listbox\""
       },
       "dir": {
@@ -10620,7 +10632,7 @@
       },
       "virtualFocus": {
         "type": "boolean | undefined",
-        "description": "Whether the tabs use virtual focus instead of roving tabindex.\n\nWhen `true`, triggers receive no DOM focus — arrow keys update `focusedValue`\nand all triggers remain `tabIndex: -1`. Useful when tabs live inside another\nwidget that manages focus (e.g. a combobox).",
+        "description": "Whether the tabs use virtual focus instead of roving tabindex.\n\nWhen `true`, triggers receive no DOM focus: arrow keys update `focusedValue`\nand all triggers remain `tabIndex: -1`. Useful when tabs live inside another\nwidget that manages focus (e.g. a combobox).",
         "defaultValue": "false"
       },
       "deselectable": {
@@ -11520,7 +11532,7 @@
           },
           "disabled": {
             "type": "boolean | undefined",
-            "description": "Whether the group is disabled. This is a purely visual/ARIA concern —\nit does not automatically cascade into the disabled state of items\nrendered inside it. Thread it into each item's own `disabled` prop, e.g.\n`api.getItemProps({ value, disabled: groupDisabled || itemDisabled })`."
+            "description": "Whether the group is disabled. This is a purely visual/ARIA concern:\nit does not automatically cascade into the disabled state of items\nrendered inside it. Thread it into each item's own `disabled` prop, e.g.\n`api.getItemProps({ value, disabled: groupDisabled || itemDisabled })`."
           }
         }
       },

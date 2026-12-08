@@ -1,0 +1,10 @@
+```tsx
+// a writable memo: re-seeded whenever new data loads
+const [collection, setCollection] = createSignal(() =>
+  combobox.collection({ items: listApi().items }),
+)
+
+// optimistic mutations
+const removeItem = (value: string) => setCollection((c) => c.remove(value))
+const appendItem = (item: Item) => setCollection((c) => c.append(item))
+```

@@ -1,16 +1,13 @@
 ---
 title: Drag and Drop
 description:
-  Sort, move and nest items in lists, grids and trees while you keep ownership
-  of the data.
+  Reorder, move and nest items in lists, grids and trees, by pointer or
+  keyboard.
 package: "@zag-js/dnd"
 ---
 
-Sort, move and nest items with pointer and keyboard, while you own the data and
-the machine handles collision and announcements
-
-There is no ListView and no `onInsert`. `onDrop` gives you `source`, `values`,
-`target`, and `placement`. You write the mutation.
+Sort, move and nest items by pointer or keyboard. You own the data; the machine
+handles collision and announcements.
 
 <Resources pkg="@zag-js/dnd" />
 
@@ -18,49 +15,50 @@ There is no ListView and no `onInsert`. `onDrop` gives you `source`, `values`,
 
 <CodeSnippet id="dnd/installation.mdx" />
 
-Pair it with [`ListCollection`](/utilities/list-collection) when you want
-`insertBefore`, `moveAfter`, `append`, and `remove` instead of splicing arrays
-by hand.
+Pair it with [`ListCollection`](/utilities/list-collection) to use
+`insertBefore`, `moveAfter`, `append` and `remove` instead of splicing arrays by
+hand.
 
 ## Usage
 
-Import the package and create a service:
+`onDrop` gives you `source`, `values`, `target` and `placement`, and you write
+the mutation.
 
 ```ts
 import * as dnd from "@zag-js/dnd"
 ```
 
-- `machine` is the behavior.
-- `connect` returns state and the prop getters you spread onto your markup.
-
 <CodeSnippet id="dnd/usage.mdx" />
 
-Each item is a string `value`. The machine never stores your objects. Look them
+Each item is a string `value`; the machine never stores your objects. Look them
 up with `list.find(value)` or `list.findMany(values)`.
 
 ## Anatomy
 
-Spread these getters. You choose the elements.
+```txt
+Root
+├── Drop Indicator (before)
+├── Draggable + Drop Target
+│   └── Drag Handle
+├── Drop Indicator (after)
+└── Drag Preview
+```
 
-- `getRootProps()` on the list container. Sets `data-dragging` while a drag is
-  active.
-- `getDraggableProps({ value })` on the row you can pick up.
-- `getDragHandleProps({ value })` on the grip. Optional. Keyboard grab starts
-  here.
-- `getDropTargetProps({ value })` on anything that can receive a drop. A row can
-  be both draggable and a drop target. A folder, an empty inbox, or a column can
-  be drop-only.
-- `getDropIndicatorProps({ value, placement })` on the line that shows `before`
-  or `after`. Hidden until `data-active` is set.
-- `getDragPreviewProps()` on the floating preview you render while dragging.
+| Part           | Getter                                        | Notes                                                                  |
+| -------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
+| Root           | `getRootProps()`                              | Sets `data-dragging` while a drag is active                            |
+| Draggable      | `getDraggableProps({ value })`                | A row can be both draggable and a drop target                          |
+| Drop Target    | `getDropTargetProps({ value })`               | A folder, an empty inbox or a column can be drop-only                  |
+| Drag Handle    | `getDragHandleProps({ value })`               | Optional. A keyboard grab starts here                                  |
+| Drop Indicator | `getDropIndicatorProps({ value, placement })` | Shows `before` or `after`, and stays hidden until `data-active` is set |
+| Drag Preview   | `getDragPreviewProps()`                       | Follows the pointer during a drag                                      |
 
 ## Drop placements
 
-`placement` is `"before"`, `"after"`, or `"on"`.
-
-- `before` / `after` insert relative to a row. This is reorder and between-list
-  insert.
-- `on` drops onto the target itself. A folder, a column, or the collection root.
+| Placement             | Effect                                                                      |
+| --------------------- | --------------------------------------------------------------------------- |
+| `"before"`, `"after"` | Insert relative to a row, for reordering and inserting between lists        |
+| `"on"`                | Drop onto the target itself, like a folder, a column or the collection root |
 
 The default `dropPlacements` is `["before", "after"]`. The whole row is then
 split at the midpoint, so the line indicator follows the pointer.
@@ -82,10 +80,10 @@ When `"on"` is enabled, only a thin strip at each edge is `before` / `after`
 that `"on"` hit, the machine falls back to the midpoint split so a file still
 shows a between-indicator.
 
-`canDrop` is how you decide which placements are legal. Passing a handler does
-not enable a placement. `dropPlacements` does.
+`canDrop` decides which placements are legal, but only `dropPlacements` enables
+them.
 
-## Update data
+## Update the data
 
 `onDrop` is the only mutation hook you need:
 
@@ -138,9 +136,9 @@ setItems((items) =>
 )
 ```
 
-`onDragStart`, `onDragOver`, and `onDragEnd` are for UI and announcements, not
-for writing the list. `onDragEnd` includes `dropped: boolean` so you can tell
-cancel from a completed drop.
+`onDragStart`, `onDragOver` and `onDragEnd` are for UI and announcements, not
+for writing the list. `onDragEnd` has `dropped: boolean` to tell a cancel from a
+drop.
 
 ## Drop rules
 
@@ -157,7 +155,7 @@ canDrop: (source, target, placement) => {
 `list.stringify(value) ?? value` so "Dropped Adobe Photoshop on Apps" is what
 the screen reader hears, not the raw id.
 
-## Multiple lists
+## Move between lists
 
 One machine can cover a source list and a destination list. Give every item a
 unique value. On drop, take from one collection and insert into the other:
@@ -184,7 +182,7 @@ next valid drop target. Arrow keys move within the list (or across a grid when
 
 `getDragHandleProps` and `getDraggableProps` set `aria-description` from
 `translations.instructions`. Override `translations` to change pickup, drag
-over, drop, and cancel announcements.
+over, drop and cancel announcements.
 
 ### Change the start key
 
@@ -203,22 +201,10 @@ const service = useMachine(dnd.machine, {
 ### Move without dragging
 
 `api.move` moves an item one step, or to the start or end. It calls `onDrop` and
-announces the move, so the same `onDrop` handles drags and moves. Use it for
-shortcuts, or for "Move up" and "Move down" buttons for people who can't drag.
+announces the move. Use it for shortcuts, or "Move up" and "Move down" buttons
+for people who can't drag.
 
-```tsx
-import { mergeProps } from "@zag-js/react"
-
-;<button
-  {...mergeProps(api.getDraggableProps({ value }), {
-    onKeyDown(event) {
-      if (!event.altKey || event.key !== "ArrowDown") return
-      event.preventDefault()
-      api.move({ value, to: "next" })
-    },
-  })}
-/>
-```
+<CodeSnippet id="dnd/move.mdx" />
 
 `to` is `"prev"`, `"next"`, `"first"` or `"last"`. Focus stays where it was, or
 returns to the item if the item had it.
@@ -252,8 +238,8 @@ pointer.
 Set `columnCount` for a wrapping grid. The machine switches to grid collision
 and four-direction keyboard movement.
 
-You can pass `collisionStrategy` if you need something else. The package exports
-`closestEdge`, `closestCenter`, `closestGrid`, and `pointerWithin`.
+Pass `collisionStrategy` to use another one. The package exports `closestEdge`,
+`closestCenter`, `closestGrid` and `pointerWithin`.
 
 Near a scrollable edge the list auto-scrolls. `scrollThreshold` (default 20) is
 the margin in pixels. Set it to `0` to turn that off.
@@ -285,20 +271,13 @@ The machine is unstyled. Hook CSS to the data attributes:
 Indicators are `position: absolute` siblings of the row. Give the row
 `position: relative`. See the full attribute list below.
 
-## Non-goals
+## Out of scope
 
-It does not speak HTML5 `DataTransfer`. Values are strings, not mime types.
-Dropping a Finder folder onto a list is
-[`file-upload`](/components/file-upload), not this machine.
-
-It does not name `onInsert`, `onItemDrop`, `onRootDrop`, or `onReorder`. Those
-are per-collection aliases for the same `onDrop`. Branch on `placement` and
-whether `list.has(target)`.
-
-It does not ship a styled collection. Tree, grid, and kanban are examples you
-compose, not widgets the hook mounts.
-
-Start with a `ListCollection` and one `onDrop`. Placement is the API.
+- HTML5 `DataTransfer`. Values are strings, not mime types. For files dropped
+  from the desktop, use [`file-upload`](/components/file-upload).
+- Separate insert, reorder or root-drop callbacks. Branch on `placement` and
+  `list.has(target)` in `onDrop`.
+- A styled collection. Tree, grid and kanban are examples you compose.
 
 ## Methods and Properties
 

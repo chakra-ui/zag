@@ -1,0 +1,13 @@
+```tsx
+import { mergeProps } from "@zag-js/react"
+
+;<button
+  {...mergeProps(api.getDraggableProps({ value }), {
+    onKeyDown(event) {
+      if (!event.altKey || event.key !== "ArrowDown") return
+      event.preventDefault()
+      api.move({ value, to: "next" })
+    },
+  })}
+/>
+```

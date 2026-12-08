@@ -84,7 +84,10 @@ export interface FocusTrapOptions {
    * @default false
    */
   allowOutsideClick?: boolean | MouseEventToBoolean | undefined
-  /** Whether to skip scrolling the focused element into view, which can jump a modal back to the top. */
+  /**
+   * Whether to skip scrolling the focused element into view, which can jump a modal back to the top.
+   * @default false
+   */
   preventScroll?: boolean | undefined
   /**
    * Whether to delay initial focus so the activating event isn't captured by an element inside the trap.
@@ -101,10 +104,7 @@ export interface FocusTrapOptions {
 
   /** Whether a key event moves focus backward; defaults to `Shift+Tab`. */
   isKeyBackward?: KeyboardEventToBoolean | undefined
-  /**
-   * Focus trap instances managed by this trap.
-   * @default []
-   */
+  /** The stack of active traps this one joins, so only the newest traps focus. Defaults to a stack every trap shares. */
   trapStack?: any[] | undefined
 
   /**

@@ -1,13 +1,13 @@
 ---
 title: Hotkeys
 description:
-  Bind keyboard shortcuts and key sequences that adapt to each platform, like ⌘
-  and Ctrl.
+  Add keyboard shortcuts and key sequences, shown with each platform's key
+  names.
 package: "@zag-js/hotkeys"
 ---
 
-Manage keyboard shortcuts with modifiers, key sequences, scopes and keys that
-adapt to each platform, like ⌘ and Ctrl
+Keyboard shortcuts with modifiers, key sequences and scopes. `mod` maps to ⌘ on
+macOS and Ctrl elsewhere.
 
 <Resources pkg="@zag-js/hotkeys" />
 
@@ -17,11 +17,11 @@ adapt to each platform, like ⌘ and Ctrl
 npm install @zag-js/hotkeys
 ```
 
-## Quick start
+## Usage
 
-Create a store, register commands, and attach to the DOM.
+Create a store, register commands, and attach it to the DOM.
 
-```tsx
+```ts
 import { createHotkeyStore } from "@zag-js/hotkeys"
 
 const store = createHotkeyStore()
@@ -43,35 +43,12 @@ store.init({ target: document })
 store.destroy()
 ```
 
-The `mod` modifier resolves to **Cmd on macOS** and **Ctrl on Windows/Linux**,
-so your shortcuts work across platforms without extra logic.
+### Use it in a component
 
-### React
+Register and attach when the component mounts, and destroy the store when it
+unmounts.
 
-```tsx
-import { createHotkeyStore } from "@zag-js/hotkeys"
-import { useEffect } from "react"
-
-const store = createHotkeyStore()
-
-function App() {
-  useEffect(() => {
-    store.register([
-      {
-        id: "save",
-        hotkey: "mod+S",
-        action: () => save(),
-        options: { preventDefault: true },
-      },
-      { id: "undo", hotkey: "mod+Z", action: () => undo() },
-    ])
-    store.init({ target: document })
-    return () => store.destroy()
-  }, [])
-
-  return <div>Press Cmd+S to save</div>
-}
-```
+<CodeSnippet id="hotkeys/usage.mdx" />
 
 ## Hotkey syntax
 
@@ -79,7 +56,7 @@ function App() {
 
 Use `+` to combine modifiers with a key.
 
-```tsx
+```ts
 store.register({ id: "copy", hotkey: "Control+C", action: handleCopy })
 store.register({ id: "bold", hotkey: "Alt+Shift+B", action: handleBold })
 ```
@@ -95,19 +72,18 @@ Supported modifier names and aliases:
 
 ### Cross-platform modifier
 
-Use `mod` or `ControlOrMeta` to map to **Cmd on macOS** and **Ctrl on
-Windows/Linux**.
+`mod` or `ControlOrMeta` maps to **Cmd on macOS** and **Ctrl on Windows/Linux**.
 
-```tsx
+```ts
 store.register({ id: "save", hotkey: "mod+S", action: handleSave })
 ```
 
 ### Key sequences
 
-Use `>` to define multi-step sequences (vim-style). Keys must be pressed in
-order within a timeout window (default 1000ms).
+Use `>` for multi-step sequences. Keys must be pressed in order within the
+timeout (default 1000ms).
 
-```tsx
+```ts
 store.register({
   id: "go-home",
   hotkey: "G > H",
@@ -122,41 +98,38 @@ store.register({
 
 Sequences support modifiers on individual steps:
 
-```tsx
+```ts
 store.register({ id: "debug", hotkey: "Ctrl+K > D", action: toggleDebug })
 ```
 
 ### Special keys
 
-```tsx
+```ts
 store.register({ id: "help", hotkey: "F1", action: showHelp })
 store.register({ id: "close", hotkey: "Escape", action: closeModal })
 store.register({ id: "confirm", hotkey: "Enter", action: confirm })
 store.register({ id: "up", hotkey: "ArrowUp", action: moveUp })
 ```
 
-Aliases are supported: `esc` → `Escape`, `space` → `Space`, `up` → `ArrowUp`,
-`enter` → `Enter`, `del` → `Delete`, etc.
+Aliases work too: `esc` for `Escape`, `space` for `Space`, `up` for `ArrowUp`,
+`enter` for `Enter`, `del` for `Delete`, and more.
 
 ### Plus key
 
-The `+` character is handled by context. The last segment after modifiers is
-always treated as the key.
+The last segment after the modifiers is always the key, so `+` works too.
 
-```tsx
+```ts
 store.register({ id: "plus", hotkey: "+", action: handlePlus })
 store.register({ id: "zoom-in", hotkey: "mod++", action: zoomIn })
 ```
 
 ## Scopes
 
-Scopes activate or deactivate groups of hotkeys. A command only fires when one
-of its scopes is active. The default scope is `"*"` (always active).
+A command fires only when one of its scopes is active. The default scope is
+`"*"` (always active). Use scopes for dialogs, panels, or any area that owns its
+own shortcuts.
 
-Use scopes for modal dialogs, multi-panel layouts, or any UI where different
-areas own different shortcuts.
-
-```tsx
+```ts
 const store = createHotkeyStore({
   activeScopes: ["editor"],
   conflictBehavior: "allow",
@@ -189,22 +162,13 @@ store.toggleScope("editor")
 store.getActiveScopes() // ["terminal"]
 ```
 
-## Target element
+## Limit to an element
 
-Use the `target` option to scope a command to a DOM subtree. The command only
-fires when the keyboard event originates inside the target.
+`target` limits a command to keyboard events from inside an element. Pass the
+element, or a function that returns it. The function runs on every event, so it
+works with elements that mount after registration.
 
-Pass an element, or a function that returns one. The function is resolved on
-every event, so it works with refs that mount after registration.
-
-```tsx
-store.register({
-  id: "grid-down",
-  hotkey: "ArrowDown",
-  action: moveDown,
-  options: { target: () => gridRef.current },
-})
-```
+<CodeSnippet id="hotkeys/target.mdx" />
 
 - When the same hotkey is registered globally and with a `target`, the targeted
   command wins inside its subtree.
@@ -213,12 +177,11 @@ store.register({
   DOM work.
 - If the function returns `null`, the command is skipped.
 
-## Conditional commands
+## Turn commands on and off
 
-Use `enabled` to turn a command on or off. Accepts a boolean, or a function
-evaluated on each keypress.
+`enabled` takes a boolean, or a function checked on each keypress.
 
-```tsx
+```ts
 let isAdmin = false
 
 store.register({
@@ -234,15 +197,13 @@ store.disable("admin-panel")
 store.setEnabled("admin-panel", () => isAdmin)
 ```
 
-## Smart input
+## Form fields
 
-Hotkeys with modifiers (Ctrl, Cmd, Alt) **work inside form elements** by
-default, just like browser shortcuts. Bare keys are **blocked** there so they
-don't interfere with typing.
+Hotkeys with modifiers (Ctrl, Cmd, Alt) work inside form fields, like browser
+shortcuts. Bare keys are blocked there so typing isn't hijacked. Override this
+per command:
 
-You can override this per command:
-
-```tsx
+```ts
 // Explicitly disable in form elements (even with modifiers)
 store.register({
   id: "custom",
@@ -270,9 +231,9 @@ store.register({
 
 ## Event options
 
-### Stopping propagation
+### Stop propagation
 
-```tsx
+```ts
 store.register({
   id: "save",
   hotkey: "mod+S",
@@ -286,9 +247,9 @@ store.register({
 
 ### Event type
 
-Fire on keydown (default) or keyup:
+Fire on `keydown` (default) or `keyup`:
 
-```tsx
+```ts
 store.register({
   id: "push-to-talk",
   hotkey: "Space",
@@ -299,10 +260,9 @@ store.register({
 
 ### Require reset
 
-Prevent repeated firing when holding a key. The key must be released before the
-command fires again.
+Fire once per press: the key must be released before it fires again.
 
-```tsx
+```ts
 store.register({
   id: "toggle",
   hotkey: "mod+D",
@@ -313,10 +273,9 @@ store.register({
 
 ### Capture phase
 
-By default, hotkeys listen in the capture phase. Set `capture: false` to use the
-bubble phase instead:
+Hotkeys listen in the capture phase. Set `capture: false` for the bubble phase:
 
-```tsx
+```ts
 store.register({
   id: "late",
   hotkey: "Escape",
@@ -327,9 +286,9 @@ store.register({
 
 ### Default options
 
-Set defaults for all commands:
+Defaults for every command:
 
-```tsx
+```ts
 const store = createHotkeyStore({
   defaultOptions: {
     preventDefault: true,
@@ -338,11 +297,11 @@ const store = createHotkeyStore({
 })
 ```
 
-## Conflict behavior
+## Conflicts
 
-Control what happens when two commands register the same hotkey:
+`conflictBehavior` decides what happens when two commands use the same hotkey:
 
-```tsx
+```ts
 const store = createHotkeyStore({
   conflictBehavior: "warn", // default: log a warning, allow both
 })
@@ -357,17 +316,17 @@ const store = createHotkeyStore({
 
 ## Priority
 
-When multiple commands match the same event, the most specific one wins:
+When several commands match an event, the most specific wins:
 
-- Sequences have highest priority
-- More modifiers = higher priority
-- Ties broken by registration order (earlier wins)
+- Sequences win over single chords
+- More modifiers win over fewer
+- On a tie, the earlier registration wins
 
 ## Command metadata
 
-Commands can include metadata for building command palettes or help screens.
+Add metadata to build command palettes or help screens.
 
-```tsx
+```ts
 store.register({
   id: "save",
   hotkey: "mod+S",
@@ -382,9 +341,9 @@ store.register({
 const commands = store.getState().commands // Map<string, HotkeyCommand>
 ```
 
-## Key state tracking
+## Pressed keys
 
-```tsx
+```ts
 // Check if a hotkey combo is currently held
 store.isPressed("mod+S") // boolean
 
@@ -398,11 +357,11 @@ store.getCurrentlyPressed() // ["Meta", "S"]
 store.getPressedCodes() // ["MetaLeft", "KeyS"]
 ```
 
-## Subscriptions
+## Subscribe to changes
 
-Use `subscribe` with a selector for reactive updates:
+`subscribe` takes a selector and calls the listener when its result changes:
 
-```tsx
+```ts
 const unsubscribe = store.subscribe(
   (state) => state.pressedKeys.size,
   (count) => console.log(`${count} keys held`),
@@ -414,9 +373,9 @@ unsubscribe()
 
 > Selectors should return primitives for reliable change detection.
 
-## Commands
+## Manage commands
 
-```tsx
+```ts
 // Register multiple commands at once
 store.register([command1, command2, command3])
 
@@ -427,12 +386,11 @@ store.unregister("save")
 store.clear()
 ```
 
-## Standalone matching
+## Match an event
 
-Use `isHotKey` to check if a keyboard event matches a hotkey string without a
-store:
+`isHotKey` checks an event against a hotkey, without a store:
 
-```tsx
+```ts
 import { isHotKey } from "@zag-js/hotkeys"
 
 document.addEventListener("keydown", (event) => {
@@ -448,12 +406,12 @@ document.addEventListener("keydown", (event) => {
 })
 ```
 
-## Comparing hotkeys
+## Compare hotkeys
 
-Use `isHotkeyEqual` to check if two hotkey strings resolve to the same keys.
-Aliases like `mod` are resolved, and sequence steps are compared step by step.
+`isHotkeyEqual` checks whether two hotkeys resolve to the same keys. It resolves
+aliases like `mod` and compares sequences step by step.
 
-```tsx
+```ts
 import { isHotkeyEqual } from "@zag-js/hotkeys"
 
 isHotkeyEqual("mod+S", "Meta+S") // true on Mac
@@ -462,11 +420,9 @@ isHotkeyEqual("G > H", "G > H") // true
 isHotkeyEqual("Ctrl+G > H", "G > Ctrl+H") // false (different step modifiers)
 ```
 
-## Validation
+## Validate
 
-Validate hotkey strings at development time:
-
-```tsx
+```ts
 import { validateHotkey, assertValidHotkey } from "@zag-js/hotkeys"
 
 const result = validateHotkey("mod+S")
@@ -480,11 +436,11 @@ assertValidHotkey("mod+S") // ok
 assertValidHotkey("Foo+S") // throws Error
 ```
 
-## Display formatting
+## Display
 
-Use `formatHotkey` to render hotkey strings with platform-specific symbols:
+`formatHotkey` renders a hotkey with the platform's names or symbols:
 
-```tsx
+```ts
 import { formatHotkey } from "@zag-js/hotkeys"
 
 formatHotkey("mod+S", { platform: "mac" })
@@ -503,20 +459,13 @@ formatHotkey("G > H", { sequenceSeparator: " then " })
 // "G then H"
 ```
 
-| Option              | Type                                      | Default    | Description                        |
-| ------------------- | ----------------------------------------- | ---------- | ---------------------------------- |
-| `platform`          | `"mac" \| "windows" \| "linux" \| "auto"` | `"auto"`   | Target platform for modifier names |
-| `style`             | `"symbols" \| "text" \| "mixed"`          | `"mixed"`  | Display style for keys             |
-| `separator`         | `string`                                  | `" "`      | Separator between modifier and key |
-| `sequenceSeparator` | `string`                                  | `" then "` | Separator for key sequences        |
-| `useShortNames`     | `boolean`                                 | `true`     | Abbreviate modifier names          |
+<OptionsTable name="hotkeys" type="FormatHotkeyOptions" />
 
-## Recording
+## Record a hotkey
 
-Use `createHotkeyRecorder` to let users record custom key combinations. It
-handles single chords and multi-step sequences.
+`createHotkeyRecorder` lets users record their own chords and sequences.
 
-```tsx
+```ts
 import { createHotkeyRecorder } from "@zag-js/hotkeys"
 
 const recorder = createHotkeyRecorder({ target: document })
@@ -558,42 +507,35 @@ recorder.destroy()
 
 ### Special keys during recording
 
-- **Escape** cancels recording and invokes `onCancel`
-- **Backspace / Delete** clears the recorded value and invokes `onClear`
-- **Modifier-only presses** (Shift, Ctrl, etc.) are ignored until a non-modifier
-  key is pressed
-- **Dead keys** are skipped
+| Key                                | Effect                                        |
+| ---------------------------------- | --------------------------------------------- |
+| Escape                             | Cancels recording and calls `onCancel`        |
+| Backspace, Delete                  | Clears the recorded value and calls `onClear` |
+| Modifiers alone (Shift, Ctrl, ...) | Ignored until a non-modifier key is pressed   |
+| Dead keys                          | Skipped                                       |
 
 ### Sequence detection
 
-After capturing a chord, the recorder waits (default 1000ms) for another key. A
-key press extends the sequence; the timeout finalizes the recording.
+After a chord, the recorder waits (default 1000ms) for another key: a key
+extends the sequence, the timeout ends the recording.
 
-```tsx
+```ts
 const recorder = createHotkeyRecorder({
   target: document,
   sequenceTimeoutMs: 800, // customize timeout
 })
 ```
 
-### Update options
+### Update callbacks
 
-Use `setOptions` to update callbacks without recreating the recorder. This
-avoids stale closure issues in React:
+`setOptions` swaps callbacks without recreating the recorder, so they always see
+current state:
 
-```tsx
-// In a React component, call on every render
-recorder.setOptions({
-  onRecord(hotkey) {
-    // Always has access to current state, no refs needed
-    saveBinding(editingId, hotkey.value)
-  },
-})
-```
+<CodeSnippet id="hotkeys/recorder-options.mdx" />
 
 ## Lifecycle
 
-```tsx
+```ts
 // Create store
 const store = createHotkeyStore()
 
@@ -607,25 +549,22 @@ store.init({ target: document })
 store.destroy()
 ```
 
-The store can also be initialized inline:
+Or pass `target` when you create the store:
 
-```tsx
+```ts
 const store = createHotkeyStore({ target: document })
 ```
 
-The `target` accepts `Document`, `ShadowRoot`, or any `Element`, so you can
-scope hotkeys to a specific panel or widget.
+`target` accepts a `Document`, `ShadowRoot` or `Element`, to limit hotkeys to
+one panel or widget.
 
 ## Caveats
 
 ### Non-US layouts
 
-**Cmd/Ctrl + symbol key** hotkeys (like `mod+/`, `mod+[`, `mod+]`) can fail on
-non-US keyboard layouts. On a German keyboard, `/` requires pressing Shift+7,
-and some browsers report `event.key` incorrectly when Cmd/Ctrl is also held.
-
-This browser limitation affects every JavaScript shortcut library. To work
-around it:
+**Cmd/Ctrl + symbol** hotkeys (like `mod+/`, `mod+[`) can fail on non-US
+layouts: on a German keyboard `/` is Shift+7, and some browsers report the wrong
+`event.key` while Cmd/Ctrl is held. This is a browser limit. To work around it:
 
 - **Prefer letter or digit keys** for Cmd/Ctrl combinations (`mod+K`, `mod+S`).
   These work reliably on every layout.
@@ -633,7 +572,7 @@ around it:
   search, `?` for help), like GitHub and Gmail do.
 - **Register multiple commands** if you must use Cmd/Ctrl + symbol:
 
-```tsx
+```ts
 store.register([
   { id: "search", hotkey: "mod+/", action: openSearch },
   { id: "search-alt", hotkey: "/", action: openSearch },
@@ -642,11 +581,10 @@ store.register([
 
 ### Dead keys
 
-Accent/compose keys on international layouts produce `event.key = "Dead"` and
-are automatically ignored. This prevents false matches during text composition.
+Accent keys produce `event.key = "Dead"` and are ignored, so composing text
+doesn't trigger hotkeys.
 
 ### macOS Option key
 
-On macOS, pressing Option (Alt) + a key produces composed characters (e.g.,
-Option+/ → ÷). The library handles this by falling back to physical key code
-matching when a modifier has transformed the character output.
+On macOS, Option + a key types a different character (Option+/ → ÷). Hotkeys
+then match on the physical key code instead.

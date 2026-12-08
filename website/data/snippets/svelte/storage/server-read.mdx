@@ -1,0 +1,8 @@
+```ts
+// +page.server.ts
+import { layout } from "./saved-layout"
+
+export const load = ({ cookies }) => ({
+  defaultSize: layout.read(cookies),
+})
+```

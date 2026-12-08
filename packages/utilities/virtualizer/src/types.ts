@@ -23,7 +23,7 @@ export interface ItemMeasurement {
 
 export type CSSProperties = Record<string, string | number | undefined>
 
-/** Handle returned by `setTimeout` — use with `clearTimeout`. */
+/** Handle returned by `setTimeout`: use with `clearTimeout`. */
 export type TimerId = ReturnType<typeof setTimeout>
 
 export type ScrollAxisDirection = "forward" | "backward" | "idle"

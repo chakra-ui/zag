@@ -1,0 +1,41 @@
+```tsx
+import {
+  getPlacement,
+  getPlacementStyles,
+  type Placement,
+} from "@zag-js/popper"
+import { createEffect, createSignal } from "solid-js"
+
+export function Card(props: { placement: Placement }) {
+  let anchorRef: HTMLButtonElement | undefined
+  let floatingRef: HTMLDivElement | undefined
+  let arrowRef: HTMLDivElement | undefined
+  const [current, setCurrent] = createSignal<Placement>()
+
+  createEffect(
+    () => props.placement,
+    (placement) =>
+      getPlacement(anchorRef!, floatingRef!, {
+        placement,
+        getArrowElement: () => arrowRef ?? null,
+        onComplete(data) {
+          setCurrent(data.placement)
+        },
+      }),
+  )
+
+  const styles = () => getPlacementStyles({ placement: current() })
+
+  return (
+    <>
+      <button ref={anchorRef}>Anchor</button>
+      <div ref={floatingRef} style={styles().floating}>
+        <div ref={arrowRef} style={styles().arrow}>
+          <div style={styles().arrowTip} />
+        </div>
+        Placed {current()}
+      </div>
+    </>
+  )
+}
+```

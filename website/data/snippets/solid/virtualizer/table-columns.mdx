@@ -1,0 +1,24 @@
+```tsx
+const { virtualizer, ref } = useTableVirtualizer(() => ({
+  count: props.rows.length,
+  estimatedItemSize: 37,
+  columnCount: columns.length,
+  columnSize: (index) => columns[index].width,
+  pinnedColumns: { start: 1 },
+}))
+
+const virtualColumns = () => virtualizer().getVirtualColumns()
+const pinned = () => virtualColumns().filter((column) => column.pinned === "start")
+const windowed = () => virtualColumns().filter((column) => !column.pinned)
+
+<tr {...virtualizer().getRowProps(item())}>
+  <For each={pinned()}>
+    {(column) => <th {...virtualizer().getCellProps(column)}>…</th>}
+  </For>
+  <td {...virtualizer().getColumnSpacerProps("start")} />
+  <For each={windowed()}>
+    {(column) => <td {...virtualizer().getCellProps(column)}>…</td>}
+  </For>
+  <td {...virtualizer().getColumnSpacerProps("end")} />
+</tr>
+```

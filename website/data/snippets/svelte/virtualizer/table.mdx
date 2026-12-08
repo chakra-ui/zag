@@ -1,0 +1,29 @@
+```svelte
+<script lang="ts">
+  const id = $props.id()
+  const vz = useTableVirtualizer(() => ({
+    id,
+    count: rows.length,
+    estimatedItemSize: 37,
+  }))
+</script>
+
+<div {@attach vz.init} {...vz.virtualizer.getRootProps()} class="table-scroller">
+  <table {...vz.virtualizer.getTableProps()}>
+    <thead {...vz.virtualizer.getHeaderProps()}><!-- sticky header cells --></thead>
+    <tbody aria-hidden="true">
+      <tr {...vz.virtualizer.getRowSpacerProps("start")}></tr>
+    </tbody>
+    <tbody {...vz.virtualizer.getBodyProps()}>
+      {#each vz.virtualizer.getVirtualItems() as item (item.key)}
+        <tr {...vz.virtualizer.getRowProps(item)} aria-rowindex={item.index + 2}>
+          <!-- cells -->
+        </tr>
+      {/each}
+    </tbody>
+    <tbody aria-hidden="true">
+      <tr {...vz.virtualizer.getRowSpacerProps("end")}></tr>
+    </tbody>
+  </table>
+</div>
+```

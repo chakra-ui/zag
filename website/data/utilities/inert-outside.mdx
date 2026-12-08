@@ -1,0 +1,212 @@
+---
+title: Inert Outside
+description:
+  Hide the rest of the page from clicks, Tab and screen readers while a modal is
+  open.
+package: "@zag-js/dom-query"
+---
+
+Makes everything outside the elements you pass inert: no clicks, focus or screen
+reader access until release.
+
+<Resources pkg="@zag-js/dom-query" />
+
+## Installation
+
+```bash
+npm install @zag-js/dom-query
+```
+
+```ts
+import { inertOutside } from "@zag-js/dom-query/inert"
+```
+
+## Make the rest of the page inert
+
+Pass the elements to keep, like an open modal. Call the result to release.
+
+```ts
+import { inertOutside } from "@zag-js/dom-query/inert"
+
+const dialog = document.getElementById("dialog")
+const release = inertOutside([dialog])
+
+// When the dialog closes
+release()
+```
+
+- Walks from `<body>`, setting `inert` on everything outside the targets and
+  their ancestors
+- Without `inert` support, sets `aria-hidden="true"`, which hides from screen
+  readers but doesn't block clicks or focus
+
+In a component, release in the cleanup. Try it: while active, the rest of this
+page can't be clicked or tabbed to. It releases after 10 seconds.
+
+<Example id="InertOutsidePanel">
+
+<CodeSnippet id="inert-outside/usage.mdx" />
+
+</Example>
+
+## Keep several elements reachable
+
+Pass every element that should stay usable. `null` entries are skipped.
+
+```ts
+const release = inertOutside([dialog, toaster, helpButton])
+```
+
+### Pass a function for portalled content
+
+A function runs at walk time, so it picks up later elements. The walk waits a
+frame by default for portalled content; `defer: false` runs it at once.
+
+```ts
+const release = inertOutside(
+  () => [document.getElementById("dialog"), document.getElementById("toaster")],
+  { defer: false },
+)
+```
+
+If no target exists at walk time, nothing is made inert and `refresh()` won't
+start it later.
+
+### Re-apply after the targets change
+
+`refresh()` re-reads the targets and re-applies. Call it when a kept element
+mounts or unmounts.
+
+```ts
+const release = inertOutside(() => [dialog, ...getOpenToasts()])
+
+// after a toast mounts
+release.refresh()
+```
+
+## What stays reachable
+
+Besides the targets, the walk skips:
+
+| Skipped                                                                                               | Why                                                                                                                |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `output`, `[role="alert"]`, `[role="log"]`, `[role="status"]`, `[aria-live]`, `[data-live-announcer]` | Live regions, so announcements still reach screen readers. [Live Region](/utilities/live-region) sets the last one |
+| `[data-inert-ignore]`                                                                                 | Marked by you                                                                                                      |
+| `<script>`                                                                                            | Not rendered                                                                                                       |
+
+```html
+<div data-inert-ignore>Stays usable while a modal is open</div>
+```
+
+A deeply nested live region stays reachable: its ancestors are spared, only
+their other children go inert.
+
+### Popups opened from the target
+
+A popup a target opens stays reachable, even portalled. Inside the targets, an
+element with `aria-expanded="true"` and `aria-controls` keeps the controlled
+element if its `role` is `menu`, `listbox`, `dialog`, `grid`, `tree`, `region`
+or `application`. Popups opened from those are kept too.
+
+```html
+<div id="dialog" role="dialog">
+  <button aria-expanded="true" aria-controls="sort-menu">Sort</button>
+</div>
+
+<!-- portalled, still reachable -->
+<div id="sort-menu" role="menu">...</div>
+```
+
+The walk re-runs when `aria-expanded` changes, so later popups are kept. One
+with `aria-modal="true"` isn't, since a modal manages itself.
+
+### Elements that were already inert
+
+Elements already `inert` (or `aria-hidden="true"`) keep it after release.
+
+## Nested modals
+
+Only the latest call per document applies, so the first modal goes inert under
+the second. Releasing the second re-applies the first.
+
+```ts
+const releaseDialog = inertOutside([dialog])
+const releaseConfirm = inertOutside([confirm]) // dialog is now inert
+
+releaseConfirm() // only the dialog is reachable again
+releaseDialog()
+```
+
+Releasing an earlier call only removes it. `refresh()` does nothing while a
+later call is active.
+
+## Shadow DOM
+
+Targets can be in shadow roots. The host is kept; other content in each shadow
+root between target and page goes inert. A target outside `<body>` is skipped
+with a console error.
+
+## Build a custom modal
+
+Combine `inertOutside` with the other layer utilities:
+
+```ts
+import { trackDismissableElement } from "@zag-js/dom-query/dismissable"
+import { trapFocus } from "@zag-js/dom-query/focus-trap"
+import { inertOutside } from "@zag-js/dom-query/inert"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+
+function openModal(modal: HTMLElement, trigger: HTMLElement) {
+  modal.hidden = false
+
+  const cleanups = [
+    inertOutside([modal]),
+    lockScroll(),
+    trapFocus(modal),
+    trackDismissableElement(modal, {
+      exclude: [trigger],
+      onLayerChange() {},
+      onDismiss: close,
+    }),
+  ]
+
+  function close() {
+    cleanups.forEach((cleanup) => cleanup())
+    modal.hidden = true
+  }
+
+  return close
+}
+```
+
+- [Scroll Lock](/utilities/scroll-lock) stops the page from scrolling
+- [Focus Trap](/utilities/focus-trap) keeps Tab inside and returns focus on
+  release
+- [Dismissable](/utilities/dismissable) closes on Escape and outside clicks
+
+Dialog and drawer machines do all of this when `modal` is `true`.
+
+## API Reference
+
+### inertOutside
+
+```ts
+function inertOutside(
+  targets: Array<HTMLElement | null> | (() => Array<HTMLElement | null>),
+  options?: InertOutsideOptions,
+): InertOutsideCleanup
+```
+
+<OptionsTable name="inert-outside" type="InertOutsideOptions" />
+
+**Returns:** the release. Calling it before the deferred walk runs cancels the
+walk. Its `refresh()` reads the targets again and re-applies, while this call is
+the latest one.
+
+### Attributes
+
+| Attribute           | Where                | Effect                               |
+| ------------------- | -------------------- | ------------------------------------ |
+| `inert`             | Each element outside | Set while inert                      |
+| `aria-hidden`       | Each element outside | Set instead, without `inert` support |
+| `data-inert-ignore` | Elements you mark    | Never made inert                     |

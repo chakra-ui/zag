@@ -1,0 +1,48 @@
+```tsx
+import { isDragStart } from "@zag-js/dom-query/drag"
+import { LONG_PRESS_STYLE, trackLongPress } from "@zag-js/dom-query/press"
+import { createSignal, onCleanup } from "solid-js"
+
+export function HoldToDelete() {
+  const [status, setStatus] = createSignal<"idle" | "pressing" | "done">("idle")
+  let stop: VoidFunction | undefined
+
+  onCleanup(() => stop?.())
+
+  function onPointerDown(
+    event: PointerEvent & { currentTarget: HTMLButtonElement },
+  ) {
+    if (!isDragStart(event)) return
+    const el = event.currentTarget
+    setStatus("pressing")
+
+    stop = trackLongPress(el.ownerDocument, {
+      startPoint: { x: event.clientX, y: event.clientY },
+      pointerId: event.pointerId,
+      target: el,
+      delay: 1000,
+      onHold() {
+        setStatus("done")
+      },
+      onEnd({ held }) {
+        if (!held) setStatus("idle")
+      },
+    })
+  }
+
+  return (
+    <button
+      data-state={status()}
+      disabled={status() === "done"}
+      style={{
+        "-webkit-touch-callout": LONG_PRESS_STYLE.WebkitTouchCallout,
+        "-webkit-user-select": LONG_PRESS_STYLE.WebkitUserSelect,
+        "user-select": LONG_PRESS_STYLE.userSelect,
+      }}
+      onPointerDown={onPointerDown}
+    >
+      {status() === "done" ? "Deleted" : "Hold to delete"}
+    </button>
+  )
+}
+```

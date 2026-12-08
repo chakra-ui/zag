@@ -1,0 +1,48 @@
+```svelte
+<script lang="ts">
+  import { getPlacement, getPlacementStyles } from "@zag-js/popper"
+  import { normalizeProps } from "@zag-js/svelte"
+
+  let areaEl = $state<HTMLDivElement | null>(null)
+  let floatingEl = $state<HTMLDivElement | null>(null)
+  let point = $state<{ x: number; y: number } | null>(null)
+
+  $effect(() => {
+    const p = point
+    const area = areaEl
+    if (!p || !area) return
+
+    const anchor = {
+      contextElement: area,
+      getBoundingClientRect() {
+        // relative to the area, so it scrolls with it
+        const rect = area.getBoundingClientRect()
+        return new DOMRect(rect.x + p.x, rect.y + p.y, 0, 0)
+      },
+    }
+
+    return getPlacement(anchor, floatingEl, {
+      placement: "bottom-start",
+      gutter: 4,
+    })
+  })
+
+  function oncontextmenu(event: MouseEvent) {
+    event.preventDefault()
+    const rect = areaEl!.getBoundingClientRect()
+    point = { x: event.clientX - rect.x, y: event.clientY - rect.y }
+  }
+
+  // without a placement, the styles turn pointer events off
+  const styles = getPlacementStyles({ placement: "bottom-start" })
+</script>
+
+<div bind:this={areaEl} {oncontextmenu}>Right-click anywhere here</div>
+<div
+  bind:this={floatingEl}
+  hidden={!point}
+  {...normalizeProps.element({ style: styles.floating })}
+>
+  Menu
+</div>
+```

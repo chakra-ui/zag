@@ -1,0 +1,39 @@
+---
+title: Format Number
+description:
+  Show numbers, percentages and prices the way the user's locale writes them.
+package: "@zag-js/utils"
+---
+
+`formatNumber` wraps `Intl.NumberFormat` and caches the formatter per locale and
+options.
+
+<Resources pkg="@zag-js/utils" />
+
+## Installation
+
+```bash
+npm install @zag-js/utils
+```
+
+```ts
+import { formatNumber } from "@zag-js/utils/i18n"
+```
+
+## Usage
+
+```ts
+formatNumber(1234.5, "de-DE") // "1.234,5"
+formatNumber(0.25, "en-US", { style: "percent" }) // "25%"
+formatNumber(1234.5, "en-US", { style: "currency", currency: "USD" }) // "$1,234.50"
+```
+
+## API Reference
+
+```ts
+function formatNumber(
+  value: number,
+  locale: string,
+  options?: Intl.NumberFormatOptions,
+): string
+```

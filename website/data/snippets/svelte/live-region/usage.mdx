@@ -1,0 +1,22 @@
+```svelte
+<script lang="ts">
+  import { createLiveRegion, type LiveRegion } from "@zag-js/dom-query/live-region"
+
+  let polite: LiveRegion | undefined
+  let assertive: LiveRegion | undefined
+
+  $effect(() => {
+    polite = createLiveRegion({ level: "polite" })
+    assertive = createLiveRegion({ level: "assertive" })
+    return () => {
+      polite?.destroy()
+      assertive?.destroy()
+    }
+  })
+</script>
+
+<button onclick={() => polite?.announce("Draft saved")}>Announce politely</button>
+<button onclick={() => assertive?.announce("Connection lost")}>
+  Announce assertively
+</button>
+```

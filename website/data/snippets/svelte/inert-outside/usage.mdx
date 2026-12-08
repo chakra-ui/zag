@@ -1,0 +1,19 @@
+```svelte
+<script lang="ts">
+  import { inertOutside } from "@zag-js/dom-query/inert"
+
+  let panelEl = $state<HTMLDivElement | null>(null)
+  let active = $state(false)
+
+  $effect(() => {
+    if (!active) return
+    return inertOutside([panelEl])
+  })
+</script>
+
+<div bind:this={panelEl}>
+  <button onclick={() => (active = !active)}>
+    {active ? "Release" : "Make the page inert"}
+  </button>
+</div>
+```

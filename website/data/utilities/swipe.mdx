@@ -1,0 +1,209 @@
+---
+title: Swipe
+description:
+  Dismiss toasts and drawers with a swipe that's locked to the directions they
+  can move.
+package: "@zag-js/dom-query"
+---
+
+`trackSwipe` follows a drag locked to the directions it can move, like a toast
+swiped away or a drawer pulled closed.
+
+<Resources pkg="@zag-js/dom-query" />
+
+## Installation
+
+```bash
+npm install @zag-js/dom-query
+```
+
+```ts
+import { trackSwipe } from "@zag-js/dom-query/swipe"
+```
+
+## Usage
+
+It locks to one axis, resists movement toward directions that aren't allowed,
+and reports how far and fast it went. Your code decides what the release does;
+`isDismissSwipe` tells you whether it went far or fast enough.
+
+<Example id="GesturesSwipe">
+
+<CodeSnippet id="swipe/usage.mdx" />
+
+</Example>
+
+The card follows `--offset`, and slides out when it's dismissed:
+
+```css
+.card {
+  touch-action: pan-y;
+  user-select: none;
+  transform: translateX(var(--offset));
+  transition:
+    transform 200ms ease-out,
+    opacity 200ms ease-out;
+
+  &[data-dragging] {
+    transition: none;
+  }
+
+  &[data-leaving="right"] {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+
+  &[data-leaving="left"] {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+}
+```
+
+`onMove` gets:
+
+| Field               | Description                                                  |
+| ------------------- | ------------------------------------------------------------ |
+| `offset`            | Kept to the locked axis, with disallowed directions resisted |
+| `direction`         | The allowed direction it went first, once known              |
+| `displacement`      | How far it went along that direction, never resisted         |
+| `velocity`, `event` | The velocity and the latest pointer event                    |
+
+`onEnd` also gets `furthest`, the furthest it got along `direction`, plus
+`started` and `cancelled`. Its `velocity` is along `direction`, and `direction`
+is `null` when the swipe never started.
+
+With `directions` on both axes, the first move locks it to one. A press that
+leads along an axis with no allowed direction waits; `releaseOffAxis: true` lets
+it go, so the page can scroll. `resistance` shapes the disallowed movement and
+defaults to `Math.sqrt`.
+
+## Skip presses on controls
+
+`isSwipeIgnored(event, axis?)` is `true` for presses on text fields, selects,
+contenteditable, range and file inputs, and inside `data-swipe-ignore`. Set
+`data-swipe-ignore="x"` or `"y"` to ignore one axis only.
+
+```html
+<div data-swipe-ignore>
+  <button>Undo</button>
+</div>
+```
+
+## Let nested content scroll first
+
+Pass `target` and `scrollContainer`. While content between them can still scroll
+the way the finger moves, the swipe waits, so it starts at the scroll's edge,
+like a drawer with a scrolling body.
+
+```ts
+trackSwipe(doc, {
+  startPoint,
+  pointerId,
+  directions: ["down"],
+  target: event.target,
+  scrollContainer: drawer,
+  onMove,
+  onEnd,
+})
+```
+
+## Decide where a release goes
+
+```ts
+import { isDismissSwipe, settleSwipe } from "@zag-js/dom-query/swipe"
+
+// dismiss a toast
+isDismissSwipe({ displacement, furthest, velocity, distance: 40 })
+
+// rest a sheet on a snap point; null dismisses it
+settleSwipe({
+  position: 320,
+  velocity: 0.6,
+  points: [0, 200, 400],
+  current: 200,
+  dismissAt: 600,
+})
+```
+
+`isDismissSwipe` is `true` when the swipe went past `distance` (default `40`),
+or past `flickDistance` (`8`) at `flickVelocity` (`0.3` px/ms) or more. Pulling
+back `pullBack` (`10`) from the furthest point cancels it.
+
+`settleSwipe` returns the index of the point to rest on, or `null` to dismiss. A
+flick is projected forward first. `sequential: true` moves at most one point
+from `current`.
+
+## Direction helpers
+
+```ts
+import {
+  getSwipeDisplacement,
+  oppositeDirection,
+  resolveSwipeDirection,
+} from "@zag-js/dom-query/swipe"
+
+resolveSwipeDirection("end", "rtl") // "left"
+oppositeDirection("left") // "right"
+getSwipeDisplacement("up", { x: 4, y: -30 }) // 30
+```
+
+`resistPast(value, { min, max })` lets a value go past its bounds with
+resistance, and `releaseStrength({ distance, velocity })` scales a release
+animation's duration from `0.1` to `1`.
+
+## API Reference
+
+### trackSwipe
+
+```ts
+function trackSwipe(doc: Document, options: TrackSwipeOptions): () => void
+```
+
+<OptionsTable name="swipe" type="TrackSwipeOptions" />
+
+### isSwipeIgnored
+
+```ts
+function isSwipeIgnored(
+  event: { target: EventTarget | null; composedPath?: () => EventTarget[] },
+  axis?: "x" | "y",
+): boolean
+```
+
+### isDismissSwipe
+
+```ts
+function isDismissSwipe(options: DismissSwipeOptions): boolean
+```
+
+<OptionsTable name="swipe" type="DismissSwipeOptions" />
+
+### settleSwipe
+
+```ts
+function settleSwipe(options: SettleSwipeOptions): number | null
+```
+
+<OptionsTable name="swipe" type="SettleSwipeOptions" />
+
+### resolveSwipeDirection
+
+```ts
+function resolveSwipeDirection(
+  direction: SwipeDirection | "start" | "end",
+  dir?: "ltr" | "rtl", // default "ltr"
+): SwipeDirection
+```
+
+### getSwipeDisplacement
+
+```ts
+function getSwipeDisplacement(direction: SwipeDirection, offset: Point): number
+```
+
+### oppositeDirection
+
+```ts
+function oppositeDirection(direction: SwipeDirection): SwipeDirection
+```

@@ -1,0 +1,24 @@
+```tsx
+import { createHotkeyStore } from "@zag-js/hotkeys"
+import { useEffect } from "react"
+
+const store = createHotkeyStore()
+
+export function App() {
+  useEffect(() => {
+    store.register([
+      {
+        id: "save",
+        hotkey: "mod+S",
+        action: () => save(),
+        options: { preventDefault: true },
+      },
+      { id: "undo", hotkey: "mod+Z", action: () => undo() },
+    ])
+    store.init({ target: document })
+    return () => store.destroy()
+  }, [])
+
+  return <div>Press Cmd+S to save</div>
+}
+```

@@ -56,7 +56,7 @@ export interface SchedulerEvent<T extends SchedulerPayload = SchedulerPayload> {
   disabled?: boolean | undefined
   /** Id of the resource this event belongs to. */
   resourceId?: string | undefined
-  /** Arbitrary typed metadata — flows through every callback detail. */
+  /** Arbitrary typed metadata: flows through every callback detail. */
   payload?: T | undefined
 }
 
@@ -92,7 +92,7 @@ export interface AllDaySegment<T extends SchedulerPayload = SchedulerPayload> {
   column: number
   /** How many visible days it spans. */
   span: number
-  /** False when the event began before the range — that end is clipped, so it has no handle. */
+  /** False when the event began before the range: that end is clipped, so it has no handle. */
   isStart: boolean
   /** False when it continues past the range. */
   isEnd: boolean
@@ -104,13 +104,13 @@ export interface AllDaySegment<T extends SchedulerPayload = SchedulerPayload> {
 
 /** Rows and slots for the timeline view. */
 export interface TimelineState<T extends SchedulerPayload = SchedulerPayload> {
-  /** Lanes down the timeline — one per resource, or a single lane when there are none. */
+  /** Lanes down the timeline: one per resource, or a single lane when there are none. */
   rows: TimelineRow<T>[]
   /** Buckets along the horizontal axis, one per visible day. */
   slots: TimelineSlot[]
 }
 
-/** One lane down the timeline — a resource, or a single unnamed lane. */
+/** One lane down the timeline: a resource, or a single unnamed lane. */
 export interface TimelineRow<T extends SchedulerPayload = SchedulerPayload> {
   id: string
   title: string
@@ -152,7 +152,7 @@ export interface SlotSelectDetails {
   end: CalendarDateTime
   /** Whether the selection originated in an all-day context (month cell or the all-day row). */
   allDay: boolean
-  /** Which gesture produced the selection — lets consumers branch UX (e.g. drag opens a popover, double-click opens a full dialog). */
+  /** Which gesture produced the selection: lets consumers branch UX (e.g. drag opens a popover, double-click opens a full dialog). */
   action: "click" | "drag"
   /** The resource whose column the gesture happened in. */
   resource?: SchedulerResource | undefined
@@ -204,7 +204,7 @@ export interface DragState<T extends SchedulerPayload = SchedulerPayload> {
   /** Current pointer-predicted end of the event. */
   end: CalendarDateTime
   /**
-   * The event's start/end at the moment the gesture began — restore target for escape-to-cancel, and anchor for the "origin" outline overlay.
+   * The event's start/end at the moment the gesture began: restore target for escape-to-cancel, and anchor for the "origin" outline overlay.
    */
   origin: { start: CalendarDateTime; end: CalendarDateTime }
   /** Whether the gesture currently targets the all-day row. */
@@ -268,7 +268,7 @@ export interface SchedulerProps<T extends SchedulerPayload = SchedulerPayload>
   /** Flat list of events (expand recurring events before passing) */
   events?: SchedulerEvent<T>[] | undefined
   /**
-   * Minutes per time slot — 15, 30, or 60.
+   * Minutes per time slot: 15, 30, or 60.
    * @default 30
    */
   slotInterval?: 15 | 30 | 60 | undefined
@@ -299,7 +299,7 @@ export interface SchedulerProps<T extends SchedulerPayload = SchedulerPayload>
    * @default "date"
    */
   groupBy?: GroupBy | undefined
-  /** Fires when a user selects an empty slot — either by single click or by drag-release. */
+  /** Fires when a user selects an empty slot: either by single click or by drag-release. */
   onSlotSelect?: ((details: SlotSelectDetails) => void) | undefined
   /** Fires when an item dragged from outside the scheduler is dropped on a slot. */
   onEventReceive?: ((details: EventReceiveDetails<T>) => void) | undefined
@@ -309,7 +309,7 @@ export interface SchedulerProps<T extends SchedulerPayload = SchedulerPayload>
    */
   dataTransferFormat?: string | undefined
   /**
-   * Fires on double-click of an empty slot — the conventional "create event" fast-path that bypasses slot selection (selectedSlot is not set).
+   * Fires on double-click of an empty slot: the conventional "create event" fast-path that bypasses slot selection (selectedSlot is not set).
    */
   onSlotDoubleClick?: ((details: SlotDoubleClickDetails) => void) | undefined
   /** Fires when a day cell is activated via click, Enter, or Space while focused. */
@@ -532,7 +532,7 @@ export interface WeekdayHeaderCellProps {
 export interface DayCellProps {
   date: CalendarDateTime
   /**
-   * Reference date for month-based layouts — used to decide whether the cell is "outside" the current month (greys it out).
+   * Reference date for month-based layouts: used to decide whether the cell is "outside" the current month (greys it out).
    */
   referenceDate?: CalendarDateTime
   /**
@@ -620,15 +620,15 @@ export interface SchedulerApi<T extends PropTypes = PropTypes, P extends Schedul
   view: ViewType
   /** Focused date (drives which range is visible). */
   date: CalendarDateTime
-  /** Locale/timezone-aware "today" date — useful for highlighting current day. */
+  /** Locale/timezone-aware "today" date: useful for highlighting current day. */
   today: CalendarDateTime
   /** Raw start/end of the currently visible range. */
   visibleRange: { start: CalendarDateTime; end: CalendarDateTime }
-  /** Localized text for the visible range — prefer this over formatting by hand. */
+  /** Localized text for the visible range: prefer this over formatting by hand. */
   visibleRangeText: VisibleRangeText
   /** Enumerated dates from visibleRange.start to visibleRange.end, inclusive. */
   visibleDays: CalendarDateTime[]
-  /** The columns to render — one per visible day, or one per day × resource when grouping by resource. */
+  /** The columns to render: one per visible day, or one per day × resource when grouping by resource. */
   columns: SchedulerColumn<P>[]
   /** Rows and slots for the timeline view. */
   getTimelineState: () => TimelineState<P>
@@ -657,7 +657,7 @@ export interface SchedulerApi<T extends PropTypes = PropTypes, P extends Schedul
   hourRange: HourRange
   /** All events (recurring instances expanded against the visible range). */
   events: SchedulerEvent<P>[]
-  /** Events whose range overlaps `visibleRange` — the set you actually render. */
+  /** Events whose range overlaps `visibleRange`: the set you actually render. */
   visibleEvents: SchedulerEvent<P>[]
   /** Visible events grouped by day and sorted by start. */
   getAgendaGroups: () => { date: CalendarDateTime; events: SchedulerEvent<P>[] }[]
@@ -667,7 +667,7 @@ export interface SchedulerApi<T extends PropTypes = PropTypes, P extends Schedul
   isSelectingSlot: boolean
   /** Whether the user is currently resizing an event. */
   isResizing: boolean
-  /** State of the active drag or resize — null when idle. */
+  /** State of the active drag or resize: null when idle. */
   dragState: DragState<P> | null
   /** Slot the user selected (clicked or drag-selected). */
   selectedSlot: { start: CalendarDateTime; end: CalendarDateTime } | null
@@ -689,13 +689,13 @@ export interface SchedulerApi<T extends PropTypes = PropTypes, P extends Schedul
   goToPrevious: () => void
   /** Dismiss the selected slot highlight (e.g. when a create dialog closes). */
   clearSelectedSlot: () => void
-  /** Interaction state for an event — dragging, focused, conflicting, and so on. */
+  /** Interaction state for an event: dragging, focused, conflicting, and so on. */
   getEventState: (props: EventProps<P>) => EventState
   /**
-   * Day-level flags for the given column — use to conditionally render custom UI (drop-target hint, day-specific styling) without reconstructing the comparisons from `dragState` / `selectedSlot`.
+   * Day-level flags for the given column: use to conditionally render custom UI (drop-target hint, day-specific styling) without reconstructing the comparisons from `dragState` / `selectedSlot`.
    */
   getDayColumnState: (props: DayColumnProps) => DayColumnState
-  /** Numeric position within a day column — use for custom layouts. */
+  /** Numeric position within a day column: use for custom layouts. */
   getEventPosition: (event: SchedulerEvent<P>) => EventPosition
   /** 0..1 fraction of the visible day range corresponding to the given date's time-of-day. */
   getTimePercent: (date: CalendarDateTime) => number
@@ -711,9 +711,9 @@ export interface SchedulerApi<T extends PropTypes = PropTypes, P extends Schedul
   getEventById: (id: string) => SchedulerEvent<P> | undefined
   /** Events touching a day, multi-day ones included. */
   getEventsForDay: (date: CalendarDateTime) => SchedulerEvent<P>[]
-  /** Events for a column — scoped to its resource when grouping by resource. */
+  /** Events for a column: scoped to its resource when grouping by resource. */
   getEventsForColumn: (column: SchedulerColumn<P>) => SchedulerEvent<P>[]
-  /** Events for a timeline lane — scoped to its resource when the lane has one. */
+  /** Events for a timeline lane: scoped to its resource when the lane has one. */
   getEventsForRow: (row: TimelineRow<P>) => SchedulerEvent<P>[]
   /** Events overlapping a time slot. */
   getEventsForSlot: (start: CalendarDateTime, end: CalendarDateTime) => SchedulerEvent<P>[]

@@ -1,0 +1,38 @@
+```html
+<script setup lang="ts">
+  const { virtualizer, ref: rootRef } = useTableVirtualizer(() => ({
+    count: props.rows.length,
+    estimatedItemSize: 37,
+  }))
+</script>
+
+<template>
+  <div
+    :ref="rootRef"
+    v-bind="virtualizer.getRootProps()"
+    class="table-scroller"
+  >
+    <table v-bind="virtualizer.getTableProps()">
+      <thead v-bind="virtualizer.getHeaderProps()">
+        <!-- sticky header cells -->
+      </thead>
+      <tbody aria-hidden="true">
+        <tr v-bind="virtualizer.getRowSpacerProps('start')" />
+      </tbody>
+      <tbody v-bind="virtualizer.getBodyProps()">
+        <tr
+          v-for="item in virtualizer.getVirtualItems()"
+          :key="item.key"
+          v-bind="virtualizer.getRowProps(item)"
+          :aria-rowindex="item.index + 2"
+        >
+          <!-- cells -->
+        </tr>
+      </tbody>
+      <tbody aria-hidden="true">
+        <tr v-bind="virtualizer.getRowSpacerProps('end')" />
+      </tbody>
+    </table>
+  </div>
+</template>
+```

@@ -1,0 +1,48 @@
+---
+title: Format Time
+description:
+  Show a time of day on a 12-hour or 24-hour clock, with custom AM and PM
+  labels.
+package: "@zag-js/utils"
+---
+
+`formatTime` formats an `"HH:mm"` or `"HH:mm:ss"` string, or a `Date`, and
+returns `null` for invalid input.
+
+<Resources pkg="@zag-js/utils" />
+
+## Installation
+
+```bash
+npm install @zag-js/utils
+```
+
+```ts
+import { formatTime } from "@zag-js/utils/i18n"
+```
+
+## Usage
+
+```ts
+formatTime("14:30", "en-US") // "14:30"
+formatTime("14:30", "en-US", { format: "12h" }) // "2:30 PM"
+formatTime("09:05:07", "en-US", {
+  format: "12h",
+  withSeconds: true,
+  amLabel: "a.m.",
+  pmLabel: "p.m.",
+}) // "9:05:07 a.m."
+formatTime("25:00", "en-US") // null
+```
+
+## API Reference
+
+```ts
+function formatTime(
+  value: string | Date,
+  locale: string,
+  options?: FormatTimeOptions,
+): string | null
+```
+
+<OptionsTable name="format-time" type="FormatTimeOptions" />

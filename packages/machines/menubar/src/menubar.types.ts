@@ -25,7 +25,7 @@ export type MenuCloseReason =
 
 /**
  * The custom DOM events menus dispatch on the menubar element to coordinate.
- * Coordination is intentionally DOM-based — no imports between the menu and menubar packages.
+ * Coordination is intentionally DOM-based: no imports between the menu and menubar packages.
  */
 export interface MenubarEventMap {
   "menu:open": CustomEvent<{ menuId: string }>

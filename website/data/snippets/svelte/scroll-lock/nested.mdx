@@ -1,0 +1,22 @@
+```svelte
+<script lang="ts">
+  import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+
+  let dialog = $state(false)
+  let drawer = $state(false)
+
+  // the page stays locked while either is on
+  $effect(() => {
+    if (!dialog) return
+    return lockScroll()
+  })
+
+  $effect(() => {
+    if (!drawer) return
+    return lockScroll()
+  })
+</script>
+
+<button aria-pressed={dialog} onclick={() => (dialog = !dialog)}>Dialog lock</button>
+<button aria-pressed={drawer} onclick={() => (drawer = !drawer)}>Drawer lock</button>
+```

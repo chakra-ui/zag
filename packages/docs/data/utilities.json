@@ -1,0 +1,2009 @@
+{
+  "query": {
+    "GrammarOptions": {
+      "filters": {
+        "type": "Record<string, FilterConfig>",
+        "description": "The filters the query accepts, by name"
+      },
+      "logicalOperators": {
+        "type": "string[] | undefined",
+        "description": "Words that join terms, matched in uppercase only. `OR` splits the query into groups, `NOT` excludes the filter\nafter it, and `AND` changes nothing since everything else must match anyway.",
+        "defaultValue": "[]"
+      },
+      "negation": {
+        "type": "boolean | undefined",
+        "description": "Whether `-key:value` excludes matches",
+        "defaultValue": "true"
+      },
+      "separator": {
+        "type": "string | undefined",
+        "description": "The character between a filter and its value",
+        "defaultValue": "\":\""
+      },
+      "parentheses": {
+        "type": "boolean | undefined",
+        "description": "Whether `(` and `)` group terms, as in `(is:open OR is:draft) label:bug`. Quote a value to keep a bracket in it.",
+        "defaultValue": "false"
+      }
+    },
+    "FilterConfig": {
+      "type": {
+        "type": "FilterType | undefined",
+        "description": "What the filter accepts. `enum` and `boolean` reject other values; `text` accepts anything.",
+        "defaultValue": "\"text\""
+      },
+      "description": {
+        "type": "string | undefined",
+        "description": "Shown next to the filter in suggestions"
+      },
+      "values": {
+        "type": "Array<string | FilterValueOption> | undefined",
+        "description": "The values to suggest. For `enum`, the only values allowed."
+      },
+      "operators": {
+        "type": "FilterOperator[] | undefined",
+        "description": "The comparisons a `number` or `date` filter accepts, such as `comments:>5`",
+        "defaultValue": "[\">\", \">=\", \"<\", \"<=\"]"
+      },
+      "validate": {
+        "type": "((value: string) => boolean) | undefined",
+        "description": "Accepts values the filter's `type` would reject, such as relative dates: `created:>7d`"
+      },
+      "aliases": {
+        "type": "string[] | undefined",
+        "description": "Other names for the filter, such as `language` for `lang`"
+      },
+      "repeatable": {
+        "type": "boolean | undefined",
+        "description": "Whether the filter can appear more than once. Used filters drop out of suggestions otherwise.",
+        "defaultValue": "false"
+      },
+      "multiple": {
+        "type": "boolean | undefined",
+        "description": "Whether one filter takes several values, separated by commas: `label:bug,docs`",
+        "defaultValue": "false"
+      }
+    }
+  },
+  "search": {
+    "FilterOptions": {
+      "locale": {
+        "type": "string | undefined",
+        "description": "The locale to compare strings in",
+        "defaultValue": "\"en-US\""
+      }
+    },
+    "FuzzySearchOptions": {
+      "itemToString": {
+        "type": "(item: T) => string",
+        "description": "The text an item is matched against."
+      },
+      "itemToKeywords": {
+        "type": "((item: T) => readonly string[] | undefined) | undefined",
+        "description": "Extra terms an item also matches, ranked slightly below its text."
+      }
+    },
+    "TypeaheadOptions": {
+      "timeout": {
+        "type": "number | undefined",
+        "description": "How long to wait before the typed keys reset, in ms",
+        "defaultValue": "350"
+      }
+    }
+  },
+  "format-bytes": {
+    "FormatBytesOptions": {
+      "precision": {
+        "type": "number | undefined",
+        "description": "The number of significant digits to include in the formatted output.",
+        "defaultValue": "3"
+      },
+      "unitSystem": {
+        "type": "\"binary\" | \"decimal\" | undefined",
+        "description": "The unit system to use for calculations.\n- \"binary\": Uses 1024 as the base (e.g., 1 KiB = 1024 bytes)\n- \"decimal\": Uses 1000 as the base (e.g., 1 KB = 1000 bytes)",
+        "defaultValue": "\"decimal\""
+      },
+      "unit": {
+        "type": "\"bit\" | \"byte\" | undefined",
+        "description": "The type of unit to format the value as.\n- \"bit\": Format as bits (b)\n- \"byte\": Format as bytes (B)",
+        "defaultValue": "\"byte\""
+      },
+      "unitDisplay": {
+        "type": "\"long\" | \"short\" | \"narrow\" | undefined",
+        "description": "The display style for the unit.\n- \"long\": Full unit name (e.g., \"kilobytes\")\n- \"short\": Abbreviated unit (e.g., \"KB\")\n- \"narrow\": Compact unit (e.g., \"K\")",
+        "defaultValue": "\"short\""
+      }
+    }
+  },
+  "format-time": {
+    "FormatTimeOptions": {
+      "format": {
+        "type": "TimeFormat | undefined",
+        "description": "Whether to use a 12-hour or 24-hour clock",
+        "defaultValue": "\"24h\""
+      },
+      "amLabel": {
+        "type": "string | undefined",
+        "description": "Replaces the locale's AM label in 12-hour format"
+      },
+      "pmLabel": {
+        "type": "string | undefined",
+        "description": "Replaces the locale's PM label in 12-hour format"
+      },
+      "withSeconds": {
+        "type": "boolean | undefined",
+        "description": "Whether to show seconds",
+        "defaultValue": "false"
+      }
+    }
+  },
+  "locale": {
+    "LocaleOptions": {
+      "locale": {
+        "type": "string | undefined",
+        "description": "Reported when the browser's language is missing or invalid, like on the server",
+        "defaultValue": "\"en-US\""
+      },
+      "getRootNode": {
+        "type": "(() => ShadowRoot | Document | Node) | undefined",
+        "description": "The root node, so the right window is listened to inside iframes"
+      },
+      "onLocaleChange": {
+        "type": "((locale: Locale) => void) | undefined",
+        "description": "Called with the locale right away, then whenever it changes"
+      }
+    }
+  },
+  "range": {
+    "RangeScaleOptions": {
+      "min": {
+        "type": "number",
+        "description": "The value at the track's start"
+      },
+      "max": {
+        "type": "number",
+        "description": "The value at the track's end"
+      },
+      "rect": {
+        "type": "RangeRect | undefined",
+        "description": "The track's box on screen, to read pointer positions"
+      },
+      "orientation": {
+        "type": "\"horizontal\" | \"vertical\" | undefined",
+        "description": "The direction the track runs. Default: `horizontal`"
+      },
+      "dir": {
+        "type": "\"ltr\" | \"rtl\" | undefined",
+        "description": "Right-to-left runs a horizontal track from its right edge"
+      }
+    },
+    "RangeTicksOptions": {
+      "min": {
+        "type": "number",
+        "description": "The value at the track's start"
+      },
+      "max": {
+        "type": "number",
+        "description": "The value at the track's end"
+      },
+      "size": {
+        "type": "number",
+        "description": "The track's length in px"
+      },
+      "minSpacing": {
+        "type": "number | undefined",
+        "description": "The least room between labels, in px. Default: 64"
+      },
+      "steps": {
+        "type": "number[] | undefined",
+        "description": "The steps to choose from, smallest first. Default: 1, 2 and 5 times powers of ten."
+      }
+    }
+  },
+  "storage": {
+    "StorageOptions": {
+      "key": {
+        "type": "string",
+        "description": "The key the value is saved under: the storage key, or the cookie's name"
+      },
+      "defaultValue": {
+        "type": "T",
+        "description": "The value when nothing is saved, the saved value doesn't load, or storage is blocked"
+      },
+      "serialize": {
+        "type": "((value: T) => string) | undefined",
+        "description": "Turns a value into the string that's saved.\nDefaults by `defaultValue`'s type: strings as is, numbers and booleans as text, anything else as JSON."
+      },
+      "deserialize": {
+        "type": "((raw: string) => T | undefined) | undefined",
+        "description": "Reads a saved string. Throw or return `undefined` to fall back to `defaultValue`."
+      },
+      "sync": {
+        "type": "boolean | undefined",
+        "description": "Whether to follow changes made in other tabs",
+        "defaultValue": "true"
+      }
+    },
+    "CookieStorageOptions": {
+      "maxAge": {
+        "type": "number | undefined",
+        "description": "How long the cookie lasts, in seconds",
+        "defaultValue": "31536000"
+      },
+      "path": {
+        "type": "string | undefined",
+        "description": "The cookie's path",
+        "defaultValue": "\"/\""
+      },
+      "domain": {
+        "type": "string | undefined",
+        "description": "The cookie's domain. Defaults to the current host"
+      },
+      "sameSite": {
+        "type": "\"lax\" | \"strict\" | \"none\" | undefined",
+        "description": "When the browser sends the cookie on cross-site requests",
+        "defaultValue": "\"lax\""
+      },
+      "secure": {
+        "type": "boolean | undefined",
+        "description": "Whether the cookie is sent over HTTPS only. Defaults to `true` on HTTPS pages"
+      },
+      "key": {
+        "type": "string",
+        "description": "The key the value is saved under: the storage key, or the cookie's name"
+      },
+      "defaultValue": {
+        "type": "T",
+        "description": "The value when nothing is saved, the saved value doesn't load, or storage is blocked"
+      },
+      "serialize": {
+        "type": "((value: T) => string) | undefined",
+        "description": "Turns a value into the string that's saved.\nDefaults by `defaultValue`'s type: strings as is, numbers and booleans as text, anything else as JSON."
+      },
+      "deserialize": {
+        "type": "((raw: string) => T | undefined) | undefined",
+        "description": "Reads a saved string. Throw or return `undefined` to fall back to `defaultValue`."
+      },
+      "sync": {
+        "type": "boolean | undefined",
+        "description": "Whether to follow changes made in other tabs",
+        "defaultValue": "true"
+      }
+    }
+  },
+  "focus-trap": {
+    "TrapFocusOptions": {
+      "escapeDeactivates": {
+        "type": "boolean | ((event: KeyboardEvent) => boolean) | undefined",
+        "description": "Whether `Escape` deactivates the trap; a function is only called when `Escape` is pressed.",
+        "defaultValue": "false"
+      },
+      "allowOutsideClick": {
+        "type": "boolean | ((event: MouseEvent | TouchEvent) => boolean) | undefined",
+        "description": "Whether a click outside is let through without deactivating; ignored when `clickOutsideDeactivates` is `true`.",
+        "defaultValue": "true"
+      },
+      "preventScroll": {
+        "type": "boolean | undefined",
+        "description": "Whether to skip scrolling the focused element into view, which can jump a modal back to the top.",
+        "defaultValue": "true"
+      },
+      "delayInitialFocus": {
+        "type": "boolean | undefined",
+        "description": "Whether to delay initial focus so the activating event isn't captured by an element inside the trap.",
+        "defaultValue": "false"
+      },
+      "fallbackFocus": {
+        "type": "FocusTarget | undefined",
+        "description": "Element focused when the trap has no tabbable elements; it needs a negative `tabindex`.\nDefaults to the first container."
+      },
+      "getRootNode": {
+        "type": "(() => Node) | undefined",
+        "description": "The root the node is queried from, observed while the node is deferred"
+      },
+      "onActivate": {
+        "type": "VoidFunction | undefined",
+        "description": "Called **before** focus moves into the trap on activation."
+      },
+      "onPostActivate": {
+        "type": "VoidFunction | undefined",
+        "description": "Called **after** focus moves into the trap on activation."
+      },
+      "onPause": {
+        "type": "VoidFunction | undefined",
+        "description": "Called right after the trap's state is set to paused."
+      },
+      "onPostPause": {
+        "type": "VoidFunction | undefined",
+        "description": "Called once the trap is fully paused and no longer trapping focus."
+      },
+      "onUnpause": {
+        "type": "VoidFunction | undefined",
+        "description": "Called right after the trap's state is set to active again, before tabbable nodes are refreshed."
+      },
+      "onPostUnpause": {
+        "type": "VoidFunction | undefined",
+        "description": "Called once the trap is fully unpaused and trapping focus again."
+      },
+      "checkCanFocusTrap": {
+        "type": "((containers: Array<HTMLElement | SVGElement>) => Promise<void>) | undefined",
+        "description": "Returns a promise that resolves once all `containers` can receive focus.\nUse it to delay activation until a fading-in dialog is focusable."
+      },
+      "onDeactivate": {
+        "type": "VoidFunction | undefined",
+        "description": "Called **before** focus returns to the trigger on deactivation."
+      },
+      "onPostDeactivate": {
+        "type": "VoidFunction | undefined",
+        "description": "Called after deactivation completes, and after focus returns to the trigger if `returnFocus` is set."
+      },
+      "checkCanReturnFocus": {
+        "type": "((trigger: HTMLElement | SVGElement) => Promise<void>) | undefined",
+        "description": "Returns a promise that resolves once the trigger can receive focus again.\nNot called when `returnFocusOnDeactivate` (or the `returnFocus` deactivate option) is falsy."
+      },
+      "initialFocus": {
+        "type": "FocusTargetOrFalse | undefined | VoidFunction",
+        "description": "Element that receives focus on activation, or `false` for none; defaults to the first tabbable element.\n`false` also skips `fallbackFocus` on activation."
+      },
+      "returnFocusOnDeactivate": {
+        "type": "boolean | undefined",
+        "description": "Whether focus returns to the previously focused element on deactivation.",
+        "defaultValue": "true"
+      },
+      "setReturnFocus": {
+        "type": "| FocusTargetValueOrFalse\n    | ((nodeFocusedBeforeActivation: HTMLElement | SVGElement) => FocusTargetValueOrFalse)\n    | undefined",
+        "description": "Element that receives focus on deactivation, instead of the one focused before activation."
+      },
+      "clickOutsideDeactivates": {
+        "type": "boolean | MouseEventToBoolean | undefined",
+        "description": "Whether a click outside deactivates the trap and passes through; takes precedence over `allowOutsideClick`.",
+        "defaultValue": "false"
+      },
+      "isKeyForward": {
+        "type": "KeyboardEventToBoolean | undefined",
+        "description": "Whether a key event moves focus forward; defaults to `Tab`."
+      },
+      "isKeyBackward": {
+        "type": "KeyboardEventToBoolean | undefined",
+        "description": "Whether a key event moves focus backward; defaults to `Shift+Tab`."
+      },
+      "trapStack": {
+        "type": "any[] | undefined",
+        "description": "The stack of active traps this one joins, so only the newest traps focus. Defaults to a stack every trap shares."
+      },
+      "followControlledElements": {
+        "type": "boolean | undefined",
+        "description": "Whether to include expanded `aria-controls` targets with container roles (menu, listbox, dialog, etc.),\nso portalled nested content stays in the trap.",
+        "defaultValue": "true"
+      },
+      "getShadowRoot": {
+        "type": "boolean | ((node: FocusableElement) => ShadowRoot | boolean | undefined) | undefined",
+        "description": "Enables finding tabbable elements inside shadow roots: `true` for open roots, or a function\nthat returns `true`, the `ShadowRoot`, or a falsy value for each element."
+      },
+      "persistentElements": {
+        "type": "Array<() => Element | null> | (() => Array<Element | null>) | undefined",
+        "description": "Elements treated as part of the trap without joining its tab order"
+      }
+    }
+  },
+  "dismissable": {
+    "DismissableElementOptions": {
+      "onLayerChange": {
+        "type": "(snapshot: LayerSnapshot) => void",
+        "description": "Called with the layer's snapshot when its stack position or nesting changes"
+      },
+      "debug": {
+        "type": "boolean | undefined",
+        "description": "Whether to log the events that dismiss the layer",
+        "defaultValue": "false"
+      },
+      "pointerBlocking": {
+        "type": "boolean | (() => boolean) | undefined",
+        "description": "Whether to block pointer events outside the layer, as a modal does",
+        "defaultValue": "false"
+      },
+      "onDismiss": {
+        "type": "(details: LayerDismissDetails) => void",
+        "description": "Called when a dismissal goes through, after `dismissable` allowed it. Close the element here"
+      },
+      "exclude": {
+        "type": "MaybeFunction<Container> | undefined",
+        "description": "Elements, or a function returning them, that don't count as outside"
+      },
+      "defer": {
+        "type": "boolean | undefined",
+        "description": "Whether to wait for the node to mount, up to a frame, before resolving it and listening",
+        "defaultValue": "false"
+      },
+      "getRootNode": {
+        "type": "(() => Node) | undefined",
+        "description": "The root the node is queried from, observed while the node is deferred"
+      },
+      "warnOnMissingNode": {
+        "type": "boolean | undefined",
+        "description": "Whether to warn when the node is `null` or `undefined`",
+        "defaultValue": "true"
+      },
+      "type": {
+        "type": "LayerType | undefined",
+        "description": "The layer type. Only layers of the same type count as nested.",
+        "defaultValue": "\"dialog\""
+      },
+      "group": {
+        "type": "string | undefined",
+        "description": "Groups this layer with its peers, so closing one does not dismiss the other."
+      },
+      "id": {
+        "type": "string | undefined",
+        "description": "Lets another layer name this one as its parent"
+      },
+      "parentId": {
+        "type": "string | null | undefined",
+        "description": "The owner layer's id, or `null` for top level. Omitted, it's inferred from the opener"
+      },
+      "getOpeningElement": {
+        "type": "(() => Element | null | undefined) | undefined",
+        "description": "The element that opened this layer. When given, it alone decides the inferred owner"
+      },
+      "dismissable": {
+        "type": "Dismissable | undefined",
+        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "defaultValue": "true"
+      },
+      "persistentElements": {
+        "type": "Array<() => Element | null> | undefined",
+        "description": "Elements that keep pointer events and don't trigger a dismiss."
+      }
+    },
+    "PersistentLayerOptions": {
+      "defer": {
+        "type": "boolean | undefined",
+        "description": "Whether to wait for the node to mount, up to a frame, before resolving it and listening",
+        "defaultValue": "false"
+      },
+      "getRootNode": {
+        "type": "(() => Node) | undefined",
+        "description": "The root the node is queried from, observed while the node is deferred"
+      }
+    }
+  },
+  "inert-outside": {
+    "InertOutsideOptions": {
+      "defer": {
+        "type": "boolean | undefined",
+        "description": "Whether to wait a frame before the walk, so portalled targets are in the DOM",
+        "defaultValue": "true"
+      }
+    }
+  },
+  "live-region": {
+    "LiveRegionOptions": {
+      "level": {
+        "type": "\"polite\" | \"assertive\"",
+        "description": "`polite` waits for the screen reader to finish; `assertive` interrupts it",
+        "defaultValue": "\"polite\""
+      },
+      "document": {
+        "type": "Document | undefined",
+        "description": "The document to add the region to",
+        "defaultValue": "document"
+      },
+      "root": {
+        "type": "HTMLElement | null | (() => HTMLElement | null) | undefined",
+        "description": "Where to add the region. Inside a modal dialog, pass an element in the dialog, since screen readers\ncan ignore regions outside it.",
+        "defaultValue": "document.body"
+      },
+      "delay": {
+        "type": "number | undefined",
+        "description": "How long to wait before announcing, in ms. `announce()` can override it",
+        "defaultValue": "0"
+      },
+      "timeout": {
+        "type": "number | undefined",
+        "description": "How long an announcement stays in the region before it's cleared, in ms",
+        "defaultValue": "7000"
+      },
+      "debug": {
+        "type": "boolean | undefined",
+        "description": "Whether to show each announcement on screen too",
+        "defaultValue": "false"
+      }
+    }
+  },
+  "press": {
+    "TrackPressOptions": {
+      "pointerNode": {
+        "type": "Element | null",
+        "description": "The element pressed with a pointer"
+      },
+      "keyboardNode": {
+        "type": "Element | null | undefined",
+        "description": "The element pressed with a key while focused",
+        "defaultValue": "pointerNode"
+      },
+      "isValidKey": {
+        "type": "((event: KeyboardEvent) => boolean) | undefined",
+        "description": "Which keys press it",
+        "defaultValue": "Enter"
+      },
+      "onPressStart": {
+        "type": "((details: PressDetails) => void) | undefined",
+        "description": "Called when a press starts"
+      },
+      "onPressEnd": {
+        "type": "((details: PressDetails) => void) | undefined",
+        "description": "Called when a press ends, whether it counted or not"
+      },
+      "onPress": {
+        "type": "((details: PressDetails) => void) | undefined",
+        "description": "Called after `onPressEnd` when the press counted: released on the element, or the key released while focused"
+      }
+    }
+  },
+  "long-press": {
+    "TrackLongPressOptions": {
+      "startPoint": {
+        "type": "Point",
+        "description": "Where the press started, in client coordinates"
+      },
+      "pointerId": {
+        "type": "number | undefined",
+        "description": "The pointer to follow. Other pointers, like a second finger, are ignored."
+      },
+      "target": {
+        "type": "Element | null | undefined",
+        "description": "The element that was pressed. Scrolling an ancestor cancels the press, and leaving it pauses a repeating\npress or cancels a long press."
+      },
+      "delay": {
+        "type": "number | undefined",
+        "description": "How long the press lasts before it's held, in milliseconds",
+        "defaultValue": "500"
+      },
+      "interval": {
+        "type": "number | ((count: number) => number) | undefined",
+        "description": "Runs `onHold` again this often while held, in milliseconds, like a stepper's button. A function gets the\ncount so far, to speed up over time. Without it, `onHold` runs once."
+      },
+      "tolerance": {
+        "type": "number | undefined",
+        "description": "How far, in screen pixels, the pointer can move before it's held",
+        "defaultValue": "10"
+      },
+      "onHold": {
+        "type": "(details: LongPressHoldDetails) => boolean | void",
+        "description": "Runs once the press is held, then every `interval`. Return `false` to stop repeating, like at a bound."
+      },
+      "onEnd": {
+        "type": "((details: LongPressEndDetails) => void) | undefined",
+        "description": "Runs once when the press ends, whether it was held or not"
+      }
+    }
+  },
+  "drag": {
+    "TrackDragOptions": {
+      "startPoint": {
+        "type": "Point",
+        "description": "Where the press started, in client coordinates"
+      },
+      "pointerId": {
+        "type": "number | undefined",
+        "description": "The pointer to follow. Other pointers, like a second finger, are ignored."
+      },
+      "threshold": {
+        "type": "number | undefined",
+        "description": "How far, in screen pixels, the pointer moves before the drag starts. Moves before then aren't reported.",
+        "defaultValue": "0"
+      },
+      "canStart": {
+        "type": "((offset: Point, event: PointerEvent) => boolean | undefined) | undefined",
+        "description": "Decides, once past `threshold`, whether this press is a drag: `true` starts it, `false` lets it go\n(like a scroll), and `undefined` keeps waiting. To lock a swipe to one axis:\n`canStart: ({ x, y }) => Math.abs(x) > Math.abs(y) || undefined`"
+      },
+      "transformPoint": {
+        "type": "((point: Point) => Point) | undefined",
+        "description": "Maps a client point into the space the drag reports in, like a zoomed canvas's units.\n`threshold` and `DRAG_DISTANCE` stay in screen pixels."
+      },
+      "onStart": {
+        "type": "((details: DragStartDetails) => void) | undefined",
+        "description": "Called once when the drag starts, before its first move"
+      },
+      "onMove": {
+        "type": "(details: DragMoveDetails) => void",
+        "description": "Called at most once a frame while the pointer moves"
+      },
+      "onEnd": {
+        "type": "(details: DragEndDetails) => void",
+        "description": "Called once when the press ends, whether it dragged or not. A pending move is reported first."
+      },
+      "cancelOnEscape": {
+        "type": "boolean | undefined",
+        "description": "Whether Escape cancels the drag. The key doesn't reach anything else, like a dialog around it.",
+        "defaultValue": "false"
+      },
+      "capture": {
+        "type": "Element | null | undefined",
+        "description": "The element that captures the pointer once the drag starts, so it keeps getting the events"
+      },
+      "input": {
+        "type": "\"pointer\" | \"touch\" | undefined",
+        "description": "Which events to follow. `touch` reads touch events, which keep coming after the browser starts scrolling,\nso a drag can take a touch over from a scroll; once dragging, it stops the scroll.",
+        "defaultValue": "\"pointer\""
+      },
+      "lock": {
+        "type": "Element | null | undefined",
+        "description": "The element to lock the pointer to once it moves past `DRAG_DISTANCE`, so a scrub can travel without\nlimit. Falls back to plain movement where the browser refuses."
+      }
+    }
+  },
+  "swipe": {
+    "TrackSwipeOptions": {
+      "directions": {
+        "type": "SwipeDirection[]",
+        "description": "The directions it can swipe. With directions on both axes, the first move locks it to one."
+      },
+      "resistance": {
+        "type": "((overshoot: number) => number) | undefined",
+        "description": "How far movement toward a direction that isn't allowed shows, for the px it moved",
+        "defaultValue": "Math.sqrt"
+      },
+      "target": {
+        "type": "EventTarget | null | undefined",
+        "description": "The element pressed. With `scrollContainer`, content under it scrolls first."
+      },
+      "scrollContainer": {
+        "type": "Element | null | undefined",
+        "description": "Where nested scrolling stops: while content between `target` and here can still scroll the way the\nfinger moves, the swipe waits, so it starts at the scroll's edge"
+      },
+      "releaseOffAxis": {
+        "type": "boolean | undefined",
+        "description": "Lets a press that goes along an axis with no allowed direction go, so the page can scroll. Otherwise it\nwaits until the press leads along an allowed axis.",
+        "defaultValue": "false"
+      },
+      "canStart": {
+        "type": "((offset: Point, event: PointerEvent) => boolean | undefined) | undefined",
+        "description": "Decides whether the swipe can start, before the axis is checked: `true` starts it, `false` lets it go\n(like a scroll), and `undefined` keeps waiting"
+      },
+      "onStart": {
+        "type": "(() => void) | undefined",
+        "description": "Called once when the swipe starts"
+      },
+      "onMove": {
+        "type": "(details: SwipeMoveDetails) => void",
+        "description": "Called at most once a frame while it moves"
+      },
+      "onEnd": {
+        "type": "(details: SwipeEndDetails) => void",
+        "description": "Called once when the press ends"
+      },
+      "startPoint": {
+        "type": "Point",
+        "description": "Where the press started, in client coordinates"
+      },
+      "pointerId": {
+        "type": "number | undefined",
+        "description": "The pointer to follow. Other pointers, like a second finger, are ignored."
+      },
+      "threshold": {
+        "type": "number | undefined",
+        "description": "How far, in screen pixels, the pointer moves before the drag starts. Moves before then aren't reported.",
+        "defaultValue": "0"
+      },
+      "capture": {
+        "type": "Element | null | undefined",
+        "description": "The element that captures the pointer once the drag starts, so it keeps getting the events"
+      },
+      "cancelOnEscape": {
+        "type": "boolean | undefined",
+        "description": "Whether Escape cancels the drag. The key doesn't reach anything else, like a dialog around it.",
+        "defaultValue": "false"
+      },
+      "input": {
+        "type": "\"pointer\" | \"touch\" | undefined",
+        "description": "Which events to follow. `touch` reads touch events, which keep coming after the browser starts scrolling,\nso a drag can take a touch over from a scroll; once dragging, it stops the scroll.",
+        "defaultValue": "\"pointer\""
+      }
+    },
+    "DismissSwipeOptions": {
+      "displacement": {
+        "type": "number",
+        "description": "How far the swipe ended in the dismiss direction, in px. Negative when it ended the other way."
+      },
+      "furthest": {
+        "type": "number | undefined",
+        "description": "The furthest it got in the dismiss direction, in px",
+        "defaultValue": "displacement"
+      },
+      "velocity": {
+        "type": "number",
+        "description": "The release velocity in px/ms, positive in the dismiss direction"
+      },
+      "distance": {
+        "type": "number | undefined",
+        "description": "How far a slow swipe has to go, in px",
+        "defaultValue": "40"
+      },
+      "flickVelocity": {
+        "type": "number | undefined",
+        "description": "How fast a release dismisses, in px/ms, once it went past `flickDistance`",
+        "defaultValue": "0.3"
+      },
+      "flickDistance": {
+        "type": "number | undefined",
+        "description": "How far a flick has to go, in px, so a twitch doesn't dismiss",
+        "defaultValue": "8"
+      },
+      "pullBack": {
+        "type": "number | undefined",
+        "description": "Pulling back this far from the furthest point changes the user's mind. `Infinity` never does, like when\npulling back may be a swipe the other way.",
+        "defaultValue": "10"
+      }
+    },
+    "SettleSwipeOptions": {
+      "position": {
+        "type": "number",
+        "description": "Where it is at release"
+      },
+      "velocity": {
+        "type": "number",
+        "description": "The release velocity in px/ms, positive toward larger positions"
+      },
+      "points": {
+        "type": "readonly number[]",
+        "description": "Where it can rest"
+      },
+      "current": {
+        "type": "number | undefined",
+        "description": "Where it rested before the swipe"
+      },
+      "dismissAt": {
+        "type": "number | undefined",
+        "description": "The position that dismisses it, like a drawer's closed position. Without it, it always rests on a point."
+      },
+      "sequential": {
+        "type": "boolean | undefined",
+        "description": "Moves at most one point from `current`, like steps",
+        "defaultValue": "false"
+      }
+    }
+  },
+  "positioning": {
+    "PositioningOptions": {
+      "restoreStyles": {
+        "type": "boolean | undefined",
+        "description": "Whether to restore the styles it wrote on cleanup",
+        "defaultValue": "false"
+      },
+      "applyStyles": {
+        "type": "boolean | undefined",
+        "description": "Whether to apply computed position styles (`--x`, `--y`) to the floating element.\nSet to `false` when the consumer applies these from context (e.g. for exit animations).",
+        "defaultValue": "true"
+      },
+      "hideWhenDetached": {
+        "type": "boolean | undefined",
+        "description": "Whether to hide the floating element while the anchor is clipped out of view",
+        "defaultValue": "false"
+      },
+      "strategy": {
+        "type": "\"absolute\" | \"fixed\" | undefined",
+        "description": "The CSS position the floating element uses",
+        "defaultValue": "\"absolute\""
+      },
+      "placement": {
+        "type": "Placement | undefined",
+        "description": "Where the floating element goes: a side, with an optional `-start` or `-end`",
+        "defaultValue": "\"bottom\""
+      },
+      "offset": {
+        "type": "{ mainAxis?: number | undefined; crossAxis?: number | undefined } | undefined",
+        "description": "The gap from the anchor (`mainAxis`) and the offset along its side (`crossAxis`).\nThey win over `gutter` and `shift`."
+      },
+      "gutter": {
+        "type": "number | undefined",
+        "description": "The gap between the anchor and the floating element",
+        "defaultValue": "8"
+      },
+      "shift": {
+        "type": "number | undefined",
+        "description": "The offset along the anchor's side"
+      },
+      "overflowPadding": {
+        "type": "number | undefined",
+        "description": "The margin kept from the boundary's edges",
+        "defaultValue": "8"
+      },
+      "arrowPadding": {
+        "type": "number | undefined",
+        "description": "The minimum padding between the arrow and the floating element's corner.",
+        "defaultValue": "4"
+      },
+      "flip": {
+        "type": "boolean | Placement[] | undefined",
+        "description": "Whether to flip to the other side when out of room, or the placements to try in order",
+        "defaultValue": "true"
+      },
+      "slide": {
+        "type": "boolean | undefined",
+        "description": "Whether to slide along the side to stay in view",
+        "defaultValue": "true"
+      },
+      "overlap": {
+        "type": "boolean | undefined",
+        "description": "Whether the floating element can overlap the reference element",
+        "defaultValue": "false"
+      },
+      "sameWidth": {
+        "type": "boolean | undefined",
+        "description": "Whether to match the anchor's width",
+        "defaultValue": "false"
+      },
+      "fitViewport": {
+        "type": "boolean | undefined",
+        "description": "Whether to keep the floating element within the space left",
+        "defaultValue": "false"
+      },
+      "sizeMiddleware": {
+        "type": "boolean | undefined",
+        "description": "Whether to write `--reference-width`, `--reference-height`, `--available-width` and `--available-height` on each update.\nTurn it off to save layout work while scrolling heavy content. Ignored when `sameWidth` or `fitViewport` is on, since both need it.",
+        "defaultValue": "true"
+      },
+      "boundary": {
+        "type": "(() => Boundary) | Boundary | \"clipping-ancestors\" | undefined",
+        "description": "The overflow boundary: an element, elements, a rect, a function returning one, or `\"clipping-ancestors\"`"
+      },
+      "middleware": {
+        "type": "Middleware[] | undefined",
+        "description": "Extra middleware, run before the built-in ones."
+      },
+      "listeners": {
+        "type": "boolean | AutoUpdateOptions | undefined",
+        "description": "What triggers an update: `true`, `false`, or `{ ancestorScroll, ancestorResize, elementResize, layoutShift, animationFrame }`",
+        "defaultValue": "true"
+      },
+      "onComplete": {
+        "type": "((data: ComputePositionReturn) => void) | undefined",
+        "description": "Called with the result after each computation"
+      },
+      "onPositioned": {
+        "type": "((data: { placed: boolean }) => void) | undefined",
+        "description": "Called with `{ placed: true }` after each `updatePosition` finishes, and `{ placed: false }` on cleanup"
+      },
+      "getAnchorElement": {
+        "type": "(() => HTMLElement | VirtualElement | null) | undefined",
+        "description": "Returns an element or virtual element to anchor to instead of the reference"
+      },
+      "getArrowElement": {
+        "type": "(() => HTMLElement | null) | undefined",
+        "description": "Returns the arrow element"
+      },
+      "getAnchorRect": {
+        "type": "((element: HTMLElement | VirtualElement | null) => AnchorRect | null) | undefined",
+        "description": "Returns the anchor rect"
+      },
+      "updatePosition": {
+        "type": "| ((data: { updatePosition: () => Promise<void>; floatingElement: HTMLElement | null }) => void | Promise<void>)\n    | undefined",
+        "description": "Runs instead of each update, with the `updatePosition` function and the floating element"
+      }
+    },
+    "InlineOptions": {
+      "getCoords": {
+        "type": "() => InlineRectCoords | undefined",
+        "description": "Returns the coords captured with `getInlineRectCoords`"
+      },
+      "padding": {
+        "type": "number | undefined",
+        "description": "How far outside a line, in px, the pointer still counts as on it. Must match the padding used to capture.",
+        "defaultValue": "2"
+      }
+    },
+    "InlineRectCoordsOptions": {
+      "element": {
+        "type": "Element",
+        "description": "The wrapped reference element"
+      },
+      "x": {
+        "type": "number",
+        "description": "The pointer's client x"
+      },
+      "y": {
+        "type": "number",
+        "description": "The pointer's client y"
+      },
+      "lines": {
+        "type": "RectLike[] | undefined",
+        "description": "Pre-measured lines from `getLineRects`, to avoid a layout read per pointer move."
+      },
+      "padding": {
+        "type": "number | undefined",
+        "description": "How far outside a line, in px, the pointer still counts as on it",
+        "defaultValue": "2"
+      }
+    }
+  },
+  "hotkeys": {
+    "HotkeyStoreOptions": {
+      "target": {
+        "type": "HotkeyTarget | undefined",
+        "description": "The target element to listen for hotkeys"
+      },
+      "defaultOptions": {
+        "type": "Partial<HotkeyOptions> | undefined",
+        "description": "The default options to use for the store"
+      },
+      "sequenceTimeoutMs": {
+        "type": "number | undefined",
+        "description": "The timeout in milliseconds for sequence completion",
+        "defaultValue": "1000"
+      },
+      "activeScopes": {
+        "type": "string | string[] | undefined",
+        "description": "The active scopes when the store is created",
+        "defaultValue": "[\"*\"]"
+      },
+      "conflictBehavior": {
+        "type": "ConflictBehavior | undefined",
+        "description": "How to handle conflicts when two commands register the same hotkey.",
+        "defaultValue": "\"warn\""
+      }
+    },
+    "HotkeyOptions": {
+      "preventDefault": {
+        "type": "boolean | undefined",
+        "description": "Whether to prevent the default browser behavior."
+      },
+      "stopPropagation": {
+        "type": "boolean | undefined",
+        "description": "Whether to stop the event propagation"
+      },
+      "enableOnFormTags": {
+        "type": "boolean | FormTagName[] | undefined",
+        "description": "Whether to enable the hotkey on form tags.\n- `true`: Enable on all form tags (input, textarea, select)\n- `false`: Disable on all form tags (default)\n- `FormTagName[]`: Enable only on specific form tag types"
+      },
+      "enableOnContentEditable": {
+        "type": "boolean | undefined",
+        "description": "Whether to enable the hotkey on content editable elements."
+      },
+      "capture": {
+        "type": "boolean | undefined",
+        "description": "Use capture phase for event listeners (default: true)"
+      },
+      "requireReset": {
+        "type": "boolean | undefined",
+        "description": "When true, the hotkey fires only once per key press.\nThe key must be released before it can fire again.",
+        "defaultValue": "false"
+      },
+      "eventType": {
+        "type": "\"keydown\" | \"keyup\" | undefined",
+        "description": "The event type to listen for.\n- `\"keydown\"`: Fire when the key is pressed (default)\n- `\"keyup\"`: Fire when the key is released",
+        "defaultValue": "\"keydown\""
+      },
+      "target": {
+        "type": "HotkeyCommandTarget | undefined",
+        "description": "Scope the command to a DOM subtree. The command only fires when the event\noriginates within this element. Accepts an element or a function returning\none, resolved on every event; while it resolves to `null`, the command is\nskipped. The element must contain focus to receive keyboard events."
+      }
+    },
+    "HotkeyRecorderOptions": {
+      "target": {
+        "type": "HotkeyTarget | undefined",
+        "description": "The target element to listen for key events"
+      },
+      "onRecord": {
+        "type": "(hotkey: RecordedHotkey) => void | undefined",
+        "description": "Called when a hotkey is successfully recorded"
+      },
+      "onCancel": {
+        "type": "() => void | undefined",
+        "description": "Called when recording is cancelled (via Escape)"
+      },
+      "onClear": {
+        "type": "() => void | undefined",
+        "description": "Called when the recorded hotkey is cleared (via Backspace/Delete)"
+      },
+      "formatOptions": {
+        "type": "FormatHotkeyOptions | undefined",
+        "description": "Options for formatting the display string"
+      },
+      "sequenceTimeoutMs": {
+        "type": "number | undefined",
+        "description": "Timeout in milliseconds to wait for the next sequence step.\nIf no key is pressed within this window, the recording finalizes.",
+        "defaultValue": "1000"
+      }
+    },
+    "FormatHotkeyOptions": {
+      "platform": {
+        "type": "Platform | \"auto\" | undefined",
+        "description": "The platform whose modifier names to use. `\"auto\"` detects the current one",
+        "defaultValue": "\"auto\""
+      },
+      "style": {
+        "type": "\"symbols\" | \"text\" | \"mixed\" | undefined",
+        "description": "How keys are shown",
+        "defaultValue": "\"mixed\""
+      },
+      "separator": {
+        "type": "string | undefined",
+        "description": "Between a modifier and a key",
+        "defaultValue": "\" \""
+      },
+      "sequenceSeparator": {
+        "type": "string | undefined",
+        "description": "Between the steps of a sequence",
+        "defaultValue": "\" then \""
+      },
+      "useShortNames": {
+        "type": "boolean | undefined",
+        "description": "Whether to abbreviate modifier names",
+        "defaultValue": "true"
+      }
+    }
+  },
+  "list-collection": {
+    "CollectionOptions": {
+      "items": {
+        "type": "Iterable<T> | Readonly<Iterable<T>>",
+        "description": "The items. Values must be unique, since items are indexed by value."
+      },
+      "groupBy": {
+        "type": "((item: T, index: number) => string) | undefined",
+        "description": "Returns the group key of each item"
+      },
+      "groupSort": {
+        "type": "((a: string, b: string) => number) | string[] | \"asc\" | \"desc\" | undefined",
+        "description": "The order of the groups: a compare function, the keys in order, or `asc`/`desc` by key"
+      },
+      "itemToValue": {
+        "type": "(item: T) => string",
+        "description": "The item's unique value. A string item is its own value.",
+        "defaultValue": "item.value"
+      },
+      "itemToString": {
+        "type": "(item: T) => string",
+        "description": "The item's text, for typeahead and labels",
+        "defaultValue": "item.label ?? value"
+      },
+      "isItemDisabled": {
+        "type": "(item: T) => boolean",
+        "description": "Whether the item is disabled",
+        "defaultValue": "item.disabled"
+      }
+    }
+  },
+  "grid-collection": {
+    "GridCollectionOptions": {
+      "columnCount": {
+        "type": "number",
+        "description": "The number of columns in the grid"
+      },
+      "items": {
+        "type": "Iterable<T> | Readonly<Iterable<T>>",
+        "description": "The items. Values must be unique, since items are indexed by value."
+      },
+      "groupBy": {
+        "type": "((item: T, index: number) => string) | undefined",
+        "description": "Returns the group key of each item"
+      },
+      "groupSort": {
+        "type": "((a: string, b: string) => number) | string[] | \"asc\" | \"desc\" | undefined",
+        "description": "The order of the groups: a compare function, the keys in order, or `asc`/`desc` by key"
+      },
+      "itemToValue": {
+        "type": "(item: T) => string",
+        "description": "The item's unique value. A string item is its own value.",
+        "defaultValue": "item.value"
+      },
+      "itemToString": {
+        "type": "(item: T) => string",
+        "description": "The item's text, for typeahead and labels",
+        "defaultValue": "item.label ?? value"
+      },
+      "isItemDisabled": {
+        "type": "(item: T) => boolean",
+        "description": "Whether the item is disabled",
+        "defaultValue": "item.disabled"
+      }
+    }
+  },
+  "page-list-collection": {
+    "PageListCollectionOptions": {
+      "items": {
+        "type": "Iterable<T> | Readonly<Iterable<T>>",
+        "description": "All the items, on every page. An item whose parent is another item lives on that item's page."
+      },
+      "itemToParent": {
+        "type": "((item: T) => string | null | undefined) | undefined",
+        "description": "The value of the item's parent, or `null` for a top-level item",
+        "defaultValue": "item.parent"
+      },
+      "isItemPage": {
+        "type": "((item: T) => boolean) | undefined",
+        "description": "Whether the item opens a page even without children, e.g. one that loads its items",
+        "defaultValue": "item.page === true"
+      },
+      "page": {
+        "type": "string | null | undefined",
+        "description": "The value of the page to open, or `null` for the top level",
+        "defaultValue": "null"
+      },
+      "groupBy": {
+        "type": "((item: T, index: number) => string) | undefined",
+        "description": "Returns the group key of each item"
+      },
+      "groupSort": {
+        "type": "((a: string, b: string) => number) | string[] | \"asc\" | \"desc\" | undefined",
+        "description": "The order of the groups: a compare function, the keys in order, or `asc`/`desc` by key"
+      },
+      "itemToValue": {
+        "type": "(item: T) => string",
+        "description": "The item's unique value. A string item is its own value.",
+        "defaultValue": "item.value"
+      },
+      "itemToString": {
+        "type": "(item: T) => string",
+        "description": "The item's text, for typeahead and labels",
+        "defaultValue": "item.label ?? value"
+      },
+      "isItemDisabled": {
+        "type": "(item: T) => boolean",
+        "description": "Whether the item is disabled",
+        "defaultValue": "item.disabled"
+      }
+    }
+  },
+  "tree-collection": {
+    "TreeCollectionOptions": {
+      "nodeToCreate": {
+        "type": "((node: T, children: T[]) => T) | undefined",
+        "description": "Rebuild a node after editing children stored in a custom field."
+      },
+      "rootNode": {
+        "type": "T",
+        "description": "The tree's root node. Its children are the top-level items"
+      },
+      "isNodeDisabled": {
+        "type": "(node: T) => boolean",
+        "description": "Whether a node is disabled",
+        "defaultValue": "node.disabled"
+      },
+      "nodeToValue": {
+        "type": "(node: T) => string",
+        "description": "The node's unique value",
+        "defaultValue": "node.value"
+      },
+      "nodeToString": {
+        "type": "(node: T) => string",
+        "description": "The node's text, for typeahead and labels",
+        "defaultValue": "node.label ?? value"
+      },
+      "nodeToChildren": {
+        "type": "(node: T) => any[] | undefined | null",
+        "description": "The node's children. Returning `null` or `undefined` falls back to `node.children`.",
+        "defaultValue": "node.children"
+      },
+      "nodeToChildrenCount": {
+        "type": "(node: T) => number | undefined",
+        "description": "How many children the node has before they load, for lazy trees",
+        "defaultValue": "node.childrenCount"
+      }
+    }
+  },
+  "virtualizer": {
+    "ListVirtualizerOptions": {
+      "itemSize": {
+        "type": "number | undefined",
+        "description": "Exact size of every item (height, or width for horizontal lists). Items are not measured."
+      },
+      "aria": {
+        "type": "boolean | undefined",
+        "description": "Whether the prop getters add list roles, `aria-posinset` and `aria-setsize`.\nSet `false` when items are layout wrappers around elements that carry their own semantics.",
+        "defaultValue": "true"
+      },
+      "estimatedItemSize": {
+        "type": "VirtualizerOptions[\"estimatedItemSize\"] | undefined",
+        "description": "For items sized by their content, which are measured. Required unless `itemSize` is provided."
+      },
+      "groups": {
+        "type": "GroupMeta[] | undefined",
+        "description": "Optional grouping info for sticky headers"
+      },
+      "estimatedGroupHeaderSize": {
+        "type": "number | ((group: GroupMeta, groupIndex: number) => number) | undefined",
+        "description": "Header size added to each group's first item, unless the group sets `headerSize`."
+      },
+      "initialRect": {
+        "type": "{ width: number; height: number } | undefined",
+        "description": "The initial viewport rect for server-side rendering."
+      },
+      "id": {
+        "type": "string | undefined",
+        "description": "Unique id, stamped on the elements the prop getters return.\nPass your framework's `useId` so server-rendered markup matches."
+      },
+      "normalizeProps": {
+        "type": "NormalizeProps<any> | undefined",
+        "description": "Converts props for your framework. Pass `normalizeProps` from your zag adapter."
+      },
+      "indexToKey": {
+        "type": "(index: number) => string | number | undefined",
+        "description": "Get a stable key for an item at an index. This is critical for:\n- preserving scroll position across insertions/removals\n- chat-style \"prepend older items\" without scroll jump\n\nIf omitted, `index` is used as the key."
+      },
+      "keyToIndex": {
+        "type": "((key: string | number) => number) | undefined",
+        "description": "Optional inverse mapping for `indexToKey`.\nIf provided, enables O(1) anchor restoration by key."
+      },
+      "count": {
+        "type": "number",
+        "description": "Total number of items"
+      },
+      "gap": {
+        "type": "number | undefined",
+        "description": "Gap between items"
+      },
+      "overscan": {
+        "type": "number | undefined",
+        "description": "Number of extra items to render outside the visible viewport (default: 3)"
+      },
+      "rangeExtractor": {
+        "type": "RangeExtractor | undefined",
+        "description": "Customize the final set of item indexes to render for the calculated range.\nThe range passed to this function includes overscan."
+      },
+      "retainedIndexes": {
+        "type": "readonly number[] | undefined",
+        "description": "Item indexes to keep mounted outside the rendered range, e.g. focused or dragged items."
+      },
+      "orientation": {
+        "type": "VirtualizerOrientation | undefined",
+        "description": "Scroll orientation. Defaults to \"vertical\"."
+      },
+      "dir": {
+        "type": "VirtualizerDir | undefined",
+        "description": "Text direction. Defaults to \"ltr\"; affects positioning for horizontal virtualization."
+      },
+      "paddingStart": {
+        "type": "number | undefined",
+        "description": "Scroll padding (start)"
+      },
+      "paddingEnd": {
+        "type": "number | undefined",
+        "description": "Scroll padding (end)"
+      },
+      "scrollMargin": {
+        "type": "number | (() => number) | undefined",
+        "description": "Offset where the virtual list starts relative to the scroll origin.\nUseful when a header or other content appears before the virtual items."
+      },
+      "scrollPaddingStart": {
+        "type": "number | undefined",
+        "description": "Offset to preserve before an item when scrolling to it"
+      },
+      "scrollPaddingEnd": {
+        "type": "number | undefined",
+        "description": "Offset to preserve after an item when scrolling to it"
+      },
+      "initialOffset": {
+        "type": "number | undefined",
+        "description": "Initial scroll offset"
+      },
+      "initialMeasurements": {
+        "type": "InitialMeasurements | undefined",
+        "description": "Seed known item sizes before first range/layout pass.\n\nAccepts either:\n- keyed sizes (`indexToKey` / `keyToIndex`)\n- numeric indexes (when stable keys are not used)"
+      },
+      "disableScrollOnInit": {
+        "type": "boolean | undefined",
+        "description": "Skip applying `initialOffset` to the scroll container during init."
+      },
+      "rootMargin": {
+        "type": "string | undefined",
+        "description": "Root margin for intersection observer"
+      },
+      "preserveScrollAnchor": {
+        "type": "boolean | undefined",
+        "description": "Enable scroll anchor preservation during updates"
+      },
+      "shouldAdjustScrollOnSizeChange": {
+        "type": "(context: ShouldAdjustScrollOnSizeChangeContext) => boolean | undefined",
+        "description": "Control whether a measured size change should compensate the current scroll offset.\n\nDefault behavior adjusts when the changed item starts above the current viewport.\nThis is useful for prepend/chat flows where items above the viewport are still\nbeing measured after insertion."
+      },
+      "overflowAnchor": {
+        "type": "\"auto\" | \"none\" | undefined",
+        "description": "CSS `overflow-anchor` value for the virtualizer scroll container.\nDefaults to \"none\" because the virtualizer preserves scroll position itself."
+      },
+      "observeScrollElementSize": {
+        "type": "boolean | undefined",
+        "description": "Observe the scroll element size and automatically update virtualizer measurements"
+      },
+      "measureElement": {
+        "type": "(element: HTMLElement, context: MeasureElementContext) => number | undefined",
+        "description": "Optional custom size measurer used by element-ref and eager remeasure paths.\nUseful in test environments where DOM layout APIs report zero sizes."
+      },
+      "onScroll": {
+        "type": "(state: ScrollState) => void | undefined",
+        "description": "Callback when scroll state changes"
+      },
+      "onScrollEnd": {
+        "type": "(state: ScrollState) => void | undefined",
+        "description": "Callback after scrolling settles"
+      },
+      "scrollEndDelay": {
+        "type": "number | undefined",
+        "description": "Delay in milliseconds before scroll is considered settled (default: 150)"
+      },
+      "onRangeChange": {
+        "type": "(details: RangeChangeDetails) => void | undefined",
+        "description": "Callback when visible range changes"
+      },
+      "onVisibilityChange": {
+        "type": "(index: number, isVisible: boolean) => void | undefined",
+        "description": "Callback when item visibility changes"
+      },
+      "onEndReached": {
+        "type": "() => void | undefined",
+        "description": "Called once each time the rendered range reaches the end."
+      },
+      "endReachedThreshold": {
+        "type": "number | undefined",
+        "description": "How many items before the end `onEndReached` fires (default: 0)"
+      },
+      "stickToEnd": {
+        "type": "boolean | undefined",
+        "description": "Keeps the end in view as items are added or grow, like a chat or a log, until the user scrolls up.\nVertical lists only."
+      },
+      "onStickToEndChange": {
+        "type": "(details: StickToBottomDetails) => void | undefined",
+        "description": "Called when following the end, being at the end, or having unseen items changes"
+      }
+    },
+    "GridVirtualizerOptions": {
+      "rowCount": {
+        "type": "number",
+        "description": "Number of rows in the grid"
+      },
+      "columnCount": {
+        "type": "number",
+        "description": "Number of columns in the grid"
+      },
+      "estimatedRowSize": {
+        "type": "(rowIndex: number) => number",
+        "description": "Estimated row height for each row"
+      },
+      "estimatedColumnSize": {
+        "type": "(columnIndex: number) => number",
+        "description": "Estimated column width for each column"
+      },
+      "initialRect": {
+        "type": "{ width: number; height: number } | undefined",
+        "description": "The initial viewport rect for server-side rendering."
+      },
+      "id": {
+        "type": "string | undefined",
+        "description": "Unique id, stamped on the elements the prop getters return.\nPass your framework's `useId` so server-rendered markup matches."
+      },
+      "normalizeProps": {
+        "type": "NormalizeProps<any> | undefined",
+        "description": "Converts props for your framework. Pass `normalizeProps` from your zag adapter."
+      },
+      "indexToKey": {
+        "type": "(index: number) => string | number | undefined",
+        "description": "Get a stable key for an item at an index. This is critical for:\n- preserving scroll position across insertions/removals\n- chat-style \"prepend older items\" without scroll jump\n\nIf omitted, `index` is used as the key."
+      },
+      "keyToIndex": {
+        "type": "((key: string | number) => number) | undefined",
+        "description": "Optional inverse mapping for `indexToKey`.\nIf provided, enables O(1) anchor restoration by key."
+      },
+      "gap": {
+        "type": "number | undefined",
+        "description": "Gap between items"
+      },
+      "overscan": {
+        "type": "number | undefined",
+        "description": "Number of extra items to render outside the visible viewport (default: 3)"
+      },
+      "rangeExtractor": {
+        "type": "RangeExtractor | undefined",
+        "description": "Customize the final set of item indexes to render for the calculated range.\nThe range passed to this function includes overscan."
+      },
+      "orientation": {
+        "type": "VirtualizerOrientation | undefined",
+        "description": "Scroll orientation. Defaults to \"vertical\"."
+      },
+      "dir": {
+        "type": "VirtualizerDir | undefined",
+        "description": "Text direction. Defaults to \"ltr\"; affects positioning for horizontal virtualization."
+      },
+      "paddingStart": {
+        "type": "number | undefined",
+        "description": "Scroll padding (start)"
+      },
+      "paddingEnd": {
+        "type": "number | undefined",
+        "description": "Scroll padding (end)"
+      },
+      "scrollMargin": {
+        "type": "number | (() => number) | undefined",
+        "description": "Offset where the virtual list starts relative to the scroll origin.\nUseful when a header or other content appears before the virtual items."
+      },
+      "scrollPaddingStart": {
+        "type": "number | undefined",
+        "description": "Offset to preserve before an item when scrolling to it"
+      },
+      "scrollPaddingEnd": {
+        "type": "number | undefined",
+        "description": "Offset to preserve after an item when scrolling to it"
+      },
+      "initialOffset": {
+        "type": "number | undefined",
+        "description": "Initial scroll offset"
+      },
+      "initialMeasurements": {
+        "type": "InitialMeasurements | undefined",
+        "description": "Seed known item sizes before first range/layout pass.\n\nAccepts either:\n- keyed sizes (`indexToKey` / `keyToIndex`)\n- numeric indexes (when stable keys are not used)"
+      },
+      "disableScrollOnInit": {
+        "type": "boolean | undefined",
+        "description": "Skip applying `initialOffset` to the scroll container during init."
+      },
+      "rootMargin": {
+        "type": "string | undefined",
+        "description": "Root margin for intersection observer"
+      },
+      "preserveScrollAnchor": {
+        "type": "boolean | undefined",
+        "description": "Enable scroll anchor preservation during updates"
+      },
+      "shouldAdjustScrollOnSizeChange": {
+        "type": "(context: ShouldAdjustScrollOnSizeChangeContext) => boolean | undefined",
+        "description": "Control whether a measured size change should compensate the current scroll offset.\n\nDefault behavior adjusts when the changed item starts above the current viewport.\nThis is useful for prepend/chat flows where items above the viewport are still\nbeing measured after insertion."
+      },
+      "overflowAnchor": {
+        "type": "\"auto\" | \"none\" | undefined",
+        "description": "CSS `overflow-anchor` value for the virtualizer scroll container.\nDefaults to \"none\" because the virtualizer preserves scroll position itself."
+      },
+      "observeScrollElementSize": {
+        "type": "boolean | undefined",
+        "description": "Observe the scroll element size and automatically update virtualizer measurements"
+      },
+      "measureElement": {
+        "type": "(element: HTMLElement, context: MeasureElementContext) => number | undefined",
+        "description": "Optional custom size measurer used by element-ref and eager remeasure paths.\nUseful in test environments where DOM layout APIs report zero sizes."
+      },
+      "onScroll": {
+        "type": "(state: ScrollState) => void | undefined",
+        "description": "Callback when scroll state changes"
+      },
+      "onScrollEnd": {
+        "type": "(state: ScrollState) => void | undefined",
+        "description": "Callback after scrolling settles"
+      },
+      "scrollEndDelay": {
+        "type": "number | undefined",
+        "description": "Delay in milliseconds before scroll is considered settled (default: 150)"
+      },
+      "onRangeChange": {
+        "type": "(details: RangeChangeDetails) => void | undefined",
+        "description": "Callback when visible range changes"
+      },
+      "onVisibilityChange": {
+        "type": "(index: number, isVisible: boolean) => void | undefined",
+        "description": "Callback when item visibility changes"
+      },
+      "onEndReached": {
+        "type": "() => void | undefined",
+        "description": "Called once each time the rendered range reaches the end."
+      },
+      "endReachedThreshold": {
+        "type": "number | undefined",
+        "description": "How many items before the end `onEndReached` fires (default: 0)"
+      },
+      "stickToEnd": {
+        "type": "boolean | undefined",
+        "description": "Keeps the end in view as items are added or grow, like a chat or a log, until the user scrolls up.\nVertical lists only."
+      },
+      "onStickToEndChange": {
+        "type": "(details: StickToBottomDetails) => void | undefined",
+        "description": "Called when following the end, being at the end, or having unseen items changes"
+      }
+    },
+    "TableVirtualizerOptions": {
+      "headerSize": {
+        "type": "number | undefined",
+        "description": "Height of the content before the rows, usually the `<thead>`. Kept in sync by `measureHeaderElement`."
+      },
+      "footerSize": {
+        "type": "number | undefined",
+        "description": "Height of the content after the rows, such as a loading row."
+      },
+      "columnCount": {
+        "type": "number | undefined",
+        "description": "Number of columns. Set it with `columnSize` to window columns."
+      },
+      "columnSize": {
+        "type": "number | ((index: number) => number) | undefined",
+        "description": "Column width, or a function of the column index. Required with `columnCount`."
+      },
+      "pinnedColumns": {
+        "type": "{ start?: number; end?: number } | undefined",
+        "description": "Columns that are always rendered and stick to the start or end edge."
+      },
+      "columnOverscan": {
+        "type": "number | undefined",
+        "description": "Extra columns rendered on each side (default: 2)"
+      },
+      "estimatedItemSize": {
+        "type": "VirtualizerOptions[\"estimatedItemSize\"] | undefined",
+        "description": "For items sized by their content, which are measured. Required unless `itemSize` is provided."
+      },
+      "id": {
+        "type": "string | undefined",
+        "description": "Unique id, stamped on the elements the prop getters return.\nPass your framework's `useId` so server-rendered markup matches."
+      },
+      "normalizeProps": {
+        "type": "NormalizeProps<any> | undefined",
+        "description": "Converts props for your framework. Pass `normalizeProps` from your zag adapter."
+      },
+      "indexToKey": {
+        "type": "(index: number) => string | number | undefined",
+        "description": "Get a stable key for an item at an index. This is critical for:\n- preserving scroll position across insertions/removals\n- chat-style \"prepend older items\" without scroll jump\n\nIf omitted, `index` is used as the key."
+      },
+      "keyToIndex": {
+        "type": "((key: string | number) => number) | undefined",
+        "description": "Optional inverse mapping for `indexToKey`.\nIf provided, enables O(1) anchor restoration by key."
+      },
+      "count": {
+        "type": "number",
+        "description": "Total number of items"
+      },
+      "gap": {
+        "type": "number | undefined",
+        "description": "Gap between items"
+      },
+      "overscan": {
+        "type": "number | undefined",
+        "description": "Number of extra items to render outside the visible viewport (default: 3)"
+      },
+      "rangeExtractor": {
+        "type": "RangeExtractor | undefined",
+        "description": "Customize the final set of item indexes to render for the calculated range.\nThe range passed to this function includes overscan."
+      },
+      "retainedIndexes": {
+        "type": "readonly number[] | undefined",
+        "description": "Item indexes to keep mounted outside the rendered range, e.g. focused or dragged items."
+      },
+      "dir": {
+        "type": "VirtualizerDir | undefined",
+        "description": "Text direction. Defaults to \"ltr\"; affects positioning for horizontal virtualization."
+      },
+      "scrollMargin": {
+        "type": "number | (() => number) | undefined",
+        "description": "Offset where the virtual list starts relative to the scroll origin.\nUseful when a header or other content appears before the virtual items."
+      },
+      "scrollPaddingStart": {
+        "type": "number | undefined",
+        "description": "Offset to preserve before an item when scrolling to it"
+      },
+      "scrollPaddingEnd": {
+        "type": "number | undefined",
+        "description": "Offset to preserve after an item when scrolling to it"
+      },
+      "initialOffset": {
+        "type": "number | undefined",
+        "description": "Initial scroll offset"
+      },
+      "initialMeasurements": {
+        "type": "InitialMeasurements | undefined",
+        "description": "Seed known item sizes before first range/layout pass.\n\nAccepts either:\n- keyed sizes (`indexToKey` / `keyToIndex`)\n- numeric indexes (when stable keys are not used)"
+      },
+      "disableScrollOnInit": {
+        "type": "boolean | undefined",
+        "description": "Skip applying `initialOffset` to the scroll container during init."
+      },
+      "rootMargin": {
+        "type": "string | undefined",
+        "description": "Root margin for intersection observer"
+      },
+      "preserveScrollAnchor": {
+        "type": "boolean | undefined",
+        "description": "Enable scroll anchor preservation during updates"
+      },
+      "shouldAdjustScrollOnSizeChange": {
+        "type": "(context: ShouldAdjustScrollOnSizeChangeContext) => boolean | undefined",
+        "description": "Control whether a measured size change should compensate the current scroll offset.\n\nDefault behavior adjusts when the changed item starts above the current viewport.\nThis is useful for prepend/chat flows where items above the viewport are still\nbeing measured after insertion."
+      },
+      "overflowAnchor": {
+        "type": "\"auto\" | \"none\" | undefined",
+        "description": "CSS `overflow-anchor` value for the virtualizer scroll container.\nDefaults to \"none\" because the virtualizer preserves scroll position itself."
+      },
+      "observeScrollElementSize": {
+        "type": "boolean | undefined",
+        "description": "Observe the scroll element size and automatically update virtualizer measurements"
+      },
+      "measureElement": {
+        "type": "(element: HTMLElement, context: MeasureElementContext) => number | undefined",
+        "description": "Optional custom size measurer used by element-ref and eager remeasure paths.\nUseful in test environments where DOM layout APIs report zero sizes."
+      },
+      "onScroll": {
+        "type": "(state: ScrollState) => void | undefined",
+        "description": "Callback when scroll state changes"
+      },
+      "onScrollEnd": {
+        "type": "(state: ScrollState) => void | undefined",
+        "description": "Callback after scrolling settles"
+      },
+      "scrollEndDelay": {
+        "type": "number | undefined",
+        "description": "Delay in milliseconds before scroll is considered settled (default: 150)"
+      },
+      "onRangeChange": {
+        "type": "(details: RangeChangeDetails) => void | undefined",
+        "description": "Callback when visible range changes"
+      },
+      "onVisibilityChange": {
+        "type": "(index: number, isVisible: boolean) => void | undefined",
+        "description": "Callback when item visibility changes"
+      },
+      "onEndReached": {
+        "type": "() => void | undefined",
+        "description": "Called once each time the rendered range reaches the end."
+      },
+      "endReachedThreshold": {
+        "type": "number | undefined",
+        "description": "How many items before the end `onEndReached` fires (default: 0)"
+      },
+      "stickToEnd": {
+        "type": "boolean | undefined",
+        "description": "Keeps the end in view as items are added or grow, like a chat or a log, until the user scrolls up.\nVertical lists only."
+      },
+      "onStickToEndChange": {
+        "type": "(details: StickToBottomDetails) => void | undefined",
+        "description": "Called when following the end, being at the end, or having unseen items changes"
+      },
+      "itemSize": {
+        "type": "number | undefined",
+        "description": "Exact size of every item (height, or width for horizontal lists). Items are not measured."
+      },
+      "aria": {
+        "type": "boolean | undefined",
+        "description": "Whether the prop getters add list roles, `aria-posinset` and `aria-setsize`.\nSet `false` when items are layout wrappers around elements that carry their own semantics.",
+        "defaultValue": "true"
+      },
+      "initialRect": {
+        "type": "{ width: number; height: number } | undefined",
+        "description": "The initial viewport rect for server-side rendering."
+      }
+    },
+    "WaterfallVirtualizerOptions": {
+      "orientation": {
+        "type": "\"vertical\" | undefined",
+        "description": "Vertical-only in v1."
+      },
+      "dir": {
+        "type": "\"ltr\" | undefined",
+        "description": "LTR-only in v1."
+      },
+      "columnCount": {
+        "type": "number | undefined",
+        "description": "Number of columns. Takes precedence over `minColumnWidth` when provided.\nDefaults to an auto-fit value based on `minColumnWidth`."
+      },
+      "minColumnWidth": {
+        "type": "number | undefined",
+        "description": "Minimum width used to auto-fit columns when `columnCount` is not provided."
+      },
+      "columnGap": {
+        "type": "number | undefined",
+        "description": "Gap between columns. Falls back to `gap`."
+      },
+      "rowGap": {
+        "type": "number | undefined",
+        "description": "Gap between items in a column. Falls back to `gap`."
+      },
+      "laneAssignment": {
+        "type": "WaterfallLaneAssignment | undefined",
+        "description": "Lane assignment strategy for masonry columns.\n- `measured` (default): assign to the shortest current column.\n- `preserve`: prefer a prior lane for already-laid-out items when still valid."
+      },
+      "initialRect": {
+        "type": "{ width: number; height: number } | undefined",
+        "description": "The initial viewport rect for server-side rendering."
+      },
+      "estimatedItemSize": {
+        "type": "number | ((index: number, laneWidth?: number) => number)",
+        "description": "Guess at an item's size (height, or width for horizontal lists) before it is measured.\nA number is refined with the average measured size; a function gives per-item guesses as-is."
+      },
+      "id": {
+        "type": "string | undefined",
+        "description": "Unique id, stamped on the elements the prop getters return.\nPass your framework's `useId` so server-rendered markup matches."
+      },
+      "normalizeProps": {
+        "type": "NormalizeProps<any> | undefined",
+        "description": "Converts props for your framework. Pass `normalizeProps` from your zag adapter."
+      },
+      "indexToKey": {
+        "type": "(index: number) => string | number | undefined",
+        "description": "Get a stable key for an item at an index. This is critical for:\n- preserving scroll position across insertions/removals\n- chat-style \"prepend older items\" without scroll jump\n\nIf omitted, `index` is used as the key."
+      },
+      "keyToIndex": {
+        "type": "((key: string | number) => number) | undefined",
+        "description": "Optional inverse mapping for `indexToKey`.\nIf provided, enables O(1) anchor restoration by key."
+      },
+      "count": {
+        "type": "number",
+        "description": "Total number of items"
+      },
+      "gap": {
+        "type": "number | undefined",
+        "description": "Gap between items"
+      },
+      "overscan": {
+        "type": "number | undefined",
+        "description": "Number of extra items to render outside the visible viewport (default: 3)"
+      },
+      "rangeExtractor": {
+        "type": "RangeExtractor | undefined",
+        "description": "Customize the final set of item indexes to render for the calculated range.\nThe range passed to this function includes overscan."
+      },
+      "retainedIndexes": {
+        "type": "readonly number[] | undefined",
+        "description": "Item indexes to keep mounted outside the rendered range, e.g. focused or dragged items."
+      },
+      "paddingStart": {
+        "type": "number | undefined",
+        "description": "Scroll padding (start)"
+      },
+      "paddingEnd": {
+        "type": "number | undefined",
+        "description": "Scroll padding (end)"
+      },
+      "scrollMargin": {
+        "type": "number | (() => number) | undefined",
+        "description": "Offset where the virtual list starts relative to the scroll origin.\nUseful when a header or other content appears before the virtual items."
+      },
+      "scrollPaddingStart": {
+        "type": "number | undefined",
+        "description": "Offset to preserve before an item when scrolling to it"
+      },
+      "scrollPaddingEnd": {
+        "type": "number | undefined",
+        "description": "Offset to preserve after an item when scrolling to it"
+      },
+      "initialOffset": {
+        "type": "number | undefined",
+        "description": "Initial scroll offset"
+      },
+      "initialMeasurements": {
+        "type": "InitialMeasurements | undefined",
+        "description": "Seed known item sizes before first range/layout pass.\n\nAccepts either:\n- keyed sizes (`indexToKey` / `keyToIndex`)\n- numeric indexes (when stable keys are not used)"
+      },
+      "disableScrollOnInit": {
+        "type": "boolean | undefined",
+        "description": "Skip applying `initialOffset` to the scroll container during init."
+      },
+      "rootMargin": {
+        "type": "string | undefined",
+        "description": "Root margin for intersection observer"
+      },
+      "preserveScrollAnchor": {
+        "type": "boolean | undefined",
+        "description": "Enable scroll anchor preservation during updates"
+      },
+      "shouldAdjustScrollOnSizeChange": {
+        "type": "(context: ShouldAdjustScrollOnSizeChangeContext) => boolean | undefined",
+        "description": "Control whether a measured size change should compensate the current scroll offset.\n\nDefault behavior adjusts when the changed item starts above the current viewport.\nThis is useful for prepend/chat flows where items above the viewport are still\nbeing measured after insertion."
+      },
+      "overflowAnchor": {
+        "type": "\"auto\" | \"none\" | undefined",
+        "description": "CSS `overflow-anchor` value for the virtualizer scroll container.\nDefaults to \"none\" because the virtualizer preserves scroll position itself."
+      },
+      "observeScrollElementSize": {
+        "type": "boolean | undefined",
+        "description": "Observe the scroll element size and automatically update virtualizer measurements"
+      },
+      "measureElement": {
+        "type": "(element: HTMLElement, context: MeasureElementContext) => number | undefined",
+        "description": "Optional custom size measurer used by element-ref and eager remeasure paths.\nUseful in test environments where DOM layout APIs report zero sizes."
+      },
+      "onScroll": {
+        "type": "(state: ScrollState) => void | undefined",
+        "description": "Callback when scroll state changes"
+      },
+      "onScrollEnd": {
+        "type": "(state: ScrollState) => void | undefined",
+        "description": "Callback after scrolling settles"
+      },
+      "scrollEndDelay": {
+        "type": "number | undefined",
+        "description": "Delay in milliseconds before scroll is considered settled (default: 150)"
+      },
+      "onRangeChange": {
+        "type": "(details: RangeChangeDetails) => void | undefined",
+        "description": "Callback when visible range changes"
+      },
+      "onVisibilityChange": {
+        "type": "(index: number, isVisible: boolean) => void | undefined",
+        "description": "Callback when item visibility changes"
+      },
+      "onEndReached": {
+        "type": "() => void | undefined",
+        "description": "Called once each time the rendered range reaches the end."
+      },
+      "endReachedThreshold": {
+        "type": "number | undefined",
+        "description": "How many items before the end `onEndReached` fires (default: 0)"
+      },
+      "stickToEnd": {
+        "type": "boolean | undefined",
+        "description": "Keeps the end in view as items are added or grow, like a chat or a log, until the user scrolls up.\nVertical lists only."
+      },
+      "onStickToEndChange": {
+        "type": "(details: StickToBottomDetails) => void | undefined",
+        "description": "Called when following the end, being at the end, or having unseen items changes"
+      }
+    },
+    "WindowVirtualizerOptions": {
+      "scrollingElement": {
+        "type": "Element | undefined",
+        "description": "Explicit scroll container for listening to scroll events and computing viewport size.\n\nIf omitted, the virtualizer auto-detects the nearest scrollable ancestor of the\nvirtualizer root (e.g. a `<main>` with `overflow-y: auto`). When no scrollable\nancestor is found, `window` is used.\n\nSet this when auto-detection picks the wrong element (e.g. nested scroll regions)."
+      },
+      "windowOffset": {
+        "type": "number | undefined",
+        "description": "Fixed offset (px) between the scroll origin and the start of the virtualized content.\n\nComparable to TanStack Virtual's `scrollMargin`. The virtualizer already derives offset\ndynamically from the root element's `getBoundingClientRect()`, so this is only needed for\nadditional corrections (e.g. sticky headers, CSS transforms that shift the root)."
+      },
+      "getWindow": {
+        "type": "() => WindowType | undefined",
+        "description": "Function to get the `window` object. Override for iframe or SSR environments."
+      },
+      "itemSize": {
+        "type": "number | undefined",
+        "description": "Exact size of every item (height, or width for horizontal lists). Items are not measured."
+      },
+      "aria": {
+        "type": "boolean | undefined",
+        "description": "Whether the prop getters add list roles, `aria-posinset` and `aria-setsize`.\nSet `false` when items are layout wrappers around elements that carry their own semantics.",
+        "defaultValue": "true"
+      },
+      "estimatedItemSize": {
+        "type": "VirtualizerOptions[\"estimatedItemSize\"] | undefined",
+        "description": "For items sized by their content, which are measured. Required unless `itemSize` is provided."
+      },
+      "groups": {
+        "type": "GroupMeta[] | undefined",
+        "description": "Optional grouping info for sticky headers"
+      },
+      "estimatedGroupHeaderSize": {
+        "type": "number | ((group: GroupMeta, groupIndex: number) => number) | undefined",
+        "description": "Header size added to each group's first item, unless the group sets `headerSize`."
+      },
+      "initialRect": {
+        "type": "{ width: number; height: number } | undefined",
+        "description": "The initial viewport rect for server-side rendering."
+      },
+      "id": {
+        "type": "string | undefined",
+        "description": "Unique id, stamped on the elements the prop getters return.\nPass your framework's `useId` so server-rendered markup matches."
+      },
+      "normalizeProps": {
+        "type": "NormalizeProps<any> | undefined",
+        "description": "Converts props for your framework. Pass `normalizeProps` from your zag adapter."
+      },
+      "indexToKey": {
+        "type": "(index: number) => string | number | undefined",
+        "description": "Get a stable key for an item at an index. This is critical for:\n- preserving scroll position across insertions/removals\n- chat-style \"prepend older items\" without scroll jump\n\nIf omitted, `index` is used as the key."
+      },
+      "keyToIndex": {
+        "type": "((key: string | number) => number) | undefined",
+        "description": "Optional inverse mapping for `indexToKey`.\nIf provided, enables O(1) anchor restoration by key."
+      },
+      "count": {
+        "type": "number",
+        "description": "Total number of items"
+      },
+      "gap": {
+        "type": "number | undefined",
+        "description": "Gap between items"
+      },
+      "overscan": {
+        "type": "number | undefined",
+        "description": "Number of extra items to render outside the visible viewport (default: 3)"
+      },
+      "rangeExtractor": {
+        "type": "RangeExtractor | undefined",
+        "description": "Customize the final set of item indexes to render for the calculated range.\nThe range passed to this function includes overscan."
+      },
+      "retainedIndexes": {
+        "type": "readonly number[] | undefined",
+        "description": "Item indexes to keep mounted outside the rendered range, e.g. focused or dragged items."
+      },
+      "orientation": {
+        "type": "VirtualizerOrientation | undefined",
+        "description": "Scroll orientation. Defaults to \"vertical\"."
+      },
+      "dir": {
+        "type": "VirtualizerDir | undefined",
+        "description": "Text direction. Defaults to \"ltr\"; affects positioning for horizontal virtualization."
+      },
+      "paddingStart": {
+        "type": "number | undefined",
+        "description": "Scroll padding (start)"
+      },
+      "paddingEnd": {
+        "type": "number | undefined",
+        "description": "Scroll padding (end)"
+      },
+      "scrollMargin": {
+        "type": "number | (() => number) | undefined",
+        "description": "Offset where the virtual list starts relative to the scroll origin.\nUseful when a header or other content appears before the virtual items."
+      },
+      "scrollPaddingStart": {
+        "type": "number | undefined",
+        "description": "Offset to preserve before an item when scrolling to it"
+      },
+      "scrollPaddingEnd": {
+        "type": "number | undefined",
+        "description": "Offset to preserve after an item when scrolling to it"
+      },
+      "initialOffset": {
+        "type": "number | undefined",
+        "description": "Initial scroll offset"
+      },
+      "initialMeasurements": {
+        "type": "InitialMeasurements | undefined",
+        "description": "Seed known item sizes before first range/layout pass.\n\nAccepts either:\n- keyed sizes (`indexToKey` / `keyToIndex`)\n- numeric indexes (when stable keys are not used)"
+      },
+      "disableScrollOnInit": {
+        "type": "boolean | undefined",
+        "description": "Skip applying `initialOffset` to the scroll container during init."
+      },
+      "rootMargin": {
+        "type": "string | undefined",
+        "description": "Root margin for intersection observer"
+      },
+      "preserveScrollAnchor": {
+        "type": "boolean | undefined",
+        "description": "Enable scroll anchor preservation during updates"
+      },
+      "shouldAdjustScrollOnSizeChange": {
+        "type": "(context: ShouldAdjustScrollOnSizeChangeContext) => boolean | undefined",
+        "description": "Control whether a measured size change should compensate the current scroll offset.\n\nDefault behavior adjusts when the changed item starts above the current viewport.\nThis is useful for prepend/chat flows where items above the viewport are still\nbeing measured after insertion."
+      },
+      "overflowAnchor": {
+        "type": "\"auto\" | \"none\" | undefined",
+        "description": "CSS `overflow-anchor` value for the virtualizer scroll container.\nDefaults to \"none\" because the virtualizer preserves scroll position itself."
+      },
+      "observeScrollElementSize": {
+        "type": "boolean | undefined",
+        "description": "Observe the scroll element size and automatically update virtualizer measurements"
+      },
+      "measureElement": {
+        "type": "(element: HTMLElement, context: MeasureElementContext) => number | undefined",
+        "description": "Optional custom size measurer used by element-ref and eager remeasure paths.\nUseful in test environments where DOM layout APIs report zero sizes."
+      },
+      "onScroll": {
+        "type": "(state: ScrollState) => void | undefined",
+        "description": "Callback when scroll state changes"
+      },
+      "onScrollEnd": {
+        "type": "(state: ScrollState) => void | undefined",
+        "description": "Callback after scrolling settles"
+      },
+      "scrollEndDelay": {
+        "type": "number | undefined",
+        "description": "Delay in milliseconds before scroll is considered settled (default: 150)"
+      },
+      "onRangeChange": {
+        "type": "(details: RangeChangeDetails) => void | undefined",
+        "description": "Callback when visible range changes"
+      },
+      "onVisibilityChange": {
+        "type": "(index: number, isVisible: boolean) => void | undefined",
+        "description": "Callback when item visibility changes"
+      },
+      "onEndReached": {
+        "type": "() => void | undefined",
+        "description": "Called once each time the rendered range reaches the end."
+      },
+      "endReachedThreshold": {
+        "type": "number | undefined",
+        "description": "How many items before the end `onEndReached` fires (default: 0)"
+      },
+      "stickToEnd": {
+        "type": "boolean | undefined",
+        "description": "Keeps the end in view as items are added or grow, like a chat or a log, until the user scrolls up.\nVertical lists only."
+      },
+      "onStickToEndChange": {
+        "type": "(details: StickToBottomDetails) => void | undefined",
+        "description": "Called when following the end, being at the end, or having unseen items changes"
+      }
+    }
+  }
+}

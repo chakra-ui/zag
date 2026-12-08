@@ -1,0 +1,181 @@
+---
+title: Live Region
+description:
+  Tell screen reader users about changes, like "Saved" or "3 results", without
+  moving focus.
+package: "@zag-js/dom-query"
+---
+
+Tells screen reader users about changes they can't see, like "Draft saved" or "3
+results", through a visually hidden region.
+
+<Resources pkg="@zag-js/dom-query" />
+
+## Installation
+
+```bash
+npm install @zag-js/dom-query
+```
+
+```ts
+import { createLiveRegion } from "@zag-js/dom-query/live-region"
+```
+
+## Announce a message
+
+Create the region on mount, announce on change, destroy on unmount.
+
+```ts
+import { createLiveRegion } from "@zag-js/dom-query/live-region"
+
+const region = createLiveRegion({ level: "polite" })
+
+region.announce("Draft saved")
+
+// On unmount
+region.destroy()
+```
+
+Create it early: screen readers only announce regions they already know, so a
+new region holds its first message for 200ms. The demo shows each message and
+the regions' current text.
+
+<Example id="LiveRegionAnnounce">
+
+<CodeSnippet id="live-region/usage.mdx" />
+
+</Example>
+
+## Polite or assertive
+
+| Level              | Effect                        | Use for                                |
+| ------------------ | ----------------------------- | -------------------------------------- |
+| `polite` (default) | Read after the current speech | Most updates, like a result count      |
+| `assertive`        | Interrupts                    | Urgent messages, like a failed payment |
+
+```ts
+const status = createLiveRegion({ level: "polite" })
+const alerts = createLiveRegion({ level: "assertive" })
+
+status.announce("3 results")
+alerts.announce("Payment failed")
+```
+
+## Delay an announcement
+
+Pass `delay` (ms) as an option or per call; the call wins.
+
+```ts
+const region = createLiveRegion({ delay: 500 })
+
+region.announce("Searching") // after 500ms
+region.announce("12 results", 1000) // after 1s
+```
+
+A new announcement replaces the pending one, so only the last of a quick series
+is read. Use it to announce once the user stops typing:
+
+```ts
+input.addEventListener("input", () => {
+  region.announce(`${getResults().length} results`, 500)
+})
+```
+
+Each message waits at least 100ms. The region empties first, so a repeated
+message is read again.
+
+## Clear a message
+
+Messages are removed after `timeout` (7 seconds by default), so they don't
+linger as stale page text.
+
+```ts
+const region = createLiveRegion({ timeout: 3000 })
+```
+
+| Method     | Effect                                             |
+| ---------- | -------------------------------------------------- |
+| `clear()`  | Cancels the pending message and empties the region |
+| `cancel()` | Cancels the pending message only                   |
+
+The timeout and `clear()` only empty the region while it holds this instance's
+message, so a newer message from another region of the same level stays.
+
+## Where the region lives
+
+Each document has one hidden `<span>` per level in `<body>`, shared by regions
+of that level and removed when the last is destroyed.
+
+```html
+<span
+  id="__live-region-polite__"
+  data-live-announcer="true"
+  aria-live="polite"
+  aria-atomic="true"
+  role="status"
+></span>
+```
+
+The assertive region has `role="alert"`. `aria-atomic` reads the whole message,
+not only the change.
+
+### Announce inside a modal dialog
+
+Screen readers can ignore regions outside an open modal. Pass `root` (an element
+or a function, read on each announcement) to place the region inside it.
+
+```ts
+const region = createLiveRegion({
+  root: () => document.getElementById("dialog"),
+})
+```
+
+A moved region is new to screen readers, so the next message waits 200ms again.
+[Inert Outside](/utilities/inert-outside) keeps `data-live-announcer` regions
+reachable under a modal.
+
+### Announce in another document
+
+Pass `document`, like an iframe's:
+
+```ts
+const region = createLiveRegion({ document: frame.contentDocument })
+```
+
+## See what's announced
+
+`debug: true` shows each message in a bar at the bottom, hidden from screen
+readers.
+
+```ts
+const region = createLiveRegion({ debug: true })
+```
+
+## Write good announcements
+
+- Announce action results and unseen changes, not what focus already reads
+- Keep it short and lead with the change: "3 results"
+- Use `polite` unless the user must act now
+- Batch quick updates, or let the latest replace earlier ones
+
+Zag uses it for combobox result counts, new toasts, file upload results and drag
+and drop pickups and drops.
+
+## API Reference
+
+### createLiveRegion
+
+```ts
+function createLiveRegion(options?: Partial<LiveRegionOptions>): LiveRegion
+```
+
+<OptionsTable name="live-region" type="LiveRegionOptions" />
+
+**Returns**
+
+| Method                      | Effect                                                                                          |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `announce(message, delay?)` | Announces `message` after `delay`, replacing the pending one                                    |
+| `cancel()`                  | Cancels the pending message                                                                     |
+| `clear()`                   | Cancels the pending message and empties the region, unless another instance has announced since |
+| `destroy()`                 | Cancels pending work and removes the region once no other instance uses it                      |

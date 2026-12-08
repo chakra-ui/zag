@@ -1,0 +1,14 @@
+```svelte
+<script lang="ts">
+  let gridEl = $state<HTMLDivElement | null>(null)
+
+  store.register({
+    id: "grid-down",
+    hotkey: "ArrowDown",
+    action: moveDown,
+    options: { target: () => gridEl },
+  })
+</script>
+
+<div bind:this={gridEl}><!-- ... --></div>
+```

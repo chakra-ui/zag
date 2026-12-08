@@ -1,0 +1,12 @@
+```tsx
+import { getRequestEvent, isServer } from "@solidjs/web"
+import { layout } from "./saved-layout"
+
+export default function Page() {
+  // the client reads the same cookie, so hydration matches
+  const defaultSize = isServer
+    ? layout.read(getRequestEvent()?.request.headers.get("cookie"))
+    : layout.get()
+  return <Editor defaultSize={defaultSize} />
+}
+```

@@ -30,7 +30,7 @@ import { KeyboardTable } from "./keyboard-table"
 import * as styles from "./mdx.css"
 import { ResourceLinkGroup } from "./mdx/resource-link"
 import { Steps } from "./mdx/steps"
-import { PropTable } from "./prop-table"
+import { OptionsTable, PropTable } from "./prop-table"
 import * as table from "./prop-table.css"
 import { TabIndex } from "./tab-index"
 
@@ -125,6 +125,7 @@ const components: Record<string, FC<any>> = {
   ApiTable(props) {
     return <PropTable type="api" {...props} />
   },
+  OptionsTable,
   KeyboardTable,
   DataAttrTable,
   ContextTable(props) {

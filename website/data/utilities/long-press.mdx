@@ -1,0 +1,107 @@
+---
+title: Long Press
+description:
+  Run an action when a press is held, like hold to delete or press to open a
+  menu.
+package: "@zag-js/dom-query"
+---
+
+`trackLongPress` calls `onHold` once a press lasts past `delay`, for a hold to
+confirm or a press that opens a menu.
+
+<Resources pkg="@zag-js/dom-query" />
+
+## Installation
+
+```bash
+npm install @zag-js/dom-query
+```
+
+```ts
+import { trackLongPress } from "@zag-js/dom-query/press"
+```
+
+## Usage
+
+Start it from a `pointerdown` you handle.
+
+<Example id="GesturesLongPress">
+
+<CodeSnippet id="long-press/usage.mdx" />
+
+</Example>
+
+`onEnd` runs once, however the press ends:
+
+| Field       | Description                                                 |
+| ----------- | ----------------------------------------------------------- |
+| `held`      | Whether `onHold` ran. A release with `held: false` is a tap |
+| `cancelled` | Whether it was cancelled instead of released                |
+| `event`     | The event that ended it                                     |
+
+The press is cancelled when the pointer moves past `tolerance` (default `10`)
+before it's held, when an ancestor of `target` scrolls, when the browser cancels
+the pointer, or when the window loses focus. Without `interval`, leaving
+`target` before it's held cancels it too.
+
+While a press is tracked, the browser's context menu is blocked. Once it's held,
+the click that follows the release is swallowed, so a long press on a link
+doesn't open it.
+
+## Repeat while held
+
+Pass `interval` to call `onHold` again while held, like a stepper's buttons.
+`count` starts at `1`. Return `false` to stop repeating, like at a bound.
+
+```ts
+trackLongPress(doc, {
+  startPoint,
+  pointerId,
+  target: incrementButton,
+  delay: 400,
+  // speed up after ten steps
+  interval: (count) => (count > 10 ? 30 : 60),
+  onHold({ count }) {
+    value += 1
+    if (value >= max) return false
+  },
+})
+```
+
+With `interval`, leaving `target` pauses the press instead of cancelling it.
+Coming back calls `onHold` right away and starts the `delay` again.
+
+## Touch styles
+
+Spread `LONG_PRESS_STYLE` on the element before the touch starts. It turns off
+the iOS callout menu and text selection, which iOS reads at touch start.
+
+```ts
+import { LONG_PRESS_STYLE } from "@zag-js/dom-query/press"
+
+Object.assign(button.style, LONG_PRESS_STYLE)
+// { WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }
+```
+
+## API Reference
+
+### trackLongPress
+
+```ts
+function trackLongPress(
+  doc: Document,
+  options: TrackLongPressOptions,
+): () => void
+```
+
+<OptionsTable name="long-press" type="TrackLongPressOptions" />
+
+### LONG_PRESS_STYLE
+
+```ts
+const LONG_PRESS_STYLE: {
+  WebkitTouchCallout: "none"
+  WebkitUserSelect: "none"
+  userSelect: "none"
+}
+```

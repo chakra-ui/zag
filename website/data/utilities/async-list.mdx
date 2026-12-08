@@ -1,12 +1,13 @@
 ---
 title: Async List
 description:
-  Load list data from an async source, with sorting, filtering and request
-  cancellation.
+  Load remote list data, with sorting, filtering, paging and stale requests
+  cancelled.
 package: "@zag-js/async-list"
 ---
 
-The async list loads items asynchronously, often to feed a combobox or select
+Loads items from an async source, often to feed a combobox or select. It handles
+pagination, sorting, filtering and request cancellation.
 
 <Resources pkg="@zag-js/async-list" />
 
@@ -16,41 +17,28 @@ The async list loads items asynchronously, often to feed a combobox or select
 
 ## Usage
 
-First, import the async list package into your project
-
-```jsx
+```ts
 import * as asyncList from "@zag-js/async-list"
 ```
-
-The async list package exports two key functions:
-
-- `machine` — The state machine logic for the async list widget.
-- `connect` — returns the properties and methods for the async data management.
 
 <CodeSnippet id="async-list/usage.mdx" />
 
 ### Loading and error states
 
-The async list machine will automatically return the `error` and `loading`
-properties in the `api` when the `load` function returns an error or is loading.
+| Property            | Description                                     |
+| ------------------- | ----------------------------------------------- |
+| `api.items`         | The items from the last fetch                   |
+| `api.isLoading`     | A first load, reload, filter or sort is running |
+| `api.isLoadingMore` | The next page is loading                        |
+| `api.isEmpty`       | The list has no items                           |
+| `api.error`         | The error from the last fetch                   |
 
-- `api.error` — The error instance returned by the last fetch.
-- `api.isLoading` — Whether the list is loading (initial load, reload, filter,
-  or sort).
-- `api.isLoadingMore` — Whether more items are being loaded via pagination.
-- `api.isEmpty` — Whether the list has no items.
-- `api.items` — The items in the list after the last fetch.
+### Paginate
 
-### Pagination
+Return a `cursor` with the items. `loadMore` passes it back to `load`, so you
+can build the next page's URL.
 
-The async list supports paginated data to avoid loading too many items at once.
-This is accomplished by returning a cursor in addition to items from the `load`
-function.
-
-When `loadMore` is called, the cursor is passed back to your `load` function,
-which you can use to determine the URL for the next page.
-
-```tsx
+```ts
 const service = useMachine(asyncList.machine, {
   async load({ signal, cursor }) {
     const requestUrl = cursor || "https://pokeapi.co/api/v2/pokemon"
@@ -65,43 +53,32 @@ const service = useMachine(asyncList.machine, {
 })
 ```
 
-Then, you can use the `api.loadMore` method to load more items.
-
-```tsx
+```ts
 api.loadMore()
 ```
 
-To load the next page as the user scrolls, pair this with
+To load the next page on scroll, pair this with
 [infinite-scroll](/utilities/infinite-scroll). Async list owns the cursor and
 items. Infinite scroll owns the sentinel.
 
-### Reload data
+### Reload
 
-Use the `api.reload` method to reload the data.
-
-```tsx
+```ts
 api.reload()
 ```
 
-### Sorting
+### Sort
 
-The async list machine supports both client-side and server-side sorting. You
-can implement sorting by providing a `sort` function for client-side operations,
-or by handling the `sorting` parameter in your `load` function for server-side
-sorting.
+Sort on the client with `sort`, or on the server with the `sorting` argument of
+`load`. Either way, trigger it with `api.setSorting`.
 
-Regardless of the sorting implementation, the way to trigger the sorting is by
-calling the `api.setSorting` method with the descriptor.
-
-```tsx
+```ts
 api.setSorting({ column: "name", direction: "ascending" })
 ```
 
-#### Client-side sorting
+#### On the client
 
-Use the `sort` function to implement client-side sorting.
-
-```tsx
+```ts
 const service = useMachine(asyncList.machine, {
   async load({ signal }) {
     // ...
@@ -126,12 +103,9 @@ const service = useMachine(asyncList.machine, {
 })
 ```
 
-#### Server-side sorting
+#### On the server
 
-For server-side sorting, use the `sorting` parameter in the `load` function to
-pass sorting parameters to your API.
-
-```tsx
+```ts
 const service = useMachine(asyncList.machine, {
   async load({ signal, sorting }) {
     let url = new URL("http://example.com/api")
@@ -149,23 +123,16 @@ const service = useMachine(asyncList.machine, {
 })
 ```
 
-### Filtering
+### Filter
 
-Filtering your data list is often necessary, such as for user searches or query
-lookups. For server-side filtering, use the `filter` parameter in the `load`
-function.
+`api.setFilter` sets `filter` and calls `load` again. Read it in `load` to
+filter on the server.
 
-The way to trigger the filtering is by calling the `api.setFilter` method with
-the filter value.
-
-```tsx
+```ts
 api.setFilter("filter text")
 ```
 
-The `api.setFilter` method modifies the `filter` and calls the `load` function
-to refresh the data with the updated filter.
-
-```tsx
+```ts
 const service = useMachine(asyncList.machine, {
   async load({ signal, filter }) {
     let url = new URL("http://example.com/api")
@@ -182,17 +149,15 @@ const service = useMachine(asyncList.machine, {
 })
 ```
 
-### Abort requests
+### Abort a request
 
-Use the `api.abort` method to abort the current request.
-
-```tsx
+```ts
 api.abort()
 ```
 
-This only works if you pass the `signal` parameter to the `load` function.
+Aborting works only when `load` passes `signal` to its request.
 
-```tsx
+```ts
 const service = useMachine(asyncList.machine, {
   async load({ signal }) {
     // ...
@@ -200,101 +165,35 @@ const service = useMachine(asyncList.machine, {
 })
 ```
 
-### External dependencies
+### Reload on outside changes
 
-In even more complex scenarios, you may need to register external dependencies
-that trigger a reload of the data.
+`dependencies` reloads the list when any of its values change. Every dependency
+must be a primitive (no objects, arrays, maps, sets, etc.).
 
-Use the `dependencies` parameter to register external dependencies. Ensure every
-dependency is a primitive value (no objects, arrays, maps, sets, etc.).
-
-```tsx
-const service = useMachine(asyncList.machine, {
-  dependencies: [userId],
-  async load({ signal }) {
-    // read the external dependency directly from your scope
-    const res = await fetch(`/api/users/${userId}/items`, { signal })
-    return { items: await res.json() }
-  },
-})
-```
+<CodeSnippet id="async-list/dependencies.mdx" />
 
 ## With a collection
 
-Async list is a data loader. It handles fetching, pagination, sorting, and
-filtering, but it doesn't own the list structure. To render items in a
-`combobox`, `select`, or `listbox`, pair it with a collection. Async list owns
-the server data, and the collection owns the UI structure and any client-side
-manipulation.
+Async list loads the data but doesn't own the list structure. To render items in
+a `combobox`, `select` or `listbox`, pair it with a collection. Async list owns
+the server data; the collection owns the UI structure and client-side changes.
 
-```tsx
-import * as asyncList from "@zag-js/async-list"
-import * as combobox from "@zag-js/combobox"
-import { normalizeProps, useMachine } from "@zag-js/react"
-import { useMemo } from "react"
+<CodeSnippet id="async-list/collection.mdx" />
 
-function ComboboxWithAsyncData() {
-  // 1. Load server data with async list (filtering happens on the server)
-  const list = useMachine(asyncList.machine, {
-    async load({ signal, filter }) {
-      const res = await fetch(`/api/items?q=${filter ?? ""}`, { signal })
-      return { items: await res.json() }
-    },
-  })
-  const listApi = asyncList.connect(list)
+### Mutate items
 
-  // 2. Build a collection from the loaded items for the combobox to render
-  const collection = useMemo(
-    () => combobox.collection({ items: listApi.items }),
-    [listApi.items],
-  )
+Collection methods (`insert`, `append`, `prepend`, `remove`, `move`, `update`,
+`reorder`) return a new collection. Keep it in state, seed it from the loaded
+items, and apply optimistic updates without refetching.
 
-  // 3. Drive server-side filtering from the combobox input
-  const cb = useMachine(combobox.machine, {
-    collection,
-    onInputValueChange({ inputValue }) {
-      listApi.setFilter(inputValue)
-    },
-  })
-
-  // ...render the combobox
-}
-```
-
-### Mutating items
-
-Collection mutation methods (`insert`, `append`, `prepend`, `remove`, `move`,
-`update`, `reorder`) are immutable and return a new collection. Keep the
-collection in state, seed it from the loaded items, and apply optimistic updates
-without refetching.
-
-```tsx
-const [collection, setCollection] = useState(() =>
-  combobox.collection({ items: [] }),
-)
-
-// keep the collection in sync with freshly loaded data
-useEffect(() => {
-  setCollection(combobox.collection({ items: listApi.items }))
-}, [listApi.items])
-
-// optimistic mutations
-const removeItem = (value: string) => setCollection((c) => c.remove(value))
-const appendItem = (item: Item) => setCollection((c) => c.append(item))
-```
+<CodeSnippet id="async-list/mutate.mdx" />
 
 ## Methods and Properties
 
-The async list's `api` exposes the following methods and properties:
-
 ### Machine context
-
-The async list machine exposes the following context properties:
 
 <ContextTable name="async-list" />
 
 ### Machine API
-
-The async list `api` exposes the following methods:
 
 <ApiTable name="async-list" />

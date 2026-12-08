@@ -1,0 +1,336 @@
+---
+title: Positioning
+description:
+  Place a popover or menu next to its trigger, or at a point, and keep it in
+  view.
+package: "@zag-js/popper"
+---
+
+Places a tooltip, card or other floating element next to an anchor or a point,
+and keeps it in view.
+
+<Resources pkg="@zag-js/popper" />
+
+## Installation
+
+```bash
+npm install @zag-js/popper
+```
+
+```ts
+import { getPlacement, getPlacementStyles } from "@zag-js/popper"
+```
+
+## Usage
+
+It flips and slides to stay visible, follows scroll and resize, and writes CSS
+variables. Popup machines use it for their `positioning` option.
+
+Pass the anchor, floating element and options. Call the result to stop.
+
+```ts
+import { getPlacement, getPlacementStyles } from "@zag-js/popper"
+
+const anchor = document.getElementById("anchor")
+const floating = document.getElementById("floating")
+
+Object.assign(
+  floating.style,
+  getPlacementStyles({ placement: "bottom" }).floating,
+)
+
+const cleanup = getPlacement(anchor, floating, {
+  placement: "bottom",
+  gutter: 8,
+})
+
+// When the floating element hides
+cleanup()
+```
+
+- The position goes to `--x` and `--y`; the floating styles turn them into a
+  `transform`. Use those styles or
+  [apply the position yourself](#apply-the-position-yourself)
+- Options are read once. To change them, clean up and call again
+- Options match a machine's `positioning` option. See
+  [Layer & Positioning](/guides/layer-positioning)
+
+## Read the final placement
+
+Flipping can change the placement. `onComplete` runs after each computation
+with:
+
+| Field            | Description                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------- |
+| `x`, `y`         | The position, rounded to device pixels                                                             |
+| `placement`      | The placement after flipping                                                                       |
+| `strategy`       | `"absolute"` or `"fixed"`                                                                          |
+| `middlewareData` | Extra results, like `transformOrigin`, `rects` (the anchor and floating rects), `arrow` and `hide` |
+
+Pass `placement` to `getPlacementStyles` to point the arrow and enable pointer
+events once placed.
+
+<Example id="PositioningPlacement">
+
+<CodeSnippet id="positioning/placement.mdx" />
+
+</Example>
+
+`getPlacementDetails` splits a placement for `data-side` and `data-align`:
+
+```ts
+import { getPlacementDetails } from "@zag-js/popper"
+
+getPlacementDetails("bottom-start") // { side: "bottom", align: "start", hasAlign: true }
+getPlacementDetails("left") // { side: "left", align: "center", hasAlign: false }
+```
+
+## Style the floating element
+
+`getPlacementStyles` returns `floating`, `arrow` and `arrowTip` styles. The
+floating styles set:
+
+| Style                     | Value                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `position`, `top`, `left` | The `strategy`, with `top` and `left` at `0`                                                                 |
+| `transform`               | `translate3d(var(--x), var(--y))`. `--y` falls back to `-100vh` until placed, so it doesn't flash at the top |
+| `min-width`, `width`      | `max-content`, or `width: var(--reference-width)` with `sameWidth`                                           |
+| `max-width`, `max-height` | `--available-width` and `--available-height` when `fitViewport` is set                                       |
+| `pointer-events`          | `none` until you pass a `placement`                                                                          |
+
+Pass the same `strategy`, `sameWidth` and `fitViewport` as to `getPlacement`.
+`--transform-origin` points at the anchor, for scale animations:
+
+```css
+.floating {
+  transform-origin: var(--transform-origin);
+}
+```
+
+## Add an arrow
+
+Return the arrow from `getArrowElement` and spread `arrow` and `arrowTip` on it
+and its child. Half its height adds to the gap. Style it with `--arrow-size` and
+`--arrow-background`.
+
+```ts
+const cleanup = getPlacement(anchor, floating, {
+  getArrowElement: () => floating.querySelector(".arrow"),
+})
+```
+
+```css
+.arrow {
+  --arrow-size: 10px;
+  --arrow-background: white;
+}
+```
+
+`arrowPadding` (default `4`) keeps the arrow off the corners.
+
+## Anchor to a point
+
+Pass an object with `getBoundingClientRect`, like the pointer position for a
+context menu. Set `contextElement` to a nearby element so it follows scrolling.
+
+<Example id="PositioningPoint">
+
+<CodeSnippet id="positioning/point.mdx" />
+
+</Example>
+
+`getAnchorElement` returns a different or virtual anchor, overriding the first
+argument:
+
+```ts
+getPlacement(trigger, floating, {
+  getAnchorElement: () => document.getElementById("toolbar"),
+})
+```
+
+## Pass elements that mount later
+
+Both elements can be functions, called on every update to pick up re-rendered
+nodes.
+
+```ts
+const cleanup = getPlacement(
+  () => document.getElementById("anchor"),
+  () => document.getElementById("floating"),
+  { defer: true },
+)
+```
+
+`defer: true` waits a frame before the first update. Nothing happens while
+either element is missing.
+
+## Keep it in place
+
+It updates on ancestor scroll or resize, element resize and anchor layout
+shifts. Pick with `listeners`, or pass `false`:
+
+```ts
+getPlacement(anchor, floating, {
+  listeners: {
+    ancestorScroll: true,
+    ancestorResize: true,
+    elementResize: false,
+  },
+})
+```
+
+For changes the listeners miss, call `update`. It resolves once the position is
+written:
+
+```ts
+const session = getPlacement(anchor, floating)
+
+sidebar.addEventListener("transitionend", () => session.update())
+
+// Later
+session()
+```
+
+## Apply the position yourself
+
+Set `applyStyles: false` and apply `x` and `y` from `onComplete`:
+
+```ts
+getPlacement(anchor, floating, {
+  applyStyles: false,
+  onComplete({ x, y }) {
+    floating.style.translate = `${x}px ${y}px`
+  },
+})
+```
+
+`restoreStyles: true` restores the floating and arrow styles on cleanup.
+
+To wait for something, like content loading, pass `updatePosition`. It replaces
+each update; the position computes when it calls `data.updatePosition()`:
+
+```ts
+getPlacement(anchor, floating, {
+  async updatePosition(data) {
+    await imagesLoaded(data.floatingElement)
+    await data.updatePosition()
+  },
+})
+```
+
+## Anchor to one line of wrapped text
+
+A wrapped link has a rect per line. The `inline` middleware anchors to the line
+under the pointer: capture it on pointer enter, return it from `getCoords`:
+
+```ts
+import {
+  getInlineRectCoords,
+  getPlacement,
+  inline,
+  type InlineRectCoords,
+} from "@zag-js/popper"
+
+let coords: InlineRectCoords | undefined
+
+link.addEventListener("pointerenter", (event) => {
+  coords = getInlineRectCoords({
+    element: link,
+    x: event.clientX,
+    y: event.clientY,
+  })
+})
+
+getPlacement(link, card, {
+  middleware: [inline({ getCoords: () => coords })],
+})
+```
+
+`getInlineRectCoords` returns `undefined` for single-line elements. Without
+coords, top and bottom placements use the first or last line; side placements
+use the line reaching furthest that way.
+
+## API Reference
+
+### getPlacement
+
+```ts
+function getPlacement(
+  anchor: MaybeFn<HTMLElement | VirtualElement | null>,
+  floating: MaybeFn<HTMLElement | null>,
+  options?: PositioningOptions & { defer?: boolean },
+): PlacementSession
+
+interface PlacementSession {
+  (): void
+  update: () => Promise<void>
+}
+```
+
+<OptionsTable name="positioning" type="PositioningOptions" />
+
+It also takes `defer`, to wait a frame before the first update.
+
+**CSS variables** set on the floating element: `--x`, `--y`,
+`--transform-origin`, `--reference-width`, `--reference-height`,
+`--available-width` and `--available-height`.
+
+### getPlacementStyles
+
+```ts
+function getPlacementStyles(options?: {
+  placement?: Placement
+  strategy?: "absolute" | "fixed"
+  sameWidth?: boolean
+  fitViewport?: boolean
+}): {
+  floating: CSSProperties
+  arrow: CSSProperties
+  arrowTip: CSSProperties
+}
+```
+
+### getPlacementDetails
+
+```ts
+function getPlacementDetails(placement: Placement | undefined): {
+  side: "top" | "right" | "bottom" | "left" | undefined
+  align: "start" | "center" | "end" | undefined
+  hasAlign: boolean
+}
+```
+
+### getPlacementSide
+
+```ts
+function getPlacementSide(
+  placement: Placement,
+): "top" | "right" | "bottom" | "left"
+```
+
+### isValidPlacement
+
+```ts
+function isValidPlacement(value: string): value is Placement
+```
+
+### inline
+
+```ts
+function inline(options: InlineOptions): Middleware
+```
+
+<OptionsTable name="positioning" type="InlineOptions" />
+
+### getInlineRectCoords
+
+```ts
+function getInlineRectCoords(
+  options: InlineRectCoordsOptions,
+): InlineRectCoords | undefined
+```
+
+<OptionsTable name="positioning" type="InlineRectCoordsOptions" />
+
+`getLineRects`, `findLineIndex` and `getInlineReferenceRect` are the steps
+`inline` uses, for measuring lines yourself.

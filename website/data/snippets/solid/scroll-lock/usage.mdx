@@ -1,0 +1,19 @@
+```tsx
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+import { createEffect, createSignal } from "solid-js"
+
+export function Modal() {
+  const [open, setOpen] = createSignal(false)
+
+  createEffect(open, (isOpen) => {
+    if (!isOpen) return
+    return lockScroll()
+  })
+
+  return (
+    <button aria-pressed={open()} onClick={() => setOpen((v) => !v)}>
+      Lock scroll
+    </button>
+  )
+}
+```

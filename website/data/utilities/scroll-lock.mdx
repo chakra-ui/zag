@@ -1,0 +1,158 @@
+---
+title: Scroll Lock
+description:
+  Stop the page behind a modal from scrolling, without the layout jumping.
+package: "@zag-js/dom-query"
+---
+
+Locks page scroll while a modal, drawer or full-screen menu is open, without the
+page changing width.
+
+<Resources pkg="@zag-js/dom-query" />
+
+## Installation
+
+```bash
+npm install @zag-js/dom-query
+```
+
+```ts
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+```
+
+## Lock the page
+
+Call `lockScroll` on open; it returns the release.
+
+```ts
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+
+const release = lockScroll()
+
+// When the modal closes
+release()
+```
+
+Only the page stops; content like the modal's body still scrolls. In a
+component, release in the cleanup so unmount unlocks too.
+
+<CodeSnippet id="scroll-lock/usage.mdx" />
+
+## Lock from several places
+
+Locks are counted per document. The page stays locked until every caller
+releases, so closing a drawer over a dialog keeps the page locked.
+
+```ts
+const releaseDialog = lockScroll()
+const releaseDrawer = lockScroll()
+
+releaseDialog() // still locked
+releaseDrawer() // scrolls again
+```
+
+Turn both locks on, then one off:
+
+<Example id="ScrollLockToggle">
+
+<CodeSnippet id="scroll-lock/nested.mdx" />
+
+</Example>
+
+A second call to the same release does nothing, so it can't release someone
+else's lock.
+
+## Lock another document
+
+Pass another document, like an iframe's. Defaults to `document`.
+
+```ts
+const frame = document.querySelector("iframe")
+const release = lockScroll(frame.contentDocument)
+```
+
+## Prevent layout shift
+
+To keep the scrollbar's space, the lock sets `scrollbar-gutter: stable` on
+`<html>`. Where that doesn't hold, it pads the scrolling element on the
+scrollbar's side.
+
+`--scrollbar-width` on `<html>` holds the added padding (`0px` when the gutter
+holds or there's no scrollbar). Add it to fixed elements at the end edge:
+
+```css
+.app-header {
+  position: fixed;
+  inset-inline-end: calc(1rem + var(--scrollbar-width, 0px));
+}
+```
+
+An existing `scrollbar-gutter: stable` on `<html>` or `<body>` is left alone.
+
+### Fill the gutter under a backdrop
+
+A fixed backdrop doesn't cover the gutter. Use `data-scroll-lock` on `<body>` to
+dim the root's background too:
+
+```css
+html:has(> body[data-scroll-lock]):has(.backdrop[data-state="open"]) {
+  background-color: var(--page-bg-dimmed);
+}
+```
+
+## What the lock changes
+
+| Element                                                 | Change                                                                                   |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Scrolling element (`<html>` if it clips, else `<body>`) | `overflow: hidden`                                                                       |
+| `<html>`                                                | `overscroll-behavior-y: none`, stopping pull-to-refresh                                  |
+| `<html>`                                                | `scrollbar-gutter: stable` (or padding on the scrolling element) and `--scrollbar-width` |
+| `<body>`                                                | `data-scroll-lock`                                                                       |
+
+Release restores prior inline styles and drops an empty `style` attribute.
+
+## Touch devices
+
+iOS can scroll an `overflow: hidden` page by touch, so the lock also cancels
+touch moves nothing under the finger can scroll. Not cancelled:
+
+- Scrollable elements, until they hit their edge
+- Range inputs
+- Text selection drags
+- Taps, so clicks go through
+- Two-finger gestures, like pinch zoom
+
+Scroll containers get `overscroll-behavior: contain` during the gesture, so
+momentum doesn't reach the page. Release restores the scroll position the
+on-screen keyboard may have moved.
+
+## When the page is already locked
+
+If something else already hides the page's overflow, the lock waits for it to
+clear, then applies its own. Copying those styles would revive the other lock
+after its release.
+
+## Combine with other utilities
+
+A custom modal usually also needs:
+
+- [Inert Outside](/utilities/inert-outside) takes the rest of the page out of
+  reach
+- [Focus Trap](/utilities/focus-trap) keeps Tab inside the modal
+- [Dismissable](/utilities/dismissable) closes it on Escape or an outside click
+
+See [Build a custom modal](/utilities/inert-outside#build-a-custom-modal). Modal
+machines like dialog and drawer already lock scroll when `modal` is `true`.
+
+## API Reference
+
+### lockScroll
+
+```ts
+function lockScroll(doc?: Document): VoidFunction
+```
+
+`doc` is the document to lock. Defaults to `document`.
+
+**Returns:** the release. The page unlocks once every lock on the document is
+released. Calling it again does nothing.

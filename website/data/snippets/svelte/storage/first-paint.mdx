@@ -1,0 +1,16 @@
+```svelte
+<script lang="ts">
+  const density = createLocalStorage({
+    key: "density",
+    defaultValue: "comfortable",
+  })
+
+  const script = density.script({
+    attribute: "data-density",
+    values: ["compact", "comfortable"],
+  })
+</script>
+
+<table data-density="comfortable"><!-- ... --></table>
+{@html `<script>${script}</script>`}
+```

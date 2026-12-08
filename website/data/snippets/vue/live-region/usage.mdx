@@ -1,0 +1,29 @@
+```html
+<script setup lang="ts">
+  import {
+    createLiveRegion,
+    type LiveRegion,
+  } from "@zag-js/dom-query/live-region"
+  import { onBeforeUnmount, onMounted } from "vue"
+
+  let polite: LiveRegion | undefined
+  let assertive: LiveRegion | undefined
+
+  onMounted(() => {
+    polite = createLiveRegion({ level: "polite" })
+    assertive = createLiveRegion({ level: "assertive" })
+  })
+
+  onBeforeUnmount(() => {
+    polite?.destroy()
+    assertive?.destroy()
+  })
+</script>
+
+<template>
+  <button @click="polite?.announce('Draft saved')">Announce politely</button>
+  <button @click="assertive?.announce('Connection lost')">
+    Announce assertively
+  </button>
+</template>
+```

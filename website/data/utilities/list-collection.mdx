@@ -1,13 +1,13 @@
 ---
 title: List collection
 description:
-  Look up, navigate and update a flat list of items, returning a new list on
-  each change.
+  Find, navigate and update a list of items by value, for selects, listboxes and
+  menus.
 package: "@zag-js/collection"
 ---
 
-Wraps a flat list of items so a machine can look them up, skip disabled ones and
-move between them
+Wraps a flat list so a machine can look up items, skip disabled ones and move
+between them.
 
 <Resources pkg="@zag-js/collection" />
 
@@ -44,9 +44,8 @@ Collections are immutable. Methods that change items return a new collection.
 
 ### Custom item shapes
 
-By default, a collection reads `value`, `label` and `disabled` from each item.
-Strings work as both value and label. For other shapes, pass the mapping
-functions.
+Items are read as `value`, `label` and `disabled` by default; strings are both
+value and label. Map other shapes:
 
 ```ts
 interface Country {
@@ -63,16 +62,9 @@ const collection = createListCollection<Country>({
 })
 ```
 
-| Option           | Type                                      | Default                |
-| ---------------- | ----------------------------------------- | ---------------------- |
-| `items`          | `Iterable<T>`                             | required               |
-| `itemToValue`    | `(item: T) => string`                     | `item.value` or `item` |
-| `itemToString`   | `(item: T) => string`                     | `item.label` or value  |
-| `isItemDisabled` | `(item: T) => boolean`                    | `item.disabled`        |
-| `groupBy`        | `(item: T, index) => string`              |                        |
-| `groupSort`      | function, `string[]`, `"asc"` or `"desc"` |                        |
+<OptionsTable name="list-collection" type="CollectionOptions" />
 
-Values must be unique. The collection indexes items by value.
+Values must be unique: items are indexed by value.
 
 ### Item groups
 
@@ -94,11 +86,10 @@ collection.group()
 // [["Fruit", [apple, banana]], ["Vegetable", [carrot]]]
 ```
 
-`groupSort` orders the groups. Pass `"asc"`, `"desc"`, a compare function, or an
-array of keys in the order you want. Keys missing from the array go last.
-
-With grouping on, `at`, `indexOf` and navigation follow the grouped order, so
-keyboard navigation matches what you render.
+- `groupSort` takes `"asc"`, `"desc"`, a compare function or an ordered array of
+  keys. Keys missing from the array go last
+- `at`, `indexOf` and navigation follow the grouped order, matching what you
+  render
 
 ## Methods
 

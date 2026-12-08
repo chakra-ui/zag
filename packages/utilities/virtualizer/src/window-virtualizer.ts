@@ -58,7 +58,7 @@ export interface WindowVirtualizerOptions extends ListVirtualizerOptions {
 }
 
 /**
- * Virtualizer for "outer" scrolling — `window`, or an ancestor overflow container
+ * Virtualizer for "outer" scrolling: `window`, or an ancestor overflow container
  * (e.g. `<main style="overflow-y: auto">`) rather than the virtualizer root itself.
  *
  * Scroll offset is derived from the root's `getBoundingClientRect()` so item positions
@@ -70,7 +70,7 @@ export class WindowVirtualizer<T extends PropTypes = PropTypes> extends ListVirt
   private hasSetupWindowScrolling = false
   private windowScrollHandler?: VoidFunction
   private windowResizeHandler?: VoidFunction
-  /** Where we listen for scroll — `window` or a scrollable ancestor (e.g. `main` with overflow-y: auto). */
+  /** Where we listen for scroll: `window` or a scrollable ancestor (e.g. `main` with overflow-y: auto). */
   private scrollListenerTarget: EventTarget | null = null
   private scrollListenerCleanup: VoidFunction | undefined
   private windowResizeCleanup: VoidFunction | undefined
@@ -78,7 +78,7 @@ export class WindowVirtualizer<T extends PropTypes = PropTypes> extends ListVirt
   private scrollTargetResizeCleanup: VoidFunction | undefined
 
   /**
-   * `ListVirtualizer` may call `setViewportSize` during `super()` when `initialRect` is set — before
+   * `ListVirtualizer` may call `setViewportSize` during `super()` when `initialRect` is set: before
    * `this.windowOptions` is assigned, so always resolve via `this.options` or global.
    */
   private resolveWindow(): WindowType | undefined {
@@ -119,7 +119,7 @@ export class WindowVirtualizer<T extends PropTypes = PropTypes> extends ListVirt
       this.windowScrollHandler?.()
     }
 
-    // Resize only — scroll is attached in `init()` once we know the scroll root (window vs overflow parent).
+    // Resize only: scroll is attached in `init()` once we know the scroll root (window vs overflow parent).
     const win = this.resolveWindow()
     if (typeof win !== "undefined") {
       this.windowResizeCleanup = addGlobalEvent(win, "resize", this.windowResizeHandler, { passive: true })
@@ -195,7 +195,7 @@ export class WindowVirtualizer<T extends PropTypes = PropTypes> extends ListVirt
 
   /**
    * Scroll offset along the virtual list axis, in the same space as {@link ItemMeasurement} `start` / `end`.
-   * Uses the scroll root’s position in the viewport — not document `pageYOffset` alone.
+   * Uses the scroll root’s position in the viewport: not document `pageYOffset` alone.
    */
   private getWindowScrollOffset(): number {
     const win = this.resolveWindow()
@@ -263,7 +263,7 @@ export class WindowVirtualizer<T extends PropTypes = PropTypes> extends ListVirt
   }
 
   /**
-   * List-space offsets are applied to `window` / the scroll parent in `scrollTo` — not to the virtualizer root
+   * List-space offsets are applied to `window` / the scroll parent in `scrollTo`: not to the virtualizer root
    * (which is not the scroll container and must not receive `scrollTop` = list offset).
    */
   protected override shouldApplyScrollToScrollElement(): boolean {

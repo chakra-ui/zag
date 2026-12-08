@@ -8,7 +8,7 @@ import type { CommonProperties, DirectionProperty, FieldContext, PropTypes } fro
 
 /**
  * A plain-object snapshot of the control's native `ValidityState`.
- * The live DOM object is never exposed — its getters change under the framework's feet.
+ * The live DOM object is never exposed: its getters change under the framework's feet.
  */
 export interface ValiditySnapshot {
   badInput: boolean
@@ -57,7 +57,7 @@ export interface ValidityChangeDetails {
 
 /**
  * When validation is committed (made visible):
- * - `onSubmit`: on form submission — behaves like `onChange` after the first submit attempt
+ * - `onSubmit`: on form submission: behaves like `onChange` after the first submit attempt
  * - `onBlur`: when the control loses focus
  * - `onChange`: on every change
  */
@@ -163,7 +163,7 @@ export interface FieldSchema {
     externalErrors: string[]
     disabled: boolean
     /**
-     * `null` until validation has run — the field is neither valid nor invalid.
+     * `null` until validation has run: the field is neither valid nor invalid.
      */
     valid: boolean | null
     invalid: boolean
@@ -183,7 +183,7 @@ export interface FieldSchema {
      */
     valueKey: string | null
     /**
-     * Async validation sequence — stale resolutions are discarded.
+     * Async validation sequence: stale resolutions are discarded.
      */
     seq: number
     /**
@@ -238,7 +238,7 @@ export interface IndicatorProps {
    * matches, so CSS transitions survive:
    * - `required`: the field is required (e.g. an asterisk)
    * - `invalid`: committed validity is invalid
-   * - `valid`: committed validity is valid — a pristine field shows neither
+   * - `valid`: committed validity is valid: a pristine field shows neither
    * - `validating`: an async validation is in flight (e.g. a spinner)
    */
   type: IndicatorType

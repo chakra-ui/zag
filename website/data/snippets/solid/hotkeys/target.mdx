@@ -1,0 +1,12 @@
+```tsx
+let gridEl: HTMLDivElement | undefined
+
+store.register({
+  id: "grid-down",
+  hotkey: "ArrowDown",
+  action: moveDown,
+  options: { target: () => gridEl ?? null },
+})
+
+<div ref={gridEl}>{/* ... */}</div>
+```

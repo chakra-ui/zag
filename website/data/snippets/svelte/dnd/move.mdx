@@ -1,0 +1,13 @@
+```svelte
+<script lang="ts">
+  import { mergeProps } from "@zag-js/svelte"
+
+  const onkeydown = (event: KeyboardEvent) => {
+    if (!event.altKey || event.key !== "ArrowDown") return
+    event.preventDefault()
+    api.move({ value, to: "next" })
+  }
+</script>
+
+<button {...mergeProps(api.getDraggableProps({ value }), { onkeydown })}></button>
+```

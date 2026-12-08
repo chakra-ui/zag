@@ -1,0 +1,201 @@
+---
+title: Drag
+description:
+  Follow a pointer from press to release, for slider thumbs, splitters and
+  moving boxes.
+package: "@zag-js/dom-query"
+---
+
+`trackDrag` follows a pointer from press to release, like a slider thumb, a
+splitter or a box being moved.
+
+<Resources pkg="@zag-js/dom-query" />
+
+## Installation
+
+```bash
+npm install @zag-js/dom-query
+```
+
+```ts
+import { trackDrag } from "@zag-js/dom-query/drag"
+```
+
+## Usage
+
+Start it in `pointerdown`, and check the press with `isDragStart`: the main
+button, not a second finger, not already handled.
+
+```ts
+import { isDragStart, trackDrag } from "@zag-js/dom-query/drag"
+
+let position = { x: 0, y: 0 }
+
+handle.addEventListener("pointerdown", (event) => {
+  if (!isDragStart(event)) return
+
+  trackDrag(handle.ownerDocument, {
+    startPoint: { x: event.clientX, y: event.clientY },
+    pointerId: event.pointerId,
+    capture: handle,
+    onMove({ offset }) {
+      box.style.translate = `${position.x + offset.x}px ${position.y + offset.y}px`
+    },
+    onEnd({ offset, moved, cancelled }) {
+      if (!moved) return openDetails()
+      if (!cancelled)
+        position = { x: position.x + offset.x, y: position.y + offset.y }
+      box.style.translate = `${position.x}px ${position.y}px`
+    },
+  })
+})
+```
+
+`onMove` runs at most once a frame, with:
+
+| Field      | Description                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------ |
+| `point`    | Where the pointer is                                                                                   |
+| `offset`   | How far it is from the start                                                                           |
+| `delta`    | How far it moved since the last `onMove`                                                               |
+| `velocity` | Units per millisecond over the last 100ms                                                              |
+| `events`   | Every pointer event since the last `onMove`, coalesced ones included, for strokes that need each point |
+| `locked`   | Whether the pointer is locked                                                                          |
+| `event`    | The latest pointer event                                                                               |
+
+`onEnd` runs once with the final `point`, `offset` and `velocity`, plus:
+
+| Field       | Description                                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------------------------- |
+| `started`   | Whether the drag began                                                                                     |
+| `moved`     | Whether it moved past `DRAG_DISTANCE` (3px). A press that didn't is a click                                |
+| `cancelled` | Ended by Escape, `pointercancel`, a context menu, the window losing focus, or `canStart` returning `false` |
+
+A pending move fires before `onEnd`. Calling the cleanup stops the drag without
+calling `onEnd`.
+
+A drag that moved swallows the click that follows its release, so dropping on a
+link doesn't follow it. Turning off text selection is up to you, except on iOS:
+
+```css
+.handle {
+  user-select: none;
+  touch-action: none;
+}
+```
+
+## Wait before it starts
+
+By default the drag starts on the press. `threshold` waits until the pointer
+moves that many pixels. `canStart` decides once past it: `true` starts, `false`
+lets the press go, `undefined` keeps waiting.
+
+```ts
+trackDrag(doc, {
+  startPoint,
+  pointerId,
+  threshold: 4,
+  // horizontal only, so vertical moves stay a scroll
+  canStart: ({ x, y }) => Math.abs(x) > Math.abs(y) || undefined,
+  onStart() {
+    list.dataset.dragging = ""
+  },
+  onMove,
+  onEnd,
+})
+```
+
+`onStart` runs once, before the first move.
+
+## Drag in zoomed or scaled space
+
+`transformPoint` maps each client point, like into a zoomed canvas's units.
+`point`, `offset`, `delta` and `velocity` come in those units. `threshold` and
+`DRAG_DISTANCE` stay in screen pixels.
+
+```ts
+trackDrag(doc, {
+  startPoint,
+  transformPoint: ({ x, y }) => ({
+    x: (x - canvasRect.left) / zoom,
+    y: (y - canvasRect.top) / zoom,
+  }),
+  onMove,
+  onEnd,
+})
+```
+
+## Cancel with Escape
+
+`cancelOnEscape: true` cancels the drag on Escape, once the drag has started.
+The key doesn't reach anything else, like a dialog around the drag.
+
+## Scrub past the screen edge
+
+`lock` locks the pointer to an element once a mouse drag moves past
+`DRAG_DISTANCE`. The cursor hides, and `point` keeps counting past the screen's
+edges, for a value scrubber. Where the browser refuses, it falls back to plain
+movement.
+
+```ts
+trackDrag(doc, { startPoint, pointerId, lock: label, onMove, onEnd })
+```
+
+To lock the pointer outside a drag, `requestPointerLock(doc, onChange)` locks it
+to the body and returns a cleanup that exits the lock, or `undefined` when the
+browser has no pointer lock.
+
+## Take over a scroll on touch
+
+With `input: "touch"`, it reads touch events, which keep coming after the
+browser starts scrolling. The drag can start mid-scroll, and stops the scroll
+once dragging.
+
+## API Reference
+
+### trackDrag
+
+```ts
+function trackDrag(doc: Document, options: TrackDragOptions): () => void
+```
+
+<OptionsTable name="drag" type="TrackDragOptions" />
+
+### isDragStart
+
+```ts
+function isDragStart(
+  event: Pick<
+    PointerEvent,
+    "button" | "isPrimary" | "pointerType" | "defaultPrevented"
+  >,
+): boolean
+```
+
+### DRAG_DISTANCE
+
+```ts
+const DRAG_DISTANCE = 3
+```
+
+### suppressNextClick
+
+```ts
+function suppressNextClick(
+  doc: Document,
+  options?: { untilRelease?: boolean; pointerId?: number },
+): () => void
+```
+
+Swallows the next click, for a custom drag. Call it on release, or with
+`untilRelease: true` while the pointer is still down. It stops 100ms after the
+release or at the next press.
+
+### requestPointerLock
+
+```ts
+function requestPointerLock(
+  doc: Document,
+  onChange?: (locked: boolean) => void,
+): (() => void) | undefined
+```

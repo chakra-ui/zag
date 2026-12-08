@@ -1,0 +1,150 @@
+@layer recipes {
+  .Hold {
+    position: relative;
+    overflow: hidden;
+    display: inline-grid;
+    place-items: center;
+    min-width: 10rem;
+    height: 2.5rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--demo-border-control);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    color: var(--demo-fg);
+    font-size: 0.875rem;
+    font-weight: 500;
+    touch-action: manipulation;
+
+    &:hover {
+      border-color: var(--demo-border-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+
+    &[data-state="done"] {
+      color: var(--demo-fg-error);
+    }
+  }
+
+  /* Fills over the hold delay, and drains quickly when let go early */
+  .Fill {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in oklab, var(--demo-red-500) 18%, transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--demo-duration-move) ease-out;
+
+    [data-state="pressing"] > & {
+      transform: scaleX(1);
+      transition: transform var(--hold-delay) linear;
+    }
+
+    [data-state="done"] > & {
+      transform: scaleX(1);
+      transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .Label {
+    position: relative;
+  }
+
+  .List {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(100%, 22rem);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .Card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.5rem 0.625rem 0.875rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
+    /* Vertical moves still scroll the page */
+    touch-action: pan-y;
+    user-select: none;
+    transform: translateX(var(--offset));
+    transition:
+      transform var(--demo-duration-move) ease-out,
+      opacity var(--demo-duration-move) ease-out;
+
+    &[data-dragging] {
+      transition: none;
+    }
+
+    &[data-leaving="right"] {
+      transform: translateX(110%);
+      opacity: 0;
+    }
+
+    &[data-leaving="left"] {
+      transform: translateX(-110%);
+      opacity: 0;
+    }
+  }
+
+  .Text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+    font-size: 0.8125rem;
+    color: var(--demo-fg-muted);
+
+    & strong {
+      font-weight: 500;
+      color: var(--demo-fg);
+    }
+  }
+
+  .Close {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--demo-radius-control);
+    color: var(--demo-fg-subtle);
+    transition: background var(--demo-duration-fast) ease-out;
+
+    &:hover {
+      background: var(--demo-bg-control);
+      color: var(--demo-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: -1px;
+    }
+  }
+
+  .Empty {
+    padding: 1.5rem;
+    border: 1px dashed var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    color: var(--demo-fg-subtle);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+}

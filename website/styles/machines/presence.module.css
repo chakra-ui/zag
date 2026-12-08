@@ -1,105 +1,80 @@
 @layer recipes {
-  @keyframes fadeOut {
-    to {
-      opacity: 0;
-      scale: 0.96;
-    }
-  }
-
-  @keyframes fadeIn {
+  @keyframes presence-in {
     from {
       opacity: 0;
       scale: 0.96;
     }
+  }
+
+  @keyframes presence-out {
     to {
-      opacity: 1;
-      scale: 1;
+      opacity: 0;
+      scale: 0.96;
     }
   }
 
-  .Root {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-    max-width: 20rem;
+  /* Fits both labels, so the button keeps its width */
+  .Toggle {
+    min-width: 4.5rem;
   }
 
-  .Trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 2.25rem;
-    padding-inline: 0.875rem;
-    border: 1px solid var(--demo-border-strong);
-    border-radius: 8px;
-    background: var(--demo-bg-control);
-    color: var(--demo-fg);
-    font-size: 0.875rem;
-    font-weight: 500;
-    transition: border-color var(--demo-duration-fast) ease-out;
-
-    &:hover {
-      border-color: var(--demo-fg-subtle);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--demo-accent);
-      outline-offset: -1px;
-    }
-  }
-
-  .Output {
-    font-family: var(--demo-font-mono);
-    font-size: 0.75rem;
-    color: var(--demo-fg-subtle);
-  }
-
+  /* Keeps its size while the content is gone, so nothing below moves */
   .Slot {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    max-width: 16rem;
-    min-height: 6rem;
+    width: 16rem;
+    height: 4.5rem;
   }
 
   .Content {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    align-items: flex-start;
+    gap: 0.625rem;
     width: 100%;
-    max-width: 16rem;
-    min-height: 6rem;
-    padding: 1.5rem;
+    padding: 0.75rem 0.875rem;
     border: 1px solid var(--demo-border);
-    border-radius: 10px;
-    background: var(--demo-bg-raised);
-    color: var(--demo-fg-muted);
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-surface);
+    box-shadow: var(--demo-shadow-control);
+    color: var(--demo-fg);
     font-size: 0.875rem;
-    box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.3);
 
     &[data-state="open"] {
-      animation: fadeIn var(--demo-duration-move) ease-out forwards;
+      animation: presence-in var(--demo-duration-popup) ease-out;
     }
 
     &[data-state="closed"] {
-      animation: fadeOut var(--demo-duration-popup) ease-in forwards;
+      animation: presence-out var(--demo-duration-popup) ease-in forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[data-state] {
+        animation-duration: 1ms;
+      }
     }
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .Content[data-state="open"] {
-    animation-duration: 1ms;
+  /* "true" and "false" take the same room */
+  .Value {
+    display: inline-block;
+    min-width: 5ch;
   }
 
-  .Content[data-state="closed"] {
-    animation-duration: 1ms;
+  .Icon {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+    color: var(--demo-fg-subtle);
   }
 
-  .Trigger {
-    transition: none;
+  .Title {
+    display: block;
+    font-weight: 500;
+  }
+
+  .Description {
+    display: block;
+    color: var(--demo-fg-muted);
+    font-size: 0.8125rem;
   }
 }

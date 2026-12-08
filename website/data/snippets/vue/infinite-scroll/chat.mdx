@@ -1,0 +1,31 @@
+```html
+<script setup lang="ts">
+  const id = useId()
+  const service = useMachine(
+    infiniteScroll.machine,
+    computed(() => ({
+      id,
+      edge: "start",
+      count: list.value.items.length,
+      hasMore: list.value.hasMore,
+      loading: list.value.isLoading,
+      onLoadMore: () => list.value.loadMore(),
+    })),
+  )
+  const api = computed(() => infiniteScroll.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div class="scroller" tabindex="0">
+    <div v-bind="api.getSentinelProps()" />
+    <div v-bind="api.getIndicatorProps({ type: 'loading' })">
+      Loading older messages…
+    </div>
+    <ul>
+      <li v-for="message in [...list.items].reverse()" :key="message">
+        {{ message }}
+      </li>
+    </ul>
+  </div>
+</template>
+```

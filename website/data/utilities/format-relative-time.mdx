@@ -1,0 +1,40 @@
+---
+title: Format Relative Time
+description:
+  Show how long ago or how soon a date is, like "3 days ago" or "in 2 hours".
+package: "@zag-js/utils"
+---
+
+`formatRelativeTime` formats the distance from now in the largest whole unit.
+
+<Resources pkg="@zag-js/utils" />
+
+## Installation
+
+```bash
+npm install @zag-js/utils
+```
+
+```ts
+import { formatRelativeTime } from "@zag-js/utils/i18n"
+```
+
+## Usage
+
+```ts
+const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)
+formatRelativeTime(threeDaysAgo, "en-US") // "3 days ago"
+
+const yesterday = new Date(Date.now() - 25 * 60 * 60 * 1000)
+formatRelativeTime(yesterday, "en-US", { numeric: "auto" }) // "yesterday"
+```
+
+## API Reference
+
+```ts
+function formatRelativeTime(
+  value: Date,
+  locale: string,
+  options?: Intl.RelativeTimeFormatOptions,
+): string
+```

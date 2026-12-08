@@ -1,0 +1,14 @@
+```tsx
+const [items, setItems] = createSignal<string[]>([])
+
+const id = createUniqueId()
+const service = useMachine(infiniteScroll.machine, () => ({
+  id,
+  count: items().length,
+  hasMore: items().length < TOTAL,
+  async onLoadMore() {
+    const page = await loadPage(items().length)
+    setItems((current) => [...current, ...page])
+  },
+}))
+```

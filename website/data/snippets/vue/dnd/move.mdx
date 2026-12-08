@@ -1,0 +1,17 @@
+```html
+<script setup lang="ts">
+  import { mergeProps } from "@zag-js/vue"
+
+  const onKeydown = (event: KeyboardEvent) => {
+    if (!event.altKey || event.key !== "ArrowDown") return
+    event.preventDefault()
+    api.value.move({ value, to: "next" })
+  }
+</script>
+
+<template>
+  <button
+    v-bind="mergeProps(api.getDraggableProps({ value }), { onKeydown })"
+  />
+</template>
+```

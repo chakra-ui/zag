@@ -1,0 +1,28 @@
+```svelte
+<script lang="ts">
+  const id = $props.id()
+  const vz = useTableVirtualizer(() => ({
+    id,
+    count: rows.length,
+    estimatedItemSize: 37,
+    columnCount: columns.length,
+    columnSize: (index) => columns[index].width,
+    pinnedColumns: { start: 1 },
+  }))
+
+  const virtualColumns = $derived(vz.virtualizer.getVirtualColumns())
+  const pinned = $derived(virtualColumns.filter((column) => column.pinned === "start"))
+  const windowed = $derived(virtualColumns.filter((column) => !column.pinned))
+</script>
+
+<tr {...vz.virtualizer.getRowProps(item)}>
+  {#each pinned as column (column.index)}
+    <th {...vz.virtualizer.getCellProps(column)}>…</th>
+  {/each}
+  <td {...vz.virtualizer.getColumnSpacerProps("start")}></td>
+  {#each windowed as column (column.index)}
+    <td {...vz.virtualizer.getCellProps(column)}>…</td>
+  {/each}
+  <td {...vz.virtualizer.getColumnSpacerProps("end")}></td>
+</tr>
+```

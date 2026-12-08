@@ -1,0 +1,33 @@
+```tsx
+import * as asyncList from "@zag-js/async-list"
+import * as combobox from "@zag-js/combobox"
+import { normalizeProps, useMachine } from "@zag-js/solid"
+import { createMemo } from "solid-js"
+
+function ComboboxWithAsyncData() {
+  // 1. Load server data with async list (filtering happens on the server)
+  const list = useMachine(asyncList.machine, {
+    async load({ signal, filter }) {
+      const res = await fetch(`/api/items?q=${filter ?? ""}`, { signal })
+      return { items: await res.json() }
+    },
+  })
+  const listApi = createMemo(() => asyncList.connect(list))
+
+  // 2. Build a collection from the loaded items for the combobox to render
+  const collection = createMemo(() =>
+    combobox.collection({ items: listApi().items }),
+  )
+
+  // 3. Drive server-side filtering from the combobox input
+  const service = useMachine(combobox.machine, () => ({
+    collection: collection(),
+    onInputValueChange({ inputValue }) {
+      listApi().setFilter(inputValue)
+    },
+  }))
+  const api = createMemo(() => combobox.connect(service, normalizeProps))
+
+  // ...render the combobox
+}
+```

@@ -1,0 +1,39 @@
+---
+title: Format List
+description:
+  Join items into a readable list, like "Red, Green, and Blue", in the user's
+  language.
+package: "@zag-js/utils"
+---
+
+`formatList` wraps `Intl.ListFormat` and caches the formatter.
+
+<Resources pkg="@zag-js/utils" />
+
+## Installation
+
+```bash
+npm install @zag-js/utils
+```
+
+```ts
+import { formatList } from "@zag-js/utils/i18n"
+```
+
+## Usage
+
+```ts
+formatList(["Red", "Green", "Blue"], "en-US") // "Red, Green, and Blue"
+formatList(["Red", "Green", "Blue"], "en-US", { type: "disjunction" }) // "Red, Green, or Blue"
+formatList(["Rot", "Grün", "Blau"], "de-DE") // "Rot, Grün und Blau"
+```
+
+## API Reference
+
+```ts
+function formatList(
+  list: string[],
+  locale: string,
+  options?: Intl.ListFormatOptions,
+): string
+```

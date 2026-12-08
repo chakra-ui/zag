@@ -1,0 +1,66 @@
+```tsx
+import { isDragStart } from "@zag-js/dom-query/drag"
+import {
+  isDismissSwipe,
+  isSwipeIgnored,
+  trackSwipe,
+  type SwipeDirection,
+} from "@zag-js/dom-query/swipe"
+import { createSignal, onCleanup } from "solid-js"
+
+export function SwipeCard(props: { title: string; onDismiss: VoidFunction }) {
+  const [offset, setOffset] = createSignal(0)
+  const [dragging, setDragging] = createSignal(false)
+  const [leaving, setLeaving] = createSignal<SwipeDirection | null>(null)
+  let stop: VoidFunction | undefined
+
+  onCleanup(() => stop?.())
+
+  function onPointerDown(
+    event: PointerEvent & { currentTarget: HTMLDivElement },
+  ) {
+    if (!isDragStart(event) || isSwipeIgnored(event)) return
+    const el = event.currentTarget
+
+    stop = trackSwipe(el.ownerDocument, {
+      startPoint: { x: event.clientX, y: event.clientY },
+      pointerId: event.pointerId,
+      capture: el,
+      directions: ["left", "right"],
+      cancelOnEscape: true,
+      onStart: () => setDragging(true),
+      onMove: ({ offset }) => setOffset(offset.x),
+      onEnd({ direction, displacement, furthest, velocity, cancelled }) {
+        setDragging(false)
+        const dismiss =
+          !cancelled &&
+          direction &&
+          isDismissSwipe({
+            displacement,
+            furthest,
+            velocity,
+            distance: el.offsetWidth / 3,
+          })
+        if (dismiss) setLeaving(direction)
+        else setOffset(0)
+      },
+    })
+  }
+
+  return (
+    <div
+      class="card"
+      data-dragging={dragging() || undefined}
+      data-leaving={leaving() ?? undefined}
+      style={{ "--offset": `${offset()}px` }}
+      onPointerDown={onPointerDown}
+      onTransitionEnd={() => leaving() && props.onDismiss()}
+    >
+      {props.title}
+      <button data-swipe-ignore="" onClick={() => setLeaving("right")}>
+        Dismiss
+      </button>
+    </div>
+  )
+}
+```

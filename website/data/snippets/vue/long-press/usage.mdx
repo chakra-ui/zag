@@ -1,0 +1,42 @@
+```html
+<script setup lang="ts">
+  import { isDragStart } from "@zag-js/dom-query/drag"
+  import { LONG_PRESS_STYLE, trackLongPress } from "@zag-js/dom-query/press"
+  import { onBeforeUnmount, ref } from "vue"
+
+  const status = ref<"idle" | "pressing" | "done">("idle")
+  let stop: VoidFunction | undefined
+
+  onBeforeUnmount(() => stop?.())
+
+  function onPointerDown(event: PointerEvent) {
+    if (!isDragStart(event)) return
+    const el = event.currentTarget as HTMLButtonElement
+    status.value = "pressing"
+
+    stop = trackLongPress(el.ownerDocument, {
+      startPoint: { x: event.clientX, y: event.clientY },
+      pointerId: event.pointerId,
+      target: el,
+      delay: 1000,
+      onHold() {
+        status.value = "done"
+      },
+      onEnd({ held }) {
+        if (!held) status.value = "idle"
+      },
+    })
+  }
+</script>
+
+<template>
+  <button
+    :data-state="status"
+    :disabled="status === 'done'"
+    :style="LONG_PRESS_STYLE"
+    @pointerdown="onPointerDown"
+  >
+    {{ status === "done" ? "Deleted" : "Hold to delete" }}
+  </button>
+</template>
+```

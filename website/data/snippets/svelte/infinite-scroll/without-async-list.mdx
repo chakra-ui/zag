@@ -1,0 +1,16 @@
+```svelte
+<script lang="ts">
+  let items = $state<string[]>([])
+
+  const id = $props.id()
+  const service = useMachine(infiniteScroll.machine, () => ({
+    id,
+    count: items.length,
+    hasMore: items.length < TOTAL,
+    async onLoadMore() {
+      const page = await loadPage(items.length)
+      items = [...items, ...page]
+    },
+  }))
+</script>
+```

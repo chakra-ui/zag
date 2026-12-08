@@ -279,8 +279,8 @@ export interface SelectProps<T extends CollectionItem = CollectionItem>
   /**
    * The ARIA pattern of the popup. Drives `aria-haspopup` on the trigger and
    * the `role` of the content element.
-   * - `"listbox"` (default) — content is a passthrough wrapper; the list bears `role="listbox"`.
-   * - `"dialog"` — content is announced as a dialog; useful when composing search inputs, tabs, or other widgets inside the popup.
+   * - `"listbox"` (default): content is a passthrough wrapper; the list bears `role="listbox"`.
+   * - `"dialog"`: content is announced as a dialog; useful when composing search inputs, tabs, or other widgets inside the popup.
    *
    * @default "listbox"
    */

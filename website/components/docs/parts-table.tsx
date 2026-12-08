@@ -1,4 +1,5 @@
-import apiJson, {
+import {
+  componentsJson,
   type ApiDocKey,
   cssVarsJson,
   dataAttrJson,
@@ -21,7 +22,7 @@ function shortType(type: string) {
 /** Each part with its props getter, the options it takes, its data attributes and CSS variables */
 export function PartsTable(props: { name: ApiDocKey }) {
   const { name } = props
-  const getters = apiJson[name]?.parts ?? {}
+  const getters = componentsJson[name]?.parts ?? {}
   const dataAttrs: Record<string, Attrs> =
     (dataAttrJson as Record<string, Record<string, Attrs>>)[name] ?? {}
   const cssVars: Record<string, Attrs> =

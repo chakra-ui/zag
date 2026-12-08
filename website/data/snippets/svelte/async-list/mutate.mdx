@@ -1,0 +1,14 @@
+```svelte
+<script lang="ts">
+  // a writable derived: re-seeded whenever new data loads
+  let collection = $derived(combobox.collection({ items: listApi.items }))
+
+  // optimistic mutations
+  const removeItem = (value: string) => {
+    collection = collection.remove(value)
+  }
+  const appendItem = (item: Item) => {
+    collection = collection.append(item)
+  }
+</script>
+```

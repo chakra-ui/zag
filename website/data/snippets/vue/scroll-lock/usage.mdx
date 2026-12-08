@@ -1,0 +1,17 @@
+```html
+<script setup lang="ts">
+  import { lockScroll } from "@zag-js/dom-query/scroll-lock"
+  import { ref, watchEffect } from "vue"
+
+  const open = ref(false)
+
+  watchEffect((onCleanup) => {
+    if (!open.value) return
+    onCleanup(lockScroll())
+  })
+</script>
+
+<template>
+  <button :aria-pressed="open" @click="open = !open">Lock scroll</button>
+</template>
+```

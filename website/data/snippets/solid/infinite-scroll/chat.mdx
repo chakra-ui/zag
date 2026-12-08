@@ -1,0 +1,26 @@
+```tsx
+const id = createUniqueId()
+const service = useMachine(infiniteScroll.machine, () => ({
+  id,
+  edge: "start",
+  count: list().items.length,
+  hasMore: list().hasMore,
+  loading: list().isLoading,
+  onLoadMore: () => list().loadMore(),
+}))
+const api = createMemo(() => infiniteScroll.connect(service, normalizeProps))
+
+return (
+  <div class="scroller" tabIndex={0}>
+    <div {...api().getSentinelProps()} />
+    <div {...api().getIndicatorProps({ type: "loading" })}>
+      Loading older messages…
+    </div>
+    <ul>
+      <For each={[...list().items].reverse()}>
+        {(message) => <li>{message}</li>}
+      </For>
+    </ul>
+  </div>
+)
+```

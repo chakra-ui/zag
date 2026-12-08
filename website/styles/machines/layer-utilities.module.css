@@ -1,0 +1,62 @@
+@layer recipes {
+  .Panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 24rem;
+    padding: 1rem;
+    border: 1px solid var(--demo-border);
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-surface);
+
+    &[data-active] {
+      border-color: var(--demo-border-strong);
+      box-shadow: var(--demo-shadow-popup);
+    }
+  }
+
+  .Text {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--demo-fg-muted);
+  }
+
+  .History {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 100%;
+    max-width: 24rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+    color: var(--demo-fg);
+  }
+
+  .Entry {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .Empty {
+    color: var(--demo-fg-subtle);
+  }
+
+  .Level {
+    min-width: 5.5rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--demo-radius-control);
+    background: var(--demo-bg-subtle);
+    font-family: var(--demo-font-mono);
+    font-size: 0.75rem;
+    color: var(--demo-fg-subtle);
+    text-align: center;
+
+    &[data-level="assertive"] {
+      color: var(--demo-fg-error);
+    }
+  }
+}

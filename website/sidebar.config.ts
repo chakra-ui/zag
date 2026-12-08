@@ -159,6 +159,11 @@ export const tabs: SidebarTab[] = [
     },
     groups: [
       {
+        label: "Animation",
+        // a building block for the others, so it sits here; its URL stays under /components
+        items: docs("components", [{ label: "Presence", id: "presence" }]),
+      },
+      {
         label: "Data",
         items: docs("utilities", [
           { label: "Async List", id: "async-list" },
@@ -183,9 +188,25 @@ export const tabs: SidebarTab[] = [
       {
         label: "Text",
         items: docs("utilities", [
-          { label: "i18n", id: "i18n", new: true },
           { label: "Search", id: "search", new: true },
           { label: "Query", id: "query", new: true },
+        ]),
+      },
+      {
+        label: "i18n",
+        items: docs("utilities", [
+          { label: "Format Number", id: "format-number", new: true },
+          { label: "Format Bytes", id: "format-bytes", new: true },
+          { label: "Format List", id: "format-list", new: true },
+          {
+            label: "Format Relative Time",
+            id: "format-relative-time",
+            new: true,
+          },
+          { label: "Format Time", id: "format-time", new: true },
+          { label: "Collator", id: "collator", new: true },
+          { label: "Text Direction", id: "text-direction", new: true },
+          { label: "Locale", id: "locale", new: true },
         ]),
       },
       {
@@ -195,12 +216,25 @@ export const tabs: SidebarTab[] = [
           { label: "Drag and Drop", id: "dnd", new: true },
           { label: "Focus Trap", id: "focus-trap" },
           { label: "Hotkeys", id: "hotkeys" },
+          { label: "Positioning", id: "positioning", new: true },
+          { label: "Scroll Lock", id: "scroll-lock", new: true },
         ]),
       },
       {
-        label: "Animation",
-        // a building block for the others, so it sits here; its URL stays under /components
-        items: docs("components", [{ label: "Presence", id: "presence" }]),
+        label: "Gestures",
+        items: docs("utilities", [
+          { label: "Press", id: "press", new: true },
+          { label: "Long Press", id: "long-press", new: true },
+          { label: "Drag", id: "drag", new: true },
+          { label: "Swipe", id: "swipe", new: true },
+        ]),
+      },
+      {
+        label: "Accessibility",
+        items: docs("utilities", [
+          { label: "Inert Outside", id: "inert-outside", new: true },
+          { label: "Live Region", id: "live-region", new: true },
+        ]),
       },
     ],
   },

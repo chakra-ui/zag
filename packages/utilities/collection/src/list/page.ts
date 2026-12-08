@@ -5,11 +5,20 @@ import type { CollectionItem, CollectionOptions } from "../types"
 export interface PageListCollectionOptions<T extends CollectionItem = CollectionItem> extends CollectionOptions<T> {
   /** All the items, on every page. An item whose parent is another item lives on that item's page. */
   items: Iterable<T> | Readonly<Iterable<T>>
-  /** The value of the item's parent, or `null` for a top-level item */
+  /**
+   * The value of the item's parent, or `null` for a top-level item
+   * @default item.parent
+   */
   itemToParent?: ((item: T) => string | null | undefined) | undefined
-  /** Whether the item opens a page even without children, e.g. one that loads its items */
+  /**
+   * Whether the item opens a page even without children, e.g. one that loads its items
+   * @default item.page === true
+   */
   isItemPage?: ((item: T) => boolean) | undefined
-  /** The value of the page to open, or `null` for the top level */
+  /**
+   * The value of the page to open, or `null` for the top level
+   * @default null
+   */
   page?: string | null | undefined
 }
 

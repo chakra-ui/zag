@@ -1,0 +1,22 @@
+```html
+<script setup lang="ts">
+  import { inertOutside } from "@zag-js/dom-query/inert"
+  import { ref, watchEffect } from "vue"
+
+  const panelRef = ref<HTMLDivElement | null>(null)
+  const active = ref(false)
+
+  watchEffect((onCleanup) => {
+    if (!active.value) return
+    onCleanup(inertOutside([panelRef.value]))
+  })
+</script>
+
+<template>
+  <div ref="panelRef">
+    <button @click="active = !active">
+      {{ active ? "Release" : "Make the page inert" }}
+    </button>
+  </div>
+</template>
+```

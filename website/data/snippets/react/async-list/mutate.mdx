@@ -1,0 +1,14 @@
+```tsx
+const [collection, setCollection] = useState(() =>
+  combobox.collection({ items: [] }),
+)
+
+// keep the collection in sync with freshly loaded data
+useEffect(() => {
+  setCollection(combobox.collection({ items: listApi.items }))
+}, [listApi.items])
+
+// optimistic mutations
+const removeItem = (value: string) => setCollection((c) => c.remove(value))
+const appendItem = (item: Item) => setCollection((c) => c.append(item))
+```

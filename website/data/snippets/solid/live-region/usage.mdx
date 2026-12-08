@@ -1,0 +1,32 @@
+```tsx
+import {
+  createLiveRegion,
+  type LiveRegion,
+} from "@zag-js/dom-query/live-region"
+import { onSettled } from "solid-js"
+
+export function Announcer() {
+  let polite: LiveRegion | undefined
+  let assertive: LiveRegion | undefined
+
+  onSettled(() => {
+    polite = createLiveRegion({ level: "polite" })
+    assertive = createLiveRegion({ level: "assertive" })
+    return () => {
+      polite?.destroy()
+      assertive?.destroy()
+    }
+  })
+
+  return (
+    <>
+      <button onClick={() => polite?.announce("Draft saved")}>
+        Announce politely
+      </button>
+      <button onClick={() => assertive?.announce("Connection lost")}>
+        Announce assertively
+      </button>
+    </>
+  )
+}
+```

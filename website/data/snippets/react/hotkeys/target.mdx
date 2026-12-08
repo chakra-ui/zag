@@ -1,0 +1,12 @@
+```tsx
+const gridRef = useRef<HTMLDivElement>(null)
+
+store.register({
+  id: "grid-down",
+  hotkey: "ArrowDown",
+  action: moveDown,
+  options: { target: () => gridRef.current },
+})
+
+<div ref={gridRef}>{/* ... */}</div>
+```

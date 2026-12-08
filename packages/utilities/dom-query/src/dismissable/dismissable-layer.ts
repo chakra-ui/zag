@@ -25,23 +25,38 @@ export interface PersistentElementOptions {
 }
 
 export interface DismissableElementOptions extends DismissableOptions, PersistentElementOptions {
-  /** Function called when the layer's position or nesting state changes. */
+  /** Called with the layer's snapshot when its stack position or nesting changes */
   onLayerChange: (snapshot: LayerSnapshot) => void
-  /** Whether to log debug information */
+  /**
+   * Whether to log the events that dismiss the layer
+   * @default false
+   */
   debug?: boolean | undefined
-  /** Whether to block pointer events outside the dismissable element */
+  /**
+   * Whether to block pointer events outside the layer, as a modal does
+   * @default false
+   */
   pointerBlocking?: boolean | (() => boolean) | undefined
   /** Called when a dismissal goes through, after `dismissable` allowed it. Close the element here */
   onDismiss: (details: LayerDismissDetails) => void
-  /** Exclude containers from the interact outside event */
+  /** Elements, or a function returning them, that don't count as outside */
   exclude?: MaybeFunction<Container> | undefined
-  /** Defer the interact outside event to the next frame */
+  /**
+   * Whether to wait for the node to mount, up to a frame, before resolving it and listening
+   * @default false
+   */
   defer?: boolean | undefined
   /** The root the node is queried from, observed while the node is deferred */
   getRootNode?: (() => Node) | undefined
-  /** Whether to warn when the node is `null` or `undefined` */
+  /**
+   * Whether to warn when the node is `null` or `undefined`
+   * @default true
+   */
   warnOnMissingNode?: boolean | undefined
-  /** The type of layer being tracked */
+  /**
+   * The layer type. Only layers of the same type count as nested.
+   * @default "dialog"
+   */
   type?: LayerType | undefined
   /** Groups this layer with its peers, so closing one does not dismiss the other. */
   group?: string | undefined
@@ -156,14 +171,13 @@ export function isInNestedLayer(node: HTMLElement | null | undefined, target: Ev
   return !!node && layerStack.isInNestedLayer(node, target)
 }
 
+export type PersistentLayerOptions = Pick<DismissableElementOptions, "defer" | "getRootNode">
+
 /**
  * Keeps a surface like a toast region usable over every popup: pressing or focusing it never dismisses one, and a modal
  * popup leaves it clickable, out of its inert walk and reachable by focus.
  */
-export function trackPersistentLayer(
-  nodeOrFn: NodeOrFn,
-  options: Pick<DismissableElementOptions, "defer" | "getRootNode"> = {},
-) {
+export function trackPersistentLayer(nodeOrFn: NodeOrFn, options: PersistentLayerOptions = {}) {
   return whenNode(
     nodeOrFn,
     (node) => {

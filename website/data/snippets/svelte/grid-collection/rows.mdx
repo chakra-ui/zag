@@ -1,0 +1,22 @@
+```svelte
+<script lang="ts">
+  import { type GridCollection } from "@zag-js/collection"
+
+  interface Emoji {
+    value: string
+    label: string
+  }
+
+  let { collection }: { collection: GridCollection<Emoji> } = $props()
+</script>
+
+<div role="grid">
+  {#each collection.getRows() as row, rowIndex (rowIndex)}
+    <div role="row">
+      {#each row as item (item.value)}
+        <span role="gridcell" aria-label={item.label}>{item.value}</span>
+      {/each}
+    </div>
+  {/each}
+</div>
+```
