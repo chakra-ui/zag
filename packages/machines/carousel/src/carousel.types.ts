@@ -183,6 +183,7 @@ export interface CarouselSchema {
   computed: ComputedContext
   refs: {
     scrollEndTimeout: Timeout
+    autoplayProgress: { page: number; elapsed: number } | null
   }
   state: "idle" | "dragging" | "settling" | "autoplay" | "userScroll" | "focus"
   effect: string

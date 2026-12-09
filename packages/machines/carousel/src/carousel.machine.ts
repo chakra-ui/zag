@@ -30,6 +30,7 @@ export const machine = createMachine<CarouselSchema>({
   refs() {
     return {
       scrollEndTimeout: Timeout.create(),
+      autoplayProgress: null,
     }
   },
 
@@ -258,14 +259,30 @@ export const machine = createMachine<CarouselSchema>({
     },
 
     effects: {
-      autoUpdateSlide({ computed, send }) {
-        const id = setInterval(() => {
+      autoUpdateSlide({ computed, context, refs, send }) {
+        const interval = computed("autoplayInterval")
+        // Resuming on the page autoplay paused on finishes that page's countdown
+        const progress = refs.get("autoplayProgress")
+        refs.set("autoplayProgress", null)
+        const elapsed =
+          progress && progress.page === context.get("page") && progress.elapsed < interval ? progress.elapsed : 0
+
+        let startedAt = Date.now() - elapsed
+        let id: ReturnType<typeof setTimeout>
+        const tick = () => {
+          startedAt = Date.now()
+          id = setTimeout(tick, interval)
           send({
             type: computed("canScrollNext") ? "AUTOPLAY.TICK" : "AUTOPLAY.PAUSE",
             src: "autoplay.interval",
           })
-        }, computed("autoplayInterval"))
-        return () => clearInterval(id)
+        }
+        id = setTimeout(tick, interval - elapsed)
+
+        return () => {
+          clearTimeout(id)
+          refs.set("autoplayProgress", { page: context.get("page"), elapsed: Date.now() - startedAt })
+        }
       },
       trackSlideMutation({ scope, send }) {
         const el = dom.getItemGroupEl(scope)
