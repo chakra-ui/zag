@@ -116,6 +116,14 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         "aria-roledescription": "carousel",
         "data-orientation": prop("orientation"),
         dir: prop("dir"),
+        onPointerEnter(event) {
+          if (event.pointerType === "touch") return
+          send({ type: "POINTER.ENTER" })
+        },
+        onPointerLeave(event) {
+          if (event.pointerType === "touch") return
+          send({ type: "POINTER.LEAVE" })
+        },
         style: {
           "--slides-per-page": slidesPerPage,
           "--slide-spacing": prop("spacing"),

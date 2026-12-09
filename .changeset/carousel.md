@@ -10,3 +10,7 @@
 - Remove `itemSpacing`. Set `padding` and `scroll-padding` on the item group in CSS instead.
 
 - Fix autoplay starting the page's delay over when it resumes on the same page.
+
+- Pause autoplay while a mouse or pen is over the carousel. Turn it off with `autoPlay: { pauseOnHover: false }`.
+
+- Make `autoPlay.delay` optional.

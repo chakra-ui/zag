@@ -816,8 +816,8 @@
         "defaultValue": "\"auto\""
       },
       "autoPlay": {
-        "type": "boolean | { delay: number } | undefined",
-        "description": "Whether to scroll automatically. The default delay is 4000ms.",
+        "type": "boolean | { delay?: number | undefined; pauseOnHover?: boolean | undefined } | undefined",
+        "description": "Whether to scroll automatically. The default delay is 4000ms.\nAutoplay holds while the pointer is over the carousel unless `pauseOnHover` is `false`.",
         "defaultValue": "false"
       },
       "allowMouseDrag": {

@@ -104,9 +104,10 @@ export interface CarouselProps extends DirectionProperty, CommonProperties, Orie
   slidesPerMove?: number | "auto" | undefined
   /**
    * Whether to scroll automatically. The default delay is 4000ms.
+   * Autoplay holds while the pointer is over the carousel unless `pauseOnHover` is `false`.
    * @default false
    */
-  autoPlay?: boolean | { delay: number } | undefined
+  autoPlay?: boolean | { delay?: number | undefined; pauseOnHover?: boolean | undefined } | undefined
   /**
    * Whether to allow scrolling via dragging with mouse
    * @default false
@@ -188,6 +189,7 @@ interface ComputedContext {
   canScrollNext: boolean
   canScrollPrevious: boolean
   autoplayInterval: number
+  pauseOnHover: boolean
 }
 
 export type CarouselService = Service<CarouselSchema>
@@ -205,7 +207,15 @@ export interface CarouselSchema {
     scrollFrame: AnimationFrame
     focusFrame: AnimationFrame
   }
-  state: "idle" | "dragging" | "settling" | "autoplay" | "userScroll" | "focus"
+  state:
+    | "idle"
+    | "dragging"
+    | "settling"
+    | "autoplay"
+    | "autoplay.running"
+    | "autoplay.hovered"
+    | "userScroll"
+    | "focus"
   effect: string
   action: string
   guard: string

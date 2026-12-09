@@ -97,6 +97,27 @@ test.describe("carousel", () => {
     await I.seeIndicatorIsCurrent(1)
   })
 
+  test("[loop=true] autoplay holds while the pointer is over the carousel", async ({ page, controls }) => {
+    await controls.bool("loop", true)
+    await page.clock.install()
+
+    await I.clickAutoplayTrigger()
+    await I.seeIsPlaying()
+    await page.mouse.move(0, 0)
+
+    await page.clock.fastForward(4500)
+    await I.seeIndicatorIsCurrent(1)
+
+    await itemGroup(page).hover()
+    await page.clock.fastForward(10_000)
+    await I.seeIndicatorIsCurrent(1)
+    await I.seeIsPlaying()
+
+    await page.mouse.move(0, 0)
+    await page.clock.fastForward(4500)
+    await I.seeIndicatorIsCurrent(2)
+  })
+
   test("clicking indicator scrolls to correct slide", async () => {
     await I.clickIndicator(2)
     await I.seeIndicatorIsCurrent(2)
