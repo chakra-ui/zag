@@ -133,4 +133,29 @@ describe("trackDismissableElement", () => {
     expect(onDismiss).not.toHaveBeenCalled()
     expect(layerStack.isTopMost(node)).toBe(false)
   })
+
+  test("dismisses on an outside press that opens a pointer-blocking layer before the deferred check", async () => {
+    const node = mountNode()
+    const outside = mountNode()
+    const onDismiss = vi.fn()
+
+    const cleanup = trackDismissableElement(node, { defer: true, onDismiss })
+    // the layer registers, then interact-outside attaches its pointerdown listener in a timeout
+    await raf()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    // the pressed element opens a modal dialog before the deferred outside check runs
+    let cleanupDialog: VoidFunction | undefined
+    outside.addEventListener("pointerdown", () => {
+      cleanupDialog = trackDismissableElement(mountNode(), { pointerBlocking: true, onDismiss: noop })
+    })
+    outside.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, clientX: 1, clientY: 1 }))
+
+    await raf()
+    await raf()
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+
+    cleanupDialog?.()
+    cleanup()
+  })
 })
