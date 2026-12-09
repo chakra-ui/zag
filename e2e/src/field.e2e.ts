@@ -260,6 +260,30 @@ test.describe("field", () => {
     })
   })
 
+  test.describe("composite select keyboard navigation", () => {
+    test.skip(!!process.env.FRAMEWORK && process.env.FRAMEWORK !== "react", "React field examples")
+
+    const examples = [
+      { route: "composite", fieldId: "select-field", key: "Enter" },
+      { route: "values", fieldId: "multi-select-field", key: "Space" },
+    ]
+
+    for (const { route, fieldId, key } of examples) {
+      test(`selects the next framework with ${key} on /field/${route}`, async ({ page }) => {
+        await page.goto(`/field/${route}`)
+        const trigger = page.getByTestId(fieldId).getByRole("combobox")
+        const highlighted = page.locator("[data-select-item][data-highlighted]")
+
+        await trigger.press("ArrowDown")
+        await expect(highlighted).toHaveText("React")
+        await page.keyboard.press("ArrowDown")
+        await expect(highlighted).toHaveText("Solid")
+        await page.keyboard.press(key)
+        await expect(trigger).toHaveText("Solid")
+      })
+    }
+  })
+
   test.describe("custom messages", () => {
     test.beforeEach(async ({ page }) => {
       await page.goto("/field/custom-messages")
