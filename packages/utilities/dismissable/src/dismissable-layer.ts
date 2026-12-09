@@ -1,4 +1,4 @@
-import { contains, getEventTarget, isHTMLElement, whenNode } from "@zag-js/dom-query"
+import { addDomEvent, contains, getDocument, getEventTarget, isHTMLElement, whenNode } from "@zag-js/dom-query"
 import {
   trackInteractOutside,
   type FocusOutsideEvent,
@@ -108,9 +108,20 @@ function trackDismissableElementImpl(node: HTMLElement, options: DismissableElem
   layerStack.add(layer)
   assignPointerEventToLayers()
 
+  // The outside check runs late: interact-outside waits for the click on touch devices, and for the next frame
+  // with `defer`. If the press itself opens a pointer-blocking layer (e.g. a button that opens a modal dialog),
+  // that layer is already on the stack by then and the press would count as the dialog's. So the blocking state
+  // is taken when the pointer goes down.
+  let isBlockedAtPointerDown: boolean | undefined
+  function onPointerDownCapture() {
+    isBlockedAtPointerDown = layerStack.isBelowPointerBlockingLayer(node)
+  }
+
   function onPointerDownOutside(event: PointerDownOutsideEvent) {
     const target = getEventTarget(event.detail.originalEvent)
-    if (layerStack.isBelowPointerBlockingLayer(node) || layerStack.isInBranch(target)) return
+    const isBlocked = isBlockedAtPointerDown ?? layerStack.isBelowPointerBlockingLayer(node)
+    isBlockedAtPointerDown = undefined
+    if (isBlocked || layerStack.isInBranch(target)) return
     options.onPointerDownOutside?.(event)
     options.onInteractOutside?.(event)
     if (event.defaultPrevented) return
@@ -149,6 +160,7 @@ function trackDismissableElementImpl(node: HTMLElement, options: DismissableElem
   }
 
   const cleanups = [
+    addDomEvent(getDocument(node), "pointerdown", onPointerDownCapture, true),
     pointerBlocking ? disablePointerEventsOutside(node, options.persistentElements) : undefined,
     trackEscapeKeydown(node, onEscapeKeyDown),
     trackInteractOutside(node, { exclude, onFocusOutside, onPointerDownOutside, defer: options.defer }),
