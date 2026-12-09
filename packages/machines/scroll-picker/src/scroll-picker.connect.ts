@@ -125,6 +125,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
     getViewportProps() {
       const rootState = getRootState()
+      const isSettling = state.matches("settling")
       return normalize.element({
         ...parts.viewport.attrs(scope.id),
         id: dom.getViewportId(scope),
@@ -146,8 +147,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           boxSizing: "border-box",
           paddingBlock: padding,
           overflowY: interactive ? "auto" : "hidden",
-          // Snapping would fight the drag
-          scrollSnapType: rootState.dragging ? "none" : "y mandatory",
+          // Snapping would fight the drag or programmatic settling
+          scrollSnapType: rootState.dragging || isSettling ? "none" : "y mandatory",
           scrollbarWidth: "none",
           overscrollBehavior: "contain",
         },

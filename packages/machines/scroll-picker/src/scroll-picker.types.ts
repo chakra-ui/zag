@@ -1,5 +1,6 @@
 import type { CollectionItem, CollectionOptions, ListCollection } from "@zag-js/collection"
 import type { EventObject, Machine, Service } from "@zag-js/core"
+import type { Timeout } from "@zag-js/dom-query"
 import type { Typeahead } from "@zag-js/utils/search"
 import type { CommonProperties, DirectionProperty, PropTypes, RequiredBy } from "@zag-js/types"
 
@@ -124,6 +125,8 @@ export interface ScrollPickerSchema<T extends CollectionItem = CollectionItem> {
     targetRow: number | null
     valueReason: ValueChangeReason | undefined
     typeahead: Typeahead
+    scrollEndTimeout: Timeout
+    settleConfirmTimeout: Timeout
   }
   action: string
   effect: string

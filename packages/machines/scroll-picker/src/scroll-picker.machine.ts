@@ -1,5 +1,5 @@
 import { setup, type Params } from "@zag-js/core"
-import { addDomEvent, prefersReducedMotion, raf } from "@zag-js/dom-query"
+import { addDomEvent, prefersReducedMotion, raf, Timeout } from "@zag-js/dom-query"
 import { suppressNextClick, trackDrag } from "@zag-js/dom-query/drag"
 import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
@@ -53,6 +53,8 @@ export const machine = createMachine({
       targetRow: null,
       valueReason: undefined,
       typeahead: createTypeahead(),
+      scrollEndTimeout: Timeout.create(),
+      settleConfirmTimeout: Timeout.create(),
     }
   },
 
@@ -66,6 +68,8 @@ export const machine = createMachine({
   },
 
   effects: ["trackScroll", "trackFormControlState", "trackFocusVisible", "trackRenderedElements"],
+
+  exit: ["clearScrollEndTimer", "clearSettleConfirmTimer"],
 
   watch({ track, action, context, prop }) {
     track([() => context.get("value")], () => {
@@ -140,15 +144,57 @@ export const machine = createMachine({
         "DRAG.MOVE": {
           actions: ["setDragScroll"],
         },
-        "DRAG.END": {
-          target: "idle",
-          actions: ["flingToRow"],
-        },
+        "DRAG.END": [
+          {
+            guard: "willFlingSettle",
+            target: "settling",
+            actions: ["flingToRow"],
+          },
+          {
+            target: "idle",
+            actions: ["flingToRow"],
+          },
+        ],
         // Pausing mid-drag isn't the end of the scroll
         "SCROLL.END": {},
       },
     },
-    settling: {},
+    settling: {
+      entry: ["clearScrollEndTimer"],
+      exit: ["clearSettleConfirmTimer", "clearTargetRow"],
+      on: {
+        "SETTLE.START": {
+          actions: ["clearScrollEndTimer", "clearSettleConfirmTimer"],
+        },
+        "SETTLE.END": {
+          target: "idle",
+        },
+        "SETTLE.TIMEOUT": [
+          {
+            guard: "isCenterDisabled",
+            actions: ["moveToNearestEnabled"],
+          },
+          {
+            target: "idle",
+            actions: ["commitCenterItem"],
+          },
+        ],
+        "SCROLL.END": [
+          {
+            guard: "isSettlingIncomplete",
+            actions: ["scheduleSettleConfirm"],
+          },
+          {
+            guard: "isCenterDisabled",
+            actions: ["moveToNearestEnabled"],
+          },
+          {
+            target: "idle",
+            actions: ["commitCenterItem"],
+          },
+        ],
+      },
+    },
   },
 
   implementations: {
@@ -159,23 +205,40 @@ export const machine = createMachine({
         if (collection.getEnabledValues().length === 0) return false
         return collection.getItemDisabled(collection.at(getCenterRow(scope, prop)))
       },
+      willFlingSettle(params) {
+        const row = resolveFlingRow(params)
+        if (row == null) return false
+        const viewportEl = dom.getViewportEl(params.scope)
+        if (!viewportEl) return false
+        return Math.round(viewportEl.scrollTop) !== row * params.prop("itemHeight")
+      },
+      isSettlingIncomplete({ prop, refs, scope }) {
+        const targetRow = refs.get("targetRow")
+        return targetRow != null && getCenterRow(scope, prop) !== targetRow
+      },
     },
 
     effects: {
-      trackScroll({ scope, prop, context, state, send }) {
+      trackScroll({ scope, prop, context, refs, state, send }) {
         const viewportEl = dom.getViewportEl(scope)
         if (!viewportEl) return
 
         jumpToValue({ scope, prop, context })
 
         function onScroll() {
+          if (state.matches("settling")) {
+            refs.get("settleConfirmTimeout").cancel()
+            return
+          }
           if (!state.matches("idle")) return
           send({ type: "SCROLL" })
         }
 
         return callAll(
           addDomEvent(viewportEl, "scroll", onScroll, { passive: true }),
-          trackScrollEnd(viewportEl, () => send({ type: "SCROLL.END" })),
+          trackScrollEnd(viewportEl, () => send({ type: "SCROLL.END" }), {
+            timeout: refs.get("scrollEndTimeout"),
+          }),
         )
       },
 
@@ -248,18 +311,9 @@ export const machine = createMachine({
         viewportEl.scrollTop = refs.get("dragStartScrollTop") - event.offset.y
       },
       flingToRow(params) {
-        const { event, prop, scope } = params
-        if (!event.moved) return
-
-        const viewportEl = dom.getViewportEl(scope)
-        if (!viewportEl) return
-
-        const collection = prop("collection")
-        const itemHeight = prop("itemHeight")
-        const position = viewportEl.scrollTop / itemHeight + getFlingDistance(event.velocity.y, itemHeight)
-        const row = Math.max(0, Math.min(collection.size - 1, Math.round(position)))
-
-        moveToRow(params, getNearestEnabledRow(collection, row), "drag")
+        const row = resolveFlingRow(params)
+        if (row == null) return
+        moveToRow(params, row, "drag")
       },
 
       moveByStep(params) {
@@ -323,6 +377,17 @@ export const machine = createMachine({
       clearTargetRow({ refs }) {
         refs.set("targetRow", null)
       },
+      clearScrollEndTimer({ refs }) {
+        refs.get("scrollEndTimeout").cancel()
+      },
+      clearSettleConfirmTimer({ refs }) {
+        refs.get("settleConfirmTimeout").cancel()
+      },
+      scheduleSettleConfirm({ refs, send }) {
+        // The last drag scroll can emit a stale `scrollend` right as smooth settling begins;
+        // confirm scrolling actually paused before committing a non-target row.
+        refs.get("settleConfirmTimeout").start(150, () => send({ type: "SETTLE.TIMEOUT" }))
+      },
 
       syncValueFromCollection(params) {
         const { context, prop } = params
@@ -383,15 +448,37 @@ function moveToRow(params: Ctx, row: number, reason: ValueChangeReason, behavior
   setValue(params, value, reason)
 }
 
-function scrollToRow({ prop, refs, scope, send }: Ctx, row: number, behavior: ScrollBehavior = "smooth") {
+function resolveFlingRow({ event, prop, scope }: Pick<Ctx, "event" | "prop" | "scope">): number | null {
+  if (!event.moved) return null
+
+  const viewportEl = dom.getViewportEl(scope)
+  if (!viewportEl) return null
+
+  const collection = prop("collection")
+  const itemHeight = prop("itemHeight")
+  const position = viewportEl.scrollTop / itemHeight + getFlingDistance(event.velocity.y, itemHeight)
+  const row = Math.max(0, Math.min(collection.size - 1, Math.round(position)))
+
+  return getNearestEnabledRow(collection, row)
+}
+
+function scrollToRow({ prop, refs, scope, send, state }: Ctx, row: number, behavior: ScrollBehavior = "smooth") {
   const viewportEl = dom.getViewportEl(scope)
   if (!viewportEl) return
 
   const top = row * prop("itemHeight")
-  if (Math.round(viewportEl.scrollTop) === top) return
+  if (Math.round(viewportEl.scrollTop) === top) {
+    if (state.matches("settling")) {
+      viewportEl.scrollTo({ top, behavior: "instant" })
+      send({ type: "SETTLE.END" })
+    }
+    return
+  }
 
   const reduceMotion = prefersReducedMotion(scope.getWin())
   refs.set("targetRow", row)
-  send({ type: "SETTLE.START" })
+  refs.get("scrollEndTimeout").cancel()
+  refs.get("settleConfirmTimeout").cancel()
+  if (!state.matches("settling")) send({ type: "SETTLE.START" })
   viewportEl.scrollTo({ top, behavior: reduceMotion ? "instant" : behavior })
 }
