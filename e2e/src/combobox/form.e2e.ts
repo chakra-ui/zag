@@ -17,6 +17,21 @@ test.describe("combobox / form", () => {
     await page.goto("/combobox/form")
   })
 
+  test("the input controls a listbox containing the highlighted country", async ({ page }) => {
+    test.skip(!!process.env.FRAMEWORK && process.env.FRAMEWORK !== "react", "React example")
+
+    await I.focusInput()
+    await I.pressKey("ArrowDown")
+
+    const input = page.getByRole("combobox", { name: "Select country" })
+    const listbox = page.getByRole("listbox", { name: "Select country" })
+    await expect(listbox).toBeVisible()
+    await expect(listbox).toHaveAttribute("id", /.+/)
+    expect((await input.getAttribute("aria-controls"))?.split(/\s+/)).toContain(await listbox.getAttribute("id"))
+    await expect(listbox.getByRole("option", { name: "Zambia" })).toHaveAttribute("data-highlighted", "")
+    await I.seeHighlightedItemIsActiveDescendant()
+  })
+
   test("[keyboard] Enter on highlighted item selects and does not submit form", async ({ page, controls }) => {
     await controls.bool("autoHighlight", false)
 

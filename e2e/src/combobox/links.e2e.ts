@@ -26,6 +26,18 @@ test.describe("combobox / links", () => {
     await I.seeHighlightedItem()
   })
 
+  test("the input controls a listbox containing the highlighted link", async ({ page }) => {
+    test.skip(!!process.env.FRAMEWORK && process.env.FRAMEWORK !== "react", "React example")
+
+    const input = page.getByRole("combobox", { name: "Go to page" })
+    const listbox = page.getByRole("listbox", { name: "Go to page" })
+    await expect(listbox).toBeVisible()
+    await expect(listbox).toHaveAttribute("id", /.+/)
+    expect((await input.getAttribute("aria-controls"))?.split(/\s+/)).toContain(await listbox.getAttribute("id"))
+    await expect(listbox.getByRole("option", { name: "Basic" })).toHaveAttribute("data-highlighted", "")
+    await I.seeHighlightedItemIsActiveDescendant()
+  })
+
   test("modifier + Enter opens the highlighted link in a new tab", async ({ page }) => {
     const newPage = await waitForNewPage(page, () => I.pressKey("ControlOrMeta+Enter"))
 

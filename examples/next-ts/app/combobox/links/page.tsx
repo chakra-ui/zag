@@ -42,11 +42,13 @@ export default function Page() {
       </div>
       <div {...api.getPositionerProps()}>
         <div data-testid="combobox-content" {...api.getContentProps()}>
-          {items.map((item) => (
-            <a key={item.href} href={item.href} {...api.getItemProps({ item })}>
-              {item.label}
-            </a>
-          ))}
+          <div {...api.getListProps()}>
+            {items.map((item) => (
+              <a key={item.href} href={item.href} {...api.getItemProps({ item })}>
+                {item.label}
+              </a>
+            ))}
+          </div>
         </div>
       </div>
       <pre data-testid="selection">{JSON.stringify(selection)}</pre>
