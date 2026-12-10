@@ -27,6 +27,8 @@ import { QuickstartActions } from "./quickstart-actions"
 import { Example } from "./example"
 import { GuideCards, LinkCards } from "./guide-cards"
 import { ArtCards } from "./art-cards"
+import { AgentSequence } from "./agent-sequence"
+import { AgentToolsCompare } from "./agent-tools-compare"
 import { DataFlow } from "./data-flow"
 import { EffectFlow } from "./effect-flow"
 import { EventFlow } from "./event-flow"
@@ -85,6 +87,8 @@ const components: Record<string, FC<any>> = {
   GuideCards,
   LinkCards,
   ArtCards,
+  AgentSequence,
+  AgentToolsCompare,
   DataFlow,
   EffectFlow,
   EventFlow,

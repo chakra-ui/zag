@@ -1,0 +1,119 @@
+---
+title: Acting on the page
+label: Acting
+description: How act finds each step's component, and what comes back.
+---
+
+A browser agent changes one control per call and reads the page after each.
+`act` takes the whole task at once: a list of steps, run in order, with one
+result at the end.
+
+```json
+{
+  "steps": [
+    { "ref": "Project name", "action": "setValue", "args": ["Atlas"] },
+    {
+      "ref": "Email > Deploy failures",
+      "action": "setChecked",
+      "args": [true]
+    },
+    { "ref": "Save settings", "action": "press" }
+  ]
+}
+```
+
+<AgentSequence figure="act" />
+
+## Name the component
+
+A `ref` is a snapshot ref like `c12`, or a name. Put the place first to narrow
+it: `"Email > Deploy failures"`. Places are tabs, accordion items, labelled
+`<section>`s and `<fieldset>`s.
+
+Not on the page? `act` opens closed tabs and sections one at a time until it
+finds it.
+
+## Read the result
+
+```json
+{
+  "ok": true,
+  "done": ["setValue [\"Atlas\"] on Project name", "press on Save settings"],
+  "changed": { "Project name": "Atlas" },
+  "values": { "Project name": "Atlas", "Visibility": "Internal" }
+}
+```
+
+`values` has every value on the page, so the agent rarely needs another
+snapshot. A failed step stops the rest, so end with the save.
+
+## Check before saving
+
+`expect` reads a value without changing it. A mismatch stops the call:
+
+```json
+{ "ref": "Plan", "action": "expect", "args": ["Pro"] }
+```
+
+## Look behind closed places
+
+```ts
+await agent.query({ text: "Weekly digest", closed: true })
+```
+
+`closed: true` opens each closed tab and section in turn, reads it, and closes
+it again. Those results come back with `offPage: true`.
+
+`within` reads a long list 50 items at a time; pass `from` for the next ones.
+
+## When the app says no
+
+A controlled component can keep its value. `act` notices, and stops:
+
+```json
+{
+  "ok": false,
+  "error": {
+    "step": 0,
+    "message": "The page kept false, not true, on Notifications. The 1 step after it didn't run."
+  },
+  "rejected": [
+    {
+      "step": 0,
+      "label": "Notifications",
+      "requested": true,
+      "committed": false
+    }
+  ]
+}
+```
+
+## What a step won't do
+
+| Case                                       | Result                          |
+| ------------------------------------------ | ------------------------------- |
+| Disabled, read-only, or behind a modal     | Fails, saying what's in the way |
+| Set to the value it has                    | Passes: `Seats is already 5`    |
+| `next` on the last page                    | Fails: `changed nothing`        |
+| A number out of range                      | Refused, not clamped            |
+| Text longer than `maxlength`               | Cut to fit                      |
+| A disabled item or option                  | Refused                         |
+| `["Bold", false]` where items are expected | Refused before anything changes |
+
+When a step's text is one item's value and another's label, it picks the value
+and says so in `warnings`.
+
+## Tell the agent's changes apart
+
+Change callbacks get `reason: "agent"`:
+
+```ts
+useMachine(tabs.machine, {
+  id: useId(),
+  onValueChange(details) {
+    if (details.reason === "agent") track("agent-changed-tab", details.value)
+  },
+})
+```
+
+A select's value, a switch and a checkbox don't report a reason yet.

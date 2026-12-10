@@ -1,0 +1,165 @@
+---
+title: Agent tools
+description: Let an AI agent use your components through their own APIs.
+new: true
+---
+
+Agents are starting to use the apps we build: filling in forms, changing
+settings, checking out for someone.
+
+Most do it like a screen reader. They read the page, click one control, then
+read the whole page again. Every control costs a round trip.
+
+Your Zag components already know their state and how to change it.
+`@zag-js/agent` hands that to the agent: each component is a name, a value and
+its actions, and one call can change many.
+
+<AgentToolsCompare />
+
+On the [benchmark](/agents/benchmark), that's 2 tool calls instead of 18, and 6%
+of the tokens.
+
+The agent plays by the person's rules: disabled stays disabled, a controlled
+component can say no, and a button you mark waits for the person.
+
+## Quick start
+
+```bash
+npm install @zag-js/agent
+```
+
+Create the agent in the browser, before your components mount. Pass the
+components your page uses: only those are bundled.
+
+```ts
+import { createAgent, dialogAgent, selectAgent, tabsAgent } from "@zag-js/agent"
+
+export const agent = createAgent({
+  components: [tabsAgent, selectAgent, dialogAgent],
+})
+```
+
+Give the tools to your model, and route each call to the agent:
+
+```ts
+import { agentTools } from "@zag-js/agent"
+
+const tools = agentTools.map(({ name, description, inputSchema }) => ({
+  name,
+  description,
+  input_schema: inputSchema,
+}))
+
+async function runTool(name: string, input: any) {
+  if (name === "act") return agent.act(input)
+  if (name === "query") return agent.query(input)
+  return agent.snapshot()
+}
+```
+
+Pass the descriptions as they are: they're the model's only instructions.
+
+## The tools
+
+| Tool       | Does                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
+| `snapshot` | Lists the components: name, value, items, actions                            |
+| `query`    | Finds components by name, kind or place, even behind closed tabs             |
+| `act`      | Runs steps in order, returns what changed and every value                    |
+| `changes`  | What a person changed since the last call. See [Keeping up](/agents/changes) |
+
+Here's what `snapshot` shows the model for a radio group:
+
+```json
+{
+  "ref": "c1",
+  "component": "radio-group",
+  "actions": ["setValue", "clear"],
+  "label": "Plan",
+  "value": "free",
+  "items": [
+    { "value": "free", "label": "Free" },
+    { "value": "pro", "label": "Pro" }
+  ]
+}
+```
+
+## Components
+
+Pass `allComponents` for all of them. Plain inputs, textareas and buttons are
+picked up too, including those of machines not listed here, like a clipboard's
+copy button.
+
+| Component         | Export                  | Actions                                               |
+| ----------------- | ----------------------- | ----------------------------------------------------- |
+| accordion         | `accordionAgent`        | `open`, `close`, `setValue`                           |
+| autocomplete      | `autocompleteAgent`     | `setValue`, `select`, `search`, `clear`, `setOpen`    |
+| angle-slider      | `angleSliderAgent`      | `setValue`                                            |
+| carousel          | `carouselAgent`         | `scrollTo`, `next`, `previous`                        |
+| cascade-select    | `cascadeSelectAgent`    | `setValue`, `clear`, `setOpen`                        |
+| checkbox          | `checkboxAgent`         | `setChecked`, `toggle`                                |
+| collapsible       | `collapsibleAgent`      | `setOpen`                                             |
+| color-picker      | `colorPickerAgent`      | `setValue`, `setOpen`                                 |
+| combobox          | `comboboxAgent`         | `setValue`, `search`, `clear`, `setOpen`              |
+| date-input        | `dateInputAgent`        | `setValue`, `clear`                                   |
+| date-picker       | `datePickerAgent`       | `setValue`, `clear`, `setOpen`                        |
+| dialog            | `dialogAgent`           | `press`, `setOpen`                                    |
+| drawer            | `drawerAgent`           | `press`, `setOpen`                                    |
+| editable          | `editableAgent`         | `setValue`                                            |
+| file-upload       | `fileUploadAgent`       | `remove`, `clear`                                     |
+| floating-panel    | `floatingPanelAgent`    | `press`, `setOpen`, `minimize`, `maximize`, `restore` |
+| gridlist          | `gridlistAgent`         | `setValue`, `clear`                                   |
+| hover-card        | `hoverCardAgent`        | `setOpen`                                             |
+| listbox           | `listboxAgent`          | `setValue`, `clear`                                   |
+| menu              | `menuAgent`             | `press`, `setOpen`                                    |
+| navigation-menu   | `navigationMenuAgent`   | `open`, `close`                                       |
+| number-input      | `numberInputAgent`      | `setValue`, `increment`, `decrement`, `clear`         |
+| pagination        | `paginationAgent`       | `setPage`, `next`, `previous`                         |
+| password-input    | `passwordInputAgent`    | `setValue`                                            |
+| pin-input         | `pinInputAgent`         | `setValue`, `clear`                                   |
+| popover           | `popoverAgent`          | `press`, `setOpen`                                    |
+| query-input       | `queryInputAgent`       | `setValue`, `clear`, `submit`                         |
+| radio-group       | `radioGroupAgent`       | `setValue`, `clear`                                   |
+| rating-group      | `ratingGroupAgent`      | `setValue`, `clear`                                   |
+| scroll-picker     | `scrollPickerAgent`     | `setValue`                                            |
+| segmented-control | `segmentedControlAgent` | `setValue`, `clear`                                   |
+| select            | `selectAgent`           | `setValue`, `setOpen`                                 |
+| slider            | `sliderAgent`           | `setValue`, `increment`, `decrement`                  |
+| splitter          | `splitterAgent`         | `resize`, `collapse`, `expand`                        |
+| steps             | `stepsAgent`            | `setValue`, `next`, `previous`                        |
+| switch            | `switchAgent`           | `setChecked`, `toggle`                                |
+| tabs              | `tabsAgent`             | `setValue`                                            |
+| tags-input        | `tagsInputAgent`        | `setValue`, `add`, `remove`, `clear`                  |
+| timer             | `timerAgent`            | `start`, `pause`, `resume`, `reset`                   |
+| toast             | `toastAgent`            | `press`, `dismiss`                                    |
+| toggle-group      | `toggleGroupAgent`      | `setValue`, `toggle`                                  |
+| toggle            | `toggleAgent`           | `setPressed`, `toggle`                                |
+| tooltip           | `tooltipAgent`          | `press`, `setOpen`                                    |
+| tour              | `tourAgent`             | `next`, `previous`, `press`                           |
+| tree-view         | `treeViewAgent`         | `select`, `expand`, `collapse`                        |
+
+- `setOpen` also comes as `open` and `close`.
+- An autocomplete's `setValue` types free text; `select` picks a suggestion.
+- A menubar needs nothing: each of its menus is a menu.
+- Passwords, and pin inputs with `otp` or `mask`, are filled but never read.
+- Files can be removed, not added: an agent has no files to give.
+
+<LinkCards
+  items={[
+    {
+      title: "Acting on the page",
+      description: "How steps find components, and what comes back.",
+      href: "/agents/acting",
+    },
+    {
+      title: "Permissions",
+      description: "Mark what needs a person, and decide each step.",
+      href: "/agents/permissions",
+    },
+    {
+      title: "Keeping up with people",
+      description: "Hear what changed between the agent's turns.",
+      href: "/agents/changes",
+    },
+  ]}
+/>

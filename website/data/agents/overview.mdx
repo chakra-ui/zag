@@ -3,8 +3,27 @@ title: Agents
 label: Overview
 new: true
 description:
-  Give coding agents the Zag docs, the patterns and a way to check their work.
+  Help coding agents build with Zag, and let AI agents use the interfaces you
+  build.
 ---
+
+Zag works with agents on both sides. Coding agents build your components, and AI
+agents in your app use them on a person's behalf.
+
+<LinkCards
+  items={[
+    {
+      title: "Build with agents",
+      description: "The skill, the docs as text, and models to check the work.",
+      href: "#instructions",
+    },
+    {
+      title: "Agents in your app",
+      description: "Let an agent drive your components through their own APIs.",
+      href: "/agents/agent-tools",
+    },
+  ]}
+/>
 
 Coding agents build Zag components well when they read the docs for your
 installed version instead of guessing from memory. Zag gives them three things:
@@ -34,9 +53,10 @@ to keep its context small.
 ## Checking the work
 
 Ask the agent to verify behavior, not just types. The
-[testing models](/overview/testing) drive a component through its parts the way
-a user does, and fail with the steps taken and the state of each part, which is
-the context an agent needs to fix the problem.
+[testing models](/overview/testing) drive a component the way a user does.
+
+When one fails, it reports the steps taken and each part's state: what an agent
+needs to fix it.
 
 ```ts
 const country = new SelectModel({

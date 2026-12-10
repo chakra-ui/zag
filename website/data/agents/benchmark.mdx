@@ -1,0 +1,53 @@
+---
+title: Benchmark
+description:
+  The same settings task, done with browser tools and with Zag's agent tools.
+---
+
+One task on a project settings screen: three tabs, 24 members with a menu each,
+a confirm dialog, and an accordion of switches.
+
+- Rename the project to Atlas
+- Set the visibility to Internal
+- Make Priya Shah an admin
+- Remove Tom Becker, and confirm
+- In Email, turn Deploy failures on and Weekly digest off. Leave Slack alone
+- Save
+
+A run is correct when the page saved once, with exactly those changes. Every run
+was correct, with Claude Sonnet through Claude Code.
+
+- **Browser tools** read the accessibility tree and click, like Playwright MCP.
+- **Agent tools** are `snapshot`, `query` and `act`.
+
+## Closed panels kept in the page
+
+Closed tabs and accordion items stay in the page, hidden, as Zag's content parts
+do by default. Medians of three runs, on December 7, 2026.
+
+| Tools         | Tool calls | Text read | Time | Tokens | Cost   |
+| ------------- | ---------- | --------- | ---- | ------ | ------ |
+| Browser tools | 18         | 38.4k     | 32 s | 267.9k | $0.122 |
+| Agent tools   | 2          | 1.1k      | 8 s  | 15.0k  | $0.013 |
+
+## Closed panels unmounted
+
+The screen renders a tab or accordion item only while it's open. Medians of
+three runs, on December 7, 2026.
+
+| Tools         | Tool calls | Text read | Time | Tokens | Cost   |
+| ------------- | ---------- | --------- | ---- | ------ | ------ |
+| Browser tools | 18         | 38.5k     | 33 s | 268.0k | $0.123 |
+| Agent tools   | 2          | 1.1k      | 8 s  | 15.0k  | $0.013 |
+
+Either way, the agent planned every step from the task alone, made all six
+changes and the save in one `act`, then called `done`.
+
+Through the browser's own [WebMCP](/agents/webmcp): 3 of 3 correct, about the
+same calls and tokens.
+
+Costs are Claude Code's, at API prices. Text read is what the tools returned to
+the model.
+
+The benchmark lives in `benchmarks/agent` in the Zag repository, adapted from
+[ui-sdk's](https://github.com/vercel-labs/ui/tree/main/benchmarks/agent).

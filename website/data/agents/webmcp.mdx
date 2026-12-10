@@ -1,0 +1,66 @@
+---
+title: Browser agents
+description: Hand your page's tools to the browser's own agent through WebMCP.
+---
+
+Some people will bring their own agent, built into the browser. With WebMCP, a
+page offers that agent tools, so it uses your components instead of clicking.
+
+One call hands it yours:
+
+```ts
+import { registerTools } from "@zag-js/agent"
+
+const unregister = registerTools(agent, {
+  allow: (step) => !step.confirm || window.confirm(step.confirm),
+})
+```
+
+It does nothing in a browser without `document.modelContext`.
+
+## Decide each step
+
+You didn't write that agent, so `allow` is required. It's asked for every step,
+and for every tab or section a step opens, as `action: "open"`.
+
+Its second argument has a `signal`. When the browser cancels the call, the
+signal aborts, your prompt can close, and no later step runs.
+
+## What it gets
+
+- `snapshot`, `query` and `act`, the same as your own model.
+- `changes`, so it catches up on what the person did since its last call.
+
+Errors come back as results, since the browser's agent can't read a thrown one.
+
+## Annotations
+
+| Tool                  | Annotation                                   |
+| --------------------- | -------------------------------------------- |
+| `snapshot`, `changes` | Read-only                                    |
+| `act`                 | Consequential: the browser may confirm first |
+| All                   | Untrusted output: text comes from the page   |
+
+```ts
+registerTools(agent, {
+  allow,
+  // For tests and dev tools: a person's own agent can skip them
+  debugging: true,
+  // Other secure origins that may call them, like a site embedding this page
+  exposedTo: ["https://example.com"],
+})
+```
+
+## Try it in Chrome
+
+Start Chrome with `--enable-features=WebMCP`. Then call the tools the way the
+browser's agent does, no model needed:
+
+```ts
+const tools = await document.modelContext.getTools()
+const act = tools.find((tool) => tool.name === "act")
+
+await document.modelContext.executeTool(act, {
+  steps: [{ ref: "Plan", action: "setValue", args: ["Pro"] }],
+})
+```

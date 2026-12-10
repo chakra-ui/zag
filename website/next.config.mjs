@@ -55,6 +55,11 @@ const nextConfig = {
   redirects: async () => [
     ...mergedPageRedirects,
     {
+      source: "/guides/agent-tools",
+      destination: "/agents/agent-tools",
+      permanent: true,
+    },
+    {
       source: "/guides/collection",
       destination: "/utilities/list-collection",
       permanent: true,

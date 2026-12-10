@@ -20,7 +20,7 @@ const agent = createAgent({ components: allComponents })
 // Give `agentTools` to your model, and route each call to agent.snapshot, agent.query or agent.act.
 ```
 
-See the [agent tools guide](https://zagjs.com/guides/agent-tools) for marking what needs a person, the browser's own
+See the [agent tools guide](https://zagjs.com/agents/agent-tools) for marking what needs a person, the browser's own
 agent (WebMCP), and describing your own machines.
 
 ## Contribution

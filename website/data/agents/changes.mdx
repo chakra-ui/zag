@@ -1,0 +1,86 @@
+---
+title: Keeping up with people
+label: Keeping up
+description:
+  Tell the agent what a person changed between its turns, and never overwrite
+  it.
+---
+
+A model only sees the page when it calls a tool. If the person changes something
+in between, the agent works from an old picture, and can undo the person's
+choice without knowing it. `trackChanges` collects what happened in between:
+
+```ts
+const changes = agent.trackChanges()
+
+// Before the agent's next turn
+const { changes: recent } = changes.take()
+
+// When you're done
+changes.stop()
+```
+
+A person picking **Pro** in **Plan**:
+
+```json
+{
+  "changes": [
+    {
+      "ref": "c3",
+      "component": "radio-group",
+      "label": "Plan",
+      "key": "value",
+      "previous": "free",
+      "value": "pro"
+    }
+  ]
+}
+```
+
+- Several changes to one value show once, first to last. Back where it started,
+  not at all.
+- A drag shows once. A refused change doesn't show.
+- The agent's own steps aren't listed: `act` already returned them.
+- Secrets show `"[redacted]"`.
+- Past 100, the oldest are dropped and counted in `olderLeftOut`.
+
+## Let the model ask
+
+Add `changesTool` and answer it from `take()`:
+
+```ts
+import { agentTools, changesTool } from "@zag-js/agent"
+
+const tools = [...agentTools, changesTool]
+
+async function runTool(name: string, input: any) {
+  if (name === "changes") return changes.take()
+  // act, query and snapshot as before
+}
+```
+
+[Browser agents](/agents/webmcp) get this tool automatically.
+
+## Don't overwrite the person
+
+<AgentSequence figure="stale" />
+
+The agent remembers what it read. A step on a value that changed since fails
+once:
+
+```txt
+Plan changed to "pro" since you last read it. If the task still wants this, act again.
+```
+
+Now it has read the new value, so acting again runs.
+
+## Hear every change
+
+```ts
+const stop = agent.subscribe((change) => {
+  console.log(change.label, change.previous, "→", change.value, change.source)
+})
+```
+
+`source` is `"agent"` for a step, `"user"` for a person or the app. Nothing is
+watched until something subscribes.
