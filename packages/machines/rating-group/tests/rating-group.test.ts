@@ -17,7 +17,7 @@ function setup(props: Partial<RatingGroupProps> = {}) {
 function mount(props: Partial<RatingGroupProps> = {}) {
   return mountMachine({
     machine,
-    connect: (service, normalize) => connect(service, normalize),
+    connect,
     props: { id: "rating", ...props },
     render(bind) {
       const control = document.createElement("div")

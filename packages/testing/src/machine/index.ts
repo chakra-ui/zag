@@ -81,12 +81,20 @@ export function startMachine<T extends MachineSchema, Api>(options: StartOptions
 /** Binds an element to a prop getter of the connected API. Reapplied on every update */
 export type Bind<Api> = (element: Element, getProps: (api: Api) => Record<string, any>) => void
 
-export interface MountOptions<T extends MachineSchema, Api, Rendered extends { root?: Element }> extends StartOptions<
-  T,
-  Api
-> {
+// The index signature lets `render` return elements without a `root`
+type Markup = { [key: string]: unknown; root?: Element }
+
+type Connect<T extends MachineSchema> = StartOptions<T, any>["connect"]
+
+// Generic over `connect` itself: inferring `Api` from a generic `connect` beside `render` gives `unknown`
+export interface MountOptions<
+  T extends MachineSchema,
+  C extends Connect<T>,
+  Rendered extends Markup,
+> extends StartOptions<T, ReturnType<C>> {
+  connect: C
   /** Builds the markup. Return `root` to append it to the document */
-  render?: (bind: Bind<Api>) => Rendered
+  render?: (bind: Bind<ReturnType<C>>) => Rendered
 }
 
 export type Mounted<T extends MachineSchema, Api, Rendered> = Omit<Rendered, "root"> &
@@ -97,9 +105,12 @@ export type Mounted<T extends MachineSchema, Api, Rendered> = Omit<Rendered, "ro
   }
 
 /** Starts a machine with real elements bound to it, without a framework */
-export function mountMachine<T extends MachineSchema, Api, Rendered extends { root?: Element } = { root?: Element }>(
-  options: MountOptions<T, Api, Rendered>,
-): Mounted<T, Api, Rendered> {
+export function mountMachine<
+  T extends MachineSchema,
+  C extends Connect<T>,
+  Rendered extends Markup = { root?: Element },
+>(options: MountOptions<T, C, Rendered>): Mounted<T, ReturnType<C>, Rendered> {
+  type Api = ReturnType<C>
   const { harness, service, cleanups } = createHarness(options)
   const bindings: Array<{ element: Element; getProps: (api: Api) => Record<string, any>; cleanup?: () => void }> = []
   const rendered = options.render?.((element, getProps) => bindings.push({ element, getProps })) ?? ({} as Rendered)

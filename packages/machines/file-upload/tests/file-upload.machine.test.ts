@@ -9,7 +9,7 @@ import type { FileUploadProps } from "../src/file-upload.types"
 function setup(props: Partial<FileUploadProps> = {}) {
   return startMachine({
     machine,
-    connect: (service, normalize) => connect(service, normalize),
+    connect,
     props: { id: "upload", multiple: true, ...props },
   })
 }

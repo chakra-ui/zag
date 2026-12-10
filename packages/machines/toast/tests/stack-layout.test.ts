@@ -66,14 +66,14 @@ async function renderStack(count: number) {
 function mountToast(props: any) {
   return mountMachine({
     machine,
-    connect: (service, normalize) => connect(service, normalize),
+    connect,
     props,
     render(bind) {
       const el = regionEl.appendChild(document.createElement("li"))
       bind(el, (api) => api.getRootProps())
       Object.defineProperty(el, "offsetHeight", { get: () => TOAST_HEIGHT })
       // Lives in the region, so no root for the harness to append
-      return { el } as { el: HTMLLIElement; root?: Element }
+      return { el }
     },
   })
 }

@@ -22,7 +22,7 @@ afterEach(() => {
 function mount(props: Partial<ComboboxProps> = {}) {
   return mountMachine({
     machine,
-    connect: (service, normalize) => connect(service, normalize),
+    connect,
     props: { id: "test", ...props },
     render(bind) {
       const root = document.createElement("div")

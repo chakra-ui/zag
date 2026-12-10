@@ -9,7 +9,7 @@ import { getCropBounds, rotateBy, type CropConstraints, type CropState } from ".
 function setup() {
   return startMachine({
     machine,
-    connect: (service, normalize) => connect(service, normalize),
+    connect,
     props: { id: "cropper" },
   })
 }

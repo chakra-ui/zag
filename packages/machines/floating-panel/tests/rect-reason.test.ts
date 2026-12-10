@@ -9,7 +9,7 @@ import type { FloatingPanelProps } from "../src/floating-panel.types"
 function setup(props: Partial<FloatingPanelProps> = {}) {
   return startMachine({
     machine,
-    connect: (service, normalize) => connect(service, normalize),
+    connect,
     props: { id: "panel", defaultOpen: true, ...props },
   })
 }

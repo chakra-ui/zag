@@ -9,7 +9,7 @@ import type { CheckboxProps } from "../src/checkbox.types"
 function render(props: Partial<CheckboxProps>) {
   return mountMachine({
     machine,
-    connect: (service, normalize) => connect(service, normalize),
+    connect,
     props: { id: "c", name: "choice", value: "yes", ...props },
     render(bind) {
       const form = document.createElement("form")

@@ -29,7 +29,7 @@ function setup(props: Partial<Props> = {}) {
   const scrollToIndexFn = vi.fn()
   const select = mountMachine({
     machine,
-    connect: (service, normalize) => connect(service, normalize),
+    connect,
     props: { id: "fruit", collection: fruits, scrollToIndexFn, ...props },
     render(bind) {
       const root = document.createElement("div")

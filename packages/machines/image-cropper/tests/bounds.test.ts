@@ -17,7 +17,7 @@ import {
 function setup(props: Partial<ImageCropperProps> = {}) {
   return startMachine({
     machine,
-    connect: (service, normalize) => connect(service, normalize),
+    connect,
     props: { id: "cropper", ...props },
   })
 }

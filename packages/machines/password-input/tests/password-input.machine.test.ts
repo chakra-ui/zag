@@ -9,7 +9,7 @@ import type { PasswordInputProps } from "../src/password-input.types"
 function setup(props: Partial<PasswordInputProps> = {}) {
   return mountMachine({
     machine,
-    connect: (service, normalize) => connect(service, normalize),
+    connect,
     props: { id: "pw", ...props },
     render(bind) {
       const form = document.createElement("form")
