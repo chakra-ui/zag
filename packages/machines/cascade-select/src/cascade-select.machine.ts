@@ -309,7 +309,7 @@ export const machine = createMachine<CascadeSelectSchema>({
 
     open: {
       tags: ["open"],
-      exit: ["scrollContentToTop", "cancelInitialFocus", "clearGraceArea"],
+      exit: ["cancelInitialFocus", "clearGraceArea"],
       effects: ["trackDismissableElement", "trackFocusVisible", "computePlacement", "scrollToHighlightedItems"],
       on: {
         "CONTROLLED.CLOSE": [
@@ -642,8 +642,11 @@ export const machine = createMachine<CascadeSelectSchema>({
           },
         })
       },
-      scrollToHighlightedItems({ context, prop, scope }) {
+      scrollToHighlightedItems({ context, prop, scope, action }) {
         let cleanups: VoidFunction[] = []
+
+        // Reset on open, once the content is shown: on close it would show during an exit animation
+        action(["scrollContentToTop"])
 
         const exec = (immediate: boolean) => {
           const highlightedValue = context.get("highlightedValue")
@@ -1034,7 +1037,6 @@ export const machine = createMachine<CascadeSelectSchema>({
       },
       scrollContentToTop({ scope, prop }) {
         const scrollToIndexFn = prop("scrollToIndexFn")
-        // Scroll all lists to the top when closing
         raf(() => {
           const contentEl = dom.getContentEl(scope)
           const listEls = contentEl?.querySelectorAll('[data-part="list"]')

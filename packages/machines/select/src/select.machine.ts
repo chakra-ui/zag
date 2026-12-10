@@ -329,7 +329,6 @@ export const machine = createMachine<SelectSchema>({
 
     open: {
       tags: ["open"],
-      exit: ["scrollContentToTop"],
       effects: ["trackDismissableElement", "trackFocusVisible", "computePlacement", "scrollToHighlightedItem"],
       on: {
         "CONTROLLED.CLOSE": [
@@ -508,7 +507,7 @@ export const machine = createMachine<SelectSchema>({
         })
       },
 
-      scrollToHighlightedItem({ context, prop, scope }) {
+      scrollToHighlightedItem({ context, prop, scope, action }) {
         const exec = (immediate: boolean) => {
           const highlightedValue = context.get("highlightedValue")
           if (highlightedValue == null) return
@@ -534,7 +533,9 @@ export const machine = createMachine<SelectSchema>({
           scrollToNearest(itemEl, { rootEl: contentEl })
         }
 
+        // Reset on open, once the content is shown: on close it would show during an exit animation
         const rafCleanup = raf(() => {
+          action(["scrollContentToTop"])
           setInteractionModality("virtual")
           exec(true)
         })
