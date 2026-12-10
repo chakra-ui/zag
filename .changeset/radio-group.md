@@ -17,3 +17,8 @@
 - Add a `hiddenInput` part to the hidden input.
 
 - Fix `aria-labelledby` pointing to a missing element when the label part isn't rendered.
+
+- Fix the hidden input staying checked when a controlled radio group keeps its value, so the form submitted the refused
+  value.
+
+- Fix `setValue` reporting the change twice.

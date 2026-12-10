@@ -1,5 +1,6 @@
-import { dataAttr, isLeftClick, isSafari, visuallyHiddenStyle } from "@zag-js/dom-query"
+import { dataAttr, getNativeEvent, isLeftClick, isSafari, visuallyHiddenStyle } from "@zag-js/dom-query"
 import { isFocusVisible } from "@zag-js/dom-query/focus-visible"
+import { isInternalChangeEvent } from "@zag-js/dom-query/form"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./radio-group.anatomy"
 import * as dom from "./radio-group.dom"
@@ -187,6 +188,8 @@ export function connect<T extends PropTypes>(
         "aria-labelledby": dom.getItemLabelId(scope, props.value),
         "aria-invalid": itemState.invalid || undefined,
         onClick(event) {
+          // Our own change event for a programmatic set: the machine already has the value
+          if (isInternalChangeEvent(getNativeEvent(event))) return
           if (readOnly) {
             event.preventDefault()
             return

@@ -1,5 +1,6 @@
-import { dataAttr, getEventTarget, isSafari, visuallyHiddenStyle } from "@zag-js/dom-query"
+import { dataAttr, getEventTarget, getNativeEvent, isSafari, visuallyHiddenStyle } from "@zag-js/dom-query"
 import { isFocusVisible } from "@zag-js/dom-query/focus-visible"
+import { isInternalChangeEvent } from "@zag-js/dom-query/form"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./switch.anatomy"
 import * as dom from "./switch.dom"
@@ -136,6 +137,8 @@ export function connect<T extends PropTypes>(service: SwitchService, normalize: 
           send({ type: "CONTEXT.SET", context: { focused: false, focusVisible: false } })
         },
         onClick(event) {
+          // Our own change event for a programmatic set: the machine already has the value
+          if (isInternalChangeEvent(getNativeEvent(event))) return
           if (readOnly) {
             event.preventDefault()
             return

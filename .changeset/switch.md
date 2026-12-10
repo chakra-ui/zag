@@ -11,3 +11,5 @@
 - Fix `aria-labelledby` pointing to a missing element when the label part isn't rendered.
 
 - Fix the hidden input staying toggled when a controlled switch keeps its value.
+
+- Fix `setChecked` and `toggleChecked` on a controlled switch reporting a second change that undid the first.

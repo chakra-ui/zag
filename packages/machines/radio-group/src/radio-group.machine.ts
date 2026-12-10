@@ -69,7 +69,7 @@ export const machine = createMachine<RadioGroupSchema>({
       actions: ["setValue", "dispatchChangeEvent"],
     },
     "ITEM.CHECK": {
-      actions: ["setValue"],
+      actions: ["setValue", "syncInputElements"],
     },
     "ITEM.POINTER_MOVE": {
       actions: ["setHoveredValue"],
