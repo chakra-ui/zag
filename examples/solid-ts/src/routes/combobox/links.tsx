@@ -43,13 +43,15 @@ export default function Page() {
       </div>
       <div {...api().getPositionerProps()}>
         <div data-testid="combobox-content" {...api().getContentProps()}>
-          <For each={items()}>
-            {(item) => (
-              <a href={item.href} {...api().getItemProps({ item })}>
-                {item.label}
-              </a>
-            )}
-          </For>
+          <div {...api().getListProps()}>
+            <For each={items()}>
+              {(item) => (
+                <a href={item.href} {...api().getItemProps({ item })}>
+                  {item.label}
+                </a>
+              )}
+            </For>
+          </div>
         </div>
       </div>
       <pre data-testid="selection">{JSON.stringify(selection())}</pre>

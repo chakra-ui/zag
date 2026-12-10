@@ -70,12 +70,14 @@ const onSubmit = (e: Event) => {
         </div>
       </div>
       <div v-bind="api.getPositionerProps()">
-        <ul v-if="options.length > 0" data-testid="combobox-content" v-bind="api.getContentProps()">
-          <li v-for="item in options" :key="item.code" :data-testid="item.code" v-bind="api.getItemProps({ item })">
-            <span v-bind="api.getItemIndicatorProps({ item })">✅</span>
-            <span>{{ item.label }}</span>
-          </li>
-        </ul>
+        <div v-if="options.length > 0" data-testid="combobox-content" v-bind="api.getContentProps()">
+          <ul v-bind="api.getListProps()">
+            <li v-for="item in options" :key="item.code" :data-testid="item.code" v-bind="api.getItemProps({ item })">
+              <span v-bind="api.getItemIndicatorProps({ item })">✅</span>
+              <span>{{ item.label }}</span>
+            </li>
+          </ul>
+        </div>
       </div>
 
       <div style="margin-top: 16px">

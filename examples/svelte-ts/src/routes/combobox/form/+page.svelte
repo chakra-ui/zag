@@ -75,14 +75,16 @@
     </div>
     <div {...api.getPositionerProps()}>
       {#if options.length > 0}
-        <ul data-testid="combobox-content" {...api.getContentProps()}>
-          {#each options as item (item.code)}
-            <li data-testid={item.code} {...api.getItemProps({ item })}>
-              <span {...api.getItemIndicatorProps({ item })}>✅</span>
-              <span>{item.label}</span>
-            </li>
-          {/each}
-        </ul>
+        <div data-testid="combobox-content" {...api.getContentProps()}>
+          <ul {...api.getListProps()}>
+            {#each options as item (item.code)}
+              <li data-testid={item.code} {...api.getItemProps({ item })}>
+                <span {...api.getItemIndicatorProps({ item })}>✅</span>
+                <span>{item.label}</span>
+              </li>
+            {/each}
+          </ul>
+        </div>
       {/if}
     </div>
 

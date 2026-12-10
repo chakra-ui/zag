@@ -47,12 +47,12 @@ export class Combobox extends Component<combobox.Props, combobox.Api> {
   }
 
   renderItems = () => {
-    const contentEl = this.getOrCreateContentEl()
-    const existingItems = Array.from(contentEl.children)
+    const listEl = this.getOrCreateListEl()
+    const existingItems = Array.from(listEl.children)
 
     // Remove excess items
     while (existingItems.length > this.options.length) {
-      contentEl.removeChild(existingItems.pop()!)
+      listEl.removeChild(existingItems.pop()!)
     }
 
     // Update or create items
@@ -62,7 +62,7 @@ export class Combobox extends Component<combobox.Props, combobox.Api> {
       if (!itemEl) {
         itemEl = this.doc.createElement("div")
         itemEl.classList.add("combobox-item")
-        contentEl.appendChild(itemEl)
+        listEl.appendChild(itemEl)
       }
 
       itemEl.innerText = item.label
@@ -87,6 +87,7 @@ export class Combobox extends Component<combobox.Props, combobox.Api> {
 
     const contentEl = this.getOrCreateContentEl()
     this.spreadProps(contentEl, this.api.getContentProps())
+    this.spreadProps(this.getOrCreateListEl(), this.api.getListProps())
 
     this.renderItems()
   }
@@ -99,5 +100,16 @@ export class Combobox extends Component<combobox.Props, combobox.Api> {
       this.rootEl?.appendChild(contentEl)
     }
     return contentEl
+  }
+
+  getOrCreateListEl = () => {
+    const contentEl = this.getOrCreateContentEl()
+    let listEl = contentEl.querySelector<HTMLElement>(".combobox-list")
+    if (!listEl) {
+      listEl = this.doc.createElement("div")
+      listEl.classList.add("combobox-list")
+      contentEl.appendChild(listEl)
+    }
+    return listEl
   }
 }

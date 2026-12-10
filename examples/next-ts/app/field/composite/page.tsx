@@ -58,13 +58,15 @@ function SelectField() {
       </select>
       <Portal>
         <div {...api.getPositionerProps()}>
-          <ul {...api.getContentProps()}>
-            {frameworks.items.map((item) => (
-              <li key={item.value} {...api.getItemProps({ item })}>
-                {item.label}
-              </li>
-            ))}
-          </ul>
+          <div {...api.getContentProps()}>
+            <ul {...api.getListProps()}>
+              {frameworks.items.map((item) => (
+                <li key={item.value} {...api.getItemProps({ item })}>
+                  {item.label}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </Portal>
       <span {...fieldApi.getErrorTextProps()}>Pick a framework.</span>
@@ -221,13 +223,15 @@ function ComboboxField() {
       </div>
       <Portal>
         <div {...api.getPositionerProps()}>
-          <ul {...api.getContentProps()}>
-            {countries.items.map((item) => (
-              <li key={item.value} {...api.getItemProps({ item })}>
-                {item.label}
-              </li>
-            ))}
-          </ul>
+          <div {...api.getContentProps()}>
+            <ul {...api.getListProps()}>
+              {countries.items.map((item) => (
+                <li key={item.value} {...api.getItemProps({ item })}>
+                  {item.label}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </Portal>
       <span {...fieldApi.getErrorTextProps()}>Pick a country.</span>

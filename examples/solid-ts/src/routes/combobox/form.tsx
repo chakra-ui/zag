@@ -78,16 +78,18 @@ export default function Page() {
           </div>
           <div {...api().getPositionerProps()}>
             <Show when={options().length > 0}>
-              <ul data-testid="combobox-content" {...api().getContentProps()}>
-                <For each={options()}>
-                  {(item) => (
-                    <li data-testid={item.code} {...api().getItemProps({ item })}>
-                      <span {...api().getItemIndicatorProps({ item })}>✅</span>
-                      <span>{item.label}</span>
-                    </li>
-                  )}
-                </For>
-              </ul>
+              <div data-testid="combobox-content" {...api().getContentProps()}>
+                <ul {...api().getListProps()}>
+                  <For each={options()}>
+                    {(item) => (
+                      <li data-testid={item.code} {...api().getItemProps({ item })}>
+                        <span {...api().getItemIndicatorProps({ item })}>✅</span>
+                        <span>{item.label}</span>
+                      </li>
+                    )}
+                  </For>
+                </ul>
+              </div>
             </Show>
           </div>
 

@@ -43,9 +43,11 @@
   </div>
   <div {...api.getPositionerProps()}>
     <div data-testid="combobox-content" {...api.getContentProps()}>
-      {#each items as item (item.href)}
-        <a href={item.href} {...api.getItemProps({ item })}>{item.label}</a>
-      {/each}
+      <div {...api.getListProps()}>
+        {#each items as item (item.href)}
+          <a href={item.href} {...api.getItemProps({ item })}>{item.label}</a>
+        {/each}
+      </div>
     </div>
   </div>
   <pre data-testid="selection">{JSON.stringify(selection)}</pre>

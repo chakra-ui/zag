@@ -46,9 +46,11 @@ const api = computed(() => combobox.connect(service, normalizeProps))
     </div>
     <div v-bind="api.getPositionerProps()">
       <div data-testid="combobox-content" v-bind="api.getContentProps()">
-        <a v-for="item in items" :key="item.href" :href="item.href" v-bind="api.getItemProps({ item })">
-          {{ item.label }}
-        </a>
+        <div v-bind="api.getListProps()">
+          <a v-for="item in items" :key="item.href" :href="item.href" v-bind="api.getItemProps({ item })">
+            {{ item.label }}
+          </a>
+        </div>
       </div>
     </div>
     <pre data-testid="selection">{{ JSON.stringify(selection) }}</pre>
