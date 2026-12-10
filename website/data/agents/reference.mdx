@@ -1,0 +1,113 @@
+---
+title: Reference
+description: Every option, method and result of @zag-js/agent.
+---
+
+## `createAgent(options)`
+
+```ts
+import { createAgent } from "@zag-js/agent"
+import { tabsAgent } from "@zag-js/agent/tabs"
+
+const agent = createAgent({ components: [tabsAgent] })
+```
+
+| Option       | Type                      | Default  | Description                                            |
+| ------------ | ------------------------- | -------- | ------------------------------------------------------ |
+| `components` | `AgentDescriptor[]`       | required | The machines the agent understands                     |
+| `allow`      | `(step, { signal }) => …` | none     | Decides steps on marked elements. Without it they fail |
+| `timeout`    | `number`                  | `300000` | How long a step waits for `allow`, in milliseconds     |
+
+## `agent.snapshot()`
+
+Returns `AgentEntry[]`: every component on the page.
+
+| Field       | Description                                             |
+| ----------- | ------------------------------------------------------- |
+| `ref`       | Stable id, like `c12`, valid across calls               |
+| `component` | Its kind, like `"select"`                               |
+| `label`     | Its accessible name                                     |
+| `actions`   | What a step can do with it                              |
+| `items`     | Its options, as `{ value, label }`                      |
+| `in`        | The tabs and sections that hold it                      |
+| `hidden`    | Behind a closed section; a step on it opens the section |
+| `disabled`  | A person couldn't change it either                      |
+| `confirm`   | Its `data-agent-confirm` text                           |
+| …           | Its state, like `value`, `checked` or `open`            |
+
+## `agent.query(input)`
+
+Returns a promise of `AgentEntry[]`. Pass at least one of:
+
+| Field    | Description                                                |
+| -------- | ---------------------------------------------------------- |
+| `text`   | Words of a label, row, section or item                     |
+| `within` | One component by ref or label; its items come 50 at a time |
+| `from`   | With `within`, how many items to skip                      |
+| `kind`   | A component kind, like `"switch"`                          |
+| `closed` | Also read closed tabs and sections                         |
+
+## `agent.act({ steps })`
+
+Each step is `{ ref, action, args? }`. Returns a promise of:
+
+| Field      | Description                                                     |
+| ---------- | --------------------------------------------------------------- |
+| `ok`       | Every step ran and the page kept every value                    |
+| `done`     | What each step did                                              |
+| `changed`  | Values that changed, by name                                    |
+| `values`   | Every value on the page                                         |
+| `error`    | `{ step, message }` for the step that stopped the call          |
+| `rejected` | Steps whose value the page refused: `requested` and `committed` |
+| `added`    | Components that appeared, like a dialog's buttons               |
+| `removed`  | Components that left the page                                   |
+| `rows`     | Components that moved to another row                            |
+| `warnings` | Choices the agent made for you, like a value over a label       |
+
+## `agent.trackChanges()`
+
+Returns `{ take, stop }`. `take()` returns `{ changes, olderLeftOut? }`, and
+empties the list.
+
+| Field       | Description                                   |
+| ----------- | --------------------------------------------- |
+| `ref`       | The component's ref                           |
+| `component` | Its kind                                      |
+| `label`     | Its name                                      |
+| `key`       | What changed, like `value`, `checked`, `open` |
+| `previous`  | The value before                              |
+| `value`     | The value after                               |
+
+## `agent.subscribe(listener)`
+
+Calls `listener` with each change as it happens, the same fields plus `source`:
+`"agent"` or `"user"`. Returns a function that stops it.
+
+## `registerTools(agent, options)`
+
+Registers the tools with the browser's agent through WebMCP. Returns a function
+that unregisters them.
+
+| Option      | Type                      | Description                                  |
+| ----------- | ------------------------- | -------------------------------------------- |
+| `allow`     | `(step, { signal }) => …` | Required. Decides every step                 |
+| `debugging` | `boolean`                 | Marks the tools for testing and dev tools    |
+| `exposedTo` | `string[]`                | Other secure origins that may call the tools |
+
+## `agentTools, changesTool`
+
+The tools' `name`, `title`, `description` and `inputSchema`, to give a model.
+`agentTools` has `snapshot`, `query` and `act`; `changesTool` is `changes`.
+
+## `defineAgentComponent(description)`
+
+Describes a machine of your own. See
+[Your own components](/agents/custom-components).
+
+## Marks
+
+| Attribute            | Effect                                   |
+| -------------------- | ---------------------------------------- |
+| `data-agent-confirm` | A step on it waits for `allow`           |
+| `data-agent-secret`  | Filled, never read: shows `"[redacted]"` |
+| `data-agent-hidden`  | Not seen at all                          |
