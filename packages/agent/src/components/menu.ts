@@ -17,7 +17,8 @@ export const menuAgent: AgentDescriptor<menu.Api> = {
   // A context menu's area names nothing, so its content's label does
   name: ({ scope }) => {
     const trigger = elementOf(scope, parts.trigger)
-    if (trigger) return nameOf(trigger, false)
+    // A trigger is a button, named by its text when it has no label
+    if (trigger) return nameOf(trigger)
     const content = menuContent(scope)
     return content?.getAttribute("aria-label") ?? (nameOf(content, false) || undefined)
   },

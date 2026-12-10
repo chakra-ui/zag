@@ -60,12 +60,11 @@ consistently. Telling an agent's change from a person's needs only `source`, whi
 `scan()` reads every running machine the bridge has a description for, plus plain text fields and buttons that no
 described machine owns, into `Live` entries: ref, kind, label, row text, sections, state, items, actions.
 
-- **Coverage.** 43 of the 65 machines are described. An undescribed machine's buttons and text fields are read as plain
-  ones (a clipboard's copy button, a toolbar's buttons); its hidden input never is. Left out on purpose, with nothing to
-  set: avatar, meter, progress, number-flow, qr-code, marquee, presence, scroll-area, infinite-scroll, async-list, and
-  field and fieldset, which only lend labels and state. Still to describe, with items a plain button can't reach:
-  menubar, autocomplete, query-input, toc, dnd, scheduler, image-cropper, signature-pad, toolbar.
-
+- **Coverage.** 45 of the 65 machines are described, and a menubar needs no description, since each of its menus is a
+  menu. An undescribed machine's buttons and text fields are read as plain ones (a clipboard's copy button, a toolbar's
+  buttons); its hidden input never is. Left out on purpose, with nothing to set: avatar, meter, progress, number-flow,
+  qr-code, marquee, presence, scroll-area, infinite-scroll, async-list, and field and fieldset, which only lend labels
+  and state. Still to describe: toc, dnd, scheduler, image-cropper, signature-pad, toolbar.
 - **Parts** are found through the anatomy, `scope.selector(part)`, as the machines find them. Ids are for ARIA and the
   `ids` prop can change them, so the bridge never builds or parses one. An item's value comes from its part's
   `data-value`, and every hidden input carries a `hiddenInput` part, so a machine's own inputs are never listed as plain

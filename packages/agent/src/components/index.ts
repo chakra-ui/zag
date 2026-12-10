@@ -1,5 +1,6 @@
 import { accordionAgent } from "./accordion"
 import { angleSliderAgent } from "./angle-slider"
+import { autocompleteAgent } from "./autocomplete"
 import { carouselAgent } from "./carousel"
 import { cascadeSelectAgent } from "./cascade-select"
 import { checkboxAgent } from "./checkbox"
@@ -23,6 +24,7 @@ import { paginationAgent } from "./pagination"
 import { passwordInputAgent } from "./password-input"
 import { pinInputAgent } from "./pin-input"
 import { popoverAgent } from "./popover"
+import { queryInputAgent } from "./query-input"
 import { radioGroupAgent } from "./radio-group"
 import { ratingGroupAgent } from "./rating-group"
 import { scrollPickerAgent } from "./scroll-picker"
@@ -46,6 +48,7 @@ import type { AgentDescriptor } from "./shared"
 export {
   accordionAgent,
   angleSliderAgent,
+  autocompleteAgent,
   carouselAgent,
   cascadeSelectAgent,
   checkboxAgent,
@@ -69,6 +72,7 @@ export {
   passwordInputAgent,
   pinInputAgent,
   popoverAgent,
+  queryInputAgent,
   radioGroupAgent,
   ratingGroupAgent,
   scrollPickerAgent,
@@ -103,6 +107,7 @@ export const allComponents: AgentDescriptor[] = [
   menuAgent,
   dialogAgent,
   angleSliderAgent,
+  autocompleteAgent,
   carouselAgent,
   cascadeSelectAgent,
   collapsibleAgent,
@@ -123,6 +128,7 @@ export const allComponents: AgentDescriptor[] = [
   passwordInputAgent,
   pinInputAgent,
   popoverAgent,
+  queryInputAgent,
   radioGroupAgent,
   ratingGroupAgent,
   sliderAgent,

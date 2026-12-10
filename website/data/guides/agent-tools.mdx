@@ -100,6 +100,7 @@ button or a toolbar's buttons.
 | Component         | Export                  | Actions                                               |
 | ----------------- | ----------------------- | ----------------------------------------------------- |
 | accordion         | `accordionAgent`        | `open`, `close`, `setValue`                           |
+| autocomplete      | `autocompleteAgent`     | `setValue`, `select`, `search`, `clear`, `setOpen`    |
 | angle-slider      | `angleSliderAgent`      | `setValue`                                            |
 | carousel          | `carouselAgent`         | `scrollTo`, `next`, `previous`                        |
 | cascade-select    | `cascadeSelectAgent`    | `setValue`, `clear`, `setOpen`                        |
@@ -124,6 +125,7 @@ button or a toolbar's buttons.
 | password-input    | `passwordInputAgent`    | `setValue`                                            |
 | pin-input         | `pinInputAgent`         | `setValue`, `clear`                                   |
 | popover           | `popoverAgent`          | `press`, `setOpen`                                    |
+| query-input       | `queryInputAgent`       | `setValue`, `clear`, `submit`                         |
 | radio-group       | `radioGroupAgent`       | `setValue`, `clear`                                   |
 | rating-group      | `ratingGroupAgent`      | `setValue`, `clear`                                   |
 | scroll-picker     | `scrollPickerAgent`     | `setValue`                                            |
@@ -143,9 +145,13 @@ button or a toolbar's buttons.
 | tour              | `tourAgent`             | `next`, `previous`, `press`                           |
 | tree-view         | `treeViewAgent`         | `select`, `expand`, `collapse`                        |
 
-Any component with `setOpen` also takes `open` and `close`. A password input,
-and a pin input with `otp` or `mask`, are filled but never read back. A file
-upload's files can be removed but not added: an agent has no files to give.
+Any component with `setOpen` also takes `open` and `close`. An autocomplete's
+value is free text: `setValue` types it, and `select` picks one of the
+suggestions. A query input takes the whole query, since its suggestions go in at
+the caret. A menubar needs nothing of its own: each of its menus is a menu. A
+password input, and a pin input with `otp` or `mask`, are filled but never read
+back. A file upload's files can be removed but not added: an agent has no files
+to give.
 
 Every component also takes `expect`, which checks its value without changing it,
 like `{ "ref": "Plan", "action": "expect", "args": ["Pro"] }` before a save. A

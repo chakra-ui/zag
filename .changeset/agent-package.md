@@ -8,7 +8,7 @@ New package: lets an AI agent read and drive the Zag components on a page throug
 - **One call per task.** `act` plans from the task's words: a step finds its component by label, row text or section,
   like `"Email > Deploy failures"`, even on another tab or in a closed section, and returns what changed and every
   value, so the agent needn't look again. `expect` checks a value before a save.
-- **43 components**, from combobox, date picker and tags input to popover and drawer, plus plain fields and buttons,
+- **45 components**, from combobox, date picker and tags input to popover and drawer, plus plain fields and buttons,
   which include the buttons and text fields of machines with no description. `defineAgentComponent` describes your own
   machines.
 - **`query`** finds components and pages through long lists with `from`. `closed: true` reads every closed tab and

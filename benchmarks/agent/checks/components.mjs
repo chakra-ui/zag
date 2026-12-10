@@ -29,6 +29,8 @@ export default async function ({ open, check }) {
     for (const kind of [
       "radio-group",
       "segmented-control",
+      "autocomplete",
+      "query-input",
       "scroll-picker",
       "toggle-group",
       "toggle",
@@ -214,5 +216,24 @@ export default async function ({ open, check }) {
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
     await run({ ref: copy.ref, action: "press" })
     await page.waitForSelector("[data-copied]")
+  })
+
+  await check("an autocomplete takes free text or one of its suggestions", async () => {
+    await expectState("City", [{ action: "setValue", args: ["Paris"] }], { value: "Paris" })
+    await expectState("City", [{ action: "search", args: ["Li"] }], { items: [{ value: "Lisbon", label: "Lisbon" }] })
+    await expectState("City", [{ action: "select", args: ["Lisbon"] }], { value: "Lisbon" })
+  })
+
+  await check("a query input takes a query and submits it", async () => {
+    await expectState("Search issues", [{ action: "setValue", args: ["status:open"] }], { value: "status:open" })
+    await run({ ref: "Search issues", action: "submit" })
+    assert.ok((await log()).pressed.includes("search status:open"))
+  })
+
+  await check("a menubar's menus are menus: one opens and presses an item", async () => {
+    const file = await entryOf("File")
+    assert.equal(file.component, "menu")
+    await run({ ref: "File", action: "press", args: ["Open file"] })
+    assert.ok((await log()).pressed.includes("open-file"))
   })
 }

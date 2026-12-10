@@ -2,6 +2,7 @@
 // each description reads and drives its machine. Checked by checks/components.mjs.
 // Open it with ?screen=react-zag-components&agent.
 import * as angleSlider from "@zag-js/angle-slider"
+import * as autocomplete from "@zag-js/autocomplete"
 import * as carousel from "@zag-js/carousel"
 import * as cascadeSelect from "@zag-js/cascade-select"
 import * as clipboard from "@zag-js/clipboard"
@@ -17,12 +18,15 @@ import * as floatingPanel from "@zag-js/floating-panel"
 import * as gridlist from "@zag-js/gridlist"
 import * as hoverCard from "@zag-js/hover-card"
 import * as listbox from "@zag-js/listbox"
+import * as menu from "@zag-js/menu"
+import * as menubar from "@zag-js/menubar"
 import * as navigationMenu from "@zag-js/navigation-menu"
 import * as numberInput from "@zag-js/number-input"
 import * as pagination from "@zag-js/pagination"
 import * as passwordInput from "@zag-js/password-input"
 import * as pinInput from "@zag-js/pin-input"
 import * as popover from "@zag-js/popover"
+import * as queryInput from "@zag-js/query-input"
 import * as radioGroup from "@zag-js/radio-group"
 import * as ratingGroup from "@zag-js/rating-group"
 import { normalizeProps, useMachine } from "@zag-js/react"
@@ -122,6 +126,97 @@ function Clipboard() {
         <button {...api.getTriggerProps()}>{api.copied ? "Copied" : "Copy"}</button>
       </div>
     </div>
+  )
+}
+
+const towns = ["Lagos", "Lisbon", "London", "Lyon"]
+
+// Free text: suggestions narrow as the person types
+function Autocomplete() {
+  const [value, setValue] = React.useState("")
+  const items = towns.filter((town) => town.toLowerCase().startsWith(value.toLowerCase()))
+  const api = autocomplete.connect(
+    useMachine(autocomplete.machine, {
+      id: React.useId(),
+      collection: autocomplete.collection({ items }),
+      value,
+      onValueChange: (details) => setValue(details.value),
+    }),
+    normalizeProps,
+  )
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>City</label>
+      <div {...api.getControlProps()}>
+        <input {...api.getInputProps()} />
+      </div>
+      <div {...api.getPositionerProps()}>
+        <ul {...api.getContentProps()}>
+          {items.map((item) => (
+            <li key={item} {...api.getItemProps({ item })}>
+              <span {...api.getItemTextProps({ item })}>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+function QueryInput() {
+  const api = queryInput.connect(
+    useMachine(queryInput.machine, {
+      id: React.useId(),
+      onSubmit: ({ value }) => log.pressed.push(`search ${value}`),
+    }),
+    normalizeProps,
+  )
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Search issues</label>
+      <div {...api.getControlProps()}>
+        <input {...api.getInputProps()} />
+      </div>
+    </div>
+  )
+}
+
+const MenubarContext = React.createContext<menu.MenubarContext | undefined>(undefined)
+
+function MenubarMenu({ id, label, actions }: { id: string; label: string; actions: string[] }) {
+  const api = menu.connect(
+    useMachine(menu.machine, {
+      id,
+      menubar: React.useContext(MenubarContext),
+      onSelect: ({ value }) => log.pressed.push(value),
+    }),
+    normalizeProps,
+  )
+  return (
+    <>
+      <button {...api.getTriggerProps()}>{label}</button>
+      <div {...api.getPositionerProps()}>
+        <ul {...api.getContentProps()}>
+          {actions.map((action) => (
+            <li key={action} {...api.getItemProps({ value: action.toLowerCase().replace(" ", "-") })}>
+              {action}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  )
+}
+
+function Menubar() {
+  const api = menubar.connect(useMachine(menubar.machine, { id: React.useId() }), normalizeProps)
+  return (
+    <MenubarContext.Provider value={api.getMenuContext()}>
+      <div {...api.getRootProps()} aria-label="App menu">
+        <MenubarMenu id="file" label="File" actions={["New file", "Open file"]} />
+        <MenubarMenu id="edit" label="Edit" actions={["Undo", "Redo"]} />
+      </div>
+    </MenubarContext.Provider>
   )
 }
 
@@ -815,6 +910,9 @@ function Screen() {
       <SegmentedControl />
       <ScrollPicker />
       <Clipboard />
+      <Autocomplete />
+      <QueryInput />
+      <Menubar />
     </main>
   )
 }

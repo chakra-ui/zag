@@ -34,6 +34,7 @@
   "dependencies": {
     "@zag-js/accordion": "workspace:*",
     "@zag-js/angle-slider": "workspace:*",
+    "@zag-js/autocomplete": "workspace:*",
     "@zag-js/carousel": "workspace:*",
     "@zag-js/cascade-select": "workspace:*",
     "@zag-js/checkbox": "workspace:*",
@@ -59,6 +60,7 @@
     "@zag-js/password-input": "workspace:*",
     "@zag-js/pin-input": "workspace:*",
     "@zag-js/popover": "workspace:*",
+    "@zag-js/query-input": "workspace:*",
     "@zag-js/radio-group": "workspace:*",
     "@zag-js/rating-group": "workspace:*",
     "@zag-js/scroll-picker": "workspace:*",
