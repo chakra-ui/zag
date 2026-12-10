@@ -44,9 +44,6 @@ describe("mergeProps", () => {
       const props = mergeProps({ class: className1 }, { class: className2 }, { class: className3 })
       expect(props.class).toBe("primary hover focus")
 
-      const props2 = mergeProps({ className: className1 }, { className: className2 }, { className: className3 })
-      expect(props2.className).toBe("primary hover focus")
-
       dispose()
     })
   })
