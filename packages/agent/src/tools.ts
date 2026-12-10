@@ -42,7 +42,7 @@ const definitions: BaseDefinition[] = [
   {
     name: "run_steps",
     title: "Run steps on the page",
-    description: `Completes a task on the page in a single call. List every step the task needs and put the save last, in the same call: steps run in order and stop at the first that fails or whose value the page refuses, so the save only runs once every change took, and no separate check is needed. Plan from the task's words: a step reaches its component wherever it is, opening the tab or section that holds it. Returns each step done, refused values, rows changed, components removed and added, and every value. When a step needs approval, tell the user and stop. ${fromPage}`,
+    description: `Does a whole task in one call. List every step, save last: steps run in order and stop at the first that fails or is refused, so the save runs only if every change took. A step finds its component by its words, opening the tab or section that holds it. Returns what each step did, what changed and every value by ref. If a step needs approval, tell the user and stop. ${fromPage}`,
     inputSchema: {
       type: "object",
       properties: {
@@ -65,7 +65,7 @@ const definitions: BaseDefinition[] = [
               },
               value: {
                 description:
-                  'What the action takes, like "Pro", true, or ["a", "b"] for several items. A confirm dialog\'s button usually repeats the action, like "Delete", not "OK".',
+                  'What the action takes, like "Pro", true, or ["a", "b"]. A confirm button usually repeats the action, like "Delete".',
               },
             },
             required: ["ref", "action"],
@@ -88,7 +88,7 @@ const definitions: BaseDefinition[] = [
   {
     name: "list_components",
     title: "List the page's components",
-    description: `Rarely needed: run_steps reaches components by their words. Only for a task that can't be planned from its words, like "turn off whatever is on". Lists each component: ref, kind, label, row text, value or state, items (10 or fewer), text, buttons and actions. sections names where it sits; hidden or unmounted means a closed section holds it, and a step opens it. disabled or readOnly means no step can change it; confirm means the user must approve. ${fromPage}`,
+    description: `Rarely needed: run_steps finds components by their words. Use it only when the task can't name them, like "turn off whatever is on". Each entry has a ref, kind, label, value and actions. hidden or unmounted: a step opens its section. disabled or readOnly: no step can change it. confirm: the user must approve. ${fromPage}`,
     inputSchema: { type: "object", properties: {} },
     annotations: { readOnlyHint: true, untrustedContentHint: true },
   },
@@ -121,7 +121,7 @@ const definitions: BaseDefinition[] = [
   {
     name: "get_user_changes",
     title: "Get the user's changes",
-    description: `Lists what the user or the app changed since this was last called. A new task doesn't need it; call it when you come back to a page you worked on before, ahead of relying on what it held. Each change has the component's ref, kind and label, the state key, like value, checked or open, and its value before and after. A field edited several times shows once, from its first value to its last. Changes made by run_steps aren't listed: it returned them. ${fromPage}`,
+    description: `Lists what the user or the app changed since the last call: each component's ref and label, the key, and its value before and after. Call it when you come back to a page you worked on. run_steps' own changes aren't listed. ${fromPage}`,
     inputSchema: { type: "object", properties: {} },
     annotations: { readOnlyHint: true, untrustedContentHint: true },
   },
@@ -130,7 +130,7 @@ const definitions: BaseDefinition[] = [
 export interface CreateToolsOptions {
   /** Asked for every step, and again when a step presses a button marked `data-agent-confirm` */
   allow?: Allow | undefined
-  /** Stops tracking changes for `get_user_changes` when it aborts */
+  /** Stops tracking changes for `get_user_changes` when it aborts. `agent.destroy()` stops it too. */
   signal?: AbortSignal | undefined
   /** Marks the tools as made for testing and developer tooling */
   debugging?: boolean | undefined

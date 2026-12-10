@@ -10,3 +10,4 @@
   own machines.
 - Add `allow` to approve steps, and `data-agent-confirm`, `data-agent-secret` and `data-agent-hidden` to mark elements.
 - Add `trackChanges` and `subscribe` to hear what the user changed between the agent's turns.
+- Add `root` to keep an agent to one part of the page, and `destroy` to stop it.

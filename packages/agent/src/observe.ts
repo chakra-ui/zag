@@ -8,11 +8,14 @@ export interface AgentChange {
   ref: string
   kind: string
   label?: string | undefined
+  row?: string | undefined
+  /** The sections that hold it, like a tab and an accordion item */
+  sections?: string[] | undefined
   /** The state key that changed, like `value`, `checked` or `open` */
   key: string
   previous: unknown
   value: unknown
-  /** `"agent"` when a `run` step made it, `"user"` for the user or the app */
+  /** `"agent"` when a `run` step made it, `"user"` for the user or the app, even while a step runs */
   source: "agent" | "user"
 }
 
@@ -23,7 +26,11 @@ export interface ObservedComponent {
   ref: string
   kind: string
   label?: string | undefined
+  row?: string | undefined
+  sections?: string[] | undefined
   el: Element
+  /** The machine's id, which each of its parts carries, a portaled one included */
+  id?: string | undefined
   state: Record<string, unknown>
   /** The key whose value stays private, from `data-agent-secret` or a password field */
   secretKey?: string | undefined
@@ -39,6 +46,9 @@ export function createChangeFeed(options: ChangeFeedOptions) {
   const watched = new Map<RunningMachine, Watched>()
   const fieldValues = new WeakMap<Element, unknown>()
   const settle = Timeout.create()
+  // Open for a moment after real input, so a change it causes during a step is still the user's
+  const userInput = Timeout.create()
+  let inputTarget: Element | null = null
   let cleanups: VoidFunction[] = []
 
   /* -----------------------------------------------------------------------------
@@ -135,13 +145,28 @@ export function createChangeFeed(options: ChangeFeedOptions) {
         ref: observed.ref,
         kind: observed.kind,
         label: observed.label,
+        ...(observed.row ? { row: observed.row } : {}),
+        ...(observed.sections?.length ? { sections: observed.sections } : {}),
         key,
         previous,
         value,
-        source: options.isActing() ? "agent" : "user",
+        source: sourceOf(observed),
       }
       send({ type: "CHANGE", pending: { change, secret: key === observed.secretKey } })
     }
+  }
+
+  // The agent dispatches no trusted events, so real input on a component during a step is the user's
+  function sourceOf(observed: ObservedComponent): AgentChange["source"] {
+    if (!options.isActing()) return "user"
+    const touched = (userInput.isActive() || state.phase === "pressed") && isPartOf(inputTarget, observed)
+    return touched ? "user" : "agent"
+  }
+
+  function noteInput(event: Event) {
+    if (!event.isTrusted) return
+    inputTarget = getEventTarget<Element>(event)
+    userInput.start(userInputMs, noop)
   }
 
   function watch(running: RunningMachine) {
@@ -195,14 +220,41 @@ export function createChangeFeed(options: ChangeFeedOptions) {
     const capture = { capture: true }
     cleanups = [
       addGlobalEvent(doc, "focusin", (event) => rememberField(getEventTarget<Element>(event)), capture),
-      addGlobalEvent(doc, "input", (event) => readFieldChange(getEventTarget<Element>(event)), capture),
-      addGlobalEvent(doc, "pointerdown", () => send({ type: "PRESS" }), capture),
-      addGlobalEvent(doc, "pointerup", () => send({ type: "LIFT" }), capture),
-      addGlobalEvent(doc, "pointercancel", () => send({ type: "LIFT" }), capture),
+      addGlobalEvent(doc, "keydown", noteInput, capture),
+      addGlobalEvent(doc, "wheel", noteInput, capture),
+      addGlobalEvent(
+        doc,
+        "input",
+        (event) => {
+          noteInput(event)
+          readFieldChange(getEventTarget<Element>(event))
+        },
+        capture,
+      ),
+      addGlobalEvent(
+        doc,
+        "pointerdown",
+        (event) => {
+          noteInput(event)
+          if (event.isTrusted) send({ type: "PRESS" })
+        },
+        capture,
+      ),
+      addGlobalEvent(
+        doc,
+        "pointerup",
+        (event) => {
+          noteInput(event)
+          if (event.isTrusted) send({ type: "LIFT" })
+        },
+        capture,
+      ),
+      addGlobalEvent(doc, "pointercancel", (event) => event.isTrusted && send({ type: "LIFT" }), capture),
     ]
   }
 
   function stop() {
+    userInput.cancel()
     watched.forEach((entry) => entry.stop())
     watched.clear()
     cleanups.forEach((cleanup) => cleanup())
@@ -278,6 +330,20 @@ export function createChangeLog(subscribe: (listener: AgentChangeListener) => Vo
 const withoutSource = ({ source: _source, ...change }: AgentChange) => change
 
 const noop = () => {}
+
+function isPartOf(target: Element | null, observed: ObservedComponent) {
+  if (!target) return false
+  if (observed.el === target || observed.el.contains(target)) return true
+  if (!observed.id) return false
+  for (let el: Element | null = target; el; el = el.parentElement) {
+    if (Array.from(el.attributes).some((attr) => attr.name.startsWith("data-") && attr.value === observed.id))
+      return true
+  }
+  return false
+}
+
+// Long enough for every adapter to render what the input changed
+const userInputMs = 100
 
 const isSame = (a: unknown, b: unknown) => Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b)
 

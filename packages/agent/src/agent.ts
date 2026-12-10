@@ -3,7 +3,14 @@ import { Timeout } from "@zag-js/dom-query"
 import { type RunningMachine, subscribeMachines } from "@zag-js/core"
 import type { ActionContext, AgentDescriptor, AgentItem, Expected } from "./components/shared"
 import { oneOf, toBoolean, toText } from "./components/shared"
-import { type AgentChanges, createChangeFeed, createChangeLog, type ObservedComponent } from "./observe"
+import {
+  type AgentChange,
+  type AgentChangeListener,
+  type AgentChanges,
+  createChangeFeed,
+  createChangeLog,
+  type ObservedComponent,
+} from "./observe"
 import {
   blockedOf,
   buttonsIn,
@@ -54,6 +61,50 @@ export interface AgentRejection {
   label?: string | undefined
   requested: unknown
   committed: unknown
+}
+
+/** A component's value in a `run` result. */
+export interface AgentValue {
+  kind: string
+  label?: string | undefined
+  row?: string | undefined
+  sections?: string[] | undefined
+  value: unknown
+  /** It unmounted with its closed section and keeps its last value. */
+  unmounted?: boolean | undefined
+}
+
+/** A component in a `run` result that moved to another row or left the page. */
+export interface AgentPlace {
+  ref: string
+  kind: string
+  label?: string | undefined
+  /** The row it's in now, when it moved */
+  row?: string | undefined
+}
+
+/** What `run` returns. */
+export interface AgentRunResult {
+  /** Every step ran and the page kept every value */
+  ok: boolean
+  /** What each step did */
+  done: string[]
+  /** The step that stopped the call */
+  error?: { step: number; message: string } | undefined
+  /** Steps whose value the page refused */
+  rejected?: AgentRejection[] | undefined
+  /** Values that changed during the call, by a step, the user or the app, like `trackChanges` reports them */
+  changed: Omit<AgentChange, "source">[]
+  /** Components that moved to another row */
+  moved?: AgentPlace[] | undefined
+  /** Components that left the page */
+  removed?: AgentPlace[] | undefined
+  /** Components that appeared, like a dialog's buttons, one line each */
+  added?: string[] | undefined
+  /** Choices it made, like a value over a label */
+  warnings?: string[] | undefined
+  /** Every value on the page, by ref */
+  values: Record<string, AgentValue>
 }
 
 /** What `find` looks for. Pass at least one. */
@@ -110,6 +161,8 @@ export interface CreateAgentOptions {
   timeout?: number | undefined
   /** The machines the bridge understands, like `[tabsAgent, selectAgent]` or `allComponents`. Only these are bundled. */
   components: AgentDescriptor[]
+  /** The part of the page the agent reads and acts on, with popups its triggers control. The document by default. */
+  root?: Element | (() => Element | null | undefined) | undefined
 }
 
 // The bridge reads api methods only, so props pass through untouched.
@@ -138,12 +191,21 @@ interface Remembered {
   ref: string
   kind: string
   label?: string | undefined
+  row?: string | undefined
   in: string[]
   /** The state key its value had, like `value` or `checked`. */
   key: string
   value: unknown
   el: Element
   section: Element | null
+}
+
+interface Valued extends AgentValue {
+  ref: string
+  /** The state key the value is read from, like `value` or `checked` */
+  key: string
+  /** Its sections and label, to know it again once it remounts with a new ref */
+  slot: string
 }
 
 const sectionSelector = "[role='tabpanel'][aria-labelledby], [role='region'][aria-labelledby]"
@@ -204,6 +266,22 @@ export function createAgent(options: CreateAgentOptions) {
       (attr) => attr.name.startsWith("data-") && (ids.has(attr.value) || attr.name.endsWith("-hidden-input")),
     )
 
+  const rootOf = () => (typeof options.root === "function" ? options.root() : options.root)
+
+  // Inside the root, or inside a popup a trigger in the root controls, like a portaled menu's items
+  function inScope(el: Element) {
+    if (options.root === undefined) return true
+    const root = rootOf()
+    if (!root) return false
+    if (root.contains(el)) return true
+    for (let node: Element | null = el; node; node = node.parentElement) {
+      if (node.id && root.querySelector(`[aria-controls~="${CSS.escape(node.id)}"]`)) return true
+    }
+    return false
+  }
+
+  const isOutside = (el: Element) => isOffLimits(el) || !inScope(el)
+
   /* -----------------------------------------------------------------------------
    * Change feed
    * -----------------------------------------------------------------------------*/
@@ -218,17 +296,21 @@ export function createAgent(options: CreateAgentOptions) {
 
       const scope = running.getService().scope
       const el = descriptor.element({ scope })
-      if (!el || !el.isConnected || isOffLimits(el)) return
+      if (!el || !el.isConnected || isOutside(el)) return
 
       const api = apiOf(running, descriptor)
       const state = descriptor.state({ api, scope })
       const isSecretGroup = !!el.closest("[data-agent-secret]")
 
+      const label = descriptor.name?.({ api, scope }) ?? nameOf(el, false)
       return {
         ref: refOf(running),
         kind: descriptor.kind,
-        label: descriptor.name?.({ api, scope }) ?? nameOf(el, false),
+        label,
+        row: rowOf(el, label),
+        sections: sectionsOf(el),
         el,
+        id: scope.id,
         state,
         secretKey: isSecretGroup ? valueKeyIn(descriptor, state) : undefined,
       }
@@ -237,12 +319,15 @@ export function createAgent(options: CreateAgentOptions) {
     readField(el): ObservedComponent | undefined {
       if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return
       if (!isTextField(el)) return
-      if (isPart(el, machineIds()) || isOffLimits(el)) return
+      if (isPart(el, machineIds()) || isOutside(el)) return
 
+      const label = nameOf(el)
       return {
         ref: refOf(el),
         kind: "field",
-        label: nameOf(el),
+        label,
+        row: rowOf(el, label),
+        sections: sectionsOf(el),
         el,
         state: { value: el.value },
         secretKey: isSecret(el) ? "value" : undefined,
@@ -252,7 +337,7 @@ export function createAgent(options: CreateAgentOptions) {
     isActing: () => acting > 0,
   })
 
-  subscribeMachines({
+  const stopMachines = subscribeMachines({
     onStart: (running) => {
       machines.add(running)
       feed.add(running)
@@ -263,18 +348,37 @@ export function createAgent(options: CreateAgentOptions) {
     },
   })
 
+  // Every listener and change log, so `destroy` ends them all
+  const listening = new Set<VoidFunction>()
+
   /**
    * Hears each change the user, the app or a `run` step makes to the components the bridge describes. Returns a
    * function that stops listening.
    */
-  const subscribe = feed.subscribe
+  function subscribe(listener: AgentChangeListener): VoidFunction {
+    const stop = feed.subscribe(listener)
+    const end = () => {
+      listening.delete(end)
+      stop()
+    }
+    listening.add(end)
+    return end
+  }
+
+  /** Stops hearing machines and every listener and change log, like when the page or its route goes away. */
+  function destroy() {
+    stopMachines()
+    listening.forEach((end) => end())
+    machines.forEach((running) => feed.remove(running))
+    machines.clear()
+  }
 
   /**
    * Collects what the user or the app changes until `stop`. Each `take` returns what changed since the last one,
    * and counts as the agent having read those components.
    */
   function trackChanges() {
-    const log = createChangeLog(feed.subscribe)
+    const log = createChangeLog(subscribe)
 
     function take(): AgentChanges {
       const result = log.take()
@@ -302,7 +406,7 @@ export function createAgent(options: CreateAgentOptions) {
 
       const scope = running.getService().scope
       const el = descriptor.element({ scope })
-      if (!el || !el.isConnected || isOffLimits(el)) continue
+      if (!el || !el.isConnected || isOutside(el)) continue
 
       const api = apiOf(running, descriptor)
       const container = descriptor.container?.({ scope })
@@ -340,7 +444,7 @@ export function createAgent(options: CreateAgentOptions) {
     // Plain text fields, which Zag leaves to the page.
     for (const el of doc.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")) {
       if (isPart(el, ids) || !isTextField(el)) continue
-      if (isOffLimits(el) || isOwned(el)) continue
+      if (isOutside(el) || isOwned(el)) continue
 
       const label = nameOf(el)
       const blocked = blockedOf(el)
@@ -361,7 +465,7 @@ export function createAgent(options: CreateAgentOptions) {
 
     // Plain buttons, like a form's save.
     for (const el of doc.querySelectorAll<HTMLElement>("button")) {
-      if (isPart(el, ids) || isOffLimits(el) || isOwned(el)) continue
+      if (isPart(el, ids) || isOutside(el) || isOwned(el)) continue
 
       const label = nameOf(el)
       const blocked = blockedOf(el)
@@ -398,19 +502,24 @@ export function createAgent(options: CreateAgentOptions) {
       // A secret's value isn't kept once it leaves the page.
       if (!valueKey || live.state[valueKey] === REDACTED) continue
 
-      const key = keyOf(live)
-      present.add(key)
-      memory.set(key, { ...live, key: valueKey, value: live.state[valueKey] })
+      present.add(live.ref)
+      memory.set(live.ref, { ...live, key: valueKey, value: live.state[valueKey] })
     }
 
-    for (const [key, item] of memory) {
-      if (!present.has(key) && !leftWithSection(item)) memory.delete(key)
+    // Forgotten once it's gone for good, or back on the page under a new ref
+    const slots = new Set(result.map(slotOf))
+    for (const [ref, item] of memory) {
+      if (present.has(ref)) continue
+      if (!leftWithSection(item) || slots.has(slotOf(item))) memory.delete(ref)
     }
   }
 
   const unmounted = () => [...memory.values()].filter((item) => !item.el.isConnected)
 
   const keyOf = (live: Pick<Live, "in" | "label" | "kind">) => [...live.in, live.label ?? live.kind].join(" › ")
+
+  // Where a component sits, to know it again once it remounts with a new ref
+  const slotOf = (live: Pick<Live, "in" | "label" | "kind" | "row">) => `${keyOf(live)}\u0000${live.row ?? ""}`
 
   const valueKeyOf = (live: Live) => {
     const declared = live.descriptor?.value
@@ -434,6 +543,15 @@ export function createAgent(options: CreateAgentOptions) {
     }
   }
 
+  // Tabs and sections the current step opened or put back on its way, which it accounts for
+  const opened = new Set<string>()
+
+  // After one step of several: its own component, the places it opened and what it brought onto the page. Any other
+  // value that changed, like a field the app refreshed while the step waited, keeps the agent's earlier reading.
+  function markStepRead(now: Live[], target: string) {
+    markRead(now.filter((live) => live.ref === target || opened.has(live.ref) || !lastRead.has(live.ref)))
+  }
+
   // A step on a value that changed since the agent read it fails once, so the agent can check it's still wanted
   function assertUnchangedSinceRead(live: Live) {
     const key = valueKeyOf(live)
@@ -448,6 +566,16 @@ export function createAgent(options: CreateAgentOptions) {
     throw new Error(
       `${name} is now ${now}, changed since you last read it. If the task still wants this, run the step again.`,
     )
+  }
+
+  // Read again right before acting: approval and opening a section both wait, and the page can change meanwhile
+  function current(live: Live): Live {
+    const now = scan().find((next) => next.ref === live.ref)
+    const name = live.label ?? live.kind
+    if (!now) throw new Error(`${name} left the page while the step waited, so it didn't run.`)
+    if (now.blocked) throw new Error(`${name} is ${now.blocked}, so it can't be changed.`)
+    assertUnchangedSinceRead(now)
+    return now
   }
 
   // A component with no name, value, items or actions, like an unlabelled scroll area, says nothing to an agent.
@@ -490,15 +618,34 @@ export function createAgent(options: CreateAgentOptions) {
     unmounted: true,
   })
 
-  // Every value, including ones that left the page with a closed section.
-  const valuesOf = (all: Live[]) =>
-    Object.fromEntries([
-      ...unmounted().map((item) => [keyOf(item), item.value]),
-      ...all.flatMap((live) => {
-        const valueKey = valueKeyOf(live)
-        return valueKey ? [[keyOf(live), live.state[valueKey]]] : []
-      }),
-    ])
+  // Every value by ref, including ones that left the page with a closed section.
+  function valuesOf(all: Live[]) {
+    const values = new Map<string, Valued>()
+    for (const item of unmounted()) {
+      values.set(item.ref, { ...valueParts(item), key: item.key, value: item.value, unmounted: true })
+    }
+    for (const live of all) {
+      const key = valueKeyOf(live)
+      if (key) values.set(live.ref, { ...valueParts(live), key, value: live.state[key] })
+    }
+    return values
+  }
+
+  const valueParts = (item: Pick<Live, "ref" | "kind" | "label" | "row" | "in">) => ({
+    ref: item.ref,
+    kind: item.kind,
+    slot: slotOf(item),
+    ...(item.label ? { label: item.label } : {}),
+    ...(item.row ? { row: item.row } : {}),
+    ...(item.in.length ? { sections: item.in } : {}),
+  })
+
+  const placeOf = (live: Live, row?: string): AgentPlace => ({
+    ref: live.ref,
+    kind: live.kind,
+    ...(live.label ? { label: live.label } : {}),
+    ...(row ? { row } : {}),
+  })
 
   // Like "c20 menu: Actions for Jane Doe [Make admin, Remove]", so a step can use it without a query first.
   const lineOf = (live: Live) => {
@@ -708,6 +855,10 @@ export function createAgent(options: CreateAgentOptions) {
     const action = actionOf(step, live, confirm, target)
     await check(action, extra)
     await confirmWith(action, extra, `press ${JSON.stringify(nameOf(target) ?? textOf(target))}`)
+
+    const name = nameOf(target) ?? textOf(target)
+    if (!target.isConnected || isOutside(target)) throw new Error(`${name} left the page while the step waited.`)
+    if (blockedOf(target)) throw new Error(`${name} is ${blockedOf(target)}, so it can't be pressed.`)
   }
 
   /* -----------------------------------------------------------------------------
@@ -749,6 +900,7 @@ export function createAgent(options: CreateAgentOptions) {
   async function openSection(owner: Live, item: AgentItem, step: AgentStep, extra: CallOptions) {
     await mayOpen(owner, item.label, step, extra)
     owner.descriptor!.openItem!({ api: apiOf(owner.running!, owner.descriptor!), value: item.value })
+    opened.add(owner.ref)
     await frames()
   }
 
@@ -818,6 +970,7 @@ export function createAgent(options: CreateAgentOptions) {
           if (extra.allow && !(await ask(extra.allow, openAction(owner, place.label, step), extra))) continue
 
           const before = new Set(all.map((live) => live.ref))
+          opened.add(owner.ref)
           place.open()
           await frames()
 
@@ -865,13 +1018,16 @@ export function createAgent(options: CreateAgentOptions) {
   // Opens the closed tabs or accordion items that hold the element, outermost first.
   async function reveal(el: Element) {
     for (let tries = 0; tries < 4 && !isShown(el); tries++) {
-      let opened = false
+      let any = false
       for (const running of machines) {
         const descriptor = descriptorOf(running)
-        if (descriptor?.reveal?.({ api: apiOf(running, descriptor), scope: running.getService().scope, target: el }))
-          opened = true
+        const scope = running.getService().scope
+        if (descriptor?.reveal?.({ api: apiOf(running, descriptor), scope, target: el })) {
+          any = true
+          opened.add(refOf(running))
+        }
       }
-      if (!opened) break
+      if (!any) break
       await frames()
     }
   }
@@ -967,9 +1123,10 @@ export function createAgent(options: CreateAgentOptions) {
     await check(asked, extra)
     await confirmWith(asked, extra, verbOf(step, live))
 
+    live = current(live)
     if (!live.shown) {
       await reveal(live.el)
-      live = scan().find((next) => next.ref === live.ref) ?? live
+      live = current(live)
     }
 
     const shownValue = live.state.value === REDACTED ? REDACTED : value
@@ -1237,7 +1394,7 @@ export function createAgent(options: CreateAgentOptions) {
     return result
   }
 
-  async function runNow(input: { steps: AgentStep[] }, extra: CallOptions) {
+  async function runNow(input: { steps: AgentStep[] }, extra: CallOptions): Promise<AgentRunResult> {
     const steps = input.steps ?? []
     const beforeAll = scan()
     const before = new Map(beforeAll.map((live) => [live.ref, live]))
@@ -1245,11 +1402,11 @@ export function createAgent(options: CreateAgentOptions) {
 
     const done: string[] = []
     const rejected: AgentRejection[] = []
-    const removed: string[] = []
-    const rows: Record<string, string> = {}
+    const removed: AgentPlace[] = []
+    const moved = new Map<string, AgentPlace>()
     const warnings: string[] = []
-    // What each step's own component changed to, by key.
-    const stepped: Record<string, unknown> = {}
+    // The steps' own components whose value differs from what the step asked for
+    const stepped = new Set<string>()
     let error: { step: number; message: string } | undefined
 
     // Compared after every step, so a row deleted on a tab a later step closes is still reported.
@@ -1259,8 +1416,8 @@ export function createAgent(options: CreateAgentOptions) {
       for (const live of previous) {
         const next = byRef.get(live.ref)
         // A closed tab's fields aren't removed; a deleted row is.
-        if (!next && !leftWithSection(live)) removed.push(live.label ?? live.kind)
-        if (next?.row && live.row && next.row !== live.row) rows[next.label ?? next.ref] = next.row
+        if (!next && !leftWithSection(live)) removed.push(placeOf(live))
+        if (next?.row && live.row && next.row !== live.row) moved.set(next.ref, placeOf(next, next.row))
       }
       previous = now
     }
@@ -1273,11 +1430,12 @@ export function createAgent(options: CreateAgentOptions) {
       }
 
       try {
+        opened.clear()
         const ran = await runStep(step, extra)
         await frames()
         const now = scan()
         // The agent's own change, and what it opened on the way, aren't news to it
-        markRead(now)
+        markStepRead(now, ran.ref)
         const rejection = rejectionOf(index, ran, now)
         if (ran.warning) warnings.push(ran.warning)
 
@@ -1303,10 +1461,10 @@ export function createAgent(options: CreateAgentOptions) {
 
         // The step's own component may have come onto the page during the step, so `compare` never saw it before.
         const target = now.find((live) => live.ref === ran.ref)
-        if (target?.row && ran.row && target.row !== ran.row) rows[target.label ?? target.ref] = target.row
+        if (target?.row && ran.row && target.row !== ran.row) moved.set(target.ref, placeOf(target, target.row))
         if (target && ran.value && ran.value.key in target.state) {
           const value = target.state[ran.value.key]
-          if (JSON.stringify(value) !== JSON.stringify(ran.value.value)) stepped[keyOf(target)] = value
+          if (JSON.stringify(value) !== JSON.stringify(ran.value.value)) stepped.add(target.ref)
         }
 
         if (rejection) {
@@ -1332,13 +1490,26 @@ export function createAgent(options: CreateAgentOptions) {
     await frames()
     const after = scan()
     compare(after)
+    // The result lists every value, so the agent has read them all
     markRead(after)
 
-    const values = valuesOf(after)
-    const changed: Record<string, unknown> = {}
-    for (const [key, value] of Object.entries(values)) {
-      if (key in valuesBefore && JSON.stringify(valuesBefore[key]) !== JSON.stringify(value)) changed[key] = value
-      else if (!(key in valuesBefore) && key in stepped) changed[key] = value
+    const valuesAfter = valuesOf(after)
+    // A component that remounted has a new ref, so it's matched by where it sits
+    const remounted = new Map(
+      [...valuesBefore.values()].filter((item) => item.unmounted).map((item) => [item.slot, item]),
+    )
+    const values: AgentRunResult["values"] = {}
+    const changed: AgentRunResult["changed"] = []
+    for (const [ref, item] of valuesAfter) {
+      const { ref: _ref, key, slot, ...value } = item
+      values[ref] = value
+
+      const was = valuesBefore.get(ref) ?? (item.unmounted ? undefined : remounted.get(slot))
+      const differs = was ? JSON.stringify(was.value) !== JSON.stringify(item.value) : stepped.has(ref)
+      if (!differs) continue
+
+      const { value: _value, unmounted: _unmounted, ...about } = value
+      changed.push({ ref, ...about, key, previous: was?.value, value: item.value })
     }
 
     const fresh = after.filter((live) => !before.has(live.ref) && listed(live))
@@ -1351,7 +1522,7 @@ export function createAgent(options: CreateAgentOptions) {
       ...(error ? { error } : {}),
       ...(rejected.length ? { rejected } : {}),
       changed,
-      ...(Object.keys(rows).length ? { rows } : {}),
+      ...(moved.size ? { moved: [...moved.values()] } : {}),
       ...(removed.length ? { removed } : {}),
       ...(added.length ? { added } : {}),
       ...(warnings.length ? { warnings } : {}),
@@ -1359,7 +1530,7 @@ export function createAgent(options: CreateAgentOptions) {
     }
   }
 
-  return { list, find, run, subscribe, trackChanges }
+  return { list, find, run, subscribe, trackChanges, destroy }
 }
 
 export type Agent = ReturnType<typeof createAgent>

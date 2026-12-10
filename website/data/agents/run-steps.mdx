@@ -34,13 +34,27 @@ finds it.
 {
   "ok": true,
   "done": ["setValue \"Atlas\" on Project name", "press on Save settings"],
-  "changed": { "Project name": "Atlas" },
-  "values": { "Project name": "Atlas", "Visibility": "Internal" }
+  "changed": [
+    {
+      "ref": "c3",
+      "kind": "field",
+      "label": "Project name",
+      "key": "value",
+      "previous": "Apollo",
+      "value": "Atlas"
+    }
+  ],
+  "values": {
+    "c3": { "kind": "field", "label": "Project name", "value": "Atlas" },
+    "c4": { "kind": "select", "label": "Visibility", "value": "Internal" }
+  }
 }
 ```
 
-`values` has every value on the page, so the agent rarely needs to read it
-again. A failed step stops the rest, so end with the save.
+`values` has every value on the page by ref, so the agent rarely needs to read
+it again. `changed` has the same fields as
+[`ui_get_user_changes`](/agents/changes). A failed step stops the rest, so end
+with the save.
 
 ## Check before saving
 
