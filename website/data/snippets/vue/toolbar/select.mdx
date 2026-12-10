@@ -27,12 +27,14 @@
   </button>
   <div v-bind="api.getPositionerProps()">
     <div v-bind="api.getContentProps()">
-      <div
-        v-for="item in zooms"
-        :key="item"
-        v-bind="api.getItemProps({ item })"
-      >
-        {{ item }}
+      <div v-bind="api.getListProps()">
+        <div
+          v-for="item in zooms"
+          :key="item"
+          v-bind="api.getItemProps({ item })"
+        >
+          {{ item }}
+        </div>
       </div>
     </div>
   </div>

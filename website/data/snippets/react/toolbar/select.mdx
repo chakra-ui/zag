@@ -25,11 +25,13 @@ function ZoomSelect(props: { toolbarApi: toolbar.Api }) {
       </button>
       <div {...api.getPositionerProps()}>
         <div {...api.getContentProps()}>
-          {zooms.map((item) => (
-            <div key={item} {...api.getItemProps({ item })}>
-              {item}
-            </div>
-          ))}
+          <div {...api.getListProps()}>
+            {zooms.map((item) => (
+              <div key={item} {...api.getItemProps({ item })}>
+                {item}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </>

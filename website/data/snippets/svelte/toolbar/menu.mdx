@@ -8,10 +8,10 @@
   let { toolbarApi }: { toolbarApi: toolbar.Api } = $props()
   const id = $props.id()
 
-  const service = useMachine(menu.machine, {
+  const service = useMachine(menu.machine, () => ({
     id,
     ids: { trigger: toolbarApi.getItemId("share") },
-  })
+  }))
 
   const api = $derived(menu.connect(service, normalizeProps))
 </script>

@@ -8,10 +8,10 @@
   let { toolbarApi }: { toolbarApi: toolbar.Api } = $props()
   const id = $props.id()
 
-  const service = useMachine(tooltip.machine, {
+  const service = useMachine(tooltip.machine, () => ({
     id,
     ids: { trigger: toolbarApi.getItemId("bold") },
-  })
+  }))
 
   const api = $derived(tooltip.connect(service, normalizeProps))
 </script>

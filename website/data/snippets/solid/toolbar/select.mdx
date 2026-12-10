@@ -1,13 +1,16 @@
 ```tsx
 const zooms = ["50%", "100%", "200%"]
+const collection = select.collection({ items: zooms })
 
 function ZoomSelect(props: { toolbarApi: toolbar.Api }) {
-  const service = useMachine(select.machine, {
-    id: createUniqueId(),
+  const id = createUniqueId()
+
+  const service = useMachine(select.machine, () => ({
+    id,
     ids: { trigger: props.toolbarApi.getItemId("zoom") },
-    collection: select.collection({ items: zooms }),
+    collection,
     defaultValue: ["100%"],
-  })
+  }))
 
   const api = createMemo(() => select.connect(service, normalizeProps))
 
@@ -23,9 +26,11 @@ function ZoomSelect(props: { toolbarApi: toolbar.Api }) {
       </button>
       <div {...api().getPositionerProps()}>
         <div {...api().getContentProps()}>
-          <For each={zooms}>
-            {(item) => <div {...api().getItemProps({ item })}>{item}</div>}
-          </For>
+          <div {...api().getListProps()}>
+            <For each={zooms}>
+              {(item) => <div {...api().getItemProps({ item })}>{item}</div>}
+            </For>
+          </div>
         </div>
       </div>
     </>

@@ -8,13 +8,13 @@
   let { toolbarApi }: { toolbarApi: toolbar.Api } = $props()
   const id = $props.id()
 
-  const service = useMachine(numberInput.machine, {
+  const service = useMachine(numberInput.machine, () => ({
     id,
     ids: { input: toolbarApi.getItemId("font-size") },
     defaultValue: 14,
     min: 8,
     max: 72,
-  })
+  }))
 
   const api = $derived(numberInput.connect(service, normalizeProps))
 </script>

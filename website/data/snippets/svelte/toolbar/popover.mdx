@@ -8,10 +8,10 @@
   let { toolbarApi }: { toolbarApi: toolbar.Api } = $props()
   const id = $props.id()
 
-  const service = useMachine(popover.machine, {
+  const service = useMachine(popover.machine, () => ({
     id,
     ids: { trigger: toolbarApi.getItemId("link") },
-  })
+  }))
 
   const api = $derived(popover.connect(service, normalizeProps))
 </script>

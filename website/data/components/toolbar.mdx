@@ -23,6 +23,8 @@ buttons, toggles, menus and fields.
 
 The toolbar is made of these parts:
 
+<AnatomyTabs src="/anatomy/toolbar.svg" alt="Toolbar anatomy: a root holds a group of items, a separator and more items." width={860} height={240}>
+
 ```txt
 Root
 ├── Group
@@ -30,6 +32,8 @@ Root
 ├── Separator
 └── Item
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Separator uses `api.getSeparatorProps()` and is styled with

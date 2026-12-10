@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 240" width="860" height="240" role="img" aria-labelledby="title desc">
+  <title id="title">Toolbar anatomy</title>
+  <desc id="desc">A root, the toolbar row, holds a group with two items, Undo and Redo, a separator, then two more items, Bold and Italic.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="240" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="220" y="70" width="420" height="100" rx="12" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Group with items -->
+    <rect x="236" y="86" width="176" height="68" rx="8" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="246" y="96" width="74" height="48" rx="8" fill="#3b7052"/>
+    <text x="283" y="126" font-size="15" fill="#ffffff" text-anchor="middle">Undo</text>
+    <rect x="328" y="96" width="74" height="48" rx="8" fill="#3b7052"/>
+    <text x="365" y="126" font-size="15" fill="#ffffff" text-anchor="middle">Redo</text>
+
+    <!-- Separator -->
+    <rect x="428" y="92" width="2" height="56" rx="1" fill="#cfe5d8"/>
+
+    <!-- Items -->
+    <rect x="446" y="96" width="74" height="48" rx="8" fill="#2a4e3a" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="483" y="126" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">Bold</text>
+    <rect x="528" y="96" width="96" height="48" rx="8" fill="#3b7052"/>
+    <text x="576" y="126" font-size="15" fill="#ffffff" font-style="italic" text-anchor="middle">Italic</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M236 100 H150"/>
+      <path d="M220 162 H150"/>
+      <!-- right -->
+      <path d="M429 92 V40 H710"/>
+      <path d="M576 144 V196 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="105" text-anchor="end">group</text>
+      <text x="142" y="167" text-anchor="end">root</text>
+      <text x="718" y="45">separator</text>
+      <text x="718" y="201">item</text>
+    </g>
+  </g>
+</svg>

@@ -1,9 +1,11 @@
 ```tsx
 function BoldButton(props: { toolbarApi: toolbar.Api }) {
-  const service = useMachine(tooltip.machine, {
-    id: createUniqueId(),
+  const id = createUniqueId()
+
+  const service = useMachine(tooltip.machine, () => ({
+    id,
     ids: { trigger: props.toolbarApi.getItemId("bold") },
-  })
+  }))
 
   const api = createMemo(() => tooltip.connect(service, normalizeProps))
 
