@@ -1,20 +1,22 @@
 import type { Scope } from "@zag-js/core"
 import * as dialog from "@zag-js/dialog"
 import { textOf } from "../dom"
-import { AGENT, type AgentDescriptor, byId, oneOf, pressIn, toBoolean } from "./shared"
+import { AGENT, type AgentDescriptor, elementOf, oneOf, pressIn, toBoolean } from "./shared"
 
-const dialogContent = (scope: Scope) => byId(scope, `${scope.id}:content`)
+const parts = dialog.anatomy.build()
+
+const dialogContent = (scope: Scope) => elementOf(scope, parts.content)
 
 export const dialogAgent: AgentDescriptor<dialog.Api> = {
   kind: "dialog",
   machine: dialog.machine,
   connect: dialog.connect,
-  element: dialogContent,
-  name: (scope) => textOf(byId(scope, `${scope.id}:title`)) || undefined,
-  state: (api) => ({ open: api.open }),
-  text: (scope) =>
-    [textOf(byId(scope, `${scope.id}:title`)), textOf(byId(scope, `${scope.id}:description`))].filter(Boolean),
-  container: dialogContent,
+  element: ({ scope }) => dialogContent(scope),
+  name: ({ scope }) => textOf(elementOf(scope, parts.title)) || undefined,
+  state: ({ api }) => ({ open: api.open }),
+  text: ({ scope }) =>
+    [textOf(elementOf(scope, parts.title)), textOf(elementOf(scope, parts.description))].filter(Boolean),
+  container: ({ scope }) => dialogContent(scope),
   actions: {
     press: ({ args, scope, press }) => pressIn(dialogContent(scope), args[0], press),
     setOpen: ({ api, args }) => {

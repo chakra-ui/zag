@@ -1,45 +1,21 @@
 import type { Agent, Allow } from "./agent"
-import { agentTools } from "./tools"
+import { agentTools, changesTool } from "./tools"
 
-interface ModelContext {
-  registerTool: (tool: object, options: { signal: AbortSignal; exposedTo?: string[] }) => Promise<void> | void
-  waitForToolsUntil?: (promise: Promise<unknown>) => void
-}
-
-/** What the browser's agent passes beside a call's input: a signal that aborts when it cancels the call. */
-interface ToolContext {
-  signal?: AbortSignal | undefined
-}
-
-/**
- * Decides a step the browser's agent asks for. `signal` aborts when that agent cancels the call or nobody answers in
- * time, so a prompt can close.
- */
+/** Decides a step the browser's agent asks for. `signal` aborts when that agent cancels or nobody answers. */
 export type WebMcpAllow = Allow
 
 export interface RegisterToolsOptions {
-  /** Asked for every step, and again when the button a step presses is marked `data-agent-confirm`. */
+  /** Asked for every step, and again when the button a step presses is marked `data-agent-confirm` */
   allow: WebMcpAllow
-  /**
-   * Marks the tools as made for testing and developer tooling, not for a person's own agent, which can then leave
-   * them out. Turn it on where the tools are there to check the page, like in development.
-   */
+  /** Marks the tools as made for testing and developer tooling, so a person's own agent can leave them out */
   debugging?: boolean | undefined
-  /** Secure origins, beside the page's own, that may see and call the tools, like a site that embeds this page. */
+  /** Secure origins, beside the page's own, that may see and call the tools */
   exposedTo?: string[] | undefined
 }
 
 /**
- * Registers the agent's three tools with the browser's own agent through WebMCP,
- * `document.modelContext.registerTool`, where the browser has it, and does nothing where it doesn't.
- * Returns a function that unregisters them.
- *
- * You didn't write the browser's agent, so `allow` is required: it decides every step that agent asks
- * for, and again when the button a step presses is marked `data-agent-confirm`. When the bridge has an
- * `allow` of its own, a marked press needs both.
- *
- * A call the browser's agent cancels stops asking: a pending `allow` fails and no later step runs. A call that
- * throws comes back as a result with its message, since a thrown call reaches the browser's agent with none.
+ * Registers the agent's tools, plus `changes`, with the browser's own agent through WebMCP, and does nothing where
+ * the browser has no `document.modelContext`. Returns a function that unregisters them.
  *
  * @example
  * registerTools(agent, { allow: (step) => !step.confirm || confirm(step.confirm) })
@@ -48,54 +24,79 @@ export function registerTools(agent: Agent, options: RegisterToolsOptions): Void
   if (typeof options?.allow !== "function") {
     throw new Error("registerTools needs an `allow` that decides each step.")
   }
+
   const context = (globalThis.document as { modelContext?: ModelContext } | undefined)?.modelContext
   const controller = new AbortController()
   if (!context) return () => controller.abort()
 
-  const registered = agentTools.map((tool) => {
-    const execute = async (input: any, call?: ToolContext) => {
-      try {
-        if (tool.name === "act") return await agent.act(input, { allow: options.allow, signal: call?.signal })
-        if (tool.name === "query") return await agent.query(input, { allow: options.allow, signal: call?.signal })
-        return agent.snapshot()
-      } catch (caught) {
-        const message = String((caught as Error)?.message ?? caught)
-        return tool.name === "act" ? { ok: false, error: { step: 0, message } } : { error: message }
-      }
+  const changes = agent.trackChanges()
+  controller.signal.addEventListener("abort", changes.stop, { once: true })
+
+  async function execute(name: ToolName, input: any, call?: ToolContext) {
+    const actOptions = { allow: options.allow, signal: call?.signal }
+    try {
+      if (name === "act") return await agent.act(input, actOptions)
+      if (name === "query") return await agent.query(input, actOptions)
+      if (name === "changes") return changes.take()
+      return agent.snapshot()
+    } catch (caught) {
+      // A thrown call reaches the browser's agent without its message
+      const message = String((caught as Error)?.message ?? caught)
+      return name === "act" ? { ok: false, error: { step: 0, message } } : { error: message }
     }
-    // Registered right away, so the tools are there as soon as this returns; a throw joins the failures below.
+  }
+
+  function register(tool: (typeof tools)[number]) {
+    const registration = {
+      signal: controller.signal,
+      ...(options.exposedTo ? { exposedTo: options.exposedTo } : {}),
+    }
+    const definition = {
+      ...tool,
+      annotations: annotationsOf(tool.name, options.debugging),
+      execute: (input: unknown, call?: ToolContext) => execute(tool.name, input, call),
+    }
+
     let pending: Promise<unknown>
     try {
-      pending = Promise.resolve(
-        context.registerTool(
-          {
-            ...tool,
-            // Labels and text come from the page, which can hold what its users wrote, and act can press any
-            // button, like one that deletes.
-            annotations: {
-              // A query with closed: true opens tabs and sections to read them, and `allow` decides each one.
-              readOnlyHint: tool.name === "snapshot",
-              untrustedContentHint: true,
-              consequentialHint: tool.name === "act",
-              ...(options.debugging ? { debugging: true } : {}),
-            },
-            execute,
-          },
-          { signal: controller.signal, ...(options.exposedTo ? { exposedTo: options.exposedTo } : {}) },
-        ),
-      )
+      pending = Promise.resolve(context!.registerTool(definition, registration))
     } catch (error) {
       pending = Promise.reject(error)
     }
+
     return pending.catch((error: { name?: string }) => {
-      // A permissions policy that turns WebMCP off, or unregistering before the browser finished, isn't a
-      // mistake. A tool name already taken, like from a second call, is.
-      if (error?.name !== "NotAllowedError" && error?.name !== "AbortError") {
-        console.warn(`[@zag-js/agent] registerTools couldn't register ${tool.name}.`, error)
-      }
+      // WebMCP turned off by policy, or unregistered before it finished, isn't a mistake; a taken name is
+      if (error?.name === "NotAllowedError" || error?.name === "AbortError") return
+      console.warn(`[@zag-js/agent] registerTools couldn't register ${tool.name}.`, error)
     })
-  })
-  // Tells the browser's agent to wait for the three before it reads the page's tools.
+  }
+
+  const registered = tools.map(register)
   context.waitForToolsUntil?.(Promise.allSettled(registered))
+
   return () => controller.abort()
+}
+
+const tools = [...agentTools, changesTool]
+
+type ToolName = (typeof tools)[number]["name"]
+
+function annotationsOf(name: ToolName, debugging: boolean | undefined) {
+  return {
+    // `query` isn't read-only: with `closed: true` it opens tabs and sections
+    readOnlyHint: name === "snapshot" || name === "changes",
+    // Labels and text come from the page, which can hold what its users wrote
+    untrustedContentHint: true,
+    consequentialHint: name === "act",
+    ...(debugging ? { debugging: true } : {}),
+  }
+}
+
+interface ModelContext {
+  registerTool: (tool: object, options: { signal: AbortSignal; exposedTo?: string[] }) => Promise<void> | void
+  waitForToolsUntil?: (promise: Promise<unknown>) => void
+}
+
+interface ToolContext {
+  signal?: AbortSignal | undefined
 }

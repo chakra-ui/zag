@@ -7,10 +7,10 @@ export const ratingGroupAgent: AgentDescriptor<ratingGroup.Api> = {
   kind: "rating-group",
   machine: ratingGroup.machine,
   connect: ratingGroup.connect,
-  element: (scope) => elementOf(scope, parts.root),
-  name: (scope) => labelOf(scope, parts.label),
-  // -1 is no rating.
-  state: (api) => ({ value: api.value < 0 ? null : api.value, max: api.count }),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  name: ({ scope }) => labelOf(scope, parts.label),
+  // -1 is no rating
+  state: ({ api }) => ({ value: api.value < 0 ? null : api.value, max: api.count }),
   actions: {
     setValue: ({ api, args }) => {
       const value = inRange(toNumber(oneOf(args)), 0, api().count)

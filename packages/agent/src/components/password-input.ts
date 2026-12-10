@@ -8,9 +8,9 @@ export const passwordInputAgent: AgentDescriptor<passwordInput.Api> = {
   kind: "password-input",
   machine: passwordInput.machine,
   connect: passwordInput.connect,
-  element: (scope) => elementOf(scope, parts.input),
-  name: (scope) => labelOf(scope, parts.label),
-  // Filled but never read back, even while the person has it visible.
+  element: ({ scope }) => elementOf(scope, parts.input),
+  name: ({ scope }) => labelOf(scope, parts.label),
+  // Never read back, even while shown
   state: () => ({ value: REDACTED }),
   actions: {
     setValue: ({ scope, args }) => {

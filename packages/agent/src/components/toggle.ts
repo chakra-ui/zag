@@ -8,9 +8,9 @@ export const toggleAgent: AgentDescriptor<toggle.Api> = {
   kind: "toggle",
   machine: toggle.machine,
   connect: toggle.connect,
-  element: (scope) => elementOf(scope, parts.root),
-  name: (scope) => nameOf(elementOf(scope, parts.root)),
-  state: (api) => ({ pressed: api.pressed }),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  name: ({ scope }) => nameOf(elementOf(scope, parts.root)),
+  state: ({ api }) => ({ pressed: api.pressed }),
   value: "pressed",
   actions: {
     setPressed: ({ api, args }) => {

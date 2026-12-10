@@ -12,6 +12,7 @@ export type {
   CreateAgentOptions,
 } from "./agent"
 export * from "./components"
-export { agentTools } from "./tools"
+export type { AgentChange, AgentChangeListener, AgentChanges } from "./observe"
+export { agentTools, changesTool } from "./tools"
 export { registerTools } from "./webmcp"
 export type { RegisterToolsOptions, WebMcpAllow } from "./webmcp"

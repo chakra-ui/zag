@@ -1,14 +1,16 @@
 import * as zagSwitch from "@zag-js/switch"
 import { nameOf, textOf } from "../dom"
-import { type AgentDescriptor, byId, oneOf, partOf, toBoolean } from "./shared"
+import { type AgentDescriptor, controlOf, elementOf, oneOf, toBoolean } from "./shared"
+
+const parts = zagSwitch.anatomy.build()
 
 export const switchAgent: AgentDescriptor<zagSwitch.Api> = {
   kind: "switch",
   machine: zagSwitch.machine,
   connect: zagSwitch.connect,
-  element: (scope) => partOf(scope, "switch-root"),
-  name: (scope) => textOf(partOf(scope, "switch-label")) || nameOf(byId(scope, `${scope.id}:input`)),
-  state: (api) => ({ checked: api.checked }),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  name: ({ scope }) => textOf(elementOf(scope, parts.label)) || nameOf(controlOf(elementOf(scope, parts.root))),
+  state: ({ api }) => ({ checked: api.checked }),
   actions: {
     setChecked: ({ api, args }) => {
       const value = toBoolean(oneOf(args))

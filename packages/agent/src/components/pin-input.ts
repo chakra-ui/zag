@@ -8,10 +8,10 @@ export const pinInputAgent: AgentDescriptor<pinInput.Api> = {
   kind: "pin-input",
   machine: pinInput.machine,
   connect: pinInput.connect,
-  element: (scope) => elementOf(scope, parts.root),
-  name: (scope) => labelOf(scope, parts.label),
-  // A one-time code or a masked pin is filled but never read back.
-  state: (api, scope) => ({ value: isSecret(elementOf(scope, parts.input)) ? REDACTED : api.valueAsString }),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  name: ({ scope }) => labelOf(scope, parts.label),
+  // A one-time code or masked pin is never read back
+  state: ({ api, scope }) => ({ value: isSecret(elementOf(scope, parts.input)) ? REDACTED : api.valueAsString }),
   actions: {
     setValue: ({ api, args }) => {
       const value = toText(oneOf(args))

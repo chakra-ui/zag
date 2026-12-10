@@ -7,10 +7,9 @@ export const navigationMenuAgent: AgentDescriptor<navigationMenu.Api> = {
   kind: "navigation-menu",
   machine: navigationMenu.machine,
   connect: navigationMenu.connect,
-  element: (scope) => elementOf(scope, parts.root),
-  // The menu that's open, if any.
-  state: (api) => ({ open: api.value || null }),
-  items: (_api, scope) => itemsFrom(scope, parts.trigger),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  state: ({ api }) => ({ open: api.value || null }),
+  items: ({ scope }) => itemsFrom(scope, parts.trigger),
   actions: {
     open: ({ api, args, item }) => {
       const value = item(oneOf(args)).value

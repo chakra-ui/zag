@@ -28,6 +28,57 @@ function browserTools(page) {
   }
 }
 
+// The tools the page registered with WebMCP, called the way the browser's agent calls them
+function webmcpTools(page, tools) {
+  const call = (name) => (input) =>
+    page.evaluate(
+      async ([name, input]) => {
+        const tool = (await document.modelContext.getTools()).find((each) => each.name === name)
+        return document.modelContext.executeTool(tool, input)
+      },
+      [name, input ? JSON.parse(input) : {}],
+    )
+  return Object.fromEntries(tools.map((tool) => [tool.name, call(tool.name)]))
+}
+
+// Waits until the page's tools are registered, then lists them as the browser does
+async function registerWebmcp(page) {
+  await page.evaluate(() => {
+    window.__registerTools(window.__agent, { allow: () => true })
+  })
+  await page.waitForFunction(async () => (await document.modelContext.getTools()).length === 4)
+  return page.evaluate(async () =>
+    (await document.modelContext.getTools()).map((tool) => ({
+      name: tool.name,
+      description: tool.description,
+      inputSchema: tool.inputSchema,
+    })),
+  )
+}
+
+// A log of tool calls in the page's corner, for a recorded run
+async function showCall(page, tool, args) {
+  await page.evaluate(
+    ([tool, args]) => {
+      let log = document.getElementById("tool-log")
+      if (!log) {
+        log = document.createElement("ol")
+        log.id = "tool-log"
+        log.setAttribute("data-agent-hidden", "")
+        log.style.cssText =
+          "position:fixed;right:8px;bottom:8px;width:300px;max-height:45vh;overflow:auto;margin:0;padding:8px 8px 8px 28px;" +
+          "background:#111;color:#e5e5e5;font:12px/1.4 ui-monospace,monospace;border-radius:8px;z-index:99999;opacity:.92"
+        document.body.append(log)
+      }
+      const line = document.createElement("li")
+      line.textContent = `${tool} ${args.join(" ")}`.slice(0, 400)
+      log.append(line)
+      log.scrollTop = log.scrollHeight
+    },
+    [tool, args],
+  )
+}
+
 function agentTools(page, tools) {
   const call = (name) => (input) =>
     page.evaluate(([name, input]) => window.__agent[name](input), [name, input ? JSON.parse(input) : {}])
@@ -39,24 +90,54 @@ function agentTools(page, tools) {
  * only, to requests that carry `token`, so an agent's tool call is one short
  * command. `tools` is "browser" or "agent".
  */
-async function openScreen({ app, screen, tools, port, token, dir, label, panels, headed = false, x = 0, width = 480 }) {
+async function openScreen({
+  app,
+  screen,
+  tools,
+  port,
+  token,
+  dir,
+  label,
+  panels,
+  headed = false,
+  video,
+  x = 0,
+  width = 480,
+}) {
   mkdirSync(dir, { recursive: true })
   const browser = await chromium.launch({
     headless: !headed,
     executablePath: process.env.CHROMIUM,
-    args: headed ? [`--window-position=${x},0`, `--window-size=${width},960`] : [],
+    args: [
+      ...(headed ? [`--window-position=${x},0`, `--window-size=${width},960`] : []),
+      ...(tools === "webmcp" ? ["--enable-features=WebMCP"] : []),
+    ],
   })
-  const page = await browser.newPage({ viewport: { width, height: 900 } })
+  const viewport = { width, height: 900 }
+  const context = await browser.newContext({
+    viewport,
+    ...(video ? { recordVideo: { dir: path.join(video, `${screen}-${tools}`), size: viewport } } : {}),
+  })
+  const page = await context.newPage()
   const query = new URLSearchParams({
     screen,
     ...(label ? { label } : {}),
     ...(panels ? { panels } : {}),
   })
-  await page.goto(`${app}/?${query}${tools === "agent" ? "&agent" : ""}`)
+  await page.goto(`${app}/?${query}${tools === "browser" ? "" : "&agent"}`)
   await page.waitForSelector("body[data-mounted]")
 
-  const described = tools === "agent" ? await page.evaluate(() => window.__agentTools) : null
-  const available = described ? agentTools(page, described) : browserTools(page)
+  let described = null
+  let available
+  if (tools === "webmcp") {
+    described = await registerWebmcp(page)
+    available = webmcpTools(page, described)
+  } else if (tools === "agent") {
+    described = await page.evaluate(() => window.__agentTools)
+    available = agentTools(page, described)
+  } else {
+    available = browserTools(page)
+  }
   const started = Date.now()
   const stats = { calls: 0, chars: 0, done: false, saved: [] }
 
@@ -68,6 +149,7 @@ async function openScreen({ app, screen, tools, port, token, dir, label, panels,
     const { tool, args = [] } = JSON.parse(body || "{}")
     const at = Date.now()
     stats.calls++
+    if (video) await showCall(page, tool, args)
     if (tool === "done") {
       stats.saved = await page.evaluate(() => window.__saved ?? [])
       stats.done = true
@@ -111,6 +193,7 @@ async function openScreen({ app, screen, tools, port, token, dir, label, panels,
     tools: described,
     async close() {
       server.close()
+      await context.close()
       await browser.close()
     },
   }

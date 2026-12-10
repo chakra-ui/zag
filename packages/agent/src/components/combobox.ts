@@ -18,19 +18,18 @@ export const comboboxAgent: AgentDescriptor<combobox.Api> = {
   kind: "combobox",
   machine: combobox.machine,
   connect: combobox.connect,
-  element: (scope) => elementOf(scope, parts.input),
-  name: (scope) => labelOf(scope, parts.label),
-  // The selected labels, as a select's trigger shows them.
-  state: (api) => ({ value: labelsOf(api.collection, api.value) }),
-  // Only the options it offers now: an app that filters them as a person types shows more after a search.
-  items: (api) => collectionItems(api.collection),
+  element: ({ scope }) => elementOf(scope, parts.input),
+  name: ({ scope }) => labelOf(scope, parts.label),
+  state: ({ api }) => ({ value: labelsOf(api.collection, api.value) }),
+  // Only what it offers now: a filtering app offers more after a search
+  items: ({ api }) => collectionItems(api.collection),
   actions: {
     setValue: ({ api, args, item }) => {
       const picked = listOf(args).map((arg) => item(arg))
       api().setValue(picked.map((one) => one.value))
       return { key: "value", value: picked.map((one) => one.label).join(", ") }
     },
-    // Types into the input, so an app that filters its options by what's typed offers the ones that match.
+    // Typed into the input, so a filtering app offers the matches
     search: ({ api, args }) => {
       api().setInputValue(toText(oneOf(args)), AGENT)
       api().setOpen(true, AGENT)

@@ -3,7 +3,7 @@ import { AGENT, type AgentDescriptor, elementOf, labelOf, oneOf, toBoolean, toLi
 
 const parts = datePicker.anatomy.build()
 
-// ISO dates, like 2026-11-18, whatever the picker shows: one for a single date, a list for a range or several.
+// ISO dates, whatever the picker shows: one, or a list for a range or several
 const isoOf = (value: { toString(): string }[]) => {
   const dates = value.map((date) => date.toString())
   if (dates.length === 0) return null
@@ -14,11 +14,10 @@ export const datePickerAgent: AgentDescriptor<datePicker.Api> = {
   kind: "date-picker",
   machine: datePicker.machine,
   connect: datePicker.connect,
-  element: (scope) => elementOf(scope, parts.input) ?? elementOf(scope, parts.root),
-  name: (scope) => labelOf(scope, parts.label),
-  state: (api) => ({ value: isoOf(api.value) }),
+  element: ({ scope }) => elementOf(scope, parts.input) ?? elementOf(scope, parts.root),
+  name: ({ scope }) => labelOf(scope, parts.label),
+  state: ({ api }) => ({ value: isoOf(api.value) }),
   actions: {
-    // Takes ISO dates. The picker may refuse one, like a date outside its min and max, which is reported as rejected.
     setValue: ({ api, args }) => {
       const value = datePicker.parse(toList(args))
       api().setValue(value)

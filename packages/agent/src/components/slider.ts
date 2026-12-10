@@ -3,19 +3,17 @@ import { type AgentDescriptor, elementOf, inRange, labelOf, toNumber } from "./s
 
 const parts = slider.anatomy.build()
 
-// One thumb reads as a number, a range as a list.
+// One thumb reads as a number, a range as a list
 const valueOf = (value: number[]) => (value.length === 1 ? value[0] : value)
 
 export const sliderAgent: AgentDescriptor<slider.Api> = {
   kind: "slider",
   machine: slider.machine,
   connect: slider.connect,
-  element: (scope) => elementOf(scope, parts.root),
-  name: (scope) => labelOf(scope, parts.label),
-  state: (api) => ({ value: valueOf(api.value) }),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  name: ({ scope }) => labelOf(scope, parts.label),
+  state: ({ api }) => ({ value: valueOf(api.value) }),
   actions: {
-    // The slider keeps its value within its min, max and step, so a value it rounds is reported as rejected.
-    // One number per thumb, each within the slider's range.
     setValue: ({ api, args }) => {
       const thumbs = api().value.length
       const value = (args.length === 1 && Array.isArray(args[0]) ? args[0] : args).map(toNumber)

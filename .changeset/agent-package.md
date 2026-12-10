@@ -17,4 +17,10 @@ New package: lets an AI agent read and drive the Zag components on a page throug
   listed. Disabled, read-only and inert components can't be changed.
 - **Honest results.** A value the app refuses or cancels fails the step and stops the ones after it, a set to the
   current value says so, a move with nowhere to go fails, and arguments are checked before anything changes.
-- **`registerTools`** gives the tools to the browser's own agent through WebMCP, with `debugging` and `exposedTo`.
+- **`registerTools`** gives the tools to the browser's own agent through WebMCP, with `debugging` and `exposedTo`, and a
+  `changes` tool that tells it what the person changed since its last call.
+- **`trackChanges`** collects what a person or the app changed between the agent's turns, one entry per component and
+  key. `subscribe` hears each change as it happens, the agent's own included. A drag reports once, and secret values
+  stay redacted.
+- **No stale overwrites.** A step on a value a person changed since the agent last read it fails once, with the new
+  value, so the agent can check it's still wanted.

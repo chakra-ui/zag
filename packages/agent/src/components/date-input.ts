@@ -13,11 +13,10 @@ export const dateInputAgent: AgentDescriptor<dateInput.Api> = {
   kind: "date-input",
   machine: dateInput.machine,
   connect: dateInput.connect,
-  element: (scope) => elementOf(scope, parts.root),
-  name: (scope) => labelOf(scope, parts.label),
-  state: (api) => ({ value: isoOf(api.value) }),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  name: ({ scope }) => labelOf(scope, parts.label),
+  state: ({ api }) => ({ value: isoOf(api.value) }),
   actions: {
-    // Takes ISO dates, like 2026-11-18.
     setValue: ({ api, args }) => {
       const value = dateInput.parse(toList(args))
       api().setValue(value)

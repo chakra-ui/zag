@@ -7,11 +7,10 @@ export const numberInputAgent: AgentDescriptor<numberInput.Api> = {
   kind: "number-input",
   machine: numberInput.machine,
   connect: numberInput.connect,
-  element: (scope) => elementOf(scope, parts.input),
-  name: (scope) => labelOf(scope, parts.label),
-  state: (api) => ({ value: api.value }),
+  element: ({ scope }) => elementOf(scope, parts.input),
+  name: ({ scope }) => labelOf(scope, parts.label),
+  state: ({ api }) => ({ value: api.value }),
   actions: {
-    // The input keeps its value within its min and max, so a value it clamps is reported as rejected.
     setValue: ({ api, args, prop }) => {
       const value = inRange(
         toNumber(oneOf(args)),

@@ -59,7 +59,7 @@ export default async function ({ open, check }) {
   })
 
   await check(
-    "registerTools registers three tools with the browser's agent, and its allow decides every step",
+    "registerTools registers four tools with the browser's agent, and its allow decides every step",
     async () => {
       const outcome = await page.evaluate(async () => {
         const tools = {}
@@ -89,7 +89,8 @@ export default async function ({ open, check }) {
           deleted: window.__log.deleted,
         }
       })
-      assert.deepEqual(outcome.names, ["act", "query", "snapshot"])
+      assert.deepEqual(outcome.names, ["act", "changes", "query", "snapshot"])
+      assert.equal(outcome.annotations.changes.readOnlyHint, true)
       assert.equal(outcome.annotations.act.consequentialHint, true)
       assert.equal(outcome.annotations.snapshot.readOnlyHint, true)
       assert.equal(outcome.refused.ok, false)
@@ -103,6 +104,53 @@ export default async function ({ open, check }) {
       assert.equal(outcome.deleted, 1)
     },
   )
+
+  await check("registerTools' changes tool lists what the person changed since its last call, once each", async () => {
+    await page.evaluate(() => {
+      window.__tools = {}
+      document.modelContext = { registerTool: (tool) => void (window.__tools[tool.name] = tool) }
+      window.__unregister = window.__registerTools(window.__agent, { allow: () => true })
+      window.__probe = []
+      window.__agent.subscribe((change) => window.__probe.push(change))
+    })
+    const takeChanges = () => page.evaluate(() => window.__tools.changes.execute({}))
+
+    // Changes arrive in order, so once the probe hears this tab change, the tool has everything before it
+    const tabChangeTo = async (name, value) => {
+      await page.evaluate(() => (window.__probe = []))
+      await page.getByRole("tab", { name }).click()
+      await page.waitForFunction(
+        (value) => window.__probe.some((change) => change.label === "Sections" && change.value === value),
+        value,
+      )
+    }
+
+    await page.getByRole("tab", { name: "Danger zone" }).click()
+    await tabChangeTo("Account", "account")
+    await takeChanges()
+
+    await page.getByRole("tab", { name: "Danger zone" }).click()
+    await page.getByRole("tab", { name: "Account" }).click()
+    await page.getByLabel("Password").fill("abc")
+    await page.getByLabel("Password").fill("abcd")
+    // The agent's own change, which act already returned to it
+    await act({ ref: "Help", action: "setValue", args: ["FAQ"] })
+    await tabChangeTo("Danger zone", "danger")
+
+    const first = await takeChanges()
+    assert.deepEqual(
+      first.changes.map((change) => [change.label, change.key, change.previous, change.value]),
+      [
+        ["Password", "value", "[redacted]", "[redacted]"],
+        ["Sections", "value", "account", "danger"],
+      ],
+    )
+    assert.deepEqual(await takeChanges(), { changes: [] })
+    await page.evaluate(() => {
+      window.__unregister()
+      delete document.modelContext
+    })
+  })
 
   await check("registerTools needs an allow, and does nothing without WebMCP", async () => {
     const outcome = await page.evaluate(() => {
@@ -185,8 +233,8 @@ export default async function ({ open, check }) {
       assert.equal(outcome.aborted, true)
       assert.equal(outcome.thrown.ok, false)
       assert.equal(typeof outcome.thrown.error.message, "string")
-      assert.deepEqual(outcome.debugging, [true, true, true])
-      assert.deepEqual(outcome.exposedTo, Array(3).fill(["https://embed.example"]))
+      assert.deepEqual(outcome.debugging, [true, true, true, true])
+      assert.deepEqual(outcome.exposedTo, Array(4).fill(["https://embed.example"]))
       assert.equal(outcome.unregistered, true)
       assert.equal(outcome.settled, true)
       assert.equal(outcome.deleted, 1)

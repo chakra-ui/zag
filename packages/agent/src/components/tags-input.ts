@@ -7,11 +7,10 @@ export const tagsInputAgent: AgentDescriptor<tagsInput.Api> = {
   kind: "tags-input",
   machine: tagsInput.machine,
   connect: tagsInput.connect,
-  element: (scope) => elementOf(scope, parts.root),
-  name: (scope) => labelOf(scope, parts.label),
-  state: (api) => ({ value: api.value }),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  name: ({ scope }) => labelOf(scope, parts.label),
+  state: ({ api }) => ({ value: api.value }),
   actions: {
-    // The input may refuse a tag, like a duplicate or one past its max, which is reported as rejected.
     setValue: ({ api, args }) => {
       const value = toList(args)
       api().setValue(value)

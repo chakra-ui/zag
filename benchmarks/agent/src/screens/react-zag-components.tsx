@@ -36,6 +36,7 @@ import * as toggleGroup from "@zag-js/toggle-group"
 import * as tooltip from "@zag-js/tooltip"
 import * as treeView from "@zag-js/tree-view"
 import * as React from "react"
+import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 
 // What the page did, for the checks to read.
@@ -752,7 +753,8 @@ function Screen() {
 }
 
 function mount(root: HTMLElement) {
-  createRoot(root).render(<Screen />)
+  // Synchronously, with its effects, so the page is ready once `mount` returns
+  flushSync(() => createRoot(root).render(<Screen />))
 }
 
 export { mount }

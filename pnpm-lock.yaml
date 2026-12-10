@@ -2109,6 +2109,9 @@ importers:
       '@zag-js/dialog':
         specifier: workspace:*
         version: link:../machines/dialog
+      '@zag-js/dom-query':
+        specifier: workspace:*
+        version: link:../utilities/dom-query
       '@zag-js/drawer':
         specifier: workspace:*
         version: link:../machines/drawer

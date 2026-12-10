@@ -1,13 +1,15 @@
 import * as accordion from "@zag-js/accordion"
-import { AGENT, type AgentDescriptor, listOf, oneOf, partOf, sectionHolding, sectionsOf, triggerOf } from "./shared"
+import { AGENT, type AgentDescriptor, elementOf, listOf, oneOf, sectionHolding, sectionsOf, triggerOf } from "./shared"
+
+const parts = accordion.anatomy.build()
 
 export const accordionAgent: AgentDescriptor<accordion.Api> = {
   kind: "accordion",
   machine: accordion.machine,
   connect: accordion.connect,
-  element: (scope) => partOf(scope, "accordion-root"),
-  state: (api) => ({ value: api.value }),
-  items: (_api, scope) => sectionsOf(scope, "accordion-item-trigger"),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  state: ({ api }) => ({ value: api.value }),
+  items: ({ scope }) => sectionsOf(scope, parts.itemTrigger),
   actions: {
     open: ({ api, item, args }) => {
       const value = item(oneOf(args)).value
@@ -27,22 +29,22 @@ export const accordionAgent: AgentDescriptor<accordion.Api> = {
       return { key: "value", value }
     },
   },
-  openItem: (api, value) => {
+  openItem: ({ api, value }) => {
     if (!api.value.includes(value)) api.setValue([...api.value, value], AGENT)
   },
-  closed(api, scope) {
+  closed({ api, scope }) {
     const current = api().value
-    return sectionsOf(scope, "accordion-item-trigger")
+    return sectionsOf(scope, parts.itemTrigger)
       .filter((item) => !current.includes(item.value))
       .map((item) => ({
         label: item.label,
-        trigger: triggerOf(scope, "accordion-item-trigger", item.value),
+        trigger: triggerOf(scope, parts.itemTrigger, item.value),
         open: () => api().setValue([...api().value.filter((open) => open !== item.value), item.value], AGENT),
         undo: () => api().setValue(current, AGENT),
       }))
   },
-  reveal(api, scope, target) {
-    const value = sectionHolding(scope, target)
+  reveal({ api, scope, target }) {
+    const value = sectionHolding(scope, parts.itemContent, target)
     if (value == null || api.value.includes(value)) return false
     api.setValue([...api.value, value], AGENT)
     return true

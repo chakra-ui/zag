@@ -3,7 +3,7 @@ import { AGENT, type AgentDescriptor, elementOf, labelOf, oneOf, toBoolean, toTe
 
 const parts = colorPicker.anatomy.build()
 
-// The same color, whatever format each is written in, like #ff0000 and rgb(255, 0, 0).
+// Compares colors across formats, like #ff0000 and rgb(255, 0, 0)
 const sameColor = (a: unknown, b: string) => {
   try {
     return colorPicker.parse(String(a)).isEqual(colorPicker.parse(b))
@@ -16,12 +16,10 @@ export const colorPickerAgent: AgentDescriptor<colorPicker.Api> = {
   kind: "color-picker",
   machine: colorPicker.machine,
   connect: colorPicker.connect,
-  element: (scope) => elementOf(scope, parts.control) ?? elementOf(scope, parts.root),
-  name: (scope) => labelOf(scope, parts.label),
-  // In the picker's own format, like #ff0000 or rgba(255, 0, 0, 1).
-  state: (api) => ({ value: api.valueAsString }),
+  element: ({ scope }) => elementOf(scope, parts.control) ?? elementOf(scope, parts.root),
+  name: ({ scope }) => labelOf(scope, parts.label),
+  state: ({ api }) => ({ value: api.valueAsString }),
   actions: {
-    // Takes any CSS color, like #ff0000, rgb(255, 0, 0) or hsl(0, 100%, 50%).
     setValue: ({ api, args }) => {
       const value = toText(oneOf(args))
       try {

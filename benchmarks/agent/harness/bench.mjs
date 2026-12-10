@@ -14,6 +14,8 @@ const frameworks = {
     { screen: "react-ui-sdk", tools: "agent", library: "ui-sdk" },
     { screen: "react-zag", tools: "browser", library: "Zag" },
     { screen: "react-zag", tools: "agent", library: "Zag" },
+    // The same tools, as the browser's own agent gets them: listed and called through WebMCP
+    { screen: "react-zag", tools: "webmcp", library: "Zag" },
   ],
 }
 
@@ -27,6 +29,8 @@ const { values: flags } = parseArgs({
     out: { type: "string" },
     panels: { type: "string", default: "unmount" },
     only: { type: "string" },
+    // A folder to record each run's browser into, with the tool calls shown on the page
+    video: { type: "string" },
   },
 })
 const all = frameworks[flags.framework]
@@ -131,6 +135,7 @@ async function operate(arm, round, app) {
     label: `${arm.library} + ${arm.tools} tools`,
     panels: flags.panels,
     headed: !flags.headless,
+    video: flags.video,
     x: arms.indexOf(arm) * width,
     width,
   })

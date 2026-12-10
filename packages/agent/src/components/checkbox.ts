@@ -1,8 +1,9 @@
 import * as checkbox from "@zag-js/checkbox"
 import { nameOf, textOf } from "../dom"
-import { type AgentDescriptor, byId, oneOf, partOf, toBoolean } from "./shared"
+import { type AgentDescriptor, controlOf, elementOf, oneOf, toBoolean } from "./shared"
 
-// A checkbox's state can be "indeterminate", which a step may ask for or the app may answer with.
+const parts = checkbox.anatomy.build()
+
 const checkedStateOf = (api: checkbox.Api) => (api.indeterminate ? "indeterminate" : api.checked)
 const toCheckedState = (value: unknown) => (value === "indeterminate" ? "indeterminate" : toBoolean(value))
 
@@ -10,9 +11,9 @@ export const checkboxAgent: AgentDescriptor<checkbox.Api> = {
   kind: "checkbox",
   machine: checkbox.machine,
   connect: checkbox.connect,
-  element: (scope) => partOf(scope, "checkbox-root"),
-  name: (scope) => textOf(partOf(scope, "checkbox-label")) || nameOf(byId(scope, `${scope.id}:input`)),
-  state: (api) => ({ checked: checkedStateOf(api) }),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  name: ({ scope }) => textOf(elementOf(scope, parts.label)) || nameOf(controlOf(elementOf(scope, parts.root))),
+  state: ({ api }) => ({ checked: checkedStateOf(api) }),
   actions: {
     setChecked: ({ api, args }) => {
       const value = toCheckedState(oneOf(args))

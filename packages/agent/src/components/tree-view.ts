@@ -3,7 +3,7 @@ import { type AgentDescriptor, type AgentItem, elementOf, labelOf, listOf } from
 
 const parts = treeView.anatomy.build()
 
-// The items' values, refusing one with no children, which can't open or close.
+// Refuses an item with no children, which can't open or close
 function branches(api: treeView.Api, items: AgentItem[]) {
   for (const item of items) {
     const node = api.collection.findNode(item.value)
@@ -16,10 +16,10 @@ export const treeViewAgent: AgentDescriptor<treeView.Api> = {
   kind: "tree-view",
   machine: treeView.machine,
   connect: treeView.connect,
-  element: (scope) => elementOf(scope, parts.tree),
-  name: (scope) => labelOf(scope, parts.label),
-  state: (api) => ({ value: api.selectedValue, expanded: api.expandedValue }),
-  items: (api) =>
+  element: ({ scope }) => elementOf(scope, parts.tree),
+  name: ({ scope }) => labelOf(scope, parts.label),
+  state: ({ api }) => ({ value: api.selectedValue, expanded: api.expandedValue }),
+  items: ({ api }) =>
     api.collection.getValues().map((value) => ({ value, label: api.collection.stringify(value) ?? value })),
   actions: {
     select: ({ api, args, item }) => {
@@ -27,7 +27,7 @@ export const treeViewAgent: AgentDescriptor<treeView.Api> = {
       api().setSelectedValue(value)
       return { key: "value", value }
     },
-    // Opens the branches given, and the ones above them, so they show. An item with no children has nowhere to go.
+    // Opens the given branches and the ones above them
     expand: ({ api, args, item }) => {
       const values = branches(
         api(),

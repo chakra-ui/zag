@@ -8,6 +8,7 @@ import * as select from "@zag-js/select"
 import * as splitter from "@zag-js/splitter"
 import * as zagSwitch from "@zag-js/switch"
 import * as React from "react"
+import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 
 type Log = { deleted: string[]; published: number; pasted: number; regionOpened: number }
@@ -230,7 +231,8 @@ function Screen() {
 }
 
 function mount(root: HTMLElement) {
-  createRoot(root).render(<Screen />)
+  // Synchronously, with its effects, so the page is ready once `mount` returns
+  flushSync(() => createRoot(root).render(<Screen />))
 }
 
 export { mount }

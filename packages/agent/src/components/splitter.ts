@@ -5,8 +5,7 @@ import { type AgentDescriptor, elementOf, elementsOf, inRange, oneOf, toNumber }
 
 const parts = splitter.anatomy.build()
 
-// The handle a change to a panel moves: the one after it, or before it for the last panel. A disabled one, which a
-// person can't drag, is refused, like one beside a disabled panel.
+// The handle after the panel, or before it for the last one; a disabled one is refused
 function movable(api: splitter.Api, scope: Scope, id: string) {
   const panels = api.getPanels().map((panel) => String(panel.id))
   const index = panels.indexOf(id)
@@ -20,12 +19,11 @@ export const splitterAgent: AgentDescriptor<splitter.Api> = {
   kind: "splitter",
   machine: splitter.machine,
   connect: splitter.connect,
-  element: (scope) => elementOf(scope, parts.root),
-  // Each panel's share of the splitter, in percent.
-  state: (api) => ({ sizes: api.getSizes() }),
-  items: (api) => api.getPanels().map((panel) => ({ value: String(panel.id), label: String(panel.id) })),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  // Each panel's size in percent
+  state: ({ api }) => ({ sizes: api.getSizes() }),
+  items: ({ api }) => api.getPanels().map((panel) => ({ value: String(panel.id), label: String(panel.id) })),
   actions: {
-    // A panel, then its size in percent.
     resize: ({ api, args, item, scope }) => {
       if (args.length !== 2) throw new Error('Takes a panel and its size, like ["a", 40].')
       api().resizePanel(movable(api(), scope, item(args[0]).value), inRange(toNumber(args[1]), 0, 100))

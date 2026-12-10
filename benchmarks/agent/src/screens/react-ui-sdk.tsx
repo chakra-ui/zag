@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger, SelectVa
 import { Switch, SwitchThumb } from "@ui-sdk/react/switch"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs"
 import * as React from "react"
+import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 import { channels, initialSettings, keepPanels, type Member, save, type Settings, visibilities } from "../settings"
 
@@ -152,7 +153,8 @@ function Screen() {
 }
 
 function mount(root: HTMLElement) {
-  createRoot(root).render(<Screen />)
+  // Synchronously, with its effects, so the page is ready once `mount` returns
+  flushSync(() => createRoot(root).render(<Screen />))
 }
 
 export { mount }

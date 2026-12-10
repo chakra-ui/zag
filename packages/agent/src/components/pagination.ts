@@ -7,8 +7,8 @@ export const paginationAgent: AgentDescriptor<pagination.Api> = {
   kind: "pagination",
   machine: pagination.machine,
   connect: pagination.connect,
-  element: (scope) => elementOf(scope, parts.root),
-  state: (api) => ({ page: api.page, pages: api.totalPages }),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  state: ({ api }) => ({ page: api.page, pages: api.totalPages }),
   value: "page",
   actions: {
     setPage: ({ api, args }) => {

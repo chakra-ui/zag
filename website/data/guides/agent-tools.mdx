@@ -9,8 +9,10 @@ three tools: `snapshot` lists the components on the page, `query` finds some of
 them, and `act` runs a batch of steps and returns what changed.
 
 Each `act` result already includes the new values, so the agent doesn't need to
-check the page again. On a settings screen benchmark, this took an agent 2 tool
-calls instead of 18, and about 6% of the tokens. See [Benchmark](#benchmark).
+check the page again. Between turns, `trackChanges` tells it what a person
+changed, and a step won't overwrite a value a person changed since the agent
+read it. On a settings screen benchmark, this took an agent 2 tool calls instead
+of 18, and about 6% of the tokens. See [Benchmark](#benchmark).
 
 ## Benchmark
 
@@ -168,7 +170,21 @@ async function runTool(name: string, input: any) {
 ```
 
 The tool descriptions are the model's only instructions for the page, so pass
-them as they are.
+them as they are. To let the model ask what a person changed between its turns,
+add `changesTool` and answer it from
+[`trackChanges`](#keep-the-agent-up-to-date):
+
+```ts
+import { agentTools, changesTool } from "@zag-js/agent"
+
+const changes = agent.trackChanges()
+const tools = [...agentTools, changesTool]
+
+async function runTool(name: string, input: any) {
+  if (name === "changes") return changes.take()
+  // act, query and snapshot as above
+}
+```
 
 ## Read the whole page
 
@@ -189,8 +205,7 @@ time; pass `from` to read past them.
 ## Let the browser's agent in
 
 In a browser with WebMCP (`document.modelContext`), `registerTools` registers
-the three tools with the browser's own agent. It does nothing in a browser
-without it.
+the tools with the browser's own agent. It does nothing in a browser without it.
 
 ```ts
 import { registerTools } from "@zag-js/agent"
@@ -212,6 +227,16 @@ aborts so a prompt you opened can close, and no later step runs. A step this
 `allow` refuses fails with `The app refused …`. A call that throws comes back as
 a result with the message, since the browser's agent gets nothing from a thrown
 error.
+
+The browser's agent only reads the page when it calls a tool, so `registerTools`
+adds a fourth, `changes`. It returns what the person or the page changed since
+its last call, so the agent catches up at the start of each turn. A component
+changed several times shows once, from its first value to its last, and the
+agent's own steps aren't listed, since `act` already returned them.
+
+The tools carry WebMCP's annotations: `snapshot` and `changes` are read-only,
+`act` is consequential, so the browser can confirm before it runs, and every
+tool's output is marked untrusted, since labels and text come from the page.
 
 - `debugging: true` marks the tools as made for testing and developer tooling,
   so a person's own agent can leave them out. Turn it on where the tools are
@@ -336,6 +361,80 @@ A step's arguments are checked before anything changes:
 When a step's text is one item's value and another item's label, the step picks
 the value and says so in `warnings`.
 
+## Keep the agent up to date
+
+A model only reads the page when it calls a tool, so it misses what a person
+does between turns. `agent.trackChanges` collects those changes. Take them
+before each turn and send them with the model's next message:
+
+```ts
+const changes = agent.trackChanges()
+
+// Before the agent's next turn
+const { changes: recent } = changes.take()
+
+// When you no longer need them
+changes.stop()
+```
+
+Choosing **Pro** in a radio group labelled **Plan** gives:
+
+```json
+{
+  "changes": [
+    {
+      "ref": "c3",
+      "component": "radio-group",
+      "label": "Plan",
+      "key": "value",
+      "previous": "free",
+      "value": "pro"
+    }
+  ]
+}
+```
+
+- A key changed several times shows once, from its first value to its last, and
+  not at all once it's back where it started.
+- The agent's own `act` steps aren't listed: `act` already returned them.
+- A drag shows once, from the value before it to the value after.
+- A change the app refuses or cancels isn't listed: a change shows what the page
+  kept.
+- A plain text field shows each edit. An editable shows its text once the edit
+  commits.
+- Secret values, like a password, show `"[redacted]"`.
+- A component that's hidden when it changes isn't listed, but a popup opening or
+  closing is. The agent reads the rest from its next snapshot.
+- Past 100 changes, `take` keeps the newest and says how many it left out in
+  `olderLeftOut`.
+
+`registerTools` gives the browser's agent the same list as its `changes` tool.
+
+### Hear every change as it happens
+
+`agent.subscribe` calls you with each change, including the agent's own, marked
+with `source`: `"agent"` for an `act` step, `"user"` for a person or the app.
+
+```ts
+const stop = agent.subscribe((change) => {
+  console.log(change.label, change.previous, "→", change.value, change.source)
+})
+```
+
+Nothing is watched until something subscribes or tracks changes.
+
+### When the person changed it first
+
+The agent remembers each value it read, from `snapshot`, `query`, an `act`
+result or `take`. If a person or the app changes that value before a step sets
+it, the step fails instead of overwriting the newer choice:
+
+```txt
+Plan changed to "pro" since you last read it. If the task still wants this, act again.
+```
+
+The agent has now read the new value, so acting again runs the step.
+
 ## Make your page easy to drive
 
 - **Name every control.** The agent finds components by their accessible name.
@@ -360,12 +459,14 @@ the others:
 import { defineAgentComponent } from "@zag-js/agent"
 import * as rating from "./rating"
 
+const parts = rating.anatomy.build()
+
 const ratingAgent = defineAgentComponent<rating.Api>({
   kind: "rating",
   machine: rating.machine,
   connect: rating.connect,
-  element: (scope) => scope.getById(`${scope.id}:control`),
-  state: (api) => ({ value: api.value }),
+  element: ({ scope }) => scope.query(scope.selector(parts.control)),
+  state: ({ api }) => ({ value: api.value }),
   actions: {
     setValue: ({ api, args }) => {
       const value = Number(args[0])
@@ -376,5 +477,26 @@ const ratingAgent = defineAgentComponent<rating.Api>({
 })
 ```
 
-An action that sets a value returns `{ key, value }`, so `act` can tell when the
-app refused it.
+- `element` is the part that names the component and decides whether it's on the
+  page. Find parts through the anatomy, with `scope.selector`, not by id: an
+  app's `ids` prop can change ids.
+- `state` is what the agent reads. Its `value` key, or `checked`, is the
+  component's value; set `value` on the description to name another key.
+- An action that sets a value returns `{ key, value }`, so `act` can tell when
+  the app refused it.
+
+An action gets:
+
+- `api()`: the machine's API as of the last render. Call it again after a
+  change.
+- `args`: the step's arguments, as the model sent them. Check their types before
+  you use them.
+- `scope`: the machine's scope, for finding its parts.
+- `item(arg)`: finds one of the component's `items` by value or label, or throws
+  with the ones there are.
+- `press(button)`: presses a button, asking `allow` first when it's marked
+  `data-agent-confirm`.
+- `prop(key)`: a machine prop its API doesn't show, like a number input's `min`.
+- `waitFor(done, ms?)`: resolves `true` once `done(api)` holds after a change
+  the page shows, or `false` after `ms` (2 seconds), like a popup that opens
+  after a delay.

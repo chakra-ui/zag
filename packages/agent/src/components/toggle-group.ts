@@ -7,16 +7,16 @@ export const toggleGroupAgent: AgentDescriptor<toggleGroup.Api> = {
   kind: "toggle-group",
   machine: toggleGroup.machine,
   connect: toggleGroup.connect,
-  element: (scope) => elementOf(scope, parts.root),
-  state: (api) => ({ value: api.value }),
-  items: (_api, scope) => itemsFrom(scope, parts.item),
+  element: ({ scope }) => elementOf(scope, parts.root),
+  state: ({ api }) => ({ value: api.value }),
+  items: ({ scope }) => itemsFrom(scope, parts.item),
   actions: {
     setValue: ({ api, args, item }) => {
       const value = listOf(args).map((arg) => item(arg).value)
       api().setValue(value)
       return { key: "value", value }
     },
-    // Presses one item, like a person would: on when it's off, off when it's on.
+    // Toggles one item, like a person would
     toggle: ({ api, args, item }) => {
       const value = item(oneOf(args)).value
       const on = api().value.includes(value)

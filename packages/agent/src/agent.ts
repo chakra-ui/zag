@@ -1,7 +1,9 @@
 import { createNormalizer } from "@zag-js/types"
+import { Timeout } from "@zag-js/dom-query"
 import { type RunningMachine, subscribeMachines } from "@zag-js/core"
 import type { ActionContext, AgentDescriptor, AgentItem, Expected } from "./components"
 import { oneOf, toBoolean, toText } from "./components/shared"
+import { type AgentChanges, createChangeFeed, createChangeLog, type ObservedComponent } from "./observe"
 import {
   blockedOf,
   buttonsIn,
@@ -29,15 +31,15 @@ export interface AgentEntry {
   row?: string | undefined
   /** The sections that hold it, like a tab and an accordion item. */
   in?: string[] | undefined
-  /** True when a closed section hides it. A step on it opens the section. */
+  /** A closed section hides it; a step on it opens the section. */
   hidden?: boolean | undefined
-  /** True for a component that left the page with its closed section, with the value it had. A step on it opens the section. */
+  /** It left the page with its closed section and keeps its last value; a step on it opens the section. */
   offPage?: boolean | undefined
   items?: AgentItem[] | undefined
   text?: string[] | undefined
   buttons?: string[] | undefined
   confirm?: string | undefined
-  /** True when a person couldn't change it either, like a disabled switch or one behind a modal dialog. */
+  /** A person couldn't change it either, like a disabled switch or one behind a modal dialog. */
   disabled?: boolean | undefined
   readOnly?: boolean | undefined
   actions: string[]
@@ -55,14 +57,14 @@ export interface AgentRejection {
 
 /** What `query` looks for. Pass at least one. */
 export interface AgentQuery {
-  /** Words of a label, row text or section, or of one of a component's items. */
+  /** Words of a label, row, section, or one of a component's items. */
   text?: string | undefined
-  /** One component by ref or label, whose items come back, 50 at a time. */
+  /** One component by ref or label, whose items come back 50 at a time. */
   within?: string | undefined
   kind?: string | undefined
-  /** Also read what closed tabs and sections hold, opening each in turn and putting it back. */
+  /** Also read closed tabs and sections, opening each in turn and putting it back. */
   closed?: boolean | undefined
-  /** With `within`, how many items to skip, to read past the first 50. */
+  /** With `within`, how many items to skip. */
   from?: number | undefined
 }
 
@@ -78,45 +80,38 @@ export interface AgentAction extends AgentStep {
   label?: string | undefined
   /** What `data-agent-confirm` says the step does, when a person must approve it. */
   confirm?: string | undefined
-  /** The element the step acts on, like the button it presses, so an app can point at it before it runs. */
+  /** The element the step acts on, so an app can point at it before it runs. */
   el?: Element | undefined
 }
 
 export interface AllowContext {
-  /** Aborts when the step stops waiting for the answer: its call was cancelled, or nobody answered in time. */
+  /** Aborts when the call is cancelled or nobody answered in time. */
   signal: AbortSignal
 }
 
 /** Decides a step: true runs it, false refuses it. A promise lets the app ask a person first. */
 export type Allow = (action: AgentAction, context: AllowContext) => boolean | Promise<boolean>
 
-/** For one `act` call, beside the bridge's own options, like a browser agent's rules from `registerTools`. */
+/** Options for one `act` call, beside the bridge's own, like a browser agent's rules from `registerTools`. */
 export interface ActOptions {
-  /** Asked for every step before it runs, and again when the button it presses is marked `data-agent-confirm`. */
+  /** Asked before every step, and again when the button it presses is marked `data-agent-confirm`. */
   allow?: Allow | undefined
-  /** Cancels the call: an answer still pending fails, and no step after it runs. */
+  /** Cancels the call: a pending answer fails and no later step runs. */
   signal?: AbortSignal | undefined
 }
 
 export interface CreateAgentOptions {
-  /**
-   * Decides each step on an element marked `data-agent-confirm`, for the person. Without it those steps fail with
-   * "Needs a person".
-   */
+  /** Decides steps on `data-agent-confirm` elements for the person; without it they fail with "Needs a person". */
   allow?: Allow
-  /** How long a step waits for an `allow` to answer before it fails, in milliseconds. 5 minutes by default. */
+  /** How long a step waits for `allow` to answer, in milliseconds. 5 minutes by default. */
   timeout?: number | undefined
-  /**
-   * The machines the bridge understands, like `[tabsAgent, selectAgent]`, or `allComponents` for every one this
-   * package describes. Only these are bundled.
-   */
+  /** The machines the bridge understands, like `[tabsAgent, selectAgent]` or `allComponents`. Only these are bundled. */
   components: AgentDescriptor[]
 }
 
-// The bridge reads api methods only, so props are passed through untouched.
+// The bridge reads api methods only, so props pass through untouched.
 const normalize = createNormalizer((props) => props)
 
-// What every component on the page is, read fresh on each call.
 interface Live {
   ref: string
   kind: string
@@ -125,10 +120,9 @@ interface Live {
   label?: string | undefined
   row?: string | undefined
   in: string[]
-  /** The tab panel or accordion item it sits in, if any. */
+  /** The tab panel or accordion item it sits in. */
   section: Element | null
   state: Record<string, unknown>
-  /** Why a person couldn't change it either. */
   blocked?: "disabled" | "read-only" | undefined
   items?: AgentItem[] | undefined
   descriptor?: AgentDescriptor | undefined
@@ -150,45 +144,36 @@ interface Remembered {
 }
 
 const sectionSelector = "[role='tabpanel'][aria-labelledby], [role='region'][aria-labelledby]"
-const sectionOf = (el: Element) => el.parentElement?.closest(sectionSelector) ?? null
-// It left because its section closed and unmounted, not because the app removed it.
-const leftWithSection = (item: { section: Element | null }) => !!item.section && !item.section.isConnected
-// At most this many components that came onto the page are listed by name after an act.
-const addedLimit = 30
-// A line in `added` lists a component's items when it has at most this many.
-const lineItemLimit = 6
+const closedSectionSelector = "[hidden][aria-labelledby]"
+const confirmSelector = "[data-agent-confirm]"
+// A menu's items belong to the menu, not the page. Other popups name theirs with `container`.
+const ownedSelector = "[data-menu-content]"
 
-const limit = 100
-// At most this many components are named in an error.
-const listLimit = 30
-// How long a press waits for a button that shows it's busy, like a save that's still running.
-const busyLimit = 15_000
+const maxListedEntries = 100
+const maxNamedInError = 30
+const maxAddedLines = 30
+const maxItemsPerLine = 6
+const maxPlacesSearched = 30
+const maxSearchDepth = 2
+const closedPreviewCount = 3
+const busyWaitMs = 15_000
+const stillRunningNote = " (still running after 15 seconds)"
 
-// How many closed places a step's search opens at most, and how deep: a tab, then a section in it.
-const searchLimit = 30
-const searchDepth = 2
+// These fail when nothing changes, since there was nowhere to move.
+const moveActions = new Set(["increment", "decrement", "next", "previous"])
 
-// Actions that move a component along, which fail when it has nowhere to go and stays as it was.
-const moves = new Set(["increment", "decrement", "next", "previous"])
-
-// With `closed` alone, how many components each closed place shows in a query.
-const closedRows = 3
-
-// A name that fits no component on the page, which a step's search then looks for behind closed places.
+// A name that fits nothing on the page, which a step then looks for behind closed places.
 class Unfound extends Error {}
-
-// Hidden by a closed section a step can open, not by being off the page.
-const hidesIn = (el: Element) => !!el.parentElement?.closest("[hidden][aria-labelledby]")
 
 export function createAgent(options: CreateAgentOptions) {
   const descriptors = options.components
   const machines = new Set<RunningMachine>()
-  subscribeMachines({
-    onStart: (running) => machines.add(running),
-    onStop: (running) => machines.delete(running),
-  })
 
-  // Refs stay the same while an element stays on the page.
+  /* -----------------------------------------------------------------------------
+   * Refs
+   * -----------------------------------------------------------------------------*/
+
+  // A ref stays the same while its element stays on the page.
   const refs = new WeakMap<object, string>()
   let nextRef = 0
   const refOf = (key: object) => {
@@ -204,36 +189,126 @@ export function createAgent(options: CreateAgentOptions) {
   const apiOf = (running: RunningMachine, descriptor: AgentDescriptor) =>
     descriptor.connect(running.getService(), normalize)
 
-  // A menu's content, whose items belong to the menu, not the page. Other popups name theirs with `container`.
-  const ownedSelector = "[data-menu-content]"
-  // Zag marks each part with `data-<scope>-<part>="<machine id>"`, and gives the rest, like a hidden input, an id
-  // that starts with the machine's.
+  function machineIds() {
+    return new Set(Array.from(machines, (running) => running.getService().scope.id).filter(Boolean) as string[])
+  }
+
+  // Every part, hidden inputs included, carries `data-<scope>-<part>="<machine id>"`
   const isPart = (el: Element, ids: Set<string>) =>
-    Array.from(el.attributes).some((attr) => attr.name.startsWith("data-") && ids.has(attr.value)) ||
-    (!!el.id && [...ids].some((id) => el.id.startsWith(`${id}:`)))
+    Array.from(el.attributes).some((attr) => attr.name.startsWith("data-") && ids.has(attr.value))
+
+  /* -----------------------------------------------------------------------------
+   * Change feed
+   * -----------------------------------------------------------------------------*/
+
+  // While an `act` call runs, the changes it causes are the agent's.
+  let acting = 0
+
+  const feed = createChangeFeed({
+    read(running): ObservedComponent | undefined {
+      const descriptor = descriptorOf(running)
+      if (!descriptor) return
+
+      const scope = running.getService().scope
+      const el = descriptor.element({ scope })
+      if (!el || !el.isConnected || isOffLimits(el)) return
+
+      const api = apiOf(running, descriptor)
+      const state = descriptor.state({ api, scope })
+      const isSecretGroup = !!el.closest("[data-agent-secret]")
+
+      return {
+        ref: refOf(running),
+        component: descriptor.kind,
+        label: descriptor.name?.({ api, scope }) ?? nameOf(el, false),
+        el,
+        state,
+        secretKey: isSecretGroup ? valueKeyIn(descriptor, state) : undefined,
+      }
+    },
+
+    readField(el): ObservedComponent | undefined {
+      if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return
+      if (!isTextField(el)) return
+      if (isPart(el, machineIds()) || isOffLimits(el)) return
+
+      return {
+        ref: refOf(el),
+        component: "field",
+        label: nameOf(el),
+        el,
+        state: { value: el.value },
+        secretKey: isSecret(el) ? "value" : undefined,
+      }
+    },
+
+    isActing: () => acting > 0,
+  })
+
+  subscribeMachines({
+    onStart: (running) => {
+      machines.add(running)
+      feed.add(running)
+    },
+    onStop: (running) => {
+      machines.delete(running)
+      feed.remove(running)
+    },
+  })
+
+  /**
+   * Hears each change a person, the app or an `act` step makes to the components the bridge describes. Returns a
+   * function that stops listening.
+   */
+  const subscribe = feed.subscribe
+
+  /**
+   * Collects what a person or the app changes until `stop`. Each `take` returns what changed since the last one,
+   * and counts as the agent having read those components.
+   */
+  function trackChanges() {
+    const log = createChangeLog(feed.subscribe)
+
+    function take(): AgentChanges {
+      const result = log.take()
+      const reported = new Set(result.changes.map((change) => change.ref))
+      markRead(scan().filter((live) => reported.has(live.ref)))
+      return result
+    }
+
+    return { take, stop: log.stop }
+  }
+
+  /* -----------------------------------------------------------------------------
+   * Reading the page
+   * -----------------------------------------------------------------------------*/
 
   function scan(): Live[] {
     const found: Live[] = []
-    // Popups' contents, like a dialog's or a popover's, whose fields and buttons belong to them.
+    // Popup contents, like a dialog's, whose fields and buttons belong to the popup.
     const owned: Element[] = []
     const isOwned = (el: Element) => !!el.closest(ownedSelector) || owned.some((container) => container.contains(el))
+
     for (const running of machines) {
       const descriptor = descriptorOf(running)
       if (!descriptor) continue
+
       const scope = running.getService().scope
-      const el = descriptor.element(scope)
+      const el = descriptor.element({ scope })
       if (!el || !el.isConnected || isOffLimits(el)) continue
+
       const api = apiOf(running, descriptor)
-      const container = descriptor.container?.(scope)
+      const container = descriptor.container?.({ scope })
       if (container) owned.push(container)
-      const label = descriptor.name?.(scope, api) ?? nameOf(el, false)
+
+      const label = descriptor.name?.({ api, scope }) ?? nameOf(el, false)
       const blocked = blockedOf(el)
-      const state = descriptor.state(api, scope)
-      // A component inside data-agent-secret, like a group of private choices: its value stays private.
+      const state = descriptor.state({ api, scope })
       if (el.closest("[data-agent-secret]")) {
-        const key = descriptor.value ?? ("value" in state ? "value" : "checked" in state ? "checked" : undefined)
+        const key = valueKeyIn(descriptor, state)
         if (key && key in state) state[key] = REDACTED
       }
+
       found.push({
         ref: refOf(running),
         kind: descriptor.kind,
@@ -244,19 +319,22 @@ export function createAgent(options: CreateAgentOptions) {
         in: sectionsOf(el),
         section: sectionOf(el),
         state,
-        items: descriptor.items?.(api, scope),
+        items: descriptor.items?.({ api, scope }),
         descriptor,
         running,
         blocked,
         actions: blocked ? [] : Object.keys(descriptor.actions),
       })
     }
+
     const doc = globalThis.document
-    const ids = new Set(Array.from(machines, (running) => running.getService().scope.id).filter(Boolean) as string[])
+    const ids = machineIds()
+
     // Plain text fields, which Zag leaves to the page.
     for (const el of doc.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")) {
-      if (isPart(el, ids) || el.type === "hidden" || el.type === "checkbox" || el.type === "radio") continue
+      if (isPart(el, ids) || !isTextField(el)) continue
       if (isOffLimits(el) || isOwned(el)) continue
+
       const label = nameOf(el)
       const blocked = blockedOf(el)
       found.push({
@@ -273,9 +351,11 @@ export function createAgent(options: CreateAgentOptions) {
         actions: blocked ? [] : ["setValue"],
       })
     }
+
     // Plain buttons, like a form's save.
     for (const el of doc.querySelectorAll<HTMLElement>("button")) {
       if (isPart(el, ids) || isOffLimits(el) || isOwned(el)) continue
+
       const label = nameOf(el)
       const blocked = blockedOf(el)
       found.push({
@@ -292,6 +372,7 @@ export function createAgent(options: CreateAgentOptions) {
         actions: blocked ? [] : ["press"],
       })
     }
+
     // On the page, or one step away behind a closed section.
     const result = found.filter((live) => live.shown || hidesIn(live.el))
     remember(result)
@@ -299,23 +380,70 @@ export function createAgent(options: CreateAgentOptions) {
     return result
   }
 
-  // Values of components whose section closed and unmounted, by key, so a result still has them.
+  // Values of components whose section closed and unmounted, so a result still has them.
   const memory = new Map<string, Remembered>()
+
   function remember(result: Live[]) {
     const present = new Set<string>()
     for (const live of result) {
       const valueKey = valueKeyOf(live)
       // A secret's value isn't kept once it leaves the page.
       if (!valueKey || live.state[valueKey] === REDACTED) continue
+
       const key = keyOf(live)
       present.add(key)
       memory.set(key, { ...live, key: valueKey, value: live.state[valueKey] })
     }
+
     for (const [key, item] of memory) {
       if (!present.has(key) && !leftWithSection(item)) memory.delete(key)
     }
   }
+
   const offPage = () => [...memory.values()].filter((item) => !item.el.isConnected)
+
+  const keyOf = (live: Pick<Live, "in" | "label" | "kind">) => [...live.in, live.label ?? live.kind].join(" › ")
+
+  const valueKeyOf = (live: Live) => {
+    const declared = live.descriptor?.value
+    if (declared) return declared in live.state ? declared : undefined
+    if ("value" in live.state) return "value"
+    if ("checked" in live.state) return "checked"
+    return undefined
+  }
+
+  /* -----------------------------------------------------------------------------
+   * What the agent has read
+   * -----------------------------------------------------------------------------*/
+
+  // Each component's value, as the agent last read it, by ref
+  const lastRead = new Map<string, string>()
+
+  function markRead(all: Live[]) {
+    for (const live of all) {
+      const key = valueKeyOf(live)
+      if (key) lastRead.set(live.ref, JSON.stringify(live.state[key]))
+    }
+  }
+
+  // A step on a value that changed since the agent read it fails once, so the agent can check it's still wanted
+  function assertUnchangedSinceRead(live: Live) {
+    const key = valueKeyOf(live)
+    const last = lastRead.get(live.ref)
+    if (!key || last === undefined) return
+
+    const now = JSON.stringify(live.state[key])
+    if (now === last) return
+
+    lastRead.set(live.ref, now)
+    const name = live.label ?? live.kind
+    throw new Error(`${name} changed to ${now} since you last read it. If the task still wants this, act again.`)
+  }
+
+  // A component with no name, value, items or actions, like an unlabelled scroll area, says nothing to an agent.
+  const listed = (live: Live) => !!live.label || live.actions.length > 0 || !!valueKeyOf(live) || !!live.items?.length
+
+  const wordsOfLive = (live: Live) => wordsOf([live.label, live.row, ...live.in].filter(Boolean).join(" "))
 
   function entryOf(live: Live): AgentEntry {
     const entry: AgentEntry = { ref: live.ref, component: live.kind, actions: live.actions }
@@ -325,14 +453,16 @@ export function createAgent(options: CreateAgentOptions) {
     if (!live.shown) entry.hidden = true
     Object.assign(entry, live.state)
     if (live.items?.length && live.items.length <= 10) entry.items = live.items
+
     if (live.descriptor && live.running) {
       const scope = live.running.getService().scope
-      const text = live.descriptor.text?.(scope)
+      const text = live.descriptor.text?.({ scope })
       if (text?.length) entry.text = text
-      const container = live.descriptor.container?.(scope)
+      const container = live.descriptor.container?.({ scope })
       const buttons = buttonsIn(container).map((el) => nameOf(el) ?? "")
       if (buttons.length) entry.buttons = buttons
     }
+
     const confirm = confirmsOf([live.el, ...closedTriggersOf(live.el)])
     if (confirm) entry.confirm = confirm
     if (live.blocked === "disabled") entry.disabled = true
@@ -340,12 +470,45 @@ export function createAgent(options: CreateAgentOptions) {
     return entry
   }
 
-  const wordsOfLive = (live: Live) => wordsOf([live.label, live.row, ...live.in].filter(Boolean).join(" "))
+  const offPageEntry = (item: Remembered): AgentEntry => ({
+    ref: item.ref,
+    component: item.kind,
+    actions: [],
+    ...(item.label ? { label: item.label } : {}),
+    ...(item.in.length ? { in: item.in } : {}),
+    [item.key]: item.value,
+    offPage: true,
+  })
 
-  // A component by ref, by the words of its label, row or section, by an item it offers, or by its kind.
+  // Every value, including ones that left the page with a closed section.
+  const valuesOf = (all: Live[]) =>
+    Object.fromEntries([
+      ...offPage().map((item) => [keyOf(item), item.value]),
+      ...all.flatMap((live) => {
+        const valueKey = valueKeyOf(live)
+        return valueKey ? [[keyOf(live), live.state[valueKey]]] : []
+      }),
+    ])
+
+  // Like "c20 menu: Actions for Jane Doe [Make admin, Remove]", so a step can use it without a query first.
+  const lineOf = (live: Live) => {
+    const entry = entryOf(live)
+    const items = entry.items && entry.items.length <= maxItemsPerLine ? entry.items.map((item) => item.label) : []
+    const offers = [...items, ...(entry.buttons ?? [])]
+    const list = offers.length ? ` [${offers.join(", ")}]` : ""
+    const label = live.label ? `: ${live.label}` : ""
+    return `${live.ref} ${live.kind}${label}${list}`
+  }
+
+  /* -----------------------------------------------------------------------------
+   * Finding a component
+   * -----------------------------------------------------------------------------*/
+
+  // By ref, then by path, by the words of its label, row or section, by an item it offers, or by its kind.
   function find(all: Live[], ref: string, action: string): Live {
     const byRef = all.find((live) => live.ref === ref)
     if (byRef) return byRef
+
     const words = wordsOf(ref)
     const needle = fold(ref.trim())
     // "Email > Deploy failures": the places it's in, then its whole label.
@@ -353,35 +516,43 @@ export function createAgent(options: CreateAgentOptions) {
     const label = fold(path.at(-1) ?? "")
     const places = wordsOf(path.slice(0, -1).join(" "))
     const inWords = (live: Live) => wordsOf(live.in.join(" "))
-    const tiers = [
+
+    const byPath =
       path.length > 1
         ? all.filter(
             (live) =>
               !!live.label && fold(live.label) === label && places.every((word) => inWords(live).includes(word)),
           )
-        : [],
-      all.filter((live) => words.length > 0 && words.every((word) => wordsOfLive(live).includes(word))),
-      all.filter((live) => live.items?.some((item) => fold(item.label) === needle || fold(item.value) === needle)),
-      all.filter((live) => fold(live.kind) === needle),
-    ]
-    for (const near of tiers) {
+        : []
+    const byWords = all.filter((live) => words.length > 0 && words.every((word) => wordsOfLive(live).includes(word)))
+    const byItem = all.filter((live) =>
+      live.items?.some((item) => fold(item.label) === needle || fold(item.value) === needle),
+    )
+    const byKind = all.filter((live) => fold(live.kind) === needle)
+
+    for (const near of [byPath, byWords, byItem, byKind]) {
       if (near.length === 0) continue
       if (near.length === 1) return near[0]
+
       const able = near.filter((live) => live.actions.includes(action))
       if (able.length === 1) return able[0]
-      const shown = (able.length ? able : near).filter((live) => live.shown)
+
+      const pool = able.length ? able : near
+      const shown = pool.filter((live) => live.shown)
       if (shown.length === 1) return shown[0]
-      const which = (able.length ? able : near)
-        .slice(0, listLimit)
+
+      const which = pool
+        .slice(0, maxNamedInError)
         .map((live) => `${live.ref} (${[live.kind, live.label, ...live.in].filter(Boolean).join(", ")})`)
         .join("; ")
       throw new Error(`"${ref}" matches more than one component: ${which}. Use a ref.`)
     }
+
     const labels = all
       .map((live) => live.label)
       .filter(Boolean)
-      .slice(0, listLimit)
-    // A closed tab or accordion item may hold it, unmounted, where nothing can find it yet.
+      .slice(0, maxNamedInError)
+    // A closed tab or accordion item may hold it unmounted, where nothing can find it yet.
     const sections = all
       .filter((live) => live.descriptor?.reveal && live.items?.length)
       .map((live) => `${live.label ?? live.kind} (${live.ref}): ${live.items!.map((item) => item.label).join(", ")}`)
@@ -391,32 +562,50 @@ export function createAgent(options: CreateAgentOptions) {
     throw new Unfound(`Nothing named "${ref}". On the page: ${labels.join(", ")}.${behind}`)
   }
 
-  // How long a step waits for an `allow` to answer.
-  const wait = options.timeout ?? 300_000
-  const stepName = (action: AgentAction) => `${action.action} on ${action.label ?? action.ref}`
-  // What a refusal names: the item or button for open and press, never a value, which may be a secret's.
-  const refusedName = (action: AgentAction) => {
-    const named = (action.action === "open" || action.action === "press") && action.args?.length
-    return named
-      ? `${action.action} ${JSON.stringify(String(action.args![0]))} on ${action.label ?? action.ref}`
-      : stepName(action)
+  const tryFind = (ref: string, action: string) => {
+    try {
+      return find(scan(), ref, action)
+    } catch (error) {
+      if (error instanceof Unfound) return undefined
+      throw error
+    }
   }
 
-  // One answer from an `allow`. It fails when the call is cancelled or nobody answers in time, and the signal it
-  // gives `allow` aborts then, so a prompt can close.
+  /* -----------------------------------------------------------------------------
+   * Confirm and allow
+   * -----------------------------------------------------------------------------*/
+
+  const allowTimeoutMs = options.timeout ?? 300_000
+
+  const stepName = (action: AgentAction) => `${action.action} on ${action.label ?? action.ref}`
+
+  // Names the item or button for open and press, never a value, which may be a secret's.
+  const refusedName = (action: AgentAction) => {
+    const named = (action.action === "open" || action.action === "press") && action.args?.length
+    if (!named) return stepName(action)
+    return `${action.action} ${JSON.stringify(String(action.args![0]))} on ${action.label ?? action.ref}`
+  }
+
+  // Fails on cancel or timeout, and aborts the signal it gives `allow` then, so a prompt can close.
   async function ask(allow: Allow, action: AgentAction, extra: ActOptions): Promise<boolean> {
     const cancelled = () => new Error(`Cancelled: ${stepName(action)} didn't run.`)
     if (extra.signal?.aborted) throw cancelled()
+
     const controller = new AbortController()
-    let timer: ReturnType<typeof setTimeout> | undefined
+    const deadline = Timeout.create()
     let onAbort: (() => void) | undefined
+
+    // Changes while a person answers, like a prompt on the page, are theirs.
+    acting--
     try {
       return await new Promise<boolean>((resolve, reject) => {
         const stop = (error: Error) => {
           controller.abort()
           reject(error)
         }
-        timer = setTimeout(() => stop(new Error(`Nobody answered in time: ${stepName(action)} didn't run.`)), wait)
+        deadline.start(allowTimeoutMs, () =>
+          stop(new Error(`Nobody answered in time: ${stepName(action)} didn't run.`)),
+        )
         onAbort = () => stop(cancelled())
         extra.signal?.addEventListener("abort", onAbort, { once: true })
         Promise.resolve()
@@ -424,35 +613,110 @@ export function createAgent(options: CreateAgentOptions) {
           .then((answer) => resolve(!!answer), reject)
       })
     } finally {
-      clearTimeout(timer)
+      acting++
+      deadline.cancel()
       if (onAbort) extra.signal?.removeEventListener("abort", onAbort)
     }
   }
 
-  // The caller's `allow`, like the browser agent's rules from `registerTools`, for every step and every place a
-  // step opens.
+  // The caller's `allow`, asked for every step and every place a step opens.
   async function check(action: AgentAction, extra: ActOptions) {
     if (extra.allow && !(await ask(extra.allow, action, extra)))
       throw new Error(`The app refused ${refusedName(action)}.`)
   }
 
-  // The person's answer for a step that touches data-agent-confirm: through the bridge's own `allow`, or, when it
-  // has none, the caller's, which `check` already asked with the same marks.
+  // Without the bridge's own `allow`, the caller's stands in; `check` already asked it with the same marks.
   async function confirmWith(action: AgentAction, extra: ActOptions, what: string) {
     if (!action.confirm) return
+
     if (options.allow) {
       if (!(await ask(options.allow, action, extra))) throw new Error(`The person said no to "${action.confirm}".`)
       return
     }
+
     if (!extra.allow) throw new Error(`Needs a person: "${action.confirm}". Ask them to ${what} themselves.`)
   }
 
+  const confirmOf = (el: Element) => el.closest(confirmSelector)?.getAttribute("data-agent-confirm") ?? undefined
+
+  // A step that touches several marks needs the person for all of them, each named once.
+  const confirmsOf = (els: (Element | null | undefined)[]) => {
+    const all = new Set(els.flatMap((el) => (el && confirmOf(el)) || []))
+    return all.size ? [...all].join("; ") : undefined
+  }
+
+  // The triggers of the closed sections that hide an element, like its tab, which a step on it opens.
+  function closedTriggersOf(el: Element) {
+    const triggers: Element[] = []
+    let node = el.parentElement?.closest(closedSectionSelector)
+    while (node) {
+      for (const id of node.getAttribute("aria-labelledby")!.split(/\s+/)) {
+        const trigger = node.ownerDocument.getElementById(id)
+        if (trigger) triggers.push(trigger)
+      }
+      node = node.parentElement?.closest(closedSectionSelector)
+    }
+    return triggers
+  }
+
+  // Item elements a step names, like a select's option, so a mark on one counts while its list is closed.
+  function itemElementsOf(live: Live, args: unknown[]) {
+    const id = live.running?.getService().scope.id
+    if (!live.items?.length || !id) return []
+
+    const values = args.flat().flatMap((arg) => {
+      const wanted = fold(String(arg ?? ""))
+      const item = live.items!.find((one) => fold(one.value) === wanted || fold(one.label) === wanted)
+      return item ? [item.value] : []
+    })
+    if (!values.length) return []
+
+    const ids = new Set([id])
+    return Array.from(live.el.ownerDocument.querySelectorAll<HTMLElement>("[data-value]")).filter(
+      (el) => values.includes(el.dataset.value!) && isPart(el, ids),
+    )
+  }
+
+  const actionOf = (step: AgentStep, live: Live, confirm?: string, el: Element = live.el): AgentAction => ({
+    ...step,
+    args: step.args ?? [],
+    component: live.kind,
+    label: live.label,
+    ...(confirm ? { confirm } : {}),
+    el,
+  })
+
+  // What a person would be asked to do themselves.
+  const verbOf = (step: AgentStep, live: Live) => {
+    const name = JSON.stringify(live.label ?? live.kind)
+    if (step.action === "press") return `press ${step.args?.length ? JSON.stringify(String(step.args[0])) : name}`
+    if (step.action === "open" || step.action === "close") return `${step.action} ${name}`
+    return `change ${name}`
+  }
+
+  // For a pressed button with a mark the step's own marks didn't cover, like a menu item or a dialog's button.
+  async function confirmPress(target: Element, step: AgentStep, live: Live, extra: ActOptions, covered?: string) {
+    const confirm = confirmOf(target)
+    if (!confirm || covered?.split("; ").includes(confirm)) return
+
+    const action = actionOf(step, live, confirm, target)
+    await check(action, extra)
+    await confirmWith(action, extra, `press ${JSON.stringify(nameOf(target) ?? textOf(target))}`)
+  }
+
+  /* -----------------------------------------------------------------------------
+   * Opening closed places
+   * -----------------------------------------------------------------------------*/
+
+  const closedPlacesOf = (owner: Live) =>
+    owner.descriptor?.closed?.({
+      api: () => apiOf(owner.running!, owner.descriptor!),
+      scope: owner.running!.getService().scope,
+    })
+
   // Opening a place to reach or look for a step's component, like another tab, as `allow` sees it.
   function openAction(owner: Live, label: string, step: AgentStep): AgentAction {
-    const place = owner.descriptor?.closed?.(
-      () => apiOf(owner.running!, owner.descriptor!),
-      owner.running!.getService().scope,
-    )
+    const place = closedPlacesOf(owner)
     const el = place?.find((candidate) => fold(candidate.label) === fold(label))?.trigger ?? owner.el
     const confirm = confirmsOf([el])
     return {
@@ -466,105 +730,96 @@ export function createAgent(options: CreateAgentOptions) {
     }
   }
 
-  // Asks before a step opens a place to reach its component: the caller's `allow` for every one, and the person for
-  // one marked data-agent-confirm.
   async function mayOpen(owner: Live, label: string, step: AgentStep, extra: ActOptions) {
     const action = openAction(owner, label, step)
     if (action.el !== owner.el && action.el && blockedOf(action.el)) {
       throw new Error(`${label} is disabled: a person can't open it either.`)
     }
+
     await check(action, extra)
     await confirmWith(action, extra, `open "${label}"`)
+  }
+
+  async function openSection(owner: Live, item: AgentItem, step: AgentStep, extra: ActOptions) {
+    await mayOpen(owner, item.label, step, extra)
+    owner.descriptor!.openItem!({ api: apiOf(owner.running!, owner.descriptor!), value: item.value })
+    await frames()
   }
 
   // A remembered component whose section unmounted: open its sections, outermost first, so it mounts again.
   async function reopen(step: AgentStep, extra: ActOptions) {
     const ref = step.ref
     const words = wordsOf(ref)
-    const matches = offPage().filter(
-      (item) =>
-        item.ref === ref ||
-        (words.length > 0 &&
-          words.every((word) => wordsOf([item.label, ...item.in].filter(Boolean).join(" ")).includes(word))),
-    )
+    const fitsWords = (item: Remembered) =>
+      words.length > 0 &&
+      words.every((word) => wordsOf([item.label, ...item.in].filter(Boolean).join(" ")).includes(word))
+
+    const matches = offPage().filter((item) => item.ref === ref || fitsWords(item))
     if (matches.length !== 1) return false
+
     for (const section of matches[0].in) {
       const owner = scan().find(
         (live) => live.descriptor?.openItem && live.items?.some((item) => fold(item.label) === fold(section)),
       )
       if (!owner) continue
+
       const item = owner.items!.find((candidate) => fold(candidate.label) === fold(section))!
-      await mayOpen(owner, item.label, step, extra)
-      owner.descriptor!.openItem!(apiOf(owner.running!, owner.descriptor!), item.value)
-      await frames()
+      await openSection(owner, item, step, extra)
     }
     return true
   }
 
-  // A name that starts with a closed section's, like "Email Deploy failures" with the Email accordion item closed:
-  // open that section, so what it holds mounts and the name can find it. Only when one section matches.
+  // A name that starts with one closed section's label, like "Email Deploy failures": open it so the rest can match.
   async function openSectionNamed(step: AgentStep, extra: ActOptions) {
     const words = wordsOf(step.ref)
+    const isPrefix = (item: AgentItem) => {
+      const label = wordsOf(item.label)
+      return label.length > 0 && label.length < words.length && label.every((word, index) => words[index] === word)
+    }
+
     const matches = scan().flatMap((live) => {
       if (!live.descriptor?.openItem || !live.items) return []
-      return live.items
-        .filter((item) => {
-          const label = wordsOf(item.label)
-          return label.length > 0 && label.length < words.length && label.every((word, index) => words[index] === word)
-        })
-        .map((item) => ({ live, item }))
+      return live.items.filter(isPrefix).map((item) => ({ live, item }))
     })
     if (matches.length !== 1) return false
+
     const { live, item } = matches[0]
-    await mayOpen(live, item.label, step, extra)
-    live.descriptor!.openItem!(apiOf(live.running!, live.descriptor!), item.value)
-    await frames()
+    await openSection(live, item, step, extra)
     return true
   }
 
-  const tryFind = (ref: string, action: string) => {
-    try {
-      return find(scan(), ref, action)
-    } catch (error) {
-      if (error instanceof Unfound) return undefined
-      throw error
-    }
-  }
-
-  // Opens closed places one at a time, sections on this tab before other tabs, and in each the closed places it
-  // brought, and gives `visit` what each one holds. A visit that returns true stops the walk and leaves its places
-  // open; every other place goes back, also when the call is cancelled or nobody answers. The caller's `allow` is
-  // asked before each one opens; a place marked data-agent-confirm or disabled stays closed, as a look never asks a
-  // person.
+  // Opens closed places one at a time, sections on this tab before other tabs, then the places each one brought.
+  // A visit that returns true stops the walk and leaves its places open; every other place goes back, even on cancel.
+  // Places marked data-agent-confirm or disabled stay closed, since a look never asks a person.
   async function walkClosed(step: AgentStep, extra: ActOptions, visit: (where: string[], fresh: Live[]) => boolean) {
-    let budget = searchLimit
+    let budget = maxPlacesSearched
     const ownersOf = (all: Live[]) => all.filter((live) => live.descriptor?.closed && live.running)
+
     async function look(owners: Set<string>, depth: number, where: string[]): Promise<boolean> {
       const all = scan()
       const candidates = ownersOf(all)
         .filter((live) => !owners.has(live.ref) || depth === 0)
-        .filter((live) => !live.el.closest("[data-agent-confirm]") && !live.blocked)
-        // Tabs last: a section on this tab is closer than another tab.
+        .filter((live) => !live.el.closest(confirmSelector) && !live.blocked)
+        // A section on this tab is closer than another tab.
         .sort((a, b) => Number(a.kind === "tabs") - Number(b.kind === "tabs"))
       const known = new Set([...owners, ...ownersOf(all).map((live) => live.ref)])
+
       for (const owner of candidates) {
-        const places = owner.descriptor!.closed!(
-          () => apiOf(owner.running!, owner.descriptor!),
-          owner.running!.getService().scope,
-        )
-        for (const place of places) {
+        for (const place of closedPlacesOf(owner) ?? []) {
           if (budget-- <= 0) return false
-          if (place.trigger && (place.trigger.closest("[data-agent-confirm]") || blockedOf(place.trigger))) continue
-          // A refused place stays closed and the look goes on; a cancel or no answer ends it.
+          if (place.trigger && (place.trigger.closest(confirmSelector) || blockedOf(place.trigger))) continue
+          // A refused place stays closed and the look goes on; a cancel or no answer throws and ends it.
           if (extra.allow && !(await ask(extra.allow, openAction(owner, place.label, step), extra))) continue
+
           const before = new Set(all.map((live) => live.ref))
           place.open()
           await frames()
+
           let stop = false
           try {
             const here = [...where, place.label]
             const fresh = scan().filter((live) => !before.has(live.ref))
-            stop = visit(here, fresh) || (depth + 1 < searchDepth && (await look(known, depth + 1, here)))
+            stop = visit(here, fresh) || (depth + 1 < maxSearchDepth && (await look(known, depth + 1, here)))
           } finally {
             if (!stop) {
               place.undo()
@@ -576,90 +831,29 @@ export function createAgent(options: CreateAgentOptions) {
       }
       return false
     }
+
     await look(new Set(), 0, [])
   }
 
-  // A name nothing on the page fits: look behind closed places until the component is there. What was opened to
-  // reach it stays open.
+  // Looks behind closed places for a name nothing on the page fits; what was opened to reach it stays open.
   async function search(step: AgentStep, extra: ActOptions) {
     // What each place held, for the error when nothing fits.
     const seen: string[] = []
     let found: Live | undefined
+
     await walkClosed(step, extra, (here, fresh) => {
       found = tryFind(step.ref, step.action)
       if (found) return true
-      const named = fresh.filter((live) => live.label)
-      if (named.length) {
-        seen.push(
-          `${here.join(" > ")}: ${named
-            .map((live) => live.label)
-            .slice(0, 12)
-            .join(", ")}`,
-        )
-      }
+
+      const names = fresh
+        .filter((live) => live.label)
+        .map((live) => live.label)
+        .slice(0, 12)
+      if (names.length) seen.push(`${here.join(" > ")}: ${names.join(", ")}`)
       return false
     })
+
     return { found, seen }
-  }
-
-  const confirmOf = (el: Element) => el.closest("[data-agent-confirm]")?.getAttribute("data-agent-confirm") ?? undefined
-  // Every mark the elements sit in, once each: a step that touches several needs the person for all of them.
-  const confirmsOf = (els: (Element | null | undefined)[]) => {
-    const all = new Set(els.flatMap((el) => (el && confirmOf(el)) || []))
-    return all.size ? [...all].join("; ") : undefined
-  }
-  // The triggers of the closed sections that hide an element, like its tab, which a step on it opens.
-  function closedTriggersOf(el: Element) {
-    const triggers: Element[] = []
-    let node = el.parentElement?.closest("[hidden][aria-labelledby]")
-    while (node) {
-      for (const id of node.getAttribute("aria-labelledby")!.split(/\s+/)) {
-        const trigger = node.ownerDocument.getElementById(id)
-        if (trigger) triggers.push(trigger)
-      }
-      node = node.parentElement?.closest("[hidden][aria-labelledby]")
-    }
-    return triggers
-  }
-  // The elements of the items a step names, like a select's option, so a mark on one counts while its list is closed.
-  function itemElementsOf(live: Live, args: unknown[]) {
-    const id = live.running?.getService().scope.id
-    if (!live.items?.length || !id) return []
-    const values = args.flat().flatMap((arg) => {
-      const wanted = fold(String(arg ?? ""))
-      const item = live.items!.find((one) => fold(one.value) === wanted || fold(one.label) === wanted)
-      return item ? [item.value] : []
-    })
-    if (!values.length) return []
-    const ids = new Set([id])
-    return Array.from(live.el.ownerDocument.querySelectorAll<HTMLElement>("[data-value]")).filter(
-      (el) => values.includes(el.dataset.value!) && isPart(el, ids),
-    )
-  }
-  const actionOf = (step: AgentStep, live: Live, confirm?: string, el: Element = live.el): AgentAction => ({
-    ...step,
-    args: step.args ?? [],
-    component: live.kind,
-    label: live.label,
-    ...(confirm ? { confirm } : {}),
-    el,
-  })
-  // What a person would be asked to do themselves.
-  const verbOf = (step: AgentStep, live: Live) => {
-    const name = JSON.stringify(live.label ?? live.kind)
-    if (step.action === "press") return `press ${step.args?.length ? JSON.stringify(String(step.args[0])) : name}`
-    if (step.action === "open" || step.action === "close") return `${step.action} ${name}`
-    return `change ${name}`
-  }
-
-  // A press on a button marked data-agent-confirm that the step's own marks didn't cover, like a menu item or a
-  // dialog's button: the caller's `allow` and the person decide on it.
-  async function confirmPress(target: Element, step: AgentStep, live: Live, extra: ActOptions, covered?: string) {
-    const confirm = confirmOf(target)
-    if (!confirm || covered?.split("; ").includes(confirm)) return
-    const action = actionOf(step, live, confirm, target)
-    await check(action, extra)
-    await confirmWith(action, extra, `press ${JSON.stringify(nameOf(target) ?? textOf(target))}`)
   }
 
   // Opens the closed tabs or accordion items that hold the element, outermost first.
@@ -668,101 +862,110 @@ export function createAgent(options: CreateAgentOptions) {
       let opened = false
       for (const running of machines) {
         const descriptor = descriptorOf(running)
-        if (descriptor?.reveal?.(apiOf(running, descriptor), running.getService().scope, el)) opened = true
+        if (descriptor?.reveal?.({ api: apiOf(running, descriptor), scope: running.getService().scope, target: el }))
+          opened = true
       }
       if (!opened) break
       await frames()
     }
   }
 
-  // A pressed button that shows it's busy, like a save with aria-busy, is waited for, up to 15 seconds. False when
-  // it's still busy then.
-  async function settled(el: Element) {
-    await frames()
-    const busy = () =>
-      el.isConnected &&
-      (el.getAttribute("aria-busy") === "true" || el.hasAttribute("data-loading") || el.hasAttribute("data-pending"))
-    const end = Date.now() + busyLimit
-    while (busy() && Date.now() < end) await new Promise((resolve) => setTimeout(resolve, 50))
-    return !busy()
+  /* -----------------------------------------------------------------------------
+   * Steps
+   * -----------------------------------------------------------------------------*/
+
+  interface Ran {
+    what: string
+    ref: string
+    label?: string | undefined
+    expected?: Expected | void
+    /** Row text before the step, for a component a step's search brought onto the page. */
+    row?: string | undefined
+    value?: { key: string; value: unknown } | undefined
+    /** Whole state before the step, to tell a step that changed nothing. */
+    before?: string | undefined
+    /** Something the agent should know, like a value that was also another item's label. */
+    warning?: string | undefined
   }
 
-  // Checks a component's value, checked state or row text against what a step expects, without changing it.
+  // Waits for a pressed button that shows it's busy, like a save with aria-busy. False when it's still busy.
+  async function settled(el: Element) {
+    await frames()
+    return whenIdle(el, busyWaitMs)
+  }
+
+  // Checks a value, checked state or row text against what a step expects, without changing it.
   function expectOn(live: Live, wanted: unknown): Ran {
     const name = live.label ?? live.kind
     const what = `expect ${JSON.stringify(wanted)} on ${name}`
     const key = valueKeyOf(live)
     const now = key ? live.state[key] : undefined
     if (now === REDACTED) throw new Error(`${name} is private: its value can't be checked.`)
+
     const same = (value: unknown) =>
       JSON.stringify(value) === JSON.stringify(wanted) ||
       (typeof wanted === "string" && typeof value === "string" && fold(value) === fold(wanted))
+    const isToggle = typeof wanted === "boolean"
     const checked = "checked" in live.state ? live.state.checked : undefined
-    const matches =
-      typeof wanted === "boolean"
-        ? same(checked ?? now)
-        : same(now) ||
-          (Array.isArray(now) && now.length === 1 && same(now[0])) ||
-          (typeof wanted === "string" && !!live.row && fold(live.row).includes(fold(wanted)))
+    const toggled = checked ?? now
+    const soleItem = Array.isArray(now) && now.length === 1 && same(now[0])
+    const inRow = typeof wanted === "string" && !!live.row && fold(live.row).includes(fold(wanted))
+
+    const matches = isToggle ? same(toggled) : same(now) || soleItem || inRow
     if (!matches) {
-      const shown = typeof wanted === "boolean" ? (checked ?? now) : key ? now : live.row
+      const shown = isToggle ? toggled : key ? now : live.row
       throw new Error(`${name} is ${JSON.stringify(shown ?? null)}, not ${JSON.stringify(wanted)}.`)
     }
+
     return { what, ref: live.ref, label: live.label, row: live.row }
   }
 
-  // What a step did, and what it asked for when it set a value, so `act` can check the page kept it.
-  interface Ran {
-    what: string
-    ref: string
-    label?: string | undefined
-    expected?: Expected | void
-    /** Its row text and value before the step, for a component a step's search brought onto the page. */
-    row?: string | undefined
-    value?: { key: string; value: unknown } | undefined
-    /** Its whole state before the step, to tell a step that changed nothing. */
-    before?: string | undefined
-    /** Something the step chose that the agent should know, like a value that was also another item's label. */
-    warning?: string | undefined
+  // Finds the step's component, opening closed places to reach it when nothing on the page fits.
+  async function locate(step: AgentStep, extra: ActOptions): Promise<Live> {
+    try {
+      return find(scan(), step.ref, step.action)
+    } catch (error) {
+      if (!(error instanceof Unfound)) throw error
+
+      if ((await reopen(step, extra)) || (await openSectionNamed(step, extra))) {
+        const back = offPage().find((item) => item.ref === step.ref)
+        return find(scan(), back?.label ?? step.ref, step.action)
+      }
+
+      const { found, seen } = await search(step, extra)
+      if (found) return found
+
+      const behind = seen.length ? ` Behind closed places: ${seen.join("; ")}.` : ""
+      throw new Unfound(`${error.message.replace(/ It may be behind .*$/, "")}${behind}`)
+    }
   }
 
   async function run(step: AgentStep, extra: ActOptions): Promise<Ran> {
     const action = step.action
     const args = step.args ?? []
-    let live: Live
-    try {
-      live = find(scan(), step.ref, action)
-    } catch (error) {
-      if (!(error instanceof Unfound)) throw error
-      if ((await reopen(step, extra)) || (await openSectionNamed(step, extra))) {
-        const back = offPage().find((item) => item.ref === step.ref)
-        live = find(scan(), back?.label ?? step.ref, action)
-      } else {
-        const { found, seen } = await search(step, extra)
-        if (!found) {
-          const behind = seen.length ? ` Behind closed places: ${seen.join("; ")}.` : ""
-          throw new Unfound(`${error.message.replace(/ It may be behind .*$/, "")}${behind}`)
-        }
-        live = found
-      }
-    }
-    // expect only reads, so it asks no one and opens nothing more: a mismatch fails the step, and the steps
-    // after it, like a save, don't run.
+    let live = await locate(step, extra)
+
+    // expect only reads, so it asks no one; a mismatch fails the step and stops the ones after it, like a save.
     if (action === "expect") return expectOn(live, args[0])
+
     if (live.blocked) {
       throw new Error(`${live.label ?? live.kind} is ${live.blocked}: a person can't change it either.`)
     }
-    // Every mark the step touches: its component, the closed sections it opens to reach it, and the items it names.
+
+    assertUnchangedSinceRead(live)
+
+    // Every mark the step touches: its component, the closed sections it opens, and the items it names.
     const confirm = confirmsOf([live.el, ...closedTriggersOf(live.el), ...itemElementsOf(live, args)])
     // Asked before its closed section opens, which is part of the step.
     const asked = actionOf(step, live, confirm)
     await check(asked, extra)
     await confirmWith(asked, extra, verbOf(step, live))
+
     if (!live.shown) {
       await reveal(live.el)
       live = scan().find((next) => next.ref === live.ref) ?? live
     }
-    // What a secret field was given stays out of the result, like its value.
+
     const shownArgs = live.state.value === REDACTED ? [REDACTED] : args
     let what = `${action}${args.length ? ` ${JSON.stringify(shownArgs)}` : ""} on ${live.label ?? live.kind}`
     const valueKey = valueKeyOf(live)
@@ -774,6 +977,7 @@ export function createAgent(options: CreateAgentOptions) {
 
     if (live.kind === "field") {
       if (action !== "setValue") throw new Error(`A field takes setValue, not ${action}.`)
+
       const input = live.el as HTMLInputElement
       const text = toText(oneOf(args))
       // No more than a person could type into it.
@@ -782,90 +986,101 @@ export function createAgent(options: CreateAgentOptions) {
       fillValue(input, value)
       return { what, ref: live.ref, label: live.label, expected: { key: "value", value }, ...was }
     }
+
     if (live.kind === "button") {
       if (action !== "press") throw new Error(`A button takes press, not ${action}.`)
+
       await confirmPress(live.el, step, live, extra, confirm)
       live.el.click()
-      if (!(await settled(live.el))) what += " (still running after 15 seconds)"
+      if (!(await settled(live.el))) what += stillRunningNote
       return { what, ref: live.ref, label: live.label, ...was }
     }
 
     const descriptor = live.descriptor!
     const running = live.running!
     const scope = running.getService().scope
-    // open and close stand in for setOpen on components without their own, like a menu, and setValue for press on
-    // one that only presses, like a menu's "Admin" for its "Make admin".
+
+    // open/close stand in for setOpen, and setValue for press, on components without their own, like a menu.
     const viaSetOpen = !descriptor.actions[action] && (action === "open" || action === "close")
     const viaPress = !descriptor.actions[action] && action === "setValue" && !!descriptor.actions.press
-    const handler = viaSetOpen
-      ? descriptor.actions.setOpen
-      : viaPress
-        ? descriptor.actions.press
-        : descriptor.actions[action]
+    let handler = descriptor.actions[action]
+    if (viaSetOpen) handler = descriptor.actions.setOpen
+    else if (viaPress) handler = descriptor.actions.press
     if (!handler) throw new Error(`${descriptor.kind} takes ${live.actions.join(", ")}, not ${action}.`)
-    const items = () => descriptor.items?.(apiOf(running, descriptor), scope) ?? []
+
+    const items = () => descriptor.items?.({ api: apiOf(running, descriptor), scope }) ?? []
     const openBefore = live.state.open
     let warning: string | undefined
+
     const context: ActionContext = {
       api: () => apiOf(running, descriptor),
       prop: (key) => running.getService().prop(key),
+      waitFor: (done, ms = 2000) => whenTrue(running, () => done(apiOf(running, descriptor)), ms),
       scope,
       args: viaSetOpen ? [action === "open"] : args,
+
       item(arg) {
         const wanted = fold(String(arg ?? ""))
         const all = items()
-        // A value before a label: on a list whose values are numbers, "2" may be one item's value and another's label.
+        // Value before label: on a numeric list, "2" may be one item's value and another's label.
         const byValue = all.find((item) => fold(item.value) === wanted)
         const byLabel = all.find((item) => fold(item.label) === wanted)
         if (byValue && byLabel && byValue !== byLabel) {
           warning = `"${String(arg)}" is ${byValue.label}'s value and ${byLabel.label}'s label: chose ${byValue.label}.`
         }
-        // A press takes a near miss of an item's text, like a menu's "Admin" for "Make admin".
-        const match =
-          byValue ??
-          byLabel ??
-          (action === "press" || viaPress ? matchText(all, String(arg ?? ""), (item) => [item.label]) : undefined)
+
+        let match = byValue ?? byLabel
+        // A press takes a near miss, like a menu's "Admin" for "Make admin".
+        if (!match && (action === "press" || viaPress)) {
+          match = matchText(all, String(arg ?? ""), (item) => [item.label])
+        }
+
         if (!match) {
           // A secret group's choices stay out of the error, like its value.
-          const list =
-            live.state[valueKey ?? ""] === REDACTED ? "" : ` Items: ${all.map((item) => item.label).join(", ")}.`
+          const isSecretValue = live.state[valueKey ?? ""] === REDACTED
+          const list = isSecretValue ? "" : ` Items: ${all.map((item) => item.label).join(", ")}.`
           throw new Error(`No item "${String(arg)}".${list}`)
         }
+
         if (itemElementsOf(live, [match.value]).some((el) => blockedOf(el))) {
           throw new Error(`${match.label} is disabled: a person can't choose it either.`)
         }
         return match
       },
+
       async press(button) {
-        // A near miss, like "Admin" for "Make admin": the caller's `allow` decides on what is really pressed, and
-        // `done` says it.
         const pressed = nameOf(button) ?? textOf(button)
         const asked = String(args[0] ?? "")
         const exact = [pressed, button.dataset.value].some((text) => !!text && fold(text.trim()) === fold(asked.trim()))
-        const near = !!asked && !!pressed && !exact
-        if (near) {
+
+        // On a near miss, `allow` decides on what is really pressed, and `done` names it.
+        if (asked && pressed && !exact) {
           const really = { ...actionOf(step, live, confirmOf(button), button), args: [pressed] }
           await check(really, extra)
           what = `press ${JSON.stringify([pressed])} (asked ${JSON.stringify(asked)}) on ${live.label ?? live.kind}`
         }
+
         if (blockedOf(button)) throw new Error(`${pressed} is disabled: a person can't press it either.`)
+
         await confirmPress(button, step, live, extra, confirm)
         button.click()
-        if (!(await settled(button))) what += " (still running after 15 seconds)"
+        if (!(await settled(button))) what += stillRunningNote
       },
     }
+
     let expected: Expected | void
     try {
       expected = await handler(context)
     } catch (error) {
       // A popup the step opened to find its button closes again, like a menu whose item was refused.
-      const reopened = descriptor.state(apiOf(running, descriptor), scope).open === true
-      if (openBefore === false && reopened && descriptor.actions.setOpen) {
+      const openNow = descriptor.state({ api: apiOf(running, descriptor), scope }).open === true
+      if (openBefore === false && openNow && descriptor.actions.setOpen) {
         await descriptor.actions.setOpen({ ...context, args: [false] })
       }
       throw error
     }
-    // Opening and closing a popup has a state to check, so an app that cancels it fails the step.
+
+    // Opening and closing have a state to check, so an app that cancels it fails the step.
     if (!expected && (viaSetOpen || action === "setOpen")) {
       const wanted = viaSetOpen ? action === "open" : toBoolean(oneOf(args))
       if ("open" in live.state) {
@@ -878,60 +1093,46 @@ export function createAgent(options: CreateAgentOptions) {
         }
       }
     }
+
     return { what, ref: live.ref, label: live.label, expected, ...was, ...(warning ? { warning } : {}) }
   }
 
-  // The step's value against what the page kept, once the app answered. A component that left the page, like a
-  // dialog that unmounts as it closes, has nothing left to compare.
+  // A component that left the page, like a dialog that unmounts as it closes, has nothing to compare.
   function rejectionOf(index: number, ran: Ran, now: Live[]): AgentRejection | undefined {
     const expected = ran.expected
     if (!expected) return undefined
+
     const live = now.find((next) => next.ref === ran.ref)
     if (!live || !(expected.key in live.state)) return undefined
+
     const committed = live.state[expected.key]
-    // A secret field's value can't be read back, so there's nothing to compare.
     if (committed === REDACTED) return undefined
+
     const holds = expected.holds
       ? expected.holds(committed)
       : JSON.stringify(committed) === JSON.stringify(expected.value)
     if (holds) return undefined
+
     return { step: index, ref: ran.ref, label: ran.label, requested: expected.value, committed }
   }
 
-  const keyOf = (live: Pick<Live, "in" | "label" | "kind">) => [...live.in, live.label ?? live.kind].join(" › ")
-  // The state key that holds its value, if it has one.
-  const valueKeyOf = (live: Live) => {
-    const declared = live.descriptor?.value
-    if (declared) return declared in live.state ? declared : undefined
-    if ("value" in live.state) return "value"
-    if ("checked" in live.state) return "checked"
-    return undefined
-  }
-
-  // A component with no name, value, items or actions, like an unlabelled scroll area, says nothing to an agent.
-  const listed = (live: Live) => !!live.label || live.actions.length > 0 || !!valueKeyOf(live) || !!live.items?.length
-
-  const offPageEntry = (item: Remembered): AgentEntry => ({
-    ref: item.ref,
-    component: item.kind,
-    actions: [],
-    ...(item.label ? { label: item.label } : {}),
-    ...(item.in.length ? { in: item.in } : {}),
-    [item.key]: item.value,
-    offPage: true,
-  })
+  /* -----------------------------------------------------------------------------
+   * Snapshot and query
+   * -----------------------------------------------------------------------------*/
 
   function snapshot(): AgentEntry[] {
     const all = scan().filter(listed)
+    markRead(all.slice(0, maxListedEntries))
     const entries = [...all.map(entryOf), ...offPage().map(offPageEntry)]
     const total = entries.length
-    entries.splice(limit)
-    if (total > limit) {
+    entries.splice(maxListedEntries)
+
+    if (total > maxListedEntries) {
       entries.push({
         ref: "more",
         component: "more",
         actions: [],
-        text: [`${total - limit} more components. Use query to find them.`],
+        text: [`${total - maxListedEntries} more components. Use query to find them.`],
       })
     }
     return entries
@@ -942,11 +1143,14 @@ export function createAgent(options: CreateAgentOptions) {
     if (!input.text && !input.within && !input.kind && !input.closed) {
       return { error: "Pass text, within, kind, or closed: true." }
     }
+
     const words = wordsOf(input.text ?? "")
+    const hasWords = (text: string) => words.every((word) => wordsOf(text).includes(word))
+
     if (input.within) {
       try {
         const live = find(scan(), input.within, "")
-        const matched = (live.items ?? []).filter((item) => words.every((word) => wordsOf(item.label).includes(word)))
+        const matched = (live.items ?? []).filter((item) => hasWords(item.label))
         const from = Math.max(0, Math.floor(Number(input.from ?? 0)) || 0)
         const items = matched.slice(from, from + 50)
         const more = matched.length - from - items.length
@@ -955,24 +1159,28 @@ export function createAgent(options: CreateAgentOptions) {
         return { error: String((error as Error).message) }
       }
     }
+
     const matches = (live: Live) =>
       listed(live) &&
       (!input.kind || fold(live.kind) === fold(input.kind)) &&
-      (words.every((word) => wordsOfLive(live).includes(word)) ||
-        !!live.items?.some((item) => words.every((word) => wordsOf(item.label).includes(word))))
-    const entries = scan().filter(matches).map(entryOf)
+      (words.every((word) => wordsOfLive(live).includes(word)) || !!live.items?.some((item) => hasWords(item.label)))
+    const found = scan().filter(matches)
+    markRead(found.slice(0, maxListedEntries))
+    const entries = found.map(entryOf)
     let more = 0
+
     if (input.closed) {
       // With closed alone, each place shows its first few; text or kind finds the rest.
       const alone = !input.text && !input.kind
-      const seen = new Set(entries.map((entry) => entry.ref))
+      const listedRefs = new Set(entries.map((entry) => entry.ref))
       try {
         await walkClosed({ ref: input.text ?? "query", action: "query" }, extra, (_here, fresh) => {
-          const hits = fresh.filter((live) => matches(live) && !seen.has(live.ref))
-          const shown = alone ? hits.slice(0, closedRows) : hits
+          const hits = fresh.filter((live) => matches(live) && !listedRefs.has(live.ref))
+          const shown = alone ? hits.slice(0, closedPreviewCount) : hits
           more += hits.length - shown.length
+          markRead(shown)
           for (const live of shown) {
-            seen.add(live.ref)
+            listedRefs.add(live.ref)
             const { hidden: _hidden, ...entry } = entryOf(live)
             entries.push({ ...entry, actions: [], offPage: true })
           }
@@ -982,40 +1190,16 @@ export function createAgent(options: CreateAgentOptions) {
         return { error: String((error as Error).message) }
       }
     }
-    more += Math.max(0, entries.length - limit)
-    const result = entries.slice(0, limit)
+
+    more += Math.max(0, entries.length - maxListedEntries)
+    const result = entries.slice(0, maxListedEntries)
     if (more)
       result.push({ ref: "more", component: "more", actions: [], text: [`${more} more. Use text to find them.`] })
     return result
   }
 
-  // Every field's value, including ones that left the page with a closed section.
-  const valuesOf = (all: Live[]) =>
-    Object.fromEntries([
-      ...offPage().map((item) => [keyOf(item), item.value]),
-      ...all.flatMap((live) => {
-        const valueKey = valueKeyOf(live)
-        return valueKey ? [[keyOf(live), live.state[valueKey]]] : []
-      }),
-    ])
-
-  // One short line for a component that came onto the page, with what it offers when that's short, like
-  // "c20 menu: Actions for Jane Doe [Make admin, Remove]", so a step can use it without a query first.
-  const lineOf = (live: Live) => {
-    const entry = entryOf(live)
-    const items = entry.items && entry.items.length <= lineItemLimit ? entry.items.map((item) => item.label) : []
-    const offers = [...items, ...(entry.buttons ?? [])]
-    const list = offers.length ? ` [${offers.join(", ")}]` : ""
-    return `${live.ref} ${live.kind}${live.label ? `: ${live.label}` : ""}${list}`
-  }
-
   // One call at a time: a call waiting for a person holds the next, so two calls' steps never interleave.
   let line: Promise<unknown> = Promise.resolve()
-  function act(input: { steps: AgentStep[] }, extra: ActOptions = {}) {
-    const result = line.then(() => actNow(input, extra))
-    line = result.catch(() => undefined)
-    return result
-  }
 
   /**
    * Finds components without listing the page. `closed: true` also reads what closed tabs and sections hold, asking
@@ -1027,10 +1211,29 @@ export function createAgent(options: CreateAgentOptions) {
     return result
   }
 
+  /* -----------------------------------------------------------------------------
+   * Act
+   * -----------------------------------------------------------------------------*/
+
+  function act(input: { steps: AgentStep[] }, extra: ActOptions = {}) {
+    const result = line.then(async () => {
+      acting++
+      try {
+        return await actNow(input, extra)
+      } finally {
+        acting--
+      }
+    })
+    line = result.catch(() => undefined)
+    return result
+  }
+
   async function actNow(input: { steps: AgentStep[] }, extra: ActOptions) {
+    const steps = input.steps ?? []
     const beforeAll = scan()
     const before = new Map(beforeAll.map((live) => [live.ref, live]))
     const valuesBefore = valuesOf(beforeAll)
+
     const done: string[] = []
     const rejected: AgentRejection[] = []
     const removed: string[] = []
@@ -1039,33 +1242,37 @@ export function createAgent(options: CreateAgentOptions) {
     // What each step's own component changed to, by key.
     const stepped: Record<string, unknown> = {}
     let error: { step: number; message: string } | undefined
+
     // Compared after every step, so a row deleted on a tab a later step closes is still reported.
-    // A refused value stops the steps after it, so a save at the end runs only when every change took.
     let previous = beforeAll
     const compare = (now: Live[]) => {
       const byRef = new Map(now.map((live) => [live.ref, live]))
       for (const live of previous) {
         const next = byRef.get(live.ref)
-        // Gone while its section stayed, like a deleted row. A closed tab's fields aren't removed.
+        // A closed tab's fields aren't removed; a deleted row is.
         if (!next && !leftWithSection(live)) removed.push(live.label ?? live.kind)
-        // Text on its row changed, like a member's role.
         if (next?.row && live.row && next.row !== live.row) rows[next.label ?? next.ref] = next.row
       }
       previous = now
     }
-    for (const [index, step] of (input.steps ?? []).entries()) {
+
+    // A refused value stops the steps after it, so a save at the end runs only when every change took.
+    for (const [index, step] of steps.entries()) {
       if (extra.signal?.aborted) {
         error = { step: index, message: `Cancelled: ${step.action} on ${step.ref} didn't run.` }
         break
       }
+
       try {
         const ran = await run(step, extra)
         await frames()
         const now = scan()
+        // The agent's own change, and what it opened on the way, aren't news to it
+        markRead(now)
         const rejection = rejectionOf(index, ran, now)
         if (ran.warning) warnings.push(ran.warning)
-        // A step that left its component as it was: a set to what it already held passes and says so, and a move
-        // with nowhere to go, like a next on the last step, fails.
+
+        // A set to what it already held passes and says so; a move with nowhere to go fails.
         const after = now.find((live) => live.ref === ran.ref)
         const unchanged = !!ran.before && !!after && JSON.stringify(after.state) === ran.before
         if (unchanged && !rejection && ran.expected && after.state[ran.expected.key] !== REDACTED) {
@@ -1075,31 +1282,32 @@ export function createAgent(options: CreateAgentOptions) {
         } else {
           done.push(ran.what)
         }
-        if (unchanged && !ran.expected && moves.has(step.action)) {
-          const steps = (input.steps ?? []).length - index - 1
-          error = {
-            step: index,
-            message: `${ran.what} changed nothing.${steps ? ` The ${steps} step${steps > 1 ? "s" : ""} after it didn't run.` : ""}`,
-          }
+
+        const remaining = steps.length - index - 1
+        if (unchanged && !ran.expected && moveActions.has(step.action)) {
+          error = { step: index, message: `${ran.what} changed nothing.${skippedNote(remaining)}` }
           compare(now)
           break
         }
+
         compare(now)
-        // The step's own component, which may have come onto the page during the step, like a row on a tab its
-        // search opened, so the comparisons above never saw it before.
+
+        // The step's own component may have come onto the page during the step, so `compare` never saw it before.
         const target = now.find((live) => live.ref === ran.ref)
         if (target?.row && ran.row && target.row !== ran.row) rows[target.label ?? target.ref] = target.row
         if (target && ran.value && ran.value.key in target.state) {
           const value = target.state[ran.value.key]
           if (JSON.stringify(value) !== JSON.stringify(ran.value.value)) stepped[keyOf(target)] = value
         }
+
         if (rejection) {
           rejected.push(rejection)
           const kept = JSON.stringify(rejection.committed)
-          const steps = (input.steps ?? []).length - index - 1
+          const requested = JSON.stringify(rejection.requested)
+          const name = rejection.label ?? rejection.ref
           error = {
             step: index,
-            message: `The page kept ${kept}, not ${JSON.stringify(rejection.requested)}, on ${rejection.label ?? rejection.ref}.${steps ? ` The ${steps} step${steps > 1 ? "s" : ""} after it didn't run.` : ""}`,
+            message: `The page kept ${kept}, not ${requested}, on ${name}.${skippedNote(remaining)}`,
           }
           break
         }
@@ -1111,18 +1319,23 @@ export function createAgent(options: CreateAgentOptions) {
         break
       }
     }
+
     await frames()
     const after = scan()
     compare(after)
+    markRead(after)
+
     const values = valuesOf(after)
     const changed: Record<string, unknown> = {}
     for (const [key, value] of Object.entries(values)) {
       if (key in valuesBefore && JSON.stringify(valuesBefore[key]) !== JSON.stringify(value)) changed[key] = value
       else if (!(key in valuesBefore) && key in stepped) changed[key] = value
     }
+
     const fresh = after.filter((live) => !before.has(live.ref) && listed(live))
-    const added = fresh.slice(0, addedLimit).map(lineOf)
-    if (fresh.length > addedLimit) added.push(`and ${fresh.length - addedLimit} more: use query to find them`)
+    const added = fresh.slice(0, maxAddedLines).map(lineOf)
+    if (fresh.length > maxAddedLines) added.push(`and ${fresh.length - maxAddedLines} more: use query to find them`)
+
     return {
       ok: !error && rejected.length === 0,
       done,
@@ -1137,9 +1350,90 @@ export function createAgent(options: CreateAgentOptions) {
     }
   }
 
-  return { snapshot, query, act }
+  return { snapshot, query, act, subscribe, trackChanges }
 }
 
 export type Agent = ReturnType<typeof createAgent>
+
+function sectionOf(el: Element) {
+  return el.parentElement?.closest(sectionSelector) ?? null
+}
+
+// Hidden by a closed section a step can open, not by being off the page.
+function hidesIn(el: Element) {
+  return !!el.parentElement?.closest(closedSectionSelector)
+}
+
+// Gone because its section closed and unmounted, not because the app removed it.
+function leftWithSection(item: { section: Element | null }) {
+  return !!item.section && !item.section.isConnected
+}
+
+function isTextField(el: HTMLInputElement | HTMLTextAreaElement) {
+  return el.type !== "hidden" && el.type !== "checkbox" && el.type !== "radio"
+}
+
+// The declared value key, else `value` or `checked` when the state has one.
+function valueKeyIn(descriptor: AgentDescriptor, state: Record<string, unknown>) {
+  if (descriptor.value != null) return descriptor.value
+  if ("value" in state) return "value"
+  if ("checked" in state) return "checked"
+  return undefined
+}
+
+function skippedNote(count: number) {
+  return count ? ` The ${count} step${count > 1 ? "s" : ""} after it didn't run.` : ""
+}
+
+const isBusy = (el: Element) =>
+  el.isConnected &&
+  (el.getAttribute("aria-busy") === "true" || el.hasAttribute("data-loading") || el.hasAttribute("data-pending"))
+
+// Resolves true once a pressed button stops showing it's busy, or false after `ms`
+function whenIdle(el: Element, ms: number): Promise<boolean> {
+  if (!isBusy(el)) return Promise.resolve(true)
+
+  return new Promise((resolve) => {
+    const deadline = Timeout.create()
+
+    // The whole document, so the button leaving the page counts as done
+    const observer = new MutationObserver(() => {
+      if (!isBusy(el)) finish(true)
+    })
+
+    const finish = (idle: boolean) => {
+      observer.disconnect()
+      deadline.cancel()
+      resolve(idle)
+    }
+
+    observer.observe(el.ownerDocument, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ["aria-busy", "data-loading", "data-pending"],
+    })
+    deadline.start(ms, () => finish(!isBusy(el)))
+  })
+}
+
+// Checked after each machine update, so it waits on the page, not on a guess at render time.
+function whenTrue(running: RunningMachine, done: () => boolean, ms: number): Promise<boolean> {
+  if (done()) return Promise.resolve(true)
+
+  return new Promise((resolve) => {
+    const deadline = Timeout.create()
+
+    const finish = (ok: boolean) => {
+      stop()
+      deadline.cancel()
+      resolve(ok)
+    }
+
+    const stop = running.subscribe(() => {
+      if (done()) finish(true)
+    })
+    deadline.start(ms, () => finish(false))
+  })
+}
 
 export { textOf }

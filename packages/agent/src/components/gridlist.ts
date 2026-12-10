@@ -7,10 +7,10 @@ export const gridlistAgent: AgentDescriptor<gridlist.Api> = {
   kind: "gridlist",
   machine: gridlist.machine,
   connect: gridlist.connect,
-  element: (scope) => elementOf(scope, parts.content),
-  name: (scope) => labelOf(scope, parts.label),
-  state: (api) => ({ value: labelsOf(api.collection, api.value) }),
-  items: (api) => collectionItems(api.collection),
+  element: ({ scope }) => elementOf(scope, parts.content),
+  name: ({ scope }) => labelOf(scope, parts.label),
+  state: ({ api }) => ({ value: labelsOf(api.collection, api.value) }),
+  items: ({ api }) => collectionItems(api.collection),
   actions: {
     setValue: ({ api, args, item }) => {
       const picked = listOf(args).map((arg) => item(arg))

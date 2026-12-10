@@ -5,7 +5,20 @@ import { spawn } from "node:child_process"
 import path from "node:path"
 import { chromium } from "@playwright/test"
 
-const all = ["task", "unmount", "browser", "rejects", "safety", "permissions", "reading", "strict", "components"]
+const all = [
+  "task",
+  "unmount",
+  "browser",
+  "rejects",
+  "custom-ids",
+  "safety",
+  "permissions",
+  "reading",
+  "strict",
+  "components",
+  "observe",
+  "webmcp",
+]
 const names = process.argv.slice(2).length ? process.argv.slice(2) : all
 
 const port = Number(process.env.BENCHMARK_PORT ?? 5410)
@@ -30,16 +43,18 @@ if (!(await isUp())) {
 }
 
 const browser = await chromium.launch()
+// The browser's own WebMCP, for the checks that call it; the others put a stand-in in its place
+let webmcpBrowser
 const failures = []
 
 // Opens a screen with its agent tools on the page, and gives shortcuts to them.
-async function open(query) {
-  const page = await browser.newPage({ viewport: { width: 480, height: 900 } })
+async function open(query, { webmcp = false } = {}) {
+  if (webmcp) webmcpBrowser ??= await chromium.launch({ args: ["--enable-features=WebMCP"] })
+  const page = await (webmcp ? webmcpBrowser : browser).newPage({ viewport: { width: 480, height: 900 } })
   const errors = []
   page.on("pageerror", (error) => errors.push(String(error)))
   await page.goto(`${app}/?${new URLSearchParams(query)}`)
   await page.waitForSelector("body[data-mounted]")
-  await page.waitForTimeout(300)
   const call = (name, input) => page.evaluate(([name, input]) => window.__agent[name](input), [name, input])
   return {
     page,
@@ -73,6 +88,7 @@ try {
   }
 } finally {
   await browser.close()
+  await webmcpBrowser?.close()
   if (server) process.kill(-server.pid)
 }
 

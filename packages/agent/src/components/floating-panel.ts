@@ -8,10 +8,10 @@ export const floatingPanelAgent: AgentDescriptor<floatingPanel.Api> = {
   kind: "floating-panel",
   machine: floatingPanel.machine,
   connect: floatingPanel.connect,
-  element: (scope) => contentOrTrigger(scope, parts.content, parts.trigger),
-  name: (scope) => textOf(elementOf(scope, parts.title)) || undefined,
-  state: (api) => ({ open: api.open }),
-  container: (scope) => elementOf(scope, parts.body),
+  element: ({ scope }) => contentOrTrigger(scope, parts.content, parts.trigger),
+  name: ({ scope }) => textOf(elementOf(scope, parts.title)) || undefined,
+  state: ({ api }) => ({ open: api.open }),
+  container: ({ scope }) => elementOf(scope, parts.body),
   actions: {
     press: ({ args, scope, press }) => pressIn(elementOf(scope, parts.body), args[0], press),
     setOpen: ({ api, args }) => {

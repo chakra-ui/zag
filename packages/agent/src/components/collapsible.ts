@@ -8,9 +8,9 @@ export const collapsibleAgent: AgentDescriptor<collapsible.Api> = {
   kind: "collapsible",
   machine: collapsible.machine,
   connect: collapsible.connect,
-  element: (scope) => elementOf(scope, parts.trigger),
-  name: (scope) => nameOf(elementOf(scope, parts.trigger)),
-  state: (api) => ({ open: api.open }),
+  element: ({ scope }) => elementOf(scope, parts.trigger),
+  name: ({ scope }) => nameOf(elementOf(scope, parts.trigger)),
+  state: ({ api }) => ({ open: api.open }),
   actions: {
     setOpen: ({ api, args }) => {
       const value = toBoolean(oneOf(args))
@@ -18,7 +18,7 @@ export const collapsibleAgent: AgentDescriptor<collapsible.Api> = {
       return { key: "open", value }
     },
   },
-  closed(api, scope) {
+  closed({ api, scope }) {
     const trigger = elementOf(scope, parts.trigger)
     if (api().open || !trigger) return []
     return [
@@ -30,7 +30,7 @@ export const collapsibleAgent: AgentDescriptor<collapsible.Api> = {
       },
     ]
   },
-  reveal(api, scope, target) {
+  reveal({ api, scope, target }) {
     if (api.open || !elementOf(scope, parts.content)?.contains(target)) return false
     api.setOpen(true, AGENT)
     return true

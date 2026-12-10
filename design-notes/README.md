@@ -17,4 +17,6 @@ Running notes on how Zag is built and why. Add a note when a decision would othe
 - [documentation-structure-guide.md](documentation-structure-guide.md): documentation standards
 - [changelog-guide.md](changelog-guide.md): changelog and changeset writing
 - [codemod.md](codemod.md): how `@zag-js/codemod` is structured and how to extend it
+- [agent-bridge.md](agent-bridge.md): `@zag-js/agent`: the machine registry, reading and acting on the page, change
+  tracking, WebMCP, and research on similar work
 - [troubleshooting.md](troubleshooting.md): debugging and problem-solving
