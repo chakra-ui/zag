@@ -1,8 +1,9 @@
-```tsx {5-8,13}
+```tsx {6-9,14}
 const [pressed, setPressed] = createSignal(true)
 
+const id = createUniqueId()
 const service = useMachine(toggle.machine, () => ({
-  id: createUniqueId(),
+  id,
   pressed: pressed(),
   onPressedChange(details) {
     setPressed(details.pressed)

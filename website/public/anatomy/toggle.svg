@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 220" width="860" height="220" role="img" aria-labelledby="title desc">
+  <title id="title">Toggle anatomy</title>
+  <desc id="desc">A root, the toggle button labelled Bold and shown pressed, holds an indicator with a bold B icon.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="220" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root: the button, shown pressed -->
+    <rect x="330" y="70" width="200" height="80" rx="14" fill="#2a4e3a" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Indicator -->
+    <rect x="352" y="88" width="44" height="44" rx="8" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="374" y="119" font-size="24" fill="#ffffff" font-weight="700" text-anchor="middle">B</text>
+    <text x="416" y="118" font-size="18" fill="#ffffff">Bold</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <path d="M330 110 H150"/>
+      <path d="M374 88 V40 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="115" text-anchor="end">root</text>
+      <text x="718" y="45">indicator</text>
+    </g>
+  </g>
+</svg>
