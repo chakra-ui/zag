@@ -42,7 +42,7 @@ const definitions: BaseDefinition[] = [
   {
     name: "run_steps",
     title: "Run steps on the page",
-    description: `Does a whole task in one call. List every step, save last: steps run in order and stop at the first that fails or is refused, so the save runs only if every change took. A step finds its component by its words, opening the tab or section that holds it. Returns what each step did, what changed and every value by ref. If a step needs approval, tell the user and stop. ${fromPage}`,
+    description: `Completes a task in a single call. List every step the task needs, including any dialog's, and put the save last, in the same call: steps run in order and stop at the first that fails or is refused, so the save only runs once every change took, and no separate check is needed. Plan from the task's words: a step finds its component wherever it is, opening the tab or section that holds it. Returns what each step did, what changed and every value by ref. If a step needs approval, tell the user and stop. ${fromPage}`,
     inputSchema: {
       type: "object",
       properties: {
