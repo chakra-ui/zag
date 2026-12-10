@@ -5,8 +5,14 @@ export type MaybeAccessor<T> = T | (() => T)
 
 const resolve = (source: any) => (typeof source === "function" ? source() : source) || {}
 
-const isComposed = (key: string) =>
-  key === "style" || key === "class" || key === "className" || key === "data-ownedby" || key.startsWith("on")
+const isComposed = (key: string) => key === "style" || key === "data-ownedby" || key.startsWith("on")
+
+// Solid takes a class array or object, which zag's string merge drops: hand those to Solid as an array
+function mergeClass(sources: any[]) {
+  const values = sources.map((source) => resolve(source).class).filter((value) => value != null && value !== "")
+  if (values.some((value) => typeof value !== "string")) return values
+  return zagMergeProps(...values.map((value) => ({ class: value }))).class
+}
 
 const keyTraps = {
   get(_: any, key: PropertyKey, receiver: any) {
@@ -48,11 +54,7 @@ export function mergeProps(...sources: any[]) {
     {
       get(key: PropertyKey) {
         if (typeof key !== "string") return undefined
-        // Solid's `class` takes arrays and objects, which zag's string merge would drop
-        if (key === "class" || key === "className") {
-          const values = sources.map((source) => resolve(source)[key]).filter((value) => value != null && value !== "")
-          if (values.some((value) => typeof value !== "string")) return values
-        }
+        if (key === "class") return mergeClass(sources)
         if (isComposed(key)) {
           let merged: any = {}
           for (const source of sources) merged = zagMergeProps(merged, { [key]: resolve(source)[key] })
