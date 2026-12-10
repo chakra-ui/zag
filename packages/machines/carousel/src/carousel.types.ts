@@ -1,3 +1,4 @@
+import type { Countdown } from "./utils/countdown"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { Timeout } from "@zag-js/dom-query"
 import type { CommonProperties, DirectionProperty, OrientationProperty, PropTypes, RequiredBy } from "@zag-js/types"
@@ -183,7 +184,7 @@ export interface CarouselSchema {
   computed: ComputedContext
   refs: {
     scrollEndTimeout: Timeout
-    autoplayProgress: { page: number; elapsed: number } | null
+    autoplayCountdown: Countdown
   }
   state: "idle" | "dragging" | "settling" | "autoplay" | "userScroll" | "focus"
   effect: string

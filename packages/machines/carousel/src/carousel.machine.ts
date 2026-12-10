@@ -4,6 +4,7 @@ import { findSnapPoint, getScrollSnapPositions } from "@zag-js/scroll-snap"
 import { add, callAll, clampValue, ensureProps, isObject, nextIndex, prevIndex, remove, uniq } from "@zag-js/utils"
 import * as dom from "./carousel.dom"
 import type { CarouselSchema } from "./carousel.types"
+import { Countdown } from "./utils/countdown"
 
 const DRIFT_THRESHOLD = 1
 
@@ -30,7 +31,7 @@ export const machine = createMachine<CarouselSchema>({
   refs() {
     return {
       scrollEndTimeout: Timeout.create(),
-      autoplayProgress: null,
+      autoplayCountdown: Countdown.create(),
     }
   },
 
@@ -79,7 +80,7 @@ export const machine = createMachine<CarouselSchema>({
       action(["setSnapPoints"])
     })
     track([() => context.get("page")], () => {
-      action(["scrollToPage", "focusIndicatorEl"])
+      action(["scrollToPage", "focusIndicatorEl", "resetAutoplayCountdown"])
     })
     track([() => prop("orientation"), () => prop("autoSize"), () => prop("dir")], () => {
       action(["setSnapPoints", "scrollToPage"])
@@ -125,7 +126,7 @@ export const machine = createMachine<CarouselSchema>({
 
   entry: ["setSnapPoints", "setPage"],
 
-  exit: ["clearScrollEndTimer"],
+  exit: ["clearScrollEndTimer", "clearAutoplayCountdown"],
 
   states: {
     idle: {
@@ -233,14 +234,15 @@ export const machine = createMachine<CarouselSchema>({
     },
 
     autoplay: {
-      effects: ["trackDocumentVisibility", "trackScroll", "autoUpdateSlide"],
-      exit: ["invokeAutoplayEnd"],
+      effects: ["trackDocumentVisibility", "trackScroll"],
+      entry: ["resumeAutoplayCountdown"],
+      exit: ["pauseAutoplayCountdown", "invokeAutoplayEnd"],
       on: {
         "SNAP.CHANGE": {
           actions: ["scrollToPageIfDrifted"],
         },
         "AUTOPLAY.TICK": {
-          actions: ["setNextPage", "invokeAutoplay"],
+          actions: ["setNextPage", "invokeAutoplay", "resetAutoplayCountdown", "resumeAutoplayCountdown"],
         },
         "DRAGGING.START": {
           target: "dragging",
@@ -259,31 +261,6 @@ export const machine = createMachine<CarouselSchema>({
     },
 
     effects: {
-      autoUpdateSlide({ computed, context, refs, send }) {
-        const interval = computed("autoplayInterval")
-        // Resuming on the page autoplay paused on finishes that page's countdown
-        const progress = refs.get("autoplayProgress")
-        refs.set("autoplayProgress", null)
-        const elapsed =
-          progress && progress.page === context.get("page") && progress.elapsed < interval ? progress.elapsed : 0
-
-        let startedAt = Date.now() - elapsed
-        let id: ReturnType<typeof setTimeout>
-        const tick = () => {
-          startedAt = Date.now()
-          id = setTimeout(tick, interval)
-          send({
-            type: computed("canScrollNext") ? "AUTOPLAY.TICK" : "AUTOPLAY.PAUSE",
-            src: "autoplay.interval",
-          })
-        }
-        id = setTimeout(tick, interval - elapsed)
-
-        return () => {
-          clearTimeout(id)
-          refs.set("autoplayProgress", { page: context.get("page"), elapsed: Date.now() - startedAt })
-        }
-      },
       trackSlideMutation({ scope, send }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
@@ -412,6 +389,20 @@ export const machine = createMachine<CarouselSchema>({
     actions: {
       clearScrollEndTimer({ refs }) {
         refs.get("scrollEndTimeout").clear()
+      },
+      resumeAutoplayCountdown({ refs, computed, send }) {
+        refs.get("autoplayCountdown").resume(computed("autoplayInterval"), () => {
+          send({ type: computed("canScrollNext") ? "AUTOPLAY.TICK" : "AUTOPLAY.PAUSE", src: "autoplay.interval" })
+        })
+      },
+      pauseAutoplayCountdown({ refs }) {
+        refs.get("autoplayCountdown").pause()
+      },
+      resetAutoplayCountdown({ refs }) {
+        refs.get("autoplayCountdown").reset()
+      },
+      clearAutoplayCountdown({ refs }) {
+        refs.get("autoplayCountdown").clear()
       },
       scrollToPage({ context, event, scope, computed, flush }) {
         const behavior = event.instant ? "instant" : "smooth"

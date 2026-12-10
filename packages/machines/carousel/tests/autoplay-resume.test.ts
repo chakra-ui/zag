@@ -104,4 +104,99 @@ describe("@zag-js/carousel autoplay resume", () => {
     await vi.advanceTimersByTimeAsync(1)
     expect(api().page).toBe(1)
   })
+
+  test("keeps the full delay between pages while it runs", async () => {
+    const { api } = setup()
+
+    await vi.advanceTimersByTimeAsync(999)
+    expect(api().page).toBe(0)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(api().page).toBe(1)
+    await vi.advanceTimersByTimeAsync(999)
+    expect(api().page).toBe(1)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(api().page).toBe(2)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(api().page).toBe(0)
+  })
+
+  test("coming back to the paused page while paused starts a full countdown", async () => {
+    const { api } = setup()
+    await vi.advanceTimersByTimeAsync(600)
+    api().pause()
+    await flush()
+    api().scrollTo(1)
+    await flush()
+    api().scrollTo(0)
+    await flush()
+    api().play()
+    await flush()
+
+    await vi.advanceTimersByTimeAsync(999)
+    expect(api().page).toBe(0)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(api().page).toBe(1)
+  })
+
+  test("a hidden tab keeps the page's elapsed time for when autoplay resumes", async () => {
+    const { api } = setup()
+    await vi.advanceTimersByTimeAsync(700)
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden")
+    document.dispatchEvent(new Event("visibilitychange"))
+    await flush()
+    expect(api().isPlaying).toBe(false)
+
+    await vi.advanceTimersByTimeAsync(5000)
+    api().play()
+    await flush()
+
+    await vi.advanceTimersByTimeAsync(299)
+    expect(api().page).toBe(0)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(api().page).toBe(1)
+  })
+
+  test("stops on the last page when it can't loop", async () => {
+    const { api } = setup({ loop: false })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(api().page).toBe(2)
+    expect(api().isPlaying).toBe(true)
+
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(api().page).toBe(2)
+    expect(api().isPlaying).toBe(false)
+
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(api().page).toBe(2)
+  })
+
+  test("reports start and stop once, not on every page", async () => {
+    const onAutoplayStatusChange = vi.fn()
+    const { api } = setup({ onAutoplayStatusChange })
+
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(onAutoplayStatusChange.mock.calls.map(([details]) => details.type)).toEqual(["autoplay", "autoplay"])
+
+    api().pause()
+    await flush()
+    api().play()
+    await flush()
+    expect(onAutoplayStatusChange.mock.calls.map(([details]) => details.type)).toEqual([
+      "autoplay",
+      "autoplay",
+      "autoplay.stop",
+      "autoplay.start",
+    ])
+  })
+
+  test("stopping the machine mid-countdown turns no more pages", async () => {
+    const onPageChange = vi.fn()
+    const { service } = setup({ onPageChange })
+    await vi.advanceTimersByTimeAsync(600)
+    service.stop()
+    expect(vi.getTimerCount()).toBe(0)
+
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(onPageChange).not.toHaveBeenCalled()
+  })
 })
