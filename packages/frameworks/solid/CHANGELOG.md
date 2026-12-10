@@ -1,5 +1,18 @@
 # @zag-js/solid
 
+## 1.49.2
+
+### Patch Changes
+
+- [`5bcd05e`](https://github.com/chakra-ui/zag/commit/5bcd05e620e2c95ff4d22643d9a69558e735a272) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix `mergeProps` defining non-configurable getters, which
+  crashed Solid DevTools with "Cannot redefine property".
+- Updated dependencies []:
+  - @zag-js/core@1.49.2
+  - @zag-js/store@1.49.2
+  - @zag-js/types@1.49.2
+  - @zag-js/utils@1.49.2
+
 ## 1.49.1
 
 ### Patch Changes

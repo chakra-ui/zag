@@ -1,5 +1,25 @@
 # @zag-js/combobox
 
+## 1.49.2
+
+### Patch Changes
+
+- [#3774](https://github.com/chakra-ui/zag/pull/3774)
+  [`ac8b397`](https://github.com/chakra-ui/zag/commit/ac8b397f510dd82a22ef6e613e579b80cf5dba2f) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the list jumping to the top while its exit animation plays.
+  It now resets when the list opens again.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.2
+  - @zag-js/core@1.49.2
+  - @zag-js/types@1.49.2
+  - @zag-js/collection@1.49.2
+  - @zag-js/utils@1.49.2
+  - @zag-js/dismissable@1.49.2
+  - @zag-js/dom-query@1.49.2
+  - @zag-js/focus-visible@1.49.2
+  - @zag-js/live-region@1.49.2
+  - @zag-js/popper@1.49.2
+
 ## 1.49.1
 
 ### Patch Changes

@@ -1,5 +1,21 @@
 # @zag-js/carousel
 
+## 1.49.2
+
+### Patch Changes
+
+- [#3767](https://github.com/chakra-ui/zag/pull/3767)
+  [`7c3952e`](https://github.com/chakra-ui/zag/commit/7c3952e953f1a83cf905f11d04866f9b42934cfd) Thanks
+  [@aaron-easygo](https://github.com/aaron-easygo)! - - Fix autoplay starting the page's delay over when it resumes on
+  the same page.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.2
+  - @zag-js/core@1.49.2
+  - @zag-js/types@1.49.2
+  - @zag-js/utils@1.49.2
+  - @zag-js/dom-query@1.49.2
+  - @zag-js/scroll-snap@1.49.2
+
 ## 1.49.1
 
 ### Patch Changes
