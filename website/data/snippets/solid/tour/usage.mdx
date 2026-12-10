@@ -1,7 +1,7 @@
 ```tsx
 import * as tour from "@zag-js/tour"
-import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId, For, Show } from "solid-js"
+import { Key, normalizeProps, useMachine } from "@zag-js/solid"
+import { createMemo, createUniqueId, Show } from "solid-js"
 import { Portal } from "@solidjs/web"
 
 const steps: tour.StepDetails[] = [
@@ -71,13 +71,15 @@ export function Tour() {
                 <p {...api().getTitleProps()}>{step().title}</p>
                 <p {...api().getDescriptionProps()}>{step().description}</p>
                 <div>
-                  <For each={step().actions}>
+                  <Key each={step().actions ?? []} by="label">
                     {(action) => (
-                      <button {...api().getActionTriggerProps({ action })}>
-                        {action.label}
+                      <button
+                        {...api().getActionTriggerProps({ action: action() })}
+                      >
+                        {action().label}
                       </button>
                     )}
-                  </For>
+                  </Key>
                 </div>
                 <button {...api().getCloseTriggerProps()}>×</button>
               </div>

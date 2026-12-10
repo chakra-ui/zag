@@ -21,6 +21,8 @@ part of the page and explaining what it does.
 
 The tour is made of these parts:
 
+<AnatomyTabs src="/anatomy/tour.svg" alt="Tour anatomy: a backdrop dims the page with a spotlight around the target. The positioner holds the content, with an arrow and its tip, a close trigger, the progress text, title, description and action triggers." width={960} height={430}>
+
 ```txt
 Backdrop
 Spotlight
@@ -34,6 +36,8 @@ Positioner
     ├── Action Trigger
     └── Close Trigger
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Action Trigger uses `api.getActionTriggerProps()` and is styled with

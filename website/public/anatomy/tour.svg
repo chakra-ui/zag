@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">Tour anatomy</title>
+  <desc id="desc">A backdrop dims the page, with a spotlight ring around the target, a Search field. Below it, the positioner holds the step's content: an arrow pointing up at the target with its arrow tip, a close trigger, the progress text 1 of 3, the title Find anything, the description, and two action triggers, Back and Next.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="430" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Backdrop -->
+    <rect x="250" y="30" width="460" height="380" fill="#1f3a2b" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Target and spotlight -->
+    <rect x="430" y="58" width="190" height="32" rx="6" fill="#cfe5d8"/>
+    <text x="444" y="79" font-size="13" fill="#2a4e3a">Search</text>
+    <rect x="420" y="48" width="210" height="52" rx="8" fill="none" stroke="#ffffff" stroke-width="2"/>
+
+    <!-- Positioner -->
+    <rect x="300" y="118" width="340" height="276" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Content -->
+    <rect x="310" y="146" width="320" height="234" rx="10" fill="#3b7052"/>
+
+    <!-- Arrow and arrow tip -->
+    <rect x="544" y="126" width="32" height="32" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <polygon points="560,134 572,146 560,158 548,146" fill="#cfe5d8"/>
+
+    <!-- Close trigger -->
+    <rect x="596" y="158" width="24" height="24" rx="5" fill="#2a4e3a"/>
+    <path d="M603 165 l10 10 M613 165 l-10 10" stroke="#ffffff" stroke-width="1.6"/>
+
+    <!-- Progress text, title, description -->
+    <rect x="322" y="168" width="68" height="24" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="332" y="185" font-size="12" fill="#cfe5d8">1 of 3</text>
+    <rect x="322" y="204" width="150" height="30" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="332" y="225" font-size="16" fill="#ffffff" font-weight="600">Find anything</text>
+    <rect x="322" y="246" width="240" height="28" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="332" y="265" font-size="13" fill="#cfe5d8">Search across your projects.</text>
+
+    <!-- Action triggers -->
+    <rect x="440" y="320" width="70" height="32" rx="6" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="475" y="341" font-size="13" fill="#ffffff" text-anchor="middle">Back</text>
+    <rect x="520" y="320" width="90" height="32" rx="6" fill="#ffffff"/>
+    <text x="565" y="341" font-size="13" fill="#2a4e3a" text-anchor="middle">Next</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M420 74 H150"/>
+      <path d="M322 180 H150"/>
+      <path d="M322 219 H150"/>
+      <path d="M322 260 H150"/>
+      <path d="M310 300 H150"/>
+      <path d="M300 370 H150"/>
+      <path d="M250 400 H150"/>
+      <!-- right -->
+      <path d="M560 126 V110 H750"/>
+      <path d="M572 146 H590 V136 H750"/>
+      <path d="M620 170 H750"/>
+      <path d="M610 336 H750"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="79" text-anchor="end">spotlight</text>
+      <text x="142" y="185" text-anchor="end">progress text</text>
+      <text x="142" y="224" text-anchor="end">title</text>
+      <text x="142" y="265" text-anchor="end">description</text>
+      <text x="142" y="305" text-anchor="end">content</text>
+      <text x="142" y="375" text-anchor="end">positioner</text>
+      <text x="142" y="405" text-anchor="end">backdrop</text>
+      <text x="758" y="115">arrow</text>
+      <text x="758" y="141">arrow tip</text>
+      <text x="758" y="175">close trigger</text>
+      <text x="758" y="341">action trigger</text>
+    </g>
+  </g>
+</svg>
