@@ -21,7 +21,9 @@ return (
       </button>
     ))}
     <div {...api.getPositionerProps()}>
-      <div {...api.getContentProps()}>{labels[api.triggerValue]}</div>
+      <div {...api.getContentProps()}>
+        {api.triggerValue && labels[api.triggerValue]}
+      </div>
     </div>
   </>
 )

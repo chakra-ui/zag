@@ -21,7 +21,9 @@
     <component :is="item.icon" />
   </button>
   <div v-bind="api.getPositionerProps()">
-    <div v-bind="api.getContentProps()">{{ labels[api.triggerValue] }}</div>
+    <div v-bind="api.getContentProps()">
+      {{ api.triggerValue && labels[api.triggerValue] }}
+    </div>
   </div>
 </template>
 ```

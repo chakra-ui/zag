@@ -22,7 +22,7 @@ return (
       )}
     </For>
     <div {...api().getPositionerProps()}>
-      <div {...api().getContentProps()}>{labels[api().triggerValue]}</div>
+      <div {...api().getContentProps()}>{labels[api().triggerValue ?? ""]}</div>
     </div>
   </>
 )

@@ -1,8 +1,9 @@
-```tsx {1,5-8,13-15}
+```tsx {1,6-9,14-16}
 const [open, setOpen] = createSignal(false)
 
+const id = createUniqueId()
 const service = useMachine(tooltip.machine, () => ({
-  id: createUniqueId(),
+  id,
   open: open(),
   onOpenChange(details) {
     setOpen(details.open)
