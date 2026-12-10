@@ -51,6 +51,7 @@ export type OpenChangeReason =
   | "interact-outside"
   | "clear-trigger"
   | "script"
+  | "agent"
 
 export interface OpenChangeDetails {
   open: boolean

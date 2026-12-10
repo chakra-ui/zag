@@ -10,6 +10,7 @@ export const anatomy = createAnatomy("numberInput").parts(
   "decrementTrigger",
   "scrubber",
   "scrubberCursor",
+  "hiddenInput",
 )
 
 export const parts = anatomy.build()

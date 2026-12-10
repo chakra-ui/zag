@@ -26,6 +26,7 @@ export const anatomy = createAnatomy("color-picker", [
   "eyeDropperTrigger",
   "formatTrigger",
   "formatSelect",
+  "hiddenInput",
 ])
 
 export const parts = anatomy.build()

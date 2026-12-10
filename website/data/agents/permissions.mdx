@@ -1,0 +1,60 @@
+---
+title: Permissions
+description: Decide what an agent does alone, and what waits for approval.
+---
+
+Mark the controls an agent shouldn't use alone. Your `allow` decides each step
+that touches one, usually by asking the user.
+
+```tsx
+<button
+  data-agent-confirm="Deletes the project and all its files"
+  onClick={deleteProject}
+>
+  Delete project
+</button>
+```
+
+```ts
+const agent = createAgent({
+  components,
+  allow: (step, { signal }) =>
+    step.confirm ? askUser(step.confirm, { signal }) : true,
+})
+```
+
+<AgentSequence figure="permission" />
+
+## The marks
+
+| Attribute                     | Use it on                   | The agent           |
+| ----------------------------- | --------------------------- | ------------------- |
+| `data-agent-confirm="<text>"` | Delete, pay, send           | Waits for `allow`   |
+| `data-agent-secret`           | A field to fill, never read | Sees `"[redacted]"` |
+| `data-agent-hidden`           | A region it shouldn't see   | Sees nothing        |
+
+Passwords, card numbers and one-time codes are secret already. Write the confirm
+text for the user who approves it.
+
+A mark covers everything inside it. On a tab or accordion trigger, it keeps the
+section closed to searches. A step touching several marks gets them all in
+`step.confirm`, joined by semicolons.
+
+## When the user declines
+
+The step fails with `Declined: "…" wasn't approved.`, nothing after it runs, and
+a menu it opened closes. Without an `allow`, a marked step fails with
+`Approval required`, so the agent asks the user to do it.
+
+## Waiting for an answer
+
+`allow` can return a promise. A step waits 5 minutes, then fails and aborts the
+`signal` so you can close your prompt. Change it with `timeout`:
+
+```ts
+createAgent({ components, allow, timeout: 60_000 })
+```
+
+The next `run` waits behind the current one, so steps never interleave.
+
+In development, a misspelled mark like `data-agent-confim` logs a warning.

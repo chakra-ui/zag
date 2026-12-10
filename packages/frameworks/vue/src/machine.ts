@@ -31,7 +31,17 @@ import { toArray } from "@zag-js/utils/array"
 import { noop } from "@zag-js/utils/functions"
 import { ensure, isFunction, isString, warn } from "@zag-js/utils/guard"
 import { compact, isEqual } from "@zag-js/utils/object"
-import { computed as __computed, nextTick, onBeforeUnmount, onMounted, toValue, type ComputedRef, type Ref } from "vue"
+import {
+  computed as __computed,
+  getCurrentScope,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  toValue,
+  watch,
+  type ComputedRef,
+  type Ref,
+} from "vue"
 import { bindable } from "./bindable"
 import { useRefs } from "./refs"
 import { useEffectSync, useTrack } from "./track"
@@ -315,6 +325,27 @@ export function useMachine<T extends MachineSchema>(
   let pendingEvents: T["event"][] = []
   let unregister: VoidFunction | undefined
 
+  // For the machine registry: watches state and context while someone listens, after Vue updates the page
+  const changeListeners = new Set<VoidFunction>()
+  const setupScope = getCurrentScope()
+  let stopWatching: VoidFunction | undefined
+  const subscribe = (fn: VoidFunction) => {
+    changeListeners.add(fn)
+    stopWatching ??= setupScope?.run(() =>
+      watch(
+        () => [state.get(), ...Object.keys(context ?? {}).map((key) => ctx.get(key as any))],
+        () => changeListeners.forEach((listener) => listener()),
+        { flush: "post" },
+      ),
+    )
+    return () => {
+      changeListeners.delete(fn)
+      if (changeListeners.size) return
+      stopWatching?.()
+      stopWatching = undefined
+    }
+  }
+
   onMounted(() => {
     const started = status === MachineStatus.Started
     status = MachineStatus.Started
@@ -328,12 +359,14 @@ export function useMachine<T extends MachineSchema>(
       send(event)
     }
 
-    unregister = registerMachine({ machine, getService: () => service })
+    unregister = registerMachine({ machine, getService: () => service, subscribe })
   })
 
   onBeforeUnmount(() => {
     unregister?.()
     unregister = undefined
+    stopWatching?.()
+    stopWatching = undefined
     status = MachineStatus.Stopped
     pendingEvents = []
     debug("unmounting...")

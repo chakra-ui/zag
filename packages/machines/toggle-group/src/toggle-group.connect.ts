@@ -93,6 +93,7 @@ export function connect<T extends PropTypes>(
       return normalize.button({
         ...parts.item.attrs(scope.id),
         id: itemState.id,
+        "data-value": props.value,
         type: "button",
         disabled: itemState.disabled,
         tabIndex: rovingFocus ? rovingTabIndex : undefined,

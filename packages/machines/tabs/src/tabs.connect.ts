@@ -244,6 +244,7 @@ export function connect<T extends PropTypes>(service: Service<TabsSchema>, norma
         ...parts.content.attrs(scope.id),
         dir: prop("dir"),
         id: dom.getContentId(scope, value),
+        "data-value": value,
         tabIndex: virtualFocus ? -1 : contentState.selected && context.get("hasFocusableContent") ? undefined : 0,
         "aria-labelledby": dom.getTriggerId(scope, value),
         role: "tabpanel",

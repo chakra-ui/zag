@@ -1,0 +1,129 @@
+---
+title: Run steps
+description: How run finds each step's component, and what comes back.
+---
+
+A browser agent changes one control per call and reads the page after each.
+`agent.run`, the `ui_run_steps` tool, takes the whole task at once: a list of
+steps, run in order, with one result at the end.
+
+```json
+{
+  "steps": [
+    { "ref": "Project name", "action": "setValue", "value": "Atlas" },
+    { "ref": "Email > Deploy failures", "action": "setChecked", "value": true },
+    { "ref": "Save settings", "action": "press" }
+  ]
+}
+```
+
+<AgentSequence figure="run" />
+
+## Name the component
+
+A `ref` is one `list` gave, like `c12`, or words of a name. Put the place first
+to narrow it: `"Email > Deploy failures"`. Places are tabs, accordion items,
+labelled `<section>`s and `<fieldset>`s.
+
+Not on the page? The step opens closed tabs and sections one at a time until it
+finds it.
+
+## Read the result
+
+```json
+{
+  "ok": true,
+  "done": ["setValue \"Atlas\" on Project name", "press on Save settings"],
+  "changed": [
+    {
+      "ref": "c3",
+      "kind": "field",
+      "label": "Project name",
+      "key": "value",
+      "previous": "Apollo",
+      "value": "Atlas"
+    }
+  ],
+  "values": {
+    "c3": { "kind": "field", "label": "Project name", "value": "Atlas" },
+    "c4": { "kind": "select", "label": "Visibility", "value": "Internal" }
+  }
+}
+```
+
+`values` has every value on the page by ref, so the agent rarely needs to read
+it again. `changed` has the same fields as
+[`ui_get_user_changes`](/agents/changes). A failed step stops the rest, so end
+with the save.
+
+## Check before saving
+
+`expect` reads a value without changing it. A mismatch stops the call:
+
+```json
+{ "ref": "Plan", "action": "expect", "value": "Pro" }
+```
+
+## Look behind closed places
+
+```ts
+await agent.find({ text: "Weekly digest", includeClosed: true })
+```
+
+`includeClosed` opens each closed tab and section in turn, reads it, and closes
+it again. Those results come back with `unmounted: true`.
+
+`itemsOf` reads one component's long list 50 items at a time; pass `offset` for
+the next ones.
+
+## When the app says no
+
+A controlled component can keep its value. `run` notices, and stops:
+
+```json
+{
+  "ok": false,
+  "error": {
+    "step": 0,
+    "message": "The page kept false, not true, on Notifications. The 1 step after it didn't run."
+  },
+  "rejected": [
+    {
+      "step": 0,
+      "label": "Notifications",
+      "requested": true,
+      "committed": false
+    }
+  ]
+}
+```
+
+## What a step won't do
+
+| Case                                       | Result                          |
+| ------------------------------------------ | ------------------------------- |
+| Disabled, read-only, or behind a modal     | Fails, saying what's in the way |
+| Set to the value it has                    | Passes: `Seats is already 5`    |
+| `next` on the last page                    | Fails: `had no effect`          |
+| A number out of range                      | Refused, not clamped            |
+| Text longer than `maxlength`               | Trimmed to fit                  |
+| A disabled item or option                  | Refused                         |
+| `["Bold", false]` where items are expected | Refused before anything changes |
+
+When a step's text is one item's value and another's label, it picks the value
+and says so in `warnings`.
+
+## Tell the agent's changes apart
+
+Change callbacks get `reason: "agent"`:
+
+```ts
+useMachine(tabs.machine, {
+  id: useId(),
+  onValueChange(details) {
+    if (details.reason === "agent") track("agent-changed-tab", details.value)
+  },
+})
+```
+
+A select's value, a switch and a checkbox don't report a reason yet.

@@ -9,6 +9,7 @@ export const anatomy = createAnatomy("angle-slider").parts(
   "track",
   "markerGroup",
   "marker",
+  "hiddenInput",
 )
 
 export const parts = anatomy.build()

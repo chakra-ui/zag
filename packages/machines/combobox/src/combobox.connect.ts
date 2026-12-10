@@ -311,6 +311,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
     getHiddenInputProps(props = {}) {
       if (props.value !== undefined) {
         return normalize.input({
+          ...parts.hiddenInput.attrs(scope.id),
           type: "hidden",
           name: prop("name"),
           form: prop("form"),

@@ -1,0 +1,480 @@
+{
+  "replace": {
+    "main": "dist/index.js",
+    "module": "dist/index.mjs",
+    "types": "dist/index.d.ts",
+    "exports": {
+      ".": {
+        "import": {
+          "types": "./dist/index.d.mts",
+          "default": "./dist/index.mjs"
+        },
+        "require": {
+          "types": "./dist/index.d.ts",
+          "default": "./dist/index.js"
+        }
+      },
+      "./accordion": {
+        "import": {
+          "types": "./dist/components/accordion.d.mts",
+          "default": "./dist/components/accordion.mjs"
+        },
+        "require": {
+          "types": "./dist/components/accordion.d.ts",
+          "default": "./dist/components/accordion.js"
+        }
+      },
+      "./angle-slider": {
+        "import": {
+          "types": "./dist/components/angle-slider.d.mts",
+          "default": "./dist/components/angle-slider.mjs"
+        },
+        "require": {
+          "types": "./dist/components/angle-slider.d.ts",
+          "default": "./dist/components/angle-slider.js"
+        }
+      },
+      "./autocomplete": {
+        "import": {
+          "types": "./dist/components/autocomplete.d.mts",
+          "default": "./dist/components/autocomplete.mjs"
+        },
+        "require": {
+          "types": "./dist/components/autocomplete.d.ts",
+          "default": "./dist/components/autocomplete.js"
+        }
+      },
+      "./carousel": {
+        "import": {
+          "types": "./dist/components/carousel.d.mts",
+          "default": "./dist/components/carousel.mjs"
+        },
+        "require": {
+          "types": "./dist/components/carousel.d.ts",
+          "default": "./dist/components/carousel.js"
+        }
+      },
+      "./cascade-select": {
+        "import": {
+          "types": "./dist/components/cascade-select.d.mts",
+          "default": "./dist/components/cascade-select.mjs"
+        },
+        "require": {
+          "types": "./dist/components/cascade-select.d.ts",
+          "default": "./dist/components/cascade-select.js"
+        }
+      },
+      "./checkbox": {
+        "import": {
+          "types": "./dist/components/checkbox.d.mts",
+          "default": "./dist/components/checkbox.mjs"
+        },
+        "require": {
+          "types": "./dist/components/checkbox.d.ts",
+          "default": "./dist/components/checkbox.js"
+        }
+      },
+      "./collapsible": {
+        "import": {
+          "types": "./dist/components/collapsible.d.mts",
+          "default": "./dist/components/collapsible.mjs"
+        },
+        "require": {
+          "types": "./dist/components/collapsible.d.ts",
+          "default": "./dist/components/collapsible.js"
+        }
+      },
+      "./color-picker": {
+        "import": {
+          "types": "./dist/components/color-picker.d.mts",
+          "default": "./dist/components/color-picker.mjs"
+        },
+        "require": {
+          "types": "./dist/components/color-picker.d.ts",
+          "default": "./dist/components/color-picker.js"
+        }
+      },
+      "./combobox": {
+        "import": {
+          "types": "./dist/components/combobox.d.mts",
+          "default": "./dist/components/combobox.mjs"
+        },
+        "require": {
+          "types": "./dist/components/combobox.d.ts",
+          "default": "./dist/components/combobox.js"
+        }
+      },
+      "./date-input": {
+        "import": {
+          "types": "./dist/components/date-input.d.mts",
+          "default": "./dist/components/date-input.mjs"
+        },
+        "require": {
+          "types": "./dist/components/date-input.d.ts",
+          "default": "./dist/components/date-input.js"
+        }
+      },
+      "./date-picker": {
+        "import": {
+          "types": "./dist/components/date-picker.d.mts",
+          "default": "./dist/components/date-picker.mjs"
+        },
+        "require": {
+          "types": "./dist/components/date-picker.d.ts",
+          "default": "./dist/components/date-picker.js"
+        }
+      },
+      "./dialog": {
+        "import": {
+          "types": "./dist/components/dialog.d.mts",
+          "default": "./dist/components/dialog.mjs"
+        },
+        "require": {
+          "types": "./dist/components/dialog.d.ts",
+          "default": "./dist/components/dialog.js"
+        }
+      },
+      "./drawer": {
+        "import": {
+          "types": "./dist/components/drawer.d.mts",
+          "default": "./dist/components/drawer.mjs"
+        },
+        "require": {
+          "types": "./dist/components/drawer.d.ts",
+          "default": "./dist/components/drawer.js"
+        }
+      },
+      "./editable": {
+        "import": {
+          "types": "./dist/components/editable.d.mts",
+          "default": "./dist/components/editable.mjs"
+        },
+        "require": {
+          "types": "./dist/components/editable.d.ts",
+          "default": "./dist/components/editable.js"
+        }
+      },
+      "./file-upload": {
+        "import": {
+          "types": "./dist/components/file-upload.d.mts",
+          "default": "./dist/components/file-upload.mjs"
+        },
+        "require": {
+          "types": "./dist/components/file-upload.d.ts",
+          "default": "./dist/components/file-upload.js"
+        }
+      },
+      "./floating-panel": {
+        "import": {
+          "types": "./dist/components/floating-panel.d.mts",
+          "default": "./dist/components/floating-panel.mjs"
+        },
+        "require": {
+          "types": "./dist/components/floating-panel.d.ts",
+          "default": "./dist/components/floating-panel.js"
+        }
+      },
+      "./gridlist": {
+        "import": {
+          "types": "./dist/components/gridlist.d.mts",
+          "default": "./dist/components/gridlist.mjs"
+        },
+        "require": {
+          "types": "./dist/components/gridlist.d.ts",
+          "default": "./dist/components/gridlist.js"
+        }
+      },
+      "./hover-card": {
+        "import": {
+          "types": "./dist/components/hover-card.d.mts",
+          "default": "./dist/components/hover-card.mjs"
+        },
+        "require": {
+          "types": "./dist/components/hover-card.d.ts",
+          "default": "./dist/components/hover-card.js"
+        }
+      },
+      "./listbox": {
+        "import": {
+          "types": "./dist/components/listbox.d.mts",
+          "default": "./dist/components/listbox.mjs"
+        },
+        "require": {
+          "types": "./dist/components/listbox.d.ts",
+          "default": "./dist/components/listbox.js"
+        }
+      },
+      "./menu": {
+        "import": {
+          "types": "./dist/components/menu.d.mts",
+          "default": "./dist/components/menu.mjs"
+        },
+        "require": {
+          "types": "./dist/components/menu.d.ts",
+          "default": "./dist/components/menu.js"
+        }
+      },
+      "./navigation-menu": {
+        "import": {
+          "types": "./dist/components/navigation-menu.d.mts",
+          "default": "./dist/components/navigation-menu.mjs"
+        },
+        "require": {
+          "types": "./dist/components/navigation-menu.d.ts",
+          "default": "./dist/components/navigation-menu.js"
+        }
+      },
+      "./number-input": {
+        "import": {
+          "types": "./dist/components/number-input.d.mts",
+          "default": "./dist/components/number-input.mjs"
+        },
+        "require": {
+          "types": "./dist/components/number-input.d.ts",
+          "default": "./dist/components/number-input.js"
+        }
+      },
+      "./pagination": {
+        "import": {
+          "types": "./dist/components/pagination.d.mts",
+          "default": "./dist/components/pagination.mjs"
+        },
+        "require": {
+          "types": "./dist/components/pagination.d.ts",
+          "default": "./dist/components/pagination.js"
+        }
+      },
+      "./password-input": {
+        "import": {
+          "types": "./dist/components/password-input.d.mts",
+          "default": "./dist/components/password-input.mjs"
+        },
+        "require": {
+          "types": "./dist/components/password-input.d.ts",
+          "default": "./dist/components/password-input.js"
+        }
+      },
+      "./pin-input": {
+        "import": {
+          "types": "./dist/components/pin-input.d.mts",
+          "default": "./dist/components/pin-input.mjs"
+        },
+        "require": {
+          "types": "./dist/components/pin-input.d.ts",
+          "default": "./dist/components/pin-input.js"
+        }
+      },
+      "./popover": {
+        "import": {
+          "types": "./dist/components/popover.d.mts",
+          "default": "./dist/components/popover.mjs"
+        },
+        "require": {
+          "types": "./dist/components/popover.d.ts",
+          "default": "./dist/components/popover.js"
+        }
+      },
+      "./query-input": {
+        "import": {
+          "types": "./dist/components/query-input.d.mts",
+          "default": "./dist/components/query-input.mjs"
+        },
+        "require": {
+          "types": "./dist/components/query-input.d.ts",
+          "default": "./dist/components/query-input.js"
+        }
+      },
+      "./radio-group": {
+        "import": {
+          "types": "./dist/components/radio-group.d.mts",
+          "default": "./dist/components/radio-group.mjs"
+        },
+        "require": {
+          "types": "./dist/components/radio-group.d.ts",
+          "default": "./dist/components/radio-group.js"
+        }
+      },
+      "./rating-group": {
+        "import": {
+          "types": "./dist/components/rating-group.d.mts",
+          "default": "./dist/components/rating-group.mjs"
+        },
+        "require": {
+          "types": "./dist/components/rating-group.d.ts",
+          "default": "./dist/components/rating-group.js"
+        }
+      },
+      "./scroll-picker": {
+        "import": {
+          "types": "./dist/components/scroll-picker.d.mts",
+          "default": "./dist/components/scroll-picker.mjs"
+        },
+        "require": {
+          "types": "./dist/components/scroll-picker.d.ts",
+          "default": "./dist/components/scroll-picker.js"
+        }
+      },
+      "./segmented-control": {
+        "import": {
+          "types": "./dist/components/segmented-control.d.mts",
+          "default": "./dist/components/segmented-control.mjs"
+        },
+        "require": {
+          "types": "./dist/components/segmented-control.d.ts",
+          "default": "./dist/components/segmented-control.js"
+        }
+      },
+      "./select": {
+        "import": {
+          "types": "./dist/components/select.d.mts",
+          "default": "./dist/components/select.mjs"
+        },
+        "require": {
+          "types": "./dist/components/select.d.ts",
+          "default": "./dist/components/select.js"
+        }
+      },
+      "./slider": {
+        "import": {
+          "types": "./dist/components/slider.d.mts",
+          "default": "./dist/components/slider.mjs"
+        },
+        "require": {
+          "types": "./dist/components/slider.d.ts",
+          "default": "./dist/components/slider.js"
+        }
+      },
+      "./splitter": {
+        "import": {
+          "types": "./dist/components/splitter.d.mts",
+          "default": "./dist/components/splitter.mjs"
+        },
+        "require": {
+          "types": "./dist/components/splitter.d.ts",
+          "default": "./dist/components/splitter.js"
+        }
+      },
+      "./steps": {
+        "import": {
+          "types": "./dist/components/steps.d.mts",
+          "default": "./dist/components/steps.mjs"
+        },
+        "require": {
+          "types": "./dist/components/steps.d.ts",
+          "default": "./dist/components/steps.js"
+        }
+      },
+      "./switch": {
+        "import": {
+          "types": "./dist/components/switch.d.mts",
+          "default": "./dist/components/switch.mjs"
+        },
+        "require": {
+          "types": "./dist/components/switch.d.ts",
+          "default": "./dist/components/switch.js"
+        }
+      },
+      "./tabs": {
+        "import": {
+          "types": "./dist/components/tabs.d.mts",
+          "default": "./dist/components/tabs.mjs"
+        },
+        "require": {
+          "types": "./dist/components/tabs.d.ts",
+          "default": "./dist/components/tabs.js"
+        }
+      },
+      "./tags-input": {
+        "import": {
+          "types": "./dist/components/tags-input.d.mts",
+          "default": "./dist/components/tags-input.mjs"
+        },
+        "require": {
+          "types": "./dist/components/tags-input.d.ts",
+          "default": "./dist/components/tags-input.js"
+        }
+      },
+      "./timer": {
+        "import": {
+          "types": "./dist/components/timer.d.mts",
+          "default": "./dist/components/timer.mjs"
+        },
+        "require": {
+          "types": "./dist/components/timer.d.ts",
+          "default": "./dist/components/timer.js"
+        }
+      },
+      "./toast": {
+        "import": {
+          "types": "./dist/components/toast.d.mts",
+          "default": "./dist/components/toast.mjs"
+        },
+        "require": {
+          "types": "./dist/components/toast.d.ts",
+          "default": "./dist/components/toast.js"
+        }
+      },
+      "./toggle": {
+        "import": {
+          "types": "./dist/components/toggle.d.mts",
+          "default": "./dist/components/toggle.mjs"
+        },
+        "require": {
+          "types": "./dist/components/toggle.d.ts",
+          "default": "./dist/components/toggle.js"
+        }
+      },
+      "./toggle-group": {
+        "import": {
+          "types": "./dist/components/toggle-group.d.mts",
+          "default": "./dist/components/toggle-group.mjs"
+        },
+        "require": {
+          "types": "./dist/components/toggle-group.d.ts",
+          "default": "./dist/components/toggle-group.js"
+        }
+      },
+      "./tooltip": {
+        "import": {
+          "types": "./dist/components/tooltip.d.mts",
+          "default": "./dist/components/tooltip.mjs"
+        },
+        "require": {
+          "types": "./dist/components/tooltip.d.ts",
+          "default": "./dist/components/tooltip.js"
+        }
+      },
+      "./tour": {
+        "import": {
+          "types": "./dist/components/tour.d.mts",
+          "default": "./dist/components/tour.mjs"
+        },
+        "require": {
+          "types": "./dist/components/tour.d.ts",
+          "default": "./dist/components/tour.js"
+        }
+      },
+      "./tree-view": {
+        "import": {
+          "types": "./dist/components/tree-view.d.mts",
+          "default": "./dist/components/tree-view.mjs"
+        },
+        "require": {
+          "types": "./dist/components/tree-view.d.ts",
+          "default": "./dist/components/tree-view.js"
+        }
+      },
+      "./all": {
+        "import": {
+          "types": "./dist/components/all.d.mts",
+          "default": "./dist/components/all.mjs"
+        },
+        "require": {
+          "types": "./dist/components/all.d.ts",
+          "default": "./dist/components/all.js"
+        }
+      },
+      "./package.json": "./package.json"
+    }
+  }
+}

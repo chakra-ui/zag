@@ -1,0 +1,140 @@
+---
+title: Reference
+description: Every option, method and result of @zag-js/agent.
+---
+
+## `createAgent(options)`
+
+```ts
+import { createAgent } from "@zag-js/agent"
+import { tabsAgent } from "@zag-js/agent/tabs"
+
+const agent = createAgent({ components: [tabsAgent] })
+```
+
+| Option       | Type                       | Default  | Description                                            |
+| ------------ | -------------------------- | -------- | ------------------------------------------------------ |
+| `components` | `AgentDescriptor[]`        | required | The machines the agent understands                     |
+| `allow`      | `(step, { signal }) => …`  | none     | Decides steps on marked elements. Without it they fail |
+| `timeout`    | `number`                   | `300000` | How long a step waits for `allow`, in milliseconds     |
+| `root`       | `Element \| () => Element` | document | The part of the page the agent reads and acts on       |
+
+A popup portaled out of `root` belongs to it when a trigger inside `root`
+controls it.
+
+## `agent.run({ steps })`
+
+Each step is `{ ref, action, value? }`. Returns a promise of:
+
+| Field      | Description                                                     |
+| ---------- | --------------------------------------------------------------- |
+| `ok`       | Every step ran and the page kept every value                    |
+| `done`     | What each step did                                              |
+| `changed`  | Values that changed, in the shape `trackChanges` reports        |
+| `values`   | Every value on the page by ref, with its kind, label and row    |
+| `error`    | `{ step, message }` for the step that stopped the call          |
+| `rejected` | Steps whose value the page refused: `requested` and `committed` |
+| `added`    | Components that appeared, like a dialog's buttons               |
+| `removed`  | Components that left the page: `{ ref, kind, label }`           |
+| `moved`    | Components that moved to another row, with the new `row`        |
+| `warnings` | Choices it made for you, like a value over a label              |
+
+## `agent.list()`
+
+Returns `AgentEntry[]`: the first 100 components on the page.
+
+| Field       | Description                                             |
+| ----------- | ------------------------------------------------------- |
+| `ref`       | Stable id, like `c12`, valid across calls               |
+| `kind`      | Its machine, like `"select"`, or `field` and `button`   |
+| `label`     | Its accessible name                                     |
+| `actions`   | What a step can do with it                              |
+| `items`     | Its options, as `{ value, label }`                      |
+| `sections`  | The tabs and sections that hold it                      |
+| `hidden`    | Behind a closed section; a step on it opens the section |
+| `unmounted` | Unmounted with its closed section; keeps its last value |
+| `disabled`  | The user couldn't change it either                      |
+| `confirm`   | Its `data-agent-confirm` text                           |
+| …           | Its state, like `value`, `checked` or `open`            |
+
+## `agent.find(query)`
+
+Returns a promise of `AgentEntry[]`. Pass at least one of:
+
+| Field           | Description                                          |
+| --------------- | ---------------------------------------------------- |
+| `text`          | Words of a label, row, section or item               |
+| `kind`          | A component kind, like `"switch"`                    |
+| `itemsOf`       | One component by ref or label: its items, 50 at once |
+| `offset`        | With `itemsOf`, how many items to skip               |
+| `includeClosed` | Also look inside closed tabs and sections            |
+
+## `agent.trackChanges()`
+
+Returns `{ take, stop }`. `take()` returns `{ changes, olderLeftOut? }`, and
+empties the list.
+
+| Field      | Description                                   |
+| ---------- | --------------------------------------------- |
+| `ref`      | The component's ref                           |
+| `kind`     | Its kind                                      |
+| `label`    | Its name                                      |
+| `row`      | The text of its row, like a member's name     |
+| `sections` | The tabs and sections that hold it            |
+| `key`      | What changed, like `value`, `checked`, `open` |
+| `previous` | The value before                              |
+| `value`    | The value after                               |
+
+## `agent.subscribe(listener)`
+
+Calls `listener` with each change as it happens, the same fields plus `source`:
+`"agent"` or `"user"`. Returns a function that stops it.
+
+## `agent.destroy()`
+
+Stops hearing machines, every `subscribe` listener and every `trackChanges` log,
+including the one `createTools` keeps. Call it when the page or route that
+created the agent goes away.
+
+## `createTools(agent, options?)`
+
+Returns the four tools bound to the agent. Each is a WebMCP `ModelContextTool`:
+`name`, `title`, `description`, `inputSchema`, `annotations` and
+`execute(input, { signal })`. A failed call resolves to `{ error }`.
+
+| Option      | Type                      | Description                                      |
+| ----------- | ------------------------- | ------------------------------------------------ |
+| `allow`     | `(step, { signal }) => …` | Decides every step, beside `createAgent`'s own   |
+| `signal`    | `AbortSignal`             | Stops tracking changes for `ui_get_user_changes` |
+| `debugging` | `boolean`                 | Marks the tools for testing and dev tools        |
+| `prefix`    | `string`                  | Put before each name, like `"billing_"`          |
+
+## `toolDefinitions`
+
+The same four tools without `execute`, as plain data: for declaring them to a
+model on a server.
+
+## `registerTools(agent, options)`
+
+Registers `createTools(agent)` with `document.modelContext`. Does nothing
+without it. Returns a function that unregisters them.
+
+| Option      | Type                      | Description                                  |
+| ----------- | ------------------------- | -------------------------------------------- |
+| `allow`     | `(step, { signal }) => …` | Required. Decides every step                 |
+| `debugging` | `boolean`                 | Marks the tools for testing and dev tools    |
+| `exposedTo` | `string[]`                | Other secure origins that may call the tools |
+| `prefix`    | `string`                  | Put before each name, like `"billing_"`      |
+
+## `defineAgentComponent(description)`
+
+Describes a machine of your own. See
+[Custom component](/agents/custom-components).
+
+## Marks
+
+| Attribute            | Effect                                   |
+| -------------------- | ---------------------------------------- |
+| `data-agent-confirm` | A step on it waits for `allow`           |
+| `data-agent-secret`  | Filled, never read: shows `"[redacted]"` |
+| `data-agent-hidden`  | Not seen at all                          |

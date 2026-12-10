@@ -90,6 +90,7 @@ export function connect<T extends PropTypes>(
     getHiddenInputProps() {
       const rootState = getRootState()
       return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
         name: prop("name"),
         form: prop("form"),
         type: "text",

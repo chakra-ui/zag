@@ -137,6 +137,7 @@ export function connect<T extends PropTypes>(
 
     getHiddenInputProps() {
       return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
         "aria-hidden": true,
         type: "text",
         tabIndex: -1,

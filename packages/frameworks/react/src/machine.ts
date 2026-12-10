@@ -350,10 +350,12 @@ export function useMachine<T extends MachineSchema>(
 
   const getStatus = useStableFn(() => statusRef.current)
 
-  // The last committed service, for the machine registry
+  // The last committed service, and who hears each commit, for the machine registry
   const serviceRef = useRef<Service<T> | null>(null)
+  const commitListeners = useConst(() => new Set<VoidFunction>())
   useSafeLayoutEffect(() => {
     serviceRef.current = service
+    commitListeners.forEach((fn) => fn())
   })
 
   useSafeLayoutEffect(() => {
@@ -378,7 +380,14 @@ export function useMachine<T extends MachineSchema>(
       pendingEventsRef.current = null
       pendingEvents?.forEach((event) => transition(event))
 
-      unregister = registerMachine({ machine, getService: () => serviceRef.current! })
+      unregister = registerMachine({
+        machine,
+        getService: () => serviceRef.current!,
+        subscribe(fn) {
+          commitListeners.add(fn)
+          return () => commitListeners.delete(fn)
+        },
+      })
     })
 
     const fns = effects.current

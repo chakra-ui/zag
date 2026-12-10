@@ -31,7 +31,16 @@ import { toArray } from "@zag-js/utils/array"
 import { noop } from "@zag-js/utils/functions"
 import { ensure, isFunction, isString, warn } from "@zag-js/utils/guard"
 import { compact, isEqual } from "@zag-js/utils/object"
-import { type Accessor, createMemo, flush as flushSolid, merge, onSettled, untrack } from "solid-js"
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createRoot,
+  flush as flushSolid,
+  merge,
+  onSettled,
+  untrack,
+} from "solid-js"
 import { createBindable } from "./bindable"
 import { createRefs } from "./refs"
 import { createEffectSync, createTrack } from "./track"
@@ -305,6 +314,30 @@ export function useMachine<T extends MachineSchema>(
   let status = MachineStatus.NotStarted
   let unregister: VoidFunction | undefined
 
+  // For the machine registry: watches state and context while someone listens, after Solid updates the page
+  const changeListeners = new Set<VoidFunction>()
+  let stopWatching: VoidFunction | undefined
+  const subscribe = (fn: VoidFunction) => {
+    changeListeners.add(fn)
+    stopWatching ??= createRoot((dispose) => {
+      const read = () => [state.get(), ...Object.keys(context ?? {}).map((key) => ctx.get(key as any))]
+      // Compared, not skipped: the first run can come after a change
+      let last = untrack(read)
+      createEffect(read, (next) => {
+        if (next.every((value, index) => Object.is(value, last[index]))) return
+        last = next
+        untrack(() => changeListeners.forEach((listener) => listener()))
+      })
+      return dispose
+    })
+    return () => {
+      changeListeners.delete(fn)
+      if (changeListeners.size) return
+      stopWatching?.()
+      stopWatching = undefined
+    }
+  }
+
   const replaceTracker = createReplaceTracker()
 
   const send = (event: any) => {
@@ -354,7 +387,7 @@ export function useMachine<T extends MachineSchema>(
       status = MachineStatus.Started
       debug(started ? "rehydrating..." : "initializing...")
       state.invoke(state.initial!, INIT_STATE)
-      unregister = registerMachine({ machine, getService: () => service })
+      unregister = registerMachine({ machine, getService: () => service, subscribe })
     })
     // Stops the machine here rather than in `onCleanup`: exit effects and actions may write context, and Solid reports
     // a write from `onCleanup` as a write in an owned scope.
@@ -363,6 +396,8 @@ export function useMachine<T extends MachineSchema>(
       if (status !== MachineStatus.Started) return
       unregister?.()
       unregister = undefined
+      stopWatching?.()
+      stopWatching = undefined
 
       debug("unmounting...")
       status = MachineStatus.Stopped

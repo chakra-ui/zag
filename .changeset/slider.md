@@ -23,3 +23,5 @@
   ```ts
   useMachine(slider.machine, { id, field: fieldApi })
   ```
+
+- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.

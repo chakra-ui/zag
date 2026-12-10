@@ -8,6 +8,7 @@ export const anatomy = createAnatomy("signature-pad").parts(
   "guide",
   "clearTrigger",
   "label",
+  "hiddenInput",
 )
 
 export const parts = anatomy.build()

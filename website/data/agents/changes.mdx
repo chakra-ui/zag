@@ -1,0 +1,74 @@
+---
+title: Track user changes
+description:
+  Tell the agent what the user changed between its turns, and never overwrite
+  it.
+---
+
+A model only sees the page when it calls a tool. If the user changes something
+in between, the agent works from an old picture, and can undo their choice
+without knowing it. `trackChanges` collects what happened in between:
+
+```ts
+const changes = agent.trackChanges()
+
+// Before the agent's next turn
+const { changes: recent } = changes.take()
+
+// When you're done
+changes.stop()
+```
+
+The user picking **Pro** in **Plan**:
+
+```json
+{
+  "changes": [
+    {
+      "ref": "c3",
+      "kind": "radio-group",
+      "label": "Plan",
+      "key": "value",
+      "previous": "free",
+      "value": "pro"
+    }
+  ]
+}
+```
+
+- Several changes to one value show once, first to last. Back where it started,
+  not at all.
+- A drag shows once. A refused change doesn't show.
+- The agent's own steps aren't listed: `run` already returned them.
+- Secrets show `"[redacted]"`.
+- Past 100, the oldest are dropped and counted in `olderLeftOut`.
+
+## Let the model ask
+
+`createTools` includes `ui_get_user_changes`, which answers from its own
+`trackChanges()`. Its description tells the model to call it at the start of
+each turn.
+
+## Don't overwrite the user
+
+<AgentSequence figure="stale" />
+
+The agent remembers what it read. A step on a value that changed since fails
+once:
+
+```txt
+Plan is now "pro", changed since you last read it. If the task still wants this, run the step again.
+```
+
+Now it has read the new value, so running the step again works.
+
+## Hear every change
+
+```ts
+const stop = agent.subscribe((change) => {
+  console.log(change.label, change.previous, "→", change.value, change.source)
+})
+```
+
+`source` is `"agent"` for a step, `"user"` for the user or the app. Nothing is
+watched until something subscribes.

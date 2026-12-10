@@ -11,6 +11,7 @@ export const anatomy = createAnatomy("tagsInput").parts(
   "itemInput",
   "itemText",
   "itemRemoveTrigger",
+  "hiddenInput",
 )
 
 export const parts = anatomy.build()

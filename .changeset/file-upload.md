@@ -122,3 +122,5 @@
 - Fix the hidden input's `change` reaching the form with rejected files when files were picked. The browser's own
   `input` and `change` no longer bubble; the machine fires them once the accepted files change, after the callbacks.
 - Fix the hidden input keeping the old file when a file is replaced by one that differs only in type.
+
+- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.

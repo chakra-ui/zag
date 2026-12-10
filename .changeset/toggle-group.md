@@ -10,3 +10,5 @@
 
 - Fix prop descriptions that described a single toggle instead of the group, and add descriptions for `getRootProps`,
   `getItemProps` and the item props.
+
+- Add `data-value` to each item, so an item's value can be read without its id.

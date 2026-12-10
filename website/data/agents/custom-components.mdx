@@ -1,0 +1,57 @@
+---
+title: Custom component
+description: Make a page easy to drive, and describe machines of your own.
+---
+
+## Make the page easy to drive
+
+- **Name every control.** The agent finds components by accessible name. On a
+  row's menu, put the row in it: `aria-label="Actions for Jane Doe"`.
+- **Keep state in change callbacks.** The agent calls the API, not your
+  `onClick`, so sync through `onValueChange` and `onOpenChange`.
+- **Name your sections.** Named tabs, accordion items, `<section>`s and
+  `<fieldset>`s let a step say `"Email > Deploy failures"`.
+
+## Describe your own machine
+
+Pass it beside the others:
+
+```ts
+import { defineAgentComponent } from "@zag-js/agent"
+import * as rating from "./rating"
+
+const parts = rating.anatomy.build()
+
+const ratingAgent = defineAgentComponent<rating.Api>({
+  kind: "rating",
+  machine: rating.machine,
+  connect: rating.connect,
+  element: ({ scope }) => scope.query(scope.selector(parts.control)),
+  state: ({ api }) => ({ value: api.value }),
+  actions: {
+    setValue: ({ api, input }) => {
+      const value = Number(input)
+      api().setValue(value)
+      return { key: "value", value }
+    },
+  },
+})
+```
+
+| Field     | What it is                                                          |
+| --------- | ------------------------------------------------------------------- |
+| `element` | The part that names it. Find it with `scope.selector`, not by id    |
+| `state`   | What the agent reads. `value` or `checked` is its value             |
+| `actions` | What it can do. Return `{ key, value }` so `run` can spot a refusal |
+
+An action gets:
+
+| Name            | Is                                                          |
+| --------------- | ----------------------------------------------------------- |
+| `api()`         | The API as of the last render. Call it again after a change |
+| `input`         | The step's `value`, unchecked                               |
+| `scope`         | The machine's scope, for finding parts                      |
+| `item(arg)`     | One of `items` by value or label, or throws listing them    |
+| `press(button)` | Presses, asking `allow` first when marked                   |
+| `prop(key)`     | A prop the API doesn't show, like `min`                     |
+| `waitFor(done)` | Resolves once `done(api)` holds, or `false` after 2 seconds |

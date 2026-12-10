@@ -27,6 +27,9 @@ import { QuickstartActions } from "./quickstart-actions"
 import { Example } from "./example"
 import { GuideCards, LinkCards } from "./guide-cards"
 import { ArtCards } from "./art-cards"
+import { AgentFlow } from "./agent-flow"
+import { AgentSequence } from "./agent-sequence"
+import { AgentToolsCompare } from "./agent-tools-compare"
 import { DataFlow } from "./data-flow"
 import { EffectFlow } from "./effect-flow"
 import { EventFlow } from "./event-flow"
@@ -39,6 +42,7 @@ import { KeyboardTable } from "./keyboard-table"
 import * as styles from "./mdx.css"
 import { ResourceLinkGroup } from "./mdx/resource-link"
 import { Steps } from "./mdx/steps"
+import { Prompt } from "./prompt-block"
 import { OptionsTable, PropTable } from "./prop-table"
 import * as table from "./prop-table.css"
 import { TabIndex } from "./tab-index"
@@ -85,6 +89,10 @@ const components: Record<string, FC<any>> = {
   GuideCards,
   LinkCards,
   ArtCards,
+  Prompt,
+  AgentFlow,
+  AgentSequence,
+  AgentToolsCompare,
   DataFlow,
   EffectFlow,
   EventFlow,

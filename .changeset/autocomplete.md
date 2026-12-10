@@ -28,3 +28,5 @@
   ```ts
   useMachine(autocomplete.machine, { id, field: fieldApi })
   ```
+
+- Add `"agent"` to the open change reasons, for a change an agent makes on the user's behalf.

@@ -391,7 +391,11 @@ export class VanillaMachine<T extends MachineSchema> {
       pendingEvents = null
       events?.forEach((event) => send(event))
 
-      unregister = registerMachine({ machine, getService: () => this.service })
+      unregister = registerMachine({
+        machine,
+        getService: () => this.service,
+        subscribe: (fn) => this.subscribe(() => fn()),
+      })
     }
 
     const stop = () => {

@@ -1,0 +1,130 @@
+.root {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 2rem 0;
+  padding: 1.25rem 1rem;
+  border-radius: var(--radii-surface);
+  background: var(--colors-surface);
+  box-shadow: inset 0 0 0 1px var(--colors-line);
+  font-family: var(--fonts-mono);
+  font-size: 12px;
+  color: var(--colors-ink);
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+
+  & header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  & footer {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--colors-line);
+    color: var(--colors-ink-muted);
+  }
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--colors-ink-muted);
+}
+
+.calls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    overflow: hidden;
+    padding: 0.2rem 0.45rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    box-shadow: inset 0 0 0 1px var(--colors-line-strong);
+    opacity: 0.15;
+    transition: opacity var(--durations-fast);
+
+    &[data-visible] {
+      opacity: 1;
+    }
+  }
+}
+
+.act,
+.done {
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px var(--colors-ink);
+  background: color-mix(in oklab, var(--colors-ink) 4%, var(--colors-surface));
+  opacity: 0.15;
+  transition: opacity var(--durations-fast);
+
+  &[data-visible] {
+    opacity: 1;
+  }
+}
+
+.done {
+  width: fit-content;
+  box-shadow: inset 0 0 0 1px var(--colors-line-strong);
+  background: none;
+}
+
+.callName {
+  font-weight: 600;
+}
+
+.steps {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    color: var(--colors-ink-muted);
+    transition: color var(--durations-fast);
+
+    &::before {
+      content: "○ ";
+    }
+
+    &[data-done] {
+      color: var(--colors-ink);
+
+      &::before {
+        content: "● ";
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calls li,
+  .act,
+  .done,
+  .steps li {
+    transition: none;
+  }
+}

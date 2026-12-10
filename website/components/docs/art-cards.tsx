@@ -10,6 +10,7 @@ type Art =
   | "machine"
   | "testing"
   | "agent"
+  | "app-agent"
   | "utilities"
   | "styling"
 
@@ -76,6 +77,20 @@ const arts: Record<Exclude<Art, "utilities" | "styling">, () => ReactNode> = {
       </div>
       <div className={styles.reply}>
         <span>✓</span> combobox.tsx
+      </div>
+    </div>
+  ),
+  "app-agent": () => (
+    <div className={styles.agent}>
+      <div className={styles.message}>Switch to yearly and save</div>
+      <div className={styles.form}>
+        <span>Plan</span>
+        <span className={styles.select}>Yearly</span>
+        <span>Renew</span>
+        <span className={styles.switch} />
+      </div>
+      <div className={styles.reply}>
+        <span>✓</span> 3 steps, 1 call
       </div>
     </div>
   ),
