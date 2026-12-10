@@ -1,5 +1,12 @@
 # @zag-js/aria-hidden
 
+## 1.49.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/dom-query@1.49.2
+
 ## 1.49.1
 
 ### Patch Changes

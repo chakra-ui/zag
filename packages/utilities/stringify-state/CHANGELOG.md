@@ -1,5 +1,9 @@
 # @zag-js/stringify-state
 
+## 1.49.2
+
+No changes in this release.
+
 ## 1.49.1
 
 No changes in this release.

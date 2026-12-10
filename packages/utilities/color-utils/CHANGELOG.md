@@ -1,5 +1,12 @@
 # @zag-js/color-utils
 
+## 1.49.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/utils@1.49.2
+
 ## 1.49.1
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @zag-js/vanilla
 
+## 1.49.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/core@1.49.2
+  - @zag-js/store@1.49.2
+  - @zag-js/types@1.49.2
+  - @zag-js/utils@1.49.2
+
 ## 1.49.1
 
 ### Patch Changes

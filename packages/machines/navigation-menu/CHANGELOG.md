@@ -1,5 +1,21 @@
 # @zag-js/navigation-menu
 
+## 1.49.2
+
+### Patch Changes
+
+- [#3770](https://github.com/chakra-ui/zag/pull/3770)
+  [`a0fde7e`](https://github.com/chakra-ui/zag/commit/a0fde7e612c66865e72d7d95c1c72cb47b834c44) Thanks
+  [@Adebesin-Cell](https://github.com/Adebesin-Cell)! - Fix a menu opened through `defaultValue` or an initial `value`
+  not measuring its viewport or closing on Escape and outside click.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.2
+  - @zag-js/core@1.49.2
+  - @zag-js/types@1.49.2
+  - @zag-js/utils@1.49.2
+  - @zag-js/dismissable@1.49.2
+  - @zag-js/dom-query@1.49.2
+
 ## 1.49.1
 
 ### Patch Changes
