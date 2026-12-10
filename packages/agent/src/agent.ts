@@ -380,8 +380,9 @@ export function createAgent(options: CreateAgentOptions) {
       })
     }
 
-    // On the page, or one step away behind a closed section.
-    const result = found.filter((live) => live.shown || hidesIn(live.el))
+    // On the page, or one step away behind a closed section. In page order: machines start in a different order
+    // in each framework
+    const result = found.filter((live) => live.shown || hidesIn(live.el)).sort(inPageOrder)
     remember(result)
     warnMisspelledMarks(doc)
     return result
@@ -1370,6 +1371,11 @@ function sectionOf(el: Element) {
 // Hidden by a closed section a step can open, not by being off the page.
 function hidesIn(el: Element) {
   return !!el.parentElement?.closest(closedSectionSelector)
+}
+
+function inPageOrder(a: { el: Element }, b: { el: Element }) {
+  if (a.el === b.el) return 0
+  return a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
 }
 
 // Gone because its section closed and unmounted, not because the app removed it.
