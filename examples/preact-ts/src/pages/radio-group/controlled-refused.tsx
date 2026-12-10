@@ -1,0 +1,60 @@
+import { serializeForm } from "@zag-js/dom-query/form"
+import * as radio from "@zag-js/radio-group"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import { useId, useState } from "preact/hooks"
+import "@styles/radio-group.css"
+
+const plans = [
+  { value: "free", label: "Free" },
+  { value: "pro", label: "Pro" },
+  { value: "enterprise", label: "Enterprise" },
+]
+
+export default function Page() {
+  const [plan, setPlan] = useState<string | null>("free")
+  const [output, setOutput] = useState<string | null>(null)
+
+  const service = useMachine(radio.machine, {
+    id: useId(),
+    name: "plan",
+    value: plan,
+    // Enterprise needs a sales call: the parent refuses it
+    onValueChange: (details) => details.value !== "enterprise" && setPlan(details.value),
+  })
+  const api = radio.connect(service, normalizeProps)
+
+  return (
+    <main>
+      <div className="radio-form">
+        <p className="hint">Enterprise needs a sales call, so picking it is refused.</p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            const params = new URLSearchParams(serializeForm(e.currentTarget) as Record<string, string>)
+            setOutput(params.toString() || "(no fields sent)")
+          }}
+        >
+          <div {...api.getRootProps()}>
+            <span {...api.getLabelProps()}>Plan</span>
+            {plans.map((item) => (
+              <label key={item.value} {...api.getItemProps({ value: item.value })}>
+                <div {...api.getItemControlProps({ value: item.value })} />
+                <span {...api.getItemTextProps({ value: item.value })}>{item.label}</span>
+                <input {...api.getItemHiddenInputProps({ value: item.value })} />
+              </label>
+            ))}
+          </div>
+          <div className="actions">
+            <button type="submit">Save plan</button>
+          </div>
+        </form>
+        <p className="hint">plan: {String(plan)}</p>
+        {output && (
+          <pre className="output" data-testid="form-output">
+            {output}
+          </pre>
+        )}
+      </div>
+    </main>
+  )
+}

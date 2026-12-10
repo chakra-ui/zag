@@ -446,9 +446,11 @@ export const componentRoutes: ComponentRoute[] = [
     label: "Switch",
     examples: [
       { slug: "basic", title: "Basic" },
+      { slug: "controlled", title: "Controlled" },
       { slug: "settings", title: "Settings" },
       { slug: "form", title: "Form" },
       { slug: "disabled-tooltip", title: "Disabled With Tooltip" },
+      { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },
   {
@@ -552,6 +554,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "indeterminate", title: "Select All (Indeterminate)" },
       { slug: "states", title: "States" },
       { slug: "form", title: "Form" },
+      { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },
   {
@@ -793,8 +796,10 @@ export const componentRoutes: ComponentRoute[] = [
     label: "Radio Group",
     examples: [
       { slug: "basic", title: "Basic" },
+      { slug: "controlled", title: "Controlled" },
       { slug: "plan-picker", title: "Plan Picker" },
       { slug: "form", title: "Form" },
+      { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },
   {
