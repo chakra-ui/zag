@@ -31,7 +31,7 @@ import { toArray } from "@zag-js/utils/array"
 import { noop } from "@zag-js/utils/functions"
 import { ensure, isFunction, isString, warn } from "@zag-js/utils/guard"
 import { compact, isEqual } from "@zag-js/utils/object"
-import { type Accessor, createMemo, flush as flushSolid, merge, onCleanup, onSettled, untrack } from "solid-js"
+import { type Accessor, createMemo, flush as flushSolid, merge, onSettled, untrack } from "solid-js"
 import { createBindable } from "./bindable"
 import { createRefs } from "./refs"
 import { createEffectSync, createTrack } from "./track"
@@ -305,21 +305,6 @@ export function useMachine<T extends MachineSchema>(
   let status = MachineStatus.NotStarted
   let unregister: VoidFunction | undefined
 
-  onCleanup(() => {
-    if (status !== MachineStatus.Started) return
-    unregister?.()
-    unregister = undefined
-
-    debug("unmounting...")
-    status = MachineStatus.Stopped
-
-    effects.current.forEach((record) => record.cleanup?.("exit"))
-    effects.current = new Map()
-    transitionRef.current = null
-
-    action(machine.exit)
-  })
-
   const replaceTracker = createReplaceTracker()
 
   const send = (event: any) => {
@@ -371,8 +356,22 @@ export function useMachine<T extends MachineSchema>(
       state.invoke(state.initial!, INIT_STATE)
       unregister = registerMachine({ machine, getService: () => service })
     })
+    // Stops the machine here rather than in `onCleanup`: exit effects and actions may write context, and Solid reports
+    // a write from `onCleanup` as a write in an owned scope.
     return () => {
       cancelled = true
+      if (status !== MachineStatus.Started) return
+      unregister?.()
+      unregister = undefined
+
+      debug("unmounting...")
+      status = MachineStatus.Stopped
+
+      effects.current.forEach((record) => record.cleanup?.("exit"))
+      effects.current = new Map()
+      transitionRef.current = null
+
+      action(machine.exit)
     }
   })
 
