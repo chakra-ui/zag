@@ -642,11 +642,8 @@ export const machine = createMachine<CascadeSelectSchema>({
           },
         })
       },
-      scrollToHighlightedItems({ context, prop, scope, action }) {
+      scrollToHighlightedItems({ context, prop, scope }) {
         let cleanups: VoidFunction[] = []
-
-        // Reset on open, once the content is shown: on close it would show during an exit animation
-        action(["scrollContentToTop"])
 
         const exec = (immediate: boolean) => {
           const highlightedValue = context.get("highlightedValue")
@@ -679,6 +676,8 @@ export const machine = createMachine<CascadeSelectSchema>({
 
         cleanups.push(
           raf(() => {
+            // Reset on open, not close, where it would show during an exit animation
+            scrollListsToTop({ prop, scope })
             setInteractionModality("virtual")
             exec(true)
           }),
@@ -1035,20 +1034,6 @@ export const machine = createMachine<CascadeSelectSchema>({
       dispatchChangeEvent({ scope, context }) {
         dispatchInputValueEvent(dom.getHiddenInputEl(scope), { value: context.hash("value") })
       },
-      scrollContentToTop({ scope, prop }) {
-        const scrollToIndexFn = prop("scrollToIndexFn")
-        raf(() => {
-          const contentEl = dom.getContentEl(scope)
-          const listEls = contentEl?.querySelectorAll('[data-part="list"]')
-          listEls?.forEach((listEl, index) => {
-            if (scrollToIndexFn) {
-              scrollToIndexFn({ index: 0, immediate: true, depth: index })
-            } else {
-              listEl.scrollTop = 0
-            }
-          })
-        })
-      },
     },
   },
 })
@@ -1113,4 +1098,12 @@ function restoreFocusFn(event: Record<string, any>) {
 function getReturnFocusOptions(event: Record<string, any>): FocusOptions {
   const focusVisible = event.focusVisible ?? event.previousEvent?.focusVisible
   return focusVisible ? { preventScroll: true, focusVisible: true } : { preventScroll: true }
+}
+
+function scrollListsToTop({ prop, scope }: Pick<Params<CascadeSelectSchema>, "prop" | "scope">) {
+  const scrollToIndexFn = prop("scrollToIndexFn")
+  dom.getListEls(scope).forEach((listEl, index) => {
+    if (scrollToIndexFn) scrollToIndexFn({ index: 0, immediate: true, depth: index })
+    else listEl.scrollTop = 0
+  })
 }

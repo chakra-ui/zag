@@ -764,7 +764,7 @@ export const machine = createMachine({
           },
         })
       },
-      scrollToHighlightedItem({ context, prop, scope, action }) {
+      scrollToHighlightedItem({ context, prop, scope }) {
         const inputEl = dom.getInputEl(scope)
 
         let cleanups: VoidFunction[] = []
@@ -797,9 +797,9 @@ export const machine = createMachine({
           cleanups.push(raf_cleanup)
         }
 
-        // Reset on open, once the content is shown: on close it would show during an exit animation
+        // Reset on open, not close, where it would show during an exit animation
         const rafCleanup = raf(() => {
-          action(["scrollContentToTop"])
+          resetContentScroll({ prop, scope })
           setInteractionModality("virtual")
           exec(true)
         })
@@ -997,19 +997,7 @@ export const machine = createMachine({
         })
       },
       scrollContentToTop({ prop, scope }) {
-        const scrollToIndexFn = prop("scrollToIndexFn")
-        if (scrollToIndexFn) {
-          const firstValue = prop("collection").firstValue
-          scrollToIndexFn({
-            index: 0,
-            immediate: true,
-            getElement: () => dom.getItemEl(scope, firstValue),
-          })
-        } else {
-          const contentEl = dom.getContentEl(scope)
-          if (!contentEl) return
-          contentEl.scrollTop = 0
-        }
+        resetContentScroll({ prop, scope })
       },
       invokeOnOpen({ prop, event, context }) {
         const reason = getOpenChangeReason(event)
@@ -1159,4 +1147,15 @@ function getResultsMessage(prop: Params<ComboboxSchema>["prop"]) {
   if (prop("loading")) return translations.loading
   const count = prop("collection").size
   return count === 0 ? translations.noResults : translations.resultsCount(count)
+}
+
+function resetContentScroll({ prop, scope }: Pick<Params<ComboboxSchema>, "prop" | "scope">) {
+  const scrollToIndexFn = prop("scrollToIndexFn")
+  if (scrollToIndexFn) {
+    const firstValue = prop("collection").firstValue
+    scrollToIndexFn({ index: 0, immediate: true, getElement: () => dom.getItemEl(scope, firstValue) })
+  } else {
+    const contentEl = dom.getContentEl(scope)
+    if (contentEl) contentEl.scrollTop = 0
+  }
 }
