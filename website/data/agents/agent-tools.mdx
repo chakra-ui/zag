@@ -28,16 +28,21 @@ component can say no, and a button you mark waits for the person.
 npm install @zag-js/agent
 ```
 
-Create the agent in the browser, before your components mount. Pass the
-components your page uses: only those are bundled.
+Create the agent in the browser, before your components mount. Import a
+description for each component your page uses, from its own entry:
 
 ```ts
-import { createAgent, dialogAgent, selectAgent, tabsAgent } from "@zag-js/agent"
+import { createAgent } from "@zag-js/agent"
+import { dialogAgent } from "@zag-js/agent/dialog"
+import { selectAgent } from "@zag-js/agent/select"
+import { tabsAgent } from "@zag-js/agent/tabs"
 
 export const agent = createAgent({
   components: [tabsAgent, selectAgent, dialogAgent],
 })
 ```
+
+Each entry imports only its own machine, one your app already has installed.
 
 Give the tools to your model, and route each call to the agent:
 
@@ -61,12 +66,12 @@ Pass the descriptions as they are: they're the model's only instructions.
 
 ## The tools
 
-| Tool       | Does                                                                         |
-| ---------- | ---------------------------------------------------------------------------- |
-| `snapshot` | Lists the components: name, value, items, actions                            |
-| `query`    | Finds components by name, kind or place, even behind closed tabs             |
-| `act`      | Runs steps in order, returns what changed and every value                    |
-| `changes`  | What a person changed since the last call. See [Keeping up](/agents/changes) |
+| Tool       | Does                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `snapshot` | Lists the components: name, value, items, actions                                       |
+| `query`    | Finds components by name, kind or place, even behind closed tabs                        |
+| `act`      | Runs steps in order, returns what changed and every value                               |
+| `changes`  | What a person changed since the last call. See [Tracking user changes](/agents/changes) |
 
 Here's what `snapshot` shows the model for a radio group:
 
@@ -86,9 +91,12 @@ Here's what `snapshot` shows the model for a radio group:
 
 ## Components
 
-Pass `allComponents` for all of them. Plain inputs, textareas and buttons are
-picked up too, including those of machines not listed here, like a clipboard's
-copy button.
+Each row is an entry: `tabsAgent` comes from `@zag-js/agent/tabs`. For all of
+them, import `allComponents` from `@zag-js/agent/all`; it needs every machine
+installed.
+
+Plain inputs, textareas and buttons are picked up too, including those of
+machines not listed here, like a clipboard's copy button.
 
 | Component         | Export                  | Actions                                               |
 | ----------------- | ----------------------- | ----------------------------------------------------- |
@@ -157,7 +165,7 @@ copy button.
       href: "/agents/permissions",
     },
     {
-      title: "Keeping up with people",
+      title: "Tracking user changes",
       description: "Hear what changed between the agent's turns.",
       href: "/agents/changes",
     },

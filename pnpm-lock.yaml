@@ -2091,6 +2091,16 @@ importers:
 
   packages/agent:
     dependencies:
+      '@zag-js/core':
+        specifier: workspace:*
+        version: link:../core
+      '@zag-js/dom-query':
+        specifier: workspace:*
+        version: link:../utilities/dom-query
+      '@zag-js/types':
+        specifier: workspace:*
+        version: link:../types
+    devDependencies:
       '@zag-js/accordion':
         specifier: workspace:*
         version: link:../machines/accordion
@@ -2118,9 +2128,6 @@ importers:
       '@zag-js/combobox':
         specifier: workspace:*
         version: link:../machines/combobox
-      '@zag-js/core':
-        specifier: workspace:*
-        version: link:../core
       '@zag-js/date-input':
         specifier: workspace:*
         version: link:../machines/date-input
@@ -2130,9 +2137,6 @@ importers:
       '@zag-js/dialog':
         specifier: workspace:*
         version: link:../machines/dialog
-      '@zag-js/dom-query':
-        specifier: workspace:*
-        version: link:../utilities/dom-query
       '@zag-js/drawer':
         specifier: workspace:*
         version: link:../machines/drawer
@@ -2232,10 +2236,6 @@ importers:
       '@zag-js/tree-view':
         specifier: workspace:*
         version: link:../machines/tree-view
-      '@zag-js/types':
-        specifier: workspace:*
-        version: link:../types
-    devDependencies:
       clean-package:
         specifier: 2.2.0
         version: 2.2.0

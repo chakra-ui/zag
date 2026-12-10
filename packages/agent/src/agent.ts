@@ -1,7 +1,7 @@
 import { createNormalizer } from "@zag-js/types"
 import { Timeout } from "@zag-js/dom-query"
 import { type RunningMachine, subscribeMachines } from "@zag-js/core"
-import type { ActionContext, AgentDescriptor, AgentItem, Expected } from "./components"
+import type { ActionContext, AgentDescriptor, AgentItem, Expected } from "./components/shared"
 import { oneOf, toBoolean, toText } from "./components/shared"
 import { type AgentChanges, createChangeFeed, createChangeLog, type ObservedComponent } from "./observe"
 import {

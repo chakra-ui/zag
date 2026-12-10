@@ -10,7 +10,10 @@ if (params.has("agent")) {
     const { agentTools, createAgent } = await import("@ui-sdk/react/agent")
     Object.assign(window, { __agent: createAgent(), __agentTools: agentTools })
   } else {
-    const { agentTools, allComponents, createAgent, registerTools } = await import("@zag-js/agent")
+    const [{ agentTools, createAgent, registerTools }, { allComponents }] = await Promise.all([
+      import("@zag-js/agent"),
+      import("@zag-js/agent/all"),
+    ])
     Object.assign(window, {
       __agent: createAgent({ components: allComponents }),
       __agentTools: agentTools,

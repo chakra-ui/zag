@@ -29,9 +29,248 @@
   "bugs": {
     "url": "https://github.com/chakra-ui/zag/issues"
   },
-  "clean-package": "../../clean-package.config.json",
+  "clean-package": "./clean-package.config.json",
   "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./accordion": "./src/components/accordion.ts",
+    "./angle-slider": "./src/components/angle-slider.ts",
+    "./autocomplete": "./src/components/autocomplete.ts",
+    "./carousel": "./src/components/carousel.ts",
+    "./cascade-select": "./src/components/cascade-select.ts",
+    "./checkbox": "./src/components/checkbox.ts",
+    "./collapsible": "./src/components/collapsible.ts",
+    "./color-picker": "./src/components/color-picker.ts",
+    "./combobox": "./src/components/combobox.ts",
+    "./date-input": "./src/components/date-input.ts",
+    "./date-picker": "./src/components/date-picker.ts",
+    "./dialog": "./src/components/dialog.ts",
+    "./drawer": "./src/components/drawer.ts",
+    "./editable": "./src/components/editable.ts",
+    "./file-upload": "./src/components/file-upload.ts",
+    "./floating-panel": "./src/components/floating-panel.ts",
+    "./gridlist": "./src/components/gridlist.ts",
+    "./hover-card": "./src/components/hover-card.ts",
+    "./listbox": "./src/components/listbox.ts",
+    "./menu": "./src/components/menu.ts",
+    "./navigation-menu": "./src/components/navigation-menu.ts",
+    "./number-input": "./src/components/number-input.ts",
+    "./pagination": "./src/components/pagination.ts",
+    "./password-input": "./src/components/password-input.ts",
+    "./pin-input": "./src/components/pin-input.ts",
+    "./popover": "./src/components/popover.ts",
+    "./query-input": "./src/components/query-input.ts",
+    "./radio-group": "./src/components/radio-group.ts",
+    "./rating-group": "./src/components/rating-group.ts",
+    "./scroll-picker": "./src/components/scroll-picker.ts",
+    "./segmented-control": "./src/components/segmented-control.ts",
+    "./select": "./src/components/select.ts",
+    "./slider": "./src/components/slider.ts",
+    "./splitter": "./src/components/splitter.ts",
+    "./steps": "./src/components/steps.ts",
+    "./switch": "./src/components/switch.ts",
+    "./tabs": "./src/components/tabs.ts",
+    "./tags-input": "./src/components/tags-input.ts",
+    "./timer": "./src/components/timer.ts",
+    "./toast": "./src/components/toast.ts",
+    "./toggle": "./src/components/toggle.ts",
+    "./toggle-group": "./src/components/toggle-group.ts",
+    "./tooltip": "./src/components/tooltip.ts",
+    "./tour": "./src/components/tour.ts",
+    "./tree-view": "./src/components/tree-view.ts",
+    "./all": "./src/components/all.ts",
+    "./package.json": "./package.json"
+  },
   "dependencies": {
+    "@zag-js/core": "workspace:*",
+    "@zag-js/dom-query": "workspace:*",
+    "@zag-js/types": "workspace:*"
+  },
+  "peerDependencies": {
+    "@zag-js/accordion": "workspace:^",
+    "@zag-js/angle-slider": "workspace:^",
+    "@zag-js/autocomplete": "workspace:^",
+    "@zag-js/carousel": "workspace:^",
+    "@zag-js/cascade-select": "workspace:^",
+    "@zag-js/checkbox": "workspace:^",
+    "@zag-js/collapsible": "workspace:^",
+    "@zag-js/color-picker": "workspace:^",
+    "@zag-js/combobox": "workspace:^",
+    "@zag-js/date-input": "workspace:^",
+    "@zag-js/date-picker": "workspace:^",
+    "@zag-js/dialog": "workspace:^",
+    "@zag-js/drawer": "workspace:^",
+    "@zag-js/editable": "workspace:^",
+    "@zag-js/file-upload": "workspace:^",
+    "@zag-js/floating-panel": "workspace:^",
+    "@zag-js/gridlist": "workspace:^",
+    "@zag-js/hover-card": "workspace:^",
+    "@zag-js/listbox": "workspace:^",
+    "@zag-js/menu": "workspace:^",
+    "@zag-js/navigation-menu": "workspace:^",
+    "@zag-js/number-input": "workspace:^",
+    "@zag-js/pagination": "workspace:^",
+    "@zag-js/password-input": "workspace:^",
+    "@zag-js/pin-input": "workspace:^",
+    "@zag-js/popover": "workspace:^",
+    "@zag-js/query-input": "workspace:^",
+    "@zag-js/radio-group": "workspace:^",
+    "@zag-js/rating-group": "workspace:^",
+    "@zag-js/scroll-picker": "workspace:^",
+    "@zag-js/segmented-control": "workspace:^",
+    "@zag-js/select": "workspace:^",
+    "@zag-js/slider": "workspace:^",
+    "@zag-js/splitter": "workspace:^",
+    "@zag-js/steps": "workspace:^",
+    "@zag-js/switch": "workspace:^",
+    "@zag-js/tabs": "workspace:^",
+    "@zag-js/tags-input": "workspace:^",
+    "@zag-js/timer": "workspace:^",
+    "@zag-js/toast": "workspace:^",
+    "@zag-js/toggle": "workspace:^",
+    "@zag-js/toggle-group": "workspace:^",
+    "@zag-js/tooltip": "workspace:^",
+    "@zag-js/tour": "workspace:^",
+    "@zag-js/tree-view": "workspace:^"
+  },
+  "peerDependenciesMeta": {
+    "@zag-js/accordion": {
+      "optional": true
+    },
+    "@zag-js/angle-slider": {
+      "optional": true
+    },
+    "@zag-js/autocomplete": {
+      "optional": true
+    },
+    "@zag-js/carousel": {
+      "optional": true
+    },
+    "@zag-js/cascade-select": {
+      "optional": true
+    },
+    "@zag-js/checkbox": {
+      "optional": true
+    },
+    "@zag-js/collapsible": {
+      "optional": true
+    },
+    "@zag-js/color-picker": {
+      "optional": true
+    },
+    "@zag-js/combobox": {
+      "optional": true
+    },
+    "@zag-js/date-input": {
+      "optional": true
+    },
+    "@zag-js/date-picker": {
+      "optional": true
+    },
+    "@zag-js/dialog": {
+      "optional": true
+    },
+    "@zag-js/drawer": {
+      "optional": true
+    },
+    "@zag-js/editable": {
+      "optional": true
+    },
+    "@zag-js/file-upload": {
+      "optional": true
+    },
+    "@zag-js/floating-panel": {
+      "optional": true
+    },
+    "@zag-js/gridlist": {
+      "optional": true
+    },
+    "@zag-js/hover-card": {
+      "optional": true
+    },
+    "@zag-js/listbox": {
+      "optional": true
+    },
+    "@zag-js/menu": {
+      "optional": true
+    },
+    "@zag-js/navigation-menu": {
+      "optional": true
+    },
+    "@zag-js/number-input": {
+      "optional": true
+    },
+    "@zag-js/pagination": {
+      "optional": true
+    },
+    "@zag-js/password-input": {
+      "optional": true
+    },
+    "@zag-js/pin-input": {
+      "optional": true
+    },
+    "@zag-js/popover": {
+      "optional": true
+    },
+    "@zag-js/query-input": {
+      "optional": true
+    },
+    "@zag-js/radio-group": {
+      "optional": true
+    },
+    "@zag-js/rating-group": {
+      "optional": true
+    },
+    "@zag-js/scroll-picker": {
+      "optional": true
+    },
+    "@zag-js/segmented-control": {
+      "optional": true
+    },
+    "@zag-js/select": {
+      "optional": true
+    },
+    "@zag-js/slider": {
+      "optional": true
+    },
+    "@zag-js/splitter": {
+      "optional": true
+    },
+    "@zag-js/steps": {
+      "optional": true
+    },
+    "@zag-js/switch": {
+      "optional": true
+    },
+    "@zag-js/tabs": {
+      "optional": true
+    },
+    "@zag-js/tags-input": {
+      "optional": true
+    },
+    "@zag-js/timer": {
+      "optional": true
+    },
+    "@zag-js/toast": {
+      "optional": true
+    },
+    "@zag-js/toggle": {
+      "optional": true
+    },
+    "@zag-js/toggle-group": {
+      "optional": true
+    },
+    "@zag-js/tooltip": {
+      "optional": true
+    },
+    "@zag-js/tour": {
+      "optional": true
+    },
+    "@zag-js/tree-view": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
     "@zag-js/accordion": "workspace:*",
     "@zag-js/angle-slider": "workspace:*",
     "@zag-js/autocomplete": "workspace:*",
@@ -41,11 +280,9 @@
     "@zag-js/collapsible": "workspace:*",
     "@zag-js/color-picker": "workspace:*",
     "@zag-js/combobox": "workspace:*",
-    "@zag-js/core": "workspace:*",
     "@zag-js/date-input": "workspace:*",
     "@zag-js/date-picker": "workspace:*",
     "@zag-js/dialog": "workspace:*",
-    "@zag-js/dom-query": "workspace:*",
     "@zag-js/drawer": "workspace:*",
     "@zag-js/editable": "workspace:*",
     "@zag-js/file-upload": "workspace:*",
@@ -79,9 +316,6 @@
     "@zag-js/tooltip": "workspace:*",
     "@zag-js/tour": "workspace:*",
     "@zag-js/tree-view": "workspace:*",
-    "@zag-js/types": "workspace:*"
-  },
-  "devDependencies": {
     "clean-package": "2.2.0"
   }
 }

@@ -15,6 +15,9 @@ core registry ──► agent bridge ──► snapshot / query / act      (any 
 - **Core** knows nothing about agents. It lists running machines and tells a listener when one changes.
 - **Descriptions** (`packages/agent/src/components`) say how to read one machine and which api methods an agent may
   call. One per component, typed with `AgentDescriptor`. Apps describe their own machines with `defineAgentComponent`.
+  Each is its own entry (`@zag-js/agent/tabs`), so it imports only its machine; the machines are optional peer
+  dependencies. A single `components` entry would import machines the app never installed. `@zag-js/agent/all` is the
+  opt-in for every one. A new description needs an entry in `package.json` and in `clean-package.config.json`.
 - **The bridge** (`agent.ts`) turns the page into entries, finds the component a step names, asks before what needs a
   person, runs the step, and reports what the page kept.
 - **The change feed** (`observe.ts`) reports what changed between the agent's turns.

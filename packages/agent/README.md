@@ -12,10 +12,12 @@ npm i @zag-js/agent
 ## Usage
 
 ```ts
-import { agentTools, allComponents, createAgent } from "@zag-js/agent"
+import { agentTools, createAgent } from "@zag-js/agent"
+import { selectAgent } from "@zag-js/agent/select"
+import { tabsAgent } from "@zag-js/agent/tabs"
 
 // Before your components mount, so it hears every machine as it starts.
-const agent = createAgent({ components: allComponents })
+const agent = createAgent({ components: [tabsAgent, selectAgent] })
 
 // Give `agentTools` to your model, and route each call to agent.snapshot, agent.query or agent.act.
 ```

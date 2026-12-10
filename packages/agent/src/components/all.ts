@@ -45,57 +45,7 @@ import { tourAgent } from "./tour"
 import { treeViewAgent } from "./tree-view"
 import type { AgentDescriptor } from "./shared"
 
-export {
-  accordionAgent,
-  angleSliderAgent,
-  autocompleteAgent,
-  carouselAgent,
-  cascadeSelectAgent,
-  checkboxAgent,
-  collapsibleAgent,
-  colorPickerAgent,
-  comboboxAgent,
-  dateInputAgent,
-  datePickerAgent,
-  dialogAgent,
-  drawerAgent,
-  editableAgent,
-  fileUploadAgent,
-  floatingPanelAgent,
-  gridlistAgent,
-  hoverCardAgent,
-  listboxAgent,
-  menuAgent,
-  navigationMenuAgent,
-  numberInputAgent,
-  paginationAgent,
-  passwordInputAgent,
-  pinInputAgent,
-  popoverAgent,
-  queryInputAgent,
-  radioGroupAgent,
-  ratingGroupAgent,
-  scrollPickerAgent,
-  segmentedControlAgent,
-  selectAgent,
-  sliderAgent,
-  splitterAgent,
-  stepsAgent,
-  switchAgent,
-  tabsAgent,
-  tagsInputAgent,
-  timerAgent,
-  toastAgent,
-  toggleAgent,
-  toggleGroupAgent,
-  tooltipAgent,
-  tourAgent,
-  treeViewAgent,
-}
-export { defineAgentComponent } from "./shared"
-export type { ActionContext, AgentDescriptor, AgentItem, ClosedPlace, Expected } from "./shared"
-
-/** Every component the bridge ships a description for. Pass only the ones a page uses to bundle less. */
+/** Every component the bridge ships a description for. Needs every machine package installed. */
 export const allComponents: AgentDescriptor[] = [
   tabsAgent,
   accordionAgent,

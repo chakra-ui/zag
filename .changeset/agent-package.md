@@ -9,8 +9,9 @@ New package: lets an AI agent read and drive the Zag components on a page throug
   like `"Email > Deploy failures"`, even on another tab or in a closed section, and returns what changed and every
   value, so the agent needn't look again. `expect` checks a value before a save.
 - **45 components**, from combobox, date picker and tags input to popover and drawer, plus plain fields and buttons,
-  which include the buttons and text fields of machines with no description. `defineAgentComponent` describes your own
-  machines.
+  which include the buttons and text fields of machines with no description. Each has its own entry, like
+  `@zag-js/agent/tabs`, and imports only its machine, an optional peer dependency. `@zag-js/agent/all` has every one.
+  `defineAgentComponent` describes your own machines.
 - **`query`** finds components and pages through long lists with `from`. `closed: true` reads every closed tab and
   section in one call.
 - **Permissions.** `allow` decides each step and gets a `signal`; a step waits `timeout` (5 minutes) for an answer.

@@ -17,7 +17,7 @@ touches one.
 
 ```ts
 const agent = createAgent({
-  components: allComponents,
+  components,
   allow: (step, { signal }) =>
     step.confirm ? askThePerson(step.confirm, { signal }) : true,
 })

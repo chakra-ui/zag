@@ -11,7 +11,8 @@ export type {
   AllowContext,
   CreateAgentOptions,
 } from "./agent"
-export * from "./components"
+export { defineAgentComponent } from "./components/shared"
+export type { ActionContext, AgentDescriptor, AgentItem, ClosedPlace, Expected } from "./components/shared"
 export type { AgentChange, AgentChangeListener, AgentChanges } from "./observe"
 export { agentTools, changesTool } from "./tools"
 export { registerTools } from "./webmcp"
