@@ -330,7 +330,7 @@ export const machine = createMachine({
       states: {
         idle: {
           tags: ["idle"],
-          entry: ["scrollToTop", "clearHighlightedValue", "forgetClearedValue"],
+          entry: ["clearHighlightedValue", "forgetClearedValue"],
           on: {
             "CONTROLLED.OPEN": {
               target: "open.interacting",
@@ -378,7 +378,7 @@ export const machine = createMachine({
 
         focused: {
           tags: ["focused"],
-          entry: ["scrollToTop", "clearHighlightedValue", "forgetClearedValue"],
+          entry: ["clearHighlightedValue", "forgetClearedValue"],
           exit: ["cancelFinalFocus"],
           on: {
             "CONTROLLED.OPEN": [
@@ -875,7 +875,7 @@ export const machine = createMachine({
           },
         })
       },
-      scrollToHighlightedItem({ context, prop, scope }) {
+      scrollToHighlightedItem({ context, prop, scope, action }) {
         let cleanups: VoidFunction[] = []
 
         const exec = (immediate: boolean) => {
@@ -908,7 +908,9 @@ export const machine = createMachine({
           cleanups.push(raf_cleanup)
         }
 
+        // Reset on open, once the content is shown: on close it would show during an exit animation
         const rafCleanup = raf(() => {
+          action(["scrollToTop"])
           setInteractionModality("virtual")
           exec(true)
         })

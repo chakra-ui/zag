@@ -89,3 +89,5 @@
 - Warn in development when `name` is set but the hidden input isn't rendered, or, with `multiple`, the per-value inputs
   aren't.
 - Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.
+
+- Fix the list jumping to the top while its exit animation plays. It now resets when the list opens again.

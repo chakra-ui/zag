@@ -17,7 +17,7 @@ import { addDomEvent, AnimationFrame, getEventTarget, isApple, raf, whenNode } f
 import { getAdjacentTabbable, getInitialFocus } from "@zag-js/dom-query/tabbable"
 import { markAsInternalChangeEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver, resizeObserverContentBox, trackRenderedParts } from "@zag-js/dom-query/observe"
-import { isScrollable, scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
+import { scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { getPlacement, type Placement } from "@zag-js/popper"
@@ -37,8 +37,6 @@ import type {
 import { createTypeahead } from "@zag-js/utils/search"
 
 const { and, not, or } = createGuards<SelectSchema>()
-
-const MAX_SCROLL_ATTEMPTS = 10
 
 // An item can open under the pointer, so only a deliberate drag or hold selects on release
 const RELEASE_DELAY = 400
@@ -169,7 +167,6 @@ export const machine = createMachine<SelectSchema>({
       realignWithTrigger: null,
       autoGrow: null,
       liveRegion: null,
-      alignedToTrigger: false,
       initialFocusFrame: AnimationFrame.create(),
       triggerFocusFrame: AnimationFrame.create(),
       pressOrigin: null,
@@ -421,7 +418,6 @@ export const machine = createMachine<SelectSchema>({
     open: {
       tags: ["open"],
       exit: [
-        "scrollToTop",
         "cleanupScrollArrows",
         "clearPlacementState",
         "clearInputFocused",
@@ -649,11 +645,18 @@ export const machine = createMachine<SelectSchema>({
         })
       },
 
-      computePlacement({ context, prop, scope, refs }) {
+      computePlacement({ context, prop, scope, refs, action }) {
         const positioning = prop("positioning")
         context.set("currentPlacement", positioning.placement)
+
+        // The list gets its max-height from placement, so it can only scroll once placed.
+        // An aligned list is scrolled by the alignment instead, which never reports a placement.
+        let scrolledOnOpen = false
         const onPlacementChange = (placement: Placement) => {
           context.set("currentPlacement", placement)
+          if (scrolledOnOpen) return
+          scrolledOnOpen = true
+          action(["scrollOnOpen"])
         }
 
         // A dialog popup holds other widgets (such as a filter input) around the list, so it never overlaps the trigger
@@ -665,14 +668,11 @@ export const machine = createMachine<SelectSchema>({
           )
         }
 
-        refs.set("alignedToTrigger", false)
         const tracker = trackAlignItemWithTrigger(scope, {
           dir: prop("dir"),
           positioning,
           onPlacementChange,
           onAligned(styles) {
-            // `aligned` reaches the context on the next render, so the scroll-into-view below reads this instead
-            refs.set("alignedToTrigger", true)
             // hand the resolved styles to the connect layer rather than relying on the
             // imperative writes surviving; the re-render this triggers would otherwise
             // reapply the positioner style and undo them
@@ -751,62 +751,16 @@ export const machine = createMachine<SelectSchema>({
         return () => liveRegion.destroy()
       },
 
-      scrollToHighlightedItem({ context, prop, scope, refs }) {
-        const exec = (immediate: boolean) => {
-          const highlightedValue = context.get("highlightedValue")
-          if (highlightedValue == null) return
-
-          // don't scroll into view if we're using the pointer (or null when focus-trap autofocuses)
-          const modality = getInteractionModality()
-          if (modality === "pointer") return
-
-          const scrollEl = dom.getScrollEl(scope)
-
-          // select-all isn't a virtualized row, so it scrolls like any element
-          const scrollToIndexFn = prop("scrollToIndexFn")
-          if (scrollToIndexFn && highlightedValue !== SELECT_ALL_VALUE) {
-            const highlightedIndex = prop("collection").indexOf(highlightedValue)
-            scrollToIndexFn?.({
-              index: highlightedIndex,
-              immediate,
-              getElement: () => dom.getItemEl(scope, highlightedValue),
-            })
-            return
-          }
-
-          const itemEl = dom.getItemEl(scope, highlightedValue)
-          // An option outside the scroller, like a fixed select-all, is always in view
-          if (!itemEl || !scrollEl?.contains(itemEl)) return
-          if (immediate) scrollIntoView(itemEl, { rootEl: scrollEl, block: "center" })
-          else scrollToNearest(itemEl, { rootEl: scrollEl })
-        }
-
-        // The positioner's max-height lands a frame or two after the content mounts. Until it does the
-        // list isn't scrollable yet and the scroll would be silently dropped, so wait for it.
-        let attempts = 0
-        let cleanupRaf: VoidFunction | undefined
-        const scrollWhenScrollable = () => {
-          // Alignment already scrolled the selected item to the trigger
-          if (context.get("aligned") || refs.get("alignedToTrigger")) return
-          const el = dom.getScrollEl(scope)
-          if (el && !isScrollable(el) && attempts++ < MAX_SCROLL_ATTEMPTS) {
-            cleanupRaf = raf(scrollWhenScrollable)
-            return
-          }
-          setInteractionModality("virtual")
-          exec(true)
-        }
-        cleanupRaf = raf(scrollWhenScrollable)
-
+      scrollToHighlightedItem(params) {
+        const { scope } = params
         const listEl = () => dom.getListEl(scope)
-        const cleanupObserver = whenNode(listEl, (el) => activeDescendantObserver.observe(el, () => exec(false)), {
-          defer: true,
-        })
-
-        return () => {
-          cleanupRaf?.()
-          cleanupObserver?.()
-        }
+        return whenNode(
+          listEl,
+          (el) => activeDescendantObserver.observe(el, () => scrollToHighlighted(params, false)),
+          {
+            defer: true,
+          },
+        )
       },
     },
 
@@ -1098,6 +1052,12 @@ export const machine = createMachine<SelectSchema>({
         refs.get("realignWithTrigger")?.()
       },
 
+      scrollOnOpen(params) {
+        params.action(["scrollToTop"])
+        setInteractionModality("virtual")
+        scrollToHighlighted(params, true)
+      },
+
       scrollToTop({ prop, scope }) {
         if (prop("scrollToIndexFn")) {
           const firstValue = prop("collection").firstValue
@@ -1202,6 +1162,39 @@ export const machine = createMachine<SelectSchema>({
 
 function getOpenChangeReason(event: SelectSchema["event"]) {
   return event.src as OpenChangeReason | undefined
+}
+
+/** Scrolls the highlighted item into view, `immediate` on open and smoothly as the highlight moves */
+function scrollToHighlighted(
+  { context, prop, scope }: Pick<Params<SelectSchema>, "context" | "prop" | "scope">,
+  immediate: boolean,
+) {
+  const highlightedValue = context.get("highlightedValue")
+  if (highlightedValue == null) return
+
+  // don't scroll into view if we're using the pointer (or null when focus-trap autofocuses)
+  const modality = getInteractionModality()
+  if (modality === "pointer") return
+
+  const scrollEl = dom.getScrollEl(scope)
+
+  // select-all isn't a virtualized row, so it scrolls like any element
+  const scrollToIndexFn = prop("scrollToIndexFn")
+  if (scrollToIndexFn && highlightedValue !== SELECT_ALL_VALUE) {
+    const highlightedIndex = prop("collection").indexOf(highlightedValue)
+    scrollToIndexFn?.({
+      index: highlightedIndex,
+      immediate,
+      getElement: () => dom.getItemEl(scope, highlightedValue),
+    })
+    return
+  }
+
+  const itemEl = dom.getItemEl(scope, highlightedValue)
+  // An option outside the scroller, like a fixed select-all, is always in view
+  if (!itemEl || !scrollEl?.contains(itemEl)) return
+  if (immediate) scrollIntoView(itemEl, { rootEl: scrollEl, block: "center" })
+  else scrollToNearest(itemEl, { rootEl: scrollEl })
 }
 
 /** Moves the highlight and records why, for `onHighlightChange` */

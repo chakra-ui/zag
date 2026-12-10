@@ -337,7 +337,6 @@ export interface SelectSchema<T extends CollectionItem = CollectionItem> {
     realignWithTrigger: VoidFunction | null
     autoGrow: VoidFunction | null
     liveRegion: LiveRegion | null
-    alignedToTrigger: boolean
     initialFocusFrame: AnimationFrame
     triggerFocusFrame: AnimationFrame
     pressOrigin: { x: number; y: number; time: number } | null
