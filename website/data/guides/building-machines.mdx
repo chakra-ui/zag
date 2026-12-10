@@ -834,3 +834,71 @@ export type CounterService = Service<CounterSchema>
 - **`effect`**: Effect names (usually `string`)
 
 This provides full type safety throughout your machine implementation.
+
+## Common Pitfalls
+
+### Generated IDs
+
+When you wrap `useMachine` in a component, set the generated id after spreading
+the user's props.
+
+```tsx
+const service = useMachine(machine, {
+  ...props,
+  id: props.id ?? generatedId,
+})
+```
+
+The adapters drop `undefined` props. With `{ id: generatedId, ...props }`, an
+`undefined` `props.id` replaces the generated id, and every instance ends up
+with the same element ids.
+
+### Nullable Defaults
+
+`RequiredBy` from `@zag-js/types` turns `string | null` into `string`. Leave
+props like `defaultValue?: string | null` out of it, and still give them a
+default in `props`.
+
+```tsx
+interface TabsSchema {
+  props: RequiredBy<TabsProps, "orientation" | "loopFocus">
+  // ...
+}
+
+props({ props }) {
+  return {
+    orientation: "horizontal",
+    loopFocus: true,
+    defaultValue: null,
+    ...props,
+  }
+}
+```
+
+### Reading Context After Setting It in React
+
+In React, `context.get()` returns the new value only after the component
+re-renders. An action that runs right after `context.set()` in the same
+transition still reads the old value. Compute the next value once and use it in
+both places. Solid, Vue and Svelte return the new value right away.
+
+### Boolean Props in Vue
+
+Vue turns a missing boolean prop into `false`, which overrides the machine's
+default. Set optional boolean props to `undefined` in `withDefaults`.
+
+```ts
+const props = withDefaults(defineProps<Props>(), {
+  loopFocus: undefined,
+})
+```
+
+### Merging Props in Solid
+
+Create merged props once, outside the JSX. Calling `mergeProps` inside a JSX
+spread recreates the children whenever the API changes, which drops focus.
+
+```tsx
+const rootProps = mergeProps(() => api().getRootProps(), props)
+return <div {...rootProps}>{props.children}</div>
+```
