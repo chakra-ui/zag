@@ -1,9 +1,9 @@
-// What agent.subscribe reports as a person, the app and the agent change the react-zag-components screen.
+// What agent.subscribe reports as the user, the app and the agent change the react-zag-components screen.
 import assert from "node:assert/strict"
 
 export default async function ({ open, check }) {
   const view = await open({ screen: "react-zag-components", agent: "" })
-  const { page, act } = view
+  const { page, run } = view
   // The screen leaves the slider unstyled, at no height, so a pointer can't reach it
   await page.addStyleTag({
     content: "[data-slider-control]{position:relative;height:20px} [data-slider-thumb]{width:16px;height:16px}",
@@ -23,16 +23,16 @@ export default async function ({ open, check }) {
   }
   const heardFor = async (label) => (await heardUntil(label)).filter((change) => change.label === label)
 
-  await check("a person's change is heard with the value before and after", async () => {
-    const { ref } = (await view.snapshot()).find((entry) => entry.label === "Plan")
+  await check("the user's change is heard with the value before and after", async () => {
+    const { ref } = (await view.list()).find((entry) => entry.label === "Plan")
     await page.getByText("Pro", { exact: true }).click()
     assert.deepEqual(await heardFor("Plan"), [
-      { ref, component: "radio-group", label: "Plan", key: "value", previous: null, value: "pro", source: "user" },
+      { ref, kind: "radio-group", label: "Plan", key: "value", previous: null, value: "pro", source: "user" },
     ])
   })
 
-  await check("an act step's change is the agent's", async () => {
-    await act({ ref: "Rating", action: "setValue", args: [4] })
+  await check("a run step's change is the agent's", async () => {
+    await run({ ref: "Rating", action: "setValue", value: 4 })
     const [change] = await heardFor("Rating")
     assert.equal(change.source, "agent")
     assert.equal(change.value, 4)
@@ -78,13 +78,13 @@ export default async function ({ open, check }) {
     assert.deepEqual([opened.key, opened.value], ["open", true])
     await page.getByLabel("Proxy URL").fill("http://proxy")
     const [change] = await heardFor("Proxy URL")
-    assert.deepEqual([change.component, change.previous, change.value], ["field", "", "http://proxy"])
+    assert.deepEqual([change.kind, change.previous, change.value], ["field", "", "http://proxy"])
   })
 
   await check("typing in a password input isn't heard, since its value is never read", async () => {
     await page.getByLabel("New password").fill("hunter2")
     // The agent's change comes after anything the typing reported
-    await act({ ref: "Rating", action: "setValue", args: [5] })
+    await run({ ref: "Rating", action: "setValue", value: 5 })
     const changes = await heardUntil("Rating")
     assert.deepEqual(
       changes.map((change) => change.label),
@@ -101,7 +101,7 @@ export default async function ({ open, check }) {
     assert.deepEqual(await page.evaluate(() => window.__heard), [])
   })
 
-  // A person picks a plan; waits until the listener that never stops hears it
+  // The user picks a plan; waits until the listener that never stops hears it
   const pickPlan = async (name) => {
     await page.evaluate(() => (window.__probe = []))
     await page.getByText(name, { exact: true }).click()
@@ -111,23 +111,23 @@ export default async function ({ open, check }) {
     )
   }
 
-  await check("a step on a value the person changed since the agent read it fails once, then runs", async () => {
-    await view.snapshot()
+  await check("a step on a value the user changed since the agent read it fails once, then runs", async () => {
+    await view.list()
     await pickPlan("Pro")
 
-    const first = await act({ ref: "Plan", action: "setValue", args: ["Free"] })
+    const first = await run({ ref: "Plan", action: "setValue", value: "Free" })
     assert.equal(first.ok, false)
     assert.equal(
       first.error.message,
-      'Plan changed to "pro" since you last read it. If the task still wants this, act again.',
+      'Plan is now "pro", changed since you last read it. If the task still wants this, run the step again.',
     )
 
-    const second = await act({ ref: "Plan", action: "setValue", args: ["Free"] })
+    const second = await run({ ref: "Plan", action: "setValue", value: "Free" })
     assert.equal(second.ok, true, JSON.stringify(second.error))
     assert.equal(second.values.Plan, "free")
   })
 
-  await check("taking the person's changes counts as reading them", async () => {
+  await check("taking the user's changes counts as reading them", async () => {
     await page.evaluate(() => (window.__tracker = window.__agent.trackChanges()))
     await pickPlan("Team")
 
@@ -136,7 +136,7 @@ export default async function ({ open, check }) {
       changes.filter((change) => change.label === "Plan").map((change) => [change.previous, change.value]),
       [["free", "team"]],
     )
-    const result = await act({ ref: "Plan", action: "setValue", args: ["Pro"] })
+    const result = await run({ ref: "Plan", action: "setValue", value: "Pro" })
     assert.equal(result.ok, true, JSON.stringify(result.error))
     await page.evaluate(() => window.__tracker.stop())
   })

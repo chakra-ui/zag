@@ -12,8 +12,8 @@ export const scrollPickerAgent: AgentDescriptor<scrollPicker.Api> = {
   state: ({ api }) => ({ value: api.value ?? null }),
   items: ({ api }) => collectionItems(api.collection),
   actions: {
-    setValue: ({ api, args, item }) => {
-      const value = item(oneOf(args)).value
+    setValue: ({ api, input, item }) => {
+      const value = item(oneOf(input)).value
       api().setValue(value)
       return { key: "value", value }
     },

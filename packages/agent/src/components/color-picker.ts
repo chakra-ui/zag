@@ -20,8 +20,8 @@ export const colorPickerAgent: AgentDescriptor<colorPicker.Api> = {
   name: ({ scope }) => labelOf(scope, parts.label),
   state: ({ api }) => ({ value: api.valueAsString }),
   actions: {
-    setValue: ({ api, args }) => {
-      const value = toText(oneOf(args))
+    setValue: ({ api, input }) => {
+      const value = toText(oneOf(input))
       try {
         colorPicker.parse(value)
       } catch {
@@ -30,6 +30,6 @@ export const colorPickerAgent: AgentDescriptor<colorPicker.Api> = {
       api().setValue(value)
       return { key: "value", value, holds: (committed) => sameColor(committed, value) }
     },
-    setOpen: ({ api, args }) => api().setOpen(toBoolean(oneOf(args)), AGENT),
+    setOpen: ({ api, input }) => api().setOpen(toBoolean(oneOf(input)), AGENT),
   },
 }

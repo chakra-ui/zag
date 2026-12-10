@@ -14,9 +14,9 @@ export const sliderAgent: AgentDescriptor<slider.Api> = {
   name: ({ scope }) => labelOf(scope, parts.label),
   state: ({ api }) => ({ value: valueOf(api.value) }),
   actions: {
-    setValue: ({ api, args }) => {
+    setValue: ({ api, input }) => {
       const thumbs = api().value.length
-      const value = (args.length === 1 && Array.isArray(args[0]) ? args[0] : args).map(toNumber)
+      const value = (Array.isArray(input) ? input : [input]).map(toNumber)
       if (value.length !== thumbs) {
         throw new Error(
           `Takes ${thumbs === 1 ? "one number" : `${thumbs} numbers, one per thumb`}, not ${value.length}.`,
@@ -26,7 +26,7 @@ export const sliderAgent: AgentDescriptor<slider.Api> = {
       api().setValue(value)
       return { key: "value", value: valueOf(value) }
     },
-    increment: ({ api, args }) => api().increment(args.length ? toNumber(args[0]) : 0),
-    decrement: ({ api, args }) => api().decrement(args.length ? toNumber(args[0]) : 0),
+    increment: ({ api, input }) => api().increment(input === undefined ? 0 : toNumber(input)),
+    decrement: ({ api, input }) => api().decrement(input === undefined ? 0 : toNumber(input)),
   },
 }

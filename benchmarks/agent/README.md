@@ -1,59 +1,42 @@
 # Agent benchmark
 
-How much work does it take an AI agent to use a screen built with Zag? This is a port of the
-[ui-sdk agent benchmark](https://github.com/vercel-labs/ui/tree/main/benchmarks/agent) (Apache-2.0). The task, the
-settings screen, the harness, the prompt and the scoring are unchanged, so Zag's numbers can be compared with the ones
-published there. The ui-sdk screen, [`src/screens/react-ui-sdk.tsx`](src/screens/react-ui-sdk.tsx), is ui-sdk's own,
-unchanged, on `@ui-sdk/react` 0.1.0-beta.24 from npm. The Zag screen,
-[`src/screens/react-zag.tsx`](src/screens/react-zag.tsx), builds the same page from Zag machines with `@zag-js/react`.
+How much work does it take an AI agent to use a screen built with Zag? The same settings screen, built from Zag machines
+with `@zag-js/react` in [`src/screens/react-zag.tsx`](src/screens/react-zag.tsx), is driven three ways:
 
-| Framework | Library | Tools         |
-| --------- | ------- | ------------- |
-| React     | ui-sdk  | Browser tools |
-| React     | ui-sdk  | Agent tools   |
-| React     | Zag     | Browser tools |
-| React     | Zag     | Agent tools   |
-
-Browser tools are how agents use most pages today: read the accessibility tree, click, type, press a key. They follow
-the Playwright MCP server's tools. Agent tools are the three tools each library's bridge gives an agent, `snapshot`,
-`query` and `act`: ui-sdk's from `@ui-sdk/react/agent`, Zag's from [`@zag-js/agent`](../../packages/agent), each with
-its own tool descriptions. Every screen runs with both, so you can tell what the tools change apart from what the
-library changes.
+| Tools         | What the agent gets                                                                                                               |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Browser tools | The accessibility tree, click, type and press a key, following the Playwright MCP server's tools                                  |
+| Agent tools   | `ui_run_steps`, `ui_list_components`, `ui_find_components` and `ui_get_user_changes` from [`@zag-js/agent`](../../packages/agent) |
+| WebMCP        | The same agent tools, listed and called through the browser's `document.modelContext`                                             |
 
 ## Results
 
-With Sonnet through Claude Code. Every run was correct.
+With Sonnet through Claude Code. Every run was correct. Medians of three runs: browser tools on December 7, agent tools
+and WebMCP on December 10, 2026.
 
 ### Closed panels unmount (`--panels unmount`, the default)
 
-Closed tabs and accordion items leave the page, as ui-sdk's panels do by default. The Zag screen renders a panel only
-while it's open. Medians of three runs, on December 7, 2026.
+The screen renders a tab or accordion item only while it's open.
 
-| Library | Tools   | Tool calls | Text read | Time | Tokens | Cost   |
-| ------- | ------- | ---------- | --------- | ---- | ------ | ------ |
-| ui-sdk  | Browser | 16         | 41.0k     | 27 s | 237.4k | $0.122 |
-| ui-sdk  | Agent   | 2          | 2.3k      | 9 s  | 17.1k  | $0.016 |
-| Zag     | Browser | 18         | 38.5k     | 33 s | 268.0k | $0.123 |
-| Zag     | Agent   | 2          | 1.1k      | 8 s  | 15.0k  | $0.013 |
+| Tools         | Tool calls | Text read | Time | Tokens | Cost   |
+| ------------- | ---------- | --------- | ---- | ------ | ------ |
+| Browser tools | 18         | 38.5k     | 33 s | 268.0k | $0.123 |
+| Agent tools   | 2          | 1.2k      | 12 s | 16.3k  | $0.014 |
+| WebMCP        | 3          | 2.8k      | 17 s | 24.1k  | $0.020 |
 
 ### Closed panels stay, hidden (`--panels keep`)
 
-Closed tabs and accordion items stay in the page with `hidden`, as Zag's content parts do by default. The ui-sdk screen
-adds `keepMounted`. Medians of three runs, on December 7, 2026.
+Closed tabs and accordion items stay in the page with `hidden`, as Zag's content parts do by default.
 
-| Library | Tools   | Tool calls | Text read | Time | Tokens | Cost   |
-| ------- | ------- | ---------- | --------- | ---- | ------ | ------ |
-| ui-sdk  | Browser | 16         | 41.0k     | 27 s | 237.5k | $0.123 |
-| ui-sdk  | Agent   | 2          | 2.4k      | 9 s  | 17.2k  | $0.016 |
-| Zag     | Browser | 18         | 38.4k     | 32 s | 267.9k | $0.122 |
-| Zag     | Agent   | 2          | 1.1k      | 8 s  | 15.0k  | $0.013 |
+| Tools         | Tool calls | Text read | Time | Tokens | Cost   |
+| ------------- | ---------- | --------- | ---- | ------ | ------ |
+| Browser tools | 18         | 38.4k     | 32 s | 267.9k | $0.122 |
+| Agent tools   | 2          | 1.2k      | 12 s | 16.4k  | $0.014 |
 
-With browser tools, the panel mode changes little. With agent tools, both bridges now let the agent plan the whole task
-from its words without looking at the page: one `act` with every change and the save, then `done`, in either panel mode.
-When nothing on the page fits a step's name, the step looks behind closed sections and other tabs, opening them one at a
-time, and puts them back when the component isn't there. ui-sdk has done this since 0.1.0-beta.17. `@zag-js/agent` does
-the same, takes a near miss of a menu item, like "Admin" for "Make admin", and reports the rows and values a step
-changed on a tab it opened, so the agent has nothing to check afterwards.
+With agent tools, the agent plans the whole task from its words without looking at the page: one `ui_run_steps` with
+every change and the save, then `done`, in either panel mode. When nothing on the page fits a step's name, the step
+looks behind closed sections and other tabs, opening them one at a time, and puts them back when the component isn't
+there.
 
 Cost is what Claude Code reports at API prices. On a Claude subscription, runs count against its usage limits instead.
 
@@ -88,7 +71,7 @@ pnpm --filter zag-agent-benchmark bench --runs 3 --headless
 | `--runs`      | `1`       | How many times to run every row.                                                       |
 | `--model`     | `sonnet`  | Any model the Claude Code CLI takes.                                                   |
 | `--panels`    | `unmount` | `unmount` or `keep`: whether closed tabs and accordion items stay in the page, hidden. |
-| `--only`      |           | Rows to run, comma-separated, like `zag-agent,ui-sdk-agent`. Every row by default.     |
+| `--only`      |           | Rows to run, comma-separated, like `zag-agent,zag-webmcp`. Every row by default.       |
 | `--headless`  |           | Run without windows.                                                                   |
 | `--width`     | `480`     | The width of each window.                                                              |
 | `--out`       |           | Where to write results. A temporary folder.                                            |
@@ -97,20 +80,18 @@ Results go to `results.json`, with every tool call an agent made in `calls.jsonl
 it returned, under `output`. Set `CHROMIUM` to use a browser of your own.
 
 To look at a screen by hand, run `pnpm --filter zag-agent-benchmark dev` and open
-`http://localhost:5410/?screen=react-zag` or `?screen=react-ui-sdk`. Add `&panels=keep` to keep closed panels in the
-page. Add `&agent` to put the agent tools on the page as `window.__agent`.
+`http://localhost:5410/?screen=react-zag`. Add `&panels=keep` to keep closed panels in the page. Add `&agent` to put the
+agent tools on the page as `window.__agent`.
 
 ## Checks
 
-Scripted Playwright checks of `@zag-js/agent`, with no agent and no Claude usage:
+Scripted Playwright checks of `@zag-js/agent`, with no model and no Claude usage. Each drives a screen in
+[`src/screens`](src/screens) that isn't part of the benchmark:
 
 ```sh
-node checks/rejects.mjs
+node checks/run.mjs            # every check
+node checks/run.mjs rejects    # one group
 ```
-
-It drives [`src/screens/react-zag-rejects.tsx`](src/screens/react-zag-rejects.tsx), a page that isn't part of the
-benchmark: controlled switches and a checkbox whose parent refuses a change, takes only `true`, or answers with
-`"indeterminate"`. It checks that `act` lists each one in `rejected` with what was asked and what the page kept.
 
 ## What is measured
 
@@ -122,5 +103,5 @@ benchmark: controlled switches and a checkbox whose parent refuses a change, tak
 
 ## Add a screen
 
-Write it in `src/screens/<framework>-<library>.tsx` with the same labels as the others, report the save through `save`
-from [`src/settings.ts`](src/settings.ts), and add a row to `frameworks` in [`harness/bench.mjs`](harness/bench.mjs).
+Write it in `src/screens/<framework>-zag.tsx` with the same labels as the others, report the save through `save` from
+[`src/settings.ts`](src/settings.ts), and add a row to `frameworks` in [`harness/bench.mjs`](harness/bench.mjs).

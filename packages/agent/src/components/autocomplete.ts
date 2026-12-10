@@ -14,21 +14,21 @@ export const autocompleteAgent: AgentDescriptor<autocomplete.Api> = {
   // Only what it suggests now: a filtering app suggests more after a search
   items: ({ api }) => collectionItems(api.collection),
   actions: {
-    setValue: ({ api, args }) => {
-      const value = toText(oneOf(args))
+    setValue: ({ api, input }) => {
+      const value = toText(oneOf(input))
       api().setValue(value)
       return { key: "value", value }
     },
-    select: ({ api, args, item }) => api().selectValue(item(oneOf(args)).value),
+    select: ({ api, input, item }) => api().selectValue(item(oneOf(input)).value),
     // Typed into the input, so a filtering app suggests the matches
-    search: ({ api, args }) => {
-      api().setValue(toText(oneOf(args)))
+    search: ({ api, input }) => {
+      api().setValue(toText(oneOf(input)))
       api().setOpen(true, AGENT)
     },
     clear: ({ api }) => {
       api().clearValue()
       return { key: "value", value: "" }
     },
-    setOpen: ({ api, args }) => api().setOpen(toBoolean(oneOf(args)), AGENT),
+    setOpen: ({ api, input }) => api().setOpen(toBoolean(oneOf(input)), AGENT),
   },
 }

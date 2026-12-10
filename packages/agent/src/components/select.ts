@@ -15,12 +15,12 @@ export const selectAgent: AgentDescriptor<select.Api> = {
       label: api.collection.stringifyItem(item) ?? "",
     })),
   actions: {
-    setValue: ({ api, args, item }) => {
-      const picked = listOf(args).map((arg) => item(arg))
+    setValue: ({ api, input, item }) => {
+      const picked = listOf(input).map((arg) => item(arg))
       // setValue takes no reason
       api().setValue(picked.map((one) => one.value))
       return { key: "value", value: picked.map((one) => one.label).join(", ") }
     },
-    setOpen: ({ api, args }) => api().setOpen(toBoolean(oneOf(args)), AGENT),
+    setOpen: ({ api, input }) => api().setOpen(toBoolean(oneOf(input)), AGENT),
   },
 }

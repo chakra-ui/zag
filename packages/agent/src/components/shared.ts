@@ -6,7 +6,7 @@ export interface AgentItem {
   label: string
 }
 
-/** What an action asked for, so `act` can check the page kept it. */
+/** What an action asked for, so `run` can check the page kept it. */
 export interface Expected {
   key: string
   value: unknown
@@ -25,7 +25,8 @@ export interface ClosedPlace {
 export interface ActionContext<Api = any> {
   api: () => Api
   scope: Scope
-  args: unknown[]
+  /** The step's value, when the action takes one */
+  input: unknown
   /** Finds an item by value or label, or throws with the ones there are */
   item: (arg: unknown) => AgentItem
   /** Presses a button, asking `allow` first when it's marked `data-agent-confirm` */
@@ -57,7 +58,7 @@ export interface AgentDescriptor<Api = any> {
   text?: (context: { scope: Scope }) => string[]
   /** The element whose buttons belong to it, like a dialog's content */
   container?: (context: { scope: Scope }) => HTMLElement | null
-  /** An action that sets a value returns it, so `act` can tell when the app refused it */
+  /** An action that sets a value returns it, so `run` can tell when the app refused it */
   actions: Record<string, (context: ActionContext<Api>) => Expected | void | Promise<Expected | void>>
   /** Opens a section by value, to reach a component that unmounted with it */
   openItem?: (context: { api: Api; value: string }) => void
@@ -114,24 +115,22 @@ export function toText(value: unknown): string {
 }
 
 /** The one value a step gives. A list of one counts as its item. */
-export function oneOf(args: unknown[]): unknown {
-  if (args.length > 1) throw new Error(`Takes one value, not ${args.length}: ${args.map(shown).join(", ")}.`)
-  const [first] = args
-  if (!Array.isArray(first)) return first
-  if (first.length === 1) return first[0]
-  throw new Error(`Takes one value, not a list of ${first.length}.`)
+export function oneOf(value: unknown): unknown {
+  if (!Array.isArray(value)) return value
+  if (value.length === 1) return value[0]
+  throw new Error(`Takes one value, not a list of ${value.length}.`)
 }
 
-/** The list a step gives, as one array or as several arguments. Anything but text and numbers is refused. */
-export function listOf(args: unknown[]): unknown[] {
-  const list = args.length === 1 && Array.isArray(args[0]) ? args[0] : args
-  if (list.some((arg) => typeof arg !== "string" && typeof arg !== "number")) {
-    throw new Error(`Takes a list of items, not ${args.map(shown).join(", ")}. Pass the items as one list.`)
+/** The list a step gives. One item counts as a list of one. Anything but text and numbers is refused. */
+export function listOf(value: unknown): unknown[] {
+  const list = value === undefined ? [] : Array.isArray(value) ? value : [value]
+  if (list.some((item) => typeof item !== "string" && typeof item !== "number")) {
+    throw new Error(`Takes a list of items, not ${shown(value)}.`)
   }
   return list
 }
 
-export const toList = (args: unknown[]) => listOf(args).map((arg) => String(arg))
+export const toList = (value: unknown) => listOf(value).map((item) => String(item))
 
 /** Refuses a number outside the range, rather than letting the component clamp it. */
 export function inRange(value: number, min: number, max: number) {

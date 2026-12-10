@@ -10,8 +10,6 @@
     "check": "node checks/run.mjs"
   },
   "dependencies": {
-    "@ui-sdk/core": "0.1.0-beta.24",
-    "@ui-sdk/react": "0.1.0-beta.24",
     "@zag-js/accordion": "workspace:*",
     "@zag-js/agent": "workspace:*",
     "@zag-js/angle-slider": "workspace:*",

@@ -19,8 +19,8 @@ its actions, and one call can change many.
 On the [benchmark](/agents/benchmark), that's 2 tool calls instead of 18, and 6%
 of the tokens.
 
-The agent plays by the person's rules: disabled stays disabled, a controlled
-component can say no, and a button you mark waits for the person.
+The agent plays by the user's rules: disabled stays disabled, a controlled
+component can say no, and a button you mark waits for approval.
 
 ## Quick start
 
@@ -44,44 +44,43 @@ export const agent = createAgent({
 
 Each entry imports only its own machine, one your app already has installed.
 
-Give the tools to your model, and route each call to the agent:
+Bind the tools to the agent. Each is a [WebMCP](/agents/webmcp) tool, with an
+`execute` that runs it on the page:
 
 ```ts
-import { agentTools } from "@zag-js/agent"
+import { createTools } from "@zag-js/agent"
 
-const tools = agentTools.map(({ name, description, inputSchema }) => ({
-  name,
-  description,
-  input_schema: inputSchema,
-}))
+const tools = createTools(agent)
 
-async function runTool(name: string, input: any) {
-  if (name === "act") return agent.act(input)
-  if (name === "query") return agent.query(input)
-  return agent.snapshot()
-}
+// When the model calls a tool
+const tool = tools.find((tool) => tool.name === call.name)
+const result = await tool.execute(call.input)
 ```
 
-Pass the descriptions as they are: they're the model's only instructions.
+Declare them to your model with their `name`, `description` and `inputSchema`,
+as they are: the descriptions are the model's only instructions.
 
 For the whole loop, with the model on your server, see
 [Run the model on your server](/agents/server).
 
 ## The tools
 
-| Tool       | Does                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------- |
-| `snapshot` | Lists the components: name, value, items, actions                                       |
-| `query`    | Finds components by name, kind or place, even behind closed tabs                        |
-| `act`      | Runs steps in order, returns what changed and every value                               |
-| `changes`  | What a person changed since the last call. See [Tracking user changes](/agents/changes) |
+| Tool                  | Method         | Does                                                                                 |
+| --------------------- | -------------- | ------------------------------------------------------------------------------------ |
+| `ui_run_steps`        | `agent.run`    | Runs steps in order, returns what changed and every value                            |
+| `ui_list_components`  | `agent.list`   | Lists the components: label, value, items, actions                                   |
+| `ui_find_components`  | `agent.find`   | Finds components by words, kind or place, even behind closed tabs                    |
+| `ui_get_user_changes` | `trackChanges` | What the user changed since the last call. See [Track user changes](/agents/changes) |
 
-Here's what `snapshot` shows the model for a radio group:
+Each name is a verb and what it acts on, under the `ui_` prefix. A shared prefix
+helps a model tell a set of tools apart from the rest, and pick the right one.
+
+Here's how `ui_list_components` lists a radio group:
 
 ```json
 {
   "ref": "c1",
-  "component": "radio-group",
+  "kind": "radio-group",
   "actions": ["setValue", "clear"],
   "label": "Plan",
   "value": "free",
@@ -158,17 +157,17 @@ machines not listed here, like a clipboard's copy button.
 <LinkCards
   items={[
     {
-      title: "Making changes",
+      title: "Run steps",
       description: "How steps find components, and what comes back.",
-      href: "/agents/making-changes",
+      href: "/agents/run-steps",
     },
     {
       title: "Permissions",
-      description: "Mark what needs a person, and decide each step.",
+      description: "Mark what needs approval, and decide each step.",
       href: "/agents/permissions",
     },
     {
-      title: "Tracking user changes",
+      title: "Track user changes",
       description: "Hear what changed between the agent's turns.",
       href: "/agents/changes",
     },

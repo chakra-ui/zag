@@ -17,8 +17,8 @@ export const dateInputAgent: AgentDescriptor<dateInput.Api> = {
   name: ({ scope }) => labelOf(scope, parts.label),
   state: ({ api }) => ({ value: isoOf(api.value) }),
   actions: {
-    setValue: ({ api, args }) => {
-      const value = dateInput.parse(toList(args))
+    setValue: ({ api, input }) => {
+      const value = dateInput.parse(toList(input))
       api().setValue(value)
       return { key: "value", value: isoOf(value) }
     },

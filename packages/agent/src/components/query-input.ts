@@ -12,8 +12,8 @@ export const queryInputAgent: AgentDescriptor<queryInput.Api> = {
   name: ({ scope }) => labelOf(scope, parts.label),
   state: ({ api }) => ({ value: api.value }),
   actions: {
-    setValue: ({ api, args }) => {
-      const value = toText(oneOf(args))
+    setValue: ({ api, input }) => {
+      const value = toText(oneOf(input))
       api().setValue(value)
       return { key: "value", value }
     },

@@ -81,7 +81,7 @@ async function showCall(page, tool, args) {
 
 function agentTools(page, tools) {
   const call = (name) => (input) =>
-    page.evaluate(([name, input]) => window.__agent[name](input), [name, input ? JSON.parse(input) : {}])
+    page.evaluate(([name, input]) => window.__callTool(name, input), [name, input ? JSON.parse(input) : {}])
   return Object.fromEntries(tools.map((tool) => [tool.name, call(tool.name)]))
 }
 

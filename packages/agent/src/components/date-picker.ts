@@ -18,8 +18,8 @@ export const datePickerAgent: AgentDescriptor<datePicker.Api> = {
   name: ({ scope }) => labelOf(scope, parts.label),
   state: ({ api }) => ({ value: isoOf(api.value) }),
   actions: {
-    setValue: ({ api, args }) => {
-      const value = datePicker.parse(toList(args))
+    setValue: ({ api, input }) => {
+      const value = datePicker.parse(toList(input))
       api().setValue(value)
       return { key: "value", value: isoOf(value) }
     },
@@ -27,6 +27,6 @@ export const datePickerAgent: AgentDescriptor<datePicker.Api> = {
       api().clearValue({ focus: false })
       return { key: "value", value: null }
     },
-    setOpen: ({ api, args }) => api().setOpen(toBoolean(oneOf(args)), AGENT),
+    setOpen: ({ api, input }) => api().setOpen(toBoolean(oneOf(input)), AGENT),
   },
 }

@@ -124,7 +124,7 @@ export const tabs: SidebarTabConfig[] = [
       "Build with agents": ["overview", "skills", "prompts", "llms-txt"],
       "Agents in your app": [
         "agent-tools",
-        "making-changes",
+        "run-steps",
         "permissions",
         "changes",
         "server",

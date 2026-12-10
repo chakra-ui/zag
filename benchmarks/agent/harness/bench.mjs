@@ -10,8 +10,6 @@ import { isCorrect, prompt, system, toolPath } from "./task.mjs"
 
 const frameworks = {
   react: [
-    { screen: "react-ui-sdk", tools: "browser", library: "ui-sdk" },
-    { screen: "react-ui-sdk", tools: "agent", library: "ui-sdk" },
     { screen: "react-zag", tools: "browser", library: "Zag" },
     { screen: "react-zag", tools: "agent", library: "Zag" },
     // The same tools, as the browser's own agent gets them: listed and called through WebMCP
@@ -38,7 +36,7 @@ if (!all) {
   console.error(`Frameworks: ${Object.keys(frameworks).join(", ")}.`)
   process.exit(1)
 }
-// Rows named like "zag-agent" or "ui-sdk-browser", comma-separated.
+// Rows named like "zag-agent" or "zag-browser", comma-separated.
 const rowName = (arm) => `${arm.library}-${arm.tools}`.toLowerCase()
 const only = flags.only?.split(",").map((name) => name.trim().toLowerCase())
 const arms = only ? all.filter((arm) => only.includes(rowName(arm))) : all

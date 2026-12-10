@@ -12,8 +12,8 @@ export const listboxAgent: AgentDescriptor<listbox.Api> = {
   state: ({ api }) => ({ value: labelsOf(api.collection, api.value) }),
   items: ({ api }) => collectionItems(api.collection),
   actions: {
-    setValue: ({ api, args, item }) => {
-      const picked = listOf(args).map((arg) => item(arg))
+    setValue: ({ api, input, item }) => {
+      const picked = listOf(input).map((arg) => item(arg))
       api().setValue(picked.map((one) => one.value))
       return { key: "value", value: picked.map((one) => one.label).join(", ") }
     },

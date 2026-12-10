@@ -13,8 +13,8 @@ export const editableAgent: AgentDescriptor<editable.Api> = {
   // The committed text, not the draft
   state: ({ scope }) => ({ value: textOf(elementOf(scope, parts.preview)) }),
   actions: {
-    setValue: async ({ api, args, waitFor }) => {
-      const value = toText(oneOf(args))
+    setValue: async ({ api, input, waitFor }) => {
+      const value = toText(oneOf(input))
       if (!api().edit({ text: value })) throw new Error("It can't be edited now.")
       // When controlled, editing starts once the app passes `editingValue` back
       if (!(await waitFor((api) => api.editing))) throw new Error("The app didn't start the edit.")

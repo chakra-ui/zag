@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import styles from "./agent-sequence.module.css"
 
-type Lane = "agent" | "page" | "person"
+type Lane = "agent" | "page" | "user"
 
 interface Message {
   from: Lane
@@ -22,19 +22,19 @@ interface Figure {
 const laneNames: Record<Lane, string> = {
   agent: "Agent",
   page: "Page",
-  person: "Person",
+  user: "User",
 }
 
 const figures = {
-  act: {
+  run: {
     lanes: ["agent", "page"],
     label:
-      "The agent sends one act call with three steps. The page opens the closed Notifications tab to find Deploy failures and turns it on. It refuses the plan change, so the save after it doesn't run.",
+      "The agent sends one ui_run_steps call with three steps. The page opens the closed Notifications tab to find Deploy failures and turns it on. It refuses the plan change, so the save after it doesn't run.",
     messages: [
       {
         from: "agent",
         to: "page",
-        text: "act: Deploy failures on, Plan → Enterprise, Save",
+        text: "ui_run_steps: Deploy failures on, Plan → Enterprise, Save",
       },
       {
         from: "page",
@@ -57,46 +57,46 @@ const figures = {
     ],
   },
   permission: {
-    lanes: ["agent", "page", "person"],
+    lanes: ["agent", "page", "user"],
     label:
-      "The agent asks to press Delete project. The button is marked data-agent-confirm, so the page asks the person first. The person says no, and the step fails without pressing it.",
+      "The agent asks to press Delete project. The button is marked data-agent-confirm, so the page asks the user first. The user declines, and the step fails without pressing it.",
     messages: [
-      { from: "agent", to: "page", text: "act: press Delete project" },
+      { from: "agent", to: "page", text: "ui_run_steps: press Delete project" },
       {
         from: "page",
-        to: "person",
+        to: "user",
         text: "allow? “Deletes the project and all its files”",
       },
-      { from: "person", to: "page", text: "No" },
+      { from: "user", to: "page", text: "Decline" },
       {
         from: "page",
         to: "agent",
-        text: "The person said no to “Deletes the project…”",
+        text: "Declined: “Deletes the project…”",
         failed: true,
       },
     ],
   },
   stale: {
-    lanes: ["agent", "page", "person"],
+    lanes: ["agent", "page", "user"],
     label:
-      "The agent reads Plan as Free. The person then picks Pro. The agent's step to set Plan fails once, saying Plan changed to Pro. The agent has now read it, so acting again runs.",
+      "The agent reads Plan as Free. The user then picks Pro. The agent's step to set Plan fails once, saying Plan is now Pro. The agent has now read it, so running the step again works.",
     messages: [
-      { from: "page", to: "agent", text: "snapshot: Plan is Free" },
-      { from: "person", to: "page", text: "picks Pro" },
-      { from: "agent", to: "page", text: "act: Plan → Team" },
+      { from: "page", to: "agent", text: "ui_list_components: Plan is Free" },
+      { from: "user", to: "page", text: "picks Pro" },
+      { from: "agent", to: "page", text: "ui_run_steps: Plan → Team" },
       {
         from: "page",
         to: "agent",
         text: "Plan changed to “pro” since you last read it",
         failed: true,
       },
-      { from: "agent", to: "page", text: "act: Plan → Team, again" },
+      { from: "agent", to: "page", text: "ui_run_steps: Plan → Team, again" },
       { from: "page", to: "agent", text: "ok: Plan is Team" },
     ],
   },
 } satisfies Record<string, Figure>
 
-/** A short exchange between the agent, the page and the person, one message at a time */
+/** A short exchange between the agent, the page and the user, one message at a time */
 export function AgentSequence({ figure }: { figure: keyof typeof figures }) {
   const { lanes, label, messages } = figures[figure] as Figure
   const [shown, setShown] = useState(messages.length)
@@ -133,13 +133,14 @@ export function AgentSequence({ figure }: { figure: keyof typeof figures }) {
           </span>
         ))}
       </div>
-      <ol className={styles.messages}>
+      <ol role="list" className={styles.messages}>
         {messages.map((message, index) => {
           const from = columnOf(message.from)
           const to = columnOf(message.to)
           const own = from === to
           return (
             <li
+              role="listitem"
               key={index}
               className={styles.message}
               data-visible={index < shown || undefined}

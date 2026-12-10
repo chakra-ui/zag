@@ -13,8 +13,8 @@ export const toggleAgent: AgentDescriptor<toggle.Api> = {
   state: ({ api }) => ({ pressed: api.pressed }),
   value: "pressed",
   actions: {
-    setPressed: ({ api, args }) => {
-      const value = toBoolean(oneOf(args))
+    setPressed: ({ api, input }) => {
+      const value = toBoolean(oneOf(input))
       api().setPressed(value)
       return { key: "pressed", value }
     },

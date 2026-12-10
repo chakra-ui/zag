@@ -12,8 +12,8 @@ export const collapsibleAgent: AgentDescriptor<collapsible.Api> = {
   name: ({ scope }) => nameOf(elementOf(scope, parts.trigger)),
   state: ({ api }) => ({ open: api.open }),
   actions: {
-    setOpen: ({ api, args }) => {
-      const value = toBoolean(oneOf(args))
+    setOpen: ({ api, input }) => {
+      const value = toBoolean(oneOf(input))
       api().setOpen(value, AGENT)
       return { key: "open", value }
     },

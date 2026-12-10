@@ -17,6 +17,6 @@ export const tourAgent: AgentDescriptor<tour.Api> = {
   actions: {
     next: ({ api }) => api().next(),
     previous: ({ api }) => api().previous(),
-    press: ({ args, scope, press }) => pressIn(elementOf(scope, parts.content), args[0], press),
+    press: ({ input, scope, press }) => pressIn(elementOf(scope, parts.content), input, press),
   },
 }

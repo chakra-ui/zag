@@ -11,8 +11,8 @@ export const paginationAgent: AgentDescriptor<pagination.Api> = {
   state: ({ api }) => ({ page: api.page, pages: api.totalPages }),
   value: "page",
   actions: {
-    setPage: ({ api, args }) => {
-      const value = toNumber(oneOf(args))
+    setPage: ({ api, input }) => {
+      const value = toNumber(oneOf(input))
       if (value < 1 || value > api().totalPages) throw new Error(`Pages go from 1 to ${api().totalPages}.`)
       api().setPage(value)
       return { key: "page", value }

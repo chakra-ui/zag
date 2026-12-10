@@ -12,8 +12,8 @@ export const radioGroupAgent: AgentDescriptor<radioGroup.Api> = {
   state: ({ api }) => ({ value: api.value ?? null }),
   items: ({ scope }) => itemsFrom(scope, parts.item),
   actions: {
-    setValue: ({ api, args, item }) => {
-      const value = item(oneOf(args)).value
+    setValue: ({ api, input, item }) => {
+      const value = item(oneOf(input)).value
       api().setValue(value)
       return { key: "value", value }
     },

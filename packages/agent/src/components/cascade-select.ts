@@ -26,8 +26,8 @@ export const cascadeSelectAgent: AgentDescriptor<cascadeSelect.Api> = {
   state: ({ api }) => ({ value: api.value.map((path) => pathLabel(api.collection, path)).join(", ") }),
   items: ({ api }) => leavesOf(api.collection),
   actions: {
-    setValue: ({ api, args, item }) => {
-      const picked = listOf(args).map((arg) => item(arg))
+    setValue: ({ api, input, item }) => {
+      const picked = listOf(input).map((arg) => item(arg))
       const collection = api().collection
       api().setValue(picked.map((one) => collection.getValuePath(collection.getIndexPath(one.value))))
       return { key: "value", value: picked.map((one) => one.label).join(", ") }
@@ -36,6 +36,6 @@ export const cascadeSelectAgent: AgentDescriptor<cascadeSelect.Api> = {
       api().clearValue()
       return { key: "value", value: "" }
     },
-    setOpen: ({ api, args }) => api().setOpen(toBoolean(oneOf(args)), AGENT),
+    setOpen: ({ api, input }) => api().setOpen(toBoolean(oneOf(input)), AGENT),
   },
 }

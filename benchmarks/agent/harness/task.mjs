@@ -26,7 +26,7 @@ const agentTools = (port, tools) => `Tools (the page's own tools). Each takes it
 ${tools.map((tool) => `- ${tool.name}: ${tool.description} Input: ${JSON.stringify(tool.inputSchema)}`).join("\n")}
 - done: finish.
 
-Example: node ${toolPath} ${port} query '{"text":"Jane"}'`
+Example: node ${toolPath} ${port} ${tools[0].name} '<input as JSON>'`
 
 function prompt({ port, tools }) {
   return `You are an agent operating a web app that is already open in a browser. Your job is a normal user task in that app.

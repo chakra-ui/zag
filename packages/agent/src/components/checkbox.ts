@@ -15,8 +15,8 @@ export const checkboxAgent: AgentDescriptor<checkbox.Api> = {
   name: ({ scope }) => textOf(elementOf(scope, parts.label)) || nameOf(controlOf(elementOf(scope, parts.root))),
   state: ({ api }) => ({ checked: checkedStateOf(api) }),
   actions: {
-    setChecked: ({ api, args }) => {
-      const value = toCheckedState(oneOf(args))
+    setChecked: ({ api, input }) => {
+      const value = toCheckedState(oneOf(input))
       api().setChecked(value)
       return { key: "checked", value }
     },

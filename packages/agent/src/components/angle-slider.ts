@@ -11,8 +11,8 @@ export const angleSliderAgent: AgentDescriptor<angleSlider.Api> = {
   name: ({ scope }) => labelOf(scope, parts.label),
   state: ({ api }) => ({ value: api.value }),
   actions: {
-    setValue: ({ api, args }) => {
-      const value = inRange(toNumber(oneOf(args)), 0, 360)
+    setValue: ({ api, input }) => {
+      const value = inRange(toNumber(oneOf(input)), 0, 360)
       api().setValue(value)
       return { key: "value", value }
     },

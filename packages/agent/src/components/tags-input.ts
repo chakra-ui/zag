@@ -11,18 +11,18 @@ export const tagsInputAgent: AgentDescriptor<tagsInput.Api> = {
   name: ({ scope }) => labelOf(scope, parts.label),
   state: ({ api }) => ({ value: api.value }),
   actions: {
-    setValue: ({ api, args }) => {
-      const value = toList(args)
+    setValue: ({ api, input }) => {
+      const value = toList(input)
       api().setValue(value)
       return { key: "value", value }
     },
-    add: ({ api, args }) => {
-      const tag = toText(oneOf(args))
+    add: ({ api, input }) => {
+      const tag = toText(oneOf(input))
       api().addValue(tag)
       return { key: "value", value: [...api().value, tag], holds: (committed) => (committed as string[]).includes(tag) }
     },
-    remove: ({ api, args }) => {
-      const tag = toText(oneOf(args))
+    remove: ({ api, input }) => {
+      const tag = toText(oneOf(input))
       if (!api().value.includes(tag)) throw new Error(`No tag "${tag}". Tags: ${api().value.join(", ")}.`)
       const value = api().value.filter((one) => one !== tag)
       api().setValue(value)

@@ -2,17 +2,17 @@ import type { RunningMachine } from "@zag-js/core"
 import { addGlobalEvent, getEventTarget, Timeout } from "@zag-js/dom-query"
 import { isShown, REDACTED } from "./dom"
 
-/** A change on the page since the agent last looked, made by a person, the app or the agent. */
+/** A change on the page since the agent last looked, made by the user, the app or the agent. */
 export interface AgentChange {
-  /** The component's ref, as `snapshot` lists it */
+  /** The component's ref, as `read` lists it */
   ref: string
-  component: string
+  kind: string
   label?: string | undefined
   /** The state key that changed, like `value`, `checked` or `open` */
   key: string
   previous: unknown
   value: unknown
-  /** `"agent"` when an `act` step made it, `"user"` for a person or the app */
+  /** `"agent"` when a `run` step made it, `"user"` for the user or the app */
   source: "agent" | "user"
 }
 
@@ -21,7 +21,7 @@ export type AgentChangeListener = (change: AgentChange) => void
 /** One component as the feed reads it when it changes. */
 export interface ObservedComponent {
   ref: string
-  component: string
+  kind: string
   label?: string | undefined
   el: Element
   state: Record<string, unknown>
@@ -79,7 +79,7 @@ export function createChangeFeed(options: ChangeFeedOptions) {
 
       case "CHANGE":
         if (input.pending.change.source === "agent") {
-          // What the person did before the agent's step comes first
+          // What the user did before the agent's step comes first
           release()
           emit(input.pending)
         } else if (state.phase === "pressed") {
@@ -122,7 +122,7 @@ export function createChangeFeed(options: ChangeFeedOptions) {
   }
 
   function compare(observed: ObservedComponent, last: Record<string, unknown>) {
-    // A hidden component's change waits for the next snapshot, but a popup opening or closing is always news
+    // A hidden component's change waits for the next read, but a popup opening or closing is always news
     const hidden = !isShown(observed.el)
 
     for (const key of Object.keys(observed.state)) {
@@ -133,7 +133,7 @@ export function createChangeFeed(options: ChangeFeedOptions) {
 
       const change: AgentChange = {
         ref: observed.ref,
-        component: observed.component,
+        kind: observed.kind,
         label: observed.label,
         key,
         previous,
@@ -243,7 +243,7 @@ export interface AgentChanges {
 const CHANGE_LOG_LIMIT = 100
 
 /**
- * Collects what a person or the app changes, one entry per component and key, from its first value to its last.
+ * Collects what the user or the app changes, one entry per component and key, from its first value to its last.
  * A key that changes back to where it started drops out.
  */
 export function createChangeLog(subscribe: (listener: AgentChangeListener) => VoidFunction) {

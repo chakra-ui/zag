@@ -11,8 +11,8 @@ export const stepsAgent: AgentDescriptor<steps.Api> = {
   state: ({ api }) => ({ value: api.value, complete: api.complete }),
   items: ({ scope }) => itemsFrom(scope, parts.trigger),
   actions: {
-    setValue: ({ api, args, item }) => {
-      const value = item(oneOf(args)).value
+    setValue: ({ api, input, item }) => {
+      const value = item(oneOf(input)).value
       api().setValue(value)
       return { key: "value", value }
     },

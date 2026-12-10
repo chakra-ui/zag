@@ -11,20 +11,20 @@ export const accordionAgent: AgentDescriptor<accordion.Api> = {
   state: ({ api }) => ({ value: api.value }),
   items: ({ scope }) => sectionsOf(scope, parts.itemTrigger),
   actions: {
-    open: ({ api, item, args }) => {
-      const value = item(oneOf(args)).value
+    open: ({ api, item, input }) => {
+      const value = item(oneOf(input)).value
       const next = api().value.includes(value) ? api().value : [...api().value, value]
       api().setValue(next, AGENT)
       return { key: "value", value: next, holds: (open) => (open as string[]).includes(value) }
     },
-    close: ({ api, item, args }) => {
-      const value = item(oneOf(args)).value
+    close: ({ api, item, input }) => {
+      const value = item(oneOf(input)).value
       const next = api().value.filter((open) => open !== value)
       api().setValue(next, AGENT)
       return { key: "value", value: next, holds: (open) => !(open as string[]).includes(value) }
     },
-    setValue: ({ api, args, item }) => {
-      const value = listOf(args).map((arg) => item(arg).value)
+    setValue: ({ api, input, item }) => {
+      const value = listOf(input).map((arg) => item(arg).value)
       api().setValue(value, AGENT)
       return { key: "value", value }
     },

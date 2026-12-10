@@ -3,57 +3,55 @@ import assert from "node:assert/strict"
 import { isCorrect } from "../harness/task.mjs"
 
 // Tab by tab, which every bridge can do whether closed panels unmount or stay.
-async function tabByTab({ act, snapshot }) {
+async function tabByTab({ run, list }) {
   const results = [
-    await act(
-      { ref: "Project name", action: "setValue", args: ["Atlas"] },
-      { ref: "Visibility", action: "setValue", args: ["Internal"] },
-      { ref: "Settings", action: "setValue", args: ["Members"] },
+    await run(
+      { ref: "Project name", action: "setValue", value: "Atlas" },
+      { ref: "Visibility", action: "setValue", value: "Internal" },
+      { ref: "Settings", action: "setValue", value: "Members" },
     ),
-    await act(
-      { ref: "Priya Shah", action: "press", args: ["Make admin"] },
-      { ref: "Tom Becker", action: "press", args: ["Remove"] },
-      { ref: "dialog", action: "press", args: ["Remove"] },
-      { ref: "Settings", action: "setValue", args: ["Notifications"] },
+    await run(
+      { ref: "Priya Shah", action: "press", value: "Make admin" },
+      { ref: "Tom Becker", action: "press", value: "Remove" },
+      { ref: "dialog", action: "press", value: "Remove" },
+      { ref: "Settings", action: "setValue", value: "Notifications" },
     ),
-    await act({ ref: "accordion", action: "open", args: ["Email"] }),
+    await run({ ref: "accordion", action: "open", value: "Email" }),
   ]
-  const email = (await snapshot()).filter(
-    (entry) => entry.component === "switch" && /Deploy|Weekly/.test(entry.label) && !entry.in?.includes("Slack"),
+  const email = (await list()).filter(
+    (entry) => entry.kind === "switch" && /Deploy|Weekly/.test(entry.label) && !entry.sections?.includes("Slack"),
   )
   results.push(
-    await act(...email.map((entry) => ({ ref: entry.ref, action: "setChecked", args: [/Deploy/.test(entry.label)] }))),
+    await run(...email.map((entry) => ({ ref: entry.ref, action: "setChecked", value: /Deploy/.test(entry.label) }))),
   )
-  results.push(await act({ ref: "Save settings", action: "press" }))
+  results.push(await run({ ref: "Save settings", action: "press" }))
   return results
 }
 
 export default async function ({ open, check }) {
-  for (const screen of ["react-zag", "react-ui-sdk"]) {
-    for (const panels of ["keep", "unmount"]) {
-      await check(`${screen}, panels ${panels}: tab by tab saves the right settings`, async () => {
-        const view = await open({ screen, agent: "", panels })
-        const results = await tabByTab(view)
-        results.forEach((result, index) =>
-          assert.equal(result.ok, true, `act ${index}: ${JSON.stringify(result.error ?? result.rejected)}`),
-        )
-        assert.equal(isCorrect(await view.saved()), true)
-        assert.deepEqual(view.errors, [])
-        await view.page.close()
-      })
-    }
+  for (const panels of ["keep", "unmount"]) {
+    await check(`panels ${panels}: tab by tab saves the right settings`, async () => {
+      const view = await open({ screen: "react-zag", agent: "", panels })
+      const results = await tabByTab(view)
+      results.forEach((result, index) =>
+        assert.equal(result.ok, true, `run ${index}: ${JSON.stringify(result.error ?? result.rejected)}`),
+      )
+      assert.equal(isCorrect(await view.saved()), true)
+      assert.deepEqual(view.errors, [])
+      await view.page.close()
+    })
   }
 
-  await check("react-zag, panels keep: the whole task in one act, with nothing to look up first", async () => {
+  await check("react-zag, panels keep: the whole task in one run, with nothing to look up first", async () => {
     const view = await open({ screen: "react-zag", agent: "", panels: "keep" })
-    const result = await view.act(
-      { ref: "Project name", action: "setValue", args: ["Atlas"] },
-      { ref: "Visibility", action: "setValue", args: ["Internal"] },
-      { ref: "Priya Shah", action: "press", args: ["Make admin"] },
-      { ref: "Tom Becker", action: "press", args: ["Remove"] },
-      { ref: "dialog", action: "press", args: ["Remove"] },
-      { ref: "Email Deploy failures", action: "setChecked", args: [true] },
-      { ref: "Email Weekly digest", action: "setChecked", args: [false] },
+    const result = await view.run(
+      { ref: "Project name", action: "setValue", value: "Atlas" },
+      { ref: "Visibility", action: "setValue", value: "Internal" },
+      { ref: "Priya Shah", action: "press", value: "Make admin" },
+      { ref: "Tom Becker", action: "press", value: "Remove" },
+      { ref: "dialog", action: "press", value: "Remove" },
+      { ref: "Email Deploy failures", action: "setChecked", value: true },
+      { ref: "Email Weekly digest", action: "setChecked", value: false },
     )
     assert.equal(result.ok, true, JSON.stringify(result.error ?? result.rejected))
     assert.equal(result.rows["Actions for Priya Shah"], "Priya Shah Admin")
@@ -61,7 +59,7 @@ export default async function ({ open, check }) {
     assert.equal(result.values["Notifications › Email › Deploy failures"], true)
     assert.equal(result.values["Notifications › Email › Weekly digest"], false)
     assert.equal(result.values["Notifications › Slack › Deploy failures"], true)
-    assert.equal((await view.act({ ref: "Save settings", action: "press" })).ok, true)
+    assert.equal((await view.run({ ref: "Save settings", action: "press" })).ok, true)
     assert.equal(isCorrect(await view.saved()), true)
     assert.deepEqual(view.errors, [])
     await view.page.close()

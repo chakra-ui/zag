@@ -3,42 +3,42 @@ import assert from "node:assert/strict"
 
 export default async function ({ open, check }) {
   const view = await open({ screen: "react-zag-safety", agent: "" })
-  const { page, act, snapshot } = view
+  const { page, run, list } = view
   const log = () => page.evaluate(() => window.__log)
 
   await check('changes made through api methods that take a reason report "agent"', async () => {
-    const result = await act(
-      { ref: "Help", action: "open", args: ["FAQ"] },
-      { ref: "Sections", action: "setValue", args: ["Danger zone"] },
-      { ref: "Sections", action: "setValue", args: ["Account"] },
+    const result = await run(
+      { ref: "Help", action: "open", value: "FAQ" },
+      { ref: "Sections", action: "setValue", value: "Danger zone" },
+      { ref: "Sections", action: "setValue", value: "Account" },
     )
     assert.equal(result.ok, true, JSON.stringify(result.error ?? result.rejected))
     assert.deepEqual((await log()).reasons, ["accordion:agent", "tabs:agent", "tabs:agent"])
   })
 
   await check("expect checks a value without changing it, and a mismatch stops the steps after it", async () => {
-    const passed = await act({ ref: "Sections", action: "expect", args: ["Account"] })
+    const passed = await run({ ref: "Sections", action: "expect", value: "Account" })
     assert.equal(passed.ok, true, JSON.stringify(passed.error))
     assert.deepEqual(passed.changed, {})
-    const failed = await act(
-      { ref: "Sections", action: "expect", args: ["Danger zone"] },
-      { ref: "Sections", action: "setValue", args: ["Danger zone"] },
+    const failed = await run(
+      { ref: "Sections", action: "expect", value: "Danger zone" },
+      { ref: "Sections", action: "setValue", value: "Danger zone" },
     )
     assert.equal(failed.ok, false)
     assert.equal(failed.error.step, 0)
     assert.match(failed.error.message, /not "Danger zone"/)
     assert.deepEqual(failed.done, [])
     assert.deepEqual((await log()).reasons, ["accordion:agent", "tabs:agent", "tabs:agent"])
-    const secret = await act({ ref: "Password", action: "expect", args: ["hunter2"] })
+    const secret = await run({ ref: "Password", action: "expect", value: "hunter2" })
     assert.equal(secret.ok, false)
-    assert.match(secret.error.message, /private/)
+    assert.match(secret.error.message, /marked secret/)
     assert.ok(!JSON.stringify(secret).includes("hunter2"))
   })
 
   await check("a password is filled but never read back, and isn't taken for a rejection", async () => {
-    const entry = (await snapshot()).find((one) => one.label === "Password")
+    const entry = (await list()).find((one) => one.label === "Password")
     assert.equal(entry.value, "[redacted]")
-    const result = await act({ ref: "Password", action: "setValue", args: ["correct horse"] })
+    const result = await run({ ref: "Password", action: "setValue", value: "correct horse" })
     assert.equal(result.ok, true, JSON.stringify(result.rejected))
     assert.equal(result.values["Account › Password"], "[redacted]")
     assert.ok(!JSON.stringify(result).includes("correct horse"))
@@ -46,14 +46,14 @@ export default async function ({ open, check }) {
     assert.equal(await page.getByLabel("Password").inputValue(), "correct horse")
   })
 
-  await check("a press marked data-agent-confirm needs a person when nothing allows it", async () => {
-    const entry = (await snapshot()).find((one) => one.label === "Delete project")
+  await check("a press marked data-agent-confirm needs the user when nothing allows it", async () => {
+    const entry = (await list()).find((one) => one.label === "Delete project")
     assert.equal(entry.confirm, "Deletes the project and all its files")
-    const result = await act({ ref: "Delete project", action: "press" })
+    const result = await run({ ref: "Delete project", action: "press" })
     assert.equal(result.ok, false)
     assert.match(
       result.error.message,
-      /^Needs a person: "Deletes the project and all its files"\. Ask them to press "Delete project"/,
+      /^Approval required: "Deletes the project and all its files"\. Ask the user to press "Delete project"/,
     )
     assert.equal((await log()).deleted, 0)
   })
@@ -73,10 +73,10 @@ export default async function ({ open, check }) {
           },
         })
         const steps = { steps: [{ ref: "Delete project", action: "press" }] }
-        const refused = await tools.act.execute(steps)
+        const refused = await tools.ui_run_steps.execute(steps)
         approve = true
-        const approved = await tools.act.execute(steps)
-        const read = await tools.snapshot.execute({})
+        const approved = await tools.ui_run_steps.execute(steps)
+        const read = await tools.ui_list_components.execute({})
         unregister()
         delete document.modelContext
         return {
@@ -89,12 +89,17 @@ export default async function ({ open, check }) {
           deleted: window.__log.deleted,
         }
       })
-      assert.deepEqual(outcome.names, ["act", "changes", "query", "snapshot"])
-      assert.equal(outcome.annotations.changes.readOnlyHint, true)
-      assert.equal(outcome.annotations.act.consequentialHint, true)
-      assert.equal(outcome.annotations.snapshot.readOnlyHint, true)
+      assert.deepEqual(outcome.names, [
+        "ui_find_components",
+        "ui_get_user_changes",
+        "ui_list_components",
+        "ui_run_steps",
+      ])
+      assert.equal(outcome.annotations.ui_get_user_changes.readOnlyHint, true)
+      assert.equal(outcome.annotations.ui_run_steps.consequentialHint, true)
+      assert.equal(outcome.annotations.ui_list_components.readOnlyHint, true)
       assert.equal(outcome.refused.ok, false)
-      assert.equal(outcome.refused.error.message, "The app refused press on Delete project.")
+      assert.equal(outcome.refused.error.message, "Not allowed: press on Delete project.")
       assert.equal(outcome.approved.ok, true, JSON.stringify(outcome.approved.error))
       assert.deepEqual(outcome.asked, [
         ["press", "Delete project", "Deletes the project and all its files", "Delete project"],
@@ -105,7 +110,7 @@ export default async function ({ open, check }) {
     },
   )
 
-  await check("registerTools' changes tool lists what the person changed since its last call, once each", async () => {
+  await check("registerTools' changes tool lists what the user changed since its last call, once each", async () => {
     await page.evaluate(() => {
       window.__tools = {}
       document.modelContext = { registerTool: (tool) => void (window.__tools[tool.name] = tool) }
@@ -113,7 +118,7 @@ export default async function ({ open, check }) {
       window.__probe = []
       window.__agent.subscribe((change) => window.__probe.push(change))
     })
-    const takeChanges = () => page.evaluate(() => window.__tools.changes.execute({}))
+    const takeChanges = () => page.evaluate(() => window.__tools.ui_get_user_changes.execute({}))
 
     // Changes arrive in order, so once the probe hears this tab change, the tool has everything before it
     const tabChangeTo = async (name, value) => {
@@ -134,7 +139,7 @@ export default async function ({ open, check }) {
     await page.getByLabel("Password").fill("abc")
     await page.getByLabel("Password").fill("abcd")
     // The agent's own change, which act already returned to it
-    await act({ ref: "Help", action: "setValue", args: ["FAQ"] })
+    await run({ ref: "Help", action: "setValue", value: "FAQ" })
     await tabChangeTo("Danger zone", "danger")
 
     const first = await takeChanges()
@@ -171,7 +176,7 @@ export default async function ({ open, check }) {
     async () => {
       // Start on Danger zone, where the press is, so nothing opens before the cancel: a step that ran after it
       // would show as the Account tab.
-      const reset = await act({ ref: "Sections", action: "setValue", args: ["Danger zone"] })
+      const reset = await run({ ref: "Sections", action: "setValue", value: "Danger zone" })
       assert.equal(reset.ok, true, JSON.stringify(reset.error))
       const outcome = await page.evaluate(async () => {
         const tools = {}
@@ -187,7 +192,7 @@ export default async function ({ open, check }) {
         let asked = 0
         let signal
         const unregister = window.__registerTools(window.__agent, {
-          // Never answers, like a prompt the person left open.
+          // Never answers, like a prompt the user left open.
           allow: (_step, context) => {
             asked++
             signal = context.signal
@@ -197,11 +202,11 @@ export default async function ({ open, check }) {
           exposedTo: ["https://embed.example"],
         })
         const controller = new AbortController()
-        const call = tools.act.execute(
+        const call = tools.ui_run_steps.execute(
           {
             steps: [
               { ref: "Delete project", action: "press" },
-              { ref: "Sections", action: "setValue", args: ["Account"] },
+              { ref: "Sections", action: "setValue", value: "Account" },
             ],
           },
           { signal: controller.signal },
@@ -209,7 +214,7 @@ export default async function ({ open, check }) {
         await new Promise((resolve) => setTimeout(resolve, 50))
         controller.abort()
         const cancelled = await call
-        const thrown = await tools.act.execute(null)
+        const thrown = await tools.ui_run_steps.execute(null)
         const settled = waited instanceof Promise && (await waited, true)
         unregister()
         delete document.modelContext

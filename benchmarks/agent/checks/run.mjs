@@ -60,8 +60,8 @@ async function open(query, { webmcp = false } = {}) {
     page,
     errors,
     call,
-    snapshot: () => call("snapshot"),
-    act: (...steps) => call("act", { steps }),
+    list: () => call("list"),
+    run: (...steps) => call("run", { steps }),
     saved: () => page.evaluate(() => window.__saved ?? []),
   }
 }

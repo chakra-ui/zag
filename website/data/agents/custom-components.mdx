@@ -1,5 +1,5 @@
 ---
-title: Your own components
+title: Custom component
 description: Make a page easy to drive, and describe machines of your own.
 ---
 
@@ -29,8 +29,8 @@ const ratingAgent = defineAgentComponent<rating.Api>({
   element: ({ scope }) => scope.query(scope.selector(parts.control)),
   state: ({ api }) => ({ value: api.value }),
   actions: {
-    setValue: ({ api, args }) => {
-      const value = Number(args[0])
+    setValue: ({ api, input }) => {
+      const value = Number(input)
       api().setValue(value)
       return { key: "value", value }
     },
@@ -42,14 +42,14 @@ const ratingAgent = defineAgentComponent<rating.Api>({
 | --------- | ------------------------------------------------------------------- |
 | `element` | The part that names it. Find it with `scope.selector`, not by id    |
 | `state`   | What the agent reads. `value` or `checked` is its value             |
-| `actions` | What it can do. Return `{ key, value }` so `act` can spot a refusal |
+| `actions` | What it can do. Return `{ key, value }` so `run` can spot a refusal |
 
 An action gets:
 
 | Name            | Is                                                          |
 | --------------- | ----------------------------------------------------------- |
 | `api()`         | The API as of the last render. Call it again after a change |
-| `args`          | The step's arguments, unchecked                             |
+| `input`         | The step's `value`, unchecked                               |
 | `scope`         | The machine's scope, for finding parts                      |
 | `item(arg)`     | One of `items` by value or label, or throws listing them    |
 | `press(button)` | Presses, asking `allow` first when marked                   |

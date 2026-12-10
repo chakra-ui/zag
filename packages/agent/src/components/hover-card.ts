@@ -14,8 +14,8 @@ export const hoverCardAgent: AgentDescriptor<hoverCard.Api> = {
   text: ({ scope }) => [textOf(elementOf(scope, parts.content))].filter(Boolean),
   actions: {
     // Opens after its delay
-    async setOpen({ api, args, waitFor }) {
-      const value = toBoolean(oneOf(args))
+    async setOpen({ api, input, waitFor }) {
+      const value = toBoolean(oneOf(input))
       api().setOpen(value, AGENT)
       await waitFor((api) => api.open === value)
       return { key: "open", value }

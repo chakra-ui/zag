@@ -2,11 +2,11 @@
 import assert from "node:assert/strict"
 
 export default async function ({ open, check }) {
-  const { page, errors, act, snapshot } = await open({ screen: "react-zag-rejects", agent: "" })
-  const checkedOf = async (label) => (await snapshot()).find((entry) => entry.label === label)?.checked
+  const { page, errors, run, list } = await open({ screen: "react-zag-rejects", agent: "" })
+  const checkedOf = async (label) => (await list()).find((entry) => entry.label === label)?.checked
 
-  await check("a refused toggle is rejected, and the snapshot keeps the original value", async () => {
-    const result = await act({ ref: "Always off", action: "toggle" })
+  await check("a refused toggle is rejected, and the read keeps the original value", async () => {
+    const result = await run({ ref: "Always off", action: "toggle" })
     assert.equal(result.ok, false)
     assert.deepEqual(result.error, { step: 0, message: "The page kept false, not true, on Always off." })
     assert.deepEqual(result.rejected, [
@@ -17,14 +17,14 @@ export default async function ({ open, check }) {
   })
 
   await check("a refused setChecked is rejected", async () => {
-    const result = await act({ ref: "Always off", action: "setChecked", args: [true] })
+    const result = await run({ ref: "Always off", action: "setChecked", value: true })
     assert.equal(result.ok, false)
     assert.equal(result.rejected?.[0]?.requested, true)
     assert.equal(result.rejected?.[0]?.committed, false)
   })
 
   await check("an accepted change is in changed, with nothing rejected", async () => {
-    const result = await act({ ref: "Only on", action: "setChecked", args: [true] })
+    const result = await run({ ref: "Only on", action: "setChecked", value: true })
     assert.equal(result.ok, true)
     assert.equal(result.rejected, undefined)
     assert.equal(result.changed["Only on"], true)
@@ -32,14 +32,14 @@ export default async function ({ open, check }) {
   })
 
   await check("the same component refusing the other way is rejected", async () => {
-    const result = await act({ ref: "Only on", action: "setChecked", args: [false] })
+    const result = await run({ ref: "Only on", action: "setChecked", value: false })
     assert.equal(result.ok, false)
     assert.equal(result.rejected?.[0]?.requested, false)
     assert.equal(result.rejected?.[0]?.committed, true)
   })
 
   await check("a value the page changed to something else shows both values", async () => {
-    const result = await act({ ref: "Coerced", action: "setChecked", args: [true] })
+    const result = await run({ ref: "Coerced", action: "setChecked", value: true })
     assert.equal(result.ok, false)
     assert.equal(result.rejected?.[0]?.requested, true)
     assert.equal(result.rejected?.[0]?.committed, "indeterminate")
@@ -48,10 +48,10 @@ export default async function ({ open, check }) {
   })
 
   await check("a rejection stops the steps after it, so a save at the end doesn't run", async () => {
-    const result = await act(
-      { ref: "Only on", action: "setChecked", args: [true] },
-      { ref: "Always off", action: "setChecked", args: [true] },
-      { ref: "Coerced", action: "setChecked", args: [false] },
+    const result = await run(
+      { ref: "Only on", action: "setChecked", value: true },
+      { ref: "Always off", action: "setChecked", value: true },
+      { ref: "Coerced", action: "setChecked", value: false },
     )
     assert.equal(result.ok, false)
     assert.equal(result.done.length, 2)

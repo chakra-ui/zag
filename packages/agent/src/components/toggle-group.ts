@@ -11,14 +11,14 @@ export const toggleGroupAgent: AgentDescriptor<toggleGroup.Api> = {
   state: ({ api }) => ({ value: api.value }),
   items: ({ scope }) => itemsFrom(scope, parts.item),
   actions: {
-    setValue: ({ api, args, item }) => {
-      const value = listOf(args).map((arg) => item(arg).value)
+    setValue: ({ api, input, item }) => {
+      const value = listOf(input).map((arg) => item(arg).value)
       api().setValue(value)
       return { key: "value", value }
     },
-    // Toggles one item, like a person would
-    toggle: ({ api, args, item }) => {
-      const value = item(oneOf(args)).value
+    // Toggles one item, like the user would
+    toggle: ({ api, input, item }) => {
+      const value = item(oneOf(input)).value
       const on = api().value.includes(value)
       api().setValue(on ? api().value.filter((one) => one !== value) : [...api().value, value])
       return { key: "value", value, holds: (committed) => (committed as string[]).includes(value) !== on }

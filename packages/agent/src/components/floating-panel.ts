@@ -13,9 +13,9 @@ export const floatingPanelAgent: AgentDescriptor<floatingPanel.Api> = {
   state: ({ api }) => ({ open: api.open }),
   container: ({ scope }) => elementOf(scope, parts.body),
   actions: {
-    press: ({ args, scope, press }) => pressIn(elementOf(scope, parts.body), args[0], press),
-    setOpen: ({ api, args }) => {
-      const value = toBoolean(oneOf(args))
+    press: ({ input, scope, press }) => pressIn(elementOf(scope, parts.body), input, press),
+    setOpen: ({ api, input }) => {
+      const value = toBoolean(oneOf(input))
       api().setOpen(value, AGENT)
       return { key: "open", value }
     },

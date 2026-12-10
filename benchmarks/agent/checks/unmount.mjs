@@ -5,20 +5,20 @@ import { isCorrect } from "../harness/task.mjs"
 
 export default async function ({ open, check }) {
   const view = await open({ screen: "react-zag", agent: "", panels: "unmount" })
-  const { act, snapshot } = view
+  const { run, list } = view
 
-  await check("the first snapshot lists only what's on the General tab", async () => {
-    const labels = (await snapshot()).map((entry) => entry.label)
+  await check("the first read lists only what's on the General tab", async () => {
+    const labels = (await list()).map((entry) => entry.label)
     assert.deepEqual(labels.sort(), ["Project name", "Save settings", "Settings", "Visibility"])
   })
 
   await check(
     "opening a tab lists what came onto the page as one line each, and keeps the closed tab's values",
     async () => {
-      const result = await act(
-        { ref: "Project name", action: "setValue", args: ["Atlas"] },
-        { ref: "Visibility", action: "setValue", args: ["Internal"] },
-        { ref: "Settings", action: "setValue", args: ["Members"] },
+      const result = await run(
+        { ref: "Project name", action: "setValue", value: "Atlas" },
+        { ref: "Visibility", action: "setValue", value: "Internal" },
+        { ref: "Settings", action: "setValue", value: "Members" },
       )
       assert.equal(result.ok, true)
       assert.equal(result.added.length, 24)
@@ -36,21 +36,21 @@ export default async function ({ open, check }) {
     },
   )
 
-  await check("a closed tab's fields show in the snapshot as offPage, with their values", async () => {
-    const offPage = (await snapshot()).filter((entry) => entry.offPage)
-    assert.deepEqual(offPage.map((entry) => [entry.label, entry.value]).sort(), [
+  await check("a closed tab's fields show in the read as unmounted, with their values", async () => {
+    const unmounted = (await list()).filter((entry) => entry.unmounted)
+    assert.deepEqual(unmounted.map((entry) => [entry.label, entry.value]).sort(), [
       ["Project name", "Atlas"],
       ["Visibility", "Internal"],
     ])
   })
 
   await check("removals and row changes are reported even when a later step closes their tab", async () => {
-    const result = await act(
-      { ref: "Priya Shah", action: "press", args: ["Make admin"] },
-      { ref: "Tom Becker", action: "press", args: ["Remove"] },
-      { ref: "dialog", action: "press", args: ["Remove"] },
-      { ref: "Project name", action: "setValue", args: ["Atlas"] },
-      { ref: "Settings", action: "setValue", args: ["Notifications"] },
+    const result = await run(
+      { ref: "Priya Shah", action: "press", value: "Make admin" },
+      { ref: "Tom Becker", action: "press", value: "Remove" },
+      { ref: "dialog", action: "press", value: "Remove" },
+      { ref: "Project name", action: "setValue", value: "Atlas" },
+      { ref: "Settings", action: "setValue", value: "Notifications" },
     )
     assert.equal(result.ok, true, JSON.stringify(result.error))
     assert.equal(result.rows["Actions for Priya Shah"], "Priya Shah Admin")
@@ -64,7 +64,7 @@ export default async function ({ open, check }) {
   })
 
   await check("a name nothing holds fails with what the closed places hold, and puts them back", async () => {
-    const result = await act({ ref: "Push Deploy failures", action: "setChecked", args: [true] })
+    const result = await run({ ref: "Push Deploy failures", action: "setChecked", value: true })
     assert.equal(result.ok, false)
     assert.match(result.error.message, /Behind closed places: .*Email: Deploy failures, Weekly digest, Mentions/)
     assert.match(result.error.message, /Members: /)
@@ -73,16 +73,16 @@ export default async function ({ open, check }) {
   })
 
   await check("a name that starts with a closed section's opens that section first", async () => {
-    const result = await act({ ref: "Email Deploy failures", action: "setChecked", args: [true] })
+    const result = await run({ ref: "Email Deploy failures", action: "setChecked", value: true })
     assert.equal(result.ok, true, JSON.stringify(result.error))
     assert.equal(result.values["Notifications › Email › Deploy failures"], true)
   })
 
   await check("the task finishes and saves the right settings", async () => {
-    const result = await act(
-      { ref: "accordion", action: "open", args: ["Email"] },
-      { ref: "Email Deploy failures", action: "setChecked", args: [true] },
-      { ref: "Email Weekly digest", action: "setChecked", args: [false] },
+    const result = await run(
+      { ref: "accordion", action: "open", value: "Email" },
+      { ref: "Email Deploy failures", action: "setChecked", value: true },
+      { ref: "Email Weekly digest", action: "setChecked", value: false },
       { ref: "Save settings", action: "press" },
     )
     assert.equal(result.ok, true, JSON.stringify(result.error ?? result.rejected))
@@ -97,15 +97,15 @@ export default async function ({ open, check }) {
   await check(
     "the whole task runs in one act, finding what's behind closed tabs and sections, with a near miss of an item",
     async () => {
-      const result = await fresh.act(
-        { ref: "Project name", action: "setValue", args: ["Atlas"] },
-        { ref: "Visibility", action: "setValue", args: ["Internal"] },
+      const result = await fresh.run(
+        { ref: "Project name", action: "setValue", value: "Atlas" },
+        { ref: "Visibility", action: "setValue", value: "Internal" },
         // A near miss of the menu item "Make admin", as setValue on a menu.
-        { ref: "Priya Shah", action: "setValue", args: ["Admin"] },
-        { ref: "Tom Becker", action: "press", args: ["Remove"] },
-        { ref: "dialog", action: "press", args: ["Remove"] },
-        { ref: "Email notifications > Deploy failures", action: "setChecked", args: [true] },
-        { ref: "Email > Weekly digest", action: "setChecked", args: [false] },
+        { ref: "Priya Shah", action: "setValue", value: "Admin" },
+        { ref: "Tom Becker", action: "press", value: "Remove" },
+        { ref: "dialog", action: "press", value: "Remove" },
+        { ref: "Email notifications > Deploy failures", action: "setChecked", value: true },
+        { ref: "Email > Weekly digest", action: "setChecked", value: false },
         { ref: "Save", action: "press" },
       )
       assert.equal(result.ok, true, JSON.stringify(result.error ?? result.rejected))
@@ -125,12 +125,12 @@ export default async function ({ open, check }) {
     guarded.page.evaluate(
       async ([refuse, steps]) => {
         const asked = []
-        const result = await window.__agent.act(
+        const result = await window.__agent.run(
           { steps },
           {
             allow: (step) => {
-              asked.push([step.action, step.args, step.component])
-              return !(step.action === "open" && step.args[0] === refuse)
+              asked.push([step.action, step.value, step.kind])
+              return !(step.action === "open" && step.value === refuse)
             },
           },
         )
@@ -140,21 +140,21 @@ export default async function ({ open, check }) {
     )
 
   await check("allow is asked before the search opens each place, and a refused one stays closed", async () => {
-    const { result, asked } = await actWith("Members", { ref: "Priya Shah", action: "press", args: ["Make admin"] })
+    const { result, asked } = await actWith("Members", { ref: "Priya Shah", action: "press", value: "Make admin" })
     assert.equal(result.ok, false)
     assert.ok(
-      asked.some(([action, args, component]) => action === "open" && args[0] === "Members" && component === "tabs"),
+      asked.some(([action, value, kind]) => action === "open" && value === "Members" && kind === "tabs"),
       JSON.stringify(asked),
     )
     assert.equal(result.values["Settings"], "general", "the search put back every tab it opened")
   })
 
   await check("a near miss is asked about and reported as what was really pressed", async () => {
-    const { result, asked } = await actWith(null, { ref: "Priya Shah", action: "press", args: ["Admin"] })
+    const { result, asked } = await actWith(null, { ref: "Priya Shah", action: "press", value: "Admin" })
     assert.equal(result.ok, true, JSON.stringify(result.error))
     assert.equal(result.done[0], 'press ["Make admin"] (asked "Admin") on Actions for Priya Shah')
     assert.ok(
-      asked.some(([action, args]) => action === "press" && args[0] === "Make admin"),
+      asked.some(([action, value]) => action === "press" && value === "Make admin"),
       JSON.stringify(asked),
     )
   })
@@ -166,40 +166,40 @@ export default async function ({ open, check }) {
       async ([input, answer]) => {
         const asked = []
         const controller = new AbortController()
-        const result = await window.__agent.query(input, {
+        const result = await window.__agent.find(input, {
           signal: controller.signal,
           allow: (step) => {
-            asked.push(step.args[0])
+            asked.push(step.value)
             if (answer === "cancel") {
               controller.abort()
               return new Promise(() => {})
             }
-            return answer !== step.args[0]
+            return answer !== step.value
           },
         })
         return { result, asked }
       },
       [input, answer],
     )
-  const tab = async () => (await reader.snapshot()).find((entry) => entry.label === "Settings").value
+  const tab = async () => (await reader.list()).find((entry) => entry.label === "Settings").value
 
-  await check("query with closed: true reads what closed tabs and sections hold, and puts them back", async () => {
-    const { result, asked } = await queryWith({ text: "Weekly digest", closed: true })
+  await check("find with includeClosed reads what closed tabs and sections hold, and puts them back", async () => {
+    const { result, asked } = await queryWith({ text: "Weekly digest", includeClosed: true })
     assert.deepEqual(
-      result.map((entry) => [entry.label, entry.in, entry.checked, entry.offPage]),
+      result.map((entry) => [entry.label, entry.sections, entry.checked, entry.unmounted]),
       [["Weekly digest", ["Notifications", "Email"], true, true]],
     )
     assert.ok(asked.includes("Notifications") && asked.includes("Email"), JSON.stringify(asked))
     assert.equal(await tab(), "general")
   })
 
-  await check("query with closed: true alone shows each place's first rows and counts the rest", async () => {
-    const { result } = await queryWith({ closed: true })
+  await check("find with includeClosed alone shows each place's first rows and counts the rest", async () => {
+    const { result } = await queryWith({ includeClosed: true })
     const more = result.at(-1)
     assert.equal(more.ref, "more")
-    assert.match(more.text[0], /^\d+ more\. Use text to find them\.$/)
+    assert.match(more.text[0], /^\d+ more not listed\. Narrow it with text\.$/)
     assert.ok(
-      result.some((entry) => entry.offPage && entry.in?.includes("Members")),
+      result.some((entry) => entry.unmounted && entry.sections?.includes("Members")),
       JSON.stringify(result),
     )
   })
@@ -207,9 +207,9 @@ export default async function ({ open, check }) {
   await check(
     "a place allow refuses isn't read, and a cancelled query returns an error and puts back what it opened",
     async () => {
-      const refused = await queryWith({ text: "Weekly digest", closed: true }, "Notifications")
+      const refused = await queryWith({ text: "Weekly digest", includeClosed: true }, "Notifications")
       assert.deepEqual(refused.result, [])
-      const cancelled = await queryWith({ text: "Weekly digest", closed: true }, "cancel")
+      const cancelled = await queryWith({ text: "Weekly digest", includeClosed: true }, "cancel")
       assert.match(cancelled.result.error, /^Cancelled: open on Settings/)
       assert.equal(await tab(), "general")
     },

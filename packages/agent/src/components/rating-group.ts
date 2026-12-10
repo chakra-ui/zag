@@ -12,8 +12,8 @@ export const ratingGroupAgent: AgentDescriptor<ratingGroup.Api> = {
   // -1 is no rating
   state: ({ api }) => ({ value: api.value < 0 ? null : api.value, max: api.count }),
   actions: {
-    setValue: ({ api, args }) => {
-      const value = inRange(toNumber(oneOf(args)), 0, api().count)
+    setValue: ({ api, input }) => {
+      const value = inRange(toNumber(oneOf(input)), 0, api().count)
       api().setValue(value)
       return { key: "value", value }
     },

@@ -121,7 +121,7 @@ function Panels() {
   )
 }
 
-// Its first handle is locked, so a person can't drag it, and an agent can't move it either.
+// Its first handle is locked, so the user can't drag it, and an agent can't move it either.
 function Panes() {
   const api = splitter.connect(
     useMachine(splitter.machine, { id: React.useId(), panels: [{ id: "left" }, { id: "middle" }, { id: "right" }] }),

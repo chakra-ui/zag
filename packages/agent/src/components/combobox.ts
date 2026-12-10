@@ -24,20 +24,20 @@ export const comboboxAgent: AgentDescriptor<combobox.Api> = {
   // Only what it offers now: a filtering app offers more after a search
   items: ({ api }) => collectionItems(api.collection),
   actions: {
-    setValue: ({ api, args, item }) => {
-      const picked = listOf(args).map((arg) => item(arg))
+    setValue: ({ api, input, item }) => {
+      const picked = listOf(input).map((arg) => item(arg))
       api().setValue(picked.map((one) => one.value))
       return { key: "value", value: picked.map((one) => one.label).join(", ") }
     },
     // Typed into the input, so a filtering app offers the matches
-    search: ({ api, args }) => {
-      api().setInputValue(toText(oneOf(args)), AGENT)
+    search: ({ api, input }) => {
+      api().setInputValue(toText(oneOf(input)), AGENT)
       api().setOpen(true, AGENT)
     },
     clear: ({ api }) => {
       api().clearValue()
       return { key: "value", value: "" }
     },
-    setOpen: ({ api, args }) => api().setOpen(toBoolean(oneOf(args)), AGENT),
+    setOpen: ({ api, input }) => api().setOpen(toBoolean(oneOf(input)), AGENT),
   },
 }

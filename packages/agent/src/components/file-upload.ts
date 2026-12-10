@@ -3,7 +3,7 @@ import { type AgentDescriptor, elementOf, labelOf, oneOf } from "./shared"
 
 const parts = fileUpload.anatomy.build()
 
-// An agent has no files to give, so it can only remove what a person chose
+// An agent has no files to give, so it can only remove what the user chose
 export const fileUploadAgent: AgentDescriptor<fileUpload.Api> = {
   kind: "file-upload",
   machine: fileUpload.machine,
@@ -13,8 +13,8 @@ export const fileUploadAgent: AgentDescriptor<fileUpload.Api> = {
   state: ({ api }) => ({ value: api.acceptedFiles.map((file) => file.name) }),
   items: ({ api }) => api.acceptedFiles.map((file) => ({ value: file.name, label: file.name })),
   actions: {
-    remove: ({ api, args, item }) => {
-      const name = item(oneOf(args)).value
+    remove: ({ api, input, item }) => {
+      const name = item(oneOf(input)).value
       const file = api().acceptedFiles.find((one) => one.name === name)!
       api().removeFile(file)
       const value = api()

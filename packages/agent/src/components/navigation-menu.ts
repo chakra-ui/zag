@@ -11,8 +11,8 @@ export const navigationMenuAgent: AgentDescriptor<navigationMenu.Api> = {
   state: ({ api }) => ({ open: api.value || null }),
   items: ({ scope }) => itemsFrom(scope, parts.trigger),
   actions: {
-    open: ({ api, args, item }) => {
-      const value = item(oneOf(args)).value
+    open: ({ api, input, item }) => {
+      const value = item(oneOf(input)).value
       api().setValue(value, AGENT)
       return { key: "open", value }
     },

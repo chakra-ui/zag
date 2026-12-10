@@ -2,24 +2,36 @@
 
 `@zag-js/agent` lets an AI agent read and drive the Zag components on a page through tools, instead of reading the
 accessibility tree and clicking. This note covers how it hears machines, how it reads and acts on the page, how it
-reports what a person changed, how it plugs into WebMCP, and what we learned from similar work elsewhere.
+reports what the user changed, how it plugs into WebMCP, and what we learned from similar work elsewhere.
 
 ## Shape
 
 ```text
-core registry ──► agent bridge ──► snapshot / query / act      (any model, through agentTools)
-  (every machine)    (descriptions)  trackChanges / subscribe
+core registry ──► agent ──► list / find / run, trackChanges / subscribe
+  (every machine)  (descriptions)
+                       └──► createTools ──► ui_run_steps / ui_list_components / ui_find_components / ui_get_user_changes, each with execute()
+                                 ├──► a model SDK's tool loop (toolDefinitions on the server)
                                  └──► registerTools ──► document.modelContext (the browser's own agent)
 ```
 
+- **Names.** The tools are WebMCP `ModelContextTool`s first: `createTools` returns them with
+  `execute(input, { signal })`, so registering one with the browser or answering a model SDK's tool call is the same
+  object. Names follow the MCP convention: snake_case, a verb, then what it acts on, under a domain prefix like
+  Playwright MCP's `browser_` (`ui_run_steps`, `ui_list_components`, `ui_find_components`, `ui_get_user_changes`). Not a
+  library prefix: on WebMCP they show as the site's own tools, and a model gains nothing from "zag". Without a prefix,
+  the browser's agent called `list_components` first in 3 of 3 benchmark runs (5 calls); with `ui_` it went straight to
+  `ui_run_steps` (3 calls). WebMCP refuses a second tool with a taken name, so `prefix` (`"billing_"`) replaces `ui_` to
+  register a second agent's tools; Anthropic tool names allow `_` but not `.`. A step is `{ ref, action, value }`: only
+  the splitter needed two arguments, and it takes `{ panel, size }`. Entries say `kind`, the word `find` and the
+  descriptions already use.
 - **Core** knows nothing about agents. It lists running machines and tells a listener when one changes.
 - **Descriptions** (`packages/agent/src/components`) say how to read one machine and which api methods an agent may
   call. One per component, typed with `AgentDescriptor`. Apps describe their own machines with `defineAgentComponent`.
   Each is its own entry (`@zag-js/agent/tabs`), so it imports only its machine; the machines are optional peer
   dependencies. A single `components` entry would import machines the app never installed. `@zag-js/agent/all` is the
   opt-in for every one. A new description needs an entry in `package.json` and in `clean-package.config.json`.
-- **The bridge** (`agent.ts`) turns the page into entries, finds the component a step names, asks before what needs a
-  person, runs the step, and reports what the page kept.
+- **The bridge** (`agent.ts`) turns the page into entries, finds the component a step names, asks before what needs
+  approval, runs the step, and reports what the page kept.
 - **The change feed** (`observe.ts`) reports what changed between the agent's turns.
 - **WebMCP** (`webmcp.ts`) registers the tools with the browser's own agent.
 
@@ -56,7 +68,7 @@ Solid and Svelte run an effect's first pass later, so skipping the first run wou
 They compare against a baseline instead.
 
 We spiked a `reason` on each change (why the machine changed) and dropped it: the machines don't record one
-consistently. Telling an agent's change from a person's needs only `source`, which the bridge knows on its own.
+consistently. Telling an agent's change from the user's needs only `source`, which the bridge knows on its own.
 
 ## Reading the page
 
@@ -79,15 +91,15 @@ described machine owns, into `Live` entries: ref, kind, label, row text, section
 - **Sections** are tab panels, accordion items, labelled `<section>`s and fieldsets. A step can name one first, like
   `"Email > Deploy failures"`.
 - **Closed places.** A component behind a closed tab or section is listed as `hidden`. One that unmounted with its
-  section keeps its last value and is listed as `offPage`. A step on either opens the section first.
+  section keeps its last value and is listed as `unmounted`. A step on either opens the section first.
 - **Off limits.** `data-agent-hidden` and `aria-hidden` (except the one a modal puts on the page behind it) aren't
   listed. `data-agent-secret` and password fields are filled but read back as `"[redacted]"`. Disabled, read-only and
   inert components can't be changed.
 
 ## Acting
 
-`act({ steps })` runs steps in order and stops at the first that fails or whose value the page refused, so a save placed
-last runs only when every change took. One `act` runs at a time; a `query` waits behind it.
+`run({ steps })` runs steps in order and stops at the first that fails or whose value the page refused, so a save placed
+last runs only when every change took. One `run` goes at a time; a `find` waits behind it.
 
 For each step, `run`:
 
@@ -95,7 +107,7 @@ For each step, `run`:
    page fits, it reopens the section a remembered component left with, or searches closed tabs and sections, opening
    each and putting it back.
 2. Refuses a blocked component, and a value that changed since the agent last read it (below).
-3. Asks `allow` (the caller's, for every step) and the person (for `data-agent-confirm`).
+3. Asks `allow` (the caller's, for every step) and the user (for `data-agent-confirm`).
 4. Calls the description's action, then checks the page kept what the action asked for (`Expected`). A refused or
    clamped value fails the step with what the page kept.
 
@@ -110,9 +122,9 @@ components the bridge describes, and `trackChanges` collects them for the agent'
 - **Machines** report through `RunningMachine.subscribe`. The feed compares the description's state before and after,
   key by key.
 - **Plain fields** report through `focusin` and `input` on the document.
-- **Source.** While an `act` call runs, changes are the agent's. While `act` waits for a person to answer `allow`, they
-  are the person's again, since the prompt may be on the page.
-- **Hidden components** don't report, except a popup opening or closing. The rest shows in the next snapshot.
+- **Source.** While a `run` call goes, changes are the agent's. While `run` waits for the user to answer `allow`, they
+  are the user's again, since the prompt may be on the page.
+- **Hidden components** don't report, except a popup opening or closing. The rest shows in the next read.
 
 The feed is shaped like `trackDrag`: one `state` with `phase: "idle" | "pressed"`, inputs (`PRESS`, `LIFT`, `SETTLED`,
 `CHANGE`, `STOP`), and a single `send`.
@@ -120,20 +132,20 @@ The feed is shaped like `trackDrag`: one `state` with `phase: "idle" | "pressed"
 - **A drag reports once.** While a pointer is pressed, changes are held by ref and key, keeping the first `previous`.
   They're released one task after the pointer lifts: every adapter renders within the lift's own task (synchronously or
   in a microtask), so the drag's last value is in by then.
-- **Order holds.** An agent change releases what's held first, so the person's change comes before the agent's.
+- **Order holds.** An agent change releases what's held first, so the user's change comes before the agent's.
 - **Secrets** are redacted when sent, not when held, so a held secret that changed isn't mistaken for one that didn't.
 
 `createChangeLog` merges the feed for a turn: one entry per component and key, from its first value to its last; a key
 back where it started drops out; past 100 it keeps the newest and counts the rest. The agent's own changes are left out,
-since `act` already returned them.
+since `run` already returned them.
 
 ### No stale overwrites
 
-The bridge remembers each value the agent read, from `snapshot`, `query`, an `act` result, or `trackChanges().take()`. A
-step on a value that changed since then fails once with the new value:
+The bridge remembers each value the agent read, from `list`, `find`, a `run` result, or `trackChanges().take()`. A step
+on a value that changed since then fails once with the new value:
 
 ```text
-Plan changed to "pro" since you last read it. If the task still wants this, act again.
+Plan is now "pro", changed since you last read it. If the task still wants this, run the step again.
 ```
 
 The failure counts as reading it, so acting again runs. A step on a component the agent never read isn't checked: an
@@ -142,14 +154,14 @@ actions to the state they were planned on and reject stale work.
 
 ## WebMCP
 
-`registerTools(agent, { allow, debugging?, exposedTo? })` registers `act`, `snapshot`, `query` and `changes` with
-`document.modelContext`, and does nothing where the browser has none. Aborting the returned function's controller
-unregisters them.
+`registerTools(agent, { allow, debugging?, exposedTo? })` registers `createTools(agent)` with `document.modelContext`,
+and does nothing where the browser has none. The returned function aborts the registration signal, which is how WebMCP
+unregisters a tool: the spec has no `unregisterTool`.
 
 - **`allow` is required.** We didn't write the browser's agent, so the app decides every step it asks for.
-- **Annotations.** `readOnlyHint` on `snapshot` and `changes` (not `query`: `closed: true` opens tabs),
-  `untrustedContentHint` on all (labels are the page's text, which can hold what users wrote), `consequentialHint` on
-  `act`.
+- **Annotations** live on `toolDefinitions`, with the spec's names. `readOnlyHint` on `ui_list_components` and
+  `ui_get_user_changes` (not `ui_find_components`: `includeClosed` opens tabs), `untrustedContentHint` on all (labels
+  are the page's text, which can hold what users wrote), `consequentialHint` on `ui_run_steps`.
 - **Errors come back as results.** A thrown call reaches the browser's agent without its message.
 - **`waitForToolsUntil`** tells the browser to wait for registration before it reads the page's tools.
 - **Budgets.** Chrome's guidance is 500 characters per tool description, 150 per parameter and 1,500 per output. Detail
@@ -164,7 +176,7 @@ A wait should name what it waits for.
   `api.open`, popover before pressing in its content.
 - **A busy button** (`aria-busy`, `data-loading`, `data-pending`) is waited for with a mutation observer, up to 15
   seconds.
-- **`ask`'s timeout** is a real deadline: how long the person has to answer (5 minutes by default).
+- **`ask`'s timeout** is a real deadline: how long the user has to answer (5 minutes by default).
 - **`frames()`** (two animation frames) still follows a step before the page is read again. A step can change several
   machines and mount new ones, so there's no single machine to wait on, and a framework schedules an update made from
   code in a later task. In a hidden tab, where frames don't run, it falls back to a 32 ms timer, which is a guess.
@@ -185,8 +197,8 @@ A wait should name what it waits for.
   passed because nothing was ever reported.
 - **The model benchmark** (`node harness/bench.mjs --only zag-agent`) runs the settings task with a real model. The
   baseline is 2 tool calls, about 1.1k characters read, about 15k tokens. Rerun it after changing a tool description:
-  moving `act`'s example into the schema made the model save in a separate call until the save step was named in the
-  `steps` description.
+  moving `ui_run_steps`'s example into the schema made the model save in a separate call until the save step was named
+  in the `steps` description.
 
 ## What others do
 
@@ -211,24 +223,22 @@ Research from December 2026.
 
 **Agents that read the page.** Playwright MCP sends accessibility snapshots with refs valid for one snapshot, and is
 described as marking what changed since the last one. Others send only added elements. Our refs last across turns, and
-`act`'s result is its own diff. Atlas asked sites for correct ARIA, which Zag already has.
+`run`'s result is its own diff. Atlas asked sites for correct ARIA, which Zag already has.
 
-**Libraries in the app.** CopilotKit lets the app expose its state to the agent and pauses a tool for a person's answer.
-Stagehand caches `act` steps and replays them without the model. Ours are named by label, not selector, so a plan could
-be replayed the same way. Chrome's `use-webmcp-tool` (React) and VueUse's `useWebMCP` tie a tool's registration to a
-component.
+**Libraries in the app.** CopilotKit lets the app expose its state to the agent and pauses a tool for the user's answer.
+Stagehand caches its `act` steps and replays them without the model. Ours are named by label, not selector, so a plan
+could be replayed the same way. Chrome's `use-webmcp-tool` (React) and VueUse's `useWebMCP` tie a tool's registration to
+a component.
 
 ## Open
 
-- `title` is set; `outputSchema` isn't, since `snapshot` returns a top-level list. Adding one means changing its shape.
-- Tell a retryable error ("Nobody answered in time") from a final one ("Needs a person") in `act`'s result.
+- `title` is set; `outputSchema` isn't, since `list` returns a top-level list. Adding one means changing its shape.
+- Tell a retryable error ("Nobody answered in time") from a final one ("Approval required") in `run`'s result.
 - A `data-agent-acting` attribute on the component a step works on, so an app can show the agent at work, like
   `:tool-form-active`.
 - Declarative forms fill controls by `name`. Zag's hidden inputs mostly sync from the machine to the input, so a form
   tool may not reach the machine. Needs a spike.
-- Tool names like `act` can clash with another library's on the same page: a `prefix` option. `registerTools` also
-  misses a `modelContext` that a polyfill adds later.
+- `registerTools` misses a `modelContext` that a polyfill adds later.
 - Export the benchmark tasks in Chrome's `webmcp-evals` format.
 - `frames()`'s hidden-tab timer: replace with waiting until no machine has changed for a task.
 - Unit tests for `agent.ts` and `observe.ts`, beside the browser checks.
-- `LICENSE` and `NOTICE` for `benchmarks/agent`, which ports an Apache-2.0 benchmark.

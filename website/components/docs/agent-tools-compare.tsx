@@ -59,7 +59,7 @@ export function AgentToolsCompare() {
   return (
     <figure
       className={styles.root}
-      aria-label="The benchmark task with browser tools takes 18 tool calls: a snapshot, then a click or type for each control, and more snapshots to check. With agent tools it takes 2: one act call with all seven steps, then done."
+      aria-label="The benchmark task with browser tools takes 18 tool calls: a snapshot, then a click or type for each control, and more snapshots to check. With agent tools it takes 2: one ui_run_steps call with all seven steps, then done."
     >
       <section className={styles.column} aria-hidden>
         <header>
@@ -68,9 +68,13 @@ export function AgentToolsCompare() {
             {tick} / {browserCalls.length} calls
           </span>
         </header>
-        <ol className={styles.calls}>
+        <ol role="list" className={styles.calls}>
           {browserCalls.map((call, index) => (
-            <li key={index} data-visible={index < tick || undefined}>
+            <li
+              role="listitem"
+              key={index}
+              data-visible={index < tick || undefined}
+            >
               {call}
             </li>
           ))}
@@ -84,10 +88,14 @@ export function AgentToolsCompare() {
           <span className={styles.count}>{agentCalls} / 2 calls</span>
         </header>
         <div className={styles.act} data-visible={tick > 0 || undefined}>
-          <span className={styles.callName}>act</span>
-          <ol className={styles.steps}>
+          <span className={styles.callName}>ui_run_steps</span>
+          <ol role="list" className={styles.steps}>
             {actSteps.map((step, index) => (
-              <li key={step} data-done={index < stepsDone || undefined}>
+              <li
+                role="listitem"
+                key={step}
+                data-done={index < stepsDone || undefined}
+              >
                 {step}
               </li>
             ))}
@@ -99,7 +107,7 @@ export function AgentToolsCompare() {
         >
           done
         </div>
-        <footer>15k tokens · 8 s</footer>
+        <footer>16k tokens · 12 s</footer>
       </section>
     </figure>
   )

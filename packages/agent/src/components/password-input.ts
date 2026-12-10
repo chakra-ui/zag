@@ -13,10 +13,10 @@ export const passwordInputAgent: AgentDescriptor<passwordInput.Api> = {
   // Never read back, even while shown
   state: () => ({ value: REDACTED }),
   actions: {
-    setValue: ({ scope, args }) => {
-      const input = elementOf(scope, parts.input) as HTMLInputElement | null
-      if (!input) throw new Error("The password input isn't on the page.")
-      fillValue(input, toText(oneOf(args)))
+    setValue: ({ scope, input }) => {
+      const field = elementOf(scope, parts.input) as HTMLInputElement | null
+      if (!field) throw new Error("The password input isn't on the page.")
+      fillValue(field, toText(oneOf(input)))
     },
   },
 }

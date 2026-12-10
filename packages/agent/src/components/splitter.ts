@@ -24,11 +24,14 @@ export const splitterAgent: AgentDescriptor<splitter.Api> = {
   state: ({ api }) => ({ sizes: api.getSizes() }),
   items: ({ api }) => api.getPanels().map((panel) => ({ value: String(panel.id), label: String(panel.id) })),
   actions: {
-    resize: ({ api, args, item, scope }) => {
-      if (args.length !== 2) throw new Error('Takes a panel and its size, like ["a", 40].')
-      api().resizePanel(movable(api(), scope, item(args[0]).value), inRange(toNumber(args[1]), 0, 100))
+    resize: ({ api, input, item, scope }) => {
+      const { panel, size } = (input ?? {}) as { panel?: unknown; size?: unknown }
+      if (panel === undefined || size === undefined) {
+        throw new Error('Takes a panel and its size, like { "panel": "a", "size": 40 }.')
+      }
+      api().resizePanel(movable(api(), scope, item(panel).value), inRange(toNumber(size), 0, 100))
     },
-    collapse: ({ api, args, item, scope }) => api().collapsePanel(movable(api(), scope, item(oneOf(args)).value)),
-    expand: ({ api, args, item, scope }) => api().expandPanel(movable(api(), scope, item(oneOf(args)).value)),
+    collapse: ({ api, input, item, scope }) => api().collapsePanel(movable(api(), scope, item(oneOf(input)).value)),
+    expand: ({ api, input, item, scope }) => api().expandPanel(movable(api(), scope, item(oneOf(input)).value)),
   },
 }

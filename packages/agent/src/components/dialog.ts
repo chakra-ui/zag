@@ -18,9 +18,9 @@ export const dialogAgent: AgentDescriptor<dialog.Api> = {
     [textOf(elementOf(scope, parts.title)), textOf(elementOf(scope, parts.description))].filter(Boolean),
   container: ({ scope }) => dialogContent(scope),
   actions: {
-    press: ({ args, scope, press }) => pressIn(dialogContent(scope), args[0], press),
-    setOpen: ({ api, args }) => {
-      const value = toBoolean(oneOf(args))
+    press: ({ input, scope, press }) => pressIn(dialogContent(scope), input, press),
+    setOpen: ({ api, input }) => {
+      const value = toBoolean(oneOf(input))
       api().setOpen(value, AGENT)
       return { key: "open", value }
     },

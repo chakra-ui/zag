@@ -86,7 +86,7 @@ function save(settings: Settings) {
 }
 
 // `?panels=keep` keeps closed tab and accordion panels in the page, hidden.
-// Without it they unmount, as ui-sdk's do by default.
+// Without it they unmount.
 const keepPanels = new URLSearchParams(globalThis.location?.search).get("panels") === "keep"
 
 export { channels, keepPanels, initialSettings, type Member, save, type Settings, visibilities }

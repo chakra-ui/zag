@@ -131,7 +131,7 @@ function Clipboard() {
 
 const towns = ["Lagos", "Lisbon", "London", "Lyon"]
 
-// Free text: suggestions narrow as the person types
+// Free text: suggestions narrow as the user types
 function Autocomplete() {
   const [value, setValue] = React.useState("")
   const items = towns.filter((town) => town.toLowerCase().startsWith(value.toLowerCase()))
@@ -550,7 +550,7 @@ function FileUpload() {
         <input {...api.getHiddenInputProps()} />
         <button {...api.getTriggerProps()}>Choose files</button>
       </div>
-      {/* Stands in for a person choosing files, which an agent can't. */}
+      {/* Stands in for the user choosing files, which an agent can't. */}
       <button type="button" onClick={() => api.setFiles([new File(["a"], "notes.txt"), new File(["b"], "photo.png")])}>
         Add sample files
       </button>

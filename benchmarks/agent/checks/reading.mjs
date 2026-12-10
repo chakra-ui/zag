@@ -3,74 +3,74 @@ import assert from "node:assert/strict"
 
 export default async function ({ open, check }) {
   const view = await open({ screen: "react-zag-reading", agent: "" })
-  const { page, act, snapshot, call } = view
+  const { page, run, list, call } = view
   const log = () => page.evaluate(() => window.__log)
-  const entry = async (label) => (await snapshot()).find((one) => one.label === label)
+  const entry = async (label) => (await list()).find((one) => one.label === label)
 
   await check("a field takes text, cut to its maxlength", async () => {
-    const result = await act({ ref: "Short code", action: "setValue", args: ["ABCDEFG"] })
+    const result = await run({ ref: "Short code", action: "setValue", value: "ABCDEFG" })
     assert.equal(result.ok, true, JSON.stringify(result.error))
-    assert.equal(result.done[0], 'setValue ["ABCDEFG"] on Short code (cut to its 4 characters)')
+    assert.equal(result.done[0], `setValue "ABCDEFG" on Short code (trimmed to the field's limit of 4 characters)`)
     assert.equal(await page.getByLabel("Short code").inputValue(), "ABCD")
-    const odd = await act({ ref: "Short code", action: "setValue", args: [{ code: 1 }] })
+    const odd = await run({ ref: "Short code", action: "setValue", value: { code: 1 } })
     assert.match(odd.error.message, /^Takes text/)
   })
 
   await check("secret text stays out of the names an agent reads, and a secret group's value and items", async () => {
-    const all = JSON.stringify(await snapshot())
+    const all = JSON.stringify(await list())
     assert.ok(!all.includes("Ada Okafor"), "a label read its secret text")
     assert.ok(await entry("Owner"), "the field is named without its secret text")
-    const set = await act({ ref: "Security question", action: "setValue", args: ["First pet"] })
+    const set = await run({ ref: "Security question", action: "setValue", value: "First pet" })
     assert.equal(set.ok, true, JSON.stringify(set.error))
     assert.equal(set.values["Security question"], "[redacted]")
-    const wrong = await act({ ref: "Security question", action: "setValue", args: ["Nope"] })
-    assert.equal(wrong.error.message, 'No item "Nope".')
+    const wrong = await run({ ref: "Security question", action: "setValue", value: "Nope" })
+    assert.equal(wrong.error.message, '"Nope" isn\'t one of its items.')
   })
 
   await check("a fieldset's legend and a labelled section are sections a name can start with", async () => {
-    const deletes = (await snapshot()).filter((one) => one.label === "Delete")
+    const deletes = (await list()).filter((one) => one.label === "Delete")
     assert.deepEqual(
-      deletes.map((one) => one.in),
+      deletes.map((one) => one.sections),
       [["Account"], ["Workspace"]],
     )
-    const result = await act({ ref: "Workspace > Delete", action: "press" })
+    const result = await run({ ref: "Workspace > Delete", action: "press" })
     assert.equal(result.ok, true, JSON.stringify(result.error))
     assert.deepEqual((await log()).deleted, ["workspace"])
   })
 
   await check("a component whose element has display: contents is listed when its children show", async () => {
     assert.ok(await entry("Dark mode"), "the switch isn't listed")
-    const result = await act({ ref: "Dark mode", action: "setChecked", args: [true] })
+    const result = await run({ ref: "Dark mode", action: "setChecked", value: true })
     assert.equal(result.ok, true, JSON.stringify(result.error))
   })
 
   await check("a value that's also another item's label picks the value and warns", async () => {
-    const result = await act({ ref: "Columns", action: "setValue", args: ["2"] })
+    const result = await run({ ref: "Columns", action: "setValue", value: "2" })
     assert.equal(result.ok, true, JSON.stringify(result.error))
     assert.equal(result.values.Columns, "2")
-    assert.deepEqual(result.warnings, ["\"2\" is 3's value and 2's label: chose 3."])
+    assert.deepEqual(result.warnings, ["\"2\" is 3's value and 2's label: picked 3."])
   })
 
   await check("a disabled item, option or section is refused", async () => {
-    const size = await act({ ref: "Size", action: "setValue", args: ["XL"] })
+    const size = await run({ ref: "Size", action: "setValue", value: "XL" })
     assert.match(size.error.message, /^XL is disabled/)
-    const panel = await act({ ref: "Panels", action: "open", args: ["Advanced"] })
+    const panel = await run({ ref: "Panels", action: "open", value: "Advanced" })
     assert.match(panel.error.message, /^Advanced is disabled/)
-    const basics = await act({ ref: "Panels", action: "open", args: ["Basics"] })
+    const basics = await run({ ref: "Panels", action: "open", value: "Basics" })
     assert.equal(basics.ok, true, JSON.stringify(basics.error))
   })
 
   await check("a splitter refuses to move a disabled handle, and moves the others", async () => {
-    const left = await act({ ref: "Panes", action: "resize", args: ["left", 50] })
+    const left = await run({ ref: "Panes", action: "resize", value: { panel: "left", size: 50 } })
     assert.equal(left.error?.message, "The handle between left and middle is disabled.")
-    const middle = await act({ ref: "Panes", action: "resize", args: ["middle", 20] })
+    const middle = await run({ ref: "Panes", action: "resize", value: { panel: "middle", size: 20 } })
     assert.equal(middle.ok, true, JSON.stringify(middle.error))
-    const right = await act({ ref: "Panes", action: "collapse", args: ["right"] })
+    const right = await run({ ref: "Panes", action: "collapse", value: "right" })
     assert.equal(right.ok, true, JSON.stringify(right.error))
   })
 
   await check("a popup the app keeps closed fails the step that opens it", async () => {
-    const result = await act({ ref: "Region", action: "open" })
+    const result = await run({ ref: "Region", action: "open" })
     assert.equal(result.ok, false)
     assert.equal(result.error.message, "The page kept Region closed.")
     assert.equal((await log()).regionOpened, 1)
@@ -78,31 +78,31 @@ export default async function ({ open, check }) {
 
   await check("a context menu is named by its content and pressed like any menu", async () => {
     const menu = await entry("Canvas actions")
-    assert.equal(menu?.component, "menu")
-    const result = await act({ ref: "Canvas actions", action: "press", args: ["Paste"] })
+    assert.equal(menu?.kind, "menu")
+    const result = await run({ ref: "Canvas actions", action: "press", value: "Paste" })
     assert.equal(result.ok, true, JSON.stringify(result.error))
     assert.equal((await log()).pasted, 1)
   })
 
   await check("a press waits for a button that shows it's busy", async () => {
-    const result = await act({ ref: "Publish", action: "press" })
+    const result = await run({ ref: "Publish", action: "press" })
     assert.equal(result.ok, true, JSON.stringify(result.error))
     assert.equal((await log()).published, 1)
   })
 
   await check("a component with no name, value or action isn't listed", async () => {
-    const empty = (await snapshot()).filter((one) => !one.label && one.component === "button")
+    const empty = (await list()).filter((one) => !one.label && one.kind === "button")
     assert.deepEqual(empty, [])
   })
 
-  await check("query pages through a long list with from, and needs something to look for", async () => {
-    const first = await call("query", { within: "Country" })
+  await check("find pages through a long list with offset, and needs something to look for", async () => {
+    const first = await call("find", { itemsOf: "Country" })
     assert.equal(first.items.length, 50)
     assert.equal(first.more, 10)
-    const next = await call("query", { within: "Country", from: 50 })
+    const next = await call("find", { itemsOf: "Country", offset: 50 })
     assert.deepEqual([next.items.length, next.items[0].label, next.more], [10, "Country 51", undefined])
-    assert.match((await call("query", {})).error, /^Pass text/)
-    assert.match((await call("query", { from: 5 })).error, /pass within too/)
+    assert.match((await call("find", {})).error, /^Nothing to find/)
+    assert.match((await call("find", { offset: 5 })).error, /pass itemsOf too/)
   })
 
   await check("the page threw no errors", async () => assert.deepEqual(view.errors, []))

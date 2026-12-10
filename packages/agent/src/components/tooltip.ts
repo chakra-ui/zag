@@ -19,8 +19,8 @@ export const tooltipAgent: AgentDescriptor<tooltip.Api> = {
       await press(trigger)
     },
     // Opens after its delay
-    async setOpen({ api, args, waitFor }) {
-      const value = toBoolean(oneOf(args))
+    async setOpen({ api, input, waitFor }) {
+      const value = toBoolean(oneOf(input))
       api().setOpen(value, AGENT)
       await waitFor((api) => api.open === value)
       return { key: "open", value }

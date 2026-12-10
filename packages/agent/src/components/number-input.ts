@@ -11,9 +11,9 @@ export const numberInputAgent: AgentDescriptor<numberInput.Api> = {
   name: ({ scope }) => labelOf(scope, parts.label),
   state: ({ api }) => ({ value: api.value }),
   actions: {
-    setValue: ({ api, args, prop }) => {
+    setValue: ({ api, input, prop }) => {
       const value = inRange(
-        toNumber(oneOf(args)),
+        toNumber(oneOf(input)),
         Number(prop("min") ?? Number.NEGATIVE_INFINITY),
         Number(prop("max") ?? Number.POSITIVE_INFINITY),
       )

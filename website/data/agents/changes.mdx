@@ -1,13 +1,13 @@
 ---
-title: Tracking user changes
+title: Track user changes
 description:
-  Tell the agent what a person changed between its turns, and never overwrite
+  Tell the agent what the user changed between its turns, and never overwrite
   it.
 ---
 
-A model only sees the page when it calls a tool. If the person changes something
-in between, the agent works from an old picture, and can undo the person's
-choice without knowing it. `trackChanges` collects what happened in between:
+A model only sees the page when it calls a tool. If the user changes something
+in between, the agent works from an old picture, and can undo their choice
+without knowing it. `trackChanges` collects what happened in between:
 
 ```ts
 const changes = agent.trackChanges()
@@ -19,14 +19,14 @@ const { changes: recent } = changes.take()
 changes.stop()
 ```
 
-A person picking **Pro** in **Plan**:
+The user picking **Pro** in **Plan**:
 
 ```json
 {
   "changes": [
     {
       "ref": "c3",
-      "component": "radio-group",
+      "kind": "radio-group",
       "label": "Plan",
       "key": "value",
       "previous": "free",
@@ -39,28 +39,17 @@ A person picking **Pro** in **Plan**:
 - Several changes to one value show once, first to last. Back where it started,
   not at all.
 - A drag shows once. A refused change doesn't show.
-- The agent's own steps aren't listed: `act` already returned them.
+- The agent's own steps aren't listed: `run` already returned them.
 - Secrets show `"[redacted]"`.
 - Past 100, the oldest are dropped and counted in `olderLeftOut`.
 
 ## Let the model ask
 
-Add `changesTool` and answer it from `take()`:
+`createTools` includes `ui_get_user_changes`, which answers from its own
+`trackChanges()`. Its description tells the model to call it at the start of
+each turn.
 
-```ts
-import { agentTools, changesTool } from "@zag-js/agent"
-
-const tools = [...agentTools, changesTool]
-
-async function runTool(name: string, input: any) {
-  if (name === "changes") return changes.take()
-  // act, query and snapshot as before
-}
-```
-
-[WebMCP](/agents/webmcp) get this tool automatically.
-
-## Don't overwrite the person
+## Don't overwrite the user
 
 <AgentSequence figure="stale" />
 
@@ -68,10 +57,10 @@ The agent remembers what it read. A step on a value that changed since fails
 once:
 
 ```txt
-Plan changed to "pro" since you last read it. If the task still wants this, act again.
+Plan is now "pro", changed since you last read it. If the task still wants this, run the step again.
 ```
 
-Now it has read the new value, so acting again runs.
+Now it has read the new value, so running the step again works.
 
 ## Hear every change
 
@@ -81,5 +70,5 @@ const stop = agent.subscribe((change) => {
 })
 ```
 
-`source` is `"agent"` for a step, `"user"` for a person or the app. Nothing is
+`source` is `"agent"` for a step, `"user"` for the user or the app. Nothing is
 watched until something subscribes.

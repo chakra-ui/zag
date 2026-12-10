@@ -1,10 +1,10 @@
 ---
 title: Permissions
-description: Decide what an agent does alone, and what waits for a person.
+description: Decide what an agent does alone, and what waits for approval.
 ---
 
-Mark the controls an agent mustn't use alone. `allow` decides each step that
-touches one.
+Mark the controls an agent shouldn't use alone. Your `allow` decides each step
+that touches one, usually by asking the user.
 
 ```tsx
 <button
@@ -19,7 +19,7 @@ touches one.
 const agent = createAgent({
   components,
   allow: (step, { signal }) =>
-    step.confirm ? askThePerson(step.confirm, { signal }) : true,
+    step.confirm ? askUser(step.confirm, { signal }) : true,
 })
 ```
 
@@ -34,16 +34,17 @@ const agent = createAgent({
 | `data-agent-hidden`           | A region it shouldn't see   | Sees nothing        |
 
 Passwords, card numbers and one-time codes are secret already. Write the confirm
-text for the person who's asked.
+text for the user who approves it.
 
 A mark covers everything inside it. On a tab or accordion trigger, it keeps the
 section closed to searches. A step touching several marks gets them all in
 `step.confirm`, joined by semicolons.
 
-## When the person says no
+## When the user declines
 
-The step fails with `The person said no to "…"`, nothing after it runs, and a
-menu it opened closes.
+The step fails with `Declined: "…" wasn't approved.`, nothing after it runs, and
+a menu it opened closes. Without an `allow`, a marked step fails with
+`Approval required`, so the agent asks the user to do it.
 
 ## Waiting for an answer
 
@@ -54,6 +55,6 @@ menu it opened closes.
 createAgent({ components, allow, timeout: 60_000 })
 ```
 
-The next `act` waits behind the current one, so steps never interleave.
+The next `run` waits behind the current one, so steps never interleave.
 
 In development, a misspelled mark like `data-agent-confim` logs a warning.

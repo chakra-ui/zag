@@ -3,10 +3,13 @@ title: WebMCP
 description: Hand your page's tools to the browser's own agent through WebMCP.
 ---
 
-Some people will bring their own agent, built into the browser. With WebMCP, a
-page offers that agent tools, so it uses your components instead of clicking.
+Browsers are getting agents of their own.
+[WebMCP](https://webmachinelearning.github.io/webmcp/) lets a page register
+tools with `document.modelContext`, so that agent uses your components instead
+of clicking.
 
-One call hands it yours:
+The tools from `createTools` are WebMCP tools already. `registerTools` registers
+them for you:
 
 ```ts
 import { registerTools } from "@zag-js/agent"
@@ -28,27 +31,43 @@ signal aborts, your prompt can close, and no later step runs.
 
 ## What it gets
 
-- `snapshot`, `query` and `act`, the same as your own model.
-- `changes`, so it catches up on what the person did since its last call.
+The same four tools your own model gets: `ui_run_steps`, `ui_list_components`,
+`ui_find_components`, and `ui_get_user_changes`, so it catches up on what the
+user did since its last call.
 
 Errors come back as results, since the browser's agent can't read a thrown one.
+Calling `unregister` aborts the registration signal, which is how WebMCP removes
+a tool.
 
 ## Annotations
 
-| Tool                  | Annotation                                   |
-| --------------------- | -------------------------------------------- |
-| `snapshot`, `changes` | Read-only                                    |
-| `act`                 | Consequential: the browser may confirm first |
-| All                   | Untrusted output: text comes from the page   |
+| Tool                                        | Annotation                                              |
+| ------------------------------------------- | ------------------------------------------------------- |
+| `ui_list_components`, `ui_get_user_changes` | `readOnlyHint`                                          |
+| `ui_run_steps`                              | `consequentialHint`: the browser may confirm first      |
+| All                                         | `untrustedContentHint`: results hold text from the page |
+
+`ui_find_components` isn't read-only: `includeClosed` opens tabs and sections
+for a moment.
 
 ```ts
 registerTools(agent, {
   allow,
-  // For tests and dev tools: a person's own agent can skip them
+  // For tests and dev tools: a user's own agent can skip them
   debugging: true,
   // Other secure origins that may call them, like a site embedding this page
   exposedTo: ["https://example.com"],
 })
+```
+
+## Two agents on one page
+
+WebMCP keeps one tool per name. To register a second agent's tools, say for an
+embedded widget, give it a `prefix` in place of `ui_`:
+
+```ts
+registerTools(agent, { allow, prefix: "billing_" })
+// billing_run_steps, billing_list_components, …
 ```
 
 ## Try it in Chrome
@@ -58,9 +77,9 @@ browser's agent does, no model needed:
 
 ```ts
 const tools = await document.modelContext.getTools()
-const act = tools.find((tool) => tool.name === "act")
+const run = tools.find((tool) => tool.name === "ui_run_steps")
 
-await document.modelContext.executeTool(act, {
-  steps: [{ ref: "Plan", action: "setValue", args: ["Pro"] }],
+await document.modelContext.executeTool(run, {
+  steps: [{ ref: "Plan", action: "setValue", value: "Pro" }],
 })
 ```

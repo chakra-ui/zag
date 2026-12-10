@@ -15,13 +15,13 @@ export const popoverAgent: AgentDescriptor<popover.Api> = {
     [textOf(elementOf(scope, parts.title)), textOf(elementOf(scope, parts.description))].filter(Boolean),
   container: ({ scope }) => elementOf(scope, parts.content),
   actions: {
-    async press({ api, args, scope, press, waitFor }) {
+    async press({ api, input, scope, press, waitFor }) {
       if (!api().open) api().setOpen(true, AGENT)
       await waitFor((api) => api.open)
-      await pressIn(elementOf(scope, parts.content), args[0], press)
+      await pressIn(elementOf(scope, parts.content), input, press)
     },
-    setOpen: ({ api, args }) => {
-      const value = toBoolean(oneOf(args))
+    setOpen: ({ api, input }) => {
+      const value = toBoolean(oneOf(input))
       api().setOpen(value, AGENT)
       return { key: "open", value }
     },

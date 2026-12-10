@@ -26,18 +26,18 @@ export const menuAgent: AgentDescriptor<menu.Api> = {
   items: ({ scope }) => menuItems(scope).map((el) => ({ value: el.dataset.value ?? textOf(el), label: textOf(el) })),
   actions: {
     // Opened first: a menu may mount its items only while open
-    async press({ api, args, scope, item, press }) {
+    async press({ api, input, scope, item, press }) {
       if (!api().open) {
         api().setOpen(true, AGENT)
         await frames()
       }
-      const wanted = item(oneOf(args))
+      const wanted = item(oneOf(input))
       const el = menuItems(scope).find((candidate) => (candidate.dataset.value ?? textOf(candidate)) === wanted.value)
       if (!el) throw new Error(`${wanted.label} isn't in the menu.`)
       await press(el)
     },
-    setOpen: ({ api, args }) => {
-      const value = toBoolean(oneOf(args))
+    setOpen: ({ api, input }) => {
+      const value = toBoolean(oneOf(input))
       api().setOpen(value, AGENT)
       return { key: "open", value }
     },

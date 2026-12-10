@@ -13,8 +13,8 @@ export const pinInputAgent: AgentDescriptor<pinInput.Api> = {
   // A one-time code or masked pin is never read back
   state: ({ api, scope }) => ({ value: isSecret(elementOf(scope, parts.input)) ? REDACTED : api.valueAsString }),
   actions: {
-    setValue: ({ api, args }) => {
-      const value = toText(oneOf(args))
+    setValue: ({ api, input }) => {
+      const value = toText(oneOf(input))
       api().setValue(Array.from(value))
       return { key: "value", value }
     },

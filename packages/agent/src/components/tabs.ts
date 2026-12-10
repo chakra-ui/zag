@@ -11,8 +11,8 @@ export const tabsAgent: AgentDescriptor<tabs.Api> = {
   state: ({ api }) => ({ value: api.value }),
   items: ({ scope }) => sectionsOf(scope, parts.trigger),
   actions: {
-    setValue: ({ api, item, args }) => {
-      const value = item(oneOf(args)).value
+    setValue: ({ api, item, input }) => {
+      const value = item(oneOf(input)).value
       api().setValue(value, AGENT)
       return { key: "value", value }
     },

@@ -1,7 +1,7 @@
 # @zag-js/agent
 
-Lets an AI agent read and drive the Zag components on a page through three tools, `snapshot`, `query` and `act`, instead
-of reading the accessibility tree and clicking.
+Gives an AI agent the Zag components on a page as tools: it reads each component's state and changes it through the
+machine's own API, instead of reading the accessibility tree and clicking.
 
 ## Installation
 
@@ -12,18 +12,19 @@ npm i @zag-js/agent
 ## Usage
 
 ```ts
-import { agentTools, createAgent } from "@zag-js/agent"
+import { createAgent, createTools } from "@zag-js/agent"
 import { selectAgent } from "@zag-js/agent/select"
 import { tabsAgent } from "@zag-js/agent/tabs"
 
 // Before your components mount, so it hears every machine as it starts.
 const agent = createAgent({ components: [tabsAgent, selectAgent] })
 
-// Give `agentTools` to your model, and route each call to agent.snapshot, agent.query or agent.act.
+// ui_run_steps, ui_list_components, ui_find_components and ui_get_user_changes, each with WebMCP's execute(input, { signal })
+const tools = createTools(agent)
 ```
 
-See the [agent tools guide](https://zagjs.com/agents/agent-tools) for marking what needs a person, the browser's own
-agent (WebMCP), and describing your own machines.
+See the [agent tools guide](https://zagjs.com/agents/agent-tools) for approvals, the browser's own agent (WebMCP), and
+describing your own machines.
 
 ## Contribution
 

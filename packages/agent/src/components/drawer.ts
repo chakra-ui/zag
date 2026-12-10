@@ -15,9 +15,9 @@ export const drawerAgent: AgentDescriptor<drawer.Api> = {
     [textOf(elementOf(scope, parts.title)), textOf(elementOf(scope, parts.description))].filter(Boolean),
   container: ({ scope }) => elementOf(scope, parts.content),
   actions: {
-    press: ({ args, scope, press }) => pressIn(elementOf(scope, parts.content), args[0], press),
-    setOpen: ({ api, args }) => {
-      const value = toBoolean(oneOf(args))
+    press: ({ input, scope, press }) => pressIn(elementOf(scope, parts.content), input, press),
+    setOpen: ({ api, input }) => {
+      const value = toBoolean(oneOf(input))
       api().setOpen(value, AGENT)
       return { key: "open", value }
     },

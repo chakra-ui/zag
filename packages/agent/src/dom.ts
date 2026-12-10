@@ -64,7 +64,7 @@ export const isShown = (el: Element | null | undefined): el is HTMLElement => {
 export const isOffLimits = (el: Element) =>
   !!el.closest("[data-agent-hidden], [aria-hidden='true']:not([data-aria-hidden])")
 
-/** Why a person couldn't change it either: disabled (or inert, like behind a modal) or read-only. */
+/** Why the user couldn't change it either: disabled (or inert, like behind a modal) or read-only. */
 export function blockedOf(el: Element): "disabled" | "read-only" | undefined {
   if (el.matches("[disabled], [data-disabled], [aria-disabled='true']") || !!el.closest("[inert], fieldset:disabled")) {
     return "disabled"
@@ -192,7 +192,7 @@ export function matchText<T>(candidates: T[], text: string, textsOf: (candidate:
   )
   if (near.length > 1) {
     throw new Error(
-      `"${text}" fits ${near.map((candidate) => `"${textsOf(candidate)[0]}"`).join(" and ")}. Use the whole text of one.`,
+      `"${text}" fits ${near.map((candidate) => `"${textsOf(candidate)[0]}"`).join(" and ")}. Give the full text of the one you mean.`,
     )
   }
   return near[0]

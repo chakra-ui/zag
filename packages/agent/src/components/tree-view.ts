@@ -22,16 +22,16 @@ export const treeViewAgent: AgentDescriptor<treeView.Api> = {
   items: ({ api }) =>
     api.collection.getValues().map((value) => ({ value, label: api.collection.stringify(value) ?? value })),
   actions: {
-    select: ({ api, args, item }) => {
-      const value = listOf(args).map((arg) => item(arg).value)
+    select: ({ api, input, item }) => {
+      const value = listOf(input).map((arg) => item(arg).value)
       api().setSelectedValue(value)
       return { key: "value", value }
     },
     // Opens the given branches and the ones above them
-    expand: ({ api, args, item }) => {
+    expand: ({ api, input, item }) => {
       const values = branches(
         api(),
-        listOf(args).map((arg) => item(arg)),
+        listOf(input).map((arg) => item(arg)),
       )
       for (const value of values) api().expandParent(value)
       api().expand(values)
@@ -41,10 +41,10 @@ export const treeViewAgent: AgentDescriptor<treeView.Api> = {
         holds: (open) => values.every((one) => (open as string[]).includes(one)),
       }
     },
-    collapse: ({ api, args, item }) => {
+    collapse: ({ api, input, item }) => {
       const values = branches(
         api(),
-        listOf(args).map((arg) => item(arg)),
+        listOf(input).map((arg) => item(arg)),
       )
       api().collapse(values)
       return {

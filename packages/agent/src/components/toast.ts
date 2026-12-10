@@ -15,7 +15,7 @@ export const toastAgent: AgentDescriptor<toast.Api> = {
     [textOf(elementOf(scope, parts.title)), textOf(elementOf(scope, parts.description))].filter(Boolean),
   container: ({ scope }) => elementOf(scope, parts.root),
   actions: {
-    press: ({ args, scope, press }) => pressIn(elementOf(scope, parts.root), args[0], press),
+    press: ({ input, scope, press }) => pressIn(elementOf(scope, parts.root), input, press),
     dismiss: ({ api }) => api().dismiss(),
   },
 }
