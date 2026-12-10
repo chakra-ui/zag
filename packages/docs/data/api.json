@@ -817,8 +817,17 @@
       },
       "autoPlay": {
         "type": "boolean | { delay?: number | undefined; pauseOnHover?: boolean | undefined } | undefined",
-        "description": "Whether to scroll automatically. The default delay is 4000ms.\nAutoplay holds while the pointer is over the carousel unless `pauseOnHover` is `false`.",
+        "description": "Autoplay settings. `true` uses the defaults: a 4000ms delay, paused while the pointer is over the carousel.\nSetting it also makes autoplay start, unless `defaultPlaying` or `playing` says otherwise.",
         "defaultValue": "false"
+      },
+      "playing": {
+        "type": "boolean | undefined",
+        "description": "Whether autoplay is rotating, when controlled."
+      },
+      "defaultPlaying": {
+        "type": "boolean | undefined",
+        "description": "Whether autoplay starts rotating, when uncontrolled.\nIt doesn't start when the user prefers reduced motion; the autoplay trigger still starts it.",
+        "defaultValue": "!!autoPlay"
       },
       "allowMouseDrag": {
         "type": "boolean | undefined",
@@ -866,9 +875,9 @@
         "type": "((details: DragStatusDetails) => void) | undefined",
         "description": "Function called when the drag status changes."
       },
-      "onAutoplayStatusChange": {
-        "type": "((details: AutoplayStatusDetails) => void) | undefined",
-        "description": "Function called when the autoplay status changes."
+      "onPlayingChange": {
+        "type": "((details: PlayingChangeDetails) => void) | undefined",
+        "description": "Function called when autoplay starts or stops.\nEach page autoplay turns is reported by `onPageChange` with `reason: \"autoplay\"`."
       },
       "dir": {
         "type": "\"ltr\" | \"rtl\" | undefined",

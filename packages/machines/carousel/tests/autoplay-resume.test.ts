@@ -18,6 +18,11 @@ function setup(props: Partial<CarouselProps> = {}) {
   return { api, service }
 }
 
+function setVisibility(state: DocumentVisibilityState) {
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue(state)
+  document.dispatchEvent(new Event("visibilitychange"))
+}
+
 function pointerEnter(api: () => ReturnType<typeof connect>, pointerType = "mouse") {
   api().getRootProps().onPointerEnter({ pointerType })
 }
@@ -98,13 +103,13 @@ describe("@zag-js/carousel autoplay resume", () => {
     expect(api().page).toBe(0)
   })
 
-  test("toggling the autoplay prop resumes the same way", async () => {
-    const { api, service } = setup()
+  test("toggling the controlled playing prop resumes the same way", async () => {
+    const { api, service } = setup({ playing: true })
     await vi.advanceTimersByTimeAsync(600)
-    service.updateProps({ id: "carousel", count: 3, autoPlay: false })
+    service.updateProps({ id: "carousel", count: 3, autoPlay: { delay: 1000 }, playing: false })
     await flush()
     await vi.advanceTimersByTimeAsync(5000)
-    service.updateProps({ id: "carousel", count: 3, autoPlay: { delay: 1000 } })
+    service.updateProps({ id: "carousel", count: 3, autoPlay: { delay: 1000 }, playing: true })
     await flush()
 
     await vi.advanceTimersByTimeAsync(399)
@@ -146,17 +151,19 @@ describe("@zag-js/carousel autoplay resume", () => {
     expect(api().page).toBe(1)
   })
 
-  test("a hidden tab keeps the page's elapsed time for when autoplay resumes", async () => {
-    const { api } = setup()
+  test("a hidden tab holds the page and showing it finishes its delay", async () => {
+    const onPlayingChange = vi.fn()
+    const { api } = setup({ onPlayingChange })
     await vi.advanceTimersByTimeAsync(700)
-    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden")
-    document.dispatchEvent(new Event("visibilitychange"))
+    setVisibility("hidden")
     await flush()
-    expect(api().isPlaying).toBe(false)
+    expect(api().isPlaying).toBe(true)
 
     await vi.advanceTimersByTimeAsync(5000)
-    api().play()
+    expect(api().page).toBe(0)
+    setVisibility("visible")
     await flush()
+    expect(onPlayingChange).not.toHaveBeenCalled()
 
     await vi.advanceTimersByTimeAsync(299)
     expect(api().page).toBe(0)
@@ -178,22 +185,22 @@ describe("@zag-js/carousel autoplay resume", () => {
     expect(api().page).toBe(2)
   })
 
-  test("reports start and stop once, not on every page", async () => {
-    const onAutoplayStatusChange = vi.fn()
-    const { api } = setup({ onAutoplayStatusChange })
+  test("reports stop and start, while page turns go to onPageChange", async () => {
+    const onPlayingChange = vi.fn()
+    const onPageChange = vi.fn()
+    const { api } = setup({ onPlayingChange, onPageChange })
 
     await vi.advanceTimersByTimeAsync(2000)
-    expect(onAutoplayStatusChange.mock.calls.map(([details]) => details.type)).toEqual(["autoplay", "autoplay"])
+    expect(onPlayingChange).not.toHaveBeenCalled()
+    expect(onPageChange.mock.calls.map(([details]) => details.reason)).toEqual(["autoplay", "autoplay"])
 
     api().pause()
     await flush()
     api().play()
     await flush()
-    expect(onAutoplayStatusChange.mock.calls.map(([details]) => details.type)).toEqual([
-      "autoplay",
-      "autoplay",
-      "autoplay.stop",
-      "autoplay.start",
+    expect(onPlayingChange.mock.calls.map(([details]) => details)).toEqual([
+      { playing: false, reason: "script" },
+      { playing: true, reason: "script" },
     ])
   })
 
@@ -225,17 +232,17 @@ describe("@zag-js/carousel autoplay resume", () => {
   })
 
   test("stays playing while hovered and reports no status change", async () => {
-    const onAutoplayStatusChange = vi.fn()
-    const { api } = setup({ onAutoplayStatusChange })
+    const onPlayingChange = vi.fn()
+    const { api } = setup({ onPlayingChange })
     pointerEnter(api)
     await flush()
 
     expect(api().isPlaying).toBe(true)
-    expect(onAutoplayStatusChange).not.toHaveBeenCalled()
+    expect(onPlayingChange).not.toHaveBeenCalled()
 
     pointerLeave(api)
     await flush()
-    expect(onAutoplayStatusChange).not.toHaveBeenCalled()
+    expect(onPlayingChange).not.toHaveBeenCalled()
   })
 
   test("brushing over the carousel still turns the page", async () => {

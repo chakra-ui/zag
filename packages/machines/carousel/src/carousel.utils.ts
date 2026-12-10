@@ -1,4 +1,5 @@
 import { clampValue } from "@zag-js/utils/number"
+import type { PlayingChangeReason } from "./carousel.types"
 
 export const getSlidesPerMove = (slidesPerMove: number | "auto", slidesPerPage: number) =>
   slidesPerMove === "auto" ? Math.floor(slidesPerPage) : slidesPerMove
@@ -41,4 +42,24 @@ export function getPageSnapPoints(
     snapPoints.push(i)
   }
   return snapPoints
+}
+
+/** Maps the event that started or stopped autoplay to the reason `onPlayingChange` reports */
+export function getPlayingChangeReason(event: {
+  type: string
+  src?: string | undefined
+}): PlayingChangeReason | undefined {
+  switch (event.type) {
+    case "AUTOPLAY.START":
+    case "AUTOPLAY.PAUSE":
+      return (event.src as PlayingChangeReason | undefined) ?? "script"
+    case "VIEWPORT.FOCUS":
+      return "focus"
+    case "PAGE.NEXT":
+    case "PAGE.PREV":
+    case "PAGE.SET":
+    case "INDEX.SET":
+    case "DRAGGING.START":
+      return "interaction"
+  }
 }

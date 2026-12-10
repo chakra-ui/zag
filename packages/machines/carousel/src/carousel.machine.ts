@@ -1,5 +1,5 @@
 import { createMachine } from "@zag-js/core"
-import { addDomEvent, addGlobalEvent, AnimationFrame, raf, Timeout } from "@zag-js/dom-query"
+import { addDomEvent, addGlobalEvent, AnimationFrame, prefersReducedMotion, raf, Timeout } from "@zag-js/dom-query"
 import {
   createSharedIntersectionObserver,
   createSharedMutationObserver,
@@ -18,8 +18,15 @@ import { callAll } from "@zag-js/utils/functions"
 import { isObject, ensureProps } from "@zag-js/utils/guard"
 import { clampValue } from "@zag-js/utils/number"
 import * as dom from "./carousel.dom"
-import { getPageForIndex, getPageSnapPoints, getFlickVelocity, getSlidesPerMove } from "./carousel.utils"
+import {
+  getFlickVelocity,
+  getPageForIndex,
+  getPageSnapPoints,
+  getPlayingChangeReason,
+  getSlidesPerMove,
+} from "./carousel.utils"
 import type { CarouselSchema, PageChangeReason } from "./carousel.types"
+import type { Params } from "@zag-js/core"
 import { Countdown } from "./utils/countdown"
 
 const slideListObserver = /* @__PURE__ */ createSharedMutationObserver({ childList: true, subtree: true })
@@ -34,7 +41,8 @@ export const machine = createMachine<CarouselSchema>({
       defaultPage: 0,
       orientation: "horizontal",
       snapType: "mandatory",
-      loop: !!props.autoPlay,
+      loop: !!(props.autoPlay || props.playing || props.defaultPlaying),
+      defaultPlaying: !!props.autoPlay,
       slidesPerPage: 1,
       slidesPerMove: "auto",
       spacing: "0px",
@@ -56,7 +64,7 @@ export const machine = createMachine<CarouselSchema>({
   },
 
   initialState({ prop }) {
-    return prop("autoPlay") ? "autoplay" : "idle"
+    return (prop("playing") ?? prop("defaultPlaying")) ? "autoplay" : "idle"
   },
 
   context({ prop, bindable, getContext, getEvent }) {
@@ -118,8 +126,9 @@ export const machine = createMachine<CarouselSchema>({
     track([() => prop("count")], () => {
       send({ type: "SNAP.REFRESH" })
     })
-    track([() => !!prop("autoPlay")], () => {
-      send({ type: prop("autoPlay") ? "AUTOPLAY.START" : "AUTOPLAY.PAUSE", src: "autoplay.prop.change" })
+    track([() => prop("playing")], () => {
+      if (prop("playing") === undefined) return
+      send({ type: prop("playing") ? "CONTROLLED.PLAY" : "CONTROLLED.STOP" })
     })
   },
 
@@ -150,7 +159,7 @@ export const machine = createMachine<CarouselSchema>({
 
   effects: ["trackSlideMutation", "trackSlideIntersections", "trackSlideResize"],
 
-  entry: ["setSnapPoints", "setPage"],
+  entry: ["setSnapPoints", "setPage", "skipAutoplayForReducedMotion"],
 
   exit: ["clearScrollEndTimer", "cancelFrames", "clearAutoplayCountdown"],
 
@@ -164,9 +173,18 @@ export const machine = createMachine<CarouselSchema>({
           target: "dragging",
           actions: ["invokeDragStart"],
         },
-        "AUTOPLAY.START": {
+        "AUTOPLAY.START": [
+          {
+            guard: "isPlayingControlled",
+            actions: ["invokeOnPlay"],
+          },
+          {
+            target: "autoplay",
+            actions: ["invokeOnPlay"],
+          },
+        ],
+        "CONTROLLED.PLAY": {
           target: "autoplay",
-          actions: ["invokeAutoplayStart"],
         },
         "USER.SCROLL": {
           target: "userScroll",
@@ -185,6 +203,9 @@ export const machine = createMachine<CarouselSchema>({
         },
         "VIEWPORT.BLUR": {
           target: "idle",
+        },
+        "CONTROLLED.PLAY": {
+          target: "autoplay",
         },
         "PAGE.NEXT": {
           actions: ["clearScrollEndTimer", "setNextPage"],
@@ -226,6 +247,11 @@ export const machine = createMachine<CarouselSchema>({
         },
         "SCROLL.END": [
           {
+            guard: "isPlayingOn",
+            target: "autoplay",
+            actions: ["clearScrollEndTimer", "setClosestPage", "invokeDraggingEnd"],
+          },
+          {
             guard: "isFocused",
             target: "focus",
             actions: ["clearScrollEndTimer", "setClosestPage", "invokeDraggingEnd"],
@@ -262,18 +288,78 @@ export const machine = createMachine<CarouselSchema>({
     autoplay: {
       initial: "running",
       effects: ["trackDocumentVisibility", "trackScroll"],
-      exit: ["invokeAutoplayEnd"],
       on: {
         "SNAP.CHANGE": {
           actions: ["scrollToPageIfDrifted"],
         },
         "DRAGGING.START": {
           target: "dragging",
-          actions: ["invokeDragStart"],
+          actions: ["invokeDragStart", "invokeOnStop"],
         },
-        "AUTOPLAY.PAUSE": {
+        "AUTOPLAY.PAUSE": [
+          {
+            guard: "isPlayingControlled",
+            actions: ["invokeOnStop"],
+          },
+          {
+            target: "idle",
+            actions: ["invokeOnStop"],
+          },
+        ],
+        "CONTROLLED.STOP": {
           target: "idle",
         },
+        "VIEWPORT.FOCUS": [
+          {
+            guard: "isPlayingControlled",
+            actions: ["invokeOnStop"],
+          },
+          {
+            target: "focus",
+            actions: ["invokeOnStop"],
+          },
+        ],
+        // Paging stops autoplay; a controlled carousel keeps rotating until `playing` changes
+        "PAGE.NEXT": [
+          {
+            guard: "isPlayingControlled",
+            actions: ["clearScrollEndTimer", "setNextPage", "invokeOnStop", "restartAutoplayCountdown"],
+          },
+          {
+            target: "idle",
+            actions: ["clearScrollEndTimer", "setNextPage", "invokeOnStop"],
+          },
+        ],
+        "PAGE.PREV": [
+          {
+            guard: "isPlayingControlled",
+            actions: ["clearScrollEndTimer", "setPrevPage", "invokeOnStop", "restartAutoplayCountdown"],
+          },
+          {
+            target: "idle",
+            actions: ["clearScrollEndTimer", "setPrevPage", "invokeOnStop"],
+          },
+        ],
+        "PAGE.SET": [
+          {
+            guard: "isPlayingControlled",
+            actions: ["clearScrollEndTimer", "setPage", "invokeOnStop", "restartAutoplayCountdown"],
+          },
+          {
+            target: "idle",
+            actions: ["clearScrollEndTimer", "setPage", "invokeOnStop"],
+          },
+        ],
+        "INDEX.SET": [
+          {
+            guard: "isPlayingControlled",
+            actions: ["clearScrollEndTimer", "setMatchingPage", "invokeOnStop", "restartAutoplayCountdown"],
+          },
+          {
+            target: "idle",
+            actions: ["clearScrollEndTimer", "setMatchingPage", "invokeOnStop"],
+          },
+        ],
       },
       states: {
         running: {
@@ -281,11 +367,14 @@ export const machine = createMachine<CarouselSchema>({
           exit: ["pauseAutoplayCountdown"],
           on: {
             "AUTOPLAY.TICK": {
-              actions: ["setNextPage", "invokeAutoplay", "resetAutoplayCountdown", "resumeAutoplayCountdown"],
+              actions: ["setNextPage", "resetAutoplayCountdown", "resumeAutoplayCountdown"],
             },
             "POINTER.ENTER": {
               guard: "pauseOnHover",
               target: "hovered",
+            },
+            "DOC.HIDDEN": {
+              target: "hidden",
             },
           },
         },
@@ -293,6 +382,17 @@ export const machine = createMachine<CarouselSchema>({
         hovered: {
           on: {
             "POINTER.LEAVE": {
+              target: "running",
+            },
+            "DOC.HIDDEN": {
+              target: "hidden",
+            },
+          },
+        },
+        // Holds the countdown while the tab is hidden; showing it again finishes the page's delay
+        hidden: {
+          on: {
+            "DOC.VISIBLE": {
               target: "running",
             },
           },
@@ -305,6 +405,8 @@ export const machine = createMachine<CarouselSchema>({
     guards: {
       isFocused: ({ scope }) => scope.isActiveElement(dom.getItemGroupEl(scope)),
       pauseOnHover: ({ computed }) => computed("pauseOnHover"),
+      isPlayingControlled: ({ prop }) => prop("playing") !== undefined,
+      isPlayingOn: ({ prop }) => prop("playing") === true,
     },
 
     effects: {
@@ -385,8 +487,7 @@ export const machine = createMachine<CarouselSchema>({
       trackDocumentVisibility({ scope, send }) {
         const doc = scope.getDoc()
         const onVisibilityChange = () => {
-          if (doc.visibilityState === "visible") return
-          send({ type: "AUTOPLAY.PAUSE", src: "doc.hidden" })
+          send({ type: doc.visibilityState === "visible" ? "DOC.VISIBLE" : "DOC.HIDDEN" })
         }
         return addGlobalEvent(doc, "visibilitychange", onVisibilityChange)
       },
@@ -436,9 +537,7 @@ export const machine = createMachine<CarouselSchema>({
         refs.get("scrollEndTimeout").cancel()
       },
       resumeAutoplayCountdown({ refs, computed, send }) {
-        refs.get("autoplayCountdown").resume(computed("autoplayInterval"), () => {
-          send({ type: computed("canScrollNext") ? "AUTOPLAY.TICK" : "AUTOPLAY.PAUSE", src: "autoplay" })
-        })
+        resumeCountdown({ refs, computed, send })
       },
       pauseAutoplayCountdown({ refs }) {
         refs.get("autoplayCountdown").pause()
@@ -570,15 +669,30 @@ export const machine = createMachine<CarouselSchema>({
       invokeDraggingEnd({ context, prop }) {
         prop("onDragStatusChange")?.({ type: "dragging.end", isDragging: false, page: context.get("page") })
       },
-      invokeAutoplay({ context, prop }) {
-        prop("onAutoplayStatusChange")?.({ type: "autoplay", isPlaying: true, page: context.get("page") })
+      invokeOnPlay({ prop, event }) {
+        prop("onPlayingChange")?.({ playing: true, reason: getPlayingChangeReason(event) })
       },
-      invokeAutoplayStart({ context, prop }) {
-        prop("onAutoplayStatusChange")?.({ type: "autoplay.start", isPlaying: true, page: context.get("page") })
+      invokeOnStop({ prop, event }) {
+        prop("onPlayingChange")?.({ playing: false, reason: getPlayingChangeReason(event) })
       },
-      invokeAutoplayEnd({ context, prop }) {
-        prop("onAutoplayStatusChange")?.({ type: "autoplay.stop", isPlaying: false, page: context.get("page") })
+      restartAutoplayCountdown({ state, refs, computed, send }) {
+        if (!state.matches("autoplay.running")) return
+        refs.get("autoplayCountdown").reset()
+        resumeCountdown({ refs, computed, send })
+      },
+      skipAutoplayForReducedMotion({ state, prop, scope, send }) {
+        if (prop("playing") !== undefined || !state.matches("autoplay")) return
+        if (!prefersReducedMotion(scope.getWin())) return
+        send({ type: "AUTOPLAY.PAUSE", src: "reduced-motion" })
       },
     },
   },
 })
+
+// Turns the page once the delay is used up, or stops on the last page without `loop`
+function resumeCountdown({ refs, computed, send }: Pick<Params<CarouselSchema>, "refs" | "computed" | "send">) {
+  refs.get("autoplayCountdown").resume(computed("autoplayInterval"), () => {
+    if (computed("canScrollNext")) send({ type: "AUTOPLAY.TICK", src: "autoplay" })
+    else send({ type: "AUTOPLAY.PAUSE", src: "end" })
+  })
+}

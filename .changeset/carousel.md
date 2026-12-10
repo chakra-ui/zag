@@ -14,3 +14,16 @@
 - Pause autoplay while a mouse or pen is over the carousel. Turn it off with `autoPlay: { pauseOnHover: false }`.
 
 - Make `autoPlay.delay` optional.
+
+- **Breaking:** Replace `onAutoplayStatusChange` with `onPlayingChange({ playing, reason })`. Page turns come through
+  `onPageChange` with `reason: "autoplay"`.
+
+- **Breaking:** Stop starting and stopping autoplay when `autoPlay` changes after mount. Use `playing` instead.
+
+- Add `playing` and `defaultPlaying` to control autoplay.
+
+- Pause autoplay while the tab is hidden and resume it when shown, instead of stopping it.
+
+- Stop autoplay when keyboard focus moves into the slides, as the WAI-ARIA carousel pattern asks.
+
+- Keep autoplay from starting on its own when the user prefers reduced motion.

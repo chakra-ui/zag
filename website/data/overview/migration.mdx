@@ -206,6 +206,35 @@ The machine takes four type parameters instead of two.
 + setSrc(nextSrc) // passed to <img src={src} />
 ```
 
+### Carousel
+
+`onAutoplayStatusChange` is now `onPlayingChange`, which reports only starts and
+stops, with a `reason`. Each page autoplay turns comes through `onPageChange`
+with `reason: "autoplay"`.
+
+```diff
+  carousel.machine({
+-   onAutoplayStatusChange(details) {
+-     if (details.type === "autoplay.stop") onStop()
+-   },
++   onPlayingChange(details) {
++     if (!details.playing) onStop(details.reason)
++   },
+  })
+```
+
+Changing `autoPlay` after mount no longer starts or stops autoplay. Pass
+`playing` to control it, or call `api.play()` and `api.pause()`.
+
+```diff
+  carousel.machine({
+-   autoPlay: isPlaying,
++   autoPlay: true,
++   playing: isPlaying,
++   onPlayingChange: (details) => setIsPlaying(details.playing),
+  })
+```
+
 ### Combobox
 
 `disableLayer` is now `inline`. An inline combobox is always open, isn't

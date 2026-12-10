@@ -97,10 +97,10 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
       send({ type: "PAGE.PREV", instant, src: "script" })
     },
     play() {
-      send({ type: "AUTOPLAY.START" })
+      send({ type: "AUTOPLAY.START", src: "script" })
     },
     pause() {
-      send({ type: "AUTOPLAY.PAUSE" })
+      send({ type: "AUTOPLAY.PAUSE", src: "script" })
     },
     isInView(index) {
       return Array.from(context.get("slidesInView")).includes(index)
@@ -332,7 +332,7 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         "aria-label": isPlaying ? translations.autoplayStop : translations.autoplayStart,
         onClick(event) {
           if (event.defaultPrevented) return
-          send({ type: isPlaying ? "AUTOPLAY.PAUSE" : "AUTOPLAY.START" })
+          send({ type: isPlaying ? "AUTOPLAY.PAUSE" : "AUTOPLAY.START", src: "toggle" })
         },
       })
     },

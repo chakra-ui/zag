@@ -17,13 +17,15 @@ export const props = createProps<CarouselProps>()([
   "slidesPerMove",
   "spacing",
   "autoPlay",
+  "playing",
+  "defaultPlaying",
   "allowMouseDrag",
   "inViewThreshold",
   "translations",
   "snapType",
   "autoSize",
   "onDragStatusChange",
-  "onAutoplayStatusChange",
+  "onPlayingChange",
 ])
 export const splitProps = createSplitProps<Partial<CarouselProps>>(props)
 

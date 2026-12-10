@@ -227,40 +227,69 @@ const service = useMachine(carousel.machine, {
 
 ### Autoplay
 
-Set `autoPlay` to `true` to move to the next page every 4 seconds, or pass
-`{ delay }` in milliseconds. It loops back to the first page, since `loop`
-defaults to `true` with autoplay; set `loop: false` to stop on the last page. It
-also stops when the tab is hidden, and when the user drags or presses a trigger
-or indicator.
-
-Autoplay pauses while a mouse or pen is over the carousel, as the
-[WAI-ARIA carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)
-asks, and finishes the page's delay when the pointer leaves. `api.isPlaying`
-stays `true` while it is paused. Pass `autoPlay: { pauseOnHover: false }` to
-keep it moving.
+Set `autoPlay` to move to the next page every 4 seconds, or pass `{ delay }` in
+milliseconds. It loops back to the first page, since `loop` defaults to `true`
+with autoplay; set `loop: false` to stop on the last page.
 
 <Example id="CarouselAutoplay">
 
 ```tsx
 const service = useMachine(carousel.machine, {
   autoPlay: { delay: 2000 },
-  onAutoplayStatusChange(details) {
-    // details => { type: "autoplay.start" | "autoplay" | "autoplay.stop"; page: number; isPlaying: boolean }
-    console.log(details.type)
+  onPlayingChange(details) {
+    // details => { playing: boolean; reason?: "toggle" | "script" | "interaction" | "focus" | "end" | "reduced-motion" }
+    console.log(details.playing, details.reason)
   },
 })
 ```
 
 </Example>
 
-Render the autoplay trigger to let users pause and resume it, or call
-`api.play()` and `api.pause()`. `api.isPlaying` tells you which.
+Autoplay follows the
+[WAI-ARIA carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/):
+
+- It pauses while a mouse or pen is over the carousel or the tab is hidden, and
+  finishes the page's delay once it's back. `api.isPlaying` stays `true` while
+  it is paused. Pass `autoPlay: { pauseOnHover: false }` to keep it moving under
+  the pointer.
+- It stops when the user pages, drags or moves keyboard focus into the slides,
+  and on the last page without `loop`.
+- It doesn't start on its own when the user prefers reduced motion. The autoplay
+  trigger still starts it.
+
+Each page it turns is reported by `onPageChange` with `reason: "autoplay"`.
+
+Render the autoplay trigger to let users start and stop it, or call `api.play()`
+and `api.pause()`. `api.isPlaying` tells you which.
 
 ```tsx
 <button {...api.getAutoplayTriggerProps()}>
   {api.isPlaying ? "Pause" : "Play"}
 </button>
 ```
+
+### Controlled autoplay
+
+Use `playing` and `onPlayingChange` to control autoplay. The trigger, paging and
+focus then call `onPlayingChange` and wait for `playing` to change.
+
+<Example id="CarouselAutoplayControlled">
+
+```tsx
+const [playing, setPlaying] = useState(true)
+
+const service = useMachine(carousel.machine, {
+  autoPlay: { delay: 2000 },
+  playing,
+  onPlayingChange(details) {
+    setPlaying(details.playing)
+  },
+})
+```
+
+</Example>
+
+Use `defaultPlaying: false` to set up autoplay without starting it.
 
 ### Programmatic control
 

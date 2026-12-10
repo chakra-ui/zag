@@ -39,10 +39,23 @@ export interface DragStatusDetails {
   isDragging: boolean
 }
 
-export interface AutoplayStatusDetails {
-  type: "autoplay.start" | "autoplay" | "autoplay.stop"
-  page: number
-  isPlaying: boolean
+export type PlayingChangeReason =
+  /** The autoplay trigger */
+  | "toggle"
+  /** `api.play()` or `api.pause()` */
+  | "script"
+  /** Paging, indicators, keys or dragging */
+  | "interaction"
+  /** Keyboard focus moved into the slides */
+  | "focus"
+  /** Reached the last page without `loop` */
+  | "end"
+  /** The user prefers reduced motion, so `defaultPlaying` didn't start it */
+  | "reduced-motion"
+
+export interface PlayingChangeDetails {
+  playing: boolean
+  reason?: PlayingChangeReason | undefined
 }
 
 /* -----------------------------------------------------------------------------
@@ -103,11 +116,21 @@ export interface CarouselProps extends DirectionProperty, CommonProperties, Orie
    */
   slidesPerMove?: number | "auto" | undefined
   /**
-   * Whether to scroll automatically. The default delay is 4000ms.
-   * Autoplay holds while the pointer is over the carousel unless `pauseOnHover` is `false`.
+   * Autoplay settings. `true` uses the defaults: a 4000ms delay, paused while the pointer is over the carousel.
+   * Setting it also makes autoplay start, unless `defaultPlaying` or `playing` says otherwise.
    * @default false
    */
   autoPlay?: boolean | { delay?: number | undefined; pauseOnHover?: boolean | undefined } | undefined
+  /**
+   * Whether autoplay is rotating, when controlled.
+   */
+  playing?: boolean | undefined
+  /**
+   * Whether autoplay starts rotating, when uncontrolled.
+   * It doesn't start when the user prefers reduced motion; the autoplay trigger still starts it.
+   * @default !!autoPlay
+   */
+  defaultPlaying?: boolean | undefined
   /**
    * Whether to allow scrolling via dragging with mouse
    * @default false
@@ -157,9 +180,10 @@ export interface CarouselProps extends DirectionProperty, CommonProperties, Orie
    */
   onDragStatusChange?: ((details: DragStatusDetails) => void) | undefined
   /**
-   * Function called when the autoplay status changes.
+   * Function called when autoplay starts or stops.
+   * Each page autoplay turns is reported by `onPageChange` with `reason: "autoplay"`.
    */
-  onAutoplayStatusChange?: ((details: AutoplayStatusDetails) => void) | undefined
+  onPlayingChange?: ((details: PlayingChangeDetails) => void) | undefined
 }
 
 type PropsWithDefault =
@@ -172,6 +196,7 @@ type PropsWithDefault =
   | "slidesPerMove"
   | "spacing"
   | "autoPlay"
+  | "defaultPlaying"
   | "allowMouseDrag"
   | "inViewThreshold"
   | "count"
@@ -214,6 +239,7 @@ export interface CarouselSchema {
     | "autoplay"
     | "autoplay.running"
     | "autoplay.hovered"
+    | "autoplay.hidden"
     | "userScroll"
     | "focus"
   effect: string

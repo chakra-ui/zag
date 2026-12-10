@@ -160,14 +160,38 @@ export function CarouselAutoplay() {
   const api = useCarousel({
     autoPlay: { delay: 2000 },
     loop: true,
-    onAutoplayStatusChange(details) {
-      setStatus(details.type)
+    onPlayingChange(details) {
+      setStatus(
+        `${details.playing ? "playing" : "stopped"} (${details.reason ?? "—"})`,
+      )
     },
   })
   return (
     <Stack align="center">
       <Slides api={api} autoplay />
-      <Log label="onAutoplayStatusChange" value={status} />
+      <Log label="onPlayingChange" value={status} />
+    </Stack>
+  )
+}
+
+export function CarouselAutoplayControlled() {
+  const [playing, setPlaying] = useState(true)
+  const api = useCarousel({
+    autoPlay: { delay: 2000 },
+    loop: true,
+    playing,
+    onPlayingChange(details) {
+      setPlaying(details.playing)
+    },
+  })
+  return (
+    <Stack align="center">
+      <Slides api={api} autoplay />
+      <Row>
+        <Button onClick={() => setPlaying(true)}>Play</Button>
+        <Button onClick={() => setPlaying(false)}>Stop</Button>
+      </Row>
+      <Log label="playing" value={String(playing)} />
     </Stack>
   )
 }
@@ -290,4 +314,5 @@ export const carouselExamples = {
   CarouselAutoSize,
   CarouselMouseDrag,
   CarouselAutoplay,
+  CarouselAutoplayControlled,
 }
