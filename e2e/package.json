@@ -9,7 +9,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@internationalized/date": "3.12.4",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
     "@zag-js/shared": "workspace:*",
     "@zag-js/testing": "workspace:*",

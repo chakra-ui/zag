@@ -66,7 +66,7 @@
     }
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/jsdom": "^30.0.0",
     "@vitest/browser-playwright": "5.1.2",
     "axe-core": "4.14.1",
