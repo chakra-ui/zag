@@ -299,6 +299,9 @@ importers:
       '@zag-js/checkbox':
         specifier: workspace:*
         version: link:../../packages/machines/checkbox
+      '@zag-js/clipboard':
+        specifier: workspace:*
+        version: link:../../packages/machines/clipboard
       '@zag-js/collapsible':
         specifier: workspace:*
         version: link:../../packages/machines/collapsible
@@ -368,6 +371,12 @@ importers:
       '@zag-js/react':
         specifier: workspace:*
         version: link:../../packages/frameworks/react
+      '@zag-js/scroll-picker':
+        specifier: workspace:*
+        version: link:../../packages/machines/scroll-picker
+      '@zag-js/segmented-control':
+        specifier: workspace:*
+        version: link:../../packages/machines/segmented-control
       '@zag-js/select':
         specifier: workspace:*
         version: link:../../packages/machines/select
@@ -2160,6 +2169,12 @@ importers:
       '@zag-js/rating-group':
         specifier: workspace:*
         version: link:../machines/rating-group
+      '@zag-js/scroll-picker':
+        specifier: workspace:*
+        version: link:../machines/scroll-picker
+      '@zag-js/segmented-control':
+        specifier: workspace:*
+        version: link:../machines/segmented-control
       '@zag-js/select':
         specifier: workspace:*
         version: link:../machines/select

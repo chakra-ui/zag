@@ -4,6 +4,7 @@
 import * as angleSlider from "@zag-js/angle-slider"
 import * as carousel from "@zag-js/carousel"
 import * as cascadeSelect from "@zag-js/cascade-select"
+import * as clipboard from "@zag-js/clipboard"
 import * as collapsible from "@zag-js/collapsible"
 import * as colorPicker from "@zag-js/color-picker"
 import * as combobox from "@zag-js/combobox"
@@ -25,6 +26,8 @@ import * as popover from "@zag-js/popover"
 import * as radioGroup from "@zag-js/radio-group"
 import * as ratingGroup from "@zag-js/rating-group"
 import { normalizeProps, useMachine } from "@zag-js/react"
+import * as scrollPicker from "@zag-js/scroll-picker"
+import * as segmentedControl from "@zag-js/segmented-control"
 import * as slider from "@zag-js/slider"
 import * as splitter from "@zag-js/splitter"
 import * as steps from "@zag-js/steps"
@@ -57,6 +60,67 @@ function RadioGroup() {
           <span {...api.getItemControlProps({ value: plan.toLowerCase() })} />
         </label>
       ))}
+    </div>
+  )
+}
+
+function SegmentedControl() {
+  const api = segmentedControl.connect(
+    useMachine(segmentedControl.machine, { id: React.useId(), defaultValue: "list" }),
+    normalizeProps,
+  )
+  return (
+    <div {...api.getRootProps()}>
+      <span {...api.getLabelProps()}>View</span>
+      {["List", "Grid", "Board"].map((layout) => (
+        <button key={layout} {...api.getItemProps({ value: layout.toLowerCase() })}>
+          <span {...api.getItemTextProps({ value: layout.toLowerCase() })}>{layout}</span>
+        </button>
+      ))}
+      <input {...api.getHiddenInputProps()} />
+      <div {...api.getIndicatorProps()} />
+    </div>
+  )
+}
+
+const hours = scrollPicker.collection({ items: ["08", "09", "10", "11"] })
+
+function ScrollPicker() {
+  const api = scrollPicker.connect(
+    useMachine(scrollPicker.machine, { id: React.useId(), collection: hours, defaultValue: "09" }),
+    normalizeProps,
+  )
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Start hour</label>
+      <div {...api.getControlProps()}>
+        <div {...api.getViewportProps()}>
+          {api.collection.items.map((item) => (
+            <div key={item} {...api.getItemProps({ item })}>
+              {item}
+            </div>
+          ))}
+        </div>
+        <div {...api.getIndicatorProps()} />
+      </div>
+      <input {...api.getHiddenInputProps()} />
+    </div>
+  )
+}
+
+// The bridge has no description for it: its trigger is read as a plain button
+function Clipboard() {
+  const api = clipboard.connect(
+    useMachine(clipboard.machine, { id: React.useId(), value: "https://example.com/invite" }),
+    normalizeProps,
+  )
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Invite link</label>
+      <div {...api.getControlProps()}>
+        <input {...api.getInputProps()} />
+        <button {...api.getTriggerProps()}>{api.copied ? "Copied" : "Copy"}</button>
+      </div>
     </div>
   )
 }
@@ -748,6 +812,9 @@ function Screen() {
       <Splitter />
       <Timer />
       <Toasts />
+      <SegmentedControl />
+      <ScrollPicker />
+      <Clipboard />
     </main>
   )
 }

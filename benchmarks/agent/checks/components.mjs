@@ -28,6 +28,8 @@ export default async function ({ open, check }) {
     const kinds = new Set(entries.map((entry) => entry.component))
     for (const kind of [
       "radio-group",
+      "segmented-control",
+      "scroll-picker",
       "toggle-group",
       "toggle",
       "slider",
@@ -68,8 +70,8 @@ export default async function ({ open, check }) {
     )
     assert.deepEqual(
       entries.filter((entry) => entry.component === "field").map((entry) => entry.label),
-      [],
-      "only Zag parts are on this screen",
+      ["Invite link"],
+      "only Zag parts, and the undescribed clipboard's input, are fields on this screen",
     )
     assert.deepEqual(view.errors, [])
   })
@@ -195,5 +197,22 @@ export default async function ({ open, check }) {
     )
     await run({ ref: "Message deleted", action: "press", args: ["Undo"] })
     assert.ok((await log()).pressed.includes("undo"))
+  })
+
+  await check("a segmented control and a scroll picker take a value", async () => {
+    await expectState("View", [{ action: "setValue", args: ["Grid"] }], { value: "grid" })
+    await expectState("Start hour", [{ action: "setValue", args: ["10"] }], { value: "10" })
+  })
+
+  await check("an undescribed machine's button and read-only input are read as plain ones", async () => {
+    const entries = await snapshot()
+    const copy = entries.find((entry) => entry.label === "Copy to clipboard")
+    const link = entries.find((entry) => entry.label === "Invite link")
+    assert.deepEqual([copy?.component, copy?.actions], ["button", ["press"]])
+    assert.deepEqual([link?.component, link?.value, link?.actions], ["field", "https://example.com/invite", []])
+
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
+    await run({ ref: copy.ref, action: "press" })
+    await page.waitForSelector("[data-copied]")
   })
 }

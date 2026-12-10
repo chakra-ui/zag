@@ -61,6 +61,8 @@
     "@zag-js/popover": "workspace:*",
     "@zag-js/radio-group": "workspace:*",
     "@zag-js/rating-group": "workspace:*",
+    "@zag-js/scroll-picker": "workspace:*",
+    "@zag-js/segmented-control": "workspace:*",
     "@zag-js/select": "workspace:*",
     "@zag-js/slider": "workspace:*",
     "@zag-js/splitter": "workspace:*",

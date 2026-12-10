@@ -25,6 +25,8 @@ import { pinInputAgent } from "./pin-input"
 import { popoverAgent } from "./popover"
 import { radioGroupAgent } from "./radio-group"
 import { ratingGroupAgent } from "./rating-group"
+import { scrollPickerAgent } from "./scroll-picker"
+import { segmentedControlAgent } from "./segmented-control"
 import { selectAgent } from "./select"
 import { sliderAgent } from "./slider"
 import { splitterAgent } from "./splitter"
@@ -69,6 +71,8 @@ export {
   popoverAgent,
   radioGroupAgent,
   ratingGroupAgent,
+  scrollPickerAgent,
+  segmentedControlAgent,
   selectAgent,
   sliderAgent,
   splitterAgent,
@@ -91,6 +95,8 @@ export type { ActionContext, AgentDescriptor, AgentItem, ClosedPlace, Expected }
 export const allComponents: AgentDescriptor[] = [
   tabsAgent,
   accordionAgent,
+  scrollPickerAgent,
+  segmentedControlAgent,
   selectAgent,
   switchAgent,
   checkboxAgent,

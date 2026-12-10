@@ -189,13 +189,17 @@ export function createAgent(options: CreateAgentOptions) {
   const apiOf = (running: RunningMachine, descriptor: AgentDescriptor) =>
     descriptor.connect(running.getService(), normalize)
 
+  // Only described machines: an undescribed one's buttons and text fields are read as plain ones
   function machineIds() {
-    return new Set(Array.from(machines, (running) => running.getService().scope.id).filter(Boolean) as string[])
+    const described = Array.from(machines).filter((running) => descriptorOf(running))
+    return new Set(described.map((running) => running.getService().scope.id).filter(Boolean) as string[])
   }
 
-  // Every part, hidden inputs included, carries `data-<scope>-<part>="<machine id>"`
+  // Every part carries `data-<scope>-<part>="<machine id>"`; a hidden input is never the agent's, described or not
   const isPart = (el: Element, ids: Set<string>) =>
-    Array.from(el.attributes).some((attr) => attr.name.startsWith("data-") && ids.has(attr.value))
+    Array.from(el.attributes).some(
+      (attr) => attr.name.startsWith("data-") && (ids.has(attr.value) || attr.name.endsWith("-hidden-input")),
+    )
 
   /* -----------------------------------------------------------------------------
    * Change feed
