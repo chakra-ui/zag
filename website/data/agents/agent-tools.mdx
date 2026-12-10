@@ -1,26 +1,44 @@
 ---
 title: Agent tools
-description: Let an AI agent use your components through their own APIs.
+description: Let an AI model use your components through their own APIs.
 new: true
 ---
 
-Agents are starting to use the apps we build: filling in forms, changing
-settings, checking out for someone.
+`@zag-js/agent` lets an AI model use your components the way a user would, by
+calling their APIs instead of clicking.
 
-Most do it like a screen reader. They read the page, click one control, then
-read the whole page again. Every control costs a round trip.
+Say your settings page has a chat, and the user asks for two changes. Each
+component describes itself to the model, which sends back one list of steps:
 
-Your Zag components already know their state and how to change it.
-`@zag-js/agent` hands that to the agent: each component is a name, a value and
-its actions, and one call can change many.
+<AgentFlow />
+
+Each step runs through the component's own API, like `api.setValue`. Your
+`onValueChange` fires and your store updates, as if the user had done it.
+
+Without it, an agent uses the page the way a screen reader does: it reads the
+page, clicks one control, then reads it all again. Here's the same task both
+ways, six changes on a settings page and a save:
 
 <AgentToolsCompare />
 
-On the [benchmark](/agents/benchmark), that's 2 tool calls instead of 18, and 6%
-of the tokens.
+Clicking took 18 tool calls. With agent tools it took 2, and 6% of the tokens.
+See [how it was measured](/agents/benchmark).
 
-The agent plays by the user's rules: disabled stays disabled, a controlled
-component can say no, and a button you mark waits for approval.
+## How it fits in your app
+
+The package covers the page: it reads the components, finds the one each step
+names, runs it, and reports what changed. The model and the chat are yours, or
+the browser's.
+
+|                    | Your own assistant                                            | The browser's agent   |
+| ------------------ | ------------------------------------------------------------- | --------------------- |
+| The chat and model | Yours, with the model called from your server                 | The browser's         |
+| What you add       | `toolDefinitions` on the server, `createTools` in the browser | `registerTools`       |
+| Where it runs      | Any model that takes tools                                    | Chrome, behind a flag |
+
+The agent can do only what the user could: disabled stays disabled, and a
+controlled component can refuse a value. A button marked `data-agent-confirm`
+waits for your [approval](/agents/permissions).
 
 ## Quick start
 
@@ -28,8 +46,9 @@ component can say no, and a button you mark waits for approval.
 npm install @zag-js/agent
 ```
 
-Create the agent in the browser, before your components mount. Import a
-description for each component your page uses, from its own entry:
+Create the agent once, in the browser, with a description for each component
+your app uses. It picks up components already on the page, and each one that
+mounts later:
 
 ```ts
 import { createAgent } from "@zag-js/agent"
@@ -44,24 +63,46 @@ export const agent = createAgent({
 
 Each entry imports only its own machine, one your app already has installed.
 
-Bind the tools to the agent. Each is a [WebMCP](/agents/webmcp) tool, with an
-`execute` that runs it on the page:
+### Your own assistant
+
+On your server, send the tool definitions to the model with the conversation.
+Pass the descriptions as they are: they're the model's only instructions.
+
+```ts
+import { toolDefinitions } from "@zag-js/agent"
+
+const tools = toolDefinitions.map((tool) => ({
+  name: tool.name,
+  description: tool.description,
+  input_schema: tool.inputSchema,
+}))
+```
+
+In the browser, run each tool call the model makes, and send back the result:
 
 ```ts
 import { createTools } from "@zag-js/agent"
 
 const tools = createTools(agent)
 
-// When the model calls a tool
-const tool = tools.find((tool) => tool.name === call.name)
-const result = await tool.execute(call.input)
+const tool = tools.find((tool) => tool.name === toolCall.name)
+const result = await tool.execute(toolCall.input)
 ```
 
-Declare them to your model with their `name`, `description` and `inputSchema`,
-as they are: the descriptions are the model's only instructions.
+The whole loop, with Claude: [Run the model on your server](/agents/server).
 
-For the whole loop, with the model on your server, see
-[Run the model on your server](/agents/server).
+### The browser's agent
+
+```ts
+import { registerTools } from "@zag-js/agent"
+
+registerTools(agent, {
+  allow: (step) => !step.confirm || window.confirm(step.confirm),
+})
+```
+
+The browser's agent finds the same tools through [WebMCP](/agents/webmcp), so
+there's no model or server on your side.
 
 ## The tools
 
@@ -148,11 +189,7 @@ machines not listed here, like a clipboard's copy button.
 | tour              | `tourAgent`             | `next`, `previous`, `press`                           |
 | tree-view         | `treeViewAgent`         | `select`, `expand`, `collapse`                        |
 
-- `setOpen` also comes as `open` and `close`.
-- An autocomplete's `setValue` types free text; `select` picks a suggestion.
-- A menubar needs nothing: each of its menus is a menu.
-- Passwords, and pin inputs with `otp` or `mask`, are filled but never read.
-- Files can be removed, not added: an agent has no files to give.
+## Next steps
 
 <LinkCards
   items={[

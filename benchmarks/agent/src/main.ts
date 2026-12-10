@@ -3,7 +3,6 @@ const params = new URLSearchParams(location.search)
 const screen = params.get("screen") ?? "react-zag"
 const load = screens[`./screens/${screen}.tsx`] ?? screens[`./screens/${screen}.ts`]
 
-// Created before any component, so the agent hears every one as it starts.
 if (params.has("agent")) {
   const [{ createAgent, createTools, registerTools }, { allComponents }] = await Promise.all([
     import("@zag-js/agent"),
