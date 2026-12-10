@@ -1,3 +1,4 @@
+import { describe, expect, test, vi } from "vitest"
 import { createMachine } from "@zag-js/core"
 import { VanillaMachine } from "../src/machine"
 import { mergeMachineProps } from "../src/merge-machine-props"

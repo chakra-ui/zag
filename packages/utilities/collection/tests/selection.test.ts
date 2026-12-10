@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest"
 import { ListCollection, Selection } from "../src"
 
 const collection = new ListCollection({

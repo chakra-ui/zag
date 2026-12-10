@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest"
 import { formatTime } from "../src/format-time"
 
 const normalize = (value: string | null) => value?.replace(/\u00a0|\u202f/g, " ") ?? value

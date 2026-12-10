@@ -1,3 +1,4 @@
+import { describe, expect, test, vi } from "vitest"
 import { createMachine } from "@zag-js/core"
 import { mount, settled, unmount } from "svelte"
 import DerivedProp from "./DerivedProp.svelte"

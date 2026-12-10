@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { normalizeProps, VanillaMachine } from "../../../frameworks/vanilla/src"
+import { normalizeProps, VanillaMachine } from "@zag-js/vanilla"
 import { connect, machine, type Props } from "../src"
 
 function setup(value: number[], origin: Props["origin"]) {

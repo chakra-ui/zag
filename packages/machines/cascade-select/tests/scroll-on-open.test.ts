@@ -2,7 +2,7 @@
 
 import { createNormalizer } from "@zag-js/types"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { spreadProps, VanillaMachine } from "../../../frameworks/vanilla/src"
+import { spreadProps, VanillaMachine } from "@zag-js/vanilla"
 import * as cascadeSelect from "../src"
 
 const normalizeProps = createNormalizer((props) => props) as any

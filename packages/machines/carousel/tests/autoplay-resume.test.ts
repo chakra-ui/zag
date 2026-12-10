@@ -2,7 +2,7 @@
 
 import { createNormalizer } from "@zag-js/types"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { VanillaMachine } from "../../../frameworks/vanilla/src"
+import { VanillaMachine } from "@zag-js/vanilla"
 import { connect } from "../src/carousel.connect"
 import { machine } from "../src/carousel.machine"
 import type { CarouselProps } from "../src/carousel.types"

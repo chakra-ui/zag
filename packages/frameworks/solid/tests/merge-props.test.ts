@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from "vitest"
 import { createComputed, createRoot, createSignal, mergeProps as _mergeProps, splitProps } from "solid-js"
 import { mergeProps } from "../src"
 

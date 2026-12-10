@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { FocusTrap, trapFocus } from "../src"
 
 function markVisible<T extends HTMLElement>(element: T): T {

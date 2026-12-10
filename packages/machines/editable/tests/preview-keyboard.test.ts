@@ -2,7 +2,7 @@
 
 import { createNormalizer } from "@zag-js/types"
 import { describe, expect, test } from "vitest"
-import { VanillaMachine } from "../../../frameworks/vanilla/src"
+import { VanillaMachine } from "@zag-js/vanilla"
 import { connect } from "../src/editable.connect"
 import { machine } from "../src/editable.machine"
 import type { EditableProps } from "../src/editable.types"

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { normalizeProps, VanillaMachine } from "../../../frameworks/vanilla/src"
+import { normalizeProps, VanillaMachine } from "@zag-js/vanilla"
 import { connect } from "../src/rating-group.connect"
 import { machine } from "../src/rating-group.machine"
 

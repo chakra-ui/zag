@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { VanillaMachine } from "../../../frameworks/vanilla/src"
+import { VanillaMachine } from "@zag-js/vanilla"
 import * as select from "../src"
 
 const collection = select.collection({

@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest"
 import { normalizeProps } from "../src"
 
 // normalizeProps is a Proxy - access any property to get the normalizer function

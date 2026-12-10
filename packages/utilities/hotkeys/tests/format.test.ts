@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { describe, expect, it, vi } from "vitest"
 import { formatHotkey } from "../src/format"
 import type { FormatHotkeyOptions } from "../src/format"
 import { getPlatform } from "../src/utils"

@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest"
 import { createMachine } from "../src/create-machine"
 import {
   findTransition,

@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest"
 import { decrementValue, incrementValue, snapValueToStep } from "../src"
 
 describe("number", () => {

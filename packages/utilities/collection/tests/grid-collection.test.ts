@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, expectTypeOf, test } from "vitest"
 import { GridCollection } from "../src"
 
 interface Item {

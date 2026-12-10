@@ -1,5 +1,5 @@
 import { CalendarDate } from "@internationalized/date"
-import { describe, expect, test, vi } from "vitest"
+import { afterEach, describe, expect, test, vi } from "vitest"
 import { getDateRangePreset } from "../src"
 
 describe("getDateRangePreset", () => {

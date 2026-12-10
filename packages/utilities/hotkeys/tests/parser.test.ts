@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest"
 import { isHotkeyEqual, normalizeHotkey, parseHotkey } from "../src/parser"
 
 describe("parseHotkey", () => {

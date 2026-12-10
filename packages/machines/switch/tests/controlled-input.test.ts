@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
-import { normalizeProps, spreadProps, VanillaMachine } from "../../../frameworks/vanilla/src"
+import { afterEach, describe, expect, test, vi } from "vitest"
+import { normalizeProps, spreadProps, VanillaMachine } from "@zag-js/vanilla"
 import { connect } from "../src/switch.connect"
 import { machine } from "../src/switch.machine"
 

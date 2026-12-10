@@ -1,3 +1,4 @@
+import { describe, expect, test, vi } from "vitest"
 import { createGuards, createMachine } from "@zag-js/core"
 import { mount, settled, unmount } from "svelte"
 import { SvelteMap } from "svelte/reactivity"

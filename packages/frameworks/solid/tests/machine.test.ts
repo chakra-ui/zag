@@ -1,3 +1,4 @@
+import { describe, expect, it, test, vi } from "vitest"
 import { renderHook } from "@solidjs/testing-library"
 import { createGuards, createMachine } from "@zag-js/core"
 import type { Machine } from "@zag-js/core"

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { normalizeProps, spreadProps, VanillaMachine } from "../../../frameworks/vanilla/src"
+import { normalizeProps, spreadProps, VanillaMachine } from "@zag-js/vanilla"
 import { connect } from "../src/combobox.connect"
 import { machine } from "../src/combobox.machine"
 import type { Props } from "../src/combobox.types"

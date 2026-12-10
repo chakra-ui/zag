@@ -1,3 +1,4 @@
+import { describe, expect, test, vi } from "vitest"
 import { renderHook } from "@solidjs/testing-library"
 import { batch, createSignal } from "solid-js"
 import { createBindable } from "../src/bindable"

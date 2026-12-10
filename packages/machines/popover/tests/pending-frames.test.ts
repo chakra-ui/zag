@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { normalizeProps, VanillaMachine } from "../../../frameworks/vanilla/src"
+import { normalizeProps, VanillaMachine } from "@zag-js/vanilla"
 import { connect } from "../src/popover.connect"
 import { machine } from "../src/popover.machine"
 import type { PopoverProps } from "../src/popover.types"

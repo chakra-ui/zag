@@ -2,7 +2,7 @@
 
 import { createNormalizer } from "@zag-js/types"
 import { describe, expect, test } from "vitest"
-import { VanillaMachine } from "../../../frameworks/vanilla/src"
+import { VanillaMachine } from "@zag-js/vanilla"
 import * as listbox from "../src"
 
 const normalizeProps = createNormalizer((props) => props) as any
