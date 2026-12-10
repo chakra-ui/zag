@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 290" width="860" height="290" role="img" aria-labelledby="title desc">
+  <title id="title">Toast anatomy</title>
+  <desc id="desc">A group holds the toasts. The front toast is a root with content, holding a title, Changes saved, and a description, Your draft is synced, plus an action trigger, Undo, and a close trigger. An older toast sits behind it.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="290" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Group -->
+    <rect x="220" y="30" width="420" height="236" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Older toast behind -->
+    <rect x="248" y="48" width="364" height="48" rx="10" fill="#3b7052" fill-opacity="0.7"/>
+    <text x="268" y="77" font-size="13" fill="#cfe5d8">Upload complete</text>
+
+    <!-- Root -->
+    <rect x="236" y="110" width="388" height="140" rx="10" fill="#2a4e3a"/>
+
+    <!-- Content: title and description -->
+    <rect x="252" y="126" width="220" height="104" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="262" y="140" width="128" height="28" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="270" y="159" font-size="15" fill="#ffffff" font-weight="600">Changes saved</text>
+    <rect x="262" y="184" width="196" height="28" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="270" y="203" font-size="13" fill="#cfe5d8">Your draft is synced.</text>
+
+    <!-- Action trigger -->
+    <rect x="490" y="162" width="72" height="32" rx="6" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="526" y="183" font-size="13" fill="#ffffff" text-anchor="middle">Undo</text>
+
+    <!-- Close trigger -->
+    <rect x="584" y="124" width="28" height="28" rx="6" fill="#3b7052"/>
+    <path d="M593 133 l10 10 M603 133 l-10 10" stroke="#ffffff" stroke-width="1.8"/>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M220 44 H150"/>
+      <path d="M262 154 H150"/>
+      <path d="M262 198 H150"/>
+      <path d="M236 238 H150"/>
+      <!-- right -->
+      <path d="M612 138 H710"/>
+      <path d="M562 178 H710"/>
+      <path d="M472 218 H710"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="49" text-anchor="end">group</text>
+      <text x="142" y="159" text-anchor="end">title</text>
+      <text x="142" y="203" text-anchor="end">description</text>
+      <text x="142" y="243" text-anchor="end">root</text>
+      <text x="718" y="143">close trigger</text>
+      <text x="718" y="183">action trigger</text>
+      <text x="718" y="223">content</text>
+    </g>
+  </g>
+</svg>

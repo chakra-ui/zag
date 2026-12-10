@@ -21,6 +21,8 @@ change or a failed upload. It closes on its own after a few seconds.
 
 The toast is made of these parts:
 
+<AnatomyTabs src="/anatomy/toast.svg" alt="Toast anatomy: a group holds the toasts. Each toast is a root with content, holding a title and a description, plus an action trigger and a close trigger." width={860} height={290}>
+
 ```txt
 Group
 └── Root
@@ -30,6 +32,8 @@ Group
     ├── Action Trigger
     └── Close Trigger
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute, like
 `api.getActionTriggerProps()` and `[data-toast-action-trigger]`.

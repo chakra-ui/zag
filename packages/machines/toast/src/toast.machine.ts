@@ -104,11 +104,6 @@ export const machine = createMachine({
   },
 
   watch({ track, prop, send }) {
-    track([() => prop("message")], () => {
-      const message = prop("message")
-      if (message) send({ type: message, src: "script" })
-    })
-
     track([() => prop("paused")], () => {
       send({ type: prop("paused") ? "PAUSE" : "RESUME" })
     })
@@ -131,7 +126,7 @@ export const machine = createMachine({
 
   exit: ["cancelMountFrame"],
 
-  effects: ["trackContent"],
+  effects: ["trackContent", "trackStoreDismiss"],
 
   states: {
     visible: {
@@ -267,6 +262,16 @@ export const machine = createMachine({
 
   implementations: {
     effects: {
+      // `toaster.dismiss(id)` is a command, so take it from the store as it happens rather than watch a prop for it
+      trackStoreDismiss({ prop, send }) {
+        return prop("parent")
+          .prop("store")
+          .subscribe((toast) => {
+            if (toast.id !== prop("id") || toast.message !== "DISMISS") return
+            send({ type: "DISMISS", src: "script" })
+          })
+      },
+
       waitForRemoveDelay({ prop, send }) {
         const timeout = AnimationFrameTimeout.create()
         timeout.start(prop("removeDelay"), () => send({ type: "REMOVE", src: "timer" }))
