@@ -8,3 +8,5 @@
   or `script`.
 
 - Remove `itemSpacing`. Set `padding` and `scroll-padding` on the item group in CSS instead.
+
+- Fix autoplay starting the page's delay over when it resumes on the same page.
