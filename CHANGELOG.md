@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 > For v0.x changelog, see the [v0 branch](https://github.com/chakra-ui/zag/blob/v0/CHANGELOG.md)
 
+## [1.49.2](./#1.49.2) - 2026-12-10
+
+### Fixed
+
+- **Carousel**: Fix autoplay starting the page's delay over when it resumes on the same page.
+
+- **Cascade Select, Combobox, Select**: Fix the list jumping to the top while its exit animation plays. It now resets
+  when the list opens again.
+
+- **Navigation Menu**: Fix a menu opened through `defaultValue` or an initial `value` not measuring its viewport or
+  closing on Escape and outside click.
+
+- **Solid**: Fix `mergeProps` defining non-configurable getters, which crashed Solid DevTools with "Cannot redefine
+  property".
+
 ## [1.49.1](./#1.49.1) - 2026-12-07
 
 ### Added
