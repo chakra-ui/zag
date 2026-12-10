@@ -253,7 +253,7 @@ export const machine = createMachine({
       states: {
         idle: {
           tags: ["idle"],
-          entry: ["scrollContentToTop", "clearHighlightedValue"],
+          entry: ["clearHighlightedValue"],
           on: {
             "CONTROLLED.OPEN": {
               target: "open.interacting",
@@ -301,7 +301,7 @@ export const machine = createMachine({
 
         focused: {
           tags: ["focused"],
-          entry: ["scrollContentToTop", "clearHighlightedValue"],
+          entry: ["clearHighlightedValue"],
           exit: ["cancelFinalFocus"],
           on: {
             "CONTROLLED.OPEN": [
@@ -797,7 +797,9 @@ export const machine = createMachine({
           cleanups.push(raf_cleanup)
         }
 
+        // Reset on open, not close, where it would show during an exit animation
         const rafCleanup = raf(() => {
+          resetContentScroll({ prop, scope })
           setInteractionModality("virtual")
           exec(true)
         })
@@ -995,19 +997,7 @@ export const machine = createMachine({
         })
       },
       scrollContentToTop({ prop, scope }) {
-        const scrollToIndexFn = prop("scrollToIndexFn")
-        if (scrollToIndexFn) {
-          const firstValue = prop("collection").firstValue
-          scrollToIndexFn({
-            index: 0,
-            immediate: true,
-            getElement: () => dom.getItemEl(scope, firstValue),
-          })
-        } else {
-          const contentEl = dom.getContentEl(scope)
-          if (!contentEl) return
-          contentEl.scrollTop = 0
-        }
+        resetContentScroll({ prop, scope })
       },
       invokeOnOpen({ prop, event, context }) {
         const reason = getOpenChangeReason(event)
@@ -1157,4 +1147,15 @@ function getResultsMessage(prop: Params<ComboboxSchema>["prop"]) {
   if (prop("loading")) return translations.loading
   const count = prop("collection").size
   return count === 0 ? translations.noResults : translations.resultsCount(count)
+}
+
+function resetContentScroll({ prop, scope }: Pick<Params<ComboboxSchema>, "prop" | "scope">) {
+  const scrollToIndexFn = prop("scrollToIndexFn")
+  if (scrollToIndexFn) {
+    const firstValue = prop("collection").firstValue
+    scrollToIndexFn({ index: 0, immediate: true, getElement: () => dom.getItemEl(scope, firstValue) })
+  } else {
+    const contentEl = dom.getContentEl(scope)
+    if (contentEl) contentEl.scrollTop = 0
+  }
 }

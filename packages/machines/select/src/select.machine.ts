@@ -1,4 +1,4 @@
-import { createGuards, createMachine } from "@zag-js/core"
+import { createGuards, createMachine, type Params } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
 import {
   getByTypeahead,
@@ -329,7 +329,6 @@ export const machine = createMachine<SelectSchema>({
 
     open: {
       tags: ["open"],
-      exit: ["scrollContentToTop"],
       effects: ["trackDismissableElement", "trackFocusVisible", "computePlacement", "scrollToHighlightedItem"],
       on: {
         "CONTROLLED.CLOSE": [
@@ -534,7 +533,9 @@ export const machine = createMachine<SelectSchema>({
           scrollToNearest(itemEl, { rootEl: contentEl })
         }
 
+        // Reset on open, not close, where it would show during an exit animation
         const rafCleanup = raf(() => {
+          scrollContentToTop({ prop, scope })
           setInteractionModality("virtual")
           exec(true)
         })
@@ -728,19 +729,6 @@ export const machine = createMachine<SelectSchema>({
         context.set("value", [value])
       },
 
-      scrollContentToTop({ prop, scope }) {
-        if (prop("scrollToIndexFn")) {
-          const firstValue = prop("collection").firstValue
-          prop("scrollToIndexFn")?.({
-            index: 0,
-            immediate: true,
-            getElement: () => dom.getItemEl(scope, firstValue),
-          })
-        } else {
-          dom.getContentEl(scope)?.scrollTo(0, 0)
-        }
-      },
-
       invokeOnOpen({ prop, context }) {
         prop("onOpenChange")?.({ open: true, value: context.get("value") })
       },
@@ -815,4 +803,14 @@ function restoreFocusFn(event: Record<string, any>) {
 function getReturnFocusOptions(event: Record<string, any>): FocusOptions {
   const focusVisible = event.focusVisible ?? event.previousEvent?.focusVisible
   return focusVisible ? { preventScroll: true, focusVisible: true } : { preventScroll: true }
+}
+
+function scrollContentToTop({ prop, scope }: Pick<Params<SelectSchema>, "prop" | "scope">) {
+  const scrollToIndexFn = prop("scrollToIndexFn")
+  if (scrollToIndexFn) {
+    const firstValue = prop("collection").firstValue
+    scrollToIndexFn({ index: 0, immediate: true, getElement: () => dom.getItemEl(scope, firstValue) })
+  } else {
+    dom.getContentEl(scope)?.scrollTo(0, 0)
+  }
 }
