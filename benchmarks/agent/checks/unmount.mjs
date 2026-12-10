@@ -1,6 +1,7 @@
 // How Zag's bridge reports a page whose closed tabs unmount: compact additions, remembered values,
 // reopening a tab for a remembered field, removals and row changes.
 import assert from "node:assert/strict"
+import { valueAt, changeAt, movedTo, removedLabels } from "./result.mjs"
 import { isCorrect } from "../harness/task.mjs"
 
 export default async function ({ open, check, framework }) {
@@ -31,8 +32,8 @@ export default async function ({ open, check, framework }) {
         "a menu's line lists its items",
       )
       assert.equal(result.removed, undefined, "a closed tab's fields aren't removed")
-      assert.equal(result.values["General › Project name"], "Atlas")
-      assert.equal(result.values["General › Visibility"], "Internal")
+      assert.equal(valueAt(result, "General › Project name"), "Atlas")
+      assert.equal(valueAt(result, "General › Visibility"), "Internal")
     },
   )
 
@@ -53,8 +54,8 @@ export default async function ({ open, check, framework }) {
       { ref: "Settings", action: "setValue", value: "Notifications" },
     )
     assert.equal(result.ok, true, JSON.stringify(result.error))
-    assert.equal(result.rows["Actions for Priya Shah"], "Priya Shah Admin")
-    assert.deepEqual(result.removed.sort(), ["Actions for Tom Becker", "Remove Tom Becker?"])
+    assert.equal(movedTo(result, "Actions for Priya Shah"), "Priya Shah Admin")
+    assert.deepEqual(removedLabels(result).sort(), ["Actions for Tom Becker", "Remove Tom Becker?"])
     // An earlier check set it to Atlas already, so the step says so once its tab is open again.
     assert.equal(
       result.done[3],
@@ -68,14 +69,14 @@ export default async function ({ open, check, framework }) {
     assert.equal(result.ok, false)
     assert.match(result.error.message, /Behind closed places: .*Email: Deploy failures, Weekly digest, Mentions/)
     assert.match(result.error.message, /Members: /)
-    assert.equal(result.values["Settings"], "notifications")
-    assert.deepEqual(result.changed, {})
+    assert.equal(valueAt(result, "Settings"), "notifications")
+    assert.deepEqual(result.changed, [])
   })
 
   await check("a name that starts with a closed section's opens that section first", async () => {
     const result = await run({ ref: "Email Deploy failures", action: "setChecked", value: true })
     assert.equal(result.ok, true, JSON.stringify(result.error))
-    assert.equal(result.values["Notifications › Email › Deploy failures"], true)
+    assert.equal(valueAt(result, "Notifications › Email › Deploy failures"), true)
   })
 
   await check("the task finishes and saves the right settings", async () => {
@@ -111,9 +112,9 @@ export default async function ({ open, check, framework }) {
       assert.equal(result.ok, true, JSON.stringify(result.error ?? result.rejected))
       assert.equal(isCorrect(await fresh.saved()), true)
       // What the search brought onto the page and the steps changed is reported, so there's nothing to check after.
-      assert.equal(result.rows["Actions for Priya Shah"], "Priya Shah Admin")
-      assert.equal(result.changed["Notifications › Email › Deploy failures"], true)
-      assert.equal(result.changed["Notifications › Email › Weekly digest"], false)
+      assert.equal(movedTo(result, "Actions for Priya Shah"), "Priya Shah Admin")
+      assert.equal(changeAt(result, "Notifications › Email › Deploy failures")?.value, true)
+      assert.equal(changeAt(result, "Notifications › Email › Weekly digest")?.value, false)
       assert.deepEqual(fresh.errors, [])
     },
   )
@@ -146,7 +147,7 @@ export default async function ({ open, check, framework }) {
       asked.some(([action, value, kind]) => action === "open" && value === "Members" && kind === "tabs"),
       JSON.stringify(asked),
     )
-    assert.equal(result.values["Settings"], "general", "the search put back every tab it opened")
+    assert.equal(valueAt(result, "Settings"), "general", "the search put back every tab it opened")
   })
 
   await check("a near miss is asked about and reported as what was really pressed", async () => {

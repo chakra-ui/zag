@@ -1,5 +1,6 @@
 // The benchmark task through each screen's agent tools, in both panel modes.
 import assert from "node:assert/strict"
+import { valueAt, movedTo, removedLabels } from "./result.mjs"
 import { isCorrect } from "../harness/task.mjs"
 
 // Tab by tab, which every bridge can do whether closed panels unmount or stay.
@@ -54,11 +55,11 @@ export default async function ({ open, check, framework }) {
       { ref: "Email Weekly digest", action: "setChecked", value: false },
     )
     assert.equal(result.ok, true, JSON.stringify(result.error ?? result.rejected))
-    assert.equal(result.rows["Actions for Priya Shah"], "Priya Shah Admin")
-    assert.ok(result.removed.includes("Actions for Tom Becker"))
-    assert.equal(result.values["Notifications › Email › Deploy failures"], true)
-    assert.equal(result.values["Notifications › Email › Weekly digest"], false)
-    assert.equal(result.values["Notifications › Slack › Deploy failures"], true)
+    assert.equal(movedTo(result, "Actions for Priya Shah"), "Priya Shah Admin")
+    assert.ok(removedLabels(result).includes("Actions for Tom Becker"))
+    assert.equal(valueAt(result, "Notifications › Email › Deploy failures"), true)
+    assert.equal(valueAt(result, "Notifications › Email › Weekly digest"), false)
+    assert.equal(valueAt(result, "Notifications › Slack › Deploy failures"), true)
     assert.equal((await view.run({ ref: "Save settings", action: "press" })).ok, true)
     assert.equal(isCorrect(await view.saved()), true)
     assert.deepEqual(view.errors, [])

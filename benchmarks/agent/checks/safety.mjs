@@ -1,5 +1,6 @@
 // What the app sees of an agent's changes, and what it keeps from one, on the react-zag-safety screen.
 import assert from "node:assert/strict"
+import { valueAt } from "./result.mjs"
 
 export default async function ({ open, check }) {
   const view = await open({ screen: "react-zag-safety", agent: "" })
@@ -19,7 +20,7 @@ export default async function ({ open, check }) {
   await check("expect checks a value without changing it, and a mismatch stops the steps after it", async () => {
     const passed = await run({ ref: "Sections", action: "expect", value: "Account" })
     assert.equal(passed.ok, true, JSON.stringify(passed.error))
-    assert.deepEqual(passed.changed, {})
+    assert.deepEqual(passed.changed, [])
     const failed = await run(
       { ref: "Sections", action: "expect", value: "Danger zone" },
       { ref: "Sections", action: "setValue", value: "Danger zone" },
@@ -40,7 +41,7 @@ export default async function ({ open, check }) {
     assert.equal(entry.value, "[redacted]")
     const result = await run({ ref: "Password", action: "setValue", value: "correct horse" })
     assert.equal(result.ok, true, JSON.stringify(result.rejected))
-    assert.equal(result.values["Account › Password"], "[redacted]")
+    assert.equal(valueAt(result, "Account › Password"), "[redacted]")
     assert.ok(!JSON.stringify(result).includes("correct horse"))
     assert.ok(!JSON.stringify(result).includes("hunter2"))
     assert.equal(await page.getByLabel("Password").inputValue(), "correct horse")

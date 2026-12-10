@@ -19,6 +19,7 @@ const all = [
   "components",
   "observe",
   "changes",
+  "review",
   "webmcp",
   "vue:task",
   "vue:unmount",

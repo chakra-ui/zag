@@ -1,5 +1,6 @@
 // A change the page refused or changed shows in `run`'s rejected, on the zag-rejects screens.
 import assert from "node:assert/strict"
+import { changeAt } from "./result.mjs"
 
 export default async function ({ open, check, framework }) {
   const { page, errors, run, list } = await open({ screen: `${framework}-zag-rejects`, agent: "" })
@@ -12,7 +13,7 @@ export default async function ({ open, check, framework }) {
     assert.deepEqual(result.rejected, [
       { step: 0, ref: result.rejected[0].ref, label: "Always off", requested: true, committed: false },
     ])
-    assert.deepEqual(result.changed, {})
+    assert.deepEqual(result.changed, [])
     assert.equal(await checkedOf("Always off"), false)
   })
 
@@ -27,7 +28,7 @@ export default async function ({ open, check, framework }) {
     const result = await run({ ref: "Only on", action: "setChecked", value: true })
     assert.equal(result.ok, true)
     assert.equal(result.rejected, undefined)
-    assert.equal(result.changed["Only on"], true)
+    assert.equal(changeAt(result, "Only on")?.value, true)
     assert.equal(await checkedOf("Only on"), true)
   })
 
@@ -43,7 +44,7 @@ export default async function ({ open, check, framework }) {
     assert.equal(result.ok, false)
     assert.equal(result.rejected?.[0]?.requested, true)
     assert.equal(result.rejected?.[0]?.committed, "indeterminate")
-    assert.equal(result.changed["Coerced"], "indeterminate")
+    assert.equal(changeAt(result, "Coerced")?.value, "indeterminate")
     assert.equal(await checkedOf("Coerced"), "indeterminate")
   })
 

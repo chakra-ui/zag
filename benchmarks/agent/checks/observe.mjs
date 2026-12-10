@@ -1,5 +1,6 @@
 // What agent.subscribe reports as the user, the app and the agent change the react-zag-components screen.
 import assert from "node:assert/strict"
+import { valueAt } from "./result.mjs"
 
 export default async function ({ open, check }) {
   const view = await open({ screen: "react-zag-components", agent: "" })
@@ -124,7 +125,7 @@ export default async function ({ open, check }) {
 
     const second = await run({ ref: "Plan", action: "setValue", value: "Free" })
     assert.equal(second.ok, true, JSON.stringify(second.error))
-    assert.equal(second.values.Plan, "free")
+    assert.equal(valueAt(second, "Plan"), "free")
   })
 
   await check("taking the user's changes counts as reading them", async () => {

@@ -1,5 +1,6 @@
 // How the bridge reads names, sections and lists, on the react-zag-reading screen.
 import assert from "node:assert/strict"
+import { valueAt } from "./result.mjs"
 
 export default async function ({ open, check }) {
   const view = await open({ screen: "react-zag-reading", agent: "" })
@@ -22,7 +23,7 @@ export default async function ({ open, check }) {
     assert.ok(await entry("Owner"), "the field is named without its secret text")
     const set = await run({ ref: "Security question", action: "setValue", value: "First pet" })
     assert.equal(set.ok, true, JSON.stringify(set.error))
-    assert.equal(set.values["Security question"], "[redacted]")
+    assert.equal(valueAt(set, "Security question"), "[redacted]")
     const wrong = await run({ ref: "Security question", action: "setValue", value: "Nope" })
     assert.equal(wrong.error.message, '"Nope" isn\'t one of its items.')
   })
@@ -47,7 +48,7 @@ export default async function ({ open, check }) {
   await check("a value that's also another item's label picks the value and warns", async () => {
     const result = await run({ ref: "Columns", action: "setValue", value: "2" })
     assert.equal(result.ok, true, JSON.stringify(result.error))
-    assert.equal(result.values.Columns, "2")
+    assert.equal(valueAt(result, "Columns"), "2")
     assert.deepEqual(result.warnings, ["\"2\" is 3's value and 2's label: picked 3."])
   })
 

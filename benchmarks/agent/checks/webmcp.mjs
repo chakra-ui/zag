@@ -1,6 +1,7 @@
 // registerTools against the browser's own WebMCP, on the react-zag-components screen, calling the tools the way the
 // browser's agent does: through document.modelContext.getTools() and executeTool().
 import assert from "node:assert/strict"
+import { changeAt } from "./result.mjs"
 
 export default async function ({ open, check }) {
   const { page, errors } = await open({ screen: "react-zag-components", agent: "" }, { webmcp: true })
@@ -55,7 +56,7 @@ export default async function ({ open, check }) {
   await check("ui_run_steps, ui_find_components and ui_list_components run through executeTool", async () => {
     const acted = await execute("ui_run_steps", { steps: [{ ref: "Plan", action: "setValue", value: "Pro" }] })
     assert.equal(acted.ok, true, JSON.stringify(acted.error))
-    assert.equal(acted.changed.Plan, "pro")
+    assert.equal(changeAt(acted, "Plan")?.value, "pro")
 
     const [found] = await execute("ui_find_components", { text: "Plan" })
     assert.equal(found.value, "pro")
@@ -166,7 +167,7 @@ export default async function ({ open, check }) {
       "billing_list_components",
       "billing_run_steps",
     ])
-    assert.match(tools.description, /^Rarely needed: billing_run_steps reaches/)
+    assert.match(tools.description, /^Rarely needed: billing_run_steps finds/)
     const [found] = await execute("billing_find_components", { text: "Plan" })
     assert.equal(found.label, "Plan")
     await page.evaluate(() => window.__unregisterBilling())

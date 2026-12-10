@@ -1,5 +1,6 @@
 // What the agent hears as the user and its own steps change the settings screen, for each framework's batching.
 import assert from "node:assert/strict"
+import { valueAt, changeAt } from "./result.mjs"
 
 export default async function ({ open, check, framework }) {
   const view = await open({ screen: `${framework}-zag`, agent: "", panels: "keep" })
@@ -34,6 +35,7 @@ export default async function ({ open, check, framework }) {
       ref,
       kind: "select",
       label: "Visibility",
+      sections: ["General"],
       key: "value",
       previous: "Private",
       value: "Public",
@@ -61,7 +63,7 @@ export default async function ({ open, check, framework }) {
     await view.list()
     const result = await run({ ref: "Visibility", action: "setValue", value: "Internal" })
     assert.equal(result.ok, true, JSON.stringify(result.error))
-    assert.equal(result.changed["General › Visibility"], "Internal")
+    assert.equal(changeAt(result, "General › Visibility")?.value, "Internal")
     const [change] = await waitForValue("Visibility", "Internal")
     assert.equal(change.source, "agent")
     assert.equal(change.value, "Internal")
@@ -81,7 +83,7 @@ export default async function ({ open, check, framework }) {
 
     const second = await run({ ref: "Visibility", action: "setValue", value: "Public" })
     assert.equal(second.ok, true, JSON.stringify(second.error))
-    assert.equal(second.values["General › Visibility"], "Public")
+    assert.equal(valueAt(second, "General › Visibility"), "Public")
   })
 
   await check("taking the user's changes counts as reading them", async () => {

@@ -1,5 +1,6 @@
 // Components with custom `ids` are found by their part attributes, on the react-zag-custom-ids screen.
 import assert from "node:assert/strict"
+import { valueAt } from "./result.mjs"
 
 export default async function ({ open, check }) {
   const { errors, run, list } = await open({ screen: "react-zag-custom-ids", agent: "" })
@@ -26,8 +27,8 @@ export default async function ({ open, check }) {
   await check("a step on a closed tab opens the tab that holds it, and sets an item by its value", async () => {
     const result = await run({ ref: "Plan", action: "setValue", value: "Pro" })
     assert.equal(result.ok, true, JSON.stringify(result.error))
-    assert.equal(result.values["Billing › Plan"], "pro")
-    assert.equal(result.values.Sections, "billing")
+    assert.equal(valueAt(result, "Billing › Plan"), "pro")
+    assert.equal(valueAt(result, "Sections"), "billing")
   })
 
   await check("the page threw no errors", async () => {

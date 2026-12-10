@@ -14,6 +14,8 @@ if (params.has("agent")) {
     __agent: agent,
     __agentTools: tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
     __callTool: (name: string, input: unknown) => tools.find((tool) => tool.name === name)!.execute(input),
+    // For the checks: more agents, like one scoped to a part of the page
+    __createAgent: (options: object) => createAgent({ components: allComponents, ...options }),
     // For the checks: registers the tools with a stand-in for the browser's own agent.
     __registerTools: registerTools,
     // For the checks: a second agent whose user answers through window.__user, with ?timeout= in ms.
