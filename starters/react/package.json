@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@internationalized/date": "3.12.4",
-    "@tanstack/react-virtual": "3.14.31",
+    "@tanstack/react-virtual": "3.14.32",
     "@zag-js/accordion": "workspace:*",
     "@zag-js/anatomy": "workspace:*",
     "@zag-js/anatomy-icons": "workspace:*",
@@ -69,9 +69,9 @@
     "@zag-js/types": "workspace:*",
     "@zag-js/utils": "workspace:*",
     "form-serialize": "0.7.2",
-    "lucide-react": "1.85.0",
+    "lucide-react": "1.89.0",
     "match-sorter": "8.3.2",
-    "next": "16.4.6",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-spinners": "0.17.1"
