@@ -32,6 +32,10 @@ const keyTraps = {
   },
   set: () => true,
   deleteProperty: () => true,
+  // Ignore redefinitions like writes; reject non-configurable ones, which the descriptor trap couldn't honor
+  defineProperty: (_: any, __: PropertyKey, desc: PropertyDescriptor) => desc.configurable !== false,
+  // Locking the internal target would break every later key lookup
+  preventExtensions: () => false,
 }
 
 export function mergeProps<T>(source: MaybeAccessor<T>): T

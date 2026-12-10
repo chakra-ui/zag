@@ -216,3 +216,96 @@ describe("mergeProps", () => {
       dispose()
     }))
 })
+
+// Redefines a getter the way Solid DevTools observes plain props objects
+function wrapGetter(props: object, key: string) {
+  Object.defineProperty(props, key, { get: () => "wrapped", enumerable: true })
+}
+
+describe("mergeProps redefinition", () => {
+  it("ignores Object.defineProperty on a merged key, like an assignment", () => {
+    const props: any = mergeProps({ "data-scope": "menu" }, { id: "x" })
+
+    expect(() => wrapGetter(props, "data-scope")).not.toThrow()
+    expect(props["data-scope"]).toBe("menu")
+  })
+
+  it("still describes a key after a defineProperty attempt", () => {
+    const props: any = mergeProps({ "data-scope": "menu" })
+
+    wrapGetter(props, "data-scope")
+    const desc = Object.getOwnPropertyDescriptor(props, "data-scope")
+
+    expect(desc?.configurable).toBe(true)
+    expect(desc?.enumerable).toBe(true)
+    expect(desc?.get?.()).toBe("menu")
+  })
+
+  it("doesn't add a key through Object.defineProperty", () => {
+    const props: any = mergeProps({ id: "x" })
+
+    Object.defineProperty(props, "title", { value: "t", enumerable: true, configurable: true })
+
+    expect("title" in props).toBe(false)
+    expect(props.title).toBeUndefined()
+    expect(Object.keys(props)).toEqual(["id"])
+  })
+
+  it("rejects a non-configurable definition without changing the props", () => {
+    const props: any = mergeProps({ id: "x" })
+
+    expect(() => Object.defineProperty(props, "id", { value: "y", configurable: false })).toThrow(TypeError)
+    expect(Reflect.defineProperty(props, "id", { value: "y", configurable: false })).toBe(false)
+    expect(props.id).toBe("x")
+    expect(Object.getOwnPropertyDescriptor(props, "id")?.configurable).toBe(true)
+  })
+
+  it("stays reactive after a defineProperty attempt", () => {
+    const [state, setState] = createSignal<any>({ id: "a", class: "one" })
+    const props: any = mergeProps(state, { class: "base" })
+
+    wrapGetter(props, "id")
+    wrapGetter(props, "class")
+    setState({ id: "b", class: "two" })
+    flush()
+
+    expect(props.id).toBe("b")
+    expect(props.class).toBe("two base")
+  })
+
+  it("works with Solid's merge and omit after a defineProperty attempt", () => {
+    const props: any = mergeProps({ "data-scope": "menu", id: "a" }, { class: "x" })
+
+    wrapGetter(props, "id")
+    const merged = merge(props, { title: "t" })
+    const rest = omit(merged, "id")
+
+    expect(merged.id).toBe("a")
+    expect(rest["data-scope"]).toBe("menu")
+    expect(rest.class).toBe("x")
+    expect(rest.title).toBe("t")
+    expect("id" in rest).toBe(false)
+  })
+
+  it("refuses to be frozen and stays usable", () => {
+    const props: any = mergeProps({ id: "a" }, { class: "x" })
+
+    expect(() => Object.freeze(props)).toThrow(TypeError)
+    expect(Object.isExtensible(props)).toBe(true)
+    expect(Object.keys(props)).toEqual(["id", "class"])
+    expect({ ...props }).toEqual({ id: "a", class: "x" })
+  })
+
+  it("refuses Object.preventExtensions and keeps picking up new keys", () => {
+    const [extra, setExtra] = createSignal(false)
+    const props: any = mergeProps(() => (extra() ? { "aria-label": "menu" } : {}), { id: "x" })
+
+    expect(() => Object.preventExtensions(props)).toThrow(TypeError)
+    expect(Reflect.preventExtensions(props)).toBe(false)
+    setExtra(true)
+    flush()
+
+    expect(props["aria-label"]).toBe("menu")
+    expect(Object.keys(props)).toEqual(["aria-label", "id"])
+  })
+})
