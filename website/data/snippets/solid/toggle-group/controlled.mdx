@@ -1,8 +1,9 @@
-```tsx {5-8,13}
+```tsx {6-9,14}
 const [value, setValue] = createSignal<string[]>(["left"])
 
+const id = createUniqueId()
 const service = useMachine(toggleGroup.machine, () => ({
-  id: createUniqueId(),
+  id,
   value: value(),
   onValueChange(details) {
     setValue(details.value)

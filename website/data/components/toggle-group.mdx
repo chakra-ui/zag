@@ -20,10 +20,14 @@ or alignment. Users press one option at a time, or several when you allow it.
 
 The toggle group is made of these parts:
 
+<AnatomyTabs src="/anatomy/toggle-group.svg" alt="Toggle group anatomy: a root holds the items, each a toggle button." width={860} height={220}>
+
 ```txt
 Root
 └── Item
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Item uses `api.getItemProps()` and is styled with `[data-toggle-group-item]`.
