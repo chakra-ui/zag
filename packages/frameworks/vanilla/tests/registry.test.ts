@@ -64,3 +64,98 @@ describe("registry", () => {
     stop()
   })
 })
+
+const counter = createMachine<any>({
+  initialState: () => "idle",
+  context: ({ bindable, prop }) => ({
+    value: bindable(() => ({
+      defaultValue: 0,
+      value: prop("value"),
+      onChange: (value: number) => prop("onValueChange")?.(value),
+    })),
+  }),
+  states: {
+    idle: { on: { SET: { actions: ["set"] }, GO: { target: "busy" } } },
+    busy: {},
+  },
+  implementations: {
+    actions: { set: ({ context, event }: any) => context.set("value", event.value) },
+  },
+})
+
+function hear(entry: RunningMachine) {
+  const heard: string[] = []
+  const stop = entry.subscribe(() => {
+    const service = entry.getService()
+    heard.push(`${service.state.get()}:${service.context.get("value")}`)
+  })
+  return { heard, stop }
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+
+describe("registry / subscribe", () => {
+  test("hears an event change the context", async () => {
+    const { running, stop } = listen()
+    const instance = new VanillaMachine(counter, { id: "rig" })
+    instance.start()
+    const [entry] = running
+    const { heard, stop: stopHearing } = hear(entry)
+
+    instance.send({ type: "SET", value: 5 })
+    await settle()
+
+    expect(heard.at(-1)).toBe("idle:5")
+    stopHearing()
+    instance.stop()
+    stop()
+  })
+
+  test("hears an event change the state", async () => {
+    const { running, stop } = listen()
+    const instance = new VanillaMachine(counter, { id: "rig" })
+    instance.start()
+    const [entry] = running
+    const { heard, stop: stopHearing } = hear(entry)
+
+    instance.send({ type: "GO" })
+    await settle()
+
+    expect(heard.at(-1)).toBe("busy:0")
+    stopHearing()
+    instance.stop()
+    stop()
+  })
+
+  test("hears the app change a controlled value", async () => {
+    const { running, stop } = listen()
+    const instance = new VanillaMachine(counter, { id: "rig", value: 1 })
+    instance.start()
+    const [entry] = running
+    const { heard, stop: stopHearing } = hear(entry)
+
+    instance.updateProps({ value: 9 })
+    await settle()
+
+    expect(heard.at(-1)).toBe("idle:9")
+    stopHearing()
+    instance.stop()
+    stop()
+  })
+
+  test("hears nothing once it stops", async () => {
+    const { running, stop } = listen()
+    const instance = new VanillaMachine(counter, { id: "rig" })
+    instance.start()
+    const [entry] = running
+    const { heard, stop: stopHearing } = hear(entry)
+
+    stopHearing()
+    instance.send({ type: "SET", value: 5 })
+    await settle()
+
+    expect(heard).toEqual([])
+    instance.stop()
+    stop()
+  })
+})

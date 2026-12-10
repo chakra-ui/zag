@@ -5,6 +5,11 @@ export interface RunningMachine<T extends MachineSchema = any> {
   readonly machine: Machine<T>
   /** Its service as of the last render: read its state, send it events, or pass it to `connect` */
   getService(): Service<T>
+  /**
+   * Calls `fn` after the machine's state or context changes, once the framework has updated the page. A call can
+   * come with nothing changed, so compare what you read. Returns a function that stops it.
+   */
+  subscribe(fn: VoidFunction): VoidFunction
 }
 
 export interface MachineListener {

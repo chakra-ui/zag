@@ -9,4 +9,4 @@
 
 - Fix events sent before the machine starts being dropped. They now run once it starts, so an input focused by an action
   or attachment enters its focused state and handles typing.
-- Register each machine while it runs, so `subscribeMachines` from `@zag-js/core` hears it.
+- Register each machine while it runs, so `subscribeMachines` from `@zag-js/core` hears it and its changes.

@@ -16,4 +16,5 @@
   ```
 
 - Add `subscribeMachines`, which hears every machine on the page: those already running, then each one that starts or
-  stops. Tools like an agent bridge or devtools can read a machine's state and send it events through it.
+  stops. Tools like an agent bridge or devtools can read a machine's state and send it events through it, and call its
+  `subscribe` to hear each change once the page has updated.

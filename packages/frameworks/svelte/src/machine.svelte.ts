@@ -31,7 +31,7 @@ import { toArray } from "@zag-js/utils/array"
 import { noop } from "@zag-js/utils/functions"
 import { ensure, isFunction, isString, warn } from "@zag-js/utils/guard"
 import { compact, isEqual } from "@zag-js/utils/object"
-import { flushSync, onDestroy, onMount } from "svelte"
+import { flushSync, onDestroy, onMount, untrack } from "svelte"
 import { bindable } from "./bindable.svelte"
 import { useRefs } from "./refs.svelte"
 import { effectSync, track } from "./track.svelte"
@@ -301,6 +301,30 @@ export function useMachine<T extends MachineSchema>(
   let pendingEvents: any[] | null = []
   let unregister: VoidFunction | undefined
 
+  // For the machine registry: watches state and context while someone listens, after Svelte updates the page
+  const changeListeners = new Set<VoidFunction>()
+  let stopWatching: VoidFunction | undefined
+  const subscribe = (fn: VoidFunction) => {
+    changeListeners.add(fn)
+    stopWatching ??= $effect.root(() => {
+      const read = () => [state.get(), ...Object.keys(context ?? {}).map((key) => ctx.get(key as any))]
+      // Compared, not skipped: the first run can come after a change
+      let last = untrack(read)
+      $effect(() => {
+        const next = read()
+        if (next.every((value, index) => Object.is(value, last[index]))) return
+        last = next
+        untrack(() => changeListeners.forEach((listener) => listener()))
+      })
+    })
+    return () => {
+      changeListeners.delete(fn)
+      if (changeListeners.size) return
+      stopWatching?.()
+      stopWatching = undefined
+    }
+  }
+
   onMount(() => {
     const started = status === MachineStatus.Started
     status = MachineStatus.Started
@@ -311,13 +335,15 @@ export function useMachine<T extends MachineSchema>(
     pendingEvents = null
     events?.forEach((event) => processEvent(event))
 
-    unregister = registerMachine({ machine, getService: () => service })
+    unregister = registerMachine({ machine, getService: () => service, subscribe })
   })
 
   onDestroy(() => {
     if (status !== MachineStatus.Started) return
     unregister?.()
     unregister = undefined
+    stopWatching?.()
+    stopWatching = undefined
 
     debug("unmounting...")
     // Teardown reads are current and don't warn

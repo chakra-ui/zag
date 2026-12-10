@@ -53,3 +53,93 @@ describe("registry", () => {
     stop()
   })
 })
+
+const counter = createMachine<any>({
+  props: ({ props }) => props,
+  initialState: () => "idle",
+  context: ({ bindable, prop }) => ({
+    value: bindable(() => ({
+      defaultValue: 0,
+      value: prop("value"),
+      onChange: (value: number) => prop("onValueChange")?.(value),
+    })),
+  }),
+  states: {
+    idle: { on: { SET: { actions: ["set"] }, GO: { target: "busy" } } },
+    busy: {},
+  },
+  implementations: {
+    actions: { set: ({ context, event }: any) => context.set("value", event.value) },
+  },
+})
+
+function hear(entry: RunningMachine) {
+  const heard: string[] = []
+  const stop = entry.subscribe(() => {
+    const service = entry.getService()
+    heard.push(`${service.state.get()}:${service.context.get("value")}`)
+  })
+  return { heard, stop }
+}
+
+describe("registry / subscribe", () => {
+  test("hears an event change the context", async () => {
+    const { running, stop } = listen()
+    const view = await renderWithProps(counter, { id: "rig" })
+    const [entry] = running
+    const { heard, stop: stopHearing } = hear(entry)
+
+    await view.send({ type: "SET", value: 5 })
+    await flush()
+
+    expect(heard.at(-1)).toBe("idle:5")
+    stopHearing()
+    view.unmount()
+    stop()
+  })
+
+  test("hears an event change the state", async () => {
+    const { running, stop } = listen()
+    const view = await renderWithProps(counter, { id: "rig" })
+    const [entry] = running
+    const { heard, stop: stopHearing } = hear(entry)
+
+    await view.send({ type: "GO" })
+    await flush()
+
+    expect(heard.at(-1)).toBe("busy:0")
+    stopHearing()
+    view.unmount()
+    stop()
+  })
+
+  test("hears the app change a controlled value", async () => {
+    const { running, stop } = listen()
+    const view = await renderWithProps(counter, { id: "rig", value: 1 })
+    const [entry] = running
+    const { heard, stop: stopHearing } = hear(entry)
+
+    await view.setProps({ value: 9 })
+    await flush()
+
+    expect(heard.at(-1)).toBe("idle:9")
+    stopHearing()
+    view.unmount()
+    stop()
+  })
+
+  test("hears nothing once it stops", async () => {
+    const { running, stop } = listen()
+    const view = await renderWithProps(counter, { id: "rig" })
+    const [entry] = running
+    const { heard, stop: stopHearing } = hear(entry)
+
+    stopHearing()
+    await view.send({ type: "SET", value: 5 })
+    await flush()
+
+    expect(heard).toEqual([])
+    view.unmount()
+    stop()
+  })
+})

@@ -292,10 +292,12 @@ export function useMachine<T extends MachineSchema>(
   const hydratedStateRef = useRef<string | undefined>(undefined)
   const statusRef = useRef(MachineStatus.NotStarted)
 
-  // The last committed service, for the machine registry
+  // The last committed service, and who hears each commit, for the machine registry
   const serviceRef = useRef<Service<T> | null>(null)
+  const commitListeners = useConst(() => new Set<VoidFunction>())
   useLayoutEffect(() => {
     serviceRef.current = service
+    commitListeners.forEach((fn) => fn())
   })
 
   useLayoutEffect(() => {
@@ -306,7 +308,14 @@ export function useMachine<T extends MachineSchema>(
     // start the transition
     const initialState = hydratedStateRef.current ?? state.initial!
     state.invoke(initialState, started ? state.get() : INIT_STATE)
-    const unregister = registerMachine({ machine, getService: () => serviceRef.current! })
+    const unregister = registerMachine({
+      machine,
+      getService: () => serviceRef.current!,
+      subscribe(fn) {
+        commitListeners.add(fn)
+        return () => commitListeners.delete(fn)
+      },
+    })
 
     const fns = effects.current
     return () => {

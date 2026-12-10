@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest"
 import { type RunningMachine, registerMachine, subscribeMachines } from "../src"
 
-const running = (): RunningMachine => ({ machine: {} as any, getService: () => ({}) as any })
+const running = (): RunningMachine => ({ machine: {} as any, getService: () => ({}) as any, subscribe: () => () => {} })
 
 function listen() {
   const events: string[] = []
