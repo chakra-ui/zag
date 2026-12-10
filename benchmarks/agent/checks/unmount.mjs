@@ -3,8 +3,8 @@
 import assert from "node:assert/strict"
 import { isCorrect } from "../harness/task.mjs"
 
-export default async function ({ open, check }) {
-  const view = await open({ screen: "react-zag", agent: "", panels: "unmount" })
+export default async function ({ open, check, framework }) {
+  const view = await open({ screen: `${framework}-zag`, agent: "", panels: "unmount" })
   const { run, list } = view
 
   await check("the first read lists only what's on the General tab", async () => {
@@ -93,7 +93,7 @@ export default async function ({ open, check }) {
   await view.page.close()
 
   // As an agent that plans from the task's words, with nothing on the page looked at first.
-  const fresh = await open({ screen: "react-zag", agent: "", panels: "unmount" })
+  const fresh = await open({ screen: `${framework}-zag`, agent: "", panels: "unmount" })
   await check(
     "the whole task runs in one act, finding what's behind closed tabs and sections, with a near miss of an item",
     async () => {
@@ -120,7 +120,7 @@ export default async function ({ open, check }) {
   await fresh.page.close()
 
   // The caller's allow, as from registerTools, decides every place a step opens to look for its component.
-  const guarded = await open({ screen: "react-zag", agent: "", panels: "unmount" })
+  const guarded = await open({ screen: `${framework}-zag`, agent: "", panels: "unmount" })
   const actWith = (refuse, ...steps) =>
     guarded.page.evaluate(
       async ([refuse, steps]) => {
@@ -160,7 +160,7 @@ export default async function ({ open, check }) {
   })
   await guarded.page.close()
 
-  const reader = await open({ screen: "react-zag", agent: "", panels: "unmount" })
+  const reader = await open({ screen: `${framework}-zag`, agent: "", panels: "unmount" })
   const queryWith = (input, answer) =>
     reader.page.evaluate(
       async ([input, answer]) => {

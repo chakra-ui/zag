@@ -1,6 +1,7 @@
 // pnpm --filter zag-agent-benchmark check [name...]
 // Scripted Playwright checks of the screens and their agent tools. No agent runs and no Claude usage.
-// Starts the dev server when one isn't up. Each check file exports a default function given { open, check }.
+// Starts the dev server when one isn't up. Each check file exports a default function given { open, check, framework }.
+// A "vue:" name runs the group against the Vue screens instead of the React ones.
 import { spawn } from "node:child_process"
 import path from "node:path"
 import { chromium } from "@playwright/test"
@@ -17,7 +18,20 @@ const all = [
   "strict",
   "components",
   "observe",
+  "changes",
   "webmcp",
+  "vue:task",
+  "vue:unmount",
+  "vue:rejects",
+  "vue:changes",
+  "svelte:task",
+  "svelte:unmount",
+  "svelte:rejects",
+  "svelte:changes",
+  "solid:task",
+  "solid:unmount",
+  "solid:rejects",
+  "solid:changes",
 ]
 const names = process.argv.slice(2).length ? process.argv.slice(2) : all
 
@@ -83,8 +97,9 @@ async function check(name, fn) {
 try {
   for (const name of names) {
     console.log(`\n${name}`)
-    const { default: run } = await import(`./${name}.mjs`)
-    await run({ open, check })
+    const [framework, group] = name.includes(":") ? name.split(":") : ["react", name]
+    const { default: run } = await import(`./${group}.mjs`)
+    await run({ open, check, framework })
   }
 } finally {
   await browser.close()

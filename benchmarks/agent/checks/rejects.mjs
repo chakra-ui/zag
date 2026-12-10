@@ -1,8 +1,8 @@
-// A change the page refused or changed shows in `act`'s rejected, on the react-zag-rejects screen.
+// A change the page refused or changed shows in `run`'s rejected, on the zag-rejects screens.
 import assert from "node:assert/strict"
 
-export default async function ({ open, check }) {
-  const { page, errors, run, list } = await open({ screen: "react-zag-rejects", agent: "" })
+export default async function ({ open, check, framework }) {
+  const { page, errors, run, list } = await open({ screen: `${framework}-zag-rejects`, agent: "" })
   const checkedOf = async (label) => (await list()).find((entry) => entry.label === label)?.checked
 
   await check("a refused toggle is rejected, and the read keeps the original value", async () => {

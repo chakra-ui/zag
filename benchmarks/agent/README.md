@@ -11,8 +11,9 @@ with `@zag-js/react` in [`src/screens/react-zag.tsx`](src/screens/react-zag.tsx)
 
 ## Results
 
-With Sonnet through Claude Code. Every run was correct. Medians of three runs: browser tools on December 7, agent tools
-and WebMCP on December 10, 2026.
+With Sonnet through Claude Code, on the React screen. Every run was correct. The Vue, Svelte and Solid screens take the
+same 2 calls with agent tools. Medians of three runs: browser tools on December 7, agent tools and WebMCP on December
+10, 2026.
 
 ### Closed panels unmount (`--panels unmount`, the default)
 
@@ -67,7 +68,7 @@ pnpm --filter zag-agent-benchmark bench --runs 3 --headless
 
 | Flag          | Default   |                                                                                        |
 | ------------- | --------- | -------------------------------------------------------------------------------------- |
-| `--framework` | `react`   | Only `react` for now.                                                                  |
+| `--framework` | `react`   | `react`, `vue`, `svelte` or `solid`. Only React has the browser tools row.             |
 | `--runs`      | `1`       | How many times to run every row.                                                       |
 | `--model`     | `sonnet`  | Any model the Claude Code CLI takes.                                                   |
 | `--panels`    | `unmount` | `unmount` or `keep`: whether closed tabs and accordion items stay in the page, hidden. |
@@ -80,8 +81,8 @@ Results go to `results.json`, with every tool call an agent made in `calls.jsonl
 it returned, under `output`. Set `CHROMIUM` to use a browser of your own.
 
 To look at a screen by hand, run `pnpm --filter zag-agent-benchmark dev` and open
-`http://localhost:5410/?screen=react-zag`. Add `&panels=keep` to keep closed panels in the page. Add `&agent` to put the
-agent tools on the page as `window.__agent`.
+`http://localhost:5410/?screen=react-zag`, or `vue-zag`, `svelte-zag` and `solid-zag`. Add `&panels=keep` to keep closed
+panels in the page. Add `&agent` to put the agent tools on the page as `window.__agent`.
 
 ## Checks
 
@@ -91,6 +92,13 @@ Scripted Playwright checks of `@zag-js/agent`, with no model and no Claude usage
 ```sh
 node checks/run.mjs            # every check
 node checks/run.mjs rejects    # one group
+```
+
+The task, closed panels, refused values and user changes also run against the same screens in Vue, Svelte and Solid,
+whose updates land on their own schedules:
+
+```sh
+node checks/run.mjs vue:task vue:changes   # one framework's groups
 ```
 
 ## What is measured

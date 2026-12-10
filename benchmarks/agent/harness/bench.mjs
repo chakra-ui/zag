@@ -15,6 +15,18 @@ const frameworks = {
     // The same tools, as the browser's own agent gets them: listed and called through WebMCP
     { screen: "react-zag", tools: "webmcp", library: "Zag" },
   ],
+  vue: [
+    { screen: "vue-zag", tools: "agent", library: "Zag" },
+    { screen: "vue-zag", tools: "webmcp", library: "Zag" },
+  ],
+  svelte: [
+    { screen: "svelte-zag", tools: "agent", library: "Zag" },
+    { screen: "svelte-zag", tools: "webmcp", library: "Zag" },
+  ],
+  solid: [
+    { screen: "solid-zag", tools: "agent", library: "Zag" },
+    { screen: "solid-zag", tools: "webmcp", library: "Zag" },
+  ],
 }
 
 const { values: flags } = parseArgs({

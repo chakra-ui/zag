@@ -28,10 +28,10 @@ async function tabByTab({ run, list }) {
   return results
 }
 
-export default async function ({ open, check }) {
+export default async function ({ open, check, framework }) {
   for (const panels of ["keep", "unmount"]) {
     await check(`panels ${panels}: tab by tab saves the right settings`, async () => {
-      const view = await open({ screen: "react-zag", agent: "", panels })
+      const view = await open({ screen: `${framework}-zag`, agent: "", panels })
       const results = await tabByTab(view)
       results.forEach((result, index) =>
         assert.equal(result.ok, true, `run ${index}: ${JSON.stringify(result.error ?? result.rejected)}`),
@@ -42,8 +42,8 @@ export default async function ({ open, check }) {
     })
   }
 
-  await check("react-zag, panels keep: the whole task in one run, with nothing to look up first", async () => {
-    const view = await open({ screen: "react-zag", agent: "", panels: "keep" })
+  await check("panels keep: the whole task in one run, with nothing to look up first", async () => {
+    const view = await open({ screen: `${framework}-zag`, agent: "", panels: "keep" })
     const result = await view.run(
       { ref: "Project name", action: "setValue", value: "Atlas" },
       { ref: "Visibility", action: "setValue", value: "Internal" },
