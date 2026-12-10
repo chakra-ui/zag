@@ -260,6 +260,47 @@
   DPR-aware boundary sampling. See
   [OSS-2393](https://linear.app/chakra/issue/OSS-2393/color-picker-wide-gamut-color-support-oklaboklch-srgb-gamut-overlay).
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3725](https://github.com/chakra-ui/zag/pull/3725)
+  [`34aad86`](https://github.com/chakra-ui/zag/commit/34aad86e927d42237827c1461888b00915db8c68) Thanks
+  [@abu-tahir-0](https://github.com/abu-tahir-0)! - - Fix the color picker popup having no accessible name. It is now
+  named by the label when the label is rendered.
+  - Fix the trigger losing its own name ("current color is …") when a label is rendered. It is now named by the label
+    and its own text.
+- Updated dependencies [[`76a6c81`](https://github.com/chakra-ui/zag/commit/76a6c8142cfc85c26b4cd0d5c32df35f419b8ae6)]:
+  - @zag-js/dismissable@1.49.1
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/color-utils@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/popper@1.49.1
+
+## 1.49.0
+
+### Patch Changes
+
+- [`1de34cc`](https://github.com/chakra-ui/zag/commit/1de34cc76eafcac4f68616a2fadad086bcd58583) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix `rgb()` percentage channels and alpha being parsed as `0`.
+  - Fix hex output containing decimals when RGB channels are fractional.
+  - Fix invalid `rgb()`, `hsl()` and `hsb()` values being parsed instead of rejected.
+  - Add support for the space-separated syntax, e.g. `rgb(255 0 0 / 50%)` and `hsl(120deg 50% 50%)`.
+- Updated dependencies [[`23e2c35`](https://github.com/chakra-ui/zag/commit/23e2c35b773702c0209e09f14db1280286c97826),
+  [`1de34cc`](https://github.com/chakra-ui/zag/commit/1de34cc76eafcac4f68616a2fadad086bcd58583),
+  [`e9254a1`](https://github.com/chakra-ui/zag/commit/e9254a1b7d0f86b95b33c25c1488abd5f36b477c)]:
+  - @zag-js/dom-query@1.49.0
+  - @zag-js/color-utils@1.49.0
+  - @zag-js/types@1.49.0
+  - @zag-js/core@1.49.0
+  - @zag-js/dismissable@1.49.0
+  - @zag-js/popper@1.49.0
+  - @zag-js/anatomy@1.49.0
+  - @zag-js/utils@1.49.0
+
 ## 1.48.0
 
 ### Patch Changes

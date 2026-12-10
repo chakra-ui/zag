@@ -2,6 +2,8 @@
 
 ## 2.0.0-next.4
 
+## 1.49.1
+
 ### Patch Changes
 
 - Updated dependencies []:
@@ -9,6 +11,17 @@
   - @zag-js/utils@2.0.0-next.4
 
 ## 2.0.0-next.3
+
+- @zag-js/core@1.49.1
+- @zag-js/utils@1.49.1
+
+## 1.49.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/core@1.49.0
+  - @zag-js/utils@1.49.0
 
 ## 1.48.0
 

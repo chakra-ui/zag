@@ -20,6 +20,30 @@
 
 ## 2.0.0-next.3
 
+## 1.49.1
+
+### Patch Changes
+
+- [`2cae647`](https://github.com/chakra-ui/zag/commit/2cae647d35184ed60d1ed5aeab6245ddc42492e5) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix events sent before the machine starts being dropped. They
+  now run once it starts, so an input focused on mount (React `autoFocus`, a Svelte action or attachment, a vanilla
+  first render) enters its focused state and handles typing.
+- Updated dependencies []:
+  - @zag-js/core@1.49.1
+  - @zag-js/store@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+
+## 1.49.0
+
+### Patch Changes
+
+- Updated dependencies [[`e9254a1`](https://github.com/chakra-ui/zag/commit/e9254a1b7d0f86b95b33c25c1488abd5f36b477c)]:
+  - @zag-js/types@1.49.0
+  - @zag-js/core@1.49.0
+  - @zag-js/store@1.49.0
+  - @zag-js/utils@1.49.0
+
 ## 1.48.0
 
 ### Patch Changes

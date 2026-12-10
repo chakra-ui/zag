@@ -13,6 +13,42 @@
 
 ## 2.0.0-next.3
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3727](https://github.com/chakra-ui/zag/pull/3727)
+  [`2ddcdb5`](https://github.com/chakra-ui/zag/commit/2ddcdb584e89d574847d387baa00b0beb373c28f) Thanks
+  [@abu-tahir-0](https://github.com/abu-tahir-0)! - - Add an `invalid` prop to rating-group and signature-pad, which
+  sets `data-invalid` on their parts and `aria-invalid` on the control.
+
+- [`d9e81a9`](https://github.com/chakra-ui/zag/commit/d9e81a95e236ae0ba7198eb102c9e5002b13d9fe) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix `onDrawEnd` receiving the previous `paths` when `paths` is
+  controlled in Vue, both after a stroke and after clearing.
+
+- [`690c3fc`](https://github.com/chakra-ui/zag/commit/690c3fccc1b2b8dd10d884872dfe554659cfbd2e) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the clear trigger erasing the signature when `readOnly` is
+  set.
+  - Add `data-readonly` to the root, control and clear trigger.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+
+## 1.49.0
+
+### Patch Changes
+
+- Updated dependencies [[`23e2c35`](https://github.com/chakra-ui/zag/commit/23e2c35b773702c0209e09f14db1280286c97826),
+  [`e9254a1`](https://github.com/chakra-ui/zag/commit/e9254a1b7d0f86b95b33c25c1488abd5f36b477c)]:
+  - @zag-js/dom-query@1.49.0
+  - @zag-js/types@1.49.0
+  - @zag-js/core@1.49.0
+  - @zag-js/anatomy@1.49.0
+  - @zag-js/utils@1.49.0
+
 ## 1.48.0
 
 ### Patch Changes

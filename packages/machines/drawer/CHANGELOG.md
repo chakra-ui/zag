@@ -169,6 +169,54 @@
 
 ## 2.0.0-next.0
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3721](https://github.com/chakra-ui/zag/pull/3721)
+  [`4a92a57`](https://github.com/chakra-ui/zag/commit/4a92a575f9f26897d539311e9aa1efcf34d3e3a0) Thanks
+  [@abu-tahir-0](https://github.com/abu-tahir-0)! - - Fix the drawer content and backdrop keeping `will-change` while
+  idle, so an open drawer is no longer pinned to its own layer or skipped in full-page screenshots.
+
+- [#3696](https://github.com/chakra-ui/zag/pull/3696)
+  [`c58de07`](https://github.com/chakra-ui/zag/commit/c58de070c4c9f35a4064fdd3a67d34e7c1ff2cbc) Thanks
+  [@alexpuertasr](https://github.com/alexpuertasr)! - - Fix the iOS keyboard not opening for the initially focused field
+  when a dialog, drawer, popover or tour mounts its content through presence.
+- Updated dependencies [[`76a6c81`](https://github.com/chakra-ui/zag/commit/76a6c8142cfc85c26b4cd0d5c32df35f419b8ae6),
+  [`c58de07`](https://github.com/chakra-ui/zag/commit/c58de070c4c9f35a4064fdd3a67d34e7c1ff2cbc)]:
+  - @zag-js/dismissable@1.49.1
+  - @zag-js/focus-trap@1.49.1
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/aria-hidden@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/remove-scroll@1.49.1
+
+## 1.49.0
+
+### Patch Changes
+
+- [#3676](https://github.com/chakra-ui/zag/pull/3676)
+  [`23e2c35`](https://github.com/chakra-ui/zag/commit/23e2c35b773702c0209e09f14db1280286c97826) Thanks
+  [@nilesh0002](https://github.com/nilesh0002)! - - Fix the hidden input's `aria-labelledby` in checkbox and switch
+  pointing to a missing element when the label part isn't rendered.
+  - Fix the content's `aria-labelledby` and `aria-describedby` in dialog, drawer and popover not updating when the title
+    or description is added or removed while open.
+  - Add `trackRenderedParts` to track which parts are in the DOM.
+- Updated dependencies [[`23e2c35`](https://github.com/chakra-ui/zag/commit/23e2c35b773702c0209e09f14db1280286c97826),
+  [`e9254a1`](https://github.com/chakra-ui/zag/commit/e9254a1b7d0f86b95b33c25c1488abd5f36b477c)]:
+  - @zag-js/dom-query@1.49.0
+  - @zag-js/types@1.49.0
+  - @zag-js/core@1.49.0
+  - @zag-js/aria-hidden@1.49.0
+  - @zag-js/dismissable@1.49.0
+  - @zag-js/focus-trap@1.49.0
+  - @zag-js/remove-scroll@1.49.0
+  - @zag-js/anatomy@1.49.0
+  - @zag-js/utils@1.49.0
+
 ## 1.48.0
 
 ### Patch Changes

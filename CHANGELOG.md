@@ -4,6 +4,169 @@ All notable changes to this project will be documented in this file.
 
 > For v0.x changelog, see the [v0 branch](https://github.com/chakra-ui/zag/blob/v0/CHANGELOG.md)
 
+## [1.49.1](./#1.49.1) - 2026-12-07
+
+### Added
+
+- **Dismissable**: Export the `LayerDismissEvent` and `LayerDismissEventDetail` types, used by `onRequestDismiss`.
+
+- **Rating Group, Signature Pad**: Add an `invalid` prop, which sets `data-invalid` on their parts and `aria-invalid` on
+  the control.
+
+- **Signature Pad**: Add `data-readonly` to the root, control and clear trigger.
+
+- **Slider**: Add `data-in-range` to markers on the filled part of the track. Unlike `data-state`, it follows `origin`,
+  so it works for `center` and `end` origins.
+
+### Fixed
+
+- **Angle Slider, Rating Group, Slider**: Fix the focus ring showing in Chrome after clicking or dragging the control, a
+  star, or the label. Keyboard focus still shows it.
+
+- **Auto Resize**
+  - Fix an autoresizing textarea moving the page while typing near the bottom of a scrolled page, most visible on
+    phones and in Safari. Scroll positions are now restored after each measure, including scroll containers outside a
+    shadow root.
+  - Fix a `max-height` set in `%` or `calc()` capping the textarea at the wrong height, or hiding text that should
+    scroll.
+  - Fix each key press measuring the textarea twice. It now re-measures on width changes only, besides typing and value
+    updates.
+
+- **Cascade Select**: Fix selecting an item in an open cascade select after its enclosing fieldset becomes disabled.
+
+- **Checkbox, Switch**: Fix the hidden input staying toggled when a controlled checkbox or switch keeps its value. Form
+  data and screen readers now match the controlled state.
+
+- **Color Picker**
+  - Fix the popup having no accessible name. It is now named by the label when the label is rendered.
+  - Fix the trigger losing its own name ("current color is …") when a label is rendered. It is now named by the label
+    and its own text.
+
+- **Combobox**: Fix the input taking focus when the combobox mounts open without `autoFocus`.
+
+- **Date Input**: Fix `ZonedDateTime` values being shown in the `timeZone` prop's zone instead of their own. `timeZone`
+  now only applies to values without a zone.
+
+- **Date Picker**: Fix text typed into an empty input being cleared in Svelte when the input re-renders, for example
+  when `invalid` changes.
+
+- **Date Utils**: Fix non-Gregorian month labels shifting to the previous month when the focused date is the first of
+  the month.
+
+- **Dialog, Drawer, Popover, Tour**: Fix the iOS keyboard not opening for the initially focused field when the content
+  mounts through presence.
+
+- **Drawer**: Fix the content and backdrop keeping `will-change` while idle, so an open drawer is no longer pinned to
+  its own layer or skipped in full-page screenshots.
+
+- **Editable**: Fix Enter and Space on the focused preview not starting edit mode when `activationMode` is `"click"` or
+  `"dblclick"`. In those modes the preview now has `role="button"` and takes its name from the value.
+
+- **File Upload**: Keep the files that fit when a drop or selection exceeds `maxFiles`, and reject only the rest with
+  `TOO_MANY_FILES`. Previously the whole batch was rejected.
+
+- **Highlight Word**: Fix `highlightWord` splitting the text into one chunk per character when every item in a `query`
+  array is empty.
+
+- **I18n Utils**
+  - Fix `formatBytes` showing values like `1,000 kB` instead of `1 MB` when rounding reaches the next unit.
+  - Fix `formatBytes` rounding away whole digits in binary units, so 1,023 KiB no longer shows as `1,020 kB`.
+  - Fix `formatDate` not padding single-digit minutes and seconds for the `mm` and `ss` tokens.
+  - Fix `formatTime` returning a time for malformed strings like `12:30:abc`, `12::30` or `1e1:30`. They now return
+    `null`.
+
+- **Listbox**: Fix `selectAll()` and Cmd/Ctrl+A selecting disabled options. Disabled options that are already selected
+  stay selected.
+
+- **Menu**: Fix Enter, Space and the arrow keys opening a disabled menu trigger.
+
+- **Popover**: Fix the popover moving focus after it unmounts or closes in the frame it opened.
+
+- **Rating Group**: Fix arrow keys, Home, End and Space doing nothing while the pointer is over the stars.
+
+- **React, Svelte, Vanilla**: Fix events sent before the machine starts being dropped. They now run once it starts, so
+  an input focused on mount (React `autoFocus`, a Svelte action or attachment, a vanilla first render) enters its
+  focused state and handles typing.
+
+- **Select**: Fix clicking the label opening the hidden native picker in Chrome.
+
+- **Signature Pad**
+  - Fix `onDrawEnd` receiving the previous `paths` when `paths` is controlled in Vue, both after a stroke and after
+    clearing.
+  - Fix the clear trigger erasing the signature when `readOnly` is set.
+
+- **Slider**: Fix the value staying outside the range when `min` or `max` changes. The value is clamped to the new range
+  and `onValueChange` fires with it.
+
+- **Svelte**
+  - Fix a stale value and a `derived_inert` warning when a machine reads a prop or `id` computed from a `$derived`
+    after the component unmounts. Reads after unmount now return the values from when the component unmounted.
+  - Fix the `portal` action blurring a focused element inside the portalled node whenever its options update.
+
+- **Toast**
+  - Fix the expanded stack collapsing when the pointer moves while the remaining toasts slide into a dismissed toast's
+    place. Leaving the stack while it moves now collapses it once the toasts settle.
+  - Fix the remaining toasts waiting for a dismissed toast to unmount before closing the gap. They now move as soon as
+    it starts dismissing, while it exits from where it was.
+  - Fix a gap left in the stack when a toast is removed with `store.remove()`.
+
+- **Tree View**
+  - Fix node checkboxes having no accessible name. Each checkbox is now labelled by its node's text.
+  - Fix Shift+ArrowDown and Shift+ArrowUp extending the selection one node too far in Vue and Svelte.
+
+## [1.49.0](./#1.49.0) - 2026-11-22
+
+### Added
+
+- **Tour**: Add `targetTimeout` to control how long the tour waits for a step's target before ending with `not-found`
+  (defaults to 3000ms).
+
+- **Combobox**: Add a `highlightedItem` translation for the option announced on highlight. Return an empty string to
+  disable it.
+
+- **Date Input**: Add a `segmentLabel` translation to customize segment labels.
+
+- **Color Utils**: Add support for the space-separated syntax, e.g. `rgb(255 0 0 / 50%)` and `hsl(120deg 50% 50%)`.
+
+- **Types**: Add `aria-description` to the typed ARIA attributes.
+
+### Fixed
+
+- **Accessibility**
+  - Fix the hidden input's `aria-labelledby` in checkbox and switch, and the combobox's `aria-labelledby`, pointing to a
+    missing element when the label part isn't rendered.
+  - Fix the content's `aria-labelledby` and `aria-describedby` in dialog, drawer and popover not updating when the
+    title or description is added or removed while open.
+
+- **Color Utils**
+  - Fix `rgb()` percentage channels and alpha being parsed as `0`.
+  - Fix hex output containing decimals when RGB channels are fractional.
+  - Fix invalid `rgb()`, `hsl()` and `hsb()` values being parsed instead of rejected.
+
+- **Date Input**: Fix segment labels and their announcements always being in English. They now follow `locale`.
+
+- **Date Picker**
+  - Fix the view trigger's accessible name hiding its visible month or year text. The `viewTrigger` translation is now
+    the trigger's `aria-description` instead of its `aria-label`, and is omitted when there's no next view.
+  - Fix the week number showing `53` instead of `1` for weeks starting in late December (e.g. Dec 30, 2024).
+
+- **File Upload**: Fix `relativePath` missing the `/` between nested directory names in dropped folders.
+
+- **Floating Panel, Image Cropper**: Fix the arrow keys moving, resizing and panning the wrong way when `dir` is `rtl`.
+  Positions are physical, so `ArrowLeft` now always moves left and `ArrowRight` always moves right.
+
+- **Hotkeys**: Fix `store.subscribe` never firing for selectors that return `pressedKeys`, `pressedCodes`,
+  `activeScopes` or `commands`.
+
+- **Number Input**: Fix fast typing dropping keys when the input's value sync ran after a newer keystroke.
+
+- **Presence**: Fix closing during the enter animation skipping the exit animation in Chromium and Firefox.
+
+- **React**: Fix machines not picking up prop changes made while mounted inside a hidden `<Activity>` before its first
+  reveal.
+
+- **Vue**: Fix inline styles set by machines, such as the positioner's `z-index`, being cleared on re-render.
+
 ## [1.48.0](./#1.48.0) - 2026-11-13
 
 ### Added

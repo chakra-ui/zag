@@ -204,6 +204,49 @@
 
 ## 2.0.0-next.0
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3696](https://github.com/chakra-ui/zag/pull/3696)
+  [`c58de07`](https://github.com/chakra-ui/zag/commit/c58de070c4c9f35a4064fdd3a67d34e7c1ff2cbc) Thanks
+  [@alexpuertasr](https://github.com/alexpuertasr)! - - Fix the iOS keyboard not opening for the initially focused field
+  when a dialog, drawer, popover or tour mounts its content through presence.
+- Updated dependencies [[`76a6c81`](https://github.com/chakra-ui/zag/commit/76a6c8142cfc85c26b4cd0d5c32df35f419b8ae6),
+  [`c58de07`](https://github.com/chakra-ui/zag/commit/c58de070c4c9f35a4064fdd3a67d34e7c1ff2cbc)]:
+  - @zag-js/dismissable@1.49.1
+  - @zag-js/focus-trap@1.49.1
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/interact-outside@1.49.1
+  - @zag-js/popper@1.49.1
+
+## 1.49.0
+
+### Minor Changes
+
+- [#3636](https://github.com/chakra-ui/zag/pull/3636)
+  [`f6f33ea`](https://github.com/chakra-ui/zag/commit/f6f33ea8dc5017baec830f71c2b835a36db196ed) Thanks
+  [@Adebesin-Cell](https://github.com/Adebesin-Cell)! - - Add `targetTimeout` to control how long the tour waits for a
+  step's target before ending with `not-found` (defaults to 3000ms).
+
+### Patch Changes
+
+- Updated dependencies [[`23e2c35`](https://github.com/chakra-ui/zag/commit/23e2c35b773702c0209e09f14db1280286c97826),
+  [`e9254a1`](https://github.com/chakra-ui/zag/commit/e9254a1b7d0f86b95b33c25c1488abd5f36b477c)]:
+  - @zag-js/dom-query@1.49.0
+  - @zag-js/types@1.49.0
+  - @zag-js/core@1.49.0
+  - @zag-js/dismissable@1.49.0
+  - @zag-js/focus-trap@1.49.0
+  - @zag-js/interact-outside@1.49.0
+  - @zag-js/popper@1.49.0
+  - @zag-js/anatomy@1.49.0
+  - @zag-js/utils@1.49.0
+
 ## 1.48.0
 
 ### Patch Changes

@@ -19,6 +19,41 @@
 
 ## 2.0.0-next.3
 
+## 1.49.1
+
+### Patch Changes
+
+- [`4abca6f`](https://github.com/chakra-ui/zag/commit/4abca6f49363ba63c085f6c8058184c195778aee) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the focus ring showing in Chrome after clicking or dragging
+  the control, a star, or the label. Keyboard focus still shows it.
+
+- [`26f89da`](https://github.com/chakra-ui/zag/commit/26f89da734e940c3999c4d18d7d6bd719477cf35) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix arrow keys, Home, End and Space doing nothing while the
+  pointer is over the stars.
+
+- [#3727](https://github.com/chakra-ui/zag/pull/3727)
+  [`2ddcdb5`](https://github.com/chakra-ui/zag/commit/2ddcdb584e89d574847d387baa00b0beb373c28f) Thanks
+  [@abu-tahir-0](https://github.com/abu-tahir-0)! - - Add an `invalid` prop to rating-group and signature-pad, which
+  sets `data-invalid` on their parts and `aria-invalid` on the control.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+
+## 1.49.0
+
+### Patch Changes
+
+- Updated dependencies [[`23e2c35`](https://github.com/chakra-ui/zag/commit/23e2c35b773702c0209e09f14db1280286c97826),
+  [`e9254a1`](https://github.com/chakra-ui/zag/commit/e9254a1b7d0f86b95b33c25c1488abd5f36b477c)]:
+  - @zag-js/dom-query@1.49.0
+  - @zag-js/types@1.49.0
+  - @zag-js/core@1.49.0
+  - @zag-js/anatomy@1.49.0
+  - @zag-js/utils@1.49.0
+
 ## 1.48.0
 
 ### Patch Changes

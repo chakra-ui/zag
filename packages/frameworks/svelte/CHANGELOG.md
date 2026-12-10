@@ -25,6 +25,37 @@
 
 ## 2.0.0-next.3
 
+## 1.49.1
+
+### Patch Changes
+
+- [`2cae647`](https://github.com/chakra-ui/zag/commit/2cae647d35184ed60d1ed5aeab6245ddc42492e5) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix events sent before the machine starts being dropped. They
+  now run once it starts, so an input focused on mount (React `autoFocus`, a Svelte action or attachment, a vanilla
+  first render) enters its focused state and handles typing.
+
+- [`96815eb`](https://github.com/chakra-ui/zag/commit/96815eb4551144b1db31e4f41aaa18136eca0024) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a stale value and a `derived_inert` warning when a machine
+  reads a prop or `id` computed from a `$derived` after the component unmounts. Reads after unmount now return the
+  values from when the component unmounted.
+
+- [`51ad180`](https://github.com/chakra-ui/zag/commit/51ad18055455ba2a46e22ab02e975a776a6bf45b) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the `portal` action blurring a focused element inside the
+  portalled node whenever its options update.
+- Updated dependencies []:
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/utils@1.49.1
+
+## 1.49.0
+
+### Patch Changes
+
+- Updated dependencies [[`e9254a1`](https://github.com/chakra-ui/zag/commit/e9254a1b7d0f86b95b33c25c1488abd5f36b477c)]:
+  - @zag-js/types@1.49.0
+  - @zag-js/core@1.49.0
+  - @zag-js/utils@1.49.0
+
 ## 1.48.0
 
 ### Patch Changes

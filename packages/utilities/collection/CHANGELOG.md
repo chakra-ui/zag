@@ -11,12 +11,23 @@
 
   - Fix edits like `append` and `setItems` returning a plain collection, so a `GridCollection` keeps its `columnCount`.
 
+## 1.49.1
+
 ### Patch Changes
 
 - Updated dependencies []:
   - @zag-js/utils@2.0.0-next.4
 
 ## 2.0.0-next.3
+
+- @zag-js/utils@1.49.1
+
+## 1.49.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/utils@1.49.0
 
 ## 1.48.0
 

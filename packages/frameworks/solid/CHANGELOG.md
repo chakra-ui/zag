@@ -18,6 +18,8 @@
 
   - Fix `undefined` props from `mergeProps` overriding a machine's defaults.
 
+## 1.49.1
+
 ### Patch Changes
 
 - Updated dependencies []:
@@ -106,6 +108,21 @@
   - @zag-js/utils@2.0.0-next.1
 
 ## 2.0.0-next.0
+
+- @zag-js/core@1.49.1
+- @zag-js/store@1.49.1
+- @zag-js/types@1.49.1
+- @zag-js/utils@1.49.1
+
+## 1.49.0
+
+### Patch Changes
+
+- Updated dependencies [[`e9254a1`](https://github.com/chakra-ui/zag/commit/e9254a1b7d0f86b95b33c25c1488abd5f36b477c)]:
+  - @zag-js/types@1.49.0
+  - @zag-js/core@1.49.0
+  - @zag-js/store@1.49.0
+  - @zag-js/utils@1.49.0
 
 ## 1.48.0
 

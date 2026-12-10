@@ -165,6 +165,37 @@
   - `scrollIntoView` retargets to the list element. Virtualized listboxes should attach the scroll ref to the list.
   - New `list` part added to anatomy. New `getListId` / `getListEl` DOM helpers.
 
+## 1.49.1
+
+### Patch Changes
+
+- [#3707](https://github.com/chakra-ui/zag/pull/3707)
+  [`5ad5d57`](https://github.com/chakra-ui/zag/commit/5ad5d571e9737a87a41eeb603b07099a7dfed476) Thanks
+  [@asssslay](https://github.com/asssslay)! - - Fix `selectAll()` and Cmd/Ctrl+A selecting disabled options. Disabled
+  options that are already selected stay selected.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.1
+  - @zag-js/core@1.49.1
+  - @zag-js/types@1.49.1
+  - @zag-js/collection@1.49.1
+  - @zag-js/utils@1.49.1
+  - @zag-js/dom-query@1.49.1
+  - @zag-js/focus-visible@1.49.1
+
+## 1.49.0
+
+### Patch Changes
+
+- Updated dependencies [[`23e2c35`](https://github.com/chakra-ui/zag/commit/23e2c35b773702c0209e09f14db1280286c97826),
+  [`e9254a1`](https://github.com/chakra-ui/zag/commit/e9254a1b7d0f86b95b33c25c1488abd5f36b477c)]:
+  - @zag-js/dom-query@1.49.0
+  - @zag-js/types@1.49.0
+  - @zag-js/core@1.49.0
+  - @zag-js/focus-visible@1.49.0
+  - @zag-js/anatomy@1.49.0
+  - @zag-js/collection@1.49.0
+  - @zag-js/utils@1.49.0
+
 ## 1.48.0
 
 ### Patch Changes
