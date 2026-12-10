@@ -12,6 +12,7 @@ import { rehypeSvelte } from "lib/svelte-highlight"
 import { components, utilities } from "lib/source"
 import type { MDXComponents } from "mdx/types"
 import Link from "next/link"
+import { Fragment } from "react"
 import { LuChevronRight } from "react-icons/lu"
 import siteConfig from "site.config"
 import * as styles from "./changelog.css"
@@ -82,16 +83,22 @@ function Labels({ entry }: { entry: ChangelogEntry }) {
     <span className={styles.labels}>
       {names.map((name, index) => {
         const href = linkable ? pageHrefs.get(entry.slugs[index]) : undefined
+        const separator = index < names.length - 1 ? ", " : null
         return href ? (
-          <Link key={name} href={href} className={styles.label}>
-            {name}
-          </Link>
+          <Fragment key={name}>
+            <Link href={href} className={styles.label}>
+              {name}
+            </Link>
+            {separator}
+          </Fragment>
         ) : (
-          <span key={name} className={styles.label}>
-            {name}
-          </span>
+          <Fragment key={name}>
+            <span className={styles.label}>{name}</span>
+            {separator}
+          </Fragment>
         )
       })}
+      {entry.breaking && names.length > 0 && " · "}
       {entry.breaking && <span className={styles.breaking}>Breaking</span>}
     </span>
   )
@@ -325,6 +332,7 @@ export function ComponentChangelog({
                       {section && (
                         <span className={styles.kind}>{section}</span>
                       )}
+                      {section && entry.breaking && " · "}
                       {entry.breaking && (
                         <span className={styles.breaking}>Breaking</span>
                       )}

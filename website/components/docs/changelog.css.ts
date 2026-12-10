@@ -60,32 +60,22 @@ export const entry = css({
 })
 
 export const labels = css({
-  display: "inline-flex",
-  flexWrap: "wrap",
-  gap: "1",
+  fontWeight: "medium",
   mr: "2",
-  verticalAlign: "1px",
 })
 
-const pill = {
-  display: "inline-flex",
-  alignItems: "center",
-  px: "2",
-  rounded: "full",
-  borderWidth: "1px",
-  fontSize: "12px",
+const tag = {
   fontWeight: "medium",
-  lineHeight: "20px",
   whiteSpace: "nowrap",
 } as const
 
 export const label = css({
-  ...pill,
-  borderColor: "border.strong",
+  ...tag,
   color: "ink",
   "a&": {
-    transition: "border-color 120ms, color 120ms",
-    _hover: { borderColor: "primary", color: "primary" },
+    textDecoration: "none",
+    transition: "color 120ms",
+    _hover: { color: "primary" },
     _focusVisible: {
       outline: "2px solid {colors.primary}",
       outlineOffset: "2px",
@@ -94,15 +84,12 @@ export const label = css({
 })
 
 export const breaking = css({
-  ...pill,
-  borderColor: { base: "red.300", _dark: "red.800" },
-  bg: { base: "red.50", _dark: "red.950" },
+  ...tag,
   color: { base: "red.700", _dark: "red.300" },
 })
 
 export const kind = css({
-  ...pill,
-  borderColor: "border.subtle",
+  ...tag,
   color: "fg.muted",
 })
 
