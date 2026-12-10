@@ -18,3 +18,7 @@
   ```ts
   useMachine(radioGroup.machine, { id, field: fieldApi })
   ```
+
+- Add `data-value` to each item, so an item's value can be read without its id.
+
+- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.

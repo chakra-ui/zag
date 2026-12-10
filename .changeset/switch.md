@@ -13,3 +13,5 @@
 
 - Fix the hidden input staying toggled when a controlled switch keeps its value. Form data and screen readers now match
   the controlled state.
+
+- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.

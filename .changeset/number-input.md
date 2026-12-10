@@ -29,3 +29,5 @@
 
 - **Breaking:** Write `onValueInvalid` reasons in kebab-case, like every change reason: `range-underflow` and
   `range-overflow`.
+
+- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.

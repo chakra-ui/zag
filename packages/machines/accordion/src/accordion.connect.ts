@@ -109,6 +109,7 @@ export function connect<T extends PropTypes>(
         type: "button",
         dir: prop("dir"),
         id: dom.getItemTriggerId(scope, value),
+        "data-value": value,
         "aria-controls": dom.getItemContentId(scope, value),
         "data-controls": dom.getItemContentId(scope, value),
         "aria-expanded": itemState.expanded,

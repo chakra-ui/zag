@@ -281,6 +281,7 @@ export function connect<T extends PropTypes>(
 
     getHiddenInputProps() {
       return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
         id: dom.getHiddenInputId(scope),
         tabIndex: -1,
         disabled,

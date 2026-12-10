@@ -12,3 +12,5 @@
   the pointer leaves the control, and the indicator gets `data-hover` while it previews another item.
 - Snap the indicator instead of sliding on first placement, after nothing was selected, on resize, when items are added
   or removed, and when the orientation or direction changes.
+
+- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.

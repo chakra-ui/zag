@@ -13,6 +13,7 @@ export const anatomy = createAnatomy("file-upload").parts(
   "label",
   "trigger",
   "clearTrigger",
+  "hiddenInput",
 )
 
 export const parts = anatomy.build()

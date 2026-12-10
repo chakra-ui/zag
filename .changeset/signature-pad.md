@@ -26,3 +26,5 @@
   stroke outline is now built in, so `perfect-freehand` is no longer a dependency.
 
 - Fix pen pressure being ignored: a pen's pressure now changes the stroke width, scaled by `thinning`.
+
+- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.

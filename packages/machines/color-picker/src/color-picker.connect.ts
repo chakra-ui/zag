@@ -707,6 +707,7 @@ export function connect<T extends PropTypes>(
 
     getHiddenInputProps() {
       return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
         type: "text",
         disabled,
         name: prop("name"),

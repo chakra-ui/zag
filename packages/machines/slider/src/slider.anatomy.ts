@@ -11,6 +11,7 @@ export const anatomy = createAnatomy("slider").parts(
   "markerGroup",
   "marker",
   "draggingIndicator",
+  "hiddenInput",
 )
 
 export const parts = anatomy.build()

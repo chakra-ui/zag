@@ -9,3 +9,5 @@
 - Fix the arrow keys stepping from the old target after a drag that grabbed the picker mid-glide.
 - Fix a scroll that stops on a disabled item settling past it, instead of on the enabled item it leans toward.
 - Fix a picker that mounted hidden showing the first item, instead of its value, once it's shown.
+
+- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.

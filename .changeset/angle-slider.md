@@ -15,3 +15,5 @@
 - Fire `input` on the hidden input when the value changes.
 
 - Fix float noise in the value with a fractional `step`, like `120.25999999999999deg` instead of `120.26deg`.
+
+- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.

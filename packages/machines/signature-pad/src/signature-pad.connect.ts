@@ -189,6 +189,7 @@ export function connect<T extends PropTypes>(
     getHiddenInputProps(props) {
       const rootState = getRootState()
       return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
         id: dom.getHiddenInputId(scope),
         type: "text",
         hidden: true,

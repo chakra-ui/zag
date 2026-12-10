@@ -120,6 +120,7 @@ export function connect<T extends PropTypes>(
     getHiddenInputProps() {
       const rootState = getRootState()
       return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
         id: dom.getHiddenInputId(scope),
         type: "checkbox",
         required: prop("required"),

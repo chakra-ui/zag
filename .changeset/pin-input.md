@@ -23,3 +23,5 @@
 - Remove `api.setValueAtIndex`. Pass the full value to `api.setValue`.
 - Fix a form reset reporting the previous change's reason; it now reports `form-reset`.
 - Fix an autofilled code reporting `paste`; it now reports `input-change`.
+
+- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.

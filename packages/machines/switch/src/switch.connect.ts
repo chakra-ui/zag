@@ -114,6 +114,7 @@ export function connect<T extends PropTypes>(service: SwitchService, normalize: 
     getHiddenInputProps() {
       const rootState = getRootState()
       return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
         id: dom.getHiddenInputId(scope),
         type: "checkbox",
         role: "switch",

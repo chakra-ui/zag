@@ -20,5 +20,6 @@ export const anatomy = createAnatomy("combobox").parts(
   "chipGroup",
   "chip",
   "chipRemoveTrigger",
+  "hiddenInput",
 )
 export const parts = anatomy.build()

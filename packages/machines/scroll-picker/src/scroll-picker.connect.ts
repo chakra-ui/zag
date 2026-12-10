@@ -248,6 +248,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
     getHiddenInputProps() {
       return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
         id: dom.getHiddenInputId(scope),
         type: "text",
         hidden: true,

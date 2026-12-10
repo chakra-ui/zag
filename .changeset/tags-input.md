@@ -57,3 +57,5 @@
   and `api.setInputValue("")`.
 
 - **Breaking:** Rename `sanitizeValue` to `normalizeValue`, matching pin-input.
+
+- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.

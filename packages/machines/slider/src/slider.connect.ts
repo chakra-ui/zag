@@ -271,6 +271,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
       const { index = 0, name } = props
       const thumbState = getThumbState({ ...props, index })
       return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
         name: name ?? prop("name"),
         form: prop("form"),
         type: "text",

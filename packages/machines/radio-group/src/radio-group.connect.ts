@@ -118,6 +118,7 @@ export function connect<T extends PropTypes>(
         ...parts.item.attrs(scope.id),
         dir: prop("dir"),
         id: dom.getItemId(scope, props.value),
+        "data-value": props.value,
         htmlFor: dom.getItemHiddenInputId(scope, props.value),
         ...getItemDataAttrs(props),
         onPointerMove() {
@@ -176,6 +177,7 @@ export function connect<T extends PropTypes>(
       const itemState = getItemState(props)
 
       return normalize.input({
+        ...parts.hiddenInput.attrs(scope.id),
         id: dom.getItemHiddenInputId(scope, props.value),
         type: "radio",
         name: prop("name") || prop("id"),

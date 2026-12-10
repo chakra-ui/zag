@@ -72,3 +72,5 @@
 
 - Keep the eye dropper's color inside `gamut`.
 - Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.
+
+- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.
