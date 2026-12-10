@@ -4,6 +4,7 @@ import { findSnapPoint, getScrollSnapPositions } from "@zag-js/scroll-snap"
 import { add, callAll, clampValue, ensureProps, isObject, nextIndex, prevIndex, remove, uniq } from "@zag-js/utils"
 import * as dom from "./carousel.dom"
 import type { CarouselSchema } from "./carousel.types"
+import { Countdown } from "./utils/countdown"
 
 const DRIFT_THRESHOLD = 1
 
@@ -30,6 +31,7 @@ export const machine = createMachine<CarouselSchema>({
   refs() {
     return {
       scrollEndTimeout: Timeout.create(),
+      autoplayCountdown: Countdown.create(),
     }
   },
 
@@ -78,7 +80,7 @@ export const machine = createMachine<CarouselSchema>({
       action(["setSnapPoints"])
     })
     track([() => context.get("page")], () => {
-      action(["scrollToPage", "focusIndicatorEl"])
+      action(["scrollToPage", "focusIndicatorEl", "resetAutoplayCountdown"])
     })
     track([() => prop("orientation"), () => prop("autoSize"), () => prop("dir")], () => {
       action(["setSnapPoints", "scrollToPage"])
@@ -124,7 +126,7 @@ export const machine = createMachine<CarouselSchema>({
 
   entry: ["setSnapPoints", "setPage"],
 
-  exit: ["clearScrollEndTimer"],
+  exit: ["clearScrollEndTimer", "clearAutoplayCountdown"],
 
   states: {
     idle: {
@@ -232,14 +234,15 @@ export const machine = createMachine<CarouselSchema>({
     },
 
     autoplay: {
-      effects: ["trackDocumentVisibility", "trackScroll", "autoUpdateSlide"],
-      exit: ["invokeAutoplayEnd"],
+      effects: ["trackDocumentVisibility", "trackScroll"],
+      entry: ["resumeAutoplayCountdown"],
+      exit: ["pauseAutoplayCountdown", "invokeAutoplayEnd"],
       on: {
         "SNAP.CHANGE": {
           actions: ["scrollToPageIfDrifted"],
         },
         "AUTOPLAY.TICK": {
-          actions: ["setNextPage", "invokeAutoplay"],
+          actions: ["setNextPage", "invokeAutoplay", "resetAutoplayCountdown", "resumeAutoplayCountdown"],
         },
         "DRAGGING.START": {
           target: "dragging",
@@ -258,15 +261,6 @@ export const machine = createMachine<CarouselSchema>({
     },
 
     effects: {
-      autoUpdateSlide({ computed, send }) {
-        const id = setInterval(() => {
-          send({
-            type: computed("canScrollNext") ? "AUTOPLAY.TICK" : "AUTOPLAY.PAUSE",
-            src: "autoplay.interval",
-          })
-        }, computed("autoplayInterval"))
-        return () => clearInterval(id)
-      },
       trackSlideMutation({ scope, send }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
@@ -395,6 +389,20 @@ export const machine = createMachine<CarouselSchema>({
     actions: {
       clearScrollEndTimer({ refs }) {
         refs.get("scrollEndTimeout").clear()
+      },
+      resumeAutoplayCountdown({ refs, computed, send }) {
+        refs.get("autoplayCountdown").resume(computed("autoplayInterval"), () => {
+          send({ type: computed("canScrollNext") ? "AUTOPLAY.TICK" : "AUTOPLAY.PAUSE", src: "autoplay.interval" })
+        })
+      },
+      pauseAutoplayCountdown({ refs }) {
+        refs.get("autoplayCountdown").pause()
+      },
+      resetAutoplayCountdown({ refs }) {
+        refs.get("autoplayCountdown").reset()
+      },
+      clearAutoplayCountdown({ refs }) {
+        refs.get("autoplayCountdown").clear()
       },
       scrollToPage({ context, event, scope, computed, flush }) {
         const behavior = event.instant ? "instant" : "smooth"
