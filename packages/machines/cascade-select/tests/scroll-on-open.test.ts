@@ -40,7 +40,6 @@ function setup() {
   service = new VanillaMachine(cascadeSelect.machine, { id: "location", collection, scrollToIndexFn })
   service.start()
 
-  // The reset finds the lists in the content
   const api = cascadeSelect.connect(service.service, normalizeProps)
   const content = container.appendChild(document.createElement("div"))
   spreadProps(content, api.getContentProps())

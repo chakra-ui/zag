@@ -248,7 +248,6 @@ export interface CascadeSelectSchema<T extends TreeNode = TreeNode> {
     highlightReason: HighlightChangeReason | undefined
     initialFocusFrame: AnimationFrame
     triggerFocusFrame: AnimationFrame
-    scrollToTopFrame: AnimationFrame
     graceAreaTimeout: Timeout
   }
   action: string

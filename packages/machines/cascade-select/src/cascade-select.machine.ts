@@ -173,7 +173,6 @@ export const machine = createMachine<CascadeSelectSchema>({
       highlightReason: undefined,
       initialFocusFrame: AnimationFrame.create(),
       triggerFocusFrame: AnimationFrame.create(),
-      scrollToTopFrame: AnimationFrame.create(),
       graceAreaTimeout: Timeout.create(),
     }
   },
@@ -615,11 +614,8 @@ export const machine = createMachine<CascadeSelectSchema>({
           },
         })
       },
-      scrollToHighlightedItems({ context, prop, computed, scope, action }) {
+      scrollToHighlightedItems({ context, prop, computed, scope }) {
         let cleanups: VoidFunction[] = []
-
-        // Reset on open, once the content is shown: on close it would show during an exit animation
-        action(["scrollContentToTop"])
 
         const exec = (immediate: boolean) => {
           const highlightedValue = context.get("highlightedValue")
@@ -652,6 +648,8 @@ export const machine = createMachine<CascadeSelectSchema>({
 
         cleanups.push(
           raf(() => {
+            // Reset on open, not close, where it would show during an exit animation
+            scrollListsToTop({ prop, scope })
             setInteractionModality("virtual")
             exec(true)
           }),
@@ -922,7 +920,6 @@ export const machine = createMachine<CascadeSelectSchema>({
       },
       cancelFrames({ refs }) {
         refs.get("triggerFocusFrame").cancel()
-        refs.get("scrollToTopFrame").cancel()
       },
       focusTriggerEl({ event, scope, refs, prop }) {
         const finalFocusEl = prop("finalFocusEl")
@@ -1015,20 +1012,6 @@ export const machine = createMachine<CascadeSelectSchema>({
       dispatchChangeEvent({ scope, context }) {
         dispatchInputValueEvent(dom.getHiddenInputEl(scope), { value: context.hash("value") })
       },
-      scrollContentToTop({ scope, prop, refs }) {
-        const scrollToIndexFn = prop("scrollToIndexFn")
-        refs.get("scrollToTopFrame").request(() => {
-          const contentEl = dom.getContentEl(scope)
-          const listEls = contentEl?.querySelectorAll("[data-cascade-select-list]")
-          listEls?.forEach((listEl, index) => {
-            if (scrollToIndexFn) {
-              scrollToIndexFn({ index: 0, immediate: true, depth: index })
-            } else {
-              listEl.scrollTop = 0
-            }
-          })
-        })
-      },
     },
   },
 })
@@ -1077,5 +1060,13 @@ function getSelectedItems(collection: TreeCollection<TreeNode>, value: string[][
     const indexPath = collection.getIndexPath(valuePath)
     if (indexPath.length !== valuePath.length) return []
     return [getPathItems(collection, indexPath)]
+  })
+}
+
+function scrollListsToTop({ prop, scope }: Pick<Params<CascadeSelectSchema>, "prop" | "scope">) {
+  const scrollToIndexFn = prop("scrollToIndexFn")
+  dom.getListEls(scope).forEach((listEl, index) => {
+    if (scrollToIndexFn) scrollToIndexFn({ index: 0, immediate: true, depth: index })
+    else listEl.scrollTop = 0
   })
 }

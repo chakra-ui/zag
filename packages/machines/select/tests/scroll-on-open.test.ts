@@ -37,7 +37,6 @@ function setup(props: Partial<Props> = {}) {
   service = new VanillaMachine(machine, { id: "fruit", collection: fruits, scrollToIndexFn, ...props })
   service.start()
 
-  // Placement needs the trigger and positioner
   const api = connect(service.service, normalizeProps)
   const trigger = container.appendChild(document.createElement("button"))
   spreadProps(trigger, api.getTriggerProps())

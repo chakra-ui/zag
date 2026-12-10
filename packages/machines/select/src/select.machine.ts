@@ -645,18 +645,20 @@ export const machine = createMachine<SelectSchema>({
         })
       },
 
-      computePlacement({ context, prop, scope, refs, action }) {
+      computePlacement(params) {
+        const { context, prop, scope, refs } = params
         const positioning = prop("positioning")
         context.set("currentPlacement", positioning.placement)
 
-        // The list gets its max-height from placement, so it can only scroll once placed.
-        // An aligned list is scrolled by the alignment instead, which never reports a placement.
-        let scrolledOnOpen = false
+        // The list can't scroll until placement sets its max-height (alignment scrolls an aligned list itself)
+        let scrolled = false
         const onPlacementChange = (placement: Placement) => {
           context.set("currentPlacement", placement)
-          if (scrolledOnOpen) return
-          scrolledOnOpen = true
-          action(["scrollOnOpen"])
+          if (scrolled) return
+          scrolled = true
+          scrollToTop(params)
+          setInteractionModality("virtual")
+          scrollToHighlighted(params, true)
         }
 
         // A dialog popup holds other widgets (such as a filter input) around the list, so it never overlaps the trigger
@@ -1052,25 +1054,6 @@ export const machine = createMachine<SelectSchema>({
         refs.get("realignWithTrigger")?.()
       },
 
-      scrollOnOpen(params) {
-        params.action(["scrollToTop"])
-        setInteractionModality("virtual")
-        scrollToHighlighted(params, true)
-      },
-
-      scrollToTop({ prop, scope }) {
-        if (prop("scrollToIndexFn")) {
-          const firstValue = prop("collection").firstValue
-          prop("scrollToIndexFn")?.({
-            index: 0,
-            immediate: true,
-            getElement: () => dom.getItemEl(scope, firstValue),
-          })
-        } else {
-          dom.getScrollEl(scope)?.scrollTo(0, 0)
-        }
-      },
-
       invokeOnOpen({ prop, context, event }) {
         prop("onOpenChange")?.({ open: true, value: context.get("value"), reason: getOpenChangeReason(event) })
       },
@@ -1164,7 +1147,16 @@ function getOpenChangeReason(event: SelectSchema["event"]) {
   return event.src as OpenChangeReason | undefined
 }
 
-/** Scrolls the highlighted item into view, `immediate` on open and smoothly as the highlight moves */
+function scrollToTop({ prop, scope }: Pick<Params<SelectSchema>, "prop" | "scope">) {
+  const scrollToIndexFn = prop("scrollToIndexFn")
+  if (scrollToIndexFn) {
+    const firstValue = prop("collection").firstValue
+    scrollToIndexFn({ index: 0, immediate: true, getElement: () => dom.getItemEl(scope, firstValue) })
+  } else {
+    dom.getScrollEl(scope)?.scrollTo(0, 0)
+  }
+}
+
 function scrollToHighlighted(
   { context, prop, scope }: Pick<Params<SelectSchema>, "context" | "prop" | "scope">,
   immediate: boolean,

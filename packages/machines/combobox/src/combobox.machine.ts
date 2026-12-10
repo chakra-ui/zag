@@ -875,7 +875,7 @@ export const machine = createMachine({
           },
         })
       },
-      scrollToHighlightedItem({ context, prop, scope, action }) {
+      scrollToHighlightedItem({ context, prop, scope }) {
         let cleanups: VoidFunction[] = []
 
         const exec = (immediate: boolean) => {
@@ -908,9 +908,9 @@ export const machine = createMachine({
           cleanups.push(raf_cleanup)
         }
 
-        // Reset on open, once the content is shown: on close it would show during an exit animation
+        // Reset on open, not close, where it would show during an exit animation
         const rafCleanup = raf(() => {
-          action(["scrollToTop"])
+          scrollListToTop({ prop, scope })
           setInteractionModality("virtual")
           exec(true)
         })
@@ -1194,19 +1194,7 @@ export const machine = createMachine({
         })
       },
       scrollToTop({ prop, scope }) {
-        const scrollToIndexFn = prop("scrollToIndexFn")
-        if (scrollToIndexFn) {
-          const firstValue = prop("collection").firstValue
-          scrollToIndexFn({
-            index: 0,
-            immediate: true,
-            getElement: () => dom.getItemEl(scope, firstValue),
-          })
-        } else {
-          const listEl = dom.getListEl(scope)
-          if (!listEl) return
-          listEl.scrollTop = 0
-        }
+        scrollListToTop({ prop, scope })
       },
       invokeOnOpen({ prop, event, context }) {
         if (prop("inline")) return
@@ -1537,4 +1525,15 @@ function setHighlight(
 
 function announce(region: LiveRegion | null, message: string) {
   if (message) region?.announce(message)
+}
+
+function scrollListToTop({ prop, scope }: Pick<Params<ComboboxSchema>, "prop" | "scope">) {
+  const scrollToIndexFn = prop("scrollToIndexFn")
+  if (scrollToIndexFn) {
+    const firstValue = prop("collection").firstValue
+    scrollToIndexFn({ index: 0, immediate: true, getElement: () => dom.getItemEl(scope, firstValue) })
+  } else {
+    const listEl = dom.getListEl(scope)
+    if (listEl) listEl.scrollTop = 0
+  }
 }
