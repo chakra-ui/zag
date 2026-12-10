@@ -21,6 +21,8 @@ expand, select and move through with the keyboard.
 
 The tree view is made of these parts:
 
+<AnatomyTabs src="/anatomy/tree-view.svg" alt="Tree view anatomy: a root holds a label and the tree. A node group holds a branch node and its group content, with an indent guide and child nodes. Nodes hold an expand trigger, a checkbox, an indicator and a cell with the text or rename input." width={960} height={400}>
+
 ```txt
 Root
 ├── Label
@@ -38,6 +40,8 @@ Root
     │       └── Node
     └── Node
 ```
+
+</AnatomyTabs>
 
 Each part has a props getter and a data attribute named after it. For example,
 Node Expand Trigger uses `api.getNodeExpandTriggerProps()` and is styled with
@@ -325,8 +329,9 @@ same `--depth`, so it lines up under the branch's chevron.
 ### Node states
 
 Nodes get `data-selected`, `data-disabled` and `data-loading`. Branches get
-`data-branch` and `data-state="open"` or `"closed"`. Focus doesn't add an
-attribute, so use `:focus-visible`.
+`data-branch` and `data-state="open"` or `"closed"`. `data-focus` marks the node
+that holds the tab stop, even when the tree isn't focused, so use
+`:focus-visible` for focus rings.
 
 ```css
 [data-tree-view-node] {

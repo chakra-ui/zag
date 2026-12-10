@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">Tree view anatomy</title>
+  <desc id="desc">A root holds a label, Files, and the tree. The tree holds a node group for the src folder: its node has an expand trigger, a checkbox and a cell with the node text. The group content holds an indent guide and two child nodes, app.tsx, selected with a check indicator, and index.ts, being renamed in a rename input. A top-level node, package.json, follows the group.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="400" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" transform="translate(12 0)">
+    <!-- Root -->
+    <rect x="230" y="36" width="500" height="318" rx="12" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <rect x="248" y="48" width="64" height="30" rx="6" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="280" y="69" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Files</text>
+
+    <!-- Tree -->
+    <rect x="246" y="92" width="468" height="246" rx="10" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.25" stroke-dasharray="6 5"/>
+
+    <!-- Node group: src -->
+    <rect x="258" y="104" width="444" height="172" rx="8" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Branch node -->
+    <rect x="266" y="112" width="428" height="40" rx="6" fill="#3b7052"/>
+    <rect x="274" y="120" width="24" height="24" rx="5" fill="#2a4e3a" stroke="#cfe5d8" stroke-width="1"/>
+    <path d="M280 129 L286 135 L292 129" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="308" y="124" width="16" height="16" rx="3" fill="#cfe5d8"/>
+    <path d="M312 132 H320" stroke="#2a4e3a" stroke-width="2" stroke-linecap="round"/>
+    <rect x="334" y="117" width="352" height="30" rx="5" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="346" y="137" font-size="15" fill="#ffffff">src</text>
+
+    <!-- Node group content -->
+    <rect x="266" y="160" width="428" height="108" rx="6" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3 4"/>
+    <rect x="285" y="166" width="2" height="96" rx="1" fill="#cfe5d8"/>
+
+    <!-- Child node: selected -->
+    <rect x="298" y="168" width="388" height="40" rx="6" fill="#2a4e3a" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="308" y="180" width="16" height="16" rx="3" fill="#cfe5d8"/>
+    <path d="M311 188 L315 192 L321 184" fill="none" stroke="#2a4e3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="334" y="173" width="344" height="30" rx="5" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="346" y="193" font-size="15" fill="#ffffff">app.tsx</text>
+    <path d="M650 188 L655 193 L665 182" fill="none" stroke="#cfe5d8" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Child node: renaming -->
+    <rect x="298" y="220" width="388" height="40" rx="6" fill="#3b7052"/>
+    <rect x="308" y="232" width="16" height="16" rx="3" fill="none" stroke="#ffffff" stroke-width="1.25"/>
+    <rect x="334" y="225" width="344" height="30" rx="5" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="342" y="229" width="150" height="22" rx="4" fill="#cfe5d8"/>
+    <text x="350" y="245" font-size="14" fill="#2a4e3a">index.ts</text>
+    <rect x="407" y="233" width="1.5" height="14" fill="#2a4e3a"/>
+
+    <!-- Top-level node -->
+    <rect x="258" y="286" width="444" height="40" rx="6" fill="#3b7052"/>
+    <rect x="268" y="298" width="16" height="16" rx="3" fill="none" stroke="#ffffff" stroke-width="1.25"/>
+    <text x="298" y="311" font-size="15" fill="#ffffff">package.json</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M248 63 H150"/>
+      <path d="M246 98 H150"/>
+      <path d="M274 134 H150"/>
+      <path d="M258 176 H150"/>
+      <path d="M266 214 H150"/>
+      <path d="M285 250 H150"/>
+      <path d="M268 306 H150"/>
+      <path d="M300 354 V372 H150"/>
+      <!-- right -->
+      <path d="M352 124 V64 H750"/>
+      <path d="M560 117 V104 H750"/>
+      <path d="M667 186 H750"/>
+      <path d="M492 240 H750"/>
+      <path d="M702 306 H750"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="68" text-anchor="end">label</text>
+      <text x="142" y="103" text-anchor="end">tree</text>
+      <text x="142" y="139" text-anchor="end">node expand trigger</text>
+      <text x="142" y="181" text-anchor="end">node group</text>
+      <text x="142" y="219" text-anchor="end">node group content</text>
+      <text x="142" y="255" text-anchor="end">indent guide</text>
+      <text x="142" y="311" text-anchor="end">node checkbox</text>
+      <text x="142" y="377" text-anchor="end">root</text>
+      <text x="758" y="69">node text</text>
+      <text x="758" y="109">cell</text>
+      <text x="758" y="191">node indicator</text>
+      <text x="758" y="245">node rename input</text>
+      <text x="758" y="311">node</text>
+    </g>
+  </g>
+</svg>

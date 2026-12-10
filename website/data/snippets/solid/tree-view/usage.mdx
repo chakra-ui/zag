@@ -6,10 +6,11 @@ import {
   type Accessor,
   createMemo,
   createUniqueId,
-  Index,
-  type JSX,
+  For,
   Show,
+  untrack,
 } from "solid-js"
+import type { JSX } from "@solidjs/web"
 
 interface Node {
   id: string
@@ -45,7 +46,8 @@ interface TreeNodeProps {
 }
 
 function TreeNode(props: TreeNodeProps): JSX.Element {
-  const { node, indexPath, api } = props
+  // Read once: `For` remounts the row when its node changes
+  const { node, indexPath, api } = untrack(() => ({ ...props }))
   const nodeProps = { node, indexPath }
   const nodeState = createMemo(() => api().getNodeState(nodeProps))
 
@@ -71,15 +73,15 @@ function TreeNode(props: TreeNodeProps): JSX.Element {
         </div>
         <div {...api().getNodeGroupContentProps(nodeProps)}>
           <div {...api().getIndentGuideProps(nodeProps)} />
-          <Index each={node.children}>
+          <For each={node.children}>
             {(child, index) => (
               <TreeNode
-                node={child()}
-                indexPath={[...indexPath, index]}
+                node={child}
+                indexPath={[...indexPath, index()]}
                 api={api}
               />
             )}
-          </Index>
+          </For>
         </div>
       </div>
     </Show>
@@ -95,11 +97,11 @@ export function TreeView() {
     <div {...api().getRootProps()}>
       <h3 {...api().getLabelProps()}>Files</h3>
       <div {...api().getTreeProps()}>
-        <Index each={collection.rootNode.children}>
+        <For each={collection.rootNode.children}>
           {(node, index) => (
-            <TreeNode node={node()} indexPath={[index]} api={api} />
+            <TreeNode node={node} indexPath={[index()]} api={api} />
           )}
-        </Index>
+        </For>
       </div>
     </div>
   )

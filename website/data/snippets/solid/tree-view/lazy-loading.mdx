@@ -1,8 +1,9 @@
-```tsx {1,6-17}
+```tsx {1,7-18}
 const [collection, setCollection] = createSignal(initialCollection)
 
+const id = createUniqueId()
 const service = useMachine(tree.machine, () => ({
-  id: createUniqueId(),
+  id,
   collection: collection(),
   async loadChildren({ valuePath, signal }) {
     const response = await fetch(`/api/files/${valuePath.join("/")}`, {

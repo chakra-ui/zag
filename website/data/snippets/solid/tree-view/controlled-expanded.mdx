@@ -1,8 +1,9 @@
-```tsx {1,6-9,14}
+```tsx {1,7-10,15}
 const [expandedValue, setExpandedValue] = createSignal<string[]>(["src"])
 
+const id = createUniqueId()
 const service = useMachine(tree.machine, () => ({
-  id: createUniqueId(),
+  id,
   collection,
   expandedValue: expandedValue(),
   onExpandedChange(details) {
