@@ -41,6 +41,7 @@
     "@zag-js/types": "workspace:*"
   },
   "devDependencies": {
+    "@zag-js/testing": "workspace:*",
     "clean-package": "2.2.0"
   },
   "clean-package": "./clean-package.config.json",

@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest"
 import { act, render } from "@testing-library/preact"
 import { useSyncExternalStore } from "../src"
 import { flush } from "./render"

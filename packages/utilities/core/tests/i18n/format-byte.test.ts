@@ -1,4 +1,5 @@
 /* eslint-disable no-irregular-whitespace */
+import { describe, expect, test } from "vitest"
 import { formatBytes, type FormatBytesOptions } from "../../src/i18n"
 
 describe("formatBytes", () => {

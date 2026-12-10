@@ -1,24 +1,26 @@
 // @vitest-environment jsdom
 
+import { startMachine } from "@zag-js/testing/machine"
 import { createNormalizer } from "@zag-js/types"
 import { describe, expect, test } from "vitest"
-import { VanillaMachine } from "../../../frameworks/vanilla/src"
 import { connect } from "../src/editable.connect"
 import { machine } from "../src/editable.machine"
 import type { EditableProps } from "../src/editable.types"
 
+// Keeps prop names as written (`onKeyDown`, `tabIndex`), so tests can use them
 const normalizeProps = createNormalizer((props) => props) as any
 
 function setup(props: Partial<EditableProps> = {}) {
-  const service = new VanillaMachine(machine, { id: "editable", getValueText: () => "Jane Doe", ...props })
-  service.start()
-  const getPreviewProps = () => connect(service.service, normalizeProps).getPreviewProps() as Record<string, any>
-  const press = async (key: string) => {
-    getPreviewProps().onKeyDown(new KeyboardEvent("keydown", { key, cancelable: true }))
-    await Promise.resolve()
-  }
+  const { api, act, service } = startMachine({
+    machine,
+    connect: (service) => connect(service, normalizeProps),
+    props: { id: "editable", getValueText: () => "Jane Doe", ...props },
+  })
+  const getPreviewProps = () => api().getPreviewProps() as Record<string, any>
+  const press = (key: string) =>
+    act(() => getPreviewProps().onKeyDown(new KeyboardEvent("keydown", { key, cancelable: true })))
   const getState = () => service.state.get()
-  return { getPreviewProps, press, getState }
+  return { act, getPreviewProps, press, getState }
 }
 
 describe("@zag-js/editable preview keyboard", () => {
@@ -59,10 +61,9 @@ describe("@zag-js/editable preview keyboard", () => {
   })
 
   test("default mode: preview is a button that starts editing on click", async () => {
-    const { getPreviewProps, getState } = setup()
+    const { act, getPreviewProps, getState } = setup()
     expect(getPreviewProps().role).toBe("button")
-    getPreviewProps().onClick()
-    await Promise.resolve()
+    await act(() => getPreviewProps().onClick())
     expect(getState()).toBe("edit")
   })
 

@@ -1,11 +1,8 @@
 // @vitest-environment jsdom
 
-import { createNormalizer } from "@zag-js/types"
+import { mountMachine } from "@zag-js/testing/machine"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { spreadProps, VanillaMachine } from "../../../frameworks/vanilla/src"
 import * as cascadeSelect from "../src"
-
-const normalizeProps = createNormalizer((props) => props) as any
 
 const collection = cascadeSelect.collection({
   rootNode: {
@@ -18,57 +15,49 @@ const collection = cascadeSelect.collection({
   },
 })
 
-let service: VanillaMachine<any> | undefined
-let container: HTMLDivElement
-
-const flush = () => Promise.resolve()
-
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] })
-  container = document.body.appendChild(document.createElement("div"))
 })
 
 afterEach(() => {
-  service?.stop()
-  service = undefined
-  container.remove()
   vi.useRealTimers()
 })
 
 function setup() {
   const scrollToIndexFn = vi.fn()
-  service = new VanillaMachine(cascadeSelect.machine, { id: "location", collection, scrollToIndexFn })
-  service.start()
-
-  const api = cascadeSelect.connect(service.service, normalizeProps)
-  const content = container.appendChild(document.createElement("div"))
-  spreadProps(content, api.getContentProps())
-  const list = content.appendChild(document.createElement("div"))
-  spreadProps(list, api.getListProps({ item: collection.rootNode, indexPath: [], value: [] }))
-
-  return { service, scrollToIndexFn }
+  const { send } = mountMachine({
+    machine: cascadeSelect.machine,
+    connect: (service, normalize) => cascadeSelect.connect(service, normalize),
+    props: { id: "location", collection, scrollToIndexFn },
+    render(bind) {
+      const root = document.createElement("div")
+      const content = root.appendChild(document.createElement("div"))
+      bind(content, (api) => api.getContentProps())
+      const list = content.appendChild(document.createElement("div"))
+      bind(list, (api) => api.getListProps({ item: collection.rootNode, indexPath: [], value: [] }))
+      return { root }
+    },
+  })
+  return { send, scrollToIndexFn }
 }
 
 describe("@zag-js/cascade-select scroll on open", () => {
   test("opening starts each list at the top", async () => {
-    const { service, scrollToIndexFn } = setup()
+    const { send, scrollToIndexFn } = setup()
 
-    service.send({ type: "OPEN" })
-    await flush()
+    await send({ type: "OPEN" })
     vi.advanceTimersToNextFrame()
 
     expect(scrollToIndexFn).toHaveBeenCalledWith({ index: 0, immediate: true, depth: 0 })
   })
 
   test("closing doesn't scroll, so an exit animation shows the lists where they were", async () => {
-    const { service, scrollToIndexFn } = setup()
-    service.send({ type: "OPEN" })
-    await flush()
+    const { send, scrollToIndexFn } = setup()
+    await send({ type: "OPEN" })
     vi.advanceTimersToNextFrame()
     scrollToIndexFn.mockClear()
 
-    service.send({ type: "CLOSE" })
-    await flush()
+    await send({ type: "CLOSE" })
     vi.advanceTimersToNextFrame()
     vi.advanceTimersToNextFrame()
 

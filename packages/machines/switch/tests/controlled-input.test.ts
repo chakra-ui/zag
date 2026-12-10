@@ -1,39 +1,33 @@
 // @vitest-environment jsdom
 
-import { normalizeProps, spreadProps, VanillaMachine } from "../../../frameworks/vanilla/src"
+import { mountMachine } from "@zag-js/testing/machine"
+import { describe, expect, test, vi } from "vitest"
 import { connect } from "../src/switch.connect"
 import { machine } from "../src/switch.machine"
+import type { SwitchProps } from "../src/switch.types"
 
-let service: VanillaMachine<any>
-let form: HTMLFormElement
-let input: HTMLInputElement
-
-function render(props: Record<string, any>) {
-  service = new VanillaMachine(machine, { id: "c", name: "choice", value: "yes", ...props })
-  form = document.body.appendChild(document.createElement("form"))
-  input = form.appendChild(document.createElement("input"))
-  spreadProps(input, connect(service.service, normalizeProps).getHiddenInputProps())
-  service.start()
+function render(props: Partial<SwitchProps>) {
+  const view = mountMachine({
+    machine,
+    connect: (service, normalize) => connect(service, normalize),
+    props: { id: "c", name: "choice", value: "yes", ...props },
+    render(bind) {
+      const form = document.createElement("form")
+      const input = form.appendChild(document.createElement("input"))
+      bind(input, (api) => api.getHiddenInputProps())
+      return { root: form, form, input }
+    },
+  })
+  const submitted = () => new FormData(view.form).getAll("choice")
+  return { ...view, submitted }
 }
-
-async function flush() {
-  await new Promise((resolve) => setTimeout(resolve))
-}
-
-const submitted = () => new FormData(form).getAll("choice")
-
-afterEach(() => {
-  service.stop()
-  form.remove()
-})
 
 describe("switch / controlled hidden input", () => {
   test("stays unchecked when the parent rejects a toggle", async () => {
     const onCheckedChange = vi.fn()
-    render({ checked: false, onCheckedChange })
+    const { input, act, submitted } = render({ checked: false, onCheckedChange })
 
-    input.click()
-    await flush()
+    await act(() => input.click())
 
     expect(onCheckedChange).toHaveBeenCalledWith({ checked: true })
     expect(input.checked).toBe(false)
@@ -41,25 +35,23 @@ describe("switch / controlled hidden input", () => {
   })
 
   test("keeps the value the parent accepts", async () => {
-    render({
+    const { input, act, submitted, setProps } = render({
       checked: false,
-      onCheckedChange({ checked }: { checked: boolean }) {
-        service.updateProps({ checked })
+      onCheckedChange({ checked }) {
+        setProps({ checked })
       },
     })
 
-    input.click()
-    await flush()
+    await act(() => input.click())
 
     expect(input.checked).toBe(true)
     expect(submitted()).toEqual(["yes"])
   })
 
   test("stays checked when the parent rejects an uncheck", async () => {
-    render({ checked: true })
+    const { input, act, submitted } = render({ checked: true })
 
-    input.click()
-    await flush()
+    await act(() => input.click())
 
     expect(input.checked).toBe(true)
     expect(submitted()).toEqual(["yes"])
@@ -69,10 +61,9 @@ describe("switch / controlled hidden input", () => {
 describe("switch / uncontrolled hidden input", () => {
   test("follows the toggle", async () => {
     const onCheckedChange = vi.fn()
-    render({ onCheckedChange })
+    const { input, act, submitted } = render({ onCheckedChange })
 
-    input.click()
-    await flush()
+    await act(() => input.click())
 
     expect(onCheckedChange).toHaveBeenCalledWith({ checked: true })
     expect(input.checked).toBe(true)

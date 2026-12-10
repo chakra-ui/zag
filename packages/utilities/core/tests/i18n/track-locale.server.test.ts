@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { getDefaultLocale, trackLocale } from "../../src/i18n"
 
 beforeEach(() => {

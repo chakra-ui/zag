@@ -1,3 +1,4 @@
+import { describe, expect, test, vi } from "vitest"
 import { createGuards, createMachine } from "@zag-js/core"
 import { computed, nextTick, ref } from "vue"
 import { renderMachine } from "./render"

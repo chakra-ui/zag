@@ -1,3 +1,4 @@
+import { describe, expect, test, vi } from "vitest"
 import { render } from "@testing-library/react"
 import { createMachine } from "@zag-js/core"
 import { StrictMode } from "react"

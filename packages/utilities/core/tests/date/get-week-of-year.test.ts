@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest"
 import { CalendarDate } from "@internationalized/date"
 import { getWeekOfYear } from "../../src/date"
 

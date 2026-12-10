@@ -1,11 +1,12 @@
+// @vitest-environment jsdom
+
+import { startMachine } from "@zag-js/testing/machine"
 import { describe, expect, test } from "vitest"
-import { normalizeProps, VanillaMachine } from "../../../frameworks/vanilla/src"
 import { connect } from "../src/rating-group.connect"
 import { machine } from "../src/rating-group.machine"
 
 function render(props: Record<string, any>) {
-  const service = new VanillaMachine(machine, { id: "rating", ...props })
-  return connect(service.service, normalizeProps)
+  return startMachine({ machine, connect, props: { id: "rating", ...props } }).api()
 }
 
 describe("@zag-js/rating-group invalid prop", () => {

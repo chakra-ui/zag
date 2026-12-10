@@ -1,3 +1,4 @@
+import { describe, expect, test, vi } from "vitest"
 import { renderHook } from "@solidjs/testing-library"
 import { createRoot, flush } from "solid-js"
 import { useSyncExternalStore } from "../src/use-sync-external-store"

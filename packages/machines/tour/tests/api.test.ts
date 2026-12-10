@@ -1,13 +1,10 @@
 // @vitest-environment jsdom
 
-import { createNormalizer } from "@zag-js/types"
-import { afterEach, describe, expect, test, vi } from "vitest"
-import { VanillaMachine } from "../../../frameworks/vanilla/src"
+import { startMachine } from "@zag-js/testing/machine"
+import { describe, expect, test, vi } from "vitest"
 import { connect } from "../src/tour.connect"
 import { machine } from "../src/tour.machine"
 import type { StepDetails, TourProps } from "../src/tour.types"
-
-const normalizeProps = createNormalizer((props) => props) as any
 
 const steps: StepDetails[] = [
   { id: "welcome", type: "dialog", title: "Welcome", description: "" },
@@ -21,31 +18,13 @@ const stepsWithWait: StepDetails[] = [
   { id: "done", type: "dialog", title: "Done", description: "" },
 ]
 
-let current: VanillaMachine<any> | undefined
-
 function setup(props: Partial<TourProps> = {}) {
-  const service = new VanillaMachine(machine, { id: "tour", steps, ...props })
-  service.start()
-  current = service
-  const api = () => connect(service.service, normalizeProps)
-  return { api }
+  return startMachine({ machine, connect, props: { id: "tour", steps, ...props } })
 }
-
-/** Runs an api call and waits for the machine to handle it */
-async function act<T>(fn: () => T): Promise<T> {
-  const result = fn()
-  await new Promise((resolve) => setTimeout(resolve, 0))
-  return result
-}
-
-afterEach(() => {
-  current?.stop()
-  current = undefined
-})
 
 describe("@zag-js/tour api", () => {
   test("start(id) while open jumps to the step", async () => {
-    const { api } = setup()
+    const { api, act } = setup()
     await act(() => api().start())
     expect(api().step?.id).toBe("welcome")
 
@@ -55,7 +34,7 @@ describe("@zag-js/tour api", () => {
   })
 
   test("start() while open stays on the current step", async () => {
-    const { api } = setup()
+    const { api, act } = setup()
     await act(() => api().start("filters"))
     await act(() => api().start())
     expect(api().step?.id).toBe("filters")
@@ -63,7 +42,7 @@ describe("@zag-js/tour api", () => {
 
   test("setStep(id) while closed starts the tour at the step", async () => {
     const onStatusChange = vi.fn()
-    const { api } = setup({ onStatusChange })
+    const { api, act } = setup({ onStatusChange })
     await act(() => api().setStep("filters"))
     expect(api().open).toBe(true)
     expect(api().step?.id).toBe("filters")
@@ -71,14 +50,14 @@ describe("@zag-js/tour api", () => {
   })
 
   test("next() on the last step doesn't wrap to the first", async () => {
-    const { api } = setup()
+    const { api, act } = setup()
     await act(() => api().start("done"))
     await act(() => api().next())
     expect(api().step?.id).toBe("done")
   })
 
   test("previous() on the first step doesn't wrap to the last", async () => {
-    const { api } = setup()
+    const { api, act } = setup()
     await act(() => api().start())
     await act(() => api().previous())
     expect(api().step?.id).toBe("welcome")
@@ -88,7 +67,7 @@ describe("@zag-js/tour api", () => {
 describe("@zag-js/tour callbacks", () => {
   test("onStepChange leaves wait steps out of progress", async () => {
     const onStepChange = vi.fn()
-    const { api } = setup({ steps: stepsWithWait, onStepChange })
+    const { api, act } = setup({ steps: stepsWithWait, onStepChange })
 
     await act(() => api().start())
     expect(onStepChange).toHaveBeenLastCalledWith({
@@ -111,12 +90,12 @@ describe("@zag-js/tour callbacks", () => {
 
   test("dismissing on the last step reports only dismissed", async () => {
     const onStatusChange = vi.fn()
-    const { api } = setup({ onStatusChange })
+    const { api, act } = setup({ onStatusChange })
     await act(() => api().start("done"))
     onStatusChange.mockClear()
 
-    const closeProps = api().getCloseTriggerProps() as { onClick: VoidFunction }
-    await act(() => closeProps.onClick())
+    const closeProps = api().getCloseTriggerProps() as { onclick: VoidFunction }
+    await act(() => closeProps.onclick())
     expect(api().open).toBe(false)
     expect(onStatusChange).toHaveBeenCalledTimes(1)
     expect(onStatusChange).toHaveBeenCalledWith({ status: "dismissed", stepId: "done", stepIndex: 2 })

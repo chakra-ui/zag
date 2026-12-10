@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import { expect, test, vi } from "vitest"
 import { createMachine } from "@zag-js/core"
 import { render } from "svelte/server"
 import MachineHarness from "./MachineHarness.svelte"

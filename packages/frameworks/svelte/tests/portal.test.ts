@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest"
 import { portal } from "../src"
 
 describe("portal action", () => {

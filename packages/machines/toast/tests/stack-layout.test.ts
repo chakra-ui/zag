@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
+import { mountMachine } from "@zag-js/testing/machine"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { normalizeProps, spreadProps, VanillaMachine } from "../../../frameworks/vanilla/src"
 import { groupConnect } from "../src/toast-group.connect"
 import { groupMachine } from "../src/toast-group.machine"
 import { connect } from "../src/toast.connect"
@@ -11,7 +11,6 @@ import { createToastStore } from "../src/toast.store"
 const TOAST_HEIGHT = 50
 const GAP = 16
 
-let services: VanillaMachine<any>[] = []
 let regionEl: HTMLElement
 
 beforeEach(() => {
@@ -29,57 +28,62 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  services.forEach((service) => service.stop())
-  services = []
-  document.body.innerHTML = ""
   // @ts-expect-error jsdom has no elementFromPoint
   delete document.elementFromPoint
   vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
-async function flush() {
-  for (let i = 0; i < 5; i++) await Promise.resolve()
-}
+type Group = Awaited<ReturnType<typeof renderStack>>["group"]
 
 async function renderStack(count: number) {
   const store = createToastStore({ placement: "bottom-end", overlap: true, gap: GAP })
-  const group = new VanillaMachine(groupMachine, { id: "group", store })
-  services.push(group)
-  group.start()
+  const group = mountMachine({
+    machine: groupMachine,
+    connect: (service, normalize) => groupConnect(service, normalize),
+    props: { id: "group", store },
+    render(bind) {
+      const region = document.createElement("ol")
+      bind(region, (api) => api.getGroupProps())
+      return { root: region, region }
+    },
+  })
+  regionEl = group.region
 
-  regionEl = document.body.appendChild(document.createElement("ol"))
-  spreadProps(regionEl, groupConnect(group.service, normalizeProps).getGroupProps())
-
-  for (let i = 0; i < count; i++) store.create({ title: `Toast ${i}`, duration: Infinity })
-  await flush()
-
-  // Newest first, as the group renders them
-  const toasts = group.service.context.get("toasts").map((props: any, index: number) => {
-    const toast = new VanillaMachine(machine, { ...props, index, parent: group.service })
-    services.push(toast)
-    const el = mountRoot(toast)
-    toast.start()
-    return { service: toast.service, el }
+  await group.act(() => {
+    for (let i = 0; i < count; i++) store.create({ title: `Toast ${i}`, duration: Infinity })
   })
 
-  await flush()
-  return { group: group.service, toasts, store }
+  // Newest first, as the group renders them
+  const toasts = group.service.context
+    .get("toasts")
+    .map((props: any, index: number) => mountToast({ ...props, index, parent: group.service.service }))
+
+  await group.act(() => {})
+  return { group, toasts, store }
 }
 
-function mountRoot(toast: VanillaMachine<any>) {
-  const el = regionEl.appendChild(document.createElement("li"))
-  spreadProps(el, connect(toast.service, normalizeProps).getRootProps())
-  Object.defineProperty(el, "offsetHeight", { get: () => TOAST_HEIGHT })
-  return el
+function mountToast(props: any) {
+  return mountMachine({
+    machine,
+    connect: (service, normalize) => connect(service, normalize),
+    props,
+    render(bind) {
+      const el = regionEl.appendChild(document.createElement("li"))
+      bind(el, (api) => api.getRootProps())
+      Object.defineProperty(el, "offsetHeight", { get: () => TOAST_HEIGHT })
+      // Lives in the region, so no root for the harness to append
+      return { el } as { el: HTMLLIElement; root?: Element }
+    },
+  })
 }
 
-function hover(group: any) {
-  group.send({ type: "REGION.POINTER_ENTER", placement: "bottom-end", position: { x: 10, y: 10 } })
+function hover(group: Group) {
+  return group.send({ type: "REGION.POINTER_ENTER", placement: "bottom-end", position: { x: 10, y: 10 } })
 }
 
-function leave(group: any) {
-  group.send({ type: "REGION.POINTER_LEAVE", placement: "bottom-end", position: { x: 10, y: 10 } })
+function leave(group: Group) {
+  return group.send({ type: "REGION.POINTER_LEAVE", placement: "bottom-end", position: { x: 10, y: 10 } })
 }
 
 describe("@zag-js/toast stack layout", () => {
@@ -92,8 +96,7 @@ describe("@zag-js/toast stack layout", () => {
   test("a dismissing toast keeps its place while the rest close the gap", async () => {
     const { toasts } = await renderStack(3)
 
-    toasts[0].service.send({ type: "DISMISS" })
-    await flush()
+    await toasts[0].send({ type: "DISMISS" })
 
     expect(toasts.map((t) => t.service.computed("offset"))).toEqual([0, 0, 66])
     expect(toasts[0].service.computed("height")).toBe(TOAST_HEIGHT)
@@ -101,24 +104,19 @@ describe("@zag-js/toast stack layout", () => {
 
   test("a toast that mounts dismissing never joins the stack", async () => {
     const { group, store } = await renderStack(2)
-    const id = store.create({ title: "Late", duration: Infinity })
-    await flush()
+    const id = await group.act(() => store.create({ title: "Late", duration: Infinity }))
 
-    const props = group.context.get("toasts").find((t: any) => t.id === id)
-    const toast = new VanillaMachine(machine, { ...props, message: "DISMISS", index: 0, parent: group })
-    services.push(toast)
-    mountRoot(toast)
-    toast.start()
-    await flush()
+    const props = group.service.context.get("toasts").find((t: any) => t.id === id)
+    const toast = mountToast({ ...props, message: "DISMISS", index: 0, parent: group.service.service })
+    await toast.act(() => {})
 
-    expect(group.context.get("heights").map((h: any) => h.id)).not.toContain(id)
+    expect(group.service.context.get("heights").map((h: any) => h.id)).not.toContain(id)
   })
 
   test("closes the gap when a toast is removed without dismissing", async () => {
-    const { toasts, store } = await renderStack(3)
+    const { group, toasts, store } = await renderStack(3)
 
-    store.remove(toasts[1].service.prop("id"))
-    await flush()
+    await group.act(() => store.remove(toasts[1].service.prop("id")))
 
     expect(toasts[2].service.computed("offset")).toBe(66)
   })
@@ -127,68 +125,62 @@ describe("@zag-js/toast stack layout", () => {
 describe("@zag-js/toast hover while the stack moves", () => {
   test("collapses right away when the pointer leaves a still stack", async () => {
     const { group } = await renderStack(3)
-    hover(group)
-    await flush()
+    await hover(group)
     vi.advanceTimersToNextFrame()
 
-    leave(group)
-    await flush()
+    await leave(group)
 
-    expect(group.state.get()).toBe("overlap")
+    expect(group.service.state.get()).toBe("overlap")
   })
 
   test("holds a leave until the stack settles, then keeps it expanded over a toast", async () => {
     const { group, toasts } = await renderStack(3)
-    hover(group)
-    await flush()
+    await hover(group)
 
     let finish!: VoidFunction
     const finished = new Promise<void>((resolve) => (finish = resolve))
     let running = [{ finished, effect: { getTiming: () => ({ iterations: 1 }) } }] as unknown as Animation[]
     toasts[1].el.getAnimations = () => running
 
-    toasts[0].service.send({ type: "DISMISS" })
-    await flush()
+    await toasts[0].send({ type: "DISMISS" })
     vi.advanceTimersToNextFrame()
 
-    leave(group)
-    await flush()
-    expect(group.state.get()).toBe("stack")
+    await leave(group)
+    expect(group.service.state.get()).toBe("stack")
 
     document.elementFromPoint = () => toasts[1].el
-    finish()
-    running = []
-    await flush()
+    await group.act(() => {
+      finish()
+      running = []
+    })
     vi.advanceTimersToNextFrame()
-    await flush()
+    await group.act(() => {})
 
-    expect(group.state.get()).toBe("stack")
+    expect(group.service.state.get()).toBe("stack")
   })
 
   test("collapses once the stack settles when the pointer is outside", async () => {
     const { group, toasts } = await renderStack(3)
-    hover(group)
-    await flush()
+    await hover(group)
 
     let finish!: VoidFunction
     const finished = new Promise<void>((resolve) => (finish = resolve))
     let running = [{ finished, effect: { getTiming: () => ({ iterations: 1 }) } }] as unknown as Animation[]
     toasts[1].el.getAnimations = () => running
 
-    toasts[0].service.send({ type: "DISMISS" })
-    await flush()
+    await toasts[0].send({ type: "DISMISS" })
     vi.advanceTimersToNextFrame()
 
-    leave(group)
-    await flush()
+    await leave(group)
 
     document.elementFromPoint = () => document.body
-    finish()
-    running = []
-    await flush()
+    await group.act(() => {
+      finish()
+      running = []
+    })
     vi.advanceTimersToNextFrame()
-    await flush()
+    await group.act(() => {})
 
-    expect(group.state.get()).toBe("overlap")
+    expect(group.service.state.get()).toBe("overlap")
   })
 })

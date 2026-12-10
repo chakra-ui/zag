@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest"
 import { createTreeCollection } from "../src"
 import { getTreeCheckedStates, toggleTreeChecked } from "../src/tree/checked"
 interface Node {

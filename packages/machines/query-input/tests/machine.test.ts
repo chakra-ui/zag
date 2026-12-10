@@ -3,7 +3,7 @@
 import { createGrammar, type Suggestion } from "@zag-js/utils/query"
 import { createNormalizer, type PropTypes } from "@zag-js/types"
 import { afterEach, describe, expect, test, vi } from "vitest"
-import { VanillaMachine } from "../../../frameworks/vanilla/src"
+import { VanillaMachine } from "@zag-js/vanilla"
 import { collection } from "../src/query-input.collection"
 import { connect } from "../src/query-input.connect"
 import { machine } from "../src/query-input.machine"

@@ -1,3 +1,4 @@
+import { describe, expect, test, vi } from "vitest"
 import { act } from "@testing-library/preact"
 import { createMachine } from "@zag-js/core"
 import { renderMachine } from "./render"

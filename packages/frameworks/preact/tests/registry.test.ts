@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest"
 import { createMachine, type RunningMachine, subscribeMachines } from "@zag-js/core"
 import { flush, renderWithProps } from "./render"
 

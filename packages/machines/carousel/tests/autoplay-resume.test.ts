@@ -1,21 +1,21 @@
 // @vitest-environment jsdom
 
+import { startMachine } from "@zag-js/testing/machine"
 import { createNormalizer } from "@zag-js/types"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { VanillaMachine } from "../../../frameworks/vanilla/src"
 import { connect } from "../src/carousel.connect"
 import { machine } from "../src/carousel.machine"
 import type { CarouselProps } from "../src/carousel.types"
 
+// Keeps handler names as written (`onPointerEnter`), so tests can call them directly
 const normalizeProps = createNormalizer((props) => props) as any
 
-const flush = () => Promise.resolve()
-
 function setup(props: Partial<CarouselProps> = {}) {
-  const service = new VanillaMachine(machine, { id: "carousel", count: 3, autoPlay: { delay: 1000 }, ...props })
-  service.start()
-  const api = () => connect(service.service, normalizeProps)
-  return { api, service }
+  return startMachine({
+    machine,
+    connect: (service) => connect(service, normalizeProps),
+    props: { id: "carousel", count: 3, autoPlay: { delay: 1000 }, ...props },
+  })
 }
 
 function setVisibility(state: DocumentVisibilityState) {
@@ -49,13 +49,11 @@ describe("@zag-js/carousel autoplay resume", () => {
   })
 
   test("resuming on the same page finishes its countdown instead of starting it over", async () => {
-    const { api } = setup()
+    const { api, act } = setup()
     await vi.advanceTimersByTimeAsync(600)
-    api().pause()
-    await flush()
+    await act(() => api().pause())
     await vi.advanceTimersByTimeAsync(5000)
-    api().play()
-    await flush()
+    await act(() => api().play())
 
     await vi.advanceTimersByTimeAsync(399)
     expect(api().page).toBe(0)
@@ -69,17 +67,13 @@ describe("@zag-js/carousel autoplay resume", () => {
   })
 
   test("counts every pause on the page against its delay", async () => {
-    const { api } = setup()
+    const { api, act } = setup()
     await vi.advanceTimersByTimeAsync(300)
-    api().pause()
-    await flush()
-    api().play()
-    await flush()
+    await act(() => api().pause())
+    await act(() => api().play())
     await vi.advanceTimersByTimeAsync(300)
-    api().pause()
-    await flush()
-    api().play()
-    await flush()
+    await act(() => api().pause())
+    await act(() => api().play())
 
     await vi.advanceTimersByTimeAsync(399)
     expect(api().page).toBe(0)
@@ -88,14 +82,11 @@ describe("@zag-js/carousel autoplay resume", () => {
   })
 
   test("a page changed while paused starts a full countdown", async () => {
-    const { api } = setup()
+    const { api, act } = setup()
     await vi.advanceTimersByTimeAsync(600)
-    api().pause()
-    await flush()
-    api().scrollTo(2)
-    await flush()
-    api().play()
-    await flush()
+    await act(() => api().pause())
+    await act(() => api().scrollTo(2))
+    await act(() => api().play())
 
     await vi.advanceTimersByTimeAsync(999)
     expect(api().page).toBe(2)
@@ -104,13 +95,11 @@ describe("@zag-js/carousel autoplay resume", () => {
   })
 
   test("toggling the controlled playing prop resumes the same way", async () => {
-    const { api, service } = setup({ playing: true })
+    const { api, setProps } = setup({ playing: true })
     await vi.advanceTimersByTimeAsync(600)
-    service.updateProps({ id: "carousel", count: 3, autoPlay: { delay: 1000 }, playing: false })
-    await flush()
+    await setProps({ playing: false })
     await vi.advanceTimersByTimeAsync(5000)
-    service.updateProps({ id: "carousel", count: 3, autoPlay: { delay: 1000 }, playing: true })
-    await flush()
+    await setProps({ playing: true })
 
     await vi.advanceTimersByTimeAsync(399)
     expect(api().page).toBe(0)
@@ -134,16 +123,12 @@ describe("@zag-js/carousel autoplay resume", () => {
   })
 
   test("coming back to the paused page while paused starts a full countdown", async () => {
-    const { api } = setup()
+    const { api, act } = setup()
     await vi.advanceTimersByTimeAsync(600)
-    api().pause()
-    await flush()
-    api().scrollTo(1)
-    await flush()
-    api().scrollTo(0)
-    await flush()
-    api().play()
-    await flush()
+    await act(() => api().pause())
+    await act(() => api().scrollTo(1))
+    await act(() => api().scrollTo(0))
+    await act(() => api().play())
 
     await vi.advanceTimersByTimeAsync(999)
     expect(api().page).toBe(0)
@@ -153,16 +138,14 @@ describe("@zag-js/carousel autoplay resume", () => {
 
   test("a hidden tab holds the page and showing it finishes its delay", async () => {
     const onPlayingChange = vi.fn()
-    const { api } = setup({ onPlayingChange })
+    const { api, act } = setup({ onPlayingChange })
     await vi.advanceTimersByTimeAsync(700)
-    setVisibility("hidden")
-    await flush()
+    await act(() => setVisibility("hidden"))
     expect(api().isPlaying).toBe(true)
 
     await vi.advanceTimersByTimeAsync(5000)
     expect(api().page).toBe(0)
-    setVisibility("visible")
-    await flush()
+    await act(() => setVisibility("visible"))
     expect(onPlayingChange).not.toHaveBeenCalled()
 
     await vi.advanceTimersByTimeAsync(299)
@@ -188,16 +171,14 @@ describe("@zag-js/carousel autoplay resume", () => {
   test("reports stop and start, while page turns go to onPageChange", async () => {
     const onPlayingChange = vi.fn()
     const onPageChange = vi.fn()
-    const { api } = setup({ onPlayingChange, onPageChange })
+    const { api, act } = setup({ onPlayingChange, onPageChange })
 
     await vi.advanceTimersByTimeAsync(2000)
     expect(onPlayingChange).not.toHaveBeenCalled()
     expect(onPageChange.mock.calls.map(([details]) => details.reason)).toEqual(["autoplay", "autoplay"])
 
-    api().pause()
-    await flush()
-    api().play()
-    await flush()
+    await act(() => api().pause())
+    await act(() => api().play())
     expect(onPlayingChange.mock.calls.map(([details]) => details)).toEqual([
       { playing: false, reason: "script" },
       { playing: true, reason: "script" },
@@ -206,9 +187,9 @@ describe("@zag-js/carousel autoplay resume", () => {
 
   test("stopping the machine mid-countdown turns no more pages", async () => {
     const onPageChange = vi.fn()
-    const { service } = setup({ onPageChange })
+    const { stop } = setup({ onPageChange })
     await vi.advanceTimersByTimeAsync(600)
-    service.stop()
+    stop()
     expect(vi.getTimerCount()).toBe(0)
 
     await vi.advanceTimersByTimeAsync(5000)
@@ -216,15 +197,13 @@ describe("@zag-js/carousel autoplay resume", () => {
   })
 
   test("hovering holds the page and leaving finishes its delay", async () => {
-    const { api } = setup()
+    const { api, act } = setup()
     await vi.advanceTimersByTimeAsync(600)
-    pointerEnter(api)
-    await flush()
+    await act(() => pointerEnter(api))
     await vi.advanceTimersByTimeAsync(5000)
     expect(api().page).toBe(0)
 
-    pointerLeave(api)
-    await flush()
+    await act(() => pointerLeave(api))
     await vi.advanceTimersByTimeAsync(399)
     expect(api().page).toBe(0)
     await vi.advanceTimersByTimeAsync(1)
@@ -233,30 +212,24 @@ describe("@zag-js/carousel autoplay resume", () => {
 
   test("stays playing while hovered and reports no status change", async () => {
     const onPlayingChange = vi.fn()
-    const { api } = setup({ onPlayingChange })
-    pointerEnter(api)
-    await flush()
+    const { api, act } = setup({ onPlayingChange })
+    await act(() => pointerEnter(api))
 
     expect(api().isPlaying).toBe(true)
     expect(onPlayingChange).not.toHaveBeenCalled()
 
-    pointerLeave(api)
-    await flush()
+    await act(() => pointerLeave(api))
     expect(onPlayingChange).not.toHaveBeenCalled()
   })
 
   test("brushing over the carousel still turns the page", async () => {
-    const { api } = setup()
+    const { api, act } = setup()
     await vi.advanceTimersByTimeAsync(400)
-    pointerEnter(api)
-    await flush()
-    pointerLeave(api)
-    await flush()
+    await act(() => pointerEnter(api))
+    await act(() => pointerLeave(api))
     await vi.advanceTimersByTimeAsync(400)
-    pointerEnter(api)
-    await flush()
-    pointerLeave(api)
-    await flush()
+    await act(() => pointerEnter(api))
+    await act(() => pointerLeave(api))
 
     await vi.advanceTimersByTimeAsync(199)
     expect(api().page).toBe(0)
@@ -265,53 +238,43 @@ describe("@zag-js/carousel autoplay resume", () => {
   })
 
   test("ignores touch", async () => {
-    const { api } = setup()
-    pointerEnter(api, "touch")
-    await flush()
+    const { api, act } = setup()
+    await act(() => pointerEnter(api, "touch"))
 
     await vi.advanceTimersByTimeAsync(1000)
     expect(api().page).toBe(1)
   })
 
   test("keeps rotating under the pointer with pauseOnHover off", async () => {
-    const { api } = setup({ autoPlay: { delay: 1000, pauseOnHover: false } })
-    pointerEnter(api)
-    await flush()
+    const { api, act } = setup({ autoPlay: { delay: 1000, pauseOnHover: false } })
+    await act(() => pointerEnter(api))
 
     await vi.advanceTimersByTimeAsync(1000)
     expect(api().page).toBe(1)
   })
 
   test("pressing play with the pointer inside rotates until the pointer enters again", async () => {
-    const { api } = setup()
-    api().pause()
-    await flush()
-    pointerEnter(api)
-    await flush()
-    api().play()
-    await flush()
+    const { api, act } = setup()
+    await act(() => api().pause())
+    await act(() => pointerEnter(api))
+    await act(() => api().play())
 
     await vi.advanceTimersByTimeAsync(1000)
     expect(api().page).toBe(1)
 
-    pointerLeave(api)
-    await flush()
-    pointerEnter(api)
-    await flush()
+    await act(() => pointerLeave(api))
+    await act(() => pointerEnter(api))
     await vi.advanceTimersByTimeAsync(5000)
     expect(api().page).toBe(1)
   })
 
   test("pausing while hovered stops autoplay", async () => {
-    const { api } = setup()
-    pointerEnter(api)
-    await flush()
-    api().pause()
-    await flush()
+    const { api, act } = setup()
+    await act(() => pointerEnter(api))
+    await act(() => api().pause())
     expect(api().isPlaying).toBe(false)
 
-    pointerLeave(api)
-    await flush()
+    await act(() => pointerLeave(api))
     await vi.advanceTimersByTimeAsync(5000)
     expect(api().page).toBe(0)
     expect(api().isPlaying).toBe(false)

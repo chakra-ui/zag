@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it } from "vitest"
 import { omit } from "@zag-js/utils/object"
 import { filePathToTree, flattenedToTree, createTreeCollection, type TreeCollection } from "../src"
 import { diagram } from "./tree-diagram"

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { afterEach, describe, expect, test, vi } from "vitest"
 import { getDefaultLocale, trackLocale } from "../../src/i18n"
 
 function setLanguage(language: string) {

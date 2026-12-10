@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest"
 import { mergeProps } from "../src/merge-props"
 
 describe("mergeProps", () => {

@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it } from "vitest"
 import { createTreeCollection, type TreeCollection } from "../src"
 
 interface Item {

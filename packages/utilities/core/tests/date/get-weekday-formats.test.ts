@@ -1,3 +1,4 @@
+import { expect, test } from "vitest"
 import { CalendarDate } from "@internationalized/date"
 import { getWeekdayFormats } from "../../src/date"
 

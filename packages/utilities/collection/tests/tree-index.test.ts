@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from "vitest"
 import { createTreeCollection, getTreeCheckedStates } from "../src"
 
 interface Item {

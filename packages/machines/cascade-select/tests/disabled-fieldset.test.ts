@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 
+import { startMachine } from "@zag-js/testing/machine"
 import { createNormalizer } from "@zag-js/types"
 import { describe, expect, test } from "vitest"
-import { VanillaMachine } from "../../../frameworks/vanilla/src"
 import * as cascadeSelect from "../src"
 
+// Keeps handler names as written (`onClick`), so tests can call them directly
 const normalizeProps = createNormalizer((props) => props) as any
 
 const collection = cascadeSelect.collection({
@@ -19,24 +20,18 @@ const collection = cascadeSelect.collection({
 })
 
 function setup() {
-  const service = new VanillaMachine(cascadeSelect.machine, {
-    id: "location",
-    collection,
-    defaultOpen: true,
-    defaultValue: [["asia"]],
+  const { api, act, service } = startMachine({
+    machine: cascadeSelect.machine,
+    connect: (service) => cascadeSelect.connect(service, normalizeProps),
+    props: { id: "location", collection, defaultOpen: true, defaultValue: [["asia"]] },
   })
-  service.start()
-  const api = () => cascadeSelect.connect(service.service, normalizeProps)
   const disableFieldset = () => service.service.context.set("fieldsetDisabled", true)
   const getItemProps = (value: string) => {
     const item = collection.findNode(value)!
     const indexPath = collection.getIndexPath(value)!
     return api().getItemProps({ item, indexPath, value: [value] })
   }
-  const clickItem = async (value: string) => {
-    getItemProps(value).onClick(new MouseEvent("click"))
-    await Promise.resolve()
-  }
+  const clickItem = (value: string) => act(() => getItemProps(value).onClick(new MouseEvent("click")))
   return { api, disableFieldset, getItemProps, clickItem }
 }
 

@@ -1,44 +1,42 @@
 // @vitest-environment jsdom
 
+import { mountMachine } from "@zag-js/testing/machine"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { normalizeProps, spreadProps, VanillaMachine } from "../../../frameworks/vanilla/src"
 import { connect } from "../src/combobox.connect"
 import { machine } from "../src/combobox.machine"
 import type { ComboboxProps } from "../src/combobox.types"
 
-let container: HTMLDivElement
 let outside: HTMLButtonElement
-let input: HTMLInputElement
-let combobox: VanillaMachine<any> | undefined
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] })
-  container = document.body.appendChild(document.createElement("div"))
-  outside = container.appendChild(document.createElement("button"))
+  outside = document.body.appendChild(document.createElement("button"))
+  outside.focus()
 })
 
 afterEach(() => {
-  combobox?.stop()
-  combobox = undefined
-  container.remove()
+  outside.remove()
   vi.useRealTimers()
 })
 
 function mount(props: Partial<ComboboxProps> = {}) {
-  const root = container.appendChild(document.createElement("div"))
-  input = root.appendChild(document.createElement("input"))
-  combobox = new VanillaMachine(machine, { id: "test", ...props })
-  const api = connect(combobox.service, normalizeProps)
-  spreadProps(root, api.getRootProps())
-  spreadProps(input, api.getInputProps())
-  outside.focus()
-  combobox.start()
-  return combobox
+  return mountMachine({
+    machine,
+    connect: (service, normalize) => connect(service, normalize),
+    props: { id: "test", ...props },
+    render(bind) {
+      const root = document.createElement("div")
+      const input = root.appendChild(document.createElement("input"))
+      bind(root, (api) => api.getRootProps())
+      bind(input, (api) => api.getInputProps())
+      return { root, input }
+    },
+  })
 }
 
 describe("@zag-js/combobox initial focus", () => {
   test("mounting open keeps focus where it is", () => {
-    const service = mount({ defaultOpen: true })
+    const { service } = mount({ defaultOpen: true })
     vi.advanceTimersToNextFrame()
 
     expect(service.service.state.hasTag("open")).toBe(true)
@@ -46,7 +44,7 @@ describe("@zag-js/combobox initial focus", () => {
   })
 
   test("mounting with a controlled open keeps focus where it is", () => {
-    const service = mount({ open: true })
+    const { service } = mount({ open: true })
     vi.advanceTimersToNextFrame()
 
     expect(service.service.state.hasTag("open")).toBe(true)
@@ -54,14 +52,15 @@ describe("@zag-js/combobox initial focus", () => {
   })
 
   test("mounting open with autoFocus focuses the input", () => {
-    mount({ defaultOpen: true, autoFocus: true })
+    const { input } = mount({ defaultOpen: true, autoFocus: true })
     vi.advanceTimersToNextFrame()
 
     expect(document.activeElement).toBe(input)
   })
 
   test("stopping the machine cancels a pending focus", () => {
-    const service = mount({ defaultOpen: true, autoFocus: true })
+    const { service } = mount({ defaultOpen: true, autoFocus: true })
+    // Stop only the machine: the harness `stop` also removes the input, which would pass on its own
     service.stop()
     vi.advanceTimersToNextFrame()
 

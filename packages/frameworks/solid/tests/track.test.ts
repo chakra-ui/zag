@@ -1,3 +1,4 @@
+import { expect, test, vi } from "vitest"
 import { renderHook } from "@solidjs/testing-library"
 import { createSignal, flush } from "solid-js"
 import { createTrack } from "../src/track"

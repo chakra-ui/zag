@@ -1,76 +1,66 @@
 // @vitest-environment jsdom
 
-import { normalizeProps, spreadProps, VanillaMachine } from "../../../frameworks/vanilla/src"
+import { mountMachine } from "@zag-js/testing/machine"
+import { describe, expect, test, vi } from "vitest"
 import { connect } from "../src/checkbox.connect"
 import { machine } from "../src/checkbox.machine"
-import type { CheckedState } from "../src/checkbox.types"
+import type { CheckboxProps } from "../src/checkbox.types"
 
-let service: VanillaMachine<any>
-let form: HTMLFormElement
-let input: HTMLInputElement
-
-function render(props: Record<string, any>) {
-  service = new VanillaMachine(machine, { id: "c", name: "choice", value: "yes", ...props })
-  form = document.body.appendChild(document.createElement("form"))
-  input = form.appendChild(document.createElement("input"))
-  spreadProps(input, connect(service.service, normalizeProps).getHiddenInputProps())
-  service.start()
+function render(props: Partial<CheckboxProps>) {
+  return mountMachine({
+    machine,
+    connect: (service, normalize) => connect(service, normalize),
+    props: { id: "c", name: "choice", value: "yes", ...props },
+    render(bind) {
+      const form = document.createElement("form")
+      const input = form.appendChild(document.createElement("input"))
+      bind(input, (api) => api.getHiddenInputProps())
+      return { root: form, form, input }
+    },
+  })
 }
 
-async function flush() {
-  await new Promise((resolve) => setTimeout(resolve))
-}
-
-const submitted = () => new FormData(form).getAll("choice")
-
-afterEach(() => {
-  service.stop()
-  form.remove()
-})
+const submitted = (form: HTMLFormElement) => new FormData(form).getAll("choice")
 
 describe("checkbox / controlled hidden input", () => {
   test("stays unchecked when the parent rejects a toggle", async () => {
     const onCheckedChange = vi.fn()
-    render({ checked: false, onCheckedChange })
+    const { act, form, input } = render({ checked: false, onCheckedChange })
 
-    input.click()
-    await flush()
+    await act(() => input.click())
 
     expect(onCheckedChange).toHaveBeenCalledWith({ checked: true })
     expect(input.checked).toBe(false)
-    expect(submitted()).toEqual([])
+    expect(submitted(form)).toEqual([])
   })
 
   test("keeps the value the parent accepts", async () => {
-    render({
+    const { act, form, input, setProps } = render({
       checked: false,
-      onCheckedChange({ checked }: { checked: CheckedState }) {
-        service.updateProps({ checked })
+      onCheckedChange({ checked }) {
+        setProps({ checked })
       },
     })
 
-    input.click()
-    await flush()
+    await act(() => input.click())
 
     expect(input.checked).toBe(true)
-    expect(submitted()).toEqual(["yes"])
+    expect(submitted(form)).toEqual(["yes"])
   })
 
   test("stays checked when the parent rejects an uncheck", async () => {
-    render({ checked: true })
+    const { act, form, input } = render({ checked: true })
 
-    input.click()
-    await flush()
+    await act(() => input.click())
 
     expect(input.checked).toBe(true)
-    expect(submitted()).toEqual(["yes"])
+    expect(submitted(form)).toEqual(["yes"])
   })
 
   test("stays indeterminate when the parent rejects a toggle", async () => {
-    render({ checked: "indeterminate" })
+    const { act, input } = render({ checked: "indeterminate" })
 
-    input.click()
-    await flush()
+    await act(() => input.click())
 
     expect(input.checked).toBe(false)
     expect(input.indeterminate).toBe(true)
@@ -80,13 +70,12 @@ describe("checkbox / controlled hidden input", () => {
 describe("checkbox / uncontrolled hidden input", () => {
   test("follows the toggle", async () => {
     const onCheckedChange = vi.fn()
-    render({ onCheckedChange })
+    const { act, form, input } = render({ onCheckedChange })
 
-    input.click()
-    await flush()
+    await act(() => input.click())
 
     expect(onCheckedChange).toHaveBeenCalledWith({ checked: true })
     expect(input.checked).toBe(true)
-    expect(submitted()).toEqual(["yes"])
+    expect(submitted(form)).toEqual(["yes"])
   })
 })

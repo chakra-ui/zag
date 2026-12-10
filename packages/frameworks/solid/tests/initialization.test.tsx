@@ -1,3 +1,4 @@
+import { expect, test, vi } from "vitest"
 import { render } from "@solidjs/testing-library"
 import { createMachine } from "@zag-js/core"
 import { useMachine } from "../src/machine"

@@ -1,3 +1,4 @@
+import { afterEach, describe, expect, test } from "vitest"
 import { render } from "@testing-library/preact"
 import { renderToString } from "preact-render-to-string"
 import { Portal } from "../src"

@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest"
 import { formatList } from "../../src/i18n"
 
 const items = ["react", "svelte", "vue"]

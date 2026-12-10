@@ -1,11 +1,10 @@
+import { startMachine } from "@zag-js/testing/machine"
 import { describe, expect, test } from "vitest"
-import { normalizeProps, VanillaMachine } from "../../../frameworks/vanilla/src"
 import { connect } from "../src/signature-pad.connect"
 import { machine } from "../src/signature-pad.machine"
 
 function render(props: Record<string, any>) {
-  const service = new VanillaMachine(machine, { id: "signature", ...props })
-  return connect(service.service, normalizeProps)
+  return startMachine({ machine, connect, props: { id: "signature", ...props } }).api()
 }
 
 describe("@zag-js/signature-pad invalid prop", () => {

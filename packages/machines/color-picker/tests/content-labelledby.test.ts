@@ -1,32 +1,29 @@
 // @vitest-environment jsdom
 
-import { createNormalizer } from "@zag-js/types"
-import { afterEach, describe, expect, test } from "vitest"
-import { VanillaMachine } from "../../../frameworks/vanilla/src"
+import { mountMachine } from "@zag-js/testing/machine"
+import { describe, expect, test } from "vitest"
 import * as colorPicker from "../src"
-
-const normalizeProps = createNormalizer((props) => props) as any
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
 
 async function setup(options: { inline?: boolean; label: boolean }) {
-  if (options.label) {
-    const label = document.createElement("label")
-    label.id = "picker:label"
-    document.body.append(label)
-  }
-  const service = new VanillaMachine(colorPicker.machine, { id: "picker", inline: options.inline })
-  service.start()
+  const { api } = mountMachine({
+    machine: colorPicker.machine,
+    connect: (service, normalize) => colorPicker.connect(service, normalize),
+    props: { id: "picker", inline: options.inline },
+    render() {
+      if (!options.label) return {}
+      const label = document.createElement("label")
+      label.id = "picker:label"
+      return { root: label }
+    },
+  })
   await nextFrame()
   await nextFrame()
-  return colorPicker.connect(service.service, normalizeProps)
+  return api()
 }
 
 describe("@zag-js/color-picker labelling", () => {
-  afterEach(() => {
-    document.body.innerHTML = ""
-  })
-
   test("the popup dialog is named by the label", async () => {
     const api = await setup({ label: true })
     expect(api.getContentProps()).toMatchObject({ role: "dialog", "aria-labelledby": "picker:label" })

@@ -1,15 +1,12 @@
 // @vitest-environment jsdom
 
+import { mountMachine } from "@zag-js/testing/machine"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { normalizeProps, spreadProps, VanillaMachine } from "../../../frameworks/vanilla/src"
 import { collection, connect, machine, type Props } from "../src"
 
 const fruits = collection({
   items: ["apple", "banana", "cherry", "grape", "lemon"],
 })
-
-let service: VanillaMachine<any> | undefined
-let container: HTMLDivElement
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] })
@@ -21,30 +18,29 @@ beforeEach(() => {
       disconnect() {}
     },
   )
-  container = document.body.appendChild(document.createElement("div"))
 })
 
 afterEach(() => {
-  service?.stop()
-  service = undefined
-  container.remove()
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
 function setup(props: Partial<Props> = {}) {
   const scrollToIndexFn = vi.fn()
-  service = new VanillaMachine(machine, { id: "fruit", collection: fruits, scrollToIndexFn, ...props })
-  service.start()
-
-  const api = connect(service.service, normalizeProps)
-  const trigger = container.appendChild(document.createElement("button"))
-  spreadProps(trigger, api.getTriggerProps())
-  const positioner = container.appendChild(document.createElement("div"))
-  spreadProps(positioner, api.getPositionerProps())
+  const select = mountMachine({
+    machine,
+    connect: (service, normalize) => connect(service, normalize),
+    props: { id: "fruit", collection: fruits, scrollToIndexFn, ...props },
+    render(bind) {
+      const root = document.createElement("div")
+      bind(root.appendChild(document.createElement("button")), (api) => api.getTriggerProps())
+      bind(root.appendChild(document.createElement("div")), (api) => api.getPositionerProps())
+      return { root }
+    },
+  })
 
   const scrolledTo = () => scrollToIndexFn.mock.calls.map(([details]) => details.index)
-  return { service, scrollToIndexFn, scrolledTo }
+  return { ...select, scrollToIndexFn, scrolledTo }
 }
 
 // The placement is deferred a frame, then computed asynchronously
@@ -55,9 +51,9 @@ async function settlePlacement() {
 
 describe("@zag-js/select scroll on open", () => {
   test("opening scrolls once the list is placed: the top, then the selected item", async () => {
-    const { service, scrolledTo } = setup({ defaultValue: ["grape"] })
+    const { send, scrolledTo } = setup({ defaultValue: ["grape"] })
 
-    await service.send({ type: "TRIGGER.CLICK" })
+    await send({ type: "TRIGGER.CLICK" })
     expect(scrolledTo()).toEqual([])
 
     await settlePlacement()
@@ -66,17 +62,17 @@ describe("@zag-js/select scroll on open", () => {
   })
 
   test("opening with nothing selected starts at the top", async () => {
-    const { service, scrolledTo } = setup()
+    const { send, scrolledTo } = setup()
 
-    await service.send({ type: "TRIGGER.CLICK" })
+    await send({ type: "TRIGGER.CLICK" })
     await settlePlacement()
 
     expect(scrolledTo()).toEqual([0])
   })
 
   test("repositioning while open doesn't scroll again", async () => {
-    const { service, scrollToIndexFn } = setup({ defaultValue: ["grape"] })
-    await service.send({ type: "TRIGGER.CLICK" })
+    const { send, scrollToIndexFn } = setup({ defaultValue: ["grape"] })
+    await send({ type: "TRIGGER.CLICK" })
     await settlePlacement()
     scrollToIndexFn.mockClear()
 
@@ -87,12 +83,12 @@ describe("@zag-js/select scroll on open", () => {
   })
 
   test("closing doesn't scroll, so an exit animation shows the list where it was", async () => {
-    const { service, scrollToIndexFn } = setup({ defaultValue: ["grape"] })
-    await service.send({ type: "TRIGGER.CLICK" })
+    const { send, scrollToIndexFn } = setup({ defaultValue: ["grape"] })
+    await send({ type: "TRIGGER.CLICK" })
     await settlePlacement()
     scrollToIndexFn.mockClear()
 
-    await service.send({ type: "CLOSE" })
+    await send({ type: "CLOSE" })
     await settlePlacement()
 
     expect(scrollToIndexFn).not.toHaveBeenCalled()

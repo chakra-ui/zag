@@ -1,9 +1,6 @@
-import { createNormalizer } from "@zag-js/types"
+import { startMachine } from "@zag-js/testing/machine"
 import { describe, expect, test } from "vitest"
-import { VanillaMachine } from "../../../frameworks/vanilla/src"
 import * as treeView from "../src"
-
-const normalizeProps = createNormalizer((props) => props) as any
 
 const collection = treeView.collection({
   rootNode: {
@@ -18,14 +15,16 @@ const collection = treeView.collection({
 
 describe("@zag-js/tree-view node checkbox", () => {
   test("is named by its node", () => {
-    const service = new VanillaMachine(treeView.machine, { id: "tree", collection })
-    service.start()
-    const api = treeView.connect(service.service, normalizeProps)
+    const { api } = startMachine({
+      machine: treeView.machine,
+      connect: treeView.connect,
+      props: { id: "tree", collection },
+    })
 
     const folder = collection.findNode("src")!
     const file = collection.findNode("package.json")!
 
-    expect(api.getNodeCheckboxProps({ node: folder, indexPath: [0] })["aria-label"]).toBe("src")
-    expect(api.getNodeCheckboxProps({ node: file, indexPath: [1] })["aria-label"]).toBe("package.json")
+    expect(api().getNodeCheckboxProps({ node: folder, indexPath: [0] })["aria-label"]).toBe("src")
+    expect(api().getNodeCheckboxProps({ node: file, indexPath: [1] })["aria-label"]).toBe("package.json")
   })
 })

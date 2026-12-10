@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 
-import { createNormalizer } from "@zag-js/types"
+import { startMachine } from "@zag-js/testing/machine"
 import { describe, expect, test } from "vitest"
-import { VanillaMachine } from "../../../frameworks/vanilla/src"
 import { connect } from "../src/image-cropper.connect"
 import { machine } from "../src/image-cropper.machine"
 import type { ImageCropperProps } from "../src/image-cropper.types"
@@ -15,12 +14,12 @@ import {
   type CropConstraints,
 } from "../src/image-cropper.utils"
 
-const normalizeProps = createNormalizer((props) => props) as any
-
 function setup(props: Partial<ImageCropperProps> = {}) {
-  const service = new VanillaMachine(machine, { id: "cropper", ...props })
-  service.start()
-  return { service, api: () => connect(service.service, normalizeProps) }
+  return startMachine({
+    machine,
+    connect: (service, normalize) => connect(service, normalize),
+    props: { id: "cropper", ...props },
+  })
 }
 
 function constraints(overrides: Partial<CropConstraints> = {}): CropConstraints {
@@ -119,11 +118,10 @@ describe("image-cropper / machine guards", () => {
   })
 
   test("a failed image stops reporting busy", async () => {
-    const { api, service } = setup()
+    const { api, send } = setup()
     expect(api().getRootProps()["aria-busy"]).toBe("true")
 
-    service.send({ type: "IMAGE.ERROR" })
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await send({ type: "IMAGE.ERROR" })
 
     expect(api().getRootProps()["aria-busy"]).toBeUndefined()
     expect(api().getImageState().error).toBe(true)

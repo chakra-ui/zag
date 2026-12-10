@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest"
 import { createSSRApp, h } from "vue"
 import { renderToString } from "vue/server-renderer"
 import { normalizeProps } from "../src"

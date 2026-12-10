@@ -1,10 +1,11 @@
+// @vitest-environment jsdom
+
+import { startMachine } from "@zag-js/testing/machine"
 import { describe, expect, test } from "vitest"
-import { normalizeProps, VanillaMachine } from "../../../frameworks/vanilla/src"
 import { connect, machine, type Props } from "../src"
 
 function setup(value: number[], origin: Props["origin"]) {
-  const slider = new VanillaMachine(machine, { id: "slider", defaultValue: value, origin })
-  const api = connect(slider.service, normalizeProps)
+  const api = startMachine({ machine, connect, props: { id: "slider", defaultValue: value, origin } }).api()
   const style = api.getRootProps().style
   return {
     fill: [style?.["--slider-range-start"], style?.["--slider-range-end"]],

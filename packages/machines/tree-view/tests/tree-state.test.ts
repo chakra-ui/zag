@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest"
 import { createTreeCollection } from "@zag-js/collection"
 import { createTreeState } from "../src/utils/tree-state"
 
