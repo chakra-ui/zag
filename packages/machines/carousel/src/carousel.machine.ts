@@ -92,7 +92,11 @@ export const machine = createMachine<CarouselSchema>({
     canScrollPrevious: ({ prop, context }) => prop("loop") || context.get("page") > 0,
     autoplayInterval: ({ prop }) => {
       const autoPlay = prop("autoPlay")
-      return isObject(autoPlay) ? autoPlay.delay : 4000
+      return (isObject(autoPlay) ? autoPlay.delay : undefined) ?? 4000
+    },
+    pauseOnHover: ({ prop }) => {
+      const autoPlay = prop("autoPlay")
+      return !isObject(autoPlay) || autoPlay.pauseOnHover !== false
     },
   },
 
@@ -256,15 +260,12 @@ export const machine = createMachine<CarouselSchema>({
     },
 
     autoplay: {
+      initial: "running",
       effects: ["trackDocumentVisibility", "trackScroll"],
-      entry: ["resumeAutoplayCountdown"],
-      exit: ["pauseAutoplayCountdown", "invokeAutoplayEnd"],
+      exit: ["invokeAutoplayEnd"],
       on: {
         "SNAP.CHANGE": {
           actions: ["scrollToPageIfDrifted"],
-        },
-        "AUTOPLAY.TICK": {
-          actions: ["setNextPage", "invokeAutoplay", "resetAutoplayCountdown", "resumeAutoplayCountdown"],
         },
         "DRAGGING.START": {
           target: "dragging",
@@ -274,12 +275,36 @@ export const machine = createMachine<CarouselSchema>({
           target: "idle",
         },
       },
+      states: {
+        running: {
+          entry: ["resumeAutoplayCountdown"],
+          exit: ["pauseAutoplayCountdown"],
+          on: {
+            "AUTOPLAY.TICK": {
+              actions: ["setNextPage", "invokeAutoplay", "resetAutoplayCountdown", "resumeAutoplayCountdown"],
+            },
+            "POINTER.ENTER": {
+              guard: "pauseOnHover",
+              target: "hovered",
+            },
+          },
+        },
+        // Holds the countdown while the pointer is over the carousel; leaving finishes the page's delay
+        hovered: {
+          on: {
+            "POINTER.LEAVE": {
+              target: "running",
+            },
+          },
+        },
+      },
     },
   },
 
   implementations: {
     guards: {
       isFocused: ({ scope }) => scope.isActiveElement(dom.getItemGroupEl(scope)),
+      pauseOnHover: ({ computed }) => computed("pauseOnHover"),
     },
 
     effects: {

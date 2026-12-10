@@ -18,6 +18,14 @@ function setup(props: Partial<CarouselProps> = {}) {
   return { api, service }
 }
 
+function pointerEnter(api: () => ReturnType<typeof connect>, pointerType = "mouse") {
+  api().getRootProps().onPointerEnter({ pointerType })
+}
+
+function pointerLeave(api: () => ReturnType<typeof connect>, pointerType = "mouse") {
+  api().getRootProps().onPointerLeave({ pointerType })
+}
+
 describe("@zag-js/carousel autoplay resume", () => {
   beforeEach(() => {
     vi.useFakeTimers()
@@ -198,5 +206,107 @@ describe("@zag-js/carousel autoplay resume", () => {
 
     await vi.advanceTimersByTimeAsync(5000)
     expect(onPageChange).not.toHaveBeenCalled()
+  })
+
+  test("hovering holds the page and leaving finishes its delay", async () => {
+    const { api } = setup()
+    await vi.advanceTimersByTimeAsync(600)
+    pointerEnter(api)
+    await flush()
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(api().page).toBe(0)
+
+    pointerLeave(api)
+    await flush()
+    await vi.advanceTimersByTimeAsync(399)
+    expect(api().page).toBe(0)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(api().page).toBe(1)
+  })
+
+  test("stays playing while hovered and reports no status change", async () => {
+    const onAutoplayStatusChange = vi.fn()
+    const { api } = setup({ onAutoplayStatusChange })
+    pointerEnter(api)
+    await flush()
+
+    expect(api().isPlaying).toBe(true)
+    expect(onAutoplayStatusChange).not.toHaveBeenCalled()
+
+    pointerLeave(api)
+    await flush()
+    expect(onAutoplayStatusChange).not.toHaveBeenCalled()
+  })
+
+  test("brushing over the carousel still turns the page", async () => {
+    const { api } = setup()
+    await vi.advanceTimersByTimeAsync(400)
+    pointerEnter(api)
+    await flush()
+    pointerLeave(api)
+    await flush()
+    await vi.advanceTimersByTimeAsync(400)
+    pointerEnter(api)
+    await flush()
+    pointerLeave(api)
+    await flush()
+
+    await vi.advanceTimersByTimeAsync(199)
+    expect(api().page).toBe(0)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(api().page).toBe(1)
+  })
+
+  test("ignores touch", async () => {
+    const { api } = setup()
+    pointerEnter(api, "touch")
+    await flush()
+
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(api().page).toBe(1)
+  })
+
+  test("keeps rotating under the pointer with pauseOnHover off", async () => {
+    const { api } = setup({ autoPlay: { delay: 1000, pauseOnHover: false } })
+    pointerEnter(api)
+    await flush()
+
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(api().page).toBe(1)
+  })
+
+  test("pressing play with the pointer inside rotates until the pointer enters again", async () => {
+    const { api } = setup()
+    api().pause()
+    await flush()
+    pointerEnter(api)
+    await flush()
+    api().play()
+    await flush()
+
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(api().page).toBe(1)
+
+    pointerLeave(api)
+    await flush()
+    pointerEnter(api)
+    await flush()
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(api().page).toBe(1)
+  })
+
+  test("pausing while hovered stops autoplay", async () => {
+    const { api } = setup()
+    pointerEnter(api)
+    await flush()
+    api().pause()
+    await flush()
+    expect(api().isPlaying).toBe(false)
+
+    pointerLeave(api)
+    await flush()
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(api().page).toBe(0)
+    expect(api().isPlaying).toBe(false)
   })
 })
