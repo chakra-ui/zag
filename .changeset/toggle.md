@@ -2,8 +2,7 @@
 "@zag-js/toggle": major
 ---
 
-- **Breaking:** Change `onPressedChange` to receive a details object, `{ pressed }`, like the other machines' change
-  callbacks.
+- **Breaking:** Change `onPressedChange` to receive a details object, `{ pressed }`.
 
   ```diff
   - onPressedChange(pressed) { setPressed(pressed) }

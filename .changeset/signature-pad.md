@@ -2,29 +2,25 @@
 "@zag-js/signature-pad": major
 ---
 
-- Draw every coalesced point, for smoother strokes.
+- **Breaking:** Remove the `easing`, `start`, `end` and `last` drawing options. Strokes always have round ends, and
+  `perfect-freehand` is no longer a dependency.
 
-- Fix `getDataUrl` never settling when the image fails to load; it now rejects.
-
-- Follow only the pointer that started a drag.
-
-- Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
-  read-only state.
-
-  ```ts
-  useMachine(signaturePad.machine, { id, field: fieldApi })
-  ```
-
-- Fix `onDrawEnd` receiving the previous `paths` when `paths` is controlled in Vue, both after a stroke and after
-  clearing.
-
-- Fix the clear trigger erasing the signature when `readOnly` is set.
+- Add `invalid`, which sets `data-invalid` on the parts and `aria-invalid` on the control.
 
 - Add `data-readonly` to the root, control and clear trigger, and `readOnly` to the root state.
 
-- **Breaking:** Remove the `easing`, `start`, `end` and `last` drawing options. Strokes always have round ends. The
-  stroke outline is now built in, so `perfect-freehand` is no longer a dependency.
+- Add `field` to take a surrounding field's label, descriptions and disabled, invalid, required and read-only state.
 
-- Fix pen pressure being ignored: a pen's pressure now changes the stroke width, scaled by `thinning`.
+- Add a `hiddenInput` part to the hidden input.
 
-- Add a `hiddenInput` part to the hidden input, so it's found by its part attribute like every other part.
+- Draw every coalesced point, for smoother strokes.
+
+- Follow only the pointer that started a drag.
+
+- Fix pen pressure being ignored. It now changes the stroke width, scaled by `thinning`.
+
+- Fix `getDataUrl` never settling when the image fails to load; it now rejects.
+
+- Fix `onDrawEnd` receiving the previous `paths` when `paths` is controlled in Vue.
+
+- Fix the clear trigger erasing the signature when `readOnly` is set.
