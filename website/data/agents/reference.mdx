@@ -97,7 +97,8 @@ that unregisters them.
 ## `agentTools, changesTool`
 
 The tools' `name`, `title`, `description` and `inputSchema`, to give a model.
-`agentTools` has `snapshot`, `query` and `act`; `changesTool` is `changes`.
+`agentTools` has `snapshot`, `query` and `act`; `changesTool` is `changes`. Both
+are typed `AgentTool`, so they pass to a model SDK as they are.
 
 ## `defineAgentComponent(description)`
 

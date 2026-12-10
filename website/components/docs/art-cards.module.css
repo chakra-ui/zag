@@ -293,6 +293,16 @@
   }
 }
 
+.form {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 8px 12px;
+  align-items: center;
+  justify-items: start;
+  align-self: center;
+  color: var(--colors-ink-muted);
+}
+
 /* utilities: a stack of function names */
 .stack {
   display: flex;

@@ -1,0 +1,108 @@
+---
+title: Run the model on your server
+label: Server and browser
+description: Keep your API key on the server, and run the tools in the browser.
+---
+
+The model needs your API key, so it runs on your server. The tools need the
+page, so they run in the browser.
+
+The browser sends the conversation. The server asks the model and returns its
+reply. When the reply has tool calls, the browser runs them and asks again.
+
+## The server
+
+One route that calls Claude with the agent tools. It keeps no state: each
+request carries the whole conversation.
+
+```ts
+// app/api/agent/route.ts
+import Anthropic from "@anthropic-ai/sdk"
+import { agentTools, changesTool } from "@zag-js/agent"
+
+const client = new Anthropic()
+
+const tools: Anthropic.Tool[] = [...agentTools, changesTool].map((tool) => ({
+  name: tool.name,
+  description: tool.description,
+  input_schema: tool.inputSchema,
+}))
+
+export async function POST(request: Request) {
+  const { messages } = await request.json()
+
+  const message = await client.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 16000,
+    system: "You use the page through its tools on the person's behalf.",
+    tools,
+    messages,
+  })
+
+  return Response.json(message)
+}
+```
+
+The root entry has no DOM code, so it imports on the server.
+
+## The browser
+
+Run each tool call on the page, then send the results back. Stop when the reply
+has no more tool calls.
+
+```ts
+import type Anthropic from "@anthropic-ai/sdk"
+import { agent } from "./agent"
+
+const changes = agent.trackChanges()
+
+async function runTool(name: string, input: any) {
+  if (name === "act") return agent.act(input)
+  if (name === "query") return agent.query(input)
+  if (name === "changes") return changes.take()
+  return agent.snapshot()
+}
+
+export async function ask(messages: Anthropic.MessageParam[], text: string) {
+  messages.push({ role: "user", content: text })
+
+  while (true) {
+    const response = await fetch("/api/agent", {
+      method: "POST",
+      body: JSON.stringify({ messages }),
+    })
+    const message: Anthropic.Message = await response.json()
+    messages.push({ role: "assistant", content: message.content })
+
+    if (message.stop_reason !== "tool_use") return message
+
+    const results: Anthropic.ToolResultBlockParam[] = []
+    for (const block of message.content) {
+      if (block.type !== "tool_use") continue
+      const result = await runTool(block.name, block.input)
+      results.push({
+        type: "tool_result",
+        tool_use_id: block.id,
+        content: JSON.stringify(result),
+      })
+    }
+    messages.push({ role: "user", content: results })
+  }
+}
+```
+
+Run the calls one at a time: two `act` calls at once would change the page under
+each other. Send all the results back in one message.
+
+## Ask
+
+```ts
+const messages: Anthropic.MessageParam[] = []
+const reply = await ask(messages, "Switch to the yearly plan and save")
+```
+
+The model plans the whole task into one `act`, then answers in text. Keep
+`messages` to carry on the conversation.
+
+[Permissions](/agents/permissions) still apply: `allow` runs in the browser,
+where the person can answer it.

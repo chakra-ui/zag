@@ -121,12 +121,13 @@ export const tabs: SidebarTabConfig[] = [
     icon: LuBot,
     folder: "agents",
     groups: {
-      "Build with agents": ["overview", "skills", "llms-txt"],
+      "Build with agents": ["overview", "skills", "prompts", "llms-txt"],
       "Agents in your app": [
         "agent-tools",
         "making-changes",
         "permissions",
         "changes",
+        "server",
         "webmcp",
         "custom-components",
         "benchmark",

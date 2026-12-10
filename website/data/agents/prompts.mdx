@@ -1,0 +1,125 @@
+---
+title: Prompts
+description: Copy a prompt to hand a Zag task to your coding agent.
+new: true
+---
+
+Copy a prompt, replace the examples in brackets, and paste it into your agent.
+Each one points the agent at the docs it needs and asks you about the design
+before it writes code.
+
+Then it builds one small piece, checks it in the browser, and moves on. Each
+prompt ends with what "done" means, so the agent doesn't stop early.
+
+## Build a new machine
+
+For a component Zag doesn't ship.
+
+<Prompt>
+
+```text
+Build a Zag machine for [a stepper], following Zag's patterns.
+
+Read first:
+- https://zagjs.com/overview/concepts.md: states, events, actions, guards
+- https://zagjs.com/overview/custom-machine.md: a machine end to end
+- The closest Zag component's source, as the model to follow
+
+Before writing code, interview me until the design is settled, then propose it
+in this shape and wait for my approval:
+
+  States: idle, focused
+  Events: NEXT and PREV (change the step), FOCUS, BLUR
+  Props:  step, defaultStep, onStepChange, count
+  Keys:   ArrowRight → NEXT, ArrowLeft → PREV, Home, End
+
+Take the keys from the component's WAI-ARIA pattern.
+
+Then build it one behavior at a time (opening, then the keyboard, then each
+remaining event):
+1. Add the states, events and actions the behavior needs. Keep states flat.
+2. Expose it in connect as prop getters, with ARIA attributes and a data
+   attribute for each state.
+3. Render it in a demo and try it in the browser, by keyboard and by pointer.
+
+Done when every agreed event is handled, every part has its role and ARIA
+attributes, and the demo works by keyboard alone.
+```
+
+</Prompt>
+
+## Build a design system
+
+For a component library you own, with Zag handling behavior.
+
+<Prompt>
+
+```text
+Build a design system on Zag for this project, starting with [button, dialog,
+select, tabs].
+
+Read first:
+- https://zagjs.com/overview/design-system.md: the hook, parts, styling
+- https://zagjs.com/guides/styling.md: styling by data attribute
+- https://zagjs.com/llms.txt: each component's page for this framework
+
+Before writing code, ask me about: the styling approach (CSS, CSS modules,
+Panda CSS, Tailwind), the tokens that exist (color, radius, spacing, motion),
+compound parts or one component per machine, and where the package lives.
+
+Compound parts look like this:
+
+  <Select.Root items={countries} defaultValue={["ng"]}>
+    <Select.Label>Country</Select.Label>
+    <Select.Trigger />
+    <Select.Content />
+  </Select.Root>
+
+Then build one component end to end, and show it to me before the next:
+1. Wrap the machine in a hook that takes the component's props.
+2. Build each part as a component that spreads Zag's props and forwards its
+   ref.
+3. Style each part and state by its data attributes, with the agreed tokens.
+4. Check it in the browser: every state styled, focus visible, usable by
+   keyboard.
+
+Build the rest in the approved component's shape. Done when every listed
+component exists, they share one file layout and prop style, and each passes
+step 4.
+```
+
+</Prompt>
+
+## Replace a component
+
+For a hand-rolled component that should run on a Zag machine.
+
+<Prompt>
+
+```text
+Rebuild [our dropdown in src/components/dropdown.tsx] on Zag's [select]
+machine, keeping its API for the code that uses it.
+
+Read first:
+- https://zagjs.com/llms.txt: the machine's page for this framework
+- https://zagjs.com/guides/composition.md: merging Zag's props with yours
+- https://zagjs.com/overview/testing.md: testing it the way a user does
+
+1. Find every use of the component, and list the props and behaviors each
+   relies on.
+2. Map each to the machine's props and API, like this:
+
+     isOpen          → open
+     onChange(value) → onValueChange({ value })
+     closes on Tab   → built in
+
+   Ask me about any without a match.
+3. Install only the @zag-js packages it needs, and rebuild the component on the
+   machine behind the same API.
+4. Write a test with Zag's testing model for each behavior from step 1.
+5. Run the type checker, tests and build, then try each use in the browser.
+
+Done when every use from step 1 works unchanged and the tests pass.
+```
+
+</Prompt>
