@@ -1,5 +1,5 @@
 import type { Agent, Allow } from "./agent"
-import { agentTools, changesTool } from "./tools"
+import { agentTools, changesTool, type AgentTool } from "./tools"
 
 /** Decides a step the browser's agent asks for. `signal` aborts when that agent cancels or nobody answers. */
 export type WebMcpAllow = Allow
@@ -79,7 +79,7 @@ export function registerTools(agent: Agent, options: RegisterToolsOptions): Void
 
 const tools = [...agentTools, changesTool]
 
-type ToolName = (typeof tools)[number]["name"]
+type ToolName = AgentTool["name"]
 
 function annotationsOf(name: ToolName, debugging: boolean | undefined) {
   return {
