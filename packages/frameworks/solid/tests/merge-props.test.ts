@@ -1,4 +1,4 @@
-import { createComputed, createRoot, createSignal, mergeProps as _mergeProps } from "solid-js"
+import { createComputed, createRoot, createSignal, mergeProps as _mergeProps, splitProps } from "solid-js"
 import { mergeProps } from "../src"
 
 describe("mergeProps", () => {
@@ -191,5 +191,119 @@ describe("mergeProps", () => {
 
       dispose()
     })
+  })
+})
+
+// Redefines every getter the way Solid DevTools observes component props
+function wrapGetters(props: object, onRead: (key: string) => void = () => {}) {
+  for (const [key, desc] of Object.entries(Object.getOwnPropertyDescriptors(props))) {
+    const get = desc.get
+    if (!get) continue
+    Object.defineProperty(props, key, {
+      get() {
+        onRead(key)
+        return get.call(props)
+      },
+      enumerable: true,
+    })
+  }
+}
+
+describe("mergeProps getters", () => {
+  it("defines every key as a configurable, enumerable getter", () => {
+    const props = mergeProps({ "data-scope": "menu", class: "a" }, () => ({ id: "x", onClick() {} }))
+
+    const scope = Object.getOwnPropertyDescriptor(props, "data-scope")
+    expect(scope?.configurable).toBe(true)
+    expect(scope?.enumerable).toBe(true)
+    expect(typeof scope?.get).toBe("function")
+
+    expect(Object.getOwnPropertyDescriptor(props, "class")?.configurable).toBe(true)
+    expect(Object.getOwnPropertyDescriptor(props, "id")?.configurable).toBe(true)
+    expect(Object.getOwnPropertyDescriptor(props, "onClick")?.configurable).toBe(true)
+  })
+
+  it("lets a tool wrap the getters, as Solid DevTools does", () => {
+    const props: any = mergeProps({ "data-scope": "menu", id: "a" }, { id: "b" })
+
+    expect(() => wrapGetters(props)).not.toThrow()
+    expect(props["data-scope"]).toBe("menu")
+    expect(props.id).toBe("b")
+  })
+
+  it("reads through the wrapped getters", () => {
+    const reads: string[] = []
+    const props: any = mergeProps({ "data-scope": "menu" }, { id: "x" })
+
+    wrapGetters(props, (key) => reads.push(key))
+    props["data-scope"]
+    props.id
+
+    expect(reads).toEqual(["data-scope", "id"])
+  })
+
+  it("keeps merging composed keys after the getters are wrapped", () => {
+    const first = vi.fn()
+    const second = vi.fn()
+    const props: any = mergeProps(
+      { class: "a", style: { color: "red" }, "data-ownedby": "x", onClick: first },
+      { class: "b", style: { margin: "0" }, "data-ownedby": "y", onClick: second },
+    )
+
+    wrapGetters(props)
+
+    expect(props.class).toBe("a b")
+    expect(props.style).toEqual({ color: "red", margin: "0" })
+    expect(props["data-ownedby"]).toBe("x y")
+    props.onClick()
+    expect(first).toHaveBeenCalledTimes(1)
+    expect(second).toHaveBeenCalledTimes(1)
+  })
+
+  it("can be wrapped more than once", () => {
+    const props: any = mergeProps({ "data-scope": "menu" }, { id: "x" })
+
+    wrapGetters(props)
+    expect(() => wrapGetters(props)).not.toThrow()
+    expect(props["data-scope"]).toBe("menu")
+    expect(props.id).toBe("x")
+  })
+
+  it("stays reactive after the getters are wrapped", () => {
+    const [state, setState] = createSignal({ id: "a", class: "one" })
+    const props: any = mergeProps(state, { class: "base" })
+
+    wrapGetters(props)
+    setState({ id: "b", class: "two" })
+
+    expect(props.id).toBe("b")
+    expect(props.class).toBe("two base")
+  })
+
+  it("tracks reads of a wrapped getter in an effect", () =>
+    createRoot((dispose) => {
+      const [id, setId] = createSignal("a")
+      const props: any = mergeProps(() => ({ id: id() }))
+      const seen: string[] = []
+
+      wrapGetters(props)
+      createComputed(() => seen.push(props.id))
+      setId("b")
+
+      expect(seen).toEqual(["a", "b"])
+      dispose()
+    }))
+
+  it("works with Solid's mergeProps and splitProps after wrapping", () => {
+    const props: any = mergeProps({ "data-scope": "menu", id: "a" }, { class: "x" })
+
+    wrapGetters(props)
+    const merged = _mergeProps(props, { title: "t" })
+    const [local, others] = splitProps(merged, ["id"])
+
+    expect(local.id).toBe("a")
+    expect(others["data-scope"]).toBe("menu")
+    expect(others.class).toBe("x")
+    expect(others.title).toBe("t")
   })
 })

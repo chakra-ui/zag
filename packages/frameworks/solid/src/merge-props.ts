@@ -26,6 +26,7 @@ export function mergeProps(...sources: any[]) {
         if (key in target) continue
         Object.defineProperty(target, key, {
           enumerable: true,
+          configurable: true,
           get() {
             let e = {}
             if (
