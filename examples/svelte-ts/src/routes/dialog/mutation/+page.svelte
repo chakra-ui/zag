@@ -6,7 +6,8 @@
 
   let nextContent = $state(false)
 
-  const service = useMachine(dialog.machine, { id: "1" })
+  const id = $props.id()
+  const service = useMachine(dialog.machine, { id })
   const api = $derived(dialog.connect(service, normalizeProps))
 </script>
 

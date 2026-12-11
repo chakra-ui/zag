@@ -1,13 +1,14 @@
 import * as dialog from "@zag-js/dialog"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { XIcon } from "lucide-solid"
-import { createMemo } from "solid-js"
+import { createMemo, createUniqueId } from "solid-js"
 import { Portal } from "@solidjs/web"
 import { Presence } from "~/components/presence"
 import "@styles/dialog.css"
 
 export default function Page() {
-  const service = useMachine(dialog.machine, { id: "1", modal: false, dismissable: true })
+  const id = createUniqueId()
+  const service = useMachine(dialog.machine, { id, modal: false, dismissable: true })
   const api = createMemo(() => dialog.connect(service, normalizeProps))
 
   return (

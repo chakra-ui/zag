@@ -4,9 +4,11 @@ import * as dialog from "@zag-js/dialog"
 import { Portal, normalizeProps, useMachine } from "@zag-js/react"
 import { XIcon } from "lucide-react"
 import "@styles/dialog.css"
+import { useId } from "react"
 
 export default function Dialog() {
-  const service = useMachine(dialog.machine, { id: "1" })
+  const id = useId()
+  const service = useMachine(dialog.machine, { id })
   const api = dialog.connect(service, normalizeProps)
 
   return (

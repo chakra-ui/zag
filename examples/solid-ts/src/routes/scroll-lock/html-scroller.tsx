@@ -1,12 +1,13 @@
 import * as dialog from "@zag-js/dialog"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { XIcon } from "lucide-solid"
-import { Show, createMemo, onSettled } from "solid-js"
+import { Show, createMemo, onSettled, createUniqueId } from "solid-js"
 import { Portal } from "@solidjs/web"
 import "@styles/dialog.css"
 
 export default function Page() {
-  const service = useMachine(dialog.machine, { id: "1" })
+  const id = createUniqueId()
+  const service = useMachine(dialog.machine, { id })
   const api = createMemo(() => dialog.connect(service, normalizeProps))
 
   // Make <html> its own scroll container, like an app shell that scrolls the viewport itself

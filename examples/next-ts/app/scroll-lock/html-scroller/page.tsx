@@ -3,11 +3,12 @@
 import * as dialog from "@zag-js/dialog"
 import { Portal, normalizeProps, useMachine } from "@zag-js/react"
 import { XIcon } from "lucide-react"
-import { useEffect } from "react"
+import { useEffect, useId } from "react"
 import "@styles/dialog.css"
 
 export default function Page() {
-  const service = useMachine(dialog.machine, { id: "1" })
+  const id = useId()
+  const service = useMachine(dialog.machine, { id })
   const api = dialog.connect(service, normalizeProps)
 
   // Make <html> establish its own scroll container, like an app-shell layout that scrolls the

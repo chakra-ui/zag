@@ -1,14 +1,15 @@
 import * as dialog from "@zag-js/dialog"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { Show, createMemo, createSignal } from "solid-js"
+import { Show, createMemo, createSignal, createUniqueId } from "solid-js"
 import { Portal } from "@solidjs/web"
 import { XIcon } from "lucide-solid"
 
 export default function Page() {
   const [open, setOpen] = createSignal(false)
 
+  const id = createUniqueId()
   const service = useMachine(dialog.machine, () => ({
-    id: "1",
+    id,
     open: open(),
     onOpenChange(details) {
       setOpen(details.open)

@@ -4,7 +4,7 @@ import { normalizeProps, useMachine } from "@zag-js/vue"
 import { XIcon } from "lucide-vue-next"
 import "@styles/dialog.css"
 
-const service = useMachine(dialog.machine, { id: "1" })
+const service = useMachine(dialog.machine, { id: useId() })
 const api = computed(() => dialog.connect(service, normalizeProps))
 </script>
 

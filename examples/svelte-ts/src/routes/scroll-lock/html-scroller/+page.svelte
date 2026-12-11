@@ -5,7 +5,8 @@
   import { XIcon } from "lucide-svelte"
   import "@styles/dialog.css"
 
-  const service = useMachine(dialog.machine, { id: "1" })
+  const id = $props.id()
+  const service = useMachine(dialog.machine, { id })
   const api = $derived(dialog.connect(service, normalizeProps))
 
   // Make <html> its own scroll container, like an app-shell layout

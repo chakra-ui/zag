@@ -1,11 +1,12 @@
 import * as dialog from "@zag-js/dialog"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { Show, createMemo, createSignal } from "solid-js"
+import { Show, createMemo, createSignal, createUniqueId } from "solid-js"
 import { Portal } from "@solidjs/web"
 
 export default function Page() {
   const [nextContent, setNextContent] = createSignal(false)
-  const service = useMachine(dialog.machine, { id: "1" })
+  const id = createUniqueId()
+  const service = useMachine(dialog.machine, { id })
   const api = createMemo(() => dialog.connect(service, normalizeProps))
 
   return (

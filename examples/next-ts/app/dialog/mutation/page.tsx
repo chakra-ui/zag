@@ -2,12 +2,13 @@
 
 import * as dialog from "@zag-js/dialog"
 import { Portal, normalizeProps, useMachine } from "@zag-js/react"
-import { useState } from "react"
+import { useState, useId } from "react"
 import "@styles/dialog.css"
 
 export default function Dialog() {
   const [nextContent, setNextContent] = useState(false)
-  const service = useMachine(dialog.machine, { id: "1" })
+  const id = useId()
+  const service = useMachine(dialog.machine, { id })
   const api = dialog.connect(service, normalizeProps)
 
   return (

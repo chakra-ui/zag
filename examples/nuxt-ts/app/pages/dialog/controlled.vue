@@ -6,10 +6,11 @@ import "@styles/dialog.css"
 
 const open = ref(false)
 
+const id = useId()
 const service = useMachine(
   dialog.machine,
   computed(() => ({
-    id: "1",
+    id,
     open: open.value,
     onOpenChange(details) {
       open.value = details.open

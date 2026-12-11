@@ -3,9 +3,11 @@ import { normalizeProps, Portal, useMachine } from "@zag-js/preact"
 import { XIcon } from "lucide-preact"
 import { Presence } from "../../components/presence"
 import "@styles/dialog.css"
+import { useId } from "preact/hooks"
 
 export default function Page() {
-  const service = useMachine(dialog.machine, { id: "1", modal: false, dismissable: true })
+  const id = useId()
+  const service = useMachine(dialog.machine, { id, modal: false, dismissable: true })
   const api = dialog.connect(service, normalizeProps)
 
   return (

@@ -5,7 +5,7 @@ import "@styles/dialog.css"
 
 const nextContent = ref(false)
 
-const service = useMachine(dialog.machine, { id: "1" })
+const service = useMachine(dialog.machine, { id: useId() })
 const api = computed(() => dialog.connect(service, normalizeProps))
 </script>
 

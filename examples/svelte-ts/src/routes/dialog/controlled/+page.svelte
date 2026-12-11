@@ -7,8 +7,9 @@
 
   let open = $state(false)
 
+  const id = $props.id()
   const service = useMachine(dialog.machine, () => ({
-    id: "1",
+    id,
     open,
     onOpenChange(details) {
       open = details.open

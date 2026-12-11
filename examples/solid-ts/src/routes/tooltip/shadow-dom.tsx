@@ -2,7 +2,7 @@ import { normalizeProps, useMachine } from "@zag-js/solid"
 import * as tooltip from "@zag-js/tooltip"
 import keyframes from "@styles/keyframes.css?inline"
 import tooltipStyles from "@styles/tooltip.css?inline"
-import { createMemo, createSignal, Show } from "solid-js"
+import { createMemo, createSignal, Show, createUniqueId } from "solid-js"
 import { Portal } from "@solidjs/web"
 import "@styles/tooltip.css"
 
@@ -13,7 +13,8 @@ export default function Page() {
 
   const getRootNode = () => shadowRoot()!
 
-  const service = useMachine(tooltip.machine, { id: "1", getRootNode })
+  const id = createUniqueId()
+  const service = useMachine(tooltip.machine, { id, getRootNode })
   const api = createMemo(() => tooltip.connect(service, normalizeProps))
 
   return (

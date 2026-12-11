@@ -8,7 +8,7 @@ const id = "tip-1"
 let anchorRect: DOMRect | null = null
 
 const service = useMachine(tooltip.machine, {
-  id: "1",
+  id: useId(),
   openDelay: 0,
   closeDelay: 0,
   positioning: {

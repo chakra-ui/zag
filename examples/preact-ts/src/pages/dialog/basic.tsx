@@ -2,9 +2,11 @@ import * as dialog from "@zag-js/dialog"
 import { Portal, normalizeProps, useMachine } from "@zag-js/preact"
 import { XIcon } from "lucide-preact"
 import "@styles/dialog.css"
+import { useId } from "preact/hooks"
 
 export default function Dialog() {
-  const service = useMachine(dialog.machine, { id: "1" })
+  const id = useId()
+  const service = useMachine(dialog.machine, { id })
   const api = dialog.connect(service, normalizeProps)
 
   return (

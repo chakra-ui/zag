@@ -1,15 +1,16 @@
 import * as dialog from "@zag-js/dialog"
 import { normalizeProps, Portal, useMachine } from "@zag-js/preact"
 import { XIcon } from "lucide-preact"
-import { useState } from "preact/hooks"
+import { useState, useId } from "preact/hooks"
 import { Presence } from "../../components/presence"
 import "@styles/dialog.css"
 
 export default function Dialog() {
   const [open, setOpen] = useState(false)
 
+  const id = useId()
   const service = useMachine(dialog.machine, {
-    id: "1",
+    id,
     open,
     onOpenChange(details) {
       setOpen(details.open)

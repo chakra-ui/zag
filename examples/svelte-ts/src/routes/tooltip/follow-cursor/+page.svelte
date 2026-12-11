@@ -4,11 +4,12 @@
   import "@styles/tooltip.css"
 
   const id = "tip-1"
+  const machineId = $props.id()
 
   let anchorRect: DOMRect | null = null
 
   const service = useMachine(tooltip.machine, {
-    id: "1",
+    id: machineId,
     openDelay: 0,
     closeDelay: 0,
     positioning: {

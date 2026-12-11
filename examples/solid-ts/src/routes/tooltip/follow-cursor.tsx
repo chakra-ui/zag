@@ -1,6 +1,6 @@
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/solid"
 import * as tooltip from "@zag-js/tooltip"
-import { createMemo } from "solid-js"
+import { createMemo, createUniqueId } from "solid-js"
 import "@styles/tooltip.css"
 
 export default function Page() {
@@ -9,7 +9,7 @@ export default function Page() {
   let anchorRect: DOMRect | null = null
 
   const service = useMachine(tooltip.machine, {
-    id: "1",
+    id: createUniqueId(),
     openDelay: 0,
     closeDelay: 0,
     positioning: {

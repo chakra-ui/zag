@@ -4,13 +4,14 @@ import "@styles/dialog.css"
 import * as dialog from "@zag-js/dialog"
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { XIcon } from "lucide-react"
-import { useState } from "react"
+import { useState, useId } from "react"
 
 export default function Dialog() {
   const [open, setOpen] = useState(false)
 
+  const id = useId()
   const service = useMachine(dialog.machine, {
-    id: "1",
+    id,
     open,
     onOpenChange(details) {
       setOpen(details.open)

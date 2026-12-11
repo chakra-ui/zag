@@ -2,7 +2,7 @@
 
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as tooltip from "@zag-js/tooltip"
-import { useRef } from "react"
+import { useRef, useId } from "react"
 import "@styles/tooltip.css"
 
 export default function Page() {
@@ -11,7 +11,7 @@ export default function Page() {
   const anchorRect = useRef<DOMRect | null>(null)
 
   const service = useMachine(tooltip.machine, {
-    id: "1",
+    id: useId(),
     openDelay: 0,
     closeDelay: 0,
     positioning: {
