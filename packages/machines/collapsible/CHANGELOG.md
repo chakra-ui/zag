@@ -1,5 +1,26 @@
 # @zag-js/collapsible
 
+## 2.0.0-next.5
+
+### Patch Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`a9d4288`](https://github.com/chakra-ui/zag/commit/a9d428893b64bbacea6c552d4d756c86e5f64a8b) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `"agent"` to the change reasons, for a change an
+  agent makes on the user's behalf.
+
+  - Fix the first close animation starting from zero when the collapsible starts open.
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Minor Changes

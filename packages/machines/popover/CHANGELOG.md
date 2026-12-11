@@ -1,5 +1,57 @@
 # @zag-js/popover
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Replace `autoFocus: false` with
+  `initialFocusEl: false` and `restoreFocus: false` with `finalFocusEl: false`.
+
+  - **Breaking:** Replace `closeOnEscape`, `closeOnInteractOutside`, `onEscapeKeyDown`, `onInteractOutside`,
+    `onPointerDownOutside`, `onFocusOutside` and `onRequestDismiss` with `dismissable`: a boolean, or a function given
+    the `reason` and `target`. Return `false` to keep it open. `isDismissedFromInside` lets only Escape through.
+
+    ```diff
+    - closeOnInteractOutside: false,
+    - onEscapeKeyDown(event) { if (dirty) event.preventDefault() },
+    + dismissable: (details) => !dirty && details.reason !== "interact-outside",
+    ```
+
+  - **Breaking:** Remove `ids.closeTrigger`, which had no effect.
+
+  - Add `modal: "trap-focus"` to trap focus without locking scroll or blocking the page.
+
+  - Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level.
+
+  - Add `parent-close` as the `onOpenChange` reason when the popup it belongs to closes it.
+
+  - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+  - Add `reason` to `onTriggerValueChange` details: `trigger-click` or `script`.
+
+  - Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.
+
+  - Make the page outside a modal popover `inert` instead of `aria-hidden`, where supported. `persistentElements` stay
+    usable.
+
+  - Focus the content when a fully modal popover opens with `initialFocusEl` set to or returning `false`.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`257839c`](https://github.com/chakra-ui/zag/commit/257839ccc00d23af27a429392f5957da105d599e),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/popper@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

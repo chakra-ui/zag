@@ -1,5 +1,54 @@
 # @zag-js/gridlist
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `reason` to `onValueChange` (`item-select`,
+  `select-all`, `keyboard`, `escape-key`, `script`) and `onFocusChange` (`pointer`, `keyboard`, `typeahead`, `focus`,
+  `script`) details.
+
+  - Speed up rendering with many selected items.
+
+  - **Breaking:** Replace `selectionBehavior` with `selectionMode: "extended"`. `multiple` shows checkboxes, and
+    `extended` replaces the selection on click, extends it with Ctrl/Shift and moves it with the arrow keys.
+
+  - **Breaking:** Remove `disallowEmptySelection`, `escapeKeyBehavior`, `keyboardNavigationBehavior`, `disabledBehavior`
+    and `autoFocus`. Set `deselectable: false` to keep one item selected, and call `api.focus()` to move focus into the
+    list.
+
+  - **Breaking:** Default `selectionMode` to `single`.
+
+  - **Breaking:** Rename the `stack` layout to `list`.
+
+  - Add `disallowSelectAll` to turn off Ctrl+A.
+
+  - Add `api.focus()` to move focus into the list.
+
+  - Fix Shift+click to extend the range from the last clicked item.
+
+  - Fix select all to skip disabled items.
+
+  - Fix arrow keys inside a text or number field in a row moving between rows.
+
+  - Fix Enter to call `onAction` when one is passed, and select otherwise.
+
+### Patch Changes
+
+- Updated dependencies [[`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/collection@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Patch Changes

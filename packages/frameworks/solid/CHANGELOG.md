@@ -1,5 +1,30 @@
 # @zag-js/solid
 
+## 2.0.0-next.5
+
+### Patch Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Register each machine while it runs, so
+  `subscribeMachines` from `@zag-js/core` hears it and its changes.
+
+  - Fix `mergeProps` re-creating children passed through it on each machine update, which lost focus and DOM state.
+
+  - Fix `mergeProps` dropping a `class` array or object, which Solid 2 accepts.
+
+  - Fix `mergeProps` breaking after `Object.defineProperty` or `Object.freeze` is called on its result.
+
+  - Fix stopping a machine on unmount reporting `REACTIVE_WRITE_IN_OWNED_SCOPE` in Solid 2.0.5 and later when an exit
+    effect or action sets context.
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

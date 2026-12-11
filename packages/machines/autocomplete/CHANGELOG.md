@@ -1,0 +1,46 @@
+# @zag-js/autocomplete
+
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Replace `onInteractOutside`,
+  `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a boolean, or a function given the `reason` and
+  `target`. Return `false` to keep it open.
+
+  - Add the autocomplete machine: a text input with suggestions, where the value is the text. It takes over inline
+    completion and submit-on-Enter search fields from combobox.
+
+  - Add `mode` to control filtering and inline completion, and `submitOnSelect` to submit the form on selection.
+
+  - Add `locale` to match inline completions with the language's rules.
+
+  - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+  - Add `reason` to `onHighlightChange` details: `pointer`, `keyboard` or `script`.
+
+  - Add `data-disabled` and `data-readonly` to the input.
+
+  - Add `field` to take a surrounding field's label, descriptions and disabled, invalid, required and read-only state.
+
+  - Add `"agent"` to the open change reasons, for a change an agent makes on the user's behalf.
+
+  - Fix mounting open moving focus into the input. Focus moves on mount only with `autoFocus`.
+
+### Patch Changes
+
+- Updated dependencies [[`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`257839c`](https://github.com/chakra-ui/zag/commit/257839ccc00d23af27a429392f5957da105d599e),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/collection@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/popper@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5

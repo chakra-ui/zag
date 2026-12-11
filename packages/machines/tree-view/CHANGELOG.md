@@ -1,5 +1,45 @@
 # @zag-js/tree-view
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `reason` to `onSelectionChange`, `onExpandedChange`
+  and `onCheckedChange` details, including expansion that finishes after `loadChildren`.
+
+  - Remove `aria-current` from selected nodes. `aria-selected` already marks them.
+
+  - Speed up large trees: on 10k nodes, checked state drops from ~450ms to ~4ms per render, and rendering and keyboard
+    navigation get 3–5x faster.
+
+  - Fix a finished or canceled rename refocusing the input.
+
+  - Fix select-all only working with Cmd: Ctrl+A now works on Windows and Linux.
+
+  - Fix `*` adding leaf nodes to `expandedValue`. It now opens only the sibling branches.
+
+  - Fix `api.select([...])` selecting several nodes in single selection, and adding duplicates.
+
+  - Fix node checkboxes having no accessible name. Each is now labelled by its node's text.
+
+  - Fix Shift+ArrowDown and Shift+ArrowUp extending the selection one node too far in Vue and Svelte.
+
+### Patch Changes
+
+- Updated dependencies [[`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/collection@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Patch Changes

@@ -1,5 +1,46 @@
 # @zag-js/signature-pad
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Remove the `easing`, `start`, `end` and
+  `last` drawing options. Strokes always have round ends, and `perfect-freehand` is no longer a dependency.
+
+  - Add `invalid`, which sets `data-invalid` on the parts and `aria-invalid` on the control.
+
+  - Add `data-readonly` to the root, control and clear trigger, and `readOnly` to the root state.
+
+  - Add `field` to take a surrounding field's label, descriptions and disabled, invalid, required and read-only state.
+
+  - Add a `hiddenInput` part to the hidden input.
+
+  - Draw every coalesced point, for smoother strokes.
+
+  - Follow only the pointer that started a drag.
+
+  - Fix pen pressure being ignored. It now changes the stroke width, scaled by `thinning`.
+
+  - Fix `getDataUrl` never settling when the image fails to load; it now rejects.
+
+  - Fix `onDrawEnd` receiving the previous `paths` when `paths` is controlled in Vue.
+
+  - Fix the clear trigger erasing the signature when `readOnly` is set.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Patch Changes

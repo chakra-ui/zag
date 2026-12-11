@@ -1,5 +1,32 @@
 # @zag-js/tabs
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- [#3666](https://github.com/chakra-ui/zag/pull/3666)
+  [`55de4f0`](https://github.com/chakra-ui/zag/commit/55de4f03d8e5e2d24da2ad47e7e771d5dbf70f91) Thanks
+  [@isBatak](https://github.com/isBatak)! - - Add `previewOnHover` to move the indicator to the hovered tab until the
+  pointer leaves the list. The indicator gets `data-hover` while it previews.
+
+  - Add `data-value` to the content.
+
+  - Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.
+
+  - Fix the indicator sliding in from a stale position when it reappears, and staying on the last tab after deselection.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

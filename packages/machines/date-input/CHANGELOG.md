@@ -1,5 +1,46 @@
 # @zag-js/date-input
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Replace `isDateUnavailable` with
+  `unavailable`, which takes a date, a `{ start, end }` span, `{ weekday: [0, 6] }`, a function, or a list of these. The
+  codemod renames it.
+
+  - **Breaking:** Default `timeZone` to the browser's instead of `"UTC"`. Pass `timeZone: "UTC"` for the old behavior.
+
+  - **Breaking:** Submit a range's dates under `name`, instead of `name[0]` and `name[1]`.
+
+  - Add `segment` and `index` options to `api.focus()`, like `api.focus({ segment: "year" })`.
+
+  - Add `field` to take a surrounding field's label, descriptions and disabled, invalid, required and read-only state.
+
+  - Make the hidden inputs visually hidden text inputs that the browser validates and that fire `input` on change.
+
+  - Disable the input inside a disabled `fieldset`.
+
+  - Fix segment labels and announcements always being in English. They follow `locale`, and `segmentLabel` customizes
+    them.
+
+  - Fix the value not resetting to `defaultValue` with its form.
+
+  - Fix `ZonedDateTime` values being shown in the `timeZone` prop's zone instead of their own.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Minor Changes

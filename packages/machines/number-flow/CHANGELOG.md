@@ -1,5 +1,42 @@
 # @zag-js/number-flow
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`79e1a41`](https://github.com/chakra-ui/zag/commit/79e1a4176e937a36c6d7da071f6cfb0f0e4631ac) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Remove `defaultValue`, `onValueChange`
+  and `api.setValue`. Pass `value` from your own state.
+
+  - **Breaking:** Replace `trend` and `continuous` with `spinMode`: `"auto"` (default) rolls every digit the way the
+    value moved, `"shorter"` takes each digit's shortest path, `"increasing"` and `"decreasing"` always roll one way,
+    and `"continuous"` spins through every value in between.
+
+  - **Breaking:** Replace `live` with `aria-live`: `"off"` (default), `"polite"` or `"assertive"`.
+
+  - **Breaking:** Move `stagger` to `spinTiming.stagger`.
+
+  - **Breaking:** Rename `onAnimationStart` and `onAnimationComplete` to `onSpinStart` and `onSpinEnd`,
+    `AnimationDetails` to `SpinDetails`, and `api.animating` to `api.spinning`. The root's `data-state` is `"spinning"`
+    instead of `"rolling"`.
+
+  - **Breaking:** Remove `respectMotionPreference`. The roll always snaps when the user prefers reduced motion.
+
+  - **Breaking:** Remove `api.digitGlyphs`. Each cell in `api.digitCells` already carries its glyph.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Minor Changes

@@ -1,5 +1,58 @@
 # @zag-js/floating-panel
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Remove `restoreFocus`. Use
+  `finalFocusEl: false` instead.
+
+  - **Breaking:** Remove `getAnchorPosition`. Pass the function to `defaultPosition` instead; it runs on each open, gets
+    the panel's `size`, and can return `undefined` to center the panel. `AnchorPositionDetails` is now
+    `OpenPositionDetails`.
+
+    ```diff
+    - getAnchorPosition: ({ triggerRect, boundaryRect }) => ({ x, y }),
+    + defaultPosition: ({ triggerRect, boundaryRect, size }) => ({ x, y }),
+    ```
+
+  - Add arrow-key resizing to the `se` resize trigger (Shift for ten times as far), and Home and End to resize to
+    `minSize` or `maxSize`.
+
+  - Add `reason` to `onPositionChange`, `onPositionChangeEnd`, `onSizeChange` and `onSizeChangeEnd`: `drag`, `keyboard`,
+    `stage`, `escape-key`, `boundary` or `script`.
+
+  - Add the `resizeTrigger`, `moved` and `resized` translations to announce moves and resizes, and hide the other resize
+    triggers from screen readers.
+
+  - Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.
+
+  - Allow `false` for `initialFocusEl` and `finalFocusEl` to leave focus where it is.
+
+  - Call `onPositionChangeEnd` and `onSizeChangeEnd` after keyboard moves and resizes, but not when one is blocked.
+
+  - Snap `gridSize` to grid lines in pointer resizes too.
+
+  - Undo a cancelled drag, follow only the pointer that started it, and use two-way resize cursors on handles.
+
+  - Fix arrow keys moving the panel the wrong way in RTL, and a click on the title bar nudging the panel.
+
+  - Fix a panel with `lockAspectRatio` losing its ratio when its boundary shrinks or it's restored.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

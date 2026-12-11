@@ -1,6 +1,6 @@
 {
   "name": "@zag-js/testing",
-  "version": "2.0.0-next.4",
+  "version": "2.0.0-next.5",
   "description": "Models for testing components built on zag.js in Vitest, Playwright and the browser",
   "keywords": [
     "zag",

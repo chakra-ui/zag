@@ -1,5 +1,32 @@
 # @zag-js/core
 
+## 2.0.0-next.5
+
+### Patch Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Return `and`, `or` and `not` from `setup`
+  directly, and remove `guards`.
+
+  ```diff
+  - const { createMachine, guards } = setup<Schema>()
+  - const { and, not } = guards
+  + const { createMachine, and, not } = setup<Schema>()
+  ```
+
+  - Add `subscribeMachines` to hear every machine on the page, running or starting and stopping, so tools like an agent
+    bridge or devtools can read its state, send it events and `subscribe` to its changes.
+
+  - Fix `memo` in a machine's `computed` sharing one cache across all instances of the machine.
+
+- Updated dependencies [[`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Patch Changes

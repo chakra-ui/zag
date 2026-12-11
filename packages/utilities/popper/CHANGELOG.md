@@ -1,5 +1,32 @@
 # @zag-js/popper
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`257839c`](https://github.com/chakra-ui/zag/commit/257839ccc00d23af27a429392f5957da105d599e) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `update` to the cleanup `getPlacement` returns,
+  typed as `PlacementSession`, to recompute the position in order with automatic updates.
+
+  - Export `getPlacementDetails`, which reads the side and alignment from a placement.
+
+  - Fix a stale computation, resolving after a newer one or after cleanup, writing its position, arrow and middleware
+    styles.
+
+  - Fix a custom `updatePosition` that settles after cleanup reporting `placed: true`.
+
+  - Fix an aligned placement like `bottom-start` shifting off a small or zero-size anchor when there's no arrow element.
+
+  - Fix the arrow keeping the previous side's offset when the placement side changes.
+
+### Patch Changes
+
+- Updated dependencies [[`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes
