@@ -1,5 +1,21 @@
 # @zag-js/async-list
 
+## 2.0.0-next.5
+
+### Patch Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`660924e`](https://github.com/chakra-ui/zag/commit/660924e8aa3d61451c017e2bb9b068fe5ae78631) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix `isLoading` being `false` on the first render with
+  `autoReload`.
+
+  - Fix `hasMore` being `false` during a first load or reload.
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ## 1.49.1

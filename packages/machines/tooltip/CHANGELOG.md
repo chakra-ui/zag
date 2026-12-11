@@ -1,5 +1,39 @@
 # @zag-js/tooltip
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`ba4c947`](https://github.com/chakra-ui/zag/commit/ba4c9477863aef96e3a3c3366c35606eb674af21) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Remove `closeOnPointerDown`.
+  `closeOnClick` now closes the tooltip on a pointer press and on keyboard activation.
+
+  - **Breaking:** Remove `closeOnEscape` and `closeOnScroll`. Esc always closes the tooltip, and scrolling closes only a
+    tooltip the pointer opened.
+
+  - **Breaking:** Remove the `aria-label` prop. Set `aria-label` on the content element instead.
+
+  - **Breaking:** Default `interactive` to `true`, so the tooltip stays open while the pointer moves onto its content.
+
+  - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+  - Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`257839c`](https://github.com/chakra-ui/zag/commit/257839ccc00d23af27a429392f5957da105d599e),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/popper@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

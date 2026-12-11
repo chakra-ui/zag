@@ -1,5 +1,33 @@
 # @zag-js/toggle
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`55d7e4d`](https://github.com/chakra-ui/zag/commit/55d7e4d5901410df0978d77a16c7829aac81e256) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Change `onPressedChange` to receive a
+  details object, `{ pressed }`.
+
+  ```diff
+  - onPressedChange(pressed) { setPressed(pressed) }
+  + onPressedChange(details) { setPressed(details.pressed) }
+  ```
+
+  - Add the `PressedChangeDetails` type.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Patch Changes

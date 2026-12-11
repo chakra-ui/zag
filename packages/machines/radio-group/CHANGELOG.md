@@ -1,5 +1,44 @@
 # @zag-js/radio-group
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3706](https://github.com/chakra-ui/zag/pull/3706)
+  [`27a5571`](https://github.com/chakra-ui/zag/commit/27a55713f5d8525ca257e799fe56153ab06a6f11) Thanks
+  [@Adebesin-Cell](https://github.com/Adebesin-Cell)! - - **Breaking:** Remove the indicator. `api.getIndicatorProps()`,
+  `[data-radio-group-indicator]` and `data-indicator-pending` move to `@zag-js/segmented-control`.
+
+  ```diff
+  - import * as radio from "@zag-js/radio-group"
+  + import * as segmentedControl from "@zag-js/segmented-control"
+  ```
+
+  - Add `field` to take a surrounding field's label, descriptions and disabled, invalid, required and read-only state.
+
+  - Add `data-value` to each item.
+
+  - Add a `hiddenInput` part to the hidden input.
+
+  - Fix `aria-labelledby` pointing to a missing element when the label part isn't rendered.
+
+  - Fix the hidden input staying checked when a controlled radio group keeps its value, so the form submitted the
+    refused value.
+
+  - Fix `setValue` reporting the change twice.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

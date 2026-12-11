@@ -1,5 +1,36 @@
 # @zag-js/scroll-area
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Rename `--thumb-width`, `--thumb-height`,
+  `--corner-width` and `--corner-height` to `--scroll-area-thumb-width`, `--scroll-area-thumb-height`,
+  `--scroll-area-corner-width` and `--scroll-area-corner-height`.
+
+  - Add `orientation`: `"vertical"`, `"horizontal"` or `"both"`. A vertical area no longer sets `min-width: fit-content`
+    on its content, so long text can truncate.
+
+  - Add `edgeThreshold` to set how far from an edge the viewport still counts as at that edge, overall or per edge.
+
+  - Follow only the pointer that started a drag, and end drags when the window loses focus or a context menu opens.
+
+  - Fix `scrollToEdge` ignoring `duration` and `easing`.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Patch Changes

@@ -1,5 +1,46 @@
 # @zag-js/tour
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Replace `closeOnEscape`,
+  `closeOnInteractOutside`, `onInteractOutside`, `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a
+  boolean, or a function asked on each attempt with its `reason` and `target`.
+
+  - **Breaking:** Remove the `stepId` prop, which never moved the tour. Use `api.start(stepId)` to open at a step, and
+    `onStepChange` to track it.
+
+  - Add `targetTimeout` to set how long the tour waits for a step's target before ending with `not-found` (default
+    3000ms).
+
+  - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+  - Jump to the given step when `api.start(id)` is called while the tour is open, and start at it when `api.setStep(id)`
+    is called while it's closed.
+
+  - Fix `api.next()` and `api.previous()` wrapping between the last and first step.
+
+  - Fix `onStepChange` counting wait steps in `progress` and `complete`, so `progress` can't exceed 1.
+
+  - Fix dismissing on the last step reporting `completed` after `dismissed`.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`257839c`](https://github.com/chakra-ui/zag/commit/257839ccc00d23af27a429392f5957da105d599e),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/popper@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

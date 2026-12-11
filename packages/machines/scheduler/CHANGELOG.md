@@ -1,5 +1,48 @@
 # @zag-js/scheduler
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Move and resize events on the timeline, including to
+  another resource's lane. A disabled resource's lane takes no events.
+
+  - Move a focused timeline event a slot with the arrow keys, resize it with Shift, and change its resource with Up and
+    Down.
+
+  - Announce moves, resizes and cancelled drags, worded by the `eventMoved`, `eventResized` and `eventEditCancelled`
+    translations.
+
+  - Stack overlapping events in a timeline lane instead of drawing them over each other.
+
+  - Auto-scroll while dragging past the grid's edge, keeping the dragged event under the pointer.
+
+  - Select every slot the pointer reaches when drawing a selection, instead of rounding to the nearest slot.
+
+  - Undo a cancelled drag instead of committing it.
+
+  - Follow only the pointer that started a drag, and end drags when the window loses focus or a context menu opens.
+
+  - Fix the last pointer move before a drop being lost.
+
+  - Fix text being selected while dragging a timeline event.
+
+  - Fix a resize to the bottom of the day previewing as an empty box.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

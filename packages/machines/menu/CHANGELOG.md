@@ -1,5 +1,81 @@
 # @zag-js/menu
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Render the items inside
+  `api.getListProps()`, which is what scrolls, so a filter input, header or footer stays in place. With one content per
+  trigger, pass the same `value` to `getListProps` as to `getContentProps`.
+
+  ```diff
+    <div {...api.getContentProps()}>
+  -   {items.map((item) => <div {...api.getItemProps(item)} />)}
+  +   <div {...api.getListProps()}>
+  +     {items.map((item) => <div {...api.getItemProps(item)} />)}
+  +   </div>
+    </div>
+  ```
+
+  - **Breaking:** Replace `onEscapeKeyDown`, `onInteractOutside`, `onPointerDownOutside`, `onFocusOutside` and
+    `onRequestDismiss` with `dismissable`: a boolean, or a function given the `reason` and `target`.
+
+  - Add `modal` to block outside pointers and lock scroll while a root menu is open. Tab still moves focus out and
+    closes it.
+
+  - Add `parentId` to name the popup this one belongs to, or `null` to keep it top-level.
+
+  - Add `persistentElements`: elements that don't count as outside and stay usable while the page is blocked.
+
+  - Add `api.removeChild(child)` to unregister a submenu when it unmounts.
+
+  - Add Page Up and Page Down to move the highlight by `pageSize` items (default `10`).
+
+  - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+  - Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.
+
+  - Allow `false` for `initialFocusEl` and `finalFocusEl` to leave focus where it is.
+
+  - Open the menu with `ArrowRight` when its trigger is in a vertical toolbar.
+
+  - Keep a touch long-press on a context menu trigger going through small finger movement.
+
+  - Fix the release after a long-press selecting the item under the finger.
+
+  - Fix focus not returning to the parent menu when a non-portalled submenu closes.
+
+  - Fix the highlighted item not scrolling into view when navigating from a filter input.
+
+  - Fix the trigger showing a focus ring after an item click, an outside click, or opening and closing from the trigger.
+
+  - Fix a context menu opened with Shift+F10 or the context menu key appearing at the viewport corner. It opens at the
+    trigger with the first item highlighted.
+
+  - Fix every trigger of a multi-trigger menu getting `data-state="open"`; only the one that opened it does.
+
+  - Fix a context menu near the screen edge, or reopening at a new point, showing in the wrong position for a frame.
+
+  - Fix Enter, Space and the arrow keys opening a disabled menu trigger.
+
+### Patch Changes
+
+- Updated dependencies [[`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`257839c`](https://github.com/chakra-ui/zag/commit/257839ccc00d23af27a429392f5957da105d599e),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/collection@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/popper@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

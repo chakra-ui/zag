@@ -1,5 +1,52 @@
 # @zag-js/cascade-select
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Replace `onInteractOutside`,
+  `onPointerDownOutside` and `onFocusOutside` with `dismissable`: a boolean, or a function asked on each attempt with
+  its `reason` and `target`. Return `false` to keep it open.
+
+  - Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+    read-only state.
+
+  - Add `initialFocusEl` and `finalFocusEl` to choose where focus goes when the popup opens and closes.
+
+  - Add `reason` to `onValueChange` and `onHighlightChange` details.
+
+  - Add `"agent"` to the change reasons, for a change an agent makes on the user's behalf.
+
+  - Add `data-align` next to `data-side`, and `align` to the part states that have `side`.
+
+  - Call `onValueChange` and `onHighlightChange` only when the value changes, and call `onValueChange` on form reset.
+
+  - Fix selecting an item after its enclosing fieldset becomes disabled.
+
+  - Fix the trigger showing a focus ring after the popup closes from an outside click.
+
+  - Fix the list jumping to the top while its exit animation plays.
+
+  - Speed up rendering by reusing visible rows until the collection or expanded values change.
+
+### Patch Changes
+
+- Updated dependencies [[`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`257839c`](https://github.com/chakra-ui/zag/commit/257839ccc00d23af27a429392f5957da105d599e),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/collection@2.0.0-next.5
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/popper@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

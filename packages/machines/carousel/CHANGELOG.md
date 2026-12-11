@@ -1,5 +1,47 @@
 # @zag-js/carousel
 
+## 2.0.0-next.5
+
+### Patch Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Replace `onAutoplayStatusChange` with
+  `onPlayingChange({ playing, reason })`. Autoplay page turns come through `onPageChange` with `reason: "autoplay"`.
+
+  - **Breaking:** Stop starting and stopping autoplay when `autoPlay` changes after mount. Use `playing` instead.
+
+  - **Breaking:** Remove `itemSpacing`. Set `padding` and `scroll-padding` on the item group in CSS instead.
+
+  - Add `playing` and `defaultPlaying` to control autoplay.
+
+  - Add `reason` to `onPageChange` details: `trigger-click`, `indicator-click`, `keyboard`, `drag`, `scroll`, `autoplay`
+    or `script`.
+
+  - Make `autoPlay.delay` optional.
+
+  - Pause autoplay while a mouse or pen is over the carousel. Turn it off with `autoPlay: { pauseOnHover: false }`.
+
+  - Pause autoplay while the tab is hidden and resume it when shown.
+
+  - Stop autoplay when keyboard focus moves into the slides.
+
+  - Keep autoplay from starting on its own when the user prefers reduced motion.
+
+  - Follow only the pointer that started a drag, and end drags when the window loses focus or a context menu opens.
+
+  - Fix autoplay restarting the page's delay when it resumes on the same page.
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

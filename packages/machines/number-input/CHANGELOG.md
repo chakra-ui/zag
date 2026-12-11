@@ -1,5 +1,49 @@
 # @zag-js/number-input
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Write `onValueInvalid` reasons in
+  kebab-case: `range-underflow` and `range-overflow`.
+
+  - Add `field`: pass a surrounding field's api to take its label, descriptions, and disabled, invalid, required and
+    read-only state.
+
+  - Add Persian digits in any locale.
+
+  - Add `data-readonly` to the root, label, control and input, and `readOnly` to the root state.
+
+  - Add the `input-paste` and `form-reset` change reasons.
+
+  - Add a `hiddenInput` part to the hidden input.
+
+  - Read typed numbers with a built-in parser; `@internationalized/number` is no longer a dependency.
+
+  - Pause a stepper's spin while the pointer is off the button, and step again when it comes back.
+
+  - Fix values smaller than three decimals, like `0.0001`, showing as `0` when `formatOptions` is set.
+
+  - Fix an empty or sign-only percent being read as `0`.
+
+  - Fix the caret landing at the start of the input when focus moves to it after a step.
+
+  - Fix the `snapOnStep` docs: it applies to every step, not only scrubbing.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Major Changes

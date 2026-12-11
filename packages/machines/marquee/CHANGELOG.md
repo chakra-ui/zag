@@ -1,5 +1,45 @@
 # @zag-js/marquee
 
+## 2.0.0-next.5
+
+### Major Changes
+
+- [#3648](https://github.com/chakra-ui/zag/pull/3648)
+  [`3fafece`](https://github.com/chakra-ui/zag/commit/3fafecede44651fcec2da8535c5f1c1f6314eeda) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Rename `paused`, `defaultPaused` and
+  `onPauseChange` to `playing`, `defaultPlaying` and `onPlayingChange`, with the value flipped. Rename `api.resume()`
+  and `api.togglePause()` to `api.play()` and `api.togglePlaying()`, and `PauseStatusDetails` to `PlayingChangeDetails`.
+
+  - Keep a hover or focus hold from `pauseOnInteraction` separate from `playing`, so leaving no longer undoes a pause
+    and the callback no longer fires on hover.
+
+  - Fix the pointer leaving restarting the marquee while focus is still inside it.
+
+  - Add `data-playing` to the root, and `api.playing`. `api.paused` and `data-paused` stay true whenever the motion is
+    stopped.
+
+  - Add `data-paused` to the content, so `[data-marquee-content][data-paused]` can pause the animation.
+
+  - Recompute the duration and copy count when the root or content resizes.
+
+  - Make cloned content `inert` so its links and buttons can't receive focus.
+
+  - Fix `speed` with `autoFill`, which ran slower by the number of copies.
+
+  - Fix `pauseOnInteraction` not pausing on focus in Vue and Solid.
+
+### Patch Changes
+
+- Updated dependencies [[`d2eea73`](https://github.com/chakra-ui/zag/commit/d2eea73a92378e76e6202d1464610dc47e3419e5),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6),
+  [`3193852`](https://github.com/chakra-ui/zag/commit/3193852eb312d15617838f053e37783a5bf194f6)]:
+  - @zag-js/core@2.0.0-next.5
+  - @zag-js/dom-query@2.0.0-next.5
+  - @zag-js/types@2.0.0-next.5
+  - @zag-js/utils@2.0.0-next.5
+  - @zag-js/anatomy@2.0.0-next.5
+
 ## 2.0.0-next.4
 
 ### Patch Changes
