@@ -10,14 +10,17 @@
 - **Breaking:** Replace `selectionBehavior` with `selectionMode: "extended"`. `multiple` shows checkboxes, and
   `extended` replaces the selection on click, extends it with Ctrl/Shift and moves it with the arrow keys.
 
-- **Breaking:** Remove `disallowEmptySelection`, `escapeKeyBehavior`, `keyboardNavigationBehavior` and
-  `disabledBehavior`. Set `deselectable: false` to keep one item selected.
+- **Breaking:** Remove `disallowEmptySelection`, `escapeKeyBehavior`, `keyboardNavigationBehavior`, `disabledBehavior`
+  and `autoFocus`. Set `deselectable: false` to keep one item selected, and call `api.focus()` to move focus into the
+  list.
 
 - **Breaking:** Default `selectionMode` to `single`.
 
 - **Breaking:** Rename the `stack` layout to `list`.
 
 - Add `disallowSelectAll` to turn off Ctrl+A.
+
+- Add `api.focus()` to move focus into the list.
 
 - Fix Shift+click to extend the range from the last clicked item.
 

@@ -24,7 +24,6 @@ export const machine = createMachine({
       collection: collection.empty(),
       selectionMode: "single",
       deselectable: true,
-      autoFocus: false,
       pageSize: 10,
       ...props,
     }
@@ -121,8 +120,6 @@ export const machine = createMachine({
   initialState() {
     return "idle"
   },
-
-  entry: ["applyAutoFocus"],
 
   exit: ["cancelFocusFrame", "resetTypeahead"],
 
@@ -276,19 +273,6 @@ export const machine = createMachine({
       resetTypeahead({ refs }) {
         refs.get("typeahead").reset()
       },
-      applyAutoFocus({ context, prop, scope, refs }) {
-        const autoFocus = prop("autoFocus")
-        if (!autoFocus) return
-        const coll = prop("collection")
-        const nextValue = autoFocus === "last" ? coll.lastValue : coll.firstValue
-        if (nextValue == null) return
-        context.set("focusedValue", nextValue)
-        context.set("focused", true)
-        refs.get("focusFrame").request(() => {
-          dom.getItemEl(scope, nextValue)?.focus({ preventScroll: true })
-        })
-      },
-
       selectFocusedItem({ context, prop, event, computed, refs }) {
         const value = event.value ?? context.get("focusedValue")
 

@@ -10,7 +10,6 @@ import type {
 } from "./gridlist.types"
 
 export const props = createProps<GridListProps>()([
-  "autoFocus",
   "collection",
   "defaultFocusedValue",
   "defaultValue",

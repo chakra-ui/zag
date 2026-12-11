@@ -37,7 +37,7 @@ export type FocusChangeReason = "pointer" | "keyboard" | "typeahead" | "focus" |
 export interface FocusChangeDetails<T extends CollectionItem = CollectionItem> {
   focusedValue: string | null
   focusedItem: T | null
-  /** Undefined when focus follows entering the grid, autoFocus or a collection change */
+  /** Undefined when focus follows entering the grid or a collection change */
   reason?: FocusChangeReason | undefined
 }
 
@@ -136,13 +136,6 @@ export interface GridListProps<T extends CollectionItem = CollectionItem> extend
    * Callback fired when the focused item changes
    */
   onFocusChange?: ((details: FocusChangeDetails<T>) => void) | undefined
-  /**
-   * Whether to auto-focus the gridlist on mount.
-   * - `true` / `"first"`: focus the first item
-   * - `"last"`: focus the last item
-   * @default false
-   */
-  autoFocus?: boolean | "first" | "last" | undefined
   /**
    * Whether to disallow selecting all items when `meta+a` is pressed
    */
@@ -391,6 +384,11 @@ export interface GridListApi<T extends PropTypes = PropTypes, V extends Collecti
    * Function to set the focused item
    */
   setFocusedValue: (value: string | null) => void
+  /**
+   * Moves DOM focus into the gridlist: the focused item, the first item, or the
+   * content when empty
+   */
+  focus: VoidFunction
   /**
    * Returns the state of an item
    */

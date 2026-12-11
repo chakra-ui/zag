@@ -4634,6 +4634,10 @@
         "type": "(value: string | null) => void",
         "description": "Function to set the focused item"
       },
+      "focus": {
+        "type": "VoidFunction",
+        "description": "Moves DOM focus into the gridlist: the focused item, the first item, or the\ncontent when empty"
+      },
       "getItemState": {
         "type": "(props: ItemProps) => ItemState",
         "description": "Returns the state of an item"
@@ -4690,11 +4694,6 @@
       "onFocusChange": {
         "type": "((details: FocusChangeDetails<T>) => void) | undefined",
         "description": "Callback fired when the focused item changes"
-      },
-      "autoFocus": {
-        "type": "boolean | \"first\" | \"last\" | undefined",
-        "description": "Whether to auto-focus the gridlist on mount.\n- `true` / `\"first\"`: focus the first item\n- `\"last\"`: focus the last item",
-        "defaultValue": "false"
       },
       "disallowSelectAll": {
         "type": "boolean | undefined",

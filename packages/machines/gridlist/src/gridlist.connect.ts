@@ -109,6 +109,11 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
     setFocusedValue(value) {
       send({ type: "FOCUSED_VALUE.SET", value, src: "script" })
     },
+    focus() {
+      const value = focusedValue ?? collection.firstValue
+      const el = (value != null ? dom.getItemEl(scope, value) : null) ?? dom.getContentEl(scope)
+      el?.focus({ preventScroll: true })
+    },
     selectedItems,
     hasSelectedItems: computed("hasSelectedItems"),
     value,
