@@ -2,10 +2,10 @@
 <script setup>
   import * as colorPicker from "@zag-js/color-picker"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
   const service = useMachine(colorPicker.machine, {
-    id: "1",
+    id: useId(),
     defaultValue: colorPicker.parse("hsl(0, 100%, 50%)"),
   })
 

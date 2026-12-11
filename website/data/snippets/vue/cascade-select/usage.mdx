@@ -1,7 +1,7 @@
 ```html
 <!-- CascadeSelectNode.vue -->
 <script setup lang="ts">
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
   const props = defineProps(["node", "indexPath", "value", "api", "collection"])
 
@@ -57,7 +57,7 @@
   })
 
   const service = useMachine(cascadeSelect.machine, {
-    id: "1",
+    id: useId(),
     collection,
   })
 

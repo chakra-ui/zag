@@ -2,7 +2,7 @@
 import * as floatingPanel from "@zag-js/floating-panel"
 import { useMachine, normalizeProps } from "@zag-js/solid"
 import { createMemo, createUniqueId } from "solid-js"
-import { ArrowDownLeft, Maximize2, Minus, XIcon } from "lucide-solid"
+import { ArrowDownLeft, Maximize2, Minus, XIcon } from "@lucide/solid"
 
 function FloatingPanel() {
   const service = useMachine(floatingPanel.machine, { id: createUniqueId() })

@@ -2,9 +2,9 @@
 <script setup lang="ts">
   import * as angleSlider from "@zag-js/angle-slider"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
-  const service = useMachine(angleSlider.machine, { id: "1" })
+  const service = useMachine(angleSlider.machine, { id: useId() })
   const api = computed(() => angleSlider.connect(service, normalizeProps))
 </script>
 

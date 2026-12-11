@@ -2,9 +2,9 @@
 <script setup>
   import * as hoverCard from "@zag-js/hover-card"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed, Teleport } from "vue"
+  import { computed, Teleport, useId } from "vue"
 
-  const service = useMachine(hoverCard.machine, { id: "1" })
+  const service = useMachine(hoverCard.machine, { id: useId() })
 
   const api = computed(() => hoverCard.connect(service, normalizeProps))
 </script>

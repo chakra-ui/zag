@@ -1,7 +1,7 @@
 ```jsx
 import * as carousel from "@zag-js/carousel"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId, Index } from "solid-js"
+import { createMemo, createUniqueId, For } from "solid-js"
 
 const items = [
   "https://tinyurl.com/5b6ka8jd",
@@ -26,19 +26,19 @@ export function Carousel() {
         </div>
 
         <div {...api().getItemGroupProps()}>
-          <Index each={items}>
+          <For keyed={false} each={items}>
             {(image, index) => (
               <div {...api().getItemProps({ index })}>
                 <img src={image()} alt="" />
               </div>
             )}
-          </Index>
+          </For>
         </div>
 
         <div {...api().getIndicatorGroupProps()}>
-          <Index each={api().pageSnapPoints}>
+          <For keyed={false} each={api().pageSnapPoints}>
             {(_, index) => <button {...api().getIndicatorProps({ index })} />}
-          </Index>
+          </For>
         </div>
       </div>
     </main>

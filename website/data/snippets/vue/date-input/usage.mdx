@@ -2,9 +2,9 @@
 <script setup>
   import * as dateInput from "@zag-js/date-input"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
-  const service = useMachine(dateInput.machine, { id: "1" })
+  const service = useMachine(dateInput.machine, { id: useId() })
 
   const api = computed(() => dateInput.connect(service, normalizeProps))
 </script>

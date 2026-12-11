@@ -34,8 +34,8 @@ export function useWindowVirtualizer(options: () => Options) {
       void version
       return virtualizer
     },
-    // An attachment: `{@attach vz.init}`
-    init: (element: HTMLElement) => virtualizer.init(element),
+    // An attachment: `{@attach vz.init}`. Untracked, so it runs once
+    init: (element: HTMLElement) => untrack(() => virtualizer.init(element)),
   }
 }
 ```

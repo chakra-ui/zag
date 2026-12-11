@@ -2,11 +2,11 @@
 <script setup>
   import * as editable from "@zag-js/editable"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed, ref } from "vue"
+  import { computed, ref, useId } from "vue"
 
   const title = ref("Quarterly report")
   const service = useMachine(editable.machine, {
-    id: "1",
+    id: useId(),
     getValueText: () => title.value,
     onCommit: (details) => {
       title.value = details.text

@@ -2,10 +2,10 @@
 <script setup lang="ts">
   import * as datepicker from "@zag-js/date-picker"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
   const service = useMachine(datepicker.machine, {
-    id: "1",
+    id: useId(),
   })
   const api = computed(() => datepicker.connect(service, normalizeProps))
 </script>

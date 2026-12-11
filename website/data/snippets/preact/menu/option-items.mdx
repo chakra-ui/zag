@@ -1,7 +1,7 @@
 ```tsx
 import * as menu from "@zag-js/menu"
 import { useMachine, normalizeProps } from "@zag-js/preact"
-import { useState } from "preact/hooks"
+import { useId, useState } from "preact/hooks"
 
 const data = {
   order: [
@@ -20,7 +20,7 @@ export function Menu() {
   const [order, setOrder] = useState("")
   const [type, setType] = useState<string[]>([])
 
-  const service = useMachine(menu.machine, { id: "1" })
+  const service = useMachine(menu.machine, { id: useId() })
 
   const api = menu.connect(service, normalizeProps)
 

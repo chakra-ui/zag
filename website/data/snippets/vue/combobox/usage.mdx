@@ -2,7 +2,7 @@
 <script setup>
   import * as combobox from "@zag-js/combobox"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed, ref } from "vue"
+  import { computed, ref, useId } from "vue"
 
   const comboboxData = [
     { label: "Nigeria", code: "ng" },
@@ -24,7 +24,7 @@
   const service = useMachine(
     combobox.machine,
     computed(() => ({
-      id: "1",
+      id: useId(),
       collection: collectionRef.value,
       onInputValueChange({ inputValue, reason }) {
         // Selecting an item fills the input with its label, which isn't a query

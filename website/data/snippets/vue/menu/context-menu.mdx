@@ -2,9 +2,12 @@
 <script setup>
   import * as menu from "@zag-js/menu"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
 
-  const service = useMachine(menu.machine, { id: "1", "aria-label": "File" })
+  const service = useMachine(menu.machine, {
+    id: useId(),
+    "aria-label": "File",
+  })
 
   const api = computed(() => menu.connect(service, normalizeProps))
 </script>

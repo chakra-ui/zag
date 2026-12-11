@@ -1,7 +1,7 @@
 import * as combobox from "@zag-js/combobox"
 import { normalizeProps, useMachine } from "@zag-js/preact"
 import { comboboxData } from "@zag-js/shared"
-import { useId } from "react"
+import { useId } from "preact/hooks"
 import "@styles/combobox.css"
 
 export default function Page() {

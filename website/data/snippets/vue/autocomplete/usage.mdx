@@ -2,7 +2,7 @@
 <script setup>
   import * as autocomplete from "@zag-js/autocomplete"
   import { normalizeProps, useMachine } from "@zag-js/vue"
-  import { computed, ref } from "vue"
+  import { computed, ref, useId } from "vue"
 
   const fruits = ["Apple", "Banana", "Cherry", "Grape", "Mango", "Orange"]
 
@@ -21,7 +21,7 @@
   const service = useMachine(
     autocomplete.machine,
     computed(() => ({
-      id: "1",
+      id: useId(),
       collection: collectionRef.value,
       value: value.value,
       onValueChange(details) {
