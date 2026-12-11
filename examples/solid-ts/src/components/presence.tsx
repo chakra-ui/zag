@@ -1,6 +1,6 @@
 import * as presence from "@zag-js/presence"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createSignal, merge, omit } from "solid-js"
+import { children, createMemo, createSignal, merge, omit } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 interface PresenceProps extends JSX.HTMLAttributes<HTMLDivElement> {
@@ -19,7 +19,9 @@ interface PresenceProps extends JSX.HTMLAttributes<HTMLDivElement> {
 }
 
 export function Presence(props: PresenceProps) {
-  const restProps = omit(props, "hidden", "ref", "lazyMount", "skipAnimationOnMount", "unmountOnExit")
+  const restProps = omit(props, "children", "hidden", "ref", "lazyMount", "skipAnimationOnMount", "unmountOnExit")
+  // resolve once, or each props update rebuilds the content (and drops focus)
+  const resolved = children(() => props.children)
   const present = createMemo(() => !props.hidden)
 
   const service = useMachine(
@@ -62,5 +64,5 @@ export function Presence(props: PresenceProps) {
     ),
   )
 
-  return <>{!unmounted() && <div {...mergedProps()} />}</>
+  return <>{!unmounted() && <div {...mergedProps()}>{resolved()}</div>}</>
 }

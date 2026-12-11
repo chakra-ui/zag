@@ -7,9 +7,10 @@ async function addPageScroller(page: Page) {
   await page.locator("main").evaluate((main) => {
     const scroller = document.createElement("div")
     scroller.setAttribute("data-page-scroller", "")
-    scroller.style.cssText = "height: 300px; width: 300px; overflow: auto"
+    scroller.style.cssText = "height: 300px; width: 300px; overflow: auto; flex-shrink: 0"
     scroller.innerHTML = '<div style="height: 3000px"></div>'
-    main.append(scroller)
+    // first, so a tall page can't push it out of view
+    main.prepend(scroller)
   })
 }
 
