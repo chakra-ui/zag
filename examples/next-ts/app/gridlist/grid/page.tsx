@@ -27,8 +27,7 @@ export default function Page() {
   const service = useMachine(gridlist.machine as gridlist.Machine<Fruit>, {
     id: useId(),
     collection,
-    selectionMode: "multiple",
-    selectionBehavior: "replace",
+    selectionMode: "extended",
   })
 
   const api = gridlist.connect(service, normalizeProps)

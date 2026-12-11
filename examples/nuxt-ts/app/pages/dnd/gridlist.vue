@@ -32,7 +32,6 @@ const gridService = useMachine(
     id: gridId,
     collection: collection.value,
     selectionMode: "multiple" as const,
-    selectionBehavior: "toggle" as const,
   })),
 )
 const gridApi = computed(() => gridlist.connect(gridService, normalizeProps))
@@ -88,9 +87,7 @@ const dndApi = computed(() => dnd.connect(dndService, normalizeProps))
         </div>
       </div>
 
-      <p :class="styles.selectionSummary">
-        Selected: <strong>{{ gridApi.valueAsString || "none" }}</strong>
-      </p>
+      <p :class="styles.selectionSummary">Selected: <strong>{{ gridApi.valueAsString || "none" }}</strong></p>
     </div>
   </main>
 

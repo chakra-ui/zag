@@ -4612,7 +4612,7 @@
       },
       "hasCheckbox": {
         "type": "boolean",
-        "description": "Whether the gridlist surfaces a per-item checkbox affordance.\nTrue when `selectionMode` is not `none` and `selectionBehavior` is `toggle`."
+        "description": "Whether the gridlist surfaces a per-item checkbox affordance.\nTrue when `selectionMode` is `multiple`."
       },
       "selectValue": {
         "type": "(value: string) => void",
@@ -4646,7 +4646,7 @@
     "context": {
       "collection": {
         "type": "ListCollection<T> | GridCollection<T>",
-        "description": "The item collection.\n\nPass a `gridCollection({ items, columnCount })` to render the rows in a 2D\ngrid layout. Arrow Left/Right then move between columns on the same row, and\nArrow Up/Down jump by `columnCount` rows. Interactive-children keyboard walking\ninside rows is disabled in grid mode: use `keyboardNavigationBehavior: \"tab\"`\nif you need focusable children."
+        "description": "The item collection.\n\nPass a `gridCollection({ items, columnCount })` to render the rows in a 2D\ngrid layout. Arrow Left/Right then move between columns on the same row, and\nArrow Up/Down jump by `columnCount` rows. Controls inside a tile are reached\nwith Tab, since the arrow keys move between tiles."
       },
       "ids": {
         "type": "ElementIds | undefined",
@@ -4663,13 +4663,8 @@
       },
       "selectionMode": {
         "type": "SelectionMode | undefined",
-        "description": "How multiple selection should behave in the gridlist.\n\n- `none`: No selection allowed\n- `single`: Only one item can be selected\n- `multiple`: Multiple items can be selected using modifier keys",
-        "defaultValue": "\"none\""
-      },
-      "selectionBehavior": {
-        "type": "\"toggle\" | \"replace\" | undefined",
-        "description": "The selection behavior of the gridlist.\n\n- `toggle`: Clicking an item toggles its selection (checkbox mode)\n- `replace`: Clicking an item replaces the selection (highlight mode)",
-        "defaultValue": "\"toggle\""
+        "description": "How items are selected.\n\n- `none`: Nothing is selected. A click or Enter opens the item.\n- `single`: A click selects one item.\n- `multiple`: Each item has a checkbox, and a click toggles it.\n- `extended`: A click replaces the selection and Ctrl/Shift extend it. The arrow keys\n  move the selection with focus.",
+        "defaultValue": "\"single\""
       },
       "value": {
         "type": "string[] | undefined",
@@ -4701,24 +4696,18 @@
         "description": "Whether to auto-focus the gridlist on mount.\n- `true` / `\"first\"`: focus the first item\n- `\"last\"`: focus the last item",
         "defaultValue": "false"
       },
-      "disallowEmptySelection": {
+      "disallowSelectAll": {
         "type": "boolean | undefined",
-        "description": "Whether to disallow empty selection",
-        "defaultValue": "false"
+        "description": "Whether to disallow selecting all items when `meta+a` is pressed"
       },
       "deselectable": {
         "type": "boolean | undefined",
-        "description": "Whether to allow deselecting the selected item",
+        "description": "Whether the selection can be emptied: clicking the selected item, Escape and\n`clearValue()` deselect. Set `false` to always keep one item selected.",
         "defaultValue": "true"
-      },
-      "disabledBehavior": {
-        "type": "\"all\" | \"selection\" | undefined",
-        "description": "Whether disabled items should be completely inaccessible or only non-selectable\n- `all`: Disabled items cannot be focused or selected\n- `selection`: Disabled items can be focused but not selected",
-        "defaultValue": "\"all\""
       },
       "onAction": {
         "type": "((details: ActionDetails<T>) => void) | undefined",
-        "description": "Handler called when an item action is triggered (e.g., Enter key, double-click, or click in replace mode).\nNot called for items with an `href`: `onNavigate` fires instead."
+        "description": "Handler called when an item is opened: with Enter or a double-click, or a click\nwhen `selectionMode` is `none`.\nNot called for items with an `href`: `onNavigate` fires instead."
       },
       "onNavigate": {
         "type": "((details: NavigateDetails) => void) | undefined",
@@ -4728,16 +4717,6 @@
         "type": "boolean | undefined",
         "description": "Whether typeahead is enabled for the gridlist",
         "defaultValue": "true"
-      },
-      "keyboardNavigationBehavior": {
-        "type": "\"arrow\" | \"tab\" | undefined",
-        "description": "Whether keyboard navigation to focusable elements within items is\nvia arrow keys or tab key.\n\n- `arrow`: Use arrow left/right to navigate interactive children\n- `tab`: Use tab to navigate interactive children",
-        "defaultValue": "\"arrow\""
-      },
-      "escapeKeyBehavior": {
-        "type": "\"clearSelection\" | \"none\" | undefined",
-        "description": "Behavior of the Escape key.\n- `clearSelection`: Clear the current selection\n- `none`: Do nothing (handle externally)",
-        "defaultValue": "\"clearSelection\""
       },
       "scrollToIndexFn": {
         "type": "((details: ScrollToIndexDetails) => void) | undefined",

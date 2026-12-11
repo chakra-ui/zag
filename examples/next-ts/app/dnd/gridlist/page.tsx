@@ -32,7 +32,6 @@ export default function Page() {
     id: useId(),
     collection,
     selectionMode: "multiple",
-    selectionBehavior: "toggle",
   })
   const gridApi = gridlist.connect(gridService, normalizeProps)
 

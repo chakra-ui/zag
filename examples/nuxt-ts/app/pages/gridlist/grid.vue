@@ -22,8 +22,7 @@ const collection = gridlist.gridCollection<Fruit>({
 const service = useMachine(gridlist.machine as gridlist.Machine<Fruit>, {
   id: useId(),
   collection,
-  selectionMode: "multiple",
-  selectionBehavior: "replace",
+  selectionMode: "extended",
 })
 
 const api = computed(() => gridlist.connect(service, normalizeProps))

@@ -22,7 +22,6 @@ const service = useMachine(gridlist.machine as gridlist.Machine<Bookmark>, {
   id: useId(),
   collection,
   selectionMode: "single",
-  selectionBehavior: "replace",
 })
 
 const api = computed(() => gridlist.connect(service, normalizeProps))

@@ -33,7 +33,6 @@ export default function Page() {
     id: gridId,
     collection: collection(),
     selectionMode: "multiple" as const,
-    selectionBehavior: "toggle" as const,
   }))
   const gridApi = createMemo(() => gridlist.connect(gridService, normalizeProps))
 

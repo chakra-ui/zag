@@ -79,9 +79,8 @@ export interface GridListProps<T extends CollectionItem = CollectionItem> extend
    *
    * Pass a `gridCollection({ items, columnCount })` to render the rows in a 2D
    * grid layout. Arrow Left/Right then move between columns on the same row, and
-   * Arrow Up/Down jump by `columnCount` rows. Interactive-children keyboard walking
-   * inside rows is disabled in grid mode: use `keyboardNavigationBehavior: "tab"`
-   * if you need focusable children.
+   * Arrow Up/Down jump by `columnCount` rows. Controls inside a tile are reached
+   * with Tab, since the arrow keys move between tiles.
    */
   collection: ListCollection<T> | GridCollection<T>
   /**
@@ -98,24 +97,17 @@ export interface GridListProps<T extends CollectionItem = CollectionItem> extend
    */
   loopFocus?: boolean | undefined
   /**
-   * How multiple selection should behave in the gridlist.
+   * How items are selected.
    *
-   * - `none`: No selection allowed
-   * - `single`: Only one item can be selected
-   * - `multiple`: Multiple items can be selected using modifier keys
+   * - `none`: Nothing is selected. A click or Enter opens the item.
+   * - `single`: A click selects one item.
+   * - `multiple`: Each item has a checkbox, and a click toggles it.
+   * - `extended`: A click replaces the selection and Ctrl/Shift extend it. The arrow keys
+   *   move the selection with focus.
    *
-   * @default "none"
+   * @default "single"
    */
   selectionMode?: SelectionMode | undefined
-  /**
-   * The selection behavior of the gridlist.
-   *
-   * - `toggle`: Clicking an item toggles its selection (checkbox mode)
-   * - `replace`: Clicking an item replaces the selection (highlight mode)
-   *
-   * @default "toggle"
-   */
-  selectionBehavior?: "toggle" | "replace" | undefined
   /**
    * The controlled keys of the selected items
    */
@@ -152,25 +144,18 @@ export interface GridListProps<T extends CollectionItem = CollectionItem> extend
    */
   autoFocus?: boolean | "first" | "last" | undefined
   /**
-   * Whether to disallow empty selection
-   * @default false
+   * Whether to disallow selecting all items when `meta+a` is pressed
    */
-  disallowEmptySelection?: boolean | undefined
+  disallowSelectAll?: boolean | undefined
   /**
-   * Whether to allow deselecting the selected item
+   * Whether the selection can be emptied: clicking the selected item, Escape and
+   * `clearValue()` deselect. Set `false` to always keep one item selected.
    * @default true
    */
   deselectable?: boolean | undefined
   /**
-   * Whether disabled items should be completely inaccessible or only non-selectable
-   * - `all`: Disabled items cannot be focused or selected
-   * - `selection`: Disabled items can be focused but not selected
-   *
-   * @default "all"
-   */
-  disabledBehavior?: "all" | "selection" | undefined
-  /**
-   * Handler called when an item action is triggered (e.g., Enter key, double-click, or click in replace mode).
+   * Handler called when an item is opened: with Enter or a double-click, or a click
+   * when `selectionMode` is `none`.
    * Not called for items with an `href`: `onNavigate` fires instead.
    */
   onAction?: ((details: ActionDetails<T>) => void) | undefined
@@ -184,23 +169,6 @@ export interface GridListProps<T extends CollectionItem = CollectionItem> extend
    * @default true
    */
   typeahead?: boolean | undefined
-  /**
-   * Whether keyboard navigation to focusable elements within items is
-   * via arrow keys or tab key.
-   *
-   * - `arrow`: Use arrow left/right to navigate interactive children
-   * - `tab`: Use tab to navigate interactive children
-   *
-   * @default "arrow"
-   */
-  keyboardNavigationBehavior?: "arrow" | "tab" | undefined
-  /**
-   * Behavior of the Escape key.
-   * - `clearSelection`: Clear the current selection
-   * - `none`: Do nothing (handle externally)
-   * @default "clearSelection"
-   */
-  escapeKeyBehavior?: "clearSelection" | "none" | undefined
   /**
    * Function called to scroll an item at a given index into view.
    * Used to integrate with virtualization libraries (e.g. @tanstack/react-virtual).
@@ -246,6 +214,8 @@ export interface GridListSchema<T extends CollectionItem = CollectionItem> {
     typeahead: Typeahead
     focusVisible: boolean
     focusFrame: AnimationFrame
+    anchorValue: string | null
+    currentValue: string | null
   }
   action: string
   guard: string
@@ -296,7 +266,7 @@ export interface ContentState {
   /**
    * The layout of the gridlist content
    */
-  layout: "stack" | "grid"
+  layout: "list" | "grid"
   /**
    * The number of columns in the gridlist content (grid layout only)
    */
@@ -395,7 +365,7 @@ export interface GridListApi<T extends PropTypes = PropTypes, V extends Collecti
   disabled: boolean
   /**
    * Whether the gridlist surfaces a per-item checkbox affordance.
-   * True when `selectionMode` is not `none` and `selectionBehavior` is `toggle`.
+   * True when `selectionMode` is `multiple`.
    */
   hasCheckbox: boolean
   /**

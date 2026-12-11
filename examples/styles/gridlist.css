@@ -68,7 +68,7 @@
     text-decoration: none;
   }
 
-  &[data-layout="stack"] {
+  &[data-layout="list"] {
     padding: 8px 10px;
   }
 
@@ -89,7 +89,7 @@
 }
 
 [data-gridlist-cell] {
-  &[data-layout="stack"] {
+  &[data-layout="list"] {
     display: flex;
     align-items: center;
     gap: 12px;

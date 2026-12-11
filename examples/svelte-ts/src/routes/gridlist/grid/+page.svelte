@@ -25,8 +25,7 @@
   const service = useMachine(gridlist.machine as gridlist.Machine<Fruit>, {
     id,
     collection,
-    selectionMode: "multiple",
-    selectionBehavior: "replace",
+    selectionMode: "extended",
   })
 
   const api = $derived(gridlist.connect(service, normalizeProps))

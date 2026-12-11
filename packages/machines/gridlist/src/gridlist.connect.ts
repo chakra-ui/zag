@@ -1,4 +1,4 @@
-import { isGridCollection, type CollectionItem } from "@zag-js/collection"
+import { isGridCollection, selectAllValues, type CollectionItem } from "@zag-js/collection"
 import type { Service } from "@zag-js/core"
 import {
   ariaAttr,
@@ -14,6 +14,7 @@ import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { ensure } from "@zag-js/utils/guard"
 import { parts } from "./gridlist.anatomy"
 import * as dom from "./gridlist.dom"
+import { isFieldElement } from "./utils/is-field-element"
 import type {
   CellProps,
   ContentState,
@@ -50,7 +51,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
   const multiple = computed("multiple")
   const isEmpty = collection.size === 0
   const isGrid = isGridCollection(collection)
-  const layout: "stack" | "grid" = isGrid ? "grid" : "stack"
+  const layout: "list" | "grid" = isGrid ? "grid" : "list"
   const columnCount = isGrid ? collection.columnCount : 1
 
   // -----------------------------------------------------------------------------
@@ -125,7 +126,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
       if (!multiple) {
         throw new Error("[zag-js] Cannot select all items when selectionMode is not 'multiple'")
       }
-      send({ type: "VALUE.SET", value: collection.getValues(), src: "script" })
+      send({ type: "VALUE.SET", value: selectAllValues(collection, context.get("value")), src: "script" })
     },
     clearValue(value?) {
       if (value) {
@@ -180,6 +181,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         onKeyDown(event) {
           if (!interactive) return
           if (!contains(event.currentTarget, getEventTarget(event))) return
+          // Fields keep their own keys
+          if (isFieldElement(getEventTarget<Element>(event))) return
 
           const shiftKey = event.shiftKey
 
@@ -298,11 +301,10 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
                 return
               }
 
-              const selectionBehavior = prop("selectionBehavior")
-              if (selectionBehavior === "toggle") {
-                send({ type: "ITEM.CLICK", value: current, src: "item-select" })
+              if (prop("onAction") && prop("selectionMode") !== "none") {
+                send({ type: "ITEM.ACTION", value: current })
               } else {
-                send({ type: "ITEM.DOUBLE_CLICK", value: current })
+                send({ type: "ITEM.CLICK", value: current, src: "item-select" })
               }
             },
             Space(event) {
@@ -325,13 +327,13 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               }
             },
             a(event) {
-              if (isCtrlOrMetaKey(event) && multiple) {
+              if (isCtrlOrMetaKey(event) && multiple && !prop("disallowSelectAll")) {
                 event.preventDefault()
-                send({ type: "VALUE.SET", value: collection.getValues(), src: "select-all" })
+                send({ type: "VALUE.SET", value: selectAllValues(collection, context.get("value")), src: "select-all" })
               }
             },
             Escape(event) {
-              if (prop("escapeKeyBehavior") === "none") return
+              if (!prop("deselectable")) return
               if (context.get("value").length === 0) return
               event.preventDefault()
               event.stopPropagation()
@@ -383,7 +385,6 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
     getItemProps(props: ItemProps) {
       const itemState = getItemState(props)
-      const keyboardNavigationBehavior = prop("keyboardNavigationBehavior")
       const href = props.href
       const isLink = !!href && !itemState.disabled
       const gridCell = isGrid ? collection.getValueCell(itemState.value) : null
@@ -451,7 +452,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           if (event.defaultPrevented) return
           if (itemState.disabled) return
           if (isLink) return
-          send({ type: "ITEM.DOUBLE_CLICK", value: itemState.value })
+          send({ type: "ITEM.ACTION", value: itemState.value })
         },
         onFocus(event) {
           if (event.target !== event.currentTarget) return
@@ -467,8 +468,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           // In grid-collection mode, Left/Right are column navigation on the root.
           if (isGrid) return
 
-          // Interactive-children walk: only when behavior = "arrow"
-          if (keyboardNavigationBehavior !== "arrow") return
+          if (isFieldElement(getEventTarget<Element>(event))) return
 
           const target = event.target as HTMLElement
           const row = event.currentTarget as HTMLElement

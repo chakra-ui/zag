@@ -25,8 +25,7 @@ export default function Page() {
   const service = useMachine(gridlist.machine as gridlist.Machine<Fruit>, {
     id: createUniqueId(),
     collection,
-    selectionMode: "multiple",
-    selectionBehavior: "replace",
+    selectionMode: "extended",
   })
 
   const api = createMemo(() => gridlist.connect(service, normalizeProps))

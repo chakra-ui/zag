@@ -25,7 +25,6 @@ export default function Page() {
     id: createUniqueId(),
     collection,
     selectionMode: "single",
-    selectionBehavior: "replace",
   })
 
   const api = createMemo(() => gridlist.connect(service, normalizeProps))

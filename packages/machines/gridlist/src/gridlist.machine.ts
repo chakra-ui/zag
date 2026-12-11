@@ -22,12 +22,8 @@ export const machine = createMachine({
       defaultValue: [],
       typeahead: true,
       collection: collection.empty(),
-      selectionMode: "none",
-      selectionBehavior: "toggle",
-      disabledBehavior: "all",
+      selectionMode: "single",
       deselectable: true,
-      keyboardNavigationBehavior: "arrow",
-      escapeKeyBehavior: "clearSelection",
       autoFocus: false,
       pageSize: 10,
       ...props,
@@ -95,6 +91,9 @@ export const machine = createMachine({
       typeahead: createTypeahead(),
       focusVisible: false,
       focusFrame: AnimationFrame.create(),
+      // range anchor: a click moves `focusedValue` before it lands
+      anchorValue: null,
+      currentValue: null,
     }
   },
 
@@ -108,7 +107,7 @@ export const machine = createMachine({
       selection.deselectable = !!prop("deselectable")
       return selection
     },
-    multiple: ({ prop }) => prop("selectionMode") === "multiple",
+    multiple: ({ prop }) => prop("selectionMode") === "multiple" || prop("selectionMode") === "extended",
     selectedItems: ({ context, prop }) =>
       resolveSelectedItems({
         values: context.get("value"),
@@ -116,9 +115,7 @@ export const machine = createMachine({
         selectedItemMap: context.get("selectedItemMap"),
       }),
     valueAsString: ({ computed, prop }) => prop("collection").stringifyItems(computed("selectedItems")),
-    hasCheckbox: ({ prop }) => {
-      return prop("selectionMode") !== "none" && prop("selectionBehavior") === "toggle"
-    },
+    hasCheckbox: ({ prop }) => prop("selectionMode") === "multiple",
   },
 
   initialState() {
@@ -181,7 +178,7 @@ export const machine = createMachine({
         "ITEM.CLICK": {
           actions: ["focusClickedItem", "selectFocusedItem"],
         },
-        "ITEM.DOUBLE_CLICK": {
+        "ITEM.ACTION": {
           actions: ["invokeOnAction"],
         },
         TYPEAHEAD: {
@@ -292,7 +289,7 @@ export const machine = createMachine({
         })
       },
 
-      selectFocusedItem({ context, prop, event, computed }) {
+      selectFocusedItem({ context, prop, event, computed, refs }) {
         const value = event.value ?? context.get("focusedValue")
 
         const collection = prop("collection")
@@ -307,39 +304,38 @@ export const machine = createMachine({
         }
 
         const selection = computed("selection")
-        const selectionBehavior = prop("selectionBehavior")
 
-        if (selectionBehavior === "replace" && !event.metaKey && !event.shiftKey) {
-          // Replace mode without modifiers: treat click as action
-          const onAction = prop("onAction")
-          if (onAction) {
-            onAction({ value, item })
-            return
-          }
-        }
-
-        if (event.shiftKey && computed("multiple") && event.anchorValue) {
-          const next = selection.extendSelection(collection, event.anchorValue, value)
+        const anchorValue = refs.get("anchorValue") ?? event.anchorValue
+        if (event.shiftKey && computed("multiple") && anchorValue) {
+          const next = selection.extendSelection(collection, anchorValue, value, refs.get("currentValue"))
           context.set("value", Array.from(next))
+          refs.set("currentValue", value)
         } else {
           const next = selection.select(collection, value, event.metaKey)
+          if (next.size === 0 && !prop("deselectable")) return
           context.set("value", Array.from(next))
+          refs.set("anchorValue", value)
+          refs.set("currentValue", value)
         }
       },
 
-      selectWithKeyboard({ context, prop, event, computed }) {
+      selectWithKeyboard({ context, prop, event, computed, refs }) {
         const selection = computed("selection")
         const collection = prop("collection")
-        const selectionBehavior = prop("selectionBehavior")
 
-        if (event.shiftKey && computed("multiple") && event.anchorValue) {
-          const next = selection.extendSelection(collection, event.anchorValue, event.value)
+        const anchorValue = refs.get("anchorValue") ?? event.anchorValue
+        if (event.shiftKey && computed("multiple") && anchorValue) {
+          const next = selection.extendSelection(collection, anchorValue, event.value, refs.get("currentValue"))
           context.set("value", Array.from(next))
+          if (!refs.get("anchorValue")) refs.set("anchorValue", anchorValue)
+          refs.set("currentValue", event.value)
           return
         }
 
-        // In replace mode, arrow keys change selection
-        if (selectionBehavior === "replace" && prop("selectionMode") !== "none") {
+        refs.set("anchorValue", event.value)
+        refs.set("currentValue", event.value)
+
+        if (prop("selectionMode") === "extended") {
           const next = selection.replaceSelection(collection, event.value)
           context.set("value", Array.from(next))
         }
@@ -396,14 +392,13 @@ export const machine = createMachine({
           const next = current.filter((v) => v !== event.value)
           context.set("value", next)
         } else {
-          if (prop("disallowEmptySelection")) return
+          if (!prop("deselectable")) return
           context.set("value", [])
         }
       },
 
       handleEscape({ context, prop }) {
-        if (prop("escapeKeyBehavior") !== "clearSelection") return
-        if (prop("disallowEmptySelection")) return
+        if (!prop("deselectable")) return
         if (context.get("value").length === 0) return
         context.set("value", [])
       },

@@ -25,7 +25,6 @@ export default function Page() {
     id: useId(),
     collection,
     selectionMode: "single",
-    selectionBehavior: "replace",
   })
 
   const api = gridlist.connect(service, normalizeProps)

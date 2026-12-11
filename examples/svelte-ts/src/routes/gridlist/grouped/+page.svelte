@@ -25,7 +25,6 @@
     id,
     collection,
     selectionMode: "single",
-    selectionBehavior: "replace",
   })
 
   const api = $derived(gridlist.connect(service, normalizeProps))

@@ -53,13 +53,26 @@ export class GridListModel extends Model {
   // Actions
 
   /** A pointer on the item, or Enter on the focused item */
+  /** A pointer on the item, with `modifiers` held to extend the selection */
   clickItem(label: TextMatch, options: ClickOptions & TextMatchOptions = {}) {
     return this.act({
       name: "clickItem",
-      args: [label],
+      args: options.modifiers ? [label, { modifiers: options.modifiers }] : [label],
       options,
-      run: (interactionType) =>
-        this.press({ target: this.item(label, options), interactionType, delay: options.delay, force: options.force }),
+      run: async (interactionType) => {
+        const target = this.item(label, options)
+        if (!options.modifiers) {
+          await this.press({ target, interactionType, delay: options.delay, force: options.force })
+          return
+        }
+        await this.waitFor(target)
+        await this.driver.click(target, {
+          interactionType,
+          delay: options.delay,
+          force: options.force,
+          modifiers: options.modifiers,
+        })
+      },
     })
   }
 

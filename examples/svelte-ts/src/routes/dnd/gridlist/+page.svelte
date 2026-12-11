@@ -32,7 +32,6 @@
     id,
     collection,
     selectionMode: "multiple",
-    selectionBehavior: "toggle",
   }))
   const gridApi = $derived(gridlist.connect(gridService, normalizeProps))
 
