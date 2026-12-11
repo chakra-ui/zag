@@ -174,6 +174,12 @@
       background: var(--demo-fg);
     }
 
+    /* The row carries the ring, so controls inside it use a fill */
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 3px var(--demo-border-strong);
+    }
+
     &:disabled {
       opacity: 0.5;
     }
@@ -202,8 +208,9 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--demo-accent);
-      outline-offset: -2px;
+      outline: 0;
+      background: var(--demo-bg-selected);
+      color: var(--demo-fg);
     }
   }
 
@@ -277,7 +284,6 @@
       background-color var(--demo-duration-fast) ease-out,
       border-color var(--demo-duration-fast) ease-out;
 
-    /* The row already shows the focus ring */
     &:focus-visible {
       outline: 0;
       border-color: var(--demo-fg-subtle);
