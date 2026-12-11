@@ -23,6 +23,7 @@ export function connect<P extends PropTypes>(
   const contentId = dom.getContentId(scope)
 
   const disabled = prop("disabled")
+  const interactive = prop("interactive")
 
   const popperStyles = getPlacementStyles({
     ...prop("positioning"),
@@ -138,7 +139,7 @@ export function connect<P extends PropTypes>(
         id: dom.getPositionerId(scope),
         ...parts.positioner.attrs,
         dir: prop("dir"),
-        style: popperStyles.floating,
+        style: interactive ? popperStyles.floating : { ...popperStyles.floating, pointerEvents: "none" },
       })
     },
 
@@ -165,7 +166,7 @@ export function connect<P extends PropTypes>(
           send({ type: "content.pointer.leave" })
         },
         style: {
-          pointerEvents: prop("interactive") ? "auto" : "none",
+          pointerEvents: interactive ? "auto" : "none",
         },
       })
     },

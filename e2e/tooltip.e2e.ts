@@ -1,4 +1,4 @@
-import { test } from "./_test"
+import { expect, test } from "./_test"
 import { TooltipModel } from "./models/tooltip.model"
 
 let I: TooltipModel
@@ -14,6 +14,37 @@ test.describe("tooltip", () => {
     await I.seeContent("tip-1")
     await I.hoverOutside()
     await I.dontSeeContent("tip-1")
+  })
+
+  test("lets clicks through a non-interactive tooltip", async ({ page }) => {
+    await I.hoverTrigger("tip-1", { wait: false })
+    await I.seeContent("tip-1")
+
+    const tooltip = page.getByTestId("tip-1-tooltip")
+    await expect(tooltip).toBeInViewport()
+
+    const point = await tooltip.evaluate((tooltip) => {
+      const { x, y, width, height } = tooltip.getBoundingClientRect()
+      const button = document.createElement("button")
+      button.type = "button"
+      button.textContent = "Overlapped button"
+      Object.assign(button.style, {
+        position: "fixed",
+        left: `${x}px`,
+        top: `${y}px`,
+        width: `${width}px`,
+        height: `${height}px`,
+        zIndex: "0",
+      })
+      button.addEventListener("click", () => {
+        button.textContent = "Clicked"
+      })
+      document.querySelector("main")!.prepend(button)
+      return { x: x + width / 2, y: y + height / 2 }
+    })
+
+    await page.mouse.click(point.x, point.y)
+    await expect(page.getByRole("button", { name: "Clicked", exact: true })).toBeVisible()
   })
 
   test("should show only one tooltip at a time", async () => {
