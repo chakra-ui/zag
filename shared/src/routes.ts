@@ -73,6 +73,8 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "circle", title: "Circle" },
       { slug: "fixed", title: "Fixed Crop Area" },
       { slug: "avatar-upload", title: "Avatar Upload" },
+      { slug: "controlled", title: "Controlled" },
+      { slug: "controlled-refused", title: "Controlled (Refused)" },
     ],
   },
   {

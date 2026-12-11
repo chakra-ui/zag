@@ -23,7 +23,7 @@ import {
 } from "@zag-js/utils/geometry"
 import { isBoolean } from "@zag-js/utils/guard"
 import { centerOn, clampBetween, fitBox } from "@zag-js/utils/interaction"
-import { clampValue, wrap } from "@zag-js/utils/number"
+import { clampValue, decrementValue, incrementValue, wrap } from "@zag-js/utils/number"
 import type { CropSourcePoints, FlipState, ImageCropperProps, ImageCropperSchema } from "./image-cropper.types"
 
 const { max, min, abs } = Math
@@ -240,8 +240,7 @@ export function getNextZoom(input: ZoomInput, current: number, options: ZoomOpti
   }
 
   if (typeof input.delta === "number") {
-    const direction = input.delta < 0 ? 1 : -1
-    return clampZoom(current + step * direction)
+    return clampZoom(input.delta < 0 ? incrementValue(current, step) : decrementValue(current, step))
   }
 
   return null

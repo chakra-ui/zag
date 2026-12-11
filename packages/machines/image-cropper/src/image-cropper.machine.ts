@@ -103,12 +103,16 @@ export const machine = createMachine<ImageCropperSchema>({
       pinchMidpoint: bindable<Point | null>(() => ({
         defaultValue: null,
       })),
-      zoom: bindable<number>(() => ({
-        defaultValue: clampValue(prop("zoom") ?? prop("defaultZoom"), prop("minZoom"), prop("maxZoom")),
-        onChange(zoom) {
-          prop("onZoomChange")?.({ zoom })
-        },
-      })),
+      zoom: bindable<number>(() => {
+        const zoom = prop("zoom")
+        return {
+          defaultValue: clampValue(zoom ?? prop("defaultZoom"), prop("minZoom"), prop("maxZoom")),
+          value: zoom === undefined ? undefined : clampValue(zoom, prop("minZoom"), prop("maxZoom")),
+          onChange(zoom) {
+            prop("onZoomChange")?.({ zoom })
+          },
+        }
+      }),
       rotation: bindable<number>(() => ({
         defaultValue: prop("defaultRotation"),
         value: prop("rotation"),
@@ -126,6 +130,9 @@ export const machine = createMachine<ImageCropperSchema>({
           },
         }
       }),
+      zoomUndo: bindable<CropState | null>(() => ({
+        defaultValue: null,
+      })),
       offset: bindable<Point>(() => ({
         defaultValue: ZERO_POINT,
       })),
@@ -139,7 +146,11 @@ export const machine = createMachine<ImageCropperSchema>({
   },
 
   refs({ context }) {
-    return { edit: null, rotation: context.get("rotation") }
+    return {
+      edit: null,
+      rotation: context.get("rotation"),
+      zoom: context.get("zoom"),
+    }
   },
 
   initialState() {
@@ -166,6 +177,9 @@ export const machine = createMachine<ImageCropperSchema>({
     },
     "ROTATION.SYNC": {
       actions: ["syncRotation"],
+    },
+    "ZOOM.SYNC": {
+      actions: ["syncZoom"],
     },
     "IMAGE.ERROR": {
       actions: ["setImageError"],
@@ -203,14 +217,8 @@ export const machine = createMachine<ImageCropperSchema>({
   },
 
   watch({ track, context, prop, send }) {
-    track([() => prop("zoom")], () => {
-      const propZoom = prop("zoom")
-      if (propZoom === undefined) return
-
-      const currentZoom = context.get("zoom")
-      if (propZoom === currentZoom) return
-
-      send({ type: "ZOOM.SET", zoom: propZoom, src: "prop" })
+    track([() => context.get("zoom"), () => context.get("zoomUndo")?.zoom], () => {
+      send({ type: "ZOOM.SYNC" })
     })
 
     track([() => context.get("rotation")], () => {
@@ -370,12 +378,13 @@ export const machine = createMachine<ImageCropperSchema>({
         const size = computeDefaultCropDimensions(bounds, constraints.aspectRatio, constraints.fixedCropArea)
         const crop = prop("defaultCrop") ?? { ...centerIn(size, bounds), ...size }
 
-        setCropState(context, clampToImage({ ...state, crop: constrainCrop(crop, bounds, constraints) }, constraints))
+        setCropState(params, clampToImage({ ...state, crop: constrainCrop(crop, bounds, constraints) }, constraints))
       },
 
       resetForNewImage({ context, refs }) {
         refs.set("edit", null)
         refs.set("rotation", context.initial("rotation"))
+        refs.set("zoom", context.initial("zoom"))
         context.set("naturalSize", { width: 0, height: 0 })
         context.set("imageStatus", "loading")
         context.set("crop", { x: 0, y: 0, width: 0, height: 0 })
@@ -494,7 +503,7 @@ export const machine = createMachine<ImageCropperSchema>({
         const state = getCropState(params)
         if (delta === 0 || !isVisibleSize(state.viewportSize) || !isVisibleSize(state.crop)) return
 
-        setCropState(context, rotateBy(state, delta, getCropConstraints(params)))
+        setCropState(params, rotateBy(state, delta, getCropConstraints(params)))
       },
 
       setFlip({ context, event }) {
@@ -568,7 +577,21 @@ export const machine = createMachine<ImageCropperSchema>({
         if (nextZoom === state.zoom && isPointEqual(panDelta, ZERO_POINT)) return
 
         const anchor = event.point ?? getCenterPoint(state.crop)
-        setCropState(context, zoomAt(state, nextZoom, anchor, panDelta, constraints))
+        if (prop("zoom") !== undefined && !context.get("zoomUndo")) context.set("zoomUndo", state)
+        setCropState(params, zoomAt(state, nextZoom, anchor, panDelta, constraints))
+      },
+
+      syncZoom(params) {
+        const { context, refs } = params
+        const zoom = context.get("zoom")
+        const undo = context.get("zoomUndo")
+        context.set("zoomUndo", null)
+
+        const state = getCropState(params)
+        if (zoom === state.zoom) return
+        if (undo?.zoom === zoom) return setCropState(params, undo)
+        if (!isVisibleSize(state.viewportSize) || !isVisibleSize(state.crop)) return void refs.set("zoom", zoom)
+        setCropState(params, zoomAt(state, zoom, getCenterPoint(state.crop), ZERO_POINT, getCropConstraints(params)))
       },
 
       setPinchDistance({ context, event, send }) {
@@ -718,7 +741,7 @@ export const machine = createMachine<ImageCropperSchema>({
         const state = getCropState(params)
         const offset = applyMatrix(scaleMatrix(scale.x, scale.y), state.offset)
         setCropState(
-          context,
+          params,
           clampToImage({ ...state, offset, crop: scaleRect(state.crop, scale) }, getCropConstraints(params)),
         )
       },
@@ -726,6 +749,7 @@ export const machine = createMachine<ImageCropperSchema>({
       resetToInitialState({ context, refs, send }) {
         // the fresh default crop shouldn't turn
         refs.set("rotation", context.initial("rotation"))
+        refs.set("zoom", context.initial("zoom"))
         context.set("zoom", context.initial("zoom"))
         context.set("rotation", context.initial("rotation"))
         context.set("flip", context.initial("flip"))
@@ -734,7 +758,6 @@ export const machine = createMachine<ImageCropperSchema>({
       },
 
       adjustCropAspectRatio(params) {
-        const { context } = params
         const state = getCropState(params)
         const constraints = getCropConstraints(params)
         const { crop } = state
@@ -747,7 +770,7 @@ export const machine = createMachine<ImageCropperSchema>({
         const size = scaleCropToRatio(crop, bounds, bounds, aspectRatio)
         const nextCrop = { ...centerOn(size, getCenterPoint(crop), bounds), ...size }
 
-        setCropState(context, clampToImage({ ...state, crop: nextCrop }, constraints))
+        setCropState(params, clampToImage({ ...state, crop: nextCrop }, constraints))
       },
     },
 
@@ -868,12 +891,12 @@ const getBoundingRect = (el: Element): BoundingRect => {
   }
 }
 
-type MachineParams = Pick<Params<ImageCropperSchema>, "context" | "prop">
+type MachineParams = Pick<Params<ImageCropperSchema>, "context" | "prop" | "refs">
 
-const getCropState = ({ context }: Pick<MachineParams, "context">): CropState => ({
+const getCropState = ({ context, refs }: Pick<MachineParams, "context" | "refs">): CropState => ({
   viewportSize: context.get("viewportRect"),
   crop: context.get("crop"),
-  zoom: context.get("zoom"),
+  zoom: refs.get("zoom"),
   rotation: context.get("rotation"),
   offset: context.get("offset"),
 })
@@ -886,7 +909,8 @@ const getCropConstraints = ({ prop }: Pick<MachineParams, "prop">): CropConstrai
 })
 
 // rotation and viewport size are inputs, so only the rest is written back
-function setCropState(context: MachineParams["context"], state: CropState) {
+function setCropState({ context, refs }: Pick<MachineParams, "context" | "refs">, state: CropState) {
+  refs.set("zoom", state.zoom)
   if (context.get("zoom") !== state.zoom) context.set("zoom", state.zoom)
   if (!isPointEqual(context.get("offset"), state.offset)) context.set("offset", state.offset)
   if (!isRectEqual(context.get("crop"), state.crop)) context.set("crop", state.crop)

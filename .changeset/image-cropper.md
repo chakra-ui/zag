@@ -39,3 +39,7 @@
   translation.
 
 - Fix the cropper keeping the old image's size, crop and transform after its `src` or `srcset` changes.
+
+- Fix a controlled `zoom` ignoring the owner. A zoom the owner refuses in `onZoomChange` leaves the image unchanged.
+
+- Fix zoom steps adding float noise, like `1.5000000000000004`.

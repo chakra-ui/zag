@@ -36,7 +36,7 @@
   <div {...api.getRootProps()}>
     <div {...api.getViewportProps()}>
       <img
-        src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=500&h=300&fit=crop"
+        src={"https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=500&h=300&fit=crop"}
         {...api.getImageProps()}
         alt="Cropper"
       />

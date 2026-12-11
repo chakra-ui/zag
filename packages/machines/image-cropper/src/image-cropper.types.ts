@@ -2,6 +2,7 @@ import type { EventObject, Service, Machine } from "@zag-js/core"
 import type { CommonProperties, DirectionProperty, Point, PropTypes, Rect, Size } from "@zag-js/types"
 
 import type { BoxEdit, HandlePlacement } from "@zag-js/utils/interaction"
+import type { CropState } from "./image-cropper.utils"
 
 export type { HandlePlacement }
 
@@ -231,6 +232,7 @@ export interface ImageCropperSchema {
     pinchDistance: number | null
     pinchMidpoint: Point | null
     zoom: number
+    zoomUndo: CropState | null
     rotation: number
     flip: FlipState
     offset: Point
@@ -244,6 +246,7 @@ export interface ImageCropperSchema {
   refs: {
     edit: BoxEdit | null
     rotation: number
+    zoom: number
   }
   event: EventObject
   action: string

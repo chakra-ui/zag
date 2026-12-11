@@ -3,7 +3,7 @@ import { canvasToBlob, cropImageToCanvas } from "@zag-js/dom-query/image"
 import { isVisibleSize, roundRect } from "@zag-js/utils/geometry"
 import { handleStyle, hasEdge } from "@zag-js/utils/interaction"
 import type { NormalizeProps, PropTypes, Required } from "@zag-js/types"
-import { toPx } from "@zag-js/utils/number"
+import { incrementValue, toPx } from "@zag-js/utils/number"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { parts } from "./image-cropper.anatomy"
 import * as dom from "./image-cropper.dom"
@@ -127,7 +127,7 @@ export function connect<T extends PropTypes>(
     },
 
     zoomBy(delta) {
-      send({ type: "ZOOM.SET", zoom: zoom + delta })
+      send({ type: "ZOOM.SET", zoom: incrementValue(zoom, delta) })
     },
 
     setRotation(value) {
