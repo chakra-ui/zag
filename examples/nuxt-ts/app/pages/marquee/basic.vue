@@ -36,8 +36,8 @@ const api = computed(() => marquee.connect(service, normalizeProps))
 
     <div class="controls">
       <button @click="api.pause()">Pause</button>
-      <button @click="api.resume()">Resume</button>
-      <button @click="api.togglePause()">Toggle</button>
+      <button @click="api.play()">Play</button>
+      <button @click="api.togglePlaying()">Toggle</button>
       <span>Status: {{ api.paused ? "Paused" : "Playing" }}</span>
     </div>
   </main>

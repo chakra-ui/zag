@@ -44,8 +44,8 @@ export default function Page() {
 
         <div className="controls">
           <button onClick={() => api.pause()}>Pause</button>
-          <button onClick={() => api.resume()}>Resume</button>
-          <button onClick={() => api.togglePause()}>Toggle</button>
+          <button onClick={() => api.play()}>Play</button>
+          <button onClick={() => api.togglePlaying()}>Toggle</button>
           <span>Status: {api.paused ? "Paused" : "Playing"}</span>
         </div>
       </main>

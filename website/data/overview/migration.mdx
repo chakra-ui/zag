@@ -356,6 +356,29 @@ edit open when they're pressed.
 To discard the edit on a click outside, return early from `onCommit` when
 `reason` is `"interact-outside"`.
 
+### Marquee
+
+`paused`, `defaultPaused` and `onPauseChange` are now `playing`,
+`defaultPlaying` and `onPlayingChange`, with the value flipped. A hover or focus
+hold from `pauseOnInteraction` no longer changes `playing` or fires the
+callback, so it can't undo a pause.
+
+```diff
+- const [paused, setPaused] = useState(false)
++ const [playing, setPlaying] = useState(true)
+
+  useMachine(marquee.machine, {
+-   paused,
+-   onPauseChange: (details) => setPaused(details.paused),
++   playing,
++   onPlayingChange: (details) => setPlaying(details.playing),
+  })
+```
+
+`api.resume()` and `api.togglePause()` are now `api.play()` and
+`api.togglePlaying()`. `api.paused` and `data-paused` still mean the motion is
+stopped, for any reason. `data-playing` is new.
+
 ### Number input
 
 The scrubber no longer creates its cursor. Render the `scrubberCursor` part.
@@ -623,6 +646,8 @@ The codemod applies these. Use the table to check code it couldn't reach.
 | Image cropper                    | `handles`, `position`, `data-position`          | `placements`, `placement`, `data-placement`              |
 | Image cropper                    | `api.getCropData().rotate`                      | `api.getCropData().rotation`                             |
 | Listbox                          | `api.highlightValue(v)`                         | `api.setHighlightedValue(v)`                             |
+| Marquee                          | `paused`, `defaultPaused`, `onPauseChange`      | `playing`, `defaultPlaying`, `onPlayingChange` (flipped) |
+| Marquee                          | `api.resume()`, `api.togglePause()`             | `api.play()`, `api.togglePlaying()`                      |
 | Number input                     | `allowOverflow`, `clampValueOnBlur: false`      | `allowOutOfRange`                                        |
 | Pin input                        | `sanitizeValue`, `type`                         | `normalizeValue`, `validationType`                       |
 | Rating group                     | `allowHalf`                                     | `step: 0.5`                                              |

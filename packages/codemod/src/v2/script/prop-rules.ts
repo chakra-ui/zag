@@ -77,6 +77,29 @@ export const PROP_RULES: PropRule[] = [
     },
   },
   {
+    // `paused: x` → `playing: !x`, the same for the default
+    match: (ctx) => is(ctx, ["marquee"], ["paused", "defaultPaused"]),
+    apply({ edit, prop, name }) {
+      const to = name === "paused" ? "playing" : "defaultPlaying"
+      const value = prop.value
+      const negated = isBooleanLiteral(value)
+        ? String(!value.value)
+        : value.type === "Identifier" || isMemberExpression(value)
+          ? `!${edit.src(value)}`
+          : `!(${edit.src(value)})`
+      edit.overwrite(prop.start, prop.end, `${to}: ${negated}`)
+    },
+  },
+  {
+    match: (ctx) => is(ctx, ["marquee"], ["onPauseChange"]),
+    apply({ edit, prop }) {
+      edit.note(
+        prop,
+        "marquee: `onPauseChange` is now `onPlayingChange`, and it gets `details.playing`, the opposite of `details.paused`. Hover and focus no longer fire it.",
+      )
+    },
+  },
+  {
     match: (ctx) => is(ctx, ["carousel"], ["padding"]),
     apply({ edit, prop }) {
       edit.note(

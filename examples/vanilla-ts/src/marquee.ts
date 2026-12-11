@@ -100,12 +100,12 @@ export class Marquee extends Component<marquee.Props, marquee.Api> {
 
     const resumeBtn = this.doc.querySelector<HTMLElement>(".marquee-resume")
     if (resumeBtn) {
-      resumeBtn.onclick = () => this.api.resume()
+      resumeBtn.onclick = () => this.api.play()
     }
 
     const toggleBtn = this.doc.querySelector<HTMLElement>(".marquee-toggle")
     if (toggleBtn) {
-      toggleBtn.onclick = () => this.api.togglePause()
+      toggleBtn.onclick = () => this.api.togglePlaying()
     }
 
     const status = this.doc.querySelector<HTMLElement>(".marquee-status")

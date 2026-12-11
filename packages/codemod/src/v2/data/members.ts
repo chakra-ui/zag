@@ -32,6 +32,8 @@ export const MEMBER_RULES: MemberRule[] = [
   { pkgs: ["editable"], from: "setValue", to: "setInputValue", generic: true },
   { pkgs: PREVIOUS_TRIGGER_SCOPES, from: "getPrevTriggerProps", to: "getPreviousTriggerProps", unique: true },
   { pkgs: ["carousel"], from: "scrollPrev", to: "scrollPrevious" },
+  { pkgs: ["marquee"], from: "resume", to: "play", generic: true },
+  { pkgs: ["marquee"], from: "togglePause", to: "togglePlaying" },
   { pkgs: ["carousel"], from: "canScrollPrev", to: "canScrollPrevious" },
   { pkgs: ["date-picker", "scheduler"], from: "goToPrev", to: "goToPrevious" },
   { pkgs: ["pagination"], from: "goToPrevPage", to: "goToPreviousPage" },

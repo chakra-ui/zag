@@ -1,4 +1,5 @@
 import { createMachine } from "@zag-js/core"
+import { AnimationFrame } from "@zag-js/dom-query"
 import { resizeObserverContentBox } from "@zag-js/dom-query/observe"
 import { dom } from "./marquee.dom"
 import { calculateDuration } from "./marquee.utils"
@@ -16,19 +17,25 @@ export const machine = createMachine<MarqueeSchema>({
       autoFill: false,
       pauseOnInteraction: false,
       reverse: false,
-      defaultPaused: false,
+      defaultPlaying: true,
       ...props,
     }
   },
 
   context({ prop, bindable }) {
     return {
-      paused: bindable<boolean>(() => ({
-        value: prop("paused"),
-        defaultValue: prop("defaultPaused"),
-        onChange(value) {
-          prop("onPauseChange")?.({ paused: value })
+      playing: bindable<boolean>(() => ({
+        value: prop("playing"),
+        defaultValue: prop("defaultPlaying"),
+        onChange(playing) {
+          prop("onPlayingChange")?.({ playing })
         },
+      })),
+      hovered: bindable<boolean>(() => ({
+        defaultValue: false,
+      })),
+      focused: bindable<boolean>(() => ({
+        defaultValue: false,
       })),
       duration: bindable<number>(() => ({
         defaultValue: 2000 / Math.max(0.001, prop("speed")),
@@ -82,17 +89,29 @@ export const machine = createMachine<MarqueeSchema>({
   },
 
   on: {
-    PAUSE: {
-      actions: ["setPaused"],
+    "PLAYBACK.PLAY": {
+      actions: ["play"],
     },
-    RESUME: {
-      actions: ["setResumed"],
+    "PLAYBACK.PAUSE": {
+      actions: ["pause"],
     },
-    TOGGLE_PAUSE: {
-      actions: ["togglePaused"],
+    "PLAYBACK.TOGGLE": {
+      actions: ["togglePlaying"],
     },
-    RESTART: {
+    "ANIMATION.RESTART": {
       actions: ["restartAnimation"],
+    },
+    "POINTER.ENTER": {
+      actions: ["setHovered"],
+    },
+    "POINTER.LEAVE": {
+      actions: ["clearHovered"],
+    },
+    "FOCUS.ENTER": {
+      actions: ["setFocused"],
+    },
+    "FOCUS.LEAVE": {
+      actions: ["clearFocused"],
     },
   },
 
@@ -104,14 +123,26 @@ export const machine = createMachine<MarqueeSchema>({
 
   implementations: {
     actions: {
-      setPaused({ context }) {
-        context.set("paused", true)
+      play({ context }) {
+        context.set("playing", true)
       },
-      setResumed({ context }) {
-        context.set("paused", false)
+      pause({ context }) {
+        context.set("playing", false)
       },
-      togglePaused({ context }) {
-        context.set("paused", (prev) => !prev)
+      togglePlaying({ context }) {
+        context.set("playing", (prev) => !prev)
+      },
+      setHovered({ context }) {
+        context.set("hovered", true)
+      },
+      clearHovered({ context }) {
+        context.set("hovered", false)
+      },
+      setFocused({ context }) {
+        context.set("focused", true)
+      },
+      clearFocused({ context }) {
+        context.set("focused", false)
       },
       restartAnimation({ scope }) {
         const viewportEl = dom.getViewportEl(scope)
@@ -142,8 +173,6 @@ export const machine = createMachine<MarqueeSchema>({
         const contentEl = dom.getContentEl(scope, 0)
         if (!rootEl || !contentEl) return
 
-        const win = scope.getWin()
-
         const measure = () => {
           const rootSize = computed("isVertical") ? rootEl.clientHeight : rootEl.clientWidth
           const contentSize = computed("isVertical") ? contentEl.clientHeight : contentEl.clientWidth
@@ -151,14 +180,10 @@ export const machine = createMachine<MarqueeSchema>({
           context.set("dimensions", { rootSize, contentSize })
         }
 
-        // Use RAF to throttle resize updates
-        let rafId: number | null = null
+        // Measure at most once per frame
+        const frame = AnimationFrame.create()
         const onResize = () => {
-          if (rafId !== null) return
-          rafId = win.requestAnimationFrame(() => {
-            rafId = null
-            measure()
-          })
+          if (!frame.isActive()) frame.request(measure)
         }
 
         const stopObserving = [
@@ -170,7 +195,7 @@ export const machine = createMachine<MarqueeSchema>({
 
         return () => {
           stopObserving.forEach((stop) => stop())
-          if (rafId !== null) win.cancelAnimationFrame(rafId)
+          frame.cancel()
         }
       },
     },

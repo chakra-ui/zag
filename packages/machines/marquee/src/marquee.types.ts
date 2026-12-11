@@ -5,8 +5,8 @@ import type { CommonProperties, DirectionProperty, PropTypes, RequiredBy } from 
  * Callback details
  * -----------------------------------------------------------------------------*/
 
-export interface PauseStatusDetails {
-  paused: boolean
+export interface PlayingChangeDetails {
+  playing: boolean
 }
 
 /* -----------------------------------------------------------------------------
@@ -84,18 +84,18 @@ export interface MarqueeProps extends DirectionProperty, CommonProperties {
    */
   reverse?: boolean | undefined
   /**
-   * Whether the marquee is paused.
+   * Whether the marquee is playing. Hover and focus hold it without changing this.
    */
-  paused?: boolean | undefined
+  playing?: boolean | undefined
   /**
-   * Whether the marquee is paused by default.
-   * @default false
+   * Whether the marquee is playing by default.
+   * @default true
    */
-  defaultPaused?: boolean | undefined
+  defaultPlaying?: boolean | undefined
   /**
-   * Function called when the pause status changes.
+   * Function called when the marquee starts or stops playing.
    */
-  onPauseChange?: ((details: PauseStatusDetails) => void) | undefined
+  onPlayingChange?: ((details: PlayingChangeDetails) => void) | undefined
   /**
    * Function called when the marquee completes one loop iteration.
    */
@@ -117,15 +117,23 @@ type PropsWithDefault =
   | "autoFill"
   | "pauseOnInteraction"
   | "reverse"
-  | "defaultPaused"
+  | "defaultPlaying"
 
 export type UserDefinedContext = RequiredBy<MarqueeProps, PropsWithDefault>
 
 interface PrivateContext {
   /**
-   * Whether the marquee is currently paused.
+   * Whether the marquee is playing.
    */
-  paused: boolean
+  playing: boolean
+  /**
+   * Whether the pointer is over the marquee, with `pauseOnInteraction`.
+   */
+  hovered: boolean
+  /**
+   * Whether focus is inside the marquee, with `pauseOnInteraction`.
+   */
+  focused: boolean
   /**
    * The calculated animation duration in seconds.
    */
@@ -180,7 +188,11 @@ export interface ContentProps {
 
 export interface RootState {
   /**
-   * Whether the marquee is paused
+   * Whether the marquee is playing
+   */
+  playing: boolean
+  /**
+   * Whether the motion is stopped: not playing, or held by hover or focus
    */
   paused: boolean
   /**
@@ -205,7 +217,11 @@ export interface EdgeProps {
 
 export interface MarqueeApi<T extends PropTypes = PropTypes> {
   /**
-   * Whether the marquee is currently paused.
+   * Whether the marquee is playing.
+   */
+  playing: boolean
+  /**
+   * Whether the motion is stopped: not playing, or held by hover or focus.
    */
   paused: boolean
   /**
@@ -233,17 +249,17 @@ export interface MarqueeApi<T extends PropTypes = PropTypes> {
    */
   contentCount: number
   /**
-   * Pause the marquee animation.
+   * Start the marquee animation.
+   */
+  play: VoidFunction
+  /**
+   * Stop the marquee animation.
    */
   pause: VoidFunction
   /**
-   * Resume the marquee animation.
+   * Toggle between playing and paused.
    */
-  resume: VoidFunction
-  /**
-   * Toggle the pause state.
-   */
-  togglePause: VoidFunction
+  togglePlaying: VoidFunction
   /**
    * Restart the marquee animation from the beginning.
    */

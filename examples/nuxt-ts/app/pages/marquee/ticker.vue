@@ -4,7 +4,7 @@ import { marqueeQuotes } from "@zag-js/shared"
 import { normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/marquee.css"
 
-const paused = ref(false)
+const playing = ref(true)
 const finished = ref(false)
 
 const id = useId()
@@ -16,8 +16,8 @@ const service = useMachine(
     spacing: "2rem",
     loopCount: 2,
     pauseOnInteraction: true,
-    paused: paused.value,
-    onPauseChange: (details: marquee.PauseStatusDetails) => (paused.value = details.paused),
+    playing: playing.value,
+    onPlayingChange: (details: marquee.PlayingChangeDetails) => (playing.value = details.playing),
     onComplete: () => (finished.value = true),
   })),
 )
@@ -41,7 +41,7 @@ const api = computed(() => marquee.connect(service, normalizeProps))
       </div>
 
       <div class="controls">
-        <button @click="paused = !paused">{{ paused ? "Resume" : "Pause" }}</button>
+        <button @click="playing = !playing">{{ playing ? "Pause" : "Play" }}</button>
         <span class="status" role="status">{{ finished ? "Finished" : "" }}</span>
       </div>
       <p class="hint">Press Pause or hover to stop; it ends after two loops.</p>

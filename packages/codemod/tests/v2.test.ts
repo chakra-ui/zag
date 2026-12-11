@@ -236,6 +236,28 @@ const service = useMachine(carousel.machine, { id: "1", slideCount: 5, autoplay:
     expect(out(code)).toContain(`{ id: "1", count: 5, autoPlay: true }`)
   })
 
+  test("flips marquee paused props to playing", () => {
+    const code = `
+import * as marquee from "@zag-js/marquee"
+useMachine(marquee.machine, { paused, defaultPaused: true })
+useMachine(marquee.machine, { paused: state.paused })
+useMachine(marquee.machine, { paused: a && b })
+`
+    const result = out(code)
+    expect(result).toContain(`{ playing: !paused, defaultPlaying: false }`)
+    expect(result).toContain(`{ playing: !state.paused }`)
+    expect(result).toContain(`{ playing: !(a && b) }`)
+  })
+
+  test("reports marquee onPauseChange", () => {
+    const code = `
+import * as marquee from "@zag-js/marquee"
+useMachine(marquee.machine, { onPauseChange: (details) => setPaused(details.paused) })
+`
+    const notes = run(code).notes.map((n) => n.message)
+    expect(notes.some((m) => m.includes("`onPauseChange` is now `onPlayingChange`"))).toBe(true)
+  })
+
   test("renames date picker and date input props", () => {
     const code = `
 import * as datePicker from "@zag-js/date-picker"
@@ -572,6 +594,20 @@ const props: carousel.Props = { slideCount: 3 }
 })
 
 describe("api members", () => {
+  test("renames marquee resume and togglePause", () => {
+    const code = `
+import * as marquee from "@zag-js/marquee"
+const api = marquee.connect(service, normalizeProps)
+api.resume()
+api.togglePause()
+const details: marquee.PauseStatusDetails = { paused: true }
+`
+    const result = out(code)
+    expect(result).toContain("api.play()")
+    expect(result).toContain("api.togglePlaying()")
+    expect(result).toContain("marquee.PlayingChangeDetails")
+  })
+
   test("renames tags-input sanitizeValue", () => {
     const code = `
 import * as tagsInput from "@zag-js/tags-input"

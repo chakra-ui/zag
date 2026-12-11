@@ -23,7 +23,8 @@ export function connect<T extends PropTypes>(service: MarqueeService, normalize:
 
   const side = prop("side")
 
-  const paused = context.get("paused")
+  const playing = context.get("playing")
+  const paused = !playing || context.get("hovered") || context.get("focused")
   const duration = context.get("duration")
 
   const orientation = computed("orientation")
@@ -35,7 +36,7 @@ export function connect<T extends PropTypes>(service: MarqueeService, normalize:
   // -----------------------------------------------------------------------------
 
   function getRootState(): RootState {
-    return { paused, orientation }
+    return { playing, paused, orientation }
   }
 
   function getContentState(props: ContentProps): ContentState {
@@ -47,26 +48,27 @@ export function connect<T extends PropTypes>(service: MarqueeService, normalize:
   // -----------------------------------------------------------------------------
 
   return {
+    playing,
     paused,
     orientation,
     side,
     multiplier,
     contentCount: multiplier + 1,
 
+    play() {
+      send({ type: "PLAYBACK.PLAY" })
+    },
+
     pause() {
-      send({ type: "PAUSE" })
+      send({ type: "PLAYBACK.PAUSE" })
     },
 
-    resume() {
-      send({ type: "RESUME" })
-    },
-
-    togglePause() {
-      send({ type: "TOGGLE_PAUSE" })
+    togglePlaying() {
+      send({ type: "PLAYBACK.TOGGLE" })
     },
 
     restart() {
-      send({ type: "RESTART" })
+      send({ type: "ANIMATION.RESTART" })
     },
 
     getRootState,
@@ -83,14 +85,15 @@ export function connect<T extends PropTypes>(service: MarqueeService, normalize:
         "aria-label": translations.root,
         "data-state": rootState.paused ? "paused" : "idle",
         "data-orientation": rootState.orientation,
+        "data-playing": dataAttr(rootState.playing),
         "data-paused": dataAttr(rootState.paused),
-        onMouseEnter: prop("pauseOnInteraction") ? () => send({ type: "PAUSE" }) : undefined,
-        onMouseLeave: prop("pauseOnInteraction") ? () => send({ type: "RESUME" }) : undefined,
+        onMouseEnter: prop("pauseOnInteraction") ? () => send({ type: "POINTER.ENTER" }) : undefined,
+        onMouseLeave: prop("pauseOnInteraction") ? () => send({ type: "POINTER.LEAVE" }) : undefined,
         onFocus: prop("pauseOnInteraction")
           ? (event) => {
               // Pause when any child receives focus (prevents disorienting moving focus)
               if (getEventTarget(event) !== event.currentTarget) {
-                send({ type: "PAUSE" })
+                send({ type: "FOCUS.ENTER" })
               }
             }
           : undefined,
@@ -98,7 +101,7 @@ export function connect<T extends PropTypes>(service: MarqueeService, normalize:
           ? (event) => {
               // Resume only when focus leaves marquee entirely
               if (!event.currentTarget.contains(event.relatedTarget as Node)) {
-                send({ type: "RESUME" })
+                send({ type: "FOCUS.LEAVE" })
               }
             }
           : undefined,

@@ -6,7 +6,7 @@
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import "@styles/marquee.css"
 
-  let paused = $state(false)
+  let playing = $state(true)
   let finished = $state(false)
 
   const id = $props.id()
@@ -16,8 +16,8 @@
     spacing: "2rem",
     loopCount: 2,
     pauseOnInteraction: true,
-    paused,
-    onPauseChange: (details) => (paused = details.paused),
+    playing,
+    onPlayingChange: (details) => (playing = details.playing),
     onComplete: () => (finished = true),
   }))
 
@@ -43,7 +43,7 @@
     </div>
 
     <div class="controls">
-      <button onclick={() => (paused = !paused)}>{paused ? "Resume" : "Pause"}</button>
+      <button onclick={() => (playing = !playing)}>{playing ? "Pause" : "Play"}</button>
       <span class="status" role="status">{finished ? "Finished" : ""}</span>
     </div>
     <p class="hint">Press Pause or hover to stop; it ends after two loops.</p>

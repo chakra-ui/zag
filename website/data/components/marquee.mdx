@@ -124,9 +124,9 @@ const bottom = useMachine(marquee.machine, { id: "bottom", reverse: true })
 
 ### Pause on interaction
 
-Set `pauseOnInteraction` to pause while the pointer is over the marquee or focus
-is inside it. Turn it on whenever the items are links, so people can read and
-click them.
+Set `pauseOnInteraction` to hold the marquee while the pointer is over it or
+focus is inside it. Turn it on whenever the items are links, so people can read
+and click them. The hold doesn't change `playing`.
 
 <Example id="MarqueePauseOnInteraction">
 
@@ -136,21 +136,21 @@ const service = useMachine(marquee.machine, { pauseOnInteraction: true })
 
 </Example>
 
-### Pause and resume
+### Play and pause
 
-Pass `paused` and `onPauseChange` to control playback, or call `api.pause()`,
-`api.resume()`, `api.togglePause()` and `api.restart()`. Use `defaultPaused` to
-start paused.
+Pass `playing` and `onPlayingChange` to control playback, or call `api.play()`,
+`api.pause()`, `api.togglePlaying()` and `api.restart()`. Set `defaultPlaying`
+to `false` to start paused.
 
 <Example id="MarqueeControlled">
 
 ```tsx
-const [paused, setPaused] = useState(false)
+const [playing, setPlaying] = useState(true)
 
 const service = useMachine(marquee.machine, {
-  paused,
-  onPauseChange(details) {
-    setPaused(details.paused)
+  playing,
+  onPlayingChange(details) {
+    setPlaying(details.playing)
   },
 })
 ```
@@ -328,7 +328,9 @@ content, which would leave the seam narrower once per loop.
 ### Parts
 
 Copies of the content get `data-clone`. `data-side` is the side the content
-moves toward, and content gets `data-paused` while paused.
+moves toward. The root gets `data-playing` while playing, and the root and
+content get `data-paused` whenever the motion is stopped, including a hover or
+focus hold.
 
 <PartsTable name="marquee" />
 

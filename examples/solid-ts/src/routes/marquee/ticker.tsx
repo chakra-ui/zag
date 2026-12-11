@@ -8,7 +8,7 @@ import "@styles/marquee.css"
 
 export default function Page() {
   const id = createUniqueId()
-  const [paused, setPaused] = createSignal(false)
+  const [playing, setPlaying] = createSignal(true)
   const [finished, setFinished] = createSignal(false)
 
   const service = useMachine(marquee.machine, () => ({
@@ -17,8 +17,8 @@ export default function Page() {
     spacing: "2rem",
     loopCount: 2,
     pauseOnInteraction: true,
-    paused: paused(),
-    onPauseChange: (details) => setPaused(details.paused),
+    playing: playing(),
+    onPlayingChange: (details) => setPlaying(details.playing),
     onComplete: () => setFinished(true),
   }))
 
@@ -49,7 +49,7 @@ export default function Page() {
           </div>
 
           <div class="controls">
-            <button onClick={() => setPaused(!paused())}>{paused() ? "Resume" : "Pause"}</button>
+            <button onClick={() => setPlaying(!playing())}>{playing() ? "Pause" : "Play"}</button>
             <span class="status" role="status">
               {finished() ? "Finished" : ""}
             </span>

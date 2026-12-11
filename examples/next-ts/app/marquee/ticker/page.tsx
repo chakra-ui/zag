@@ -9,7 +9,7 @@ import { Toolbar } from "@/components/toolbar"
 import "@styles/marquee.css"
 
 export default function Page() {
-  const [paused, setPaused] = useState(false)
+  const [playing, setPlaying] = useState(true)
   const [finished, setFinished] = useState(false)
 
   const service = useMachine(marquee.machine, {
@@ -18,8 +18,8 @@ export default function Page() {
     spacing: "2rem",
     loopCount: 2,
     pauseOnInteraction: true,
-    paused,
-    onPauseChange: (details) => setPaused(details.paused),
+    playing,
+    onPlayingChange: (details) => setPlaying(details.playing),
     onComplete: () => setFinished(true),
   })
 
@@ -46,7 +46,7 @@ export default function Page() {
           </div>
 
           <div className="controls">
-            <button onClick={() => setPaused(!paused)}>{paused ? "Resume" : "Pause"}</button>
+            <button onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Play"}</button>
             <span className="status" role="status">
               {finished ? "Finished" : ""}
             </span>

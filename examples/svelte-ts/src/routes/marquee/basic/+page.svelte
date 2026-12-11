@@ -43,8 +43,8 @@
 
   <div class="controls">
     <button onclick={() => api.pause()}>Pause</button>
-    <button onclick={() => api.resume()}>Resume</button>
-    <button onclick={() => api.togglePause()}>Toggle</button>
+    <button onclick={() => api.play()}>Play</button>
+    <button onclick={() => api.togglePlaying()}>Toggle</button>
     <span>Status: {api.paused ? "Paused" : "Playing"}</span>
   </div>
 </main>

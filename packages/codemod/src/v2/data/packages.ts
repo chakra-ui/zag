@@ -51,6 +51,7 @@ export const EXPORT_RENAMES: Record<string, Rename[]> = {
     { from: "handles", to: "placements" },
     { from: "HandlePosition", to: "HandlePlacement" },
   ],
+  marquee: [{ from: "PauseStatusDetails", to: "PlayingChangeDetails" }],
 }
 
 export interface PackageMove {

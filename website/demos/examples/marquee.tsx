@@ -256,23 +256,23 @@ export function MarqueePauseOnInteraction() {
 }
 
 export function MarqueeControlled() {
-  const [paused, setPaused] = useState(false)
+  const [playing, setPlaying] = useState(true)
   const api = useMarquee({
-    paused,
-    onPauseChange(details) {
-      setPaused(details.paused)
+    playing,
+    onPlayingChange(details) {
+      setPlaying(details.playing)
     },
   })
   return (
     <Stack>
       <Logos api={api} edges />
       <Row>
-        <Ghost onClick={() => setPaused(!paused)}>
-          {paused ? "Play" : "Pause"}
+        <Ghost onClick={() => setPlaying(!playing)}>
+          {playing ? "Pause" : "Play"}
         </Ghost>
         <Ghost onClick={api.restart}>Restart</Ghost>
       </Row>
-      <Log label="paused" value={String(paused)} />
+      <Log label="playing" value={String(playing)} />
     </Stack>
   )
 }

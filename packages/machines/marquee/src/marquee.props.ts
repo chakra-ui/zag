@@ -4,7 +4,7 @@ import type { UserDefinedContext } from "./marquee.types"
 
 export const props = createProps<UserDefinedContext>()([
   "autoFill",
-  "defaultPaused",
+  "defaultPlaying",
   "delay",
   "dir",
   "getRootNode",
@@ -13,9 +13,9 @@ export const props = createProps<UserDefinedContext>()([
   "loopCount",
   "onComplete",
   "onLoopComplete",
-  "onPauseChange",
-  "paused",
+  "onPlayingChange",
   "pauseOnInteraction",
+  "playing",
   "reverse",
   "side",
   "spacing",

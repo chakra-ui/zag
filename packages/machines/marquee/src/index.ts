@@ -13,7 +13,7 @@ export type {
   EdgeProps,
   ElementIds,
   IntlTranslations,
-  PauseStatusDetails,
+  PlayingChangeDetails,
   RootState,
   Side,
   UserDefinedContext,
