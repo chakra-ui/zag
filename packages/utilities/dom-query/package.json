@@ -54,6 +54,7 @@
     "./auto-resize": "./src/auto-resize/index.ts",
     "./caret": "./src/caret/index.ts",
     "./dismissable": "./src/dismissable/index.ts",
+    "./mask": "./src/mask/index.ts",
     "./package.json": "./package.json"
   },
   "devDependencies": {

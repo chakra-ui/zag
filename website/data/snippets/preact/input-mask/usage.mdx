@@ -1,0 +1,33 @@
+```tsx
+import { createPatternMask, trackInputMask } from "@zag-js/dom-query/mask"
+import { useEffect, useRef, useState } from "preact/hooks"
+
+// Made once, outside the component
+const phoneMask = createPatternMask("(999) 999-9999")
+
+export function PhoneInput() {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [phone, setPhone] = useState("")
+
+  useEffect(() => {
+    return trackInputMask(inputRef.current, {
+      mask: phoneMask,
+      onValueChange({ rawValue }) {
+        setPhone(rawValue)
+      },
+    })
+  }, [])
+
+  return (
+    <label>
+      Phone
+      <input
+        ref={inputRef}
+        type="tel"
+        autoComplete="tel-national"
+        placeholder="(555) 555-5555"
+      />
+    </label>
+  )
+}
+```

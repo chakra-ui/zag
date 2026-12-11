@@ -27,6 +27,11 @@ const utilities: Record<string, Record<string, string[]>> = {
   press: { "packages/utilities/dom-query/src/press/track-press.ts": ["TrackPressOptions"] },
   "long-press": { "packages/utilities/dom-query/src/press/types.ts": ["TrackLongPressOptions"] },
   drag: { "packages/utilities/dom-query/src/drag/types.ts": ["TrackDragOptions"] },
+  "input-mask": {
+    "packages/utilities/dom-query/src/mask/track-input-mask.ts": ["TrackInputMaskOptions"],
+    "packages/utilities/dom-query/src/mask/pattern.ts": ["PatternMaskOptions"],
+    "packages/utilities/dom-query/src/mask/number.ts": ["NumberMaskOptions"],
+  },
   swipe: {
     "packages/utilities/dom-query/src/swipe/types.ts": ["TrackSwipeOptions"],
     "packages/utilities/dom-query/src/swipe/release.ts": ["DismissSwipeOptions", "SettleSwipeOptions"],

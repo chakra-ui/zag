@@ -1,0 +1,181 @@
+---
+title: Input Mask
+new: true
+description:
+  Format phone numbers, card numbers, dates and amounts of money as they're
+  typed, with the caret kept in place.
+package: "@zag-js/dom-query"
+---
+
+`trackInputMask` formats what's typed, pasted or autofilled into an input you
+render, and keeps the caret after the same characters. Edits stay on the
+browser's undo stack.
+
+<Resources pkg="@zag-js/dom-query" />
+
+## Installation
+
+```bash
+npm install @zag-js/dom-query
+```
+
+```ts
+import {
+  createNumberMask,
+  createPatternMask,
+  trackInputMask,
+} from "@zag-js/dom-query/mask"
+```
+
+## Usage
+
+Make the mask once, then track the input with it. The input keeps its own role
+and label; the mask only decides what's written and where the caret goes.
+
+<Example id="InputMaskPhone">
+
+<CodeSnippet id="input-mask/usage.mdx" />
+
+</Example>
+
+`onValueChange` runs when the raw value changes:
+
+| Field      | Description                                          |
+| ---------- | ---------------------------------------------------- |
+| `value`    | The formatted text, `(555) 123-4567`                 |
+| `rawValue` | The text without formatting, `5551234567`            |
+| `complete` | Whether every slot is filled, or the number is whole |
+
+`onReject` runs with the characters the mask refused, like a letter typed into a
+phone number.
+
+Use `type="text"` or `type="tel"`, and set `inputMode` for the keyboard you
+want. `type="number"` and `type="email"` have no text selection to mask.
+
+Show the format with a native `placeholder`, like `"(555) 555-5555"`. It shows
+before anything is typed, and the mask's own literals show the shape after that.
+
+## Patterns
+
+`9` is a digit, `a` a letter and `*` either. Anything else is written by the
+mask, once a character follows it. `\` makes the next character a literal.
+
+```ts
+createPatternMask("99/99") // expiry: 12/25
+createPatternMask("+1 (999) 999-9999") // a fixed country code
+createPatternMask("\\9 999") // a literal 9
+```
+
+Use an array for slots a single character can't describe, with a `RegExp` for
+each slot:
+
+```ts
+const expiry = createPatternMask([/[01]/, /\d/, "/", /\d/, /\d/])
+```
+
+Add your own tokens with `tokens`:
+
+```ts
+const mac = createPatternMask("HH:HH:HH:HH:HH:HH", {
+  tokens: { H: /[0-9a-fA-F]/ },
+})
+```
+
+## Masks that change as they grow
+
+Pass a function to pick the pattern from the raw value, like a card number whose
+groups depend on the brand.
+
+<Example id="InputMaskCard">
+
+```ts
+const cardMask = createPatternMask((raw) =>
+  /^3[47]/.test(raw) ? "9999 999999 99999" : "9999 9999 9999 9999",
+)
+```
+
+</Example>
+
+## Amounts of money
+
+`createNumberMask` groups the number as it's typed, in the locale's grouping,
+digits and currency.
+
+<Example id="InputMaskCurrency">
+
+```ts
+const amountMask = createNumberMask({
+  locale: "de-DE",
+  formatOptions: { style: "currency", currency: "EUR" },
+})
+// 1234,5 → 1.234,5 €  rawValue: "1234.5"
+```
+
+</Example>
+
+The raw value is an exact decimal string with Latin digits, never a `number`, so
+nothing is rounded. Send it to your server as it is.
+
+- `maximumFractionDigits` caps the digits after the decimal mark. JPY allows
+  none.
+- A numeric keypad's `.` is the decimal mark in every locale.
+- A pasted `1,234.56` reads as `1.234,56` in `de-DE` when it replaces the whole
+  value.
+- `allowNegative` accepts a minus. Typing it again flips the sign back.
+- Leading zeros stay while editing, so deleting the `1` of `1,000` and typing
+  `2` gives `2,000`. They're dropped when the input loses focus.
+
+## Values set from outside
+
+A value from your server or a form reset isn't typed, so format it before you
+render it:
+
+```ts
+import { formatMask } from "@zag-js/dom-query/mask"
+
+input.value = formatMask(phoneMask, "5551234567") // (555) 123-4567
+```
+
+A value already in the input when tracking starts is formatted without reporting
+a change.
+
+## Forms
+
+The form sends the formatted text. To send the raw value, keep it in a hidden
+input:
+
+```tsx
+<input type="hidden" name="phone" value={phone} />
+```
+
+## API Reference
+
+### trackInputMask
+
+```ts
+function trackInputMask(
+  input: HTMLInputElement | null,
+  options: TrackInputMaskOptions,
+): (() => void) | undefined
+```
+
+<OptionsTable name="input-mask" type="TrackInputMaskOptions" />
+
+### createPatternMask
+
+```ts
+function createPatternMask(
+  pattern: MaskPattern | ((raw: string) => MaskPattern),
+  options?: PatternMaskOptions,
+): Mask
+```
+
+<OptionsTable name="input-mask" type="PatternMaskOptions" />
+
+### createNumberMask
+
+```ts
+function createNumberMask(options?: NumberMaskOptions): Mask
+```
+
+<OptionsTable name="input-mask" type="NumberMaskOptions" />

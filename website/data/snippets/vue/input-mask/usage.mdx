@@ -1,0 +1,35 @@
+```html
+<script setup lang="ts">
+  import { createPatternMask, trackInputMask } from "@zag-js/dom-query/mask"
+  import { onBeforeUnmount, onMounted, ref } from "vue"
+
+  const phoneMask = createPatternMask("(999) 999-9999")
+
+  const input = ref<HTMLInputElement>()
+  const phone = ref("")
+  let cleanup: VoidFunction | undefined
+
+  onMounted(() => {
+    cleanup = trackInputMask(input.value!, {
+      mask: phoneMask,
+      onValueChange({ rawValue }) {
+        phone.value = rawValue
+      },
+    })
+  })
+
+  onBeforeUnmount(() => cleanup?.())
+</script>
+
+<template>
+  <label>
+    Phone
+    <input
+      ref="input"
+      type="tel"
+      autocomplete="tel-national"
+      placeholder="(555) 555-5555"
+    />
+  </label>
+</template>
+```

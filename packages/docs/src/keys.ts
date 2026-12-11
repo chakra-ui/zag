@@ -236,6 +236,7 @@ export type UtilityDocKey =
   | "press"
   | "long-press"
   | "drag"
+  | "input-mask"
   | "swipe"
   | "positioning"
   | "hotkeys"

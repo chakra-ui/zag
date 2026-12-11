@@ -9,6 +9,9 @@ below never know about machines.
 | DOM utilities | `@zag-js/dom-query/*` | One interaction session, or a behavior attached to an element    |
 | Machines      | `packages/machines/*` | User-facing components                                           |
 
+Pure rules that only one DOM utility uses live next to it in `@zag-js/dom-query/*`, so there's one import: the mask
+rules sit with `trackInputMask`. Move them to `@zag-js/utils` once a second consumer needs them.
+
 ## A utility
 
 - Runs a session or attaches to an element the user already owns: `trackX(target, options)` returns a cleanup
@@ -16,7 +19,11 @@ below never know about machines.
 - Has no value a user controls (`value` / `defaultValue` / `onValueChange`)
 - Works inside any machine, or without one
 
-Examples: `trackDrag`, `trackSwipe`, `trackLongPress`, stick-to-bottom, the splitter's handle hit-testing.
+A callback that reports what the element holds, like `trackInputMask`'s `onValueChange`, is fine: the element owns the
+value, not the utility.
+
+Examples: `trackDrag`, `trackSwipe`, `trackLongPress`, `trackInputMask`, stick-to-bottom, the splitter's handle
+hit-testing.
 
 ## A machine
 

@@ -1,0 +1,35 @@
+```tsx
+import { createPatternMask, trackInputMask } from "@zag-js/dom-query/mask"
+import { createSignal, onSettled } from "solid-js"
+
+// Made once, outside the component
+const phoneMask = createPatternMask("(999) 999-9999")
+
+export function PhoneInput() {
+  const [phone, setPhone] = createSignal("")
+  let input: HTMLInputElement | undefined
+
+  onSettled(() => {
+    if (!input) return
+    const cleanup = trackInputMask(input, {
+      mask: phoneMask,
+      onValueChange({ rawValue }) {
+        setPhone(rawValue)
+      },
+    })
+    return () => cleanup?.()
+  })
+
+  return (
+    <label>
+      Phone
+      <input
+        ref={input}
+        type="tel"
+        autocomplete="tel-national"
+        placeholder="(555) 555-5555"
+      />
+    </label>
+  )
+}
+```

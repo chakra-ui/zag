@@ -224,6 +224,16 @@
           "default": "./dist/dismissable/index.js"
         }
       },
+      "./mask": {
+        "import": {
+          "types": "./dist/mask/index.d.mts",
+          "default": "./dist/mask/index.mjs"
+        },
+        "require": {
+          "types": "./dist/mask/index.d.ts",
+          "default": "./dist/mask/index.js"
+        }
+      },
       "./package.json": "./package.json"
     }
   }

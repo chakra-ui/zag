@@ -197,3 +197,12 @@
 - Fix `getScrollSnapPositions` returning two positions a fraction of a pixel apart.
 
 - Fix `serializeForm` mixing up names like `constructor` or `__proto__` with object properties.
+
+- Add `@zag-js/dom-query/mask`. `trackInputMask` formats what's typed, pasted or autofilled into an input, keeps the
+  caret after the same characters, and keeps edits on the browser's undo stack.
+
+- Add `createPatternMask` and `createNumberMask`. Pattern masks take `9`, `a` and `*` tokens, arrays of literals and
+  `RegExp` slots, or a function that picks the pattern from the value. Number masks group as they're typed in the
+  locale's digits and currency, and keep the raw value as an exact decimal string.
+
+- Add `formatMask` to format a raw value set from outside the input. It works without the DOM, like on the server.

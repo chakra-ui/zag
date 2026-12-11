@@ -1032,6 +1032,14 @@ export const componentRoutes: ComponentRoute[] = [
     ],
   },
   {
+    slug: "input-mask",
+    label: "Input Mask",
+    examples: [
+      { slug: "phone", title: "Phone" },
+      { slug: "amount", title: "Amount" },
+    ],
+  },
+  {
     slug: "dismissable",
     label: "Dismissable",
     examples: [

@@ -108,6 +108,7 @@ export const tabs: SidebarTabConfig[] = [
         "dnd",
         "focus-trap",
         "hotkeys",
+        "input-mask",
         "positioning",
         "scroll-lock",
       ],

@@ -1,0 +1,25 @@
+```svelte
+<script lang="ts">
+    import { createPatternMask, trackInputMask } from "@zag-js/dom-query/mask"
+
+  const phoneMask = createPatternMask("(999) 999-9999")
+
+  let input = $state<HTMLInputElement>()
+  let phone = $state("")
+
+  $effect(() => {
+    return trackInputMask(input!, {
+      mask: phoneMask,
+      onValueChange({ rawValue }) {
+        phone = rawValue
+      },
+    })
+  })
+</script>
+
+<label>
+  Phone
+  <input bind:this={input} type="tel" autocomplete="tel-national"
+        placeholder="(555) 555-5555" />
+</label>
+```

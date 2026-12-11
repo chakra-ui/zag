@@ -633,6 +633,44 @@
       }
     }
   },
+  "input-mask": {
+    "TrackInputMaskOptions": {
+      "mask": {
+        "type": "Mask",
+        "description": "The mask, from `createPatternMask` or `createNumberMask`"
+      },
+      "onValueChange": {
+        "type": "((details: InputMaskValueDetails) => void) | undefined",
+        "description": "Called when the raw value changes"
+      },
+      "onReject": {
+        "type": "((details: InputMaskRejectDetails) => void) | undefined",
+        "description": "Called when typed or pasted characters are refused"
+      }
+    },
+    "PatternMaskOptions": {
+      "tokens": {
+        "type": "Record<string, RegExp> | undefined",
+        "description": "Pattern characters that stand for a slot. Merged over `9` (digit), `a` (letter) and `*` (either)"
+      }
+    },
+    "NumberMaskOptions": {
+      "locale": {
+        "type": "string | undefined",
+        "description": "The locale that writes the number.",
+        "defaultValue": "\"en-US\""
+      },
+      "formatOptions": {
+        "type": "Intl.NumberFormatOptions | undefined",
+        "description": "How the number is written: `style`, `currency`, `maximumFractionDigits`, `useGrouping`, `signDisplay`"
+      },
+      "allowNegative": {
+        "type": "boolean | undefined",
+        "description": "Whether a minus sign is accepted. Typing it again flips the sign back.",
+        "defaultValue": "false"
+      }
+    }
+  },
   "swipe": {
     "TrackSwipeOptions": {
       "directions": {
