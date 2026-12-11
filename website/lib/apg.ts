@@ -8,6 +8,7 @@ export const apgPatterns: Record<string, { label: string; url: string }> = {
   "@zag-js/collapsible": { label: "disclosure", url: `${base}/disclosure/` },
   "@zag-js/combobox": { label: "combobox", url: `${base}/combobox/` },
   "@zag-js/dialog": { label: "modal dialog", url: `${base}/dialog-modal/` },
+  "@zag-js/gridlist": { label: "grid", url: `${base}/grid/` },
   "@zag-js/listbox": { label: "listbox", url: `${base}/listbox/` },
   "@zag-js/menu": { label: "menu button", url: `${base}/menu-button/` },
   "@zag-js/menubar": { label: "menubar", url: `${base}/menubar/` },

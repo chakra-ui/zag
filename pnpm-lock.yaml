@@ -4330,6 +4330,9 @@ importers:
       '@zag-js/floating-panel':
         specifier: workspace:*
         version: link:../packages/machines/floating-panel
+      '@zag-js/gridlist':
+        specifier: workspace:*
+        version: link:../packages/machines/gridlist
       '@zag-js/hotkeys':
         specifier: workspace:*
         version: link:../packages/utilities/hotkeys

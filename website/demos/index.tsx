@@ -69,6 +69,7 @@ import { center } from "styled-system/patterns"
 import { Playground } from "../components/docs/playground"
 import { Drawer } from "./drawer"
 import { FloatingPanel } from "./floating-panel"
+import { GridList } from "./gridlist"
 import { Listbox } from "./listbox"
 import { Marquee } from "./marquee"
 import { NumberFlow } from "./number-flow"
@@ -637,6 +638,19 @@ const components = {
         selectionMode: {
           default: "single",
           options: ["multiple", "single"],
+        },
+      }}
+    />
+  ),
+  GridList: () => (
+    <Playground
+      name="gridlist"
+      component={GridList}
+      defaultProps={{
+        disabled: false,
+        selectionMode: {
+          default: "multiple",
+          options: ["none", "single", "multiple", "extended"],
         },
       }}
     />

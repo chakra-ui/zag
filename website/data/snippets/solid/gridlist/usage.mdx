@@ -1,0 +1,60 @@
+```jsx
+import * as gridlist from "@zag-js/gridlist"
+import { normalizeProps, useMachine } from "@zag-js/solid"
+import { createMemo, createUniqueId, For } from "solid-js"
+
+const files = [
+  { id: "report", name: "Q3 report.pdf" },
+  { id: "budget", name: "Budget.xlsx" },
+  { id: "cover", name: "Cover art.png" },
+]
+
+const collection = gridlist.collection({
+  items: files,
+  itemToValue: (item) => item.id,
+  itemToString: (item) => item.name,
+})
+
+export function GridList() {
+  const service = useMachine(gridlist.machine, {
+    id: createUniqueId(),
+    collection,
+    selectionMode: "multiple",
+  })
+
+  const api = createMemo(() => gridlist.connect(service, normalizeProps))
+
+  return (
+    <div {...api().getRootProps()}>
+      <label {...api().getLabelProps()}>Files</label>
+      <div {...api().getContentProps()}>
+        <For each={files}>
+          {(item) => (
+            <div {...api().getItemProps({ item })}>
+              <div {...api().getCellProps()}>
+                <button {...api().getItemCheckboxProps({ item })}>
+                  <svg
+                    viewBox="0 0 24 24"
+                    {...api().getItemIndicatorProps({ item })}
+                  >
+                    <path
+                      d="M20 6 9 17l-5-5"
+                      fill="none"
+                      stroke="currentColor"
+                    />
+                  </svg>
+                </button>
+                <span {...api().getItemTextProps({ item })}>{item.name}</span>
+                <button onClick={() => console.log("delete", item.id)}>
+                  Delete
+                </button>
+              </div>
+            </div>
+          )}
+        </For>
+        <div {...api().getEmptyProps()}>No files</div>
+      </div>
+    </div>
+  )
+}
+```

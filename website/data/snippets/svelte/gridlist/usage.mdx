@@ -1,0 +1,48 @@
+```svelte
+<script lang="ts">
+  import * as gridlist from "@zag-js/gridlist"
+  import { normalizeProps, useMachine } from "@zag-js/svelte"
+
+  const files = [
+    { id: "report", name: "Q3 report.pdf" },
+    { id: "budget", name: "Budget.xlsx" },
+    { id: "cover", name: "Cover art.png" },
+  ]
+
+  const collection = gridlist.collection({
+    items: files,
+    itemToValue: (item) => item.id,
+    itemToString: (item) => item.name,
+  })
+
+  const id = $props.id()
+
+  const service = useMachine(gridlist.machine, {
+    id,
+    collection,
+    selectionMode: "multiple",
+  })
+
+  const api = $derived(gridlist.connect(service, normalizeProps))
+</script>
+
+<div {...api.getRootProps()}>
+  <label {...api.getLabelProps()}>Files</label>
+  <div {...api.getContentProps()}>
+    {#each files as item (item.id)}
+      <div {...api.getItemProps({ item })}>
+        <div {...api.getCellProps()}>
+          <button {...api.getItemCheckboxProps({ item })}>
+            <svg viewBox="0 0 24 24" {...api.getItemIndicatorProps({ item })}>
+              <path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" />
+            </svg>
+          </button>
+          <span {...api.getItemTextProps({ item })}>{item.name}</span>
+          <button onclick={() => console.log("delete", item.id)}>Delete</button>
+        </div>
+      </div>
+    {/each}
+    <div {...api.getEmptyProps()}>No files</div>
+  </div>
+</div>
+```

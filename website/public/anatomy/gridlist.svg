@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510" width="960" height="510" role="img" aria-labelledby="title desc">
+  <title id="title">Grid list anatomy</title>
+  <desc id="desc">A root holds a label and the content. The content has two item groups, each with a label and its rows. Each row is an item with a cell holding an item checkbox with its indicator, the item text and the row's own buttons. An empty message sits at the end of the content.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62b385"/>
+      <stop offset="1" stop-color="#478e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="510" fill="url(#bg)"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Root -->
+    <rect x="230" y="20" width="420" height="474" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <!-- Label -->
+    <text x="250" y="52" font-size="15" fill="#ffffff">Files</text>
+
+    <!-- Content -->
+    <rect x="250" y="70" width="380" height="410" rx="8" fill="#2a4e3a"/>
+
+    <!-- Item group: Shared -->
+    <rect x="266" y="84" width="348" height="180" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="282" y="106" font-size="12" fill="#cfe5d8" letter-spacing="1">SHARED</text>
+
+    <!-- Item: Q3 report, selected, with its buttons -->
+    <rect x="276" y="116" width="328" height="44" rx="6" fill="#4b8763"/>
+    <rect x="296" y="129" width="18" height="18" rx="3" fill="#ffffff"/>
+    <path d="M300 138 L304 142 L310 134" fill="none" stroke="#2a4e3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="330" y="143" font-size="15" fill="#ffffff">Q3 report.pdf</text>
+    <rect x="540" y="126" width="24" height="24" rx="4" fill="#3b7052"/>
+    <path d="M547 140 L552 135 L557 140" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="570" y="126" width="24" height="24" rx="4" fill="#3b7052"/>
+    <path d="M577 133 L587 143 M587 133 L577 143" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Cell, item checkbox -->
+    <rect x="284" y="120" width="316" height="36" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="292" y="125" width="26" height="26" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Item: Budget, unselected -->
+    <rect x="276" y="166" width="328" height="44" rx="6" fill="#3b7052"/>
+    <rect x="296" y="179" width="18" height="18" rx="3" fill="none" stroke="#cfe5d8" stroke-width="1.5"/>
+    <text x="330" y="193" font-size="15" fill="#ffffff">Budget.xlsx</text>
+
+    <!-- Item text -->
+    <rect x="325" y="177" width="92" height="22" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Item: Cover art, selected -->
+    <rect x="276" y="216" width="328" height="44" rx="6" fill="#4b8763"/>
+    <rect x="296" y="229" width="18" height="18" rx="3" fill="#ffffff"/>
+    <path d="M300 238 L304 242 L310 234" fill="none" stroke="#2a4e3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="330" y="243" font-size="15" fill="#ffffff">Cover art.png</text>
+
+    <!-- Item indicator -->
+    <rect x="297" y="231" width="16" height="14" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="3 3"/>
+
+    <!-- Item group: Private -->
+    <rect x="266" y="276" width="348" height="130" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="282" y="298" font-size="12" fill="#cfe5d8" letter-spacing="1">PRIVATE</text>
+    <rect x="276" y="308" width="328" height="44" rx="6" fill="#3b7052"/>
+    <rect x="296" y="321" width="18" height="18" rx="3" fill="none" stroke="#cfe5d8" stroke-width="1.5"/>
+    <text x="330" y="335" font-size="15" fill="#ffffff">Notes.md</text>
+    <rect x="276" y="356" width="328" height="44" rx="6" fill="#3b7052"/>
+    <rect x="296" y="369" width="18" height="18" rx="3" fill="none" stroke="#cfe5d8" stroke-width="1.5"/>
+    <text x="330" y="383" font-size="15" fill="#ffffff">Taxes.pdf</text>
+
+    <!-- Empty -->
+    <rect x="266" y="424" width="348" height="40" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="440" y="449" font-size="13" fill="#cfe5d8" fill-opacity="0.6" text-anchor="middle">No files</text>
+
+    <!-- Leader lines -->
+    <g fill="none" stroke="#86f5a6" stroke-width="2">
+      <!-- left -->
+      <path d="M246 47 H150"/>
+      <path d="M280 101 H150"/>
+      <path d="M292 138 H150"/>
+      <path d="M276 188 H150"/>
+      <path d="M297 238 H150"/>
+      <path d="M266 341 H150"/>
+      <path d="M230 484 H150"/>
+      <!-- right -->
+      <path d="M600 123 H750"/>
+      <path d="M417 188 H750"/>
+      <path d="M630 280 H750"/>
+      <path d="M614 444 H750"/>
+    </g>
+
+    <!-- Labels -->
+    <g font-size="16" fill="#ffffff">
+      <text x="142" y="52" text-anchor="end">label</text>
+      <text x="142" y="106" text-anchor="end">item group label</text>
+      <text x="142" y="143" text-anchor="end">item checkbox</text>
+      <text x="142" y="193" text-anchor="end">item</text>
+      <text x="142" y="243" text-anchor="end">item indicator</text>
+      <text x="142" y="346" text-anchor="end">item group</text>
+      <text x="142" y="489" text-anchor="end">root</text>
+      <text x="758" y="128">cell</text>
+      <text x="758" y="193">item text</text>
+      <text x="758" y="285">content</text>
+      <text x="758" y="449">empty</text>
+    </g>
+  </g>
+</svg>

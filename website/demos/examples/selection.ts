@@ -18,6 +18,19 @@ import {
   CascadeSelectReadOnly,
 } from "./cascade-select"
 import {
+  GridListActions,
+  GridListEmpty,
+  GridListVirtualized,
+  GridListSelectionFollowsFocus,
+  GridListFields,
+  GridListInfiniteLoading,
+  GridListGridLayout,
+  GridListGroups,
+  GridListLinks,
+  GridListMultipleSelection,
+  GridListExtendedSelection,
+} from "./gridlist"
+import {
   ComboboxControlled,
   ComboboxFiltering,
   ComboboxMultiple,
@@ -129,6 +142,17 @@ import {
 } from "./tags-input"
 
 export const selectionExamples = {
+  GridListActions,
+  GridListMultipleSelection,
+  GridListExtendedSelection,
+  GridListGridLayout,
+  GridListLinks,
+  GridListGroups,
+  GridListEmpty,
+  GridListVirtualized,
+  GridListSelectionFollowsFocus,
+  GridListFields,
+  GridListInfiniteLoading,
   ...selectExamples,
   ComboboxControlled,
   ComboboxFiltering,

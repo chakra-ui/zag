@@ -1,0 +1,54 @@
+```tsx
+import * as gridlist from "@zag-js/gridlist"
+import { normalizeProps, useMachine } from "@zag-js/preact"
+import { useId } from "preact/hooks"
+
+const files = [
+  { id: "report", name: "Q3 report.pdf" },
+  { id: "budget", name: "Budget.xlsx" },
+  { id: "cover", name: "Cover art.png" },
+]
+
+const collection = gridlist.collection({
+  items: files,
+  itemToValue: (item) => item.id,
+  itemToString: (item) => item.name,
+})
+
+export function GridList() {
+  const service = useMachine(gridlist.machine, {
+    id: useId(),
+    collection,
+    selectionMode: "multiple",
+  })
+
+  const api = gridlist.connect(service, normalizeProps)
+
+  return (
+    <div {...api.getRootProps()}>
+      <label {...api.getLabelProps()}>Files</label>
+      <div {...api.getContentProps()}>
+        {files.map((item) => (
+          <div key={item.id} {...api.getItemProps({ item })}>
+            <div {...api.getCellProps()}>
+              <button {...api.getItemCheckboxProps({ item })}>
+                <svg
+                  viewBox="0 0 24 24"
+                  {...api.getItemIndicatorProps({ item })}
+                >
+                  <path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" />
+                </svg>
+              </button>
+              <span {...api.getItemTextProps({ item })}>{item.name}</span>
+              <button onClick={() => console.log("delete", item.id)}>
+                Delete
+              </button>
+            </div>
+          </div>
+        ))}
+        <div {...api.getEmptyProps()}>No files</div>
+      </div>
+    </div>
+  )
+}
+```

@@ -41,6 +41,7 @@
     "@zag-js/fieldset": "workspace:*",
     "@zag-js/file-upload": "workspace:*",
     "@zag-js/floating-panel": "workspace:*",
+    "@zag-js/gridlist": "workspace:*",
     "@zag-js/hotkeys": "workspace:*",
     "@zag-js/hover-card": "workspace:*",
     "@zag-js/image-cropper": "workspace:*",

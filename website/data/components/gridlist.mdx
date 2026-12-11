@@ -1,0 +1,420 @@
+---
+title: Grid List
+description:
+  Select and act on rows that hold their own buttons, links and checkboxes.
+package: "@zag-js/gridlist"
+---
+
+A grid list shows rows that users can select or open. Unlike a listbox, each row
+can hold its own controls, and the keyboard reaches them.
+
+<Resources pkg="@zag-js/gridlist" />
+
+<Showcase id="GridList" />
+
+## Installation
+
+<CodeSnippet id="gridlist/installation.mdx" />
+
+## Anatomy
+
+The grid list is made of these parts:
+
+<AnatomyTabs src="/anatomy/gridlist.svg" alt="Grid list anatomy: a root holds a label and the content. The content has item groups, each with a label and items. Each item has a cell holding an item checkbox with its indicator, the item text and your own controls. An empty message sits at the end of the content." width={960} height={510}>
+
+```txt
+Root
+├── Label
+└── Content
+    ├── Item Group
+    │   ├── Item Group Label
+    │   └── Item
+    │       └── Cell
+    │           ├── Item Checkbox
+    │           │   └── Item Indicator
+    │           └── Item Text
+    └── Empty
+```
+
+</AnatomyTabs>
+
+Each part has a props getter and a data attribute named after it. For example,
+Item Checkbox uses `api.getItemCheckboxProps()` and is styled with
+`[data-gridlist-item-checkbox]`.
+
+## Usage
+
+<CodeSnippet id="gridlist/usage.mdx" />
+
+The `collection` is a [list collection](/utilities/list-collection) built from
+your items. It tells the machine each item's value, label and disabled state.
+
+### Actions
+
+Put buttons inside a row's cell. Arrow Right moves focus into the row's controls
+and Arrow Left moves back out, so the keyboard can reach every button without a
+Tab stop per row. With `selectionMode: "none"`, a click or Enter opens the row
+and fires `onAction`.
+
+<Example id="GridListActions">
+
+```tsx
+const service = useMachine(gridlist.machine, {
+  collection,
+  selectionMode: "none",
+  onAction(details) {
+    // { value: string, item: File }
+    openFile(details.item)
+  },
+})
+
+<div {...api.getItemProps({ item })}>
+  <div {...api.getCellProps()}>
+    <span {...api.getItemTextProps({ item })}>{item.name}</span>
+    <button aria-label={`Share ${item.name}`}>Share</button>
+    <button aria-label={`Delete ${item.name}`}>Delete</button>
+  </div>
+</div>
+```
+
+</Example>
+
+### Multiple selection
+
+Set `selectionMode` to `multiple`. Each row then gets a checkbox from
+`api.getItemCheckboxProps()`; render it when `api.hasCheckbox` is true. Shift
+with a click or an arrow key selects a range, and Ctrl+A (Cmd+A on Mac) selects
+every row, unless `disallowSelectAll` is set. Pass `value` and `onValueChange`
+to own the selection, and `deselectable: false` to always keep one row selected.
+
+<Example id="GridListMultipleSelection">
+
+```tsx
+const [value, setValue] = useState(["ada"])
+
+const service = useMachine(gridlist.machine, {
+  collection,
+  selectionMode: "multiple",
+  value,
+  onValueChange: (details) => setValue(details.value),
+})
+
+{
+  api.hasCheckbox && (
+    <button {...api.getItemCheckboxProps({ item })}>
+      <CheckIcon {...api.getItemIndicatorProps({ item })} />
+    </button>
+  )
+}
+```
+
+</Example>
+
+### Disabled items
+
+Disable a row with the collection's `isItemDisabled`. A disabled row can't be
+focused or selected, and Ctrl+A and range selection skip it, like Jonas above.
+
+```tsx
+const collection = gridlist.collection({
+  items: people,
+  isItemDisabled: (item) => item.away,
+})
+```
+
+### Extended selection
+
+Set `selectionMode` to `extended` for a file-manager style list. Rows have no
+checkboxes: a click selects only that row, Ctrl+click (Cmd+click on Mac) adds or
+removes one, and Shift+click selects a range. Double-click or Enter opens the
+row with `onAction`.
+
+<Example id="GridListExtendedSelection">
+
+```tsx
+const service = useMachine(gridlist.machine, {
+  collection,
+  selectionMode: "extended",
+  onAction: (details) => openMessage(details.item),
+})
+```
+
+</Example>
+
+### Selection follows focus
+
+In `extended` mode the arrow keys move the selection along with focus, which
+suits a list that drives a detail view.
+
+<Example id="GridListSelectionFollowsFocus">
+
+```tsx
+const service = useMachine(gridlist.machine, {
+  collection,
+  selectionMode: "extended",
+  defaultValue: ["ada"],
+})
+
+const person = api.value.length === 1 ? findPerson(api.value[0]) : undefined
+
+{
+  person ? <ContactDetails person={person} /> : <p>Select a contact</p>
+}
+```
+
+</Example>
+
+### Grid layout
+
+Pass a `gridCollection` with a `columnCount` to lay the items out in columns.
+The arrow keys then move in two directions, and Home and End stay on the current
+row. Use the `--column-count` variable on the content for the CSS grid.
+
+<Example id="GridListGridLayout">
+
+```tsx
+const collection = gridlist.gridCollection({
+  items: albums,
+  columnCount: 3,
+})
+
+const service = useMachine(gridlist.machine, {
+  collection,
+  selectionMode: "single",
+})
+```
+
+</Example>
+
+```css
+[data-gridlist-content] {
+  &[data-layout="grid"] {
+    display: grid;
+    grid-template-columns: repeat(var(--column-count), 1fr);
+  }
+}
+```
+
+### Links
+
+Pass `href` to `api.getItemProps()` and render the row as an `a`. A click or
+Enter follows the link and fires `onNavigate`. Call `details.preventDefault()`
+to hand the URL to your router instead.
+
+<Example id="GridListLinks">
+
+```tsx
+const service = useMachine(gridlist.machine, {
+  collection,
+  selectionMode: "none",
+  onNavigate(details) {
+    details.preventDefault()
+    router.push(details.href)
+  },
+})
+
+<a {...api.getItemProps({ item, href: item.href })}>
+  <div {...api.getCellProps()}>{item.title}</div>
+</a>
+```
+
+</Example>
+
+### Groups
+
+Pass `groupBy` to the collection, then render each group from
+`collection.group()` with a labelled item group.
+
+<Example id="GridListGroups">
+
+```tsx
+const collection = gridlist.collection({
+  items: people,
+  groupBy: (item) => item.team,
+})
+
+{
+  collection.group().map(([team, items]) => (
+    <div key={team} {...api.getItemGroupProps({ id: team })}>
+      <div {...api.getItemGroupLabelProps({ htmlFor: team })}>{team}</div>
+      {items.map((item) => (
+        <div key={item.id} {...api.getItemProps({ item })}>
+          ...
+        </div>
+      ))}
+    </div>
+  ))
+}
+```
+
+</Example>
+
+### Empty state
+
+Render the empty part inside the content. It's hidden until the collection has
+no items, like when a filter matches nothing.
+
+<Example id="GridListEmpty">
+
+```tsx
+const items = files.filter((file) => file.name.includes(query))
+const collection = gridlist.collection({ items })
+
+<div {...api.getContentProps()}>
+  {items.map((item) => (
+    <div key={item.id} {...api.getItemProps({ item })}>...</div>
+  ))}
+  <div {...api.getEmptyProps()}>No files match "{query}"</div>
+</div>
+```
+
+</Example>
+
+### Fields in rows
+
+A text or number field in a row keeps its own keys: the arrows move the caret or
+step the number instead of moving between rows. Arrow Right reaches the field,
+and Shift+Tab returns to the row.
+
+<Example id="GridListFields">
+
+```tsx
+<div {...api.getItemProps({ item })}>
+  <div {...api.getCellProps()}>
+    <span {...api.getItemTextProps({ item })}>{item.name}</span>
+    <input type="number" aria-label={`${item.name} quantity`} />
+  </div>
+</div>
+```
+
+</Example>
+
+### Infinite loading
+
+Grow the collection as the content scrolls to its end. Selection and focus stay
+on their rows when new items arrive.
+
+<Example id="GridListInfiniteLoading">
+
+```tsx
+const collection = gridlist.collection({ items: issues.slice(0, count) })
+
+<div
+  {...api.getContentProps()}
+  onScroll={(event) => {
+    const el = event.currentTarget
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 80) loadMore()
+  }}
+>
+  ...
+</div>
+```
+
+</Example>
+
+### Virtualization
+
+For thousands of rows, render only the visible ones with a
+[virtualizer](/utilities/virtualizer) and pass `scrollToIndexFn`, so keyboard
+navigation and typeahead can scroll a row that isn't rendered yet into view. Set
+the virtualizer's `aria` to `false`: the rows already carry grid semantics.
+
+<Example id="GridListVirtualized">
+
+```tsx
+const virtualizer = new ListVirtualizer({ count: items.length, itemSize: 44, aria: false })
+
+const service = useMachine(gridlist.machine, {
+  collection,
+  scrollToIndexFn(details) {
+    virtualizer.scrollToIndex(details.index)
+  },
+})
+
+<div {...mergeProps(virtualizer.getRootProps(), api.getContentProps())}>
+  <div {...virtualizer.getContentProps()}>
+    {virtualizer.getVirtualItems().map((virtualItem) => {
+      const item = items[virtualItem.index]
+      return (
+        <div key={item.id} {...mergeProps(virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))}>
+          ...
+        </div>
+      )
+    })}
+  </div>
+</div>
+```
+
+</Example>
+
+## Styling
+
+Each part has a `data-gridlist-*` attribute. Items also get these state
+attributes:
+
+```css
+[data-gridlist-item] {
+  &[data-focus-visible] {
+    outline: 2px solid;
+  }
+
+  &[data-selected] {
+    background: #f4f4f5;
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+}
+
+[data-gridlist-item-checkbox] {
+  &[data-state="checked"] {
+    background: black;
+  }
+}
+```
+
+The content gets `data-layout` (`list` or `grid`) and `data-empty`. Grid items
+get `data-row` and `data-column`, and link items get `data-link`.
+
+## API Reference
+
+### Machine props
+
+<ContextTable name="gridlist" />
+
+### Machine API
+
+<ApiTable name="gridlist" />
+
+### Parts
+
+<PartsTable name="gridlist" />
+
+## Accessibility
+
+Adheres to the
+[Grid WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/).
+The content is a `grid` and each item a `row` with a `gridcell`, which lets a
+row hold its own controls. A `listbox` can't: its options may not contain
+interactive elements.
+
+- **Label it.** Render the label part, or pass an `aria-label`, so the grid has
+  a name.
+- **Name icon buttons.** Give each control in a row an `aria-label` that names
+  the row, like "Delete Q3 report.pdf".
+
+### Keyboard interactions
+
+| Key                    | Description                                                                      |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| ArrowDown / ArrowUp    | Moves focus to the next or previous row. In a card grid, moves by a row.         |
+| ArrowRight / ArrowLeft | Moves into and out of the row's controls. In a card grid, moves by an item.      |
+| Home / End             | Moves focus to the first or last row.                                            |
+| PageDown / PageUp      | Moves focus by `pageSize` rows (10 by default).                                  |
+| Enter                  | Opens the row with `onAction`, or follows its link. Without `onAction`, selects. |
+| Space                  | Toggles the row's selection.                                                     |
+| Shift + Arrow          | Extends the selection in `multiple` and `extended` modes.                        |
+| Ctrl + A               | Selects every row, unless `disallowSelectAll` is set.                            |
+| Escape                 | Clears the selection, unless `deselectable` is `false`.                          |
+| Letters                | Moves focus to the next row that starts with the typed text.                     |
