@@ -222,6 +222,19 @@ test.describe("tour", () => {
     await I.seeTitle("all sorted!")
   })
 
+  test("[rtl] arrow keys follow the reading direction", async ({ page, controls }) => {
+    await mockStepRequest(page)
+    await controls.select("dir", "rtl")
+    await startButton(page).click()
+    await I.seeStep("step-0")
+
+    await I.pressKey("ArrowLeft")
+    await I.seeStep("step-1")
+
+    await I.pressKey("ArrowRight")
+    await I.seeStep("step-0")
+  })
+
   test("[no keyboard navigation] should do not advance", async ({ page, controls }) => {
     await controls.bool("keyboardNavigation", false)
     await startButton(page).click()

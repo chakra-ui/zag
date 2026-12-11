@@ -21,7 +21,6 @@ export function connect<T extends PropTypes>(
   const invalid = !!prop("invalid")
   const readOnly = !!prop("readOnly")
   const required = !!prop("required")
-  const interactive = !(readOnly || disabled)
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
 
   // -----------------------------------------------------------------------------
@@ -128,14 +127,15 @@ export function connect<T extends PropTypes>(
         "aria-label": translations?.visibilityTrigger?.(rootState.visible),
         onPointerDown(event) {
           if (!isLeftClick(event)) return
-          if (!interactive) return
+          // read-only still lets users reveal the value
+          if (disabled) return
           event.preventDefault()
           send({ type: "TRIGGER.CLICK", src: "pointer" })
         },
         onClick(event) {
           // pointer clicks are handled on pointerdown
           if (!isVirtualClick(getNativeEvent(event))) return
-          if (!interactive) return
+          if (disabled) return
           send({ type: "TRIGGER.CLICK", src: "keyboard" })
         },
       })

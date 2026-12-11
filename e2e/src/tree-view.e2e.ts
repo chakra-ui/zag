@@ -151,6 +151,14 @@ test.describe("tree view / keyboard", () => {
     await I.type("pac")
     await I.seeNodeIsFocused("package.json")
   })
+
+  test("typeahead: does nothing when turned off", async ({ controls }) => {
+    await controls.bool("typeahead", false)
+    await I.focusNode("node_modules")
+
+    await I.type("pac")
+    await I.seeNodeIsFocused("node_modules")
+  })
 })
 
 test.describe("tree view / multiple selection", () => {
@@ -169,9 +177,39 @@ test.describe("tree view / multiple selection", () => {
     await I.seeNodeIsSelected("src")
   })
 
+  test("Click should replace the selection", async () => {
+    await I.clickNode("panda.config.ts")
+    await I.clickNode("package.json", { modifiers: ["ControlOrMeta"] })
+
+    await I.clickNode("README.md")
+    await I.seeNodeIsSelected("README.md")
+    await I.dontSeeNodeIsSelected("panda.config.ts")
+    await I.dontSeeNodeIsSelected("package.json")
+  })
+
+  test("Space should toggle the focused node", async () => {
+    await I.clickNode("panda.config.ts")
+    await I.focusNode("package.json")
+    await I.pressKey(" ")
+    await I.seeNodeIsSelected("panda.config.ts")
+    await I.seeNodeIsSelected("package.json")
+
+    await I.pressKey(" ")
+    await I.dontSeeNodeIsSelected("package.json")
+    await I.seeNodeIsSelected("panda.config.ts")
+  })
+
+  test("Enter should replace the selection", async () => {
+    await I.clickNode("panda.config.ts")
+    await I.focusNode("package.json")
+    await I.pressKey("Enter")
+    await I.seeNodeIsSelected("package.json")
+    await I.dontSeeNodeIsSelected("panda.config.ts")
+  })
+
   test("Ctrl + A should select all visible nodes", async () => {
     await I.focusNode("node_modules")
-    await I.pressKey("Meta+a")
+    await I.pressKey("ControlOrMeta+a")
     await I.seeNodeIsSelected("node_modules")
     await I.seeNodeIsSelected("src")
     await I.seeNodeIsSelected("panda.config.ts")
@@ -180,7 +218,7 @@ test.describe("tree view / multiple selection", () => {
     await I.seeNodeIsSelected("README.md")
 
     await I.clickNode("src")
-    await I.pressKey("Meta+a")
+    await I.pressKey("ControlOrMeta+a")
     await I.seeNodeIsSelected("node_modules")
     await I.seeNodeIsSelected("src")
     await I.seeNodeIsSelected("panda.config.ts")

@@ -439,6 +439,7 @@ export const treeviewControls = defineControls({
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
   selectionMode: { type: "select", options: ["single", "multiple"] as const, defaultValue: "single" },
   openOnClick: { type: "boolean", defaultValue: true },
+  typeahead: { type: "boolean", defaultValue: true },
 })
 
 export const clipboardControls = defineControls({
@@ -446,6 +447,7 @@ export const clipboardControls = defineControls({
 })
 
 export const tourControls = defineControls({
+  dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
   keyboardNavigation: { type: "boolean", defaultValue: true },
   dismissable: { type: "boolean", defaultValue: true },
   preventInteraction: { type: "boolean", defaultValue: true },
@@ -466,6 +468,7 @@ export const signaturePadControls = defineControls({
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
+  required: { type: "boolean", defaultValue: false },
   "drawing.size": { type: "number", defaultValue: 2 },
   "drawing.simulatePressure": { type: "boolean", defaultValue: true },
 })

@@ -48,6 +48,19 @@ describe("settleSwipe", () => {
     expect(settleSwipe({ position: 820, velocity: -1, points, current: 400, dismissAt: 800 })).toBeNull()
   })
 
+  test("dismisses past a custom distance from the last point", () => {
+    expect(
+      settleSwipe({ position: 650, velocity: 0, points, current: 400, dismissAt: 800, dismissDistance: 300 }),
+    ).toBe(1)
+    expect(
+      settleSwipe({ position: 450, velocity: 0, points, current: 400, dismissAt: 800, dismissDistance: 40 }),
+    ).toBeNull()
+  })
+
+  test("projects only releases faster than a custom flick velocity", () => {
+    expect(settleSwipe({ position: 100, velocity: 1, points, current: 0, dismissAt: 800, flickVelocity: 2 })).toBe(0)
+  })
+
   test("never dismisses without a dismiss position", () => {
     expect(settleSwipe({ position: 5000, velocity: 3, points })).toBe(1)
   })

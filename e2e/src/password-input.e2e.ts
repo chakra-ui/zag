@@ -66,3 +66,17 @@ test("preserve caret position when toggling password visibility", async ({ page 
   await I.clickVisibilityTrigger()
   await seeCaretAt(page, 5)
 })
+
+test("read-only: still toggles password visibility", async ({ controls }) => {
+  await controls.bool("readOnly")
+  await I.clickVisibilityTrigger()
+  await I.seePasswordIsVisible()
+  await I.clickVisibilityTrigger()
+  await I.dontSeePasswordIsVisible()
+})
+
+test("disabled: does not toggle password visibility", async ({ controls }) => {
+  await controls.bool("disabled")
+  await I.clickVisibilityTrigger({ force: true })
+  await I.dontSeePasswordIsVisible()
+})

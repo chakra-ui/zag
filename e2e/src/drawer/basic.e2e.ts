@@ -124,6 +124,28 @@ test.describe("drawer", () => {
     await I.dontSeeContent()
   })
 
+  test("[closeThreshold] should stay open when the drag ends short of it", async ({ page, ui, controls }) => {
+    await controls.num("closeThreshold", "0.8")
+    // too fast to count as a flick
+    await controls.num("swipeVelocityThreshold", "100000")
+    await openAndSettle(page, ui)
+
+    const initialHeight = await grabVisibleHeight(page)
+    await I.dragGrabber({ y: Math.floor(initialHeight * 0.55) })
+    // the content shows while it animates closed, so check once it settles
+    await ui.waitForAnimations()
+    await I.seeContent()
+  })
+
+  test("[swipeVelocityThreshold] should stay open after a flick slower than it", async ({ page, ui, controls }) => {
+    await controls.num("swipeVelocityThreshold", "100000")
+    await openAndSettle(page, ui)
+
+    await I.dragGrabber({ y: 200, steps: 10 })
+    await ui.waitForAnimations()
+    await I.seeContent()
+  })
+
   test("should close when dragged from the grabber over a scrolled list", async ({ page, ui }) => {
     await openAndSettle(page, ui)
 

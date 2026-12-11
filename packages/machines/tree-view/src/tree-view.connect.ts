@@ -135,7 +135,7 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
       send({ type: value ? "NODE.DESELECT" : "SELECTED.CLEAR", value, src: "script" })
     },
     select(value) {
-      send({ type: value ? "NODE.SELECT" : "SELECTED.ALL", value, isTrusted: false, src: "script" })
+      send({ type: value ? "NODE.SELECT" : "SELECTED.ALL", value, additive: true, src: "script" })
     },
     getVisibleNodes() {
       return computed("visibleNodes")
@@ -342,7 +342,8 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
               if (isCheckboxMode) {
                 send({ type: "CHECKED.TOGGLE", value: nodeId, isBranch: isBranchNode, src: "keyboard" })
               } else {
-                keyMap.Enter?.(event)
+                // Space toggles the node in a multiple selection, like Ctrl/Cmd click
+                send({ type: "NODE.CLICK", id: nodeId, isBranch: isBranchNode, src: "keyboard", ctrlKey: true })
               }
             },
             Enter(event) {
@@ -385,15 +386,15 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
           }
 
           const key = getEventKey(event, { dir: prop("dir") })
-          // `a` is only a shortcut with the meta key (select all), otherwise let it reach typeahead
-          const exec = key === "a" && !event.metaKey ? undefined : keyMap[key]
+          // `a` is only a shortcut with Ctrl/Cmd (select all), otherwise let it reach typeahead
+          const exec = key === "a" && !isCtrlOrMetaKey(event) ? undefined : keyMap[key]
 
           if (exec) {
             exec(event)
             return
           }
 
-          if (!isTypeaheadKey(event)) return
+          if (!prop("typeahead") || !isTypeaheadKey(event)) return
 
           send({ type: "TREE.TYPEAHEAD", key: event.key, id: nodeId })
           event.preventDefault()

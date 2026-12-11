@@ -50,13 +50,17 @@ function settleRelease({ context, computed, prop }: Params<DrawerSchema>, veloci
   const dragOffset = context.get("dragOffset")
   const contentSize = context.get("contentSize")
   if (dragOffset === null || contentSize === null) return undefined
+  const points = computed("resolvedSnapPoints").map((point) => point.offset)
   return settleSwipe({
     position: dragOffset,
     velocity,
-    points: computed("resolvedSnapPoints").map((point) => point.offset),
+    points,
     current: context.get("resolvedActiveSnapPoint")?.offset,
     dismissAt: contentSize,
     sequential: prop("snapToSequentialPoints"),
+    dismissDistance: (contentSize - Math.max(...points)) * prop("closeThreshold"),
+    // the prop is in px/s
+    flickVelocity: prop("swipeVelocityThreshold") / 1000,
   })
 }
 

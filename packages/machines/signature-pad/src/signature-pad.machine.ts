@@ -131,10 +131,10 @@ export const machine = createMachine<SignaturePadSchema>({
         context.set("currentPath", null)
         invokeOnDrawEnd(params, [])
       },
-      focusCanvasEl({ scope }) {
-        queueMicrotask(() => {
-          scope.getActiveElement()?.focus({ preventScroll: true })
-        })
+      focusCanvasEl({ scope, event }) {
+        // The clear trigger hides once the pad is empty, so focus moves to the control
+        if (event.src !== "clear-trigger") return
+        dom.getControlEl(scope)?.focus({ preventScroll: true })
       },
       invokeOnDraw({ context, prop }) {
         prop("onDraw")?.({

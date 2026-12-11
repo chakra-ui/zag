@@ -348,7 +348,9 @@ export const machine = createMachine<SliderSchema>({
           refs.set("pointerReason", event.src as ValueChangeReason)
 
           let stackedIndex: number | undefined
-          if (prop("thumbCollisionBehavior") === "none") {
+          // Only thumbs stacked when the drag started hand off; a thumb dragged into another stops there
+          const notMovedYet = startValues?.[focusedIndex] === context.get("value")[focusedIndex]
+          if (prop("thumbCollisionBehavior") === "none" && notMovedYet) {
             const index = resolveStackedThumb(context.get("value"), focusedIndex, pointValue, disabledIndices)
             if (index !== focusedIndex) {
               focusedIndex = index

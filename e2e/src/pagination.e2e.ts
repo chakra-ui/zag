@@ -191,6 +191,12 @@ test.describe("pagination / links", () => {
     await I.dontSeeTriggerHref("next")
   })
 
+  test("a step at an end stays focusable", async ({ page }) => {
+    const previous = page.locator("[data-pagination-previous-trigger]")
+    await previous.focus()
+    await expect(previous).toBeFocused()
+  })
+
   test("a modifier click leaves the current page", async ({ page }) => {
     const popup = page.context().waitForEvent("page")
     await page.locator('[data-pagination-item][data-index="3"]').click({ modifiers: ["ControlOrMeta"] })

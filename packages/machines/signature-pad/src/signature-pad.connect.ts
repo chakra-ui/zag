@@ -181,7 +181,7 @@ export function connect<T extends PropTypes>(
         "data-readonly": dataAttr(rootState.readOnly),
         onClick() {
           if (!interactive) return
-          send({ type: "CLEAR" })
+          send({ type: "CLEAR", src: "clear-trigger" })
         },
       })
     },
@@ -195,9 +195,10 @@ export function connect<T extends PropTypes>(
         hidden: true,
         disabled: rootState.disabled,
         required: rootState.required,
-        readOnly: true,
+        // `readOnly: true` would skip validation, so an empty required pad would still submit
+        readOnly: rootState.readOnly,
         name: prop("name"),
-        value: props.value,
+        defaultValue: props.value,
       })
     },
   }

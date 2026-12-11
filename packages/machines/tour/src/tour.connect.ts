@@ -1,5 +1,5 @@
 import { mergeProps } from "@zag-js/core"
-import { dataAttr, getEventTarget, isEditableElement } from "@zag-js/dom-query"
+import { dataAttr, getEventKey, getEventTarget, isEditableElement } from "@zag-js/dom-query"
 import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { toPx } from "@zag-js/utils/number"
@@ -284,15 +284,14 @@ export function connect<T extends PropTypes>(service: TourService, normalize: No
           if (!prop("keyboardNavigation")) return
           // let arrow keys move the caret in inputs rendered inside the step
           if (isEditableElement(getEventTarget(event))) return
-          const isRtl = prop("dir") === "rtl"
-          switch (event.key) {
+          switch (getEventKey(event, { dir: prop("dir") })) {
             case "ArrowRight":
               if (!hasNextStep) return
-              send({ type: isRtl ? "STEP.PREV" : "STEP.NEXT", src: "keydown" })
+              send({ type: "STEP.NEXT", src: "keydown" })
               break
             case "ArrowLeft":
               if (!hasPreviousStep) return
-              send({ type: isRtl ? "STEP.NEXT" : "STEP.PREV", src: "keydown" })
+              send({ type: "STEP.PREV", src: "keydown" })
               break
             default:
               break

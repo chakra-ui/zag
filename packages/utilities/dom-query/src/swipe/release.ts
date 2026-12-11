@@ -93,6 +93,16 @@ export interface SettleSwipeOptions {
    * @default false
    */
   sequential?: boolean | undefined
+  /**
+   * How far past the point nearest `dismissAt` a release has to rest to dismiss, in px
+   * @default halfway to `dismissAt`
+   */
+  dismissDistance?: number | undefined
+  /**
+   * How fast a release counts as a flick, in px/ms
+   * @default 0.4
+   */
+  flickVelocity?: number | undefined
 }
 
 // A release flicked against a clear drag is noise from lifting the finger
@@ -100,6 +110,13 @@ function trust(velocity: number, displacement: number) {
   const against =
     Math.sign(velocity) !== 0 && Math.sign(displacement) !== 0 && Math.sign(velocity) !== Math.sign(displacement)
   return against && Math.abs(displacement) >= TRUSTED_DISPLACEMENT ? 0 : velocity
+}
+
+function isPastDismiss(options: SettleSwipeOptions, resting: number) {
+  const { points, dismissAt, dismissDistance } = options
+  if (dismissAt == null) return false
+  const last = Math.max(...points)
+  return resting - last > (dismissDistance ?? (dismissAt - last) / 2)
 }
 
 function nearestIndex(points: readonly number[], value: number) {
@@ -115,7 +132,7 @@ function nearestIndex(points: readonly number[], value: number) {
  * nearest point; a flick is projected forward first.
  */
 export function settleSwipe(options: SettleSwipeOptions): number | null {
-  const { position, points, current, dismissAt, sequential } = options
+  const { position, points, current, dismissAt, sequential, flickVelocity = FLICK_VELOCITY } = options
   if (points.length === 0) return null
 
   const velocity = trust(options.velocity, position - (current ?? 0))
@@ -124,20 +141,18 @@ export function settleSwipe(options: SettleSwipeOptions): number | null {
 
   if (dismissAt != null && position >= dismissAt) return null
 
-  const flicked = Math.abs(velocity) >= FLICK_VELOCITY
+  const flicked = Math.abs(velocity) >= flickVelocity
   const lowest = Math.min(...points)
   const projected = flicked
     ? Math.max(lowest, position + clamp(velocity, -MAX_VELOCITY, MAX_VELOCITY) * PROJECTION_MS)
     : position
 
-  const index = nearestIndex(points, projected)
-  if (dismissAt != null && Math.abs(projected - dismissAt) < Math.abs(projected - points[index])) return null
-
-  return index
+  if (isPastDismiss(options, projected)) return null
+  return nearestIndex(points, projected)
 }
 
 function settleSequential(options: SettleSwipeOptions, velocity: number): number | null {
-  const { position, points, current = 0, dismissAt } = options
+  const { position, points, current = 0, dismissAt, flickVelocity = FLICK_VELOCITY } = options
 
   const order = points.map((point, index) => ({ point, index })).sort((a, b) => a.point - b.point)
   const from = nearestIndex(
@@ -147,7 +162,7 @@ function settleSequential(options: SettleSwipeOptions, velocity: number): number
 
   const delta = position - order[from].point
   const direction = Math.sign(delta)
-  const flicked = direction !== 0 && Math.sign(velocity) === direction && Math.abs(velocity) >= FLICK_VELOCITY
+  const flicked = direction !== 0 && Math.sign(velocity) === direction && Math.abs(velocity) >= flickVelocity
 
   let to = from
   let resting = position
@@ -165,7 +180,7 @@ function settleSequential(options: SettleSwipeOptions, velocity: number): number
     resting = order[to].point
   }
 
-  if (dismissAt != null && Math.abs(resting - dismissAt) < Math.abs(resting - order[to].point)) return null
+  if (isPastDismiss(options, resting)) return null
   return order[to].index
 }
 

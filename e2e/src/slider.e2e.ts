@@ -324,6 +324,20 @@ test.describe("slider / stacked thumbs", () => {
     expect(await I.grabThumbValue(0)).toBeLessThan(60)
     await I.seeThumbIsFocused(0)
   })
+
+  test("[pointer] a thumb dragged into another stops there", async ({ page }) => {
+    const start = await I.grabPointAtPercent(await I.grabThumbValue(0))
+    await page.mouse.move(start.x, start.y)
+    await page.mouse.down()
+    await movePointerTo(page, 70)
+    await movePointerTo(page, 80)
+    await movePointerTo(page, 90)
+    await page.mouse.up()
+
+    await I.seeThumbValue(0, 60)
+    await I.seeThumbValue(1, 60)
+    await I.seeThumbIsFocused(0)
+  })
 })
 
 test.describe("slider / log scale", () => {

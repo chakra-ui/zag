@@ -306,7 +306,8 @@ export const machine = createMachine<TreeViewSchema>({
         if (!values.length) return
         const last = values[values.length - 1]
         context.set("selectedValue", (prev) => {
-          if (event.isTrusted || prop("selectionMode") !== "multiple") return [last]
+          // `api.select` adds to a multiple selection; a click or Enter replaces it
+          if (!event.additive || prop("selectionMode") !== "multiple") return [last]
           return Array.from(new Set([...prev, ...values]))
         })
       },

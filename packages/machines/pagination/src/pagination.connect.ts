@@ -32,7 +32,8 @@ export function connect<T extends PropTypes>(
 
   const getTriggerTypeProps = (targetPage: number | null, inactive: boolean) => {
     if (type === "button") return { type: "button" }
-    if (inactive || targetPage == null) return { role: "link" }
+    // Without `href` an anchor drops out of the tab order, so keep it focusable
+    if (inactive || targetPage == null) return { role: "link", tabIndex: 0 }
     if (getPageUrl) return { href: getPageUrl({ page: targetPage, pageSize }) }
   }
 
