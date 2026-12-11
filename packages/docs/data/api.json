@@ -307,7 +307,7 @@
       },
       "hasMore": {
         "type": "boolean",
-        "description": "Whether there are more items to load."
+        "description": "Whether there are more items to load. `true` during a first load or reload, before the page says otherwise."
       },
       "error": {
         "type": "Error | undefined",
@@ -5638,9 +5638,13 @@
   },
   "marquee": {
     "api": {
+      "playing": {
+        "type": "boolean",
+        "description": "Whether the marquee is playing."
+      },
       "paused": {
         "type": "boolean",
-        "description": "Whether the marquee is currently paused."
+        "description": "Whether the motion is stopped: not playing, or held by hover or focus."
       },
       "orientation": {
         "type": "\"horizontal\" | \"vertical\"",
@@ -5658,17 +5662,17 @@
         "type": "number",
         "description": "The total number of content elements to render (original + clones).\nUse this value when rendering your content in a loop."
       },
+      "play": {
+        "type": "VoidFunction",
+        "description": "Start the marquee animation."
+      },
       "pause": {
         "type": "VoidFunction",
-        "description": "Pause the marquee animation."
+        "description": "Stop the marquee animation."
       },
-      "resume": {
+      "togglePlaying": {
         "type": "VoidFunction",
-        "description": "Resume the marquee animation."
-      },
-      "togglePause": {
-        "type": "VoidFunction",
-        "description": "Toggle the pause state."
+        "description": "Toggle between playing and paused."
       },
       "restart": {
         "type": "VoidFunction",
@@ -5732,18 +5736,18 @@
         "description": "Whether to reverse the animation direction.",
         "defaultValue": "false"
       },
-      "paused": {
+      "playing": {
         "type": "boolean | undefined",
-        "description": "Whether the marquee is paused."
+        "description": "Whether the marquee is playing. Hover and focus hold it without changing this."
       },
-      "defaultPaused": {
+      "defaultPlaying": {
         "type": "boolean | undefined",
-        "description": "Whether the marquee is paused by default.",
-        "defaultValue": "false"
+        "description": "Whether the marquee is playing by default.",
+        "defaultValue": "true"
       },
-      "onPauseChange": {
-        "type": "((details: PauseStatusDetails) => void) | undefined",
-        "description": "Function called when the pause status changes."
+      "onPlayingChange": {
+        "type": "((details: PlayingChangeDetails) => void) | undefined",
+        "description": "Function called when the marquee starts or stops playing."
       },
       "onLoopComplete": {
         "type": "(() => void) | undefined",

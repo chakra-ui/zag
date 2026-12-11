@@ -799,6 +799,16 @@
         "type": "boolean | undefined",
         "description": "Moves at most one point from `current`, like steps",
         "defaultValue": "false"
+      },
+      "dismissDistance": {
+        "type": "number | undefined",
+        "description": "How far past the point nearest `dismissAt` a release has to rest to dismiss, in px",
+        "defaultValue": "halfway to `dismissAt`"
+      },
+      "flickVelocity": {
+        "type": "number | undefined",
+        "description": "How fast a release counts as a flick, in px/ms",
+        "defaultValue": "0.4"
       }
     }
   },
