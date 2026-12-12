@@ -890,6 +890,14 @@ export const machine = createMachine<MenuSchema>({
               },
               getRootNode: scope.getRootNode,
               getLayerEl,
+              // the opener decides the owner layer, so a context menu opened outside an open menu isn't closed with it
+              getOpeningElement: () => {
+                const triggerValue = context.get("triggerValue")
+                return (
+                  dom.getActiveTriggerEl(scope, triggerValue) ??
+                  scope.getById(dom.getContextTriggerId(scope, triggerValue ?? undefined))
+                )
+              },
               getTriggerEls: () => [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)],
               persistentElements: prop("persistentElements"),
               dismissable(details) {

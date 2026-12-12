@@ -125,6 +125,7 @@ export const routes: RouteDefinition[] = [
   { path: "/context-menu/lazy-mount", component: lazy(() => import("./pages/context-menu/lazy-mount")) },
   { path: "/context-menu/multiple-trigger", component: lazy(() => import("./pages/context-menu/multiple-trigger")) },
   { path: "/context-menu/nested", component: lazy(() => import("./pages/context-menu/nested")) },
+  { path: "/context-menu/with-menu", component: lazy(() => import("./pages/context-menu/with-menu")) },
   { path: "/date-input/basic", component: lazy(() => import("./pages/date-input/basic")) },
   { path: "/date-input/controlled", component: lazy(() => import("./pages/date-input/controlled")) },
   { path: "/date-input/custom-calendar", component: lazy(() => import("./pages/date-input/custom-calendar")) },
