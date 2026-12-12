@@ -7,9 +7,12 @@ export const getRootId = (ctx: Scope) => ctx.ids?.root ?? `menubar:${ctx.id}`
 
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 
+// The closest menu or menubar a menuitem belongs to
+const getItemOwner = (el: HTMLElement) => el.closest("[role=menu],[role=menubar]")
+
 /**
- * The menubar's items are the menu triggers rendered inside it. A menu rendered inside
- * the root (not portalled) has its own menuitems, so skip anything inside a menu.
+ * The menubar's items are the menuitems it owns directly. A menu rendered inside the
+ * root (not portalled) has its own menuitems, which belong to that menu instead.
  */
 export const getTriggerEls = (ctx: Scope): HTMLElement[] => {
   const rootEl = getRootEl(ctx)
@@ -18,7 +21,7 @@ export const getTriggerEls = (ctx: Scope): HTMLElement[] => {
   // a natively disabled trigger can't be focused, so skip it too
   return Array.from(els).filter(
     (el) =>
-      !el.closest("[role=menu]") &&
+      getItemOwner(el) === rootEl &&
       !el.hasAttribute("data-disabled") &&
       !el.hasAttribute("disabled") &&
       el.getAttribute("aria-disabled") !== "true",
@@ -26,7 +29,9 @@ export const getTriggerEls = (ctx: Scope): HTMLElement[] => {
 }
 
 export const isTriggerEl = (el: EventTarget | null): el is HTMLElement => {
-  return isHTMLElement(el) && el.getAttribute("role") === "menuitem" && !el.closest("[role=menu]")
+  return (
+    isHTMLElement(el) && el.getAttribute("role") === "menuitem" && getItemOwner(el)?.getAttribute("role") === "menubar"
+  )
 }
 
 export const getFirstTriggerEl = (ctx: Scope) => getTriggerEls(ctx)[0]

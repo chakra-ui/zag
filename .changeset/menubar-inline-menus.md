@@ -2,5 +2,5 @@
 "@zag-js/menubar": patch
 ---
 
-Fix menu items counting as menubar triggers when a menu is rendered inside the menubar instead of portalled. Arrow keys
-moved into the open menu's items instead of to the next trigger.
+- Fix arrow keys moving into an open menu's items instead of the next trigger when the menu is rendered inside the
+  menubar.
