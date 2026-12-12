@@ -1,5 +1,9 @@
 # @zag-js/utils
 
+## 2.0.0-next.6
+
+No changes in this release.
+
 ## 2.0.0-next.5
 
 ### Major Changes

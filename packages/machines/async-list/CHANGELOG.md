@@ -1,5 +1,13 @@
 # @zag-js/async-list
 
+## 2.0.0-next.6
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/core@2.0.0-next.6
+  - @zag-js/utils@2.0.0-next.6
+
 ## 2.0.0-next.5
 
 ### Patch Changes
