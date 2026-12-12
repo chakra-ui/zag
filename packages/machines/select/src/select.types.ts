@@ -1,7 +1,7 @@
 import type { CollectionItem, CollectionOptions, ListCollection } from "@zag-js/collection"
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { InteractOutsideHandlers } from "@zag-js/dismissable"
-import type { TypeaheadState } from "@zag-js/dom-query"
+import type { AnimationFrame, TypeaheadState } from "@zag-js/dom-query"
 import type { Placement, PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PropTypes, RequiredBy } from "@zag-js/types"
 
@@ -200,6 +200,8 @@ export interface SelectSchema<T extends CollectionItem = CollectionItem> {
   }
   refs: {
     typeahead: TypeaheadState
+    initialFocusFrame: AnimationFrame
+    triggerFocusFrame: AnimationFrame
   }
   action: string
   guard: string

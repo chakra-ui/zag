@@ -1,6 +1,7 @@
 import { createGuards, createMachine, type Params } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
 import {
+  AnimationFrame,
   getByTypeahead,
   getInitialFocus,
   markAsInternalChangeEvent,
@@ -109,6 +110,8 @@ export const machine = createMachine<SelectSchema>({
   refs() {
     return {
       typeahead: { ...getByTypeahead.defaultOptions },
+      initialFocusFrame: AnimationFrame.create(),
+      triggerFocusFrame: AnimationFrame.create(),
     }
   },
 
@@ -132,6 +135,8 @@ export const machine = createMachine<SelectSchema>({
   },
 
   entry: ["syncSelectElement"],
+
+  exit: ["cancelFocusFrames"],
 
   watch({ context, prop, track, action }) {
     track([() => context.get("value").toString()], () => {
@@ -329,6 +334,7 @@ export const machine = createMachine<SelectSchema>({
 
     open: {
       tags: ["open"],
+      exit: ["cancelInitialFocus"],
       effects: ["trackDismissableElement", "trackFocusVisible", "computePlacement", "scrollToHighlightedItem"],
       on: {
         "CONTROLLED.CLOSE": [
@@ -414,6 +420,56 @@ export const machine = createMachine<SelectSchema>({
           },
         ],
         "CONTENT.TYPEAHEAD": {
+          actions: ["highlightMatchingItem"],
+        },
+        // The trigger keeps focus until `setInitialFocus` moves it into the content, so its keys act on the list
+        "TRIGGER.ENTER": [
+          {
+            guard: and("closeOnSelect", "isOpenControlled"),
+            actions: ["selectHighlightedItem", "invokeOnClose"],
+          },
+          {
+            guard: "closeOnSelect",
+            target: "focused",
+            actions: ["selectHighlightedItem", "invokeOnClose", "focusTriggerEl", "clearHighlightedItem"],
+          },
+          {
+            actions: ["selectHighlightedItem"],
+          },
+        ],
+        "TRIGGER.HOME": {
+          actions: ["highlightFirstItem"],
+        },
+        "TRIGGER.END": {
+          actions: ["highlightLastItem"],
+        },
+        "TRIGGER.ARROW_DOWN": [
+          {
+            guard: and("hasHighlightedItem", "loop", "isLastItemHighlighted"),
+            actions: ["highlightFirstItem"],
+          },
+          {
+            guard: "hasHighlightedItem",
+            actions: ["highlightNextItem"],
+          },
+          {
+            actions: ["highlightFirstItem"],
+          },
+        ],
+        "TRIGGER.ARROW_UP": [
+          {
+            guard: and("hasHighlightedItem", "loop", "isFirstItemHighlighted"),
+            actions: ["highlightLastItem"],
+          },
+          {
+            guard: "hasHighlightedItem",
+            actions: ["highlightPreviousItem"],
+          },
+          {
+            actions: ["highlightLastItem"],
+          },
+        ],
+        "TRIGGER.TYPEAHEAD": {
           actions: ["highlightMatchingItem"],
         },
         "ITEM.POINTER_MOVE": {
@@ -600,8 +656,8 @@ export const machine = createMachine<SelectSchema>({
         context.set("highlightedValue", value)
       },
 
-      setInitialFocus({ scope }) {
-        raf(() => {
+      setInitialFocus({ scope, refs }) {
+        refs.get("initialFocusFrame").request(() => {
           const element = getInitialFocus({
             root: dom.getContentEl(scope),
           })
@@ -610,13 +666,22 @@ export const machine = createMachine<SelectSchema>({
         })
       },
 
-      focusTriggerEl({ event, scope }) {
+      focusTriggerEl({ event, scope, refs }) {
         if (!restoreFocusFn(event)) return
         const focusOptions = getReturnFocusOptions(event)
-        raf(() => {
+        refs.get("triggerFocusFrame").request(() => {
           const element = dom.getTriggerEl(scope)
           element?.focus(focusOptions)
         })
+      },
+
+      cancelInitialFocus({ refs }) {
+        refs.get("initialFocusFrame").cancel()
+      },
+
+      cancelFocusFrames({ refs }) {
+        refs.get("initialFocusFrame").cancel()
+        refs.get("triggerFocusFrame").cancel()
       },
 
       selectHighlightedItem({ context, prop, event }) {
