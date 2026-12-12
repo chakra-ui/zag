@@ -1,8 +1,8 @@
 ---
 title: Zag v2
 description:
-  One data attribute per part, eight new machines and utilities, typed props,
-  and machines that react to prop changes. Here's what's changing and how to
+  A year of work, 1,007 commits and 19 new packages. Zag v2 behaves more like
+  the platform, leaves styling to you, and ships a codemod that does most of the
   upgrade.
 type: release
 cover:
@@ -12,186 +12,254 @@ cover:
 featured: true
 date: 2026-10-11
 authors:
+  - name: Segun Adebayo
+    github: segunadebayo
   - name: Adebesin Tolulope
     github: Adebesin-Cell
 ---
 
-Zag v2 is out as a pre-release.
+Zag v2 is out as a pre-release. Yes, there are breaking changes. No, you won't
+make most of them by hand:
 
-If you already use Zag, the way you write it barely changes. You still create a
-service with `useMachine`, call `connect`, and spread the props onto your
-elements. What changed is what those props render, how machines respond to your
-props, and how many machines there are.
-
-The short version:
-
-- **One attribute per part.** `data-dialog-trigger` replaces
-  `data-scope="dialog"` plus `data-part="trigger"`, so one element can belong to
-  several machines.
-- **New machines:** Field, Fieldset, Meter, Number Flow and Menubar.
-- **New utilities:** Drag and Drop, Infinite Scroll and Virtualizer.
-- **Props that stay live.** Effects re-run when the props they read change, so
-  options like `trapFocus` and `modal` update while a dialog is open.
-- **Stricter types.** Required props are checked at compile time instead of
-  failing at runtime.
-- **Part state getters** like `getTriggerState()` on every machine part that has
-  derived state.
-
-The rest of this post covers each change and what you need to do to upgrade.
-
-## One attribute per part
-
-In v1, every part rendered two or three attributes to identify itself:
-
-```html
-<button data-scope="dialog" data-part="trigger" data-ownedby="dialog:1">
-  Open
-</button>
+```bash
+npx @zag-js/codemod@next v2 src
 ```
 
-In v2, it's one attribute. The name says which machine and part it is, and the
-value is the machine's id:
+The codemod rewrites your selectors, props, API calls and imports, then prints a
+list of what it couldn't reach, with a file and line for each. The
+[migration guide](/overview/migration) covers the rest.
 
-```html
-<button data-dialog-trigger="dialog:1">Open</button>
-```
+Now the fun part.
 
-Selectors get shorter:
+## A year, in numbers
 
-```diff
-- [data-scope="dialog"][data-part="trigger"] { ... }
-+ [data-dialog-trigger] { ... }
-```
+v2 has been in the works since December 2025. In that time:
 
-More importantly, parts from different machines no longer fight over the same
-`data-part` attribute. A button can be a popover trigger and a tooltip trigger
-at the same time, and both sets of styles and queries keep working:
+- **1,007 commits** from **15 contributors**.
+- **65 packages** with a state machine, up from 51.
+- **2,242 end-to-end tests**, up from 1,069. We more than doubled them.
+- **19 new packages**, from a form field to a full calendar scheduler.
+- **16 utility packages** folded into two, so your lockfile gets shorter.
 
-```html
-<button data-popover-trigger="popover:1" data-tooltip-trigger="tooltip:1">
-  Share
-</button>
-```
+Most of that work went into one idea.
 
-State attributes like `data-state`, `data-focus` and `data-disabled` don't
-change.
+## Behave like the platform
 
-This is the change most likely to break your styles, so the
-[migration guide](/overview/migration#data-attributes) covers it first.
+Every time Zag invented its own way of doing something the browser already does,
+someone eventually filed a bug about it. So v2 stops inventing.
 
-## New machines
-
-- [Field](/components/field) labels, describes and validates a native input,
-  textarea or select. It tracks touched, dirty and focused state, and validates
-  on submit, blur or change, with sync or async rules.
-- [Fieldset](/components/fieldset) groups related fields under a legend, with
-  helper and error text. Disabling the fieldset disables every field in it.
-- [Meter](/components/meter) shows a value within a known range, with low, high
-  and optimum regions like the HTML `<meter>` element.
-- [Number Flow](/components/number-flow) animates a number change by rolling
-  each digit to its new value, formatted with `Intl.NumberFormat`.
-- [Menubar](/components/menubar) implements the WAI-ARIA menubar pattern. Each
-  top-level item is a regular menu machine.
-
-## New utilities
-
-- [Drag and Drop](/utilities/dnd) sorts, moves and nests items. You own the
-  data; the machine tells you what moved where.
-- [Infinite Scroll](/utilities/infinite-scroll) loads the next page when the
-  user scrolls near an edge. It works from the start or end edge, horizontally,
-  and in RTL, and announces new content to screen readers.
-- [Virtualizer](/utilities/virtualizer) renders only the visible items in long
-  lists, grids and window-scrolled views.
-
-## Props that stay live
-
-In v1, some props were read once, when the machine entered a state. Changing
-`trapFocus` on an open dialog did nothing until the dialog closed and opened
-again.
-
-v2 adds `watchEffect` to the machine runtime. An effect declares the props it
-depends on and re-runs when they change, without restarting the state around it:
+**Forms submit like native inputs.** A range slider used to submit `price[]`.
+Tags input submitted one comma-separated string. Combobox submitted the label
+instead of the value. Now they all do what an `<input>` would do: repeated
+`name` entries you read with `getAll`.
 
 ```ts
-effects: {
-  trapFocus({ prop, watchEffect }) {
-    return watchEffect([() => prop("trapFocus")], () => {
-      if (!prop("trapFocus")) return
-      return trapFocus(/* ... */)
-    })
-  },
+const data = new FormData(form)
+data.getAll("tags") // ["react", "vue", "svelte"]
+```
+
+Disabled controls stay out of the submission, read-only ones stay in, form reset
+resets them, and a disabled `<fieldset>` disables everything inside it. If you
+use a form library, every hidden input now fires `input`, so it notices.
+
+**Modals use `inert`.** The page behind a dialog is made `inert` instead of
+covered in `aria-hidden`. The browser handles focus and screen readers for us,
+and live regions keep talking.
+
+**The number input holds a number.** Not a string that looks like one. Empty is
+`null`.
+
+**Closed accordion content is searchable.** Pass `hiddenUntilFound`, and the
+browser's find-in-page opens the section that has the match.
+
+## Styling is yours
+
+**One attribute per part.** This is the change you'll notice first:
+
+```diff
+- <button data-scope="dialog" data-part="trigger" data-ownedby="dialog:1">
++ <button data-dialog-trigger="dialog:1">
+```
+
+Selectors get shorter, and one element can now belong to several components. A
+button can be a popover trigger and a tooltip trigger at the same time, without
+the two fighting over `data-part`. We wrote a
+[whole post](/blog/one-attribute-per-part) about this one.
+
+**No more `z-index` wars.** Zag used to set a `z-index` on every overlay, and
+you used to fight it with `!important`. Now it sets none. You pick the number,
+and `--layer-index` makes nested popups stack in the right order:
+
+```css
+[data-popover-positioner] {
+  z-index: calc(1400 + var(--layer-index));
 }
 ```
 
-Dialog, Drawer and Popover use it for `trapFocus`, `preventScroll` and `modal`,
-so toggling them while open takes effect right away. If you build your own
-machines, the same API is available to you.
+**Transitions are yours.** Tabs and segmented control no longer set an inline
+transition on the indicator. Popups set `data-instant` when they open or close
+without their normal animation, like an Escape close, so you can skip it.
 
-## Stricter types
+## Fewer props, better answers
 
-Machine props now declare which props have defaults. Two things follow from
-that:
-
-- A missing required prop, like Pin Input's `count`, is a type error instead of
-  a runtime failure.
-- Props with defaults keep `null` in their type where `null` is a meaningful
-  value.
-
-## Part state getters
-
-v1 had `getItemState()` on machines with items. v2 extends the convention to
-every part with derived state:
+v1 had seven props for deciding when a popup closes: `closeOnEscape`,
+`closeOnInteractOutside`, `onEscapeKeyDown`, `onInteractOutside`,
+`onPointerDownOutside`, `onFocusOutside` and `onRequestDismiss`. v2 has one.
 
 ```ts
-const triggerState = api.getTriggerState({ value: "confirm" })
-// { value: "confirm", current: true, open: true }
+dialog.machine({
+  dismissable: ({ reason }) => !isDirty || reason !== "interact-outside",
+})
 ```
 
-This saves you from recomputing state the machine already knows, for example
-when you style a trigger differently depending on which dialog it opens.
+That works the same on every popup, from dialog and menu to date picker and
+tour.
 
-## Improvements to existing machines
+- `trapFocus` and `preventScroll` are now `modal`.
+- `autoFocus` and `openAutoFocus` are now `initialFocusEl`.
+- `restoreFocus` is now `finalFocusEl`.
 
-- **Color Picker** supports the OKLab and OKLCH color formats, with an optional
-  overlay that marks the sRGB gamut boundary.
-- **Hover Card** positions correctly against triggers that wrap across lines,
-  and reports why it opened or closed.
-- **Number Input** reports a `reason` on change and commit, renders the scrubber
-  cursor as a part you can style, and adds `largeStep`, `smallStep` and
-  `snapOnStep`.
-- **Accordion** adds an `itemHeader` part and `loopFocus`.
-- **Select** adds `initialFocusEl` and announces the highlighted item to screen
-  readers.
-- **Positioning** no longer flashes at the top-left corner the first time a
-  popover opens.
+And when a value or state changes, Zag tells you why:
 
-## Upgrading
+```ts
+onOpenChange({ open, reason }) {
+  if (!open && reason === "interact-outside") saveDraft()
+}
+```
 
-Install the pre-release with the `next` tag. Machines and adapters share one
-version, so update every `@zag-js/*` package together:
+Nested popups know who owns them, too. Dismissing a submenu keeps its parent
+open, and closing the parent closes the child with a `parent-close` reason.
+
+## Popups that hold more than a list
+
+Select, combobox, listbox and menu now put their items in a `list` part, inside
+the content. That frees the content to hold a search box, a header or a footer.
+Menu and select use it for a built-in filter, where the input keeps focus while
+the arrow keys move the highlight:
+
+```tsx
+<div {...api.getContentProps()}>
+  <input {...api.getInputProps()} />
+  <div {...api.getListProps()}>{/* items */}</div>
+</div>
+```
+
+Popover, menu, tooltip and hover card can also share one popup between several
+triggers and animate from one to the next, in the direction you moved.
+
+## 19 new packages
+
+Some fill gaps people asked about for years. Some we just wanted to exist.
+
+**Forms.** [Field](/components/field) and [Fieldset](/components/fieldset)
+label, describe and validate native controls, sync or async. Pass a field's api
+to any Zag control with the new `field` prop, and it picks up the label, the
+description and the error state. [Autocomplete](/components/autocomplete),
+[Query input](/components/query-input) for `status:open author:me` searches, and
+[Scroll picker](/components/scroll-picker), the wheel you know from iOS, built
+on native scroll snapping.
+
+**Navigation and layout.** [Menubar](/components/menubar),
+[Toolbar](/components/toolbar), [Grid list](/components/gridlist) and
+[Segmented control](/components/segmented-control).
+
+**Data.** [Meter](/components/meter), [Number flow](/components/number-flow),
+which rolls each digit to its new value, and a scheduler with day, week, month,
+year, agenda and timeline views, plus drag and drop between them.
+
+**Big lists.** [Virtualizer](/utilities/virtualizer),
+[Infinite scroll](/utilities/infinite-scroll), [Drag and drop](/utilities/dnd)
+with keyboard moves and screen reader announcements, and
+[fuzzy search](/utilities/search).
+
+## Tests and agents
+
+Two of the new packages are the ones we're most excited about.
+
+### Test models
+
+`@zag-js/testing` ships a model for every component. A model drives the
+component the way a user does, with mouse, keyboard or touch, and retries each
+check until it passes. Write the test once and run it in Playwright or Vitest:
+
+```ts
+import { SelectModel } from "@zag-js/testing/playwright"
+
+test("picks a country", async ({ page }) => {
+  const country = new SelectModel({ page, label: "Country" })
+
+  await country.selectOption("Nigeria")
+  await country.seeValueText("Nigeria")
+  await country.dontSeeContent()
+})
+```
+
+Models read only what a user or a screen reader can see: roles, labels, `aria-*`
+state and focus. So a passing test means the page works, not that the machine's
+internals look right. It's what we used to write those 2,242 tests.
+[Read the testing guide](/overview/testing).
+
+### Agent tools
+
+`@zag-js/agent` lets an AI model use your components through their own APIs,
+instead of clicking around the page:
+
+```ts
+import { createAgent } from "@zag-js/agent"
+import { selectAgent } from "@zag-js/agent/select"
+import { tabsAgent } from "@zag-js/agent/tabs"
+
+export const agent = createAgent({
+  components: [tabsAgent, selectAgent],
+})
+```
+
+Send the tool definitions to your model, or hand them to the browser's own agent
+with [WebMCP](/agents/webmcp). Each step runs through the component's API, so
+your `onValueChange` fires and your store updates as if the user did it. The
+change arrives with an `agent` reason, so you always know who did what.
+
+On a settings page with six changes and a save, an agent that clicks took 18
+tool calls. With agent tools it took 2, using 6% of the tokens.
+[See how it was measured](/agents/benchmark).
+
+## Every component got attention
+
+The [release notes](/overview/changelog) go component by component. A few
+highlights:
+
+- **Carousel** loops seamlessly, with no jump from the last slide to the first,
+  and still renders on the server.
+- **Editable** stops owning your text, so one machine can edit a whole list.
+- **File upload** separates `multiple` from `maxFiles`, and each callback
+  reports only what changed.
+- **Toast** swipes to dismiss.
+- **Rating group** fills stars at any step, not just halves.
+- **Slider** takes a log scale, for volume or zoom.
+- **Date picker** takes availability rules like `{ weekday: [0, 6] }` instead of
+  a function, and defaults to the reader's time zone instead of UTC.
+- **Accordion** follows the WAI-ARIA pattern more closely, and `Tab` moves
+  between triggers.
+- **"Prev" is spelled "Previous"** everywhere. It was bothering us.
+
+## What's still rough
+
+v2 is a pre-release, and we mean it. APIs can still change before the stable
+release, and the docs for a few new packages, like the scheduler, are still
+being written. Solid support needs Solid 2, which is itself a release candidate.
+
+If you hit a rough edge, tell us on
+[GitHub](https://github.com/chakra-ui/zag/issues) or [Discord](/discord). The
+more people try it now, the better 2.0 will be.
+
+## Try it
+
+Install the `next` tag, run the codemod, and fix what it reports:
 
 ```bash
 npm install @zag-js/react@next @zag-js/dialog@next
+npx @zag-js/codemod@next v2 src
 ```
 
-Most changes are additive, so you can upgrade one machine at a time. The
-breaking changes, besides data attributes:
-
-- Select, Combobox and Listbox move `role="listbox"` to a new `list` part, and
-  `composite` becomes `popupType`.
-- Tabs replace `composite` with `virtualFocus`.
-- Pin Input requires `count`, and Tags Input defaults `editable` to `false`.
-- Carousel, Tree View, Async List, Floating Panel and Image Cropper rename a few
-  props and methods.
-- Toggle Group uses toggle-button semantics in every mode.
-
-The [migration guide](/overview/migration) lists every change by package, with
-before and after code. If a package you use isn't listed there, it upgrades
-without code changes.
-
-## Feedback
-
-v2 is a pre-release, so APIs can still change before the stable release. If
-something breaks or feels off, open an issue on
-[GitHub](https://github.com/chakra-ui/zag/issues) or come say hi on
-[Discord](/discord).
+Using a coding agent? The [migration guide](/overview/migration) has a prompt
+you can copy, and it will do the upgrade with you.
