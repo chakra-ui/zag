@@ -554,6 +554,56 @@ export const machine = createMachine<SelectSchema>({
         "CONTENT.TYPEAHEAD": {
           actions: ["highlightMatchingItem"],
         },
+        // The trigger keeps focus until `setInitialFocus` moves it into the content, so its keys act on the list
+        "TRIGGER.ENTER": [
+          {
+            guard: and("closeOnSelect", "isOpenControlled"),
+            actions: ["selectHighlightedItem", "invokeOnClose"],
+          },
+          {
+            guard: "closeOnSelect",
+            target: "focused",
+            actions: ["selectHighlightedItem", "invokeOnClose", "focusTriggerEl", "clearHighlightedItem"],
+          },
+          {
+            actions: ["selectHighlightedItem"],
+          },
+        ],
+        "TRIGGER.HOME": {
+          actions: ["highlightFirstItem"],
+        },
+        "TRIGGER.END": {
+          actions: ["highlightLastItem"],
+        },
+        "TRIGGER.ARROW_DOWN": [
+          {
+            guard: and("hasHighlightedItem", "loop", "isLastItemHighlighted"),
+            actions: ["highlightFirstItem"],
+          },
+          {
+            guard: "hasHighlightedItem",
+            actions: ["highlightNextItem"],
+          },
+          {
+            actions: ["highlightFirstItem"],
+          },
+        ],
+        "TRIGGER.ARROW_UP": [
+          {
+            guard: and("hasHighlightedItem", "loop", "isFirstItemHighlighted"),
+            actions: ["highlightLastItem"],
+          },
+          {
+            guard: "hasHighlightedItem",
+            actions: ["highlightPreviousItem"],
+          },
+          {
+            actions: ["highlightLastItem"],
+          },
+        ],
+        "TRIGGER.TYPEAHEAD": {
+          actions: ["highlightMatchingItem"],
+        },
         "ITEM.POINTER_MOVE": {
           actions: ["highlightItem"],
         },

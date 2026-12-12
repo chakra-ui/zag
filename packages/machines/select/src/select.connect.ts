@@ -330,6 +330,9 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
           refs.set("openMethod", "keyboard")
 
+          // While open, Enter on the trigger picks the highlighted item
+          const triggerEnterSrc = open ? getItemClickSrc(highlightedValue) : "trigger-click"
+
           const keyMap: EventKeyMap = {
             ArrowUp() {
               send({ type: "TRIGGER.ARROW_UP", src: "arrow-key" })
@@ -350,13 +353,13 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               send({ type: "TRIGGER.END", src: "keyboard" })
             },
             Enter() {
-              send({ type: "TRIGGER.ENTER", src: "trigger-click" })
+              send({ type: "TRIGGER.ENTER", src: triggerEnterSrc })
             },
             Space(event) {
               if (isTypingAhead) {
                 send({ type: "TRIGGER.TYPEAHEAD", key: event.key, src: "typeahead" })
               } else {
-                send({ type: "TRIGGER.ENTER", src: "trigger-click" })
+                send({ type: "TRIGGER.ENTER", src: triggerEnterSrc })
               }
             },
           }
