@@ -831,6 +831,25 @@ export function createAgent(options: CreateAgentOptions) {
     )
   }
 
+  // Items a step takes out, so dropping a marked one needs the user just as choosing it does: what a replace or clear
+  // lets go of, and the one a single toggle group releases as it takes another.
+  function takenOut(live: Live, action: string): unknown[] {
+    const service = live.running?.getService()
+    if (!service || !live.items?.length) return []
+    const releases = action === "toggle" && service.prop("multiple") === false
+    if (action !== "setValue" && !action.startsWith("clear") && !releases) return []
+    return [heldValue(service)].flat().filter((one) => one !== undefined && one !== null && one !== "")
+  }
+
+  // The values a machine holds, read from its context, since its state may show labels. A machine without one throws.
+  function heldValue(service: ReturnType<RunningMachine["getService"]>): unknown {
+    try {
+      return service.context.get("value")
+    } catch {
+      return undefined
+    }
+  }
+
   const actionOf = (step: AgentStep, live: Live, confirm?: string, el: Element = live.el): AgentAction => ({
     ...step,
     kind: live.kind,
@@ -1116,8 +1135,9 @@ export function createAgent(options: CreateAgentOptions) {
 
     assertUnchangedSinceRead(live)
 
-    // Every mark the step touches: its component, the closed sections it opens, and the items it names.
-    const confirm = confirmsOf([live.el, ...closedTriggersOf(live.el), ...itemElementsOf(live, value)])
+    // Every mark the step touches: its component, the closed sections it opens, and the items it names or takes out.
+    const touched = [value, ...takenOut(live, action)].flat().filter((one) => one !== undefined)
+    const confirm = confirmsOf([live.el, ...closedTriggersOf(live.el), ...itemElementsOf(live, touched)])
     // Asked before its closed section opens, which is part of the step.
     const asked = actionOf(step, live, confirm)
     await check(asked, extra)
@@ -1512,7 +1532,11 @@ export function createAgent(options: CreateAgentOptions) {
       changed.push({ ref, ...about, key, previous: was?.value, value: item.value })
     }
 
-    const fresh = after.filter((live) => !before.has(live.ref) && listed(live))
+    // New on the page, or there but empty before, like a disabled button the step gave a name
+    const fresh = after.filter((live) => {
+      const was = before.get(live.ref)
+      return listed(live) && !(was && listed(was))
+    })
     const added = fresh.slice(0, maxAddedLines).map(lineOf)
     if (fresh.length > maxAddedLines) added.push(`and ${fresh.length - maxAddedLines} more: call find to reach them`)
 

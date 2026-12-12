@@ -145,6 +145,7 @@ const countries = Array.from({ length: 60 }, (_, index) => ({
 
 function Screen() {
   const [busy, setBusy] = React.useState(false)
+  const [ready, setReady] = React.useState(false)
   const codeId = React.useId()
   const nameId = React.useId()
   return (
@@ -221,6 +222,13 @@ function Screen() {
         }}
       >
         Publish
+      </button>
+      {/* Empty and disabled until the status is checked, then named and enabled. */}
+      <button type="button" className="button" onClick={() => setReady(true)}>
+        Check status
+      </button>
+      <button type="button" className="button" disabled={!ready}>
+        {ready ? "Download report" : null}
       </button>
       {/* An empty control behind an inert region: no name, value or action to list. */}
       <div inert>

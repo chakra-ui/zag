@@ -67,8 +67,16 @@ export default async function ({ open, check }) {
 
   await check("changes lists what the user did since the last call", async () => {
     await execute("ui_get_user_changes")
+    // The log hears a user's change once their input settles, after the page shows it, so wait to hear it too
+    await page.evaluate(() => {
+      window.__heard = []
+      window.__stopHearing = window.__agent.subscribe((change) => window.__heard.push(change))
+    })
     await page.getByText("Team", { exact: true }).click()
-    await page.waitForFunction(() => window.__agent.list().find((entry) => entry.label === "Plan").value === "team")
+    await page.waitForFunction(() =>
+      window.__heard.some((change) => change.label === "Plan" && change.value === "team"),
+    )
+    await page.evaluate(() => window.__stopHearing())
 
     const { changes } = await execute("ui_get_user_changes")
     assert.deepEqual(
