@@ -95,3 +95,35 @@ export class AnimationFrameInterval {
     this.id = null
   }
 }
+
+/**
+ * A microtask with one pending call. Requests made before it runs share it, so a burst of observer callbacks does the
+ * work once, still before the browser paints. The latest request's function runs.
+ */
+export class Microtask {
+  static create() {
+    return new Microtask()
+  }
+
+  private pending: VoidFunction | null = null
+
+  request(fn: VoidFunction) {
+    const queued = this.pending !== null
+    this.pending = fn
+    if (queued) return
+
+    queueMicrotask(() => {
+      const pending = this.pending
+      this.pending = null
+      pending?.()
+    })
+  }
+
+  isActive() {
+    return this.pending !== null
+  }
+
+  cancel = () => {
+    this.pending = null
+  }
+}

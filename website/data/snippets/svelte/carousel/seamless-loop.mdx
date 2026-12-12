@@ -1,0 +1,24 @@
+```svelte {2,7-11,17-21}
+<script lang="ts">
+  const service = useMachine(carousel.machine, { id, count: items.length, loop: true })
+  const api = $derived(carousel.connect(service, normalizeProps))
+</script>
+
+<div {...api.getItemGroupProps()}>
+  {#each api.getClones({ type: "before" }) as index (`before-${index}`)}
+    <div {...api.getItemCloneProps({ index })}>
+      <img src={items[index]} alt="" />
+    </div>
+  {/each}
+  {#each items as image, index}
+    <div {...api.getItemProps({ index })}>
+      <img src={image} alt="" />
+    </div>
+  {/each}
+  {#each api.getClones({ type: "after" }) as index (`after-${index}`)}
+    <div {...api.getItemCloneProps({ index })}>
+      <img src={items[index]} alt="" />
+    </div>
+  {/each}
+</div>
+```

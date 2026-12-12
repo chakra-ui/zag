@@ -4,6 +4,10 @@ import type { PlayingChangeReason } from "./carousel.types"
 export const getSlidesPerMove = (slidesPerMove: number | "auto", slidesPerPage: number) =>
   slidesPerMove === "auto" ? Math.floor(slidesPerPage) : slidesPerMove
 
+/** Copies per end for a seamless loop: a page plus a move, so the next page past either end is always there */
+export const getCloneCount = (count: number, slidesPerPage: number, perMove: number) =>
+  count <= slidesPerPage ? 0 : Math.min(count, Math.ceil(slidesPerPage) + perMove)
+
 export const isSnapTarget = (index: number, perMove: number) => (index + perMove) % perMove === 0
 
 export const getPageForIndex = (index: number, perMove: number, pageCount: number) => {

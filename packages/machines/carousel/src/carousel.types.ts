@@ -206,6 +206,8 @@ interface PrivateContext {
   pageSnapPoints: number[]
   slidesInView: number[]
   page: number
+  /** Loop copies render only once mounted, so the server HTML starts on the real slides */
+  mounted: boolean
 }
 
 interface ComputedContext {
@@ -231,6 +233,10 @@ export interface CarouselSchema {
     autoplayCountdown: Countdown
     scrollFrame: AnimationFrame
     focusFrame: AnimationFrame
+    /** With clones: one lap (a slide to its copy) and every snap point, clones included */
+    loop: { length: number; snapPoints: number[] }
+    /** Which way the last page change moved: 1 next, -1 previous, 0 none. Looping, the scroll keeps it */
+    pageDirection: number
   }
   state:
     | "idle"
@@ -262,6 +268,13 @@ export interface ItemProps {
    * @default "start"
    */
   snapAlign?: "start" | "end" | "center" | undefined
+}
+
+export interface ClonesProps {
+  /**
+   * Which end of the slides the copies go at
+   */
+  type: "before" | "after"
 }
 
 export interface IndicatorProps {
@@ -377,6 +390,12 @@ export interface CarouselApi<T extends PropTypes = PropTypes> {
    */
   getItemState: (props: ItemProps) => ItemState
   getItemProps: (props: ItemProps) => T["element"]
+  getItemCloneProps: (props: ItemProps) => T["element"]
+  /**
+   * The slide indexes to copy at one end, rendered with `getItemCloneProps`. Empty unless `loop` is on.
+   * Copies let dragging and swiping wrap around seamlessly.
+   */
+  getClones: (props: ClonesProps) => number[]
   getPreviousTriggerProps: () => T["button"]
   getNextTriggerProps: () => T["button"]
   getAutoplayTriggerProps: () => T["button"]

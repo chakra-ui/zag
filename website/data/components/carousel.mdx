@@ -172,6 +172,24 @@ const service = useMachine(carousel.machine, {
 
 </Example>
 
+### Seamless loop
+
+By default, `loop` scrolls back across every slide to reach the other end. For a
+track that keeps going, render copies of the slides at both ends:
+`api.getClones({ type })` returns the indexes to copy, and
+`api.getItemCloneProps({ index })` gives each copy its props.
+
+<Example id="CarouselSeamlessLoop">
+
+<CodeSnippet id="carousel/seamless-loop.mdx" />
+
+</Example>
+
+When a scroll settles on a copy, the carousel jumps to the matching slide
+without animating. Copies are hidden from screen readers, kept out of the tab
+order, and only render once the carousel mounts, so server-rendered HTML starts
+on the first slide.
+
 ### Auto size
 
 Set `autoSize` to `true` for slides of different widths. Each slide then sizes

@@ -1,0 +1,36 @@
+```html {2,8-14,18-24}
+<script setup lang="ts">
+  const service = useMachine(carousel.machine, {
+    id: useId(),
+    count: items.length,
+    loop: true,
+  })
+  const api = computed(() => carousel.connect(service, normalizeProps))
+</script>
+
+<template>
+  <div v-bind="api.getItemGroupProps()">
+    <div
+      v-for="index in api.getClones({ type: 'before' })"
+      :key="`before-${index}`"
+      v-bind="api.getItemCloneProps({ index })"
+    >
+      <img :src="items[index]" alt="" />
+    </div>
+    <div
+      v-for="(image, index) in items"
+      :key="index"
+      v-bind="api.getItemProps({ index })"
+    >
+      <img :src="image" alt="" />
+    </div>
+    <div
+      v-for="index in api.getClones({ type: 'after' })"
+      :key="`after-${index}`"
+      v-bind="api.getItemCloneProps({ index })"
+    >
+      <img :src="items[index]" alt="" />
+    </div>
+  </div>
+</template>
+```

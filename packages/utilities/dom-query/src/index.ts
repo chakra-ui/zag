@@ -87,7 +87,7 @@ export { getElementRect, getWindowRect, type ElementRectOptions, type WindowRect
  * -----------------------------------------------------------------------------*/
 
 export { AnimationFrame, nextTick, raf } from "./raf"
-export { AnimationFrameInterval, AnimationFrameTimeout, Timeout } from "./timeout"
+export { AnimationFrameInterval, AnimationFrameTimeout, Microtask, Timeout } from "./timeout"
 export { waitForAnimationEnd } from "./animation"
 export { prefersReducedMotion, trackPrefersReducedMotion } from "./motion"
 

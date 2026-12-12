@@ -2,7 +2,8 @@ import { Model, partSelector } from "../model"
 import type { ClickOptions, Point } from "../types"
 
 const root = partSelector("carousel", "root")
-const item = partSelector("carousel", "item")
+// Real slides only: a looping carousel also renders copies
+const item = `${partSelector("carousel", "item")}:not([data-clone])`
 const indicator = partSelector("carousel", "indicator")
 
 export interface DragItemGroupOptions {

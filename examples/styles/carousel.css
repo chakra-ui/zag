@@ -70,9 +70,22 @@
 }
 
 .carousel-photo {
+  position: relative;
+
   &[data-orientation="horizontal"] {
     aspect-ratio: 16 / 10;
   }
+}
+
+.carousel-slide-number {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: white;
+  color: black;
+  font: 600 14px system-ui;
 }
 
 :is([data-carousel-previous-trigger], [data-carousel-next-trigger]) {

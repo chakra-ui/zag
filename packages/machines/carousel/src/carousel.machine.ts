@@ -1,5 +1,15 @@
 import { createMachine } from "@zag-js/core"
-import { addDomEvent, addGlobalEvent, AnimationFrame, prefersReducedMotion, raf, Timeout } from "@zag-js/dom-query"
+import type { Params } from "@zag-js/core"
+import {
+  addDomEvent,
+  addGlobalEvent,
+  AnimationFrame,
+  Microtask,
+  prefersReducedMotion,
+  raf,
+  Timeout,
+} from "@zag-js/dom-query"
+import { trackDrag } from "@zag-js/dom-query/drag"
 import {
   createSharedIntersectionObserver,
   createSharedMutationObserver,
@@ -12,12 +22,12 @@ import {
   getReleaseSnapIndex,
   getScrollSnapPositions,
 } from "@zag-js/dom-query/scroll-snap"
-import { trackDrag } from "@zag-js/dom-query/drag"
 import { nextIndex, prevIndex } from "@zag-js/utils/array"
 import { callAll } from "@zag-js/utils/functions"
-import { isObject, ensureProps } from "@zag-js/utils/guard"
+import { ensureProps, isObject } from "@zag-js/utils/guard"
 import { clampValue } from "@zag-js/utils/number"
 import * as dom from "./carousel.dom"
+import type { CarouselSchema, PageChangeReason } from "./carousel.types"
 import {
   getFlickVelocity,
   getPageForIndex,
@@ -25,9 +35,8 @@ import {
   getPlayingChangeReason,
   getSlidesPerMove,
 } from "./carousel.utils"
-import type { CarouselSchema, PageChangeReason } from "./carousel.types"
-import type { Params } from "@zag-js/core"
 import { Countdown } from "./utils/countdown"
+import { getClosestLoopPage, getLapOffset, getLoopTarget } from "./utils/loop"
 
 const slideListObserver = /* @__PURE__ */ createSharedMutationObserver({ childList: true, subtree: true })
 
@@ -60,6 +69,8 @@ export const machine = createMachine<CarouselSchema>({
       autoplayCountdown: Countdown.create(),
       scrollFrame: AnimationFrame.create(),
       focusFrame: AnimationFrame.create(),
+      loop: { length: 0, snapPoints: [] },
+      pageDirection: 0,
     }
   },
 
@@ -73,21 +84,22 @@ export const machine = createMachine<CarouselSchema>({
         defaultValue: prop("defaultPage"),
         value: prop("page"),
         onChange(page) {
-          const ctx = getContext()
-          const pageSnapPoints = ctx.get("pageSnapPoints")
+          const pageSnapPoints = getContext().get("pageSnapPoints")
           const reason = getEvent().src as PageChangeReason | undefined
-          prop("onPageChange")?.({ page: page, pageSnapPoint: pageSnapPoints[page], reason })
+          prop("onPageChange")?.({ page, pageSnapPoint: pageSnapPoints[page], reason })
         },
       })),
-      pageSnapPoints: bindable(() => {
-        return {
-          defaultValue: prop("autoSize")
-            ? Array.from({ length: prop("count") }, (_, i) => i) // Initialize with slide indices for variable width
-            : getPageSnapPoints(prop("count"), prop("slidesPerMove"), prop("slidesPerPage")),
-        }
-      }),
+      pageSnapPoints: bindable(() => ({
+        // Variable widths start from the slide indices until measured
+        defaultValue: prop("autoSize")
+          ? Array.from({ length: prop("count") }, (_, i) => i)
+          : getPageSnapPoints(prop("count"), prop("slidesPerMove"), prop("slidesPerPage")),
+      })),
       slidesInView: bindable<number[]>(() => ({
         defaultValue: [],
+      })),
+      mounted: bindable<boolean>(() => ({
+        defaultValue: false,
       })),
     }
   },
@@ -110,22 +122,27 @@ export const machine = createMachine<CarouselSchema>({
 
   watch({ track, action, context, prop, send, flush }) {
     track([() => prop("slidesPerPage"), () => prop("slidesPerMove")], () => {
-      action(["setSnapPoints"])
+      action(["measureSnapPoints"])
     })
+
     track([() => context.get("page")], () => {
-      action(["scrollToPage", "focusIndicatorEl", "resetAutoplayCountdown"])
+      action(["scrollToPage", "focusIndicator", "resetAutoplayCountdown"])
     })
+
     track([() => prop("orientation"), () => prop("autoSize"), () => prop("dir")], () => {
       // Measure once the new layout is in the DOM
-      flush(() => action(["setSnapPoints", "scrollToPage"]))
+      flush(() => action(["measureSnapPoints", "scrollToPage"]))
     })
+
     // Realign only when the snap points move, so content or size changes don't interrupt a scroll
     track([() => context.get("pageSnapPoints").join(",")], () => {
       send({ type: "SNAP.CHANGE" })
     })
+
     track([() => prop("count")], () => {
       send({ type: "SNAP.REFRESH" })
     })
+
     track([() => prop("playing")], () => {
       if (prop("playing") === undefined) return
       send({ type: prop("playing") ? "CONTROLLED.PLAY" : "CONTROLLED.STOP" })
@@ -135,33 +152,34 @@ export const machine = createMachine<CarouselSchema>({
   on: {
     "PAGE.NEXT": {
       target: "idle",
-      actions: ["clearScrollEndTimer", "setNextPage"],
+      actions: ["clearScrollEndTimeout", "setNextPage"],
     },
     "PAGE.PREV": {
       target: "idle",
-      actions: ["clearScrollEndTimer", "setPrevPage"],
+      actions: ["clearScrollEndTimeout", "setPrevPage"],
     },
     "PAGE.SET": {
       target: "idle",
-      actions: ["clearScrollEndTimer", "setPage"],
+      actions: ["clearScrollEndTimeout", "setPage"],
     },
     "INDEX.SET": {
       target: "idle",
-      actions: ["clearScrollEndTimer", "setMatchingPage"],
+      actions: ["clearScrollEndTimeout", "setPageForIndex"],
     },
     "SNAP.REFRESH": {
-      actions: ["setSnapPoints"],
+      actions: ["measureSnapPoints"],
     },
     "PAGE.SCROLL": {
       actions: ["scrollToPage"],
     },
   },
 
-  effects: ["trackSlideMutation", "trackSlideIntersections", "trackSlideResize"],
+  effects: ["trackSlideMutation", "trackSlideIntersections", "trackSlideResize", "trackLoopJump"],
 
-  entry: ["setSnapPoints", "setPage", "skipAutoplayForReducedMotion"],
+  // Align before the first paint, so a loop doesn't show its copies first
+  entry: ["measureSnapPoints", "setPage", "scrollToPageIfDrifted", "setMounted", "skipAutoplayForReducedMotion"],
 
-  exit: ["clearScrollEndTimer", "cancelFrames", "clearAutoplayCountdown"],
+  exit: ["clearScrollEndTimeout", "cancelFrames", "clearAutoplayCountdown"],
 
   states: {
     idle: {
@@ -171,7 +189,7 @@ export const machine = createMachine<CarouselSchema>({
         },
         "DRAGGING.START": {
           target: "dragging",
-          actions: ["invokeDragStart"],
+          actions: ["invokeOnDragStart"],
         },
         "AUTOPLAY.START": [
           {
@@ -196,7 +214,7 @@ export const machine = createMachine<CarouselSchema>({
     },
 
     focus: {
-      effects: ["trackKeyboardScroll"],
+      effects: ["trackKeyboardPaging"],
       on: {
         "SNAP.CHANGE": {
           actions: ["scrollToPageIfDrifted"],
@@ -208,16 +226,16 @@ export const machine = createMachine<CarouselSchema>({
           target: "autoplay",
         },
         "PAGE.NEXT": {
-          actions: ["clearScrollEndTimer", "setNextPage"],
+          actions: ["clearScrollEndTimeout", "setNextPage"],
         },
         "PAGE.PREV": {
-          actions: ["clearScrollEndTimer", "setPrevPage"],
+          actions: ["clearScrollEndTimeout", "setPrevPage"],
         },
         "PAGE.SET": {
-          actions: ["clearScrollEndTimer", "setPage"],
+          actions: ["clearScrollEndTimeout", "setPage"],
         },
         "INDEX.SET": {
-          actions: ["clearScrollEndTimer", "setMatchingPage"],
+          actions: ["clearScrollEndTimeout", "setPageForIndex"],
         },
         "USER.SCROLL": {
           target: "userScroll",
@@ -228,48 +246,48 @@ export const machine = createMachine<CarouselSchema>({
     dragging: {
       effects: ["trackDrag"],
       on: {
-        DRAGGING: {
-          actions: ["scrollSlides", "invokeDragging"],
+        "DRAGGING.MOVE": {
+          actions: ["scrollByDrag", "invokeOnDragMove"],
         },
         "DRAGGING.END": {
           target: "settling",
-          actions: ["endDragging"],
+          actions: ["scrollToReleaseSnap"],
         },
       },
     },
 
     settling: {
-      effects: ["trackSettlingScroll"],
+      effects: ["trackSettleEnd"],
       on: {
         "DRAGGING.START": {
           target: "dragging",
-          actions: ["clearScrollEndTimer", "invokeDragStart"],
+          actions: ["clearScrollEndTimeout", "invokeOnDragStart"],
         },
         "SCROLL.END": [
           {
             guard: "isPlayingOn",
             target: "autoplay",
-            actions: ["clearScrollEndTimer", "setClosestPage", "invokeDraggingEnd"],
+            actions: ["clearScrollEndTimeout", "setClosestPage", "invokeOnDragEnd"],
           },
           {
             guard: "isFocused",
             target: "focus",
-            actions: ["clearScrollEndTimer", "setClosestPage", "invokeDraggingEnd"],
+            actions: ["clearScrollEndTimeout", "setClosestPage", "invokeOnDragEnd"],
           },
           {
             target: "idle",
-            actions: ["clearScrollEndTimer", "setClosestPage", "invokeDraggingEnd"],
+            actions: ["clearScrollEndTimeout", "setClosestPage", "invokeOnDragEnd"],
           },
         ],
       },
     },
 
     userScroll: {
-      effects: ["trackScroll"],
+      effects: ["trackScrollEnd"],
       on: {
         "DRAGGING.START": {
           target: "dragging",
-          actions: ["invokeDragStart"],
+          actions: ["invokeOnDragStart"],
         },
         "SCROLL.END": [
           {
@@ -287,14 +305,14 @@ export const machine = createMachine<CarouselSchema>({
 
     autoplay: {
       initial: "running",
-      effects: ["trackDocumentVisibility", "trackScroll"],
+      effects: ["trackDocumentVisibility", "trackScrollEnd"],
       on: {
         "SNAP.CHANGE": {
           actions: ["scrollToPageIfDrifted"],
         },
         "DRAGGING.START": {
           target: "dragging",
-          actions: ["invokeDragStart", "invokeOnStop"],
+          actions: ["invokeOnDragStart", "invokeOnStop"],
         },
         "AUTOPLAY.PAUSE": [
           {
@@ -323,41 +341,41 @@ export const machine = createMachine<CarouselSchema>({
         "PAGE.NEXT": [
           {
             guard: "isPlayingControlled",
-            actions: ["clearScrollEndTimer", "setNextPage", "invokeOnStop", "restartAutoplayCountdown"],
+            actions: ["clearScrollEndTimeout", "setNextPage", "invokeOnStop", "restartAutoplayCountdown"],
           },
           {
             target: "idle",
-            actions: ["clearScrollEndTimer", "setNextPage", "invokeOnStop"],
+            actions: ["clearScrollEndTimeout", "setNextPage", "invokeOnStop"],
           },
         ],
         "PAGE.PREV": [
           {
             guard: "isPlayingControlled",
-            actions: ["clearScrollEndTimer", "setPrevPage", "invokeOnStop", "restartAutoplayCountdown"],
+            actions: ["clearScrollEndTimeout", "setPrevPage", "invokeOnStop", "restartAutoplayCountdown"],
           },
           {
             target: "idle",
-            actions: ["clearScrollEndTimer", "setPrevPage", "invokeOnStop"],
+            actions: ["clearScrollEndTimeout", "setPrevPage", "invokeOnStop"],
           },
         ],
         "PAGE.SET": [
           {
             guard: "isPlayingControlled",
-            actions: ["clearScrollEndTimer", "setPage", "invokeOnStop", "restartAutoplayCountdown"],
+            actions: ["clearScrollEndTimeout", "setPage", "invokeOnStop", "restartAutoplayCountdown"],
           },
           {
             target: "idle",
-            actions: ["clearScrollEndTimer", "setPage", "invokeOnStop"],
+            actions: ["clearScrollEndTimeout", "setPage", "invokeOnStop"],
           },
         ],
         "INDEX.SET": [
           {
             guard: "isPlayingControlled",
-            actions: ["clearScrollEndTimer", "setMatchingPage", "invokeOnStop", "restartAutoplayCountdown"],
+            actions: ["clearScrollEndTimeout", "setPageForIndex", "invokeOnStop", "restartAutoplayCountdown"],
           },
           {
             target: "idle",
-            actions: ["clearScrollEndTimer", "setMatchingPage", "invokeOnStop"],
+            actions: ["clearScrollEndTimeout", "setPageForIndex", "invokeOnStop"],
           },
         ],
       },
@@ -413,35 +431,45 @@ export const machine = createMachine<CarouselSchema>({
       trackSlideMutation({ scope, send }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
-        dom.syncTabIndex(scope)
-        return slideListObserver.observe(el, () => {
-          send({ type: "SNAP.REFRESH" })
+
+        const sync = () => {
+          dom.syncCloneTabIndex(scope)
           dom.syncTabIndex(scope)
-        })
+        }
+
+        // One measure for a burst of mutations, before the browser paints
+        const microtask = Microtask.create()
+        const refresh = () => {
+          microtask.request(() => {
+            send({ type: "SNAP.REFRESH" })
+            sync()
+          })
+        }
+
+        sync()
+        return callAll(slideListObserver.observe(el, refresh), microtask.cancel)
       },
 
       trackSlideResize({ scope, send }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
-        const exec = () => {
-          send({ type: "SNAP.REFRESH" })
-        }
+
+        // The observer reports each slide on its own; measure once for all of them
+        const microtask = Microtask.create()
+        const refresh = () => microtask.request(() => send({ type: "SNAP.REFRESH" }))
+
+        // Measure after the first layout, then place the track on the page
         const cancelInitialSync = raf(() => {
-          exec()
-          // sync initial scroll position
-          return raf(() => {
-            send({ type: "PAGE.SCROLL", instant: true })
-          })
+          send({ type: "SNAP.REFRESH" })
+          return raf(() => send({ type: "PAGE.SCROLL", instant: true }))
         })
 
-        const itemEls = dom.getItemEls(scope)
-        itemEls.forEach(exec)
-        const cleanups = [
-          resizeObserverBorderBox.observe(el, exec),
-          ...itemEls.map((el) => resizeObserverBorderBox.observe(el, exec)),
+        return callAll(
+          resizeObserverBorderBox.observe(el, refresh),
+          ...dom.getItemEls(scope).map((itemEl) => resizeObserverBorderBox.observe(itemEl, refresh)),
           cancelInitialSync,
-        ]
-        return callAll(...cleanups)
+          microtask.cancel,
+        )
       },
 
       trackSlideIntersections({ scope, prop, context }) {
@@ -451,20 +479,18 @@ export const machine = createMachine<CarouselSchema>({
         const onChange = (entry: IntersectionObserverEntry) => {
           const index = Number((entry.target as HTMLElement).dataset.index ?? "-1")
           if (Number.isNaN(index) || index === -1) return
+
           const slidesInView = context.get("slidesInView")
-          context.set(
-            "slidesInView",
-            entry.isIntersecting
-              ? Array.from(new Set([...slidesInView, index]))
-              : slidesInView.filter((i) => i !== index),
-          )
+          const next = entry.isIntersecting
+            ? Array.from(new Set([...slidesInView, index]))
+            : slidesInView.filter((i) => i !== index)
+          context.set("slidesInView", next)
         }
 
-        const cleanups = dom.getItemEls(scope).map((slide) => slideObserver.observe(slide, onChange))
-        return callAll(...cleanups)
+        return callAll(...dom.getItemEls(scope).map((slide) => slideObserver.observe(slide, onChange)))
       },
 
-      trackScroll({ send, refs, scope }) {
+      trackScrollEnd({ send, refs, scope }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
 
@@ -473,7 +499,7 @@ export const machine = createMachine<CarouselSchema>({
         })
       },
 
-      trackSettlingScroll({ send, refs, scope }) {
+      trackSettleEnd({ send, refs, scope }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
 
@@ -484,21 +510,35 @@ export const machine = createMachine<CarouselSchema>({
         })
       },
 
-      trackDocumentVisibility({ scope, send }) {
-        const doc = scope.getDoc()
-        const onVisibilityChange = () => {
-          send({ type: doc.visibilityState === "visible" ? "DOC.VISIBLE" : "DOC.HIDDEN" })
-        }
-        return addGlobalEvent(doc, "visibilitychange", onVisibilityChange)
+      // A scroll that settles on a copy jumps a lap to its real slide, which looks the same
+      trackLoopJump({ scope, refs, context, computed, prop, watchEffect }) {
+        return watchEffect([() => prop("loop")], () => {
+          const el = dom.getItemGroupEl(scope)
+          if (!el || !prop("loop")) return
+
+          return trackScrollEnd(el, () => {
+            const { length } = refs.get("loop")
+            const start = context.get("pageSnapPoints")[0]
+            if (!length || start == null) return
+
+            const horizontal = computed("isHorizontal")
+            const position = horizontal ? el.scrollLeft : el.scrollTop
+            const laps = getLapOffset(position, start, length)
+            if (!laps) return
+
+            el.scrollTo({ [horizontal ? "left" : "top"]: position - laps * length, behavior: "instant" })
+          })
+        })
       },
 
       trackDrag({ scope, send, computed, event: press }) {
-        // scrolling runs against the pointer
         const axis = () => (computed("isHorizontal") ? "x" : "y")
+
+        // Scrolling runs against the pointer
         return trackDrag(scope.getDoc(), {
           startPoint: press.point,
           onMove({ delta }) {
-            send({ type: "DRAGGING", left: -delta.x, top: -delta.y })
+            send({ type: "DRAGGING.MOVE", left: -delta.x, top: -delta.y })
           },
           onEnd({ offset, velocity, cancelled }) {
             const flick = cancelled ? 0 : getFlickVelocity(-velocity[axis()], -offset[axis()])
@@ -507,8 +547,7 @@ export const machine = createMachine<CarouselSchema>({
         })
       },
 
-      trackKeyboardScroll({ scope, send, context }) {
-        const win = scope.getWin()
+      trackKeyboardPaging({ scope, send, context }) {
         const onKeyDown = (event: KeyboardEvent) => {
           switch (event.key) {
             case "ArrowRight":
@@ -528,162 +567,242 @@ export const machine = createMachine<CarouselSchema>({
               send({ type: "PAGE.SET", index: context.get("pageSnapPoints").length - 1, src: "keyboard" })
           }
         }
-        return addDomEvent(win, "keydown", onKeyDown, { capture: true })
+
+        return addDomEvent(scope.getWin(), "keydown", onKeyDown, { capture: true })
+      },
+
+      trackDocumentVisibility({ scope, send }) {
+        const doc = scope.getDoc()
+        const onVisibilityChange = () => {
+          send({ type: doc.visibilityState === "visible" ? "DOC.VISIBLE" : "DOC.HIDDEN" })
+        }
+        return addGlobalEvent(doc, "visibilitychange", onVisibilityChange)
       },
     },
 
     actions: {
-      clearScrollEndTimer({ refs }) {
-        refs.get("scrollEndTimeout").cancel()
-      },
-      resumeAutoplayCountdown({ refs, computed, send }) {
-        resumeCountdown({ refs, computed, send })
-      },
-      pauseAutoplayCountdown({ refs }) {
-        refs.get("autoplayCountdown").pause()
-      },
-      resetAutoplayCountdown({ refs }) {
-        refs.get("autoplayCountdown").reset()
-      },
-      clearAutoplayCountdown({ refs }) {
-        refs.get("autoplayCountdown").clear()
-      },
-      cancelFrames({ refs }) {
-        refs.get("scrollFrame").cancel()
-        refs.get("focusFrame").cancel()
-      },
-      scrollToPage({ context, event, scope, computed, flush }) {
-        const behavior = event.instant ? "instant" : "smooth"
-        // `INDEX.SET` carries a slide index, not a page
-        const index = clampValue(context.get("page"), 0, context.get("pageSnapPoints").length - 1)
+      measureSnapPoints({ context, computed, scope, refs }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
-        const axis = computed("isHorizontal") ? "left" : "top"
-        flush(() => {
-          el.scrollTo({ [axis]: context.get("pageSnapPoints")[index], behavior })
-        })
-      },
-      scrollToPageIfDrifted({ context, scope, computed }) {
-        const el = dom.getItemGroupEl(scope)
-        if (!el) return
-        const snapPoint = context.get("pageSnapPoints")[context.get("page")]
-        if (snapPoint == null) return
-        const scrollPos = computed("isHorizontal") ? el.scrollLeft : el.scrollTop
-        if (Math.abs(scrollPos - snapPoint) <= DRIFT_THRESHOLD) return
-        const axis = computed("isHorizontal") ? "left" : "top"
-        el.scrollTo({ [axis]: snapPoint, behavior: "instant" })
-      },
-      setClosestPage({ context, scope, computed }) {
-        const el = dom.getItemGroupEl(scope)
-        if (!el) return
-        const scrollPosition = computed("isHorizontal") ? el.scrollLeft : el.scrollTop
-        const snapPoints = context.get("pageSnapPoints")
-        if (!snapPoints.length) return
 
-        context.set("page", getClosestSnapIndex(snapPoints, scrollPosition))
-      },
-      setNextPage({ context, prop, state }) {
-        const loop = state.matches("autoplay") || prop("loop")
-        const page = nextIndex(context.get("pageSnapPoints"), context.get("page"), { loop })
-        context.set("page", page)
-      },
-      setPrevPage({ context, prop, state }) {
-        const loop = state.matches("autoplay") || prop("loop")
-        const page = prevIndex(context.get("pageSnapPoints"), context.get("page"), { loop })
-        context.set("page", page)
-      },
-      setMatchingPage({ context, event, computed, scope, prop }) {
-        const el = dom.getItemGroupEl(scope)
-        if (!el) return
-        const pageSnapPoints = context.get("pageSnapPoints")
-        const snapPoint = findSnapPoint(
-          el,
-          computed("isHorizontal") ? "x" : "y",
-          (node) => node.dataset.index === event.index.toString(),
-        )
+        const horizontal = computed("isHorizontal")
+        const axis = horizontal ? "x" : "y"
+        const snapPoints = getScrollSnapPositions(el)[axis]
 
-        const page = snapPoint == null ? -1 : pageSnapPoints.findIndex((point) => Math.abs(point - snapPoint) < 1)
-        if (page !== -1) {
-          context.set("page", page)
-          return
-        }
+        // With copies, pages are the real slides' snap points: the first lap from slide 0
+        const length = dom.getLoopLength(scope, horizontal)
+        const start = length ? findSnapPoint(el, axis, (node) => dom.isFirstSlideEl(node)) : undefined
+        const looping = length !== 0 && start != null
 
-        const perMove = getSlidesPerMove(prop("slidesPerMove"), prop("slidesPerPage"))
-        const fallbackPage = getPageForIndex(event.index, perMove, pageSnapPoints.length)
-        if (fallbackPage != null) context.set("page", fallbackPage)
-      },
-      setPage({ context, event }) {
-        const page = event.index ?? context.get("page")
-        context.set("page", page)
-      },
-      setSnapPoints({ context, computed, scope }) {
-        const el = dom.getItemGroupEl(scope)
-        if (!el) return
-        const scrollSnapPoints = getScrollSnapPositions(el)
-        const pageSnapPoints = computed("isHorizontal") ? scrollSnapPoints.x : scrollSnapPoints.y
+        const copiesAdded = looping && !refs.get("loop").length
+        refs.set("loop", looping ? { length, snapPoints } : { length: 0, snapPoints: [] })
+
+        const pageSnapPoints = looping
+          ? snapPoints.filter((point) => getLapOffset(point, start, length) === 0)
+          : snapPoints
         context.set("pageSnapPoints", pageSnapPoints)
+        if (!pageSnapPoints.length) return
 
         // Write only when out of range, since `page` can lag a render and writing it back would revert a change
-        if (!pageSnapPoints.length) return
         const page = context.get("page")
         const index = clampValue(page, 0, pageSnapPoints.length - 1)
         if (index !== page) context.set("page", index)
+
+        // Copies just went in before the slides: shift by their width before the browser paints
+        if (copiesAdded) el.scrollTo({ [horizontal ? "left" : "top"]: pageSnapPoints[index], behavior: "instant" })
       },
-      scrollSlides({ scope, event }) {
-        const el = dom.getItemGroupEl(scope)
-        el?.scrollBy({ left: event.left, top: event.top, behavior: "instant" })
+
+      setMounted({ context }) {
+        context.set("mounted", true)
       },
-      endDragging({ scope, context, computed, event, refs }) {
+
+      setNextPage({ context, prop, state, refs }) {
+        const loop = state.matches("autoplay") || prop("loop")
+        refs.set("pageDirection", 1)
+        context.set("page", nextIndex(context.get("pageSnapPoints"), context.get("page"), { loop }))
+      },
+
+      setPrevPage({ context, prop, state, refs }) {
+        const loop = state.matches("autoplay") || prop("loop")
+        refs.set("pageDirection", -1)
+        context.set("page", prevIndex(context.get("pageSnapPoints"), context.get("page"), { loop }))
+      },
+
+      setPage({ context, event, refs }) {
+        const page = event.index ?? context.get("page")
+        refs.set("pageDirection", Math.sign(page - context.get("page")))
+        context.set("page", page)
+      },
+
+      setPageForIndex({ context, event, computed, scope, prop, refs }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
 
-        const isHorizontal = computed("isHorizontal")
-        const scrollPos = isHorizontal ? el.scrollLeft : el.scrollTop
+        const pageSnapPoints = context.get("pageSnapPoints")
+        const axis = computed("isHorizontal") ? "x" : "y"
+        const snapPoint = findSnapPoint(el, axis, (node) => dom.isSlideEl(node, event.index))
 
-        // Use already-calculated snap points (no DOM recalculation!)
+        let page = snapPoint == null ? -1 : pageSnapPoints.findIndex((point) => Math.abs(point - snapPoint) < 1)
+        if (page === -1) {
+          const perMove = getSlidesPerMove(prop("slidesPerMove"), prop("slidesPerPage"))
+          page = getPageForIndex(event.index, perMove, pageSnapPoints.length) ?? -1
+        }
+        if (page === -1) return
+
+        refs.set("pageDirection", Math.sign(page - context.get("page")))
+        context.set("page", page)
+      },
+
+      setClosestPage({ context, scope, computed, refs }) {
+        const el = dom.getItemGroupEl(scope)
+        if (!el) return
+
         const snapPoints = context.get("pageSnapPoints")
         if (!snapPoints.length) return
 
-        const target = snapPoints[getReleaseSnapIndex(snapPoints, scrollPos, event.velocity)]
+        const position = computed("isHorizontal") ? el.scrollLeft : el.scrollTop
+        const { length } = refs.get("loop")
+        const page = length
+          ? getClosestLoopPage(snapPoints, position, length)
+          : getClosestSnapIndex(snapPoints, position)
+
+        refs.set("pageDirection", 0)
+        context.set("page", page)
+      },
+
+      scrollToPage({ context, event, scope, computed, flush, refs }) {
+        const el = dom.getItemGroupEl(scope)
+        if (!el) return
+
+        // `INDEX.SET` carries a slide index, not a page
+        const index = clampValue(context.get("page"), 0, context.get("pageSnapPoints").length - 1)
+        const behavior = event.instant ? "instant" : "smooth"
+        const horizontal = computed("isHorizontal")
+        const axis = horizontal ? "left" : "top"
+
+        const direction = refs.get("pageDirection")
+        refs.set("pageDirection", 0)
+
+        flush(() => {
+          const target = context.get("pageSnapPoints")[index]
+          const { length, snapPoints } = refs.get("loop")
+
+          if (!length || event.instant) {
+            el.scrollTo({ [axis]: target, behavior })
+            return
+          }
+
+          // Looping, a move keeps its direction, so the last page moves on to the first
+          const position = horizontal ? el.scrollLeft : el.scrollTop
+          const loopTarget = getLoopTarget(target, position, length, snapPoints, direction)
+          if (loopTarget.jump) el.scrollTo({ [axis]: position + loopTarget.jump, behavior: "instant" })
+          el.scrollTo({ [axis]: loopTarget.target, behavior })
+        })
+      },
+
+      scrollToPageIfDrifted({ context, scope, computed }) {
+        const el = dom.getItemGroupEl(scope)
+        if (!el) return
+
+        const snapPoint = context.get("pageSnapPoints")[context.get("page")]
+        if (snapPoint == null) return
+
+        const horizontal = computed("isHorizontal")
+        const position = horizontal ? el.scrollLeft : el.scrollTop
+        if (Math.abs(position - snapPoint) <= DRIFT_THRESHOLD) return
+
+        el.scrollTo({ [horizontal ? "left" : "top"]: snapPoint, behavior: "instant" })
+      },
+
+      scrollByDrag({ scope, event }) {
+        const el = dom.getItemGroupEl(scope)
+        el?.scrollBy({ left: event.left, top: event.top, behavior: "instant" })
+      },
+
+      scrollToReleaseSnap({ scope, context, computed, event, refs }) {
+        const el = dom.getItemGroupEl(scope)
+        if (!el) return
+
+        // Looping, a release can land on a copy
+        const { length, snapPoints: loopSnapPoints } = refs.get("loop")
+        const snapPoints = length ? loopSnapPoints : context.get("pageSnapPoints")
+        if (!snapPoints.length) return
+
+        const horizontal = computed("isHorizontal")
+        const position = horizontal ? el.scrollLeft : el.scrollTop
+        const target = snapPoints[getReleaseSnapIndex(snapPoints, position, event.velocity)]
 
         refs.get("scrollFrame").request(() => {
           el.scrollTo({
-            left: isHorizontal ? target : el.scrollLeft,
-            top: isHorizontal ? el.scrollTop : target,
+            left: horizontal ? target : el.scrollLeft,
+            top: horizontal ? el.scrollTop : target,
             behavior: "smooth",
           })
         })
       },
-      focusIndicatorEl({ context, event, scope, refs }) {
+
+      focusIndicator({ context, event, scope, refs }) {
         if (!event.focusIndicator) return
         const el = dom.getIndicatorEl(scope, context.get("page"))
         if (!el) return
         refs.get("focusFrame").request(() => el.focus({ preventScroll: true }))
       },
-      invokeDragStart({ context, prop }) {
-        prop("onDragStatusChange")?.({ type: "dragging.start", isDragging: true, page: context.get("page") })
+
+      resumeAutoplayCountdown({ refs, computed, send }) {
+        resumeCountdown({ refs, computed, send })
       },
-      invokeDragging({ context, prop }) {
-        prop("onDragStatusChange")?.({ type: "dragging", isDragging: true, page: context.get("page") })
+
+      pauseAutoplayCountdown({ refs }) {
+        refs.get("autoplayCountdown").pause()
       },
-      invokeDraggingEnd({ context, prop }) {
-        prop("onDragStatusChange")?.({ type: "dragging.end", isDragging: false, page: context.get("page") })
+
+      resetAutoplayCountdown({ refs }) {
+        refs.get("autoplayCountdown").reset()
       },
-      invokeOnPlay({ prop, event }) {
-        prop("onPlayingChange")?.({ playing: true, reason: getPlayingChangeReason(event) })
-      },
-      invokeOnStop({ prop, event }) {
-        prop("onPlayingChange")?.({ playing: false, reason: getPlayingChangeReason(event) })
-      },
+
       restartAutoplayCountdown({ state, refs, computed, send }) {
         if (!state.matches("autoplay.running")) return
         refs.get("autoplayCountdown").reset()
         resumeCountdown({ refs, computed, send })
       },
+
+      clearAutoplayCountdown({ refs }) {
+        refs.get("autoplayCountdown").clear()
+      },
+
       skipAutoplayForReducedMotion({ state, prop, scope, send }) {
         if (prop("playing") !== undefined || !state.matches("autoplay")) return
         if (!prefersReducedMotion(scope.getWin())) return
         send({ type: "AUTOPLAY.PAUSE", src: "reduced-motion" })
+      },
+
+      clearScrollEndTimeout({ refs }) {
+        refs.get("scrollEndTimeout").cancel()
+      },
+
+      cancelFrames({ refs }) {
+        refs.get("scrollFrame").cancel()
+        refs.get("focusFrame").cancel()
+      },
+
+      invokeOnDragStart({ context, prop }) {
+        prop("onDragStatusChange")?.({ type: "dragging.start", isDragging: true, page: context.get("page") })
+      },
+
+      invokeOnDragMove({ context, prop }) {
+        prop("onDragStatusChange")?.({ type: "dragging", isDragging: true, page: context.get("page") })
+      },
+
+      invokeOnDragEnd({ context, prop }) {
+        prop("onDragStatusChange")?.({ type: "dragging.end", isDragging: false, page: context.get("page") })
+      },
+
+      invokeOnPlay({ prop, event }) {
+        prop("onPlayingChange")?.({ playing: true, reason: getPlayingChangeReason(event) })
+      },
+
+      invokeOnStop({ prop, event }) {
+        prop("onPlayingChange")?.({ playing: false, reason: getPlayingChangeReason(event) })
       },
     },
   },

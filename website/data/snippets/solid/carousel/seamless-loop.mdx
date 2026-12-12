@@ -1,0 +1,30 @@
+```jsx {2,7-13,19-25}
+const service = useMachine(carousel.machine, {
+  loop: true,
+  // ...
+})
+
+<div {...api().getItemGroupProps()}>
+  <For each={api().getClones({ type: "before" })}>
+    {(index) => (
+      <div {...api().getItemCloneProps({ index })}>
+        <img src={items[index]} alt="" />
+      </div>
+    )}
+  </For>
+  <For each={items}>
+    {(image, index) => (
+      <div {...api().getItemProps({ index: index() })}>
+        <img src={image} alt="" />
+      </div>
+    )}
+  </For>
+  <For each={api().getClones({ type: "after" })}>
+    {(index) => (
+      <div {...api().getItemCloneProps({ index })}>
+        <img src={items[index]} alt="" />
+      </div>
+    )}
+  </For>
+</div>
+```

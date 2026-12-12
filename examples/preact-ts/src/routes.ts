@@ -45,6 +45,7 @@ export const routes: RouteDefinition[] = [
   { path: "/carousel/auto-size", component: lazy(() => import("./pages/carousel/auto-size")) },
   { path: "/carousel/basic", component: lazy(() => import("./pages/carousel/basic")) },
   { path: "/carousel/dialog", component: lazy(() => import("./pages/carousel/dialog")) },
+  { path: "/carousel/loop", component: lazy(() => import("./pages/carousel/loop")) },
   { path: "/carousel/mutation", component: lazy(() => import("./pages/carousel/mutation")) },
   { path: "/carousel/thumbnail", component: lazy(() => import("./pages/carousel/thumbnail")) },
   { path: "/cascade-select/basic", component: lazy(() => import("./pages/cascade-select/basic")) },

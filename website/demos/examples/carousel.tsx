@@ -30,6 +30,7 @@ function Slides(props: {
   indicators?: boolean
   widths?: string[]
   snapAlign?: "start" | "center" | "end"
+  clones?: boolean
   footer?: React.ReactNode
 }) {
   const { api, widths, indicators = true } = props
@@ -39,6 +40,16 @@ function Slides(props: {
         <LuChevronLeft />
       </button>
       <div className={styles.ItemGroup} {...api.getItemGroupProps()}>
+        {props.clones &&
+          api.getClones({ type: "before" }).map((index) => (
+            <div
+              key={`before-${index}`}
+              className={styles.Item}
+              {...api.getItemCloneProps({ index })}
+            >
+              <img src={items[index].src} alt="" draggable={false} />
+            </div>
+          ))}
         {items.map((item, index) => {
           const itemProps = api.getItemProps({
             index,
@@ -55,6 +66,16 @@ function Slides(props: {
             </div>
           )
         })}
+        {props.clones &&
+          api.getClones({ type: "after" }).map((index) => (
+            <div
+              key={`after-${index}`}
+              className={styles.Item}
+              {...api.getItemCloneProps({ index })}
+            >
+              <img src={items[index].src} alt="" draggable={false} />
+            </div>
+          ))}
       </div>
       <button className={styles.NextTrigger} {...api.getNextTriggerProps()}>
         <LuChevronRight />
@@ -132,6 +153,16 @@ export function CarouselSlidesPerMove() {
 export function CarouselLoop() {
   const api = useCarousel({ loop: true })
   return <Slides api={api} />
+}
+
+export function CarouselSeamlessLoop() {
+  const api = useCarousel({
+    loop: true,
+    slidesPerPage: 2,
+    spacing: "8px",
+    allowMouseDrag: true,
+  })
+  return <Slides api={api} clones />
 }
 
 export function CarouselAutoSize() {
@@ -311,6 +342,7 @@ export const carouselExamples = {
   CarouselSlidesPerPage,
   CarouselSlidesPerMove,
   CarouselLoop,
+  CarouselSeamlessLoop,
   CarouselAutoSize,
   CarouselMouseDrag,
   CarouselAutoplay,

@@ -9,12 +9,11 @@ import {
 } from "@zag-js/dom-query"
 import { isFocusable } from "@zag-js/dom-query/tabbable"
 import type { EventKeyMap, NormalizeProps, PropTypes, Required } from "@zag-js/types"
-import { throttle } from "@zag-js/utils/functions"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { clampValue } from "@zag-js/utils/number"
 import { parts } from "./carousel.anatomy"
 import * as dom from "./carousel.dom"
-import { getSlidesPerMove, isSnapTarget } from "./carousel.utils"
+import { getCloneCount, getSlidesPerMove, isSnapTarget } from "./carousel.utils"
 import type {
   CarouselApi,
   CarouselService,
@@ -51,6 +50,7 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
   const page = context.get("page")
   const activePage = pageSnapPoints.length ? clampValue(page, 0, pageSnapPoints.length - 1) : 0
   const slidesPerPage = prop("slidesPerPage")
+  const perMove = getSlidesPerMove(prop("slidesPerMove"), slidesPerPage)
 
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
 
@@ -60,6 +60,14 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
 
   function getItemState(props: ItemProps): ItemState {
     return { index: props.index, inView: context.get("slidesInView").includes(props.index) }
+  }
+
+  function getItemStyle(props: ItemProps) {
+    return {
+      flex: "0 0 auto",
+      [horizontal ? "maxWidth" : "maxHeight"]: "100%",
+      scrollSnapAlign: isSnapTarget(props.index, perMove) ? (props.snapAlign ?? "start") : undefined,
+    }
   }
 
   function getIndicatorState(props: IndicatorProps): IndicatorState {
@@ -103,7 +111,7 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
       send({ type: "AUTOPLAY.PAUSE", src: "script" })
     },
     isInView(index) {
-      return Array.from(context.get("slidesInView")).includes(index)
+      return context.get("slidesInView").includes(index)
     },
     refresh() {
       send({ type: "SNAP.REFRESH" })
@@ -161,17 +169,12 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
           event.preventDefault()
           send({ type: "DRAGGING.START", point: getEventPoint(event) })
         },
-        onWheel: throttle<any>((event: WheelEvent) => {
-          const axis = prop("orientation") === "horizontal" ? "deltaX" : "deltaY"
-
-          const isScrollingLeft = event[axis] < 0
-          if (isScrollingLeft && !computed("canScrollPrevious")) return
-
-          const isScrollingRight = event[axis] > 0
-          if (isScrollingRight && !computed("canScrollNext")) return
-
+        onWheel(event) {
+          const delta = horizontal ? event.deltaX : event.deltaY
+          if (delta < 0 && !canScrollPrevious) return
+          if (delta > 0 && !canScrollNext) return
           send({ type: "USER.SCROLL" })
-        }, 150),
+        },
         onTouchStart() {
           send({ type: "USER.SCROLL" })
         },
@@ -202,14 +205,28 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         "data-orientation": prop("orientation"),
         "aria-label": translations.item(props.index, prop("count")),
         "aria-hidden": ariaAttr(!itemState.inView),
-        style: {
-          flex: "0 0 auto",
-          [horizontal ? "maxWidth" : "maxHeight"]: "100%",
-          scrollSnapAlign: isSnapTarget(props.index, getSlidesPerMove(prop("slidesPerMove"), prop("slidesPerPage")))
-            ? (props.snapAlign ?? "start")
-            : undefined,
-        },
+        style: getItemStyle(props),
       })
+    },
+
+    getItemCloneProps(props) {
+      return normalize.element({
+        ...parts.item.attrs(scope.id),
+        dir: prop("dir"),
+        "data-index": props.index,
+        "data-clone": "",
+        "data-orientation": prop("orientation"),
+        "aria-hidden": true,
+        style: getItemStyle(props),
+      })
+    },
+
+    getClones(props) {
+      if (!prop("loop") || !context.get("mounted")) return []
+      const count = prop("count")
+      const size = getCloneCount(count, slidesPerPage, perMove)
+      const indexes = Array.from({ length: size }, (_, i) => i)
+      return props.type === "before" ? indexes.map((i) => count - size + i) : indexes
     },
 
     getControlProps() {

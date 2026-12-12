@@ -1,0 +1,24 @@
+```tsx {2,7-11,17-21}
+const service = useMachine(carousel.machine, {
+  loop: true,
+  // ...
+})
+
+<div {...api.getItemGroupProps()}>
+  {api.getClones({ type: "before" }).map((index) => (
+    <div key={`before-${index}`} {...api.getItemCloneProps({ index })}>
+      <img src={items[index]} alt="" />
+    </div>
+  ))}
+  {items.map((image, index) => (
+    <div key={index} {...api.getItemProps({ index })}>
+      <img src={image} alt="" />
+    </div>
+  ))}
+  {api.getClones({ type: "after" }).map((index) => (
+    <div key={`after-${index}`} {...api.getItemCloneProps({ index })}>
+      <img src={items[index]} alt="" />
+    </div>
+  ))}
+</div>
+```

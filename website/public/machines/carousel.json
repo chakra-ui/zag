@@ -37,6 +37,24 @@
       "label": "autoplay",
       "parent": null,
       "initial": false
+    },
+    {
+      "id": "autoplay.running",
+      "label": "running",
+      "parent": "autoplay",
+      "initial": true
+    },
+    {
+      "id": "autoplay.hovered",
+      "label": "hovered",
+      "parent": "autoplay",
+      "initial": false
+    },
+    {
+      "id": "autoplay.hidden",
+      "label": "hidden",
+      "parent": "autoplay",
+      "initial": false
     }
   ],
   "transitions": [
@@ -78,14 +96,20 @@
     },
     {
       "from": "autoplay",
+      "to": null,
+      "event": "AUTOPLAY.PAUSE",
+      "guard": "isPlayingControlled"
+    },
+    {
+      "from": "autoplay",
       "to": "idle",
       "event": "AUTOPLAY.PAUSE",
       "guard": null
     },
     {
       "from": "autoplay",
-      "to": null,
-      "event": "AUTOPLAY.TICK",
+      "to": "idle",
+      "event": "CONTROLLED.STOP",
       "guard": null
     },
     {
@@ -97,19 +121,121 @@
     {
       "from": "autoplay",
       "to": null,
+      "event": "INDEX.SET",
+      "guard": "isPlayingControlled"
+    },
+    {
+      "from": "autoplay",
+      "to": "idle",
+      "event": "INDEX.SET",
+      "guard": null
+    },
+    {
+      "from": "autoplay",
+      "to": null,
+      "event": "PAGE.NEXT",
+      "guard": "isPlayingControlled"
+    },
+    {
+      "from": "autoplay",
+      "to": "idle",
+      "event": "PAGE.NEXT",
+      "guard": null
+    },
+    {
+      "from": "autoplay",
+      "to": null,
+      "event": "PAGE.PREV",
+      "guard": "isPlayingControlled"
+    },
+    {
+      "from": "autoplay",
+      "to": "idle",
+      "event": "PAGE.PREV",
+      "guard": null
+    },
+    {
+      "from": "autoplay",
+      "to": null,
+      "event": "PAGE.SET",
+      "guard": "isPlayingControlled"
+    },
+    {
+      "from": "autoplay",
+      "to": "idle",
+      "event": "PAGE.SET",
+      "guard": null
+    },
+    {
+      "from": "autoplay",
+      "to": null,
       "event": "SNAP.CHANGE",
       "guard": null
     },
     {
-      "from": "dragging",
+      "from": "autoplay",
       "to": null,
-      "event": "DRAGGING",
+      "event": "VIEWPORT.FOCUS",
+      "guard": "isPlayingControlled"
+    },
+    {
+      "from": "autoplay",
+      "to": "focus",
+      "event": "VIEWPORT.FOCUS",
       "guard": null
+    },
+    {
+      "from": "autoplay.hidden",
+      "to": "autoplay.running",
+      "event": "DOC.VISIBLE",
+      "guard": null
+    },
+    {
+      "from": "autoplay.hovered",
+      "to": "autoplay.hidden",
+      "event": "DOC.HIDDEN",
+      "guard": null
+    },
+    {
+      "from": "autoplay.hovered",
+      "to": "autoplay.running",
+      "event": "POINTER.LEAVE",
+      "guard": null
+    },
+    {
+      "from": "autoplay.running",
+      "to": null,
+      "event": "AUTOPLAY.TICK",
+      "guard": null
+    },
+    {
+      "from": "autoplay.running",
+      "to": "autoplay.hidden",
+      "event": "DOC.HIDDEN",
+      "guard": null
+    },
+    {
+      "from": "autoplay.running",
+      "to": "autoplay.hovered",
+      "event": "POINTER.ENTER",
+      "guard": "pauseOnHover"
     },
     {
       "from": "dragging",
       "to": "settling",
       "event": "DRAGGING.END",
+      "guard": null
+    },
+    {
+      "from": "dragging",
+      "to": null,
+      "event": "DRAGGING.MOVE",
+      "guard": null
+    },
+    {
+      "from": "focus",
+      "to": "autoplay",
+      "event": "CONTROLLED.PLAY",
       "guard": null
     },
     {
@@ -156,8 +282,20 @@
     },
     {
       "from": "idle",
+      "to": null,
+      "event": "AUTOPLAY.START",
+      "guard": "isPlayingControlled"
+    },
+    {
+      "from": "idle",
       "to": "autoplay",
       "event": "AUTOPLAY.START",
+      "guard": null
+    },
+    {
+      "from": "idle",
+      "to": "autoplay",
+      "event": "CONTROLLED.PLAY",
       "guard": null
     },
     {
@@ -192,6 +330,12 @@
     },
     {
       "from": "settling",
+      "to": "autoplay",
+      "event": "SCROLL.END",
+      "guard": "isPlayingOn"
+    },
+    {
+      "from": "settling",
       "to": "focus",
       "event": "SCROLL.END",
       "guard": "isFocused"
@@ -223,43 +367,61 @@
   ],
   "layouts": {
     "right": {
-      "width": 1899,
-      "height": 530,
+      "width": 2842,
+      "height": 596,
       "states": {
         "idle": {
-          "x": 463,
-          "y": 227,
+          "x": 459,
+          "y": 323,
           "w": 78,
           "h": 44
         },
         "focus": {
-          "x": 878,
-          "y": 349,
+          "x": 1311,
+          "y": 354,
           "w": 86,
           "h": 44
         },
         "dragging": {
-          "x": 1758,
-          "y": 158,
+          "x": 2701,
+          "y": 264,
           "w": 109,
           "h": 44
         },
         "settling": {
           "x": 48,
-          "y": 62,
+          "y": 83,
           "w": 109,
           "h": 44
         },
         "userScroll": {
-          "x": 1306,
-          "y": 343,
+          "x": 846,
+          "y": 328,
           "w": 124,
           "h": 44
         },
         "autoplay": {
-          "x": 869,
-          "y": 168,
-          "w": 109,
+          "x": 1748,
+          "y": 198,
+          "w": 625,
+          "h": 176
+        },
+        "autoplay.running": {
+          "x": 2025,
+          "y": 292,
+          "w": 101,
+          "h": 44
+        },
+        "autoplay.hovered": {
+          "x": 1772,
+          "y": 258,
+          "w": 101,
+          "h": 44
+        },
+        "autoplay.hidden": {
+          "x": 2255,
+          "y": 285,
+          "w": 94,
           "h": 44
         }
       },
@@ -268,115 +430,173 @@
           "from": "autoplay",
           "to": "idle",
           "events": [
-            "AUTOPLAY.PAUSE"
+            "AUTOPLAY.PAUSE",
+            "CONTROLLED.STOP",
+            "INDEX.SET",
+            "PAGE.NEXT",
+            "PAGE.PREV",
+            "PAGE.SET"
           ],
           "lines": [
-            "AUTOPLAY.PAUSE"
+            "AUTOPLAY.PAUSE",
+            "CONTROLLED.STOP",
+            "INDEX.SET",
+            "+3 more"
           ],
           "points": [
-            [
-              869,
-              183
-            ],
-            [
-              785,
-              183
-            ],
-            [
-              785,
-              171
-            ],
-            [
-              567,
-              171
-            ],
-            [
-              567,
-              233
-            ],
-            [
-              541,
-              233
-            ]
+            [1748, 257],
+            [563, 257],
+            [563, 329],
+            [537, 329]
           ],
           "label": {
-            "x": 651,
-            "y": 140,
+            "x": 1080,
+            "y": 178,
+            "w": 115,
+            "h": 72
+          }
+        },
+        {
+          "from": "autoplay",
+          "to": "dragging",
+          "events": ["DRAGGING.START"],
+          "lines": ["DRAGGING.START"],
+          "points": [
+            [2373, 286],
+            [2701, 286]
+          ],
+          "label": {
+            "x": 2483,
+            "y": 293,
             "w": 108,
             "h": 24
           }
         },
         {
           "from": "autoplay",
-          "to": "dragging",
-          "events": [
-            "DRAGGING.START"
-          ],
-          "lines": [
-            "DRAGGING.START"
-          ],
+          "to": "focus",
+          "events": ["VIEWPORT.FOCUS"],
+          "lines": ["VIEWPORT.FOCUS"],
           "points": [
-            [
-              978,
-              190
-            ],
-            [
-              1004,
-              190
-            ],
-            [
-              1004,
-              180
-            ],
-            [
-              1758,
-              180
-            ]
+            [1748, 315],
+            [1664, 315],
+            [1664, 366],
+            [1439, 366],
+            [1439, 369],
+            [1397, 369]
           ],
           "label": {
-            "x": 1314,
-            "y": 187,
+            "x": 1527,
+            "y": 335,
             "w": 108,
+            "h": 24
+          }
+        },
+        {
+          "from": "autoplay.hidden",
+          "to": "autoplay.running",
+          "events": ["DOC.VISIBLE"],
+          "lines": ["DOC.VISIBLE"],
+          "points": [
+            [2255, 318],
+            [2245, 318],
+            [2245, 322],
+            [2126, 322]
+          ],
+          "label": {
+            "x": 2146,
+            "y": 325,
+            "w": 89,
+            "h": 24
+          }
+        },
+        {
+          "from": "autoplay.hovered",
+          "to": "autoplay.hidden",
+          "events": ["DOC.HIDDEN"],
+          "lines": ["DOC.HIDDEN"],
+          "points": [
+            [1873, 269],
+            [2245, 269],
+            [2245, 296],
+            [2255, 296]
+          ],
+          "label": {
+            "x": 2035,
+            "y": 242,
+            "w": 82,
+            "h": 24
+          }
+        },
+        {
+          "from": "autoplay.hovered",
+          "to": "autoplay.running",
+          "events": ["POINTER.LEAVE"],
+          "lines": ["POINTER.LEAVE"],
+          "points": [
+            [1873, 291],
+            [1883, 291],
+            [1883, 318],
+            [2015, 318],
+            [2015, 322],
+            [2025, 322]
+          ],
+          "label": {
+            "x": 1903,
+            "y": 321,
+            "w": 102,
+            "h": 24
+          }
+        },
+        {
+          "from": "autoplay.running",
+          "to": "autoplay.hidden",
+          "events": ["DOC.HIDDEN"],
+          "lines": ["DOC.HIDDEN"],
+          "points": [
+            [2126, 307],
+            [2255, 307]
+          ],
+          "label": {
+            "x": 2150,
+            "y": 280,
+            "w": 82,
+            "h": 24
+          }
+        },
+        {
+          "from": "autoplay.running",
+          "to": "autoplay.hovered",
+          "events": ["POINTER.ENTER"],
+          "lines": ["POINTER.ENTER"],
+          "points": [
+            [2025, 307],
+            [1893, 307],
+            [1893, 280],
+            [1873, 280]
+          ],
+          "label": {
+            "x": 1903,
+            "y": 280,
+            "w": 102,
             "h": 24
           }
         },
         {
           "from": "dragging",
           "to": "settling",
-          "events": [
-            "DRAGGING.END"
-          ],
-          "lines": [
-            "DRAGGING.END"
-          ],
+          "events": ["DRAGGING.END"],
+          "lines": ["DRAGGING.END"],
           "points": [
-            [
-              1758,
-              165
-            ],
-            [
-              1684,
-              165
-            ],
-            [
-              1684,
-              63
-            ],
-            [
-              183,
-              63
-            ],
-            [
-              183,
-              71
-            ],
-            [
-              157,
-              71
-            ]
+            [2701, 271],
+            [2627, 271],
+            [2627, 63],
+            [183, 63],
+            [183, 90],
+            [157, 90]
           ],
           "label": {
-            "x": 876,
+            "x": 1090,
             "y": 32,
             "w": 95,
             "h": 24
@@ -384,34 +604,36 @@
         },
         {
           "from": "focus",
-          "to": "userScroll",
-          "events": [
-            "USER.SCROLL"
-          ],
-          "lines": [
-            "USER.SCROLL"
-          ],
+          "to": "autoplay",
+          "events": ["CONTROLLED.PLAY"],
+          "lines": ["CONTROLLED.PLAY"],
           "points": [
-            [
-              964,
-              364
-            ],
-            [
-              1004,
-              364
-            ],
-            [
-              1004,
-              361
-            ],
-            [
-              1306,
-              361
-            ]
+            [1397, 383],
+            [1674, 383],
+            [1674, 344],
+            [1748, 344]
           ],
           "label": {
-            "x": 1098,
-            "y": 330,
+            "x": 1523,
+            "y": 390,
+            "w": 115,
+            "h": 24
+          }
+        },
+        {
+          "from": "focus",
+          "to": "userScroll",
+          "events": ["USER.SCROLL"],
+          "lines": ["USER.SCROLL"],
+          "points": [
+            [1311, 369],
+            [1016, 369],
+            [1016, 339],
+            [970, 339]
+          ],
+          "label": {
+            "x": 1093,
+            "y": 338,
             "w": 89,
             "h": 24
           }
@@ -419,41 +641,19 @@
         {
           "from": "focus",
           "to": "idle",
-          "events": [
-            "VIEWPORT.BLUR"
-          ],
-          "lines": [
-            "VIEWPORT.BLUR"
-          ],
+          "events": ["VIEWPORT.BLUR"],
+          "lines": ["VIEWPORT.BLUR"],
           "points": [
-            [
-              878,
-              360
-            ],
-            [
-              785,
-              360
-            ],
-            [
-              785,
-              354
-            ],
-            [
-              587,
-              354
-            ],
-            [
-              587,
-              255
-            ],
-            [
-              541,
-              255
-            ]
+            [1311, 383],
+            [1231, 383],
+            [1231, 459],
+            [583, 459],
+            [583, 351],
+            [537, 351]
           ],
           "label": {
-            "x": 654,
-            "y": 323,
+            "x": 857,
+            "y": 428,
             "w": 102,
             "h": 24
           }
@@ -461,83 +661,39 @@
         {
           "from": "idle",
           "to": "autoplay",
-          "events": [
-            "AUTOPLAY.START"
-          ],
-          "lines": [
-            "AUTOPLAY.START"
-          ],
+          "events": ["AUTOPLAY.START", "CONTROLLED.PLAY"],
+          "lines": ["AUTOPLAY.START", "CONTROLLED.PLAY"],
           "points": [
-            [
-              541,
-              238
-            ],
-            [
-              577,
-              238
-            ],
-            [
-              577,
-              188
-            ],
-            [
-              785,
-              188
-            ],
-            [
-              785,
-              197
-            ],
-            [
-              869,
-              197
-            ]
+            [537, 334],
+            [573, 334],
+            [573, 274],
+            [1664, 274],
+            [1664, 286],
+            [1748, 286]
           ],
           "label": {
-            "x": 651,
-            "y": 195,
-            "w": 108,
-            "h": 24
+            "x": 1080,
+            "y": 281,
+            "w": 115,
+            "h": 40
           }
         },
         {
           "from": "idle",
           "to": "dragging",
-          "events": [
-            "DRAGGING.START"
-          ],
-          "lines": [
-            "DRAGGING.START"
-          ],
+          "events": ["DRAGGING.START"],
+          "lines": ["DRAGGING.START"],
           "points": [
-            [
-              541,
-              244
-            ],
-            [
-              785,
-              244
-            ],
-            [
-              785,
-              236
-            ],
-            [
-              1674,
-              236
-            ],
-            [
-              1674,
-              187
-            ],
-            [
-              1758,
-              187
-            ]
+            [537, 362],
+            [563, 362],
+            [563, 532],
+            [2627, 532],
+            [2627, 301],
+            [2701, 301]
           ],
           "label": {
-            "x": 1088,
-            "y": 243,
+            "x": 1305,
+            "y": 539,
             "w": 108,
             "h": 24
           }
@@ -545,49 +701,17 @@
         {
           "from": "idle",
           "to": "userScroll",
-          "events": [
-            "USER.SCROLL"
-          ],
-          "lines": [
-            "USER.SCROLL"
-          ],
+          "events": ["USER.SCROLL"],
+          "lines": ["USER.SCROLL"],
           "points": [
-            [
-              541,
-              249
-            ],
-            [
-              597,
-              249
-            ],
-            [
-              597,
-              261
-            ],
-            [
-              1004,
-              261
-            ],
-            [
-              1004,
-              292
-            ],
-            [
-              1222,
-              292
-            ],
-            [
-              1222,
-              352
-            ],
-            [
-              1306,
-              352
-            ]
+            [537, 340],
+            [762, 340],
+            [762, 343],
+            [846, 343]
           ],
           "label": {
-            "x": 879,
-            "y": 268,
+            "x": 647,
+            "y": 309,
             "w": 89,
             "h": 24
           }
@@ -595,33 +719,19 @@
         {
           "from": "idle",
           "to": "focus",
-          "events": [
-            "VIEWPORT.FOCUS"
-          ],
-          "lines": [
-            "VIEWPORT.FOCUS"
-          ],
+          "events": ["VIEWPORT.FOCUS"],
+          "lines": ["VIEWPORT.FOCUS"],
           "points": [
-            [
-              541,
-              260
-            ],
-            [
-              577,
-              260
-            ],
-            [
-              577,
-              371
-            ],
-            [
-              878,
-              371
-            ]
+            [537, 356],
+            [573, 356],
+            [573, 476],
+            [1241, 476],
+            [1241, 391],
+            [1311, 391]
           ],
           "label": {
-            "x": 651,
-            "y": 378,
+            "x": 854,
+            "y": 483,
             "w": 108,
             "h": 24
           }
@@ -629,32 +739,18 @@
         {
           "from": "settling",
           "to": "dragging",
-          "events": [
-            "DRAGGING.START"
-          ],
-          "lines": [
-            "DRAGGING.START"
-          ],
+          "events": ["DRAGGING.START"],
+          "lines": ["DRAGGING.START"],
           "points": [
-            [
-              157,
-              80
-            ],
-            [
-              1674,
-              80
-            ],
-            [
-              1674,
-              173
-            ],
-            [
-              1758,
-              173
-            ]
+            [157, 98],
+            [193, 98],
+            [193, 80],
+            [2617, 80],
+            [2617, 279],
+            [2701, 279]
           ],
           "label": {
-            "x": 870,
+            "x": 1084,
             "y": 87,
             "w": 108,
             "h": 24
@@ -662,42 +758,42 @@
         },
         {
           "from": "settling",
-          "to": "focus",
-          "events": [
-            "SCROLL.END"
-          ],
-          "lines": [
-            "SCROLL.END"
-          ],
+          "to": "autoplay",
+          "events": ["SCROLL.END"],
+          "lines": ["SCROLL.END"],
           "points": [
-            [
-              157,
-              97
-            ],
-            [
-              183,
-              97
-            ],
-            [
-              183,
-              466
-            ],
-            [
-              785,
-              466
-            ],
-            [
-              785,
-              382
-            ],
-            [
-              878,
-              382
-            ]
+            [157, 105],
+            [996, 105],
+            [996, 136],
+            [1664, 136],
+            [1664, 227],
+            [1748, 227]
           ],
           "label": {
-            "x": 459,
-            "y": 473,
+            "x": 867,
+            "y": 112,
+            "w": 82,
+            "h": 24
+          }
+        },
+        {
+          "from": "settling",
+          "to": "focus",
+          "events": ["SCROLL.END"],
+          "lines": ["SCROLL.END"],
+          "points": [
+            [157, 112],
+            [193, 112],
+            [193, 161],
+            [996, 161],
+            [996, 153],
+            [1221, 153],
+            [1221, 361],
+            [1311, 361]
+          ],
+          "label": {
+            "x": 651,
+            "y": 168,
             "w": 82,
             "h": 24
           }
@@ -705,33 +801,17 @@
         {
           "from": "settling",
           "to": "idle",
-          "events": [
-            "SCROLL.END"
-          ],
-          "lines": [
-            "SCROLL.END"
-          ],
+          "events": ["SCROLL.END"],
+          "lines": ["SCROLL.END"],
           "points": [
-            [
-              157,
-              88
-            ],
-            [
-              193,
-              88
-            ],
-            [
-              193,
-              249
-            ],
-            [
-              463,
-              249
-            ]
+            [157, 120],
+            [183, 120],
+            [183, 345],
+            [459, 345]
           ],
           "label": {
             "x": 267,
-            "y": 256,
+            "y": 352,
             "w": 82,
             "h": 24
           }
@@ -739,33 +819,19 @@
         {
           "from": "userScroll",
           "to": "dragging",
-          "events": [
-            "DRAGGING.START"
-          ],
-          "lines": [
-            "DRAGGING.START"
-          ],
+          "events": ["DRAGGING.START"],
+          "lines": ["DRAGGING.START"],
           "points": [
-            [
-              1430,
-              365
-            ],
-            [
-              1684,
-              365
-            ],
-            [
-              1684,
-              195
-            ],
-            [
-              1758,
-              195
-            ]
+            [970, 361],
+            [996, 361],
+            [996, 442],
+            [2617, 442],
+            [2617, 293],
+            [2701, 293]
           ],
           "label": {
-            "x": 1540,
-            "y": 372,
+            "x": 1527,
+            "y": 449,
             "w": 108,
             "h": 24
           }
@@ -773,33 +839,19 @@
         {
           "from": "userScroll",
           "to": "focus",
-          "events": [
-            "SCROLL.END"
-          ],
-          "lines": [
-            "SCROLL.END"
-          ],
+          "events": ["SCROLL.END"],
+          "lines": ["SCROLL.END"],
           "points": [
-            [
-              1306,
-              369
-            ],
-            [
-              1222,
-              369
-            ],
-            [
-              1222,
-              378
-            ],
-            [
-              964,
-              378
-            ]
+            [970, 350],
+            [1006, 350],
+            [1006, 386],
+            [1221, 386],
+            [1221, 376],
+            [1311, 376]
           ],
           "label": {
-            "x": 1101,
-            "y": 385,
+            "x": 1097,
+            "y": 393,
             "w": 82,
             "h": 24
           }
@@ -807,41 +859,17 @@
         {
           "from": "userScroll",
           "to": "idle",
-          "events": [
-            "SCROLL.END"
-          ],
-          "lines": [
-            "SCROLL.END"
-          ],
+          "events": ["SCROLL.END"],
+          "lines": ["SCROLL.END"],
           "points": [
-            [
-              1306,
-              378
-            ],
-            [
-              1232,
-              378
-            ],
-            [
-              1232,
-              449
-            ],
-            [
-              567,
-              449
-            ],
-            [
-              567,
-              266
-            ],
-            [
-              541,
-              266
-            ]
+            [846, 357],
+            [593, 357],
+            [593, 345],
+            [537, 345]
           ],
           "label": {
-            "x": 883,
-            "y": 456,
+            "x": 651,
+            "y": 364,
             "w": 82,
             "h": 24
           }
@@ -849,43 +877,61 @@
       ]
     },
     "down": {
-      "width": 927,
-      "height": 1260,
+      "width": 1168,
+      "height": 1890,
       "states": {
         "idle": {
-          "x": 449,
+          "x": 589,
           "y": 320,
           "w": 78,
           "h": 44
         },
         "focus": {
-          "x": 647,
-          "y": 608,
+          "x": 689,
+          "y": 944,
           "w": 86,
           "h": 44
         },
         "dragging": {
-          "x": 277,
-          "y": 1184,
+          "x": 462,
+          "y": 1814,
           "w": 109,
           "h": 44
         },
         "settling": {
-          "x": 127,
+          "x": 155,
           "y": 32,
           "w": 109,
           "h": 44
         },
         "userScroll": {
-          "x": 602,
-          "y": 896,
+          "x": 577,
+          "y": 608,
           "w": 124,
           "h": 44
         },
         "autoplay": {
-          "x": 337,
-          "y": 608,
-          "w": 109,
+          "x": 330,
+          "y": 1232,
+          "w": 373,
+          "h": 338
+        },
+        "autoplay.running": {
+          "x": 519,
+          "y": 1394,
+          "w": 101,
+          "h": 44
+        },
+        "autoplay.hovered": {
+          "x": 413,
+          "y": 1276,
+          "w": 101,
+          "h": 44
+        },
+        "autoplay.hidden": {
+          "x": 506,
+          "y": 1502,
+          "w": 94,
           "h": 44
         }
       },
@@ -894,142 +940,212 @@
           "from": "autoplay",
           "to": "idle",
           "events": [
-            "AUTOPLAY.PAUSE"
+            "AUTOPLAY.PAUSE",
+            "CONTROLLED.STOP",
+            "INDEX.SET",
+            "PAGE.NEXT",
+            "PAGE.PREV",
+            "PAGE.SET"
           ],
           "lines": [
-            "AUTOPLAY.PAUSE"
+            "AUTOPLAY.PAUSE",
+            "CONTROLLED.STOP",
+            "INDEX.SET",
+            "+3 more"
           ],
           "points": [
-            [
-              373,
-              608
-            ],
-            [
-              373,
-              534
-            ],
-            [
-              322,
-              534
-            ],
-            [
-              322,
-              390
-            ],
-            [
-              459,
-              390
-            ],
-            [
-              459,
-              364
-            ]
+            [454, 1232],
+            [454, 1148],
+            [468, 1148],
+            [468, 390],
+            [599, 390],
+            [599, 364]
           ],
           "label": {
-            "x": 208,
-            "y": 474,
+            "x": 347,
+            "y": 762,
+            "w": 115,
+            "h": 72
+          }
+        },
+        {
+          "from": "autoplay",
+          "to": "dragging",
+          "events": ["DRAGGING.START"],
+          "lines": ["DRAGGING.START"],
+          "points": [
+            [516, 1570],
+            [516, 1814]
+          ],
+          "label": {
+            "x": 402,
+            "y": 1680,
             "w": 108,
             "h": 24
           }
         },
         {
           "from": "autoplay",
-          "to": "dragging",
-          "events": [
-            "DRAGGING.START"
-          ],
-          "lines": [
-            "DRAGGING.START"
-          ],
+          "to": "focus",
+          "events": ["VIEWPORT.FOCUS"],
+          "lines": ["VIEWPORT.FOCUS"],
           "points": [
-            [
-              392,
-              652
-            ],
-            [
-              392,
-              678
-            ],
-            [
-              331,
-              678
-            ],
-            [
-              331,
-              1184
-            ]
+            [578, 1232],
+            [578, 1148],
+            [624, 1148],
+            [624, 1014],
+            [718, 1014],
+            [718, 988]
           ],
           "label": {
-            "x": 217,
-            "y": 906,
+            "x": 510,
+            "y": 1098,
             "w": 108,
+            "h": 24
+          }
+        },
+        {
+          "from": "autoplay.hidden",
+          "to": "autoplay.running",
+          "events": ["DOC.VISIBLE"],
+          "lines": ["DOC.VISIBLE"],
+          "points": [
+            [577, 1502],
+            [577, 1492],
+            [587, 1492],
+            [587, 1438]
+          ],
+          "label": {
+            "x": 590,
+            "y": 1458,
+            "w": 89,
+            "h": 24
+          }
+        },
+        {
+          "from": "autoplay.hovered",
+          "to": "autoplay.hidden",
+          "events": ["DOC.HIDDEN"],
+          "lines": ["DOC.HIDDEN"],
+          "points": [
+            [438, 1320],
+            [438, 1492],
+            [530, 1492],
+            [530, 1502]
+          ],
+          "label": {
+            "x": 354,
+            "y": 1404,
+            "w": 82,
+            "h": 24
+          }
+        },
+        {
+          "from": "autoplay.hovered",
+          "to": "autoplay.running",
+          "events": ["POINTER.LEAVE"],
+          "lines": ["POINTER.LEAVE"],
+          "points": [
+            [489, 1320],
+            [489, 1330],
+            [564, 1330],
+            [564, 1384],
+            [587, 1384],
+            [587, 1394]
+          ],
+          "label": {
+            "x": 567,
+            "y": 1350,
+            "w": 102,
+            "h": 24
+          }
+        },
+        {
+          "from": "autoplay.running",
+          "to": "autoplay.hidden",
+          "events": ["DOC.HIDDEN"],
+          "lines": ["DOC.HIDDEN"],
+          "points": [
+            [553, 1438],
+            [553, 1502]
+          ],
+          "label": {
+            "x": 469,
+            "y": 1458,
+            "w": 82,
+            "h": 24
+          }
+        },
+        {
+          "from": "autoplay.running",
+          "to": "autoplay.hovered",
+          "events": ["POINTER.ENTER"],
+          "lines": ["POINTER.ENTER"],
+          "points": [
+            [553, 1394],
+            [553, 1340],
+            [463, 1340],
+            [463, 1320]
+          ],
+          "label": {
+            "x": 449,
+            "y": 1350,
+            "w": 102,
             "h": 24
           }
         },
         {
           "from": "dragging",
           "to": "settling",
-          "events": [
-            "DRAGGING.END"
-          ],
-          "lines": [
-            "DRAGGING.END"
-          ],
+          "events": ["DRAGGING.END"],
+          "lines": ["DRAGGING.END"],
           "points": [
-            [
-              295,
-              1184
-            ],
-            [
-              295,
-              1110
-            ],
-            [
-              149,
-              1110
-            ],
-            [
-              149,
-              76
-            ]
+            [480, 1814],
+            [480, 1740],
+            [149, 1740],
+            [149, 102],
+            [173, 102],
+            [173, 76]
           ],
           "label": {
             "x": 48,
-            "y": 618,
+            "y": 786,
             "w": 95,
             "h": 24
           }
         },
         {
           "from": "focus",
-          "to": "userScroll",
-          "events": [
-            "USER.SCROLL"
-          ],
-          "lines": [
-            "USER.SCROLL"
-          ],
+          "to": "autoplay",
+          "events": ["CONTROLLED.PLAY"],
+          "lines": ["CONTROLLED.PLAY"],
           "points": [
-            [
-              676,
-              652
-            ],
-            [
-              676,
-              678
-            ],
-            [
-              652,
-              678
-            ],
-            [
-              652,
-              896
-            ]
+            [746, 988],
+            [746, 1024],
+            [641, 1024],
+            [641, 1232]
           ],
           "label": {
-            "x": 557,
-            "y": 762,
+            "x": 648,
+            "y": 1098,
+            "w": 115,
+            "h": 24
+          }
+        },
+        {
+          "from": "focus",
+          "to": "userScroll",
+          "events": ["USER.SCROLL"],
+          "lines": ["USER.SCROLL"],
+          "points": [
+            [718, 944],
+            [718, 698],
+            [608, 698],
+            [608, 652]
+          ],
+          "label": {
+            "x": 623,
+            "y": 786,
             "w": 89,
             "h": 24
           }
@@ -1037,41 +1153,19 @@
         {
           "from": "focus",
           "to": "idle",
-          "events": [
-            "VIEWPORT.BLUR"
-          ],
-          "lines": [
-            "VIEWPORT.BLUR"
-          ],
+          "events": ["VIEWPORT.BLUR"],
+          "lines": ["VIEWPORT.BLUR"],
           "points": [
-            [
-              669,
-              608
-            ],
-            [
-              669,
-              534
-            ],
-            [
-              633,
-              534
-            ],
-            [
-              633,
-              410
-            ],
-            [
-              498,
-              410
-            ],
-            [
-              498,
-              364
-            ]
+            [746, 944],
+            [746, 860],
+            [865, 860],
+            [865, 410],
+            [638, 410],
+            [638, 364]
           ],
           "label": {
-            "x": 525,
-            "y": 474,
+            "x": 757,
+            "y": 618,
             "w": 102,
             "h": 24
           }
@@ -1079,83 +1173,39 @@
         {
           "from": "idle",
           "to": "autoplay",
-          "events": [
-            "AUTOPLAY.START"
-          ],
-          "lines": [
-            "AUTOPLAY.START"
-          ],
+          "events": ["AUTOPLAY.START", "CONTROLLED.PLAY"],
+          "lines": ["AUTOPLAY.START", "CONTROLLED.PLAY"],
           "points": [
-            [
-              469,
-              364
-            ],
-            [
-              469,
-              400
-            ],
-            [
-              339,
-              400
-            ],
-            [
-              339,
-              524
-            ],
-            [
-              410,
-              524
-            ],
-            [
-              410,
-              608
-            ]
+            [609, 364],
+            [609, 400],
+            [485, 400],
+            [485, 1148],
+            [516, 1148],
+            [516, 1232]
           ],
           "label": {
-            "x": 346,
-            "y": 474,
-            "w": 108,
-            "h": 24
+            "x": 492,
+            "y": 778,
+            "w": 115,
+            "h": 40
           }
         },
         {
           "from": "idle",
           "to": "dragging",
-          "events": [
-            "DRAGGING.START"
-          ],
-          "lines": [
-            "DRAGGING.START"
-          ],
+          "events": ["DRAGGING.START"],
+          "lines": ["DRAGGING.START"],
           "points": [
-            [
-              478,
-              364
-            ],
-            [
-              478,
-              524
-            ],
-            [
-              470,
-              524
-            ],
-            [
-              470,
-              1100
-            ],
-            [
-              350,
-              1100
-            ],
-            [
-              350,
-              1184
-            ]
+            [657, 364],
+            [657, 390],
+            [1021, 390],
+            [1021, 1740],
+            [553, 1740],
+            [553, 1814]
           ],
           "label": {
-            "x": 356,
-            "y": 762,
+            "x": 1028,
+            "y": 954,
             "w": 108,
             "h": 24
           }
@@ -1163,41 +1213,15 @@
         {
           "from": "idle",
           "to": "userScroll",
-          "events": [
-            "USER.SCROLL"
-          ],
-          "lines": [
-            "USER.SCROLL"
-          ],
+          "events": ["USER.SCROLL"],
+          "lines": ["USER.SCROLL"],
           "points": [
-            [
-              488,
-              364
-            ],
-            [
-              488,
-              420
-            ],
-            [
-              495,
-              420
-            ],
-            [
-              495,
-              812
-            ],
-            [
-              627,
-              812
-            ],
-            [
-              627,
-              896
-            ]
+            [618, 364],
+            [618, 608]
           ],
           "label": {
-            "x": 502,
-            "y": 618,
+            "x": 523,
+            "y": 474,
             "w": 89,
             "h": 24
           }
@@ -1205,82 +1229,18 @@
         {
           "from": "idle",
           "to": "focus",
-          "events": [
-            "VIEWPORT.FOCUS"
-          ],
-          "lines": [
-            "VIEWPORT.FOCUS"
-          ],
+          "events": ["VIEWPORT.FOCUS"],
+          "lines": ["VIEWPORT.FOCUS"],
           "points": [
-            [
-              508,
-              364
-            ],
-            [
-              508,
-              400
-            ],
-            [
-              650,
-              400
-            ],
-            [
-              650,
-              524
-            ],
-            [
-              690,
-              524
-            ],
-            [
-              690,
-              608
-            ]
+            [648, 364],
+            [648, 400],
+            [882, 400],
+            [882, 870],
+            [761, 870],
+            [761, 944]
           ],
           "label": {
-            "x": 657,
-            "y": 474,
-            "w": 108,
-            "h": 24
-          }
-        },
-        {
-          "from": "settling",
-          "to": "dragging",
-          "events": [
-            "DRAGGING.START"
-          ],
-          "lines": [
-            "DRAGGING.START"
-          ],
-          "points": [
-            [
-              171,
-              76
-            ],
-            [
-              171,
-              102
-            ],
-            [
-              166,
-              102
-            ],
-            [
-              166,
-              1100
-            ],
-            [
-              313,
-              1100
-            ],
-            [
-              313,
-              1184
-            ]
-          ],
-          "label": {
-            "x": 173,
+            "x": 889,
             "y": 618,
             "w": 108,
             "h": 24
@@ -1288,42 +1248,62 @@
         },
         {
           "from": "settling",
-          "to": "focus",
-          "events": [
-            "SCROLL.END"
-          ],
-          "lines": [
-            "SCROLL.END"
-          ],
+          "to": "dragging",
+          "events": ["DRAGGING.START"],
+          "lines": ["DRAGGING.START"],
           "points": [
-            [
-              214,
-              76
-            ],
-            [
-              214,
-              102
-            ],
-            [
-              806,
-              102
-            ],
-            [
-              806,
-              524
-            ],
-            [
-              712,
-              524
-            ],
-            [
-              712,
-              608
-            ]
+            [191, 76],
+            [191, 112],
+            [166, 112],
+            [166, 1730],
+            [498, 1730],
+            [498, 1814]
           ],
           "label": {
-            "x": 813,
-            "y": 330,
+            "x": 173,
+            "y": 786,
+            "w": 108,
+            "h": 24
+          }
+        },
+        {
+          "from": "settling",
+          "to": "autoplay",
+          "events": ["SCROLL.END"],
+          "lines": ["SCROLL.END"],
+          "points": [
+            [209, 76],
+            [209, 524],
+            [279, 524],
+            [279, 678],
+            [305, 678],
+            [305, 1148],
+            [392, 1148],
+            [392, 1232]
+          ],
+          "label": {
+            "x": 191,
+            "y": 618,
+            "w": 82,
+            "h": 24
+          }
+        },
+        {
+          "from": "settling",
+          "to": "focus",
+          "events": ["SCROLL.END"],
+          "lines": ["SCROLL.END"],
+          "points": [
+            [228, 76],
+            [228, 112],
+            [322, 112],
+            [322, 860],
+            [703, 860],
+            [703, 944]
+          ],
+          "label": {
+            "x": 234,
+            "y": 474,
             "w": 82,
             "h": 24
           }
@@ -1331,32 +1311,16 @@
         {
           "from": "settling",
           "to": "idle",
-          "events": [
-            "SCROLL.END"
-          ],
-          "lines": [
-            "SCROLL.END"
-          ],
+          "events": ["SCROLL.END"],
+          "lines": ["SCROLL.END"],
           "points": [
-            [
-              192,
-              76
-            ],
-            [
-              192,
-              112
-            ],
-            [
-              488,
-              112
-            ],
-            [
-              488,
-              320
-            ]
+            [246, 76],
+            [246, 102],
+            [628, 102],
+            [628, 320]
           ],
           "label": {
-            "x": 400,
+            "x": 635,
             "y": 186,
             "w": 82,
             "h": 24
@@ -1365,33 +1329,21 @@
         {
           "from": "userScroll",
           "to": "dragging",
-          "events": [
-            "DRAGGING.START"
-          ],
-          "lines": [
-            "DRAGGING.START"
-          ],
+          "events": ["DRAGGING.START"],
+          "lines": ["DRAGGING.START"],
           "points": [
-            [
-              664,
-              940
-            ],
-            [
-              664,
-              1110
-            ],
-            [
-              368,
-              1110
-            ],
-            [
-              368,
-              1184
-            ]
+            [670, 652],
+            [670, 678],
+            [848, 678],
+            [848, 880],
+            [893, 880],
+            [893, 1730],
+            [535, 1730],
+            [535, 1814]
           ],
           "label": {
-            "x": 671,
-            "y": 1050,
+            "x": 779,
+            "y": 1098,
             "w": 108,
             "h": 24
           }
@@ -1399,33 +1351,19 @@
         {
           "from": "userScroll",
           "to": "focus",
-          "events": [
-            "SCROLL.END"
-          ],
-          "lines": [
-            "SCROLL.END"
-          ],
+          "events": ["SCROLL.END"],
+          "lines": ["SCROLL.END"],
           "points": [
-            [
-              676,
-              896
-            ],
-            [
-              676,
-              688
-            ],
-            [
-              704,
-              688
-            ],
-            [
-              704,
-              652
-            ]
+            [639, 652],
+            [639, 688],
+            [735, 688],
+            [735, 860],
+            [732, 860],
+            [732, 944]
           ],
           "label": {
-            "x": 683,
-            "y": 762,
+            "x": 742,
+            "y": 786,
             "w": 82,
             "h": 24
           }
@@ -1433,41 +1371,17 @@
         {
           "from": "userScroll",
           "to": "idle",
-          "events": [
-            "SCROLL.END"
-          ],
-          "lines": [
-            "SCROLL.END"
-          ],
+          "events": ["SCROLL.END"],
+          "lines": ["SCROLL.END"],
           "points": [
-            [
-              701,
-              896
-            ],
-            [
-              701,
-              812
-            ],
-            [
-              789,
-              812
-            ],
-            [
-              789,
-              390
-            ],
-            [
-              517,
-              390
-            ],
-            [
-              517,
-              364
-            ]
+            [660, 608],
+            [660, 420],
+            [628, 420],
+            [628, 364]
           ],
           "label": {
-            "x": 796,
-            "y": 618,
+            "x": 667,
+            "y": 474,
             "w": 82,
             "h": 24
           }
