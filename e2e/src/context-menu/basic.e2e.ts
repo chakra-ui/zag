@@ -189,7 +189,8 @@ async function keepsFocusOnOutsideControl(page: Page) {
   await page.evaluate(() => {
     const input = document.createElement("input")
     input.id = "outside-input"
-    document.querySelector("main")!.append(input)
+    // above the trigger, where the menu doesn't cover it
+    document.querySelector("main")!.prepend(input)
   })
   await page.click("#outside-input")
   await I.dontSeeContent()
