@@ -890,6 +890,15 @@ export const machine = createMachine<MenuSchema>({
               },
               getRootNode: scope.getRootNode,
               getLayerEl,
+              // a context menu opens from its context trigger, which is outside any layer open at the time, so the
+              // layer isn't nested under (and dismissed with) whichever layer was on top
+              getOpeningElement: () => {
+                const triggerValue = context.get("triggerValue")
+                return (
+                  dom.getActiveTriggerEl(scope, triggerValue) ??
+                  scope.getById(dom.getContextTriggerId(scope, triggerValue ?? undefined))
+                )
+              },
               getTriggerEls: () => [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)],
               persistentElements: prop("persistentElements"),
               dismissable(details) {
