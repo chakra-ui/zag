@@ -20,7 +20,7 @@ function setup(props: Partial<CarouselProps> = {}) {
 
 function focusSlides(api: () => ReturnType<typeof connect>) {
   const el = document.createElement("div")
-  api().getItemGroupProps().onFocus({ currentTarget: el, target: el })
+  api().getViewportProps().onFocus({ currentTarget: el, target: el })
 }
 
 function preferReducedMotion(matches: boolean) {

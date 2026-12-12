@@ -6,7 +6,7 @@ const root = partSelector("carousel", "root")
 const item = `${partSelector("carousel", "item")}:not([data-clone])`
 const indicator = partSelector("carousel", "indicator")
 
-export interface DragItemGroupOptions {
+export interface DragViewportOptions {
   /** Pointer moves between press and release. @default 10 */
   steps?: number | undefined
 }
@@ -20,8 +20,8 @@ export class CarouselModel extends Model {
     return this.find({ from: this.root(), name: "root", css: root, self: true })
   }
 
-  get itemGroup() {
-    return this.find({ from: this.rootPart, name: "itemGroup", css: partSelector("carousel", "item-group") })
+  get viewport() {
+    return this.find({ from: this.rootPart, name: "viewport", css: partSelector("carousel", "viewport") })
   }
 
   get items() {
@@ -62,7 +62,7 @@ export class CarouselModel extends Model {
 
   protected parts() {
     return {
-      itemGroup: this.itemGroup,
+      viewport: this.viewport,
       items: this.items,
       indicators: this.indicators,
       previousTrigger: this.previousTrigger,
@@ -131,17 +131,17 @@ export class CarouselModel extends Model {
     })
   }
 
-  /** Drags the item group from its center by `offset` px and releases */
-  dragItemGroup(offset: Point, options: DragItemGroupOptions = {}) {
+  /** Drags the viewport from its center by `offset` px and releases */
+  dragViewport(offset: Point, options: DragViewportOptions = {}) {
     return this.act({
-      name: "dragItemGroup",
+      name: "dragViewport",
       args: [offset],
       run: async () => {
-        await this.waitFor(this.itemGroup)
-        const box = await this.driver.box(this.itemGroup)
-        if (!box) throw new Error("itemGroup has no box")
+        await this.waitFor(this.viewport)
+        const box = await this.driver.box(this.viewport)
+        if (!box) throw new Error("viewport has no box")
         const from = { x: box.width / 2, y: box.height / 2 }
-        await this.driver.drag(this.itemGroup, {
+        await this.driver.drag(this.viewport, {
           from,
           to: { x: from.x + offset.x, y: from.y + offset.y },
           steps: options.steps ?? 10,
@@ -170,10 +170,10 @@ export class CarouselModel extends Model {
       name: "seeNumberOfItems",
       args: [count],
       check: async () => {
-        const [group, items] = await Promise.all([this.first(this.itemGroup), this.driver.snapshot(this.items)])
+        const [group, items] = await Promise.all([this.first(this.viewport), this.driver.snapshot(this.items)])
         return {
           pass: !!group?.visible && items.length === count,
-          actual: group?.visible ? `${items.length} items` : "item group is not visible",
+          actual: group?.visible ? `${items.length} items` : "viewport is not visible",
         }
       },
     })

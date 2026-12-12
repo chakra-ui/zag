@@ -792,7 +792,7 @@ function Carousel() {
   return (
     <div style={{ width: 200 }}>
       <div {...api.getRootProps()} aria-label="Gallery">
-        <div {...api.getItemGroupProps()}>
+        <div {...api.getViewportProps()}>
           {[1, 2, 3].map((slide, index) => (
             <div key={slide} {...api.getItemProps({ index })}>
               Slide {slide}

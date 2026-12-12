@@ -4,7 +4,7 @@
   const api = $derived(carousel.connect(service, normalizeProps))
 </script>
 
-<div {...api.getItemGroupProps()}>
+<div {...api.getViewportProps()}>
   {#each api.getClones({ type: "before" }) as index (`before-${index}`)}
     <div {...api.getItemCloneProps({ index })}>
       <img src={items[index]} alt="" />

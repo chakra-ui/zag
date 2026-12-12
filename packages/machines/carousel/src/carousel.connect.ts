@@ -142,10 +142,10 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
       })
     },
 
-    getItemGroupProps() {
+    getViewportProps() {
       return normalize.element({
-        ...parts.itemGroup.attrs(scope.id),
-        id: dom.getItemGroupId(scope),
+        ...parts.viewport.attrs(scope.id),
+        id: dom.getViewportId(scope),
         "data-orientation": prop("orientation"),
         "data-dragging": dataAttr(isDragging),
         dir: prop("dir"),
@@ -245,7 +245,7 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         dir: prop("dir"),
         "aria-label": translations.previousTrigger,
         "data-orientation": prop("orientation"),
-        "aria-controls": dom.getItemGroupId(scope),
+        "aria-controls": dom.getViewportId(scope),
         onClick(event) {
           if (event.defaultPrevented) return
           send({ type: "PAGE.PREV", src: "trigger-click" })
@@ -261,7 +261,7 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
         type: "button",
         "aria-label": translations.nextTrigger,
         "data-orientation": prop("orientation"),
-        "aria-controls": dom.getItemGroupId(scope),
+        "aria-controls": dom.getViewportId(scope),
         disabled: !canScrollNext,
         onClick(event) {
           if (event.defaultPrevented) return

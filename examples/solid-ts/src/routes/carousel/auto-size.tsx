@@ -32,7 +32,7 @@ export default function Page() {
             <button {...photoApi().getPreviousTriggerProps()}>
               <ChevronLeftIcon />
             </button>
-            <div {...photoApi().getItemGroupProps()}>
+            <div {...photoApi().getViewportProps()}>
               <For keyed={false} each={photos}>
                 {(photo, index) => (
                   <div {...photoApi().getItemProps({ index })}>

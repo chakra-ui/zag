@@ -34,7 +34,10 @@ export const PROP_RENAMES: Record<string, Rename[]> = {
 /** Keys renamed inside the `ids` and `translations` props. */
 export const NESTED_RENAMES: Record<string, { ids?: Rename[]; translations?: Rename[] }> = {
   carousel: {
-    ids: [{ from: "prevTrigger", to: "previousTrigger" }],
+    ids: [
+      { from: "prevTrigger", to: "previousTrigger" },
+      { from: "itemGroup", to: "viewport" },
+    ],
     translations: [{ from: "prevTrigger", to: "previousTrigger" }],
   },
   "date-picker": {

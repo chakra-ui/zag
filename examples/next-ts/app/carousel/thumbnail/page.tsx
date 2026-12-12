@@ -34,7 +34,7 @@ export default function Page() {
             <button {...main.getPreviousTriggerProps()}>
               <ChevronLeftIcon />
             </button>
-            <div {...main.getItemGroupProps()}>
+            <div {...main.getViewportProps()}>
               {images.map((src, index) => (
                 <div {...main.getItemProps({ index })} key={index} className="carousel-photo">
                   <img src={src} alt={`Gallery item ${index + 1}`} />
@@ -47,7 +47,7 @@ export default function Page() {
           </div>
 
           <div {...thumbnails.getRootProps()} className="carousel-thumbnails">
-            <div {...thumbnails.getItemGroupProps()}>
+            <div {...thumbnails.getViewportProps()}>
               {images.map((src, index) => (
                 <div
                   {...thumbnails.getItemProps({ index })}

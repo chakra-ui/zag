@@ -39,7 +39,7 @@ export default function Page() {
               <button {...api.getPreviousTriggerProps()}>
                 <ChevronLeftIcon />
               </button>
-              <div {...api.getItemGroupProps()}>
+              <div {...api.getViewportProps()}>
                 {api.getClones({ type: "before" }).map((index) => (
                   <div {...api.getItemCloneProps({ index })} key={`before-${index}`} className="carousel-photo">
                     {renderSlide(index)}

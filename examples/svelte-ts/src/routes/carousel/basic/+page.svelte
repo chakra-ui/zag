@@ -34,7 +34,7 @@
 
       <div {...api.getControlProps()}>
         <button {...api.getPreviousTriggerProps()}><ChevronLeftIcon /></button>
-        <div {...api.getItemGroupProps()}>
+        <div {...api.getViewportProps()}>
           {#each carouselData as image, index (image)}
             <div {...api.getItemProps({ index })} class="carousel-photo">
               <img src={image} alt="" />

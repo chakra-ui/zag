@@ -15,7 +15,7 @@
     <button {...api.getPreviousTriggerProps()}>Prev</button>
     <button {...api.getNextTriggerProps()}>Next</button>
   </div>
-  <div {...api.getItemGroupProps()}>
+  <div {...api.getViewportProps()}>
     {#each items as image, index}
       <div {...api.getItemProps({ index })}>
         <img src={image} alt="" />

@@ -2,15 +2,15 @@ import { CarouselModel } from "@zag-js/testing/playwright"
 import { expect, test, type Page } from "../_test"
 import { mouseSwipe, part, type SwipeDirection } from "../_utils"
 
-const itemGroup = (page: Page) => page.locator(part("carousel", "item-group"))
+const viewport = (page: Page) => page.locator(part("carousel", "viewport"))
 const item = (page: Page, index: number) => page.locator(`${part("carousel", "item")}[data-index="${index}"]`)
 
-// Presses on the item group and moves, without releasing
+// Presses on the viewport and moves, without releasing
 const swipe = (page: Page, direction: SwipeDirection, distance: number, duration: number) =>
-  mouseSwipe(page, itemGroup(page), direction, distance, duration, false)
+  mouseSwipe(page, viewport(page), direction, distance, duration, false)
 
 async function wheel(page: Page, deltaX: number, deltaY = 0) {
-  const box = await itemGroup(page).boundingBox()
+  const box = await viewport(page).boundingBox()
   if (!box) throw new Error("Could not determine carousel bounding box.")
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.wheel(deltaX, deltaY)
@@ -18,7 +18,7 @@ async function wheel(page: Page, deltaX: number, deltaY = 0) {
 
 // Waits for `scrollend`, or for the scroll position to hold still where it isn't supported
 async function waitForScrollSettle(page: Page, timeout = 1500) {
-  await itemGroup(page).evaluate(async (el, timeoutMs) => {
+  await viewport(page).evaluate(async (el, timeoutMs) => {
     const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
     if ("onscrollend" in el) {
@@ -108,7 +108,7 @@ test.describe("carousel", () => {
     await page.clock.fastForward(4500)
     await I.seeIndicatorIsCurrent(1)
 
-    await itemGroup(page).hover()
+    await viewport(page).hover()
     await page.clock.fastForward(10_000)
     await I.seeIndicatorIsCurrent(1)
     await I.seeIsPlaying()
@@ -132,7 +132,7 @@ test.describe("carousel", () => {
   })
 
   test("dragging behavior", async () => {
-    await I.dragItemGroup({ x: -400, y: 0 }, { steps: 50 })
+    await I.dragViewport({ x: -400, y: 0 }, { steps: 50 })
     await I.seeItemIsInView(3)
     await I.dontSeeItemIsInView(0)
     await I.dontSeeItemIsInView(1)
@@ -143,13 +143,13 @@ test.describe("carousel", () => {
 
     await swipe(page, "left", 20, 120)
     await ui.wait(40)
-    await expect(itemGroup(page)).toHaveCSS("scroll-snap-type", "none")
+    await expect(viewport(page)).toHaveCSS("scroll-snap-type", "none")
 
     await ui.mouseup()
-    await expect(itemGroup(page)).toHaveCSS("scroll-snap-type", "none")
+    await expect(viewport(page)).toHaveCSS("scroll-snap-type", "none")
 
     await waitForScrollSettle(page)
-    await expect(itemGroup(page)).toHaveCSS("scroll-snap-type", "x mandatory")
+    await expect(viewport(page)).toHaveCSS("scroll-snap-type", "x mandatory")
 
     await I.seeIndicatorIsCurrent(0)
     await I.seeItemIsInView(0)
@@ -158,7 +158,7 @@ test.describe("carousel", () => {
 
   test("slide content and size changes do not interrupt an active drag", async ({ page, ui }) => {
     await swipe(page, "left", 200, 300)
-    const position = await itemGroup(page).evaluate((el) => el.scrollLeft)
+    const position = await viewport(page).evaluate((el) => el.scrollLeft)
     expect(position).toBeGreaterThan(100)
 
     await item(page, 0).evaluate((el: HTMLElement) => {
@@ -167,13 +167,13 @@ test.describe("carousel", () => {
     })
     await ui.wait(100)
 
-    await expect.poll(() => itemGroup(page).evaluate((el) => el.scrollLeft)).toBeCloseTo(position, 0)
+    await expect.poll(() => viewport(page).evaluate((el) => el.scrollLeft)).toBeCloseTo(position, 0)
     await ui.mouseup()
   })
 
   test("drag interruption and immediate restart resolves to final drag target", async ({ page, ui }) => {
     // Relative to the page width so the second drag ends nearest the last page
-    const width = await itemGroup(page).evaluate((el) => el.clientWidth)
+    const width = await viewport(page).evaluate((el) => el.clientWidth)
 
     await swipe(page, "left", Math.round(width * 0.6), 300)
     await ui.wait(60)

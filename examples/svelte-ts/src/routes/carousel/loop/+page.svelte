@@ -35,7 +35,7 @@
     <div {...api.getRootProps()}>
       <div {...api.getControlProps()}>
         <button {...api.getPreviousTriggerProps()}><ChevronLeftIcon /></button>
-        <div {...api.getItemGroupProps()}>
+        <div {...api.getViewportProps()}>
           {#each api.getClones({ type: "before" }) as index (`before-${index}`)}
             <div {...api.getItemCloneProps({ index })} class="carousel-photo">
               {@render slide(index)}

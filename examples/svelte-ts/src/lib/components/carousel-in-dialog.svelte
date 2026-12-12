@@ -26,7 +26,7 @@
 <div {...api.getRootProps()}>
   <div {...api.getControlProps()}>
     <button {...api.getPreviousTriggerProps()}><ChevronLeftIcon /></button>
-    <div {...api.getItemGroupProps()}>
+    <div {...api.getViewportProps()}>
       {#each props.images as src, index (src)}
         <div {...api.getItemProps({ index })} class="carousel-photo">
           <img {src} alt={`Product ${index + 1}`} />

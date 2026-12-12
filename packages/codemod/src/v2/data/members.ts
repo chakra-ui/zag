@@ -35,6 +35,8 @@ export const MEMBER_RULES: MemberRule[] = [
   { pkgs: ["marquee"], from: "resume", to: "play", generic: true },
   { pkgs: ["marquee"], from: "togglePause", to: "togglePlaying" },
   { pkgs: ["carousel"], from: "canScrollPrev", to: "canScrollPrevious" },
+  // menu, select and listbox keep `getItemGroupProps`, so only a resolved carousel api is renamed
+  { pkgs: ["carousel"], from: "getItemGroupProps", to: "getViewportProps", generic: true },
   { pkgs: ["date-picker", "scheduler"], from: "goToPrev", to: "goToPrevious" },
   { pkgs: ["pagination"], from: "goToPrevPage", to: "goToPreviousPage" },
   { pkgs: ["steps"], from: "goToPrevStep", to: "goToPreviousStep" },

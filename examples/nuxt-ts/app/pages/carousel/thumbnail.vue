@@ -30,7 +30,7 @@ const thumbnails = computed(() => carousel.connect(thumbnailService, normalizePr
       <div v-bind="main.getRootProps()">
         <div v-bind="main.getControlProps()">
           <button v-bind="main.getPreviousTriggerProps()"><ChevronLeftIcon /></button>
-          <div v-bind="main.getItemGroupProps()">
+          <div v-bind="main.getViewportProps()">
             <div
               v-for="(src, index) in images"
               :key="index"
@@ -44,7 +44,7 @@ const thumbnails = computed(() => carousel.connect(thumbnailService, normalizePr
         </div>
 
         <div v-bind="thumbnails.getRootProps()" class="carousel-thumbnails">
-          <div v-bind="thumbnails.getItemGroupProps()">
+          <div v-bind="thumbnails.getViewportProps()">
             <div
               v-for="(src, index) in images"
               :key="index"

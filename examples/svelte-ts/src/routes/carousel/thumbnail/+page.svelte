@@ -31,7 +31,7 @@
     <div {...main.getRootProps()}>
       <div {...main.getControlProps()}>
         <button {...main.getPreviousTriggerProps()}><ChevronLeftIcon /></button>
-        <div {...main.getItemGroupProps()}>
+        <div {...main.getViewportProps()}>
           {#each images as src, index (src)}
             <div {...main.getItemProps({ index })} class="carousel-photo">
               <img {src} alt={`Gallery item ${index + 1}`} />
@@ -42,7 +42,7 @@
       </div>
 
       <div {...thumbnails.getRootProps()} class="carousel-thumbnails">
-        <div {...thumbnails.getItemGroupProps()}>
+        <div {...thumbnails.getViewportProps()}>
           {#each images as src, index (src)}
             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
             <div

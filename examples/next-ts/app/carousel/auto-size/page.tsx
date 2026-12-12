@@ -34,7 +34,7 @@ export default function Page() {
             <button {...photoApi.getPreviousTriggerProps()}>
               <ChevronLeftIcon />
             </button>
-            <div {...photoApi.getItemGroupProps()}>
+            <div {...photoApi.getViewportProps()}>
               {photos.map((photo, index) => (
                 <div {...photoApi.getItemProps({ index })} key={photo.src}>
                   <img src={photo.src} width={photo.width} height={photo.height} alt="" />

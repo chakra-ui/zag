@@ -30,7 +30,7 @@ const api = computed(() => carousel.connect(service, normalizeProps))
       <div v-bind="api.getRootProps()">
         <div v-bind="api.getControlProps()">
           <button v-bind="api.getPreviousTriggerProps()"><ChevronLeftIcon /></button>
-          <div v-bind="api.getItemGroupProps()">
+          <div v-bind="api.getViewportProps()">
             <div
               v-for="index in api.getClones({ type: 'before' })"
               :key="`before-${index}`"

@@ -39,7 +39,7 @@ function Slides(props: {
       <button className={styles.PrevTrigger} {...api.getPreviousTriggerProps()}>
         <LuChevronLeft />
       </button>
-      <div className={styles.ItemGroup} {...api.getItemGroupProps()}>
+      <div className={styles.Viewport} {...api.getViewportProps()}>
         {props.clones &&
           api.getClones({ type: "before" }).map((index) => (
             <div
@@ -259,7 +259,7 @@ export function CarouselThumbnails() {
       <button className={styles.PrevTrigger} {...api.getPreviousTriggerProps()}>
         <LuChevronLeft />
       </button>
-      <div className={styles.ItemGroup} {...api.getItemGroupProps()}>
+      <div className={styles.Viewport} {...api.getViewportProps()}>
         {items.map((item, index) => (
           <div
             key={index}

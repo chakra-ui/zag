@@ -17,11 +17,11 @@
   position: relative;
 }
 
-[data-carousel-item-group] {
+[data-carousel-viewport] {
   /* raise to let the neighboring slides peek in; scroll-padding keeps snapping clear of it */
-  --item-group-padding: 0px;
-  padding-inline: var(--item-group-padding);
-  scroll-padding-inline: var(--item-group-padding);
+  --viewport-padding: 0px;
+  padding-inline: var(--viewport-padding);
+  scroll-padding-inline: var(--viewport-padding);
   border-radius: var(--z-radius-lg);
   scrollbar-width: none;
 
@@ -32,9 +32,9 @@
   &[data-orientation="vertical"] {
     height: 320px;
     padding-inline: 0;
-    padding-block: var(--item-group-padding);
+    padding-block: var(--viewport-padding);
     scroll-padding-inline: 0;
-    scroll-padding-block: var(--item-group-padding);
+    scroll-padding-block: var(--viewport-padding);
   }
 
   &[data-dragging] {

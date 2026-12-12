@@ -32,7 +32,7 @@ export default function Page() {
             <button {...api().getPreviousTriggerProps()}>
               <ChevronLeftIcon />
             </button>
-            <div {...api().getItemGroupProps()}>
+            <div {...api().getViewportProps()}>
               <For each={slides()}>
                 {(slide, index) => (
                   <div {...api().getItemProps({ index: index() })}>

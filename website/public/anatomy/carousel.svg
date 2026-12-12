@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-labelledby="title desc">
   <title id="title">Carousel anatomy</title>
-  <desc id="desc">A carousel root holding a control with previous, autoplay and next triggers, an item group of slides, an indicator group of dots and a progress text.</desc>
+  <desc id="desc">A carousel root holding a control with previous, autoplay and next triggers, a viewport of slides, an indicator group of dots and a progress text.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#62b385"/>
@@ -30,7 +30,7 @@
     <circle cx="618" cy="88" r="16" fill="#3b7052"/>
     <path d="M615 81 L622 88 L615 95" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <!-- Item group -->
+    <!-- Viewport -->
     <rect x="250" y="126" width="400" height="210" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 4"/>
     <g clip-path="url(#group)">
       <!-- Item 1, in view -->
@@ -73,7 +73,7 @@
     <g font-size="16" fill="#ffffff">
       <text x="172" y="65" text-anchor="end">root</text>
       <text x="172" y="93" text-anchor="end">previous trigger</text>
-      <text x="172" y="155" text-anchor="end">item group</text>
+      <text x="172" y="155" text-anchor="end">viewport</text>
       <text x="172" y="265" text-anchor="end">item</text>
       <text x="172" y="385" text-anchor="end">indicator group</text>
       <text x="450" y="28" text-anchor="middle">control</text>

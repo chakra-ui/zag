@@ -26,7 +26,7 @@ function Lightbox(props: { page: number; onPageChange: (page: number) => void })
         <button {...api().getPreviousTriggerProps()}>
           <ChevronLeftIcon />
         </button>
-        <div {...api().getItemGroupProps()}>
+        <div {...api().getViewportProps()}>
           <For keyed={false} each={images}>
             {(src, index) => (
               <div {...api().getItemProps({ index })} class="carousel-photo">

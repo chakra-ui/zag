@@ -25,7 +25,7 @@ export function Carousel() {
           <button {...api().getNextTriggerProps()}>Next</button>
         </div>
 
-        <div {...api().getItemGroupProps()}>
+        <div {...api().getViewportProps()}>
           <For keyed={false} each={items}>
             {(image, index) => (
               <div {...api().getItemProps({ index })}>

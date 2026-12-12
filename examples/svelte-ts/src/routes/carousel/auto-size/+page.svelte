@@ -34,7 +34,7 @@
     <div {...photoApi.getRootProps()} class="carousel-strip">
       <div {...photoApi.getControlProps()}>
         <button {...photoApi.getPreviousTriggerProps()}><ChevronLeftIcon /></button>
-        <div {...photoApi.getItemGroupProps()}>
+        <div {...photoApi.getViewportProps()}>
           {#each photos as photo, index (photo.src)}
             <div {...photoApi.getItemProps({ index })}>
               <img src={photo.src} width={photo.width} height={photo.height} alt="" />

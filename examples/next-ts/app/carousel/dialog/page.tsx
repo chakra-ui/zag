@@ -26,7 +26,7 @@ function Lightbox({ page, onPageChange }: { page: number; onPageChange: (page: n
         <button {...api.getPreviousTriggerProps()}>
           <ChevronLeftIcon />
         </button>
-        <div {...api.getItemGroupProps()}>
+        <div {...api.getViewportProps()}>
           {images.map((src, index) => (
             <div {...api.getItemProps({ index })} key={index} className="carousel-photo">
               <img src={src} alt={`Product ${index + 1}`} />

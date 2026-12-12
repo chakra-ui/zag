@@ -421,7 +421,7 @@ export const machine = createMachine<CarouselSchema>({
 
   implementations: {
     guards: {
-      isFocused: ({ scope }) => scope.isActiveElement(dom.getItemGroupEl(scope)),
+      isFocused: ({ scope }) => scope.isActiveElement(dom.getViewportEl(scope)),
       pauseOnHover: ({ computed }) => computed("pauseOnHover"),
       isPlayingControlled: ({ prop }) => prop("playing") !== undefined,
       isPlayingOn: ({ prop }) => prop("playing") === true,
@@ -429,7 +429,7 @@ export const machine = createMachine<CarouselSchema>({
 
     effects: {
       trackSlideMutation({ scope, send }) {
-        const el = dom.getItemGroupEl(scope)
+        const el = dom.getViewportEl(scope)
         if (!el) return
 
         const sync = () => {
@@ -451,7 +451,7 @@ export const machine = createMachine<CarouselSchema>({
       },
 
       trackSlideResize({ scope, send }) {
-        const el = dom.getItemGroupEl(scope)
+        const el = dom.getViewportEl(scope)
         if (!el) return
 
         // The observer reports each slide on its own; measure once for all of them
@@ -473,7 +473,7 @@ export const machine = createMachine<CarouselSchema>({
       },
 
       trackSlideIntersections({ scope, prop, context }) {
-        const el = dom.getItemGroupEl(scope)
+        const el = dom.getViewportEl(scope)
         const slideObserver = createSharedIntersectionObserver({ root: el, threshold: prop("inViewThreshold") })
 
         const onChange = (entry: IntersectionObserverEntry) => {
@@ -491,7 +491,7 @@ export const machine = createMachine<CarouselSchema>({
       },
 
       trackScrollEnd({ send, refs, scope }) {
-        const el = dom.getItemGroupEl(scope)
+        const el = dom.getViewportEl(scope)
         if (!el) return
 
         return trackScrollEnd(el, () => send({ type: "SCROLL.END", src: "scroll" }), {
@@ -500,7 +500,7 @@ export const machine = createMachine<CarouselSchema>({
       },
 
       trackSettleEnd({ send, refs, scope }) {
-        const el = dom.getItemGroupEl(scope)
+        const el = dom.getViewportEl(scope)
         if (!el) return
 
         return trackScrollEnd(el, () => send({ type: "SCROLL.END", src: "drag" }), {
@@ -513,7 +513,7 @@ export const machine = createMachine<CarouselSchema>({
       // A scroll that settles on a copy jumps a lap to its real slide, which looks the same
       trackLoopJump({ scope, refs, context, computed, prop, watchEffect }) {
         return watchEffect([() => prop("loop")], () => {
-          const el = dom.getItemGroupEl(scope)
+          const el = dom.getViewportEl(scope)
           if (!el || !prop("loop")) return
 
           return trackScrollEnd(el, () => {
@@ -582,7 +582,7 @@ export const machine = createMachine<CarouselSchema>({
 
     actions: {
       measureSnapPoints({ context, computed, scope, refs }) {
-        const el = dom.getItemGroupEl(scope)
+        const el = dom.getViewportEl(scope)
         if (!el) return
 
         const horizontal = computed("isHorizontal")
@@ -635,7 +635,7 @@ export const machine = createMachine<CarouselSchema>({
       },
 
       setPageForIndex({ context, event, computed, scope, prop, refs }) {
-        const el = dom.getItemGroupEl(scope)
+        const el = dom.getViewportEl(scope)
         if (!el) return
 
         const pageSnapPoints = context.get("pageSnapPoints")
@@ -654,7 +654,7 @@ export const machine = createMachine<CarouselSchema>({
       },
 
       setClosestPage({ context, scope, computed, refs }) {
-        const el = dom.getItemGroupEl(scope)
+        const el = dom.getViewportEl(scope)
         if (!el) return
 
         const snapPoints = context.get("pageSnapPoints")
@@ -671,7 +671,7 @@ export const machine = createMachine<CarouselSchema>({
       },
 
       scrollToPage({ context, event, scope, computed, flush, refs }) {
-        const el = dom.getItemGroupEl(scope)
+        const el = dom.getViewportEl(scope)
         if (!el) return
 
         // `INDEX.SET` carries a slide index, not a page
@@ -701,7 +701,7 @@ export const machine = createMachine<CarouselSchema>({
       },
 
       scrollToPageIfDrifted({ context, scope, computed }) {
-        const el = dom.getItemGroupEl(scope)
+        const el = dom.getViewportEl(scope)
         if (!el) return
 
         const snapPoint = context.get("pageSnapPoints")[context.get("page")]
@@ -715,12 +715,12 @@ export const machine = createMachine<CarouselSchema>({
       },
 
       scrollByDrag({ scope, event }) {
-        const el = dom.getItemGroupEl(scope)
+        const el = dom.getViewportEl(scope)
         el?.scrollBy({ left: event.left, top: event.top, behavior: "instant" })
       },
 
       scrollToReleaseSnap({ scope, context, computed, event, refs }) {
-        const el = dom.getItemGroupEl(scope)
+        const el = dom.getViewportEl(scope)
         if (!el) return
 
         // Looping, a release can land on a copy

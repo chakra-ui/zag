@@ -24,7 +24,7 @@ export function Carousel(props: CarouselProps) {
       <button className={styles.PrevTrigger} {...api.getPreviousTriggerProps()}>
         <LuChevronLeft />
       </button>
-      <div className={styles.ItemGroup} {...api.getItemGroupProps()}>
+      <div className={styles.Viewport} {...api.getViewportProps()}>
         {items.map((src, index) => (
           <div
             className={styles.Item}

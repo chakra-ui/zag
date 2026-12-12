@@ -80,7 +80,7 @@ export interface IntlTranslations {
 export interface ElementIds {
   root?: string | undefined
   item?: ((index: number) => string) | undefined
-  itemGroup?: string | undefined
+  viewport?: string | undefined
   nextTrigger?: string | undefined
   previousTrigger?: string | undefined
   indicatorGroup?: string | undefined
@@ -384,7 +384,7 @@ export interface CarouselApi<T extends PropTypes = PropTypes> {
 
   getRootProps: () => T["element"]
   getControlProps: () => T["element"]
-  getItemGroupProps: () => T["element"]
+  getViewportProps: () => T["element"]
   /**
    * Returns the state of a carousel item
    */

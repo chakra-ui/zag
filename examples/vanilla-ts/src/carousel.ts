@@ -22,15 +22,15 @@ export class Carousel extends Component<carousel.Props, carousel.Api> {
   }
 
   syncItems = () => {
-    const itemGroup = this.rootEl.querySelector<HTMLElement>(".carousel-item-group")
-    if (!itemGroup) return
+    const viewport = this.rootEl.querySelector<HTMLElement>(".carousel-viewport")
+    if (!viewport) return
 
-    const existingItems = Array.from(itemGroup.querySelectorAll<HTMLElement>(".carousel-item"))
+    const existingItems = Array.from(viewport.querySelectorAll<HTMLElement>(".carousel-item"))
 
     // Remove excess items
     while (existingItems.length > this.images.length) {
       const item = existingItems.pop()
-      if (item) itemGroup.removeChild(item)
+      if (item) viewport.removeChild(item)
     }
 
     // Update or create items
@@ -48,7 +48,7 @@ export class Carousel extends Component<carousel.Props, carousel.Api> {
         img.width = 188
         itemEl.appendChild(img)
 
-        itemGroup.appendChild(itemEl)
+        viewport.appendChild(itemEl)
       }
 
       // Update props
@@ -105,8 +105,8 @@ export class Carousel extends Component<carousel.Props, carousel.Api> {
     const nextBtn = this.rootEl.querySelector<HTMLElement>(".carousel-next")
     if (nextBtn) this.spreadProps(nextBtn, this.api.getNextTriggerProps())
 
-    const itemGroup = this.rootEl.querySelector<HTMLElement>(".carousel-item-group")
-    if (itemGroup) this.spreadProps(itemGroup, this.api.getItemGroupProps())
+    const viewport = this.rootEl.querySelector<HTMLElement>(".carousel-viewport")
+    if (viewport) this.spreadProps(viewport, this.api.getViewportProps())
 
     const indicatorGroup = this.rootEl.querySelector<HTMLElement>(".carousel-indicator-group")
     if (indicatorGroup) this.spreadProps(indicatorGroup, this.api.getIndicatorGroupProps())

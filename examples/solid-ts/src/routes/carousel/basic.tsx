@@ -37,7 +37,7 @@ export default function Page() {
               <button {...api().getPreviousTriggerProps()}>
                 <ChevronLeftIcon />
               </button>
-              <div {...api().getItemGroupProps()}>
+              <div {...api().getViewportProps()}>
                 <For keyed={false} each={carouselData}>
                   {(image, index) => (
                     <div {...api().getItemProps({ index })} class="carousel-photo">

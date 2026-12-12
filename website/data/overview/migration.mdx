@@ -235,6 +235,14 @@ Changing `autoPlay` after mount no longer starts or stops autoplay. Pass
   })
 ```
 
+The `item-group` part is now `viewport`, the element that scrolls and holds the
+slides.
+
+```diff
+- <div {...api.getItemGroupProps()}>
++ <div {...api.getViewportProps()}>
+```
+
 ### Combobox
 
 `disableLayer` is now `inline`. An inline combobox is always open, isn't
@@ -636,6 +644,8 @@ The codemod applies these. Use the table to check code it couldn't reach.
 | Async list                       | `api.sorting`, `api.loading`, `api.empty`       | `api.isSorting`, `api.isLoading`, `api.isEmpty`          |
 | Carousel                         | `slideCount`, `autoplay`                        | `count`, `autoPlay`                                      |
 | Carousel                         | `padding`                                       | CSS `padding` and `scroll-padding`                       |
+| Carousel                         | `api.getItemGroupProps()`, `ids.itemGroup`      | `api.getViewportProps()`, `ids.viewport`                 |
+| Carousel                         | `[data-carousel-item-group]`                    | `[data-carousel-viewport]`                               |
 | Color picker                     | `api.gamutOverlay`                              | `api.getGamutOverlay(props)`                             |
 | Combobox                         | `scrollContentToTop`                            | `scrollToTop`                                            |
 | Combobox, menu, select           | `composite: false`                              | `popupType: "dialog"`                                    |

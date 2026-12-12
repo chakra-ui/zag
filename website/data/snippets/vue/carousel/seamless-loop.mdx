@@ -9,7 +9,7 @@
 </script>
 
 <template>
-  <div v-bind="api.getItemGroupProps()">
+  <div v-bind="api.getViewportProps()">
     <div
       v-for="index in api.getClones({ type: 'before' })"
       :key="`before-${index}`"

@@ -2,7 +2,7 @@ import { createAnatomy } from "@zag-js/anatomy"
 
 export const anatomy = createAnatomy("carousel").parts(
   "root",
-  "itemGroup",
+  "viewport",
   "item",
   "control",
   "nextTrigger",

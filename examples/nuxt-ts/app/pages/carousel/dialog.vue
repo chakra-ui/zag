@@ -42,7 +42,7 @@ const carouselApi = computed(() => carousel.connect(carouselService, normalizePr
           <div v-bind="carouselApi.getRootProps()">
             <div v-bind="carouselApi.getControlProps()">
               <button v-bind="carouselApi.getPreviousTriggerProps()"><ChevronLeftIcon /></button>
-              <div v-bind="carouselApi.getItemGroupProps()">
+              <div v-bind="carouselApi.getViewportProps()">
                 <div
                   v-for="(src, index) in images"
                   :key="index"

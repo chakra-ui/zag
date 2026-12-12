@@ -4,7 +4,7 @@ const service = useMachine(carousel.machine, {
   // ...
 })
 
-<div {...api().getItemGroupProps()}>
+<div {...api().getViewportProps()}>
   <For each={api().getClones({ type: "before" })}>
     {(index) => (
       <div {...api().getItemCloneProps({ index })}>

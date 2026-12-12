@@ -31,7 +31,7 @@ export default function Page() {
             <button {...api.getPreviousTriggerProps()}>
               <ChevronLeftIcon />
             </button>
-            <div {...api.getItemGroupProps()}>
+            <div {...api.getViewportProps()}>
               {slides.map((slide, index) => (
                 <div {...api.getItemProps({ index })} key={slide}>
                   <div className="carousel-card">{slide}</div>

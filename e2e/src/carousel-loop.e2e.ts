@@ -5,11 +5,11 @@ import { part } from "../_utils"
 
 let I: CarouselModel
 
-const itemGroup = (page: Page) => page.locator(part("carousel", "item-group"))
+const viewport = (page: Page) => page.locator(part("carousel", "viewport"))
 
 /** Waits until the track holds still for a few frames */
 async function waitForScrollSettle(page: Page) {
-  await itemGroup(page).evaluate(
+  await viewport(page).evaluate(
     (el) =>
       new Promise<void>((resolve) => {
         let last = NaN
@@ -27,7 +27,7 @@ async function waitForScrollSettle(page: Page) {
 
 /** Records the scroll position on every frame until `stop` resolves */
 async function recordScroll(page: Page) {
-  await itemGroup(page).evaluate((el) => {
+  await viewport(page).evaluate((el) => {
     const w = window as any
     w.__scroll = []
     const tick = () => {
@@ -40,7 +40,7 @@ async function recordScroll(page: Page) {
 
 /** Whether the track only moved one way, ignoring the jump of one lap from a copy to its slide */
 async function grabMovedOneWay(page: Page, direction: 1 | -1) {
-  return itemGroup(page).evaluate((el, dir) => {
+  return viewport(page).evaluate((el, dir) => {
     const w = window as any
     cancelAnimationFrame(w.__scrollFrame)
     const frames: number[] = w.__scroll
@@ -110,13 +110,13 @@ test.describe("carousel / loop", () => {
     await I.clickIndicator(2)
     await waitForScrollSettle(page)
 
-    await I.dragItemGroup({ x: -300, y: 0 })
+    await I.dragViewport({ x: -300, y: 0 })
     await I.seeIndicatorIsCurrent(0)
     await I.seeItemIsInView(0)
   })
 
   test("dragging back past the first page moves to the last page", async () => {
-    await I.dragItemGroup({ x: 300, y: 0 })
+    await I.dragViewport({ x: 300, y: 0 })
     await I.seeIndicatorIsCurrent(2)
     await I.seeItemIsInView(4)
   })

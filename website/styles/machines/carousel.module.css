@@ -7,7 +7,7 @@
     gap: 0.75rem;
     max-width: 100%;
 
-    & > :not(.PrevTrigger, .NextTrigger, .ItemGroup) {
+    & > :not(.PrevTrigger, .NextTrigger, .Viewport) {
       grid-column: 2;
     }
 
@@ -20,7 +20,7 @@
         justify-self: center;
       }
 
-      & > .ItemGroup {
+      & > .Viewport {
         grid-area: 2 / 1;
       }
 
@@ -29,13 +29,13 @@
         justify-self: center;
       }
 
-      & > :not(.PrevTrigger, .NextTrigger, .ItemGroup) {
+      & > :not(.PrevTrigger, .NextTrigger, .Viewport) {
         grid-area: 2 / 2;
       }
     }
   }
 
-  .ItemGroup {
+  .Viewport {
     height: 200px;
     border-radius: 6px;
     scrollbar-width: none;

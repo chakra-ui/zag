@@ -7,6 +7,7 @@ export const PREVIOUS_TRIGGER_SCOPES = ["carousel", "date-picker", "pagination",
  */
 export const PART_RENAMES: Array<{ scope: string; from: string; to: string }> = [
   ...PREVIOUS_TRIGGER_SCOPES.map((scope) => ({ scope, from: "prev-trigger", to: "previous-trigger" })),
+  { scope: "carousel", from: "item-group", to: "viewport" },
   { scope: "tree-view", from: "branch-indent-guide", to: "indent-guide" },
   { scope: "tree-view", from: "branch-indicator", to: "node-indicator" },
   { scope: "tree-view", from: "branch-content", to: "node-group-content" },

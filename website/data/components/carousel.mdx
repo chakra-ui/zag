@@ -23,7 +23,7 @@ The carousel is made of these parts:
 
 <AnatomyTabs
   src="/anatomy/carousel.svg"
-  alt="Carousel anatomy: a root holding a control with previous, autoplay and next triggers, an item group of slides, an indicator group of dots and a progress text."
+  alt="Carousel anatomy: a root holding a control with previous, autoplay and next triggers, a viewport of slides, an indicator group of dots and a progress text."
   width={900}
   height={470}
 >
@@ -34,7 +34,7 @@ Root
 │   ├── Previous Trigger
 │   ├── Next Trigger
 │   └── Autoplay Trigger
-├── Item Group
+├── Viewport
 │   └── Item
 ├── Indicator Group
 │   └── Indicator
@@ -44,6 +44,9 @@ Root
 </AnatomyTabs>
 
 Each part has a props getter, like `api.getPreviousTriggerProps()`.
+
+The viewport is the element that scrolls, and the slides are its direct
+children.
 
 ## Usage
 
@@ -391,12 +394,12 @@ every part except the progress text gets `data-orientation`.
 
 ### Layout
 
-The item group sets its own grid and scroll snapping from `--slides-per-page`,
+The viewport sets its own grid and scroll snapping from `--slides-per-page`,
 `--slide-spacing` and `--slide-item-size` on the root. A vertical carousel needs
-a fixed height on the item group:
+a fixed height on the viewport:
 
 ```css
-[data-carousel-item-group] {
+[data-carousel-viewport] {
   &[data-orientation="vertical"] {
     height: 320px;
   }
@@ -405,11 +408,11 @@ a fixed height on the item group:
 
 ### Peeking slides
 
-Pad the item group so the neighboring slides peek in. Set `scroll-padding` to
-the same value, so slides still snap clear of the padding.
+Pad the viewport so the neighboring slides peek in. Set `scroll-padding` to the
+same value, so slides still snap clear of the padding.
 
 ```css
-[data-carousel-item-group] {
+[data-carousel-viewport] {
   padding-inline: 48px;
   scroll-padding-inline: 48px;
 }
@@ -464,10 +467,10 @@ set. The autoplay trigger gets `data-pressed` while playing.
 
 ### Dragging
 
-The item group gets `data-dragging` while dragged with a mouse.
+The viewport gets `data-dragging` while dragged with a mouse.
 
 ```css
-[data-carousel-item-group] {
+[data-carousel-viewport] {
   cursor: grab;
 
   &[data-dragging] {
@@ -501,10 +504,10 @@ group announces page changes politely, and stops while autoplay runs.
 
 ### Keyboard interactions
 
-The item group is focusable when its slides hold nothing focusable.
+The viewport is focusable when its slides hold nothing focusable.
 
-| Key                        | Description                                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `ArrowRight` / `ArrowLeft` | With focus in the item group, or on an indicator of a horizontal carousel, moves to the next or previous page |
-| `ArrowDown` / `ArrowUp`    | With focus on an indicator of a vertical carousel, moves to the next or previous page                         |
-| `Home` / `End`             | With focus in the item group or on an indicator, moves to the first or last page                              |
+| Key                        | Description                                                                                                 |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `ArrowRight` / `ArrowLeft` | With focus in the viewport, or on an indicator of a horizontal carousel, moves to the next or previous page |
+| `ArrowDown` / `ArrowUp`    | With focus on an indicator of a vertical carousel, moves to the next or previous page                       |
+| `Home` / `End`             | With focus in the viewport or on an indicator, moves to the first or last page                              |

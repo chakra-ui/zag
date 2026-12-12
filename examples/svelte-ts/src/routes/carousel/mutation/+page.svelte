@@ -27,7 +27,7 @@
 
       <div {...api.getControlProps()}>
         <button {...api.getPreviousTriggerProps()}><ChevronLeftIcon /></button>
-        <div {...api.getItemGroupProps()}>
+        <div {...api.getViewportProps()}>
           {#each slides as slide, index (slide)}
             <div {...api.getItemProps({ index })}>
               <div class="carousel-card">{slide}</div>

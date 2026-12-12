@@ -75,6 +75,7 @@ describe("selectors", () => {
     expect(out(`[data-scope="pagination"][data-part="prev-trigger"] {}`, "a.css")).toBe(
       `[data-pagination-previous-trigger] {}`,
     )
+    expect(out(`[data-scope="carousel"][data-part="item-group"] {}`, "a.css")).toBe(`[data-carousel-viewport] {}`)
     expect(
       out(
         [
@@ -226,6 +227,27 @@ useMachine(popover.machine, { ...options, restoreFocus: true })
       [4, expect.stringContaining("merge `restoreFocus` into `finalFocusEl`")],
       [5, expect.stringContaining("merge `restoreFocus` into `finalFocusEl`")],
     ])
+  })
+
+  test("renames the carousel item group to viewport", () => {
+    const code = `
+import * as carousel from "@zag-js/carousel"
+const api = carousel.connect(service, normalizeProps)
+useMachine(carousel.machine, { ids: { itemGroup: "slides" } })
+const el = <div {...api.getItemGroupProps()} />
+`
+    const result = out(code)
+    expect(result).toContain(`api.getViewportProps()`)
+    expect(result).toContain(`ids: { viewport: "slides" }`)
+  })
+
+  test("keeps getItemGroupProps on a menu api", () => {
+    const code = `
+import * as menu from "@zag-js/menu"
+const api = menu.connect(service, normalizeProps)
+const el = <div {...api.getItemGroupProps({ id: "g" })} />
+`
+    expect(out(code)).toContain(`api.getItemGroupProps({ id: "g" })`)
   })
 
   test("renames carousel props in useMachine", () => {

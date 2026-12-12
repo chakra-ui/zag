@@ -177,15 +177,21 @@
       "data-carousel-root": "<uid>",
       "data-orientation": "The orientation of the carousel"
     },
-    "ItemGroup": {
-      "data-carousel-item-group": "<uid>",
-      "data-orientation": "The orientation of the item",
+    "Viewport": {
+      "data-carousel-viewport": "<uid>",
+      "data-orientation": "The orientation of the viewport",
       "data-dragging": "Present when in the dragging state"
     },
     "Item": {
       "data-carousel-item": "<uid>",
       "data-index": "The index of the item",
       "data-inview": "Present when in viewport",
+      "data-orientation": "The orientation of the item"
+    },
+    "ItemClone": {
+      "data-carousel-item": "<uid>",
+      "data-index": "The index of the item",
+      "data-clone": "",
       "data-orientation": "The orientation of the item"
     },
     "Control": {
@@ -1470,6 +1476,7 @@
       "data-marquee-root": "<uid>",
       "data-state": "\"paused\" | \"idle\"",
       "data-orientation": "The orientation of the marquee",
+      "data-playing": "",
       "data-paused": "Present when paused"
     },
     "Viewport": {

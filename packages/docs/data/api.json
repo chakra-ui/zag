@@ -786,6 +786,10 @@
         "type": "(props: ItemProps) => ItemState",
         "description": "Returns the state of a carousel item"
       },
+      "getClones": {
+        "type": "(props: ClonesProps) => number[]",
+        "description": "The slide indexes to copy at one end, rendered with `getItemCloneProps`. Empty unless `loop` is on.\nCopies let dragging and swiping wrap around seamlessly."
+      },
       "getIndicatorState": {
         "type": "(props: IndicatorProps) => IndicatorState",
         "description": "Returns the state of a carousel indicator"
@@ -905,10 +909,23 @@
       "Control": {
         "options": {}
       },
-      "ItemGroup": {
+      "Viewport": {
         "options": {}
       },
       "Item": {
+        "options": {
+          "index": {
+            "type": "number",
+            "description": "The index of the item."
+          },
+          "snapAlign": {
+            "type": "\"start\" | \"end\" | \"center\" | undefined",
+            "description": "The snap alignment of the item.",
+            "defaultValue": "\"start\""
+          }
+        }
+      },
+      "ItemClone": {
         "options": {
           "index": {
             "type": "number",
