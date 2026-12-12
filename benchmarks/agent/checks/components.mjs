@@ -134,6 +134,13 @@ export default async function ({ open, check }) {
   await check("dates take ISO strings, and a color takes any CSS color", async () => {
     await expectState("Due date", [{ action: "setValue", value: "2026-12-24" }], { value: "2026-12-24" })
     await expectState("Start date", [{ action: "setValue", value: "2027-01-05" }], { value: "2027-01-05" })
+    assert.equal((await entryOf("Stay")).selectionMode, "range")
+    const half = await view.run({ ref: "Stay", action: "setValue", value: "2027-03-12" })
+    assert.equal(half.ok, false)
+    assert.equal(half.error.message, 'A range takes [start, end], like ["2030-03-12", "2030-03-14"].')
+    await expectState("Stay", [{ action: "setValue", value: ["2027-03-12", "2027-03-14"] }], {
+      value: ["2027-03-12", "2027-03-14"],
+    })
     await run({ ref: "Brand color", action: "setValue", value: "#ff0000" })
     assert.equal((await entryOf("Brand color")).value, "rgba(255, 0, 0, 1)")
   })

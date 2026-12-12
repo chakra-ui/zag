@@ -473,11 +473,17 @@ function CascadeSelect() {
   )
 }
 
-function DatePicker() {
-  const api = datePicker.connect(useMachine(datePicker.machine, { id: React.useId() }), normalizeProps)
+function DatePicker({
+  label = "Due date",
+  selectionMode,
+}: {
+  label?: string
+  selectionMode?: datePicker.SelectionMode
+}) {
+  const api = datePicker.connect(useMachine(datePicker.machine, { id: React.useId(), selectionMode }), normalizeProps)
   return (
     <div {...api.getRootProps()}>
-      <label {...api.getLabelProps()}>Due date</label>
+      <label {...api.getLabelProps()}>{label}</label>
       <div {...api.getControlProps()}>
         <input {...api.getInputProps()} />
         <button {...api.getTriggerProps()}>📅</button>
@@ -889,6 +895,7 @@ function Screen() {
       <Gridlist />
       <CascadeSelect />
       <DatePicker />
+      <DatePicker label="Stay" selectionMode="range" />
       <DateInput />
       <ColorPicker />
       <RatingGroup />

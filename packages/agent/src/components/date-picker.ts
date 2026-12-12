@@ -16,9 +16,16 @@ export const datePickerAgent: AgentDescriptor<datePicker.Api> = {
   connect: datePicker.connect,
   element: ({ scope }) => elementOf(scope, parts.input) ?? elementOf(scope, parts.root),
   name: ({ scope }) => labelOf(scope, parts.label),
-  state: ({ api }) => ({ value: isoOf(api.value) }),
+  // A range or several dates say so, since their value is a list
+  state: ({ api }) => ({
+    value: isoOf(api.value),
+    ...(api.selectionMode !== "single" && { selectionMode: api.selectionMode }),
+  }),
   actions: {
     setValue: ({ api, input }) => {
+      if (api().selectionMode === "range" && input !== null && !(Array.isArray(input) && input.length === 2)) {
+        throw new Error(`A range takes [start, end], like ["2030-03-12", "2030-03-14"].`)
+      }
       const value = datePicker.parse(toList(input))
       api().setValue(value)
       return { key: "value", value: isoOf(value) }
