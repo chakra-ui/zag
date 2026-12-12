@@ -1,4 +1,4 @@
-import { createGuards, createMachine, type Params } from "@zag-js/core"
+import { createGuards, createMachine, type Params, type Transition } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
 import {
   getByTypeahead,
@@ -19,6 +19,51 @@ import * as dom from "./select.dom"
 import type { CollectionItem, SelectSchema } from "./select.types"
 
 const { and, not, or } = createGuards<SelectSchema>()
+
+// Shared by the content's keys and the trigger's: the trigger keeps focus until `setInitialFocus` moves it into the
+// content on the next frame, so keys pressed in between come from the trigger and mean the same.
+const selectHighlightedTransitions: Transition<SelectSchema>[] = [
+  {
+    guard: and("closeOnSelect", "isOpenControlled"),
+    actions: ["selectHighlightedItem", "invokeOnClose"],
+  },
+  {
+    guard: "closeOnSelect",
+    target: "focused",
+    actions: ["selectHighlightedItem", "invokeOnClose", "focusTriggerEl", "clearHighlightedItem"],
+  },
+  {
+    actions: ["selectHighlightedItem"],
+  },
+]
+
+const highlightNextTransitions: Transition<SelectSchema>[] = [
+  {
+    guard: and("hasHighlightedItem", "loop", "isLastItemHighlighted"),
+    actions: ["highlightFirstItem"],
+  },
+  {
+    guard: "hasHighlightedItem",
+    actions: ["highlightNextItem"],
+  },
+  {
+    actions: ["highlightFirstItem"],
+  },
+]
+
+const highlightPreviousTransitions: Transition<SelectSchema>[] = [
+  {
+    guard: and("hasHighlightedItem", "loop", "isFirstItemHighlighted"),
+    actions: ["highlightLastItem"],
+  },
+  {
+    guard: "hasHighlightedItem",
+    actions: ["highlightPreviousItem"],
+  },
+  {
+    actions: ["highlightLastItem"],
+  },
+]
 
 export const machine = createMachine<SelectSchema>({
   props({ props }) {
@@ -367,53 +412,28 @@ export const machine = createMachine<SelectSchema>({
             actions: ["invokeOnClose", "clearHighlightedItem"],
           },
         ],
-        "ITEM.CLICK": [
-          {
-            guard: and("closeOnSelect", "isOpenControlled"),
-            actions: ["selectHighlightedItem", "invokeOnClose"],
-          },
-          {
-            guard: "closeOnSelect",
-            target: "focused",
-            actions: ["selectHighlightedItem", "invokeOnClose", "focusTriggerEl", "clearHighlightedItem"],
-          },
-          {
-            actions: ["selectHighlightedItem"],
-          },
-        ],
+        "ITEM.CLICK": selectHighlightedTransitions,
         "CONTENT.HOME": {
           actions: ["highlightFirstItem"],
         },
         "CONTENT.END": {
           actions: ["highlightLastItem"],
         },
-        "CONTENT.ARROW_DOWN": [
-          {
-            guard: and("hasHighlightedItem", "loop", "isLastItemHighlighted"),
-            actions: ["highlightFirstItem"],
-          },
-          {
-            guard: "hasHighlightedItem",
-            actions: ["highlightNextItem"],
-          },
-          {
-            actions: ["highlightFirstItem"],
-          },
-        ],
-        "CONTENT.ARROW_UP": [
-          {
-            guard: and("hasHighlightedItem", "loop", "isFirstItemHighlighted"),
-            actions: ["highlightLastItem"],
-          },
-          {
-            guard: "hasHighlightedItem",
-            actions: ["highlightPreviousItem"],
-          },
-          {
-            actions: ["highlightLastItem"],
-          },
-        ],
+        "CONTENT.ARROW_DOWN": highlightNextTransitions,
+        "CONTENT.ARROW_UP": highlightPreviousTransitions,
         "CONTENT.TYPEAHEAD": {
+          actions: ["highlightMatchingItem"],
+        },
+        "TRIGGER.ENTER": selectHighlightedTransitions,
+        "TRIGGER.HOME": {
+          actions: ["highlightFirstItem"],
+        },
+        "TRIGGER.END": {
+          actions: ["highlightLastItem"],
+        },
+        "TRIGGER.ARROW_DOWN": highlightNextTransitions,
+        "TRIGGER.ARROW_UP": highlightPreviousTransitions,
+        "TRIGGER.TYPEAHEAD": {
           actions: ["highlightMatchingItem"],
         },
         "ITEM.POINTER_MOVE": {
