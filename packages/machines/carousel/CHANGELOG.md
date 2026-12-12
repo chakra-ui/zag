@@ -1,5 +1,33 @@
 # @zag-js/carousel
 
+## 2.0.0-next.6
+
+### Major Changes
+
+- [#3779](https://github.com/chakra-ui/zag/pull/3779)
+  [`693c99e`](https://github.com/chakra-ui/zag/commit/693c99e4c432f9363aee4e231bb5771d34103293) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - **Breaking:** Rename the `item-group` part to
+  `viewport`: `getItemGroupProps` becomes `getViewportProps`, `[data-carousel-item-group]` becomes
+  `[data-carousel-viewport]`, and `ids.itemGroup` becomes `ids.viewport`.
+
+### Minor Changes
+
+- [#3779](https://github.com/chakra-ui/zag/pull/3779)
+  [`35088b6`](https://github.com/chakra-ui/zag/commit/35088b6c8f317d87d201bb4037972c0b51f830e6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add seamless looping: render copies of the slides at
+  both ends with `api.getClones({ type })` and `api.getItemCloneProps({ index })`, and the track wraps from the last
+  page to the first without scrolling back.
+
+### Patch Changes
+
+- Updated dependencies [[`35088b6`](https://github.com/chakra-ui/zag/commit/35088b6c8f317d87d201bb4037972c0b51f830e6),
+  [`1b22d1d`](https://github.com/chakra-ui/zag/commit/1b22d1d59260481f7475bc54a8528f3ab02e28ca)]:
+  - @zag-js/dom-query@2.0.0-next.6
+  - @zag-js/core@2.0.0-next.6
+  - @zag-js/anatomy@2.0.0-next.6
+  - @zag-js/types@2.0.0-next.6
+  - @zag-js/utils@2.0.0-next.6
+
 ## 2.0.0-next.5
 
 ### Patch Changes

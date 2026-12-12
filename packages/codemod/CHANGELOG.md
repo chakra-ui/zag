@@ -1,5 +1,14 @@
 # @zag-js/codemod
 
+## 2.0.0-next.6
+
+### Patch Changes
+
+- [#3779](https://github.com/chakra-ui/zag/pull/3779)
+  [`693c99e`](https://github.com/chakra-ui/zag/commit/693c99e4c432f9363aee4e231bb5771d34103293) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Rename the carousel `getItemGroupProps`,
+  `[data-carousel-item-group]` and `ids.itemGroup` to their `viewport` names.
+
 ## 2.0.0-next.5
 
 ### Patch Changes

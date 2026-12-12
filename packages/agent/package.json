@@ -1,6 +1,6 @@
 {
   "name": "@zag-js/agent",
-  "version": "2.0.0-next.5",
+  "version": "2.0.0-next.6",
   "description": "Lets an AI agent read and drive the Zag machines on a page through snapshot, query and act",
   "keywords": [
     "js",
