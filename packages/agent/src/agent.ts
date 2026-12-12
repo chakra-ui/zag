@@ -1532,7 +1532,11 @@ export function createAgent(options: CreateAgentOptions) {
       changed.push({ ref, ...about, key, previous: was?.value, value: item.value })
     }
 
-    const fresh = after.filter((live) => !before.has(live.ref) && listed(live))
+    // New on the page, or there but empty before, like a disabled button the step gave a name
+    const fresh = after.filter((live) => {
+      const was = before.get(live.ref)
+      return listed(live) && !(was && listed(was))
+    })
     const added = fresh.slice(0, maxAddedLines).map(lineOf)
     if (fresh.length > maxAddedLines) added.push(`and ${fresh.length - maxAddedLines} more: call find to reach them`)
 

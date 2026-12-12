@@ -96,6 +96,15 @@ export default async function ({ open, check }) {
     assert.deepEqual(empty, [])
   })
 
+  await check("an empty component a step gives a name is listed as added", async () => {
+    const result = await run({ ref: "Check status", action: "press" })
+    assert.equal(result.ok, true, JSON.stringify(result.error))
+    assert.ok(
+      result.added?.some((line) => line.includes("Download report")),
+      JSON.stringify(result.added),
+    )
+  })
+
   await check("find pages through a long list with offset, and needs something to look for", async () => {
     const first = await call("find", { itemsOf: "Country" })
     assert.equal(first.items.length, 50)
