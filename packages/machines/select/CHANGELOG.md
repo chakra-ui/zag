@@ -1,5 +1,24 @@
 # @zag-js/select
 
+## 1.49.3
+
+### Patch Changes
+
+- [`cb6943c`](https://github.com/chakra-ui/zag/commit/cb6943c3a85bd9148fadc80b589ae78d33bd8065) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix keys pressed on the trigger while the select is open being
+  dropped. Arrow keys, Home, End, typeahead and Enter now act on the list before the content takes focus.
+  - Fix the content taking focus after the select closes or unmounts before its initial focus frame runs.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.3
+  - @zag-js/core@1.49.3
+  - @zag-js/types@1.49.3
+  - @zag-js/collection@1.49.3
+  - @zag-js/utils@1.49.3
+  - @zag-js/dismissable@1.49.3
+  - @zag-js/dom-query@1.49.3
+  - @zag-js/focus-visible@1.49.3
+  - @zag-js/popper@1.49.3
+
 ## 1.49.2
 
 ### Patch Changes

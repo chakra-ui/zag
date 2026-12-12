@@ -1,5 +1,20 @@
 # @zag-js/toast
 
+## 1.49.3
+
+### Patch Changes
+
+- [`688a22b`](https://github.com/chakra-ui/zag/commit/688a22b1d2a9c98544b1a150f64ea0c969da3a2b) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix `toaster.dismiss()` throwing in Svelte async mode and
+  leaving the toast open.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.3
+  - @zag-js/core@1.49.3
+  - @zag-js/types@1.49.3
+  - @zag-js/utils@1.49.3
+  - @zag-js/dismissable@1.49.3
+  - @zag-js/dom-query@1.49.3
+
 ## 1.49.2
 
 ### Patch Changes
