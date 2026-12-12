@@ -890,8 +890,7 @@ export const machine = createMachine<MenuSchema>({
               },
               getRootNode: scope.getRootNode,
               getLayerEl,
-              // a context menu opens from its context trigger, which is outside any layer open at the time, so the
-              // layer isn't nested under (and dismissed with) whichever layer was on top
+              // the opener decides the owner layer, so a context menu opened outside an open menu isn't closed with it
               getOpeningElement: () => {
                 const triggerValue = context.get("triggerValue")
                 return (
