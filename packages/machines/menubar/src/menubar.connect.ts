@@ -51,8 +51,7 @@ export function connect<T extends PropTypes>(service: MenubarService, normalize:
         onKeyDown(event) {
           if (event.defaultPrevented || disabled) return
           const target = getEventTarget<HTMLElement>(event)
-          // Only handle navigation when focus is on a menubar trigger. Open-menu content
-          // is portalled outside the root, so its keys never reach here.
+          // Only handle navigation on a trigger; keys from a menu rendered inside the root bubble here too
           if (!dom.isTriggerEl(target)) return
 
           const keyMap: EventKeyMap = {
