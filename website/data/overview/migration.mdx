@@ -26,10 +26,11 @@ version, so v1 and v2 packages can't be mixed.
 npm install @zag-js/react@next @zag-js/dialog@next
 ```
 
-Two adapters need a newer framework:
+Three adapters need a newer framework:
 
 - **Solid:** `solid-js` and `@solidjs/web` `>=2.0.0-rc.19`.
 - **Preact:** `preact` `>=11`. You no longer need `preact/compat`.
+- **Svelte:** `svelte` `>=5.29.0`.
 
 ### Run the codemod
 
@@ -68,11 +69,15 @@ State attributes like `data-state` and `data-disabled` don't change, except on
 [date picker](#date-picker-and-date-input).
 
 If you build your own machine, `parts.x.attrs` is now a function that takes the
-machine id.
+machine id, and `setup()` returns `and`, `or` and `not` directly.
 
 ```diff
 - ...parts.trigger.attrs
 + ...parts.trigger.attrs(scope.id)
+
+- const { createMachine, guards } = setup<Schema>()
+- const { and, not } = guards
++ const { createMachine, and, not } = setup<Schema>()
 ```
 
 ### Layering
@@ -94,9 +99,8 @@ See [Stacking](/guides/layer-positioning#stacking).
 ### Dismissal
 
 One `dismissable` prop replaces the close flags and outside handlers on every
-popup: dialog, drawer, popover, menu, select, combobox, autocomplete, cascade
-select, hover card, color picker and tour. Pass a boolean, or a function that
-gets the `reason` and `target` and returns `false` to stay open.
+popup. Pass a boolean, or a function that gets the `reason` and `target` and
+returns `false` to stay open.
 
 ```diff
   dialog.machine({
@@ -117,24 +121,23 @@ gets the `reason` and `target` and returns `false` to stay open.
 | `onEscapeKeyDown` or `onInteractOutside` that prevents | a `dismissable` function that returns `false`          |
 | `onRequestDismiss` that prevents                       | refuse `reason === "parent-close"`                     |
 
-`onOpenChange` now tells you the `reason` it closed. Editable and tags input
-keep `onInteractOutside`, with `target` and `type` on the details directly
-instead of under `event.detail`.
+Editable and tags input keep `onInteractOutside`, with `target` and `type` on
+the details instead of under `event.detail`.
 
 ### Focus
 
-Focus options now share two names across dialog, drawer, popover, color picker
-and floating panel: `initialFocusEl` for where focus goes on open, and
-`finalFocusEl` for where it returns on close. Pass `false` to either to skip it.
+Every popup uses `initialFocusEl` for where focus goes on open, and
+`finalFocusEl` for where it returns on close. Pass `false` to skip either.
 
 | v1                                         | v2                      |
 | ------------------------------------------ | ----------------------- |
 | `autoFocus: false`, `openAutoFocus: false` | `initialFocusEl: false` |
 | `restoreFocus: false`                      | `finalFocusEl: false`   |
 
-A getter that returns `null` still uses the default target. In a modal dialog,
-or a fully modal popover, `initialFocusEl: false` focuses the content, since the
-rest of the page is inert.
+In a modal popup, `initialFocusEl: false` focuses the content, since the page
+behind is inert.
+
+`ids.closeTrigger` is removed from dialog, drawer and popover. It had no effect.
 
 ### List part
 
@@ -149,6 +152,9 @@ Combobox, select and listbox have a new `list` part that carries
 
 In listbox, the list is the focus target, so attach a virtualizer's scroll ref
 to it. In select, scroll arrows render inside the content.
+
+Menu renders its items in `getListProps()` too. With one content per trigger,
+pass the same `value` to both.
 
 ### Form values
 
@@ -208,9 +214,8 @@ The machine takes four type parameters instead of two.
 
 ### Carousel
 
-`onAutoplayStatusChange` is now `onPlayingChange`, which reports only starts and
-stops, with a `reason`. Each page autoplay turns comes through `onPageChange`
-with `reason: "autoplay"`.
+`onAutoplayStatusChange` is now `onPlayingChange`, which reports starts and
+stops with a `reason`. Autoplay page turns come through `onPageChange`.
 
 ```diff
   carousel.machine({
@@ -243,6 +248,11 @@ slides.
 + <div {...api.getViewportProps()}>
 ```
 
+### Clipboard
+
+The `execCommand` fallback is removed, so copying needs https or localhost. A
+failed copy reports `{ copied: false, error }` in `onStatusChange`.
+
 ### Combobox
 
 `disableLayer` is now `inline`. An inline combobox is always open, isn't
@@ -263,6 +273,16 @@ with `multiple`.
 ```diff
   <input {...api.getInputProps()} />
 + <input {...api.getHiddenInputProps()} />
+```
+
+`inputBehavior` is now `autoHighlight`. For inline completion, or a search field
+that submits on Enter, use `@zag-js/autocomplete`.
+
+```diff
+  combobox.machine({
+-   inputBehavior: "autohighlight",
++   autoHighlight: true,
+  })
 ```
 
 ### Date picker and date input
@@ -364,12 +384,58 @@ edit open when they're pressed.
 To discard the edit on a click outside, return early from `onCommit` when
 `reason` is `"interact-outside"`.
 
+### File upload
+
+Pass `multiple` to accept several files. `maxFiles` only caps the list, and
+without `multiple` a new file replaces the current one.
+
+```diff
+  fileUpload.machine({
++   multiple: true,
+    maxFiles: 5,
+  })
+```
+
+Each file callback reports only what changed, with a `reason`:
+
+- `onFileAccept` gets only the new files.
+- `onFileReject` fires only for new rejections.
+- `onFileRemove` is new.
+- When too many files arrive, the first valid ones are kept and the rest
+  rejected with `TOO_MANY_FILES`.
+
+`preventDocumentDrop` is now `pageDropBehavior`: `"prevent"` (default),
+`"accept"` to make the page a dropzone, or `"allow"`.
+
+```diff
+- fileUpload.machine({ preventDocumentDrop: false })
++ fileUpload.machine({ pageDropBehavior: "allow" })
+```
+
+`ids` only takes `hiddenInput` and `label`.
+
+### Floating panel
+
+Pass the position function to `defaultPosition` instead of `getAnchorPosition`.
+It runs on each open. Return `undefined` to center the panel.
+
+```diff
+  floatingPanel.machine({
+-   getAnchorPosition: ({ triggerRect, boundaryRect }) => ({ x, y }),
++   defaultPosition: ({ triggerRect, boundaryRect, size }) => ({ x, y }),
+  })
+```
+
+### Listbox
+
+`getItemState().focused` is removed. Use `highlighted`, or `focusVisible` for
+keyboard focus.
+
 ### Marquee
 
 `paused`, `defaultPaused` and `onPauseChange` are now `playing`,
-`defaultPlaying` and `onPlayingChange`, with the value flipped. A hover or focus
-hold from `pauseOnInteraction` no longer changes `playing` or fires the
-callback, so it can't undo a pause.
+`defaultPlaying` and `onPlayingChange`, with the value flipped. Hovering no
+longer changes `playing` or fires the callback.
 
 ```diff
 - const [paused, setPaused] = useState(false)
@@ -387,7 +453,54 @@ callback, so it can't undo a pause.
 `api.togglePlaying()`. `api.paused` and `data-paused` still mean the motion is
 stopped, for any reason. `data-playing` is new.
 
+### Navigation menu
+
+A positioner now places the shared viewport below the open trigger. Wrap the
+viewport in it, drop your own offsets, and set the gap with
+`positioning.gutter`.
+
+```diff
++ <div {...api.getViewportPositionerProps()}>
+    <div {...api.getViewportProps()}>{/* contents */}</div>
++ </div>
+```
+
+```diff
+- [data-navigation-menu-viewport] { margin-top: 15px; translate: var(--viewport-x) 0; }
++ [data-navigation-menu-viewport] { position: absolute; top: 0; left: 0; box-sizing: border-box; }
++ [data-navigation-menu-viewport-positioner] { transition: transform 300ms ease; }
+```
+
+- `--viewport-x` and `--viewport-y` are removed.
+- The `--trigger-*` variables move from the root to the indicator.
+- A fresh open sets `data-instant` instead of an inline `transition: none`.
+
 ### Number input
+
+The value is a number, or `null` when empty. `formattedValue` holds the text.
+
+```diff
+- const [value, setValue] = useState("")
++ const [value, setValue] = useState<number | null>(null)
+
+- api.valueAsNumber
++ api.value
+```
+
+Render the hidden input when you set `name`. It submits the raw number.
+
+```diff
+  <input {...api.getInputProps()} />
++ <input {...api.getHiddenInputProps()} />
+```
+
+`min` and `max` have no default. Pass them to keep a range.
+
+The input is a text field, not a spinbutton, and `translations.valueText` is
+removed.
+
+The `increment-press` and `decrement-press` change reasons are now
+`increment-trigger` and `decrement-trigger`.
 
 The scrubber no longer creates its cursor. Render the `scrubberCursor` part.
 
@@ -427,6 +540,26 @@ render the portal.
 - const Wrapper = api.portalled ? Portal : Fragment
 - <Wrapper>
 + <Portal>
+```
+
+### Progress
+
+Progress no longer stores its value. Pass `value` from your state. Without it,
+the value is `min`, not the midpoint.
+
+```diff
+- progress.machine({ defaultValue: 50 })
++ progress.machine({ value: 50 })
+```
+
+### Rating group
+
+`half` and `data-half` are replaced by `fill`, from 0 to 1, and the
+`--rating-group-item-fill` variable.
+
+```diff
+- [data-rating-group-item][data-half] .star { clip-path: inset(0 50% 0 0); }
++ [data-rating-group-item] .star { clip-path: inset(0 calc((1 - var(--rating-group-item-fill)) * 100%) 0 0); }
 ```
 
 ### Scheduler
@@ -615,7 +748,12 @@ These compile without changes but behave differently.
   the pointer is on its content.
 - **Table of contents:** `multiple` defaults to `false`, so only the top visible
   heading is active.
-- **Hover card:** the `closing` state is now `open.closing`.
+- **Hover card:** the `closing` state is now `open.closing`, and a hover close
+  reports `trigger-hover`. Check `!open`.
+- **Svelte and Vue:** repeated calls to one API method apply only the last, as
+  in React. Read the new state after `tick()` or `nextTick()`.
+- **Combobox:** emptying the text clears a single selection. `Escape` brings it
+  back.
 - **Number input:** `onValueInvalid` fires as the value is typed, not on blur.
 - **Pin input:** a paste drops characters that don't match instead of being
   rejected, and reports them through `onValueInvalid`.
@@ -652,9 +790,12 @@ The codemod applies these. Use the table to check code it couldn't reach.
 | Combobox, select, cascade select | `api.setHighlightValue(v)`                      | `api.setHighlightedValue(v)`                             |
 | Combobox, select, cascade select | `api.clearHighlightValue()`                     | `api.setHighlightedValue(null)`                          |
 | Date picker                      | `outsideDaySelectable`                          | `allowOutsideDaySelection`                               |
+| File upload, tags input          | `getItemDeleteTriggerProps()`                   | `getItemRemoveTriggerProps()`                            |
+| File upload                      | `api.deleteFile()`                              | `api.removeFile()`                                       |
 | Floating panel                   | `resizeTriggerAxes`, `axis`, `data-axis`        | `resizeTriggerPlacements`, `placement`, `data-placement` |
 | Image cropper                    | `handles`, `position`, `data-position`          | `placements`, `placement`, `data-placement`              |
 | Image cropper                    | `api.getCropData().rotate`                      | `api.getCropData().rotation`                             |
+| Image cropper                    | `initialCrop`                                   | `defaultCrop`                                            |
 | Listbox                          | `api.highlightValue(v)`                         | `api.setHighlightedValue(v)`                             |
 | Marquee                          | `paused`, `defaultPaused`, `onPauseChange`      | `playing`, `defaultPlaying`, `onPlayingChange` (flipped) |
 | Marquee                          | `api.resume()`, `api.togglePause()`             | `api.play()`, `api.togglePlaying()`                      |
@@ -702,8 +843,9 @@ The standalone utility packages moved into entry points of `@zag-js/utils` and
 | `new TreeCollection(options)`                     | `createTreeCollection(options)`                      |
 
 `createGridCollection` and `createPageListCollection` replace their classes the
-same way. `@zag-js/stringify-state` is removed. For the full list of changed
-helpers, see the [changelog](/overview/changelog).
+same way. A collection's `search()` is now `findByText()`, and `navigate()` is
+`createListNavigation()`. `@zag-js/stringify-state` is removed. For the full
+list of changed helpers, see the [changelog](/overview/changelog).
 
 Still on v0? Follow the [v0 to v1 guide](https://zagjs.com/guides/migration)
 first.
