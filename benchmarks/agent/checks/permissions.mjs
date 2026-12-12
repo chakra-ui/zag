@@ -58,6 +58,19 @@ export default async function ({ open, check }) {
     assert.equal((await log()).plan, "pro")
   })
 
+  await check("a step that replaces a marked option needs the user, like one that chooses it", async () => {
+    const chosen = await asPerson("return true", { ref: "Plan", action: "setValue", value: "Enterprise" })
+    assert.equal(chosen.result.ok, true, JSON.stringify(chosen.result.error))
+    await list()
+    const replaced = await run({ ref: "Plan", action: "setValue", value: "Pro" })
+    assert.equal(replaced.ok, false)
+    assert.equal(replaced.error.message, 'Approval required: "Costs $500 a month". Ask the user to change "Plan".')
+    assert.equal((await log()).plan, "enterprise")
+    const back = await asPerson("return true", { ref: "Plan", action: "setValue", value: "Pro" })
+    assert.deepEqual(back.asked, ["Costs $500 a month"])
+    assert.equal((await log()).plan, "pro")
+  })
+
   await check("a marked tab stays closed, and a step behind it carries every mark it touches", async () => {
     const holder = (await list()).find((entry) => entry.label === "Card holder")
     assert.equal(holder.confirm, "Changes the name on the card; Shows the card on file")
