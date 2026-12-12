@@ -93,11 +93,6 @@ export const machine = createMachine({
   },
 
   watch({ track, prop, send }) {
-    track([() => prop("message")], () => {
-      const message = prop("message")
-      if (message) send({ type: message, src: "programmatic" })
-    })
-
     track([() => prop("paused")], () => {
       send({ type: prop("paused") ? "PAUSE" : "RESUME" })
     })
@@ -137,7 +132,7 @@ export const machine = createMachine({
     },
   ]),
 
-  effects: ["trackContent"],
+  effects: ["trackContent", "trackStoreDismiss"],
 
   states: {
     "visible:updating": {
@@ -203,6 +198,16 @@ export const machine = createMachine({
 
   implementations: {
     effects: {
+      // Taken from the store as it happens: a prop watch runs inside a framework effect, where Svelte can't flush sync writes
+      trackStoreDismiss({ prop, send }) {
+        return prop("parent")
+          .prop("store")
+          .subscribe((toast) => {
+            if (toast.id !== prop("id") || toast.message !== "DISMISS") return
+            send({ type: "DISMISS", src: "programmatic" })
+          })
+      },
+
       waitForRemoveDelay({ prop, send }) {
         return setRafTimeout(() => {
           send({ type: "REMOVE", src: "timer" })
