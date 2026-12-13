@@ -4,6 +4,7 @@ import {
   AccordionModel,
   configure,
   DialogModel,
+  DomDriver,
   installDomShims,
   resetConfig,
   SelectModel,
@@ -87,6 +88,85 @@ function keyboardListbox(root: HTMLElement) {
   )
   return { selected: () => selected, remove: () => controller.abort() }
 }
+
+// The element itself as a target, to drive one element through the DOM driver
+const self = { name: "element", locate: { kind: "root" } } as const
+
+describe("dom input", () => {
+  test.skipIf(navigator.userAgent.includes("Chrome"))("typing lets the page respond between keys", async () => {
+    const [first, second] = Array.from(render(`<div><input /><input /></div>`).querySelectorAll("input"))
+    first!.addEventListener("input", () => setTimeout(() => second!.focus(), 0))
+    first!.focus()
+
+    await new DomDriver(first!).type("12")
+
+    expect([first!.value, second!.value]).toEqual(["1", "2"])
+  })
+
+  test.skipIf(navigator.userAgent.includes("Chrome"))(
+    "typing skips a character whose beforeinput is prevented",
+    async () => {
+      const input = render(`<input />`) as HTMLInputElement
+      input.addEventListener("beforeinput", (event) => {
+        if (!/^[0-9]$/.test((event as InputEvent).data ?? "")) event.preventDefault()
+      })
+      input.focus()
+
+      await new DomDriver(input).type("1x2")
+
+      expect(input.value).toBe("12")
+    },
+  )
+
+  test.skipIf(navigator.userAgent.includes("Chrome"))(
+    "a click lets the page respond between press and release",
+    async () => {
+      const button = render(`<button>Press</button>`)
+      let pressed = false
+      let pressedAtRelease = false
+      button.addEventListener("pointerdown", () => setTimeout(() => (pressed = true), 0))
+      button.addEventListener("pointerup", () => (pressedAtRelease = pressed))
+
+      await new DomDriver(button).click(self, { interactionType: "mouse" })
+
+      expect(pressedAtRelease).toBe(true)
+    },
+  )
+
+  test.skipIf(navigator.userAgent.includes("Chrome"))(
+    "a click doesn't move the pointer again when it's already over the element",
+    async () => {
+      const button = render(`<button>Press</button>`)
+      const driver = new DomDriver(button)
+      let moves = 0
+      button.addEventListener("pointermove", () => moves++)
+
+      await driver.hover(self)
+      await driver.click(self, { interactionType: "mouse" })
+
+      expect(moves).toBe(1)
+    },
+  )
+
+  test.skipIf(navigator.userAgent.includes("Chrome"))("clicking a label focuses its control", async () => {
+    const root = render(`<div><label for="name">Name</label><input id="name" /></div>`)
+
+    await new DomDriver(root.querySelector("label")!).click(self, { interactionType: "mouse" })
+
+    expect(document.activeElement).toBe(root.querySelector("input"))
+  })
+
+  test.skipIf(navigator.userAgent.includes("Chrome"))("focusing is keyboard focus", async () => {
+    const button = render(`<button>Press</button>`)
+    const keys: string[] = []
+    document.addEventListener("keydown", (event) => keys.push(event.key), { once: true })
+
+    await new DomDriver(button).focus(self)
+
+    expect(keys).toEqual(["Tab"])
+    expect(document.activeElement).toBe(button)
+  })
+})
 
 describe("model / keyboard selection", () => {
   test("selectOption moves up to an item above the highlighted one", async () => {

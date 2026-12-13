@@ -81,7 +81,11 @@ function focusFrom(el: Element) {
   active?.blur?.()
 }
 
+// The element the pointer is over, so a click on it doesn't move the pointer again
+const hovered = new WeakMap<Document, Element>()
+
 export function hover(el: Element, pointerType: PointerType = "mouse") {
+  hovered.set(el.ownerDocument, el)
   pointer(el, "pointerover", { pointerType })
   pointer(el, "pointerenter", { pointerType })
   mouse(el, "mouseover")
@@ -116,13 +120,20 @@ export async function click(
 ) {
   if (isDisabled(el)) throw new Error("cannot click a disabled element")
   const point = { ...at(el, position), ...modifierKeys(modifiers) }
-  hover(el, pointerType)
+  if (hovered.get(el.ownerDocument) !== el) hover(el, pointerType)
   const down = pointer(el, "pointerdown", { pointerType, buttons: 1, ...point })
   if (down && mouse(el, "mousedown", { buttons: 1, detail: 1, ...point })) focusFrom(el)
-  if (delay && wait) await wait(delay)
+  // Machines handle the press in a microtask or the next task, so let it land before the release
+  if (wait) await wait(delay)
   pointer(el, "pointerup", { pointerType, ...point })
   mouse(el, "mouseup", { detail: 1, ...point })
-  mouse(el, "click", { detail: 1, ...point })
+  if (mouse(el, "click", { detail: 1, ...point })) focusLabelControl(el)
+}
+
+// A label's activation focuses its control. Simulated DOMs click the control but leave focus where it was
+function focusLabelControl(el: Element) {
+  const control = el.closest("label")?.control as HTMLElement | null | undefined
+  if (control && !isDisabled(control)) control.focus()
 }
 
 export function rightClick(el: Element, { position }: { position?: Point | undefined } = {}) {
@@ -242,6 +253,7 @@ export function wheel(
 }
 
 export function pointerOutside(doc: Document) {
+  hovered.delete(doc)
   const target = doc.body
   const down = pointer(target, "pointerdown", { pointerType: "mouse", buttons: 1, clientX: 1, clientY: 1 })
   if (down && mouse(target, "mousedown", { buttons: 1, clientX: 1, clientY: 1 })) {
@@ -277,7 +289,14 @@ function isToggle(el: Element) {
   return el.tagName === "INPUT" && /^(checkbox|radio|button|submit|reset)$/.test((el as HTMLInputElement).type)
 }
 
+function beforeInput(el: HTMLInputElement | HTMLTextAreaElement, data: string, inputType: string) {
+  const view = win(el)
+  const InputEvent = (view as any).InputEvent ?? view.Event
+  return el.dispatchEvent(new InputEvent("beforeinput", { bubbles: true, cancelable: true, data, inputType }))
+}
+
 function insertText(el: HTMLInputElement | HTMLTextAreaElement, text: string) {
+  if (!beforeInput(el, text, "insertText")) return
   const proto = Object.getPrototypeOf(el)
   const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set
   const next = el.value + text
@@ -321,20 +340,25 @@ export function press(key: string, { doc, target }: KeyInit) {
   if (down && up && key === " " && isToggle(el)) (el as HTMLElement).click()
 }
 
-export function type(text: string, init: KeyInit) {
-  for (const char of text) press(char, init)
-}
-
 export function fill(el: Element, value: string) {
   if (!isTextInput(el)) throw new Error("fill needs an input or textarea")
   el.focus()
   el.select()
+  if (!beforeInput(el, value, "insertReplacementText")) return
   const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value")?.set
   if (setter) setter.call(el, value)
   else el.value = value
   const view = win(el)
   const InputEvent = (view as any).InputEvent ?? view.Event
   el.dispatchEvent(new InputEvent("input", { bubbles: true, data: value, inputType: "insertText" }))
+}
+
+/** Focuses as a keyboard user does: a Tab press, then focus. Focus-visible styles and focus-only popups need it */
+export function keyboardFocus(el: HTMLElement) {
+  const from = activeElement(el.ownerDocument) ?? el.ownerDocument.body
+  keyEvent(from, "keydown", "Tab")
+  keyEvent(from, "keyup", "Tab")
+  el.focus()
 }
 
 /** Keys in the user-event syntax: named keys in braces, single characters as they are */

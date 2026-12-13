@@ -11,3 +11,11 @@
 - `selectOption` with keyboard input in `SelectModel` and `MenuModel` presses ArrowUp to reach an item above the
   highlighted one, and fails when the item can't be highlighted instead of pressing Enter on another item.
 - Models skip pseudo-element styles in jsdom, which doesn't support them and logged an error each time.
+- The DOM driver, used in jsdom and happy-dom:
+  - Lets the page respond after each character `type()` enters, so a pin input's focus move or a tags input's delimiter
+    lands before the next key.
+  - Sends a cancelable `beforeinput` before changing an input's value, so input validation can refuse a character.
+  - Yields between a click's press and release, so a number input's increment doesn't stay pressed.
+  - Doesn't move the pointer again when clicking an element it's already over, which closed hovered tooltips.
+  - Focuses a label's control when the label is clicked, as browsers do.
+  - Focuses with a Tab press first, so focus-only popups like tooltips and hover cards open on focus.
