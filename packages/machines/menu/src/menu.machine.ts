@@ -1459,8 +1459,8 @@ export const machine = createMachine<MenuSchema>({
           child.send({ type: "CLOSE", src: "trigger-hover" })
         }
       },
-      closeRootMenu({ refs }) {
-        closeRootMenu({ parent: refs.get("parent"), src: "item-select" })
+      closeRootMenu({ refs, event }) {
+        closeRootMenu({ parent: refs.get("parent"), src: "item-select", pointer: event.pointer })
       },
       openSubmenu({ refs, scope, computed, event }) {
         const item = scope.getById(computed("highlightedId")!)
