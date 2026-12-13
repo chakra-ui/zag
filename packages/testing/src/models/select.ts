@@ -182,12 +182,7 @@ export class SelectModel extends Model {
       await this.driver.settle()
     }
     await this.waitFor(target)
-    const count = (await this.driver.snapshot(this.items)).length
-    for (let i = 0; i <= count; i++) {
-      if ((await this.first(target))?.attrs["data-highlighted"] != null) break
-      await this.driver.press("ArrowDown")
-      await this.driver.settle()
-    }
+    await this.highlightWithKeys(target, this.items)
     await this.driver.press("Enter")
   }
 

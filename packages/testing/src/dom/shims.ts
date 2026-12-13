@@ -26,6 +26,29 @@ export function installDomShims(win: Window & typeof globalThis = window) {
   if (!win.ResizeObserver) define(win, "ResizeObserver", NoopObserver)
   if (!win.IntersectionObserver) define(win, "IntersectionObserver", NoopObserver)
 
+  // jsdom runs frames on a 16ms interval, so listeners a machine attaches in the next frame miss input that follows at
+  // once. Run them on the next task, like happy-dom
+  if (/jsdom/i.test(win.navigator.userAgent)) {
+    define(win, "requestAnimationFrame", (callback: FrameRequestCallback) =>
+      win.setTimeout(() => callback(win.performance.now()), 0),
+    )
+    define(win, "cancelAnimationFrame", (id: number) => win.clearTimeout(id))
+  }
+
+  // Machines that hit-test a point, like a toast group checking the pointer, would throw without it
+  if (!win.document.elementFromPoint) define(win.document, "elementFromPoint", () => null)
+
+  // The clipboard machine rejects without the Clipboard API, so a copy never reports success
+  if (!win.navigator.clipboard) {
+    let text = ""
+    define(win.navigator, "clipboard", {
+      writeText: async (value: string) => {
+        text = value
+      },
+      readText: async () => text,
+    })
+  }
+
   const proto = win.Element.prototype
   if (!proto.scrollTo) define(proto, "scrollTo", function scrollTo() {})
   if (!proto.scrollIntoView) define(proto, "scrollIntoView", function scrollIntoView() {})

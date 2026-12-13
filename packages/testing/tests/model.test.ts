@@ -67,6 +67,51 @@ describe("model / failures", () => {
   })
 })
 
+// Moves the highlight on arrow keys and records the highlighted value on Enter, like a listbox
+function keyboardListbox(root: HTMLElement) {
+  const items = Array.from(root.querySelectorAll<HTMLElement>("[data-select-item]"))
+  const enabled = items.filter((el) => !el.hasAttribute("data-disabled"))
+  const controller = new AbortController()
+  let selected: string | undefined
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      const current = enabled.findIndex((el) => el.hasAttribute("data-highlighted"))
+      if (event.key === "Enter") selected = enabled[current]?.dataset.value
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
+      const next = event.key === "ArrowDown" ? Math.min(current + 1, enabled.length - 1) : Math.max(current - 1, 0)
+      items.forEach((el) => el.removeAttribute("data-highlighted"))
+      enabled[next]!.setAttribute("data-highlighted", "")
+    },
+    { signal: controller.signal },
+  )
+  return { selected: () => selected, remove: () => controller.abort() }
+}
+
+describe("model / keyboard selection", () => {
+  test("selectOption moves up to an item above the highlighted one", async () => {
+    const root = render(selectItems)
+    const listbox = keyboardListbox(root)
+    const I = new SelectModel({ element: root, interactionType: "keyboard" })
+
+    await I.selectOption("Nigeria")
+
+    expect(listbox.selected()).toBe("NG")
+    listbox.remove()
+  })
+
+  test("selectOption fails when the item can't be highlighted", async () => {
+    const root = render(selectItems)
+    root.querySelector('[data-value="NE"]')!.setAttribute("data-disabled", "")
+    const listbox = keyboardListbox(root)
+    const I = new SelectModel({ element: root, interactionType: "keyboard" })
+
+    await expect(I.selectOption("Niger", { exact: true })).rejects.toThrow(/Niger/)
+    expect(listbox.selected()).toBeUndefined()
+    listbox.remove()
+  })
+})
+
 describe("model / finding", () => {
   test("with() matches the label text", async () => {
     render(switches)
@@ -323,6 +368,34 @@ describe("dom shims", () => {
 
     expect(shown!.getClientRects()).toHaveLength(1)
     expect(hidden!.getClientRects()).toHaveLength(0)
+
+    remove()
+  })
+
+  test.skipIf(navigator.userAgent.includes("Chrome"))("an animation frame runs before a short timer", async () => {
+    const remove = installDomShims()
+    const order: string[] = []
+
+    requestAnimationFrame(() => order.push("frame"))
+    setTimeout(() => order.push("timer"), 5)
+    await new Promise((resolve) => setTimeout(resolve, 40))
+
+    expect(order).toEqual(["frame", "timer"])
+    remove()
+  })
+
+  test.skipIf(navigator.userAgent.includes("Chrome"))("elementFromPoint finds nothing instead of throwing", () => {
+    const remove = installDomShims()
+
+    expect(document.elementFromPoint(0, 0)).toBeNull()
+    remove()
+  })
+
+  test.skipIf(navigator.userAgent.includes("Chrome"))("the clipboard keeps the last text written", async () => {
+    const remove = installDomShims()
+
+    await navigator.clipboard.writeText("Nigeria")
+    expect(await navigator.clipboard.readText()).toBe("Nigeria")
 
     remove()
   })
