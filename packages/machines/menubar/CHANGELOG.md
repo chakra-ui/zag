@@ -1,5 +1,21 @@
 # @zag-js/menubar
 
+## 2.0.0-next.6
+
+### Patch Changes
+
+- [#3780](https://github.com/chakra-ui/zag/pull/3780)
+  [`85d6359`](https://github.com/chakra-ui/zag/commit/85d63591fc3fb009cab8b0ebe6575ef0b1e1103c) Thanks
+  [@Adebesin-Cell](https://github.com/Adebesin-Cell)! - - Fix arrow keys moving into an open menu's items instead of the
+  next trigger when the menu is rendered inside the menubar.
+- Updated dependencies [[`35088b6`](https://github.com/chakra-ui/zag/commit/35088b6c8f317d87d201bb4037972c0b51f830e6),
+  [`1b22d1d`](https://github.com/chakra-ui/zag/commit/1b22d1d59260481f7475bc54a8528f3ab02e28ca)]:
+  - @zag-js/dom-query@2.0.0-next.6
+  - @zag-js/core@2.0.0-next.6
+  - @zag-js/anatomy@2.0.0-next.6
+  - @zag-js/types@2.0.0-next.6
+  - @zag-js/utils@2.0.0-next.6
+
 ## 2.0.0-next.5
 
 ### Patch Changes

@@ -1,5 +1,23 @@
 # @zag-js/testing
 
+## 2.0.0-next.6
+
+### Patch Changes
+
+- [#3779](https://github.com/chakra-ui/zag/pull/3779)
+  [`35088b6`](https://github.com/chakra-ui/zag/commit/35088b6c8f317d87d201bb4037972c0b51f830e6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Skip loop copies when `CarouselModel` finds items by
+  index.
+
+- [#3779](https://github.com/chakra-ui/zag/pull/3779)
+  [`693c99e`](https://github.com/chakra-ui/zag/commit/693c99e4c432f9363aee4e231bb5771d34103293) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Rename `CarouselModel`'s `itemGroup` and
+  `dragItemGroup` to `viewport` and `dragViewport`.
+- Updated dependencies []:
+  - @zag-js/core@2.0.0-next.6
+  - @zag-js/vanilla@2.0.0-next.6
+  - @zag-js/types@2.0.0-next.6
+
 ## 2.0.0-next.5
 
 ### Minor Changes

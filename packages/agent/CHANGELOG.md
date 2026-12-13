@@ -1,5 +1,24 @@
 # @zag-js/agent
 
+## 2.0.0-next.6
+
+### Patch Changes
+
+- [#3787](https://github.com/chakra-ui/zag/pull/3787)
+  [`fea102c`](https://github.com/chakra-ui/zag/commit/fea102c7308c7684485f20b90df612774852814e) Thanks
+  [@isBatak](https://github.com/isBatak)! - - A step that takes out a marked item now needs approval, like one that
+  chooses it: replacing or clearing a selection with a `data-agent-confirm` item, or a single toggle group releasing a
+  marked toggle.
+  - A range date picker lists `selectionMode: "range"`, and `setValue` with anything but two dates fails with
+    `A range takes [start, end]` instead of leaving half a range.
+  - A component that was listed as empty, like a disabled button with no text, shows in a step's `added` lines once it
+    gains a name, value or action.
+- Updated dependencies [[`35088b6`](https://github.com/chakra-ui/zag/commit/35088b6c8f317d87d201bb4037972c0b51f830e6),
+  [`1b22d1d`](https://github.com/chakra-ui/zag/commit/1b22d1d59260481f7475bc54a8528f3ab02e28ca)]:
+  - @zag-js/dom-query@2.0.0-next.6
+  - @zag-js/core@2.0.0-next.6
+  - @zag-js/types@2.0.0-next.6
+
 ## 2.0.0-next.5
 
 ### Minor Changes

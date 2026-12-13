@@ -1,5 +1,24 @@
 # @zag-js/dom-query
 
+## 2.0.0-next.6
+
+### Minor Changes
+
+- [#3779](https://github.com/chakra-ui/zag/pull/3779)
+  [`35088b6`](https://github.com/chakra-ui/zag/commit/35088b6c8f317d87d201bb4037972c0b51f830e6) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add the `Microtask` class, which runs only the last of
+  the requests made before the next microtask.
+
+### Patch Changes
+
+- [#3778](https://github.com/chakra-ui/zag/pull/3778)
+  [`1b22d1d`](https://github.com/chakra-ui/zag/commit/1b22d1d59260481f7475bc54a8528f3ab02e28ca) Thanks
+  [@Adebesin-Cell](https://github.com/Adebesin-Cell)! - Fix the missing `@zag-js/dom-query/tabbable` export. It was
+  nested under `./swipe` in the published `exports` map, so imports of `@zag-js/dom-query/tabbable` failed to resolve.
+- Updated dependencies []:
+  - @zag-js/types@2.0.0-next.6
+  - @zag-js/utils@2.0.0-next.6
+
 ## 2.0.0-next.5
 
 ### Major Changes
