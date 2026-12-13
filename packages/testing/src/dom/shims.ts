@@ -26,6 +26,17 @@ export function installDomShims(win: Window & typeof globalThis = window) {
   if (!win.ResizeObserver) define(win, "ResizeObserver", NoopObserver)
   if (!win.IntersectionObserver) define(win, "IntersectionObserver", NoopObserver)
 
+  // The clipboard machine rejects without the Clipboard API, so a copy never reports success
+  if (!win.navigator.clipboard) {
+    let text = ""
+    define(win.navigator, "clipboard", {
+      writeText: async (value: string) => {
+        text = value
+      },
+      readText: async () => text,
+    })
+  }
+
   const proto = win.Element.prototype
   if (!proto.scrollTo) define(proto, "scrollTo", function scrollTo() {})
   if (!proto.scrollIntoView) define(proto, "scrollIntoView", function scrollIntoView() {})

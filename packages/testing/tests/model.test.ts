@@ -326,4 +326,13 @@ describe("dom shims", () => {
 
     remove()
   })
+
+  test.skipIf(navigator.userAgent.includes("Chrome"))("the clipboard keeps the last text written", async () => {
+    const remove = installDomShims()
+
+    await navigator.clipboard.writeText("Nigeria")
+    expect(await navigator.clipboard.readText()).toBe("Nigeria")
+
+    remove()
+  })
 })
