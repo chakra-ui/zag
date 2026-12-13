@@ -35,6 +35,17 @@ export function installDomShims(win: Window & typeof globalThis = window) {
     define(win, "cancelAnimationFrame", (id: number) => win.clearTimeout(id))
   }
 
+  // Browsers focus an input when its text is selected; simulated DOMs don't, so an editable's input never gets focus
+  if (hasNoLayout(win)) {
+    for (const Input of [win.HTMLInputElement, win.HTMLTextAreaElement]) {
+      const select = Input.prototype.select
+      define(Input.prototype, "select", function (this: HTMLInputElement) {
+        if (this.ownerDocument.activeElement !== this) this.focus()
+        select.call(this)
+      })
+    }
+  }
+
   // Machines that hit-test a point, like a toast group checking the pointer, would throw without it
   if (!win.document.elementFromPoint) define(win.document, "elementFromPoint", () => null)
 
