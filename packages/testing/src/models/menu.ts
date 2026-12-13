@@ -244,12 +244,7 @@ export class MenuModel extends Model {
           await this.driver.click(target, { interactionType })
           return
         }
-        const count = (await this.driver.snapshot(await this.items(options))).length
-        for (let i = 0; i <= count; i++) {
-          if ((await this.first(target))?.attrs["data-highlighted"] != null) break
-          await this.driver.press("ArrowDown")
-          await this.driver.settle()
-        }
+        await this.highlightWithKeys(target, await this.items(options))
         await this.driver.press("Enter")
       },
     })

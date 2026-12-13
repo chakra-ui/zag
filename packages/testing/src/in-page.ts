@@ -176,7 +176,11 @@ export function runInPage(elements: Element[], query: InPageQuery): unknown {
     inTraversal: boolean
   }
 
+  // jsdom has no pseudo-element styles, and logs an error each time it's asked for them
+  const hasPseudoStyles = typeof navigator === "undefined" || !/jsdom/i.test(navigator.userAgent || "")
+
   const pseudoText = (el: Element, pseudo: "::before" | "::after") => {
+    if (!hasPseudoStyles) return ""
     const content = styleOf(el, pseudo)?.content
     if (!content || content === "none" || content === "normal") return ""
     const quoted = content.match(/^["'](.*)["']$/)

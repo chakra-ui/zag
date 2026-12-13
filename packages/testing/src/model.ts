@@ -218,6 +218,23 @@ export abstract class Model {
     return this.act({ name: "clickOutside", run: () => this.driver.pointerOutside() })
   }
 
+  /** Arrows the highlight from the highlighted item toward the target, and fails if it never gets there */
+  protected async highlightWithKeys(target: Target, items: Target) {
+    const isHighlighted = (el: ElementSnapshot | undefined) => el?.attrs["data-highlighted"] != null
+    const keyOf = (el: ElementSnapshot) => el.attrs["data-value"] ?? el.attrs.id ?? el.text
+    const all = await this.driver.snapshot(items)
+    const goal = await this.first(target)
+    const from = all.findIndex((el) => isHighlighted(el))
+    const to = goal ? all.findIndex((el) => keyOf(el) === keyOf(goal)) : -1
+    const key = to !== -1 && from > to ? "ArrowUp" : "ArrowDown"
+    for (let i = 0; i <= all.length; i++) {
+      if (isHighlighted(await this.first(target))) return
+      await this.driver.press(key)
+      await this.driver.settle()
+    }
+    if (!isHighlighted(await this.first(target))) throw new Error(`${target.name} was never highlighted`)
+  }
+
   protected async first(target: Target): Promise<ElementSnapshot | undefined> {
     const [el] = await this.driver.snapshot(target)
     return el

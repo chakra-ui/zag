@@ -279,6 +279,7 @@ installDomShims()
 | `ResizeObserver`, `IntersectionObserver` | No-op observers, so machines that observe elements can start                                          |
 | `scrollTo`, `scrollIntoView`             | No-ops                                                                                                |
 | `navigator.clipboard`                    | Keeps the last text written, so a copy succeeds and `readText` returns it                             |
+| `document.elementFromPoint`              | Returns `null`, so machines that hit-test the pointer don't throw                                     |
 | `requestAnimationFrame` (jsdom)          | Runs on the next task instead of jsdom's 16ms interval, so listeners set up a frame later are in time |
 | `getClientRects`                         | One rect, only when the environment has no layout, so `checkVisibility`-style checks see elements     |
 

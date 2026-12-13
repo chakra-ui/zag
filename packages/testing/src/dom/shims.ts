@@ -35,6 +35,9 @@ export function installDomShims(win: Window & typeof globalThis = window) {
     define(win, "cancelAnimationFrame", (id: number) => win.clearTimeout(id))
   }
 
+  // Machines that hit-test a point, like a toast group checking the pointer, would throw without it
+  if (!win.document.elementFromPoint) define(win.document, "elementFromPoint", () => null)
+
   // The clipboard machine rejects without the Clipboard API, so a copy never reports success
   if (!win.navigator.clipboard) {
     let text = ""
