@@ -280,6 +280,7 @@ installDomShims()
 | `scrollTo`, `scrollIntoView`             | No-ops                                                                                                |
 | `navigator.clipboard`                    | Keeps the last text written, so a copy succeeds and `readText` returns it                             |
 | `document.elementFromPoint`              | Returns `null`, so machines that hit-test the pointer don't throw                                     |
+| `select()` on inputs and textareas       | Focuses the element first, as browsers do, when the environment has no layout                         |
 | `requestAnimationFrame` (jsdom)          | Runs on the next task instead of jsdom's 16ms interval, so listeners set up a frame later are in time |
 | `getClientRects`                         | One rect, only when the environment has no layout, so `checkVisibility`-style checks see elements     |
 

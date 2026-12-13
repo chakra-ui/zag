@@ -471,6 +471,16 @@ describe("dom shims", () => {
     remove()
   })
 
+  test.skipIf(navigator.userAgent.includes("Chrome"))("select() focuses the input, as browsers do", () => {
+    const remove = installDomShims()
+    const input = render(`<input value="Ark" />`) as HTMLInputElement
+
+    input.select()
+
+    expect(document.activeElement).toBe(input)
+    remove()
+  })
+
   test.skipIf(navigator.userAgent.includes("Chrome"))("the clipboard keeps the last text written", async () => {
     const remove = installDomShims()
 

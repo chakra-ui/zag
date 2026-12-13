@@ -19,3 +19,5 @@
   - Doesn't move the pointer again when clicking an element it's already over, which closed hovered tooltips.
   - Focuses a label's control when the label is clicked, as browsers do.
   - Focuses with a Tab press first, so focus-only popups like tooltips and hover cards open on focus.
+- `installDomShims` makes `select()` focus the input in jsdom and happy-dom, as browsers do, so an editable or a tags
+  input's edit field gets focus when it opens.
