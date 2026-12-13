@@ -21,3 +21,5 @@
   - Focuses with a Tab press first, so focus-only popups like tooltips and hover cards open on focus.
 - `installDomShims` makes `select()` focus the input in jsdom and happy-dom, as browsers do, so an editable or a tags
   input's edit field gets focus when it opens.
+- The DOM driver moves the checked native radio with the arrow keys, as browsers do, and a `force` click on a disabled
+  element fires the pointer events without a click instead of throwing.

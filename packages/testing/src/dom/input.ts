@@ -96,6 +96,8 @@ export function hover(el: Element, pointerType: PointerType = "mouse") {
 
 export interface ClickInit {
   pointerType?: PointerType | undefined
+  /** Press a disabled element anyway: pointer events fire, the click doesn't, as in a browser */
+  force?: boolean | undefined
   /** Time between press and release, in ms */
   delay?: number | undefined
   /** Waits for the delay, so fake timers can advance */
@@ -116,10 +118,15 @@ function modifierKeys(modifiers: Modifier[] = []) {
 
 export async function click(
   el: Element,
-  { pointerType = "mouse", delay = 0, wait, position, modifiers }: ClickInit = {},
+  { pointerType = "mouse", delay = 0, wait, position, modifiers, force }: ClickInit = {},
 ) {
-  if (isDisabled(el)) throw new Error("cannot click a disabled element")
   const point = { ...at(el, position), ...modifierKeys(modifiers) }
+  if (isDisabled(el)) {
+    if (!force) throw new Error("cannot click a disabled element")
+    pointer(el, "pointerdown", { pointerType, buttons: 1, ...point })
+    pointer(el, "pointerup", { pointerType, ...point })
+    return
+  }
   if (hovered.get(el.ownerDocument) !== el) hover(el, pointerType)
   const down = pointer(el, "pointerdown", { pointerType, buttons: 1, ...point })
   if (down && mouse(el, "mousedown", { buttons: 1, detail: 1, ...point })) focusFrom(el)
@@ -307,6 +314,24 @@ function insertText(el: HTMLInputElement | HTMLTextAreaElement, text: string) {
   el.dispatchEvent(new InputEvent("input", { bubbles: true, data: text, inputType: "insertText" }))
 }
 
+function isRadio(el: Element): el is HTMLInputElement {
+  return el.tagName === "INPUT" && (el as HTMLInputElement).type === "radio"
+}
+
+// Arrow keys on a radio check the next enabled radio of the same name, wrapping, as browsers do
+function moveRadio(el: HTMLInputElement, step: number) {
+  if (!el.name) return
+  const scope = el.form ?? el.ownerDocument
+  const group = Array.from(scope.querySelectorAll<HTMLInputElement>("input[type=radio]")).filter(
+    (radio) => radio.name === el.name && !isDisabled(radio),
+  )
+  const index = group.indexOf(el)
+  const next = group[(index + step + group.length) % group.length]
+  if (!next || next === el) return
+  next.focus()
+  next.click()
+}
+
 function tabbables(doc: Document) {
   return Array.from(doc.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => {
     if (isDisabled(el) || el.tabIndex < 0) return false
@@ -335,6 +360,7 @@ export function press(key: string, { doc, target }: KeyInit) {
     if (key.length === 1 && keyEvent(el, "keypress", key) && isTextInput(el)) insertText(el, key)
     if (key === "Enter" && (el.tagName === "BUTTON" || el.tagName === "A")) (el as HTMLElement).click()
     if (key === "Tab") moveFocus(doc, false)
+    if (isRadio(el) && key.startsWith("Arrow")) moveRadio(el, key === "ArrowDown" || key === "ArrowRight" ? 1 : -1)
   }
   const up = keyEvent(el, "keyup", key)
   if (down && up && key === " " && isToggle(el)) (el as HTMLElement).click()

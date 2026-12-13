@@ -156,6 +156,32 @@ describe("dom input", () => {
     expect(document.activeElement).toBe(root.querySelector("input"))
   })
 
+  test.skipIf(navigator.userAgent.includes("Chrome"))("arrow keys move the checked radio in its group", async () => {
+    const root = render(`<div>
+      <input type="radio" name="fw" value="react" checked />
+      <input type="radio" name="fw" value="solid" disabled />
+      <input type="radio" name="fw" value="vue" />
+    </div>`)
+    const [react, , vue] = Array.from(root.querySelectorAll("input"))
+    react!.focus()
+
+    await new DomDriver(react!).press("ArrowDown")
+    expect([document.activeElement, vue!.checked]).toEqual([vue, true])
+
+    await new DomDriver(vue!).press("ArrowUp")
+    expect([document.activeElement, react!.checked]).toEqual([react, true])
+  })
+
+  test.skipIf(navigator.userAgent.includes("Chrome"))("a forced click on a disabled element does nothing", async () => {
+    const button = render(`<button disabled>Press</button>`)
+    let clicks = 0
+    button.addEventListener("click", () => clicks++)
+
+    await new DomDriver(button).click(self, { interactionType: "mouse", force: true })
+
+    expect(clicks).toBe(0)
+  })
+
   test.skipIf(navigator.userAgent.includes("Chrome"))("focusing is keyboard focus", async () => {
     const button = render(`<button>Press</button>`)
     const keys: string[] = []

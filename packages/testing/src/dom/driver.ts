@@ -132,6 +132,7 @@ export class DomDriver implements Driver {
     const pointerType = options.interactionType === "touch" ? "touch" : "mouse"
     await input.click(el, {
       pointerType,
+      force: options.force,
       delay: options.delay,
       position: options.position,
       modifiers: options.modifiers,
