@@ -274,12 +274,13 @@ import { installDomShims } from "@zag-js/testing/vitest"
 installDomShims()
 ```
 
-| Shimmed                                  | Behavior in the shim                                                                              |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `ResizeObserver`, `IntersectionObserver` | No-op observers, so machines that observe elements can start                                      |
-| `scrollTo`, `scrollIntoView`             | No-ops                                                                                            |
-| `navigator.clipboard`                    | Keeps the last text written, so a copy succeeds and `readText` returns it                         |
-| `getClientRects`                         | One rect, only when the environment has no layout, so `checkVisibility`-style checks see elements |
+| Shimmed                                  | Behavior in the shim                                                                                  |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `ResizeObserver`, `IntersectionObserver` | No-op observers, so machines that observe elements can start                                          |
+| `scrollTo`, `scrollIntoView`             | No-ops                                                                                                |
+| `navigator.clipboard`                    | Keeps the last text written, so a copy succeeds and `readText` returns it                             |
+| `requestAnimationFrame` (jsdom)          | Runs on the next task instead of jsdom's 16ms interval, so listeners set up a frame later are in time |
+| `getClientRects`                         | One rect, only when the environment has no layout, so `checkVisibility`-style checks see elements     |
 
 `installDomShims` only fills in what's missing, and returns a function that
 removes the shims.

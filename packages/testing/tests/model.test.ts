@@ -327,6 +327,18 @@ describe("dom shims", () => {
     remove()
   })
 
+  test.skipIf(navigator.userAgent.includes("Chrome"))("an animation frame runs before a short timer", async () => {
+    const remove = installDomShims()
+    const order: string[] = []
+
+    requestAnimationFrame(() => order.push("frame"))
+    setTimeout(() => order.push("timer"), 5)
+    await new Promise((resolve) => setTimeout(resolve, 40))
+
+    expect(order).toEqual(["frame", "timer"])
+    remove()
+  })
+
   test.skipIf(navigator.userAgent.includes("Chrome"))("the clipboard keeps the last text written", async () => {
     const remove = installDomShims()
 
