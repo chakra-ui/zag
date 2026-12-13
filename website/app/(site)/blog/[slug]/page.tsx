@@ -88,38 +88,38 @@ export default async function PostPage({ params }: PageProps) {
             </div>
             <div className={styles.byline}>
               <span className={styles.authors}>
-                <span className={styles.avatars}>
+                <span className={styles.avatars} aria-hidden>
                   {post.authors.map((author) => (
-                    <a
+                    <img
                       key={author.github}
-                      href={`https://github.com/${author.github}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={author.name}
-                      className={styles.avatarLink}
-                    >
-                      <img
-                        src={`https://github.com/${author.github}.png?size=64`}
-                        alt=""
-                        width={24}
-                        height={24}
-                        className={styles.avatar}
-                      />
-                    </a>
+                      src={`https://github.com/${author.github}.png?size=64`}
+                      alt=""
+                      width={24}
+                      height={24}
+                      className={styles.avatar}
+                    />
                   ))}
                 </span>
                 <span className={styles.names}>
                   {new Intl.ListFormat("en")
                     .formatToParts(post.authors.map((author) => author.name))
-                    .map((part, index) =>
-                      part.type === "element" ? (
-                        <span key={index} className={styles.name}>
+                    .map((part, index) => {
+                      if (part.type === "literal") return part.value
+                      const author = post.authors.find(
+                        (a) => a.name === part.value,
+                      )
+                      return (
+                        <a
+                          key={index}
+                          href={`https://github.com/${author?.github}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.name}
+                        >
                           {part.value}
-                        </span>
-                      ) : (
-                        part.value
-                      ),
-                    )}
+                        </a>
+                      )
+                    })}
                 </span>
               </span>
               <span className={styles.meta}>

@@ -96,22 +96,24 @@ export const authors = css({
 
 export const avatars = css({ display: "flex", flexShrink: "0" })
 
-export const avatarLink = css({
-  position: "relative",
-  rounded: "full",
-  "& + &": { ms: "-6px" },
-  _focusVisible: { ...focusRing, zIndex: "1" },
-})
-
 export const avatar = css({
   display: "block",
   boxSize: "6",
   rounded: "full",
   bg: "ink/6",
   boxShadow: "0 0 0 2px {colors.canvas}",
+  "& + &": { ms: "-6px" },
 })
 
-export const name = css({ whiteSpace: "nowrap" })
+export const name = css({
+  whiteSpace: "nowrap",
+  rounded: "control",
+  transitionProperty: "color",
+  transitionDuration: "fast",
+  _hover: { color: "ink.muted" },
+  _focusVisible: focusRing,
+  _motionReduce: { transition: "none" },
+})
 
 export const names = css({
   fontSize: "13px",
