@@ -90,31 +90,33 @@ export const byline = css({
 
 export const authors = css({
   display: "flex",
-  flexWrap: "wrap",
-  alignItems: "center",
-  gap: "4",
-})
-
-export const author = css({
-  display: "flex",
   alignItems: "center",
   gap: "2",
-  fontSize: "13px",
-  fontWeight: "medium",
-  color: "ink",
-  rounded: "control",
-  transitionProperty: "color",
-  transitionDuration: "fast",
-  _hover: { color: "ink.muted" },
-  _focusVisible: focusRing,
-  _motionReduce: { transition: "none" },
+})
+
+export const avatars = css({ display: "flex", flexShrink: "0" })
+
+export const avatarLink = css({
+  position: "relative",
+  rounded: "full",
+  "& + &": { ms: "-6px" },
+  _focusVisible: { ...focusRing, zIndex: "1" },
 })
 
 export const avatar = css({
-  boxSize: "5",
+  display: "block",
+  boxSize: "6",
   rounded: "full",
   bg: "ink/6",
-  boxShadow: "0 0 0 1px {colors.line}",
+  boxShadow: "0 0 0 2px {colors.canvas}",
+})
+
+export const name = css({ whiteSpace: "nowrap" })
+
+export const names = css({
+  fontSize: "13px",
+  fontWeight: "medium",
+  color: "ink",
 })
 
 export const meta = css({

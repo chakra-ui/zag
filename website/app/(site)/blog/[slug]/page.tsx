@@ -88,24 +88,39 @@ export default async function PostPage({ params }: PageProps) {
             </div>
             <div className={styles.byline}>
               <span className={styles.authors}>
-                {post.authors.map((author) => (
-                  <a
-                    key={author.github}
-                    href={`https://github.com/${author.github}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.author}
-                  >
-                    <img
-                      src={`https://github.com/${author.github}.png?size=64`}
-                      alt=""
-                      width={24}
-                      height={24}
-                      className={styles.avatar}
-                    />
-                    {author.name}
-                  </a>
-                ))}
+                <span className={styles.avatars}>
+                  {post.authors.map((author) => (
+                    <a
+                      key={author.github}
+                      href={`https://github.com/${author.github}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={author.name}
+                      className={styles.avatarLink}
+                    >
+                      <img
+                        src={`https://github.com/${author.github}.png?size=64`}
+                        alt=""
+                        width={24}
+                        height={24}
+                        className={styles.avatar}
+                      />
+                    </a>
+                  ))}
+                </span>
+                <span className={styles.names}>
+                  {new Intl.ListFormat("en")
+                    .formatToParts(post.authors.map((author) => author.name))
+                    .map((part, index) =>
+                      part.type === "element" ? (
+                        <span key={index} className={styles.name}>
+                          {part.value}
+                        </span>
+                      ) : (
+                        part.value
+                      ),
+                    )}
+                </span>
               </span>
               <span className={styles.meta}>
                 <time dateTime={post.date.toISOString()}>{date}</time>
