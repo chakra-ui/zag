@@ -38,8 +38,8 @@ export const machine = createMachine<PaginationSchema>({
     }
   },
 
-  watch({ track, context, action }) {
-    track([() => context.get("pageSize")], () => {
+  watch({ track, context, prop, action }) {
+    track([() => context.get("pageSize"), () => prop("count")], () => {
       action(["setPageIfNeeded"])
     })
   },
