@@ -9,6 +9,7 @@ import type {
   DragOntoOptions,
   DragOptions,
   Driver,
+  InputAdapter,
   InteractionType,
   RightClickOptions,
   RootFilter,
@@ -118,6 +119,12 @@ export class DomDriver implements Driver {
     return el
   }
 
+  /** The input adapter, loading it first when the option is a loader */
+  private async inputAdapter(): Promise<InputAdapter | undefined> {
+    const option = this.options.input
+    return typeof option === "function" ? await option() : option || undefined
+  }
+
   async snapshot(target: Target) {
     return serializeElements(this.resolve(target))
   }
@@ -125,8 +132,9 @@ export class DomDriver implements Driver {
   async click(target: Target, options: ClickOptions & { interactionType: InteractionType }) {
     const el = this.one(target)
     // The input adapter has no position or modifiers, so those clicks use built-in events
-    if (this.options.input && !options.position && !options.modifiers?.length) {
-      await this.options.input.click(el, { timeout: this.options.timeout, force: options.force })
+    const adapter = await this.inputAdapter()
+    if (adapter && !options.position && !options.modifiers?.length) {
+      await adapter.click(el, { timeout: this.options.timeout, force: options.force })
       return
     }
     const pointerType = options.interactionType === "touch" ? "touch" : "mouse"
@@ -173,21 +181,24 @@ export class DomDriver implements Driver {
 
   async hover(target: Target) {
     const el = this.one(target)
-    if (this.options.input) await this.options.input.hover(el, { timeout: this.options.timeout })
+    const adapter = await this.inputAdapter()
+    if (adapter) await adapter.hover(el, { timeout: this.options.timeout })
     else input.hover(el)
   }
 
   async unhover(target: Target) {
     const el = this.one(target)
-    if (this.options.input?.unhover) await this.options.input.unhover(el, { timeout: this.options.timeout })
+    const adapter = await this.inputAdapter()
+    if (adapter?.unhover) await adapter.unhover(el, { timeout: this.options.timeout })
     else input.unhover(el)
   }
 
   async press(key: string, target?: Target) {
     const el = target ? this.one(target) : undefined
-    if (this.options.input) {
+    const adapter = await this.inputAdapter()
+    if (adapter) {
       ;(el as HTMLElement | undefined)?.focus()
-      await this.options.input.keyboard(input.toKeyboardSyntax(key))
+      await adapter.keyboard(input.toKeyboardSyntax(key))
       return
     }
     input.press(key, { doc: this.doc, target: el })
@@ -195,9 +206,10 @@ export class DomDriver implements Driver {
 
   async type(text: string, target?: Target) {
     const el = target ? this.one(target) : undefined
-    if (this.options.input) {
-      if (el) await this.options.input.type(el, text, { timeout: this.options.timeout })
-      else await this.options.input.keyboard(Array.from(text).map(input.toKeyboardSyntax).join(""))
+    const adapter = await this.inputAdapter()
+    if (adapter) {
+      if (el) await adapter.type(el, text, { timeout: this.options.timeout })
+      else await adapter.keyboard(Array.from(text).map(input.toKeyboardSyntax).join(""))
       return
     }
     if (el && this.doc.activeElement !== el) (el as HTMLElement).focus()

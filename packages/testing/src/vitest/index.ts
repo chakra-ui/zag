@@ -18,8 +18,32 @@ const vitestInput: InputAdapter = {
   type: async (el, text, options) => (await loadBrowserInput()).type(el, text, options),
 }
 
+// Advance fake timers when the test uses them, otherwise wait for real
+const advanceTimers = (ms: number) =>
+  vi.isFakeTimers() ? vi.advanceTimersByTimeAsync(ms) : new Promise((r) => setTimeout(r, ms))
+
+// user-event in jsdom and happy-dom when it's installed, else the DOM driver's own events
+let userEventInput: Promise<InputAdapter | undefined> | undefined
+const loadUserEvent = () =>
+  (userEventInput ??= import("@testing-library/user-event")
+    .then(({ default: userEvent }): InputAdapter => {
+      const user = userEvent.setup({
+        pointerEventsCheck: 0,
+        advanceTimers: async (ms) => {
+          if (vi.isFakeTimers()) await vi.advanceTimersByTimeAsync(ms)
+        },
+      })
+      return {
+        click: (el) => user.click(el),
+        hover: (el) => user.hover(el),
+        unhover: (el) => user.unhover(el),
+        keyboard: (text) => user.keyboard(text),
+        type: (el, text) => user.type(el, text),
+      }
+    })
+    .catch(() => undefined))
+
 setRunnerDefaults({
-  // Advance fake timers when the test uses them, otherwise wait for real
-  advanceTimers: (ms) => (vi.isFakeTimers() ? vi.advanceTimersByTimeAsync(ms) : new Promise((r) => setTimeout(r, ms))),
-  input: isBrowserMode ? vitestInput : undefined,
+  advanceTimers,
+  input: isBrowserMode ? vitestInput : loadUserEvent,
 })

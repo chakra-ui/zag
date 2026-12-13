@@ -14,7 +14,7 @@ run it in any of these runners:
 | -------------------- | ---------------------------- | ---------------------------- | --------------------- |
 | Playwright           | `@zag-js/testing/playwright` | Real browser input           | Real                  |
 | Vitest, browser mode | `@zag-js/testing/vitest`     | Real browser input           | Real                  |
-| Vitest, jsdom        | `@zag-js/testing/vitest`     | Dispatched event sequences   | None (shimmed)        |
+| Vitest, jsdom        | `@zag-js/testing/vitest`     | user-event, else dispatched  | None (shimmed)        |
 | Any page, no runner  | `@zag-js/testing/dom`        | Dispatched event sequences   | Real                  |
 | Machine only, no DOM | `@zag-js/testing/machine`    | Machine events and API calls | Not applicable        |
 
@@ -228,6 +228,9 @@ export const test = base.extend<{ country: SelectModel }>({
 
 - In browser mode, actions use the browser provider's real input (`userEvent`
   from `vitest/browser`).
+- In jsdom and happy-dom, actions use `@testing-library/user-event` when it's
+  installed, and the model's own dispatched events otherwise. Pass
+  `input: false` to a model, or to `configure`, to use the dispatched events.
 - When the test uses fake timers (`vi.useFakeTimers()`), the model's waits
   advance them with `vi.advanceTimersByTimeAsync`, so retries don't hang.
 
@@ -296,9 +299,10 @@ What jsdom can't tell you:
   never observed.
 - **Positioning** is not computed. Placement, collision and arrow offsets can
   only be tested in a browser.
-- **Input** is a dispatched sequence of pointer, mouse, focus and click events,
-  not native input. Behavior the browser performs on its own, such as submitting
-  a form on Enter, isn't simulated.
+- **Input** comes from user-event, or from a dispatched sequence of pointer,
+  mouse, focus and click events. Neither is native input. The dispatched events
+  don't simulate what the browser does on its own, such as submitting a form on
+  Enter.
 
 Use jsdom for logic-heavy checks that run fast in CI, and browser mode or
 Playwright for anything about layout, motion or focus timing.

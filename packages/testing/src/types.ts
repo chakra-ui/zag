@@ -42,8 +42,11 @@ export interface TestingOptions {
   interval?: number | undefined
   /** Advances fake timers. Set it when the test fakes timers, so waits don't hang */
   advanceTimers?: ((ms: number) => unknown) | undefined
-  /** Real input for the DOM driver. Without it, the DOM driver dispatches full event sequences itself */
-  input?: InputAdapter | undefined
+  /**
+   * Real input for the DOM driver, or a function that loads it. `false`, or a loader that finds none, makes the DOM
+   * driver dispatch full event sequences itself
+   */
+  input?: InputAdapter | (() => Promise<InputAdapter | undefined>) | false | undefined
   /** Defaults for `checkAccessibility` */
   accessibility?: AccessibilityOptions | undefined
 }

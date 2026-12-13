@@ -51,10 +51,14 @@
   },
   "peerDependencies": {
     "@playwright/test": ">=1.40.0",
+    "@testing-library/user-event": ">=14.0.0",
     "vitest": ">=3.0.0",
     "axe-core": ">=4.0.0"
   },
   "peerDependenciesMeta": {
+    "@testing-library/user-event": {
+      "optional": true
+    },
     "@playwright/test": {
       "optional": true
     },
@@ -67,6 +71,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
+    "@testing-library/user-event": "^14.6.15",
     "@types/jsdom": "^30.0.0",
     "@vitest/browser-playwright": "5.1.2",
     "axe-core": "4.14.1",

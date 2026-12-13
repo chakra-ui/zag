@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { serializeElements } from "../src/in-page"
 import {
   AccordionModel,
@@ -13,6 +13,14 @@ import {
 } from "../src/vitest"
 
 // The package's own behavior, on static markup: machines are tested in their packages
+
+const isBrowser = navigator.userAgent.includes("Chrome")
+
+/** The DOM driver's own events, instead of user-event, in jsdom */
+const useBuiltInInput = () =>
+  beforeEach(() => {
+    if (!isBrowser) configure({ input: false })
+  })
 
 function render(html: string) {
   document.body.innerHTML = html
@@ -94,6 +102,8 @@ function keyboardListbox(root: HTMLElement) {
 const self = { name: "element", locate: { kind: "root" } } as const
 
 describe("dom input", () => {
+  useBuiltInInput()
+
   test.skipIf(navigator.userAgent.includes("Chrome"))("typing lets the page respond between keys", async () => {
     const [first, second] = Array.from(render(`<div><input /><input /></div>`).querySelectorAll("input"))
     first!.addEventListener("input", () => setTimeout(() => second!.focus(), 0))
@@ -540,6 +550,8 @@ describe("segmented control", () => {
 })
 
 describe("driver / modifiers and unhover", () => {
+  useBuiltInInput()
+
   test("a key combo holds its modifiers", async () => {
     const input = render(`<input />`) as HTMLInputElement
     input.focus()
@@ -606,5 +618,28 @@ describe("driver / modifiers and unhover", () => {
     await driver.unhover(self)
 
     expect(events).toEqual(["enter", "leave"])
+  })
+})
+
+describe("input adapter", () => {
+  test.skipIf(isBrowser)("a loader's adapter drives the input", async () => {
+    const click = vi.fn(async () => {})
+    configure({ input: async () => ({ click, hover: vi.fn(), keyboard: vi.fn(), type: vi.fn() }) })
+    const button = render(`<button>Press</button>`)
+
+    await new DomDriver(button).click(self, { interactionType: "mouse" })
+
+    expect(click).toHaveBeenCalledWith(button, expect.anything())
+  })
+
+  test.skipIf(isBrowser)("a loader that finds no adapter falls back to built-in events", async () => {
+    configure({ input: async () => undefined })
+    const button = render(`<button>Press</button>`)
+    const onClick = vi.fn()
+    button.addEventListener("click", onClick)
+
+    await new DomDriver(button).click(self, { interactionType: "mouse" })
+
+    expect(onClick).toHaveBeenCalledOnce()
   })
 })
