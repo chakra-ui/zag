@@ -41,6 +41,7 @@ import { RatingGroupModel as BaseRatingGroupModel } from "../models/rating-group
 import { SchedulerModel as BaseSchedulerModel } from "../models/scheduler"
 import { ScrollAreaModel as BaseScrollAreaModel } from "../models/scroll-area"
 import { ScrollPickerModel as BaseScrollPickerModel } from "../models/scroll-picker"
+import { SegmentedControlModel as BaseSegmentedControlModel } from "../models/segmented-control"
 import { SelectModel as BaseSelectModel } from "../models/select"
 import { SliderModel as BaseSliderModel } from "../models/slider"
 import { SplitterModel as BaseSplitterModel } from "../models/splitter"
@@ -181,6 +182,9 @@ export type ScrollAreaModel = InstanceType<typeof ScrollAreaModel>
 
 export const ScrollPickerModel = domModel(BaseScrollPickerModel)
 export type ScrollPickerModel = InstanceType<typeof ScrollPickerModel>
+
+export const SegmentedControlModel = domModel(BaseSegmentedControlModel)
+export type SegmentedControlModel = InstanceType<typeof SegmentedControlModel>
 
 export const SelectModel = domModel(BaseSelectModel)
 export type SelectModel = InstanceType<typeof SelectModel>

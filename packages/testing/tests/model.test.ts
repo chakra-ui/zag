@@ -7,6 +7,7 @@ import {
   DomDriver,
   installDomShims,
   resetConfig,
+  SegmentedControlModel,
   SelectModel,
   SwitchModel,
 } from "../src/vitest"
@@ -514,5 +515,26 @@ describe("dom shims", () => {
     expect(await navigator.clipboard.readText()).toBe("Nigeria")
 
     remove()
+  })
+})
+
+describe("segmented control", () => {
+  test("reads the checked item, the value and the hidden indicator", async () => {
+    const element = render(`
+      <div data-segmented-control-root role="radiogroup">
+        <div data-segmented-control-indicator hidden></div>
+        <button data-segmented-control-item role="radio" aria-checked="false" data-state="unchecked">Day</button>
+        <button data-segmented-control-item role="radio" aria-checked="true" data-state="checked">Week</button>
+        <button data-segmented-control-item role="radio" aria-checked="false" data-state="unchecked" disabled data-disabled>Year</button>
+        <input data-segmented-control-hidden-input value="week" hidden />
+      </div>`)
+    const I = new SegmentedControlModel({ element, timeout: 40 })
+
+    await I.seeItemIsChecked("Week")
+    await I.dontSeeItemIsChecked("Day")
+    await I.seeValue("week")
+    await I.seeItemIsDisabled("Year")
+    await I.dontSeeIndicator()
+    await expect(I.seeItemIsChecked("Day")).rejects.toThrow('checked item is "Week"')
   })
 })
