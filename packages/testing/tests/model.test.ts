@@ -538,3 +538,73 @@ describe("segmented control", () => {
     await expect(I.seeItemIsChecked("Day")).rejects.toThrow('checked item is "Week"')
   })
 })
+
+describe("driver / modifiers and unhover", () => {
+  test("a key combo holds its modifiers", async () => {
+    const input = render(`<input />`) as HTMLInputElement
+    input.focus()
+    const keys: string[] = []
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowUp") keys.push(`${event.shiftKey ? "Shift+" : ""}${event.key}`)
+    })
+
+    await new DomDriver(input).press("Shift+ArrowUp")
+    await new DomDriver(input).press("ArrowUp")
+
+    expect(keys).toEqual(["Shift+ArrowUp", "ArrowUp"])
+  })
+
+  test("Shift+Tab moves focus backwards", async () => {
+    const root = render(`<div><button id="a">A</button><button id="b">B</button></div>`)
+    const b = root.querySelector<HTMLButtonElement>("#b")!
+    b.focus()
+
+    await new DomDriver(root).press("Shift+Tab")
+
+    expect(document.activeElement?.id).toBe("a")
+  })
+
+  test("typing into an element focuses it first", async () => {
+    const root = render(`<div><button>Other</button><input /></div>`)
+    root.querySelector("button")!.focus()
+    const field = root.querySelector("input")!
+
+    await new DomDriver(field).type("ab", self)
+
+    expect(document.activeElement).toBe(field)
+    expect(field.value).toBe("ab")
+  })
+
+  test("ControlOrMeta presses Control", async () => {
+    const input = render(`<input />`) as HTMLInputElement
+    input.focus()
+    let ctrl = false
+    input.addEventListener("keydown", (event) => (ctrl = event.ctrlKey))
+
+    await new DomDriver(input).press("ControlOrMeta+a")
+
+    expect(ctrl).toBe(true)
+  })
+
+  test("a shortcut doesn't type its letter", async () => {
+    const input = render(`<input />`) as HTMLInputElement
+    input.focus()
+
+    await new DomDriver(input).press("Control+b")
+
+    expect(input.value).toBe("")
+  })
+
+  test("unhover moves the pointer off the element", async () => {
+    const button = render(`<button>Hover</button>`)
+    const driver = new DomDriver(button)
+    const events: string[] = []
+    button.addEventListener("pointerenter", () => events.push("enter"))
+    button.addEventListener("pointerleave", () => events.push("leave"))
+
+    await driver.hover(self)
+    await driver.unhover(self)
+
+    expect(events).toEqual(["enter", "leave"])
+  })
+})

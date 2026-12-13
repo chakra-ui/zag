@@ -248,6 +248,15 @@ test.describe("hover card", () => {
     await I.seeContent()
   })
 
+  test("should close when the pointer leaves the trigger", async ({ page }) => {
+    await hoverTrigger(page)
+    await I.seeContent()
+    await I.unhoverTrigger()
+    await advance(page, FRAME)
+    await waitOutCloseDelay(page)
+    await I.dontSeeContent()
+  })
+
   test("should have no accessibility violations in the content", async ({ page }) => {
     await hoverTrigger(page)
     await I.seeContent()

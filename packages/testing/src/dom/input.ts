@@ -94,6 +94,18 @@ export function hover(el: Element, pointerType: PointerType = "mouse") {
   mouse(el, "mousemove")
 }
 
+/** Moves the pointer off the element */
+export function unhover(el: Element, pointerType: PointerType = "mouse") {
+  const doc = el.ownerDocument
+  if (hovered.get(doc) === el) hovered.delete(doc)
+  pointer(el, "pointerout", { pointerType })
+  pointer(el, "pointerleave", { pointerType })
+  mouse(el, "mouseout")
+  mouse(el, "mouseleave")
+  pointer(doc.body, "pointermove", { pointerType, clientX: 1, clientY: 1 })
+  mouse(doc.body, "mousemove", { clientX: 1, clientY: 1 })
+}
+
 export interface ClickInit {
   pointerType?: PointerType | undefined
   /** Press a disabled element anyway: pointer events fire, the click doesn't, as in a browser */
@@ -278,11 +290,28 @@ function code(key: string) {
   return key
 }
 
-function keyEvent(el: Element, type: string, key: string) {
+function keyEvent(el: Element, type: string, key: string, modifiers: Modifier[] = []) {
   const view = win(el)
   return el.dispatchEvent(
-    new view.KeyboardEvent(type, { key, code: code(key), bubbles: true, cancelable: true, composed: true }),
+    new view.KeyboardEvent(type, {
+      key,
+      code: code(key),
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+      ...modifierKeys(modifiers),
+    }),
   )
+}
+
+const COMBO = /^((?:(?:Alt|ControlOrMeta|Control|Meta|Shift)\+)+)(.+)$/
+
+/** `"Shift+ArrowUp"` → the key and its modifiers. `ControlOrMeta` is `Control` */
+export function parseKey(combo: string): { key: string; modifiers: Modifier[] } {
+  const match = COMBO.exec(combo)
+  if (!match) return { key: combo, modifiers: [] }
+  const modifiers = match[1].split("+").filter(Boolean)
+  return { key: match[2], modifiers: modifiers.map((m) => (m === "ControlOrMeta" ? "Control" : m)) as Modifier[] }
 }
 
 function isTextInput(el: Element): el is HTMLInputElement | HTMLTextAreaElement {
@@ -353,16 +382,20 @@ export interface KeyInit {
   target?: Element | undefined
 }
 
-export function press(key: string, { doc, target }: KeyInit) {
+export function press(combo: string, { doc, target }: KeyInit) {
+  const { key, modifiers } = parseKey(combo)
+  const shortcut = modifiers.some((modifier) => modifier !== "Shift")
   const el = target ?? activeElement(doc) ?? doc.body
-  const down = keyEvent(el, "keydown", key)
+  const down = keyEvent(el, "keydown", key, modifiers)
   if (down) {
-    if (key.length === 1 && keyEvent(el, "keypress", key) && isTextInput(el)) insertText(el, key)
+    if (key.length === 1 && !shortcut && keyEvent(el, "keypress", key, modifiers) && isTextInput(el)) {
+      insertText(el, key)
+    }
     if (key === "Enter" && (el.tagName === "BUTTON" || el.tagName === "A")) (el as HTMLElement).click()
-    if (key === "Tab") moveFocus(doc, false)
+    if (key === "Tab") moveFocus(doc, modifiers.includes("Shift"))
     if (isRadio(el) && key.startsWith("Arrow")) moveRadio(el, key === "ArrowDown" || key === "ArrowRight" ? 1 : -1)
   }
-  const up = keyEvent(el, "keyup", key)
+  const up = keyEvent(el, "keyup", key, modifiers)
   if (down && up && key === " " && isToggle(el)) (el as HTMLElement).click()
 }
 
@@ -388,7 +421,16 @@ export function keyboardFocus(el: HTMLElement) {
 }
 
 /** Keys in the user-event syntax: named keys in braces, single characters as they are */
-export function toKeyboardSyntax(key: string) {
+export function toKeyboardSyntax(combo: string): string {
+  const { key, modifiers } = parseKey(combo)
+  if (modifiers.length > 0) {
+    const hold = modifiers.map((modifier) => `{${modifier}>}`).join("")
+    const release = [...modifiers]
+      .reverse()
+      .map((modifier) => `{/${modifier}}`)
+      .join("")
+    return `${hold}${toKeyboardSyntax(key)}${release}`
+  }
   if (key === " ") return " "
   if (key.length === 1) return key.replace(/[{[]/g, (c) => c + c)
   return `{${key}}`

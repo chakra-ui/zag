@@ -75,6 +75,11 @@ test.describe("pin input", () => {
     await page.goto("/pin-input/basic")
   })
 
+  test("clicking the label focuses the first input", async () => {
+    await I.clickLabel()
+    await I.seeInputIsFocused(0)
+  })
+
   test("should group the inputs under the label", async () => {
     await I.seeControlLabel("Enter code:")
   })

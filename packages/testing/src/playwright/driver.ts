@@ -202,6 +202,11 @@ export class PlaywrightDriver implements Driver {
     await (await this.locate(target)).first().hover({ timeout: this.options.timeout })
   }
 
+  async unhover(target: Target) {
+    await (await this.locate(target)).first().waitFor({ timeout: this.options.timeout })
+    await (await this.page()).mouse.move(0, 0)
+  }
+
   async press(key: string, target?: Target) {
     const name = KEYS[key] ?? key
     if (target) await (await this.locate(target)).first().press(name, { timeout: this.options.timeout })

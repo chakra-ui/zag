@@ -26,6 +26,30 @@ export class EditableModel extends Model {
 
   // Actions
 
+  /** Replaces the input's text */
+  fillInput(value: string) {
+    return this.act({
+      name: "fillInput",
+      args: [value],
+      run: async () => {
+        await this.waitFor(this.input)
+        await this.driver.fill(this.input, value)
+      },
+    })
+  }
+
+  /** Types into the input one key at a time, at the caret */
+  typeInInput(text: string) {
+    return this.act({
+      name: "typeInInput",
+      args: [text],
+      run: async () => {
+        await this.waitFor(this.input)
+        await this.driver.type(text, this.input)
+      },
+    })
+  }
+
   /** Starts editing with `activationMode: "click"`: a pointer on the preview, or Enter on the focused preview */
   clickPreview(options: ClickOptions = {}) {
     return this.act({

@@ -177,6 +177,12 @@ export class DomDriver implements Driver {
     else input.hover(el)
   }
 
+  async unhover(target: Target) {
+    const el = this.one(target)
+    if (this.options.input?.unhover) await this.options.input.unhover(el, { timeout: this.options.timeout })
+    else input.unhover(el)
+  }
+
   async press(key: string, target?: Target) {
     const el = target ? this.one(target) : undefined
     if (this.options.input) {
@@ -194,6 +200,7 @@ export class DomDriver implements Driver {
       else await this.options.input.keyboard(Array.from(text).map(input.toKeyboardSyntax).join(""))
       return
     }
+    if (el && this.doc.activeElement !== el) (el as HTMLElement).focus()
     for (const char of text) {
       input.press(char, { doc: this.doc, target: el })
       await this.settle()

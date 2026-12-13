@@ -13,6 +13,7 @@ const loadBrowserInput = () => (browserInput ??= import("vitest/browser").then((
 const vitestInput: InputAdapter = {
   click: async (el, options) => (await loadBrowserInput()).click(el, options),
   hover: async (el, options) => (await loadBrowserInput()).hover(el, options),
+  unhover: async (el, options) => (await loadBrowserInput()).unhover(el, options),
   keyboard: async (text) => (await loadBrowserInput()).keyboard(text),
   type: async (el, text, options) => (await loadBrowserInput()).type(el, text, options),
 }

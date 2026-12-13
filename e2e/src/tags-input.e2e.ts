@@ -30,6 +30,11 @@ test.describe("tags-input", () => {
     await page.goto("/tags-input/basic")
   })
 
+  test("clicking the label focuses the input", async () => {
+    await I.clickLabel()
+    await I.seeInputIsFocused()
+  })
+
   test("should add new tag value", async () => {
     await addTag("Svelte")
     await I.seeItem("Svelte")
