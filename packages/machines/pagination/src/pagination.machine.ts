@@ -38,9 +38,12 @@ export const machine = createMachine<PaginationSchema>({
     }
   },
 
-  watch({ track, context, action }) {
+  watch({ track, context, prop, action }) {
     track([() => context.get("pageSize")], () => {
       action(["setPageIfNeeded"])
+    })
+    track([() => prop("count")], () => {
+      action(["clampPageIfNeeded"])
     })
   },
 
@@ -121,6 +124,11 @@ export const machine = createMachine<PaginationSchema>({
       setPageIfNeeded({ context, computed }) {
         if (computed("isValidPage")) return
         context.set("page", 1)
+      },
+      clampPageIfNeeded({ context, computed }) {
+        if (computed("isValidPage")) return
+        // count 0 has no pages; stay on 1
+        context.set("page", clampPage(context.get("page"), Math.max(computed("totalPages"), 1)))
       },
     },
   },
