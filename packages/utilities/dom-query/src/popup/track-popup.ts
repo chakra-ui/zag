@@ -27,8 +27,14 @@ interface PendingReturnFocus {
 // per document: popups closing together try the latest first; an opening popup takes the targets over
 const pendingReturnFocus = globalStore("popup-return-focus@1", () => new WeakMap<Document, PendingReturnFocus>())
 
+interface RestartState {
+  focusedBeforeOpen: MaybeElement
+  focusedAtOpen: MaybeElement
+  inherited: MaybeElement[]
+}
+
 // adapters run setup right after a restart's cleanup
-const restarts = new WeakMap<Element, { focusedBeforeOpen: MaybeElement; inherited: MaybeElement[] }>()
+const restarts = new WeakMap<Element, RestartState>()
 
 /**
  * Wires a popup's layer, focus, inertness and scroll lock. Pass the options as a getter to read them when events happen.
@@ -63,6 +69,8 @@ export function trackPopup(
   let exitedByTab = false
   const opensFresh = !restart && manageFocus
   const inherited = restart?.inherited ?? (opensFresh ? takePendingReturnFocus(getDoc()) : [])
+  // this frame too: by the next one, a focus trap may have moved focus into the content
+  const focusedAtOpen = restart ? restart.focusedAtOpen : opensFresh ? getFocusedOutsideContent() : null
 
   // next frame: a closing opener, like a menu, restores its focus first
   if (opensFresh) captureFrame.request(captureFocusedBeforeOpen)
@@ -189,9 +197,14 @@ export function trackPopup(
     read().onDismiss(details)
   }
 
-  function captureFocusedBeforeOpen() {
+  function getFocusedOutsideContent() {
     const activeEl = getFocusedEl()
-    if (activeEl && activeEl !== getDoc().body && !contains(getContentEl(), activeEl)) focusedBeforeOpen = activeEl
+    return activeEl && activeEl !== getDoc().body && !contains(getContentEl(), activeEl) ? activeEl : null
+  }
+
+  function captureFocusedBeforeOpen() {
+    const activeEl = getFocusedOutsideContent()
+    if (activeEl) focusedBeforeOpen = activeEl
   }
 
   function resolveInitialFocus(): HTMLElement | false {
@@ -215,7 +228,7 @@ export function trackPopup(
       const opener = getOpeningElement?.()
       target = isHTMLElement(opener) ? opener : getTriggerEls?.()[0]
     }
-    const targets = [target, focusedBeforeOpen, ...inherited]
+    const targets = [target, focusedBeforeOpen, ...inherited, focusedAtOpen]
 
     scheduleReturnFocus(doc, targets, () => {
       if (isFocusOutside(getFocusedEl(), [contentEl])) return true
@@ -239,7 +252,7 @@ export function trackPopup(
     for (let i = cleanups.length - 1; i >= 0; i--) cleanups[i](reason)
 
     if (reason === "restart") {
-      handRestart(getLayerEl(), { focusedBeforeOpen, inherited })
+      handRestart(getLayerEl(), { focusedBeforeOpen, focusedAtOpen, inherited })
       return
     }
 
@@ -287,7 +300,7 @@ function getModalEffects(modal: PopupModal, manageFocus: boolean) {
   }
 }
 
-function handRestart(el: Element | null, state: { focusedBeforeOpen: MaybeElement; inherited: MaybeElement[] }) {
+function handRestart(el: Element | null, state: RestartState) {
   if (!el) return
   restarts.set(el, state)
   queueMicrotask(() => restarts.delete(el))

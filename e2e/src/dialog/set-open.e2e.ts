@@ -18,6 +18,15 @@ test.describe("dialog / setOpen", () => {
     await expect(page.locator(openChangeLog)).toHaveText("true,false")
   })
 
+  test("should return focus to the element focused before it opened", async ({ page }) => {
+    await page.click("[data-testid=set-open]")
+    await expect(page.locator(content)).toBeVisible()
+
+    await page.click("[data-testid=content-set-closed]")
+    await expect(page.locator(content)).toBeHidden()
+    await expect(page.locator("[data-testid=set-open]")).toBeFocused()
+  })
+
   test("should close when setOpen(false) follows setOpen(true) in the same tick", async ({ page }) => {
     await page.click("[data-testid=open-then-close]")
 
