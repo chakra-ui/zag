@@ -90,18 +90,23 @@ export const byline = css({
 
 export const authors = css({
   display: "flex",
-  flexWrap: "wrap",
-  alignItems: "center",
-  gap: "4",
-})
-
-export const author = css({
-  display: "flex",
   alignItems: "center",
   gap: "2",
-  fontSize: "13px",
-  fontWeight: "medium",
-  color: "ink",
+})
+
+export const avatars = css({ display: "flex", flexShrink: "0" })
+
+export const avatar = css({
+  display: "block",
+  boxSize: "6",
+  rounded: "full",
+  bg: "ink/6",
+  boxShadow: "0 0 0 2px {colors.canvas}",
+  "& + &": { ms: "-6px" },
+})
+
+export const name = css({
+  whiteSpace: "nowrap",
   rounded: "control",
   transitionProperty: "color",
   transitionDuration: "fast",
@@ -110,11 +115,10 @@ export const author = css({
   _motionReduce: { transition: "none" },
 })
 
-export const avatar = css({
-  boxSize: "5",
-  rounded: "full",
-  bg: "ink/6",
-  boxShadow: "0 0 0 1px {colors.line}",
+export const names = css({
+  fontSize: "13px",
+  fontWeight: "medium",
+  color: "ink",
 })
 
 export const meta = css({

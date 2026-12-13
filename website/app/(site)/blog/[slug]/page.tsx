@@ -88,24 +88,39 @@ export default async function PostPage({ params }: PageProps) {
             </div>
             <div className={styles.byline}>
               <span className={styles.authors}>
-                {post.authors.map((author) => (
-                  <a
-                    key={author.github}
-                    href={`https://github.com/${author.github}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.author}
-                  >
+                <span className={styles.avatars} aria-hidden>
+                  {post.authors.map((author) => (
                     <img
+                      key={author.github}
                       src={`https://github.com/${author.github}.png?size=64`}
                       alt=""
                       width={24}
                       height={24}
                       className={styles.avatar}
                     />
-                    {author.name}
-                  </a>
-                ))}
+                  ))}
+                </span>
+                <span className={styles.names}>
+                  {new Intl.ListFormat("en")
+                    .formatToParts(post.authors.map((author) => author.name))
+                    .map((part, index) => {
+                      if (part.type === "literal") return part.value
+                      const author = post.authors.find(
+                        (a) => a.name === part.value,
+                      )
+                      return (
+                        <a
+                          key={index}
+                          href={`https://github.com/${author?.github}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.name}
+                        >
+                          {part.value}
+                        </a>
+                      )
+                    })}
+                </span>
               </span>
               <span className={styles.meta}>
                 <time dateTime={post.date.toISOString()}>{date}</time>
