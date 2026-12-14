@@ -393,6 +393,7 @@ export function connect<T extends PropTypes>(
     },
     format(value, opts = { month: "long", year: "numeric" }) {
       return new DateFormatter(locale, {
+        timeZone,
         ...opts,
         calendar: value.calendar.identifier,
       }).format(value.toDate(timeZone))
