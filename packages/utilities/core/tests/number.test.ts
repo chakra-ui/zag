@@ -36,4 +36,19 @@ describe("number", () => {
 
     expect(snapValueToStep(0.4, 0, 0.2995, 0.1)).toBe(0.2)
   })
+
+  test("snapValueToStep keeps the decimals of a fractional min", () => {
+    // steps count from min, so every valid value carries min's decimals
+    expect(snapValueToStep(0.62, 0.125, 10, 0.5)).toBe(0.625)
+    expect(snapValueToStep(0.125 + 0.5, 0.125, 10, 0.5)).toBe(0.625)
+    expect(snapValueToStep(1.125 + 0.5, 0.125, 10, 0.5)).toBe(1.625)
+    expect(snapValueToStep(0.1, 0.005, 10, 0.1)).toBe(0.105)
+    expect(snapValueToStep(1.2, 0.25, 10, 1)).toBe(1.25)
+
+    // past max, the largest valid step keeps min's decimals too
+    expect(snapValueToStep(9.99, 0.125, 9.9, 0.5)).toBe(9.625)
+
+    // a max off the step grid is still returned as is
+    expect(snapValueToStep(0.3, 0, 0.25, 0.5)).toBe(0.25)
+  })
 })

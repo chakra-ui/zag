@@ -27,17 +27,19 @@ export const getValuePercent = (v: number, vmin: number, vmax: number) => (nan(v
 export const getPercentValue = (p: number, vmin: number, vmax: number, step: number) =>
   clampValue(roundValue(p * (vmax - vmin) + vmin, vmin, step), vmin, vmax)
 
-export const roundToStepPrecision = (v: number, step: number) => {
-  let rv = v
+const getStepPrecision = (step: number) => {
   let ss = step.toString()
   let pi = ss.indexOf(".")
-  let p = pi >= 0 ? ss.length - pi : 0
-  if (p > 0) {
-    let pw = pow(10, p)
-    rv = round(rv * pw) / pw
-  }
-  return rv
+  return pi >= 0 ? ss.length - pi : 0
 }
+
+const roundToPrecision = (v: number, p: number) => {
+  if (p <= 0) return v
+  let pw = pow(10, p)
+  return round(v * pw) / pw
+}
+
+export const roundToStepPrecision = (v: number, step: number) => roundToPrecision(v, getStepPrecision(step))
 
 export const roundToDpr = (v: number, dpr: unknown) => (typeof dpr === "number" ? floor(v * dpr + 0.5) / dpr : round(v))
 
@@ -45,11 +47,15 @@ export const snapValueToStep = (v: number, vmin: number | undefined, vmax: numbe
   const min = vmin != null ? Number(vmin) : 0
   const max = Number(vmax)
 
+  // Steps count from min, so a valid value can carry min's decimals as well as step's
+  // (min 0.125, step 0.5 gives 0.625), and a clamped value carries max's
+  const precision = Math.max(getStepPrecision(step), countDecimals(min), countDecimals(max))
+
   // Snap to nearest step
   const remainder = (v - min) % step
   let snapped = abs(remainder) * 2 >= step ? v + sign(remainder) * (step - abs(remainder)) : v - remainder
 
-  snapped = roundToStepPrecision(snapped, step)
+  snapped = roundToPrecision(snapped, precision)
 
   // Clamp to bounds
   if (!isNaN(min) && snapped < min) {
@@ -61,7 +67,7 @@ export const snapValueToStep = (v: number, vmin: number | undefined, vmax: numbe
     snapped = stepsInRange <= 0 || largestValidStep < min ? max : largestValidStep
   }
 
-  return roundToStepPrecision(snapped, step)
+  return roundToPrecision(snapped, precision)
 }
 
 export const setValueAtIndex = <T>(vs: T[], i: number, v: T) => {
