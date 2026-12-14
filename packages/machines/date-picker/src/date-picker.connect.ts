@@ -368,6 +368,7 @@ export function connect<T extends PropTypes>(
   // -----------------------------------------------------------------------------
 
   return {
+    id: scope.id,
     focused,
     open,
     disabled,

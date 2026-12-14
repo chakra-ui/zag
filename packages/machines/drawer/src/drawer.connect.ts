@@ -200,6 +200,7 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
   }
 
   return {
+    id: scope.id,
     open,
     modal: prop("modal"),
     dragging,

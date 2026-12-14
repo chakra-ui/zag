@@ -87,6 +87,7 @@ export function connect<T extends PropTypes>(service: PopoverService, normalize:
   // -----------------------------------------------------------------------------
 
   return {
+    id: scope.id,
     open: open,
     setOpen(nextOpen, reason = "script") {
       send({ type: nextOpen ? "OPEN" : "CLOSE", src: reason, replaces: "open" })

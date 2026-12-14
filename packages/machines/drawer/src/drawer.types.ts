@@ -477,6 +477,11 @@ export interface SwipeAreaState {
 
 export interface DrawerApi<T extends PropTypes = PropTypes> {
   /**
+   * The id of this popup's machine, or `undefined` when none was given. Pass it as `parentId` to a popup rendered
+   * inside this one, so closing this popup closes it too
+   */
+  id: string | undefined
+  /**
    * Whether the drawer is open.
    */
   open: boolean

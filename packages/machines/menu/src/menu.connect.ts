@@ -214,6 +214,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
   }
 
   return {
+    id: scope.id,
     highlightedValue,
     open,
     setOpen(nextOpen, reason = "script") {

@@ -52,6 +52,7 @@ export function connect<T extends PropTypes>(
   // -----------------------------------------------------------------------------
 
   return {
+    id: scope.id,
     open,
     modal: prop("modal"),
     setOpen(nextOpen, reason = "script") {

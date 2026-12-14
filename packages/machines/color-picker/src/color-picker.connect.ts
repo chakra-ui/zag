@@ -161,6 +161,7 @@ export function connect<T extends PropTypes>(
   // -----------------------------------------------------------------------------
 
   return {
+    id: scope.id,
     dragging,
     open,
     valueAsString,
