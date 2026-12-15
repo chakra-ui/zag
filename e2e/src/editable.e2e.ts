@@ -71,12 +71,13 @@ test.describe("editable", () => {
     await I.pressKey("Enter")
     await I.seePreviewText("")
 
-    await I.clickPreview()
+    // an empty preview has no size to click
+    await I.pressKey("Enter")
     await I.seeInputIsFocused()
     await I.type("Naruto")
     await I.pressKey("Escape")
 
-    await I.seeInputValue("")
+    await I.seePreviewText("")
     await I.dontSeeInput()
   })
 
