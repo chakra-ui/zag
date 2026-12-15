@@ -33,6 +33,9 @@ const getStepPrecision = (step: number) => {
   return pi >= 0 ? ss.length - pi : 0
 }
 
+// Drops float noise past 15 significant digits (0.1 + 0.2 = 0.30000000000000004 becomes 0.3)
+const trimFloat = (v: number) => Number(v.toPrecision(15))
+
 const roundToPrecision = (v: number, p: number) => {
   if (p <= 0) return v
   let pw = pow(10, p)
@@ -49,7 +52,7 @@ export const snapValueToStep = (v: number, vmin: number | undefined, vmax: numbe
 
   // Steps count from min, so a valid value can carry min's decimals as well as step's
   // (min 0.125, step 0.5 gives 0.625), and a clamped value carries max's
-  const precision = Math.max(getStepPrecision(step), countDecimals(min), countDecimals(max))
+  const precision = Math.max(getStepPrecision(step), countDecimals(trimFloat(min)), countDecimals(trimFloat(max)))
 
   // Snap to nearest step
   const remainder = (v - min) % step
@@ -119,8 +122,8 @@ export const getClosestValue = (vs: number[], t: number) => vs[getClosestValueIn
 
 export const getValueRanges = (vs: number[], vmin: number, vmax: number, gap: number) =>
   vs.map((v, i) => ({
-    min: i === 0 ? vmin : vs[i - 1] + gap,
-    max: i === vs.length - 1 ? vmax : vs[i + 1] - gap,
+    min: i === 0 ? vmin : trimFloat(vs[i - 1] + gap),
+    max: i === vs.length - 1 ? vmax : trimFloat(vs[i + 1] - gap),
     value: v,
   }))
 
