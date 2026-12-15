@@ -97,11 +97,10 @@ function autofill(page: Page, value: string) {
 }
 
 // these match the delays in the machine
-function waitForTick(page: Page, n: number) {
-  const CHANGE_INTERVAL = 60
-  const CHANGE_DELAY = 400
-  return page.waitForTimeout(CHANGE_INTERVAL * n + CHANGE_DELAY)
-}
+// the machine's spin timing: the first repeat after 400ms, then one step every 60ms
+const SPIN_DELAY = 400
+const SPIN_INTERVAL = 60
+const FRAME = 16
 
 async function pressDown(page: Page, trigger: "increment" | "decrement") {
   await (trigger === "increment" ? incrementTrigger(page) : decrementTrigger(page)).hover()
@@ -374,42 +373,6 @@ test.describe("number input", () => {
     await I.seeInputValueNear(40)
     await scrubBy(page, { x: -40, y: 0 })
     await I.seeInputValueNear(60)
-  })
-
-  test("inc longpress: should spin value upwards", async ({ page, ui }) => {
-    await I.fillInput("10")
-    await pressDown(page, "increment")
-    await I.seeInputValue("11")
-    await waitForTick(page, 9)
-    await ui.mouseup()
-    await I.seeInputValueNear(21, { within: 1 })
-  })
-
-  test("should pause spinning while the pointer is off the button and resume on return", async ({ page, ui }) => {
-    await I.fillInput("10")
-    await pressDown(page, "increment")
-    await waitForTick(page, 5)
-
-    await moveOffIncrementTrigger(page)
-    const paused = await Number(await I.grabInputValue())
-    await ui.wait(300)
-    await I.seeInputValue(String(paused))
-
-    await incrementTrigger(page).hover()
-    await I.seeInputValue(String(paused + 1))
-    await ui.mouseup()
-  })
-
-  test("dec longpress: should spin value downwards", async ({ page, ui }) => {
-    await I.fillInput("20")
-    await I.seeInputValue("20")
-
-    await pressDown(page, "decrement")
-    await I.seeInputValue("19")
-    await waitForTick(page, 9)
-
-    await ui.mouseup()
-    await I.seeInputValueNear(9, { within: 1 })
   })
 
   test("should allow negative integer values", async ({ page }) => {
@@ -1291,6 +1254,56 @@ test.describe("number input", () => {
       await I.blurInput()
       expect(await hiddenInput(page).evaluate((el: HTMLInputElement) => el.validity.rangeOverflow)).toBe(true)
     })
+  })
+})
+
+test.describe("number input / spin", () => {
+  test.beforeEach(async ({ page, ui }) => {
+    I = new NumberInputModel({ page })
+    await ui.installClock()
+    await page.goto("/number-input/basic")
+  })
+
+  test("holding increment spins the value up", async ({ page, ui }) => {
+    await I.fillInput("10")
+    await ui.pauseClock()
+    await pressDown(page, "increment")
+    await ui.advanceTime(FRAME)
+    await I.seeInputValue("11")
+    await ui.advanceTime(SPIN_DELAY + SPIN_INTERVAL * 9 - FRAME)
+    await ui.mouseup()
+    await ui.advanceTime(FRAME)
+    await I.seeInputValue("21")
+  })
+
+  test("holding decrement spins the value down", async ({ page, ui }) => {
+    await I.fillInput("20")
+    await ui.pauseClock()
+    await pressDown(page, "decrement")
+    await ui.advanceTime(FRAME)
+    await I.seeInputValue("19")
+    await ui.advanceTime(SPIN_DELAY + SPIN_INTERVAL * 9 - FRAME)
+    await ui.mouseup()
+    await ui.advanceTime(FRAME)
+    await I.seeInputValue("9")
+  })
+
+  test("spinning pauses while the pointer is off the button and resumes on return", async ({ page, ui }) => {
+    await I.fillInput("10")
+    await ui.pauseClock()
+    await pressDown(page, "increment")
+    await ui.advanceTime(SPIN_DELAY + SPIN_INTERVAL * 4)
+
+    await moveOffIncrementTrigger(page)
+    await ui.advanceTime(FRAME)
+    const paused = Number(await I.grabInputValue())
+    await ui.advanceTime(SPIN_INTERVAL * 5)
+    await I.seeInputValue(String(paused))
+
+    await incrementTrigger(page).hover()
+    await ui.advanceTime(SPIN_INTERVAL + FRAME)
+    await I.seeInputValue(String(paused + 1))
+    await ui.mouseup()
   })
 })
 

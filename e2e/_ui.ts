@@ -242,6 +242,15 @@ export class Ui {
     return this.step(title("installClock"), async () => this.page.clock.install())
   }
 
+  /** Stops time from flowing on its own, so only `advanceTime` moves it. Call after `page.goto` */
+  pauseClock() {
+    return this.step(title("pauseClock"), async () => {
+      // ahead of the clock, which keeps running until paused
+      const now = await this.page.evaluate(() => Date.now())
+      await this.page.clock.pauseAt(now + 1000)
+    })
+  }
+
   /** Runs timers due in the next `ms`, without waiting in real time. Call `installClock` before `page.goto` */
   advanceTime(ms: number) {
     return this.step(title("advanceTime", ms), async () => this.page.clock.runFor(ms))
