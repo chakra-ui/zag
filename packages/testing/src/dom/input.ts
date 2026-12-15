@@ -5,6 +5,13 @@ import type { InteractionType, Modifier, Point } from "../types"
 
 type PointerType = Exclude<InteractionType, "keyboard">
 
+const LETTER = /^[a-z]$/i
+const DIGIT = /^[0-9]$/
+const MAC = /^Mac/i
+const COMBO = /^((?:(?:Alt|ControlOrMeta|Control|Meta|Shift)\+)+)(.+)$/
+const NON_TEXT_INPUT = /^(checkbox|radio|button|submit|reset|file|range|color)$/
+const TOGGLE_INPUT = /^(checkbox|radio|button|submit|reset)$/
+
 const FOCUSABLE =
   "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable=false])"
 
@@ -97,11 +104,13 @@ export function hover(el: Element, pointerType: PointerType = "mouse") {
 /** Moves the pointer off the element */
 export function unhover(el: Element, pointerType: PointerType = "mouse") {
   const doc = el.ownerDocument
-  if (hovered.get(doc) === el) hovered.delete(doc)
-  pointer(el, "pointerout", { pointerType })
-  pointer(el, "pointerleave", { pointerType })
-  mouse(el, "mouseout")
-  mouse(el, "mouseleave")
+  if (hovered.get(doc) === el) {
+    hovered.delete(doc)
+    pointer(el, "pointerout", { pointerType })
+    pointer(el, "pointerleave", { pointerType })
+    mouse(el, "mouseout")
+    mouse(el, "mouseleave")
+  }
   pointer(doc.body, "pointermove", { pointerType, clientX: 1, clientY: 1 })
   mouse(doc.body, "mousemove", { clientX: 1, clientY: 1 })
 }
@@ -285,8 +294,8 @@ export function pointerOutside(doc: Document) {
 
 function code(key: string) {
   if (key === " ") return "Space"
-  if (/^[a-z]$/i.test(key)) return `Key${key.toUpperCase()}`
-  if (/^[0-9]$/.test(key)) return `Digit${key}`
+  if (LETTER.test(key)) return `Key${key.toUpperCase()}`
+  if (DIGIT.test(key)) return `Digit${key}`
   return key
 }
 
@@ -304,25 +313,30 @@ function keyEvent(el: Element, type: string, key: string, modifiers: Modifier[] 
   )
 }
 
-const COMBO = /^((?:(?:Alt|ControlOrMeta|Control|Meta|Shift)\+)+)(.+)$/
+function isMac() {
+  if (typeof navigator === "undefined") return false
+  return MAC.test((navigator as any).userAgentData?.platform ?? navigator.platform)
+}
 
-/** `"Shift+ArrowUp"` → the key and its modifiers. `ControlOrMeta` is `Control` */
+/** `"Shift+ArrowUp"` → the key and its modifiers. `ControlOrMeta` is `Meta` on macOS, else `Control` */
 export function parseKey(combo: string): { key: string; modifiers: Modifier[] } {
+  if (combo.length === 1 || !combo.includes("+")) return { key: combo, modifiers: [] }
   const match = COMBO.exec(combo)
   if (!match) return { key: combo, modifiers: [] }
+  const mod = isMac() ? "Meta" : "Control"
   const modifiers = match[1].split("+").filter(Boolean)
-  return { key: match[2], modifiers: modifiers.map((m) => (m === "ControlOrMeta" ? "Control" : m)) as Modifier[] }
+  return { key: match[2], modifiers: modifiers.map((m) => (m === "ControlOrMeta" ? mod : m)) as Modifier[] }
 }
 
 function isTextInput(el: Element): el is HTMLInputElement | HTMLTextAreaElement {
   if (el.tagName === "TEXTAREA") return true
   if (el.tagName !== "INPUT") return false
-  return !/^(checkbox|radio|button|submit|reset|file|range|color)$/.test((el as HTMLInputElement).type)
+  return !NON_TEXT_INPUT.test((el as HTMLInputElement).type)
 }
 
 function isToggle(el: Element) {
   if (el.tagName === "BUTTON") return true
-  return el.tagName === "INPUT" && /^(checkbox|radio|button|submit|reset)$/.test((el as HTMLInputElement).type)
+  return el.tagName === "INPUT" && TOGGLE_INPUT.test((el as HTMLInputElement).type)
 }
 
 function beforeInput(el: HTMLInputElement | HTMLTextAreaElement, data: string, inputType: string) {
@@ -432,6 +446,7 @@ export function toKeyboardSyntax(combo: string): string {
     return `${hold}${toKeyboardSyntax(key)}${release}`
   }
   if (key === " ") return " "
-  if (key.length === 1) return key.replace(/[{[]/g, (c) => c + c)
+  if (key === "{" || key === "[") return key + key
+  if (key.length === 1) return key
   return `{${key}}`
 }

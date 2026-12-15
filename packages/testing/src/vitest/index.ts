@@ -1,4 +1,4 @@
-import { vi } from "vitest"
+import { expect, vi } from "vitest"
 import { setRunnerDefaults } from "../dom/driver"
 import type { InputAdapter } from "../types"
 
@@ -22,28 +22,52 @@ const vitestInput: InputAdapter = {
 const advanceTimers = (ms: number) =>
   vi.isFakeTimers() ? vi.advanceTimersByTimeAsync(ms) : new Promise((r) => setTimeout(r, ms))
 
-// user-event in jsdom and happy-dom when it's installed, else the DOM driver's own events
-let userEventInput: Promise<InputAdapter | undefined> | undefined
-const loadUserEvent = () =>
-  (userEventInput ??= import("@testing-library/user-event")
-    .then(({ default: userEvent }): InputAdapter => {
-      const user = userEvent.setup({
-        pointerEventsCheck: 0,
-        advanceTimers: async (ms) => {
-          if (vi.isFakeTimers()) await vi.advanceTimersByTimeAsync(ms)
-        },
-      })
-      return {
-        click: (el) => user.click(el),
-        hover: (el) => user.hover(el),
-        unhover: (el) => user.unhover(el),
-        keyboard: (text) => user.keyboard(text),
-        type: (el, text) => user.type(el, text),
-      }
+type UserEvent = typeof import("@testing-library/user-event").default
+type User = ReturnType<UserEvent["setup"]>
+
+let userEventModule: Promise<UserEvent> | undefined
+const loadUserEventModule = () =>
+  (userEventModule ??= import("@testing-library/user-event").then(
+    (mod) => mod.default,
+    () => {
+      throw new Error("userEventInput needs @testing-library/user-event installed")
+    },
+  ))
+
+// one instance per test, so pointer state doesn't leak
+let current: { test: string; user: User } | undefined
+function getUser(userEvent: UserEvent): User {
+  const { testPath, currentTestName } = expect.getState()
+  const test = `${testPath}::${currentTestName}`
+  if (current?.test !== test) {
+    const user = userEvent.setup({
+      pointerEventsCheck: 0,
+      advanceTimers: async (ms) => {
+        if (vi.isFakeTimers()) await vi.advanceTimersByTimeAsync(ms)
+      },
     })
-    .catch(() => undefined))
+    current = { test, user }
+  }
+  return current.user
+}
+
+/** user-event input for jsdom and happy-dom: `configure({ input: userEventInput })` */
+export const userEventInput = async (): Promise<InputAdapter> => {
+  const user = getUser(await loadUserEventModule())
+  return {
+    click: (el) => user.click(el),
+    hover: (el) => user.hover(el),
+    unhover: (el) => user.unhover(el),
+    keyboard: (text) => user.keyboard(text),
+    // focus, don't click, like Playwright
+    type: async (el, text) => {
+      ;(el as HTMLElement).focus()
+      await user.type(el, text, { skipClick: true })
+    },
+  }
+}
 
 setRunnerDefaults({
   advanceTimers,
-  input: isBrowserMode ? vitestInput : loadUserEvent,
+  input: isBrowserMode ? vitestInput : undefined,
 })

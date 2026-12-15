@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import { afterEach, describe, expect, test, vi } from "vitest"
 import { serializeElements } from "../src/in-page"
 import {
   AccordionModel,
@@ -10,17 +10,12 @@ import {
   SegmentedControlModel,
   SelectModel,
   SwitchModel,
+  userEventInput,
 } from "../src/vitest"
 
 // The package's own behavior, on static markup: machines are tested in their packages
 
 const isBrowser = navigator.userAgent.includes("Chrome")
-
-/** The DOM driver's own events, instead of user-event, in jsdom */
-const useBuiltInInput = () =>
-  beforeEach(() => {
-    if (!isBrowser) configure({ input: false })
-  })
 
 function render(html: string) {
   document.body.innerHTML = html
@@ -30,6 +25,7 @@ function render(html: string) {
 afterEach(() => {
   document.body.innerHTML = ""
   resetConfig()
+  vi.restoreAllMocks()
 })
 
 const closedDialog = `
@@ -102,8 +98,6 @@ function keyboardListbox(root: HTMLElement) {
 const self = { name: "element", locate: { kind: "root" } } as const
 
 describe("dom input", () => {
-  useBuiltInInput()
-
   test.skipIf(navigator.userAgent.includes("Chrome"))("typing lets the page respond between keys", async () => {
     const [first, second] = Array.from(render(`<div><input /><input /></div>`).querySelectorAll("input"))
     first!.addEventListener("input", () => setTimeout(() => second!.focus(), 0))
@@ -550,8 +544,6 @@ describe("segmented control", () => {
 })
 
 describe("driver / modifiers and unhover", () => {
-  useBuiltInInput()
-
   test("a key combo holds its modifiers", async () => {
     const input = render(`<input />`) as HTMLInputElement
     input.focus()
@@ -587,15 +579,28 @@ describe("driver / modifiers and unhover", () => {
     expect(field.value).toBe("ab")
   })
 
-  test("ControlOrMeta presses Control", async () => {
+  test.skipIf(isBrowser)("ControlOrMeta presses Control off macOS", async () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("Win32")
     const input = render(`<input />`) as HTMLInputElement
     input.focus()
-    let ctrl = false
-    input.addEventListener("keydown", (event) => (ctrl = event.ctrlKey))
+    const keys: string[] = []
+    input.addEventListener("keydown", (event) => keys.push(event.ctrlKey ? "Control" : event.metaKey ? "Meta" : ""))
 
     await new DomDriver(input).press("ControlOrMeta+a")
 
-    expect(ctrl).toBe(true)
+    expect(keys).toEqual(["Control"])
+  })
+
+  test.skipIf(isBrowser)("ControlOrMeta presses Meta on macOS", async () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel")
+    const input = render(`<input />`) as HTMLInputElement
+    input.focus()
+    const keys: string[] = []
+    input.addEventListener("keydown", (event) => keys.push(event.ctrlKey ? "Control" : event.metaKey ? "Meta" : ""))
+
+    await new DomDriver(input).press("ControlOrMeta+a")
+
+    expect(keys).toEqual(["Meta"])
   })
 
   test("a shortcut doesn't type its letter", async () => {
@@ -619,6 +624,16 @@ describe("driver / modifiers and unhover", () => {
 
     expect(events).toEqual(["enter", "leave"])
   })
+
+  test.skipIf(isBrowser)("unhover doesn't fire leave on an element that isn't hovered", async () => {
+    const button = render(`<button>Hover</button>`)
+    const leave = vi.fn()
+    button.addEventListener("pointerleave", leave)
+
+    await new DomDriver(button).unhover(self)
+
+    expect(leave).not.toHaveBeenCalled()
+  })
 })
 
 describe("input adapter", () => {
@@ -630,6 +645,32 @@ describe("input adapter", () => {
     await new DomDriver(button).click(self, { interactionType: "mouse" })
 
     expect(click).toHaveBeenCalledWith(button, expect.anything())
+  })
+
+  test.skipIf(isBrowser)("userEventInput types into an element without clicking it", async () => {
+    configure({ input: userEventInput })
+    const field = render(`<input />`) as HTMLInputElement
+    const onClick = vi.fn()
+    field.addEventListener("click", onClick)
+
+    await new DomDriver(field).type("ab", self)
+
+    expect(field.value).toBe("ab")
+    expect(document.activeElement).toBe(field)
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
+  test.skipIf(isBrowser)("input: false on a driver wins over a configured adapter", async () => {
+    const click = vi.fn(async () => {})
+    configure({ input: async () => ({ click, hover: vi.fn(), keyboard: vi.fn(), type: vi.fn() }) })
+    const button = render(`<button>Press</button>`)
+    const onClick = vi.fn()
+    button.addEventListener("click", onClick)
+
+    await new DomDriver(button, { input: false }).click(self, { interactionType: "mouse" })
+
+    expect(click).not.toHaveBeenCalled()
+    expect(onClick).toHaveBeenCalledOnce()
   })
 
   test.skipIf(isBrowser)("a loader that finds no adapter falls back to built-in events", async () => {

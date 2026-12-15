@@ -68,7 +68,6 @@ export class NumberInputModel extends Model {
 
   // Actions
 
-  /** Replaces the text with one input event, like pasting over a full selection */
   /** Clicks the label, which focuses the text field */
   clickLabel() {
     return this.act({
@@ -80,6 +79,7 @@ export class NumberInputModel extends Model {
     })
   }
 
+  /** Replaces the text with one input event, like pasting over a full selection */
   fillInput(value: string) {
     return this.act({
       name: "fillInput",
