@@ -32,6 +32,16 @@ test.describe("editable", () => {
     await I.seeInputValue("Hello World")
   })
 
+  test("fillInput replaces the text and typeInInput adds to it", async () => {
+    await I.clickPreview()
+    await I.fillInput("Naruto")
+    await I.seeInputValue("Naruto")
+    await I.typeInInput(" Uzumaki")
+    await I.seeInputValue("Naruto Uzumaki")
+    await I.pressKey("Enter")
+    await I.seePreviewText("Naruto Uzumaki")
+  })
+
   test("on type, should commit input value", async () => {
     await I.clickPreview()
     await I.seeInputIsFocused()
@@ -61,12 +71,13 @@ test.describe("editable", () => {
     await I.pressKey("Enter")
     await I.seePreviewText("")
 
-    await I.clickPreview()
+    // an empty preview has no size to click
+    await I.pressKey("Enter")
     await I.seeInputIsFocused()
     await I.type("Naruto")
     await I.pressKey("Escape")
 
-    await I.seeInputValue("")
+    await I.seePreviewText("")
     await I.dontSeeInput()
   })
 

@@ -214,6 +214,11 @@ test.describe("number input", () => {
     await I.seeInputValue("6")
   })
 
+  test("clicking the label focuses the input", async () => {
+    await I.clickLabel()
+    await I.seeInputIsFocused()
+  })
+
   test("should step by largeStep with page keys", async () => {
     await I.fillInput("10")
     await I.pressKey("PageUp")

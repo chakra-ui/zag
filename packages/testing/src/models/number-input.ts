@@ -68,6 +68,17 @@ export class NumberInputModel extends Model {
 
   // Actions
 
+  /** Clicks the label, which focuses the text field */
+  clickLabel() {
+    return this.act({
+      name: "clickLabel",
+      run: async () => {
+        await this.waitFor(this.label)
+        await this.driver.click(this.label, { interactionType: "mouse" })
+      },
+    })
+  }
+
   /** Replaces the text with one input event, like pasting over a full selection */
   fillInput(value: string) {
     return this.act({

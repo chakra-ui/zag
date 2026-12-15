@@ -69,6 +69,17 @@ export class TagsInputModel extends Model {
 
   // Actions
 
+  /** Clicks the label, which focuses the input */
+  clickLabel() {
+    return this.act({
+      name: "clickLabel",
+      run: async () => {
+        await this.waitFor(this.label)
+        await this.driver.click(this.label, { interactionType: "mouse" })
+      },
+    })
+  }
+
   focusInput() {
     return this.act({
       name: "focusInput",

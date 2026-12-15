@@ -15,6 +15,10 @@ export class PinInputModel extends Model {
     return this.find({ from: this.root(), name: "root", css: root, self: true })
   }
 
+  get label() {
+    return this.find({ from: this.rootPart, name: "label", css: partSelector("pin-input", "label") })
+  }
+
   get control() {
     return this.find({ from: this.rootPart, name: "control", css: partSelector("pin-input", "control") })
   }
@@ -32,6 +36,17 @@ export class PinInputModel extends Model {
   }
 
   // Actions
+
+  /** Clicks the label, which focuses the first empty input */
+  clickLabel() {
+    return this.act({
+      name: "clickLabel",
+      run: async () => {
+        await this.waitFor(this.label)
+        await this.driver.click(this.label, { interactionType: "mouse" })
+      },
+    })
+  }
 
   clickInput(index: number, options: ClickOptions = {}) {
     return this.act({

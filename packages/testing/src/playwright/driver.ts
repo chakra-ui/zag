@@ -202,6 +202,17 @@ export class PlaywrightDriver implements Driver {
     await (await this.locate(target)).first().hover({ timeout: this.options.timeout })
   }
 
+  async unhover(target: Target) {
+    const box = await this.box(target)
+    if (!box) throw new Error(`${target.name} has no box`)
+    const page = await this.page()
+    const { width, height } = page.viewportSize() ?? { width: 0, height: 0 }
+    // farthest corner, clear of popup content
+    const x = box.x + box.width / 2 < width / 2 ? width - 1 : 0
+    const y = box.y + box.height / 2 < height / 2 ? height - 1 : 0
+    await page.mouse.move(x, y)
+  }
+
   async press(key: string, target?: Target) {
     const name = KEYS[key] ?? key
     if (target) await (await this.locate(target)).first().press(name, { timeout: this.options.timeout })

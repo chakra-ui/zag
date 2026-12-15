@@ -61,6 +61,18 @@ export class HoverCardModel extends Model {
     })
   }
 
+  /** Moves the pointer off the trigger, which closes it after its close delay */
+  unhoverTrigger(options: TriggerOptions = {}) {
+    return this.act({
+      name: "unhoverTrigger",
+      args: this.valueArgs(options),
+      run: async () => {
+        await this.waitFor(this.trigger(options))
+        await this.driver.unhover(this.trigger(options))
+      },
+    })
+  }
+
   /** Focuses the trigger, which opens the card after its open delay when focus is visible */
   focusTrigger(options: TriggerOptions = {}) {
     return this.act({

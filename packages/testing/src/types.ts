@@ -14,6 +14,7 @@ export interface InputOptions {
 export interface InputAdapter {
   click(element: Element, options: InputOptions): Promise<unknown>
   hover(element: Element, options: InputOptions): Promise<unknown>
+  unhover?(element: Element, options: InputOptions): Promise<unknown>
   keyboard(text: string): Promise<unknown>
   type(element: Element, text: string, options: InputOptions): Promise<unknown>
 }
@@ -41,8 +42,11 @@ export interface TestingOptions {
   interval?: number | undefined
   /** Advances fake timers. Set it when the test fakes timers, so waits don't hang */
   advanceTimers?: ((ms: number) => unknown) | undefined
-  /** Real input for the DOM driver. Without it, the DOM driver dispatches full event sequences itself */
-  input?: InputAdapter | undefined
+  /**
+   * Real input for the DOM driver, or a function that loads it. `false`, or a loader that finds none, makes the DOM
+   * driver dispatch full event sequences itself
+   */
+  input?: InputAdapter | (() => Promise<InputAdapter | undefined>) | false | undefined
   /** Defaults for `checkAccessibility` */
   accessibility?: AccessibilityOptions | undefined
 }
@@ -198,6 +202,8 @@ export interface Driver {
   doubleClick(target: Target): Promise<void>
   focus(target: Target): Promise<void>
   hover(target: Target): Promise<void>
+  /** Moves the pointer off the element */
+  unhover(target: Target): Promise<void>
   /** Presses a key on the target, or on the focused element */
   press(key: string, target?: Target): Promise<void>
   type(text: string, target?: Target): Promise<void>

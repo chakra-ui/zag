@@ -231,6 +231,23 @@ export const test = base.extend<{ country: SelectModel }>({
 - When the test uses fake timers (`vi.useFakeTimers()`), the model's waits
   advance them with `vi.advanceTimersByTimeAsync`, so retries don't hang.
 
+### user-event in jsdom
+
+In jsdom and happy-dom, models dispatch their own event sequences. To drive
+input with `@testing-library/user-event` instead, install it and pass
+`userEventInput`, in a setup file or per model:
+
+```ts
+import { configure, userEventInput } from "@zag-js/testing/vitest"
+
+configure({ input: userEventInput })
+```
+
+Each test gets its own user-event instance. Pass `input: false` to a model to go
+back to the dispatched events. user-event differs from a browser in a few
+places: typing into a controlled input that reformats its value can lose the
+caret, and Delete in an empty input fires an `input` event.
+
 ### Browser mode
 
 Browser mode runs tests in a real browser, with real layout, real focus and real
@@ -296,9 +313,9 @@ What jsdom can't tell you:
   never observed.
 - **Positioning** is not computed. Placement, collision and arrow offsets can
   only be tested in a browser.
-- **Input** is a dispatched sequence of pointer, mouse, focus and click events,
-  not native input. Behavior the browser performs on its own, such as submitting
-  a form on Enter, isn't simulated.
+- **Input** is a dispatched sequence of pointer, mouse, focus and click events
+  (or user-event, when configured), not native input. Behavior the browser
+  performs on its own, such as submitting a form on Enter, isn't simulated.
 
 Use jsdom for logic-heavy checks that run fast in CI, and browser mode or
 Playwright for anything about layout, motion or focus timing.
