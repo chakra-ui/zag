@@ -59,15 +59,17 @@ const roundTo = (v: number, decimals: number) => {
   return round(v * p) / p
 }
 
+// Drops float noise past 15 significant digits (0.1 + 0.2 = 0.30000000000000004 becomes 0.3)
+const trimFloat = (n: number) => Number(n.toPrecision(15))
+
 /**
  * A value on the step grid that starts at `base`, with `fn` choosing the step (round, floor or ceil).
  * Counts steps in scaled integers so decimal steps don't drift, then trims leftover float noise.
  */
 const snapToGrid = (v: number, base: number, step: number, fn: (steps: number) => number) => {
-  const decimals = max(decimalsOf(step), decimalsOf(base))
+  const decimals = max(decimalsOf(step), decimalsOf(trimFloat(base)))
   const scale = 10 ** decimals
-  const trim = (n: number) => Number(n.toPrecision(15))
-  const count = trim((trim(v * scale) - round(base * scale)) / round(step * scale))
+  const count = trimFloat((trimFloat(v * scale) - round(base * scale)) / round(step * scale))
   return roundTo(base + fn(count) * step, decimals)
 }
 
@@ -106,8 +108,8 @@ export const setValueAtIndex = <T>(vs: T[], i: number, v: T) => {
 
 export const getValueRanges = (vs: number[], vmin: number, vmax: number, gap: number) =>
   vs.map((v, i) => ({
-    min: i === 0 ? vmin : vs[i - 1] + gap,
-    max: i === vs.length - 1 ? vmax : vs[i + 1] - gap,
+    min: i === 0 ? vmin : trimFloat(vs[i - 1] + gap),
+    max: i === vs.length - 1 ? vmax : trimFloat(vs[i + 1] - gap),
     value: v,
   }))
 

@@ -3,6 +3,7 @@ import {
   decrementValue,
   getPercentValue,
   getValuePercent,
+  getValueRanges,
   incrementValue,
   roundToStepPrecision,
   snapValueToStep,
@@ -92,6 +93,36 @@ describe("snapValueToStep", () => {
 
   test("rounds a midpoint up", () => {
     expect(snapValueToStep(0.8, 0.05, 7.35, 0.1)).toBe(0.85)
+  })
+})
+
+describe("snapValueToStep / fractional bounds", () => {
+  test("keeps the decimals of a fractional min", () => {
+    // steps count from min, so every valid value carries min's decimals
+    expect(snapValueToStep(0.62, 0.125, 10, 0.5)).toBe(0.625)
+    expect(snapValueToStep(0.1, 0.005, 10, 0.1)).toBe(0.105)
+    expect(snapValueToStep(9.99, 0.125, 9.9, 0.5)).toBe(9.625)
+  })
+
+  test("ignores float noise in the bounds", () => {
+    // a range thumb's min is its neighbor plus the gap: 1.1 + 0.1 = 1.2000000000000002
+    expect(snapValueToStep(1.77, 1.1 + 0.1, 100, 0.1)).toBe(1.8)
+    expect(snapValueToStep(1.33, 0.7 + 0.1, 5, 0.1)).toBe(1.3)
+    expect(snapValueToStep(0.05, 0, 0.1 + 0.2, 0.1)).toBe(0.1)
+  })
+})
+
+describe("getValueRanges", () => {
+  test("keeps the thumb bounds free of float noise", () => {
+    expect(getValueRanges([0.2, 0.9], 0, 1, 0.1)).toEqual([
+      { min: 0, max: 0.8, value: 0.2 },
+      { min: 0.3, max: 1, value: 0.9 },
+    ])
+    // a gap of 3 steps is itself noisy: 3 * 0.1 = 0.30000000000000004
+    expect(getValueRanges([0.1, 0.9], 0, 1, 3 * 0.1)).toEqual([
+      { min: 0, max: 0.6, value: 0.1 },
+      { min: 0.4, max: 1, value: 0.9 },
+    ])
   })
 })
 
