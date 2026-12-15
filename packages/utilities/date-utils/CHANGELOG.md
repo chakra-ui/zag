@@ -1,5 +1,14 @@
 # @zag-js/date-utils
 
+## 1.49.3
+
+### Patch Changes
+
+- [#3809](https://github.com/chakra-ui/zag/pull/3809)
+  [`cfbeaaf`](https://github.com/chakra-ui/zag/commit/cfbeaaf3a4b35ddc3958a30aa1027c9fed5c59f9) Thanks
+  [@sikhunit10](https://github.com/sikhunit10)! - - Fix the `thisWeek` and `lastWeek` range presets ignoring
+  `startOfWeek`.
+
 ## 1.49.2
 
 No changes in this release.

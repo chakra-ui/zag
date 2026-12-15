@@ -1,5 +1,20 @@
 # @zag-js/slider
 
+## 1.49.3
+
+### Patch Changes
+
+- [#3808](https://github.com/chakra-ui/zag/pull/3808)
+  [`fd784d7`](https://github.com/chakra-ui/zag/commit/fd784d77717315427fc1efa642c1119eda38a06f) Thanks
+  [@dylanpulver](https://github.com/dylanpulver)! - - Add `data-readonly` to the parts of a read-only slider, and
+  `aria-readonly` to its thumb.
+- Updated dependencies [[`c8b66be`](https://github.com/chakra-ui/zag/commit/c8b66bed0973598554ea0201d93b454e9a23cfb4)]:
+  - @zag-js/utils@1.49.3
+  - @zag-js/core@1.49.3
+  - @zag-js/anatomy@1.49.3
+  - @zag-js/types@1.49.3
+  - @zag-js/dom-query@1.49.3
+
 ## 1.49.2
 
 ### Patch Changes

@@ -1,5 +1,22 @@
 # @zag-js/date-input
 
+## 1.49.3
+
+### Patch Changes
+
+- [#3807](https://github.com/chakra-ui/zag/pull/3807)
+  [`6d01f37`](https://github.com/chakra-ui/zag/commit/6d01f37b3b9cae201e800994b9bbebbce56e8b5e) Thanks
+  [@sikhunit10](https://github.com/sikhunit10)! - - Fix typing in the era segment so it can switch to another era.
+- Updated dependencies [[`cfbeaaf`](https://github.com/chakra-ui/zag/commit/cfbeaaf3a4b35ddc3958a30aa1027c9fed5c59f9),
+  [`c8b66be`](https://github.com/chakra-ui/zag/commit/c8b66bed0973598554ea0201d93b454e9a23cfb4)]:
+  - @zag-js/date-utils@1.49.3
+  - @zag-js/utils@1.49.3
+  - @zag-js/core@1.49.3
+  - @zag-js/anatomy@1.49.3
+  - @zag-js/types@1.49.3
+  - @zag-js/dom-query@1.49.3
+  - @zag-js/live-region@1.49.3
+
 ## 1.49.2
 
 ### Patch Changes

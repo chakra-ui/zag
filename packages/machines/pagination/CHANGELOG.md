@@ -1,5 +1,20 @@
 # @zag-js/pagination
 
+## 1.49.3
+
+### Patch Changes
+
+- [#3788](https://github.com/chakra-ui/zag/pull/3788)
+  [`d793099`](https://github.com/chakra-ui/zag/commit/d793099761c360143d088b0160d743e13f01d4d2) Thanks
+  [@luxiaoyu070](https://github.com/luxiaoyu070)! - - Fix pagination showing an empty page when the item count drops
+  below the current page; clamp to the last page instead.
+- Updated dependencies [[`c8b66be`](https://github.com/chakra-ui/zag/commit/c8b66bed0973598554ea0201d93b454e9a23cfb4)]:
+  - @zag-js/utils@1.49.3
+  - @zag-js/core@1.49.3
+  - @zag-js/anatomy@1.49.3
+  - @zag-js/types@1.49.3
+  - @zag-js/dom-query@1.49.3
+
 ## 1.49.2
 
 ### Patch Changes
