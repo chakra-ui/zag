@@ -167,6 +167,8 @@ export interface ElementSnapshot {
   focused: boolean
   /** Focus is on the element or inside it, shadow roots included */
   focusWithin: boolean
+  /** Focused and matching `:focus-visible`, so the browser draws a focus ring */
+  focusVisible: boolean
   /** Native or `aria-checked`; `null` when the element can't be checked */
   checked: boolean | "mixed" | null
   value: string | null

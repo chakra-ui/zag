@@ -375,6 +375,15 @@ export function runInPage(elements: Element[], query: InPageQuery): unknown {
     const activeChain = new Set<Element>()
     for (let node = active; node; node = parentOf(node)) activeChain.add(node)
 
+    // jsdom's selector engine may not know `:focus-visible`
+    const matchesFocusVisible = (el: Element) => {
+      try {
+        return el.matches(":focus-visible")
+      } catch {
+        return false
+      }
+    }
+
     const selectionOf = (el: Element) => {
       if (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") return null
       const field = el as HTMLInputElement
@@ -397,6 +406,7 @@ export function runInPage(elements: Element[], query: InPageQuery): unknown {
         visible: isVisible(el),
         focused: el === active,
         focusWithin: activeChain.has(el),
+        focusVisible: el === active && matchesFocusVisible(el),
         checked: checkedOf(el),
         value: isField ? (el as HTMLInputElement).value : null,
         disabled: disabledOf(el),

@@ -22,7 +22,7 @@ export function closeRootMenu(ctx: {
   while (parent && parent.context.get("isSubmenu")) {
     parent = parent.refs.get("parent")
   }
-  // Carries whether a pointer chose, so the root returns focus to its trigger without a focus ring
+  // a pointer choice returns focus without a ring
   parent?.send({ type: "CLOSE", src: ctx.src, pointer: ctx.pointer })
 }
 

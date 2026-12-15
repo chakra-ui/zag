@@ -1,3 +1,4 @@
+import { MenuModel } from "@zag-js/testing/playwright"
 import { expect, test, type Page } from "../../_test"
 import { clickOutside, getFocusPosition, rect, testid } from "../../_utils"
 
@@ -16,10 +17,6 @@ const menu_2 = {
 const menu_3 = {
   trigger: testid("open-nested"),
   menu: testid("open-nested-submenu"),
-}
-
-const seeTriggerFocusRing = async (page: Page, visible: boolean) => {
-  await expect.poll(() => page.locator(menu_1.trigger).evaluate((el) => el.matches(":focus-visible"))).toBe(visible)
 }
 
 const expectToBeFocused = async (page: Page, id: string) => {
@@ -188,8 +185,7 @@ test.describe("nested menu / select item", async () => {
     await page.hover(testid("playground"))
     await page.click(testid("playground"))
     await expectAllMenusToBeClosed(page)
-    await expect(page.locator(menu_1.trigger)).toBeFocused()
-    await seeTriggerFocusRing(page, false)
+    await new MenuModel({ page, text: "Click me" }).dontSeeTriggerIsFocusVisible()
   })
 
   test("selecting with the keyboard shows the focus ring on the trigger", async ({ page }) => {
@@ -199,8 +195,7 @@ test.describe("nested menu / select item", async () => {
 
     await page.keyboard.press("Enter", { delay: 10 })
     await expectAllMenusToBeClosed(page)
-    await expect(page.locator(menu_1.trigger)).toBeFocused()
-    await seeTriggerFocusRing(page, true)
+    await new MenuModel({ page, text: "Click me" }).seeTriggerIsFocusVisible()
   })
 
   test("clicking outside or blur", async ({ page }) => {
