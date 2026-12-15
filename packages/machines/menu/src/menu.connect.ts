@@ -812,6 +812,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
               closeOnSelect,
               modifiers: getModifierKeys(event),
               src: "item-select",
+              pointer: getInteractionModality() === "pointer",
             })
           },
         }),

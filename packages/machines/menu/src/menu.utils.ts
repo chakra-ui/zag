@@ -13,12 +13,17 @@ export function isTreeDismissable(parent: MenuService | null | undefined, detail
   return true
 }
 
-export function closeRootMenu(ctx: { parent: MenuService | null | undefined; src?: OpenChangeReason | undefined }) {
+export function closeRootMenu(ctx: {
+  parent: MenuService | null | undefined
+  src?: OpenChangeReason | undefined
+  pointer?: boolean | undefined
+}) {
   let parent = ctx.parent
   while (parent && parent.context.get("isSubmenu")) {
     parent = parent.refs.get("parent")
   }
-  parent?.send({ type: "CLOSE", src: ctx.src })
+  // Carries whether a pointer chose, so the root returns focus to its trigger without a focus ring
+  parent?.send({ type: "CLOSE", src: ctx.src, pointer: ctx.pointer })
 }
 
 // Walks up to the root menu of the tree and returns its menubar element + orientation,
