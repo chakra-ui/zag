@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { decrementValue, incrementValue, snapValueToStep } from "../src"
+import { decrementValue, getValueRanges, incrementValue, snapValueToStep } from "../src"
 
 describe("number", () => {
   test("increment", () => {
@@ -35,5 +35,39 @@ describe("number", () => {
     expect(snapValueToStep(1.1, 0.1, 0.7, 0.2)).toBe(0.7)
 
     expect(snapValueToStep(0.4, 0, 0.2995, 0.1)).toBe(0.2)
+  })
+
+  test("snapValueToStep keeps the decimals of a fractional min", () => {
+    // steps count from min, so every valid value carries min's decimals
+    expect(snapValueToStep(0.62, 0.125, 10, 0.5)).toBe(0.625)
+    expect(snapValueToStep(0.125 + 0.5, 0.125, 10, 0.5)).toBe(0.625)
+    expect(snapValueToStep(1.125 + 0.5, 0.125, 10, 0.5)).toBe(1.625)
+    expect(snapValueToStep(0.1, 0.005, 10, 0.1)).toBe(0.105)
+    expect(snapValueToStep(1.2, 0.25, 10, 1)).toBe(1.25)
+
+    // past max, the largest valid step keeps min's decimals too
+    expect(snapValueToStep(9.99, 0.125, 9.9, 0.5)).toBe(9.625)
+
+    // a max off the step grid is still returned as is
+    expect(snapValueToStep(0.3, 0, 0.25, 0.5)).toBe(0.25)
+  })
+
+  test("snapValueToStep ignores float noise in the bounds", () => {
+    // a range thumb's min is its neighbor plus the gap: 1.1 + 0.1 = 1.2000000000000002
+    expect(snapValueToStep(1.77, 1.1 + 0.1, 100, 0.1)).toBe(1.8)
+    expect(snapValueToStep(1.33, 0.7 + 0.1, 5, 0.1)).toBe(1.3)
+    expect(snapValueToStep(0.05, 0, 0.1 + 0.2, 0.1)).toBe(0.1)
+  })
+
+  test("getValueRanges keeps the thumb bounds free of float noise", () => {
+    expect(getValueRanges([0.2, 0.9], 0, 1, 0.1)).toEqual([
+      { min: 0, max: 0.8, value: 0.2 },
+      { min: 0.3, max: 1, value: 0.9 },
+    ])
+    // a gap of 3 steps is itself noisy: 3 * 0.1 = 0.30000000000000004
+    expect(getValueRanges([0.1, 0.9], 0, 1, 3 * 0.1)).toEqual([
+      { min: 0, max: 0.6, value: 0.1 },
+      { min: 0.4, max: 1, value: 0.9 },
+    ])
   })
 })
