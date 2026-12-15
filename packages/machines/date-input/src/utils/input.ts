@@ -54,11 +54,14 @@ export function updateSegmentValue(
       const eras = dv.calendar.getEras()
 
       // Try to match input against formatted era names
-      const eraFormatter = new DateFormatter(prop("locale"), { era: "short" })
+      const eraFormatter = new DateFormatter(prop("locale"), {
+        era: "short",
+        timeZone: prop("timeZone"),
+      })
       const lowerInput = input.toLowerCase()
 
       for (let i = 0; i < eras.length; i++) {
-        const eraDate = dv.toValue(placeholderValue).set({ year: 1 }).toDate(prop("timeZone"))
+        const eraDate = dv.toValue(placeholderValue).set({ era: eras[i], year: 1 }).toDate(prop("timeZone"))
         const formattedEra = eraFormatter.formatToParts(eraDate).find((p) => p.type === "era")?.value
         if (formattedEra && formattedEra.toLowerCase().startsWith(lowerInput)) {
           next = dv.set("era", eras[i], placeholderValue)
