@@ -1,5 +1,15 @@
 # @zag-js/solid
 
+## 1.49.3
+
+### Patch Changes
+
+- Updated dependencies [[`c8b66be`](https://github.com/chakra-ui/zag/commit/c8b66bed0973598554ea0201d93b454e9a23cfb4)]:
+  - @zag-js/utils@1.49.3
+  - @zag-js/core@1.49.3
+  - @zag-js/store@1.49.3
+  - @zag-js/types@1.49.3
+
 ## 1.49.2
 
 ### Patch Changes

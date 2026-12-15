@@ -1,5 +1,17 @@
 # @zag-js/utils
 
+## 1.49.3
+
+### Patch Changes
+
+- [#3799](https://github.com/chakra-ui/zag/pull/3799)
+  [`c8b66be`](https://github.com/chakra-ui/zag/commit/c8b66bed0973598554ea0201d93b454e9a23cfb4) Thanks
+  [@SwastikTripathi](https://github.com/SwastikTripathi)! - - Fix `snapValueToStep` rounding values to the step's
+  decimals only. With a fractional `min` (for example `min: 0.125`, `step: 0.5`) the slider now lands on `0.625` and
+  `1.125` instead of `0.63` and `1.13`.
+  - Fix float noise in range slider thumb bounds, such as `0.30000000000000004` from `0.1 + 0.2`, leaking into snapped
+    values.
+
 ## 1.49.2
 
 No changes in this release.
