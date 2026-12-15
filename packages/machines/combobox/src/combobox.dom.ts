@@ -1,7 +1,7 @@
 import type { Scope } from "@zag-js/core"
 import { escapeSelectorValue, query, queryAll } from "@zag-js/dom-query"
 import { type InputSelection, restoreCursor, setCaretToEnd } from "@zag-js/dom-query/caret"
-import { dispatchInputValueEvent, setElementValue } from "@zag-js/dom-query/form"
+import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import { warn } from "@zag-js/utils/guard"
 import { parts } from "./combobox.anatomy"
 
@@ -61,7 +61,8 @@ export const focusTriggerEl = (ctx: Scope) => {
 export const syncInputValue = (ctx: Scope, value: string, typed?: InputSelection) => {
   const inputEl = getInputEl(ctx)
   if (!inputEl) return
-  if (inputEl.value !== value) setElementValue(inputEl, value)
+  // assign even if unchanged: React's value tracker only sees assignments
+  inputEl.value = value
   restoreCursor(inputEl, typed)
 }
 

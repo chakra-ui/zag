@@ -563,7 +563,10 @@ export const componentRoutes: ComponentRoute[] = [
   {
     slug: "query-input",
     label: "Query Input",
-    examples: [{ slug: "basic", title: "Basic" }],
+    examples: [
+      { slug: "basic", title: "Basic" },
+      { slug: "controlled", title: "Controlled" },
+    ],
   },
   {
     slug: "combobox",

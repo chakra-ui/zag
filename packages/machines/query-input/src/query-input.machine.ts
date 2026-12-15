@@ -3,7 +3,7 @@ import { setup, type Params } from "@zag-js/core"
 import { addDomEvent, AnimationFrame, isActiveElement, raf } from "@zag-js/dom-query"
 import { replaceInputText, setCaret, trackCaret } from "@zag-js/dom-query/caret"
 import { trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
-import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
+import { trackFormControl } from "@zag-js/dom-query/form"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
 import { getPlacement } from "@zag-js/popper"
 import { fillTokenGaps, getActiveToken, getPreviousToken, tokenizeWords } from "@zag-js/utils/query"
@@ -701,7 +701,8 @@ export const machine = createMachine({
         const inputEl = dom.getInputEl(scope)
         if (!inputEl) return
         const value = context.get("value")
-        if (inputEl.value !== value) setElementValue(inputEl, value)
+        // assign even if unchanged: React's value tracker only sees assignments
+        inputEl.value = value
         raf(() => syncScroll(scope))
       },
 
@@ -761,7 +762,7 @@ export const machine = createMachine({
           const inputEl = dom.getInputEl(scope)
           const value = context.get("value")
           if (!inputEl || inputEl.value === value || inputEl.value !== event.value) return
-          setElementValue(inputEl, value)
+          inputEl.value = value
           restoreCaret(scope, Math.min(context.get("caret"), value.length))
           send({ type: "SUGGESTIONS.REFRESH" })
         })
