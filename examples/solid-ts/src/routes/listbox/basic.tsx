@@ -35,7 +35,7 @@ export default function Page() {
             <ul {...api().getListProps()}>
               <For each={selectData}>
                 {(item) => (
-                  <li {...api().getItemProps({ item })}>
+                  <li {...api().getItemProps({ item, highlightOnHover: true })}>
                     <span {...api().getItemTextProps({ item })}>{item.label}</span>
                     <span {...api().getItemIndicatorProps({ item })}>✓</span>
                   </li>
