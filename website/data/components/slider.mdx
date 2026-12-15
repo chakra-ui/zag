@@ -322,6 +322,21 @@ label, control and thumb.
 }
 ```
 
+### Read-only State
+
+When the slider is read-only, the `data-readonly` attribute is added to the
+root, label, control and thumb.
+
+```css
+[data-part="root"][data-readonly] {
+  /* styles for root read-only state */
+}
+
+[data-part="thumb"][data-readonly] {
+  /* styles for thumb read-only state */
+}
+```
+
 ### Invalid State
 
 When the slider is invalid, the `data-invalid` attribute is added to the root,
