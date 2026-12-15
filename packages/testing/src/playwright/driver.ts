@@ -149,9 +149,10 @@ export class PlaywrightDriver implements Driver {
       for (const key of modifiers) await page.keyboard.up(key)
       return
     }
-    const modifiers = options.modifiers ?? []
-    if (options.interactionType === "touch") await locator.tap({ timeout, force, modifiers })
-    else await locator.click({ timeout, force, modifiers, ...(options.delay ? { delay: options.delay } : {}) })
+    // an empty `modifiers` releases keys the test holds
+    const modifiers = options.modifiers ? { modifiers: options.modifiers } : {}
+    if (options.interactionType === "touch") await locator.tap({ timeout, force, ...modifiers })
+    else await locator.click({ timeout, force, ...modifiers, ...(options.delay ? { delay: options.delay } : {}) })
   }
 
   async doubleClick(target: Target) {
