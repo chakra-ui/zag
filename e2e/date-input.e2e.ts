@@ -372,6 +372,43 @@ test.describe("date-input [single]", () => {
     await I.seeSelectedValue("1/1/-1")
   })
 
+  test("[input] typing 'a' in the era segment should switch BC to AD", async () => {
+    await I.clickControls()
+    await I.controls.date("placeholderValue", "0001-04-10")
+
+    await I.focusSegment("year")
+    await I.pressKey("ArrowDown") // seed year=1, era=AD from placeholder
+    await I.pressKey("ArrowDown") // cycle year 1 AD → year 1 BC
+    await I.focusSegment("month")
+    await I.type("01")
+    await I.type("01")
+    await I.seeSelectedValue("1/1/0")
+
+    await I.focusSegment("era")
+    await I.type("a")
+    await I.seeSelectedValue("1/1/1")
+    await I.seeSegmentHasCount("era", 0)
+    await I.seeSegmentFocused("year")
+  })
+
+  test("[input] typing 'b' in the era segment should keep BC", async () => {
+    await I.clickControls()
+    await I.controls.date("placeholderValue", "0001-04-10")
+
+    await I.focusSegment("year")
+    await I.pressKey("ArrowDown") // seed year=1, era=AD from placeholder
+    await I.pressKey("ArrowDown") // cycle year 1 AD → year 1 BC
+    await I.focusSegment("month")
+    await I.type("01")
+    await I.type("01")
+
+    await I.focusSegment("era")
+    await I.type("b")
+    await I.seeSegmentText("era", "BC")
+    await I.seeSelectedValue("1/1/0")
+    await I.seeSegmentFocused("era")
+  })
+
   // --- placeholderValue stability (editingValue behaviour) ---
 
   test("[placeholderValue] is not changed after a complete valid input", async () => {
@@ -1214,5 +1251,21 @@ test.describe("date-input [focus tab]", () => {
 
     await page.clock.runFor(16)
     await expect(trigger).toBeFocused()
+  })
+})
+
+test.describe("date-input [japanese calendar]", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new DateInputModel(page)
+    await I.goto("/date-input/japanese-calendar")
+  })
+
+  test("[input] typing 'h' in the era segment should switch to Heisei", async () => {
+    await I.seeSegmentText("era", "R")
+
+    await I.focusSegment("era")
+    await I.type("h")
+    await I.seeSegmentText("era", "H")
+    await I.seeSegmentFocused("era")
   })
 })

@@ -23,7 +23,13 @@ import {
 import { updateSegmentValue } from "./utils/input"
 import { defaultTranslations } from "./utils/placeholders"
 import { parse } from "./date-input.parse"
-import { getFormatterOptions, getSegmentLabel, processSegments, resolveAllSegments } from "./utils/segments"
+import {
+  getFormatterOptions,
+  getSegmentLabel,
+  isGregorianBC,
+  processSegments,
+  resolveAllSegments,
+} from "./utils/segments"
 import {
   goToNextSegment,
   getActiveDisplayValue,
@@ -206,7 +212,7 @@ export const machine = createMachine<DateInputSchema>({
 
           // Show the era segment when the display value is in BC era (Gregorian calendar).
           // Create the era formatter inline — no dedicated prop needed.
-          const showEra = displayValue.era === "BC" && displayValue.calendar.identifier === "gregory"
+          const showEra = isGregorianBC(displayValue)
           const segmentFormatter = showEra
             ? new DateFormatter(locale, {
                 ...(formatter.resolvedOptions() as Intl.DateTimeFormatOptions),

@@ -12,3 +12,5 @@ export const getHiddenInputId = (ctx: Scope, index: number) =>
 
 export const getControlEl = (ctx: Scope) => ctx.getById(getControlId(ctx))
 export const getSegmentEls = (ctx: Scope) => queryAll<HTMLInputElement>(getControlEl(ctx), `[data-part=segment]`)
+export const getSegmentElByType = (ctx: Scope, index: number, type: string) =>
+  ctx.getById(getSegmentGroupId(ctx, index))?.querySelector<HTMLElement>(`[data-part=segment][data-type=${type}]`)
