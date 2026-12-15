@@ -47,3 +47,25 @@ describe("@zag-js/date-picker format", () => {
     expect(api().format(value, { dateStyle: "full", timeZone: "America/New_York" })).toBe("Monday, November 30, 2026")
   })
 })
+
+describe("@zag-js/date-picker preset trigger label", () => {
+  beforeEach(() => {
+    vi.stubEnv("TZ", "America/Los_Angeles")
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  test("formats the dates in the picker's time zone", () => {
+    const { api } = setup()
+    const props = api().getPresetTriggerProps({ value: [parseDate("2026-12-01"), parseDate("2026-12-07")] })
+    expect(props["aria-label"]).toBe("select December 1, 2026 to December 7, 2026")
+  })
+
+  test("formats the dates in the picker's locale", () => {
+    const { api } = setup({ locale: "fr-FR" })
+    const props = api().getPresetTriggerProps({ value: [parseDate("2026-12-01"), parseDate("2026-12-07")] })
+    expect(props["aria-label"]).toBe("select 1 décembre 2026 to 7 décembre 2026")
+  })
+})
