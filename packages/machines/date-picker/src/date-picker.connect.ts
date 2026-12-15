@@ -480,6 +480,7 @@ export function connect<T extends PropTypes>(
     },
     format(value, opts = { month: "long", year: "numeric" }) {
       return new DateFormatter(locale, {
+        timeZone,
         ...opts,
         calendar: value.calendar.identifier,
       }).format(value.toDate(timeZone))
@@ -1123,7 +1124,12 @@ export function connect<T extends PropTypes>(
 
     getPresetTriggerProps(props) {
       const value = Array.isArray(props.value) ? props.value : getDateRangePreset(props.value, locale, timeZone)
-      const valueAsString = value.filter((item) => item != null).map((item) => item.toDate(timeZone).toDateString())
+      const formatter = new DateFormatter(locale, {
+        timeZone,
+        dateStyle: "long",
+        calendar: focusedValue.calendar.identifier,
+      })
+      const valueAsString = value.filter((item) => item != null).map((item) => formatter.format(item.toDate(timeZone)))
       const available = isAvailable(value)
       return normalize.button({
         ...parts.presetTrigger.attrs(scope.id),
