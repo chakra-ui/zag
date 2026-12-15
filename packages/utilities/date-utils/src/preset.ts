@@ -16,19 +16,35 @@ export function getDateRangePreset(
   timeZone: string,
   startOfWeek?: number,
 ): [DateValue, DateValue] {
-  // Convert ZonedDateTime to CalendarDate to ensure consistent date type without time components
-  // This prevents issues with mixed date types in comparisons and range operations
+  // A CalendarDate has no time, so preset ranges compare cleanly with picked dates
   const today = toCalendarDate(now(timeZone))
+
+  const weekStart = getStartOfWeek(today, locale, startOfWeek)
+  const lastWeekStart = weekStart.add({ weeks: -1 })
+
+  const lastMonth = today.add({ months: -1 })
+  const lastYear = today.add({ years: -1 })
+
+  const quarterStart = startOfMonth(today.add({ months: -((today.month - 1) % 3) }))
+  const lastQuarterStart = quarterStart.add({ months: -3 })
 
   switch (preset) {
     case "thisWeek":
-      return getWeekRange(getStartOfWeek(today, locale, startOfWeek))
+      return [weekStart, weekStart.add({ days: 6 })]
+    case "lastWeek":
+      return [lastWeekStart, lastWeekStart.add({ days: 6 })]
     case "thisMonth":
       return [startOfMonth(today), today]
+    case "lastMonth":
+      return [startOfMonth(lastMonth), endOfMonth(lastMonth)]
     case "thisQuarter":
-      return [startOfMonth(today).add({ months: -((today.month - 1) % 3) }), today]
+      return [quarterStart, today]
+    case "lastQuarter":
+      return [lastQuarterStart, quarterStart.add({ days: -1 })]
     case "thisYear":
       return [startOfYear(today), today]
+    case "lastYear":
+      return [startOfYear(lastYear), endOfYear(lastYear)]
     case "last3Days":
       return [today.add({ days: -2 }), today]
     case "last7Days":
@@ -39,22 +55,7 @@ export function getDateRangePreset(
       return [today.add({ days: -29 }), today]
     case "last90Days":
       return [today.add({ days: -89 }), today]
-    case "lastMonth":
-      return [startOfMonth(today.add({ months: -1 })), endOfMonth(today.add({ months: -1 }))]
-    case "lastQuarter":
-      return [
-        startOfMonth(today.add({ months: -((today.month - 1) % 3) - 3 })),
-        endOfMonth(today.add({ months: -((today.month - 1) % 3) - 1 })),
-      ]
-    case "lastWeek":
-      return getWeekRange(getStartOfWeek(today, locale, startOfWeek).add({ weeks: -1 }))
-    case "lastYear":
-      return [startOfYear(today.add({ years: -1 })), endOfYear(today.add({ years: -1 }))]
     default:
       throw new Error(`Invalid date range preset: ${preset}`)
   }
-}
-
-function getWeekRange(start: DateValue): [DateValue, DateValue] {
-  return [start, start.add({ days: 6 })]
 }
