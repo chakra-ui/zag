@@ -414,10 +414,7 @@ export const machine = createMachine<TooltipSchema>({
           const onScroll = () => {
             send({ type: "close", src: "scroll" })
           }
-          return addDomEvent(overflowParent, "scroll", onScroll, {
-            passive: true,
-            capture: true,
-          })
+          return addDomEvent(overflowParent, "scroll", onScroll, { passive: true })
         })
 
         return () => {
