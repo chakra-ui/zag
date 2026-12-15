@@ -7,3 +7,5 @@
 
 - Fix the preset trigger's `aria-label` using the host's time zone and English-only dates. The dates passed to
   `translations.presetTrigger` are now formatted with the picker's `locale` and `timeZone`, such as "December 1, 2026".
+
+- Fix the `thisWeek` and `lastWeek` range presets ignoring `startOfWeek`.
