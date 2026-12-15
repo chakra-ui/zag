@@ -394,6 +394,37 @@ test.describe("date-input [single]", () => {
     await seeSelectedValue(page, "1/1/-1")
   })
 
+  test("[input] typing 'a' in the era segment should switch BC to AD", async ({ page }) => {
+    await I.clickSegment("year")
+    await I.type("1")
+    await I.pressKey("ArrowDown") // year 1 AD → year 1 BC
+    await I.clickSegment("month")
+    await I.type("01")
+    await I.type("01")
+    await seeSelectedValue(page, "1/1/0")
+
+    await I.clickSegment("era")
+    await I.type("a")
+    await seeSelectedValue(page, "1/1/1")
+    await I.dontSeeSegment("era")
+    await I.seeSegmentIsFocused("year")
+  })
+
+  test("[input] typing 'b' in the era segment should keep BC", async ({ page }) => {
+    await I.clickSegment("year")
+    await I.type("1")
+    await I.pressKey("ArrowDown") // year 1 AD → year 1 BC
+    await I.clickSegment("month")
+    await I.type("01")
+    await I.type("01")
+
+    await I.clickSegment("era")
+    await I.type("b")
+    await I.seeSegmentText("era", "BC")
+    await seeSelectedValue(page, "1/1/0")
+    await I.seeSegmentIsFocused("era")
+  })
+
   // --- placeholderValue stability (editingValue behaviour) ---
 
   test("[placeholderValue] is not changed after a complete valid input", async ({ page, controls, ui }) => {
@@ -1280,5 +1311,21 @@ test.describe("date-input [focus tab]", () => {
 
     await page.clock.runFor(16)
     await expect(trigger).toBeFocused()
+  })
+})
+
+test.describe("date-input [japanese calendar]", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new DateInputModel({ page })
+    await page.goto("/date-input/japanese-calendar")
+  })
+
+  test("[input] typing 'h' in the era segment should switch to Heisei", async () => {
+    await I.seeSegmentText("era", "R")
+
+    await I.clickSegment("era")
+    await I.type("h")
+    await I.seeSegmentText("era", "H")
+    await I.seeSegmentIsFocused("era")
   })
 })

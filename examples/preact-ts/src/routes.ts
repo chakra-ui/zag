@@ -130,6 +130,7 @@ export const routes: RouteDefinition[] = [
   { path: "/date-input/basic", component: lazy(() => import("./pages/date-input/basic")) },
   { path: "/date-input/controlled", component: lazy(() => import("./pages/date-input/controlled")) },
   { path: "/date-input/custom-calendar", component: lazy(() => import("./pages/date-input/custom-calendar")) },
+  { path: "/date-input/japanese-calendar", component: lazy(() => import("./pages/date-input/japanese-calendar")) },
   { path: "/date-input/hour-cycle", component: lazy(() => import("./pages/date-input/hour-cycle")) },
   { path: "/date-input/min-max", component: lazy(() => import("./pages/date-input/min-max")) },
   { path: "/date-input/range", component: lazy(() => import("./pages/date-input/range")) },
