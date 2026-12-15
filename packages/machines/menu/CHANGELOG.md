@@ -1,5 +1,23 @@
 # @zag-js/menu
 
+## 2.0.0-next.7
+
+### Patch Changes
+
+- [#3798](https://github.com/chakra-ui/zag/pull/3798)
+  [`efed2c6`](https://github.com/chakra-ui/zag/commit/efed2c6c793c69c407ac00884591150a126ef31d) Thanks
+  [@devunt](https://github.com/devunt)! - - Fix the trigger showing a focus ring after a radio or checkbox item, or an
+  item in a submenu, is chosen with the pointer.
+- Updated dependencies [[`738a63e`](https://github.com/chakra-ui/zag/commit/738a63ef18e3675ce0127d67b900e8722a73d184),
+  [`abb83bf`](https://github.com/chakra-ui/zag/commit/abb83bfdc29472c9595b392d4700cb26301a7752)]:
+  - @zag-js/dom-query@2.0.0-next.7
+  - @zag-js/utils@2.0.0-next.7
+  - @zag-js/core@2.0.0-next.7
+  - @zag-js/popper@2.0.0-next.7
+  - @zag-js/collection@2.0.0-next.7
+  - @zag-js/anatomy@2.0.0-next.7
+  - @zag-js/types@2.0.0-next.7
+
 ## 2.0.0-next.6
 
 ### Patch Changes
