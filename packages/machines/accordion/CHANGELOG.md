@@ -1,5 +1,17 @@
 # @zag-js/accordion
 
+## 2.0.0-next.7
+
+### Patch Changes
+
+- Updated dependencies [[`738a63e`](https://github.com/chakra-ui/zag/commit/738a63ef18e3675ce0127d67b900e8722a73d184),
+  [`abb83bf`](https://github.com/chakra-ui/zag/commit/abb83bfdc29472c9595b392d4700cb26301a7752)]:
+  - @zag-js/dom-query@2.0.0-next.7
+  - @zag-js/utils@2.0.0-next.7
+  - @zag-js/core@2.0.0-next.7
+  - @zag-js/anatomy@2.0.0-next.7
+  - @zag-js/types@2.0.0-next.7
+
 ## 2.0.0-next.6
 
 ### Patch Changes

@@ -1,5 +1,17 @@
 # @zag-js/dom-query
 
+## 2.0.0-next.7
+
+### Patch Changes
+
+- [#3790](https://github.com/chakra-ui/zag/pull/3790)
+  [`738a63e`](https://github.com/chakra-ui/zag/commit/738a63ef18e3675ce0127d67b900e8722a73d184) Thanks
+  [@devunt](https://github.com/devunt)! - - Fix focus not returning to the element focused before a modal popup without
+  a trigger opened, such as a dialog opened with `api.setOpen(true)`.
+- Updated dependencies [[`abb83bf`](https://github.com/chakra-ui/zag/commit/abb83bfdc29472c9595b392d4700cb26301a7752)]:
+  - @zag-js/utils@2.0.0-next.7
+  - @zag-js/types@2.0.0-next.7
+
 ## 2.0.0-next.6
 
 ### Minor Changes

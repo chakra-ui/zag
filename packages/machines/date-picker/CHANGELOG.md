@@ -1,5 +1,29 @@
 # @zag-js/date-picker
 
+## 2.0.0-next.7
+
+### Patch Changes
+
+- [#3793](https://github.com/chakra-ui/zag/pull/3793)
+  [`3ac3ff8`](https://github.com/chakra-ui/zag/commit/3ac3ff80f11ff791bb715f4b3c6caee3a5d066ec) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix `api.format()` using the host's time zone instead
+  of the picker's `timeZone`, which could show the previous or next day.
+
+  - Fix the preset trigger's `aria-label` using the host's time zone and English-only dates. The dates passed to
+    `translations.presetTrigger` are now formatted with the picker's `locale` and `timeZone`, such as "December 1,
+    2026".
+
+  - Fix the `thisWeek` and `lastWeek` range presets ignoring `startOfWeek`.
+
+- Updated dependencies [[`738a63e`](https://github.com/chakra-ui/zag/commit/738a63ef18e3675ce0127d67b900e8722a73d184),
+  [`abb83bf`](https://github.com/chakra-ui/zag/commit/abb83bfdc29472c9595b392d4700cb26301a7752)]:
+  - @zag-js/dom-query@2.0.0-next.7
+  - @zag-js/utils@2.0.0-next.7
+  - @zag-js/core@2.0.0-next.7
+  - @zag-js/popper@2.0.0-next.7
+  - @zag-js/anatomy@2.0.0-next.7
+  - @zag-js/types@2.0.0-next.7
+
 ## 2.0.0-next.6
 
 ### Patch Changes

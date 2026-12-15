@@ -1,5 +1,31 @@
 # @zag-js/testing
 
+## 2.0.0-next.7
+
+### Patch Changes
+
+- [#3793](https://github.com/chakra-ui/zag/pull/3793)
+  [`6fa86e7`](https://github.com/chakra-ui/zag/commit/6fa86e7f6e3e6ed39b2fc3f83897e3f87a6c1007) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `SegmentedControlModel`.
+
+  - Add model helpers for hover, label and item clicks, editable typing, and focus rings (`seeXFocusRing` /
+    `dontSeeXFocusRing`).
+
+  - Add `unhover` to `Driver`. Custom drivers need to implement it.
+
+  - Add `userEventInput` to `@zag-js/testing/vitest`, and accept key combos like `"Shift+ArrowUp"` in `pressKey`.
+
+  - Make the jsdom and happy-dom driver behave more like a browser when typing, clicking, focusing and timing frames.
+
+  - Fix the Playwright driver releasing modifier keys a test holds during a click.
+
+  - Make `SliderModel.seeThumbIsReadOnly` also check `data-readonly`.
+
+- Updated dependencies []:
+  - @zag-js/core@2.0.0-next.7
+  - @zag-js/vanilla@2.0.0-next.7
+  - @zag-js/types@2.0.0-next.7
+
 ## 2.0.0-next.6
 
 ### Patch Changes

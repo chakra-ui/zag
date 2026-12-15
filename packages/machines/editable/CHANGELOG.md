@@ -1,5 +1,21 @@
 # @zag-js/editable
 
+## 2.0.0-next.7
+
+### Patch Changes
+
+- [#3796](https://github.com/chakra-ui/zag/pull/3796)
+  [`ef21f4f`](https://github.com/chakra-ui/zag/commit/ef21f4f2c663bda446f94bbc5e70259b9d953fc9) Thanks
+  [@Adebesin-Cell](https://github.com/Adebesin-Cell)! - - Fix clearing the whole input in React not updating the draft,
+  so committing kept the old text and reopening after a cancel showed an empty input.
+- Updated dependencies [[`738a63e`](https://github.com/chakra-ui/zag/commit/738a63ef18e3675ce0127d67b900e8722a73d184),
+  [`abb83bf`](https://github.com/chakra-ui/zag/commit/abb83bfdc29472c9595b392d4700cb26301a7752)]:
+  - @zag-js/dom-query@2.0.0-next.7
+  - @zag-js/utils@2.0.0-next.7
+  - @zag-js/core@2.0.0-next.7
+  - @zag-js/anatomy@2.0.0-next.7
+  - @zag-js/types@2.0.0-next.7
+
 ## 2.0.0-next.6
 
 ### Patch Changes
