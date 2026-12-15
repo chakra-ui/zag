@@ -127,6 +127,7 @@ export const routes: RouteDefinition[] = [
   { path: "/date-input/min-max", component: lazy(() => import("./pages/date-input/min-max")) },
   { path: "/date-input/range", component: lazy(() => import("./pages/date-input/range")) },
   { path: "/date-input/custom-calendar", component: lazy(() => import("./pages/date-input/custom-calendar")) },
+  { path: "/date-input/japanese-calendar", component: lazy(() => import("./pages/date-input/japanese-calendar")) },
   { path: "/select/basic", component: lazy(() => import("./pages/select/basic")) },
   { path: "/select/controlled-ignore", component: lazy(() => import("./pages/select/controlled-ignore")) },
   { path: "/select/external-value-change", component: lazy(() => import("./pages/select/external-value-change")) },

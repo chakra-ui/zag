@@ -1,8 +1,10 @@
 import { DateFormatter } from "@internationalized/date"
 import type { Params } from "@zag-js/core"
+import * as dom from "../date-input.dom"
 import type { DateInputSchema, DateSegment } from "../date-input.types"
 import { IncompleteDate } from "./incomplete-date"
-import { goToNextSegment, getActiveDisplayValue, setDisplayValue } from "./validity"
+import { isGregorianBC } from "./segments"
+import { getActiveDisplayValue, goToNextSegment, setDisplayValue } from "./validity"
 
 export function isNumberString(value: string) {
   return !Number.isNaN(Number.parseInt(value))
@@ -54,19 +56,22 @@ export function updateSegmentValue(
       const eras = dv.calendar.getEras()
 
       // Try to match input against formatted era names
-      const eraFormatter = new DateFormatter(prop("locale"), {
-        era: "short",
-        timeZone: prop("timeZone"),
-      })
+      const eraFormatter = new DateFormatter(prop("locale"), { era: "short", timeZone: "UTC" })
       const lowerInput = input.toLowerCase()
 
       for (let i = 0; i < eras.length; i++) {
-        const eraDate = dv.toValue(placeholderValue).set({ era: eras[i], year: 1 }).toDate(prop("timeZone"))
+        // Year 2 stays clear of era start dates the formatter disagrees on (e.g. Meiji)
+        const eraDate = dv.toValue(placeholderValue).set({ era: eras[i], year: 2, month: 1, day: 1 }).toDate("UTC")
         const formattedEra = eraFormatter.formatToParts(eraDate).find((p) => p.type === "era")?.value
         if (formattedEra && formattedEra.toLowerCase().startsWith(lowerInput)) {
           next = dv.set("era", eras[i], placeholderValue)
           setDisplayValue(ctx, index, next)
-          goToNextSegment(ctx)
+          if (isGregorianBC(dv) && !isGregorianBC(next)) {
+            // The era segment is about to be removed: focus the year now so its blur stays inside the control
+            dom.getSegmentElByType(ctx.scope, index, "year")?.focus({ preventScroll: true })
+          } else {
+            goToNextSegment(ctx)
+          }
           break
         }
       }

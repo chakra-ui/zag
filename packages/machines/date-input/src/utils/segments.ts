@@ -3,6 +3,11 @@ import type { DateGranularity } from "@zag-js/date-utils"
 import type { DateSegment, EditableSegmentType, IntlTranslations, Segments, SegmentType } from "../date-input.types"
 import type { IncompleteDate } from "./incomplete-date"
 
+/** Gregorian dates show an era segment only when they're BC. */
+export function isGregorianBC(dv: IncompleteDate): boolean {
+  return dv.era === "BC" && dv.calendar.identifier === "gregory"
+}
+
 export function needsTimeGranularity(granularity: DateGranularity): boolean {
   return granularity === "hour" || granularity === "minute" || granularity === "second"
 }

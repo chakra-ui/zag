@@ -281,6 +281,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "min-max", title: "Min Max" },
       { slug: "range", title: "Range" },
       { slug: "custom-calendar", title: "Custom Calendar" },
+      { slug: "japanese-calendar", title: "Japanese Calendar" },
     ],
   },
   {
