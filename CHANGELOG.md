@@ -4,6 +4,37 @@ All notable changes to this project will be documented in this file.
 
 > For v0.x changelog, see the [v0 branch](https://github.com/chakra-ui/zag/blob/v0/CHANGELOG.md)
 
+## [1.49.3](./#1.49.3) - 2026-12-15
+
+### Added
+
+- **Slider**: Add `data-readonly` to the parts of a read-only slider, and `aria-readonly` to its thumb.
+
+### Fixed
+
+- **Date Input**: Fix typing in the era segment not switching to another era.
+
+- **Date Picker**
+  - Fix `api.format()` using the host's time zone instead of `timeZone`, which showed the previous day west of UTC.
+  - Fix the preset trigger's `aria-label` ignoring `locale` and `timeZone`.
+  - Fix the `thisWeek` and `lastWeek` presets ignoring `startOfWeek`.
+
+- **Pagination**: Fix an empty page when the item count drops below the current page. It now clamps to the last page.
+
+- **Select**
+  - Fix keys pressed on the trigger while open being dropped. Arrows, Home, End, Enter and typeahead now act on the
+    list.
+  - Fix the content taking focus after the select closes or unmounts.
+
+- **Slider**
+  - Fix values with a fractional `min` being rounded, such as `0.63` instead of `0.625` for `min: 0.125, step: 0.5`.
+  - Fix float noise such as `0.30000000000000004` leaking into range slider values.
+
+- **Toast**: Fix `toaster.dismiss()` throwing in Svelte async mode and leaving the toast open.
+
+- **Tooltip**: Fix `closeOnScroll` closing on any page scroll. It now closes only when a scroll container of the
+  trigger scrolls.
+
 ## [1.49.2](./#1.49.2) - 2026-12-10
 
 ### Fixed
