@@ -6,5 +6,5 @@ import { QueryInput } from "../src/query-input"
 
 document.querySelectorAll<HTMLElement>(".query-input-root").forEach((rootEl) => {
   const queryInput = new QueryInput(rootEl, { id: nanoid() })
-  query.init()
+  queryInput.init()
 })
