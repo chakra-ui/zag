@@ -325,7 +325,8 @@ label, control and thumb.
 ### Read-only State
 
 When the slider is read-only, the `data-readonly` attribute is added to the
-root, label, control and thumb.
+root, label, control, track, range, value text and thumb. The thumb also gets
+`aria-readonly`.
 
 ```css
 [data-part="root"][data-readonly] {
