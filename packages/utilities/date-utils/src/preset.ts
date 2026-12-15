@@ -1,24 +1,28 @@
 import {
   endOfMonth,
-  endOfWeek,
   endOfYear,
   now,
   startOfMonth,
-  startOfWeek,
   startOfYear,
   toCalendarDate,
   type DateValue,
 } from "@internationalized/date"
+import { getStartOfWeek } from "./date-month"
 import type { DateRangePreset } from "./types"
 
-export function getDateRangePreset(preset: DateRangePreset, locale: string, timeZone: string): [DateValue, DateValue] {
+export function getDateRangePreset(
+  preset: DateRangePreset,
+  locale: string,
+  timeZone: string,
+  startOfWeek?: number,
+): [DateValue, DateValue] {
   // Convert ZonedDateTime to CalendarDate to ensure consistent date type without time components
   // This prevents issues with mixed date types in comparisons and range operations
   const today = toCalendarDate(now(timeZone))
 
   switch (preset) {
     case "thisWeek":
-      return [startOfWeek(today, locale), endOfWeek(today, locale)]
+      return getWeekRange(getStartOfWeek(today, locale, startOfWeek))
     case "thisMonth":
       return [startOfMonth(today), today]
     case "thisQuarter":
@@ -43,10 +47,14 @@ export function getDateRangePreset(preset: DateRangePreset, locale: string, time
         endOfMonth(today.add({ months: -((today.month - 1) % 3) - 1 })),
       ]
     case "lastWeek":
-      return [startOfWeek(today, locale).add({ weeks: -1 }), endOfWeek(today, locale).add({ weeks: -1 })]
+      return getWeekRange(getStartOfWeek(today, locale, startOfWeek).add({ weeks: -1 }))
     case "lastYear":
       return [startOfYear(today.add({ years: -1 })), endOfYear(today.add({ years: -1 }))]
     default:
       throw new Error(`Invalid date range preset: ${preset}`)
   }
+}
+
+function getWeekRange(start: DateValue): [DateValue, DateValue] {
+  return [start, start.add({ days: 6 })]
 }
