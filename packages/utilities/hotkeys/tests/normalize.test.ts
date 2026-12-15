@@ -60,6 +60,12 @@ describe("normalizeKey", () => {
       expect(normalizeKey("Spacebar")).toBe(" ")
     })
 
+    it("should normalize AltGraph variants to Alt", () => {
+      expect(normalizeKey("AltGraph")).toBe("Alt")
+      expect(normalizeKey("altgraph")).toBe("Alt")
+      expect(normalizeKey("AltGr")).toBe("Alt")
+    })
+
     it("should normalize arrow keys", () => {
       expect(normalizeKey("up")).toBe("ArrowUp")
       expect(normalizeKey("arrowup")).toBe("ArrowUp")

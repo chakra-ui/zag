@@ -41,6 +41,8 @@ const KEY_NORMALIZATION_MAP = new Map<string, string>([
   ["escape", "Escape"],
   ["space", " "],
   ["spacebar", " "],
+  ["altgraph", "Alt"],
+  ["altgr", "Alt"],
 
   // Arrow keys
   ["up", "ArrowUp"],

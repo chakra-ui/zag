@@ -32,6 +32,22 @@ describe("HotkeyRecorder", () => {
     expect(onRecord).toHaveBeenCalledTimes(1)
   })
 
+  it("should ignore a lone AltGraph key press and record RightAlt combinations as Alt", () => {
+    recorder = createHotkeyRecorder({ target: document })
+
+    recorder.start()
+    press("AltGraph", { ctrlKey: true, altKey: false })
+    expect(recorder.getState().value).toBeNull()
+
+    const event = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, altKey: false })
+    Object.defineProperty(event, "getModifierState", {
+      value: (modifier: string) => modifier === "AltGraph",
+      configurable: true,
+    })
+    document.dispatchEvent(event)
+    expect(recorder.getState().value?.value).toBe("Alt+K")
+  })
+
   it("should keep the previous value when stopped without recording anything", () => {
     const onRecord = vi.fn()
     recorder = createHotkeyRecorder({ target: document, onRecord })

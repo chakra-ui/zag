@@ -1,5 +1,5 @@
 import { keyToCode } from "./key-to-code"
-import { isModifierSet, normalizeModifier, resolveControlOrMeta } from "./modifier"
+import { isModifierSet, isModKey, normalizeModifier, resolveControlOrMeta } from "./modifier"
 import { normalizeKey } from "./normalize"
 import type { HotkeyOptions, KeyboardModifiers, ParsedHotkey, Platform, SequenceStep } from "./types"
 import {
@@ -39,7 +39,7 @@ function parseHotkeyString(hotkey: string, platform: Platform): { modifiers: str
       break
     }
 
-    if (isModifierSet(resolved) || resolved === "mod" || resolved === "controlormeta") {
+    if (isModifierSet(resolved) || isModKey(resolved)) {
       modifiers.push(parts[i].trim()) // Keep original casing for processing
     } else {
       // This part is not a modifier, so everything from here is the key

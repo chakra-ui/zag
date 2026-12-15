@@ -120,6 +120,14 @@ describe("bare modifiers", () => {
   it("should still treat non-modifier single keys as keys", () => {
     expect(parseHotkey("k", "mac")).toMatchObject({ keys: ["K"], shift: false })
   })
+
+  it("should treat AltGraph and AltGr as the Alt modifier", () => {
+    expect(parseHotkey("AltGraph+K", "windows")).toMatchObject({ keys: ["K"], alt: true, ctrl: false })
+    expect(parseHotkey("AltGr+K", "windows")).toMatchObject({ keys: ["K"], alt: true, ctrl: false })
+    expect(parseHotkey("AltGraph", "windows")).toMatchObject({ keys: [], alt: true })
+    expect(normalizeHotkey("AltGraph+K", "windows")).toBe("Alt+K")
+    expect(isHotkeyEqual("AltGraph+K", "Alt+K", "windows")).toBe(true)
+  })
 })
 
 describe("normalizeHotkey", () => {

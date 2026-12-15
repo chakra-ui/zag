@@ -1,9 +1,8 @@
 import { formatHotkey, type FormatHotkeyOptions } from "./format"
+import { isModifierSet } from "./modifier"
 import { normalizeKey } from "./normalize"
 import type { HotkeyTarget, Platform } from "./types"
 import { getPlatform, MODIFIER_SEPARATOR, SEQUENCE_SEPARATOR } from "./utils"
-
-const MODIFIER_KEYS = new Set(["Control", "Alt", "Shift", "Meta"])
 
 const DEFAULT_SEQUENCE_TIMEOUT = 1000
 
@@ -240,7 +239,7 @@ export class HotkeyRecorder {
     }
 
     // Skip lone modifier presses — wait for a non-modifier key
-    if (MODIFIER_KEYS.has(key)) return
+    if (isModifierSet(key)) return
 
     // Skip dead keys
     if (key === "Dead") return
@@ -248,10 +247,13 @@ export class HotkeyRecorder {
     // Clear any pending sequence timer
     this.clearSequenceTimer()
 
-    // Build the chord string from active modifiers + key
+    // Build the chord string from active modifiers + key.
+    // RightAlt on some layouts (e.g. Russian) reports key="AltGraph" and sets
+    // both ctrlKey and altKey. Treat it as Alt only, not Control+Alt.
+    const isAltGraph = event.getModifierState?.("AltGraph") ?? false
     const parts: string[] = []
-    if (event.ctrlKey) parts.push("Control")
-    if (event.altKey) parts.push("Alt")
+    if (event.ctrlKey && !isAltGraph) parts.push("Control")
+    if (event.altKey || isAltGraph) parts.push("Alt")
     if (event.shiftKey) parts.push("Shift")
     if (event.metaKey) parts.push("Meta")
 
