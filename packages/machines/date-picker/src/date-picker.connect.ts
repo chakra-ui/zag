@@ -294,7 +294,7 @@ export function connect<T extends PropTypes>(
     isMaxSelected,
     view: context.get("view"),
     getRangePresetValue(preset) {
-      return getDateRangePreset(preset, locale, timeZone)
+      return getDateRangePreset(preset, locale, timeZone, startOfWeek)
     },
     getWeekNumber(week: DateValue[]) {
       const firstDay = week[0]
@@ -1028,7 +1028,9 @@ export function connect<T extends PropTypes>(
     },
 
     getPresetTriggerProps(props) {
-      const value = Array.isArray(props.value) ? props.value : getDateRangePreset(props.value, locale, timeZone)
+      const value = Array.isArray(props.value)
+        ? props.value
+        : getDateRangePreset(props.value, locale, timeZone, startOfWeek)
       const formatter = new DateFormatter(locale, {
         timeZone,
         dateStyle: "long",

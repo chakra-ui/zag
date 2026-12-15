@@ -169,6 +169,24 @@ describe("getDateRangePreset", () => {
     })
   })
 
+  describe("week presets", () => {
+    // Wednesday, June 12, 2024
+    test("start the week on the locale's first day by default", () => {
+      mockToday(2024, 6, 12)
+      expect(getDateRangePreset("thisWeek", "en-US", timeZone).map(String)).toEqual(["2024-06-09", "2024-06-15"])
+      expect(getDateRangePreset("thisWeek", "de-DE", timeZone).map(String)).toEqual(["2024-06-10", "2024-06-16"])
+      expect(getDateRangePreset("lastWeek", "de-DE", timeZone).map(String)).toEqual(["2024-06-03", "2024-06-09"])
+    })
+
+    test("start the week on the given startOfWeek", () => {
+      mockToday(2024, 6, 12)
+      expect(getDateRangePreset("thisWeek", "en-US", timeZone, 1).map(String)).toEqual(["2024-06-10", "2024-06-16"])
+      expect(getDateRangePreset("lastWeek", "en-US", timeZone, 1).map(String)).toEqual(["2024-06-03", "2024-06-09"])
+      expect(getDateRangePreset("thisWeek", "de-DE", timeZone, 0).map(String)).toEqual(["2024-06-09", "2024-06-15"])
+      expect(getDateRangePreset("thisWeek", "en-US", timeZone, 6).map(String)).toEqual(["2024-06-08", "2024-06-14"])
+    })
+  })
+
   test("invalid preset throws error", () => {
     mockToday(2024, 3, 15)
     expect(() => getDateRangePreset("invalidPreset" as any, locale, timeZone)).toThrow(
