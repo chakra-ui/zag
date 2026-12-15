@@ -196,6 +196,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         "data-index": index,
         "data-name": name,
         "data-disabled": dataAttr(thumbState.disabled),
+        "data-readonly": dataAttr(readOnly),
         "data-invalid": dataAttr(invalid),
         "data-orientation": prop("orientation"),
         "data-focus": dataAttr(thumbState.focused),

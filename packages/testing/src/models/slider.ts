@@ -263,8 +263,12 @@ export class SliderModel extends Model {
       name: "seeThumbIsReadOnly",
       args: index === 0 ? [] : [index],
       check: async () => {
-        const readOnly = (await this.first(this.thumb(index)))?.attrs["aria-readonly"]
-        return { pass: readOnly === "true", actual: `aria-readonly is ${readOnly}` }
+        const attrs = (await this.first(this.thumb(index)))?.attrs
+        const pass = attrs?.["aria-readonly"] === "true" && attrs?.["data-readonly"] != null
+        return {
+          pass,
+          actual: `aria-readonly is ${attrs?.["aria-readonly"]}, data-readonly is ${attrs?.["data-readonly"]}`,
+        }
       },
     })
   }

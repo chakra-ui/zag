@@ -501,8 +501,8 @@ Markers also get `data-state`: `under-value`, `at-value` or `over-value`.
 ### Disabled and invalid
 
 The root, label, control, track, range and thumbs get `data-disabled` and
-`data-invalid`. All but the thumbs get `data-readonly`; the thumbs get
-`aria-readonly`.
+`data-invalid`. When read-only, they all get `data-readonly`, and the thumbs
+also get `aria-readonly`.
 
 ```css
 [data-slider-root] {

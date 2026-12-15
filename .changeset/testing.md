@@ -14,3 +14,5 @@
 - Make the jsdom and happy-dom driver behave more like a browser when typing, clicking, focusing and timing frames.
 
 - Fix the Playwright driver releasing modifier keys a test holds during a click.
+
+- Make `SliderModel.seeThumbIsReadOnly` also check `data-readonly`.
