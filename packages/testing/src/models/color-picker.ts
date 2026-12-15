@@ -433,6 +433,31 @@ export class ColorPickerModel extends Model {
     })
   }
 
+  seeChannelSliderThumbFocusRing(channel: ColorChannel) {
+    return this.see({
+      name: "seeChannelSliderThumbFocusRing",
+      args: [channel],
+      check: async () => {
+        const el = await this.first(this.channelSliderThumb(channel))
+        return { pass: !!el?.focusVisible, actual: el?.focused ? "thumb has no focus ring" : "thumb is not focused" }
+      },
+    })
+  }
+
+  dontSeeChannelSliderThumbFocusRing(channel: ColorChannel) {
+    return this.see({
+      name: "dontSeeChannelSliderThumbFocusRing",
+      args: [channel],
+      check: async () => {
+        const el = await this.first(this.channelSliderThumb(channel))
+        return {
+          pass: !!el?.focused && !el.focusVisible,
+          actual: el?.focused ? "thumb has a focus ring" : "thumb is not focused",
+        }
+      },
+    })
+  }
+
   seeChannelSliderThumbIsDisabled(channel: ColorChannel) {
     return this.see({
       name: "seeChannelSliderThumbIsDisabled",

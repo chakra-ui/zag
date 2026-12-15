@@ -67,7 +67,7 @@ export function connect<T extends PropTypes>(
           if (!interactive) return
           if (event.defaultPrevented) return
           const controlEl = dom.getControlEl(scope)
-          controlEl?.focus({ preventScroll: true })
+          controlEl?.focus({ preventScroll: true, focusVisible: false })
         },
       })
     },

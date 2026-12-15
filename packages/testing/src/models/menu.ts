@@ -371,10 +371,9 @@ export class MenuModel extends Model {
     })
   }
 
-  /** The trigger is focused with a focus ring, as after a keyboard choice */
-  seeTriggerIsFocusVisible(options: TriggerOptions = {}) {
+  seeTriggerFocusRing(options: TriggerOptions = {}) {
     return this.see({
-      name: "seeTriggerIsFocusVisible",
+      name: "seeTriggerFocusRing",
       args: valueArgs(options),
       check: async () => {
         const el = await this.first(this.trigger(options))
@@ -386,10 +385,9 @@ export class MenuModel extends Model {
     })
   }
 
-  /** The trigger is focused without a focus ring, as after a pointer choice */
-  dontSeeTriggerIsFocusVisible(options: TriggerOptions = {}) {
+  dontSeeTriggerFocusRing(options: TriggerOptions = {}) {
     return this.see({
-      name: "dontSeeTriggerIsFocusVisible",
+      name: "dontSeeTriggerFocusRing",
       args: valueArgs(options),
       check: async () => {
         const el = await this.first(this.trigger(options))

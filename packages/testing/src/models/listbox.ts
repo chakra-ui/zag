@@ -114,6 +114,29 @@ export class ListboxModel extends Model {
     })
   }
 
+  seeListFocusRing() {
+    return this.see({
+      name: "seeListFocusRing",
+      check: async () => {
+        const el = await this.first(this.list)
+        return { pass: !!el?.focusVisible, actual: el?.focused ? "list has no focus ring" : "list is not focused" }
+      },
+    })
+  }
+
+  dontSeeListFocusRing() {
+    return this.see({
+      name: "dontSeeListFocusRing",
+      check: async () => {
+        const el = await this.first(this.list)
+        return {
+          pass: !!el?.focused && !el.focusVisible,
+          actual: el?.focused ? "list has a focus ring" : "list is not focused",
+        }
+      },
+    })
+  }
+
   dontSeeListIsFocused() {
     return this.see({
       name: "dontSeeListIsFocused",

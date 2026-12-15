@@ -196,6 +196,32 @@ export class CascadeSelectModel extends Model {
     })
   }
 
+  seeTriggerFocusRing() {
+    return this.see({
+      name: "seeTriggerFocusRing",
+      check: async () => {
+        const el = await this.first(this.trigger)
+        return {
+          pass: !!el?.focusVisible,
+          actual: el?.focused ? "trigger has no focus ring" : "trigger is not focused",
+        }
+      },
+    })
+  }
+
+  dontSeeTriggerFocusRing() {
+    return this.see({
+      name: "dontSeeTriggerFocusRing",
+      check: async () => {
+        const el = await this.first(this.trigger)
+        return {
+          pass: !!el?.focused && !el.focusVisible,
+          actual: el?.focused ? "trigger has a focus ring" : "trigger is not focused",
+        }
+      },
+    })
+  }
+
   seeValueText(text: string) {
     return this.see({
       name: "seeValueText",

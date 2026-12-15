@@ -28,7 +28,7 @@ test.describe("menu option", () => {
     await I.clickItem("Ascending")
 
     await I.dontSeeContent()
-    await I.dontSeeTriggerIsFocusVisible()
+    await I.dontSeeTriggerFocusRing()
   })
 
   test("keyboard, checking a radio item shows the focus ring on the trigger", async () => {
@@ -38,7 +38,7 @@ test.describe("menu option", () => {
     await I.pressKey("Enter")
 
     await I.dontSeeContent()
-    await I.seeTriggerIsFocusVisible()
+    await I.seeTriggerFocusRing()
   })
 
   test("keyboard, should check/uncheck radio item", async () => {

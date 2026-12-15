@@ -48,6 +48,28 @@ export class ScrollPickerModel extends Model {
     })
   }
 
+  clickItem(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.act({
+      name: "clickItem",
+      args: [label],
+      run: async () => {
+        const target = this.item(label, options)
+        await this.waitFor(target)
+        await this.driver.click(target, { interactionType: "mouse" })
+      },
+    })
+  }
+
+  clickLabel() {
+    return this.act({
+      name: "clickLabel",
+      run: async () => {
+        await this.waitFor(this.label)
+        await this.driver.click(this.label, { interactionType: "mouse" })
+      },
+    })
+  }
+
   /** A quick mouse drag from the middle of the viewport, released while still moving. Positive goes down the list */
   flick(distance: number) {
     return this.act({
@@ -119,6 +141,32 @@ export class ScrollPickerModel extends Model {
         if (!viewport || !target) return { pass: false, actual: "item or viewport has no box" }
         const offset = target.y + target.height / 2 - (viewport.y + viewport.height / 2)
         return { pass: Math.abs(offset) <= 1, actual: `item is ${offset.toFixed(1)}px from the middle` }
+      },
+    })
+  }
+
+  seeViewportFocusRing() {
+    return this.see({
+      name: "seeViewportFocusRing",
+      check: async () => {
+        const el = await this.first(this.viewport)
+        return {
+          pass: !!el?.focusVisible,
+          actual: el?.focused ? "viewport has no focus ring" : "viewport is not focused",
+        }
+      },
+    })
+  }
+
+  dontSeeViewportFocusRing() {
+    return this.see({
+      name: "dontSeeViewportFocusRing",
+      check: async () => {
+        const el = await this.first(this.viewport)
+        return {
+          pass: !!el?.focused && !el.focusVisible,
+          actual: el?.focused ? "viewport has a focus ring" : "viewport is not focused",
+        }
       },
     })
   }

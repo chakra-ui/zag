@@ -928,3 +928,10 @@ test.describe("disabled items", () => {
     await I.seeItemIsHighlighted("Africa")
   })
 })
+
+test.describe("focus ring", () => {
+  test("clicking the label focuses the trigger without a focus ring", async () => {
+    await I.clickLabel()
+    await I.dontSeeTriggerFocusRing()
+  })
+})

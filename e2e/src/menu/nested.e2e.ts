@@ -185,7 +185,7 @@ test.describe("nested menu / select item", async () => {
     await page.hover(testid("playground"))
     await page.click(testid("playground"))
     await expectAllMenusToBeClosed(page)
-    await new MenuModel({ page, text: "Click me" }).dontSeeTriggerIsFocusVisible()
+    await new MenuModel({ page, text: "Click me" }).dontSeeTriggerFocusRing()
   })
 
   test("selecting with the keyboard shows the focus ring on the trigger", async ({ page }) => {
@@ -195,7 +195,7 @@ test.describe("nested menu / select item", async () => {
 
     await page.keyboard.press("Enter", { delay: 10 })
     await expectAllMenusToBeClosed(page)
-    await new MenuModel({ page, text: "Click me" }).seeTriggerIsFocusVisible()
+    await new MenuModel({ page, text: "Click me" }).seeTriggerFocusRing()
   })
 
   test("clicking outside or blur", async ({ page }) => {

@@ -317,7 +317,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         },
         onMouseDown(event) {
           event.preventDefault()
-          dom.getListEl(scope)?.focus()
+          dom.getListEl(scope)?.focus({ focusVisible: false })
         },
         onClick(event) {
           if (event.defaultPrevented) return
@@ -367,7 +367,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         },
         onMouseDown(event) {
           event.preventDefault()
-          dom.getListEl(scope)?.focus()
+          dom.getListEl(scope)?.focus({ focusVisible: false })
         },
         onClick(event) {
           if (event.defaultPrevented || selectAllState.disabled) return

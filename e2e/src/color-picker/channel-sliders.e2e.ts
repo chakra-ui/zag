@@ -85,3 +85,15 @@ test.describe("color-picker / hue and alpha sliders", () => {
     await I.seeChannelSliderValueText("alpha", "80%")
   })
 })
+
+test.describe("color-picker / channel slider focus ring", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ColorPickerModel({ page })
+    await page.goto("/color-picker/channel-sliders")
+  })
+
+  test("clicking the track focuses the thumb without a focus ring", async () => {
+    await I.clickChannelSliderTrack("hue", 0.7)
+    await I.dontSeeChannelSliderThumbFocusRing("hue")
+  })
+})

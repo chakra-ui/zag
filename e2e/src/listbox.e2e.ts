@@ -369,3 +369,15 @@ test.describe("listbox / grouped", () => {
     await I.seeItemIsHighlighted("Avocado")
   })
 })
+
+test.describe("listbox / focus ring", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ListboxModel({ page })
+    await page.goto("/listbox/basic")
+  })
+
+  test("clicking an item focuses the list without a focus ring", async () => {
+    await I.clickItem("Afghanistan (AF)")
+    await I.dontSeeListFocusRing()
+  })
+})

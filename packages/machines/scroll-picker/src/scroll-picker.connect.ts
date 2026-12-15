@@ -107,7 +107,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         ...getDataAttrs(getRootState()),
         onClick(event) {
           event.preventDefault()
-          dom.getViewportEl(scope)?.focus({ preventScroll: true })
+          dom.getViewportEl(scope)?.focus({ preventScroll: true, focusVisible: false })
         },
       })
     },

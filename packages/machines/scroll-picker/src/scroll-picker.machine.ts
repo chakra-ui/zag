@@ -326,7 +326,7 @@ export const machine = createMachine({
         refs.set("dragStartScrollTop", dom.getViewportEl(scope)?.scrollTop ?? 0)
       },
       focusViewport({ scope }) {
-        dom.getViewportEl(scope)?.focus({ preventScroll: true })
+        dom.getViewportEl(scope)?.focus({ preventScroll: true, focusVisible: false })
       },
       setDragScroll({ event, refs, scope }) {
         const viewportEl = dom.getViewportEl(scope)

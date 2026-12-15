@@ -550,7 +550,7 @@ export const machine = createMachine<ColorPickerSchema>({
         const id = context.get("activeId")
         refs.get("focusFrame").request(() => {
           const el = id === "area" ? dom.getAreaThumbEl(scope) : dom.getChannelSliderThumbEl(scope, id as ColorChannel)
-          el?.focus({ preventScroll: true })
+          el?.focus({ preventScroll: true, focusVisible: false })
         })
       },
       setInitialFocus({ prop, scope, refs }) {

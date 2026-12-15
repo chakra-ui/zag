@@ -177,7 +177,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
           if (event.defaultPrevented) return
           if (disabled) return
           const triggerEl = dom.getTriggerEl(scope)
-          triggerEl?.focus({ preventScroll: true })
+          triggerEl?.focus({ preventScroll: true, focusVisible: false })
         },
       })
     },
