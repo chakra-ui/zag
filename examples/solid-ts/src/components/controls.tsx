@@ -94,6 +94,24 @@ export function Controls({ store }: { store: UseControlsReturn }) {
                   />
                 </div>
               )
+            case "date":
+              return (
+                <div class="text">
+                  <label for={item.label} style={{ "margin-right": "10px" }}>
+                    {item.label}
+                  </label>
+                  <input
+                    data-testid={item.key}
+                    id={item.label}
+                    type="date"
+                    placeholder={item.placeholder}
+                    value={item.value()}
+                    onChange={(e) => {
+                      setState(item.key, e.currentTarget.value)
+                    }}
+                  />
+                </div>
+              )
           }
         }}
       </For>

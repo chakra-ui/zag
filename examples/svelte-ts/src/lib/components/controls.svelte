@@ -86,6 +86,22 @@
           }}
         />
       </div>
+    {:else if type === "date"}
+      <div class="text">
+        <label for={label} style="margin-right:10px;">
+          {label}
+        </label>
+        <input
+          data-testid={key}
+          id={label}
+          type="date"
+          {placeholder}
+          {value}
+          onchange={(e) => {
+            controls.setContext(key, e.currentTarget.value)
+          }}
+        />
+      </div>
     {/if}
   {/each}
 </div>

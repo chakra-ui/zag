@@ -92,6 +92,25 @@ const entries = computed(() =>
           />
         </div>
       </template>
+      <template v-if="value.type === 'date'">
+        <div class="text">
+          <label :for="value.label || key" style="margin-right: 10px">
+            {{ value.label || key }}
+          </label>
+          <input
+            :data-testid="key"
+            :id="value.label || key"
+            type="date"
+            :placeholder="value.placeholder"
+            :value="control.getState(key)"
+            @change="
+              (e) => {
+                control.setState(key, (e.target as HTMLInputElement).value)
+              }
+            "
+          />
+        </div>
+      </template>
     </div>
   </div>
 </template>
