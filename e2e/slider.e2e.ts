@@ -145,4 +145,19 @@ test.describe("slider", () => {
 
     await I.seeValueText("60")
   })
+
+  test("[read-only] should mark the parts as read-only", async () => {
+    await I.dontSeeIsReadOnly()
+
+    await I.controls.bool("readOnly")
+    await I.seeIsReadOnly()
+  })
+
+  test("[read-only] should keep the value on arrow keys", async () => {
+    await I.controls.bool("readOnly")
+
+    await I.focusThumb()
+    await I.pressKey("ArrowRight")
+    await I.seeValueText("0")
+  })
 })

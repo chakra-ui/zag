@@ -37,6 +37,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
 
   const disabled = computed("isDisabled")
   const invalid = prop("invalid")
+  const readOnly = prop("readOnly")
   const interactive = computed("isInteractive")
 
   const isHorizontal = prop("orientation") === "horizontal"
@@ -94,6 +95,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         ...parts.label.attrs,
         dir: prop("dir"),
         "data-disabled": dataAttr(disabled),
+        "data-readonly": dataAttr(readOnly),
         "data-orientation": prop("orientation"),
         "data-invalid": dataAttr(invalid),
         "data-dragging": dataAttr(dragging),
@@ -116,6 +118,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
       return normalize.element({
         ...parts.root.attrs,
         "data-disabled": dataAttr(disabled),
+        "data-readonly": dataAttr(readOnly),
         "data-orientation": prop("orientation"),
         "data-dragging": dataAttr(dragging),
         "data-invalid": dataAttr(invalid),
@@ -131,6 +134,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         ...parts.valueText.attrs,
         dir: prop("dir"),
         "data-disabled": dataAttr(disabled),
+        "data-readonly": dataAttr(readOnly),
         "data-orientation": prop("orientation"),
         "data-invalid": dataAttr(invalid),
         "data-focus": dataAttr(focused),
@@ -144,6 +148,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         dir: prop("dir"),
         id: dom.getTrackId(scope),
         "data-disabled": dataAttr(disabled),
+        "data-readonly": dataAttr(readOnly),
         "data-invalid": dataAttr(invalid),
         "data-dragging": dataAttr(dragging),
         "data-orientation": prop("orientation"),
@@ -168,11 +173,13 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         "data-name": name,
         id: dom.getThumbId(scope, index),
         "data-disabled": dataAttr(disabled),
+        "data-readonly": dataAttr(readOnly),
         "data-orientation": prop("orientation"),
         "data-focus": dataAttr(focused && focusedIndex === index),
         "data-dragging": dataAttr(dragging && focusedIndex === index),
         draggable: false,
         "aria-disabled": ariaAttr(disabled),
+        "aria-readonly": ariaAttr(readOnly),
         "aria-label": _ariaLabel,
         "aria-labelledby": _ariaLabelledBy ?? dom.getLabelId(scope),
         "aria-orientation": prop("orientation"),
@@ -283,6 +290,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         "data-focus": dataAttr(focused),
         "data-invalid": dataAttr(invalid),
         "data-disabled": dataAttr(disabled),
+        "data-readonly": dataAttr(readOnly),
         "data-orientation": prop("orientation"),
         style: getRangeStyle(service),
       })
@@ -295,6 +303,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         id: dom.getControlId(scope),
         "data-dragging": dataAttr(dragging),
         "data-disabled": dataAttr(disabled),
+        "data-readonly": dataAttr(readOnly),
         "data-orientation": prop("orientation"),
         "data-invalid": dataAttr(invalid),
         "data-focus": dataAttr(focused),

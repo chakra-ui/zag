@@ -31,6 +31,18 @@ export class SliderModel extends Model {
     return this.page.locator("[data-scope='slider'][data-part='value-text']")
   }
 
+  get root() {
+    return this.page.locator("[data-scope='slider'][data-part='root']")
+  }
+
+  get label() {
+    return this.page.locator("[data-scope='slider'][data-part='label']")
+  }
+
+  get range() {
+    return this.page.locator("[data-scope='slider'][data-part='range']")
+  }
+
   focusThumb(index?: number) {
     return this.getThumb(index).focus()
   }
@@ -90,5 +102,22 @@ export class SliderModel extends Model {
 
   seeThumbIsFocused(index = 0) {
     return expect(this.getThumb(index)).toBeFocused()
+  }
+
+  async seeIsReadOnly() {
+    await expect(this.root).toHaveAttribute("data-readonly", "")
+    await expect(this.label).toHaveAttribute("data-readonly", "")
+    await expect(this.control).toHaveAttribute("data-readonly", "")
+    await expect(this.track).toHaveAttribute("data-readonly", "")
+    await expect(this.range).toHaveAttribute("data-readonly", "")
+    await expect(this.output).toHaveAttribute("data-readonly", "")
+    await expect(this.getThumb(0)).toHaveAttribute("data-readonly", "")
+    await expect(this.getThumb(0)).toHaveAttribute("aria-readonly", "true")
+  }
+
+  async dontSeeIsReadOnly() {
+    await expect(this.root).not.toHaveAttribute("data-readonly")
+    await expect(this.control).not.toHaveAttribute("data-readonly")
+    await expect(this.getThumb(0)).not.toHaveAttribute("aria-readonly")
   }
 }
