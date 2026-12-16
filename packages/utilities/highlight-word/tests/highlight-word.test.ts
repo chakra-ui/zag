@@ -415,6 +415,15 @@ describe("highlightWord / Multiple Occurrences", () => {
     `)
   })
 
+  test("prefers the longest query that matches at the same position", () => {
+    const result = highlightWord({ text: "quick quickly", query: ["quick", "quickly"] })
+    expect(result).toEqual([
+      { text: "quick", match: true },
+      { text: " ", match: false },
+      { text: "quickly", match: true },
+    ])
+  })
+
   test("not exact match partial words", () => {
     const result = highlightWord({
       text: "The quickly brown fox quick runs",
