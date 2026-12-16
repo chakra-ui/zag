@@ -74,6 +74,7 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(disabled),
         "data-focus": dataAttr(focused),
         "data-invalid": dataAttr(invalid),
+        "data-readonly": dataAttr(readOnly),
         "data-scrubbing": dataAttr(scrubbing),
       })
     },
@@ -85,6 +86,7 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(disabled),
         "data-focus": dataAttr(focused),
         "data-invalid": dataAttr(invalid),
+        "data-readonly": dataAttr(readOnly),
         "data-required": dataAttr(required),
         "data-scrubbing": dataAttr(scrubbing),
         id: dom.getLabelId(scope),
@@ -106,6 +108,7 @@ export function connect<T extends PropTypes>(
         "data-focus": dataAttr(focused),
         "data-disabled": dataAttr(disabled),
         "data-invalid": dataAttr(invalid),
+        "data-readonly": dataAttr(readOnly),
         "data-scrubbing": dataAttr(scrubbing),
         "aria-invalid": ariaAttr(invalid),
       })
@@ -138,6 +141,7 @@ export function connect<T extends PropTypes>(
         disabled,
         "data-disabled": dataAttr(disabled),
         readOnly,
+        "data-readonly": dataAttr(readOnly),
         required: prop("required"),
         autoComplete: "off",
         autoCorrect: "off",
