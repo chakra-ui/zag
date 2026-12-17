@@ -57,6 +57,22 @@ Returns `AgentEntry[]`: the first 100 components on the page.
 | `confirm`   | Its `data-agent-confirm` text                           |
 | …           | Its state, like `value`, `checked` or `open`            |
 
+## `agent.inspect()`
+
+Returns `{ entry, el }[]`: every component on the page with the element it was
+found by, in page order. It's for your own tooling, like an overlay that
+outlines each component, not for the agent.
+
+Unlike `list`, it isn't capped at 100, and it doesn't count as the agent reading
+the values: a step on a value the user changed since the agent last read it
+still fails once.
+
+```ts
+for (const { entry, el } of agent.inspect()) {
+  el.dataset.agentRef = entry.ref
+}
+```
+
 ## `agent.find(query)`
 
 Returns a promise of `AgentEntry[]`. Pass at least one of:

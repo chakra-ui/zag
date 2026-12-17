@@ -115,6 +115,27 @@ export default async function ({ open, check }) {
     assert.match((await call("find", { offset: 5 })).error, /pass itemsOf too/)
   })
 
+  await check("inspect gives each component's element, and doesn't count as reading its value", async () => {
+    const found = await page.evaluate(() =>
+      window.__agent.inspect().map(({ entry, el }) => ({ label: entry.label, ref: entry.ref, tag: el.tagName })),
+    )
+    const code = found.find((one) => one.label === "Short code")
+    assert.equal(code?.tag, "INPUT")
+    assert.equal(
+      await page.evaluate((ref) => window.__agent.inspect().find(({ entry }) => entry.ref === ref).el.id, code.ref),
+      await page.getByLabel("Short code").getAttribute("id"),
+    )
+    assert.ok(found.length > (await list()).length - 1, "inspect lists what list does")
+
+    // The user changes it after the agent's last read; inspect doesn't let the agent's stale write through
+    await page.getByLabel("Short code").fill("WXYZ")
+    await page.evaluate(() => window.__agent.inspect())
+    const stale = await run({ ref: "Short code", action: "setValue", value: "QRST" })
+    assert.equal(stale.ok, false)
+    assert.match(stale.error.message, /changed since you last read it/)
+    assert.equal(await page.getByLabel("Short code").inputValue(), "WXYZ")
+  })
+
   await check("the page threw no errors", async () => assert.deepEqual(view.errors, []))
   await page.close()
 }
