@@ -194,7 +194,7 @@ export const machine = createMachine({
           {
             guard: and("clampValueOnBlur", not("isValueEmpty"), not("isInRange")),
             target: "idle",
-            actions: ["setClampedValue", "clearHint", "invokeOnBlur", "invokeOnValueCommit"],
+            actions: ["invokeOnInvalid", "setClampedValue", "clearHint", "invokeOnBlur", "invokeOnValueCommit"],
           },
           {
             guard: not("isInRange"),
@@ -434,6 +434,8 @@ export const machine = createMachine({
       },
       invokeOnInvalid({ computed, prop, event }) {
         if (event.type === "INPUT.CHANGE") return
+        // the watcher also runs when the value moves back into range
+        if (!computed("isOutOfRange")) return
         const reason = computed("valueAsNumber") > prop("max") ? "rangeOverflow" : "rangeUnderflow"
         prop("onValueInvalid")?.({
           reason,
