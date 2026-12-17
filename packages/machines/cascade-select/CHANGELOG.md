@@ -1,5 +1,26 @@
 # @zag-js/cascade-select
 
+## 1.49.4
+
+### Patch Changes
+
+- [#3814](https://github.com/chakra-ui/zag/pull/3814)
+  [`2408aee`](https://github.com/chakra-ui/zag/commit/2408aee027c9fbd230394a1629c57a2ab1d86dc1) Thanks
+  [@sikhunit10](https://github.com/sikhunit10)! - - Fix the select and cascade-select clear trigger erasing the value
+  when `readOnly` is set.
+  - Fix pin input Backspace, Delete and paste changing the value when `readOnly` is set.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.4
+  - @zag-js/core@1.49.4
+  - @zag-js/types@1.49.4
+  - @zag-js/collection@1.49.4
+  - @zag-js/utils@1.49.4
+  - @zag-js/dismissable@1.49.4
+  - @zag-js/dom-query@1.49.4
+  - @zag-js/focus-visible@1.49.4
+  - @zag-js/popper@1.49.4
+  - @zag-js/rect-utils@1.49.4
+
 ## 1.49.3
 
 ### Patch Changes

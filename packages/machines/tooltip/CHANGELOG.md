@@ -1,5 +1,21 @@
 # @zag-js/tooltip
 
+## 1.49.4
+
+### Patch Changes
+
+- [#3777](https://github.com/chakra-ui/zag/pull/3777)
+  [`ea9dd04`](https://github.com/chakra-ui/zag/commit/ea9dd04e3bd3e56eab24dc5ec3133ea6e86a9f0f) Thanks
+  [@sinaAvZ](https://github.com/sinaAvZ)! - - Fix non-interactive tooltips blocking clicks on the elements under them.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.4
+  - @zag-js/core@1.49.4
+  - @zag-js/types@1.49.4
+  - @zag-js/utils@1.49.4
+  - @zag-js/dom-query@1.49.4
+  - @zag-js/focus-visible@1.49.4
+  - @zag-js/popper@1.49.4
+
 ## 1.49.3
 
 ### Patch Changes

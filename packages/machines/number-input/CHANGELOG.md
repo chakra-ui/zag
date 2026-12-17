@@ -1,5 +1,26 @@
 # @zag-js/number-input
 
+## 1.49.4
+
+### Patch Changes
+
+- [#3813](https://github.com/chakra-ui/zag/pull/3813)
+  [`e59d26a`](https://github.com/chakra-ui/zag/commit/e59d26a2e5f2c373a779cdecc17aab67ac1429ee) Thanks
+  [@dylanpulver](https://github.com/dylanpulver)! - - Add `data-readonly` to the root, label, control and input of a
+  read-only number input.
+
+- [#3811](https://github.com/chakra-ui/zag/pull/3811)
+  [`7d6971f`](https://github.com/chakra-ui/zag/commit/7d6971f81127f5a7c66cd79744371e66fdd1c823) Thanks
+  [@sikhunit10](https://github.com/sikhunit10)! - - Fix `onValueInvalid` firing with `rangeUnderflow` when the value
+  moves back into range.
+  - Fix `onValueInvalid` reporting the clamped value on blur instead of the typed one.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.4
+  - @zag-js/core@1.49.4
+  - @zag-js/types@1.49.4
+  - @zag-js/utils@1.49.4
+  - @zag-js/dom-query@1.49.4
+
 ## 1.49.3
 
 ### Patch Changes

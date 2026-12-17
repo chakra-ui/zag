@@ -1,5 +1,15 @@
 # @zag-js/hotkeys
 
+## 1.49.4
+
+### Patch Changes
+
+- [`7627603`](https://github.com/chakra-ui/zag/commit/7627603f524031531852e96d25ec67c89535c58e) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the hotkey recorder capturing a lone AltGr press as the
+  hotkey.
+- Updated dependencies []:
+  - @zag-js/dom-query@1.49.4
+
 ## 1.49.3
 
 ### Patch Changes

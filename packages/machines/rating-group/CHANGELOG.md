@@ -1,5 +1,16 @@
 # @zag-js/rating-group
 
+## 1.49.4
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.4
+  - @zag-js/core@1.49.4
+  - @zag-js/types@1.49.4
+  - @zag-js/utils@1.49.4
+  - @zag-js/dom-query@1.49.4
+
 ## 1.49.3
 
 ### Patch Changes
