@@ -31,5 +31,24 @@ export default async function ({ open, check }) {
     assert.equal(result.ok, true, JSON.stringify(result.error))
   })
 
+  await check("a near miss on a marked button asks the user once", async () => {
+    await run({ ref: "Edit profile", action: "press" })
+    const { asked, result } = await page.evaluate(async () => {
+      const asked = []
+      const allow = (step) => {
+        asked.push(step.confirm ?? null)
+        return true
+      }
+      const result = await window.__agent.run(
+        { steps: [{ ref: "Profile", action: "press", value: "Delete" }] },
+        { allow },
+      )
+      return { asked, result }
+    })
+    assert.equal(result.ok, true, JSON.stringify(result.error))
+    assert.deepEqual(asked, [null, "Deletes the account"])
+    assert.equal((await log()).deleted, 1)
+  })
+
   await check("the page threw no errors", async () => assert.deepEqual(view.errors, []))
 }

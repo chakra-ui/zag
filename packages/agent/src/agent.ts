@@ -867,12 +867,20 @@ export function createAgent(options: CreateAgentOptions) {
   }
 
   // For a pressed button with a mark the step's own marks didn't cover, like a menu item or a dialog's button.
-  async function confirmPress(target: Element, step: AgentStep, live: Live, extra: CallOptions, covered?: string) {
+  // `checked` when the caller's `allow` already decided on this button, like on a near miss.
+  async function confirmPress(
+    target: Element,
+    step: AgentStep,
+    live: Live,
+    extra: CallOptions,
+    covered?: string,
+    checked = false,
+  ) {
     const confirm = confirmOf(target)
     if (!confirm || covered?.split("; ").includes(confirm)) return
 
     const action = actionOf(step, live, confirm, target)
-    await check(action, extra)
+    if (!checked) await check(action, extra)
     await confirmWith(action, extra, `press ${JSON.stringify(nameOf(target) ?? textOf(target))}`)
 
     const name = nameOf(target) ?? textOf(target)
@@ -1236,8 +1244,9 @@ export function createAgent(options: CreateAgentOptions) {
         const asked = String(value ?? "")
         const exact = [pressed, button.dataset.value].some((text) => !!text && fold(text.trim()) === fold(asked.trim()))
 
-        // On a near miss, `allow` decides on what is really pressed, and `done` names it.
-        if (asked && pressed && !exact) {
+        // On a near miss, `allow` decides on what is really pressed, and `done` names it. It isn't asked again.
+        const nearMiss = !!asked && !!pressed && !exact
+        if (nearMiss) {
           const really = { ...actionOf(step, live, confirmOf(button), button), value: pressed }
           await check(really, extra)
           what = `press ${JSON.stringify([pressed])} (asked ${JSON.stringify(asked)}) on ${live.label ?? live.kind}`
@@ -1245,7 +1254,7 @@ export function createAgent(options: CreateAgentOptions) {
 
         if (blockedOf(button)) throw new Error(`${pressed} is disabled, so it can't be pressed.`)
 
-        await confirmPress(button, step, live, extra, confirm)
+        await confirmPress(button, step, live, extra, confirm, nearMiss)
         button.click()
         if (!(await settled(button))) what += stillRunningNote
       },
