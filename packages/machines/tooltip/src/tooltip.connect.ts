@@ -210,6 +210,8 @@ export function connect<P extends PropTypes>(
         style: {
           ...popperStyles.floating,
           ...getViewportSizeStyle(viewportRendered ? context.get("viewportSize") : null),
+          // Lets clicks through the box around non-interactive content
+          ...(!prop("interactive") && { pointerEvents: "none" }),
         },
       })
     },
