@@ -34,7 +34,6 @@
     "@zag-js/utils": "workspace:*"
   },
   "devDependencies": {
-    "@zag-js/vanilla": "workspace:*",
     "clean-package": "2.2.0"
   },
   "scripts": {
