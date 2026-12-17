@@ -2,7 +2,7 @@
   "extends": "../../../tsconfig.json",
   "include": ["src"],
   "compilerOptions": {
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "jsxImportSource": "preact",
     "tsBuildInfoFile": "node_modules/.cache/.tsbuildinfo"
   }
