@@ -233,6 +233,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
         disabled,
         onClick(event) {
           if (event.defaultPrevented) return
+          if (!interactive) return
           send({ type: "CLEAR_TRIGGER.CLICK" })
         },
       })

@@ -153,6 +153,8 @@ export function connect<T extends PropTypes>(
         autoComplete: prop("otp") ? "one-time-code" : "off",
         placeholder: focusedIndex === index ? "" : prop("placeholder"),
         onPaste(event) {
+          if (readOnly) return
+
           let pastedValue = event.clipboardData?.getData("text/plain")
           if (!pastedValue) return
 
@@ -245,9 +247,11 @@ export function connect<T extends PropTypes>(
 
           const keyMap: EventKeyMap = {
             Backspace() {
+              if (readOnly) return
               send({ type: "INPUT.BACKSPACE" })
             },
             Delete() {
+              if (readOnly) return
               send({ type: "INPUT.DELETE" })
             },
             ArrowLeft() {
