@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 
 > For v0.x changelog, see the [v0 branch](https://github.com/chakra-ui/zag/blob/v0/CHANGELOG.md)
 
+## [1.49.4](./#1.49.4) - 2026-12-17
+
+### Added
+
+- **Number Input**: Add `data-readonly` to the root, label, control and input of a read-only number input.
+
+### Fixed
+
+- **Cascade Select**: Fix the clear trigger erasing the value when `readOnly` is set.
+
+- **Hotkeys**: Fix the hotkey recorder capturing a lone AltGr press as the hotkey.
+
+- **Number Input**
+  - Fix `onValueInvalid` firing with `rangeUnderflow` when the value moves back into range.
+  - Fix `onValueInvalid` reporting the clamped value on blur instead of the typed one.
+
+- **Pin Input**: Fix Backspace, Delete and paste changing the value when `readOnly` is set.
+
+- **Preact**: Fix uncompiled JSX in `dist/portal.mjs` and `dist/portal.js`, which broke bundlers like Vite 8.
+
+- **Select**: Fix the clear trigger erasing the value when `readOnly` is set.
+
+- **Tooltip**: Fix non-interactive tooltips blocking clicks on the elements under them.
+
 ## [1.49.3](./#1.49.3) - 2026-12-15
 
 ### Added
