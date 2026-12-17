@@ -9,13 +9,22 @@ export const drawerAgent: AgentDescriptor<drawer.Api> = {
   machine: drawer.machine,
   connect: drawer.connect,
   element: ({ scope }) => contentOrTrigger(scope, parts.content, parts.trigger),
-  name: ({ scope }) => textOf(elementOf(scope, parts.title)) || undefined,
+  // Its title, or its trigger's text while closed
+  name: ({ scope }) => textOf(elementOf(scope, parts.title)) || textOf(elementOf(scope, parts.trigger)) || undefined,
   state: ({ api }) => ({ open: api.open }),
   text: ({ scope }) =>
     [textOf(elementOf(scope, parts.title)), textOf(elementOf(scope, parts.description))].filter(Boolean),
   container: ({ scope }) => elementOf(scope, parts.content),
   actions: {
-    press: ({ input, scope, press }) => pressIn(elementOf(scope, parts.content), input, press),
+    // Opens it first when closed. A press with no button is its trigger's, which only opens it.
+    async press({ api, input, scope, press, waitFor }) {
+      if (!api().open) {
+        api().setOpen(true, AGENT)
+        await waitFor((api) => api.open)
+        if (input === undefined || input === "") return { key: "open", value: true }
+      }
+      await pressIn(elementOf(scope, parts.content), input, press)
+    },
     setOpen: ({ api, input }) => {
       const value = toBoolean(oneOf(input))
       api().setOpen(value, AGENT)
