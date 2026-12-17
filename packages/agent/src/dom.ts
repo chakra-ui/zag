@@ -64,9 +64,12 @@ export const isShown = (el: Element | null | undefined): el is HTMLElement => {
 export const isOffLimits = (el: Element) =>
   !!el.closest("[data-agent-hidden], [aria-hidden='true']:not([data-aria-hidden])")
 
+/** Marks an element disabled by itself, without its ancestors */
+export const disabledSelector = "[disabled], [data-disabled], [aria-disabled='true']"
+
 /** Why the user couldn't change it either: disabled (or inert, like behind a modal) or read-only. */
 export function blockedOf(el: Element): "disabled" | "read-only" | undefined {
-  if (el.matches("[disabled], [data-disabled], [aria-disabled='true']") || !!el.closest("[inert], fieldset:disabled")) {
+  if (el.matches(disabledSelector) || !!el.closest("[inert], fieldset:disabled")) {
     return "disabled"
   }
   if (el.matches("[readonly], [data-readonly], [aria-readonly='true']")) return "read-only"

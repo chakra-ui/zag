@@ -13,6 +13,7 @@ import {
 } from "./observe"
 import {
   blockedOf,
+  disabledSelector,
   buttonsIn,
   fillValue,
   fold,
@@ -1233,7 +1234,8 @@ export function createAgent(options: CreateAgentOptions) {
           throw new Error(`"${String(arg)}" isn't one of its items.${list}`)
         }
 
-        if (itemElementsOf(live, [match.value]).some((el) => blockedOf(el))) {
+        // Its own mark only: a closed list portaled outside an open modal is inert until it opens.
+        if (itemElementsOf(live, [match.value]).some((el) => el.matches(disabledSelector))) {
           throw new Error(`${match.label} is disabled, so it can't be chosen.`)
         }
         return match

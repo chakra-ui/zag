@@ -31,6 +31,14 @@ export default async function ({ open, check }) {
     assert.equal(result.ok, true, JSON.stringify(result.error))
   })
 
+  await check("a select's list portaled outside the open modal isn't taken for disabled", async () => {
+    const result = await run({ ref: "Role", action: "setValue", value: "Editor" })
+    assert.equal(result.ok, true, JSON.stringify(result.error))
+    const saved = await run({ ref: "Profile", action: "press", value: "Save profile" })
+    assert.equal(saved.ok, true, JSON.stringify(saved.error))
+    assert.deepEqual((await log()).saved, [{ name: "Ada", email: "ada@example.com", role: "Editor" }])
+  })
+
   await check("a near miss on a marked button asks the user once", async () => {
     await run({ ref: "Edit profile", action: "press" })
     const { asked, result } = await page.evaluate(async () => {
