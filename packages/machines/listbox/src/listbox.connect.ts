@@ -349,7 +349,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
             ArrowUp(event) {
               let nextValue: string | null = null
               if (isGridCollection(collection) && highlightedValue) {
-                nextValue = collection.getPreviousRowValue(highlightedValue)
+                nextValue = collection.getPreviousRowValue(highlightedValue, !!prop("loopFocus"))
               } else if (highlightedValue) {
                 nextValue = collection.getPreviousValue(highlightedValue)
               }
@@ -367,7 +367,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
             ArrowDown(event) {
               let nextValue: string | null = null
               if (isGridCollection(collection) && highlightedValue) {
-                nextValue = collection.getNextRowValue(highlightedValue)
+                nextValue = collection.getNextRowValue(highlightedValue, !!prop("loopFocus"))
               } else if (highlightedValue) {
                 nextValue = collection.getNextValue(highlightedValue)
               }
