@@ -3,7 +3,7 @@ import { normalizeKey } from "./normalize"
 import type { HotkeyTarget, Platform } from "./types"
 import { getPlatform, MODIFIER_SEPARATOR, SEQUENCE_SEPARATOR } from "./utils"
 
-const MODIFIER_KEYS = new Set(["Control", "Alt", "Shift", "Meta"])
+const MODIFIER_KEYS = new Set(["Control", "Alt", "Shift", "Meta", "AltGraph"])
 
 const DEFAULT_SEQUENCE_TIMEOUT = 1000
 
