@@ -1,0 +1,32 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(
+    combobox.machine,
+    computed(() => ({
+      collection: collection.value,
+      onCreate({ inputValue }) {
+        const item = { label: inputValue, value: inputValue.toLowerCase() }
+        items.value = [...items.value, item]
+        return item.value
+      },
+    })),
+  )
+
+  const create = computed(() => api.value.getCreateItemState())
+</script>
+
+<template>
+  <div v-bind="api.getListProps()">
+    <div
+      v-for="item in items"
+      :key="item.value"
+      v-bind="api.getItemProps({ item })"
+    >
+      {{ item.label }}
+    </div>
+    <div v-bind="api.getCreateItemProps()">
+      Create "{{ create.inputValue }}"
+    </div>
+  </div>
+</template>
+```

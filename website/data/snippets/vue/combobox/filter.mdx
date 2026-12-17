@@ -1,0 +1,29 @@
+```html
+<script setup lang="ts">
+  import { createFilter } from "@zag-js/utils/search"
+
+  const { contains, startsWith } = createFilter({ sensitivity: "base" })
+
+  const query = ref("")
+
+  const collection = computed(() =>
+    combobox.collection({
+      items: countries.filter(
+        (item) =>
+          contains(item.label, query.value) ||
+          item.keywords.some((keyword) => startsWith(keyword, query.value)),
+      ),
+    }),
+  )
+
+  const service = useMachine(
+    combobox.machine,
+    computed(() => ({
+      collection: collection.value,
+      onInputValueChange({ inputValue, reason }) {
+        query.value = reason === "input-change" ? inputValue : ""
+      },
+    })),
+  )
+</script>
+```

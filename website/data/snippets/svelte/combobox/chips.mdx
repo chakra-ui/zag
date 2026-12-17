@@ -1,0 +1,13 @@
+```svelte
+<div {...api.getControlProps()}>
+  <div {...api.getChipGroupProps()}>
+    {#each api.selectedItems as item (item.value)}
+      <span {...api.getChipProps({ item })}>
+        {item.label}
+        <button {...api.getChipRemoveTriggerProps({ item })}>✕</button>
+      </span>
+    {/each}
+    <input {...api.getInputProps()} />
+  </div>
+</div>
+```

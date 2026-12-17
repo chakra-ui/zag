@@ -1,0 +1,8 @@
+```tsx
+const [focusedValue, setFocusedValue] = createSignal(today(getLocalTimeZone()))
+
+const service = useMachine(datePicker.machine, () => ({
+  focusedValue: focusedValue(),
+  onFocusChange: (details) => setFocusedValue(details.focusedValue),
+}))
+```

@@ -1,0 +1,17 @@
+```svelte
+<script lang="ts">
+  import { goto } from "$app/navigation"
+
+  const service = useMachine(combobox.machine, {
+    collection,
+    navigate(details) {
+      // details => { value: string; node: HTMLAnchorElement; href: string; modifiers: ModifierKeys }
+      goto(details.href)
+    },
+  })
+</script>
+
+<a href={item.href} {...api.getItemProps({ item })}>
+  {item.label}
+</a>
+```

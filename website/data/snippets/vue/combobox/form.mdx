@@ -1,0 +1,16 @@
+```html {4-5,12}
+<script setup lang="ts">
+  const service = useMachine(combobox.machine, {
+    collection,
+    name: "country",
+    required: true,
+  })
+</script>
+
+<template>
+  <div v-bind="api.getRootProps()">
+    <input v-bind="api.getInputProps()" />
+    <input v-bind="api.getHiddenInputProps()" />
+  </div>
+</template>
+```

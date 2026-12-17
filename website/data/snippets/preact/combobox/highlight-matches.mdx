@@ -1,0 +1,13 @@
+```tsx
+import { highlightWord } from "@zag-js/utils/search"
+
+const chunks = highlightWord({ text: item.label, query, ignoreCase: true })
+
+return (
+  <span {...api.getItemTextProps({ item })}>
+    {chunks.map((chunk, index) =>
+      chunk.match ? <mark key={index}>{chunk.text}</mark> : chunk.text,
+    )}
+  </span>
+)
+```

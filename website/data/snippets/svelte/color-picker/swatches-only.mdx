@@ -1,0 +1,12 @@
+```svelte
+<div {...api.getSwatchGroupProps()}>
+  {#each presets as preset (preset)}
+    <button {...api.getSwatchTriggerProps({ value: preset })}>
+      <div {...api.getSwatchProps({ value: preset })}></div>
+      <span {...api.getSwatchIndicatorProps({ value: preset })}>
+        <CheckIcon />
+      </span>
+    </button>
+  {/each}
+</div>
+```

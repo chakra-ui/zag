@@ -1,0 +1,10 @@
+```svelte
+<script lang="ts">
+  let focusedValue = $state(today(getLocalTimeZone()))
+
+  const service = useMachine(datePicker.machine, () => ({
+    focusedValue,
+    onFocusChange: (details) => (focusedValue = details.focusedValue),
+  }))
+</script>
+```

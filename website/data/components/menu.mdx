@@ -309,6 +309,21 @@ const service = useMachine(menu.machine, {
 })
 ```
 
+### Modal
+
+Set `modal` to block clicks outside and lock page scroll while the menu is open.
+A click outside only closes the menu. Submenus and menus in a menubar ignore it.
+
+<Example id="MenuModal">
+
+```tsx {2}
+const service = useMachine(menu.machine, {
+  modal: true,
+})
+```
+
+</Example>
+
 ### Placement
 
 Use `positioning` to place the menu. See

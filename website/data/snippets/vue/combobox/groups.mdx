@@ -1,0 +1,31 @@
+```html
+<script setup lang="ts">
+  const collection = combobox.collection({
+    items: cities,
+    groupBy: (item) => item.region,
+  })
+</script>
+
+<template>
+  <div v-bind="api.getListProps()">
+    <template
+      v-for="([region, items], index) in collection.group()"
+      :key="region"
+    >
+      <hr v-if="index > 0" v-bind="api.getSeparatorProps()" />
+      <div v-bind="api.getItemGroupProps({ id: region })">
+        <div v-bind="api.getItemGroupLabelProps({ htmlFor: region })">
+          {{ region }}
+        </div>
+        <div
+          v-for="item in items"
+          :key="item.value"
+          v-bind="api.getItemProps({ item })"
+        >
+          {{ item.label }}
+        </div>
+      </div>
+    </template>
+  </div>
+</template>
+```

@@ -1,0 +1,11 @@
+```html {3}
+<script setup lang="ts">
+  const service = useMachine(colorPicker.machine, {
+    name: "accent",
+  })
+</script>
+
+<template>
+  <input v-bind="api.getHiddenInputProps()" />
+</template>
+```

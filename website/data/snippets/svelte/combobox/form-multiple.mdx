@@ -1,0 +1,6 @@
+```svelte
+<input {...api.getHiddenInputProps()} />
+{#each api.value as value (value)}
+  <input {...api.getHiddenInputProps({ value })} />
+{/each}
+```

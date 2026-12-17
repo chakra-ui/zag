@@ -1,0 +1,15 @@
+```svelte
+<script lang="ts">
+  const overlay = $derived(api.getGamutOverlay())
+</script>
+
+<div {...api.getAreaProps()}>
+  <div {...api.getAreaBackgroundProps()}></div>
+  {#if overlay}
+    <svg {...api.getGamutOverlayProps()}>
+      <path d={overlay.path} vector-effect="non-scaling-stroke" />
+    </svg>
+  {/if}
+  <div {...api.getAreaThumbProps()}></div>
+</div>
+```

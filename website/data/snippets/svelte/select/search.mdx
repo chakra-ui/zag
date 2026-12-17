@@ -1,0 +1,18 @@
+```svelte
+<script lang="ts">
+  let search = $state("")
+  let inputEl = $state<HTMLInputElement | null>(null)
+
+  const service = useMachine(select.machine, () => ({
+    collection, // filtered by `search`
+    popupType: "dialog",
+    initialFocusEl: () => inputEl,
+  }))
+</script>
+
+<div {...api.getContentProps()}>
+  <input bind:this={inputEl} {...api.getInputProps()} bind:value={search} />
+  <div {...api.getListProps()}><!-- items --></div>
+  <div {...api.getEmptyProps()}>No countries match</div>
+</div>
+```

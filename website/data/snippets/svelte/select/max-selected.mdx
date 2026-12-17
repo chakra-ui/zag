@@ -1,0 +1,11 @@
+```svelte {5,9}
+<script lang="ts">
+  const service = useMachine(select.machine, {
+    collection,
+    multiple: true,
+    maxSelected: 2,
+  })
+</script>
+
+<span>{api.isMaxSelected ? "Limit reached" : "Pick up to 2"}</span>
+```

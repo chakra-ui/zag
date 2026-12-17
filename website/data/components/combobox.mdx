@@ -67,9 +67,8 @@ the result as the [collection](/utilities/list-collection).
 Set `defaultValue` to the values of the initially selected items.
 `defaultInputValue` prefills the text.
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   defaultValue: ["ng"],
 })
@@ -83,29 +82,7 @@ the input with its label, which isn't a query.
 
 <Example id="ComboboxFilter">
 
-```tsx
-import { createFilter } from "@zag-js/utils/search"
-
-const { contains, startsWith } = createFilter({ sensitivity: "base" })
-
-const [query, setQuery] = useState("")
-
-const collection = combobox.collection({
-  items: countries.filter(
-    (item) =>
-      contains(item.label, query) ||
-      item.keywords.some((keyword) => startsWith(keyword, query)),
-  ),
-})
-
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  onInputValueChange({ inputValue, reason }) {
-    setQuery(reason === "input-change" ? inputValue : "")
-  },
-})
-```
+<CodeSnippet id="combobox/filter.mdx" />
 
 </Example>
 
@@ -116,16 +93,7 @@ each label.
 
 <Example id="ComboboxHighlightMatches">
 
-```tsx
-import { highlightWord } from "@zag-js/utils/search"
-
-;<span {...api.getItemTextProps({ item })}>
-  {highlightWord({ text: item.label, query, ignoreCase: true }).map(
-    (chunk, index) =>
-      chunk.match ? <mark key={index}>{chunk.text}</mark> : chunk.text,
-  )}
-</span>
-```
+<CodeSnippet id="combobox/highlight-matches.mdx" />
 
 </Example>
 
@@ -160,28 +128,7 @@ and `getItemGroupLabelProps`. Use `getSeparatorProps` between groups.
 
 <Example id="ComboboxGroups">
 
-```tsx
-const collection = combobox.collection({
-  items: cities,
-  groupBy: (item) => item.region,
-})
-
-<div {...api.getListProps()}>
-  {collection.group().map(([region, items], index) => (
-    <Fragment key={region}>
-      {index > 0 && <hr {...api.getSeparatorProps()} />}
-      <div {...api.getItemGroupProps({ id: region })}>
-        <div {...api.getItemGroupLabelProps({ htmlFor: region })}>{region}</div>
-        {items.map((item) => (
-          <div key={item.value} {...api.getItemProps({ item })}>
-            {item.label}
-          </div>
-        ))}
-      </div>
-    </Fragment>
-  ))}
-</div>
-```
+<CodeSnippet id="combobox/groups.mdx" />
 
 </Example>
 
@@ -192,14 +139,7 @@ Filter before grouping, so empty groups drop out.
 Keep `getEmptyProps` rendered and fill it when there are no items. It's a live
 region, so its text is announced.
 
-```tsx
-<div {...api.getContentProps()}>
-  <div {...api.getEmptyProps()}>
-    {api.collection.size === 0 && "No countries found"}
-  </div>
-  <div {...api.getListProps()}>{/* items */}</div>
-</div>
-```
+<CodeSnippet id="combobox/empty-state.mdx" />
 
 ### Disabled items
 
@@ -222,9 +162,8 @@ const collection = combobox.collection({
 `disabled` blocks focus, changes and form submission. `readOnly` blocks changes
 but keeps the input focusable and submitted.
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   disabled: true,
 })
@@ -248,7 +187,6 @@ Use `value` and `onValueChange` to control the selection.
 
 ```tsx
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   onValueChange(details) {
     // details => { value: string[]; items: CollectionItem[]; reason?: ValueChangeReason }
@@ -274,7 +212,6 @@ const service = useMachine(combobox.machine, {
 
 ```tsx
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   onSelect(details) {
     // details => { value: string[]; itemValue: string; modifiers: ModifierKeys }
@@ -291,7 +228,6 @@ Use `inputValue` and `onInputValueChange` to control the text.
 
 ```tsx
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   inputValue,
   onInputValueChange(details) {
@@ -312,7 +248,6 @@ uncontrolled initial state.
 
 ```tsx
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   open,
   onOpenChange(details) {
@@ -349,9 +284,8 @@ selects it right away.
 
 <Example id="ComboboxAutoHighlight">
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   autoHighlight: true,
 })
@@ -369,7 +303,6 @@ characters.
 
 ```tsx
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   openOnClick: true,
   openOnChange: ({ inputValue }) => inputValue.length >= 2,
@@ -390,7 +323,6 @@ width and opens below it by default. See
 
 ```tsx
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   positioning: { placement: "top-start" },
 })
@@ -399,6 +331,22 @@ const service = useMachine(combobox.machine, {
 </Example>
 
 Call `api.reposition()` when the anchor moves without a scroll or resize.
+
+### Modal
+
+Set `modal` to block clicks outside and lock page scroll while the list is open.
+A click outside only closes the list. The input, triggers and chips stay usable.
+
+<Example id="ComboboxModal">
+
+```tsx {3}
+const service = useMachine(combobox.machine, {
+  collection,
+  modal: true,
+})
+```
+
+</Example>
 
 ### Multiple selection
 
@@ -409,9 +357,8 @@ matches without retyping.
 
 <Example id="ComboboxMultiple">
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   multiple: true,
 })
@@ -426,19 +373,7 @@ the input inside `getChipGroupProps`.
 
 <Example id="ComboboxChips">
 
-```tsx
-<div {...api.getControlProps()}>
-  <div {...api.getChipGroupProps()}>
-    {api.selectedItems.map((item) => (
-      <span key={item.value} {...api.getChipProps({ item })}>
-        {item.label}
-        <button {...api.getChipRemoveTriggerProps({ item })}>✕</button>
-      </span>
-    ))}
-    <input {...api.getInputProps()} />
-  </div>
-</div>
-```
+<CodeSnippet id="combobox/chips.mdx" />
 
 </Example>
 
@@ -463,21 +398,7 @@ unselects them once they're all selected.
 
 <Example id="ComboboxSelectAll">
 
-```tsx
-const selectAll = api.getSelectAllState()
-
-<div {...api.getListProps()}>
-  <div {...api.getSelectAllProps()}>
-    {selectAll.indeterminate ? "–" : selectAll.checked ? "✓" : ""}
-    {selectAll.checked ? "Unselect all" : "Select all"}
-  </div>
-  {items.map((item) => (
-    <div key={item.value} {...api.getItemProps({ item })}>
-      {item.label}
-    </div>
-  ))}
-</div>
-```
+<CodeSnippet id="combobox/select-all.mdx" />
 
 </Example>
 
@@ -490,9 +411,8 @@ items are disabled until one is removed. `api.isMaxSelected` tells you when.
 
 <Example id="ComboboxMaxSelected">
 
-```tsx {5}
+```tsx {4}
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   multiple: true,
   maxSelected: 3,
@@ -508,9 +428,8 @@ Text that matches no item is discarded when the list closes. Set
 
 <Example id="ComboboxCustomValue">
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   allowCustomValue: true,
 })
@@ -526,28 +445,7 @@ its value to select it.
 
 <Example id="ComboboxCreate">
 
-```tsx
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  onCreate({ inputValue }) {
-    const item = { label: inputValue, value: inputValue.toLowerCase() }
-    setItems((prev) => [...prev, item])
-    return item.value
-  },
-})
-
-const create = api.getCreateItemState()
-
-<div {...api.getListProps()}>
-  {items.map((item) => (
-    <div key={item.value} {...api.getItemProps({ item })}>
-      {item.label}
-    </div>
-  ))}
-  <div {...api.getCreateItemProps()}>Create "{create.inputValue}"</div>
-</div>
-```
+<CodeSnippet id="combobox/create.mdx" />
 
 </Example>
 
@@ -557,31 +455,12 @@ Set `name` and render the hidden input. The form submits the item's value, not
 its label. Set `required` to block an empty submit, and `invalid` to mark the
 field.
 
-```tsx
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  name: "country",
-  required: true,
-})
-
-<div {...api.getRootProps()}>
-  <input {...api.getInputProps()} />
-  <input {...api.getHiddenInputProps()} />
-</div>
-```
+<CodeSnippet id="combobox/form.mdx" />
 
 With `multiple`, keep that input and add one per value. The first checks
 `required`, and the others submit the values:
 
-```tsx
-;<input {...api.getHiddenInputProps()} />
-{
-  api.value.map((value) => (
-    <input key={value} {...api.getHiddenInputProps({ value })} />
-  ))
-}
-```
+<CodeSnippet id="combobox/form-multiple.mdx" />
 
 If the combobox sits outside the form element, set `form` to the form's id.
 
@@ -590,20 +469,7 @@ If the combobox sits outside the form element, set `form` to the form's id.
 Render items as anchors to navigate. `Enter` on a highlighted link follows it.
 Pass `navigate` to route with your framework's router instead.
 
-```tsx
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  navigate(details) {
-    // details => { value: string; node: HTMLAnchorElement; href: string; modifiers: ModifierKeys }
-    router.push(details.href)
-  },
-})
-
-<a href={item.href} {...api.getItemProps({ item })}>
-  {item.label}
-</a>
-```
+<CodeSnippet id="combobox/links.mdx" />
 
 ### Inline list
 
@@ -614,7 +480,6 @@ It isn't positioned or dismissed, and `onOpenChange` doesn't fire.
 
 ```tsx
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   inline: true,
 })
@@ -630,27 +495,7 @@ stays in the tab order.
 
 <Example id="ComboboxInputInPopup">
 
-```tsx
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  popupType: "dialog",
-  selectionBehavior: "clear",
-})
-
-<div {...api.getControlProps()}>
-  <button {...api.getTriggerProps({ focusable: true })}>
-    {api.valueAsString || "Select a country"}
-  </button>
-</div>
-
-<div {...api.getPositionerProps()}>
-  <div {...api.getContentProps()}>
-    <input {...api.getInputProps()} />
-    <div {...api.getListProps()}>{/* items */}</div>
-  </div>
-</div>
-```
+<CodeSnippet id="combobox/input-in-popup.mdx" />
 
 </Example>
 
@@ -686,26 +531,7 @@ Closing the list or editing the text aborts `signal`.
 
 <Example id="ComboboxCreateAsync">
 
-```tsx
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  async onCreate({ inputValue, signal }) {
-    const item = await createLabel(inputValue, { signal })
-    setItems((prev) => [...prev, item])
-    return item.value
-  },
-})
-
-const create = api.getCreateItemState()
-
-<div {...api.getCreateItemProps()}>
-  {create.pending
-    ? `Creating "${create.inputValue}"…`
-    : `Create "${create.inputValue}"`}
-  {create.error && <span>{create.error.message}</span>}
-</div>
-```
+<CodeSnippet id="combobox/create-async.mdx" />
 
 </Example>
 
@@ -717,36 +543,7 @@ Set `loopFocus` to `false` so `ArrowDown` stops at the last item.
 
 <Example id="ComboboxLoadMore">
 
-```tsx
-import * as infiniteScroll from "@zag-js/infinite-scroll"
-
-const scrollService = useMachine(infiniteScroll.machine, {
-  id: useId(),
-  count: list.items.length,
-  hasMore: list.hasMore,
-  loading: list.isLoading,
-  onLoadMore: () => list.loadMore(),
-})
-
-const scroll = infiniteScroll.connect(scrollService, normalizeProps)
-
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  loopFocus: false,
-  // only the first page counts as a search
-  loading: list.isLoading && !list.isLoadingMore,
-})
-
-<div {...api.getListProps()}>
-  {list.items.map((item) => (
-    <div key={item.id} {...api.getItemProps({ item })}>
-      {item.name}
-    </div>
-  ))}
-  <div {...scroll.getSentinelProps()} />
-</div>
-```
+<CodeSnippet id="combobox/load-more.mdx" />
 
 </Example>
 
@@ -758,33 +555,7 @@ navigation scrolls rows that aren't mounted into view.
 
 <Example id="ComboboxVirtualized">
 
-```tsx
-const service = useMachine(combobox.machine, {
-  id: useId(),
-  collection,
-  scrollToIndexFn(details) {
-    virtualizer.scrollToIndex(details.index, {
-      align: details.immediate ? "center" : "auto",
-    })
-  },
-})
-
-<div ref={ref} {...mergeProps(virtualizer.getRootProps(), api.getListProps())}>
-  <div {...virtualizer.getContentProps()}>
-    {virtualizer.getVirtualItems().map((virtualItem) => {
-      const item = items[virtualItem.index]
-      return (
-        <div
-          key={item.value}
-          {...mergeProps(virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))}
-        >
-          {item.label}
-        </div>
-      )
-    })}
-  </div>
-</div>
-```
+<CodeSnippet id="combobox/virtualized.mdx" />
 
 </Example>
 
@@ -810,7 +581,6 @@ hear. An empty string turns a message off.
 
 ```tsx
 const service = useMachine(combobox.machine, {
-  id: useId(),
   collection,
   translations: {
     triggerLabel: "Open countries",

@@ -1,0 +1,23 @@
+```html
+<script setup lang="ts">
+  const search = ref("")
+  const inputRef = ref<HTMLInputElement | null>(null)
+
+  const service = useMachine(
+    select.machine,
+    computed(() => ({
+      collection: collection.value, // filtered by `search`
+      popupType: "dialog",
+      initialFocusEl: () => inputRef.value,
+    })),
+  )
+</script>
+
+<template>
+  <div v-bind="api.getContentProps()">
+    <input ref="inputRef" v-bind="api.getInputProps()" v-model="search" />
+    <div v-bind="api.getListProps()"><!-- items --></div>
+    <div v-bind="api.getEmptyProps()">No countries match</div>
+  </div>
+</template>
+```

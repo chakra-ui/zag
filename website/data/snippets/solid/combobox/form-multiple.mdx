@@ -1,0 +1,8 @@
+```tsx
+<>
+  <input {...api().getHiddenInputProps()} />
+  <For each={api().value}>
+    {(value) => <input {...api().getHiddenInputProps({ value })} />}
+  </For>
+</>
+```

@@ -1,0 +1,24 @@
+```tsx
+import { createFilter } from "@zag-js/utils/search"
+
+const { contains, startsWith } = createFilter({ sensitivity: "base" })
+
+const [query, setQuery] = createSignal("")
+
+const collection = createMemo(() =>
+  combobox.collection({
+    items: countries.filter(
+      (item) =>
+        contains(item.label, query()) ||
+        item.keywords.some((keyword) => startsWith(keyword, query())),
+    ),
+  }),
+)
+
+const service = useMachine(combobox.machine, () => ({
+  collection: collection(),
+  onInputValueChange({ inputValue, reason }) {
+    setQuery(reason === "input-change" ? inputValue : "")
+  },
+}))
+```

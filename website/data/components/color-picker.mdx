@@ -138,26 +138,7 @@ colors. Add a label and the value with `getChannelSliderLabelProps` and
 
 <Example id="ColorPickerChannelSliders">
 
-```tsx
-{
-  ;["red", "green", "blue", "alpha"].map((channel) => (
-    <div key={channel}>
-      <span {...api.getChannelSliderLabelProps({ channel })}>{channel}</span>
-      <span {...api.getChannelSliderValueTextProps({ channel })}>
-        {api.getChannelValueText(channel)}
-      </span>
-      <div {...api.getChannelSliderProps({ channel, format: api.format })}>
-        <div
-          {...api.getChannelSliderTrackProps({ channel, format: api.format })}
-        />
-        <div
-          {...api.getChannelSliderThumbProps({ channel, format: api.format })}
-        />
-      </div>
-    </div>
-  ))
-}
-```
+<CodeSnippet id="color-picker/channel-sliders.mdx" />
 
 </Example>
 
@@ -171,18 +152,7 @@ slider the one that's left.
 
 <Example id="ColorPickerAreaChannels">
 
-```tsx
-const channels = { xChannel: "hue", yChannel: "saturation" }
-
-<div {...api.getAreaProps(channels)}>
-  <div {...api.getAreaBackgroundProps(channels)} />
-  <div {...api.getAreaThumbProps(channels)} />
-</div>
-
-<div {...api.getChannelSliderProps({ channel: "lightness", format: "hsla" })}>
-  {/* track and thumb with the same props */}
-</div>
-```
+<CodeSnippet id="color-picker/area-channels.mdx" />
 
 </Example>
 
@@ -194,19 +164,7 @@ whether the color is inside it.
 
 <Example id="ColorPickerWideGamut">
 
-```tsx
-const overlay = api.getGamutOverlay()
-
-<div {...api.getAreaProps()}>
-  <div {...api.getAreaBackgroundProps()} />
-  {overlay && (
-    <svg {...api.getGamutOverlayProps()}>
-      <path d={overlay.path} vectorEffect="non-scaling-stroke" />
-    </svg>
-  )}
-  <div {...api.getAreaThumbProps()} />
-</div>
-```
+<CodeSnippet id="color-picker/wide-gamut.mdx" />
 
 </Example>
 
@@ -243,18 +201,7 @@ For a short list of colors, render only the swatch group, with no area or popup.
 
 <Example id="ColorPickerSwatchesOnly">
 
-```tsx
-<div {...api.getSwatchGroupProps()}>
-  {presets.map((preset) => (
-    <button key={preset} {...api.getSwatchTriggerProps({ value: preset })}>
-      <div {...api.getSwatchProps({ value: preset })} />
-      <span {...api.getSwatchIndicatorProps({ value: preset })}>
-        <CheckIcon />
-      </span>
-    </button>
-  ))}
-</div>
-```
+<CodeSnippet id="color-picker/swatches-only.mdx" />
 
 </Example>
 
@@ -325,18 +272,27 @@ const service = useMachine(colorPicker.machine, {
 })
 ```
 
+### Modal
+
+Set `modal` to block clicks outside and lock page scroll while the picker is
+open. A click outside only closes the picker.
+
+<Example id="ColorPickerModal">
+
+```tsx {2}
+const service = useMachine(colorPicker.machine, {
+  modal: true,
+})
+```
+
+</Example>
+
 ### Forms
 
 Set `name` and render the hidden input, which submits the value in the current
 format. `required` and `invalid` add matching data attributes.
 
-```tsx {2}
-const service = useMachine(colorPicker.machine, {
-  name: "accent",
-})
-
-<input {...api.getHiddenInputProps()} />
-```
+<CodeSnippet id="color-picker/form.mdx" />
 
 ### Translations
 
@@ -364,12 +320,7 @@ For the popup's animation, stacking and size, see
 trigger. Put a transparency grid behind it so alpha shows, or pass
 `respectAlpha: false` to paint the color fully opaque.
 
-```tsx
-<div style={{ position: "relative" }}>
-  <div {...api.getTransparencyGridProps({ size: "6px" })} />
-  <div {...api.getSwatchProps({ value: api.value })} />
-</div>
-```
+<CodeSnippet id="color-picker/swatch-transparency.mdx" />
 
 ### Selected swatch
 
@@ -432,18 +383,7 @@ its track a width and height:
 The gamut overlay's SVG stretches to fill the area, so text inside it stretches
 too. Draw the label in HTML instead, at `labelPosition`, which is in percent:
 
-```tsx
-<span
-  style={{
-    position: "absolute",
-    left: `${overlay.labelPosition.x}%`,
-    top: `${overlay.labelPosition.y}%`,
-    translate: "-100% -100%",
-  }}
->
-  sRGB
-</span>
-```
+<CodeSnippet id="color-picker/gamut-label.mdx" />
 
 ## API Reference
 

@@ -1,0 +1,8 @@
+```tsx
+<div {...api().getContentProps()}>
+  <div {...api().getEmptyProps()}>
+    {api().collection.size === 0 && "No countries found"}
+  </div>
+  <div {...api().getListProps()}>{/* items */}</div>
+</div>
+```

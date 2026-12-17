@@ -1,0 +1,12 @@
+```html {4,9}
+<script setup lang="ts">
+  const service = useMachine(cascadeSelect.machine, {
+    collection,
+    name: "location",
+  })
+</script>
+
+<template>
+  <input v-bind="api.getHiddenInputProps()" />
+</template>
+```

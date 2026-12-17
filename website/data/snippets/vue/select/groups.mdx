@@ -1,0 +1,29 @@
+```html
+<script setup lang="ts">
+  const collection = select.collection({
+    items: countries,
+    groupBy: (item) => item.region,
+  })
+</script>
+
+<template>
+  <div v-bind="api.getListProps()">
+    <div
+      v-for="[group, items] in collection.group()"
+      :key="group"
+      v-bind="api.getItemGroupProps({ id: group })"
+    >
+      <div v-bind="api.getItemGroupLabelProps({ htmlFor: group })">
+        {{ group }}
+      </div>
+      <div
+        v-for="item in items"
+        :key="item.value"
+        v-bind="api.getItemProps({ item })"
+      >
+        {{ item.label }}
+      </div>
+    </div>
+  </div>
+</template>
+```

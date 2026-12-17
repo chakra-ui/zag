@@ -1,0 +1,22 @@
+```svelte
+<script lang="ts">
+  const collection = combobox.collection({
+    items: cities,
+    groupBy: (item) => item.region,
+  })
+</script>
+
+<div {...api.getListProps()}>
+  {#each collection.group() as [region, items], index (region)}
+    {#if index > 0}
+      <hr {...api.getSeparatorProps()} />
+    {/if}
+    <div {...api.getItemGroupProps({ id: region })}>
+      <div {...api.getItemGroupLabelProps({ htmlFor: region })}>{region}</div>
+      {#each items as item (item.value)}
+        <div {...api.getItemProps({ item })}>{item.label}</div>
+      {/each}
+    </div>
+  {/each}
+</div>
+```

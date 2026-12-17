@@ -1,0 +1,8 @@
+```html
+<div v-bind="api.getContentProps()">
+  <div v-bind="api.getEmptyProps()">
+    <template v-if="api.collection.size === 0">No countries found</template>
+  </div>
+  <div v-bind="api.getListProps()"><!-- items --></div>
+</div>
+```

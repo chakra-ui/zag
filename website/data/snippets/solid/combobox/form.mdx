@@ -1,0 +1,12 @@
+```tsx {3-4,9}
+const service = useMachine(combobox.machine, {
+  collection,
+  name: "country",
+  required: true,
+})
+
+<div {...api().getRootProps()}>
+  <input {...api().getInputProps()} />
+  <input {...api().getHiddenInputProps()} />
+</div>
+```

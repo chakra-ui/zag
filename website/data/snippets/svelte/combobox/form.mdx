@@ -1,0 +1,14 @@
+```svelte {4-5,11}
+<script lang="ts">
+  const service = useMachine(combobox.machine, {
+    collection,
+    name: "country",
+    required: true,
+  })
+</script>
+
+<div {...api.getRootProps()}>
+  <input {...api.getInputProps()} />
+  <input {...api.getHiddenInputProps()} />
+</div>
+```

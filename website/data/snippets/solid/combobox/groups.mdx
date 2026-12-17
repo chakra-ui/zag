@@ -1,0 +1,24 @@
+```tsx
+const collection = combobox.collection({
+  items: cities,
+  groupBy: (item) => item.region,
+})
+
+<div {...api().getListProps()}>
+  <For each={collection.group()}>
+    {([region, items], index) => (
+      <>
+        <Show when={index() > 0}>
+          <hr {...api().getSeparatorProps()} />
+        </Show>
+        <div {...api().getItemGroupProps({ id: region })}>
+          <div {...api().getItemGroupLabelProps({ htmlFor: region })}>{region}</div>
+          <For each={items}>
+            {(item) => <div {...api().getItemProps({ item })}>{item.label}</div>}
+          </For>
+        </div>
+      </>
+    )}
+  </For>
+</div>
+```

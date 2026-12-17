@@ -1,0 +1,8 @@
+```tsx
+const [focusedValue, setFocusedValue] = useState(today(getLocalTimeZone()))
+
+const service = useMachine(datePicker.machine, {
+  focusedValue,
+  onFocusChange: (details) => setFocusedValue(details.focusedValue),
+})
+```

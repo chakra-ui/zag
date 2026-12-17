@@ -1,0 +1,14 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(datePicker.machine, {
+    showWeekNumbers: true,
+  })
+</script>
+
+<template>
+  <th v-bind="api.getWeekNumberHeaderCellProps({ view: 'day' })">Wk</th>
+  <td v-bind="api.getWeekNumberCellProps({ weekIndex, week })">
+    {{ api.getWeekNumber(week) }}
+  </td>
+</template>
+```

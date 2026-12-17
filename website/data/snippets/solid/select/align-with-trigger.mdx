@@ -1,0 +1,12 @@
+```tsx {3}
+const service = useMachine(select.machine, {
+  collection: fonts,
+  alignItemWithTrigger: true,
+})
+
+<div {...api().getContentProps()}>
+  <div {...api().getScrollArrowProps({ placement: "top" })}>▲</div>
+  <div {...api().getListProps()}>{/* items */}</div>
+  <div {...api().getScrollArrowProps({ placement: "bottom" })}>▼</div>
+</div>
+```

@@ -1,0 +1,10 @@
+```tsx {7}
+<div {...api.getControlProps()}>
+  <button {...api.getTriggerProps()}>
+    <span {...api.getValueTextProps()}>
+      {api.valueAsString || "Select option"}
+    </span>
+  </button>
+  <button {...api.getClearTriggerProps()}>✕</button>
+</div>
+```

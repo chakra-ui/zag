@@ -1,0 +1,15 @@
+```html
+<div v-bind="api.getControlProps()">
+  <div v-bind="api.getChipGroupProps()">
+    <span
+      v-for="item in api.selectedItems"
+      :key="item.value"
+      v-bind="api.getChipProps({ item })"
+    >
+      {{ item.label }}
+      <button v-bind="api.getChipRemoveTriggerProps({ item })">✕</button>
+    </span>
+    <input v-bind="api.getInputProps()" />
+  </div>
+</div>
+```

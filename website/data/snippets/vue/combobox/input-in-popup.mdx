@@ -1,0 +1,24 @@
+```html {4-5}
+<script setup lang="ts">
+  const service = useMachine(combobox.machine, {
+    collection,
+    popupType: "dialog",
+    selectionBehavior: "clear",
+  })
+</script>
+
+<template>
+  <div v-bind="api.getControlProps()">
+    <button v-bind="api.getTriggerProps({ focusable: true })">
+      {{ api.valueAsString || "Select a country" }}
+    </button>
+  </div>
+
+  <div v-bind="api.getPositionerProps()">
+    <div v-bind="api.getContentProps()">
+      <input v-bind="api.getInputProps()" />
+      <div v-bind="api.getListProps()"><!-- items --></div>
+    </div>
+  </div>
+</template>
+```

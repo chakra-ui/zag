@@ -1,0 +1,8 @@
+```html
+<input v-bind="api.getHiddenInputProps()" />
+<input
+  v-for="value in api.value"
+  :key="value"
+  v-bind="api.getHiddenInputProps({ value })"
+/>
+```

@@ -1,0 +1,16 @@
+```tsx
+<select {...api.getMonthSelectProps()}>
+  {api.getMonths().map((month) => (
+    <option key={month.value} value={month.value}>
+      {month.label}
+    </option>
+  ))}
+</select>
+<select {...api.getYearSelectProps()}>
+  {api.getYears().map((year) => (
+    <option key={year.value} value={year.value} disabled={year.disabled}>
+      {year.label}
+    </option>
+  ))}
+</select>
+```

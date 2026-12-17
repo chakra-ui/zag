@@ -115,9 +115,8 @@ Use the `defaultValue` property to set the initial value of the cascade select.
 
 <Example id="CascadeSelectInitialValue">
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   defaultValue: [["north-america", "us", "ny"]],
 })
@@ -133,7 +132,6 @@ Use `value` and `onValueChange` for controlled selection state.
 
 ```tsx
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   value,
   onValueChange(details) {
@@ -150,9 +148,8 @@ To allow selecting multiple values, set the `multiple` property to `true`.
 
 <Example id="CascadeSelectMultiple">
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   multiple: true,
 })
@@ -168,9 +165,8 @@ to `"hover"`.
 
 <Example id="CascadeSelectHover">
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   highlightTrigger: "hover",
 })
@@ -186,9 +182,8 @@ parent (branch) nodes to also be selectable, set `allowParentSelection` to
 
 <Example id="CascadeSelectParentSelection">
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   allowParentSelection: true,
 })
@@ -203,9 +198,8 @@ By default, the menu closes when you select an item. Set `closeOnSelect` to
 
 <Example id="CascadeSelectKeepOpen">
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   closeOnSelect: false,
 })
@@ -220,9 +214,8 @@ By default, arrow-key navigation stops at the first and last items. Set
 
 <Example id="CascadeSelectLoopFocus">
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   loopFocus: true,
 })
@@ -237,9 +230,8 @@ When an item is highlighted with the pointer or keyboard, use the
 
 <Example id="CascadeSelectHighlight">
 
-```tsx {3-6}
+```tsx {2-5}
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   onHighlightChange(details) {
     // details => { highlightedValue: string[], highlightedItems: Item[] }
     console.log(details)
@@ -257,7 +249,6 @@ Use `defaultHighlightedValue` to set the initially highlighted path.
 
 ```tsx
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   defaultHighlightedValue: ["north-america", "us"],
 })
@@ -274,7 +265,6 @@ externally.
 
 ```tsx
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   highlightedValue,
   onHighlightChange(details) {
@@ -292,9 +282,8 @@ change and do something with it.
 
 <Example id="CascadeSelectValueChange">
 
-```tsx {4-7}
+```tsx {3-6}
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   onValueChange(details) {
     // details => { value: string[][], items: Item[][] }
@@ -311,9 +300,8 @@ Use `onOpenChange` to listen for open and close events.
 
 <Example id="CascadeSelectOpenChange">
 
-```tsx {4-7}
+```tsx {3-6}
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   onOpenChange(details) {
     // details => { open: boolean, value: string[][], reason?: OpenChangeReason }
@@ -345,7 +333,6 @@ uncontrolled initial state.
 
 ```tsx
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   open,
   onOpenChange({ open }) {
@@ -358,11 +345,26 @@ const service = useMachine(cascadeSelect.machine, {
 
 ```tsx
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   defaultOpen: true,
 })
 ```
+
+### Modal
+
+Set `modal` to block clicks outside and lock page scroll while the list is open.
+A click outside only closes the list.
+
+<Example id="CascadeSelectModal">
+
+```tsx {3}
+const service = useMachine(cascadeSelect.machine, {
+  collection,
+  modal: true,
+})
+```
+
+</Example>
 
 ### Submenu positioning
 
@@ -372,7 +374,6 @@ Use `positioning` to configure placement and collision behavior.
 
 ```tsx
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   positioning: {
     placement: "right-start",
@@ -392,7 +393,6 @@ view.
 
 ```tsx
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   scrollToIndexFn(details) {
     // details => { index, depth, immediate? }
@@ -411,7 +411,6 @@ Use `formatValue` to control how selected paths are rendered in the trigger.
 
 ```tsx
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   formatValue(selectedItems) {
     return selectedItems
@@ -430,16 +429,7 @@ To use cascade select in a form, pass `name`. A hidden input is rendered with
 
 <Example>
 
-```tsx {4}
-const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
-  collection,
-  name: "location",
-})
-
-// In your JSX
-<input {...api.getHiddenInputProps()} />
-```
+<CodeSnippet id="cascade-select/form.mdx" />
 
 </Example>
 
@@ -447,7 +437,6 @@ If the hidden input belongs to a different form element, also set `form`.
 
 ```tsx
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   name: "location",
   form: "checkout-form",
@@ -462,7 +451,6 @@ Use `readOnly`, `required`, and `invalid` to control interaction and form state.
 
 ```tsx
 const service = useMachine(cascadeSelect.machine, {
-  id: useId(),
   collection,
   readOnly: true,
   required: true,

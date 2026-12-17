@@ -1,0 +1,22 @@
+```html
+<script setup lang="ts">
+  const selected = computed(() => api.value.selectedItems[0])
+</script>
+
+<template>
+  <span v-bind="api.getValueTextProps()">
+    <template v-if="selected">
+      <component :is="selected.icon" /> {{ selected.label }}
+    </template>
+    <template v-else>Select status</template>
+  </span>
+
+  <!-- ... -->
+
+  <div v-bind="api.getItemProps({ item })">
+    <component :is="item.icon" />
+    <span v-bind="api.getItemTextProps({ item })">{{ item.label }}</span>
+    <span v-bind="api.getItemIndicatorProps({ item })">✓</span>
+  </div>
+</template>
+```

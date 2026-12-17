@@ -1,0 +1,15 @@
+```tsx
+const selectAll = api.getSelectAllState()
+
+<div {...api.getListProps()}>
+  <div {...api.getSelectAllProps()}>
+    Select all
+    {selectAll.indeterminate ? <MinusIcon /> : selectAll.checked ? <CheckIcon /> : null}
+  </div>
+  {collection.items.map((item) => (
+    <div key={item.value} {...api.getItemProps({ item })}>
+      {item.label}
+    </div>
+  ))}
+</div>
+```

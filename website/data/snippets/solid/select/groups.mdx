@@ -1,0 +1,19 @@
+```tsx
+const collection = select.collection({
+  items: countries,
+  groupBy: (item) => item.region,
+})
+
+<div {...api().getListProps()}>
+  <For each={collection.group()}>
+    {([group, items]) => (
+      <div {...api().getItemGroupProps({ id: group })}>
+        <div {...api().getItemGroupLabelProps({ htmlFor: group })}>{group}</div>
+        <For each={items}>
+          {(item) => <div {...api().getItemProps({ item })}>{item.label}</div>}
+        </For>
+      </div>
+    )}
+  </For>
+</div>
+```

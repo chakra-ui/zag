@@ -1,0 +1,19 @@
+```svelte
+<script lang="ts">
+  const collection = select.collection({
+    items: countries,
+    groupBy: (item) => item.region,
+  })
+</script>
+
+<div {...api.getListProps()}>
+  {#each collection.group() as [group, items] (group)}
+    <div {...api.getItemGroupProps({ id: group })}>
+      <div {...api.getItemGroupLabelProps({ htmlFor: group })}>{group}</div>
+      {#each items as item (item.value)}
+        <div {...api.getItemProps({ item })}>{item.label}</div>
+      {/each}
+    </div>
+  {/each}
+</div>
+```

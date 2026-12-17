@@ -1,0 +1,31 @@
+```svelte
+<script lang="ts">
+  import * as infiniteScroll from "@zag-js/infinite-scroll"
+
+  const id = $props.id()
+
+  const scrollService = useMachine(infiniteScroll.machine, () => ({
+    id,
+    count: list.items.length,
+    hasMore: list.hasMore,
+    loading: list.isLoading,
+    onLoadMore: () => list.loadMore(),
+  }))
+
+  const scroll = $derived(infiniteScroll.connect(scrollService, normalizeProps))
+
+  const service = useMachine(combobox.machine, () => ({
+    collection,
+    loopFocus: false,
+    // only the first page counts as a search
+    loading: list.isLoading && !list.isLoadingMore,
+  }))
+</script>
+
+<div {...api.getListProps()}>
+  {#each list.items as item (item.id)}
+    <div {...api.getItemProps({ item })}>{item.name}</div>
+  {/each}
+  <div {...scroll.getSentinelProps()}></div>
+</div>
+```

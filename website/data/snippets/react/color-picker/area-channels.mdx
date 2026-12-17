@@ -1,0 +1,12 @@
+```tsx
+const channels = { xChannel: "hue", yChannel: "saturation" }
+
+<div {...api.getAreaProps(channels)}>
+  <div {...api.getAreaBackgroundProps(channels)} />
+  <div {...api.getAreaThumbProps(channels)} />
+</div>
+
+<div {...api.getChannelSliderProps({ channel: "lightness", format: "hsla" })}>
+  {/* track and thumb with the same props */}
+</div>
+```

@@ -1,0 +1,36 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(combobox.machine, {
+    collection,
+    scrollToIndexFn(details) {
+      virtualizer.value.scrollToIndex(details.index, {
+        align: details.immediate ? "center" : "auto",
+      })
+    },
+  })
+
+  const rows = computed(() =>
+    virtualizer.value.getVirtualItems().map((virtualItem) => ({
+      virtualItem,
+      item: items[virtualItem.index],
+    })),
+  )
+</script>
+
+<template>
+  <div
+    :ref="rootRef"
+    v-bind="mergeProps(virtualizer.getRootProps(), api.getListProps())"
+  >
+    <div v-bind="virtualizer.getContentProps()">
+      <div
+        v-for="{ virtualItem, item } in rows"
+        :key="item.value"
+        v-bind="mergeProps(virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))"
+      >
+        {{ item.label }}
+      </div>
+    </div>
+  </div>
+</template>
+```

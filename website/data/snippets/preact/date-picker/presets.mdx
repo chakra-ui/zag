@@ -1,0 +1,12 @@
+```tsx
+<button {...api.getPresetTriggerProps({ value: "last7Days" })}>
+  Last 7 days
+</button>
+<button
+  {...api.getPresetTriggerProps({
+    value: [datePicker.parse("2024-01-01"), datePicker.parse("2024-01-15")],
+  })}
+>
+  First half of January
+</button>
+```

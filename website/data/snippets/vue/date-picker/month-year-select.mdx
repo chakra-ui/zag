@@ -1,0 +1,21 @@
+```html
+<select v-bind="api.getMonthSelectProps()">
+  <option
+    v-for="month in api.getMonths()"
+    :key="month.value"
+    :value="month.value"
+  >
+    {{ month.label }}
+  </option>
+</select>
+<select v-bind="api.getYearSelectProps()">
+  <option
+    v-for="year in api.getYears()"
+    :key="year.value"
+    :value="year.value"
+    :disabled="year.disabled"
+  >
+    {{ year.label }}
+  </option>
+</select>
+```

@@ -1,0 +1,15 @@
+```tsx
+const selected = api.selectedItems[0]
+
+<span {...api.getValueTextProps()}>
+  {selected ? <><selected.icon /> {selected.label}</> : "Select status"}
+</span>
+
+// ...
+
+<div {...api.getItemProps({ item })}>
+  <item.icon />
+  <span {...api.getItemTextProps({ item })}>{item.label}</span>
+  <span {...api.getItemIndicatorProps({ item })}>✓</span>
+</div>
+```

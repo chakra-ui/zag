@@ -1,0 +1,12 @@
+```svelte
+<select {...api.getMonthSelectProps()}>
+  {#each api.getMonths() as month (month.value)}
+    <option value={month.value}>{month.label}</option>
+  {/each}
+</select>
+<select {...api.getYearSelectProps()}>
+  {#each api.getYears() as year (year.value)}
+    <option value={year.value} disabled={year.disabled}>{year.label}</option>
+  {/each}
+</select>
+```

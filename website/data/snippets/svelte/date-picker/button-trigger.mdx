@@ -1,0 +1,10 @@
+```svelte
+<div {...api.getRootProps()}>
+  <span {...api.getLabelProps()}>Due date</span>
+  <div {...api.getControlProps()}>
+    <button {...api.getTriggerProps()}>
+      {api.valueAsString[0] || "Pick a date"}
+    </button>
+  </div>
+</div>
+```

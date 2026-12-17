@@ -1,0 +1,15 @@
+```svelte
+<script lang="ts">
+  const selectAll = $derived(api.getSelectAllState())
+</script>
+
+<div {...api.getListProps()}>
+  <div {...api.getSelectAllProps()}>
+    {selectAll.indeterminate ? "–" : selectAll.checked ? "✓" : ""}
+    {selectAll.checked ? "Unselect all" : "Select all"}
+  </div>
+  {#each items as item (item.value)}
+    <div {...api.getItemProps({ item })}>{item.label}</div>
+  {/each}
+</div>
+```

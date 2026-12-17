@@ -1,0 +1,13 @@
+```html
+<script setup lang="ts">
+  const focusedValue = ref(today(getLocalTimeZone()))
+
+  const service = useMachine(
+    datePicker.machine,
+    computed(() => ({
+      focusedValue: focusedValue.value,
+      onFocusChange: (details) => (focusedValue.value = details.focusedValue),
+    })),
+  )
+</script>
+```

@@ -1,0 +1,15 @@
+```html
+<script setup lang="ts">
+  const overlay = computed(() => api.value.getGamutOverlay())
+</script>
+
+<template>
+  <div v-bind="api.getAreaProps()">
+    <div v-bind="api.getAreaBackgroundProps()" />
+    <svg v-if="overlay" v-bind="api.getGamutOverlayProps()">
+      <path :d="overlay.path" vector-effect="non-scaling-stroke" />
+    </svg>
+    <div v-bind="api.getAreaThumbProps()" />
+  </div>
+</template>
+```

@@ -1,0 +1,10 @@
+```tsx
+const service = useMachine(datePicker.machine, {
+  showWeekNumbers: true,
+})
+
+<th {...api().getWeekNumberHeaderCellProps({ view: "day" })}>Wk</th>
+<td {...api().getWeekNumberCellProps({ weekIndex, week })}>
+  {api().getWeekNumber(week)}
+</td>
+```

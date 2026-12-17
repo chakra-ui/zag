@@ -1,0 +1,13 @@
+```tsx
+<div {...api.getControlProps()}>
+  <div {...api.getChipGroupProps()}>
+    {api.selectedItems.map((item) => (
+      <span key={item.value} {...api.getChipProps({ item })}>
+        {item.label}
+        <button {...api.getChipRemoveTriggerProps({ item })}>✕</button>
+      </span>
+    ))}
+    <input {...api.getInputProps()} />
+  </div>
+</div>
+```

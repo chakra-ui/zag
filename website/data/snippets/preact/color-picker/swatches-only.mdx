@@ -1,0 +1,12 @@
+```tsx
+<div {...api.getSwatchGroupProps()}>
+  {presets.map((preset) => (
+    <button key={preset} {...api.getSwatchTriggerProps({ value: preset })}>
+      <div {...api.getSwatchProps({ value: preset })} />
+      <span {...api.getSwatchIndicatorProps({ value: preset })}>
+        <CheckIcon />
+      </span>
+    </button>
+  ))}
+</div>
+```

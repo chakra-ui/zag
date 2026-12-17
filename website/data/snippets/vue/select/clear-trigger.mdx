@@ -1,0 +1,10 @@
+```html {7}
+<div v-bind="api.getControlProps()">
+  <button v-bind="api.getTriggerProps()">
+    <span v-bind="api.getValueTextProps()">
+      {{ api.valueAsString || "Select option" }}
+    </span>
+  </button>
+  <button v-bind="api.getClearTriggerProps()">✕</button>
+</div>
+```

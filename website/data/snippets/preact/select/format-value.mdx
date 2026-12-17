@@ -1,0 +1,7 @@
+```tsx
+const [first, ...rest] = api.selectedItems
+
+<span {...api.getValueTextProps()}>
+  {first ? (rest.length ? `${first.label} +${rest.length}` : first.label) : "Select countries"}
+</span>
+```

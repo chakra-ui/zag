@@ -1,0 +1,14 @@
+```svelte {4}
+<script lang="ts">
+  const service = useMachine(select.machine, {
+    collection: fonts,
+    alignItemWithTrigger: true,
+  })
+</script>
+
+<div {...api.getContentProps()}>
+  <div {...api.getScrollArrowProps({ placement: "top" })}>▲</div>
+  <div {...api.getListProps()}><!-- items --></div>
+  <div {...api.getScrollArrowProps({ placement: "bottom" })}>▼</div>
+</div>
+```

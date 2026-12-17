@@ -1,0 +1,9 @@
+```svelte {3}
+<script lang="ts">
+  const service = useMachine(colorPicker.machine, {
+    name: "accent",
+  })
+</script>
+
+<input {...api.getHiddenInputProps()} />
+```

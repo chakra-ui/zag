@@ -1,0 +1,21 @@
+```svelte
+<script lang="ts">
+  const selected = $derived(api.selectedItems[0])
+</script>
+
+<span {...api.getValueTextProps()}>
+  {#if selected}
+    <selected.icon /> {selected.label}
+  {:else}
+    Select status
+  {/if}
+</span>
+
+<!-- ... -->
+
+<div {...api.getItemProps({ item })}>
+  <item.icon />
+  <span {...api.getItemTextProps({ item })}>{item.label}</span>
+  <span {...api.getItemIndicatorProps({ item })}>✓</span>
+</div>
+```

@@ -1,0 +1,19 @@
+```tsx
+const service = useMachine(combobox.machine, {
+  collection,
+  async onCreate({ inputValue, signal }) {
+    const item = await createLabel(inputValue, { signal })
+    setItems((prev) => [...prev, item])
+    return item.value
+  },
+})
+
+const create = api.getCreateItemState()
+
+<div {...api.getCreateItemProps()}>
+  {create.pending
+    ? `Creating "${create.inputValue}"…`
+    : `Create "${create.inputValue}"`}
+  {create.error && <span>{create.error.message}</span>}
+</div>
+```

@@ -1,0 +1,34 @@
+```tsx
+const channels = ["red", "green", "blue", "alpha"]
+
+return (
+  <For each={channels}>
+    {(channel) => (
+      <div>
+        <span {...api().getChannelSliderLabelProps({ channel })}>
+          {channel}
+        </span>
+        <span {...api().getChannelSliderValueTextProps({ channel })}>
+          {api().getChannelValueText(channel)}
+        </span>
+        <div
+          {...api().getChannelSliderProps({ channel, format: api().format })}
+        >
+          <div
+            {...api().getChannelSliderTrackProps({
+              channel,
+              format: api().format,
+            })}
+          />
+          <div
+            {...api().getChannelSliderThumbProps({
+              channel,
+              format: api().format,
+            })}
+          />
+        </div>
+      </div>
+    )}
+  </For>
+)
+```

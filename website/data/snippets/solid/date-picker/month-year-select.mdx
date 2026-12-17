@@ -1,0 +1,16 @@
+```tsx
+<select {...api().getMonthSelectProps()}>
+  <For each={api().getMonths()}>
+    {(month) => <option value={month.value}>{month.label}</option>}
+  </For>
+</select>
+<select {...api().getYearSelectProps()}>
+  <For each={api().getYears()}>
+    {(year) => (
+      <option value={year.value} disabled={year.disabled}>
+        {year.label}
+      </option>
+    )}
+  </For>
+</select>
+```

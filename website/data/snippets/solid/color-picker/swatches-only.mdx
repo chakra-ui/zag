@@ -1,0 +1,14 @@
+```tsx
+<div {...api().getSwatchGroupProps()}>
+  <For each={presets}>
+    {(preset) => (
+      <button {...api().getSwatchTriggerProps({ value: preset })}>
+        <div {...api().getSwatchProps({ value: preset })} />
+        <span {...api().getSwatchIndicatorProps({ value: preset })}>
+          <CheckIcon />
+        </span>
+      </button>
+    )}
+  </For>
+</div>
+```

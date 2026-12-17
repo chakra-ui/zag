@@ -1,0 +1,21 @@
+```tsx
+const selected = () => api().selectedItems[0]
+
+<span {...api().getValueTextProps()}>
+  <Show when={selected()} fallback="Select status">
+    {(item) => (
+      <>
+        <Dynamic component={item().icon} /> {item().label}
+      </>
+    )}
+  </Show>
+</span>
+
+// ...
+
+<div {...api().getItemProps({ item })}>
+  <Dynamic component={item.icon} />
+  <span {...api().getItemTextProps({ item })}>{item.label}</span>
+  <span {...api().getItemIndicatorProps({ item })}>✓</span>
+</div>
+```

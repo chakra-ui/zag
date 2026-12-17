@@ -1,0 +1,28 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(datePicker.machine, {
+    selectionMode: "range",
+    numOfMonths: 2,
+  })
+
+  const offset = computed(() => api.value.getOffset({ months: 1 }))
+</script>
+
+<template>
+  <div v-bind="api.getControlProps()">
+    <input v-bind="api.getInputProps({ index: 0 })" />
+    <input v-bind="api.getInputProps({ index: 1 })" />
+  </div>
+
+  <!-- Render the second month's weeks with its visible range -->
+  <tr v-for="(week, index) in offset.weeks" :key="index">
+    <td
+      v-for="value in week"
+      :key="value.toString()"
+      v-bind="api.getDayTableCellProps({ value, visibleRange: offset.visibleRange })"
+    >
+      <!-- ... -->
+    </td>
+  </tr>
+</template>
+```

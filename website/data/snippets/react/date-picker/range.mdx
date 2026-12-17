@@ -1,0 +1,22 @@
+```tsx
+const service = useMachine(datePicker.machine, {
+  selectionMode: "range",
+  numOfMonths: 2,
+})
+
+const offset = api.getOffset({ months: 1 })
+
+<div {...api.getControlProps()}>
+  <input {...api.getInputProps({ index: 0 })} />
+  <input {...api.getInputProps({ index: 1 })} />
+</div>
+
+// Render the second month's weeks with its visible range
+{offset.weeks.map((week) =>
+  week.map((value) => (
+    <td {...api.getDayTableCellProps({ value, visibleRange: offset.visibleRange })}>
+      {/* ... */}
+    </td>
+  )),
+)}
+```

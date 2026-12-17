@@ -1,0 +1,14 @@
+```html
+<div v-bind="api.getSwatchGroupProps()">
+  <button
+    v-for="preset in presets"
+    :key="preset"
+    v-bind="api.getSwatchTriggerProps({ value: preset })"
+  >
+    <div v-bind="api.getSwatchProps({ value: preset })" />
+    <span v-bind="api.getSwatchIndicatorProps({ value: preset })">
+      <CheckIcon />
+    </span>
+  </button>
+</div>
+```

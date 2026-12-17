@@ -1,0 +1,8 @@
+```tsx
+<>
+  <input {...api.getHiddenInputProps()} />
+  {api.value.map((value) => (
+    <input key={value} {...api.getHiddenInputProps({ value })} />
+  ))}
+</>
+```

@@ -1,0 +1,8 @@
+```svelte
+<div {...api.getContentProps()}>
+  <div {...api.getEmptyProps()}>
+    {#if api.collection.size === 0}No countries found{/if}
+  </div>
+  <div {...api.getListProps()}><!-- items --></div>
+</div>
+```

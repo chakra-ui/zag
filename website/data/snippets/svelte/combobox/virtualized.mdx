@@ -1,0 +1,26 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(combobox.machine, {
+    collection,
+    scrollToIndexFn(details) {
+      vz.virtualizer.scrollToIndex(details.index, {
+        align: details.immediate ? "center" : "auto",
+      })
+    },
+  })
+</script>
+
+<div
+  {@attach vz.init}
+  {...mergeProps(vz.virtualizer.getRootProps(), api.getListProps())}
+>
+  <div {...vz.virtualizer.getContentProps()}>
+    {#each vz.virtualizer.getVirtualItems() as virtualItem (items[virtualItem.index].value)}
+      {@const item = items[virtualItem.index]}
+      <div {...mergeProps(vz.virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))}>
+        {item.label}
+      </div>
+    {/each}
+  </div>
+</div>
+```

@@ -1,0 +1,18 @@
+```html
+<script setup lang="ts">
+  const channels = { xChannel: "hue", yChannel: "saturation" }
+</script>
+
+<template>
+  <div v-bind="api.getAreaProps(channels)">
+    <div v-bind="api.getAreaBackgroundProps(channels)" />
+    <div v-bind="api.getAreaThumbProps(channels)" />
+  </div>
+
+  <div
+    v-bind="api.getChannelSliderProps({ channel: 'lightness', format: 'hsla' })"
+  >
+    <!-- track and thumb with the same props -->
+  </div>
+</template>
+```

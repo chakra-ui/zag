@@ -1,0 +1,10 @@
+```svelte {4,8}
+<script lang="ts">
+  const service = useMachine(cascadeSelect.machine, {
+    collection,
+    name: "location",
+  })
+</script>
+
+<input {...api.getHiddenInputProps()} />
+```

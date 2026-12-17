@@ -1,0 +1,25 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(combobox.machine, () => ({
+    collection,
+    async onCreate({ inputValue, signal }) {
+      const item = await createLabel(inputValue, { signal })
+      items = [...items, item]
+      return item.value
+    },
+  }))
+
+  const create = $derived(api.getCreateItemState())
+</script>
+
+<div {...api.getCreateItemProps()}>
+  {#if create.pending}
+    Creating "{create.inputValue}"…
+  {:else}
+    Create "{create.inputValue}"
+  {/if}
+  {#if create.error}
+    <span>{create.error.message}</span>
+  {/if}
+</div>
+```

@@ -1,0 +1,17 @@
+```html
+<script setup lang="ts">
+  import { highlightWord } from "@zag-js/utils/search"
+</script>
+
+<template>
+  <span v-bind="api.getItemTextProps({ item })">
+    <template
+      v-for="(chunk, index) in highlightWord({ text: item.label, query, ignoreCase: true })"
+      :key="index"
+    >
+      <mark v-if="chunk.match">{{ chunk.text }}</mark>
+      <template v-else>{{ chunk.text }}</template>
+    </template>
+  </span>
+</template>
+```

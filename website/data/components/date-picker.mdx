@@ -100,9 +100,7 @@ Call `api.selectToday()` from a footer button to pick today.
 
 <Example id="DatePickerToday">
 
-```tsx
-<button onClick={() => api.selectToday()}>Today</button>
-```
+<CodeSnippet id="date-picker/today-button.mdx" />
 
 </Example>
 
@@ -148,16 +146,7 @@ control, which the calendar is placed against.
 
 <Example id="DatePickerButtonTrigger">
 
-```tsx
-<div {...api.getRootProps()}>
-  <span {...api.getLabelProps()}>Due date</span>
-  <div {...api.getControlProps()}>
-    <button {...api.getTriggerProps()}>
-      {api.valueAsString[0] || "Pick a date"}
-    </button>
-  </div>
-</div>
-```
+<CodeSnippet id="date-picker/button-trigger.mdx" />
 
 </Example>
 
@@ -186,6 +175,22 @@ const service = useMachine(datePicker.machine, {
   positioning: { placement: "bottom-end" },
 })
 ```
+
+### Modal
+
+Set `modal` to block clicks outside and lock page scroll while the calendar is
+open. A click outside only closes the calendar. The inputs and triggers stay
+usable.
+
+<Example id="DatePickerModal">
+
+```tsx {2}
+const service = useMachine(datePicker.machine, {
+  modal: true,
+})
+```
+
+</Example>
 
 ### Min and max
 
@@ -248,28 +253,7 @@ and render the next month with `api.getOffset()` to show two months.
 
 <Example id="DatePickerRange">
 
-```tsx
-const service = useMachine(datePicker.machine, {
-  selectionMode: "range",
-  numOfMonths: 2,
-})
-
-const offset = api.getOffset({ months: 1 })
-
-<div {...api.getControlProps()}>
-  <input {...api.getInputProps({ index: 0 })} />
-  <input {...api.getInputProps({ index: 1 })} />
-</div>
-
-// Render the second month's weeks with its visible range
-{offset.weeks.map((week) =>
-  week.map((value) => (
-    <td {...api.getDayTableCellProps({ value, visibleRange: offset.visibleRange })}>
-      {/* ... */}
-    </td>
-  )),
-)}
-```
+<CodeSnippet id="date-picker/range.mdx" />
 
 </Example>
 
@@ -294,18 +278,7 @@ const service = useMachine(datePicker.machine, {
 
 <Example id="DatePickerPresets">
 
-```tsx
-<button {...api.getPresetTriggerProps({ value: "last7Days" })}>
-  Last 7 days
-</button>
-<button
-  {...api.getPresetTriggerProps({
-    value: [datePicker.parse("2024-01-01"), datePicker.parse("2024-01-15")],
-  })}
->
-  First half of January
-</button>
-```
+<CodeSnippet id="date-picker/presets.mdx" />
 
 </Example>
 
@@ -332,22 +305,7 @@ straight to a month or year.
 
 <Example id="DatePickerSelects">
 
-```tsx
-<select {...api.getMonthSelectProps()}>
-  {api.getMonths().map((month) => (
-    <option key={month.value} value={month.value}>
-      {month.label}
-    </option>
-  ))}
-</select>
-<select {...api.getYearSelectProps()}>
-  {api.getYears().map((year) => (
-    <option key={year.value} value={year.value} disabled={year.disabled}>
-      {year.label}
-    </option>
-  ))}
-</select>
-```
+<CodeSnippet id="date-picker/month-year-select.mdx" />
 
 </Example>
 
@@ -389,14 +347,7 @@ with `onVisibleRangeChange`.
 
 <Example id="DatePickerFocusedDate">
 
-```tsx
-const [focusedValue, setFocusedValue] = useState(today(getLocalTimeZone()))
-
-const service = useMachine(datePicker.machine, {
-  focusedValue,
-  onFocusChange: (details) => setFocusedValue(details.focusedValue),
-})
-```
+<CodeSnippet id="date-picker/focused-date.mdx" />
 
 </Example>
 
@@ -406,16 +357,7 @@ Set `showWeekNumbers` and render a week-number column.
 
 <Example id="DatePickerWeekNumbers">
 
-```tsx
-const service = useMachine(datePicker.machine, {
-  showWeekNumbers: true,
-})
-
-<th {...api.getWeekNumberHeaderCellProps({ view: "day" })}>Wk</th>
-<td {...api.getWeekNumberCellProps({ weekIndex, week })}>
-  {api.getWeekNumber(week)}
-</td>
-```
+<CodeSnippet id="date-picker/week-numbers.mdx" />
 
 </Example>
 

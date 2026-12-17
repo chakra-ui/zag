@@ -1,0 +1,13 @@
+```html {5,10}
+<script setup lang="ts">
+  const service = useMachine(select.machine, {
+    collection,
+    multiple: true,
+    maxSelected: 2,
+  })
+</script>
+
+<template>
+  <span>{{ api.isMaxSelected ? "Limit reached" : "Pick up to 2" }}</span>
+</template>
+```

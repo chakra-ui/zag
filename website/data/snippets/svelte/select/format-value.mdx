@@ -1,0 +1,11 @@
+```svelte
+<script lang="ts">
+  const valueText = $derived.by(() => {
+    const [first, ...rest] = api.selectedItems
+    if (!first) return "Select countries"
+    return rest.length ? `${first.label} +${rest.length}` : first.label
+  })
+</script>
+
+<span {...api.getValueTextProps()}>{valueText}</span>
+```

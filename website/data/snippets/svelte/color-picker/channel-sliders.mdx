@@ -1,0 +1,18 @@
+```svelte
+<script lang="ts">
+  const channels = ["red", "green", "blue", "alpha"]
+</script>
+
+{#each channels as channel (channel)}
+  <div>
+    <span {...api.getChannelSliderLabelProps({ channel })}>{channel}</span>
+    <span {...api.getChannelSliderValueTextProps({ channel })}>
+      {api.getChannelValueText(channel)}
+    </span>
+    <div {...api.getChannelSliderProps({ channel, format: api.format })}>
+      <div {...api.getChannelSliderTrackProps({ channel, format: api.format })}></div>
+      <div {...api.getChannelSliderThumbProps({ channel, format: api.format })}></div>
+    </div>
+  </div>
+{/each}
+```

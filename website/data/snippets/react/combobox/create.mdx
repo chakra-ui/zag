@@ -1,0 +1,21 @@
+```tsx
+const service = useMachine(combobox.machine, {
+  collection,
+  onCreate({ inputValue }) {
+    const item = { label: inputValue, value: inputValue.toLowerCase() }
+    setItems((prev) => [...prev, item])
+    return item.value
+  },
+})
+
+const create = api.getCreateItemState()
+
+<div {...api.getListProps()}>
+  {items.map((item) => (
+    <div key={item.value} {...api.getItemProps({ item })}>
+      {item.label}
+    </div>
+  ))}
+  <div {...api.getCreateItemProps()}>Create "{create.inputValue}"</div>
+</div>
+```

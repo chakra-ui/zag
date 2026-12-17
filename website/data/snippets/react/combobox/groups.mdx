@@ -1,0 +1,22 @@
+```tsx
+const collection = combobox.collection({
+  items: cities,
+  groupBy: (item) => item.region,
+})
+
+<div {...api.getListProps()}>
+  {collection.group().map(([region, items], index) => (
+    <Fragment key={region}>
+      {index > 0 && <hr {...api.getSeparatorProps()} />}
+      <div {...api.getItemGroupProps({ id: region })}>
+        <div {...api.getItemGroupLabelProps({ htmlFor: region })}>{region}</div>
+        {items.map((item) => (
+          <div key={item.value} {...api.getItemProps({ item })}>
+            {item.label}
+          </div>
+        ))}
+      </div>
+    </Fragment>
+  ))}
+</div>
+```

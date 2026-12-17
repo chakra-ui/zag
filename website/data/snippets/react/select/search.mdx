@@ -1,0 +1,21 @@
+```tsx
+const [search, setSearch] = useState("")
+const inputRef = useRef<HTMLInputElement>(null)
+
+const service = useMachine(select.machine, {
+  collection, // filtered by `search`
+  popupType: "dialog",
+  initialFocusEl: () => inputRef.current,
+})
+
+<div {...api.getContentProps()}>
+  <input
+    ref={inputRef}
+    {...api.getInputProps()}
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+  />
+  <div {...api.getListProps()}>{/* items */}</div>
+  <div {...api.getEmptyProps()}>No countries match</div>
+</div>
+```

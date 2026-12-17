@@ -1,0 +1,10 @@
+```html
+<div v-bind="api.getRootProps()">
+  <span v-bind="api.getLabelProps()">Due date</span>
+  <div v-bind="api.getControlProps()">
+    <button v-bind="api.getTriggerProps()">
+      {{ api.valueAsString[0] || "Pick a date" }}
+    </button>
+  </div>
+</div>
+```

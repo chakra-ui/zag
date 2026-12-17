@@ -1,0 +1,16 @@
+```html {4}
+<script setup lang="ts">
+  const service = useMachine(select.machine, {
+    collection: fonts,
+    alignItemWithTrigger: true,
+  })
+</script>
+
+<template>
+  <div v-bind="api.getContentProps()">
+    <div v-bind="api.getScrollArrowProps({ placement: 'top' })">▲</div>
+    <div v-bind="api.getListProps()"><!-- items --></div>
+    <div v-bind="api.getScrollArrowProps({ placement: 'bottom' })">▼</div>
+  </div>
+</template>
+```

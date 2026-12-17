@@ -1,0 +1,13 @@
+```html
+<script setup lang="ts">
+  const valueText = computed(() => {
+    const [first, ...rest] = api.value.selectedItems
+    if (!first) return "Select countries"
+    return rest.length ? `${first.label} +${rest.length}` : first.label
+  })
+</script>
+
+<template>
+  <span v-bind="api.getValueTextProps()">{{ valueText }}</span>
+</template>
+```

@@ -1,0 +1,26 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(datePicker.machine, {
+    selectionMode: "range",
+    numOfMonths: 2,
+  })
+
+  const offset = $derived(api.getOffset({ months: 1 }))
+</script>
+
+<div {...api.getControlProps()}>
+  <input {...api.getInputProps({ index: 0 })} />
+  <input {...api.getInputProps({ index: 1 })} />
+</div>
+
+<!-- Render the second month's weeks with its visible range -->
+{#each offset.weeks as week}
+  <tr>
+    {#each week as value}
+      <td {...api.getDayTableCellProps({ value, visibleRange: offset.visibleRange })}>
+        <!-- ... -->
+      </td>
+    {/each}
+  </tr>
+{/each}
+```

@@ -1,0 +1,24 @@
+```html
+<script setup lang="ts">
+  const channels = ["red", "green", "blue", "alpha"]
+</script>
+
+<template>
+  <div v-for="channel in channels" :key="channel">
+    <span v-bind="api.getChannelSliderLabelProps({ channel })">
+      {{ channel }}
+    </span>
+    <span v-bind="api.getChannelSliderValueTextProps({ channel })">
+      {{ api.getChannelValueText(channel) }}
+    </span>
+    <div v-bind="api.getChannelSliderProps({ channel, format: api.format })">
+      <div
+        v-bind="api.getChannelSliderTrackProps({ channel, format: api.format })"
+      />
+      <div
+        v-bind="api.getChannelSliderThumbProps({ channel, format: api.format })"
+      />
+    </div>
+  </div>
+</template>
+```

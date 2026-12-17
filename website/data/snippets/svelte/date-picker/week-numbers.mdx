@@ -1,0 +1,12 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(datePicker.machine, {
+    showWeekNumbers: true,
+  })
+</script>
+
+<th {...api.getWeekNumberHeaderCellProps({ view: "day" })}>Wk</th>
+<td {...api.getWeekNumberCellProps({ weekIndex, week })}>
+  {api.getWeekNumber(week)}
+</td>
+```

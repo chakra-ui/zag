@@ -1,0 +1,20 @@
+```tsx {3-4}
+const service = useMachine(combobox.machine, {
+  collection,
+  popupType: "dialog",
+  selectionBehavior: "clear",
+})
+
+<div {...api().getControlProps()}>
+  <button {...api().getTriggerProps({ focusable: true })}>
+    {api().valueAsString || "Select a country"}
+  </button>
+</div>
+
+<div {...api().getPositionerProps()}>
+  <div {...api().getContentProps()}>
+    <input {...api().getInputProps()} />
+    <div {...api().getListProps()}>{/* items */}</div>
+  </div>
+</div>
+```
