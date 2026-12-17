@@ -4,5 +4,5 @@
 "@zag-js/select": patch
 ---
 
-- **Select, Cascade Select**: Ignore the clear trigger when `readOnly` is set. It erased the selected value
-- **Pin Input**: Ignore Backspace, Delete and paste when `readOnly` is set. They changed the value
+- Fix the select and cascade-select clear trigger erasing the value when `readOnly` is set.
+- Fix pin input Backspace, Delete and paste changing the value when `readOnly` is set.
