@@ -4,6 +4,7 @@ export type {
   Agent,
   AgentAction,
   AgentEntry,
+  AgentInspection,
   AgentPlace,
   AgentQuery,
   AgentRejection,

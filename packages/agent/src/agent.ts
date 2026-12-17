@@ -54,6 +54,12 @@ export interface AgentEntry {
   [state: string]: unknown
 }
 
+/** A component with the element it was found by, for an app's own tooling, like an overlay over each one. */
+export interface AgentInspection {
+  entry: AgentEntry
+  el: HTMLElement
+}
+
 /** A step whose value the app refused or changed: what it asked for and what the page kept. */
 export interface AgentRejection {
   step: number
@@ -1322,6 +1328,16 @@ export function createAgent(options: CreateAgentOptions) {
     return entries
   }
 
+  /**
+   * Every component on the page with its element, in page order. For the app, not the agent: it isn't capped like
+   * `list`, and it doesn't count as the agent reading the values, so a step on one isn't let through as up to date.
+   */
+  function inspect(): AgentInspection[] {
+    return scan()
+      .filter(listed)
+      .map((live) => ({ entry: entryOf(live), el: live.el }))
+  }
+
   async function findNow(input: AgentQuery, extra: CallOptions) {
     if (input.offset != null && !input.itemsOf)
       return { error: "offset pages through one component's items: pass itemsOf too." }
@@ -1554,7 +1570,7 @@ export function createAgent(options: CreateAgentOptions) {
     }
   }
 
-  return { list, find, run, subscribe, trackChanges, destroy }
+  return { list, inspect, find, run, subscribe, trackChanges, destroy }
 }
 
 export type Agent = ReturnType<typeof createAgent>
