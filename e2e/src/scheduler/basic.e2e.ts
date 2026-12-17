@@ -1,6 +1,5 @@
 import { SchedulerModel } from "@zag-js/testing/playwright"
 import { expect, test } from "../../_test"
-import { holdEvent } from "./_pointer"
 
 let I: SchedulerModel
 
@@ -50,8 +49,8 @@ test.describe("scheduler", () => {
     expect(last.width).toBeCloseTo(columnBox.width / 3, -1)
   })
 
-  test("an event crossing midnight appears on both days", async ({ page }) => {
-    await expect(page.locator("[data-scheduler-event][data-event-id='night-shift']")).toHaveCount(2)
+  test("an event crossing midnight appears on both days", async () => {
+    await I.seeEventCount("night-shift", 2)
   })
 
   test("[pointer] dragging an event fires onEventDrop", async ({ page }) => {
@@ -73,11 +72,11 @@ test.describe("scheduler", () => {
     await clickPromise
   })
 
-  test("[keyboard] pressing Escape during drag cancels the drag", async ({ page }) => {
-    await holdEvent(page, I, "lunch", { x: 0, y: 120 })
+  test("[keyboard] pressing Escape during drag cancels the drag", async () => {
+    await I.dragEvent("lunch", { x: 0, y: 120 }, { release: false })
     await I.seeEventIsDragging("lunch")
     await I.pressKey("Escape")
-    await page.mouse.up()
+    await I.releasePointer()
     await I.dontSeeEventIsDragging("lunch")
   })
 })

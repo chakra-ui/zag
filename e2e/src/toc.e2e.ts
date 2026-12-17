@@ -10,6 +10,8 @@ const itemValues = (page: Page) =>
 
 // The nearest scrolling ancestor of the first heading
 async function scrollContainer(page: Page) {
+  // some frameworks render after load, so wait for the items before reading them
+  await expect(page.locator(part("toc", "item")).first()).toBeAttached()
   const [firstValue] = await itemValues(page)
   return heading(page, firstValue).evaluateHandle((heading) => {
     let el = heading.parentElement!
@@ -117,7 +119,8 @@ test.describe("toc", () => {
 
     test("follows the scroll position when navigation stops short of its heading", async ({ page }) => {
       await I.clickLink("Configuration")
-      await scrollHeadingTo(page, "configuration", 150)
+      // stop a section early: Installation at the top, Configuration still below it
+      await scrollHeadingTo(page, "installation", 40)
       await I.seeNumberOfActiveItems(1)
       await I.seeItemIsActive("Installation")
     })

@@ -53,6 +53,7 @@ export function findRoot({ anchor, filter, scope = document }: FindRootOptions):
 /** Drives elements in the current document: jsdom, happy-dom, or a real browser page */
 export class DomDriver implements Driver {
   private readonly getRoot: () => Element | null
+  private held: input.HeldPointer | undefined
 
   /** @param options the model's options, which win over `configure` and runner defaults */
   constructor(
@@ -160,15 +161,21 @@ export class DomDriver implements Driver {
   }
 
   async drag(target: Target, options: DragOptions) {
-    await input.drag(this.one(target), { ...options, wait: (ms) => this.wait(ms) })
+    this.held = await input.drag(this.one(target), { ...options, wait: (ms) => this.wait(ms) })
   }
 
   async dragOnto(target: Target, destination: Target, options: DragOntoOptions = {}) {
-    await input.dragOnto(this.one(target), {
+    this.held = await input.dragOnto(this.one(target), {
       ...options,
       destination: () => this.one(destination),
       wait: (ms) => this.wait(ms),
     })
+  }
+
+  async releasePointer() {
+    if (!this.held) return
+    input.releasePointer(this.held)
+    this.held = undefined
   }
 
   async wheel(target: Target, options: WheelOptions) {

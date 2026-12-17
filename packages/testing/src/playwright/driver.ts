@@ -47,8 +47,12 @@ export function findRoot({ scope, anchor, filter }: FindRootOptions): () => Prom
         matches.map((index) => all[index].name || all[index].text),
       )
     }
+    if (matches.length === 1) return candidates.nth(matches[0])
+    // Nothing rendered yet: without a filter, stay lazy so actions and reads wait for the root
+    const hasFilter = filter.testId != null || filter.label != null || filter.text != null
+    if (!hasFilter) return candidates.first()
     // An unmatched filter resolves to nothing, so actions wait and assertions fail with "not found"
-    return matches.length === 1 ? candidates.nth(matches[0]) : page.locator("zag-testing-no-match")
+    return page.locator("zag-testing-no-match")
   }
 }
 
@@ -163,17 +167,17 @@ export class PlaywrightDriver implements Driver {
     return (await this.locate(target)).first().boundingBox({ timeout: this.options.timeout })
   }
 
-  async drag(target: Target, { from, to, steps = 1 }: DragOptions) {
+  async drag(target: Target, { from, to, steps = 1, release = true }: DragOptions) {
     const box = await this.box(target)
     if (!box) throw new Error(`${target.name} has no box`)
     const { mouse } = await this.page()
     await mouse.move(box.x + from.x, box.y + from.y)
     await mouse.down()
     await mouse.move(box.x + to.x, box.y + to.y, { steps })
-    await mouse.up()
+    if (release) await mouse.up()
   }
 
-  async dragOnto(target: Target, destination: Target, { steps = 1 }: DragOntoOptions = {}) {
+  async dragOnto(target: Target, destination: Target, { steps = 1, release = true }: DragOntoOptions = {}) {
     const box = await this.box(target)
     if (!box) throw new Error(`${target.name} has no box`)
     const { mouse } = await this.page()
@@ -184,7 +188,11 @@ export class PlaywrightDriver implements Driver {
     const to = await locator.boundingBox({ timeout: this.options.timeout })
     if (!to) throw new Error(`${destination.name} has no box`)
     await mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps })
-    await mouse.up()
+    if (release) await mouse.up()
+  }
+
+  async releasePointer() {
+    await (await this.page()).mouse.up()
   }
 
   async wheel(target: Target, { deltaX = 0, deltaY = 0 }: WheelOptions) {

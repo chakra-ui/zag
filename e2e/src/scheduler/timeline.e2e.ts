@@ -3,21 +3,6 @@ import { expect, test, type Page } from "../../_test"
 
 let I: SchedulerModel
 
-const liveRegion = (page: Page) => page.locator("[data-scheduler-root] [data-live-announcer]")
-
-/** A day's width along the timeline: a seventh of the track */
-async function dayWidth(page: Page) {
-  const track = await page.locator("[data-scheduler-timeline-track]").first().boundingBox()
-  if (!track) throw new Error("Timeline track not found")
-  return track.width / 7
-}
-
-async function rowHeight(page: Page) {
-  const row = await page.locator("[data-scheduler-timeline-row]").first().boundingBox()
-  if (!row) throw new Error("Timeline row not found")
-  return row.height
-}
-
 test.describe("scheduler / timeline", () => {
   test.beforeEach(async ({ page }) => {
     I = new SchedulerModel({ page })
@@ -61,41 +46,41 @@ test.describe("scheduler / timeline", () => {
     expect(doubleBooked!.y).toBeGreaterThan(consult!.y + consult!.height - 1)
   })
 
-  test("[pointer] dragging an event along its lane moves it by whole slots", async ({ page }) => {
+  test("[pointer] dragging an event along its lane moves it by whole slots", async () => {
     const before = await I.grabTimelineSpan("r-maintenance")
-    await I.dragEvent("r-maintenance", { x: -(await dayWidth(page)), y: 0 })
+    await I.dragEvent("r-maintenance", { x: -(await I.grabTimelineSlotWidth()), y: 0 })
 
     const after = await I.grabTimelineSpan("r-maintenance")
     expect(after.offset).toBeCloseTo(before.offset - 1 / 7, 2)
     expect(after.size).toBeCloseTo(before.size, 3)
   })
 
-  test("[pointer] dragging an event to another lane moves it to that resource", async ({ page }) => {
-    await I.dragEvent("r-maintenance", { x: 0, y: -(await rowHeight(page)) })
+  test("[pointer] dragging an event to another lane moves it to that resource", async () => {
+    await I.dragEventOnto("r-maintenance", { resource: "brooke" })
 
     await I.seeEventInResource("r-maintenance", "brooke")
     await I.dontSeeEventInResource("r-maintenance", "chidi")
   })
 
-  test("[pointer] a disabled resource's lane takes no events", async ({ page }) => {
-    await I.dragEvent("r-maintenance", { x: 0, y: await rowHeight(page) })
+  test("[pointer] a disabled resource's lane takes no events", async () => {
+    await I.dragEventOnto("r-maintenance", { resource: "dara" })
 
     await I.seeEventInResource("r-maintenance", "chidi")
     await I.dontSeeEventInResource("r-maintenance", "dara")
   })
 
-  test("[pointer] dragging the end handle shortens the event, keeping its start", async ({ page }) => {
+  test("[pointer] dragging the end handle shortens the event, keeping its start", async () => {
     const before = await I.grabTimelineSpan("r-maintenance")
-    await I.dragEventResizeHandle("r-maintenance", { x: -(await dayWidth(page)), y: 0 }, { edge: "end" })
+    await I.dragEventResizeHandle("r-maintenance", { x: -(await I.grabTimelineSlotWidth()), y: 0 }, { edge: "end" })
 
     const after = await I.grabTimelineSpan("r-maintenance")
     expect(after.offset).toBeCloseTo(before.offset, 3)
     expect(after.size).toBeCloseTo(before.size - 1 / 7, 2)
   })
 
-  test("[pointer] dragging the start handle lengthens the event, keeping its end", async ({ page }) => {
+  test("[pointer] dragging the start handle lengthens the event, keeping its end", async () => {
     const before = await I.grabTimelineSpan("r-maintenance")
-    await I.dragEventResizeHandle("r-maintenance", { x: -(await dayWidth(page)), y: 0 }, { edge: "start" })
+    await I.dragEventResizeHandle("r-maintenance", { x: -(await I.grabTimelineSlotWidth()), y: 0 }, { edge: "start" })
 
     const after = await I.grabTimelineSpan("r-maintenance")
     expect(after.offset + after.size).toBeCloseTo(before.offset + before.size, 3)
@@ -140,16 +125,16 @@ test.describe("scheduler / timeline", () => {
     await I.seeEventIsFocused("r-maintenance")
   })
 
-  test("[keyboard] a move and a resize are announced", async ({ page }) => {
+  test("[keyboard] a move and a resize are announced", async () => {
     await I.focusEvent("r-maintenance")
     await I.pressKey("ArrowRight")
-    await expect(liveRegion(page)).toContainText("Maintenance moved to Thursday, May 16, 8:30")
+    await I.seeAnnouncement("Maintenance moved to Thursday, May 16, 8:30")
 
     await I.pressKey("Shift+ArrowLeft")
-    await expect(liveRegion(page)).toContainText("Maintenance now Thursday, May 16, 8:30")
+    await I.seeAnnouncement("Maintenance now Thursday, May 16, 8:30")
 
     await I.pressKey("ArrowUp")
-    await expect(liveRegion(page)).toContainText("Brooke Chen")
+    await I.seeAnnouncement("Brooke Chen")
   })
 
   test("[keyboard] arrows with Ctrl, Meta or Alt are left alone", async () => {
@@ -163,28 +148,24 @@ test.describe("scheduler / timeline", () => {
     await I.seeEventInResource("r-maintenance", "chidi")
   })
 
-  test("[pointer] Escape puts a dragged event back, and says so", async ({ page }) => {
+  test("[pointer] Escape puts a dragged event back, and says so", async () => {
     const before = await I.grabTimelineSpan("r-maintenance")
-    const box = await I.grabEventBox("r-maintenance")
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
-    await page.mouse.down()
-    await page.mouse.move(box!.x + box!.width / 2 - 120, box!.y + box!.height / 2, { steps: 6 })
+    await I.dragEvent("r-maintenance", { x: -120, y: 0 }, { release: false })
     await I.pressKey("Escape")
-    await page.mouse.up()
+    await I.releasePointer()
 
     expect(await I.grabTimelineSpan("r-maintenance")).toEqual(before)
-    await expect(liveRegion(page)).toContainText("Maintenance put back")
+    await I.seeAnnouncement("Maintenance put back")
   })
 
-  test("[pointer] pressing an event doesn't mark it dragged until it moves", async ({ page }) => {
-    const box = await I.grabEventBox("r-maintenance")
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
-    await page.mouse.down()
+  test("[pointer] pressing an event doesn't mark it dragged until it moves", async () => {
+    await I.dragEvent("r-maintenance", { x: 0, y: 0 }, { release: false })
     await I.dontSeeEventIsDragging("r-maintenance")
+    await I.releasePointer()
 
-    await page.mouse.move(box!.x + box!.width / 2 + 60, box!.y + box!.height / 2, { steps: 4 })
+    await I.dragEvent("r-maintenance", { x: 60, y: 0 }, { release: false })
     await I.seeEventIsDragging("r-maintenance")
-    await page.mouse.up()
+    await I.releasePointer()
   })
 
   test("[pointer] next and prev move the range by a week", async () => {

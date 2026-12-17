@@ -12,6 +12,9 @@ const allDayCells = (page: Page) => page.locator("[data-scheduler-day-cell][data
  * it with the mouse, so dragstart, dragover and drop share one DataTransfer
  */
 async function dragBacklogItemToGrid(page: Page, itemId: string, atFraction = 0.3) {
+  // some frameworks render after load, so wait for both ends of the drag
+  await expect(page.getByTestId(`backlog-${itemId}`)).toBeVisible()
+  await expect(page.locator("[data-scheduler-day-column]").first()).toBeVisible()
   await page.evaluate(
     ({ itemId, atFraction }) => {
       const source = document.querySelector(`[data-testid='backlog-${itemId}']`) as HTMLElement
@@ -33,7 +36,8 @@ async function dragBacklogItemToGrid(page: Page, itemId: string, atFraction = 0.
 }
 
 /** Native HTML5 drag from the backlog onto a target. Reports whether the target prevented `dragover`, which allows the drop */
-function dragBacklogItemTo(itemId: string, target: Locator) {
+async function dragBacklogItemTo(itemId: string, target: Locator) {
+  await expect(target.page().getByTestId(`backlog-${itemId}`)).toBeVisible()
   return target.evaluate((el, itemId) => {
     const item = document.querySelector(`[data-testid=backlog-${itemId}]`)!
     const dt = new DataTransfer()

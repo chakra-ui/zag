@@ -1,7 +1,6 @@
 import { SchedulerModel } from "@zag-js/testing/playwright"
 import { schedulerAnchor } from "@zag-js/shared"
 import { expect, test, type Page } from "../../_test"
-import { holdEvent, holdEventOver } from "./_pointer"
 
 /** The anchor is a Wednesday, so its week runs Sun -2 … Sat +3. */
 const anchorDay = (offset: number) => schedulerAnchor.add({ days: offset }).toString()
@@ -13,8 +12,6 @@ let I: SchedulerModel
 const event = (page: Page, id: string) => page.locator(`[data-scheduler-event][data-event-id='${id}']`)
 const dropLog = (page: Page) => page.getByTestId("drop-log")
 const allDayRow = (page: Page) => page.locator("[data-scheduler-all-day-row]")
-const allDayCell = (page: Page, date: string) =>
-  page.locator(`[data-scheduler-day-cell][data-all-day][data-date='${date}']`)
 
 test.describe("scheduler / timeZone", () => {
   test.beforeEach(async ({ page }) => {
@@ -139,33 +136,6 @@ test.describe("scheduler / i18n", () => {
   })
 })
 
-/** Placement of an all-day bar: the cell it starts in, and how many cells wide it renders */
-function barPlacement(page: Page, id: string) {
-  return event(page, id)
-    .first()
-    .evaluate((el) => {
-      const cell = el.closest("[data-scheduler-day-cell]")!
-      const cells = [...cell.parentElement!.querySelectorAll("[data-scheduler-day-cell]")]
-      return {
-        column: cells.indexOf(cell),
-        span: Math.round(el.getBoundingClientRect().width / cell.getBoundingClientRect().width),
-      }
-    })
-}
-
-/** Drags an all-day event's edge onto the cell for `date`, resizing it by whole days */
-async function resizeAllDayTo(page: Page, id: string, edge: "start" | "end", date: string) {
-  const handle = await event(page, id)
-    .first()
-    .locator(`[data-scheduler-event-resize-handle][data-edge='${edge}']`)
-    .boundingBox()
-  const cell = await allDayCell(page, date).boundingBox()
-  await page.mouse.move(handle!.x + handle!.width / 2, handle!.y + handle!.height / 2)
-  await page.mouse.down()
-  await page.mouse.move(cell!.x + cell!.width / 2, cell!.y + cell!.height / 2, { steps: 10 })
-  await page.mouse.up()
-}
-
 /** The levels the all-day row reports, which is what sizes it */
 function allDayRowLevels(page: Page) {
   return allDayRow(page).evaluate((el) =>
@@ -194,8 +164,8 @@ test.describe("scheduler / all-day", () => {
 
   test("a multi-day event renders as one bar, not one chip per day", async ({ page }) => {
     // `offsite` runs anchor+1 -> anchor+3, wholly inside the anchor week
-    await expect(event(page, "offsite")).toHaveCount(1)
-    expect(await barPlacement(page, "offsite")).toEqual({ column: anchorColumn(1), span: 3 })
+    await I.seeEventCount("offsite", 1)
+    expect(await I.grabAllDayPlacement("offsite")).toEqual({ column: anchorColumn(1), span: 3 })
     await expect(event(page, "offsite")).not.toHaveAttribute("data-clip-end", "")
   })
 
@@ -210,64 +180,61 @@ test.describe("scheduler / all-day", () => {
   })
 
   test("[pointer] dragging moves the bar by whole days", async ({ page }) => {
-    expect(await barPlacement(page, "holiday")).toEqual({ column: anchorColumn(0), span: 1 })
-    await holdEventOver(page, I, "holiday", allDayCell(page, anchorDay(2)))
-    await page.mouse.up()
+    expect(await I.grabAllDayPlacement("holiday")).toEqual({ column: anchorColumn(0), span: 1 })
+    await I.dragEventOnto("holiday", { date: anchorDay(2), allDay: true })
     await expect(dropLog(page)).toHaveText(`holiday allDay:true ${anchorDay(2)} → ${anchorDay(2)} Δ2d0m`)
-    expect(await barPlacement(page, "holiday")).toEqual({ column: anchorColumn(2), span: 1 })
+    expect(await I.grabAllDayPlacement("holiday")).toEqual({ column: anchorColumn(2), span: 1 })
   })
 
-  test("[pointer] the bar itself tracks the pointer, with no overlay in the time grid", async ({ page }) => {
-    await holdEventOver(page, I, "holiday", allDayCell(page, anchorDay(1)))
-    expect(await barPlacement(page, "holiday")).toEqual({ column: anchorColumn(1), span: 1 })
-    await expect(page.locator("[data-scheduler-day-column] [data-scheduler-drag-ghost]:not([hidden])")).toHaveCount(0)
-    await expect(page.locator("[data-scheduler-day-column] [data-scheduler-drag-origin]:not([hidden])")).toHaveCount(0)
-    await page.mouse.up()
+  test("[pointer] the bar itself tracks the pointer, with no overlay in the time grid", async () => {
+    await I.dragEventOnto("holiday", { date: anchorDay(1), allDay: true, release: false })
+    expect(await I.grabAllDayPlacement("holiday")).toEqual({ column: anchorColumn(1), span: 1 })
+    await I.dontSeeDragPreview()
+    await I.releasePointer()
   })
 
   test("[pointer] the dragged bar stays visible — it is its own preview", async ({ page }) => {
-    await holdEventOver(page, I, "holiday", allDayCell(page, anchorDay(2)))
+    await I.dragEventOnto("holiday", { date: anchorDay(2), allDay: true, release: false })
     const bar = event(page, "holiday").first()
     await expect(bar).toBeVisible()
     await expect(bar).toHaveText("Company holiday")
     expect(await bar.evaluate((el) => getComputedStyle(el).opacity)).toBe("1")
-    await page.mouse.up()
+    await I.releasePointer()
   })
 
   test("[pointer] no bar escapes the row, at rest or mid-drag", async ({ page }) => {
     // the row is free to deepen when a drag stacks another bar; what it must never do is let one
     // spill into the time grid below
     expect(await barEscapesRow(page)).toBe(false)
-    await holdEventOver(page, I, "holiday", allDayCell(page, anchorDay(3)))
+    await I.dragEventOnto("holiday", { date: anchorDay(3), allDay: true, release: false })
     expect(await barEscapesRow(page)).toBe(false)
-    await page.mouse.up()
+    await I.releasePointer()
   })
 
-  test("[pointer] resizing the end extends the bar by whole days", async ({ page }) => {
-    await resizeAllDayTo(page, "holiday", "end", anchorDay(3))
-    expect(await barPlacement(page, "holiday")).toEqual({ column: anchorColumn(0), span: 4 })
+  test("[pointer] resizing the end extends the bar by whole days", async () => {
+    await I.dragEventResizeHandleOnto("holiday", { edge: "end", date: anchorDay(3) })
+    expect(await I.grabAllDayPlacement("holiday")).toEqual({ column: anchorColumn(0), span: 4 })
   })
 
-  test("[pointer] resizing the start pulls the bar forward", async ({ page }) => {
-    await resizeAllDayTo(page, "holiday", "end", anchorDay(3))
-    await resizeAllDayTo(page, "holiday", "start", anchorDay(2))
-    expect(await barPlacement(page, "holiday")).toEqual({ column: anchorColumn(2), span: 2 })
+  test("[pointer] resizing the start pulls the bar forward", async () => {
+    await I.dragEventResizeHandleOnto("holiday", { edge: "end", date: anchorDay(3) })
+    await I.dragEventResizeHandleOnto("holiday", { edge: "start", date: anchorDay(2) })
+    expect(await I.grabAllDayPlacement("holiday")).toEqual({ column: anchorColumn(2), span: 2 })
   })
 
-  test("[pointer] an edge dragged past the other clamps to a single day", async ({ page }) => {
-    await resizeAllDayTo(page, "holiday", "end", anchorDay(3))
+  test("[pointer] an edge dragged past the other clamps to a single day", async () => {
+    await I.dragEventResizeHandleOnto("holiday", { edge: "end", date: anchorDay(3) })
     // `end` is inclusive, so one day is the floor rather than an inverted range
-    await resizeAllDayTo(page, "holiday", "end", anchorDay(-2))
-    expect(await barPlacement(page, "holiday")).toEqual({ column: anchorColumn(0), span: 1 })
+    await I.dragEventResizeHandleOnto("holiday", { edge: "end", date: anchorDay(-2) })
+    expect(await I.grabAllDayPlacement("holiday")).toEqual({ column: anchorColumn(0), span: 1 })
   })
 
   test("[pointer] dropping an all-day event in the grid reports a timed drop", async ({ page }) => {
     // straight down into the middle of the time grid, staying in the event's own column
     const point = await I.grabPoint("holiday")
     const bar = await I.grabEventBox("holiday")
-    const grid = await page.locator("[data-scheduler-grid]").boundingBox()
-    await holdEvent(page, I, "holiday", { x: 0, y: grid!.y + grid!.height / 2 - (bar!.y + point.y) })
-    await page.mouse.up()
+    const grid = await I.grabGridBox()
+    await I.dragEvent("holiday", { x: 0, y: grid!.y + grid!.height / 2 - (bar!.y + point.y) })
 
     await expect(dropLog(page)).toContainText("allDay:false")
     const [, from, to] = (await dropLog(page).textContent())!.match(/T(\d{2}:\d{2}):00 → \S*T(\d{2}:\d{2}):00/)!
@@ -276,8 +243,7 @@ test.describe("scheduler / all-day", () => {
   })
 
   test("[pointer] dropping a timed event in the all-day row reports an all-day drop", async ({ page }) => {
-    await holdEventOver(page, I, "standup-wed", allDayCell(page, anchorDay(0)))
-    await page.mouse.up()
+    await I.dragEventOnto("standup-wed", { date: anchorDay(0), allDay: true })
     await expect(dropLog(page)).toHaveText(`standup-wed allDay:true ${anchorDay(0)} → ${anchorDay(0)} Δ0d-540m`)
   })
 

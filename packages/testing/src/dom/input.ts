@@ -194,16 +194,23 @@ export function doubleClick(el: Element) {
   mouse(el, "dblclick", { detail: 2 })
 }
 
+/** Where a drag left the pointer down, so it can be lifted later */
+export interface HeldPointer {
+  el: Element
+  point: { clientX: number; clientY: number }
+}
+
 export interface DragInit {
   from: Point
   to: Point
   steps?: number | undefined
+  release?: boolean | undefined
   /** Runs between moves, so listeners attached after the press are in place */
   wait: (ms: number) => Promise<void>
 }
 
 /** Press, moves and release, all dispatched on `el` so they bubble to document-level listeners */
-export async function drag(el: Element, { from, to, steps = 1, wait }: DragInit) {
+export async function drag(el: Element, { from, to, steps = 1, release = true, wait }: DragInit) {
   if (isDisabled(el)) throw new Error("cannot drag a disabled element")
   const start = at(el, from)
   const dx = (to.x - from.x) / steps
@@ -219,6 +226,12 @@ export async function drag(el: Element, { from, to, steps = 1, wait }: DragInit)
     mouse(el, "mousemove", { buttons: 1, ...point })
     await wait(16)
   }
+  if (!release) return { el, point }
+  releasePointer({ el, point })
+}
+
+/** Lifts a held pointer where it was left */
+export function releasePointer({ el, point }: HeldPointer) {
   pointer(el, "pointerup", { pointerType: "mouse", ...point })
   mouse(el, "mouseup", { detail: 1, ...point })
 }
@@ -227,11 +240,12 @@ export interface DragOntoInit {
   /** Found once the pointer is down, since the press may render it */
   destination: () => Element
   steps?: number | undefined
+  release?: boolean | undefined
   wait: (ms: number) => Promise<void>
 }
 
 /** Press on `el`, then moves and release on the destination, the element under the pointer by then */
-export async function dragOnto(el: Element, { destination, steps = 1, wait }: DragOntoInit) {
+export async function dragOnto(el: Element, { destination, steps = 1, release = true, wait }: DragOntoInit) {
   if (isDisabled(el)) throw new Error("cannot drag a disabled element")
   const start = center(el)
   hover(el)
@@ -252,8 +266,8 @@ export async function dragOnto(el: Element, { destination, steps = 1, wait }: Dr
     mouse(target, "mousemove", { buttons: 1, ...point })
     await wait(16)
   }
-  pointer(target, "pointerup", { pointerType: "mouse", ...point })
-  mouse(target, "mouseup", { detail: 1, ...point })
+  if (!release) return { el: target, point }
+  releasePointer({ el: target, point })
 }
 
 /** Dispatches a wheel event; simulated DOMs don't scroll, so the element's scroll offsets are moved too */

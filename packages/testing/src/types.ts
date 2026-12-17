@@ -119,11 +119,15 @@ export interface DragOptions {
   to: Point
   /** Pointer moves between press and release. @default 1 */
   steps?: number | undefined
+  /** Lift the pointer at the end. Turn off to check the gesture mid-drag, then call `releasePointer`. @default true */
+  release?: boolean | undefined
 }
 
 export interface DragOntoOptions {
   /** Pointer moves between press and release. @default 1 */
   steps?: number | undefined
+  /** Lift the pointer at the end. Turn off to check the gesture mid-drag, then call `releasePointer`. @default true */
+  release?: boolean | undefined
 }
 
 /**
@@ -227,6 +231,8 @@ export interface Driver {
    * found once the pointer is down, so pressing may render it, like an item in a popup the press opens
    */
   dragOnto(target: Target, destination: Target, options?: DragOntoOptions): Promise<void>
+  /** Lifts a pointer a drag left down with `release: false`, where it is */
+  releasePointer(): Promise<void>
   /** Turns the mouse wheel with the pointer over the target's center */
   wheel(target: Target, options: WheelOptions): Promise<void>
   /** Waits `ms`, advancing fake timers when configured */

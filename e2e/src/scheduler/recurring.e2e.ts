@@ -1,24 +1,10 @@
 import { SchedulerModel } from "@zag-js/testing/playwright"
 import { schedulerAnchor } from "@zag-js/shared"
-import { expect, test, type Page } from "../../_test"
+import { expect, test } from "../../_test"
 
 let I: SchedulerModel
 
 const anchorDay = (offset: number) => schedulerAnchor.add({ days: offset }).toString().slice(0, 10)
-
-const instances = (page: Page, baseId: string) => page.locator(`[data-scheduler-event][data-event-id^='${baseId}:']`)
-
-/** Expanded instances of a recurring series, as `<id>:<n>` */
-function instanceIdsOf(page: Page, baseId: string) {
-  return instances(page, baseId).evaluateAll((els) => els.map((e) => e.getAttribute("data-event-id")!))
-}
-
-/** The days a recurring series lands on, in column order */
-function instanceDaysOf(page: Page, baseId: string) {
-  return instances(page, baseId).evaluateAll((els) =>
-    els.map((e) => e.closest("[data-scheduler-day-column]")!.getAttribute("data-date")!.slice(0, 10)).sort(),
-  )
-}
 
 test.describe("scheduler / recurring", () => {
   test.beforeEach(async ({ page }) => {
@@ -30,31 +16,33 @@ test.describe("scheduler / recurring", () => {
     await I.checkAccessibility()
   })
 
-  test("FREQ=DAILY expands to one instance per day through the range", async ({ page }) => {
+  test("FREQ=DAILY expands to one instance per day through the range", async () => {
     // the series starts on the anchor, so it covers the anchor through the last visible day
-    expect(await instanceDaysOf(page, "daily")).toEqual([anchorDay(0), anchorDay(1), anchorDay(2), anchorDay(3)])
+    await I.seeSeriesDates("daily", [anchorDay(0), anchorDay(1), anchorDay(2), anchorDay(3)])
   })
 
-  test("BYDAY expands only on the listed weekdays", async ({ page }) => {
+  test("BYDAY expands only on the listed weekdays", async () => {
     // MWF from a Wednesday anchor: Wed and Fri fall inside the week, Mon is before the series
-    expect(await instanceDaysOf(page, "mwf")).toEqual([anchorDay(0), anchorDay(2)])
+    await I.seeSeriesDates("mwf", [anchorDay(0), anchorDay(2)])
   })
 
-  test("INTERVAL=2 skips the off weeks", async ({ page }) => {
-    expect(await instanceDaysOf(page, "biweekly-tue")).toEqual([anchorDay(-1)])
+  test("INTERVAL=2 skips the off weeks", async () => {
+    await I.seeSeriesDates("biweekly-tue", [anchorDay(-1)])
   })
 
-  test("every instance of a series carries a distinct id", async ({ page }) => {
-    const ids = await instanceIdsOf(page, "daily")
+  test("every instance of a series carries a distinct id", async () => {
+    await I.seeSeriesCount("daily", 4)
+    const ids = await I.grabSeriesIds("daily")
     expect(new Set(ids).size).toBe(ids.length)
-    for (const id of ids) expect(id).toMatch(/^daily:\d+$/)
+    expect(ids.every((id) => /^daily:\d+$/.test(id))).toBe(true)
   })
 
-  test("[pointer] navigating forward re-expands the series", async ({ page }) => {
-    const before = await instanceDaysOf(page, "daily")
+  test("[pointer] navigating forward re-expands the series", async () => {
+    await I.seeSeriesCount("daily", 4)
+    const before = await I.grabSeriesDates("daily")
     await I.clickNextTrigger()
-    const after = await instanceDaysOf(page, "daily")
-    expect(after).not.toEqual(before)
+    await expect.poll(() => I.grabSeriesDates("daily")).not.toEqual(before)
+    const after = await I.grabSeriesDates("daily")
     // COUNT=10 from the anchor, so the tail lands in the following week
     expect(after.length).toBeGreaterThan(0)
   })
