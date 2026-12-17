@@ -396,7 +396,7 @@ export function createAgent(options: CreateAgentOptions) {
 
   function scan(): Live[] {
     const found: Live[] = []
-    // Popup contents, like a dialog's, whose fields and buttons belong to the popup.
+    // Popup contents, like a dialog's, whose buttons belong to the popup. Its text fields are still listed.
     const owned: Element[] = []
     const isOwned = (el: Element) => !!el.closest(ownedSelector) || owned.some((container) => container.contains(el))
 
@@ -444,7 +444,7 @@ export function createAgent(options: CreateAgentOptions) {
     // Plain text fields, which Zag leaves to the page.
     for (const el of doc.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")) {
       if (isPart(el, ids) || !isTextField(el)) continue
-      if (isOutside(el) || isOwned(el)) continue
+      if (isOutside(el)) continue
 
       const label = nameOf(el)
       const blocked = blockedOf(el)

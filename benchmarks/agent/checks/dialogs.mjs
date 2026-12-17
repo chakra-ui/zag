@@ -16,5 +16,20 @@ export default async function ({ open, check }) {
     assert.equal(await isOpen(), true)
   })
 
+  await check("the dialog's text fields are listed and filled, and its buttons stay with it", async () => {
+    const entries = await list()
+    assert.ok(
+      entries.some((entry) => entry.kind === "field" && entry.label === "Name"),
+      JSON.stringify(entries),
+    )
+    assert.ok(entries.some((entry) => entry.kind === "field" && entry.label === "Email"))
+    assert.ok(!entries.some((entry) => entry.kind === "button" && entry.label === "Save profile"))
+    const result = await run(
+      { ref: "Name", action: "setValue", value: "Ada" },
+      { ref: "Email", action: "setValue", value: "ada@example.com" },
+    )
+    assert.equal(result.ok, true, JSON.stringify(result.error))
+  })
+
   await check("the page threw no errors", async () => assert.deepEqual(view.errors, []))
 }
