@@ -5,7 +5,7 @@ import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { defaultTranslations } from "./scheduler.translations"
 import type { Required } from "@zag-js/types"
-import { createAutoScroll, getNearestScrollableAncestor } from "@zag-js/dom-query/scroll"
+import { createAutoScroll, getScrollParent } from "@zag-js/dom-query/scroll"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import * as dom from "./scheduler.dom"
 import type { SchedulerEvent, SchedulerSchema, SchedulerTranslations } from "./scheduler.types"
@@ -223,7 +223,7 @@ export const machine = createMachine<SchedulerSchema>({
       },
       trackDrag({ scope, send, event }) {
         const gridEl = dom.getGridEl(scope)
-        const scrollEl = gridEl ? getNearestScrollableAncestor(gridEl) : null
+        const scrollEl = gridEl ? getScrollParent(gridEl) : null
         let lastPoint = event.point
 
         // scrolling moves the grid under a still pointer, so the drop time has to follow

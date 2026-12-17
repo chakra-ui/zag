@@ -3,10 +3,11 @@ import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { raf } from "@zag-js/dom-query"
 import { getFirstTabbable } from "@zag-js/dom-query/tabbable"
 import { createSharedIntersectionObserver } from "@zag-js/dom-query/observe"
+import { getScrollParent } from "@zag-js/dom-query/scroll"
 import { ensureProps, warn } from "@zag-js/utils/guard"
 import * as dom from "./infinite-scroll.dom"
 import type { InfiniteScrollParams, InfiniteScrollSchema, LoadMoreReason } from "./infinite-scroll.types"
-import { getRootMargin, getScrollingElement, resolveScroller } from "./infinite-scroll.utils"
+import { getRootMargin } from "./infinite-scroll.utils"
 
 const { createMachine, and, not } = setup<InfiniteScrollSchema>()
 
@@ -182,7 +183,7 @@ export const machine = createMachine({
 
       snapshotScrollAnchor({ prop, scope, refs }) {
         if (prop("edge") !== "start") return
-        const el = getScrollerEl(scope, prop("scrollEl"))
+        const el = getScrollerEl({ scope, prop })
         if (!el) return
         const vertical = prop("orientation") === "vertical"
         refs.set("anchor", {
@@ -271,8 +272,8 @@ function observeSentinel({ scope, prop, send }: InfiniteScrollParams) {
   const sentinelEl = dom.getSentinelEl(scope)
   if (!sentinelEl) return
 
-  const root = getObserverRoot(scope, prop("scrollEl"))
-  const scrollerEl = getScrollingElement(root, scope.getDoc())
+  const root = getObserverRoot({ scope, prop })
+  const scrollerEl = root ?? getPageScroller(scope)
   warnIfUnreachable(root)
 
   const rootMargin = getRootMargin({
@@ -306,13 +307,26 @@ function getLoadReason(prop: InfiniteScrollParams["prop"], el: HTMLElement | nul
   return viewportSize > 0 && contentSize <= viewportSize ? "autofill" : "scroll"
 }
 
-// `null` means the page viewport
-function getObserverRoot(scope: InfiniteScrollParams["scope"], scrollEl?: (() => HTMLElement | null) | undefined) {
-  return scrollEl?.() ?? resolveScroller(dom.getSentinelEl(scope))
+type ScrollParams = Pick<InfiniteScrollParams, "scope" | "prop">
+
+// `null` means the page viewport. Looked up each time observing starts, so a list that grows
+// to overflow its container switches from the page to the container on the next count change.
+function getObserverRoot({ scope, prop }: ScrollParams) {
+  const scrollEl = prop("scrollEl")?.()
+  if (scrollEl) return scrollEl
+  const sentinelEl = dom.getSentinelEl(scope)
+  if (!sentinelEl) return null
+  return getScrollParent(sentinelEl, { axis: prop("orientation") === "vertical" ? "y" : "x" })
 }
 
-function getScrollerEl(scope: InfiniteScrollParams["scope"], scrollEl?: (() => HTMLElement | null) | undefined) {
-  return getScrollingElement(getObserverRoot(scope, scrollEl), scope.getDoc())
+function getPageScroller(scope: InfiniteScrollParams["scope"]) {
+  const doc = scope.getDoc()
+  return (doc.scrollingElement as HTMLElement | null) ?? doc.documentElement
+}
+
+/** The element to measure, and to correct the scroll position on */
+function getScrollerEl(params: ScrollParams) {
+  return getObserverRoot(params) ?? getPageScroller(params.scope)
 }
 
 const KEYBOARD_ROLE_RE = /^(listbox|grid|treegrid|tree|menu|table|dialog|application)$/

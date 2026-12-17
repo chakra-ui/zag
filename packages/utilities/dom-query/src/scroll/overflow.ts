@@ -53,13 +53,16 @@ export interface ScrollParentOptions extends ScrollableOptions {
   stop?: ((el: HTMLElement) => boolean) | undefined
 }
 
-/** The nearest scrollable ancestor of `el`, excluding the page scroller. Use for scrolling */
+/**
+ * The nearest ancestor the user can scroll right now: its overflow is `auto`, `scroll` or `overlay`, and its content
+ * overflows it. `null` means the page scrolls. Use for scrolling
+ */
 export function getScrollParent(el: Node, options: ScrollParentOptions = {}): HTMLElement | null {
-  const { stop } = options
+  const { stop, axis } = options
   let node = getParentNode(el)
   while (isHTMLElement(node) && !isRootElement(node)) {
     if (stop?.(node)) return null
-    if (isScrollable(node, options)) return node
+    if (canUserScroll(node, axis)) return node
     node = getParentNode(node)
   }
   return null
@@ -73,14 +76,8 @@ export function canScrollAxis(el: HTMLElement, axis: "x" | "y"): boolean {
   return USER_SCROLL_RE.test(axis === "x" ? style.overflowX : style.overflowY)
 }
 
-/** The nearest ancestor the user can scroll and whose content overflows it */
-export function getNearestScrollableAncestor(el: Node): HTMLElement | null {
-  const parent = getParentNode(el)
-  if (isRootElement(parent)) return null
-  if (isHTMLElement(parent)) {
-    const overflowsX = canScrollAxis(parent, "x") && parent.scrollWidth > parent.clientWidth
-    const overflowsY = canScrollAxis(parent, "y") && parent.scrollHeight > parent.clientHeight
-    if (overflowsX || overflowsY) return parent
-  }
-  return getNearestScrollableAncestor(parent)
+function canUserScroll(el: HTMLElement, axis?: "x" | "y") {
+  const x = axis !== "y" && canScrollAxis(el, "x") && el.scrollWidth > el.clientWidth
+  const y = axis !== "x" && canScrollAxis(el, "y") && el.scrollHeight > el.clientHeight
+  return x || y
 }
