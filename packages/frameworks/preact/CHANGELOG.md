@@ -1,5 +1,19 @@
 # @zag-js/preact
 
+## 1.49.4
+
+### Patch Changes
+
+- [#3815](https://github.com/chakra-ui/zag/pull/3815)
+  [`cbaa25f`](https://github.com/chakra-ui/zag/commit/cbaa25f7c030955dba506a79cb380ad22f8ab823) Thanks
+  [@panthershark](https://github.com/panthershark)! - - Fix uncompiled JSX in `dist/portal.mjs` and `dist/portal.js`,
+  which broke bundlers like Vite 8.
+- Updated dependencies []:
+  - @zag-js/core@1.49.4
+  - @zag-js/store@1.49.4
+  - @zag-js/types@1.49.4
+  - @zag-js/utils@1.49.4
+
 ## 1.49.3
 
 ### Patch Changes

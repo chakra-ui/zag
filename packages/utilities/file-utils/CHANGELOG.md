@@ -1,5 +1,12 @@
 # @zag-js/file-utils
 
+## 1.49.4
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/i18n-utils@1.49.4
+
 ## 1.49.3
 
 ### Patch Changes
