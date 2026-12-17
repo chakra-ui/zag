@@ -6,7 +6,7 @@ import {
   exceedsMaxSelected,
   toggleSelectAll,
 } from "@zag-js/collection"
-import { createGuards, createMachine, type Params } from "@zag-js/core"
+import { createGuards, createMachine, type Params, type TeardownReason } from "@zag-js/core"
 import {
   isDismissable,
   isDismissedFromOutside,
@@ -18,6 +18,7 @@ import { getAdjacentTabbable, getInitialFocus } from "@zag-js/dom-query/tabbable
 import { markAsInternalChangeEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver, resizeObserverContentBox, trackRenderedParts } from "@zag-js/dom-query/observe"
 import { scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { getPlacement, type Placement } from "@zag-js/popper"
@@ -50,6 +51,7 @@ export const machine = createMachine<SelectSchema>({
   props({ props }) {
     return {
       loopFocus: false,
+      modal: false,
       pageSize: 10,
       closeOnSelect: !props.multiple,
       popupType: "listbox",
@@ -675,23 +677,32 @@ export const machine = createMachine<SelectSchema>({
         })
       },
 
-      trackDismissableElement({ scope, send, prop, context }) {
+      trackDismissableElement({ scope, send, prop, context, watchEffect }) {
         const contentEl = () => dom.getContentEl(scope)
-        return trackDismissableElement(contentEl, {
-          type: "listbox",
-          onLayerChange(layer) {
-            context.set("layer", layer)
-          },
-          defer: true,
-          getRootNode: scope.getRootNode,
-          exclude: [dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
-          // read on each attempt, so a change while open applies
-          dismissable: (details) => isDismissable(prop("dismissable"), details),
-          onDismiss(details) {
-            const { reason } = details
-            const restoreFocus = isDismissedFromOutside(details) ? !(details.focusable || details.contextmenu) : true
-            send({ type: "CLOSE", src: reason, restoreFocus, focusVisible: reason === "escape-key" })
-          },
+        return watchEffect([() => prop("modal")], () => {
+          const modal = prop("modal")
+          const unlockScroll = modal ? lockScroll(scope.getDoc()) : undefined
+          const stopDismissable = trackDismissableElement(contentEl, {
+            type: "listbox",
+            onLayerChange(layer) {
+              context.set("layer", layer)
+            },
+            defer: true,
+            getRootNode: scope.getRootNode,
+            pointerBlocking: modal,
+            exclude: [dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
+            // read on each attempt, so a change while open applies
+            dismissable: (details) => isDismissable(prop("dismissable"), details),
+            onDismiss(details) {
+              const { reason } = details
+              const restoreFocus = isDismissedFromOutside(details) ? !(details.focusable || details.contextmenu) : true
+              send({ type: "CLOSE", src: reason, restoreFocus, focusVisible: reason === "escape-key" })
+            },
+          })
+          return (reason: TeardownReason) => {
+            stopDismissable(reason)
+            unlockScroll?.()
+          }
         })
       },
 

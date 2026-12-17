@@ -341,6 +341,16 @@ export function SelectLoopFocus() {
   )
 }
 
+export function SelectModal() {
+  const api = useSelect({ modal: true })
+  return (
+    <Stack>
+      <Field api={api} />
+      <Log label="modal" value="true" />
+    </Stack>
+  )
+}
+
 export function SelectDeselectable() {
   const api = useSelect({ deselectable: true, defaultValue: ["NG"] })
   return (
@@ -892,6 +902,7 @@ export const selectExamples = {
   SelectPositioning,
   SelectAlignWithTrigger,
   SelectLoopFocus,
+  SelectModal,
   SelectDeselectable,
   SelectValueChange,
   SelectGroups,

@@ -323,6 +323,16 @@ export function ColorPickerSwatches() {
   return <Picker api={api} swatches />
 }
 
+export function ColorPickerModal() {
+  const api = useColorPicker({ modal: true })
+  return (
+    <Stack align="center">
+      <Picker api={api} />
+      <Log label="modal" value="true" />
+    </Stack>
+  )
+}
+
 export function ColorPickerOpenControlled() {
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState("—")

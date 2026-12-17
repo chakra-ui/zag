@@ -1,0 +1,6 @@
+---
+"@zag-js/date-picker": patch
+---
+
+- Add `modal`, off by default, to block outside clicks and lock page scroll while the calendar is open. The inputs and
+  triggers stay usable.

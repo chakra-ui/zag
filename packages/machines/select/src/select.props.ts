@@ -26,6 +26,7 @@ export const props = createProps<SelectProps>()([
   "loopFocus",
   "multiple",
   "maxSelected",
+  "modal",
   "name",
   "onHighlightChange",
   "onOpenChange",

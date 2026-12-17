@@ -371,6 +371,12 @@ export interface DatePickerProps extends DirectionProperty, CommonProperties, Fi
    * Whether to render the date picker inline
    */
   inline?: boolean | undefined
+  /**
+   * Whether the calendar blocks outside pointers and locks scroll while open. The inputs and triggers stay usable.
+   * Ignored when `inline` is set.
+   * @default false
+   */
+  modal?: boolean | undefined
 }
 
 type PropsWithDefault =
@@ -386,6 +392,7 @@ type PropsWithDefault =
   | "parse"
   | "defaultFocusedValue"
   | "allowOutsideDaySelection"
+  | "modal"
 
 interface InputValue {
   index: number

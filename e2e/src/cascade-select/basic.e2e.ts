@@ -1,6 +1,7 @@
 import { CascadeSelectModel } from "@zag-js/testing/playwright"
 import { test, type Page } from "../../_test"
-import { part } from "../../_utils"
+import { addOutsideButton, part, pressOutsideButton, seeOutsideClicks } from "../../_utils"
+import { ScrollLockModel } from "../../models/scroll-lock.model"
 
 const item = (page: Page, text: string) =>
   page
@@ -96,6 +97,70 @@ test.describe("controlled", () => {
     await I.seeList(2)
     await I.seeNumberOfHighlightedItems(3)
     await I.seeItemIsHighlighted("New York")
+  })
+})
+
+test.describe("cascade-select / modal", () => {
+  test.beforeEach(async ({ page }) => {
+    await addOutsideButton(page)
+  })
+
+  test("non-modal: a press outside closes the lists and reaches the page", async ({ page }) => {
+    const lock = new ScrollLockModel({ page })
+
+    await I.clickTrigger()
+    await I.seeContent()
+    await lock.dontSeeIsLocked()
+
+    await pressOutsideButton(page)
+    await I.dontSeeContent()
+    await seeOutsideClicks(page, 1)
+  })
+
+  test("modal: locks scroll while open", async ({ page, controls }) => {
+    const lock = new ScrollLockModel({ page })
+    await controls.bool("modal", true)
+
+    await I.clickTrigger()
+    await I.seeContent()
+    await lock.seeIsLocked()
+
+    await I.pressKey("Escape")
+    await I.dontSeeContent()
+    await lock.dontSeeIsLocked()
+  })
+
+  test("modal: a press outside only closes the lists", async ({ page, controls }) => {
+    await controls.bool("modal", true)
+
+    await I.clickTrigger()
+    await I.seeContent()
+
+    await pressOutsideButton(page)
+    await I.dontSeeContent()
+    await seeOutsideClicks(page, 0)
+    await I.seeTriggerIsFocused()
+  })
+
+  test("modal: the lists stay usable", async ({ controls }) => {
+    await controls.bool("modal", true)
+
+    await I.clickTrigger()
+    await I.clickItem("Africa")
+    await I.seeList(1)
+    await I.clickItem("Algeria")
+    await I.seeList(2)
+  })
+
+  test("modal: the page is usable again after the lists close", async ({ page, controls }) => {
+    await controls.bool("modal", true)
+
+    await I.clickTrigger()
+    await I.pressKey("Escape")
+    await I.dontSeeContent()
+
+    await pressOutsideButton(page)
+    await seeOutsideClicks(page, 1)
   })
 })
 

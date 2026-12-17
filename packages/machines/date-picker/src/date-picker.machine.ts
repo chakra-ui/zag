@@ -122,6 +122,7 @@ export const machine = createMachine<DatePickerSchema>({
       minView,
       maxView,
       allowOutsideDaySelection: false,
+      modal: false,
       closeOnSelect: true,
       format(date, { locale, timeZone }) {
         const formatter = new DateFormatter(locale, {
@@ -835,35 +836,43 @@ export const machine = createMachine<DatePickerSchema>({
         })
       },
 
-      trackPopup({ scope, send, context, prop }) {
+      trackPopup({ scope, send, context, prop, watchEffect }) {
         if (prop("inline")) return
 
-        // the machine moves focus itself, so this only tracks the layer
-        return trackPopup(
-          () => dom.getContentEl(scope),
-          () => ({
-            type: "popover",
-            modal: false,
-            manageFocus: false,
-            id: scope.id,
-            parentId: prop("parentId"),
-            getRootNode: scope.getRootNode,
-            getTriggerEls: () => [...dom.getInputEls(scope), dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
-            persistentElements: prop("persistentElements"),
-            onLayerChange: (layer) => context.set("layer", layer),
-            onDismiss(details) {
-              const { reason } = details
-              if (reason === "escape-key") {
-                send({ type: "TABLE.ESCAPE", src: "escape-key", focusVisible: true })
-                return
-              }
-              if (isDismissedFromOutside(details)) {
-                context.set("restoreFocus", !(details.focusable || details.contextmenu))
-              }
-              send({ type: "INTERACT_OUTSIDE", src: reason, focusVisible: false })
-            },
-          }),
-        )
+        return watchEffect([() => prop("modal")], () => {
+          const modal = prop("modal")
+          // the inputs and triggers stay clickable while a modal calendar blocks the page
+          const controlEls = modal
+            ? [() => dom.getControlEl(scope), () => dom.getTriggerEl(scope), () => dom.getClearTriggerEl(scope)]
+            : []
+
+          // the machine moves focus itself, so this only tracks the layer
+          return trackPopup(
+            () => dom.getContentEl(scope),
+            () => ({
+              type: "popover",
+              modal: modal ? "pointer" : false,
+              manageFocus: false,
+              id: scope.id,
+              parentId: prop("parentId"),
+              getRootNode: scope.getRootNode,
+              getTriggerEls: () => [...dom.getInputEls(scope), dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
+              persistentElements: [...(prop("persistentElements") ?? []), ...controlEls],
+              onLayerChange: (layer) => context.set("layer", layer),
+              onDismiss(details) {
+                const { reason } = details
+                if (reason === "escape-key") {
+                  send({ type: "TABLE.ESCAPE", src: "escape-key", focusVisible: true })
+                  return
+                }
+                if (isDismissedFromOutside(details)) {
+                  context.set("restoreFocus", !(details.focusable || details.contextmenu))
+                }
+                send({ type: "INTERACT_OUTSIDE", src: reason, focusVisible: false })
+              },
+            }),
+          )
+        })
       },
     },
 

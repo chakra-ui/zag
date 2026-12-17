@@ -26,6 +26,7 @@ export const props = createProps<ComboboxProps>()([
   "invalid",
   "loading",
   "loopFocus",
+  "modal",
   "multiple",
   "maxSelected",
   "name",

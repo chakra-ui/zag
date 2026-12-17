@@ -240,6 +240,16 @@ export function CascadeSelectKeepOpen() {
   )
 }
 
+export function CascadeSelectModal() {
+  const api = useCascadeSelect({ modal: true })
+  return (
+    <Stack>
+      <Field api={api} />
+      <Log label="modal" value="true" />
+    </Stack>
+  )
+}
+
 export function CascadeSelectLoopFocus() {
   const api = useCascadeSelect({ loopFocus: true })
   return (

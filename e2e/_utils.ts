@@ -104,6 +104,32 @@ export const clickOutside = async (page: Page) => {
   return page.click("body", { force: true })
 }
 
+/** A page button that counts its clicks, for checking whether a press outside a popup reaches the page */
+export async function addOutsideButton(page: Page) {
+  await page.locator("main").evaluate((main) => {
+    const button = document.createElement("button")
+    button.type = "button"
+    button.textContent = "Outside"
+    button.dataset.clicks = "0"
+    button.addEventListener("click", () => (button.dataset.clicks = `${Number(button.dataset.clicks) + 1}`))
+    // first, so the open list can't cover it
+    main.prepend(button)
+  })
+}
+
+export const outsideButton = (page: Page) => page.getByRole("button", { name: "Outside", exact: true })
+
+/** Raw mouse input: a blocked page fails Playwright's check that the button receives the click */
+export async function pressOutsideButton(page: Page) {
+  const box = await outsideButton(page).boundingBox()
+  if (!box) throw new Error("Outside button not found")
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+}
+
+export async function seeOutsideClicks(page: Page, count: number) {
+  await expect(outsideButton(page)).toHaveAttribute("data-clicks", `${count}`)
+}
+
 export const rect = async (el: Locator) => {
   const bbox = await el.boundingBox()
 

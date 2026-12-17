@@ -388,6 +388,17 @@ export function DatePickerOpenOnClick() {
   )
 }
 
+export function DatePickerModal() {
+  const api = useDatePicker({ modal: true })
+  return (
+    <Stack align="center">
+      <Field api={api} label="Date" />
+      <Popover api={api} />
+      <Log label="modal" value="true" />
+    </Stack>
+  )
+}
+
 export function DatePickerMinMax() {
   const min = now().subtract({ days: 3 })
   const max = now().add({ days: 10 })

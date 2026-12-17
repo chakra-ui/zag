@@ -108,6 +108,17 @@ export function MenuControlled() {
   )
 }
 
+export function MenuModal() {
+  const api = useMenu({ modal: true })
+  return (
+    <Stack align="center">
+      <Trigger api={api} />
+      <Content api={api} />
+      <Log label="modal" value="true" />
+    </Stack>
+  )
+}
+
 export function MenuGroups() {
   const api = useMenu()
   return (
@@ -452,6 +463,7 @@ export const menuExamples = {
   MenuSelection,
   MenuOpenChange,
   MenuControlled,
+  MenuModal,
   MenuGroups,
   MenuOptions,
   MenuFilter,

@@ -7,7 +7,8 @@ import {
   resolveSelectedItems,
   toggleSelectAll,
 } from "@zag-js/collection"
-import { setup, type Params, type Transition } from "@zag-js/core"
+import { setup, type Params, type TeardownReason, type Transition } from "@zag-js/core"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import { isDismissable, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
 import { AnimationFrame, clickIfLink, getModifierKeys, isApple, nextTick, raf } from "@zag-js/dom-query"
 import { setCaretToEnd } from "@zag-js/dom-query/caret"
@@ -69,6 +70,7 @@ export const machine = createMachine({
       defaultInputValue: "",
       closeOnSelect: !props.multiple,
       allowCustomValue: false,
+      modal: false,
       selectionBehavior: props.multiple ? "clear" : "replace",
       openOnKeyPress: true,
       openOnChange: true,
@@ -785,33 +787,45 @@ export const machine = createMachine({
       trackFocusVisible({ scope }) {
         return trackFocusVisible({ root: scope.getRootNode?.() })
       },
-      trackDismissableLayer({ send, prop, scope, context }) {
+      trackDismissableLayer({ send, prop, scope, context, watchEffect }) {
         if (prop("inline")) return
         const contentEl = () => dom.getContentEl(scope)
-        return trackDismissableElement(contentEl, {
-          type: "listbox",
-          onLayerChange(layer) {
-            context.set("layer", layer)
-          },
-          defer: true,
-          getRootNode: scope.getRootNode,
-          // Moving into the chips isn't leaving the combobox
-          exclude: () => [
-            dom.getInputEl(scope),
-            dom.getTriggerEl(scope),
-            dom.getClearTriggerEl(scope),
-            dom.getChipGroupEl(scope),
-          ],
-          // read on each attempt, so a change while open applies
-          dismissable: (details) => isDismissable(prop("dismissable"), details),
-          onDismiss(details) {
-            if (details.reason === "escape-key") {
-              details.event?.stopPropagation()
-              send({ type: "LAYER.ESCAPE", src: "escape-key" })
-              return
-            }
-            send({ type: "LAYER.INTERACT_OUTSIDE", src: "interact-outside", restoreFocus: false })
-          },
+        // the input, triggers and chips are part of the combobox, so they're never outside
+        const controlEls = [
+          () => dom.getInputEl(scope),
+          () => dom.getTriggerEl(scope),
+          () => dom.getClearTriggerEl(scope),
+          () => dom.getChipGroupEl(scope),
+        ]
+        return watchEffect([() => prop("modal")], () => {
+          const modal = prop("modal")
+          const unlockScroll = modal ? lockScroll(scope.getDoc()) : undefined
+          const stopDismissable = trackDismissableElement(contentEl, {
+            type: "listbox",
+            onLayerChange(layer) {
+              context.set("layer", layer)
+            },
+            defer: true,
+            getRootNode: scope.getRootNode,
+            pointerBlocking: modal,
+            exclude: () => controlEls.map((getEl) => getEl()),
+            // and stay clickable while a modal list blocks the page
+            persistentElements: modal ? controlEls : undefined,
+            // read on each attempt, so a change while open applies
+            dismissable: (details) => isDismissable(prop("dismissable"), details),
+            onDismiss(details) {
+              if (details.reason === "escape-key") {
+                details.event?.stopPropagation()
+                send({ type: "LAYER.ESCAPE", src: "escape-key" })
+                return
+              }
+              send({ type: "LAYER.INTERACT_OUTSIDE", src: "interact-outside", restoreFocus: false })
+            },
+          })
+          return (reason: TeardownReason) => {
+            stopDismissable(reason)
+            unlockScroll?.()
+          }
         })
       },
       // Chips can be removed while the list is closed, so their region lives as long as the combobox

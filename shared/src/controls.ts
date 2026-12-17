@@ -23,6 +23,7 @@ export const cascadeSelectControls = defineControls({
   multiple: { type: "boolean", defaultValue: false },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
   closeOnSelect: { type: "boolean", defaultValue: true },
+  modal: { type: "boolean", defaultValue: false },
   allowParentSelection: { type: "boolean", defaultValue: false },
   highlightTrigger: {
     type: "select",
@@ -62,6 +63,7 @@ export const comboboxControls = defineControls({
   loopFocus: { type: "boolean", defaultValue: true },
   openOnClick: { type: "boolean", defaultValue: false },
   allowCustomValue: { type: "boolean", defaultValue: false },
+  modal: { type: "boolean", defaultValue: false },
 })
 
 export const autocompleteControls = defineControls({
@@ -256,6 +258,7 @@ export const selectControls = defineControls({
   readOnly: { type: "boolean", defaultValue: false },
   deselectable: { type: "boolean", defaultValue: false },
   closeOnSelect: { type: "boolean", defaultValue: true },
+  modal: { type: "boolean", defaultValue: false },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
 })
 
@@ -291,6 +294,7 @@ export const datePickerControls = defineControls({
   startOfWeek: { type: "number", defaultValue: 0 },
   fixedWeeks: { type: "boolean", defaultValue: false },
   openOnClick: { type: "boolean", defaultValue: false },
+  modal: { type: "boolean", defaultValue: false },
   locale: {
     type: "select",
     options: ["en-US", "en-GB", "fr-FR", "de-DE", "cs-CZ", "ja-JP", "mk-MK", "zh-CN"] as const,
@@ -371,6 +375,7 @@ export const colorPickerControls = defineControls({
     transformValue: (value) => (value === "none" ? false : value),
   },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
+  modal: { type: "boolean", defaultValue: false },
 })
 
 export const fileUploadControls = defineControls({

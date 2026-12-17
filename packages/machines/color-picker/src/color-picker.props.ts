@@ -23,6 +23,7 @@ export const props = createProps<ColorPickerProps>()([
   "initialFocusEl",
   "finalFocusEl",
   "inline",
+  "modal",
   "name",
   "positioning",
   "onFormatChange",

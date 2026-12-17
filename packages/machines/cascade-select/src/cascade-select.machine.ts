@@ -1,5 +1,6 @@
 import type { TreeCollection } from "@zag-js/collection"
-import { createGuards, createMachine, type Params } from "@zag-js/core"
+import { createGuards, createMachine, type Params, type TeardownReason } from "@zag-js/core"
+import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import {
   isDismissable,
   isDismissedFromOutside,
@@ -37,6 +38,7 @@ export const machine = createMachine<CascadeSelectSchema>({
     return {
       closeOnSelect: true,
       loopFocus: false,
+      modal: false,
       defaultValue: [],
       defaultHighlightedValue: [],
       defaultOpen: false,
@@ -583,22 +585,31 @@ export const machine = createMachine<CascadeSelectSchema>({
       trackFocusVisible({ scope }) {
         return trackFocusVisible({ root: scope.getRootNode?.() })
       },
-      trackDismissableElement({ scope, send, prop, context }) {
+      trackDismissableElement({ scope, send, prop, context, watchEffect }) {
         const contentEl = () => dom.getContentEl(scope)
-        return trackDismissableElement(contentEl, {
-          onLayerChange(layer) {
-            context.set("layer", layer)
-          },
-          defer: true,
-          getRootNode: scope.getRootNode,
-          exclude: [dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
-          // read on each attempt, so a change while open applies
-          dismissable: (details) => isDismissable(prop("dismissable"), details),
-          onDismiss(details) {
-            const { reason } = details
-            const restoreFocus = isDismissedFromOutside(details) ? !(details.focusable || details.contextmenu) : true
-            send({ type: "CLOSE", src: reason, restoreFocus, focusVisible: reason === "escape-key" })
-          },
+        return watchEffect([() => prop("modal")], () => {
+          const modal = prop("modal")
+          const unlockScroll = modal ? lockScroll(scope.getDoc()) : undefined
+          const stopDismissable = trackDismissableElement(contentEl, {
+            onLayerChange(layer) {
+              context.set("layer", layer)
+            },
+            defer: true,
+            getRootNode: scope.getRootNode,
+            pointerBlocking: modal,
+            exclude: [dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
+            // read on each attempt, so a change while open applies
+            dismissable: (details) => isDismissable(prop("dismissable"), details),
+            onDismiss(details) {
+              const { reason } = details
+              const restoreFocus = isDismissedFromOutside(details) ? !(details.focusable || details.contextmenu) : true
+              send({ type: "CLOSE", src: reason, restoreFocus, focusVisible: reason === "escape-key" })
+            },
+          })
+          return (reason: TeardownReason) => {
+            stopDismissable(reason)
+            unlockScroll?.()
+          }
         })
       },
       computePlacement({ context, prop, scope }) {

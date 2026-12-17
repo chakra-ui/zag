@@ -9,6 +9,7 @@ export const datesExamples = {
   DatePickerButtonTrigger: datePicker.DatePickerButtonTrigger,
   DatePickerInline: datePicker.DatePickerInline,
   DatePickerOpenOnClick: datePicker.DatePickerOpenOnClick,
+  DatePickerModal: datePicker.DatePickerModal,
   DatePickerMinMax: datePicker.DatePickerMinMax,
   DatePickerUnavailable: datePicker.DatePickerUnavailable,
   DatePickerUnavailableRange: datePicker.DatePickerUnavailableRange,

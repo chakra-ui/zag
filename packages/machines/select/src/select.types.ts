@@ -187,6 +187,11 @@ export interface SelectProps<T extends CollectionItem = CollectionItem>
    */
   closeOnSelect?: boolean | undefined
   /**
+   * Whether the select blocks outside pointers and locks scroll while open
+   * @default false
+   */
+  modal?: boolean | undefined
+  /**
    * Function called when an item is selected
    */
   onSelect?: ((details: SelectionDetails) => void) | undefined
@@ -297,6 +302,7 @@ type PropsWithDefault =
   | "popupType"
   | "collection"
   | "defaultValue"
+  | "modal"
 
 export interface SelectSchema<T extends CollectionItem = CollectionItem> {
   state: "idle" | "focused" | "open"

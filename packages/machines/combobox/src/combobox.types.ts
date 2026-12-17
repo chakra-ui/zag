@@ -394,6 +394,12 @@ export interface ComboboxProps<T extends CollectionItem = CollectionItem>
    */
   closeOnSelect?: boolean | undefined
   /**
+   * Whether the list blocks outside pointers and locks scroll while open. The input, triggers and chips stay usable.
+   * Ignored when `inline` is set.
+   * @default false
+   */
+  modal?: boolean | undefined
+  /**
    * Whether to open the combobox on arrow key press
    * @default true
    */
@@ -445,6 +451,7 @@ type PropsWithDefault =
   | "positioning"
   | "defaultValue"
   | "defaultInputValue"
+  | "modal"
 
 export interface ComboboxSchema<T extends CollectionItem = CollectionItem> {
   props: ComboboxProps<T>

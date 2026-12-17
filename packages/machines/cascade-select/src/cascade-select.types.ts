@@ -160,6 +160,11 @@ export interface CascadeSelectProps<T = any>
    */
   closeOnSelect?: boolean | undefined
   /**
+   * Whether the cascade-select blocks outside pointers and locks scroll while open
+   * @default false
+   */
+  modal?: boolean | undefined
+  /**
    * Whether the cascade-select should loop focus when navigating with keyboard
    * @default false
    */
@@ -220,7 +225,7 @@ export interface CascadeSelectProps<T = any>
   allowParentSelection?: boolean
 }
 
-type PropsWithDefault = "collection" | "closeOnSelect" | "loopFocus" | "highlightTrigger"
+type PropsWithDefault = "collection" | "closeOnSelect" | "loopFocus" | "highlightTrigger" | "modal"
 
 export interface CascadeSelectSchema<T extends TreeNode = TreeNode> {
   state: "idle" | "focused" | "open"

@@ -262,9 +262,14 @@ export interface ColorPickerProps
    * Whether to render the color picker inline
    */
   inline?: boolean | undefined
+  /**
+   * Whether the color picker blocks outside pointers and locks scroll while open. Ignored when `inline` is set.
+   * @default false
+   */
+  modal?: boolean | undefined
 }
 
-type PropsWithDefault = "defaultFormat" | "defaultValue" | "dir" | "locale" | "positioning"
+type PropsWithDefault = "defaultFormat" | "defaultValue" | "dir" | "locale" | "modal" | "positioning"
 
 export type ColorPickerSchema = {
   tag: "open" | "closed" | "dragging" | "focused"

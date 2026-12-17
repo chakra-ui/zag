@@ -31,6 +31,7 @@ export const props = createProps<DatePickerProps>()([
   "max",
   "maxSelectedDates",
   "min",
+  "modal",
   "name",
   "numOfMonths",
   "onFocusChange",

@@ -341,6 +341,16 @@ export function ComboboxPositioning() {
   return <Field api={api} />
 }
 
+export function ComboboxModal() {
+  const api = useCombobox({ modal: true })
+  return (
+    <Stack>
+      <Field api={api} />
+      <Log label="modal" value="true" />
+    </Stack>
+  )
+}
+
 export function ComboboxInline() {
   const api = useCombobox({ inline: true, placeholder: "Search countries" })
   return (

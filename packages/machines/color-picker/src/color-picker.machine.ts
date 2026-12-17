@@ -59,6 +59,7 @@ export const machine = createMachine<ColorPickerSchema>({
     return {
       dir: "ltr",
       locale: "en-US",
+      modal: false,
       defaultValue: DEFAULT_COLOR,
       defaultFormat: color.getFormat(),
       ...props,
@@ -359,32 +360,35 @@ export const machine = createMachine<ColorPickerSchema>({
           },
         })
       },
-      trackPopup({ context, scope, prop, send }) {
+      trackPopup({ context, scope, prop, send, watchEffect }) {
         if (prop("inline")) return
 
-        // the machine moves focus itself, so this only tracks the layer
-        return trackPopup(
-          () => dom.getContentEl(scope),
-          () => ({
-            type: "popover",
-            modal: false,
-            manageFocus: false,
-            id: scope.id,
-            parentId: prop("parentId"),
-            getRootNode: scope.getRootNode,
-            getTriggerEls: () => [dom.getTriggerEl(scope)],
-            persistentElements: prop("persistentElements"),
-            onLayerChange: (layer) => context.set("layer", layer),
-            dismissable: prop("dismissable"),
-            onDismiss(details) {
-              const { reason } = details
-              if (isDismissedFromOutside(details)) {
-                context.set("restoreFocus", !(details.focusable || details.contextmenu))
-              }
-              send({ type: "INTERACT_OUTSIDE", src: reason, focusVisible: reason === "escape-key" })
-            },
-          }),
-        )
+        return watchEffect([() => prop("modal")], () => {
+          const modal = prop("modal")
+          // the machine moves focus itself, so this only tracks the layer
+          return trackPopup(
+            () => dom.getContentEl(scope),
+            () => ({
+              type: "popover",
+              modal: modal ? "pointer" : false,
+              manageFocus: false,
+              id: scope.id,
+              parentId: prop("parentId"),
+              getRootNode: scope.getRootNode,
+              getTriggerEls: () => [dom.getTriggerEl(scope)],
+              persistentElements: prop("persistentElements"),
+              onLayerChange: (layer) => context.set("layer", layer),
+              dismissable: prop("dismissable"),
+              onDismiss(details) {
+                const { reason } = details
+                if (isDismissedFromOutside(details)) {
+                  context.set("restoreFocus", !(details.focusable || details.contextmenu))
+                }
+                send({ type: "INTERACT_OUTSIDE", src: reason, focusVisible: reason === "escape-key" })
+              },
+            }),
+          )
+        })
       },
       detectPlatform({ context, scope }) {
         context.set("platform", { supportsEyeDropper: "EyeDropper" in scope.getWin() })
