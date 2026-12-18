@@ -413,6 +413,7 @@ export const machine = createMachine<TooltipSchema>({
         return getPlacement(getTriggerEl, getPositionerEl, {
           getArrowElement: () => dom.getArrowEl(scope),
           ...prop("positioning"),
+          listeners: false,
           onComplete(data) {
             context.set("currentPlacement", data.placement)
           },
