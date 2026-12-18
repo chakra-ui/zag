@@ -4,6 +4,49 @@ All notable changes to this project will be documented in this file.
 
 > For v0.x changelog, see the [v0 branch](https://github.com/chakra-ui/zag/blob/v0/CHANGELOG.md)
 
+## [1.49.5](./#1.49.5) - 2026-12-18
+
+### Added
+
+- **DOM Query**: Add `isElementHidden` to check whether an element is hidden with `hidden`, `display: none` or `inert`.
+
+- **Focus Visible**: Add support for `focus({ focusVisible })` to force focus rings on or off for programmatic focus.
+
+### Fixed
+
+- **Aria Hidden**: Fix content marked `aria-live="off"` staying interactive outside an open modal.
+
+- **Combobox**
+  - Fix keys pressed right after the combobox opens being ignored.
+  - Fix an item hovered right after the combobox opens losing its highlight to the first item.
+
+- **Focus Visible**
+  - Fix focus rings disappearing when the pointer moves after keyboard interaction.
+  - Fix focus rings not updating when a pointer move or a screen reader's virtual click switches between keyboard and
+    pointer.
+  - Fix pressing Alt, AltGraph or CapsLock alone turning on focus rings.
+  - Fix focus rings not showing when an access key moves focus.
+
+- **Listbox**: Fix ArrowUp and ArrowDown ignoring `loopFocus` in a grid listbox.
+
+- **Menu**: Fix the arrow keys, Home, End and typeahead landing on hidden items.
+
+- **Navigation Menu**: Fix the arrow keys, Home and End landing on hidden items.
+
+- **Preact**: Fix characters being dropped when typing quickly in inputs like the combobox input.
+
+- **Tabs**
+  - Fix the arrow keys, Home and End landing on hidden tabs.
+  - Fix the indicator not following a tab that is shown or enabled after mount.
+  - Fix the selected tab staying out of view in a tab list that scrolls, on load or when the value is set from code.
+  - Fix the indicator drifting away from the selected tab once the tab list scrolls.
+
+- **Tags Input**
+  - Fix the arrow keys landing on hidden tags.
+  - Fix a tag staying highlighted when clicking outside right after pressing ArrowLeft.
+
+- **Toggle Group**: Fix the arrow keys, Home and End landing on hidden items.
+
 ## [1.49.4](./#1.49.4) - 2026-12-17
 
 ### Added
