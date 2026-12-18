@@ -76,6 +76,7 @@ export const machine = createMachine({
       initialFocusFrame: AnimationFrame.create(),
       finalFocusFrame: AnimationFrame.create(),
       highlightFrame: AnimationFrame.create(),
+      initialHighlight: null,
     }
   },
 
@@ -249,6 +250,7 @@ export const machine = createMachine({
   states: {
     closed: {
       tags: ["closed"],
+      entry: ["clearInitialHighlight"],
       initial: "idle",
       states: {
         idle: {
@@ -262,21 +264,21 @@ export const machine = createMachine({
             "TRIGGER.CLICK": [
               {
                 guard: "isOpenControlled",
-                actions: ["setInitialFocus", "highlightFirstSelectedItem", "invokeOnOpen"],
+                actions: ["setInitialFocus", "highlightInitialItem", "invokeOnOpen"],
               },
               {
                 target: "open.interacting",
-                actions: ["setInitialFocus", "highlightFirstSelectedItem", "invokeOnOpen"],
+                actions: ["setInitialFocus", "highlightInitialItem", "invokeOnOpen"],
               },
             ],
             "INPUT.CLICK": [
               {
                 guard: "isOpenControlled",
-                actions: ["highlightFirstSelectedItem", "invokeOnOpen"],
+                actions: ["highlightInitialItem", "invokeOnOpen"],
               },
               {
                 target: "open.interacting",
-                actions: ["highlightFirstSelectedItem", "invokeOnOpen"],
+                actions: ["highlightInitialItem", "invokeOnOpen"],
               },
             ],
             "INPUT.FOCUS": {
@@ -340,21 +342,21 @@ export const machine = createMachine({
             "INPUT.CLICK": [
               {
                 guard: "isOpenControlled",
-                actions: ["highlightFirstSelectedItem", "invokeOnOpen"],
+                actions: ["highlightInitialItem", "invokeOnOpen"],
               },
               {
                 target: "open.interacting",
-                actions: ["highlightFirstSelectedItem", "invokeOnOpen"],
+                actions: ["highlightInitialItem", "invokeOnOpen"],
               },
             ],
             "TRIGGER.CLICK": [
               {
                 guard: "isOpenControlled",
-                actions: ["setInitialFocus", "highlightFirstSelectedItem", "invokeOnOpen"],
+                actions: ["setInitialFocus", "highlightInitialItem", "invokeOnOpen"],
               },
               {
                 target: "open.interacting",
-                actions: ["setInitialFocus", "highlightFirstSelectedItem", "invokeOnOpen"],
+                actions: ["setInitialFocus", "highlightInitialItem", "invokeOnOpen"],
               },
             ],
             "INPUT.ARROW_DOWN": [
@@ -371,11 +373,11 @@ export const machine = createMachine({
               // == group 2 ==
               {
                 guard: "isOpenControlled",
-                actions: ["highlightFirstOrSelectedItem", "invokeOnOpen"],
+                actions: ["highlightInitialItem", "invokeOnOpen"],
               },
               {
                 target: "open.interacting",
-                actions: ["highlightFirstOrSelectedItem", "invokeOnOpen"],
+                actions: ["highlightInitialItem", "invokeOnOpen"],
               },
             ],
             "INPUT.ARROW_UP": [
@@ -392,11 +394,11 @@ export const machine = createMachine({
               // == group 2 ==
               {
                 guard: "isOpenControlled",
-                actions: ["highlightLastOrSelectedItem", "invokeOnOpen"],
+                actions: ["highlightInitialItem", "invokeOnOpen"],
               },
               {
                 target: "open.interacting",
-                actions: ["highlightLastOrSelectedItem", "invokeOnOpen"],
+                actions: ["highlightInitialItem", "invokeOnOpen"],
               },
             ],
             OPEN: [
@@ -535,6 +537,10 @@ export const machine = createMachine({
           on: {
             CHILDREN_CHANGE: [
               {
+                guard: "hasInitialHighlight",
+                actions: ["syncInitialHighlight"],
+              },
+              {
                 guard: and("isHighlightedItemRemoved", "hasCollectionItems", "autoHighlight"),
                 actions: ["clearHighlightedValue", "highlightFirstItem"],
               },
@@ -613,6 +619,10 @@ export const machine = createMachine({
           exit: ["cancelResultsAnnouncement"],
           on: {
             CHILDREN_CHANGE: [
+              {
+                guard: "hasInitialHighlight",
+                actions: ["syncInitialHighlight"],
+              },
               {
                 guard: and("isHighlightedItemRemoved", "hasCollectionItems", "autoHighlight"),
                 actions: ["clearHighlightedValue", "highlightFirstItem"],
@@ -693,6 +703,7 @@ export const machine = createMachine({
       autoFocus: ({ prop }) => !!prop("autoFocus"),
       isHighlightedItemRemoved: ({ prop, context }) => !prop("collection").has(context.get("highlightedValue")),
       hasCollectionItems: ({ prop }) => prop("collection").size > 0,
+      hasInitialHighlight: ({ refs }) => refs.get("initialHighlight") != null,
     },
 
     effects: {
@@ -831,8 +842,9 @@ export const machine = createMachine({
           },
         })
       },
-      setHighlightedValue({ context, event }) {
+      setHighlightedValue({ context, event, refs }) {
         if (event.value == null) return
+        refs.set("initialHighlight", null)
         context.set("highlightedValue", event.value)
       },
       clearHighlightedValue({ context }) {
@@ -1008,6 +1020,7 @@ export const machine = createMachine({
         prop("onOpenChange")?.({ open: false, reason, value: context.get("value") })
       },
       highlightFirstItem({ context, prop, scope, refs }) {
+        refs.set("initialHighlight", null)
         const fn = () => {
           const value = prop("collection").firstValue
           if (value) context.set("highlightedValue", value)
@@ -1021,6 +1034,7 @@ export const machine = createMachine({
         action(["highlightFirstItem"])
       },
       highlightLastItem({ context, prop, scope, refs }) {
+        refs.set("initialHighlight", null)
         const fn = () => {
           const value = prop("collection").lastValue
           if (value) context.set("highlightedValue", value)
@@ -1029,7 +1043,8 @@ export const machine = createMachine({
         if (dom.getContentEl(scope)) queueMicrotask(fn)
         else refs.get("highlightFrame").request(fn)
       },
-      highlightNextItem({ context, prop }) {
+      highlightNextItem({ context, prop, refs }) {
+        refs.set("initialHighlight", null)
         let value: string | null = null
         const highlightedValue = context.get("highlightedValue")
         const collection = prop("collection")
@@ -1041,7 +1056,8 @@ export const machine = createMachine({
         }
         if (value) context.set("highlightedValue", value)
       },
-      highlightPrevItem({ context, prop }) {
+      highlightPrevItem({ context, prop, refs }) {
+        refs.set("initialHighlight", null)
         let value: string | null = null
         const highlightedValue = context.get("highlightedValue")
         const collection = prop("collection")
@@ -1053,34 +1069,31 @@ export const machine = createMachine({
         }
         if (value) context.set("highlightedValue", value)
       },
-      highlightFirstSelectedItem({ context, prop, refs }) {
-        refs.get("highlightFrame").request(() => {
-          const [value] = prop("collection").sort(context.get("value"))
-          if (value) context.set("highlightedValue", value)
-        })
+      highlightInitialItem({ event, refs, action }) {
+        refs.set("initialHighlight", event.highlight)
+        action(["syncInitialHighlight"])
       },
-      highlightFirstOrSelectedItem({ context, prop, computed, refs }) {
-        refs.get("highlightFrame").request(() => {
-          let value: string | null = null
-          if (computed("hasSelectedItems")) {
-            value = prop("collection").sort(context.get("value"))[0]
-          } else {
-            value = prop("collection").firstValue
-          }
-          if (value) context.set("highlightedValue", value)
-        })
+      // Re-applied on list change until the user moves the highlight
+      syncInitialHighlight({ context, prop, computed, refs }) {
+        const rule = refs.get("initialHighlight")
+        const collection = prop("collection")
+
+        let value: string | null | undefined
+
+        if (rule === "selected" || computed("hasSelectedItems")) {
+          value = collection.sort(context.get("value"))[0]
+        } else if (rule === "first") {
+          value = collection.firstValue
+        } else if (rule === "last") {
+          value = collection.lastValue
+        }
+
+        if (value) {
+          context.set("highlightedValue", value)
+        }
       },
-      highlightLastOrSelectedItem({ context, prop, computed, refs }) {
-        refs.get("highlightFrame").request(() => {
-          const collection = prop("collection")
-          let value: string | null = null
-          if (computed("hasSelectedItems")) {
-            value = collection.sort(context.get("value"))[0]
-          } else {
-            value = collection.lastValue
-          }
-          if (value) context.set("highlightedValue", value)
-        })
+      clearInitialHighlight({ refs }) {
+        refs.set("initialHighlight", null)
       },
       autofillInputValue({ context, computed, prop, event, scope }) {
         const inputEl = dom.getInputEl(scope)
