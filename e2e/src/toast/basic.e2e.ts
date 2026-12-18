@@ -347,6 +347,60 @@ test.describe("toast / list", () => {
     await moveOutOfGroup(page)
     await I.dontSeeToastsArePaused()
   })
+
+  test("closing a toast with the mouse returns focus to where it came from", async ({ page }) => {
+    const showToast = page.getByRole("button", { name: "Show toast", exact: true })
+    await clickExact(page, "Show toast")
+    await expect(showToast).toBeFocused()
+
+    await I.clickCloseTrigger()
+    await I.seeNumberOfToasts(0)
+    await expect(showToast).toBeFocused()
+  })
+
+  test("closing toasts one by one with the mouse returns focus every time", async ({ page }) => {
+    const showToast = page.getByRole("button", { name: "Show toast", exact: true })
+    await clickExact(page, "Show toast", 3)
+    await I.seeNumberOfToasts(3)
+
+    await I.clickCloseTrigger()
+    await I.seeNumberOfToasts(2)
+    await expect(showToast).toBeFocused()
+
+    await I.clickCloseTrigger()
+    await I.seeNumberOfToasts(1)
+    await expect(showToast).toBeFocused()
+
+    await I.clickCloseTrigger()
+    await I.seeNumberOfToasts(0)
+    await expect(showToast).toBeFocused()
+  })
+
+  test("closing a pressed toast with the mouse returns focus to where it was before the toast", async ({ page }) => {
+    const showToast = page.getByRole("button", { name: "Show toast", exact: true })
+    await clickExact(page, "Show toast")
+
+    await I.clickTitle()
+    await I.seeToastIsFocused()
+
+    await I.clickCloseTrigger()
+    await I.seeNumberOfToasts(0)
+    await expect(showToast).toBeFocused()
+  })
+
+  test("closing with the mouse a toast reached with the hotkey returns focus to where it came from", async ({
+    page,
+  }) => {
+    const showToast = page.getByRole("button", { name: "Show toast", exact: true })
+    await clickExact(page, "Show toast")
+    await I.pressKey("Alt+T")
+    await I.pressKey("Tab")
+    await I.seeToastIsFocused()
+
+    await I.clickCloseTrigger()
+    await I.seeNumberOfToasts(0)
+    await expect(showToast).toBeFocused()
+  })
 })
 
 test.describe("toast / duration", () => {
@@ -500,13 +554,15 @@ test.describe("toast / with dialog", () => {
     await page.goto("/toast/with-dialog")
   })
 
-  test("interacting with a toast does not close the dialog", async ({ page }) => {
+  test("closing a toast with the pointer restores focus inside the dialog", async ({ page }) => {
     await clickExact(page, "Edit profile")
-    await clickExact(page, "Save")
+    const save = page.getByRole("button", { name: "Save", exact: true })
+    await save.click()
     await I.seeNumberOfToasts(1)
 
     await I.clickCloseTrigger({ force: true })
-    await expect(page.getByRole("dialog")).toBeVisible()
     await I.seeNumberOfToasts(0)
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await expect(save).toBeFocused()
   })
 })

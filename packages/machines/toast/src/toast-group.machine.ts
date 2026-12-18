@@ -365,7 +365,7 @@ export const groupMachine = createMachine({
         }
 
         const lastFocusedEl = refs.get("lastFocusedEl")
-        if (event.focusVisible && lastFocusedEl) {
+        if (lastFocusedEl?.isConnected) {
           lastFocusedEl.focus({ preventScroll: true })
         } else {
           scope.getActiveElement()?.blur()

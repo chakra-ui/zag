@@ -70,6 +70,17 @@ export class ToastModel extends Model {
     })
   }
 
+  /** Presses a toast's title, which moves focus into the toast */
+  clickTitle(options: ClickOptions & ToastOptions = {}) {
+    return this.act({
+      name: "clickTitle",
+      args: this.indexArgs(options),
+      options,
+      run: (interactionType) =>
+        this.press({ target: this.title(options), interactionType, delay: options.delay, force: options.force }),
+    })
+  }
+
   hoverCloseTrigger(options: ToastOptions = {}) {
     return this.act({
       name: "hoverCloseTrigger",
