@@ -35,7 +35,7 @@ const ignoreableNodes = new Set<string>(["script", "output", "status", "next-rou
 const isIgnoredNode = (node: Element) => {
   if (ignoreableNodes.has(node.localName)) return true
   if (node.role === "status") return true
-  if (node.hasAttribute("aria-live")) return true
+  if (node.matches('[aria-live]:not([aria-live="off" i])')) return true
   return node.matches("[data-live-announcer]")
 }
 

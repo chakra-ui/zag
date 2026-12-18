@@ -301,6 +301,21 @@ describe("inertOthers", () => {
     undo1()
     expect(document.querySelectorAll("[inert], [data-inerted]")).toHaveLength(0)
   })
+
+  test("doesn't keep aria-live=off content, which isn't a live region", () => {
+    document.body.innerHTML = `
+      <div id="marquee" aria-live="off"><a id="link" href="#"></a></div>
+      <div id="toasts" aria-live="polite"></div>
+      <div id="portal"><div id="dialog"></div></div>
+    `
+    const get = (id: string) => document.getElementById(id)!
+    const undo = inertOthers(get("dialog"))!
+
+    expect(get("marquee").hasAttribute("inert")).toBe(true)
+    expect(get("toasts").hasAttribute("inert")).toBe(false)
+
+    undo()
+  })
 })
 
 describe("shadow DOM", () => {
