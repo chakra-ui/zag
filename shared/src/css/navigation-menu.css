@@ -20,6 +20,20 @@
     position: relative;
   }
 
+  [data-scope="navigation-menu"][data-part="indicator"][data-type="trigger"] {
+    display: inline-flex;
+    transition: rotate 200ms ease;
+
+    & svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    &[data-state="open"] {
+      rotate: -180deg;
+    }
+  }
+
   [data-scope="navigation-menu"][data-part="trigger"] {
     padding: 10px 16px;
     font-weight: bold;
@@ -96,7 +110,7 @@
     border-radius: 3px;
   }
 
-  [data-scope="navigation-menu"][data-part="indicator"] {
+  [data-scope="navigation-menu"][data-part="indicator"][data-type="list"] {
     display: flex;
     justify-content: center;
     height: var(--indicator-size);

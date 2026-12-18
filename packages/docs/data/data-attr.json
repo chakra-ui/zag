@@ -1274,8 +1274,11 @@
     "Indicator": {
       "data-scope": "navigation-menu",
       "data-part": "indicator",
+      "data-type": "\"trigger\" | \"list\"",
+      "data-orientation": "The orientation of the indicator",
+      "data-value": "The value of the item",
       "data-state": "\"open\" | \"closed\"",
-      "data-orientation": "The orientation of the indicator"
+      "data-disabled": "Present when disabled"
     },
     "Arrow": {
       "data-scope": "navigation-menu",
