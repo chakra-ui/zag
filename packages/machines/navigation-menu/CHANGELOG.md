@@ -1,5 +1,23 @@
 # @zag-js/navigation-menu
 
+## 1.49.5
+
+### Patch Changes
+
+- [`4d0662e`](https://github.com/chakra-ui/zag/commit/4d0662ef98c387d3ef66340a19074dae38d74b39) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the arrow keys, Home, End and typeahead in menu, tabs,
+  toggle group, navigation menu and tags input landing on items the page hides with `hidden`, `display: none` or
+  `inert`.
+  - Fix the tabs indicator not following a tab that is shown or enabled after mount.
+  - Add `isElementHidden` to check whether the page hides an element.
+- Updated dependencies [[`4d0662e`](https://github.com/chakra-ui/zag/commit/4d0662ef98c387d3ef66340a19074dae38d74b39)]:
+  - @zag-js/dom-query@1.49.5
+  - @zag-js/core@1.49.5
+  - @zag-js/dismissable@1.49.5
+  - @zag-js/anatomy@1.49.5
+  - @zag-js/types@1.49.5
+  - @zag-js/utils@1.49.5
+
 ## 1.49.4
 
 ### Patch Changes

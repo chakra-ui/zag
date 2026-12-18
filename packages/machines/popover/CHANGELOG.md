@@ -1,5 +1,22 @@
 # @zag-js/popover
 
+## 1.49.5
+
+### Patch Changes
+
+- Updated dependencies [[`1beb45b`](https://github.com/chakra-ui/zag/commit/1beb45bd4bb61b1fefeab96c2d6a14d9ade03252),
+  [`4d0662e`](https://github.com/chakra-ui/zag/commit/4d0662ef98c387d3ef66340a19074dae38d74b39)]:
+  - @zag-js/aria-hidden@1.49.5
+  - @zag-js/dom-query@1.49.5
+  - @zag-js/core@1.49.5
+  - @zag-js/dismissable@1.49.5
+  - @zag-js/focus-trap@1.49.5
+  - @zag-js/popper@1.49.5
+  - @zag-js/remove-scroll@1.49.5
+  - @zag-js/anatomy@1.49.5
+  - @zag-js/types@1.49.5
+  - @zag-js/utils@1.49.5
+
 ## 1.49.4
 
 ### Patch Changes
