@@ -678,6 +678,24 @@ test.describe("combobox [highlight frame]", () => {
     await I.dontSeeDropdown()
     await expect(page.locator("[data-scope=combobox][data-part=item][data-highlighted]")).toHaveCount(0)
   })
+
+  test("arrow keys right after opening move from the first highlight", async () => {
+    await I.focusInput()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("ArrowDown")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Canada")
+
+    await I.pressKey("Enter")
+    await I.seeInputHasValue("Canada")
+  })
+
+  test("Enter right after opening selects the first highlight", async () => {
+    await I.focusInput()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Enter")
+    await I.seeInputHasValue("Zambia")
+  })
 })
 
 test.describe("combobox / highlighted on mount", () => {
