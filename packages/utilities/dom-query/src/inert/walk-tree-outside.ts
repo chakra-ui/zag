@@ -75,7 +75,7 @@ export interface WalkTreeOutsideOptions {
 // live regions keep announcing (alert, log and status are live without `aria-live`);
 // `data-inert-ignore` opts out content that can't register a persistent layer
 const KEEP_SELECTOR =
-  'output, next-route-announcer, [role="alert"], [role="log"], [role="status"], [aria-live], [data-live-announcer], [data-inert-ignore]'
+  'output, next-route-announcer, [role="alert"], [role="log"], [role="status"], [aria-live]:not([aria-live="off" i]), [data-live-announcer], [data-inert-ignore]'
 const isIgnoredNode = (node: Element) => node.localName === "script" || node.matches(KEEP_SELECTOR)
 
 const applyAttributeToOthers = (allTargets: Element[], props: WalkTreeOutsideOptions): VoidFunction => {
