@@ -3,6 +3,39 @@ import { ListboxModel } from "./models/listbox.model"
 
 let I: ListboxModel
 
+test.describe("listbox / grid", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ListboxModel(page)
+    await I.goto("/listbox/grid")
+    await I.clickControls()
+  })
+
+  test("[loopFocus] ArrowUp on the first row moves to the last row", async () => {
+    await I.controls.bool("loopFocus", true)
+    await I.tabToContent()
+    await I.seeItemIsHighlighted("Andorra")
+    await I.pressKey("ArrowUp")
+    await I.seeItemIsHighlighted("South Africa")
+  })
+
+  test("[loopFocus] ArrowDown on the last row moves to the first row", async () => {
+    await I.controls.bool("loopFocus", true)
+    await I.tabToContent()
+    await I.pressKey("ArrowRight")
+    await I.pressKey("ArrowUp")
+    await I.seeItemIsHighlighted("Zambia")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("United Arab Emirates")
+  })
+
+  test("without loopFocus, ArrowUp on the first row stays put", async () => {
+    await I.tabToContent()
+    await I.seeItemIsHighlighted("Andorra")
+    await I.pressKey("ArrowUp")
+    await I.seeItemIsHighlighted("Andorra")
+  })
+})
+
 test.describe("listbox", () => {
   test.beforeEach(async ({ page }) => {
     I = new ListboxModel(page)
