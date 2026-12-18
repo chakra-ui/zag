@@ -42,7 +42,7 @@ const definitions: BaseDefinition[] = [
   {
     name: "run_steps",
     title: "Run steps on the page",
-    description: `Completes a task in a single call. List every step the task needs, including any dialog's, and put the save last, in the same call: steps run in order and stop at the first that fails or is refused, so the save only runs once every change took, and no separate check is needed. Plan from the task's words: a step finds its component wherever it is, opening the tab or section that holds it. Returns what each step did, what changed and every value by ref. If a step needs approval, tell the user and stop. ${fromPage}`,
+    description: `Completes a task in a single call. List every step the task needs, including any dialog's, and put the save last, in the same call: steps run in order and stop at the first that fails or is refused, so the save only runs once every change took, and no separate check is needed. Plan from the task's words: a step finds its component wherever it is, opening the tab or section that holds it. Returns what each step did, what changed and every value by ref, with the error a field shows, like after a save the page refused. If a step needs approval, tell the user and stop. ${fromPage}`,
     inputSchema: {
       type: "object",
       properties: {
@@ -88,7 +88,7 @@ const definitions: BaseDefinition[] = [
   {
     name: "list_components",
     title: "List the page's components",
-    description: `Rarely needed: run_steps finds components by their words. Use it only when the task can't name them, like "turn off whatever is on". Each entry has a ref, kind, label, value and actions. hidden or unmounted: a step opens its section. disabled or readOnly: no step can change it. confirm: the user must approve. ${fromPage}`,
+    description: `Rarely needed: run_steps finds components by their words. Use it only when the task can't name them, like "turn off whatever is on". Each entry has a ref, kind, label, value and actions. hidden or unmounted: a step opens its section. disabled or readOnly: no step can change it. error: what the field shows as wrong. confirm: the user must approve. ${fromPage}`,
     inputSchema: { type: "object", properties: {} },
     annotations: { readOnlyHint: true, untrustedContentHint: true },
   },

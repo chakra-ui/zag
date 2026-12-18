@@ -39,6 +39,26 @@ export default async function ({ open, check }) {
     assert.deepEqual((await log()).saved, [{ name: "Ada", email: "ada@example.com", role: "Editor" }])
   })
 
+  await check("a field the save refused shows its error, and the save goes through once it is fixed", async () => {
+    const errorOn = (result, label) => Object.values(result.values).find((value) => value.label === label)?.error
+
+    const refused = await run(
+      { ref: "Edit profile", action: "press" },
+      { ref: "Email", action: "setValue", value: "ada" },
+      { ref: "Profile", action: "press", value: "Save profile" },
+    )
+    assert.equal(errorOn(refused, "Email"), "Enter a valid email")
+    assert.equal((await list()).find((entry) => entry.label === "Email")?.error, "Enter a valid email")
+    assert.equal(await isOpen(), true)
+
+    const fixed = await run(
+      { ref: "Email", action: "setValue", value: "ada@example.com" },
+      { ref: "Profile", action: "press", value: "Save profile" },
+    )
+    assert.equal(fixed.ok, true, JSON.stringify(fixed.error))
+    assert.equal((await log()).saved.length, 2)
+  })
+
   await check("a near miss on a marked button asks the user once", async () => {
     await run({ ref: "Edit profile", action: "press" })
     const { asked, result } = await page.evaluate(async () => {

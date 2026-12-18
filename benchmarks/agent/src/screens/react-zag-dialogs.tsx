@@ -1,5 +1,5 @@
 // Not a benchmark screen: a dialog an agent opens from its trigger and fills, with a select whose list is portaled
-// outside the modal. Checked by checks/dialogs.mjs. Open it with ?screen=react-zag-dialogs&agent.
+// outside the modal, and an email the save refuses until it's valid. Checked by checks/dialogs.mjs. Open it with ?screen=react-zag-dialogs&agent.
 import * as dialog from "@zag-js/dialog"
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import * as select from "@zag-js/select"
@@ -48,6 +48,10 @@ function ProfileDialog() {
   const api = dialog.connect(useMachine(dialog.machine, { id: React.useId() }), normalizeProps)
   const nameId = React.useId()
   const emailId = React.useId()
+  const hintId = React.useId()
+  const errorId = React.useId()
+  const [emailError, setEmailError] = React.useState("")
+
   return (
     <>
       <button {...api.getTriggerProps()} className="button">
@@ -60,12 +64,20 @@ function ProfileDialog() {
             <form
               {...api.getContentProps()}
               className="dialog"
+              noValidate
               onSubmit={(event) => {
                 event.preventDefault()
                 const form = new FormData(event.currentTarget)
+                const email = String(form.get("email"))
+                if (!email.includes("@")) {
+                  setEmailError("Enter a valid email")
+                  return
+                }
+
+                setEmailError("")
                 log.saved.push({
                   name: String(form.get("name")),
-                  email: String(form.get("email")),
+                  email,
                   role: event.currentTarget.querySelector(".trigger")?.textContent ?? "",
                 })
                 api.setOpen(false)
@@ -78,7 +90,16 @@ function ProfileDialog() {
               </div>
               <div className="field">
                 <label htmlFor={emailId}>Email</label>
-                <input id={emailId} name="email" type="email" />
+                <input
+                  id={emailId}
+                  name="email"
+                  type="email"
+                  aria-describedby={hintId}
+                  aria-invalid={emailError ? true : undefined}
+                  aria-errormessage={emailError ? errorId : undefined}
+                />
+                <p id={hintId}>Used to sign in</p>
+                {emailError && <p id={errorId}>{emailError}</p>}
               </div>
               <RoleSelect />
               <div className="row">

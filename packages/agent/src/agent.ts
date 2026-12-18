@@ -15,6 +15,7 @@ import {
   blockedOf,
   buttonsIn,
   disabledSelector,
+  errorOf,
   fillValue,
   fold,
   frames,
@@ -51,6 +52,8 @@ export interface AgentEntry {
   /** The user couldn't change it either, like a disabled switch or one behind a modal dialog. */
   disabled?: boolean | undefined
   readOnly?: boolean | undefined
+  /** The error it shows while marked invalid, like "Enter a valid email". */
+  error?: string | undefined
   actions: string[]
   [state: string]: unknown
 }
@@ -77,6 +80,8 @@ export interface AgentValue {
   row?: string | undefined
   sections?: string[] | undefined
   value: unknown
+  /** The error it shows while marked invalid, like "Enter a valid email". */
+  error?: string | undefined
   /** It unmounted with its closed section and keeps its last value. */
   unmounted?: boolean | undefined
 }
@@ -187,6 +192,7 @@ interface Live {
   section: Element | null
   state: Record<string, unknown>
   blocked?: "disabled" | "read-only" | undefined
+  error?: string | undefined
   items?: AgentItem[] | undefined
   descriptor?: AgentDescriptor | undefined
   running?: RunningMachine | undefined
@@ -422,10 +428,11 @@ export function createAgent(options: CreateAgentOptions) {
       const label = descriptor.name?.({ api, scope }) ?? nameOf(el, false)
       const blocked = blockedOf(el)
       const state = descriptor.state({ api, scope })
-      if (el.closest("[data-agent-secret]")) {
-        const key = valueKeyIn(descriptor, state)
-        if (key && key in state) state[key] = REDACTED
-      }
+      const valueKey = valueKeyIn(descriptor, state)
+      if (el.closest("[data-agent-secret]") && valueKey && valueKey in state) state[valueKey] = REDACTED
+
+      // Only what holds a value, or a dialog would take the error of a field inside it
+      const error = valueKey ? errorOf(el) : undefined
 
       found.push({
         ref: refOf(running),
@@ -441,6 +448,7 @@ export function createAgent(options: CreateAgentOptions) {
         descriptor,
         running,
         blocked,
+        error,
         actions: blocked ? [] : Object.keys(descriptor.actions),
       })
     }
@@ -466,6 +474,7 @@ export function createAgent(options: CreateAgentOptions) {
         section: sectionOf(el),
         state: { value: isSecret(el) ? REDACTED : el.value },
         blocked,
+        error: errorOf(el),
         actions: blocked ? [] : ["setValue"],
       })
     }
@@ -612,6 +621,7 @@ export function createAgent(options: CreateAgentOptions) {
     if (confirm) entry.confirm = confirm
     if (live.blocked === "disabled") entry.disabled = true
     if (live.blocked === "read-only") entry.readOnly = true
+    if (live.error) entry.error = live.error
     return entry
   }
 
@@ -633,7 +643,13 @@ export function createAgent(options: CreateAgentOptions) {
     }
     for (const live of all) {
       const key = valueKeyOf(live)
-      if (key) values.set(live.ref, { ...valueParts(live), key, value: live.state[key] })
+      if (!key) continue
+      values.set(live.ref, {
+        ...valueParts(live),
+        key,
+        value: live.state[key],
+        ...(live.error ? { error: live.error } : {}),
+      })
     }
     return values
   }
@@ -1555,7 +1571,7 @@ export function createAgent(options: CreateAgentOptions) {
       const differs = was ? JSON.stringify(was.value) !== JSON.stringify(item.value) : stepped.has(ref)
       if (!differs) continue
 
-      const { value: _value, unmounted: _unmounted, ...about } = value
+      const { value: _value, unmounted: _unmounted, error: _error, ...about } = value
       changed.push({ ref, ...about, key, previous: was?.value, value: item.value })
     }
 

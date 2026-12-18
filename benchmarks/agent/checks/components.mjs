@@ -101,6 +101,18 @@ export default async function ({ open, check }) {
     await expectState("Seats", [{ action: "setValue", value: 4 }, { action: "increment" }], { value: 5 })
   })
 
+  await check("a number input marked invalid lists the error it shows", async () => {
+    await page.getByLabel("Seats").evaluate((input) => {
+      const error = document.createElement("p")
+      error.id = "seats-error"
+      error.textContent = "Too many seats"
+      input.after(error)
+      input.setAttribute("aria-invalid", "true")
+      input.setAttribute("aria-errormessage", error.id)
+    })
+    assert.equal((await entryOf("Seats")).error, "Too many seats")
+  })
+
   await check("a pin input, and a one-time code and a password that are filled but never read back", async () => {
     await expectState("Room code", [{ action: "setValue", value: "1234" }], { value: "1234" })
     const code = await run({ ref: "Verification code", action: "setValue", value: "9876" })

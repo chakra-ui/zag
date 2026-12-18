@@ -60,6 +60,27 @@ export const isShown = (el: Element | null | undefined): el is HTMLElement => {
   return html.getClientRects().length > 0
 }
 
+const invalidSelector = "[aria-invalid='true']"
+
+// A field's hint stays a description, not the error
+const helperTextSelector = "[data-field-helper-text]"
+
+/** The error it shows while marked invalid, or "Invalid" when it shows no text. */
+export function errorOf(el: Element): string | undefined {
+  const control = el.matches(invalidSelector) ? el : el.querySelector(invalidSelector)
+  if (!control) return undefined
+
+  const ids = control.getAttribute("aria-errormessage") ?? control.getAttribute("aria-describedby") ?? ""
+  const messages = ids
+    .split(/\s+/)
+    .map((id) => control.ownerDocument.getElementById(id))
+    .filter((target) => isShown(target) && !target.matches(helperTextSelector))
+    .map((target) => textOf(target))
+    .filter(Boolean)
+
+  return messages.join(" ") || "Invalid"
+}
+
 // Not the aria-hidden a modal puts on the page behind it (`data-aria-hidden`): that page comes back
 export const isOffLimits = (el: Element) =>
   !!el.closest("[data-agent-hidden], [aria-hidden='true']:not([data-aria-hidden])")
