@@ -90,6 +90,7 @@ export { AnimationFrame, nextTick, raf } from "./raf"
 export { AnimationFrameInterval, AnimationFrameTimeout, Microtask, Timeout } from "./timeout"
 export { waitForAnimationEnd } from "./animation"
 export { prefersReducedMotion, trackPrefersReducedMotion } from "./motion"
+export { trackPageFocus } from "./page-focus"
 
 /* -----------------------------------------------------------------------------
  * Attributes and style

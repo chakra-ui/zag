@@ -102,6 +102,28 @@ test.describe("toast / basic", () => {
     await I.seeToastType("loading")
   })
 
+  test("[pauseOnPageIdle] focusing an iframe on the page doesn't pause toasts", async ({ page }) => {
+    await page.evaluate(() => {
+      const iframe = document.createElement("iframe")
+      iframe.srcdoc = "<input>"
+      iframe.style.cssText = "position: fixed; top: 200px; left: 0"
+      document.body.append(iframe)
+    })
+    await clickExact(page, "Show toast")
+    await page.frameLocator("iframe").locator("input").click()
+    await I.seeNumberOfToasts(1)
+    await I.dontSeeToastsArePaused()
+  })
+
+  test("[pauseOnPageIdle] leaving the window pauses toasts", async ({ page }) => {
+    await clickExact(page, "Show toast")
+    await page.evaluate(() => {
+      document.hasFocus = () => false
+      window.dispatchEvent(new Event("blur"))
+    })
+    await I.seeToastsArePaused()
+  })
+
   test("close button removes the toast", async ({ page }) => {
     await clickExact(page, "Loading")
     await I.clickCloseTrigger({ force: true })

@@ -1,6 +1,6 @@
 import { setup } from "@zag-js/core"
 import { trackPersistentLayer } from "@zag-js/dom-query/dismissable"
-import { addGlobalEvent, contains, Timeout } from "@zag-js/dom-query"
+import { addGlobalEvent, contains, Timeout, trackPageFocus } from "@zag-js/dom-query"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { callAll, uuid } from "@zag-js/utils/functions"
 import * as dom from "./toast.dom"
@@ -270,21 +270,15 @@ export const groupMachine = createMachine({
           send({ type: doc.visibilityState === "hidden" ? "PAUSE_ALL" : "RESUME_ALL" })
         }
 
-        // Flagged by events, not `hasFocus()`, so a page that loads unfocused still closes its toasts
-        const onWindowBlur = () => {
-          refs.set("isWindowBlurred", true)
-          send({ type: "PAUSE_ALL" })
-        }
-
-        const onWindowFocus = () => {
-          refs.set("isWindowBlurred", false)
-          send({ type: "RESUME_ALL" })
+        // Reported by events, so a page that loads unfocused still closes its toasts
+        const onPageFocus = (focused: boolean) => {
+          refs.set("isWindowBlurred", !focused)
+          send({ type: focused ? "RESUME_ALL" : "PAUSE_ALL" })
         }
 
         return callAll(
           addGlobalEvent(doc, "visibilitychange", onVisibilityChange),
-          addGlobalEvent(win, "blur", onWindowBlur),
-          addGlobalEvent(win, "focus", onWindowFocus),
+          trackPageFocus(win, onPageFocus),
           () => refs.set("isWindowBlurred", false),
         )
       },

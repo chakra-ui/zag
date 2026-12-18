@@ -12,3 +12,4 @@
 - Fix a lone Alt, AltGraph or CapsLock press turning on focus rings.
 - Fix focus rings not showing when an accesskey moves focus.
 - Fix content marked `aria-live="off"` staying interactive outside an open modal.
+- Add `trackPageFocus`, which reports the user leaving and coming back to the page, across its same-origin frames.
