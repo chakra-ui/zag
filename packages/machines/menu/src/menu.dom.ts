@@ -4,6 +4,7 @@ import {
   getByOwnerId,
   getByTypeahead,
   getWindow,
+  isElementHidden,
   isHTMLElement,
   queryAll,
   type TypeaheadState,
@@ -57,7 +58,7 @@ export const getActiveTriggerEl = (ctx: Scope, value: string | null): HTMLElemen
 
 export const getElements = (ctx: Scope) => {
   const selector = `[role^="menuitem"]${getByOwnerId(getContentId(ctx))}:not([data-disabled])`
-  return queryAll(getContentEl(ctx), selector)
+  return queryAll(getContentEl(ctx), selector).filter((el) => !isElementHidden(el))
 }
 
 export const getFirstEl = (ctx: Scope) => first(getElements(ctx))

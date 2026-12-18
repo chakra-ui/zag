@@ -1,4 +1,5 @@
 import { expect, test } from "./_test"
+import { hideElement } from "./_utils"
 import { TabsModel } from "./models/tabs.model"
 
 let I: TabsModel
@@ -64,6 +65,15 @@ test.describe("tabs", () => {
 
     await I.seeTabIsFocused("agnes")
     await I.seeTabContent("agnes")
+  })
+
+  test("on arrow right, skip a tab the page hides", async ({ page }) => {
+    await I.clickTab("nils")
+    await hideElement(page.getByRole("tab", { name: "Agnes Obel" }))
+    await I.pressKey("ArrowRight")
+
+    await I.seeTabIsFocused("joke")
+    await I.seeTabContent("joke")
   })
 
   // @flaky

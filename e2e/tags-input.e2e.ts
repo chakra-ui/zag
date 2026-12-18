@@ -1,4 +1,5 @@
 import { expect, test } from "./_test"
+import { hideElement } from "./_utils"
 import { TagsInputModel } from "./models/tags-input.model"
 
 let I: TagsInputModel
@@ -46,6 +47,13 @@ test.describe("tags-input", () => {
 
     await I.seeInputIsFocused()
     await I.dontSeeTag("Vue")
+  })
+
+  test("arrow keys skip a tag the page hides", async ({ page }) => {
+    await hideElement(page.locator("[data-part=item]", { hasText: "Vue" }))
+    await I.focusInput()
+    await I.pressKey("ArrowLeft")
+    await I.seeTagIsHighlighted("React")
   })
 
   test("delete tag with delete key, show allow keyboard navigation", async () => {

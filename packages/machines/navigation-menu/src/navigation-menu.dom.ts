@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { getByOwnerId, getTabbables, getWindow, queryAll } from "@zag-js/dom-query"
+import { getByOwnerId, getTabbables, getWindow, isElementHidden, queryAll } from "@zag-js/dom-query"
 
 export const getRootId = (ctx: Scope) => ctx.ids?.root ?? `nav-menu:${ctx.id}`
 export const getTriggerId = (ctx: Scope, value: string) =>
@@ -40,13 +40,15 @@ export const getTabbableEls = (ctx: Scope, value: string) => {
 export const getTriggerEls = (ctx: Scope) => queryAll(getListEl(ctx), `[data-part=trigger][data-uid='${ctx.id}']`)
 export const getLinkEls = (ctx: Scope, value: string) => {
   const contentEl = getContentEl(ctx, value)
-  return queryAll(contentEl, `[data-part=link]${getByOwnerId(getContentId(ctx, value))}`)
+  const links = queryAll(contentEl, `[data-part=link]${getByOwnerId(getContentId(ctx, value))}`)
+  return links.filter((el) => !isElementHidden(el))
 }
 
 export const getElements = (ctx: Scope) => {
   const topLevelTriggerSelector = `[data-part=trigger][data-uid='${ctx.id}']:not([data-disabled])`
   const topLevelLinkSelector = `[data-part=item] > [data-part=link]`
-  return queryAll(getListEl(ctx), `${topLevelTriggerSelector}, ${topLevelLinkSelector}`)
+  const els = queryAll(getListEl(ctx), `${topLevelTriggerSelector}, ${topLevelLinkSelector}`)
+  return els.filter((el) => !isElementHidden(el))
 }
 
 export function trackResizeObserver(element: Array<HTMLElement | null>, onResize: () => void) {

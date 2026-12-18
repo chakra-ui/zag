@@ -1,4 +1,5 @@
 import { test } from "./_test"
+import { hideElement } from "./_utils"
 import { NavigationMenuModel } from "./models/navigation-menu.model"
 
 let I: NavigationMenuModel
@@ -174,6 +175,24 @@ test.describe("navigation-menu", () => {
     // continue backwards
     await I.pressKey("Shift+Tab")
     await I.seeTriggerIsFocused("products")
+  })
+
+  test("arrow keys skip a trigger the page hides", async ({ page }) => {
+    await hideElement(page.getByRole("button", { name: "Company" }))
+    await I.focusTrigger("products")
+    await I.pressKey("ArrowRight")
+    await I.seeTriggerIsFocused("developers")
+  })
+
+  test("arrow keys skip a link the page hides in the content", async ({ page }) => {
+    await I.focusTrigger("products")
+    await I.pressKey("Enter")
+    await I.pressKey("Tab")
+    await I.seeContentLinkIsFocused("products", "Analytics Platform")
+
+    await hideElement(page.getByRole("link", { name: "Customer Engagement" }))
+    await I.pressKey("ArrowDown")
+    await I.seeContentLinkIsFocused("products", "Marketing Automation")
   })
 
   test("arrow key navigation between triggers", async () => {

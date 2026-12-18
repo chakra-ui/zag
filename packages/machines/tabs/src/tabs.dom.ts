@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { getByOwnerId, itemById, nextById, prevById, queryAll } from "@zag-js/dom-query"
+import { getByOwnerId, isElementHidden, nextById, prevById, queryAll } from "@zag-js/dom-query"
 import { first, last } from "@zag-js/utils"
 
 export const getRootId = (ctx: Scope) => ctx.ids?.root ?? `tabs:${ctx.id}`
@@ -15,10 +15,10 @@ export const getContentEl = (ctx: Scope, value: string) => ctx.getById(getConten
 export const getTriggerEl = (ctx: Scope, value: string | null) =>
   value != null ? ctx.getById(getTriggerId(ctx, value)) : null
 export const getIndicatorEl = (ctx: Scope) => ctx.getById(getIndicatorId(ctx))
+export const getTriggerEls = (ctx: Scope) => queryAll(getListEl(ctx), `[role=tab]${getByOwnerId(getListId(ctx))}`)
 
 export const getElements = (ctx: Scope) => {
-  const selector = `[role=tab]${getByOwnerId(getListId(ctx))}:not([disabled])`
-  return queryAll(getListEl(ctx), selector)
+  return getTriggerEls(ctx).filter((el) => !el.hasAttribute("disabled") && !isElementHidden(el))
 }
 
 export const getFirstTriggerEl = (ctx: Scope) => first(getElements(ctx))
@@ -36,6 +36,5 @@ export const getOffsetRect = (el: HTMLElement | undefined) => ({
 })
 
 export const getRectByValue = (ctx: Scope, value: string) => {
-  const tab = itemById(getElements(ctx), getTriggerId(ctx, value))
-  return getOffsetRect(tab)
+  return getOffsetRect(getTriggerEl(ctx, value) ?? undefined)
 }

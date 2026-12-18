@@ -1,4 +1,5 @@
 import { expect, test } from "./_test"
+import { hideElement } from "./_utils"
 import { MenuModel } from "./models/menu.model"
 
 let I: MenuModel
@@ -42,6 +43,22 @@ test.describe("menu", () => {
     await I.seeItemIsHighlighted("Edit")
     await I.type("E")
     await I.seeItemIsHighlighted("Export")
+  })
+
+  test("on arrow keys, skip an item the page hides", async ({ page }) => {
+    await I.clickTrigger()
+    await hideElement(page.getByRole("menuitem", { name: "Duplicate" }))
+    await I.pressKey("ArrowDown", 2)
+    await I.seeItemIsHighlighted("Delete")
+  })
+
+  test("on typeahead, skip an item the page hides", async ({ page }) => {
+    await I.clickTrigger()
+    await hideElement(page.getByRole("menuitem", { name: "Export..." }))
+    await I.type("E")
+    await I.seeItemIsHighlighted("Edit")
+    await I.type("E")
+    await I.seeItemIsHighlighted("Edit")
   })
 
   test("when closeOnSelect=false, stay open on selection", async () => {

@@ -42,6 +42,12 @@ export const controls = (page: Page) => {
 
 export const part = (part: string) => `[data-part=${esc(part)}]`
 
+/** Hides it with `display: none` while keeping it rendered, as an app hides an item it doesn't remove */
+export const hideElement = (el: Locator) =>
+  el.evaluate((node) => {
+    ;(node as HTMLElement).style.display = "none"
+  })
+
 const esc = (str: string) => str.replace(/[-[\]{}()*+?:.,\\^$|#\s]/g, "\\$&")
 
 export const clickViz = (page: Page) => page.locator("text=Visualizer").first().click()

@@ -1,4 +1,5 @@
 import { test } from "./_test"
+import { hideElement } from "./_utils"
 import { ToggleGroupModel } from "./models/toggle-group.model"
 
 let I: ToggleGroupModel
@@ -79,6 +80,16 @@ test.describe("toggle-group", () => {
     // tab back to toggle
     await I.pressKey("Tab")
     await I.seeItemIsFocused("italic")
+  })
+
+  test("[keyboard] arrow keys skip an item the page hides", async ({ page }) => {
+    await I.clickOutsideButton()
+    await hideElement(page.getByRole("radio", { name: "I", exact: true }))
+    await I.pressKey("Tab")
+    await I.seeItemIsFocused("bold")
+
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("underline")
   })
 
   test("[keyboard] focus loop", async () => {
