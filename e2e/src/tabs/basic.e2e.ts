@@ -1,5 +1,6 @@
 import { TabsModel } from "@zag-js/testing/playwright"
 import { expect, test, type Page } from "../../_test"
+import { hideElement } from "../../_utils"
 
 const panel = (page: Page, name: string) => page.getByRole("tabpanel", { name, includeHidden: true })
 const disableSelectedCheckbox = (page: Page) => page.getByLabel("Disable the selected tab")
@@ -97,6 +98,15 @@ test.describe("tabs", () => {
 
     await I.seeTriggerIsFocused("Agnes Obel")
     await I.seeContent("Agnes Obel")
+  })
+
+  test("on arrow right, skip a tab the page hides", async ({ page }) => {
+    await I.clickTrigger("Nils Frahm")
+    await hideElement(page.getByRole("tab", { name: "Agnes Obel" }))
+    await I.pressKey("ArrowRight")
+
+    await I.seeTriggerIsFocused("Joke")
+    await I.seeContent("Joke")
   })
 
   // @flaky

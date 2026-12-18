@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { escapeSelectorValue, getRelativeDirection } from "@zag-js/dom-query"
+import { escapeSelectorValue, getRelativeDirection, isElementHidden } from "@zag-js/dom-query"
 import type { ActivationDirection, Orientation } from "@zag-js/types"
 import { next, prev } from "@zag-js/utils/array"
 import { parts } from "./tabs.anatomy"
@@ -19,7 +19,8 @@ export const getTriggerEl = (ctx: Scope, value: string | null) =>
 export const getIndicatorEl = (ctx: Scope) => ctx.query(ctx.selector(parts.indicator))
 
 export const getElements = (ctx: Scope) => {
-  return ctx.queryAll(`${ctx.selector(parts.trigger)}:not([disabled])`)
+  const triggers = ctx.queryAll(`${ctx.selector(parts.trigger)}:not([disabled])`)
+  return triggers.filter((el) => !isElementHidden(el))
 }
 
 export const getFirstTriggerEl = (ctx: Scope) => getElements(ctx)[0]

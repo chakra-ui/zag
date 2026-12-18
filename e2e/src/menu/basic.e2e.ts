@@ -1,7 +1,7 @@
 import { MenuModel } from "@zag-js/testing/playwright"
 import { ScrollLockModel } from "../../models/scroll-lock.model"
 import { expect, test, type Page } from "../../_test"
-import { addOutsideButton, getFocusPosition, pressOutsideButton, seeOutsideClicks } from "../../_utils"
+import { addOutsideButton, getFocusPosition, hideElement, pressOutsideButton, seeOutsideClicks } from "../../_utils"
 
 const trigger = (page: Page) => page.locator("[data-menu-trigger]").first()
 const searchInput = (page: Page) => page.getByLabel("Search")
@@ -79,6 +79,22 @@ test.describe("menu", () => {
     await I.seeItemIsHighlighted("Edit")
     await I.type("E")
     await I.seeItemIsHighlighted("Export")
+  })
+
+  test("on arrow keys, skip an item the page hides", async ({ page }) => {
+    await I.clickTrigger()
+    await hideElement(page.getByRole("menuitem", { name: "Duplicate" }))
+    await I.pressKey("ArrowDown", 2)
+    await I.seeItemIsHighlighted("Delete")
+  })
+
+  test("on typeahead, skip an item the page hides", async ({ page }) => {
+    await I.clickTrigger()
+    await hideElement(page.getByRole("menuitem", { name: "Export..." }))
+    await I.type("E")
+    await I.seeItemIsHighlighted("Edit")
+    await I.type("E")
+    await I.seeItemIsHighlighted("Edit")
   })
 
   test("when closeOnSelect=false, stay open on selection", async ({ controls }) => {

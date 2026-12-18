@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { escapeSelectorValue, getRelativeDirection } from "@zag-js/dom-query"
+import { escapeSelectorValue, getRelativeDirection, isElementHidden } from "@zag-js/dom-query"
 import { getTabbables } from "@zag-js/dom-query/tabbable"
 import { resizeObserverContentBox } from "@zag-js/dom-query/observe"
 import type { ActivationDirection, Orientation } from "@zag-js/types"
@@ -95,9 +95,10 @@ export const isPanelExiting = (ctx: Scope) => {
 
 export const getLinkEls = (ctx: Scope, value: string) => {
   const contentEl = getContentEl(ctx, value)
-  return contentEl
+  const links = contentEl
     ? Array.from(contentEl.querySelectorAll<HTMLElement>(`[${parts.link.attr}="${escapeSelectorValue(ctx.id)}"]`))
     : []
+  return links.filter((el) => !isElementHidden(el))
 }
 
 export const getNavigableEls = (ctx: Scope) => {
@@ -105,7 +106,8 @@ export const getNavigableEls = (ctx: Scope) => {
   if (!listEl) return []
   const topLevelTriggerSelector = `[${parts.trigger.attr}="${escapeSelectorValue(ctx.id)}"]:not([data-disabled])`
   const topLevelLinkSelector = `[${parts.item.attr}="${escapeSelectorValue(ctx.id)}"] > [${parts.link.attr}="${escapeSelectorValue(ctx.id)}"]`
-  return Array.from(listEl.querySelectorAll<HTMLElement>(`${topLevelTriggerSelector}, ${topLevelLinkSelector}`))
+  const els = Array.from(listEl.querySelectorAll<HTMLElement>(`${topLevelTriggerSelector}, ${topLevelLinkSelector}`))
+  return els.filter((el) => !isElementHidden(el))
 }
 
 export function trackElementsResize(elements: Array<HTMLElement | null>, onResize: () => void) {

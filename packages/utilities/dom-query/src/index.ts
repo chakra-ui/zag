@@ -20,6 +20,7 @@ export {
   isDocument,
   isEditableElement,
   isElement,
+  isElementHidden,
   isElementVisible,
   isFileInputElement,
   isHTMLElement,

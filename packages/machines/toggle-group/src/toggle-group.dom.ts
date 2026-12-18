@@ -1,4 +1,5 @@
 import type { Scope } from "@zag-js/core"
+import { isElementHidden } from "@zag-js/dom-query"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
 import { next, prev } from "@zag-js/utils/array"
 import { parts } from "./toggle-group.anatomy"
@@ -10,7 +11,8 @@ export const getItemId = (ctx: Scope, value: string) => ctx.ids?.item?.(value) ?
 // Element lookups — use querySelector with merged data attributes
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
 export const getElements = (ctx: Scope) => {
-  return ctx.queryAll(`${ctx.selector(parts.item)}:not([data-disabled])`)
+  const items = ctx.queryAll(`${ctx.selector(parts.item)}:not([data-disabled])`)
+  return items.filter((el) => !isElementHidden(el))
 }
 export const getFirstEl = (ctx: Scope) => getElements(ctx)[0]
 export const getLastEl = (ctx: Scope) => {

@@ -42,6 +42,14 @@ export const isElementVisible = (el: Node) => {
   return el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0
 }
 
+/** Whether the page hides it from the user: `hidden`, `display: none`, `visibility: hidden` or `inert` */
+export function isElementHidden(el: Element) {
+  if (el.closest("[inert]")) return true
+  // Without `checkVisibility` (older Safari, jsdom), only the `hidden` attribute is seen
+  if (el.checkVisibility) return !el.checkVisibility({ visibilityProperty: true })
+  return !!el.closest("[hidden]")
+}
+
 const TEXTAREA_SELECT_REGEX = /^(textarea|select)$/
 
 export function isEditableElement(el: HTMLElement | EventTarget | null) {

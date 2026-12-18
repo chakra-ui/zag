@@ -1,5 +1,6 @@
 import { ToolbarModel } from "@zag-js/testing/playwright"
 import { expect, test, type Page } from "../_test"
+import { hideElement } from "../_utils"
 
 const toolbarRoot = (page: Page) => page.locator("[data-toolbar-root]")
 
@@ -35,6 +36,16 @@ test.describe("toolbar", () => {
     await page.goto("/toolbar/basic")
     await I.focusRoot()
     await I.seeItemIsFocused("Align left")
+  })
+
+  test("[keyboard] arrow nav skips an item the page hides", async ({ page }) => {
+    await page.goto("/toolbar/basic")
+    await hideElement(page.getByLabel("Align right", { exact: true }))
+    await I.focusRoot()
+    await I.seeItemIsFocused("Align left")
+
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("Cut")
   })
 
   test("[keyboard] arrow nav crosses group boundaries in one flat sequence", async ({ page }) => {

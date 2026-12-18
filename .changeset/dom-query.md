@@ -13,3 +13,5 @@
 - Fix focus rings not showing when an accesskey moves focus.
 - Fix content marked `aria-live="off"` staying interactive outside an open modal.
 - Add `trackPageFocus`, which reports the user leaving and coming back to the page, across its same-origin frames.
+- Add `isElementHidden`, which checks whether the page hides an element with `hidden`, `display: none`,
+  `visibility: hidden` or `inert`.

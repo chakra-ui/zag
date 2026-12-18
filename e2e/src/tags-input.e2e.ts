@@ -1,5 +1,6 @@
 import { TagsInputModel } from "@zag-js/testing/playwright"
 import { test, type Page } from "../_test"
+import { hideElement } from "../_utils"
 
 /** Adds a tag through the input, which then clears and keeps focus */
 async function addTag(value: string) {
@@ -58,6 +59,13 @@ test.describe("tags-input", () => {
     await I.dontSeeItem("Svelte")
 
     await I.seeInputIsFocused()
+  })
+
+  test("arrow keys skip a tag the page hides", async ({ page }) => {
+    await hideElement(page.locator("[data-tags-input-item]", { hasText: "Vue" }))
+    await I.focusInput()
+    await I.pressKey("ArrowLeft")
+    await I.seeItemIsHighlighted("React")
   })
 
   test("delete tag with delete key, show allow keyboard navigation", async () => {

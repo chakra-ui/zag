@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { getWindow, isHTMLElement } from "@zag-js/dom-query"
+import { getWindow, isElementHidden, isHTMLElement } from "@zag-js/dom-query"
 import { next, prev } from "@zag-js/utils/array"
 import { parts } from "./menubar.anatomy"
 
@@ -22,6 +22,7 @@ export const getTriggerEls = (ctx: Scope): HTMLElement[] => {
   return Array.from(els).filter(
     (el) =>
       getItemOwner(el) === rootEl &&
+      !isElementHidden(el) &&
       !el.hasAttribute("data-disabled") &&
       !el.hasAttribute("disabled") &&
       el.getAttribute("aria-disabled") !== "true",

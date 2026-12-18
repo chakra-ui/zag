@@ -1,5 +1,12 @@
 import type { Scope } from "@zag-js/core"
-import { contains, escapeSelectorValue, getElementText, getWindow, isHTMLElement } from "@zag-js/dom-query"
+import {
+  contains,
+  escapeSelectorValue,
+  getElementText,
+  getWindow,
+  isElementHidden,
+  isHTMLElement,
+} from "@zag-js/dom-query"
 import { isFunction } from "@zag-js/utils/guard"
 import { parts } from "./menu.anatomy"
 import type { MenuService } from "./menu.types"
@@ -89,7 +96,8 @@ export const getElements = (ctx: Scope, triggerValue?: string | null) => {
   const ownerId = escapeSelectorValue(ctx.id!)
   const selector = `[data-menu-item="${ownerId}"]:not([data-disabled])`
   const listEl = getListEl(ctx, getContentEl(ctx, triggerValue))
-  return listEl ? Array.from(listEl.querySelectorAll<HTMLElement>(selector)) : []
+  const items = listEl ? Array.from(listEl.querySelectorAll<HTMLElement>(selector)) : []
+  return items.filter((el) => !isElementHidden(el))
 }
 
 const isMatch = (el: HTMLElement, value: string | null) => {

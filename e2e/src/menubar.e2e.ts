@@ -1,5 +1,6 @@
 import { MenubarModel } from "@zag-js/testing/playwright"
 import { expect, test, type Page } from "../_test"
+import { hideElement } from "../_utils"
 
 async function seeMenubarRoles(page: Page) {
   await expect(page.getByRole("menubar")).toHaveAttribute("aria-orientation", "horizontal")
@@ -26,6 +27,13 @@ test.describe("menubar", () => {
     await I.seeTriggerIsTabbable("File")
     await I.dontSeeTriggerIsTabbable("Edit")
     await I.dontSeeTriggerIsTabbable("View")
+  })
+
+  test("arrow keys skip a trigger the page hides", async ({ page }) => {
+    await hideElement(page.getByRole("menuitem", { name: "Edit" }))
+    await I.focusTrigger("File")
+    await I.pressKey("ArrowRight")
+    await I.seeTriggerIsFocused("View")
   })
 
   test("arrow keys move focus and roving tabindex between triggers", async () => {

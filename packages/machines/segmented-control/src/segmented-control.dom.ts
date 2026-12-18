@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { escapeSelectorValue } from "@zag-js/dom-query"
+import { escapeSelectorValue, isElementHidden } from "@zag-js/dom-query"
 import { next, prev } from "@zag-js/utils/array"
 import { parts } from "./segmented-control.anatomy"
 
@@ -16,7 +16,7 @@ export const getIndicatorEl = (ctx: Scope) => ctx.query(ctx.selector(parts.indic
 export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(getHiddenInputId(ctx))
 
 export const getItemEls = (ctx: Scope) => ctx.queryAll<HTMLButtonElement>(ctx.selector(parts.item))
-export const getEnabledItemEls = (ctx: Scope) => getItemEls(ctx).filter((el) => !el.disabled)
+export const getEnabledItemEls = (ctx: Scope) => getItemEls(ctx).filter((el) => !el.disabled && !isElementHidden(el))
 
 export const getItemEl = (ctx: Scope, value: string | null) => {
   if (value == null) return null

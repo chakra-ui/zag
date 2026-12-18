@@ -1,5 +1,6 @@
 import { ToggleGroupModel } from "@zag-js/testing/playwright"
 import { expect, test, type Page } from "../_test"
+import { hideElement } from "../_utils"
 
 const groupRoot = (page: Page) => page.locator("[data-toggle-group-root]")
 const itemButton = (page: Page, name: string) => page.getByRole("button", { name, exact: true })
@@ -213,6 +214,16 @@ test.describe("toggle-group", () => {
 
     await I.pressKey("ArrowRight")
     await I.seeItemIsFocused("bold")
+  })
+
+  test("[keyboard] arrow keys skip an item the page hides", async ({ page }) => {
+    await hideElement(page.getByRole("button", { name: "italic" }))
+    await clickOutsideButton(page)
+    await I.pressKey("Tab")
+    await I.seeItemIsFocused("bold")
+
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("underline")
   })
 
   test("[keyboard] rtl flips horizontal arrow keys", async ({ page, controls }) => {

@@ -1,4 +1,5 @@
 import type { Scope } from "@zag-js/core"
+import { isElementHidden } from "@zag-js/dom-query"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
 import { next, prev } from "@zag-js/utils/array"
 import { parts } from "./toolbar.anatomy"
@@ -15,7 +16,7 @@ export const getElements = (ctx: Scope): HTMLElement[] => {
   if (!root) return []
   const els = ctx.queryAll<HTMLElement>(`${ctx.selector(parts.item)}, [data-toggle-group-item]`)
   return els.filter((el) => {
-    if (el.closest(ctx.selector(parts.root)) !== root) return false
+    if (el.closest(ctx.selector(parts.root)) !== root || isElementHidden(el)) return false
     return !el.hasAttribute("data-disabled") || el.hasAttribute("data-focusable-when-disabled")
   })
 }

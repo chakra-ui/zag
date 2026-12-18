@@ -1,5 +1,6 @@
 import { SegmentedControlModel } from "@zag-js/testing/playwright"
 import { test, type Page } from "../_test"
+import { hideElement } from "../_utils"
 
 let I: SegmentedControlModel
 
@@ -45,6 +46,14 @@ test("should move focus and the value with the arrow keys", async ({ page }) => 
   await I.pressKey("Tab")
   await I.seeItemIsFocused("Grapes")
   await I.seeItemIsTabStop("Grapes")
+})
+
+test("should skip an item the page hides with the arrow keys", async ({ page }) => {
+  await hideElement(page.getByRole("radio", { name: "Oranges" }))
+  await I.clickItem("Apples")
+  await I.pressKey("ArrowRight")
+  await I.seeItemIsFocused("Mangoes")
+  await I.seeItemIsChecked("Mangoes")
 })
 
 test("should disable every item when disabled", async ({ controls }) => {

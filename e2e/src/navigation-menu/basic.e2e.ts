@@ -1,5 +1,6 @@
 import { NavigationMenuModel } from "@zag-js/testing/playwright"
 import { test } from "../../_test"
+import { hideElement } from "../../_utils"
 
 let I: NavigationMenuModel
 
@@ -179,6 +180,24 @@ test.describe("navigation-menu", () => {
     // continue backwards
     await I.pressKey("Shift+Tab")
     await I.seeTriggerIsFocused("Products")
+  })
+
+  test("arrow keys skip a trigger the page hides", async ({ page }) => {
+    await hideElement(page.getByRole("button", { name: "Company" }))
+    await I.focusTrigger("Products")
+    await I.pressKey("ArrowRight")
+    await I.seeTriggerIsFocused("Developers")
+  })
+
+  test("arrow keys skip a link the page hides in the content", async ({ page }) => {
+    await I.focusTrigger("Products")
+    await I.pressKey("Enter")
+    await I.pressKey("Tab")
+    await I.seeLinkIsFocused("Analytics Platform", { trigger: "Products" })
+
+    await hideElement(page.getByRole("link", { name: "Customer Engagement" }))
+    await I.pressKey("ArrowDown")
+    await I.seeLinkIsFocused("Marketing Automation", { trigger: "Products" })
   })
 
   test("arrow key navigation between triggers", async () => {

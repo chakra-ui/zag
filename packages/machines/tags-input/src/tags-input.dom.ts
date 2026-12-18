@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { escapeSelectorValue, queryAll } from "@zag-js/dom-query"
+import { escapeSelectorValue, isElementHidden, queryAll } from "@zag-js/dom-query"
 import { warn } from "@zag-js/utils/guard"
 import { next, prev } from "@zag-js/utils/array"
 import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
@@ -35,7 +35,11 @@ export const getTagInputEl = (ctx: Scope, opt: ItemProps) => ctx.getById<HTMLInp
 export const getRootEl = (ctx: Scope) => ctx.query<HTMLDivElement>(ctx.selector(parts.root))
 export const getInputEl = (ctx: Scope) => ctx.query<HTMLInputElement>(ctx.selector(parts.input))
 export const getHiddenInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(getHiddenInputId(ctx))
-export const getTagElements = (ctx: Scope) => ctx.queryAll(`${ctx.selector(parts.itemPreview)}:not([data-disabled])`)
+export const getTagElements = (ctx: Scope) => {
+  const tags = ctx.queryAll(`${ctx.selector(parts.itemPreview)}:not([data-disabled])`)
+  // The preview hides itself while its tag is edited, so ask the tag
+  return tags.filter((el) => !isElementHidden(el.closest(ctx.selector(parts.item)) ?? el))
+}
 export const getFirstEl = (ctx: Scope) => getTagElements(ctx)[0]
 export const getLastEl = (ctx: Scope) => getTagElements(ctx)[getTagElements(ctx).length - 1]
 export const getPrevEl = (ctx: Scope, id: string) => {
