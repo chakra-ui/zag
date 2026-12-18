@@ -4,8 +4,6 @@ import { getCaret } from "../_utils"
 
 let I: PasswordInputModel
 
-const visibilityTrigger = (page: Page) => page.locator("[data-password-input-visibility-trigger]")
-
 async function seeCaretAt(page: Page, position: number) {
   const caret = await getCaret(page.getByLabel("Password", { exact: true }))
   expect(caret.start).toBe(position)
@@ -28,27 +26,40 @@ test("should toggle password visibility", async () => {
   await I.dontSeePasswordIsVisible()
 })
 
-test("visibility trigger conveys its state through its label, not aria-expanded", async ({ page }) => {
-  await I.seeVisibilityTriggerLabel("Show password")
-  await expect(visibilityTrigger(page)).not.toHaveAttribute("aria-expanded")
-  await I.clickVisibilityTrigger()
-  await I.seePasswordIsVisible()
-  await I.seeVisibilityTriggerLabel("Hide password")
-  await expect(visibilityTrigger(page)).not.toHaveAttribute("aria-expanded")
-})
-
-test("keyboard: toggle visibility from the trigger and keep focus on it", async () => {
+test("keyboard: announce the pressed state and keep focus and the toggle name", async ({ page }) => {
+  const trigger = page.getByRole("button", { name: "Show password", exact: true })
+  const input = page.getByLabel("Password", { exact: true })
+  await expect(trigger).toHaveAttribute("aria-pressed", "false")
+  await expect(trigger).not.toHaveAttribute("aria-expanded")
+  await expect(input).toHaveAttribute("autocomplete", "current-password")
   await I.focusInput()
   await I.pressKey("Tab")
-  await I.seeVisibilityTriggerIsFocused()
+  await expect(trigger).toBeFocused()
 
   await I.pressKey("Enter")
   await I.seePasswordIsVisible()
-  await I.seeVisibilityTriggerIsFocused()
+  await expect(trigger).toHaveAttribute("aria-pressed", "true")
+  await expect(trigger).toBeFocused()
+  await expect(input).toHaveAttribute("autocomplete", "off")
 
   await I.pressKey("Space")
   await I.dontSeePasswordIsVisible()
-  await I.seeVisibilityTriggerIsFocused()
+  await expect(trigger).toHaveAttribute("aria-pressed", "false")
+  await expect(trigger).toBeFocused()
+  await expect(input).toHaveAttribute("autocomplete", "current-password")
+})
+
+test("restores the new-password hint and keeps the custom toggle name", async ({ page }) => {
+  await page.goto("/password-input/confirm-password")
+  const input = page.getByLabel("Confirm password", { exact: true })
+  const trigger = page.getByRole("button", { name: "Show confirmation", exact: true })
+  await expect(input).toHaveAttribute("autocomplete", "new-password")
+  await trigger.click()
+  await expect(trigger).toHaveAttribute("aria-pressed", "true")
+  await expect(input).toHaveAttribute("autocomplete", "off")
+  await trigger.click()
+  await expect(trigger).toHaveAttribute("aria-pressed", "false")
+  await expect(input).toHaveAttribute("autocomplete", "new-password")
 })
 
 test("pointer: keep focus in the input after toggling", async () => {

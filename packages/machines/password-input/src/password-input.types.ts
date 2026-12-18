@@ -23,6 +23,7 @@ export interface ElementIds {
 }
 
 export interface IntlTranslations {
+  /** A stable accessible name for the visibility toggle. The callback always receives `false`. */
   visibilityTrigger?: ((visible: boolean) => string) | undefined
 }
 

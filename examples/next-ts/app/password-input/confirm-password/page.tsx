@@ -31,7 +31,7 @@ export default function Page() {
     visible,
     onVisibilityChange: (details) => setVisible(details.visible),
     invalid: bothFilled && !matches,
-    translations: { visibilityTrigger: (visible) => (visible ? "Hide confirmation" : "Show confirmation") },
+    translations: { visibilityTrigger: () => "Show confirmation" },
   })
   const confirmApi = passwordInput.connect(confirmService, normalizeProps)
 

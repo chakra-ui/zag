@@ -41,7 +41,7 @@ const confirmService = useMachine(
       visible.value = details.visible
     },
     invalid: bothFilled.value && !matches.value,
-    translations: { visibilityTrigger: (v: boolean) => (v ? "Hide confirmation" : "Show confirmation") },
+    translations: { visibilityTrigger: () => "Show confirmation" },
   })),
 )
 const confirmApi = computed(() => passwordInput.connect(confirmService, normalizeProps))

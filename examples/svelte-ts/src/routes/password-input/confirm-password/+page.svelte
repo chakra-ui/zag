@@ -33,7 +33,7 @@
       visible = details.visible
     },
     invalid: bothFilled && !matches,
-    translations: { visibilityTrigger: (v: boolean) => (v ? "Hide confirmation" : "Show confirmation") },
+    translations: { visibilityTrigger: () => "Show confirmation" },
   }))
   const confirmApi = $derived(passwordInput.connect(confirmService, normalizeProps))
 </script>

@@ -6,7 +6,7 @@ import * as dom from "./password-input.dom"
 import type { IntlTranslations, PasswordInputApi, PasswordInputService, RootState } from "./password-input.types"
 
 const defaultTranslations: Required<IntlTranslations> = {
-  visibilityTrigger: (visible) => (visible ? "Hide password" : "Show password"),
+  visibilityTrigger: () => "Show password",
 }
 
 export function connect<T extends PropTypes>(
@@ -92,7 +92,7 @@ export function connect<T extends PropTypes>(
         autoCapitalize: "off",
         name: prop("name"),
         required: rootState.required,
-        autoComplete: prop("autoComplete"),
+        autoComplete: rootState.visible ? "off" : prop("autoComplete"),
         spellCheck: false,
         readOnly: rootState.readOnly,
         disabled: rootState.disabled,
@@ -119,12 +119,13 @@ export function connect<T extends PropTypes>(
         ...parts.visibilityTrigger.attrs(scope.id),
         type: "button",
         "aria-controls": dom.getInputId(scope),
+        "aria-pressed": rootState.visible,
         "data-readonly": dataAttr(rootState.readOnly),
         disabled: rootState.disabled,
         "data-disabled": dataAttr(rootState.disabled),
         "data-state": rootState.visible ? "visible" : "hidden",
         "data-capslock": dataAttr(rootState.capsLock),
-        "aria-label": translations?.visibilityTrigger?.(rootState.visible),
+        "aria-label": translations.visibilityTrigger(false),
         onPointerDown(event) {
           if (!isLeftClick(event)) return
           // read-only still lets users reveal the value

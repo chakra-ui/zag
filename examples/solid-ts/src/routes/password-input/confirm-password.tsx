@@ -30,7 +30,7 @@ export default function Page() {
     visible: visible(),
     onVisibilityChange: (details: { visible: boolean }) => setVisible(details.visible),
     invalid: bothFilled() && !matches(),
-    translations: { visibilityTrigger: (v: boolean) => (v ? "Hide confirmation" : "Show confirmation") },
+    translations: { visibilityTrigger: () => "Show confirmation" },
   }))
   const confirmApi = createMemo(() => passwordInput.connect(confirmService, normalizeProps))
 
