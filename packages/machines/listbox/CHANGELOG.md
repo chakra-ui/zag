@@ -1,5 +1,22 @@
 # @zag-js/listbox
 
+## 1.49.5
+
+### Patch Changes
+
+- [#3824](https://github.com/chakra-ui/zag/pull/3824)
+  [`2c40b71`](https://github.com/chakra-ui/zag/commit/2c40b71793d56267fa9b700a152b8f8c504d4006) Thanks
+  [@sikhunit10](https://github.com/sikhunit10)! - - Fix ArrowUp and ArrowDown ignoring `loopFocus` in a grid listbox.
+- Updated dependencies [[`9af65fc`](https://github.com/chakra-ui/zag/commit/9af65fc9b7ec077f0b12f670b1f7b8af7c5b294a),
+  [`4d0662e`](https://github.com/chakra-ui/zag/commit/4d0662ef98c387d3ef66340a19074dae38d74b39)]:
+  - @zag-js/focus-visible@1.49.5
+  - @zag-js/dom-query@1.49.5
+  - @zag-js/core@1.49.5
+  - @zag-js/anatomy@1.49.5
+  - @zag-js/types@1.49.5
+  - @zag-js/collection@1.49.5
+  - @zag-js/utils@1.49.5
+
 ## 1.49.4
 
 ### Patch Changes

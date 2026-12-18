@@ -1,5 +1,9 @@
 # @zag-js/utils
 
+## 1.49.5
+
+No changes in this release.
+
 ## 1.49.4
 
 No changes in this release.

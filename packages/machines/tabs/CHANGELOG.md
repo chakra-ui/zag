@@ -1,5 +1,27 @@
 # @zag-js/tabs
 
+## 1.49.5
+
+### Patch Changes
+
+- [`4d0662e`](https://github.com/chakra-ui/zag/commit/4d0662ef98c387d3ef66340a19074dae38d74b39) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the arrow keys, Home, End and typeahead in menu, tabs,
+  toggle group, navigation menu and tags input landing on items the page hides with `hidden`, `display: none` or
+  `inert`.
+  - Fix the tabs indicator not following a tab that is shown or enabled after mount.
+  - Add `isElementHidden` to check whether the page hides an element.
+
+- [`304ccfe`](https://github.com/chakra-ui/zag/commit/304ccfe8deb7c95694b090645626b382a85922ae) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the selected tab staying out of view in a tab list that
+  scrolls, on load or when the value is set from code.
+  - Fix the indicator drifting away from the selected tab once the tab list scrolls.
+- Updated dependencies [[`4d0662e`](https://github.com/chakra-ui/zag/commit/4d0662ef98c387d3ef66340a19074dae38d74b39)]:
+  - @zag-js/dom-query@1.49.5
+  - @zag-js/core@1.49.5
+  - @zag-js/anatomy@1.49.5
+  - @zag-js/types@1.49.5
+  - @zag-js/utils@1.49.5
+
 ## 1.49.4
 
 ### Patch Changes

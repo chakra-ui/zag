@@ -1,5 +1,21 @@
 # @zag-js/focus-visible
 
+## 1.49.5
+
+### Patch Changes
+
+- [#3826](https://github.com/chakra-ui/zag/pull/3826)
+  [`9af65fc`](https://github.com/chakra-ui/zag/commit/9af65fc9b7ec077f0b12f670b1f7b8af7c5b294a) Thanks
+  [@sinaAvZ](https://github.com/sinaAvZ)! - - Fix `trackInteractionModality` not notifying subscribers when pointer
+  movement switches the modality.
+  - Fix focus rings disappearing when the pointer moves after keyboard interaction.
+  - Fix a virtual click changing the modality without notifying subscribers.
+  - Add support for `focus({ focusVisible })` to force focus rings on or off for programmatic focus.
+  - Fix a lone Alt, AltGraph or CapsLock press turning on focus rings.
+  - Fix focus rings not showing when an accesskey moves focus.
+- Updated dependencies [[`4d0662e`](https://github.com/chakra-ui/zag/commit/4d0662ef98c387d3ef66340a19074dae38d74b39)]:
+  - @zag-js/dom-query@1.49.5
+
 ## 1.49.4
 
 ### Patch Changes

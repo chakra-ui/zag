@@ -1,5 +1,16 @@
 # @zag-js/aria-hidden
 
+## 1.49.5
+
+### Patch Changes
+
+- [#3830](https://github.com/chakra-ui/zag/pull/3830)
+  [`1beb45b`](https://github.com/chakra-ui/zag/commit/1beb45bd4bb61b1fefeab96c2d6a14d9ade03252) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix content marked `aria-live="off"` staying interactive outside
+  an open modal.
+- Updated dependencies [[`4d0662e`](https://github.com/chakra-ui/zag/commit/4d0662ef98c387d3ef66340a19074dae38d74b39)]:
+  - @zag-js/dom-query@1.49.5
+
 ## 1.49.4
 
 ### Patch Changes

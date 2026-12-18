@@ -1,5 +1,30 @@
 # @zag-js/tags-input
 
+## 1.49.5
+
+### Patch Changes
+
+- [`4d0662e`](https://github.com/chakra-ui/zag/commit/4d0662ef98c387d3ef66340a19074dae38d74b39) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix the arrow keys, Home, End and typeahead in menu, tabs,
+  toggle group, navigation menu and tags input landing on items the page hides with `hidden`, `display: none` or
+  `inert`.
+  - Fix the tabs indicator not following a tab that is shown or enabled after mount.
+  - Add `isElementHidden` to check whether the page hides an element.
+
+- [`2493128`](https://github.com/chakra-ui/zag/commit/249312875c11efd4bd2b67b1c7a2e574f83b73cf) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a click outside right after pressing ArrowLeft leaving the
+  tag highlighted.
+  - Rename the `focused:input` and `navigating:tag` states to `focused.input` and `focused.navigating`.
+- Updated dependencies [[`4d0662e`](https://github.com/chakra-ui/zag/commit/4d0662ef98c387d3ef66340a19074dae38d74b39)]:
+  - @zag-js/dom-query@1.49.5
+  - @zag-js/core@1.49.5
+  - @zag-js/auto-resize@1.49.5
+  - @zag-js/interact-outside@1.49.5
+  - @zag-js/anatomy@1.49.5
+  - @zag-js/types@1.49.5
+  - @zag-js/utils@1.49.5
+  - @zag-js/live-region@1.49.5
+
 ## 1.49.4
 
 ### Patch Changes
