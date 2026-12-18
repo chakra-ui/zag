@@ -16,7 +16,7 @@ export const drawerAgent: AgentDescriptor<drawer.Api> = {
     [textOf(elementOf(scope, parts.title)), textOf(elementOf(scope, parts.description))].filter(Boolean),
   container: ({ scope }) => elementOf(scope, parts.content),
   actions: {
-    // Opens it first when closed. A press with no button is its trigger's, which only opens it.
+    // Opens it first; with no button named, that's all it does
     async press({ api, input, scope, press, waitFor }) {
       if (!api().open) {
         api().setOpen(true, AGENT)

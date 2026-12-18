@@ -11,7 +11,7 @@ export const dialogAgent: AgentDescriptor<dialog.Api> = {
   kind: "dialog",
   machine: dialog.machine,
   connect: dialog.connect,
-  // Its trigger while closed, so an agent can open it from there
+  // Its trigger while closed, so it can be opened
   element: ({ scope }) => contentOrTrigger(scope, parts.content, parts.trigger),
   // Its title, or its trigger's text while closed
   name: ({ scope }) => textOf(elementOf(scope, parts.title)) || textOf(elementOf(scope, parts.trigger)) || undefined,
@@ -20,7 +20,7 @@ export const dialogAgent: AgentDescriptor<dialog.Api> = {
     [textOf(elementOf(scope, parts.title)), textOf(elementOf(scope, parts.description))].filter(Boolean),
   container: ({ scope }) => dialogContent(scope),
   actions: {
-    // Opens it first when closed. A press with no button is its trigger's, which only opens it.
+    // Opens it first; with no button named, that's all it does
     async press({ api, input, scope, press, waitFor }) {
       if (!api().open) {
         api().setOpen(true, AGENT)
