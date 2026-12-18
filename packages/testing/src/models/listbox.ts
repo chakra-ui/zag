@@ -95,6 +95,22 @@ export class ListboxModel extends Model {
 
   // Assertions
 
+  /** The listbox's accessible orientation */
+  seeListOrientation(orientation: "horizontal" | "vertical") {
+    return this.see({
+      name: "seeListOrientation",
+      args: [orientation],
+      check: async () => {
+        const list = await this.first(this.list)
+        const actual = list?.attrs["aria-orientation"]
+        return {
+          pass: list?.role === "listbox" && actual === orientation,
+          actual: list ? `role=${list.role}, aria-orientation=${actual}` : "list is not rendered",
+        }
+      },
+    })
+  }
+
   /** The selected items' `data-value`s are exactly these, in order */
   seeValue(values: string[]) {
     return this.see({
