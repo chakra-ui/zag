@@ -64,18 +64,26 @@ export class TabsModel extends Model {
   // Actions
 
   /** Selects a tab with a pointer, or Enter on the focused trigger */
+  /** A pointer on the trigger, with `modifiers` held, like `Shift` to open a link trigger elsewhere */
   clickTrigger(label: TextMatch, options: ClickOptions & TextMatchOptions = {}) {
     return this.act({
       name: "clickTrigger",
-      args: [label],
+      args: options.modifiers ? [label, { modifiers: options.modifiers }] : [label],
       options,
-      run: (interactionType) =>
-        this.press({
-          target: this.trigger(label, options),
+      run: async (interactionType) => {
+        const target = this.trigger(label, options)
+        if (!options.modifiers) {
+          await this.press({ target, interactionType, delay: options.delay, force: options.force })
+          return
+        }
+        await this.waitFor(target)
+        await this.driver.click(target, {
           interactionType,
           delay: options.delay,
           force: options.force,
-        }),
+          modifiers: options.modifiers,
+        })
+      },
     })
   }
 
@@ -117,6 +125,11 @@ export class TabsModel extends Model {
 
   async grabSelectedTrigger(): Promise<string | null> {
     return (await this.first(this.selectedTrigger))?.text ?? null
+  }
+
+  /** How far the list is scrolled sideways, in px */
+  async grabListScroll(): Promise<number | null> {
+    return (await this.first(this.list))?.scroll.left ?? null
   }
 
   // Assertions
@@ -179,6 +192,22 @@ export class TabsModel extends Model {
         pass: !(await this.first(this.trigger(label, options)))?.focused,
         actual: "trigger is focused",
       }),
+    })
+  }
+
+  /** The trigger is fully inside the list's visible area, give or take a rounded pixel */
+  seeTriggerIsInView(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "seeTriggerIsInView",
+      args: [label],
+      check: async () => {
+        const [box, list] = await Promise.all([
+          this.driver.box(this.trigger(label, options)),
+          this.driver.box(this.list),
+        ])
+        const inside = !!box && !!list && box.x >= list.x - 1 && box.x + box.width <= list.x + list.width + 1
+        return { pass: inside, actual: "trigger is outside the list's visible area" }
+      },
     })
   }
 
