@@ -20,7 +20,7 @@ export class NavigationMenuModel extends Model {
   }
 
   getTriggerIndicator(value: string) {
-    return this.getTrigger(value).locator(`[data-scope="navigation-menu"][data-part="trigger-indicator"]`)
+    return this.getTrigger(value).locator(`[data-scope="navigation-menu"][data-part="indicator"][data-type="trigger"]`)
   }
 
   async seeTriggerIndicatorState(value: string, state: "open" | "closed") {

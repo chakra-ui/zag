@@ -31,7 +31,7 @@
       <div {...api.getItemProps({ value: "products" })}>
         <button {...api.getTriggerProps({ value: "products" })}>
           Products
-          <span {...api.getTriggerIndicatorProps({ value: "products" })}>
+          <span {...api.getIndicatorProps({ type: "trigger", value: "products" })}>
             <svg
               width="16"
               height="16"
@@ -61,7 +61,7 @@
       <div {...api.getItemProps({ value: "company" })}>
         <button {...api.getTriggerProps({ value: "company" })}>
           Company
-          <span {...api.getTriggerIndicatorProps({ value: "company" })}>
+          <span {...api.getIndicatorProps({ type: "trigger", value: "company" })}>
             <svg
               width="16"
               height="16"
@@ -91,7 +91,7 @@
       <div {...api.getItemProps({ value: "developers" })}>
         <button {...api.getTriggerProps({ value: "developers" })}>
           Developers
-          <span {...api.getTriggerIndicatorProps({ value: "developers" })}>
+          <span {...api.getIndicatorProps({ type: "trigger", value: "developers" })}>
             <svg
               width="16"
               height="16"

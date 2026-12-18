@@ -24,7 +24,7 @@ const api = computed(() => navigationMenu.connect(service, normalizeProps))
         <div v-bind="api.getItemProps({ value: 'products' })">
           <button v-bind="api.getTriggerProps({ value: 'products' })">
             Products
-            <span v-bind="api.getTriggerIndicatorProps({ value: 'products' })">
+            <span v-bind="api.getIndicatorProps({ type: 'trigger', value: 'products' })">
               <ChevronDown />
             </span>
           </button>
@@ -53,7 +53,7 @@ const api = computed(() => navigationMenu.connect(service, normalizeProps))
         <div v-bind="api.getItemProps({ value: 'company' })">
           <button v-bind="api.getTriggerProps({ value: 'company' })">
             Company
-            <span v-bind="api.getTriggerIndicatorProps({ value: 'company' })">
+            <span v-bind="api.getIndicatorProps({ type: 'trigger', value: 'company' })">
               <ChevronDown />
             </span>
           </button>
@@ -80,7 +80,7 @@ const api = computed(() => navigationMenu.connect(service, normalizeProps))
         <div v-bind="api.getItemProps({ value: 'developers' })">
           <button v-bind="api.getTriggerProps({ value: 'developers' })">
             Developers
-            <span v-bind="api.getTriggerIndicatorProps({ value: 'developers' })">
+            <span v-bind="api.getIndicatorProps({ type: 'trigger', value: 'developers' })">
               <ChevronDown />
             </span>
           </button>

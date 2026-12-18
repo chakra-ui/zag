@@ -13,7 +13,7 @@ function setup(props: Partial<navigationMenu.Props> = {}) {
   return () => navigationMenu.connect(service.service, normalizeProps)
 }
 
-describe("@zag-js/navigation-menu trigger indicator", () => {
+describe("@zag-js/navigation-menu indicator", () => {
   beforeEach(() => {
     vi.stubGlobal(
       "ResizeObserver",
@@ -25,20 +25,26 @@ describe("@zag-js/navigation-menu trigger indicator", () => {
     )
   })
 
-  test("follows its own item's open state", () => {
-    const api = setup({ defaultValue: "products" })
-    const open = api().getTriggerIndicatorProps({ value: "products" })
-    const closed = api().getTriggerIndicatorProps({ value: "pricing" })
+  test("list type is the default", () => {
+    const api = setup()
+    expect(api().getIndicatorProps()["data-type"]).toBe("list")
+  })
 
-    expect(open["data-part"]).toBe("trigger-indicator")
+  test("trigger type follows its own item's open state", () => {
+    const api = setup({ defaultValue: "products" })
+    const open = api().getIndicatorProps({ type: "trigger", value: "products" })
+    const closed = api().getIndicatorProps({ type: "trigger", value: "pricing" })
+
+    expect(open["data-part"]).toBe("indicator")
+    expect(open["data-type"]).toBe("trigger")
     expect(open["aria-hidden"]).toBe(true)
     expect(open["data-state"]).toBe("open")
     expect(closed["data-state"]).toBe("closed")
   })
 
-  test("carries orientation and disabled", () => {
+  test("trigger type carries orientation and disabled", () => {
     const api = setup({ orientation: "vertical" })
-    const props = api().getTriggerIndicatorProps({ value: "products", disabled: true })
+    const props = api().getIndicatorProps({ type: "trigger", value: "products", disabled: true })
 
     expect(props["data-orientation"]).toBe("vertical")
     expect(props["data-disabled"]).toBe("")

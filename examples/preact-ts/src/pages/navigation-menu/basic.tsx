@@ -35,7 +35,7 @@ export default function Page() {
             <div {...api.getItemProps({ value: "products" })}>
               <button {...api.getTriggerProps({ value: "products" })}>
                 Products
-                <span {...api.getTriggerIndicatorProps({ value: "products" })}>
+                <span {...api.getIndicatorProps({ type: "trigger", value: "products" })}>
                   <ChevronDown />
                 </span>
               </button>
@@ -60,7 +60,7 @@ export default function Page() {
             <div {...api.getItemProps({ value: "company" })}>
               <button {...api.getTriggerProps({ value: "company" })}>
                 Company
-                <span {...api.getTriggerIndicatorProps({ value: "company" })}>
+                <span {...api.getIndicatorProps({ type: "trigger", value: "company" })}>
                   <ChevronDown />
                 </span>
               </button>
@@ -78,7 +78,7 @@ export default function Page() {
             <div {...api.getItemProps({ value: "developers" })}>
               <button {...api.getTriggerProps({ value: "developers" })}>
                 Developers
-                <span {...api.getTriggerIndicatorProps({ value: "developers" })}>
+                <span {...api.getIndicatorProps({ type: "trigger", value: "developers" })}>
                   <ChevronDown />
                 </span>
               </button>
