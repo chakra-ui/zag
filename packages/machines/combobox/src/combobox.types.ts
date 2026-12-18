@@ -486,6 +486,7 @@ export interface ComboboxSchema<T extends CollectionItem = CollectionItem> {
     chipFocusFrame: AnimationFrame
     warnFrame: AnimationFrame
     autoHighlightPending: boolean
+    initialHighlight: "first" | "last" | "selected" | null
     createController: AbortController | null
     clearedValue: { value: string[]; label: string; items: (readonly [string, CollectionItem])[] } | null
   }

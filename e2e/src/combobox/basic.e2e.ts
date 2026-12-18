@@ -547,6 +547,24 @@ test.describe("combobox [highlight frame]", () => {
     await I.dontSeeContent()
     await I.dontSeeHighlightedItem()
   })
+
+  test("arrow keys right after opening move from the first highlight", async () => {
+    await I.focusInput()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("ArrowDown")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Canada")
+
+    await I.pressKey("Enter")
+    await I.seeInputValue("Canada")
+  })
+
+  test("Enter right after opening selects the first highlight", async () => {
+    await I.focusInput()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Enter")
+    await I.seeInputValue("Zambia")
+  })
 })
 
 test.describe("combobox / inline list without content", () => {
