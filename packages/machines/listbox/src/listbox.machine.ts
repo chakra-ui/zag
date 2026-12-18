@@ -364,7 +364,7 @@ export const machine = createMachine({
         let nextValue: string | null = null
 
         if (isGridCollection(collection) && highlightedValue) {
-          nextValue = collection.getNextRowValue(highlightedValue)
+          nextValue = collection.getNextRowValue(highlightedValue, !!prop("loopFocus"))
         } else if (highlightedValue) {
           nextValue = collection.getNextValue(highlightedValue)
         }
@@ -383,7 +383,7 @@ export const machine = createMachine({
         let nextValue: string | null = null
 
         if (isGridCollection(collection) && highlightedValue) {
-          nextValue = collection.getPreviousRowValue(highlightedValue)
+          nextValue = collection.getPreviousRowValue(highlightedValue, !!prop("loopFocus"))
         } else if (highlightedValue) {
           nextValue = collection.getPreviousValue(highlightedValue)
         }
