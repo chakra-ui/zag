@@ -94,6 +94,8 @@ test.describe("tabs with links", () => {
     await page.getByRole("tab").first().focus()
 
     await page.keyboard.press("ArrowRight")
+    // Focus moves a frame later, so wait for it before Enter
+    await expect(page.getByRole("tab").nth(1)).toBeFocused()
     await expect(page.getByTestId("value")).toHaveText("nils")
     await expect(page).toHaveURL(url)
 
