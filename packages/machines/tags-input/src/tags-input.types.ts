@@ -220,7 +220,7 @@ type ComputedContext = Readonly<{
 }>
 
 export interface TagsInputSchema {
-  state: "idle" | "navigating:tag" | "focused:input" | "editing:tag"
+  state: "idle" | "focused.input" | "focused.navigating" | "editing:tag"
   tag: "focused" | "editing"
   props: RequiredBy<TagsInputProps, PropsWithDefault>
   context: {
