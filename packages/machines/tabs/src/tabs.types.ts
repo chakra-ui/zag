@@ -114,6 +114,7 @@ export type TabsSchema = {
     indicatorCleanup: VoidFunction | null | undefined
     prevValue: string | null
     focusFrame: AnimationFrame
+    revealFrame: AnimationFrame
   }
   computed: {
     focused: boolean

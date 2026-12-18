@@ -1,5 +1,14 @@
 import { setup } from "@zag-js/core"
-import { AnimationFrame, getFocusables, isAnchorElement, raf, resizeObserverBorderBox } from "@zag-js/dom-query"
+import {
+  addDomEvent,
+  AnimationFrame,
+  getFocusables,
+  isAnchorElement,
+  isScrollable,
+  raf,
+  resizeObserverBorderBox,
+  scrollToNearest,
+} from "@zag-js/dom-query"
 import type { Rect } from "@zag-js/types"
 import { callAll, isEqual } from "@zag-js/utils"
 import * as dom from "./tabs.dom"
@@ -55,12 +64,13 @@ export const machine = createMachine({
       indicatorCleanup: null,
       prevValue: null,
       focusFrame: AnimationFrame.create(),
+      revealFrame: AnimationFrame.create(),
     }
   },
 
   watch({ context, prop, track, action }) {
     track([() => context.get("value")], () => {
-      action(["syncIndicatorAnimation", "syncIndicatorRect", "syncTabIndex"])
+      action(["syncIndicatorAnimation", "syncIndicatorRect", "syncTabIndex", "revealSelectedTab"])
     })
     track([() => prop("dir"), () => prop("orientation")], () => {
       action(["syncIndicatorRect"])
@@ -85,9 +95,9 @@ export const machine = createMachine({
     },
   },
 
-  entry: ["syncPrevValue", "syncIndicatorRect", "syncTabIndex", "syncSsr"],
+  entry: ["syncPrevValue", "syncIndicatorRect", "syncTabIndex", "syncSsr", "revealSelectedTab"],
 
-  exit: ["cleanupObserver", "cancelFocusFrame"],
+  exit: ["cleanupObserver", "cancelFocusFrame", "cancelRevealFrame"],
 
   states: {
     idle: {
@@ -264,6 +274,17 @@ export const machine = createMachine({
       cancelFocusFrame({ refs }) {
         refs.get("focusFrame").cancel()
       },
+      revealSelectedTab({ context, scope, refs }) {
+        refs.get("revealFrame").request(() => {
+          const triggerEl = dom.getTriggerEl(scope, context.get("value"))
+          const listEl = dom.getListEl(scope)
+          if (!triggerEl || !listEl || !isScrollable(listEl)) return
+          scrollToNearest(triggerEl, { rootEl: listEl })
+        })
+      },
+      cancelRevealFrame({ refs }) {
+        refs.get("revealFrame").cancel()
+      },
       cleanupObserver({ refs }) {
         const cleanup = refs.get("indicatorCleanup")
         if (cleanup) cleanup()
@@ -317,7 +338,9 @@ export const machine = createMachine({
         const listEl = dom.getListEl(scope)
         const indicatorCleanup = callAll(
           ...triggerEls.map((el) => resizeObserverBorderBox.observe(el, exec)),
-          ...(listEl ? [resizeObserverBorderBox.observe(listEl, exec)] : []),
+          ...(listEl
+            ? [resizeObserverBorderBox.observe(listEl, exec), addDomEvent(listEl, "scroll", exec, { passive: true })]
+            : []),
         )
 
         refs.set("indicatorCleanup", indicatorCleanup)

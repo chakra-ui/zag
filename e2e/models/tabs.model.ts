@@ -31,6 +31,52 @@ export class TabsModel extends Model {
     return this.page.locator("[data-scope='tabs'][data-part='indicator']")
   }
 
+  private getTabByName = (name: string) => {
+    return this.page.getByRole("tab", { name, exact: true })
+  }
+
+  private getList = () => {
+    return this.page.locator("[data-scope='tabs'][data-part='list']")
+  }
+
+  clickTabByName = async (name: string) => {
+    await this.getTabByName(name).click()
+  }
+
+  grabListScroll = () => {
+    return this.getList().evaluate((el) => el.scrollLeft)
+  }
+
+  seeTabInListView = async (name: string) => {
+    const list = await rect(this.getList())
+    await expect
+      .poll(async () => {
+        const tab = await rect(this.getTabByName(name))
+        return tab.x >= list.x - 1 && tab.x + tab.width <= list.x + list.width + 1
+      })
+      .toBe(true)
+  }
+
+  scrollList = (left: number) => {
+    return this.getList().evaluate((el, left) => {
+      el.scrollLeft = left
+    }, left)
+  }
+
+  seeIndicatorOnTab = async (name: string) => {
+    await expect
+      .poll(async () => {
+        const tab = await rect(this.getTabByName(name))
+        const indicator = await this.getIndicatorRect()
+        return Math.abs(indicator.x - tab.x) < INDICATOR_POSITION_TOLERANCE
+      })
+      .toBe(true)
+  }
+
+  seeTabIsSelectedByName = async (name: string) => {
+    await expect(this.getTabByName(name)).toHaveAttribute("aria-selected", "true")
+  }
+
   clickTab = async (id: string) => {
     await this.getTabTrigger(id).click()
   }

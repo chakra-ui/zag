@@ -15,6 +15,16 @@
   padding-inline: 0.3rem;
 }
 
+[data-scope="tabs"][data-part="list"][data-scrollable] {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+
+  & [data-part="trigger"] {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
 [data-scope="tabs"][data-part="trigger"] {
   display: inline-flex;
   position: relative;
@@ -50,4 +60,10 @@
     height: var(--height);
     width: 4px;
   }
+}
+
+.tabs-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
 }

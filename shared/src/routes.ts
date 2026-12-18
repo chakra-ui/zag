@@ -476,6 +476,7 @@ export const componentRoutes: ComponentRoute[] = [
     examples: [
       { slug: "basic", title: "Basic" },
       { slug: "with-link", title: "With Links" },
+      { slug: "scrollable", title: "Scrollable" },
     ],
   },
   {

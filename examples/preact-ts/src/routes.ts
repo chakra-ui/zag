@@ -223,6 +223,7 @@ export const routes: RouteDefinition[] = [
   { path: "/slider/tooltip", component: lazy(() => import("./pages/slider/tooltip")) },
   { path: "/tabs/basic", component: lazy(() => import("./pages/tabs/basic")) },
   { path: "/tabs/with-link", component: lazy(() => import("./pages/tabs/with-link")) },
+  { path: "/tabs/scrollable", component: lazy(() => import("./pages/tabs/scrollable")) },
   { path: "/tags-input/basic", component: lazy(() => import("./pages/tags-input/basic")) },
   { path: "/tags-input/validate", component: lazy(() => import("./pages/tags-input/validate")) },
   { path: "/tags-input/allow-duplicates", component: lazy(() => import("./pages/tags-input/allow-duplicates")) },

@@ -28,12 +28,19 @@ export const getNextTriggerEl = (ctx: Scope, opts: { value: string; loopFocus?: 
 export const getPrevTriggerEl = (ctx: Scope, opts: { value: string; loopFocus?: boolean | undefined }) =>
   prevById(getElements(ctx), getTriggerId(ctx, opts.value), opts.loopFocus)
 
-export const getOffsetRect = (el: HTMLElement | undefined) => ({
-  x: el?.offsetLeft ?? 0,
-  y: el?.offsetTop ?? 0,
-  width: el?.offsetWidth ?? 0,
-  height: el?.offsetHeight ?? 0,
-})
+export const getOffsetRect = (el: HTMLElement | undefined) => {
+  let x = el?.offsetLeft ?? 0
+  let y = el?.offsetTop ?? 0
+
+  // Offsets ignore a scrolled list; without an offset parent, don't count the page's scroll
+  const offsetParent = el?.offsetParent
+  for (let node = el?.parentElement; offsetParent && node && node !== offsetParent; node = node.parentElement) {
+    x -= node.scrollLeft
+    y -= node.scrollTop
+  }
+
+  return { x, y, width: el?.offsetWidth ?? 0, height: el?.offsetHeight ?? 0 }
+}
 
 export const getRectByValue = (ctx: Scope, value: string) => {
   return getOffsetRect(getTriggerEl(ctx, value) ?? undefined)
