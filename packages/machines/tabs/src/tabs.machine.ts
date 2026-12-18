@@ -340,7 +340,8 @@ export const machine = createMachine({
           })
         }
 
-        const triggerEls = dom.getElements(scope)
+        // Every trigger, so one shown or enabled later still moves the indicator
+        const triggerEls = dom.getTriggerEls(scope)
         const listEl = dom.getListEl(scope)
         const indicatorCleanup = callAll(
           ...triggerEls.map((el) => resizeObserverBorderBox.observe(el, onResize)),

@@ -17,10 +17,10 @@ export const getContentEl = (ctx: Scope, value: string) => ctx.getById(getConten
 export const getTriggerEl = (ctx: Scope, value: string | null) =>
   value != null ? ctx.query(`${ctx.selector(parts.trigger)}[data-value="${escapeSelectorValue(value)}"]`) : null
 export const getIndicatorEl = (ctx: Scope) => ctx.query(ctx.selector(parts.indicator))
+export const getTriggerEls = (ctx: Scope) => ctx.queryAll(ctx.selector(parts.trigger))
 
 export const getElements = (ctx: Scope) => {
-  const triggers = ctx.queryAll(`${ctx.selector(parts.trigger)}:not([disabled])`)
-  return triggers.filter((el) => !isElementHidden(el))
+  return getTriggerEls(ctx).filter((el) => !el.hasAttribute("disabled") && !isElementHidden(el))
 }
 
 export const getFirstTriggerEl = (ctx: Scope) => getElements(ctx)[0]
