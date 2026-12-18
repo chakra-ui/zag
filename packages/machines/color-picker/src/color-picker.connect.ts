@@ -1,4 +1,5 @@
 import {
+  colorFormats,
   getChannelGradient,
   getChannelThumbColor,
   getColorAreaGradient,
@@ -826,11 +827,11 @@ export function connect<T extends PropTypes>(
   }
 }
 
-const formats: ColorFormat[] = ["hsba", "hsla", "rgba", "oklab", "oklch"]
+const formatCycle: ColorFormat[] = ["hsba", "hsla", "rgba", "oklab", "oklch"]
 
-const getNextFormat = (format: ColorFormat) => formats[(formats.indexOf(format) + 1) % formats.length]
+const getNextFormat = (format: ColorFormat) => formatCycle[(formatCycle.indexOf(format) + 1) % formatCycle.length]
 
 function assertFormat(format: string) {
-  if (formats.includes(format as ColorFormat)) return format as ColorFormat
+  if (colorFormats.includes(format as ColorFormat)) return format as ColorFormat
   throw new Error(`Unsupported color format: ${format}`)
 }

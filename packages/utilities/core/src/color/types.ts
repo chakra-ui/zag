@@ -1,6 +1,8 @@
 export type ColorHexFormat = "hex" | "hexa"
 
-export type ColorFormat = "rgba" | "hsla" | "hsba" | "oklab" | "oklch"
+export const colorFormats = ["rgba", "hsla", "hsba", "oklab", "oklch"] as const
+
+export type ColorFormat = (typeof colorFormats)[number]
 
 export type ColorStringFormat = ColorHexFormat | ColorFormat | "rgb" | "hsl" | "hsb" | "css"
 

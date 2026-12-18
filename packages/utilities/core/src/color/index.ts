@@ -27,6 +27,7 @@ export {
   type HueInterpolation,
   type MixColorsOptions,
 } from "./ops"
+export { colorFormats } from "./types"
 export type {
   ColorType as Color,
   ColorAxes,

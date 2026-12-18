@@ -4,6 +4,7 @@ export { connect } from "./color-picker.connect"
 export { machine } from "./color-picker.machine"
 export { parse } from "./color-picker.parse"
 export * from "./color-picker.props"
+export { colorFormats } from "@zag-js/utils/color"
 export type {
   ColorPickerApi as Api,
   ColorPickerMachine as Machine,
