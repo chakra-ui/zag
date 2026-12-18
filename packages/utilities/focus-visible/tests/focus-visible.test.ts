@@ -55,6 +55,11 @@ describe("focus visible", () => {
     el.dispatchEvent(new MouseEvent(type, { bubbles: true }))
   }
 
+  const pointermove = (el: Element, clientX: number) => {
+    const type = typeof PointerEvent === "undefined" ? "mousemove" : "pointermove"
+    el.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX }))
+  }
+
   const keydown = (el: Element, key: string) => {
     el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }))
   }
@@ -69,6 +74,369 @@ describe("focus visible", () => {
     }
     return { trigger, closeButton, open }
   }
+
+  it("should report pointer movement to modality subscribers without changing focus-visible notifications", async () => {
+    const fv = await loadFresh()
+    const { trigger } = renderDialog()
+    const onModalityChange = vi.fn()
+    const onFocusChange = vi.fn()
+    const unsubscribe = fv.trackInteractionModality({ onChange: onModalityChange })
+    const unsubscribeFocus = fv.trackFocusVisible({ onChange: onFocusChange })
+    try {
+      keydown(trigger, "Tab")
+      expect(onModalityChange).toHaveBeenLastCalledWith({ modality: "keyboard" })
+      expect(onFocusChange).toHaveBeenLastCalledWith({ isFocusVisible: true, modality: "keyboard" })
+      onModalityChange.mockClear()
+      onFocusChange.mockClear()
+
+      pointermove(trigger, 12)
+      pointermove(trigger, 24)
+
+      expect(fv.getInteractionModality()).toBe("pointer")
+      expect(onModalityChange).toHaveBeenCalledExactlyOnceWith({ modality: "pointer" })
+      expect(onFocusChange).not.toHaveBeenCalled()
+
+      pointerdown(trigger)
+      expect(onFocusChange).toHaveBeenCalledExactlyOnceWith({ isFocusVisible: false, modality: "pointer" })
+
+      unsubscribe()
+      keydown(trigger, "Tab")
+      pointermove(trigger, 36)
+      expect(onModalityChange).toHaveBeenCalledTimes(2)
+    } finally {
+      unsubscribe()
+      unsubscribeFocus()
+    }
+  })
+
+  it("should keep focus visible when the pointer moves after keyboard interaction", async () => {
+    const fv = await loadFresh()
+    const { trigger } = renderDialog()
+    const onFocusChange = vi.fn()
+    const unsubscribe = fv.trackFocusVisible({ onChange: onFocusChange })
+
+    keydown(trigger, "Tab")
+    onFocusChange.mockClear()
+    pointermove(trigger, 12)
+
+    expect(fv.getInteractionModality()).toBe("pointer")
+    expect(fv.isFocusVisible()).toBe(true)
+    expect(onFocusChange).not.toHaveBeenCalled()
+    unsubscribe()
+  })
+
+  it("should keep focus rings on when the pointer moves before a keyboard-opened dialog takes focus", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+
+    const { trigger, closeButton, open } = renderDialog()
+    trigger.focus()
+    keydown(trigger, "Enter")
+    pointermove(trigger, 12)
+    open()
+
+    expect(document.activeElement).toBe(closeButton)
+    expect(fv.isFocusVisible()).toBe(true)
+  })
+
+  it("should notify both subscribers on a virtual click", async () => {
+    const fv = await loadFresh()
+    const { trigger } = renderDialog()
+    const onModalityChange = vi.fn()
+    const onFocusChange = vi.fn()
+    const unsubscribe = fv.trackInteractionModality({ onChange: onModalityChange })
+    const unsubscribeFocus = fv.trackFocusVisible({ onChange: onFocusChange })
+
+    pointerdown(trigger)
+    trigger.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }))
+
+    expect(onModalityChange).toHaveBeenLastCalledWith({ modality: "virtual" })
+    expect(onFocusChange).toHaveBeenLastCalledWith({ isFocusVisible: true, modality: "virtual" })
+    unsubscribe()
+    unsubscribeFocus()
+  })
+
+  it("should show focus when focus({ focusVisible: true }) follows a pointer interaction", async () => {
+    const fv = await loadFresh()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+    const onFocusChange = vi.fn()
+    const unsubscribe = fv.trackFocusVisible({ onChange: onFocusChange })
+
+    pointerdown(trigger)
+    trigger.focus()
+    onFocusChange.mockClear()
+
+    let visibleDuringFocus: boolean | undefined
+    closeButton.addEventListener("focus", () => (visibleDuringFocus = fv.isFocusVisible()), { once: true })
+    closeButton.focus({ focusVisible: true })
+
+    expect(visibleDuringFocus).toBe(true)
+    expect(fv.isFocusVisible()).toBe(true)
+    expect(onFocusChange).toHaveBeenCalledExactlyOnceWith({ isFocusVisible: true, modality: "pointer" })
+    unsubscribe()
+  })
+
+  it("should drop the focusVisible option on the next focus", async () => {
+    const fv = await loadFresh()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+    const onFocusChange = vi.fn()
+    const unsubscribe = fv.trackFocusVisible({ onChange: onFocusChange })
+
+    pointerdown(trigger)
+    closeButton.focus({ focusVisible: true })
+    onFocusChange.mockClear()
+    trigger.focus()
+
+    expect(fv.isFocusVisible()).toBe(false)
+    expect(onFocusChange).toHaveBeenCalledExactlyOnceWith({ isFocusVisible: false, modality: "pointer" })
+    unsubscribe()
+  })
+
+  it("should hide focus when focus({ focusVisible: false }) follows keyboard interaction", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+
+    keydown(trigger, "Tab")
+    closeButton.focus({ focusVisible: false })
+
+    expect(fv.getInteractionModality()).toBe("keyboard")
+    expect(fv.isFocusVisible()).toBe(false)
+  })
+
+  it("should ignore the focusVisible option when the element can't take focus", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger } = renderDialog()
+    const unfocusable = document.body.appendChild(document.createElement("div"))
+
+    pointerdown(trigger)
+    unfocusable.focus({ focusVisible: true })
+
+    expect(fv.isFocusVisible()).toBe(false)
+  })
+
+  it("should not show focus for a lone Alt press", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger } = renderDialog()
+
+    pointerdown(trigger)
+    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", altKey: true, bubbles: true }))
+    trigger.dispatchEvent(new KeyboardEvent("keyup", { key: "Alt", bubbles: true }))
+
+    expect(fv.isFocusVisible()).toBe(false)
+  })
+
+  it("should not show focus for a lone AltGraph press", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger } = renderDialog()
+
+    pointerdown(trigger)
+    keydown(trigger, "AltGraph")
+
+    expect(fv.isFocusVisible()).toBe(false)
+  })
+
+  it("should not show focus for a lone CapsLock press", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger } = renderDialog()
+
+    pointerdown(trigger)
+    keydown(trigger, "CapsLock")
+
+    expect(fv.isFocusVisible()).toBe(false)
+  })
+
+  it("should keep focus visible when focus({ focusVisible: false }) targets the focused element", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+
+    pointerdown(trigger)
+    closeButton.focus({ focusVisible: true })
+    closeButton.focus({ focusVisible: false })
+
+    expect(fv.isFocusVisible()).toBe(true)
+  })
+
+  it("should keep focus hidden when focus({ focusVisible: true }) targets the focused element", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+
+    keydown(trigger, "Tab")
+    closeButton.focus({ focusVisible: false })
+    closeButton.focus({ focusVisible: true })
+
+    expect(fv.isFocusVisible()).toBe(false)
+  })
+
+  it("should show focus when a keydown handler moves focus", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+    pointerdown(trigger)
+    trigger.focus()
+
+    trigger.addEventListener("keydown", () => closeButton.focus(), { once: true })
+    keydown(trigger, "a")
+
+    expect(document.activeElement).toBe(closeButton)
+    expect(fv.isFocusVisible()).toBe(true)
+  })
+
+  it("should keep focus hidden when a click handler focuses, blurs and refocuses", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+
+    pointerdown(trigger)
+    trigger.focus()
+    closeButton.focus()
+    closeButton.blur()
+    closeButton.focus()
+
+    expect(fv.isFocusVisible()).toBe(false)
+  })
+
+  it("should keep focus hidden when a shortcut follows a click", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger } = renderDialog()
+
+    pointerdown(trigger)
+    trigger.focus()
+    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "y", ctrlKey: true, bubbles: true }))
+
+    expect(fv.isFocusVisible()).toBe(false)
+  })
+
+  it("should keep focus visible when Control is pressed after keyboard focus", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger } = renderDialog()
+
+    keydown(trigger, "Tab")
+    trigger.focus()
+    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Control", ctrlKey: true, bubbles: true }))
+    trigger.dispatchEvent(new KeyboardEvent("keyup", { key: "Control", bubbles: true }))
+
+    expect(fv.isFocusVisible()).toBe(true)
+  })
+
+  it("should show focus when arrow keys move focus after a click, even with preventDefault", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+
+    pointerdown(trigger)
+    trigger.focus()
+    expect(fv.isFocusVisible()).toBe(false)
+
+    trigger.addEventListener(
+      "keydown",
+      (event) => {
+        event.preventDefault()
+        closeButton.focus()
+      },
+      { once: true },
+    )
+    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }))
+
+    expect(document.activeElement).toBe(closeButton)
+    expect(fv.isFocusVisible()).toBe(true)
+  })
+
+  it("should hide focus when a pointer moves focus away from a keyboard-focused element", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+
+    keydown(trigger, "Tab")
+    trigger.focus()
+    expect(fv.isFocusVisible()).toBe(true)
+
+    pointerdown(closeButton)
+    closeButton.focus()
+
+    expect(fv.isFocusVisible()).toBe(false)
+  })
+
+  it("should show focus when an accesskey moves focus after a click", async () => {
+    // The browser moves focus for an accesskey, so it skips the patched `focus`
+    const browserFocus = HTMLElement.prototype.focus
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+
+    pointerdown(trigger)
+    trigger.focus()
+    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "x", altKey: true, ctrlKey: true, bubbles: true }))
+    browserFocus.call(closeButton)
+
+    expect(document.activeElement).toBe(closeButton)
+    expect(fv.isFocusVisible()).toBe(true)
+  })
+
+  it("should keep focus hidden when a shortcut handler moves focus by script after a click", async () => {
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+
+    pointerdown(trigger)
+    trigger.focus()
+    trigger.addEventListener("keydown", () => closeButton.focus(), { once: true })
+    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }))
+
+    expect(document.activeElement).toBe(closeButton)
+    expect(fv.isFocusVisible()).toBe(false)
+  })
+
+  it("should keep focus hidden when focus moves after a shortcut is released", async () => {
+    const browserFocus = HTMLElement.prototype.focus
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+
+    pointerdown(trigger)
+    trigger.focus()
+    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", ctrlKey: true, bubbles: true }))
+    trigger.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", ctrlKey: true, bubbles: true }))
+    browserFocus.call(closeButton)
+
+    expect(fv.isFocusVisible()).toBe(false)
+  })
+
+  it("should keep focus hidden when focus returns to the window after a shortcut", async () => {
+    const browserFocus = HTMLElement.prototype.focus
+    const fv = await loadFresh()
+    fv.trackFocusVisible()
+    const { trigger, closeButton } = renderDialog()
+    document.body.appendChild(closeButton)
+
+    pointerdown(trigger)
+    trigger.focus()
+    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", ctrlKey: true, bubbles: true }))
+    window.dispatchEvent(new FocusEvent("blur"))
+    browserFocus.call(closeButton)
+
+    expect(fv.isFocusVisible()).toBe(false)
+  })
 
   it("should set up when the prototype's focus cannot be read", () => {
     installStorybookFocus()
