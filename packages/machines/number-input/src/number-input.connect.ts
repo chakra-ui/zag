@@ -179,6 +179,7 @@ export function connect<T extends PropTypes>(
         ...parts.input.attrs(scope.id),
         dir: prop("dir"),
         id: dom.getInputId(scope),
+        form: prop("form"),
         "aria-labelledby": prop("field")?.labelId,
         "aria-describedby": prop("field")?.ariaDescribedby,
         defaultValue: context.get("inputValue"),
