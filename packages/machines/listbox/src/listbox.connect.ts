@@ -583,6 +583,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         ...parts.list.attrs(scope.id),
         "data-activedescendant": ariaActiveDescendant,
         "aria-activedescendant": ariaActiveDescendant,
+        "aria-orientation": listState.orientation,
         "data-orientation": listState.orientation,
         "aria-multiselectable": listState.multiple ? true : undefined,
         "aria-labelledby": dom.getLabelId(scope),

@@ -224,7 +224,8 @@ test.describe("listbox / horizontal", () => {
     await page.goto("/listbox/horizontal")
   })
 
-  test("arrow left/right move the highlight", async () => {
+  test("exposes horizontal orientation and moves the highlight with left/right arrows", async ({ page }) => {
+    await expect(page.getByRole("listbox")).toHaveAttribute("aria-orientation", "horizontal")
     await I.focusList()
     await I.pressKey("ArrowRight")
     await I.seeItemIsHighlighted("Free parking")
