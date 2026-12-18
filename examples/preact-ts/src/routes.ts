@@ -580,6 +580,7 @@ export const routes: RouteDefinition[] = [
   { path: "/tabs/with-link", component: lazy(() => import("./pages/tabs/with-link")) },
   { path: "/tabs/animated-panels", component: lazy(() => import("./pages/tabs/animated-panels")) },
   { path: "/tabs/reorder", component: lazy(() => import("./pages/tabs/reorder")) },
+  { path: "/tabs/scrollable", component: lazy(() => import("./pages/tabs/scrollable")) },
   { path: "/tags-input/allow-duplicates", component: lazy(() => import("./pages/tags-input/allow-duplicates")) },
   { path: "/tags-input/basic", component: lazy(() => import("./pages/tags-input/basic")) },
   { path: "/tags-input/editable", component: lazy(() => import("./pages/tags-input/editable")) },
