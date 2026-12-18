@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import {
   getInteractionModality,
   isFocusVisible,
+  listenerMap,
   setInteractionModality,
   trackFocusVisible,
   trackInteractionModality,
@@ -17,18 +18,34 @@ function pointerDown(target: EventTarget = document) {
   target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
 }
 
+function pointerMove(target: EventTarget, clientX: number) {
+  target.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX }))
+}
+
 function keyDown(key: string, init: KeyboardEventInit = {}) {
   document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, ...init }))
 }
 
+function keyUp(key: string, init: KeyboardEventInit = {}) {
+  document.dispatchEvent(new KeyboardEvent("keyup", { key, bubbles: true, ...init }))
+}
+
+// Focus the browser moves itself (e.g. accesskey) skips the patched `focus`
+function browserFocus(target: HTMLElement) {
+  listenerMap.get(window)!.focus!.call(target)
+}
+
 describe("focus-visible", () => {
   let button: HTMLButtonElement
+  let other: HTMLButtonElement
   let cleanups: VoidFunction[]
 
   beforeEach(() => {
     button = document.createElement("button")
     button.type = "button"
-    document.body.append(button)
+    other = document.createElement("button")
+    other.type = "button"
+    document.body.append(button, other)
     cleanups = [trackFocusVisible()]
   })
 
@@ -57,6 +74,23 @@ describe("focus-visible", () => {
       keyDown("Meta")
       expect(getInteractionModality()).toBe("pointer")
       expect(isFocusVisible()).toBe(false)
+    })
+
+    test("a lone Alt, AltGraph or CapsLock press does not switch to keyboard", () => {
+      pointerDown(button)
+      keyDown("Alt", { altKey: true })
+      keyUp("Alt")
+      keyDown("AltGraph")
+      keyDown("CapsLock")
+      expect(getInteractionModality()).toBe("pointer")
+      expect(isFocusVisible()).toBe(false)
+    })
+
+    test("Control alone keeps a keyboard focus ring", () => {
+      keyDown("Tab")
+      keyDown("Control", { ctrlKey: true })
+      keyUp("Control")
+      expect(isFocusVisible()).toBe(true)
     })
 
     test("ctrl/meta plus a key do not switch to keyboard", () => {
@@ -125,6 +159,192 @@ describe("focus-visible", () => {
     })
   })
 
+  describe("pointer movement", () => {
+    test("notifies modality subscribers once without changing focus visibility", () => {
+      const onModalityChange = vi.fn()
+      const onFocusChange = vi.fn()
+      cleanups.push(trackInteractionModality({ onChange: onModalityChange }))
+      cleanups.push(trackFocusVisible({ onChange: onFocusChange }))
+      keyDown("Tab")
+      onModalityChange.mockClear()
+      onFocusChange.mockClear()
+
+      pointerMove(button, 12)
+      pointerMove(button, 24)
+
+      expect(getInteractionModality()).toBe("pointer")
+      expect(onModalityChange).toHaveBeenCalledExactlyOnceWith({ modality: "pointer" })
+      expect(isFocusVisible()).toBe(true)
+      expect(onFocusChange).not.toHaveBeenCalled()
+
+      pointerDown(button)
+      expect(onFocusChange).toHaveBeenCalledExactlyOnceWith({ isFocusVisible: false, modality: "pointer" })
+    })
+
+    test("keeps the focus ring when script moves focus after a mouse nudge", () => {
+      keyDown("Enter")
+      pointerMove(button, 12)
+      other.focus()
+
+      expect(document.activeElement).toBe(other)
+      expect(isFocusVisible()).toBe(true)
+    })
+  })
+
+  describe("script focus", () => {
+    test("a keydown handler that moves focus shows the ring", () => {
+      pointerDown(button)
+      button.focus()
+      document.addEventListener("keydown", () => other.focus(), { once: true })
+      keyDown("a")
+
+      expect(document.activeElement).toBe(other)
+      expect(isFocusVisible()).toBe(true)
+    })
+
+    test("arrow keys with preventDefault that move focus after a click show the ring", () => {
+      pointerDown(button)
+      button.focus()
+      document.addEventListener(
+        "keydown",
+        (event) => {
+          event.preventDefault()
+          other.focus()
+        },
+        { once: true },
+      )
+      keyDown("ArrowRight", { cancelable: true })
+
+      expect(document.activeElement).toBe(other)
+      expect(isFocusVisible()).toBe(true)
+    })
+
+    test("focus, blur and refocus after a click keeps the ring hidden", () => {
+      pointerDown(button)
+      button.focus()
+      other.focus()
+      other.blur()
+      other.focus()
+
+      expect(isFocusVisible()).toBe(false)
+    })
+
+    test("pointer moving focus away from a keyboard-focused element hides the ring", () => {
+      keyDown("Tab")
+      button.focus()
+      pointerDown(other)
+      other.focus()
+
+      expect(isFocusVisible()).toBe(false)
+    })
+
+    test("a shortcut handler that moves focus after a click keeps the ring hidden", () => {
+      pointerDown(button)
+      button.focus()
+      document.addEventListener("keydown", () => other.focus(), { once: true })
+      keyDown("k", { ctrlKey: true })
+
+      expect(document.activeElement).toBe(other)
+      expect(isFocusVisible()).toBe(false)
+    })
+  })
+
+  describe("focusVisible option", () => {
+    test("focusVisible: true shows the ring after a click", () => {
+      const onChange = vi.fn()
+      cleanups.push(trackFocusVisible({ onChange }))
+      pointerDown(button)
+      button.focus()
+      onChange.mockClear()
+
+      let visibleDuringFocus: boolean | undefined
+      other.addEventListener("focus", () => (visibleDuringFocus = isFocusVisible()), { once: true })
+      other.focus({ focusVisible: true })
+
+      expect(visibleDuringFocus).toBe(true)
+      expect(isFocusVisible()).toBe(true)
+      expect(onChange).toHaveBeenCalledExactlyOnceWith({ isFocusVisible: true, modality: "pointer" })
+    })
+
+    test("focusVisible: false hides the ring after keyboard use", () => {
+      keyDown("Tab")
+      other.focus({ focusVisible: false })
+
+      expect(getInteractionModality()).toBe("keyboard")
+      expect(isFocusVisible()).toBe(false)
+    })
+
+    test("the option is dropped on the next focus", () => {
+      const onChange = vi.fn()
+      cleanups.push(trackFocusVisible({ onChange }))
+      pointerDown(button)
+      other.focus({ focusVisible: true })
+      onChange.mockClear()
+
+      button.focus()
+
+      expect(isFocusVisible()).toBe(false)
+      expect(onChange).toHaveBeenCalledExactlyOnceWith({ isFocusVisible: false, modality: "pointer" })
+    })
+
+    test("the option is ignored when the element can't take focus", () => {
+      const unfocusable = document.createElement("div")
+      document.body.append(unfocusable)
+      pointerDown(button)
+      unfocusable.focus({ focusVisible: true })
+
+      expect(isFocusVisible()).toBe(false)
+    })
+
+    test("focusVisible: false on the focused element keeps the ring", () => {
+      pointerDown(button)
+      other.focus({ focusVisible: true })
+      other.focus({ focusVisible: false })
+
+      expect(isFocusVisible()).toBe(true)
+    })
+
+    test("focusVisible: true on the focused element keeps the ring hidden", () => {
+      keyDown("Tab")
+      other.focus({ focusVisible: false })
+      other.focus({ focusVisible: true })
+
+      expect(isFocusVisible()).toBe(false)
+    })
+  })
+
+  describe("accesskey", () => {
+    test("focus the browser moves during a shortcut shows the ring", () => {
+      pointerDown(button)
+      button.focus()
+      keyDown("x", { altKey: true, ctrlKey: true })
+      browserFocus(other)
+
+      expect(document.activeElement).toBe(other)
+      expect(isFocusVisible()).toBe(true)
+    })
+
+    test("focus after the shortcut is released keeps the ring hidden", () => {
+      pointerDown(button)
+      button.focus()
+      keyDown("Tab", { ctrlKey: true })
+      keyUp("Tab", { ctrlKey: true })
+      browserFocus(other)
+
+      expect(isFocusVisible()).toBe(false)
+    })
+
+    test("focus after the window blurs during a shortcut keeps the ring hidden", () => {
+      pointerDown(button)
+      button.focus()
+      keyDown("Tab", { ctrlKey: true })
+      window.dispatchEvent(new Event("blur"))
+      browserFocus(other)
+
+      expect(isFocusVisible()).toBe(false)
+    })
+  })
+
   describe("virtual focus", () => {
     test("programmatic element.focus does not flip pointer to virtual", () => {
       pointerDown(button)
@@ -151,6 +371,19 @@ describe("focus-visible", () => {
       document.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }))
       expect(getInteractionModality()).toBe("virtual")
       expect(isFocusVisible()).toBe(true)
+    })
+
+    test("a virtual click notifies both subscribers", () => {
+      const onModalityChange = vi.fn()
+      const onFocusChange = vi.fn()
+      cleanups.push(trackInteractionModality({ onChange: onModalityChange }))
+      cleanups.push(trackFocusVisible({ onChange: onFocusChange }))
+      pointerDown(button)
+
+      document.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }))
+
+      expect(onModalityChange).toHaveBeenLastCalledWith({ modality: "virtual" })
+      expect(onFocusChange).toHaveBeenLastCalledWith({ isFocusVisible: true, modality: "virtual" })
     })
   })
 

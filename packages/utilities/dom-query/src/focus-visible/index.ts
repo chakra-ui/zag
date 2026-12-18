@@ -5,15 +5,20 @@ import { getActiveElement } from "../focus"
 import { getDocument, getWindow, isDocument, isWindow } from "../node"
 import { isMac } from "../platform"
 
-function isValidKey(e: KeyboardEvent) {
-  return !(
-    e.metaKey ||
-    (!isMac() && e.altKey) ||
-    e.ctrlKey ||
+function isModifierKey(e: KeyboardEvent) {
+  return (
     e.key === "Control" ||
     e.key === "Shift" ||
-    e.key === "Meta"
+    e.key === "Meta" ||
+    e.key === "Alt" ||
+    e.key === "AltGraph" ||
+    e.key === "CapsLock"
   )
+}
+
+function isValidKey(e: KeyboardEvent) {
+  // A lone modifier isn't keyboard interaction
+  return !(e.metaKey || (!isMac() && e.altKey) || e.ctrlKey || isModifierKey(e))
 }
 
 const nonTextInputTypes = new Set(["checkbox", "radio", "range", "color", "file", "image", "button", "submit", "reset"])
@@ -33,7 +38,7 @@ const interactiveContentSelector = [
   "video[controls]",
 ].join(",")
 
-function isKeyboardFocusEvent(isTextInput: boolean, modality: Modality, e: HandlerEvent) {
+function isKeyboardFocusEvent(isTextInput: boolean, modality: Modality | null, e: HandlerEvent) {
   const eventTarget = e ? getEventTarget<Element>(e) : null
   const doc = getDocument(eventTarget)
   const win = getWindow(eventTarget)
@@ -60,7 +65,7 @@ type RootNode = Document | ShadowRoot | Node
 
 type HandlerEvent = PointerEvent | MouseEvent | KeyboardEvent | FocusEvent | null
 
-type Handler = (modality: Modality, e: HandlerEvent) => void
+type Handler = (modality: Modality | null, e: HandlerEvent) => void
 
 interface GlobalListenerData {
   /** Unset when the prototype's `focus` could not be read */
@@ -70,11 +75,19 @@ interface GlobalListenerData {
   cleanup?: VoidFunction | undefined
 }
 
-const state = globalStore("focus-visible@1", () => ({
+const state = globalStore("focus-visible@2", () => ({
+  // The last input device. Pointer movement counts
   modality: null as Modality | null,
-  changeHandlers: new Set<Handler>(),
+  // How focus last moved. Pointer movement doesn't count, so a nudged mouse keeps keyboard focus visible
+  focusModality: null as Modality | null,
+  // Set by `focus({ focusVisible })`, until focus moves again
+  focusVisibleOverride: null as boolean | null,
+  focusHandlers: new Set<Handler>(),
+  modalityHandlers: new Set<Handler>(),
   listenerMap: new Map<Window, GlobalListenerData>(),
   hasEventBeforeFocus: false,
+  // A shortcut is held down. Focus the browser moves meanwhile (e.g. accesskey) is keyboard focus
+  isShortcutPressed: false,
   pendingLabelControl: null as HTMLElement | null,
   hasBlurredWindowRecently: false,
   focusRestoredByWindow: false,
@@ -88,18 +101,32 @@ const FOCUS_VISIBLE_INPUT_KEYS = {
   Escape: true,
 }
 
-function triggerChangeHandlers(modality: Modality, e: HandlerEvent) {
-  for (let handler of state.changeHandlers) {
-    handler(modality, e)
+function triggerFocusHandlers(e: HandlerEvent) {
+  for (let handler of state.focusHandlers) {
+    handler(state.focusModality, e)
   }
+}
+
+function triggerModalityHandlers(e: HandlerEvent) {
+  for (let handler of state.modalityHandlers) {
+    handler(state.modality, e)
+  }
+}
+
+function setModality(modality: Modality, e: HandlerEvent) {
+  state.modality = modality
+  state.focusModality = modality
+  state.focusVisibleOverride = null
+  triggerFocusHandlers(e)
+  triggerModalityHandlers(e)
 }
 
 function handleKeyboardEvent(e: KeyboardEvent) {
   state.pendingLabelControl = null
   state.hasEventBeforeFocus = true
+  state.isShortcutPressed = e.type === "keydown" && !isValidKey(e) && !isModifierKey(e)
   if (isValidKey(e)) {
-    state.modality = "keyboard"
-    triggerChangeHandlers("keyboard", e)
+    setModality("keyboard", e)
   }
 }
 
@@ -110,19 +137,24 @@ function handlePointerEvent(e: PointerEvent | MouseEvent) {
     return
 
   state.lastPointerPosition = { x: e.clientX, y: e.clientY }
-  state.modality = "pointer"
   if (e.type === "mousedown" || e.type === "pointerdown") {
     state.pendingLabelControl = null
     state.hasEventBeforeFocus = true
-    triggerChangeHandlers("pointer", e)
+    setModality("pointer", e)
+    return
   }
+
+  // Move and release change the input device, not how focus moved
+  if (state.modality === "pointer") return
+  state.modality = "pointer"
+  triggerModalityHandlers(e)
 }
 
 function handleClickEvent(e: MouseEvent) {
   if (isVirtualClick(e)) {
     state.pendingLabelControl = null
     state.hasEventBeforeFocus = true
-    state.modality = "virtual"
+    setModality("virtual", e)
     return
   }
 
@@ -156,14 +188,16 @@ function handleFocusEvent(e: FocusEvent) {
     return
   }
 
-  // Focus without a prior keyboard/pointer event is virtual (e.g. iOS form next/previous buttons)
-  if (!state.hasEventBeforeFocus && !isLabelActivationFocus && !state.hasBlurredWindowRecently) {
-    state.modality = "virtual"
-    triggerChangeHandlers("virtual", e)
+  if (state.isShortcutPressed) {
+    setModality("keyboard", e)
+  } else if (!state.hasEventBeforeFocus && !isLabelActivationFocus && !state.hasBlurredWindowRecently) {
+    // Focus without a prior keyboard/pointer event is virtual (e.g. iOS form next/previous buttons)
+    setModality("virtual", e)
   }
 
   state.focusRestoredByWindow = state.hasBlurredWindowRecently && !state.hasEventBeforeFocus
   state.hasEventBeforeFocus = false
+  state.isShortcutPressed = false
   state.pendingLabelControl = null
   state.hasBlurredWindowRecently = false
 }
@@ -171,6 +205,7 @@ function handleFocusEvent(e: FocusEvent) {
 function handleWindowBlur() {
   // Reset on window blur (e.g. tabbing out), since no focus event follows
   state.hasEventBeforeFocus = false
+  state.isShortcutPressed = false
   state.pendingLabelControl = null
   state.hasBlurredWindowRecently = true
 }
@@ -195,11 +230,27 @@ function patchFocusMethod(win: Window & typeof globalThis): GlobalListenerData {
     const getFocus = descriptor?.get
     if (!nativeFocus && !getFocus) return { focus: undefined }
 
-    function patchedFocus(this: HTMLElement) {
-      // Keep the current modality on programmatic focus. Replace with `focusVisible` option once supported
-      state.hasEventBeforeFocus = true
+    function patchedFocus(this: HTMLElement, options?: FocusOptions) {
       const focus: HTMLElement["focus"] = nativeFocus ?? getFocus!.call(this)
+
+      // Refocusing the focused element leaves its focus indication alone
+      if (this.matches(":focus")) {
+        focus.apply(this, arguments as unknown as [options?: FocusOptions | undefined])
+        return
+      }
+
+      // Programmatic focus keeps the current modality, unless `focusVisible` says otherwise
+      state.hasEventBeforeFocus = true
+      state.isShortcutPressed = false
+      const wasVisible = isFocusVisible()
+      const prevOverride = state.focusVisibleOverride
+      // Set before focusing so focus listeners read the new value
+      state.focusVisibleOverride = typeof options?.focusVisible === "boolean" ? options.focusVisible : null
+
       focus.apply(this, arguments as unknown as [options?: FocusOptions | undefined])
+
+      if (!this.matches(":focus")) state.focusVisibleOverride = prevOverride
+      if (isFocusVisible() !== wasVisible) triggerFocusHandlers(null)
     }
 
     // Stay writable when replacing an accessor
@@ -267,8 +318,7 @@ export function getInteractionModality(): Modality | null {
 }
 
 export function setInteractionModality(modality: Modality) {
-  state.modality = modality
-  triggerChangeHandlers(modality, null)
+  setModality(modality, null)
 }
 
 export interface InteractionModalityChangeDetails {
@@ -292,9 +342,9 @@ export function trackInteractionModality(props: InteractionModalityProps): VoidF
 
   const handler = () => onChange({ modality: state.modality })
 
-  state.changeHandlers.add(handler)
+  state.modalityHandlers.add(handler)
   return () => {
-    state.changeHandlers.delete(handler)
+    state.modalityHandlers.delete(handler)
   }
 }
 
@@ -304,8 +354,9 @@ export function isFocusRestoredByWindow(): boolean {
 }
 
 export function isFocusVisible(): boolean {
+  if (state.focusVisibleOverride !== null) return state.focusVisibleOverride
   // Only keyboard and virtual (e.g. screen reader) modalities show focus
-  return state.modality === "keyboard" || state.modality === "virtual"
+  return state.focusModality === "keyboard" || state.focusModality === "virtual"
 }
 
 export interface FocusVisibleChangeDetails {
@@ -331,16 +382,16 @@ export function trackFocusVisible(props: FocusVisibleProps = {}): VoidFunction {
 
   setupGlobalFocusEvents(root)
 
-  onChange?.({ isFocusVisible: autoFocus || isFocusVisible(), modality: state.modality })
+  onChange?.({ isFocusVisible: autoFocus || isFocusVisible(), modality: state.focusModality })
 
-  const handler = (modality: Modality, e: HandlerEvent) => {
+  const handler = (modality: Modality | null, e: HandlerEvent) => {
     if (!isKeyboardFocusEvent(!!isTextInput, modality, e)) return
     onChange?.({ isFocusVisible: isFocusVisible(), modality })
   }
 
-  state.changeHandlers.add(handler)
+  state.focusHandlers.add(handler)
 
   return () => {
-    state.changeHandlers.delete(handler)
+    state.focusHandlers.delete(handler)
   }
 }
