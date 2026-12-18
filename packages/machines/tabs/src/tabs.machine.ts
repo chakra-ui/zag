@@ -2,6 +2,7 @@ import { setup } from "@zag-js/core"
 import { addDomEvent, AnimationFrame, isAnchorElement, whenNode } from "@zag-js/dom-query"
 import { getFocusables } from "@zag-js/dom-query/tabbable"
 import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
+import { isScrollable, scrollToNearest } from "@zag-js/dom-query/scroll"
 import type { Rect } from "@zag-js/types"
 import { isEqual } from "@zag-js/utils/object"
 import { callAll } from "@zag-js/utils/functions"
@@ -83,6 +84,8 @@ export const machine = createMachine({
       selectFrame: AnimationFrame.create(),
       tabIndexFrame: AnimationFrame.create(),
       directionFrame: AnimationFrame.create(),
+      revealFrame: AnimationFrame.create(),
+      revealPending: false,
     }
   },
 
@@ -102,7 +105,7 @@ export const machine = createMachine({
 
   watch({ context, prop, track, action, computed }) {
     track([() => context.get("value")], () => {
-      action(["setActivationDirection", "syncTabIndex", "syncTabStopValue"])
+      action(["setActivationDirection", "syncTabIndex", "syncTabStopValue", "revealSelectedTab"])
     })
     track([() => computed("indicatorValue")], () => {
       action(["syncIndicatorRect"])
@@ -125,7 +128,7 @@ export const machine = createMachine({
       actions: ["setFocusedValue", "toggleValue", "requestNavigation"],
     },
     "TRIGGERS.CHANGE": {
-      actions: ["syncTabStopValue", "syncIndicatorRect"],
+      actions: ["syncTabStopValue", "syncIndicatorRect", "revealPendingTab"],
     },
     "VALUE.SET": {
       actions: ["setValue"],
@@ -155,7 +158,7 @@ export const machine = createMachine({
 
   effects: ["trackTriggers"],
 
-  entry: ["syncIndicatorRect", "syncTabIndex", "syncTabStopValue", "syncSsr"],
+  entry: ["syncIndicatorRect", "syncTabIndex", "syncTabStopValue", "syncSsr", "revealSelectedTab"],
 
   exit: ["cleanupObserver", "cancelFrames"],
 
@@ -272,6 +275,13 @@ export const machine = createMachine({
           context.set("hasFocusableContent", contentEl != null && getFocusables(contentEl).length > 0)
         })
       },
+      revealSelectedTab(params) {
+        scrollToSelectedTab(params)
+      },
+      // The selected tab rendered after it was selected, like a tab added and selected at once
+      revealPendingTab(params) {
+        if (params.refs.get("revealPending")) scrollToSelectedTab(params)
+      },
       cancelFocusFrame({ refs }) {
         refs.get("focusFrame").cancel()
       },
@@ -282,6 +292,7 @@ export const machine = createMachine({
         refs.get("selectFrame").cancel()
         refs.get("tabIndexFrame").cancel()
         refs.get("directionFrame").cancel()
+        refs.get("revealFrame").cancel()
       },
       cleanupObserver({ refs }) {
         const cleanup = refs.get("indicatorCleanup")
@@ -386,6 +397,20 @@ function focusTrigger(params: Params<TabsSchema>, getTriggerEl: () => HTMLElemen
       return
     }
     if (triggerEl?.dataset.value != null) context.set("focusedValue", triggerEl.dataset.value)
+  })
+}
+
+// Scrolls the list, never the page, so the selected tab is fully in view
+function scrollToSelectedTab({ context, scope, refs }: Pick<Params<TabsSchema>, "context" | "scope" | "refs">) {
+  refs.get("revealFrame").request(() => {
+    const value = context.get("value")
+    const triggerEl = dom.getTriggerEl(scope, value)
+    refs.set("revealPending", value != null && !triggerEl)
+
+    const listEl = dom.getListEl(scope)
+    // Style first, so a list that can't scroll, like most, reads no layout
+    if (!triggerEl || !listEl || !isScrollable(listEl)) return
+    scrollToNearest(triggerEl, { rootEl: listEl })
   })
 }
 

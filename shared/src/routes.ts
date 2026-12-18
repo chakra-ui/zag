@@ -852,6 +852,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "animated-panels", title: "Animated Panels" },
       { slug: "disabled", title: "Disabled Tab" },
       { slug: "reorder", title: "Reorder" },
+      { slug: "scrollable", title: "Scrollable" },
     ],
   },
   {

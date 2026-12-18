@@ -28,6 +28,19 @@
     }
   }
 
+  /* Opt-in: scroll sideways when the triggers don't fit */
+  &[data-scrollable] {
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    & [data-tabs-trigger] {
+      flex: none;
+      white-space: nowrap;
+    }
+  }
+
   &[data-orientation="vertical"] {
     flex-direction: column;
     flex-shrink: 0;
@@ -166,4 +179,10 @@
     opacity: 0;
     transform: translateX(calc(var(--slide) * -1));
   }
+}
+
+.tabs-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
 }

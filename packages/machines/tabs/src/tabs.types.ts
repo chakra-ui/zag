@@ -148,6 +148,9 @@ export type TabsSchema = {
     selectFrame: AnimationFrame
     tabIndexFrame: AnimationFrame
     directionFrame: AnimationFrame
+    revealFrame: AnimationFrame
+    /** The selected tab wasn't rendered yet when it was due to be revealed */
+    revealPending: boolean
     previousValue: string | null
   }
   computed: {
