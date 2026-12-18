@@ -28,6 +28,7 @@ Root
 ├── List
 │   ├── Item
 │   │   ├── Trigger
+│   │   │   ├── Trigger Indicator
 │   │   │   └── Item Indicator
 │   │   ├── Content
 │   │   │   └── Link
@@ -250,9 +251,9 @@ right under the trigger.
 
 ### Open and close
 
-The content, the viewport and the open trigger get `data-state="open"` or
-`"closed"`. To keep the content mounted while it animates out, see the
-[Styling guide](/guides/styling#animating-out).
+The content, the viewport, the open trigger and its trigger indicator get
+`data-state="open"` or `"closed"`. To keep the content mounted while it animates
+out, see the [Styling guide](/guides/styling#animating-out).
 
 ```css
 [data-navigation-menu-content] {
@@ -265,8 +266,10 @@ The content, the viewport and the open trigger get `data-state="open"` or
   }
 }
 
-[data-navigation-menu-trigger] {
-  &[data-state="open"] svg {
+[data-navigation-menu-trigger-indicator] {
+  transition: rotate 150ms ease-out;
+
+  &[data-state="open"] {
     rotate: 180deg;
   }
 }

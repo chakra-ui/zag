@@ -288,6 +288,19 @@ export function connect<T extends PropTypes>(
       })
     },
 
+    getTriggerIndicatorProps(props) {
+      const triggerState = getTriggerState(props)
+      return normalize.element({
+        ...parts.triggerIndicator.attrs(scope.id),
+        "aria-hidden": true,
+        dir: prop("dir"),
+        "data-orientation": prop("orientation"),
+        "data-value": props.value,
+        "data-state": triggerState.open ? "open" : "closed",
+        "data-disabled": dataAttr(triggerState.disabled),
+      })
+    },
+
     getTriggerProxyProps(props) {
       const itemState = getItemState(props)
 
