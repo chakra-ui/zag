@@ -21,6 +21,7 @@ export interface NumberParser {
 
 interface Profile {
   options: Intl.ResolvedNumberFormatOptions
+  punctuation: Punctuation
   accounting: boolean
   digits: Map<string, string>
   words: Map<string, string>
@@ -33,6 +34,8 @@ interface Profile {
   trailingSigns: string
   spaceGroup: string | undefined
   allowPlus: boolean
+  // Set when the display omits grouping, so pasted groups must sit where the locale puts them
+  grouping: Intl.NumberFormat[] | undefined
 }
 
 interface NumberToken {
@@ -146,7 +149,19 @@ function collectAffixes(
   return { words, replacements }
 }
 
-function createProfile(options: Intl.ResolvedNumberFormatOptions): Profile {
+interface Punctuation {
+  decimal: string | undefined
+  group: string | undefined
+}
+
+// The separators the locale writes in a plain number, which can differ from its currency format
+function getPlainPunctuation(options: Intl.ResolvedNumberFormatOptions): Punctuation {
+  const { locale, numberingSystem } = options
+  const parts = new Intl.NumberFormat(locale, { numberingSystem, useGrouping: true }).formatToParts(1000000.125)
+  return { decimal: findPart(parts, "decimal"), group: findPart(parts, "group") }
+}
+
+function createProfile(options: Intl.ResolvedNumberFormatOptions, punctuation?: Punctuation): Profile {
   const { locale, numberingSystem, notation, style, unit, useGrouping } = options
   const digits = getDigits(numberingSystem)
   const probeOptions: Intl.NumberFormatOptions = {
@@ -167,8 +182,8 @@ function createProfile(options: Intl.ResolvedNumberFormatOptions): Profile {
   const positive = probe.formatToParts(sample)
   const minus = findPart(negative, "minusSign")
   const plus = findPart(positive, "plusSign")
-  const decimal = findPart(positive, "decimal")
-  const group = findPart(positive, "group")
+  const decimal = punctuation ? punctuation.decimal : findPart(positive, "decimal")
+  const group = punctuation ? punctuation.group : findPart(positive, "group")
   const accounting = negative.some(({ type, value }) => type === "literal" && value.includes("("))
   const trailingMinus = hasTrailingSign(negative, "minusSign") ? "-" : ""
   const trailingPlus = hasTrailingSign(positive, "plusSign") ? "+" : ""
@@ -184,28 +199,31 @@ function createProfile(options: Intl.ResolvedNumberFormatOptions): Profile {
   replacements.set(".", "\0")
   replacements.set(",", "\0")
   if (decimal) replacements.set(decimal, ".")
-  if (group && !SPACE.test(group)) replacements.set(group, useGrouping ? "," : "\0")
+  if (group && !SPACE.test(group)) replacements.set(group, ",")
 
   if (group === "'" || group === "’") {
-    for (const char of ["'", "’"]) replacements.set(char, useGrouping ? "," : "\0")
+    for (const char of ["'", "’"]) replacements.set(char, ",")
   }
 
   if (numberingSystem === "arab" && decimal === "٫") {
     replacements.set(",", ".")
     replacements.set("،", ".")
-    replacements.set(".", useGrouping ? "," : "\0")
+    replacements.set(".", ",")
   }
 
   if (numberingSystem === "latn") {
     replacements.set("٫", ".")
-    replacements.set("٬", useGrouping ? "," : "\0")
+    replacements.set("٬", ",")
   }
 
   if (numberingSystem === "fullwide") {
     if (decimal) replacements.set("．", ".")
-    if (group) replacements.set("，", useGrouping ? "," : "\0")
+    if (group) replacements.set("，", ",")
   }
 
+  // Accounting formats show negatives in parentheses, so a pasted minus comes from a plain number
+  const plainMinus = findPart(new Intl.NumberFormat(locale, { numberingSystem }).formatToParts(-1), "minusSign")
+  if (plainMinus && plainMinus !== "-") replacements.set(plainMinus, "-")
   if (minus && minus !== "-") replacements.set(minus, "-")
   if (plus && plus !== "+") replacements.set(plus, "+")
   if (exponent) replacements.set(exponent, "e")
@@ -236,6 +254,7 @@ function createProfile(options: Intl.ResolvedNumberFormatOptions): Profile {
 
   return {
     options,
+    punctuation: { decimal, group },
     accounting,
     digits,
     words,
@@ -248,25 +267,49 @@ function createProfile(options: Intl.ResolvedNumberFormatOptions): Profile {
     trailingSigns: trailingMinus + trailingPlus,
     spaceGroup: group && SPACE.test(group) ? group : undefined,
     allowPlus: options.signDisplay === "always" || options.signDisplay === "exceptZero",
+    grouping: useGrouping ? undefined : createGroupingFormats(options),
   }
+}
+
+// Each style and numbering system can group differently. A paste may also be a plain number.
+function createGroupingFormats(options: Intl.ResolvedNumberFormatOptions) {
+  const { locale, numberingSystem, style, currency, currencyDisplay, currencySign, unit, unitDisplay } = options
+  const plain = new Intl.NumberFormat(locale, { useGrouping: "always", numberingSystem, maximumFractionDigits: 0 })
+  if (style === "decimal") return [plain]
+  const styled = new Intl.NumberFormat(locale, {
+    style,
+    currency,
+    currencyDisplay,
+    currencySign,
+    unit,
+    unitDisplay,
+    useGrouping: "always",
+    numberingSystem,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  })
+  return [styled, plain]
 }
 
 function tokenize(text: string, profile: Profile): NumberToken | undefined {
   const word = profile.words.get(text.trim())
+  let spaceBetweenDigits = false
   let value =
     word ??
     text.replace(profile.tokens, (token: string, index: number) => {
       // A grouping space between digits carries a different meaning from padding around an affix.
-      if (
-        token === profile.spaceGroup &&
+      const betweenDigits =
         TRAILING_DIGIT.test(text.slice(Math.max(0, index - 2), index)) &&
         DIGIT.test(String.fromCodePoint(text.codePointAt(index + token.length) ?? 0))
-      ) {
-        return profile.options.useGrouping ? "," : "\0"
-      }
+
+      if (betweenDigits && token === profile.spaceGroup) return ","
+      if (betweenDigits && SPACE.test(token)) spaceBetweenDigits = true
 
       return profile.replacements.get(token) ?? ""
     })
+
+  // Spaces and another group mark in one number belong to different punctuation, so don't drop the spaces
+  if (spaceBetweenDigits && value.includes(",")) return
 
   const trailingSign = value.at(-1)
   if (trailingSign && profile.trailingSigns.includes(trailingSign)) {
@@ -306,6 +349,9 @@ function tokenize(text: string, profile: Profile): NumberToken | undefined {
 
   const power = exponent ?? compactPower
   const integer = whole.replaceAll(",", "")
+  const checkGroups = profile.grouping != null && whole.includes(",")
+  if (checkGroups && !canCompleteGroups(whole, integer, profile.grouping!)) return
+  const grouped = !checkGroups || isGroupedLike(whole, integer, profile.grouping!)
   const hasDigits = integer.length > 0 || (fraction?.length ?? 0) > 1
   if (power != null && !hasDigits) return
 
@@ -314,8 +360,34 @@ function tokenize(text: string, profile: Profile): NumberToken | undefined {
     integer,
     fraction,
     power,
-    complete: !open && hasDigits && power !== "" && power !== "-" && power !== "+",
+    complete: !open && hasDigits && grouped && power !== "" && power !== "-" && power !== "+",
   }
+}
+
+function isGroupedLike(whole: string, integer: string, grouping: Intl.NumberFormat[]) {
+  const actual = whole
+    .split(",")
+    .map((group) => group.length)
+    .join()
+
+  return grouping.some((format) => {
+    // ECMA-402 formats decimal strings without losing digits to a binary conversion
+    const value = format.resolvedOptions().style === "percent" ? `${integer}e-2` : integer
+    const expected = format
+      .formatToParts(value as unknown as number)
+      .filter((part) => part.type === "integer")
+      .map((part) => [...part.value].length)
+      .join()
+    return expected === actual
+  })
+}
+
+// An edit can still be typing its last group
+function canCompleteGroups(whole: string, integer: string, grouping: Intl.NumberFormat[]) {
+  for (let pad = ""; pad.length <= 3; pad += "0") {
+    if (isGroupedLike(whole + pad, integer + pad, grouping)) return true
+  }
+  return false
 }
 
 function selectNumberingSystem(text: string, profile: Profile) {
@@ -333,14 +405,15 @@ function selectNumberingSystem(text: string, profile: Profile) {
 
 export function createNumberParser(locale: string, options: Intl.NumberFormatOptions = {}): NumberParser {
   let primary: Profile | undefined
+  const plainProfiles = new Map<Profile, Profile | null>()
   let roundPercent: Intl.NumberFormat | undefined
   const alternates = new Map<string, Profile>()
 
   function readNumber(text: string) {
     primary ??= createProfile(new Intl.NumberFormat(locale, options).resolvedOptions())
 
-    const token = tokenize(text, primary)
-    if (token) return { token, profile: primary }
+    const result = readWith(text, primary)
+    if (result) return result
 
     const system = selectNumberingSystem(text, primary)
     if (!system) return
@@ -358,8 +431,25 @@ export function createNumberParser(locale: string, options: Intl.NumberFormatOpt
     if (asciiExponent && asciiExponent !== exponent) alternateText = alternateText.replaceAll(asciiExponent, "e")
     if (exponentMinus && exponentMinus !== "-") alternateText = alternateText.replaceAll(exponentMinus, "-")
 
-    const alternateToken = tokenize(alternateText, profile)
-    if (alternateToken) return { token: alternateToken, profile }
+    return readWith(alternateText, profile)
+  }
+
+  function readWith(text: string, profile: Profile) {
+    const token = tokenize(text, profile)
+    if (token) return { token, profile }
+
+    // A plain number pasted into a currency, percent, or unit field keeps the plain separators
+    let plain = plainProfiles.get(profile)
+    if (plain === undefined) {
+      const punctuation = getPlainPunctuation(profile.options)
+      const differs =
+        punctuation.decimal !== profile.punctuation.decimal || punctuation.group !== profile.punctuation.group
+      plain = differs ? createProfile(profile.options, punctuation) : null
+      plainProfiles.set(profile, plain)
+    }
+
+    const plainToken = plain && tokenize(text, plain)
+    if (plain && plainToken) return { token: plainToken, profile: plain }
   }
 
   let lastText: string | undefined

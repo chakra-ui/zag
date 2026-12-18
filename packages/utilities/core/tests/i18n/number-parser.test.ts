@@ -147,8 +147,11 @@ test("distinguishes space grouping from padding beside a currency symbol", () =>
   const parser = createNumberParser("fr-FR", { style: "currency", currency: "EUR", useGrouping: false })
   const grouped = new Intl.NumberFormat("fr-FR").format(1234)
   expect(parser.parse("1234,00 €")).toBe(1234)
-  expect(parser.parse(grouped)).toBeNaN()
-  expect(parser.isValidPartialNumber(grouped)).toBe(false)
+  const space = grouped.charAt(1)
+  expect(parser.parse(grouped)).toBe(1234)
+  expect(parser.parse(`12${space}34`)).toBeNaN()
+  expect(parser.isValidPartialNumber(`12${space}34`)).toBe(true)
+  expect(parser.isValidPartialNumber(`12${space}3456`)).toBe(false)
 })
 
 test("recognizes accounting parentheses as one negative sign", () => {
@@ -1417,4 +1420,82 @@ test("recovers the exact displayed value across locales and formats", () => {
       }
     }
   }
+})
+
+test("reads a correctly grouped paste when the display omits grouping", () => {
+  checkExamples("en-US", { useGrouping: false }, [
+    ["1,234.56", 1234.56],
+    ["1,234,567.89", 1234567.89],
+    ["100,000.00", 100000],
+    ["-1,234", -1234],
+    ["12,34.56", NaN],
+    ["1,2,3", NaN],
+    ["1,", true],
+    ["1,23", true],
+    ["1,23", NaN],
+    ["1234,", false],
+    ["1,2345", false],
+  ])
+  checkExamples("de-DE", { useGrouping: false }, [
+    ["1.234,5", 1234.5],
+    ["1.234.567", 1234567],
+    ["1234.7", NaN],
+  ])
+  checkExamples("de-DE", { style: "currency", currency: "EUR", useGrouping: false }, [["12.345,67 €", 12345.67]])
+  checkExamples("de-DE", { style: "unit", unit: "kilogram", useGrouping: false }, [["12.345 kg", 12345]])
+})
+
+test("reads a grouped paste by the locale's own group sizes", () => {
+  checkExamples("en-IN", { useGrouping: false }, [
+    ["12,34,567", 1234567],
+    ["1,234,567", NaN],
+  ])
+  // A locale that leaves four-digit numbers ungrouped still accepts a pasted group
+  checkExamples("es-ES", { useGrouping: false }, [["1.234", 1234]])
+})
+
+test("reads a grouped paste by the field's style and numbering system", () => {
+  // Bengali groups a percent in threes with its own digits but in Indian style with Latin digits
+  const percent = new Intl.NumberFormat("bn", { style: "percent" }).format(123456789.13)
+  checkExamples("bn", { style: "percent", useGrouping: false }, [[percent, 123456789.13]])
+  checkExamples("mr-IN", { style: "percent", useGrouping: false }, [["१२,३४५,६७८,९१३%", 123456789.13]])
+})
+
+test("reads a plain number pasted into a currency field that groups differently", () => {
+  checkExamples("en-IN", { style: "currency", currency: "USD", currencySign: "accounting", useGrouping: false }, [
+    ["12,34,56,789.125", 123456789.125],
+    ["-12,34,56,789.125", -123456789.125],
+  ])
+})
+
+test("reads a plain number pasted into a currency field with different separators", () => {
+  // These locales write currency with a dot decimal but plain numbers with a comma
+  checkExamples("en-DE", { style: "currency", currency: "USD" }, [
+    ["US$1,234.50", 1234.5],
+    ["123.456.789,125", 123456789.125],
+  ])
+  checkExamples("fr-CH", { style: "currency", currency: "USD" }, [["123'456'789,125", 123456789.125]])
+  checkExamples("en-CZ", { style: "currency", currency: "EUR" }, [
+    [new Intl.NumberFormat("en-CZ").format(123456789.125), 123456789.125],
+  ])
+  checkExamples("en-CZ", { style: "currency", currency: "EUR", useGrouping: false }, [
+    [new Intl.NumberFormat("en-CZ").format(123456789.125), 123456789.125],
+  ])
+  // Latin digits pasted into a field that shows Arabic-Indic digits
+  checkExamples("en-BE", { style: "currency", currency: "EUR", numberingSystem: "arab" }, [
+    ["123.456.789,125", 123456789.125],
+  ])
+})
+
+test("reads a minus sign pasted into an accounting currency field", () => {
+  checkExamples("et-EE", { style: "currency", currency: "EUR", currencySign: "accounting" }, [
+    ["−123 456 789,125", -123456789.125],
+  ])
+})
+
+test("rejects spaces mixed with another group mark instead of dropping them", () => {
+  checkExamples("en-US", {}, [
+    ["1 234", 1234],
+    ["1 234,5", NaN],
+  ])
 })
