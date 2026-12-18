@@ -6,10 +6,9 @@
 
 - [`4d0662e`](https://github.com/chakra-ui/zag/commit/4d0662ef98c387d3ef66340a19074dae38d74b39) Thanks
   [@segunadebayo](https://github.com/segunadebayo)! - - Fix the arrow keys, Home, End and typeahead in menu, tabs,
-  toggle group, navigation menu and tags input landing on items the page hides with `hidden`, `display: none` or
-  `inert`.
+  toggle group, navigation menu and tags input landing on hidden items.
   - Fix the tabs indicator not following a tab that is shown or enabled after mount.
-  - Add `isElementHidden` to check whether the page hides an element.
+  - Add `isElementHidden` to check whether an element is hidden with `hidden`, `display: none` or `inert`.
 
 - [`304ccfe`](https://github.com/chakra-ui/zag/commit/304ccfe8deb7c95694b090645626b382a85922ae) Thanks
   [@segunadebayo](https://github.com/segunadebayo)! - - Fix the selected tab staying out of view in a tab list that

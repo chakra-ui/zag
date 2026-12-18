@@ -6,8 +6,8 @@
 
 - [#3823](https://github.com/chakra-ui/zag/pull/3823)
   [`5ab9b87`](https://github.com/chakra-ui/zag/commit/5ab9b8710c1cc16f3a4d348e0ae251c7fd8e5a3f) Thanks
-  [@AlexRixten](https://github.com/AlexRixten)! - - Fix characters being dropped when typing quickly in an input whose
-  value a machine syncs, such as the combobox input.
+  [@AlexRixten](https://github.com/AlexRixten)! - - Fix characters being dropped when typing quickly in inputs like the
+  combobox input.
 - Updated dependencies []:
   - @zag-js/core@1.49.5
   - @zag-js/store@1.49.5

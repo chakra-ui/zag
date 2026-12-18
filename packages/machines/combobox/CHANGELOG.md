@@ -6,9 +6,8 @@
 
 - [#3823](https://github.com/chakra-ui/zag/pull/3823)
   [`5ab9b87`](https://github.com/chakra-ui/zag/commit/5ab9b8710c1cc16f3a4d348e0ae251c7fd8e5a3f) Thanks
-  [@AlexRixten](https://github.com/AlexRixten)! - - Fix keys pressed right after opening the combobox being lost or
-  overwritten by the first highlight.
-  - Fix an item highlighted with the pointer right after opening being replaced by the first highlight.
+  [@AlexRixten](https://github.com/AlexRixten)! - - Fix keys pressed right after the combobox opens being ignored.
+  - Fix an item hovered right after the combobox opens losing its highlight to the first item.
 - Updated dependencies [[`9af65fc`](https://github.com/chakra-ui/zag/commit/9af65fc9b7ec077f0b12f670b1f7b8af7c5b294a),
   [`4d0662e`](https://github.com/chakra-ui/zag/commit/4d0662ef98c387d3ef66340a19074dae38d74b39)]:
   - @zag-js/focus-visible@1.49.5
