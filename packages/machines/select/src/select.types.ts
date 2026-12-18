@@ -52,6 +52,12 @@ export interface ValueChangeDetails<T extends CollectionItem = CollectionItem> {
  */
 export type HighlightChangeReason = "pointer" | "keyboard" | "typeahead" | "script"
 
+/**
+ * Where the highlight goes as the list opens: the first selected item, or else the first or last item.
+ * `"selected"` leaves the highlight alone when nothing is selected
+ */
+export type InitialHighlight = "first" | "last" | "selected"
+
 export interface HighlightChangeDetails<T extends CollectionItem = CollectionItem> {
   highlightedValue: string | null
   highlightedItem: T | null
@@ -345,6 +351,8 @@ export interface SelectSchema<T extends CollectionItem = CollectionItem> {
     autoGrow: VoidFunction | null
     liveRegion: LiveRegion | null
     initialFocusFrame: AnimationFrame
+    /** The open-time highlight rule, re-applied as the value or items change until the user takes over */
+    initialHighlight: InitialHighlight | null
     triggerFocusFrame: AnimationFrame
     pressOrigin: { x: number; y: number; time: number } | null
     triggerPointerType: string | null

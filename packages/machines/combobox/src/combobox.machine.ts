@@ -28,6 +28,7 @@ import { defaultTranslations } from "./combobox.translations"
 import type {
   ComboboxSchema,
   HighlightChangeReason,
+  InitialHighlight,
   InputValueChangeReason,
   OpenChangeReason,
   Placement,
@@ -269,7 +270,7 @@ export const machine = createMachine({
 
   watch({ context, prop, track, action, send }) {
     track([() => context.hash("value")], () => {
-      action(["syncSelectedItems", "syncHiddenInput", "checkHiddenInputs"])
+      action(["syncSelectedItems", "syncInitialHighlight", "syncHiddenInput", "checkHiddenInputs"])
     })
     track([() => context.get("inputValue")], () => {
       action(["syncInputValue", "syncHiddenInput", "announceResults", "cancelCreate"])
@@ -675,6 +676,7 @@ export const machine = createMachine({
             "INPUT.CHANGE": {
               target: "suggesting",
               actions: [
+                "clearInitialHighlight",
                 "clearHighlightedValue",
                 "setInputValue",
                 "reconcileInputValue",
@@ -738,7 +740,13 @@ export const machine = createMachine({
               actions: ["highlightPrevPage"],
             },
             "INPUT.CHANGE": {
-              actions: ["setInputValue", "reconcileInputValue", "checkEmptyInput", "scrollToTop"],
+              actions: [
+                "clearInitialHighlight",
+                "setInputValue",
+                "reconcileInputValue",
+                "checkEmptyInput",
+                "scrollToTop",
+              ],
             },
             "LAYER.ESCAPE": escapeWith(["invokeOnClose"]),
             "ITEM.POINTER_MOVE": {
@@ -987,7 +995,8 @@ export const machine = createMachine({
         context.set("highlightedValue", null)
       },
       selectHighlightedItem(params) {
-        const { context, event, prop } = params
+        const { context, event, prop, refs } = params
+        refs.set("initialHighlight", null)
         const collection = prop("collection")
 
         const highlightedValue = context.get("highlightedValue")
@@ -1040,8 +1049,9 @@ export const machine = createMachine({
         })
       },
       selectItem(params) {
-        const { context, event, flush, prop } = params
+        const { context, event, flush, prop, refs } = params
         if (event.value == null) return
+        refs.set("initialHighlight", null)
         if (isPinnedValue(event.value)) {
           flush(() => choosePinned(params, event.value))
           return
@@ -1083,8 +1093,9 @@ export const machine = createMachine({
         })
       },
       clearItem(params) {
-        const { context, event, flush, prop } = params
+        const { context, event, flush, prop, refs } = params
         if (event.value == null) return
+        refs.set("initialHighlight", null)
         flush(() => {
           const nextValue = context.get("value").filter((v) => v !== event.value)
           context.set("value", nextValue)
@@ -1313,28 +1324,13 @@ export const machine = createMachine({
           : collection.lastValue
         if (value) setHighlight(params, value, "keyboard")
       },
-      highlightInitialItem({ event, refs, action }) {
-        refs.set("initialHighlight", event.highlight)
-        action(["syncInitialHighlight"])
+      highlightInitialItem(params) {
+        applyInitialHighlight(params, params.event.highlight)
       },
-      // Re-applied on list change until the user moves the highlight
+      // Re-applied when the value or the items change, until the user takes over
       syncInitialHighlight(params) {
-        const { context, prop, computed, refs } = params
-        const rule = refs.get("initialHighlight")
-
-        let value: string | null | undefined
-
-        if (rule === "selected" || computed("hasSelectedItems")) {
-          value = prop("collection").sort(context.get("value"))[0]
-        } else if (rule === "first") {
-          value = navigate(params).first
-        } else if (rule === "last") {
-          value = navigate(params).last
-        }
-
-        if (value) {
-          context.set("highlightedValue", value)
-        }
+        const rule = params.refs.get("initialHighlight")
+        if (rule) applyInitialHighlight(params, rule)
       },
       clearInitialHighlight({ refs }) {
         refs.set("initialHighlight", null)
@@ -1536,6 +1532,20 @@ function blockOverMax(
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
   announce(refs.get("liveRegion"), translations.maxSelectedReached(max!))
   return true
+}
+
+/** The first selected item, or the item `rule` names when nothing is selected */
+function getInitialHighlight(params: Params<ComboboxSchema>, rule: InitialHighlight) {
+  const { context, prop, computed } = params
+  if (computed("hasSelectedItems")) return prop("collection").sort(context.get("value"))[0]
+  return rule === "selected" ? null : navigate(params)[rule]
+}
+
+/** Highlights the item `rule` picks and keeps `rule` until the user moves the highlight, types, selects or closes */
+function applyInitialHighlight(params: Params<ComboboxSchema>, rule: InitialHighlight) {
+  params.refs.set("initialHighlight", rule)
+  const value = getInitialHighlight(params, rule)
+  if (value != null) params.context.set("highlightedValue", value)
 }
 
 /** Moves the highlight and records why, for `onHighlightChange` */

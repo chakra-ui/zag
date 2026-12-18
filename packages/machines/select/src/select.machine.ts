@@ -31,6 +31,7 @@ import * as dom from "./select.dom"
 import type {
   CollectionItem,
   HighlightChangeReason,
+  InitialHighlight,
   OpenChangeReason,
   SelectSchema,
   ValueChangeReason,
@@ -170,6 +171,7 @@ export const machine = createMachine<SelectSchema>({
       autoGrow: null,
       liveRegion: null,
       initialFocusFrame: AnimationFrame.create(),
+      initialHighlight: null,
       triggerFocusFrame: AnimationFrame.create(),
       pressOrigin: null,
       triggerPointerType: null,
@@ -205,7 +207,7 @@ export const machine = createMachine<SelectSchema>({
 
   watch({ context, prop, track, action }) {
     track([() => context.get("value").toString()], () => {
-      action(["syncSelectedItems", "syncSelectElement", "dispatchChangeEvent"])
+      action(["syncSelectedItems", "syncInitialHighlight", "syncSelectElement", "dispatchChangeEvent"])
     })
     track([() => prop("open")], () => {
       action(["toggleVisibility"])
@@ -214,7 +216,7 @@ export const machine = createMachine<SelectSchema>({
       action(["syncHighlightedItem", "announceHighlightedItem"])
     })
     track([() => prop("collection").toString()], () => {
-      action(["syncCollection", "realignWithTrigger"])
+      action(["syncCollection", "syncInitialHighlight", "realignWithTrigger"])
     })
   },
 
@@ -425,6 +427,7 @@ export const machine = createMachine<SelectSchema>({
         "clearInputFocused",
         "cancelInitialFocus",
         "clearPressOrigin",
+        "clearInitialHighlight",
       ],
       effects: [
         "trackDismissableElement",
@@ -944,7 +947,12 @@ export const machine = createMachine<SelectSchema>({
         refs.get("triggerFocusFrame").cancel()
       },
 
-      selectHighlightedItem({ context, prop, event }) {
+      clearInitialHighlight({ refs }) {
+        refs.set("initialHighlight", null)
+      },
+
+      selectHighlightedItem({ context, prop, event, refs }) {
+        refs.set("initialHighlight", null)
         let value = event.value ?? context.get("highlightedValue")
         if (value === SELECT_ALL_VALUE) {
           const prev = context.get("value")
@@ -968,25 +976,21 @@ export const machine = createMachine<SelectSchema>({
       },
 
       highlightComputedFirstItem(params) {
-        const { context, prop, computed } = params
-        const value = computed("hasSelectedItems")
-          ? prop("collection").sort(context.get("value"))[0]
-          : navigate(params).first
-        context.set("highlightedValue", value)
+        applyInitialHighlight(params, "first")
       },
 
       highlightComputedLastItem(params) {
-        const { context, prop, computed } = params
-        const value = computed("hasSelectedItems")
-          ? prop("collection").sort(context.get("value"))[0]
-          : navigate(params).last
-        context.set("highlightedValue", value)
+        applyInitialHighlight(params, "last")
       },
 
-      highlightFirstSelectedItem({ context, prop, computed }) {
-        if (!computed("hasSelectedItems")) return
-        const value = prop("collection").sort(context.get("value"))[0]
-        context.set("highlightedValue", value)
+      highlightFirstSelectedItem(params) {
+        applyInitialHighlight(params, "selected")
+      },
+
+      // Re-applied when the value or the items change, until the user takes over
+      syncInitialHighlight(params) {
+        const rule = params.refs.get("initialHighlight")
+        if (rule) applyInitialHighlight(params, rule)
       },
 
       highlightItem(params) {
@@ -1257,9 +1261,24 @@ function setHighlight(
   value: string | null,
   reason: HighlightChangeReason,
 ) {
+  refs.set("initialHighlight", null)
   refs.set("highlightReason", reason)
   context.set("highlightedValue", value)
   refs.set("highlightReason", undefined)
+}
+
+/** The first selected item, or the item `rule` names when nothing is selected */
+function getInitialHighlight(params: Params<SelectSchema>, rule: InitialHighlight) {
+  const { context, prop, computed } = params
+  if (computed("hasSelectedItems")) return prop("collection").sort(context.get("value"))[0]
+  return rule === "selected" ? null : navigate(params)[rule]
+}
+
+/** Highlights the item `rule` picks and keeps `rule` until the user moves the highlight, selects or closes */
+function applyInitialHighlight(params: Params<SelectSchema>, rule: InitialHighlight) {
+  params.refs.set("initialHighlight", rule)
+  const value = getInitialHighlight(params, rule)
+  if (value != null) params.context.set("highlightedValue", value)
 }
 
 function getValueChangeReason(event: SelectSchema["event"]) {

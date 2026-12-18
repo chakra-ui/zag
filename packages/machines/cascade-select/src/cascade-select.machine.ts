@@ -142,7 +142,7 @@ export const machine = createMachine<CascadeSelectSchema>({
 
   watch({ context, prop, track, action }) {
     track([() => context.get("value")?.toString()], () => {
-      action(["syncInputValue", "dispatchChangeEvent"])
+      action(["syncInputValue", "syncInitialHighlight", "dispatchChangeEvent"])
     })
     track([() => prop("open")], () => {
       action(["toggleVisibility"])
@@ -173,6 +173,7 @@ export const machine = createMachine<CascadeSelectSchema>({
   refs() {
     return {
       highlightReason: undefined,
+      initialHighlight: null,
       initialFocusFrame: AnimationFrame.create(),
       triggerFocusFrame: AnimationFrame.create(),
       graceAreaTimeout: Timeout.create(),
@@ -326,7 +327,7 @@ export const machine = createMachine<CascadeSelectSchema>({
 
     open: {
       tags: ["open"],
-      exit: ["cancelInitialFocus", "clearGraceArea"],
+      exit: ["cancelInitialFocus", "clearGraceArea", "clearInitialHighlight"],
       effects: ["trackDismissableElement", "trackFocusVisible", "computePlacement", "scrollToHighlightedItems"],
       on: {
         "CONTROLLED.CLOSE": [
@@ -711,7 +712,8 @@ export const machine = createMachine<CascadeSelectSchema>({
       },
 
       selectItem(params) {
-        const { context, prop, event } = params
+        const { context, prop, event, refs } = params
+        refs.set("initialHighlight", null)
         const collection = prop("collection")
         const multiple = prop("multiple")
         const value = context.get("value")
@@ -954,15 +956,14 @@ export const machine = createMachine<CascadeSelectSchema>({
         }
       },
       highlightFirstSelectedItem(params) {
-        const { context } = params
-        const value = context.get("value")
-
-        if (value.length === 0) return
-        // Use the most recent selection and highlight its full path
-        const mostRecentSelection = value[value.length - 1]
-        if (mostRecentSelection) {
-          set.highlightedValue(params, mostRecentSelection)
-        }
+        applyInitialHighlight(params)
+      },
+      // Re-applied when the value changes, until the user takes over
+      syncInitialHighlight(params) {
+        if (params.refs.get("initialHighlight")) applyInitialHighlight(params)
+      },
+      clearInitialHighlight({ refs }) {
+        refs.set("initialHighlight", null)
       },
 
       createGraceArea({ context, event, scope, refs }) {
@@ -1039,10 +1040,19 @@ const set = {
     value: CascadeSelectSchema["context"]["highlightedValue"],
     reason?: HighlightChangeReason,
   ) {
+    refs.set("initialHighlight", null)
     refs.set("highlightReason", reason)
     context.set("highlightedValue", value)
     refs.set("highlightReason", undefined)
   },
+}
+
+/** Highlights the most recent selection's full path and keeps doing so until the user moves the highlight, selects or closes */
+function applyInitialHighlight({ context, refs }: Params<CascadeSelectSchema>) {
+  refs.set("initialHighlight", "selected")
+  const value = context.get("value")
+  const mostRecentSelection = value[value.length - 1]
+  if (mostRecentSelection) context.set("highlightedValue", mostRecentSelection)
 }
 
 function getValueChangeReason(event: CascadeSelectSchema["event"]) {

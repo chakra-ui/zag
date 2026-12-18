@@ -42,6 +42,12 @@ export interface ValueChangeDetails<T extends CollectionItem = CollectionItem> {
 }
 
 /**
+ * Where the highlight goes as the list opens: the first selected item, or else the first or last item.
+ * `"selected"` leaves the highlight alone when nothing is selected
+ */
+export type InitialHighlight = "first" | "last" | "selected"
+
+/**
  * What moved the highlight:
  * - `pointer`: the pointer moved over or left an item
  * - `keyboard`: an arrow key, Home, End, PageUp or PageDown
@@ -487,7 +493,8 @@ export interface ComboboxSchema<T extends CollectionItem = CollectionItem> {
     chipFocusFrame: AnimationFrame
     warnFrame: AnimationFrame
     autoHighlightPending: boolean
-    initialHighlight: "first" | "last" | "selected" | null
+    /** The open-time highlight rule, re-applied as the value or items change until the user takes over */
+    initialHighlight: InitialHighlight | null
     createController: AbortController | null
     clearedValue: { value: string[]; label: string; items: (readonly [string, CollectionItem])[] } | null
   }

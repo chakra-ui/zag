@@ -252,6 +252,11 @@ export interface CascadeSelectSchema<T extends TreeNode = TreeNode> {
   }
   refs: {
     highlightReason: HighlightChangeReason | undefined
+    /**
+     * The open-time highlight rule, re-applied as the value changes until the user takes over.
+     * A cascade select always opens on its most recent selection
+     */
+    initialHighlight: "selected" | null
     initialFocusFrame: AnimationFrame
     triggerFocusFrame: AnimationFrame
     graceAreaTimeout: Timeout

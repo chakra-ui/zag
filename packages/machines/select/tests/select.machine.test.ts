@@ -39,6 +39,125 @@ describe("select machine / open state", () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(expect.objectContaining({ open: true }))
     expect(api().open).toBe(false)
   })
+
+  test("the opening highlight follows the controlled value until navigation takes over", async () => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] })
+    const { api, send, setProps, stop } = setup({ value: ["NG"] })
+    try {
+      await send({ type: "TRIGGER.CLICK" })
+      expect(api().highlightedValue).toBe("NG")
+
+      await setProps({ value: ["GH"] })
+      expect(api().highlightedValue).toBe("GH")
+
+      await send({ type: "CONTENT.ARROW_DOWN" })
+      expect(api().highlightedValue).toBe("KE")
+      await setProps({ value: ["NG"] })
+      expect(api().highlightedValue).toBe("KE")
+    } finally {
+      stop()
+      vi.useRealTimers()
+    }
+  })
+
+  test("the highlight follows a value that arrives after the list has opened", async () => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] })
+    const { api, send, setProps, stop } = setup({ value: ["NG"] })
+    try {
+      await send({ type: "TRIGGER.CLICK" })
+      vi.runAllTimers()
+
+      await setProps({ value: ["KE"] })
+      expect(api().highlightedValue).toBe("KE")
+    } finally {
+      stop()
+      vi.useRealTimers()
+    }
+  })
+
+  test("the opening highlight follows items that load after the list opens", async () => {
+    const { api, send, setProps } = setup({ collection: collection({ items: [] }) })
+    await send({ type: "TRIGGER.FOCUS" })
+    await send({ type: "TRIGGER.ENTER", src: "trigger-click" })
+    expect(api().highlightedValue).toBeNull()
+
+    await setProps({ collection: countries })
+    expect(api().highlightedValue).toBe("NG")
+  })
+
+  test("moving the highlight stops it following loaded items", async () => {
+    const { api, send, setProps } = setup()
+    await send({ type: "TRIGGER.FOCUS" })
+    await send({ type: "TRIGGER.ENTER", src: "trigger-click" })
+    await send({ type: "CONTENT.ARROW_DOWN" })
+    expect(api().highlightedValue).toBe("GH")
+
+    await setProps({ collection: collection({ items: [{ label: "Togo", value: "TG" }, ...countries.items] }) })
+    expect(api().highlightedValue).toBe("GH")
+  })
+
+  test("a value cleared while opening keeps the highlight where it was", async () => {
+    const { api, send, setProps } = setup({ value: ["GH"] })
+    await send({ type: "TRIGGER.CLICK" })
+    expect(api().highlightedValue).toBe("GH")
+
+    await setProps({ value: [] })
+    expect(api().highlightedValue).toBe("GH")
+  })
+
+  test("opens on the value that onOpenChange sets as the list opens", async () => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] })
+    const onSelect = vi.fn()
+    const select = setup({
+      value: ["NG"],
+      onSelect,
+      onOpenChange(details) {
+        if (details.open) select.setProps({ value: ["KE"] })
+      },
+    })
+    try {
+      await select.send({ type: "TRIGGER.CLICK" })
+      await select.act(() => {})
+      expect(select.api().highlightedValue).toBe("KE")
+
+      await select.send({ type: "ITEM.CLICK", src: "item-select" })
+      expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ value: "KE" }))
+    } finally {
+      select.stop()
+      vi.useRealTimers()
+    }
+  })
+
+  test("a reopen follows the new value that onOpenChange sets", async () => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] })
+    const onSelect = vi.fn()
+    const select = setup({
+      value: ["NG"],
+      onSelect,
+      onOpenChange(details) {
+        if (!details.open) return
+        const next = select.api().value[0] === "KE" ? "GH" : "KE"
+        select.setProps({ value: [next] })
+      },
+    })
+    try {
+      await select.send({ type: "TRIGGER.CLICK" })
+      await select.act(() => {})
+      expect(select.api().highlightedValue).toBe("KE")
+      vi.runAllTimers()
+
+      await select.send({ type: "CLOSE" })
+      await select.send({ type: "TRIGGER.CLICK" })
+      await select.act(() => {})
+      expect(select.api().highlightedValue).toBe("GH")
+
+      await select.send({ type: "ITEM.CLICK", src: "item-select" })
+      expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ value: "GH" }))
+    } finally {
+      select.stop()
+      vi.useRealTimers()
+    }
+  })
 })
 
 describe("select machine / value", () => {
