@@ -1,14 +1,7 @@
 import { PasswordInputModel } from "@zag-js/testing/playwright"
-import { expect, test, type Page } from "../_test"
-import { getCaret } from "../_utils"
+import { test } from "../_test"
 
 let I: PasswordInputModel
-
-async function seeCaretAt(page: Page, position: number) {
-  const caret = await getCaret(page.getByLabel("Password", { exact: true }))
-  expect(caret.start).toBe(position)
-  expect(caret.end).toBe(position)
-}
 
 test.beforeEach(async ({ page }) => {
   I = new PasswordInputModel({ page })
@@ -26,40 +19,42 @@ test("should toggle password visibility", async () => {
   await I.dontSeePasswordIsVisible()
 })
 
-test("keyboard: announce the pressed state and keep focus and the toggle name", async ({ page }) => {
-  const trigger = page.getByRole("button", { name: "Show password", exact: true })
-  const input = page.getByLabel("Password", { exact: true })
-  await expect(trigger).toHaveAttribute("aria-pressed", "false")
-  await expect(trigger).not.toHaveAttribute("aria-expanded")
-  await expect(input).toHaveAttribute("autocomplete", "current-password")
+test("keyboard: announce the pressed state and keep focus and the toggle name", async () => {
+  await I.seeVisibilityTriggerLabel("Show password")
+  await I.seeVisibilityTriggerPressed(false)
+  await I.seeInputAutocomplete("current-password")
   await I.focusInput()
   await I.pressKey("Tab")
-  await expect(trigger).toBeFocused()
+  await I.seeVisibilityTriggerIsFocused()
 
   await I.pressKey("Enter")
   await I.seePasswordIsVisible()
-  await expect(trigger).toHaveAttribute("aria-pressed", "true")
-  await expect(trigger).toBeFocused()
-  await expect(input).toHaveAttribute("autocomplete", "off")
+  await I.seeVisibilityTriggerLabel("Show password")
+  await I.seeVisibilityTriggerPressed(true)
+  await I.seeVisibilityTriggerIsFocused()
+  await I.seeInputAutocomplete("off")
 
   await I.pressKey("Space")
   await I.dontSeePasswordIsVisible()
-  await expect(trigger).toHaveAttribute("aria-pressed", "false")
-  await expect(trigger).toBeFocused()
-  await expect(input).toHaveAttribute("autocomplete", "current-password")
+  await I.seeVisibilityTriggerLabel("Show password")
+  await I.seeVisibilityTriggerPressed(false)
+  await I.seeVisibilityTriggerIsFocused()
+  await I.seeInputAutocomplete("current-password")
 })
 
 test("restores the new-password hint and keeps the custom toggle name", async ({ page }) => {
   await page.goto("/password-input/confirm-password")
-  const input = page.getByLabel("Confirm password", { exact: true })
-  const trigger = page.getByRole("button", { name: "Show confirmation", exact: true })
-  await expect(input).toHaveAttribute("autocomplete", "new-password")
-  await trigger.click()
-  await expect(trigger).toHaveAttribute("aria-pressed", "true")
-  await expect(input).toHaveAttribute("autocomplete", "off")
-  await trigger.click()
-  await expect(trigger).toHaveAttribute("aria-pressed", "false")
-  await expect(input).toHaveAttribute("autocomplete", "new-password")
+  const confirmation = new PasswordInputModel({ page, label: "Confirm password", exact: true })
+  await confirmation.seeVisibilityTriggerLabel("Show confirmation")
+  await confirmation.seeInputAutocomplete("new-password")
+  await confirmation.clickVisibilityTrigger()
+  await confirmation.seeVisibilityTriggerLabel("Show confirmation")
+  await confirmation.seeVisibilityTriggerPressed(true)
+  await confirmation.seeInputAutocomplete("off")
+  await confirmation.clickVisibilityTrigger()
+  await confirmation.seeVisibilityTriggerLabel("Show confirmation")
+  await confirmation.seeVisibilityTriggerPressed(false)
+  await confirmation.seeInputAutocomplete("new-password")
 })
 
 test("pointer: keep focus in the input after toggling", async () => {
@@ -68,14 +63,14 @@ test("pointer: keep focus in the input after toggling", async () => {
   await I.seeInputIsFocused()
 })
 
-test("preserve caret position when toggling password visibility", async ({ page }) => {
+test("preserve caret position when toggling password visibility", async () => {
   await I.focusInput()
   await I.type("123456")
   await I.pressKey("ArrowLeft")
   await I.clickVisibilityTrigger()
-  await seeCaretAt(page, 5)
+  await I.seeInputSelection(5, 5)
   await I.clickVisibilityTrigger()
-  await seeCaretAt(page, 5)
+  await I.seeInputSelection(5, 5)
 })
 
 test("read-only: still toggles password visibility", async ({ controls }) => {

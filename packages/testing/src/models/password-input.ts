@@ -110,6 +110,31 @@ export class PasswordInputModel extends Model {
     })
   }
 
+  seeInputAutocomplete(value: string) {
+    return this.see({
+      name: "seeInputAutocomplete",
+      args: [value],
+      check: async () => {
+        const actual = (await this.first(this.input))?.attrs.autocomplete
+        return { pass: actual === value, actual: `autocomplete=${actual}` }
+      },
+    })
+  }
+
+  seeInputSelection(start: number, end: number) {
+    return this.see({
+      name: "seeInputSelection",
+      args: [start, end],
+      check: async () => {
+        const selection = (await this.first(this.input))?.selection
+        return {
+          pass: selection?.start === start && selection.end === end,
+          actual: `selection is ${JSON.stringify(selection)}`,
+        }
+      },
+    })
+  }
+
   seeInputIsFocused() {
     return this.see({
       name: "seeInputIsFocused",
@@ -152,6 +177,25 @@ export class PasswordInputModel extends Model {
       check: async () => {
         const el = await this.first(this.visibilityTrigger)
         return { pass: el?.name === label, actual: `trigger is named ${JSON.stringify(el?.name ?? null)}` }
+      },
+    })
+  }
+
+  /** The visibility trigger exposes its state as a toggle button */
+  seeVisibilityTriggerPressed(pressed: boolean) {
+    return this.see({
+      name: "seeVisibilityTriggerPressed",
+      args: [pressed],
+      check: async () => {
+        const el = await this.first(this.visibilityTrigger)
+        const ariaPressed = el?.attrs["aria-pressed"]
+        const ariaExpanded = el?.attrs["aria-expanded"]
+        return {
+          pass: el?.role === "button" && ariaPressed === String(pressed) && ariaExpanded == null,
+          actual: el
+            ? `role=${el.role}, aria-pressed=${ariaPressed}, aria-expanded=${ariaExpanded}`
+            : "trigger is not rendered",
+        }
       },
     })
   }
