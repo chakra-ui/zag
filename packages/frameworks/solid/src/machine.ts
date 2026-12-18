@@ -313,6 +313,8 @@ export function useMachine<T extends MachineSchema>(
 
   let status = MachineStatus.NotStarted
   let unregister: VoidFunction | undefined
+  // `null` once started, so events sent after stop are dropped
+  let pendingEvents: any[] | null = []
 
   // For the machine registry: watches state and context while someone listens, after Solid updates the page
   const changeListeners = new Set<VoidFunction>()
@@ -345,35 +347,43 @@ export function useMachine<T extends MachineSchema>(
     const token = key ? replaceTracker.claim(key) : undefined
     queueMicrotask(() => {
       if (key && token && replaceTracker.isReplaced(key, token)) return
-      if (status !== MachineStatus.Started) return
-
-      previousEventRef.current = eventRef.current
-      eventRef.current = event
-
-      let currentState = untrack(() => state.get())
-
-      const { transitions, source } = findTransition(machine, currentState, event.type as string)
-      const transition = choose(transitions)
-      if (!transition) return
-
-      // save current transition
-      transitionRef.current = transition
-      const target = resolveStateValue(machine, transition.target ?? currentState, source)
-
-      debug("transition", event.type, transition.target || currentState, `(${transition.actions})`)
-
-      const changed = target !== currentState
-      if (changed) {
-        // state change is high priority
-        state.set(target)
-      } else if (transition.reenter) {
-        // reenter will re-invoke the current state
-        state.invoke(currentState, currentState)
-      } else {
-        // call transition actions
-        action(transition.actions)
-      }
+      processEvent(event)
     })
+  }
+
+  const processEvent = (event: any) => {
+    if (status !== MachineStatus.Started) {
+      // Held until the first start, e.g. a ref handing over its node during render
+      pendingEvents?.push(event)
+      return
+    }
+
+    previousEventRef.current = eventRef.current
+    eventRef.current = event
+
+    let currentState = untrack(() => state.get())
+
+    const { transitions, source } = findTransition(machine, currentState, event.type as string)
+    const transition = choose(transitions)
+    if (!transition) return
+
+    // save current transition
+    transitionRef.current = transition
+    const target = resolveStateValue(machine, transition.target ?? currentState, source)
+
+    debug("transition", event.type, transition.target || currentState, `(${transition.actions})`)
+
+    const changed = target !== currentState
+    if (changed) {
+      // state change is high priority
+      state.set(target)
+    } else if (transition.reenter) {
+      // reenter will re-invoke the current state
+      state.invoke(currentState, currentState)
+    } else {
+      // call transition actions
+      action(transition.actions)
+    }
   }
 
   machine.watch?.(getParams())
@@ -387,6 +397,11 @@ export function useMachine<T extends MachineSchema>(
       status = MachineStatus.Started
       debug(started ? "rehydrating..." : "initializing...")
       state.invoke(state.initial!, INIT_STATE)
+
+      const events = pendingEvents
+      pendingEvents = null
+      events?.forEach((event) => processEvent(event))
+
       unregister = registerMachine({ machine, getService: () => service, subscribe })
     })
     // Stops the machine here rather than in `onCleanup`: exit effects and actions may write context, and Solid reports
