@@ -824,7 +824,12 @@ export const machine = createMachine({
             persistentElements: modal ? controlEls : undefined,
             // read on each attempt, so a change while open applies
             dismissable: (details) => isDismissable(prop("dismissable"), details),
+            closeWatcher: prop("dismissable") !== false,
             onDismiss(details) {
+              if (details.reason === "close-watcher") {
+                send({ type: "LAYER.ESCAPE", src: "close-watcher" })
+                return
+              }
               if (details.reason === "escape-key") {
                 details.event?.stopPropagation()
                 send({ type: "LAYER.ESCAPE", src: "escape-key" })

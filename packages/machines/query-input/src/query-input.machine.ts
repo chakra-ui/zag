@@ -628,7 +628,12 @@ export const machine = createMachine({
             context.set("layer", layer)
           },
           exclude: () => [dom.getControlEl(scope)],
+          closeWatcher: true,
           onDismiss(details) {
+            if (details.reason === "close-watcher") {
+              send({ type: "LAYER.ESCAPE" })
+              return
+            }
             if (details.reason === "escape-key") {
               details.event?.stopPropagation()
               send({ type: "LAYER.ESCAPE" })

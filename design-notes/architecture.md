@@ -52,4 +52,5 @@ Utilities are organized by functionality:
 - `popper`: Positioning and floating elements
 - `focus-trap`: Focus management
 - `interact-outside`: Click outside detection
-- `dismissable`: Dismissal patterns ([layer nesting and popup ownership](popup-ownership.md))
+- `dismissable`: Dismissal patterns ([layer nesting and popup ownership](popup-ownership.md),
+  [Android Back](close-watcher.md))

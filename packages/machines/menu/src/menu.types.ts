@@ -39,6 +39,7 @@ export type OpenChangeReason =
   | "sibling-open"
   | "item-select"
   | "escape-key"
+  | "close-watcher"
   | "interact-outside"
   | "focus-outside"
   | "parent-close"

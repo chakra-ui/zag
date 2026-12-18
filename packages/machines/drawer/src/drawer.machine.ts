@@ -740,6 +740,7 @@ export const machine = createMachine<DrawerSchema>({
                         triggerValue: context.get("triggerValue"),
                       }),
               onLayerChange: (layer) => context.set("layer", layer),
+              closeWatcher: true,
               onDismiss: ({ reason }) => send({ type: "CLOSE", src: reason }),
             }),
           ),

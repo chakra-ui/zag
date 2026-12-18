@@ -379,6 +379,7 @@ export const machine = createMachine<ColorPickerSchema>({
               persistentElements: prop("persistentElements"),
               onLayerChange: (layer) => context.set("layer", layer),
               dismissable: prop("dismissable"),
+              closeWatcher: true,
               onDismiss(details) {
                 const { reason } = details
                 if (isDismissedFromOutside(details)) {

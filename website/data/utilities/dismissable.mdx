@@ -64,13 +64,13 @@ trackDismissableElement(content, {
 
 `onDismiss` receives the same details:
 
-| Field         | Description                                                                 |
-| ------------- | --------------------------------------------------------------------------- |
-| `reason`      | `"escape-key"`, `"interact-outside"`, `"focus-outside"` or `"parent-close"` |
-| `event`       | The native event, when there is one                                         |
-| `target`      | The element the user interacted with                                        |
-| `focusable`   | Whether that element can take focus                                         |
-| `contextmenu` | Whether the press opens a context menu                                      |
+| Field         | Description                                                                                    |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| `reason`      | `"escape-key"`, `"close-watcher"`, `"interact-outside"`, `"focus-outside"` or `"parent-close"` |
+| `event`       | The native event, when there is one                                                            |
+| `target`      | The element the user interacted with                                                           |
+| `focusable`   | Whether that element can take focus                                                            |
+| `contextmenu` | Whether the press opens a context menu                                                         |
 
 Use `focusable` to skip restoring focus when the user clicked another input.
 `isDismissedFromOutside` and `isDismissedFromInside` check the reason.
@@ -96,6 +96,27 @@ trackDismissableElement(submenu, {
 
 Layers sharing a `group` are peers, so a menubar can switch menus without
 closing them.
+
+## Android Back
+
+`closeWatcher` lets Android's Back close the topmost layer, through the
+browser's `CloseWatcher`, with reason `"close-watcher"`. Escape stays with the
+layer on every platform.
+
+```ts
+trackDismissableElement(dialog, {
+  type: "dialog",
+  closeWatcher: true,
+  onLayerChange() {},
+  onDismiss: closeDialog,
+})
+```
+
+Like a native `<dialog>`, the browser decides how far `dismissable` can refuse:
+
+- `false` registers no watcher, so Back navigates instead
+- A function can refuse once the user has interacted with the page. Without an
+  interaction since the last refusal, the layer closes anyway
 
 ## Modal layers
 

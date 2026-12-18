@@ -346,7 +346,12 @@ export const machine = createMachine({
           exclude: () => [dom.getInputEl(scope), dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
           // read on each attempt, so a change while open applies
           dismissable: (details) => isDismissable(prop("dismissable"), details),
+          closeWatcher: prop("dismissable") !== false,
           onDismiss(details) {
+            if (details.reason === "close-watcher") {
+              send({ type: "LAYER.ESCAPE", src: "close-watcher" })
+              return
+            }
             if (details.reason === "escape-key") {
               details.event?.stopPropagation()
               send({ type: "LAYER.ESCAPE", src: "escape-key" })

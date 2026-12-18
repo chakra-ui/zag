@@ -693,6 +693,7 @@ export const machine = createMachine<SelectSchema>({
             exclude: [dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
             // read on each attempt, so a change while open applies
             dismissable: (details) => isDismissable(prop("dismissable"), details),
+            closeWatcher: prop("dismissable") !== false,
             onDismiss(details) {
               const { reason } = details
               const restoreFocus = isDismissedFromOutside(details) ? !(details.focusable || details.contextmenu) : true

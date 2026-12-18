@@ -77,6 +77,7 @@ export type OpenChangeReason =
   | "input-click"
   | "item-select"
   | "escape-key"
+  | "close-watcher"
   | "interact-outside"
   | "focus-outside"
   | "parent-close"

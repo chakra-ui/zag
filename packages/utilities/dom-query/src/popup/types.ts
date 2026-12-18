@@ -30,6 +30,8 @@ export interface TrackPopupOptions {
   getOpeningElement?: (() => Element | null | undefined) | undefined
   /** Whether the user can dismiss it; a function is asked on each attempt. @default true */
   dismissable?: Dismissable | undefined
+  /** Whether Android's Back closes it. @default false */
+  closeWatcher?: boolean | undefined
   /** Set or return `false` to focus no control; a fully modal popup focuses its content. `null` uses the default */
   initialFocusEl?: false | (() => HTMLElement | null | false) | null | undefined
   /** The interaction that opened the popup. A touch open focuses the content instead of its first control, so no on-screen keyboard opens */

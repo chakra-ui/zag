@@ -15,3 +15,6 @@
 - Add `trackPageFocus`, which reports the user leaving and coming back to the page, across its same-origin frames.
 - Add `isElementHidden`, which checks whether the page hides an element with `hidden`, `display: none`,
   `visibility: hidden` or `inert`.
+- Add `closeWatcher` to dismissable layers and `trackPopup`, so Android's Back closes the topmost layer with reason
+  `close-watcher`. `dismissable: false` turns it off; a `dismissable` function can refuse it once the user has
+  interacted with the page.

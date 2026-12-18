@@ -228,6 +228,7 @@ export const machine = createMachine<PopoverSchema>({
               initialFocusEl: prop("initialFocusEl"),
               finalFocusEl: prop("finalFocusEl"),
               onLayerChange: (layer) => context.set("layer", layer),
+              closeWatcher: true,
               onDismiss: ({ reason }) => send({ type: "CLOSE", src: reason, instant: getDismissInstant(reason) }),
             }),
           )

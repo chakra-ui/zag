@@ -859,6 +859,7 @@ export const machine = createMachine<DatePickerSchema>({
               getTriggerEls: () => [...dom.getInputEls(scope), dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],
               persistentElements: [...(prop("persistentElements") ?? []), ...controlEls],
               onLayerChange: (layer) => context.set("layer", layer),
+              closeWatcher: true,
               onDismiss(details) {
                 const { reason } = details
                 if (reason === "escape-key") {

@@ -149,6 +149,7 @@ export const machine = createMachine<DialogSchema>({
               getTriggerEls: () => [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)],
               persistentElements: prop("persistentElements"),
               dismissable: prop("dismissable"),
+              closeWatcher: true,
               initialFocusEl: prop("initialFocusEl"),
               getOpenInteraction: () => refs.get("openInteraction"),
               finalFocusEl:

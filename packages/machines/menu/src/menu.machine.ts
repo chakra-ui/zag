@@ -900,6 +900,8 @@ export const machine = createMachine<MenuSchema>({
               },
               getTriggerEls: () => [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)],
               persistentElements: prop("persistentElements"),
+              // a submenu is the topmost layer, so Back steps out one level at a time
+              closeWatcher: prop("dismissable") !== false,
               dismissable(details) {
                 if (!isDismissable(prop("dismissable"), details)) return false
                 const { reason, target } = details

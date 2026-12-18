@@ -285,8 +285,15 @@ const service = useMachine(popover.machine, {
 })
 ```
 
-The reasons are `escape-key`, `interact-outside`, `focus-outside`, `swipe` and
-`parent-close`.
+The reasons are `escape-key`, `close-watcher`, `interact-outside`,
+`focus-outside`, `swipe` and `parent-close`.
+
+### Android Back
+
+On Android, Back closes the topmost popup with reason `close-watcher`, like a
+native `<dialog>`. Hover card and navigation menu ignore it. Set `dismissable`
+to `false` to let Back navigate instead. A `dismissable` function can keep the
+popup open only once the user has interacted with the page.
 
 ### Know why it closed
 

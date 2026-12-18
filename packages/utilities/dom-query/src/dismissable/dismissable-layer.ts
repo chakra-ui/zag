@@ -11,6 +11,7 @@ import {
   type DismissableOptions,
   type LayerDismissDetails,
 } from "./dismiss-reason"
+import { syncCloseWatcher } from "./close-watcher"
 import { trackEscapeKeydown } from "./escape-keydown"
 import { isPointerBlocking, layerStack, type Layer, type LayerSnapshot, type LayerType } from "./layer-stack"
 import { disablePointerEventsOutside, syncPointerEvents } from "./pointer-event-outside"
@@ -37,6 +38,13 @@ export interface DismissableElementOptions extends DismissableOptions, Persisten
    * @default false
    */
   pointerBlocking?: boolean | (() => boolean) | undefined
+  /**
+   * Whether Android's Back closes it, through the browser's `CloseWatcher`, with reason `"close-watcher"`. Only the
+   * topmost such layer closes. Off when `dismissable` is `false`, so Back navigates instead. A `dismissable` function
+   * can refuse it only after the user has interacted with the page
+   * @default false
+   */
+  closeWatcher?: boolean | undefined
   /** Called when a dismissal goes through, after `dismissable` allowed it. Close the element here */
   onDismiss: (details: LayerDismissDetails) => void
   /** Elements, or a function returning them, that don't count as outside */
@@ -103,11 +111,14 @@ function trackDismissableElementImpl(
     type,
     group,
     pointerBlocking,
+    closeWatcher: options.closeWatcher && options.dismissable !== false,
     onLayerChange,
     origins,
   }
 
   layerStack.add(layer)
+  const win = node.ownerDocument.defaultView
+  if (layer.closeWatcher) syncCloseWatcher(win)
 
   function onInteractOutside(outside: InteractOutsideDetails) {
     const { target } = outside
@@ -146,6 +157,8 @@ function trackDismissableElementImpl(
   // A "restart" re-adds the layer, keeping descendants
   return (reason?: TeardownReason) => {
     layerStack.remove(node!, { reattach: reason === "restart" })
+    // A restart re-adds it at once, so the watcher stays
+    if (layer.closeWatcher && reason !== "restart") syncCloseWatcher(win)
     cleanups.forEach((fn) => fn?.())
   }
 }

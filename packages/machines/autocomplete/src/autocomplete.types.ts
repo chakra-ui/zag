@@ -46,6 +46,7 @@ export type OpenChangeReason =
   | "trigger-click"
   | "arrow-key"
   | "escape-key"
+  | "close-watcher"
   | "enter-key"
   | "item-select"
   | "interact-outside"

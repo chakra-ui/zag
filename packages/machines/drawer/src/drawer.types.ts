@@ -28,6 +28,7 @@ export type OpenChangeReason =
   | "trigger-click"
   | "close-trigger"
   | "escape-key"
+  | "close-watcher"
   | "interact-outside"
   | "focus-outside"
   | "parent-close"

@@ -85,6 +85,7 @@ export type OpenChangeReason =
   | "input-change" // Input value changed
   | "interact-outside" // User clicked outside
   | "escape-key" // User pressed escape
+  | "close-watcher" // User pressed Android's Back
   | "item-select" // User selected an item
   | "select-all" // User chose the select-all option
   | "clear-trigger" // User clicked clear button

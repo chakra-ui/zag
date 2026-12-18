@@ -85,6 +85,8 @@ export function trackPopup(
       defer: true,
       getRootNode: options.getRootNode,
       pointerBlocking: effects.blockPointer,
+      // `false` is like `<dialog closedby="none">`: Back navigates
+      closeWatcher: options.closeWatcher && options.dismissable !== false,
       onLayerChange: (snapshot) => read().onLayerChange(snapshot),
       exclude: () => compact(read().getTriggerEls?.() ?? []),
       persistentElements: options.persistentElements,

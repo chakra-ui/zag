@@ -33,6 +33,8 @@ export interface Layer {
   node: HTMLElement
   type: LayerType
   pointerBlocking?: boolean | (() => boolean) | undefined
+  /** Whether Android's Back closes it, through a close watcher */
+  closeWatcher?: boolean | undefined
   onLayerChange?: ((snapshot: LayerSnapshot) => void) | undefined
   snapshot?: LayerSnapshot | undefined
 }

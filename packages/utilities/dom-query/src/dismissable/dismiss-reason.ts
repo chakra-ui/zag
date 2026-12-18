@@ -1,12 +1,18 @@
 import { getEventTarget } from "../event"
 import type { InteractOutsideDetails } from "../interact-outside"
 
-export type DismissReason = "escape-key" | "interact-outside" | "focus-outside" | "swipe" | "parent-close"
+export type DismissReason =
+  | "escape-key"
+  | "close-watcher"
+  | "interact-outside"
+  | "focus-outside"
+  | "swipe"
+  | "parent-close"
 
 export interface DismissDetails {
   /** What is dismissing it */
   reason: DismissReason
-  /** The native event: the key press, the outside press or focus change. Absent for a parent closing or a swipe */
+  /** The native event: the key press, the close watcher's `cancel`, the outside press or focus change. Absent for a parent closing or a swipe */
   event?: Event | undefined
   /** The element pressed or focused outside, or the focused element for Escape */
   target: EventTarget | null
@@ -29,7 +35,7 @@ export type Dismissable = boolean | ((details: DismissDetails) => boolean)
 
 export interface DismissableOptions {
   /**
-   * Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each
+   * Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each
    * attempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.
    * @default true
    */
@@ -67,7 +73,7 @@ export function isDismissedFromOutside(details: DismissDetails) {
   return details.reason === "interact-outside" || details.reason === "focus-outside"
 }
 
-/** Lets Escape and a swipe dismiss it, but not an outside press or focus */
+/** Lets Escape, Android's Back and a swipe dismiss it, but not an outside press or focus */
 export function isDismissedFromInside(details: DismissDetails) {
   return !isDismissedFromOutside(details)
 }
