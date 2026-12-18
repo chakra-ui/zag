@@ -217,6 +217,20 @@ test.describe("tabs", () => {
 
     await I.seeIndicatorOnSelectedTrigger()
   })
+
+  test("indicator is pending in a hidden tab list on a scrolled page", async ({ page }) => {
+    await I.seeIndicatorOnSelectedTrigger()
+    await page.evaluate(() => {
+      document.body.style.minHeight = "300vh"
+      window.scrollTo(0, 500)
+    })
+
+    await page.locator("main.tabs").evaluate((el) => {
+      el.style.display = "none"
+    })
+
+    await I.seeIndicatorIsPending()
+  })
 })
 
 test.describe("tabs [focus frame]", () => {

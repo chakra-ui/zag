@@ -62,6 +62,8 @@ export const getTriggerRect = (ctx: Scope, triggerEl: HTMLElement) => {
     x += node.offsetLeft
     y += node.offsetTop
     const parent = node.offsetParent as HTMLElement | null
+    // Hidden or fixed: don't count the page's scroll
+    if (!parent) break
     for (let el: HTMLElement | null = node.parentElement; el && el !== parent; el = el.parentElement) {
       x -= el.scrollLeft
       y -= el.scrollTop

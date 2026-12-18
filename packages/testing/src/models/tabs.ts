@@ -284,6 +284,17 @@ export class TabsModel extends Model {
     })
   }
 
+  /** The indicator isn't measured, like in a hidden tab list, so the selected trigger paints its own pill */
+  seeIndicatorIsPending() {
+    return this.see({
+      name: "seeIndicatorIsPending",
+      check: async () => {
+        const el = await this.first(this.selectedTrigger)
+        return { pass: el?.attrs["data-indicator-pending"] != null, actual: "indicator is measured" }
+      },
+    })
+  }
+
   /** The indicator starts where the selected trigger starts, along the list's orientation */
   seeIndicatorOnSelectedTrigger() {
     return this.see({
