@@ -1073,14 +1073,13 @@ export const machine = createMachine({
         refs.set("initialHighlight", event.highlight)
         action(["syncInitialHighlight"])
       },
-      // Until the user moves the highlight, a list change (e.g. a filter reset in onOpenChange) re-applies it
+      // Re-applied on list change until the user moves the highlight
       syncInitialHighlight({ context, prop, computed, refs }) {
         const rule = refs.get("initialHighlight")
         const collection = prop("collection")
 
         let value: string | null | undefined
 
-        // The selected item wins, whichever way the combobox opened
         if (rule === "selected" || computed("hasSelectedItems")) {
           value = collection.sort(context.get("value"))[0]
         } else if (rule === "first") {
