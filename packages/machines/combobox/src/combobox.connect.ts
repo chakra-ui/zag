@@ -240,20 +240,20 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
               send({ type: "INPUT.ENTER", keypress, src: "item-select", modifiers: getModifierKeys(event) })
 
               // The first highlight after opening may still be waiting for a frame
-              const hasHighlight = highlightedValue != null || service.refs.get("pendingHighlight") != null
+              const currentHighlight = highlightedValue ?? service.refs.get("pendingHighlight")?.() ?? null
               const alwaysSubmit = prop("alwaysSubmitOnEnter")
               const willBeRejected = computed("isCustomValue") && !prop("allowCustomValue")
 
-              if (open && !alwaysSubmit && (hasHighlight || willBeRejected)) {
+              if (open && !alwaysSubmit && (currentHighlight != null || willBeRejected)) {
                 event.preventDefault()
               }
 
-              if (highlightedValue == null) return
+              if (currentHighlight == null) return
 
-              const itemEl = dom.getItemEl(scope, highlightedValue)
+              const itemEl = dom.getItemEl(scope, currentHighlight)
               if (isAnchorElement(itemEl)) {
                 prop("navigate")?.({
-                  value: highlightedValue,
+                  value: currentHighlight,
                   node: itemEl,
                   href: itemEl.href,
                   modifiers: getModifierKeys(event),

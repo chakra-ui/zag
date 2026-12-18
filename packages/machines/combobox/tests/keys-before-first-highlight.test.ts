@@ -71,6 +71,18 @@ describe("combobox / keys before the first highlight", () => {
     expect(event.defaultPrevented).toBe(true)
   })
 
+  test("Enter pressed before the frame opens the item's link", async () => {
+    const navigate = vi.fn()
+    setup({ navigate })
+    const link = document.getElementById("combobox:num:content")!.appendChild(document.createElement("a"))
+    link.setAttribute("role", "option")
+    link.dataset.value = "30"
+    link.href = "/thirty"
+    await press("ArrowDown")
+    await press("Enter", { metaKey: true })
+    expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ value: "30", node: link }))
+  })
+
   test("End pressed before the frame is not overwritten", async () => {
     setup({ defaultValue: ["40"] })
     await press("ArrowDown")
@@ -86,6 +98,17 @@ describe("combobox / keys before the first highlight", () => {
     await Promise.resolve()
     vi.advanceTimersToNextFrame()
     expect(highlighted()).toBe("30")
+  })
+
+  test("a collection change before the frame keeps the selected item highlighted", async () => {
+    setup({ defaultValue: ["40"], inputBehavior: "autohighlight" })
+    await press("ArrowDown")
+    // e.g. the list is reset in onOpenChange after being filtered
+    service!.send({ type: "CHILDREN_CHANGE" })
+    await Promise.resolve()
+    vi.advanceTimersToNextFrame()
+    await Promise.resolve()
+    expect(highlighted()).toBe("40")
   })
 
   test("Alt+ArrowUp closes without running the pending highlight", async () => {

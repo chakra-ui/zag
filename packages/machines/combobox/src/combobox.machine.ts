@@ -694,7 +694,7 @@ export const machine = createMachine({
       },
       isChangeEvent: ({ event }) => event.previousEvent?.type === "INPUT.CHANGE",
       autoFocus: ({ prop }) => !!prop("autoFocus"),
-      isHighlightedItemRemoved: ({ prop, context }) => !prop("collection").has(context.get("highlightedValue")),
+      isHighlightedItemRemoved: (params) => !params.prop("collection").has(getHighlightedValue(params)),
       hasCollectionItems: ({ prop }) => prop("collection").size > 0,
     },
 
