@@ -24,6 +24,15 @@ test.describe("navigation-menu", () => {
     await I.seeContent("products")
   })
 
+  test("trigger indicator follows its own trigger", async () => {
+    await I.seeTriggerIndicatorState("products", "closed")
+    await I.clickTrigger("products")
+    await I.seeTriggerIndicatorState("products", "open")
+    await I.seeTriggerIndicatorState("company", "closed")
+    await I.pressKey("Escape")
+    await I.seeTriggerIndicatorState("products", "closed")
+  })
+
   test("should close when clicking outside", async () => {
     await I.clickTrigger("products")
     await I.seeContent("products")
