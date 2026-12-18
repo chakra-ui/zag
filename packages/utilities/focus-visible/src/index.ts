@@ -68,6 +68,7 @@ type Handler = (modality: Modality, e: HandlerEvent) => void
 let currentModality: Modality | null = null
 
 let changeHandlers = new Set<Handler>()
+let modalityHandlers = new Set<Handler>()
 
 interface GlobalListenerData {
   /** Unset when the prototype's `focus` could not be read */
@@ -113,11 +114,17 @@ function handlePointerEvent(e: PointerEvent | MouseEvent) {
   if (isMove && e.isTrusted && lastPointerPosition?.x === e.clientX && lastPointerPosition?.y === e.clientY) return
 
   lastPointerPosition = { x: e.clientX, y: e.clientY }
+  const modalityChanged = currentModality !== "pointer"
   currentModality = "pointer"
   if (e.type === "mousedown" || e.type === "pointerdown") {
     pendingLabelControl = null
     hasEventBeforeFocus = true
     triggerChangeHandlers("pointer", e)
+  } else if (isMove && modalityChanged) {
+    // Movement changes the input modality without changing focus-visible notifications.
+    for (let handler of modalityHandlers) {
+      handler("pointer", e)
+    }
   }
 }
 
@@ -334,8 +341,10 @@ export function trackInteractionModality(props: InteractionModalityProps): VoidF
   const handler = () => onChange({ modality: currentModality })
 
   changeHandlers.add(handler)
+  modalityHandlers.add(handler)
   return () => {
     changeHandlers.delete(handler)
+    modalityHandlers.delete(handler)
   }
 }
 

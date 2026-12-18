@@ -70,6 +70,42 @@ describe("focus visible", () => {
     return { trigger, closeButton, open }
   }
 
+  it("should report pointer movement to modality subscribers without changing focus-visible notifications", async () => {
+    const fv = await loadFresh()
+    const { trigger } = renderDialog()
+    const onModalityChange = vi.fn()
+    const onFocusChange = vi.fn()
+    const unsubscribe = fv.trackInteractionModality({ onChange: onModalityChange })
+    const unsubscribeFocus = fv.trackFocusVisible({ onChange: onFocusChange })
+    try {
+      keydown(trigger, "Tab")
+      expect(onModalityChange).toHaveBeenLastCalledWith({ modality: "keyboard" })
+      expect(onFocusChange).toHaveBeenLastCalledWith({ isFocusVisible: true, modality: "keyboard" })
+      onModalityChange.mockClear()
+      onFocusChange.mockClear()
+
+      const type = typeof PointerEvent === "undefined" ? "mousemove" : "pointermove"
+      const move = (clientX: number) => trigger.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX }))
+      move(12)
+      move(24)
+
+      expect(fv.getInteractionModality()).toBe("pointer")
+      expect(onModalityChange).toHaveBeenCalledExactlyOnceWith({ modality: "pointer" })
+      expect(onFocusChange).not.toHaveBeenCalled()
+
+      pointerdown(trigger)
+      expect(onFocusChange).toHaveBeenCalledExactlyOnceWith({ isFocusVisible: false, modality: "pointer" })
+
+      unsubscribe()
+      keydown(trigger, "Tab")
+      move(36)
+      expect(onModalityChange).toHaveBeenCalledTimes(2)
+    } finally {
+      unsubscribe()
+      unsubscribeFocus()
+    }
+  })
+
   it("should set up when the prototype's focus cannot be read", () => {
     installStorybookFocus()
 
