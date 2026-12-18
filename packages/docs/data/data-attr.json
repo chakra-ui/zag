@@ -1638,8 +1638,11 @@
     },
     "Indicator": {
       "data-navigation-menu-indicator": "<uid>",
-      "data-state": "\"open\" | \"closed\"",
+      "data-type": "\"trigger\" | \"list\"",
       "data-orientation": "The orientation of the indicator",
+      "data-value": "The value of the item",
+      "data-state": "\"open\" | \"closed\"",
+      "data-disabled": "Present when disabled",
       "data-instant": "Present when transitions should be skipped, like on a fresh open"
     },
     "Arrow": {

@@ -12,6 +12,7 @@ export type {
   ContentProps,
   ContentState,
   ElementIds,
+  IndicatorProps,
   IntlTranslations,
   ViewportProps,
   ItemProps,
