@@ -1,7 +1,7 @@
-import { getComputedStyle } from "../style"
 import { isHTMLElement } from "../node"
 import { AnimationFrame } from "../raf"
 import { canScrollAxis, getNearestOverflowAncestor, isOverflowElement } from "./overflow"
+import { isScrollOriginAtEnd } from "./scroll-origin"
 
 export interface AutoScrollOptions {
   /**
@@ -141,7 +141,7 @@ export function createAutoScroll(el: HTMLElement, options: AutoScrollOptions): A
     const position = axis === "y" ? scroller!.scrollTop : scroller!.scrollLeft
     const range =
       axis === "y" ? scroller!.scrollHeight - scroller!.clientHeight : scroller!.scrollWidth - scroller!.clientWidth
-    const [min, max] = startsAtEnd(scroller!, axis) ? [-range, 0] : [0, range]
+    const [min, max] = isScrollOriginAtEnd(scroller!, axis) ? [-range, 0] : [0, range]
     return speed > 0 ? position < max - 0.5 : position > min + 0.5
   }
 
@@ -159,14 +159,6 @@ const RAMP_MS = 300
 const EASE_MS = 80
 // the top speed, as a multiple of `maxSpeed`, reached a band's width past the edge
 const PAST_EDGE_BOOST = 3
-
-function startsAtEnd(el: HTMLElement, axis: "x" | "y") {
-  const { direction, flexDirection, display } = getComputedStyle(el)
-  const flex = display.includes("flex")
-  if (axis === "y") return flex && flexDirection === "column-reverse"
-  // RTL and row-reverse each flip the horizontal origin; together they cancel out
-  return (direction === "rtl") !== (flex && flexDirection === "row-reverse")
-}
 
 // signed px per frame: negative near the start edge, positive near the end. It ramps up to `max` at the edge, then
 // keeps rising past it to `PAST_EDGE_BOOST` times that a band's width out. The bands never take more than a third of
