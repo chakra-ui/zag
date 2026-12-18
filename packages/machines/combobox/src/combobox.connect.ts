@@ -187,7 +187,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
           if (event.defaultPrevented) return
           if (!prop("openOnClick")) return
           if (!interactive) return
-          send({ type: "INPUT.CLICK", src: "input-click" })
+          send({ type: "INPUT.CLICK", src: "input-click", highlight: "selected" })
         },
         onFocus() {
           if (disabled) return
@@ -214,12 +214,12 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
           const keymap: EventKeyMap = {
             ArrowDown(event) {
               if (!openOnKeyPress && !open) return
-              send({ type: event.altKey ? "OPEN" : "INPUT.ARROW_DOWN", keypress, src: "arrow-key" })
+              send({ type: event.altKey ? "OPEN" : "INPUT.ARROW_DOWN", keypress, src: "arrow-key", highlight: "first" })
               event.preventDefault()
             },
             ArrowUp() {
               if (!openOnKeyPress && !open) return
-              send({ type: event.altKey ? "CLOSE" : "INPUT.ARROW_UP", keypress, src: "arrow-key" })
+              send({ type: event.altKey ? "CLOSE" : "INPUT.ARROW_UP", keypress, src: "arrow-key", highlight: "last" })
               event.preventDefault()
             },
             Home(event) {
@@ -297,7 +297,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
           if (event.defaultPrevented) return
           if (!interactive) return
           if (!isLeftClick(event)) return
-          send({ type: "TRIGGER.CLICK", src: "trigger-click" })
+          send({ type: "TRIGGER.CLICK", src: "trigger-click", highlight: "selected" })
         },
         onPointerDown(event) {
           if (!interactive) return
@@ -314,10 +314,10 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
 
           const keyMap: EventKeyMap = {
             ArrowDown() {
-              send({ type: "INPUT.ARROW_DOWN", src: "arrow-key" })
+              send({ type: "INPUT.ARROW_DOWN", src: "arrow-key", highlight: "first" })
             },
             ArrowUp() {
-              send({ type: "INPUT.ARROW_UP", src: "arrow-key" })
+              send({ type: "INPUT.ARROW_UP", src: "arrow-key", highlight: "last" })
             },
           }
 

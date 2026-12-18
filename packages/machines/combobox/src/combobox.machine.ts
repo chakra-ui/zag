@@ -1070,8 +1070,7 @@ export const machine = createMachine({
         if (value) context.set("highlightedValue", value)
       },
       highlightInitialItem({ event, refs, action }) {
-        const rule = event.type === "INPUT.ARROW_DOWN" ? "first" : event.type === "INPUT.ARROW_UP" ? "last" : "selected"
-        refs.set("initialHighlight", rule)
+        refs.set("initialHighlight", event.highlight)
         action(["syncInitialHighlight"])
       },
       // Until the user moves the highlight, a list change (e.g. a filter reset in onOpenChange) re-applies it
