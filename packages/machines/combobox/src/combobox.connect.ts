@@ -239,7 +239,8 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
             Enter(event) {
               send({ type: "INPUT.ENTER", keypress, src: "item-select", modifiers: getModifierKeys(event) })
 
-              const hasHighlight = highlightedValue != null
+              // The first highlight after opening may still be waiting for a frame
+              const hasHighlight = highlightedValue != null || service.refs.get("pendingHighlight") != null
               const alwaysSubmit = prop("alwaysSubmitOnEnter")
               const willBeRejected = computed("isCustomValue") && !prop("allowCustomValue")
 

@@ -360,6 +360,7 @@ export interface ComboboxSchema<T extends CollectionItem = CollectionItem> {
     initialFocusFrame: AnimationFrame
     finalFocusFrame: AnimationFrame
     highlightFrame: AnimationFrame
+    pendingHighlight: (() => string | null | undefined) | null
   }
   computed: {
     isCustomValue: boolean
