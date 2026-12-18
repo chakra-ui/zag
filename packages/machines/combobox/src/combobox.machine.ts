@@ -1077,11 +1077,21 @@ export const machine = createMachine({
       syncInitialHighlight({ context, prop, computed, refs }) {
         const rule = refs.get("initialHighlight")
         const collection = prop("collection")
+
         let value: string | null | undefined
-        if (rule === "selected" || computed("hasSelectedItems")) value = collection.sort(context.get("value"))[0]
-        else if (rule === "first") value = collection.firstValue
-        else if (rule === "last") value = collection.lastValue
-        if (value) context.set("highlightedValue", value)
+
+        // The selected item wins, whichever way the combobox opened
+        if (rule === "selected" || computed("hasSelectedItems")) {
+          value = collection.sort(context.get("value"))[0]
+        } else if (rule === "first") {
+          value = collection.firstValue
+        } else if (rule === "last") {
+          value = collection.lastValue
+        }
+
+        if (value) {
+          context.set("highlightedValue", value)
+        }
       },
       clearInitialHighlight({ refs }) {
         refs.set("initialHighlight", null)
