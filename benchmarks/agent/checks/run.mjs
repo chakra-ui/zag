@@ -15,6 +15,7 @@ const all = [
   "safety",
   "permissions",
   "reading",
+  "dialogs",
   "strict",
   "components",
   "observe",

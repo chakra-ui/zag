@@ -14,6 +14,7 @@ import {
 import {
   blockedOf,
   buttonsIn,
+  disabledSelector,
   fillValue,
   fold,
   frames,
@@ -402,7 +403,7 @@ export function createAgent(options: CreateAgentOptions) {
 
   function scan(): Live[] {
     const found: Live[] = []
-    // Popup contents, like a dialog's, whose fields and buttons belong to the popup.
+    // Popup contents, like a dialog's, whose buttons belong to the popup (its text fields are still listed)
     const owned: Element[] = []
     const isOwned = (el: Element) => !!el.closest(ownedSelector) || owned.some((container) => container.contains(el))
 
@@ -450,7 +451,7 @@ export function createAgent(options: CreateAgentOptions) {
     // Plain text fields, which Zag leaves to the page.
     for (const el of doc.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")) {
       if (isPart(el, ids) || !isTextField(el)) continue
-      if (isOutside(el) || isOwned(el)) continue
+      if (isOutside(el)) continue
 
       const label = nameOf(el)
       const blocked = blockedOf(el)
@@ -873,12 +874,20 @@ export function createAgent(options: CreateAgentOptions) {
   }
 
   // For a pressed button with a mark the step's own marks didn't cover, like a menu item or a dialog's button.
-  async function confirmPress(target: Element, step: AgentStep, live: Live, extra: CallOptions, covered?: string) {
+  async function confirmPress(
+    target: Element,
+    step: AgentStep,
+    live: Live,
+    extra: CallOptions,
+    covered?: string,
+    allowed = false,
+  ) {
     const confirm = confirmOf(target)
     if (!confirm || covered?.split("; ").includes(confirm)) return
 
     const action = actionOf(step, live, confirm, target)
-    await check(action, extra)
+    // `allowed` when `allow` already decided on this button, like on a near miss
+    if (!allowed) await check(action, extra)
     await confirmWith(action, extra, `press ${JSON.stringify(nameOf(target) ?? textOf(target))}`)
 
     const name = nameOf(target) ?? textOf(target)
@@ -1231,7 +1240,8 @@ export function createAgent(options: CreateAgentOptions) {
           throw new Error(`"${String(arg)}" isn't one of its items.${list}`)
         }
 
-        if (itemElementsOf(live, [match.value]).some((el) => blockedOf(el))) {
+        // Own marks only: a list portaled outside an open modal is inert
+        if (itemElementsOf(live, [match.value]).some((el) => el.matches(disabledSelector))) {
           throw new Error(`${match.label} is disabled, so it can't be chosen.`)
         }
         return match
@@ -1243,7 +1253,8 @@ export function createAgent(options: CreateAgentOptions) {
         const exact = [pressed, button.dataset.value].some((text) => !!text && fold(text.trim()) === fold(asked.trim()))
 
         // On a near miss, `allow` decides on what is really pressed, and `done` names it.
-        if (asked && pressed && !exact) {
+        const nearMiss = !!asked && !!pressed && !exact
+        if (nearMiss) {
           const really = { ...actionOf(step, live, confirmOf(button), button), value: pressed }
           await check(really, extra)
           what = `press ${JSON.stringify([pressed])} (asked ${JSON.stringify(asked)}) on ${live.label ?? live.kind}`
@@ -1251,7 +1262,7 @@ export function createAgent(options: CreateAgentOptions) {
 
         if (blockedOf(button)) throw new Error(`${pressed} is disabled, so it can't be pressed.`)
 
-        await confirmPress(button, step, live, extra, confirm)
+        await confirmPress(button, step, live, extra, confirm, nearMiss)
         button.click()
         if (!(await settled(button))) what += stillRunningNote
       },
