@@ -25,7 +25,8 @@ test.describe("navigation-menu", () => {
   })
 
   test("trigger indicator follows its own trigger", async ({ page }) => {
-    const indicator = (value: string) => page.locator(`[data-navigation-menu-trigger-indicator][data-value="${value}"]`)
+    const indicator = (value: string) =>
+      page.locator(`[data-navigation-menu-indicator][data-type="trigger"][data-value="${value}"]`)
     await expect(indicator("products")).toHaveAttribute("data-state", "closed")
     await I.clickTrigger("Products")
     await expect(indicator("products")).toHaveAttribute("data-state", "open")

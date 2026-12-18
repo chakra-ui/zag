@@ -20,7 +20,7 @@
     position: relative;
   }
 
-  [data-navigation-menu-trigger-indicator] {
+  [data-navigation-menu-indicator][data-type="trigger"] {
     display: inline-flex;
     transition: rotate 200ms ease;
 
@@ -110,7 +110,7 @@
     border-radius: 3px;
   }
 
-  [data-navigation-menu-indicator] {
+  [data-navigation-menu-indicator][data-type="list"] {
     display: flex;
     justify-content: center;
     height: var(--indicator-size);

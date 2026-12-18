@@ -5,7 +5,6 @@ export const anatomy = createAnatomy("navigation-menu").parts(
   "viewportPositioner",
   "viewport",
   "trigger",
-  "triggerIndicator",
   "content",
   "list",
   "item",

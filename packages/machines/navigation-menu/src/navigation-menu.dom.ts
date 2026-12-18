@@ -33,7 +33,7 @@ export const getTriggerProxyEl = (ctx: Scope, value: string | null) => {
 export const getListEl = (ctx: Scope) => ctx.query(ctx.selector(parts.list))
 /** The open item's indicator: one inside its content, else one outside any content */
 export const getIndicatorEl = (ctx: Scope, value: string | null) => {
-  const els = ctx.queryAll<HTMLElement>(ctx.selector(parts.indicator))
+  const els = ctx.queryAll<HTMLElement>(ctx.selector(parts.indicator)).filter((el) => el.dataset.type !== "trigger")
   const contentEl = getContentEl(ctx, value)
   return els.find((el) => contentEl?.contains(el)) ?? els.find((el) => !el.closest(ctx.selector(parts.content))) ?? null
 }
