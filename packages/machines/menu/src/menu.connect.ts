@@ -60,6 +60,7 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
   const isVerticalMenubar = isInMenubar && prop("menubar")?.orientation === "vertical"
   const isTypingAhead = computed("isTypingAhead")
   const isDialog = prop("popupType") === "dialog"
+  const virtualFocus = prop("virtualFocus")
 
   const currentPlacement = context.get("currentPlacement")
   const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
@@ -163,6 +164,11 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
       "data-value": value,
       "data-valuetext": valueText,
       "data-close-on-select": closeOnSelect == null ? undefined : String(closeOnSelect),
+      tabIndex: virtualFocus ? undefined : -1,
+      onFocus(event) {
+        if (virtualFocus || getEventTarget(event) !== event.currentTarget) return
+        send({ type: "ITEM_FOCUS", value: dom.getItemValue(event.currentTarget) })
+      },
       onDragStart(event) {
         const isLink = event.currentTarget.matches("a[href]")
         if (isLink) event.preventDefault()
@@ -342,7 +348,8 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
           if (event.pointerType !== "mouse") return
           if (!isSubmenu) return
           // Refs update synchronously; `send` may be deferred (e.g. React).
-          setParentRoutingLock(service.refs.get("parent"), true)
+          // Only an open submenu releases the lock
+          if (open) setParentRoutingLock(service.refs.get("parent"), true)
 
           const point = getEventPoint(event)
           send({
@@ -380,13 +387,17 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
             send({ type: "OPEN", instant: true, src: "trigger-hover" })
           }
         },
+        // The parent menu owns a submenu trigger's focus and keys
         onBlur() {
+          if (isSubmenu) return
           send({ type: "TRIGGER_BLUR" })
         },
         onFocus() {
+          if (isSubmenu) return
           send({ type: "TRIGGER_FOCUS" })
         },
         onKeyDown(event) {
+          if (isSubmenu) return
           if (event.defaultPrevented) return
           if (dom.isTargetDisabled(event.currentTarget)) return
           // A character typed on the trigger of an open filterable menu lands in its input
@@ -509,7 +520,8 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
         role: isDialog ? "dialog" : "menu",
         tabIndex: isDialog ? -1 : 0,
         dir: prop("dir"),
-        "aria-activedescendant": (!isDialog && contentState.open && computed("highlightedId")) || undefined,
+        "aria-activedescendant":
+          (virtualFocus && !isDialog && contentState.open && computed("highlightedId")) || undefined,
         "aria-labelledby": prop("aria-label") ? undefined : labelledBy,
         "data-placement": contentState.placement,
         "data-side": contentState.side,
@@ -540,6 +552,10 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
         onFocus(event) {
           const inputEl = dom.getInputEl(scope)
           const target = getEventTarget(event)
+          if (!inputEl && !virtualFocus && target === event.currentTarget) {
+            send({ type: "CONTENT_FOCUS" })
+            return
+          }
           if (!inputEl || target === inputEl || !open) return
           if (!contains(event.currentTarget, target)) return
           const pointerType = refs.get("pointerType")

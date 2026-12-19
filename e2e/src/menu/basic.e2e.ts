@@ -1,7 +1,14 @@
 import { MenuModel } from "@zag-js/testing/playwright"
 import { ScrollLockModel } from "../../models/scroll-lock.model"
 import { expect, test, type Page } from "../../_test"
-import { addOutsideButton, getFocusPosition, hideElement, pressOutsideButton, seeOutsideClicks } from "../../_utils"
+import {
+  addOutsideButton,
+  dropFocusedElement,
+  getFocusPosition,
+  hideElement,
+  pressOutsideButton,
+  seeOutsideClicks,
+} from "../../_utils"
 
 const trigger = (page: Page) => page.locator("[data-menu-trigger]").first()
 const searchInput = (page: Page) => page.getByLabel("Search")
@@ -328,5 +335,77 @@ test.describe("menu / hover intent", () => {
     await I.focusTrigger()
     await I.pressKey("Enter")
     await I.seeContentIsFocused()
+  })
+})
+
+test.describe("menu / real focus", () => {
+  test.beforeEach(async ({ page, controls }) => {
+    I = new MenuModel({ page })
+    await page.goto("/menu/basic")
+    await controls.bool("virtualFocus", false)
+  })
+
+  test("arrow keys move focus through the items", async () => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Edit")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Duplicate")
+    await I.pressKey("End")
+    await I.seeItemIsFocused("Export...")
+    await I.pressKey("Escape")
+    await I.seeTriggerIsFocused()
+  })
+
+  test("focus follows the pointer and returns to the menu when it leaves", async ({ page }) => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.hoverItem("Delete")
+    await I.seeItemIsFocused("Delete")
+    await hoverOut(page)
+    await I.dontSeeHighlightedItem()
+    await I.seeContentIsFocused()
+  })
+
+  test("ArrowUp on the trigger opens onto the last item", async () => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowUp")
+    await I.seeItemIsFocused("Export...")
+  })
+
+  test("removing the focused item keeps focus in the menu", async ({ page }) => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Edit")
+    await dropFocusedElement(page, "remove")
+    await I.seeContent()
+    await I.seeContentIsFocused()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Duplicate")
+  })
+
+  test("hiding the focused item keeps focus in the menu", async ({ page }) => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Edit")
+    await dropFocusedElement(page, "hide")
+    await I.seeContent()
+    await I.seeContentIsFocused()
+  })
+
+  test("making the focused item inert keeps focus in the menu", async ({ page }) => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Edit")
+    await dropFocusedElement(page, "inert")
+    await I.seeContent()
+    await I.seeContentIsFocused()
+  })
+
+  test("Tab leaves the menu instead of moving between items", async () => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Tab")
+    await I.dontSeeContent()
   })
 })

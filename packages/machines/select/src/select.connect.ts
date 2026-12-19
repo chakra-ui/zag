@@ -90,6 +90,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
   const ariaActiveDescendant = highlightedValue ? dom.getItemId(scope, highlightedValue) : undefined
   const inputFocused = context.get("inputFocused")
+  const virtualFocus = prop("virtualFocus")
 
   // -----------------------------------------------------------------------------
   // State getters: pure, serializable per-part state, independent of `normalize`
@@ -415,6 +416,11 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-highlighted": dataAttr(itemState.highlighted),
         "data-disabled": dataAttr(itemState.disabled),
         "aria-disabled": ariaAttr(itemState.disabled),
+        tabIndex: virtualFocus ? undefined : -1,
+        onFocus(event) {
+          if (virtualFocus || getEventTarget(event) !== event.currentTarget) return
+          send({ type: "ITEM.FOCUS", value: itemState.value })
+        },
         onPointerMove(event) {
           if (itemState.disabled || event.pointerType !== "mouse") return
           // keyboard-driven scroll fires pointermove on the item that slid under the cursor
@@ -462,6 +468,11 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-highlighted": dataAttr(selectAllState.highlighted),
         "data-disabled": dataAttr(selectAllState.disabled),
         "aria-disabled": ariaAttr(selectAllState.disabled),
+        tabIndex: virtualFocus ? undefined : -1,
+        onFocus(event) {
+          if (virtualFocus || getEventTarget(event) !== event.currentTarget) return
+          send({ type: "ITEM.FOCUS", value: SELECT_ALL_VALUE })
+        },
         onPointerMove(event) {
           if (selectAllState.disabled || event.pointerType !== "mouse") return
           if (getInteractionModality() !== "pointer") return
@@ -771,12 +782,17 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         ...parts.list.attrs(scope.id),
         id: dom.getListId(scope),
         role: "listbox",
-        tabIndex: inputFocused ? -1 : 0,
+        // Real focus: the focused item stands in for the list, so Tab leaves the select
+        tabIndex: inputFocused || !virtualFocus ? -1 : 0,
         dir: prop("dir"),
         "aria-labelledby": labelId,
-        "aria-activedescendant": inputFocused ? undefined : ariaActiveDescendant,
+        "aria-activedescendant": inputFocused || !virtualFocus ? undefined : ariaActiveDescendant,
         "aria-multiselectable": prop("multiple") ? true : undefined,
         "data-activedescendant": ariaActiveDescendant,
+        onFocus(event) {
+          if (virtualFocus || getEventTarget(event) !== event.currentTarget) return
+          send({ type: "LIST.FOCUS" })
+        },
       })
     },
   }

@@ -284,6 +284,17 @@ export class CascadeSelectModel extends Model {
     })
   }
 
+  seeItemIsFocused(label: TextMatch, options: TextMatchOptions = {}) {
+    return this.see({
+      name: "seeItemIsFocused",
+      args: [label],
+      check: async () => {
+        const el = await this.first(this.item(label, options))
+        return { pass: !!el?.focused, actual: el ? "item is not focused" : "item not found" }
+      },
+    })
+  }
+
   dontSeeItemIsHighlighted(label: TextMatch, options: TextMatchOptions = {}) {
     return this.see({
       name: "dontSeeItemIsHighlighted",

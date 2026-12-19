@@ -1,5 +1,5 @@
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
-import { ariaAttr, dataAttr, getEventKey, isEditableElement, isSelfTarget } from "@zag-js/dom-query"
+import { ariaAttr, dataAttr, getEventKey, getEventTarget, isEditableElement, isSelfTarget } from "@zag-js/dom-query"
 import { isValidTabEvent } from "@zag-js/dom-query/tabbable"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
 import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
@@ -34,6 +34,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
   const focused = state.matches("focused")
   const highlightedIndexPath = computed("highlightedIndexPath")
   const highlightedValue = context.get("highlightedValue")
+  const virtualFocus = prop("virtualFocus")
   const currentPlacement = context.get("currentPlacement")
   const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
   const disabled = prop("disabled") || context.get("fieldsetDisabled")
@@ -304,7 +305,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
         id: dom.getContentId(scope),
         role: "listbox",
         "aria-labelledby": labelId,
-        "aria-activedescendant": highlightedItemId,
+        "aria-activedescendant": virtualFocus ? highlightedItemId : undefined,
         "data-activedescendant": highlightedItemId,
         "data-state": contentState.open ? "open" : "closed",
         "aria-multiselectable": prop("multiple"),
@@ -315,9 +316,15 @@ export function connect<T extends PropTypes, V = TreeNode>(
         tabIndex: 0,
         ...getDismissableLayerAttrs(layer),
         style: getDismissableLayerStyle(layer, { pointerEvents: true }),
+        onFocus(event) {
+          if (virtualFocus || !isSelfTarget(event)) return
+          send({ type: "CONTENT.FOCUS" })
+        },
         onKeyDown(event) {
           if (!interactive) return
-          if (!isSelfTarget(event)) return
+          // Real focus: keys come from the focused item
+          const fromItem = !virtualFocus && getEventTarget<Element>(event)?.hasAttribute(parts.item.attr)
+          if (!isSelfTarget(event) && !fromItem) return
 
           // cascader should not be navigated using tab key so we prevent it
           if (event.key === "Tab") {
@@ -420,6 +427,11 @@ export function connect<T extends PropTypes, V = TreeNode>(
         "data-state": itemState.selected ? "checked" : "unchecked",
         "data-type": itemState.hasChildren ? "branch" : "leaf",
         "data-index-path": indexPath.toString(),
+        tabIndex: virtualFocus ? undefined : -1,
+        onFocus(event) {
+          if (virtualFocus || getEventTarget(event) !== event.currentTarget) return
+          send({ type: "ITEM.FOCUS", value: itemState.value })
+        },
         onDoubleClick() {
           if (itemState.disabled) return
           send({ type: "CLOSE", src: "item-select" })

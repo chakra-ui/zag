@@ -1,5 +1,6 @@
 import type { CollectionItem, GridCollection, ListCollection, Selection, SelectionMode } from "@zag-js/collection"
 import type { EventObject, Machine, Service } from "@zag-js/core"
+import type { AnimationFrame } from "@zag-js/dom-query"
 import type { CommonProperties, DirectionProperty, PropTypes } from "@zag-js/types"
 import type { Typeahead } from "@zag-js/utils/search"
 
@@ -30,7 +31,7 @@ export interface ValueChangeDetails<T extends CollectionItem = CollectionItem> {
  * - `typeahead`: typing matched an item
  * - `script`: `setHighlightedValue`, `highlightFirst`, `highlightLast`, `highlightNext` or `highlightPrevious` was called
  */
-export type HighlightChangeReason = "pointer" | "keyboard" | "typeahead" | "script"
+export type HighlightChangeReason = "pointer" | "keyboard" | "typeahead" | "focus" | "script"
 
 export interface HighlightChangeDetails<T extends CollectionItem = CollectionItem> {
   highlightedValue: string | null
@@ -152,12 +153,19 @@ export interface ListboxProps<T extends CollectionItem = CollectionItem> extends
    */
   typeahead?: boolean | undefined
   /**
+   * Whether the list keeps focus and points at the highlighted item with `aria-activedescendant`.
+   * When `false`, the highlighted item takes focus and is the tab stop.
+   *
+   * @default true
+   */
+  virtualFocus?: boolean | undefined
+  /**
    * Function called when an item is selected
    */
   onSelect?: ((details: SelectionDetails) => void) | undefined
 }
 
-type PropsWithDefault = "pageSize" | "collection" | "selectionMode"
+type PropsWithDefault = "pageSize" | "collection" | "selectionMode" | "virtualFocus"
 
 export interface ListboxSchema<T extends CollectionItem = CollectionItem> {
   state: "idle"
@@ -186,6 +194,7 @@ export interface ListboxSchema<T extends CollectionItem = CollectionItem> {
     inputState: { autoHighlight: boolean; focused: boolean }
     anchorValue: string | null
     currentValue: string | null
+    focusFrame: AnimationFrame
   }
   action: string
   guard: string

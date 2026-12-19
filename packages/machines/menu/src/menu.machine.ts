@@ -38,6 +38,7 @@ import {
   getPageValue,
   hasItemValue,
   isTreeDismissable,
+  focusWithoutScroll,
   isWithinPolygon,
   resolveItemId,
   setParentRoutingLock,
@@ -71,6 +72,7 @@ function getHighlightReason(event: { type: string; previousEvent?: any } | undef
   const type = event?.type === "CONTROLLED.OPEN" ? event.previousEvent?.type : event?.type
   if (keyboardEvents.has(type)) return "keyboard"
   if (pointerEvents.has(type)) return "pointer"
+  if (type === "ITEM_FOCUS") return "focus"
   return "script"
 }
 
@@ -127,6 +129,7 @@ export const machine = createMachine<MenuSchema>({
     return {
       closeOnSelect: true,
       typeahead: true,
+      virtualFocus: true,
       popupType: "menu",
       loopFocus: false,
       pageSize: 10,
@@ -213,6 +216,7 @@ export const machine = createMachine<MenuSchema>({
       menubarCloseReason: null,
       pointerType: null,
       focusMenuFrame: AnimationFrame.create(),
+      focusItemFrame: AnimationFrame.create(),
       returnFocusFrame: AnimationFrame.create(),
       returnFocusEl: null,
       autoHighlightFrame: AnimationFrame.create(),
@@ -236,6 +240,7 @@ export const machine = createMachine<MenuSchema>({
   entry: ["setIsWebKit"],
   exit: [
     "cancelFocusMenu",
+    "cancelFocusItem",
     "cancelHighlightFrames",
     "cancelReturnFocus",
     "focusParentIfOrphaned",
@@ -250,6 +255,9 @@ export const machine = createMachine<MenuSchema>({
     })
     track([() => prop("open")], () => {
       action(["toggleVisibility"])
+    })
+    track([() => context.get("highlightedValue")], () => {
+      action(["focusHighlightedItem"])
     })
   },
 
@@ -285,6 +293,12 @@ export const machine = createMachine<MenuSchema>({
     },
     "HIGHLIGHTED.SUGGEST": {
       actions: ["suggestHighlightedItem"],
+    },
+    CONTENT_FOCUS: {
+      actions: ["focusHighlightedItem"],
+    },
+    ITEM_FOCUS: {
+      actions: ["highlightFocusedItem"],
     },
   },
 
@@ -581,10 +595,10 @@ export const machine = createMachine<MenuSchema>({
           actions: ["setAnchorPoint", "setTriggerValue", "reposition", "highlightFirstItemFromKeyboard", "focusMenu"],
         },
         ARROW_UP: {
-          actions: ["highlightPrevItem", "focusMenu"],
+          actions: ["highlightPrevItem", "closeUnhighlightedSubmenus", "focusMenu"],
         },
         ARROW_DOWN: {
-          actions: ["highlightNextItem", "focusMenu"],
+          actions: ["highlightNextItem", "closeUnhighlightedSubmenus", "focusMenu"],
         },
         ARROW_LEFT: [
           {
@@ -598,16 +612,16 @@ export const machine = createMachine<MenuSchema>({
           },
         ],
         HOME: {
-          actions: ["highlightFirstItem", "focusMenu"],
+          actions: ["highlightFirstItem", "closeUnhighlightedSubmenus", "focusMenu"],
         },
         END: {
-          actions: ["highlightLastItem", "focusMenu"],
+          actions: ["highlightLastItem", "closeUnhighlightedSubmenus", "focusMenu"],
         },
         PAGE_DOWN: {
-          actions: ["highlightNextPage", "focusMenu"],
+          actions: ["highlightNextPage", "closeUnhighlightedSubmenus", "focusMenu"],
         },
         PAGE_UP: {
-          actions: ["highlightPrevPage", "focusMenu"],
+          actions: ["highlightPrevPage", "closeUnhighlightedSubmenus", "focusMenu"],
         },
         ARROW_RIGHT: {
           guard: "isTriggerItemHighlighted",
@@ -689,10 +703,14 @@ export const machine = createMachine<MenuSchema>({
           actions: ["setHighlightedItem"],
         },
         TYPEAHEAD: {
-          actions: ["highlightMatchedItem"],
+          actions: ["highlightMatchedItem", "closeUnhighlightedSubmenus"],
         },
         FOCUS_MENU: {
           actions: ["focusMenu"],
+        },
+        // ArrowRight into a submenu the pointer opened
+        OPEN_AUTOFOCUS: {
+          actions: ["highlightFirstItem", "focusMenu"],
         },
         "POSITIONING.SET": {
           actions: ["reposition"],
@@ -867,7 +885,7 @@ export const machine = createMachine<MenuSchema>({
           }
         })
       },
-      trackInteractOutside({ refs, scope, prop, context, send, watchEffect }) {
+      trackInteractOutside({ refs, scope, prop, context, computed, send, watchEffect }) {
         const getLayerEl = () => dom.getLayerEl(scope, context.get("triggerValue"))
 
         // Helper to check if target is within any context trigger
@@ -903,6 +921,11 @@ export const machine = createMachine<MenuSchema>({
               },
               getTriggerEls: () => [dom.getTriggerEl(scope), ...dom.getTriggerEls(scope)],
               persistentElements: prop("persistentElements"),
+              getFocusFallbackEls: () => {
+                const highlightedId = computed("highlightedId")
+                const itemEl = prop("virtualFocus") || !highlightedId ? null : scope.getById(highlightedId)
+                return [dom.getInputEl(scope), itemEl]
+              },
               // a submenu is the topmost layer, so Back steps out one level at a time
               closeWatcher: prop("dismissable") !== false,
               dismissable(details) {
@@ -1304,6 +1327,8 @@ export const machine = createMachine<MenuSchema>({
             },
           })
           if (!initialFocusEl) return
+          // Real focus: a hover-opened submenu leaves focus on its trigger item
+          if (source === "hover" && !prop("virtualFocus")) return
           // A filter input is entered on purpose. Hovering a submenu open leaves focus where it is
           // until the pointer moves onto an item, and a touch open keeps the on-screen keyboard down.
           if (isEditableElement(initialFocusEl)) {
@@ -1319,6 +1344,41 @@ export const machine = createMachine<MenuSchema>({
       },
       cancelFocusMenu({ refs }) {
         refs.get("focusMenuFrame").cancel()
+      },
+      highlightFocusedItem({ context, event }) {
+        // Echo of our own focus move
+        if (context.get("highlightedValue") === event.value) return
+        context.set("highlightedValue", event.value)
+      },
+      focusHighlightedItem({ context, prop, scope, refs, computed }) {
+        if (prop("virtualFocus")) return
+        // The filter input owns focus
+        if (dom.getInputEl(scope)) return
+
+        const contentEl = dom.getContentEl(scope, context.get("triggerValue"))
+        const activeEl = scope.getActiveElement()
+        // An open submenu holds its own focus
+        if (!contains(contentEl, activeEl) || dom.isTargetWithinMenuTree(activeEl, refs.get("children"))) return
+
+        const id = computed("highlightedId")
+        if (id == null) {
+          focusWithoutScroll(contentEl)
+          return
+        }
+
+        const itemEl = scope.getById(id)
+        if (itemEl) {
+          focusWithoutScroll(itemEl)
+          return
+        }
+
+        // Virtualized item not mounted yet
+        refs.get("focusItemFrame").request(() => {
+          focusWithoutScroll(scope.getById(id) ?? contentEl)
+        })
+      },
+      cancelFocusItem({ refs }) {
+        refs.get("focusItemFrame").cancel()
       },
       cancelHighlightFrames({ refs }) {
         refs.get("autoHighlightFrame").cancel()
@@ -1445,6 +1505,16 @@ export const machine = createMachine<MenuSchema>({
         delete children[event.id]
         refs.set("children", children)
       },
+      closeUnhighlightedSubmenus({ refs, computed }) {
+        const highlightedId = computed("highlightedId")
+        const children = refs.get("children")
+        for (const id in children) {
+          const child = children[id]
+          if (!child.state.hasTag("open")) continue
+          if (dom.getTriggerId(child.scope) === highlightedId) continue
+          child.send({ type: "CLOSE", src: "arrow-key" })
+        }
+      },
       closeSiblingMenus({ refs, event, scope, context }) {
         const target = event.target
         if (!dom.isTriggerItem(target)) return
@@ -1474,8 +1544,12 @@ export const machine = createMachine<MenuSchema>({
         const child = id ? children[id] : null
         child?.send({ type: "OPEN_AUTOFOCUS", src: event.src })
       },
-      focusParentMenu({ refs }) {
-        refs.get("parent")?.send({ type: "FOCUS_MENU" })
+      focusParentMenu({ refs, scope }) {
+        const parent = refs.get("parent")
+        // Focus the trigger item now so the next key isn't lost
+        if (parent && !parent.prop("virtualFocus"))
+          scope.getById(dom.getTriggerId(scope))?.focus({ preventScroll: true })
+        parent?.send({ type: "FOCUS_MENU" })
       },
       setLastHighlightedItem({ context, event }) {
         context.set("lastHighlightedValue", dom.getItemValue(event.target))

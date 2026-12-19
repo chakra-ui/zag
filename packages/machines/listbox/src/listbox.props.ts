@@ -25,6 +25,7 @@ export const props = createProps<ListboxProps>()([
   "selectOnHighlight",
   "typeahead",
   "value",
+  "virtualFocus",
 ])
 export const splitProps = createSplitProps<ListboxProps>(props)
 

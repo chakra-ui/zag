@@ -20,6 +20,7 @@ export const cascadeSelectControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
   loopFocus: { type: "boolean", defaultValue: false },
+  virtualFocus: { type: "boolean", defaultValue: true },
   multiple: { type: "boolean", defaultValue: false },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
   closeOnSelect: { type: "boolean", defaultValue: true },
@@ -91,6 +92,8 @@ export const menuControls = defineControls({
   loopFocus: { type: "boolean", defaultValue: false },
   modal: { type: "boolean", defaultValue: false },
   dismissable: { type: "boolean", defaultValue: true },
+  virtualFocus: { type: "boolean", defaultValue: true },
+  dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
 })
 
 export const hoverCardControls = defineControls({
@@ -259,6 +262,7 @@ export const selectControls = defineControls({
   deselectable: { type: "boolean", defaultValue: false },
   closeOnSelect: { type: "boolean", defaultValue: true },
   modal: { type: "boolean", defaultValue: false },
+  virtualFocus: { type: "boolean", defaultValue: true },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
 })
 
@@ -271,6 +275,7 @@ export const listboxControls = defineControls({
   deselectable: { type: "boolean", defaultValue: true },
   disabled: { type: "boolean", defaultValue: false },
   loopFocus: { type: "boolean", defaultValue: false },
+  virtualFocus: { type: "boolean", defaultValue: true },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
 })
 

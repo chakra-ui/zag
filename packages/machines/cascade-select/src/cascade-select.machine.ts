@@ -7,16 +7,18 @@ import {
   trackDismissableElement,
   type LayerSnapshot,
 } from "@zag-js/dom-query/dismissable"
-import { AnimationFrame, raf, Timeout } from "@zag-js/dom-query"
+import { AnimationFrame, contains, raf, Timeout } from "@zag-js/dom-query"
 import { trackFormControl, dispatchInputValueEvent, setElementValue } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
+import { trackFocusRecovery } from "@zag-js/dom-query/popup"
 import { getPlacement, type Placement } from "@zag-js/popper"
 import type { Point } from "@zag-js/utils/geometry"
 import { isEqual } from "@zag-js/utils/object"
 import { dom } from "./cascade-select.dom"
 import { createGraceArea, isPointerInGraceArea } from "./cascade-select.utils"
+import { focusWithoutScroll } from "./utils/focus"
 import type {
   CascadeSelectSchema,
   HighlightChangeReason,
@@ -38,6 +40,7 @@ export const machine = createMachine<CascadeSelectSchema>({
     return {
       closeOnSelect: true,
       loopFocus: false,
+      virtualFocus: true,
       modal: false,
       defaultValue: [],
       defaultHighlightedValue: [],
@@ -147,6 +150,9 @@ export const machine = createMachine<CascadeSelectSchema>({
     track([() => prop("open")], () => {
       action(["toggleVisibility"])
     })
+    track([() => context.get("highlightedValue").toString()], () => {
+      action(["focusHighlightedItem"])
+    })
   },
 
   on: {
@@ -176,6 +182,7 @@ export const machine = createMachine<CascadeSelectSchema>({
       initialHighlight: null,
       initialFocusFrame: AnimationFrame.create(),
       triggerFocusFrame: AnimationFrame.create(),
+      focusFrame: AnimationFrame.create(),
       graceAreaTimeout: Timeout.create(),
     }
   },
@@ -328,7 +335,13 @@ export const machine = createMachine<CascadeSelectSchema>({
     open: {
       tags: ["open"],
       exit: ["cancelInitialFocus", "clearGraceArea", "clearInitialHighlight"],
-      effects: ["trackDismissableElement", "trackFocusVisible", "computePlacement", "scrollToHighlightedItems"],
+      effects: [
+        "trackDismissableElement",
+        "trackFocusVisible",
+        "trackFocusRecovery",
+        "computePlacement",
+        "scrollToHighlightedItems",
+      ],
       on: {
         "CONTROLLED.CLOSE": [
           {
@@ -481,6 +494,12 @@ export const machine = createMachine<CascadeSelectSchema>({
         "POSITIONING.SET": {
           actions: ["reposition"],
         },
+        "CONTENT.FOCUS": {
+          actions: ["focusHighlightedItem"],
+        },
+        "ITEM.FOCUS": {
+          actions: ["highlightFocusedItem"],
+        },
       },
     },
   },
@@ -585,6 +604,14 @@ export const machine = createMachine<CascadeSelectSchema>({
       },
       trackFocusVisible({ scope }) {
         return trackFocusVisible({ root: scope.getRootNode?.() })
+      },
+      trackFocusRecovery({ scope, prop, context }) {
+        return trackFocusRecovery(() => dom.getContentEl(scope), {
+          getFallbackEls: () => {
+            const value = context.get("highlightedValue").toString()
+            return [prop("virtualFocus") || !value ? null : dom.getItemEl(scope, value)]
+          },
+        })
       },
       trackDismissableElement({ scope, send, prop, context, watchEffect }) {
         const contentEl = () => dom.getContentEl(scope)
@@ -929,11 +956,33 @@ export const machine = createMachine<CascadeSelectSchema>({
           element?.focus({ preventScroll: true })
         })
       },
+      highlightFocusedItem(params) {
+        const { context, event } = params
+        // Echo of our own focus move
+        if (isEqual(context.get("highlightedValue"), event.value)) return
+        set.highlightedValue(params, event.value, "focus")
+      },
+      focusHighlightedItem({ context, prop, scope, refs, state }) {
+        if (prop("virtualFocus") || !state.hasTag("open")) return
+        const contentEl = dom.getContentEl(scope)
+        const activeEl = scope.getActiveElement()
+        // Leave focus that moved elsewhere; a removed item leaves it on the body
+        if (activeEl && activeEl !== scope.getDoc().body && !contains(contentEl, activeEl)) return
+        const value = context.get("highlightedValue").toString()
+        if (!value) return focusWithoutScroll(contentEl)
+        const itemEl = dom.getItemEl(scope, value)
+        if (itemEl) return focusWithoutScroll(itemEl)
+        // A child list mounts after its parent is highlighted
+        refs.get("focusFrame").request(() => {
+          focusWithoutScroll(dom.getItemEl(scope, value) ?? contentEl)
+        })
+      },
       cancelInitialFocus({ refs }) {
         refs.get("initialFocusFrame").cancel()
       },
       cancelFrames({ refs }) {
         refs.get("triggerFocusFrame").cancel()
+        refs.get("focusFrame").cancel()
       },
       focusTriggerEl({ event, scope, refs, prop }) {
         const finalFocusEl = prop("finalFocusEl")

@@ -36,6 +36,7 @@ export const props = createProps<MenuProps>()([
   "scrollToIndexFn",
   "triggerValue",
   "typeahead",
+  "virtualFocus",
 ])
 
 export const splitProps = createSplitProps<Partial<MenuProps>>(props)

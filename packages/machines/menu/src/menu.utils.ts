@@ -1,5 +1,6 @@
 import type { ListCollection } from "@zag-js/collection"
 import type { Scope } from "@zag-js/core"
+import { getActiveElement } from "@zag-js/dom-query"
 import { isDismissable, type DismissDetails } from "@zag-js/dom-query/dismissable"
 import { isPointInPolygon, type Point } from "@zag-js/utils/geometry"
 import * as dom from "./menu.dom"
@@ -156,4 +157,11 @@ export function hasItemValue(scope: Scope, triggerValue: string | null, collecti
   if (value == null) return false
   if (collection) return collection.has(value)
   return dom.getElements(scope, triggerValue).some((el) => dom.getItemValue(el) === value)
+}
+
+/** Focuses `el` unless it already has focus, leaving scrolling to the scroll effect */
+export function focusWithoutScroll(el: HTMLElement | null) {
+  if (!el) return
+  if (getActiveElement(el.getRootNode() as Document | ShadowRoot) === el) return
+  el.focus({ preventScroll: true })
 }
