@@ -38,3 +38,25 @@ describe("isElementHidden", () => {
     expect(options).toEqual({ visibilityProperty: true })
   })
 })
+
+describe("isElementHidden / display: contents", () => {
+  test("asks the parent, since the element has no box", () => {
+    document.body.innerHTML = `<div id="parent"><span id="item" style="display: contents"></span></div>`
+    const parent = document.getElementById("parent")!
+    const el = document.getElementById("item")!
+    el.checkVisibility = () => false
+    parent.checkVisibility = () => true
+
+    expect(isElementHidden(el)).toBe(false)
+  })
+
+  test("is hidden when the parent is", () => {
+    document.body.innerHTML = `<div id="parent"><span id="item" style="display: contents"></span></div>`
+    const parent = document.getElementById("parent")!
+    const el = document.getElementById("item")!
+    el.checkVisibility = () => false
+    parent.checkVisibility = () => false
+
+    expect(isElementHidden(el)).toBe(true)
+  })
+})
