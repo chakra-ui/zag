@@ -816,7 +816,7 @@ export const machine = createMachine<MenuSchema>({
       trackFocusVisible({ scope }) {
         return trackFocusVisible({ root: scope.getRootNode?.() })
       },
-      trackPositioning({ context, prop, scope, refs, action }) {
+      trackPositioning({ context, prop, scope, refs, action, watchEffect }) {
         // context menus anchor to the pointer, positioned once the content can be measured
         const hasContextTrigger = dom.getContextTriggerEl(scope) || dom.getContextTriggerEls(scope).length > 0
         if (hasContextTrigger) {
@@ -828,19 +828,22 @@ export const machine = createMachine<MenuSchema>({
           ...refs.get("positioningOverride"),
         }
         context.set("currentPlacement", positioning.placement!)
-        const getPositionerEl = () => dom.getPositionerEl(scope)
-        const getTriggerEl = () => dom.getActiveTriggerEl(scope, context.get("triggerValue"))
-        return getPlacement(getTriggerEl, getPositionerEl, {
-          getArrowElement: () => dom.getArrowEl(scope),
-          ...positioning,
-          updatePosition(data) {
-            if (refs.get("awaitingViewportSize")) return
-            return positioning.updatePosition ? positioning.updatePosition(data) : data.updatePosition()
-          },
-          defer: true,
-          onComplete(data) {
-            context.set("currentPlacement", data.placement)
-          },
+        return watchEffect([() => context.get("triggerValue")], () => {
+          const triggerValue = context.get("triggerValue")
+          const getPositionerEl = () => dom.getPositionerEl(scope)
+          const getTriggerEl = () => dom.getActiveTriggerEl(scope, triggerValue)
+          return getPlacement(getTriggerEl, getPositionerEl, {
+            getArrowElement: () => dom.getArrowEl(scope),
+            ...positioning,
+            updatePosition(data) {
+              if (refs.get("awaitingViewportSize")) return
+              return positioning.updatePosition ? positioning.updatePosition(data) : data.updatePosition()
+            },
+            defer: true,
+            onComplete(data) {
+              context.set("currentPlacement", data.placement)
+            },
+          })
         })
       },
       trackViewportSize(params) {
