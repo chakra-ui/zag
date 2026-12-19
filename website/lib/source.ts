@@ -106,22 +106,78 @@ function packageVersion(pkg?: string) {
   }
 }
 
-function resolvePackageSource(packageSlug: string) {
-  const candidates = [
-    `packages/utilities/${packageSlug}`,
-    `packages/machines/${packageSlug}`,
-  ]
-  const roots = [process.cwd(), join(process.cwd(), "..")]
-  const sourceDir =
-    candidates.find((dir) =>
-      roots.some((root) => fs.existsSync(join(root, dir))),
-    ) ?? `packages/utilities/${packageSlug}`
+const repoRoot = [process.cwd(), join(process.cwd(), "..")].find((dir) =>
+  fs.existsSync(join(dir, "packages")),
+)
 
+interface PackageInfo {
+  dir: string
+  exports: Record<string, unknown>
+}
+
+// workspace packages by npm name, e.g. "@zag-js/utils" -> packages/utilities/core
+let packagesByName: Map<string, PackageInfo> | undefined
+function findPackage(name: string) {
+  if (!packagesByName) {
+    packagesByName = new Map()
+    for (const group of ["utilities", "machines"]) {
+      const groupDir = repoRoot ? join(repoRoot, "packages", group) : ""
+      if (!groupDir || !fs.existsSync(groupDir)) continue
+      for (const pkg of fs.readdirSync(groupDir)) {
+        const file = join(groupDir, pkg, "package.json")
+        if (!fs.existsSync(file)) continue
+        const json = JSON.parse(fs.readFileSync(file, "utf8"))
+        packagesByName.set(json.name, {
+          dir: `packages/${group}/${pkg}`,
+          exports: json.exports ?? {},
+        })
+      }
+    }
+  }
+  return packagesByName.get(name)
+}
+
+const exists = (path: string) =>
+  !!repoRoot && fs.existsSync(join(repoRoot, path))
+
+/**
+ * Works out the repo path a utility page documents: the package's folder, the
+ * subpath the page imports (`@zag-js/dom-query/press` -> `src/press`), and the
+ * file named after the page when there is one (`format-number.ts`).
+ */
+function inferUtilitySource(pkgName: string, slug: string, raw: string) {
+  const pkg = findPackage(pkgName)
+  if (!pkg) return `packages/utilities/${pkgName.replace("@zag-js/", "")}`
+
+  const prefix = `${pkgName}/`
+  const subpaths = [
+    ...new Set(
+      [...raw.matchAll(/from "([^"]+)"/g)]
+        .map((m) => m[1])
+        .filter((spec) => spec.startsWith(prefix))
+        .map((spec) => spec.slice(prefix.length)),
+    ),
+  ]
+  const subpath =
+    subpaths.find((sub) => slug === sub || slug.startsWith(`${sub}-`)) ??
+    (subpaths.length === 1 ? subpaths[0] : undefined)
+
+  const target = subpath ? pkg.exports[`./${subpath}`] : undefined
+  if (typeof target !== "string") return pkg.dir
+
+  const dir = `${pkg.dir}/${target.replace(/^\.\//, "").replace(/\/index\.ts$/, "")}`
+  const file = `${dir}/${slug}.ts`
+  return exists(file) ? file : dir
+}
+
+// `source` is a repo path: a file opens as a blob, a folder as a tree
+function utilitySource(source: string) {
+  const isFile = /\.[a-z]+$/.test(source)
+  const base = isFile ? siteConfig.repo.blobUrl : siteConfig.repo.treeUrl
+  const machine = source.match(/^packages\/machines\/([^/]+)$/)?.[1]
   return {
-    sourceUrl: `${siteConfig.repo.treeUrl}/${sourceDir}`,
-    logicUrl: sourceDir.startsWith("packages/machines/")
-      ? machineLogicUrl(packageSlug)
-      : "",
+    sourceUrl: `${base}/${source}`,
+    logicUrl: machine ? machineLogicUrl(machine) : undefined,
   }
 }
 
@@ -202,7 +258,10 @@ function toDoc(entry: Entry, category: Category): Doc {
   }
 
   if (category === "utilities") {
-    Object.assign(doc, resolvePackageSource(packageSlug))
+    const source =
+      entry.source ??
+      inferUtilitySource(entry.package ?? "", slug, doc.body.raw)
+    Object.assign(doc, utilitySource(source))
   }
 
   if (category === "components" || category === "utilities") {
