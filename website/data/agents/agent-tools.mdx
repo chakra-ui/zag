@@ -15,20 +15,18 @@ component describes itself to the model, which sends back one list of steps:
 Each step runs through the component's own API, like `api.setValue`. Your
 `onValueChange` fires and your store updates, as if the user had done it.
 
-Without it, an agent uses the page the way a screen reader does: it reads the
-page, clicks one control, then reads it all again. Here's the same task both
-ways, six changes on a settings page and a save:
+Without it, an agent clicks one control at a time and rereads the page after
+each. The same task both ways, six changes and a save:
 
 <AgentToolsCompare />
 
 Clicking took 18 tool calls. With agent tools it took 2, and 6% of the tokens.
-See [how it was measured](/agents/benchmark).
+See [how it was measured](#benchmark).
 
 ## How it fits in your app
 
-The package covers the page: it reads the components, finds the one each step
-names, runs it, and reports what changed. The model and the chat are yours, or
-the browser's.
+The package handles the page: it reads the components, runs each step, and
+reports what changed. The model and the chat are yours, or the browser's.
 
 |                    | Your own assistant                                            | The browser's agent   |
 | ------------------ | ------------------------------------------------------------- | --------------------- |
@@ -38,7 +36,7 @@ the browser's.
 
 The agent can do only what the user could: disabled stays disabled, and a
 controlled component can refuse a value. A button marked `data-agent-confirm`
-waits for your [approval](/agents/permissions).
+waits for your [approval](/agents/run-steps#permissions).
 
 ## Quick start
 
@@ -46,9 +44,8 @@ waits for your [approval](/agents/permissions).
 npm install @zag-js/agent
 ```
 
-Create the agent once, in the browser, with a description for each component
-your app uses. It picks up components already on the page, and each one that
-mounts later:
+Create the agent once, in the browser, with an entry for each component your app
+uses. It finds components on the page, including ones that mount later:
 
 ```ts
 import { createAgent } from "@zag-js/agent"
@@ -61,7 +58,7 @@ export const agent = createAgent({
 })
 ```
 
-Each entry imports only its own machine, one your app already has installed.
+Each entry imports only its own machine.
 
 ### Your own assistant
 
@@ -89,7 +86,8 @@ const tool = tools.find((tool) => tool.name === toolCall.name)
 const result = await tool.execute(toolCall.input)
 ```
 
-The whole loop, with Claude: [Run the model on your server](/agents/server).
+The whole loop, with Claude:
+[Run the model on your server](/agents/server#your-server).
 
 ### The browser's agent
 
@@ -101,20 +99,19 @@ registerTools(agent, {
 })
 ```
 
-The browser's agent finds the same tools through [WebMCP](/agents/webmcp), so
-there's no model or server on your side.
+The browser's agent finds the same tools through
+[WebMCP](/agents/server#webmcp), so there's no model or server on your side.
 
 ## The tools
 
-| Tool                  | Method         | Does                                                                                 |
-| --------------------- | -------------- | ------------------------------------------------------------------------------------ |
-| `ui_run_steps`        | `agent.run`    | Runs steps in order, returns what changed and every value                            |
-| `ui_list_components`  | `agent.list`   | Lists the components: label, value, items, actions                                   |
-| `ui_find_components`  | `agent.find`   | Finds components by words, kind or place, even behind closed tabs                    |
-| `ui_get_user_changes` | `trackChanges` | What the user changed since the last call. See [Track user changes](/agents/changes) |
+| Tool                  | Method         | Does                                                                                                      |
+| --------------------- | -------------- | --------------------------------------------------------------------------------------------------------- |
+| `ui_run_steps`        | `agent.run`    | Runs steps in order, returns what changed and every value                                                 |
+| `ui_list_components`  | `agent.list`   | Lists the components: label, value, items, actions                                                        |
+| `ui_find_components`  | `agent.find`   | Finds components by words, kind or place, even behind closed tabs                                         |
+| `ui_get_user_changes` | `trackChanges` | What the user changed since the last call. See [Track user changes](/agents/run-steps#track-user-changes) |
 
-Each name is a verb and what it acts on, under the `ui_` prefix. A shared prefix
-helps a model tell a set of tools apart from the rest, and pick the right one.
+The shared `ui_` prefix helps a model tell these tools apart from its others.
 
 Here's how `ui_list_components` lists a radio group:
 
@@ -134,12 +131,9 @@ Here's how `ui_list_components` lists a radio group:
 
 ## Components
 
-Each row is an entry: `tabsAgent` comes from `@zag-js/agent/tabs`. For all of
-them, import `allComponents` from `@zag-js/agent/all`; it needs every machine
-installed.
-
-Plain inputs, textareas and buttons are picked up too, including those of
-machines not listed here, like a clipboard's copy button.
+Import each entry from its own path: `tabsAgent` from `@zag-js/agent/tabs`.
+`allComponents` from `@zag-js/agent/all` has them all, and needs every machine
+installed. Plain inputs, textareas and buttons are picked up too.
 
 | Component         | Export                  | Actions                                               |
 | ----------------- | ----------------------- | ----------------------------------------------------- |
@@ -189,24 +183,109 @@ machines not listed here, like a clipboard's copy button.
 | tour              | `tourAgent`             | `next`, `previous`, `press`                           |
 | tree-view         | `treeViewAgent`         | `select`, `expand`, `collapse`                        |
 
+## Your own components
+
+### Make the page easy to drive
+
+- **Name every control.** The agent finds components by accessible name. On a
+  row's menu, put the row in it: `aria-label="Actions for Jane Doe"`.
+- **Keep state in change callbacks.** The agent calls the API, not your
+  `onClick`, so sync through `onValueChange` and `onOpenChange`.
+- **Name your sections.** Named tabs, accordion items, `<section>`s and
+  `<fieldset>`s let a step say `"Email > Deploy failures"`.
+
+### Describe your own machine
+
+For a machine Zag doesn't ship, describe it and pass it beside the others:
+
+```ts
+import { defineAgentComponent } from "@zag-js/agent"
+import * as rating from "./rating"
+
+const parts = rating.anatomy.build()
+
+const ratingAgent = defineAgentComponent<rating.Api>({
+  kind: "rating",
+  machine: rating.machine,
+  connect: rating.connect,
+  element: ({ scope }) => scope.query(scope.selector(parts.control)),
+  state: ({ api }) => ({ value: api.value }),
+  actions: {
+    setValue: ({ api, input }) => {
+      const value = Number(input)
+      api().setValue(value)
+      return { key: "value", value }
+    },
+  },
+})
+```
+
+| Field     | What it is                                                          |
+| --------- | ------------------------------------------------------------------- |
+| `element` | The part that names it. Find it with `scope.selector`, not by id    |
+| `state`   | What the agent reads. `value` or `checked` is its value             |
+| `actions` | What it can do. Return `{ key, value }` so `run` can spot a refusal |
+
+An action gets:
+
+| Name            | Is                                                          |
+| --------------- | ----------------------------------------------------------- |
+| `api()`         | The API as of the last render. Call it again after a change |
+| `input`         | The step's `value`, unchecked                               |
+| `scope`         | The machine's scope, for finding parts                      |
+| `item(arg)`     | One of `items` by value or label, or throws listing them    |
+| `press(button)` | Presses, asking `allow` first when marked                   |
+| `prop(key)`     | A prop the API doesn't show, like `min`                     |
+| `waitFor(done)` | Resolves once `done(api)` holds, or `false` after 2 seconds |
+
+## Benchmark
+
+One task on a settings screen with three tabs, 24 members with a menu each, a
+confirm dialog, and an accordion of switches:
+
+- Rename the project to Atlas
+- Set the visibility to Internal
+- Make Priya Shah an admin
+- Remove Tom Becker, and confirm
+- In Email, turn Deploy failures on and Weekly digest off. Leave Slack alone
+- Save
+
+Browser tools read the accessibility tree and click, like Playwright MCP. Every
+run was correct, with Claude Sonnet through Claude Code. Medians of three runs,
+December 2026, at API prices. Text read is what the tools returned to the model.
+
+| Tools         | Closed panels | Tool calls | Text read | Time | Tokens | Cost   |
+| ------------- | ------------- | ---------- | --------- | ---- | ------ | ------ |
+| Browser tools | In the page   | 18         | 38.4k     | 32 s | 267.9k | $0.122 |
+| Agent tools   | In the page   | 2          | 1.2k      | 12 s | 16.4k  | $0.014 |
+| Browser tools | Unmounted     | 18         | 38.5k     | 33 s | 268.0k | $0.123 |
+| Agent tools   | Unmounted     | 2          | 1.2k      | 12 s | 16.3k  | $0.014 |
+
+The agent made all six changes and the save in one `ui_run_steps`. Through the
+browser's own [WebMCP](/agents/server#webmcp), with panels unmounted, it took 3
+tool calls and 24.1k tokens, 3 of 3 correct.
+
+> Run it yourself:
+> [`benchmarks/agent`](https://github.com/chakra-ui/zag/tree/v2/benchmarks/agent).
+
 ## Next steps
 
 <LinkCards
   items={[
     {
-      title: "Run steps",
-      description: "How steps find components, and what comes back.",
+      title: "Running steps",
+      description: "How steps find components, approvals, and user changes.",
       href: "/agents/run-steps",
     },
     {
-      title: "Permissions",
-      description: "Mark what needs approval, and decide each step.",
-      href: "/agents/permissions",
+      title: "Server and WebMCP",
+      description: "Run the model on your server, or in the browser.",
+      href: "/agents/server",
     },
     {
-      title: "Track user changes",
-      description: "Hear what changed between the agent's turns.",
-      href: "/agents/changes",
+      title: "Reference",
+      description: "Every option, method and result.",
+      href: "/agents/reference",
     },
   ]}
 />

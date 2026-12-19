@@ -52,109 +52,24 @@ const nextConfig = {
       },
     ],
   }),
+  // only v1 URLs: pages renamed or merged in v2
   redirects: async () => [
     ...mergedPageRedirects,
-    {
-      source: "/guides/agent-tools",
-      destination: "/agents/agent-tools",
-      permanent: true,
-    },
-    {
-      source: "/guides/collection",
-      destination: "/utilities/list-collection",
-      permanent: true,
-    },
-    // pages moved so their folder matches their sidebar tab
     ...[
+      ["/guides/collection", "/utilities/list-collection"],
       ["/guides/migration", "/overview/migration"],
-      ["/guides/design-system", "/overview/design-system"],
-      ["/guides/custom-machine-example", "/overview/custom-machine"],
-      [
-        "/guides/custom-machine-typescript",
-        "/overview/custom-machine-typescript",
-      ],
-      ["/guides/framework-adapter-concepts", "/overview/custom-framework"],
-      [
-        "/guides/framework-adapter-typescript",
-        "/overview/custom-framework-typescript",
-      ],
-      ["/guides/framework-adapter-example", "/overview/custom-framework-lit"],
-      ["/overview/agents", "/agents/overview"],
-      ["/overview/skills", "/agents/skills"],
-      ["/overview/llms-txt", "/agents/llms-txt"],
+      ["/guides/building-machines", "/overview/concepts"],
+      ["/guides/framework-adapters", "/blog/build-a-zag-adapter"],
+      ["/overview/whats-a-machine", "/overview/concepts"],
+      ["/overview/llms-txt", "/agents/overview#llmstxt-and-markdown"],
     ].map(([source, destination]) => ({
       source,
       destination,
       permanent: true,
     })),
     {
-      source: "/guides/design-system-overview",
-      destination: "/overview/design-system",
-      permanent: true,
-    },
-    {
-      source: "/guides/design-system-hook",
-      destination: "/overview/design-system#creating-the-hook",
-      permanent: true,
-    },
-    {
-      source: "/guides/design-system-components",
-      destination: "/overview/design-system#creating-components",
-      permanent: true,
-    },
-    {
-      source: "/guides/design-system-styling",
-      destination: "/overview/design-system#styling-components",
-      permanent: true,
-    },
-    {
-      source: "/guides/custom-machine-concepts",
-      destination: "/overview/concepts",
-      permanent: true,
-    },
-    {
-      source: "/overview/components",
-      destination: "/components",
-      permanent: true,
-    },
-    {
-      source: "/overview/utilities",
-      destination: "/utilities",
-      permanent: true,
-    },
-    {
-      source: "/overview/whats-a-machine",
-      destination: "/overview/concepts",
-      permanent: true,
-    },
-    // the build-your-own guides were split into sections, then merged again
-    ...[
-      ["building-machines", "/overview/concepts"],
-      ["framework-adapters", "/overview/custom-framework"],
-      ["design-system-with-panda", "/overview/design-system"],
-    ].map(([from, to]) => ({
-      source: `/guides/${from}`,
-      destination: to,
-      permanent: true,
-    })),
-    {
-      source: "/guides/popups",
-      destination: "/guides/layer-positioning",
-      permanent: true,
-    },
-    {
-      source: "/guides/animation",
-      destination: "/guides/styling",
-      permanent: true,
-    },
-    {
       source: "/discord",
       destination: "https://discord.gg/ww6HE5xaZ2",
-      permanent: true,
-    },
-    {
-      source: "/guides/virtualizer",
-      destination: "/utilities/virtualizer",
       permanent: true,
     },
   ],

@@ -37,10 +37,10 @@ export function loadSearchIndex() {
 // Short queries match too loosely, so they keep showing the starting pages
 const MIN_QUERY = 3
 
-// Before there's a query, search lists the overview and agents pages in sidebar order
+// Before there's a query, search lists the overview pages in sidebar order
 const getSuggestedUrls = (tabs: DocsTab[]) =>
   tabs
-    .filter((tab) => tab.id === "overview" || tab.id === "agents")
+    .filter((tab) => tab.id === "overview")
     .flatMap((tab) => tab.groups.flatMap((group) => group.items))
     .filter((item) => !item.href)
     .map((item) => `/${item.section}/${item.id}`)

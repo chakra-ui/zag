@@ -1,5 +1,5 @@
 import type { IconType } from "react-icons/lib"
-import { LuBlocks, LuBot, LuCompass, LuWrench } from "react-icons/lu"
+import { LuBlocks, LuCompass, LuWrench } from "react-icons/lu"
 
 /** A content folder under `data/`, also the first URL segment: `/{folder}/...` */
 export type Folder =
@@ -41,21 +41,21 @@ export const tabs: SidebarTabConfig[] = [
     folder: "overview",
     groups: {
       "Get started": ["introduction", "installation", "migration", "changelog"],
+      "AI & agents": [
+        "agents/overview",
+        "agents/agent-tools",
+        "agents/run-steps",
+        "agents/server",
+        "agents/reference",
+      ],
       Concepts: [
         "concepts",
         "machines",
-        "events",
         "context",
         "actions-and-guards",
-        "effects",
         "scope",
-        "reference",
-      ],
-      Guides: [
         "testing",
-        "design-system",
-        "custom-machine",
-        "custom-framework",
+        "reference",
       ],
     },
   },
@@ -114,26 +114,6 @@ export const tabs: SidebarTabConfig[] = [
       ],
       Gestures: ["press", "long-press", "drag", "swipe"],
       Accessibility: ["inert-outside", "live-region"],
-    },
-  },
-  {
-    id: "agents",
-    label: "Agents",
-    icon: LuBot,
-    folder: "agents",
-    groups: {
-      "Build with agents": ["overview", "skills", "prompts", "llms-txt"],
-      "Agents in your app": [
-        "agent-tools",
-        "run-steps",
-        "permissions",
-        "changes",
-        "server",
-        "webmcp",
-        "custom-components",
-        "benchmark",
-        "reference",
-      ],
     },
   },
 ]

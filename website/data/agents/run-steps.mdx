@@ -1,11 +1,11 @@
 ---
-title: Run steps
-description: How run finds each step's component, and what comes back.
+title: Running steps
+description:
+  How steps find components, what waits for approval, and what the user changed.
 ---
 
-A browser agent changes one control per call and reads the page after each.
-`agent.run`, the `ui_run_steps` tool, takes the whole task at once: a list of
-steps, run in order, with one result at the end.
+`agent.run`, the `ui_run_steps` tool, takes the whole task at once. The steps
+run in order, and one result comes back at the end.
 
 ```json
 {
@@ -21,9 +21,9 @@ steps, run in order, with one result at the end.
 
 ## Name the component
 
-A `ref` is one `list` gave, like `c12`, or words of a name. Put the place first
-to narrow it: `"Email > Deploy failures"`. Places are tabs, accordion items,
-labelled `<section>`s and `<fieldset>`s.
+A `ref` is an id from `list`, like `c12`, or words from a name. Put the place
+first to narrow it: `"Email > Deploy failures"`. Places are tabs, accordion
+items, labelled `<section>`s and `<fieldset>`s.
 
 Not on the page? The step opens closed tabs and sections one at a time until it
 finds it.
@@ -53,8 +53,8 @@ finds it.
 
 `values` has every value on the page by ref, so the agent rarely needs to read
 it again. `changed` has the same fields as
-[`ui_get_user_changes`](/agents/changes). A failed step stops the rest, so end
-with the save.
+[`ui_get_user_changes`](#track-user-changes). A failed step stops the rest, so
+end with the save.
 
 ## Check before saving
 
@@ -127,3 +127,131 @@ useMachine(tabs.machine, {
 ```
 
 A select's value, a switch and a checkbox don't report a reason yet.
+
+## Permissions
+
+Mark the controls an agent shouldn't use alone. Your `allow` decides each step
+that touches one, usually by asking the user.
+
+```tsx
+<button
+  data-agent-confirm="Deletes the project and all its files"
+  onClick={deleteProject}
+>
+  Delete project
+</button>
+```
+
+```ts
+const agent = createAgent({
+  components,
+  allow: (step, { signal }) =>
+    step.confirm ? askUser(step.confirm, { signal }) : true,
+})
+```
+
+<AgentSequence figure="permission" />
+
+### The marks
+
+| Attribute                     | Use it on                   | The agent           |
+| ----------------------------- | --------------------------- | ------------------- |
+| `data-agent-confirm="<text>"` | Delete, pay, send           | Waits for `allow`   |
+| `data-agent-secret`           | A field to fill, never read | Sees `"[redacted]"` |
+| `data-agent-hidden`           | A region it shouldn't see   | Sees nothing        |
+
+Passwords, card numbers and one-time codes are secret already. Write the confirm
+text for the user who approves it.
+
+A mark covers everything inside it. On a tab or accordion trigger, it keeps the
+section closed to searches. A step touching several marks gets them all in
+`step.confirm`, joined by semicolons.
+
+### When the user declines
+
+The step fails with `Declined: "…" wasn't approved.`, nothing after it runs, and
+a menu it opened closes. Without an `allow`, a marked step fails with
+`Approval required`, so the agent asks the user to do it.
+
+### Waiting for an answer
+
+`allow` can return a promise. A step waits 5 minutes, then fails and aborts the
+`signal` so you can close your prompt. Change it with `timeout`:
+
+```ts
+createAgent({ components, allow, timeout: 60_000 })
+```
+
+The next `run` waits behind the current one, so steps never interleave.
+
+In development, a misspelled mark like `data-agent-confim` logs a warning.
+
+## Track user changes
+
+A model only sees the page when it calls a tool. If the user changes something
+in between, the agent can undo their choice without knowing it. `trackChanges`
+collects what changed:
+
+```ts
+const changes = agent.trackChanges()
+
+// Before the agent's next turn
+const { changes: recent } = changes.take()
+
+// When you're done
+changes.stop()
+```
+
+The user picking **Pro** in **Plan**:
+
+```json
+{
+  "changes": [
+    {
+      "ref": "c3",
+      "kind": "radio-group",
+      "label": "Plan",
+      "key": "value",
+      "previous": "free",
+      "value": "pro"
+    }
+  ]
+}
+```
+
+- Several changes to one value show once, first to last. Back where it started,
+  not at all.
+- A drag shows once. A refused change doesn't show.
+- The agent's own steps aren't listed: `run` already returned them.
+- Secrets show `"[redacted]"`.
+- Past 100, the oldest are dropped and counted in `olderLeftOut`.
+
+### Let the model ask
+
+`createTools` includes `ui_get_user_changes`, which answers from its own
+`trackChanges()`. Its description tells the model to call it at the start of
+each turn.
+
+### Don't overwrite the user
+
+<AgentSequence figure="stale" />
+
+The agent remembers what it read. A step on a value that changed since fails
+once:
+
+```txt
+Plan is now "pro", changed since you last read it. If the task still wants this, run the step again.
+```
+
+Now it has read the new value, so running the step again works.
+
+### Hear every change
+
+```ts
+const stop = agent.subscribe((change) => {
+  console.log(change.label, change.previous, "→", change.value, change.source)
+})
+```
+
+`source` is `"agent"` for a step, `"user"` for the user or the app. Nothing is
+watched until something subscribes.
