@@ -5,6 +5,7 @@ import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { FrameworkSelect } from "components/docs/framework-select"
 import { Presence } from "components/docs/presence"
 import { examples } from "demos/examples"
+import Link from "next/link"
 import { Component, useEffect, useRef, useState, type ReactNode } from "react"
 import {
   LuArrowLeft,
@@ -22,9 +23,15 @@ export interface GalleryItem {
   href: string
   /** the docs snippet for this demo, one per framework */
   code?: ReactNode
+  /** a link in place of Code and the docs arrow, like a featured demo's "View demos" */
+  more?: { href: string; label: string } | undefined
 }
 
-export function ExampleGallery(props: { items: GalleryItem[] }) {
+export function ExampleGallery(props: {
+  items: GalleryItem[]
+  /** the landing page's picks, in rows of three */
+  featured?: boolean
+}) {
   const { items } = props
   const [activeId, setActiveId] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -69,7 +76,7 @@ export function ExampleGallery(props: { items: GalleryItem[] }) {
 
   return (
     <>
-      <div className={styles.grid}>
+      <div className={styles.grid} data-featured={props.featured || undefined}>
         {items.map((item) => (
           <ExampleTile
             key={item.id}
@@ -159,7 +166,7 @@ function ExampleTile(props: { item: GalleryItem; onShowCode: () => void }) {
       <div className={styles.tileBar}>
         <h2 className={styles.tileTitle}>{item.title}</h2>
         <div className={styles.tileActions}>
-          {item.code && (
+          {item.code && !item.more && (
             <button
               type="button"
               className={styles.tileAction}
@@ -171,13 +178,20 @@ function ExampleTile(props: { item: GalleryItem; onShowCode: () => void }) {
               Code
             </button>
           )}
-          <a
-            href={item.href}
-            className={styles.iconAction}
-            aria-label={`${item.title} in the docs`}
-          >
-            <LuArrowUpRight aria-hidden />
-          </a>
+          {item.more ? (
+            <Link href={item.more.href} className={styles.tileAction}>
+              {item.more.label}
+              <LuArrowRight aria-hidden />
+            </Link>
+          ) : (
+            <a
+              href={item.href}
+              className={styles.iconAction}
+              aria-label={`${item.title} in the docs`}
+            >
+              <LuArrowUpRight aria-hidden />
+            </a>
+          )}
         </div>
       </div>
       <div ref={stageRef} className={styles.stage}>

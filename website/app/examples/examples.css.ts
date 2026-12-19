@@ -275,6 +275,17 @@ export const title = css({
   color: "ink",
 })
 
+export const prompt = css({
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "1.5",
+  ms: { md: "auto" },
+  fontSize: "13px",
+  color: "ink.muted",
+})
+
+export const promptIcon = css({ flexShrink: 0, color: "accent" })
+
 export const count = css({
   fontSize: "13px",
   color: "ink.muted",
@@ -292,6 +303,13 @@ export const grid = css({
   display: "grid",
   gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 520px), 1fr))",
   gap: "3",
+  "&[data-featured]": {
+    gridTemplateColumns: {
+      base: "minmax(0, 1fr)",
+      md: "repeat(2, minmax(0, 1fr))",
+      "2xl": "repeat(3, minmax(0, 1fr))",
+    },
+  },
 })
 
 export const tile = css({

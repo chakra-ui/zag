@@ -1,3 +1,4 @@
+import { QueryInput } from "../query-input"
 import {
   CascadeSelectBasic,
   CascadeSelectInitialValue,
@@ -146,6 +147,7 @@ import {
 } from "./tags-input"
 
 export const selectionExamples = {
+  QueryInput,
   GridListActions,
   GridListMultipleSelection,
   GridListExtendedSelection,
