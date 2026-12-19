@@ -1,0 +1,20 @@
+```tsx
+const selectAll = () => api().getSelectAllState()
+
+<div {...api().getListProps()}>
+  <div {...api().getSelectAllProps()}>
+    <span>
+      <Show when={selectAll().checked}>
+        <CheckIcon />
+      </Show>
+      <Show when={selectAll().indeterminate}>
+        <MinusIcon />
+      </Show>
+    </span>
+    Select all
+  </div>
+  <For each={collection.items}>
+    {(item) => <div {...api().getItemProps({ item })}>{item.label}</div>}
+  </For>
+</div>
+```

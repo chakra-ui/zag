@@ -1,0 +1,18 @@
+```html
+<script setup lang="ts">
+  const all = computed(() => value.value.length === items.length)
+  const parentChecked = computed(() =>
+    all.value ? true : value.value.length ? "indeterminate" : false,
+  )
+
+  const parent = useMachine(
+    checkbox.machine,
+    computed(() => ({
+      checked: parentChecked.value,
+      onCheckedChange() {
+        value.value = all.value ? [] : items.map((item) => item.value)
+      },
+    })),
+  )
+</script>
+```

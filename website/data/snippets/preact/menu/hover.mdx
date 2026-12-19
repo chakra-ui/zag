@@ -1,0 +1,8 @@
+```tsx
+<div
+  onPointerEnter={() => api.setOpen(true, "trigger-hover")}
+  onPointerLeave={() => api.setOpen(false, "trigger-hover")}
+>
+  <button {...api.getTriggerProps()}>Actions</button>
+</div>
+```

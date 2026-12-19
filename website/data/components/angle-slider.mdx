@@ -114,8 +114,8 @@ const service = useMachine(angleSlider.machine, {
 Call `api.setValue` to change the angle from outside the slider, like a reset
 button. The change reports `reason: "script"`.
 
-```tsx
-<button onClick={() => api.setValue(0)}>Reset</button>
+```ts
+api.setValue(0)
 ```
 
 ### Read-only state

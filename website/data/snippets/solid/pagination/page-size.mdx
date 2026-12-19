@@ -1,0 +1,13 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [pageSize, setPageSize] = createSignal(20)
+
+const service = useMachine(pagination.machine, () => ({
+  count: 500,
+  pageSize: pageSize(),
+  onPageSizeChange(details) {
+    setPageSize(details.pageSize)
+  },
+}))
+```

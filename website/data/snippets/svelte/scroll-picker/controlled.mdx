@@ -1,0 +1,13 @@
+```svelte {6-9}
+<script lang="ts">
+  let value = $state<string | null>("Mango")
+
+  const service = useMachine(scrollPicker.machine, () => ({
+    collection,
+    value,
+    onValueChange(details) {
+      value = details.value
+    },
+  }))
+</script>
+```

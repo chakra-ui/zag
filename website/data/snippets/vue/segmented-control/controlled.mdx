@@ -1,0 +1,15 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const valueRef = ref<string | null>("30d")
+
+  const service = useMachine(
+    segmentedControl.machine,
+    computed(() => ({
+      value: valueRef.value,
+      onValueChange: (details) => (valueRef.value = details.value),
+    })),
+  )
+</script>
+```

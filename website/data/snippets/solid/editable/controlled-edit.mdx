@@ -1,0 +1,16 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [editingValue, setEditingValue] = createSignal<string | null>(null)
+let triggerEl: HTMLButtonElement | undefined
+
+const service = useMachine(editable.machine, () => ({
+  activationMode: "manual",
+  editingValue: editingValue(),
+  onEditingValueChange: ({ editingValue }) => setEditingValue(editingValue),
+  finalFocusEl: () => triggerEl ?? null,
+}))
+
+// the menu's Rename item
+onSelect: ({ value }) => value === "rename" && setEditingValue("")
+```

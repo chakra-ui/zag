@@ -1,0 +1,10 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(carousel.machine, {
+    snapType: "proximity",
+  })
+</script>
+
+<!-- ... -->
+<div {...api.getItemProps({ index, snapAlign: "center" })}></div>
+```

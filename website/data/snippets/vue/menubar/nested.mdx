@@ -1,0 +1,16 @@
+```html
+<script setup lang="ts">
+  import { computed, onMounted } from "vue"
+
+  const parent = useMachine(
+    menu.machine,
+    computed(() => ({ id: "edit", menubar: menubarContext?.value })),
+  )
+  const sub = useMachine(menu.machine, { id: "find" })
+
+  onMounted(() => {
+    parentApi.value.setChild(sub)
+    subApi.value.setParent(parent)
+  })
+</script>
+```

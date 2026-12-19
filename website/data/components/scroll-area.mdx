@@ -69,15 +69,7 @@ cards or swatches.
 
 <Example id="ScrollAreaHorizontal">
 
-```tsx
-const service = useMachine(scrollArea.machine, {
-  orientation: "horizontal",
-})
-
-<div {...api.getScrollbarProps({ orientation: "horizontal" })}>
-  <div {...api.getThumbProps({ orientation: "horizontal" })} />
-</div>
-```
+<CodeSnippet id="scroll-area/horizontal.mdx" />
 
 </Example>
 
@@ -88,15 +80,7 @@ The corner is only shown while both scrollbars are.
 
 <Example id="ScrollAreaBothAxes">
 
-```tsx
-<div {...api.getScrollbarProps({ orientation: "vertical" })}>
-  <div {...api.getThumbProps({ orientation: "vertical" })} />
-</div>
-<div {...api.getScrollbarProps({ orientation: "horizontal" })}>
-  <div {...api.getThumbProps({ orientation: "horizontal" })} />
-</div>
-<div {...api.getCornerProps()} />
-```
+<CodeSnippet id="scroll-area/both-axes.mdx" />
 
 </Example>
 
@@ -108,15 +92,7 @@ when it's needed.
 
 <Example id="ScrollAreaScrollToEdge">
 
-```tsx
-{
-  !api.isAtBottom && (
-    <button onClick={() => api.scrollToEdge({ edge: "bottom" })}>
-      Jump to latest
-    </button>
-  )
-}
-```
+<CodeSnippet id="scroll-area/scroll-to-edge.mdx" />
 
 </Example>
 
@@ -135,7 +111,6 @@ Pass a number for every edge, or an object for specific ones.
 
 ```tsx
 const service = useMachine(scrollArea.machine, {
-  id: useId(),
   edgeThreshold: { bottom: 40 },
 })
 ```
@@ -159,11 +134,7 @@ from 0 to 1. Use it for a reading progress bar.
 
 <Example id="ScrollAreaProgress">
 
-```tsx
-const progress = api.getScrollProgress().y
-
-<div style={{ transform: `scaleX(${progress})` }} />
-```
+<CodeSnippet id="scroll-area/progress.mdx" />
 
 </Example>
 
@@ -173,15 +144,7 @@ const progress = api.getScrollProgress().y
 scroll. Both start `false` and update after the area is measured. Render a
 scrollbar only when its axis overflows:
 
-```tsx
-{
-  api.hasOverflowY && (
-    <div {...api.getScrollbarProps({ orientation: "vertical" })}>
-      <div {...api.getThumbProps({ orientation: "vertical" })} />
-    </div>
-  )
-}
-```
+<CodeSnippet id="scroll-area/overflow.mdx" />
 
 ## Styling
 

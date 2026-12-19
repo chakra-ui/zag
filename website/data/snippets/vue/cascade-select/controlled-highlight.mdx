@@ -1,0 +1,18 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const highlightedValueRef = ref<string[]>([])
+
+  const service = useMachine(
+    cascadeSelect.machine,
+    computed(() => ({
+      collection,
+      highlightedValue: highlightedValueRef.value,
+      onHighlightChange(details) {
+        highlightedValueRef.value = details.highlightedValue
+      },
+    })),
+  )
+</script>
+```

@@ -1,0 +1,12 @@
+```svelte
+<script lang="ts">
+  let value = $state<string | null>("standard")
+
+  const service = useMachine(radio.machine, () => ({
+    value,
+    onValueChange: (details) => {
+      value = details.value
+    },
+  }))
+</script>
+```

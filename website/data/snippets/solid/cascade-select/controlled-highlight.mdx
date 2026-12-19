@@ -1,0 +1,13 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [highlightedValue, setHighlightedValue] = createSignal<string[]>([])
+
+const service = useMachine(cascadeSelect.machine, () => ({
+  collection,
+  highlightedValue: highlightedValue(),
+  onHighlightChange(details) {
+    setHighlightedValue(details.highlightedValue)
+  },
+}))
+```

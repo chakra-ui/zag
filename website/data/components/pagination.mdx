@@ -57,16 +57,7 @@ page.
 
 <Example id="PaginationControlled">
 
-```tsx
-const service = useMachine(pagination.machine, {
-  count: 500,
-  pageSize: 20,
-  page,
-  onPageChange(details) {
-    setPage(details.page)
-  },
-})
-```
+<CodeSnippet id="pagination/controlled.mdx" />
 
 </Example>
 
@@ -96,15 +87,7 @@ page 1.
 
 <Example id="PaginationPageSize">
 
-```tsx
-const service = useMachine(pagination.machine, {
-  count: 500,
-  pageSize,
-  onPageSizeChange(details) {
-    setPageSize(details.pageSize)
-  },
-})
-```
+<CodeSnippet id="pagination/page-size.mdx" />
 
 </Example>
 
@@ -130,13 +113,7 @@ Render the first and last triggers to jump to either end.
 
 <Example id="PaginationFirstLast">
 
-```tsx
-<button {...api.getFirstTriggerProps()}>«</button>
-<button {...api.getPreviousTriggerProps()}>‹</button>
-{/* pages */}
-<button {...api.getNextTriggerProps()}>›</button>
-<button {...api.getLastTriggerProps()}>»</button>
-```
+<CodeSnippet id="pagination/first-last.mdx" />
 
 </Example>
 
@@ -146,15 +123,7 @@ On narrow screens, skip the pages and show the position as text.
 
 <Example id="PaginationCompact">
 
-```tsx
-<nav {...api.getRootProps()}>
-  <button {...api.getPreviousTriggerProps()}>‹</button>
-  <span>
-    Page {api.page} of {api.totalPages}
-  </span>
-  <button {...api.getNextTriggerProps()}>›</button>
-</nav>
-```
+<CodeSnippet id="pagination/compact.mdx" />
 
 </Example>
 

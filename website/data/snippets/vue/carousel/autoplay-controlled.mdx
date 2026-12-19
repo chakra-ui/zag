@@ -1,0 +1,18 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const playingRef = ref(true)
+
+  const service = useMachine(
+    carousel.machine,
+    computed(() => ({
+      autoPlay: { delay: 2000 },
+      playing: playingRef.value,
+      onPlayingChange(details) {
+        playingRef.value = details.playing
+      },
+    })),
+  )
+</script>
+```

@@ -1,0 +1,12 @@
+```html
+<template>
+  <button
+    v-for="(item, index) in items"
+    :key="index"
+    :aria-current="api.page === index || undefined"
+    @click="api.scrollToIndex(index)"
+  >
+    <img :src="item.thumb" alt="" />
+  </button>
+</template>
+```

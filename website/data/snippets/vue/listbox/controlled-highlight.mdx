@@ -1,0 +1,28 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const highlightedValue = ref<string | null>(null)
+
+  const service = useMachine(
+    listbox.machine,
+    computed(() => ({
+      collection,
+      highlightedValue: highlightedValue.value,
+      onHighlightChange(details) {
+        // { highlightedValue, highlightedItem, highlightedIndex, reason }
+        highlightedValue.value = details.highlightedValue
+      },
+    })),
+  )
+
+  function highlightSvelte() {
+    highlightedValue.value = "svelte"
+    api.value.focus()
+  }
+</script>
+
+<template>
+  <button @click="highlightSvelte">Highlight Svelte</button>
+</template>
+```

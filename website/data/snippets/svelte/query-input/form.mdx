@@ -1,0 +1,14 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(query.machine, {
+    id,
+    name: "q",
+    defaultValue: new URLSearchParams(location.search).get("q") ?? "",
+  })
+</script>
+
+<form action="/issues">
+  <div {...api.getRootProps()}><!-- label, control --></div>
+  <button type="submit">Search</button>
+</form>
+```

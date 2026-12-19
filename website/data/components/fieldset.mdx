@@ -54,7 +54,6 @@ components, and leaves them out of the form data.
 
 ```tsx
 const service = useMachine(fieldset.machine, {
-  id: useId(),
   disabled: sameAsShipping,
 })
 ```
@@ -68,19 +67,7 @@ its own field for its label and errors.
 
 <Example id="FieldsetFields">
 
-```tsx
-<fieldset {...api.getRootProps()}>
-  <legend {...api.getLegendProps()}>Contact details</legend>
-  <span {...api.getHelperTextProps()}>How can we reach you?</span>
-
-  <div {...fieldApi.getRootProps()}>
-    <label {...fieldApi.getLabelProps()}>Name</label>
-    <input {...fieldApi.getInputProps()} name="name" required />
-  </div>
-
-  <span {...api.getErrorTextProps()}>Contact details are incomplete</span>
-</fieldset>
-```
+<CodeSnippet id="fieldset/fields.mdx" />
 
 </Example>
 
@@ -94,7 +81,6 @@ text to its control's description.
 
 ```tsx
 const service = useMachine(fieldset.machine, {
-  id: useId(),
   invalid: submitted && selected.length === 0,
 })
 ```
@@ -109,7 +95,6 @@ Give the component a field with `field`, and the legend names the set.
 
 ```tsx
 const radioService = useMachine(radio.machine, {
-  id: useId(),
   name: "backup",
   field: fieldApi,
 })
@@ -123,14 +108,7 @@ Disabling a fieldset disables the fieldsets inside it.
 
 <Example id="FieldsetNested">
 
-```tsx
-<fieldset {...account.getRootProps()}>
-  <legend {...account.getLegendProps()}>Account</legend>
-  <fieldset {...address.getRootProps()}>
-    <legend {...address.getLegendProps()}>Address</legend>
-  </fieldset>
-</fieldset>
-```
+<CodeSnippet id="fieldset/nested.mdx" />
 
 </Example>
 
@@ -143,7 +121,6 @@ its field; see the [forms guide](/guides/forms).
 
 ```tsx
 const service = useMachine(fieldset.machine, {
-  id: useId(),
   disabled: formState.isSubmitting,
   invalid: !!errors.channels,
 })

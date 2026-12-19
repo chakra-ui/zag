@@ -1,0 +1,11 @@
+```tsx
+const items = createMemo(() => files.filter((file) => file.name.includes(query())))
+const collection = createMemo(() => gridlist.collection({ items: items() }))
+
+<div {...api().getContentProps()}>
+  <For each={items()}>
+    {(item) => <div {...api().getItemProps({ item })}>...</div>}
+  </For>
+  <div {...api().getEmptyProps()}>No files match "{query()}"</div>
+</div>
+```

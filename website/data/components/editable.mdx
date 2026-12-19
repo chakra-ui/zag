@@ -48,10 +48,10 @@ to what started the edit, like the preview or a Rename button.
 
 <Example id="EditablePageTitle">
 
-```tsx
+```ts
 const service = useMachine(editable.machine, {
   getValueText: () => title,
-  onCommit: ({ text }) => setTitle(text.trim()),
+  onCommit: ({ text }) => saveTitle(text.trim()),
 })
 ```
 
@@ -64,10 +64,10 @@ when the edit ends with an empty title.
 
 <Example id="EditableTaskList">
 
-```tsx
+```ts
 function addTask() {
   const id = createId()
-  setTasks((prev) => [...prev, { id, title: "" }])
+  insertTask({ id, title: "" })
   api.edit({ value: id })
 }
 ```
@@ -81,15 +81,7 @@ Show the text however you like; `getValueText` returns what goes in the input.
 
 <Example id="EditableRecipe">
 
-```tsx
-const service = useMachine(editable.machine, {
-  getValueText: (field) => recipe[field], // "45"
-  canEdit: (field) => field !== "code",
-  onCommit: ({ value, text }) => setRecipe({ ...recipe, [value]: text }),
-})
-
-<span {...api.getPreviewProps({ value: "prep" })}>{recipe.prep} min</span>
-```
+<CodeSnippet id="editable/formatted-fields.mdx" />
 
 </Example>
 
@@ -120,13 +112,7 @@ input and read `api.inputValue` for live feedback.
 
 <Example id="EditableValidation">
 
-```tsx
-const service = useMachine(editable.machine, {
-  validate: ({ text }) => /^[a-z0-9_]{3,20}$/.test(text),
-})
-
-<input {...api.getInputProps()} aria-invalid={invalid} maxLength={20} />
-```
+<CodeSnippet id="editable/validation.mdx" />
 
 </Example>
 
@@ -150,17 +136,7 @@ the menu button afterwards.
 
 <Example id="EditableControlledEdit">
 
-```tsx
-const service = useMachine(editable.machine, {
-  activationMode: "manual",
-  editingValue,
-  onEditingValueChange: ({ editingValue }) => setEditingValue(editingValue),
-  finalFocusEl: () => triggerRef.current,
-})
-
-// the menu's Rename item
-onSelect: ({ value }) => value === "rename" && setEditingValue("")
-```
+<CodeSnippet id="editable/controlled-edit.mdx" />
 
 </Example>
 
@@ -171,9 +147,7 @@ Spread the input props on a `textarea`. `Enter` adds a line and
 
 <Example id="EditableNotes">
 
-```tsx
-<textarea {...(api.getInputProps() as React.ComponentProps<"textarea">)} />
-```
+<CodeSnippet id="editable/textarea.mdx" />
 
 </Example>
 
@@ -185,36 +159,7 @@ render the input in the row where `api.isEditing(value)`. `getValueText`,
 
 <Example id="EditableList">
 
-```tsx
-const service = useMachine(editable.machine, {
-  activationMode: "dblclick",
-  getValueText: (value) => files.get(value).name,
-  canEdit: (value) => !files.get(value).locked,
-  onCommit: ({ value, text }) => rename(value, text),
-})
-
-const api = editable.connect(service, normalizeProps)
-
-return (
-  <ul>
-    {files.map((file) => (
-      <li key={file.id}>
-        {api.isEditing(file.id) ? (
-          <input {...api.getInputProps()} aria-label={`Rename ${file.name}`} />
-        ) : (
-          <span {...api.getPreviewProps({ value: file.id })}>{file.name}</span>
-        )}
-        <button
-          disabled={!api.isEditable(file.id)}
-          onClick={() => api.edit({ value: file.id })}
-        >
-          Rename
-        </button>
-      </li>
-    ))}
-  </ul>
-)
-```
+<CodeSnippet id="editable/list.mdx" />
 
 </Example>
 
@@ -227,9 +172,7 @@ In the demo, typing a letter on a focused row starts a rename with that letter.
 
 Give the input an `aria-label`, per item in a list.
 
-```tsx
-<input {...api.getInputProps()} aria-label="Document title" />
-```
+<CodeSnippet id="editable/aria-label.mdx" />
 
 ## API Reference
 

@@ -1,0 +1,11 @@
+```svelte
+<script lang="ts">
+  const item = { value: "same-day", disabled: true }
+</script>
+
+<label {...api.getItemProps(item)}>
+  <span {...api.getItemTextProps(item)}>Same-day delivery</span>
+  <input {...api.getItemHiddenInputProps(item)} />
+  <div {...api.getItemControlProps(item)}></div>
+</label>
+```

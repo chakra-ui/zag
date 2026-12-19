@@ -1,0 +1,7 @@
+```svelte
+<script lang="ts">
+  const progress = $derived(api.getScrollProgress().y)
+</script>
+
+<div style:transform="scaleX({progress})"></div>
+```

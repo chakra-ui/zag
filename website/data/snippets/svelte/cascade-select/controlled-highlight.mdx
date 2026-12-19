@@ -1,0 +1,13 @@
+```svelte
+<script lang="ts">
+  let highlightedValue = $state<string[]>([])
+
+  const service = useMachine(cascadeSelect.machine, () => ({
+    collection,
+    highlightedValue,
+    onHighlightChange(details) {
+      highlightedValue = details.highlightedValue
+    },
+  }))
+</script>
+```

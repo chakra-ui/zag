@@ -82,15 +82,7 @@ A link that breaks across lines anchors the card to the hovered line.
 
 <Example id="HoverCardInline">
 
-```tsx
-<p>
-  Every machine is a plain object you can test without a browser.{" "}
-  <a href="/guides/composition" {...api.getTriggerProps()}>
-    The same machine runs in React, Vue, Solid, Svelte and Preact
-  </a>
-  , so a fix lands everywhere at once.
-</p>
-```
+<CodeSnippet id="hover-card/inline.mdx" />
 
 </Example>
 
@@ -101,14 +93,7 @@ open.
 
 <Example id="HoverCardControlled">
 
-```tsx
-const service = useMachine(hoverCard.machine, {
-  open,
-  onOpenChange(details) {
-    setOpen(details.open)
-  },
-})
-```
+<CodeSnippet id="hover-card/controlled.mdx" />
 
 </Example>
 
@@ -144,22 +129,7 @@ Links can share one card. Give each trigger a `value`, and read
 
 <Example id="HoverCardMultipleTriggers">
 
-```tsx
-<>
-  {users.map((user) => (
-    <a
-      key={user.id}
-      href={user.url}
-      {...api.getTriggerProps({ value: user.id })}
-    >
-      {user.name}
-    </a>
-  ))}
-  <div {...api.getPositionerProps()}>
-    <div {...api.getContentProps()}>{getUser(api.triggerValue)?.bio}</div>
-  </div>
-</>
-```
+<CodeSnippet id="hover-card/multiple-triggers.mdx" />
 
 </Example>
 
@@ -172,20 +142,7 @@ CSS.
 
 <Example id="HoverCardAnimated">
 
-```tsx
-<div {...api.getPositionerProps()}>
-  <div {...api.getArrowProps()}>
-    <div {...api.getArrowTipProps()} />
-  </div>
-  <div {...api.getViewportProps()}>
-    {api.getContentValues().map((value) => (
-      <div key={value} {...api.getContentProps({ value })}>
-        {getUser(value).bio}
-      </div>
-    ))}
-  </div>
-</div>
-```
+<CodeSnippet id="hover-card/animated.mdx" />
 
 </Example>
 

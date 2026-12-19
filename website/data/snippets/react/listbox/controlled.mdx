@@ -1,0 +1,15 @@
+```tsx
+import { useState } from "react"
+
+const [value, setValue] = useState(["react"])
+
+const service = useMachine(listbox.machine, {
+  collection,
+  selectionMode: "multiple",
+  value,
+  onValueChange: (details) => setValue(details.value),
+})
+
+<button onClick={() => setValue(["svelte", "vue"])}>Pick Svelte and Vue</button>
+<button onClick={() => setValue([])}>Clear</button>
+```

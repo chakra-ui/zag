@@ -1,0 +1,9 @@
+```svelte {5}
+<script lang="ts">
+  let value = $state(70)
+
+  const service = useMachine(meter.machine, () => ({
+    value,
+  }))
+</script>
+```

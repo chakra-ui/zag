@@ -1,0 +1,14 @@
+```tsx
+const selectService = useMachine(select.machine, () => ({
+  id: createUniqueId(),
+  collection,
+  name: "country",
+  field: fieldApi(),
+}))
+
+<select {...selectApi().getHiddenSelectProps()}>
+  <For each={collection.items}>
+    {(item) => <option value={item.value}>{item.label}</option>}
+  </For>
+</select>
+```

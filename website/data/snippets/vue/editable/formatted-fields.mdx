@@ -1,0 +1,17 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(editable.machine, {
+    getValueText: (field) => recipe.value[field], // "45"
+    canEdit: (field) => field !== "code",
+    onCommit: ({ value, text }) => {
+      recipe.value = { ...recipe.value, [value]: text }
+    },
+  })
+</script>
+
+<template>
+  <span v-bind="api.getPreviewProps({ value: 'prep' })">
+    {{ recipe.prep }} min
+  </span>
+</template>
+```

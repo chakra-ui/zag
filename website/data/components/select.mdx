@@ -80,15 +80,7 @@ Use `value` and `onValueChange`.
 
 <Example id="SelectControlled">
 
-```tsx {3-6}
-const service = useMachine(select.machine, {
-  collection,
-  value,
-  onValueChange(details) {
-    setValue(details.value)
-  },
-})
-```
+<CodeSnippet id="select/controlled.mdx" />
 
 </Example>
 
@@ -281,15 +273,7 @@ Use `open` and `onOpenChange`, or `defaultOpen`. The details include a `reason`.
 
 <Example id="SelectControlledOpen">
 
-```tsx {3-6}
-const service = useMachine(select.machine, {
-  collection,
-  open,
-  onOpenChange(details) {
-    setOpen(details.open)
-  },
-})
-```
+<CodeSnippet id="select/controlled-open.mdx" />
 
 </Example>
 
@@ -312,16 +296,7 @@ Use `highlightedValue` and `onHighlightChange`.
 
 <Example id="SelectControlledHighlight">
 
-```tsx {3-6}
-const service = useMachine(select.machine, {
-  collection,
-  highlightedValue,
-  onHighlightChange(details) {
-    // details => { highlightedValue, highlightedItem, highlightedIndex, reason }
-    setHighlightedValue(details.highlightedValue)
-  },
-})
-```
+<CodeSnippet id="select/controlled-highlight.mdx" />
 
 </Example>
 

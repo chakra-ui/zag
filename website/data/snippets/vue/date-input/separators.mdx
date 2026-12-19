@@ -1,0 +1,9 @@
+```html
+<span
+  v-for="(segment, i) in api.getSegments()"
+  :key="i"
+  v-bind="api.getSegmentProps({ segment })"
+>
+  {{ segment.type === "literal" ? "–" : segment.text }}
+</span>
+```

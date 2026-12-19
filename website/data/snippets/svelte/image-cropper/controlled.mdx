@@ -1,0 +1,16 @@
+```svelte
+<script lang="ts">
+  let zoom = $state(1)
+  let rotation = $state(0)
+  let flip = $state({ horizontal: false, vertical: false })
+
+  const service = useMachine(imageCropper.machine, () => ({
+    zoom,
+    rotation,
+    flip,
+    onZoomChange: (details) => (zoom = details.zoom),
+    onRotationChange: (details) => (rotation = details.rotation),
+    onFlipChange: (details) => (flip = details.flip),
+  }))
+</script>
+```

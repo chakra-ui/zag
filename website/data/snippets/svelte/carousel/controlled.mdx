@@ -1,0 +1,13 @@
+```svelte
+<script lang="ts">
+  let page = $state(0)
+
+  const service = useMachine(carousel.machine, () => ({
+    count: 8,
+    page,
+    onPageChange(details) {
+      page = details.page
+    },
+  }))
+</script>
+```

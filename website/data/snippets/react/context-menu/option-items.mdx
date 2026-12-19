@@ -1,0 +1,17 @@
+```tsx
+import { useState } from "react"
+
+const [grid, setGrid] = useState(false)
+
+const option = {
+  type: "checkbox",
+  value: "grid",
+  checked: grid,
+  onCheckedChange: setGrid,
+}
+
+<div {...api.getOptionItemProps(option)}>
+  <span {...api.getItemIndicatorProps(option)}>✓</span>
+  <span {...api.getItemTextProps(option)}>Show grid</span>
+</div>
+```

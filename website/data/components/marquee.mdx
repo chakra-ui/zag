@@ -49,17 +49,7 @@ the machine adds as many copies as it takes to fill the root. Render
 
 <Example id="MarqueeAutoFill">
 
-```tsx
-const service = useMachine(marquee.machine, { autoFill: true })
-
-{
-  Array.from({ length: api.contentCount }).map((_, index) => (
-    <div key={index} {...api.getContentProps({ index })}>
-      {/* items */}
-    </div>
-  ))
-}
-```
+<CodeSnippet id="marquee/auto-fill.mdx" />
 
 </Example>
 
@@ -145,16 +135,7 @@ to `false` to start paused.
 
 <Example id="MarqueeControlled">
 
-```tsx
-const [playing, setPlaying] = useState(true)
-
-const service = useMachine(marquee.machine, {
-  playing,
-  onPlayingChange(details) {
-    setPlaying(details.playing)
-  },
-})
-```
+<CodeSnippet id="marquee/controlled.mdx" />
 
 </Example>
 
@@ -199,13 +180,7 @@ positions the edges; you give them a size and a gradient.
 
 <Example id="MarqueeEdges">
 
-```tsx
-<div {...api.getRootProps()}>
-  <div {...api.getEdgeProps({ side: "start" })} />
-  <div {...api.getViewportProps()}>{/* content */}</div>
-  <div {...api.getEdgeProps({ side: "end" })} />
-</div>
-```
+<CodeSnippet id="marquee/edges.mdx" />
 
 </Example>
 

@@ -1,0 +1,10 @@
+```tsx
+import { useState } from "react"
+
+const [value, setValue] = useState(4)
+
+const service = useMachine(rating.machine, {
+  value,
+  onValueChange: (details) => setValue(details.value),
+})
+```

@@ -1,0 +1,18 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const valueRef = ref<string[][]>([])
+
+  const service = useMachine(
+    cascadeSelect.machine,
+    computed(() => ({
+      collection,
+      value: valueRef.value,
+      onValueChange(details) {
+        valueRef.value = details.value
+      },
+    })),
+  )
+</script>
+```

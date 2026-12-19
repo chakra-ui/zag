@@ -1,0 +1,12 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [acceptedFiles, setAcceptedFiles] = useState<File[]>([])
+
+const service = useMachine(fileUpload.machine, {
+  acceptedFiles,
+  onFileChange(details) {
+    setAcceptedFiles(details.acceptedFiles)
+  },
+})
+```

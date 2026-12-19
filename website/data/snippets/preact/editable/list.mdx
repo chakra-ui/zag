@@ -1,0 +1,30 @@
+```tsx
+const service = useMachine(editable.machine, {
+  activationMode: "dblclick",
+  getValueText: (value) => files.get(value).name,
+  canEdit: (value) => !files.get(value).locked,
+  onCommit: ({ value, text }) => rename(value, text),
+})
+
+const api = editable.connect(service, normalizeProps)
+
+return (
+  <ul>
+    {files.map((file) => (
+      <li key={file.id}>
+        {api.isEditing(file.id) ? (
+          <input {...api.getInputProps()} aria-label={`Rename ${file.name}`} />
+        ) : (
+          <span {...api.getPreviewProps({ value: file.id })}>{file.name}</span>
+        )}
+        <button
+          disabled={!api.isEditable(file.id)}
+          onClick={() => api.edit({ value: file.id })}
+        >
+          Rename
+        </button>
+      </li>
+    ))}
+  </ul>
+)
+```

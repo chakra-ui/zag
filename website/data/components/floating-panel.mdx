@@ -70,14 +70,7 @@ Pass `size` and `onSizeChange` to own the size.
 
 <Example id="FloatingPanelControlledSize">
 
-```tsx
-const [size, setSize] = useState({ width: 320, height: 200 })
-
-const service = useMachine(floatingPanel.machine, {
-  size,
-  onSizeChange: (details) => setSize(details.size),
-})
-```
+<CodeSnippet id="floating-panel/controlled-size.mdx" />
 
 </Example>
 
@@ -141,14 +134,7 @@ Pass `position` and `onPositionChange` to own the position.
 
 <Example id="FloatingPanelControlledPosition">
 
-```tsx
-const [position, setPosition] = useState({ x: 40, y: 120 })
-
-const service = useMachine(floatingPanel.machine, {
-  position,
-  onPositionChange: (details) => setPosition(details.position),
-})
-```
+<CodeSnippet id="floating-panel/controlled-position.mdx" />
 
 </Example>
 
@@ -221,17 +207,7 @@ caused the change. Esc closes the panel only when `closeOnEscape` is set.
 
 <Example id="FloatingPanelControlledOpen">
 
-```tsx
-const [open, setOpen] = useState(false)
-
-const service = useMachine(floatingPanel.machine, {
-  open,
-  closeOnEscape: true,
-  onOpenChange({ open, reason }) {
-    setOpen(open)
-  },
-})
-```
+<CodeSnippet id="floating-panel/controlled-open.mdx" />
 
 </Example>
 
@@ -247,13 +223,7 @@ const service = useMachine(floatingPanel.machine, {
 Stage triggers switch between `"minimized"`, `"maximized"` and `"default"`, and
 hide themselves when they don't apply.
 
-```tsx
-<div {...api.getControlProps()}>
-  <button {...api.getStageTriggerProps({ stage: "minimized" })}>–</button>
-  <button {...api.getStageTriggerProps({ stage: "maximized" })}>□</button>
-  <button {...api.getStageTriggerProps({ stage: "default" })}>↙</button>
-</div>
-```
+<CodeSnippet id="floating-panel/stage-triggers.mdx" />
 
 From code, call `api.minimize()`, `api.maximize()` or `api.restore()`.
 

@@ -1,0 +1,9 @@
+```tsx
+const service = useMachine(scrollArea.machine, {
+  orientation: "horizontal",
+})
+
+<div {...api().getScrollbarProps({ orientation: "horizontal" })}>
+  <div {...api().getThumbProps({ orientation: "horizontal" })} />
+</div>
+```

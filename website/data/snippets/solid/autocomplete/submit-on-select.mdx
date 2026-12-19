@@ -1,0 +1,17 @@
+```tsx
+const service = useMachine(autocomplete.machine, () => ({
+  id: createUniqueId(),
+  collection: collection(),
+  name: "q",
+  submitOnSelect: true,
+}))
+
+<form role="search" onSubmit={search}>
+  <div {...api().getRootProps()}>
+    <label {...api().getLabelProps()}>Search docs</label>
+    <div {...api().getControlProps()}>
+      <input {...api().getInputProps()} type="search" />
+    </div>
+  </div>
+</form>
+```

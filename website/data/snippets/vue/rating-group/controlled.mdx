@@ -1,0 +1,17 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const value = ref(4)
+
+  const service = useMachine(
+    rating.machine,
+    computed(() => ({
+      value: value.value,
+      onValueChange: (details) => {
+        value.value = details.value
+      },
+    })),
+  )
+</script>
+```

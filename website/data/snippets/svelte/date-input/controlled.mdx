@@ -1,0 +1,12 @@
+```svelte
+<script lang="ts">
+  let value = $state<dateInput.DateValue[]>([])
+
+  const service = useMachine(dateInput.machine, () => ({
+    value,
+    onValueChange(details) {
+      value = details.value
+    },
+  }))
+</script>
+```

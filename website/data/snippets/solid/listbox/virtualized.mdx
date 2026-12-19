@@ -1,0 +1,36 @@
+```tsx
+const service = useMachine(listbox.machine, {
+  collection,
+  scrollToIndexFn(details) {
+    virtualizer().scrollToIndex(details.index, {
+      align: details.immediate ? "center" : "auto",
+    })
+  },
+})
+
+<div
+  ref={ref}
+  {...mergeProps(
+    () => virtualizer().getRootProps(),
+    () => api().getListProps(),
+  )}
+>
+  <div {...virtualizer().getContentProps()}>
+    <For each={virtualizer().getVirtualItems()}>
+      {(virtualItem) => {
+        const item = items[virtualItem.index]
+        return (
+          <div
+            {...mergeProps(
+              () => virtualizer().getItemProps(virtualItem),
+              () => api().getItemProps({ item }),
+            )}
+          >
+            {item.label}
+          </div>
+        )
+      }}
+    </For>
+  </div>
+</div>
+```

@@ -1,0 +1,13 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(menu.machine, {
+    onSelect(details) {
+      console.log(details.value, api.triggerValue)
+    },
+  })
+</script>
+
+{#each files as file (file.id)}
+  <div {...api.getContextTriggerProps({ value: file.id })}>{file.name}</div>
+{/each}
+```

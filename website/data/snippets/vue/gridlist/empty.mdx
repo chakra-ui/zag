@@ -1,0 +1,21 @@
+```html
+<script setup lang="ts">
+  const items = computed(() =>
+    files.filter((file) => file.name.includes(query.value)),
+  )
+  const collection = computed(() => gridlist.collection({ items: items.value }))
+</script>
+
+<template>
+  <div v-bind="api.getContentProps()">
+    <div
+      v-for="item in items"
+      :key="item.id"
+      v-bind="api.getItemProps({ item })"
+    >
+      ...
+    </div>
+    <div v-bind="api.getEmptyProps()">No files match "{{ query }}"</div>
+  </div>
+</template>
+```

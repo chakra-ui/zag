@@ -1,0 +1,11 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(menu.machine, {
+    navigate(details) {
+      goto(details.href)
+    },
+  })
+</script>
+
+<a href="/settings" {...api.getItemProps({ value: "settings" })}>Settings</a>
+```

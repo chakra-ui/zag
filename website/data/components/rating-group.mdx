@@ -52,14 +52,7 @@ Pass `value` and update it in `onValueChange`. For an uncontrolled rating, pass
 
 <Example id="RatingControlled">
 
-```tsx
-const [value, setValue] = useState(4)
-
-const service = useMachine(rating.machine, {
-  value,
-  onValueChange: (details) => setValue(details.value),
-})
-```
+<CodeSnippet id="rating-group/controlled.mdx" />
 
 </Example>
 
@@ -89,11 +82,11 @@ when the pointer leaves.
 
 <Example id="RatingHoverChange">
 
-```tsx
+```ts
 const service = useMachine(rating.machine, {
   onHoverChange(details) {
     // details => { hoveredValue: number }
-    setHovered(details.hoveredValue)
+    console.log(details.hoveredValue)
   },
 })
 ```
@@ -165,13 +158,7 @@ number, or an empty string when nothing is rated, and a form reset restores
 
 <Example id="RatingForm">
 
-```tsx {2}
-const service = useMachine(rating.machine, {
-  name: "score",
-})
-
-<input {...api.getHiddenInputProps()} />
-```
+<CodeSnippet id="rating-group/form.mdx" />
 
 </Example>
 
@@ -183,7 +170,6 @@ read-only state.
 
 ```tsx
 const service = useMachine(rating.machine, {
-  id: useId(),
   name: "score",
   field: fieldApi,
 })

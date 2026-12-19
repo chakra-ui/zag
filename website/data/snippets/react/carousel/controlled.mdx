@@ -1,0 +1,13 @@
+```tsx
+import { useState } from "react"
+
+const [page, setPage] = useState(0)
+
+const service = useMachine(carousel.machine, {
+  count: 8,
+  page,
+  onPageChange(details) {
+    setPage(details.page)
+  },
+})
+```

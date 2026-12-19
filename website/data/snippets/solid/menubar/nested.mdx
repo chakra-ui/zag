@@ -1,0 +1,14 @@
+```tsx
+import { onSettled } from "solid-js"
+
+const parent = useMachine(menu.machine, () => ({
+  id: "edit",
+  menubar: menubarContext?.(),
+}))
+const sub = useMachine(menu.machine, { id: "find" })
+
+onSettled(() => {
+  parentApi().setChild(sub)
+  subApi().setParent(parent)
+})
+```

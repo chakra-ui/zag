@@ -1,0 +1,14 @@
+```svelte {6-9}
+<script lang="ts">
+  let highlightedValue = $state<string | null>(null)
+
+  const service = useMachine(select.machine, () => ({
+    collection,
+    highlightedValue,
+    onHighlightChange(details) {
+      // details => { highlightedValue, highlightedItem, highlightedIndex, reason }
+      highlightedValue = details.highlightedValue
+    },
+  }))
+</script>
+```

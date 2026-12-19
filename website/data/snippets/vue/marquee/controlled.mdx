@@ -1,0 +1,17 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const playingRef = ref(true)
+
+  const service = useMachine(
+    marquee.machine,
+    computed(() => ({
+      playing: playingRef.value,
+      onPlayingChange(details) {
+        playingRef.value = details.playing
+      },
+    })),
+  )
+</script>
+```

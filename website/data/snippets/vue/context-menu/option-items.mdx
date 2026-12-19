@@ -1,0 +1,21 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const grid = ref(false)
+
+  const option = computed(() => ({
+    type: "checkbox",
+    value: "grid",
+    checked: grid.value,
+    onCheckedChange: (checked) => (grid.value = checked),
+  }))
+</script>
+
+<template>
+  <div v-bind="api.getOptionItemProps(option)">
+    <span v-bind="api.getItemIndicatorProps(option)">✓</span>
+    <span v-bind="api.getItemTextProps(option)">Show grid</span>
+  </div>
+</template>
+```

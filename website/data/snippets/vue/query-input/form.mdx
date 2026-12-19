@@ -1,0 +1,16 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(query.machine, {
+    id: useId(),
+    name: "q",
+    defaultValue: new URLSearchParams(location.search).get("q") ?? "",
+  })
+</script>
+
+<template>
+  <form action="/issues">
+    <div v-bind="api.getRootProps()"><!-- label, control --></div>
+    <button type="submit">Search</button>
+  </form>
+</template>
+```

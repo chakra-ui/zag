@@ -1,0 +1,12 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(fileUpload.machine, {
+    accept: "image/*",
+  })
+</script>
+
+<template>
+  <button v-bind="api.getTriggerProps()">Change</button>
+  <button v-bind="api.getClearTriggerProps()">Remove</button>
+</template>
+```

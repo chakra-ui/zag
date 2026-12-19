@@ -1,0 +1,13 @@
+```tsx {7-10}
+import { createSignal } from "solid-js"
+
+const [value, setValue] = createSignal<string | null>("Mango")
+
+const service = useMachine(scrollPicker.machine, () => ({
+  collection,
+  value: value(),
+  onValueChange(details) {
+    setValue(details.value)
+  },
+}))
+```

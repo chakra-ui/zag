@@ -1,0 +1,13 @@
+```svelte
+<script lang="ts">
+  let value = $state<string[][]>([])
+
+  const service = useMachine(cascadeSelect.machine, () => ({
+    collection,
+    value,
+    onValueChange(details) {
+      value = details.value
+    },
+  }))
+</script>
+```

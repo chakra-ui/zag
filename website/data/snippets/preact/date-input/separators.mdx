@@ -1,0 +1,9 @@
+```tsx
+{
+  api.getSegments().map((segment, i) => (
+    <span key={i} {...api.getSegmentProps({ segment })}>
+      {segment.type === "literal" ? "–" : segment.text}
+    </span>
+  ))
+}
+```

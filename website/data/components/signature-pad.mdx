@@ -68,18 +68,7 @@ Use `paths` and `onDraw`. To undo, drop the last path.
 
 <Example id="SignaturePadControlled">
 
-```tsx
-const [paths, setPaths] = useState<string[]>([])
-
-const service = useMachine(signaturePad.machine, {
-  paths,
-  onDraw(details) {
-    setPaths(details.paths)
-  },
-})
-
-const undo = () => setPaths((paths) => paths.slice(0, -1))
-```
+<CodeSnippet id="signature-pad/controlled.mdx" />
 
 </Example>
 
@@ -118,7 +107,7 @@ or `"image/svg+xml"`. JPEG gets a white background.
 ```tsx
 const service = useMachine(signaturePad.machine, {
   onDrawEnd(details) {
-    details.getDataUrl("image/png").then(setImageURL)
+    details.getDataUrl("image/png").then(showImage)
   },
 })
 ```
@@ -132,17 +121,7 @@ the image's data URL.
 
 <Example id="SignaturePadForm">
 
-```tsx
-const service = useMachine(signaturePad.machine, {
-  name: "signature",
-  required: true,
-  onDrawEnd(details) {
-    details.getDataUrl("image/svg+xml").then(setSignature)
-  },
-})
-
-<input {...api.getHiddenInputProps({ value: signature })} />
-```
+<CodeSnippet id="signature-pad/form.mdx" />
 
 </Example>
 

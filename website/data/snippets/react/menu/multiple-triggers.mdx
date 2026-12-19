@@ -1,0 +1,8 @@
+```tsx
+<button {...api.getTriggerProps({ value: "file" })}>File</button>
+<button {...api.getTriggerProps({ value: "edit" })}>Edit</button>
+
+{menus[api.triggerValue].map((item) => (
+  <div {...api.getItemProps({ value: item })}>{item}</div>
+))}
+```

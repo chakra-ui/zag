@@ -1,0 +1,7 @@
+```html
+<template>
+  <span v-bind="api.getIndicatorProps({ type: 'validating' })">Checking…</span>
+  <span v-bind="api.getIndicatorProps({ type: 'valid' })">Looks good</span>
+  <span v-bind="api.getIndicatorProps({ type: 'invalid' })">!</span>
+</template>
+```

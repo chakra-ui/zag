@@ -1,0 +1,14 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [open, setOpen] = useState(false)
+
+const service = useMachine(autocomplete.machine, {
+  id: useId(),
+  collection,
+  open,
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+})
+```

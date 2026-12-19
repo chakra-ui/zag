@@ -166,13 +166,7 @@ example to set it from your own buttons.
 
 <Example id="DrawerControlledSnapPoint">
 
-```tsx
-const service = useMachine(drawer.machine, {
-  snapPoints: [0.3, 0.5, 1],
-  snapPoint,
-  onSnapPointChange: (details) => setSnapPoint(details.snapPoint),
-})
-```
+<CodeSnippet id="drawer/controlled-snap-point.mdx" />
 
 </Example>
 

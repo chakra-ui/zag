@@ -1,0 +1,14 @@
+```tsx {7-10}
+import { useState } from "preact/hooks"
+
+const [highlightedValue, setHighlightedValue] = useState<string | null>(null)
+
+const service = useMachine(select.machine, {
+  collection,
+  highlightedValue,
+  onHighlightChange(details) {
+    // details => { highlightedValue, highlightedItem, highlightedIndex, reason }
+    setHighlightedValue(details.highlightedValue)
+  },
+})
+```

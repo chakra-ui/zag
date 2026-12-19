@@ -1,0 +1,9 @@
+```tsx
+<input {...api.getInputProps()} type="url" required />
+<span {...api.getErrorTextProps({ match: "valueMissing" })}>
+  A URL is required
+</span>
+<span {...api.getErrorTextProps({ match: "typeMismatch" })}>
+  Enter a full URL, including https://
+</span>
+```

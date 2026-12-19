@@ -1,0 +1,14 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [paths, setPaths] = useState<string[]>([])
+
+const service = useMachine(signaturePad.machine, {
+  paths,
+  onDraw(details) {
+    setPaths(details.paths)
+  },
+})
+
+const undo = () => setPaths((paths) => paths.slice(0, -1))
+```

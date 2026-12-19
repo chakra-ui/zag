@@ -52,14 +52,7 @@ Pass `value` and update it in `onValueChange`. For an uncontrolled code, pass
 
 <Example id="QrCodeControlled">
 
-```tsx {3-6}
-const [value, setValue] = useState("https://zagjs.com")
-
-const service = useMachine(qrCode.machine, {
-  value,
-  onValueChange: (details) => setValue(details.value),
-})
-```
+<CodeSnippet id="qr-code/controlled.mdx" />
 
 </Example>
 
@@ -293,6 +286,4 @@ modules around it, `1` by default. Use padding on a light container for more.
 A QR code is an image, and many users can't scan it. Show the link or text next
 to the code, and label the frame:
 
-```tsx
-<svg {...api.getFrameProps()} role="img" aria-label="QR code for zagjs.com">
-```
+<CodeSnippet id="qr-code/frame-label.mdx" />

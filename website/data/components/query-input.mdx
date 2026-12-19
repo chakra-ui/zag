@@ -497,7 +497,6 @@ function tokenize(value: string): query.Token[] {
 }
 
 const service = useMachine(query.machine, {
-  id: useId(),
   tokenize,
   collection: query.collection({ items: suggestions }),
   onSuggestionRequest(context) {
@@ -539,18 +538,7 @@ Set `name` to submit with a form. Resetting the form restores `defaultValue`.
 
 <Example id="QueryInputForm">
 
-```tsx
-const service = useMachine(query.machine, {
-  id: useId(),
-  name: "q",
-  defaultValue: new URLSearchParams(location.search).get("q") ?? "",
-})
-
-<form action="/issues">
-  <div {...api.getRootProps()}>{/* label, control */}</div>
-  <button type="submit">Search</button>
-</form>
-```
+<CodeSnippet id="query-input/form.mdx" />
 
 </Example>
 
@@ -560,7 +548,6 @@ const service = useMachine(query.machine, {
 
 ```tsx
 const service = useMachine(query.machine, {
-  id: useId(),
   readOnly: true,
 })
 ```
@@ -571,7 +558,6 @@ Use `translations` to change the labels screen readers hear.
 
 ```tsx
 const service = useMachine(query.machine, {
-  id: useId(),
   translations: {
     listLabel: "Filter suggestions",
     clearTriggerLabel: "Clear search",

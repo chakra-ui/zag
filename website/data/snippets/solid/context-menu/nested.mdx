@@ -1,0 +1,10 @@
+```tsx
+import { onSettled } from "solid-js"
+
+onSettled(() => {
+  api().setChild(shareService)
+  share().setParent(service)
+})
+
+<div {...api().getTriggerItemProps(share())}>Share</div>
+```

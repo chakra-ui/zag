@@ -1,0 +1,7 @@
+```svelte
+{#each api.getSegments() as segment, i (i)}
+  <span {...api.getSegmentProps({ segment })}>
+    {segment.type === "literal" ? "–" : segment.text}
+  </span>
+{/each}
+```

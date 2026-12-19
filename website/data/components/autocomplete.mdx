@@ -76,9 +76,8 @@ Both show a list as the user types. They differ in the value:
 
 Set `defaultValue` to prefill the input.
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   defaultValue: "Ma",
 })
@@ -91,20 +90,7 @@ previous text in the input.
 
 <Example id="AutocompleteControlled">
 
-```tsx
-const [value, setValue] = useState("")
-
-const service = useMachine(autocomplete.machine, {
-  id: useId(),
-  collection,
-  value,
-  onValueChange(details) {
-    // details => { value: string; reason?: ValueChangeReason }
-    if (details.value.length > 12) return
-    setValue(details.value)
-  },
-})
-```
+<CodeSnippet id="autocomplete/controlled.mdx" />
 
 </Example>
 
@@ -116,7 +102,6 @@ const service = useMachine(autocomplete.machine, {
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   onValueChange(details) {
     console.log(details.value, details.reason)
@@ -183,9 +168,8 @@ const collection = autocomplete.collection({
 
 <Example id="AutocompleteModes">
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   mode: "both",
 })
@@ -206,7 +190,6 @@ at either end of the list.
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   autoHighlight: true,
   loopFocus: false,
@@ -224,7 +207,6 @@ on click, when there's something to show before typing.
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   openOnClick: true,
   onOpenChange(details) {
@@ -242,7 +224,6 @@ characters.
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   openOnChange: (details) => details.value.length >= 2,
 })
@@ -255,16 +236,7 @@ Use `open` and `onOpenChange` to control whether the suggestions show, or
 
 <Example id="AutocompleteControlledOpen">
 
-```tsx
-const service = useMachine(autocomplete.machine, {
-  id: useId(),
-  collection,
-  open,
-  onOpenChange(details) {
-    setOpen(details.open)
-  },
-})
-```
+<CodeSnippet id="autocomplete/controlled-open.mdx" />
 
 </Example>
 
@@ -275,13 +247,7 @@ the input is empty. The trigger opens the suggestions.
 
 <Example id="AutocompleteClearTrigger">
 
-```tsx
-<div {...api.getControlProps()}>
-  <input {...api.getInputProps()} />
-  <button {...api.getClearTriggerProps()}>✕</button>
-  <button {...api.getTriggerProps()}>▼</button>
-</div>
-```
+<CodeSnippet id="autocomplete/clear-trigger.mdx" />
 
 </Example>
 
@@ -292,9 +258,8 @@ the input is empty. The trigger opens the suggestions.
 `disabled` blocks focus, changes and form submission. `readOnly` blocks changes
 but keeps the input focusable and submitted.
 
-```tsx {4}
+```tsx {3}
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   disabled: true,
 })
@@ -327,7 +292,6 @@ highlight follows typing, opening or closing. Use `highlightedValue` and
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   onHighlightChange(details) {
     // details => { highlightedValue: string | null; highlightedItem: CollectionItem | null; reason?: HighlightChangeReason }
@@ -347,7 +311,6 @@ suggestions that share a label.
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   onSelect(details) {
     // details => { itemValue: string; value: string; modifiers: ModifierKeys }
@@ -365,28 +328,7 @@ and `getItemGroupLabelProps`. Use `getSeparatorProps` between groups.
 
 <Example id="AutocompleteGrouped">
 
-```tsx
-const collection = autocomplete.collection({
-  items,
-  groupBy: (item) => item.type,
-})
-
-<div {...api.getListProps()}>
-  {collection.group().map(([type, items], index) => (
-    <Fragment key={type}>
-      {index > 0 && <hr {...api.getSeparatorProps()} />}
-      <div {...api.getItemGroupProps({ id: type })}>
-        <div {...api.getItemGroupLabelProps({ htmlFor: type })}>{type}</div>
-        {items.map((item) => (
-          <div key={item.value} {...api.getItemProps({ item })}>
-            <span {...api.getItemTextProps({ item })}>{item.label}</span>
-          </div>
-        ))}
-      </div>
-    </Fragment>
-  ))}
-</div>
-```
+<CodeSnippet id="autocomplete/groups.mdx" />
 
 </Example>
 
@@ -400,13 +342,7 @@ markup.
 
 <Example id="AutocompleteRichItems">
 
-```tsx
-<li {...api.getItemProps({ item })}>
-  <Icon aria-hidden />
-  <span {...api.getItemTextProps({ item })}>{item.label}</span>
-  <span aria-hidden>{item.description}</span>
-</li>
-```
+<CodeSnippet id="autocomplete/rich-items.mdx" />
 
 </Example>
 
@@ -420,7 +356,6 @@ control's width and open below it (`bottom-start`) by default. See
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   positioning: { placement: "top-start" },
 })
@@ -438,7 +373,6 @@ Set `name` to submit the text, and `required` to block an empty submit.
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   name: "country",
   required: true,
@@ -455,7 +389,6 @@ If the input sits outside the form element, set `form` to the form's id.
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   name: "country",
   form: "checkout-form",
@@ -469,23 +402,7 @@ search box does. `Enter` on the typed text submits it as well.
 
 <Example id="AutocompleteSearch">
 
-```tsx
-const service = useMachine(autocomplete.machine, {
-  id: useId(),
-  collection,
-  name: "q",
-  submitOnSelect: true,
-})
-
-<form role="search" onSubmit={search}>
-  <div {...api.getRootProps()}>
-    <label {...api.getLabelProps()}>Search docs</label>
-    <div {...api.getControlProps()}>
-      <input {...api.getInputProps()} type="search" />
-    </div>
-  </div>
-</form>
-```
+<CodeSnippet id="autocomplete/submit-on-select.mdx" />
 
 </Example>
 
@@ -494,20 +411,7 @@ const service = useMachine(autocomplete.machine, {
 Render suggestions as anchors to build a jump-to menu. `Enter` on a highlighted
 link follows it. Pass `navigate` to route with your framework's router instead.
 
-```tsx
-const service = useMachine(autocomplete.machine, {
-  id: useId(),
-  collection,
-  navigate(details) {
-    // details => { value: string; node: HTMLAnchorElement; href: string; modifiers: ModifierKeys }
-    router.push(details.href)
-  },
-})
-
-<a href={item.href} {...api.getItemProps({ item })}>
-  <span {...api.getItemTextProps({ item })}>{item.label}</span>
-</a>
-```
+<CodeSnippet id="autocomplete/links.mdx" />
 
 ### Programmatic control
 
@@ -529,7 +433,6 @@ They default to "Show suggestions" and "Clear".
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   translations: {
     triggerLabel: "Show countries",
@@ -546,7 +449,6 @@ the messages:
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   loading: isFetching,
   translations: {
@@ -585,7 +487,6 @@ const listService = useMachine(asyncList.machine, {
 const list = asyncList.connect(listService)
 
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection: autocomplete.collection({ items: list.items }),
   loading: list.isLoading,
   onValueChange({ value, reason }) {
@@ -605,18 +506,7 @@ types. Add `openOnClick` so the recent list shows on click.
 
 <Example id="AutocompleteRecent">
 
-```tsx
-const showRecent = value.trim() === ""
-const items = showRecent ? recent : topics.filter((t) => contains(t, value))
-
-const service = useMachine(autocomplete.machine, {
-  id: useId(),
-  collection: autocomplete.collection({ items }),
-  openOnClick: true,
-  value,
-  onValueChange: (details) => setValue(details.value),
-})
-```
+<CodeSnippet id="autocomplete/recent-searches.mdx" />
 
 </Example>
 
@@ -630,16 +520,7 @@ inside each suggestion.
 
 <Example id="AutocompleteHighlightMatches">
 
-```tsx
-import { highlightWord } from "@zag-js/utils/search"
-
-;<span {...api.getItemTextProps({ item })}>
-  {highlightWord({ text: item.label, query: api.value, ignoreCase: true }).map(
-    (chunk, index) =>
-      chunk.match ? <mark key={index}>{chunk.text}</mark> : chunk.text,
-  )}
-</span>
-```
+<CodeSnippet id="autocomplete/highlight-matches.mdx" />
 
 </Example>
 
@@ -673,16 +554,7 @@ Slice the matches before building the collection, and say how many are hidden.
 
 <Example id="AutocompleteLimit">
 
-```tsx
-const matches = countries.filter((item) => contains(item.label, value))
-const items = matches.slice(0, 8)
-const hidden = matches.length - items.length
-
-<div {...api.getContentProps()}>
-  <ul {...api.getListProps()}>{/* items */}</ul>
-  {hidden > 0 && <div role="status">{hidden} more. Keep typing to narrow them.</div>}
-</div>
-```
+<CodeSnippet id="autocomplete/limit-results.mdx" />
 
 </Example>
 
@@ -696,7 +568,6 @@ navigation scrolls rows that aren't mounted into view.
 
 ```tsx
 const service = useMachine(autocomplete.machine, {
-  id: useId(),
   collection,
   scrollToIndexFn(details) {
     virtualizer.scrollToIndex(details.index, {

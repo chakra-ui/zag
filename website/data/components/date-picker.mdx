@@ -73,15 +73,7 @@ the first ones. `details.reason` says what changed the value.
 
 <Example id="DatePickerControlled">
 
-```tsx
-const service = useMachine(datePicker.machine, {
-  value,
-  onValueChange(details) {
-    // details => { value, valueAsString, view, reason }
-    setValue(details.value)
-  },
-})
-```
+<CodeSnippet id="date-picker/controlled.mdx" />
 
 </Example>
 
@@ -112,14 +104,7 @@ open.
 
 <Example id="DatePickerControlledOpen">
 
-```tsx
-const service = useMachine(datePicker.machine, {
-  open,
-  onOpenChange(details) {
-    setOpen(details.open)
-  },
-})
-```
+<CodeSnippet id="date-picker/controlled-open.mdx" />
 
 </Example>
 

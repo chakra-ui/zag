@@ -1,0 +1,9 @@
+```svelte
+<script lang="ts">
+  const state = $derived(api.getItemState({ value: item.value }))
+</script>
+
+<span {...api.getItemIndicatorProps({ value: item.value })}>
+  {state.expanded ? "Hide" : "Show"}
+</span>
+```

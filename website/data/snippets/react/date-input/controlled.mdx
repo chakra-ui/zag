@@ -1,0 +1,12 @@
+```tsx
+import { useState } from "react"
+
+const [value, setValue] = useState<dateInput.DateValue[]>([])
+
+const service = useMachine(dateInput.machine, {
+  value,
+  onValueChange(details) {
+    setValue(details.value)
+  },
+})
+```

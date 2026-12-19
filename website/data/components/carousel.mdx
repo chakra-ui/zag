@@ -87,17 +87,7 @@ Use `page` and `onPageChange` to control the page.
 
 <Example id="CarouselControlled">
 
-```tsx
-const [page, setPage] = useState(0)
-
-const service = useMachine(carousel.machine, {
-  count: 8,
-  page,
-  onPageChange(details) {
-    setPage(details.page)
-  },
-})
-```
+<CodeSnippet id="carousel/controlled.mdx" />
 
 </Example>
 
@@ -216,14 +206,7 @@ Pass `snapAlign` to `getItemProps` to snap slides to the `start`, `center` or
 
 <Example id="CarouselSnapAlign">
 
-```tsx
-const service = useMachine(carousel.machine, {
-  snapType: "proximity",
-})
-
-// ...
-<div {...api.getItemProps({ index, snapAlign: "center" })} />
-```
+<CodeSnippet id="carousel/snap-align.mdx" />
 
 </Example>
 
@@ -284,11 +267,7 @@ Each page it turns is reported by `onPageChange` with `reason: "autoplay"`.
 Render the autoplay trigger to let users start and stop it, or call `api.play()`
 and `api.pause()`. `api.isPlaying` tells you which.
 
-```tsx
-<button {...api.getAutoplayTriggerProps()}>
-  {api.isPlaying ? "Pause" : "Play"}
-</button>
-```
+<CodeSnippet id="carousel/autoplay-trigger.mdx" />
 
 ### Controlled autoplay
 
@@ -297,17 +276,7 @@ focus then call `onPlayingChange` and wait for `playing` to change.
 
 <Example id="CarouselAutoplayControlled">
 
-```tsx
-const [playing, setPlaying] = useState(true)
-
-const service = useMachine(carousel.machine, {
-  autoPlay: { delay: 2000 },
-  playing,
-  onPlayingChange(details) {
-    setPlaying(details.playing)
-  },
-})
-```
+<CodeSnippet id="carousel/autoplay-controlled.mdx" />
 
 </Example>
 
@@ -339,9 +308,7 @@ default. Use `api.page` and `api.pageSnapPoints.length` to draw a bar.
 
 <Example id="CarouselProgress">
 
-```tsx
-<span {...api.getProgressTextProps()}>{api.getProgressText()}</span>
-```
+<CodeSnippet id="carousel/progress.mdx" />
 
 </Example>
 
@@ -352,19 +319,7 @@ Render your own buttons that call `api.scrollToIndex`, and mark the one for
 
 <Example id="CarouselThumbnails">
 
-```tsx
-{
-  items.map((item, index) => (
-    <button
-      key={index}
-      aria-current={api.page === index || undefined}
-      onClick={() => api.scrollToIndex(index)}
-    >
-      <img src={item.thumb} alt="" />
-    </button>
-  ))
-}
-```
+<CodeSnippet id="carousel/thumbnails.mdx" />
 
 </Example>
 

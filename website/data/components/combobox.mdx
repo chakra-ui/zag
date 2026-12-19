@@ -227,16 +227,7 @@ Use `inputValue` and `onInputValueChange` to control the text.
 
 <Example id="ComboboxFiltering">
 
-```tsx
-const service = useMachine(combobox.machine, {
-  collection,
-  inputValue,
-  onInputValueChange(details) {
-    // details => { inputValue: string; reason?: InputValueChangeReason }
-    setInputValue(details.inputValue)
-  },
-})
-```
+<CodeSnippet id="combobox/controlled-input.mdx" />
 
 </Example>
 
@@ -247,16 +238,7 @@ uncontrolled initial state.
 
 <Example id="ComboboxControlledOpen">
 
-```tsx
-const service = useMachine(combobox.machine, {
-  collection,
-  open,
-  onOpenChange(details) {
-    // details => { open: boolean; reason?: OpenChangeReason; value: string[] }
-    setOpen(details.open)
-  },
-})
-```
+<CodeSnippet id="combobox/controlled-open.mdx" />
 
 </Example>
 

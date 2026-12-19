@@ -1,0 +1,13 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [playing, setPlaying] = createSignal(true)
+
+const service = useMachine(carousel.machine, () => ({
+  autoPlay: { delay: 2000 },
+  playing: playing(),
+  onPlayingChange(details) {
+    setPlaying(details.playing)
+  },
+}))
+```

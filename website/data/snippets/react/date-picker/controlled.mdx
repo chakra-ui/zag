@@ -1,0 +1,13 @@
+```tsx
+import { useState } from "react"
+
+const [value, setValue] = useState<datePicker.DateValue[]>([])
+
+const service = useMachine(datePicker.machine, {
+  value,
+  onValueChange(details) {
+    // details => { value, valueAsString, view, reason }
+    setValue(details.value)
+  },
+})
+```

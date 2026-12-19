@@ -1,0 +1,13 @@
+```tsx
+import { useState } from "react"
+
+const [pageSize, setPageSize] = useState(20)
+
+const service = useMachine(pagination.machine, {
+  count: 500,
+  pageSize,
+  onPageSizeChange(details) {
+    setPageSize(details.pageSize)
+  },
+})
+```

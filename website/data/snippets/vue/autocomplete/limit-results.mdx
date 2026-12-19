@@ -1,0 +1,20 @@
+```html
+<script setup lang="ts">
+  const matches = computed(() =>
+    countries.filter((item) => contains(item.label, value.value)),
+  )
+  const items = computed(() => matches.value.slice(0, 8))
+  const hidden = computed(() => matches.value.length - items.value.length)
+</script>
+
+<template>
+  <div v-bind="api.getContentProps()">
+    <ul v-bind="api.getListProps()">
+      <!-- items -->
+    </ul>
+    <div v-if="hidden > 0" role="status">
+      {{ hidden }} more. Keep typing to narrow them.
+    </div>
+  </div>
+</template>
+```

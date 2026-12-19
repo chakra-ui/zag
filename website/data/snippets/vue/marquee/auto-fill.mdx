@@ -1,0 +1,15 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(marquee.machine, { autoFill: true })
+</script>
+
+<template>
+  <div
+    v-for="(_, index) in api.contentCount"
+    :key="index"
+    v-bind="api.getContentProps({ index })"
+  >
+    <!-- items -->
+  </div>
+</template>
+```

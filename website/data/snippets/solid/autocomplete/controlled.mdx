@@ -1,0 +1,16 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [value, setValue] = createSignal("")
+
+const service = useMachine(autocomplete.machine, () => ({
+  id: createUniqueId(),
+  collection: collection(),
+  value: value(),
+  onValueChange(details) {
+    // details => { value: string; reason?: ValueChangeReason }
+    if (details.value.length > 12) return
+    setValue(details.value)
+  },
+}))
+```

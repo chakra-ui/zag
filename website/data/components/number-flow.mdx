@@ -60,14 +60,7 @@ Pass the number as `value`. Pass a new one to roll to it.
 
 <Example id="NumberFlowValue">
 
-```tsx {5}
-const [price, setPrice] = useState(12)
-
-const service = useMachine(numberFlow.machine, {
-  id: useId(),
-  value: price,
-})
-```
+<CodeSnippet id="number-flow/value.mdx" />
 
 </Example>
 
@@ -78,15 +71,13 @@ separators.
 
 <Example id="NumberFlowFormat">
 
-```tsx {3-4}
+```tsx {2-3}
 const service = useMachine(numberFlow.machine, {
-  id: useId(),
   locale: "de-DE",
   formatOptions: { style: "currency", currency: "EUR" },
 })
 
 const followers = useMachine(numberFlow.machine, {
-  id: useId(),
   formatOptions: { notation: "compact" },
 })
 ```
@@ -95,9 +86,8 @@ const followers = useMachine(numberFlow.machine, {
 
 Locales with their own digits roll through them, like `٠` to `٩` in `ar-EG`.
 
-```tsx {3}
+```tsx {2}
 const service = useMachine(numberFlow.machine, {
-  id: useId(),
   locale: "ar-EG",
 })
 ```
@@ -108,9 +98,8 @@ const service = useMachine(numberFlow.machine, {
 
 <Example id="NumberFlowAffix">
 
-```tsx {3-4}
+```tsx {2-3}
 const service = useMachine(numberFlow.machine, {
-  id: useId(),
   prefix: "~",
   suffix: " req/s",
 })
@@ -132,9 +121,8 @@ Screen readers read them as part of the value.
 
 <Example id="NumberFlowSpinMode">
 
-```tsx {3}
+```tsx {2}
 const service = useMachine(numberFlow.machine, {
-  id: useId(),
   spinMode: "continuous",
 })
 ```
@@ -150,9 +138,8 @@ digits are added or removed. Both take CSS values.
 
 <Example id="NumberFlowTiming">
 
-```tsx {3-4}
+```tsx {2-3}
 const service = useMachine(numberFlow.machine, {
-  id: useId(),
   spinTiming: { duration: "1200ms", easing: "cubic-bezier(0.2, 0, 0, 1)" },
   transformTiming: { duration: "600ms", easing: "ease-out" },
 })
@@ -166,9 +153,8 @@ const service = useMachine(numberFlow.machine, {
 
 <Example id="NumberFlowStagger">
 
-```tsx {3}
+```tsx {2}
 const service = useMachine(numberFlow.machine, {
-  id: useId(),
   spinTiming: { stagger: "40ms" },
 })
 ```
@@ -182,9 +168,8 @@ settle. Changes during a spin count as one spin.
 
 <Example id="NumberFlowSpinEvents">
 
-```tsx {3-9}
+```tsx {2-8}
 const service = useMachine(numberFlow.machine, {
-  id: useId(),
   onSpinStart(details) {
     // details => { places: number[] }
     console.log("spinning", details.places)
@@ -207,9 +192,8 @@ changes once the roll settles.
 
 <Example>
 
-```tsx {3}
+```tsx {2}
 const service = useMachine(numberFlow.machine, {
-  id: useId(),
   "aria-live": "polite",
 })
 ```

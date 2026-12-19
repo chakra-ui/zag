@@ -1,0 +1,10 @@
+```svelte
+<script lang="ts">
+  let size = $state({ width: 320, height: 200 })
+
+  const service = useMachine(floatingPanel.machine, () => ({
+    size,
+    onSizeChange: (details) => (size = details.size),
+  }))
+</script>
+```

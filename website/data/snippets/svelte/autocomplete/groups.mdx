@@ -1,0 +1,24 @@
+```svelte
+<script lang="ts">
+  const collection = autocomplete.collection({
+    items,
+    groupBy: (item) => item.type,
+  })
+</script>
+
+<div {...api.getListProps()}>
+  {#each collection.group() as [type, items], index (type)}
+    {#if index > 0}
+      <hr {...api.getSeparatorProps()} />
+    {/if}
+    <div {...api.getItemGroupProps({ id: type })}>
+      <div {...api.getItemGroupLabelProps({ htmlFor: type })}>{type}</div>
+      {#each items as item (item.value)}
+        <div {...api.getItemProps({ item })}>
+          <span {...api.getItemTextProps({ item })}>{item.label}</span>
+        </div>
+      {/each}
+    </div>
+  {/each}
+</div>
+```

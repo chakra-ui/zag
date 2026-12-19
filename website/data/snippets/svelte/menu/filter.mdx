@@ -1,0 +1,14 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(menu.machine, {
+    popupType: "dialog",
+    autoHighlight: true,
+  })
+</script>
+
+<div {...api.getContentProps()}>
+  <input {...api.getInputProps()} bind:value={query} />
+  <div {...api.getEmptyProps()}>{matches.length === 0 ? "No results" : ""}</div>
+  <div {...api.getListProps()}><!-- matches --></div>
+</div>
+```

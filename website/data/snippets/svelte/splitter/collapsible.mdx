@@ -1,0 +1,23 @@
+```svelte {4,12-21}
+<script lang="ts">
+  const service = useMachine(splitter.machine, {
+    panels: [
+      { id: "a", collapsible: true, collapsedSize: 6, minSize: 20 },
+      { id: "b", minSize: 50 },
+    ],
+  })
+
+  const collapsed = $derived(api.isPanelCollapsed("a"))
+</script>
+
+<button
+  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+  onclick={() => (collapsed ? api.expandPanel("a") : api.collapsePanel("a"))}
+>
+  {#if collapsed}
+    <PanelLeftOpen />
+  {:else}
+    <PanelLeftClose />
+  {/if}
+</button>
+```

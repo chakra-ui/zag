@@ -1,0 +1,17 @@
+```svelte
+<script lang="ts">
+  let value = $state(["react"])
+
+  const service = useMachine(listbox.machine, () => ({
+    collection,
+    selectionMode: "multiple",
+    value,
+    onValueChange: (details) => {
+      value = details.value
+    },
+  }))
+</script>
+
+<button onclick={() => (value = ["svelte", "vue"])}>Pick Svelte and Vue</button>
+<button onclick={() => (value = [])}>Clear</button>
+```

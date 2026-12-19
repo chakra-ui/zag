@@ -1,0 +1,33 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(editable.machine, {
+    activationMode: "dblclick",
+    getValueText: (value) => files.get(value).name,
+    canEdit: (value) => !files.get(value).locked,
+    onCommit: ({ value, text }) => rename(value, text),
+  })
+
+  const api = computed(() => editable.connect(service, normalizeProps))
+</script>
+
+<template>
+  <ul>
+    <li v-for="file in files" :key="file.id">
+      <input
+        v-if="api.isEditing(file.id)"
+        v-bind="api.getInputProps()"
+        :aria-label="`Rename ${file.name}`"
+      />
+      <span v-else v-bind="api.getPreviewProps({ value: file.id })">
+        {{ file.name }}
+      </span>
+      <button
+        :disabled="!api.isEditable(file.id)"
+        @click="api.edit({ value: file.id })"
+      >
+        Rename
+      </button>
+    </li>
+  </ul>
+</template>
+```

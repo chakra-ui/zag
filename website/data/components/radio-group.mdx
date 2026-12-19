@@ -50,14 +50,7 @@ Pass `value` and update it in `onValueChange`. For an uncontrolled group, pass
 
 <Example id="RadioGroupControlled">
 
-```tsx
-const [value, setValue] = useState<string | null>("standard")
-
-const service = useMachine(radio.machine, {
-  value,
-  onValueChange: (details) => setValue(details.value),
-})
-```
+<CodeSnippet id="radio-group/controlled.mdx" />
 
 </Example>
 
@@ -86,16 +79,7 @@ the item text.
 
 <Example id="RadioGroupCards">
 
-```tsx
-<label {...api.getItemProps({ value: "pro" })}>
-  <span {...api.getItemTextProps({ value: "pro" })}>
-    Pro
-    <span>$20 a month, for one team</span>
-  </span>
-  <input {...api.getItemHiddenInputProps({ value: "pro" })} />
-  <div {...api.getItemControlProps({ value: "pro" })} />
-</label>
-```
+<CodeSnippet id="radio-group/cards.mdx" />
 
 </Example>
 
@@ -107,15 +91,7 @@ can't be checked. Pass it to each part, so they all get `data-disabled`. Set
 
 <Example id="RadioGroupDisabledItem">
 
-```tsx
-const item = { value: "same-day", disabled: true }
-
-<label {...api.getItemProps(item)}>
-  <span {...api.getItemTextProps(item)}>Same-day delivery</span>
-  <input {...api.getItemHiddenInputProps(item)} />
-  <div {...api.getItemControlProps(item)} />
-</label>
-```
+<CodeSnippet id="radio-group/disabled-item.mdx" />
 
 </Example>
 
@@ -160,11 +136,10 @@ read-only state. Submit the form below without a choice to see the error.
 <Example id="RadioGroupField">
 
 ```tsx
-const fieldService = useMachine(field.machine, { id: useId(), required: true })
+const fieldService = useMachine(field.machine, { required: true })
 const fieldApi = field.connect(fieldService, normalizeProps)
 
 const service = useMachine(radio.machine, {
-  id: useId(),
   name: "contact",
   field: fieldApi,
 })

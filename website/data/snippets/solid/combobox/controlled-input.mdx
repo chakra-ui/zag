@@ -1,0 +1,14 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [inputValue, setInputValue] = createSignal("")
+
+const service = useMachine(combobox.machine, () => ({
+  collection,
+  inputValue: inputValue(),
+  onInputValueChange(details) {
+    // details => { inputValue: string; reason?: InputValueChangeReason }
+    setInputValue(details.inputValue)
+  },
+}))
+```

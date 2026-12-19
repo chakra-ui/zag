@@ -1,0 +1,22 @@
+```html {4,13-19}
+<script setup lang="ts">
+  const service = useMachine(splitter.machine, {
+    panels: [
+      { id: "a", collapsible: true, collapsedSize: 6, minSize: 20 },
+      { id: "b", minSize: 50 },
+    ],
+  })
+
+  const collapsed = computed(() => api.value.isPanelCollapsed("a"))
+</script>
+
+<template>
+  <button
+    :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+    @click="collapsed ? api.expandPanel('a') : api.collapsePanel('a')"
+  >
+    <PanelLeftOpen v-if="collapsed" />
+    <PanelLeftClose v-else />
+  </button>
+</template>
+```

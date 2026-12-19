@@ -1,0 +1,11 @@
+```tsx
+const service = useMachine(menu.machine, {
+  navigate(details) {
+    navigate(details.href)
+  },
+})
+
+<a href="/settings" {...api().getItemProps({ value: "settings" })}>
+  Settings
+</a>
+```

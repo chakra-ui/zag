@@ -1,0 +1,7 @@
+```svelte
+{#if !api.isAtBottom}
+  <button onclick={() => api.scrollToEdge({ edge: "bottom" })}>
+    Jump to latest
+  </button>
+{/if}
+```

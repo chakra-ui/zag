@@ -225,14 +225,7 @@ caused the change, like `trigger-click` or `escape-key`.
 
 <Example id="ColorPickerOpenControlled">
 
-```tsx {2-5}
-const service = useMachine(colorPicker.machine, {
-  open,
-  onOpenChange(details) {
-    setOpen(details.open)
-  },
-})
-```
+<CodeSnippet id="color-picker/controlled-open.mdx" />
 
 </Example>
 

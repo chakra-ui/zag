@@ -1,0 +1,9 @@
+```html
+<template>
+  <div v-bind="api.getControlProps()">
+    <button v-bind="api.getStageTriggerProps({ stage: 'minimized' })">–</button>
+    <button v-bind="api.getStageTriggerProps({ stage: 'maximized' })">□</button>
+    <button v-bind="api.getStageTriggerProps({ stage: 'default' })">↙</button>
+  </div>
+</template>
+```

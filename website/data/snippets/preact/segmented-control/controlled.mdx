@@ -1,0 +1,10 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [value, setValue] = useState<string | null>("30d")
+
+const service = useMachine(segmentedControl.machine, {
+  value,
+  onValueChange: (details) => setValue(details.value),
+})
+```

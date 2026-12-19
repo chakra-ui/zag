@@ -1,0 +1,11 @@
+```svelte
+<script lang="ts">
+  let snapPoint = $state<number | string | null>(1)
+
+  const service = useMachine(drawer.machine, () => ({
+    snapPoints: [0.3, 0.5, 1],
+    snapPoint,
+    onSnapPointChange: (details) => (snapPoint = details.snapPoint),
+  }))
+</script>
+```

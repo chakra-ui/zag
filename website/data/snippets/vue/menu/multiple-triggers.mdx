@@ -1,0 +1,12 @@
+```html
+<button v-bind="api.getTriggerProps({ value: 'file' })">File</button>
+<button v-bind="api.getTriggerProps({ value: 'edit' })">Edit</button>
+
+<div
+  v-for="item in menus[api.triggerValue]"
+  :key="item"
+  v-bind="api.getItemProps({ value: item })"
+>
+  {{ item }}
+</div>
+```

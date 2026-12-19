@@ -1,0 +1,10 @@
+```svelte
+{#each items as item, index}
+  <button
+    aria-current={api.page === index || undefined}
+    onclick={() => api.scrollToIndex(index)}
+  >
+    <img src={item.thumb} alt="" />
+  </button>
+{/each}
+```

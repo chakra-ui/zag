@@ -1,0 +1,17 @@
+```tsx {7-10}
+import { createSignal } from "solid-js"
+
+const [invalid, setInvalid] = createSignal(false)
+
+const service = useMachine(pinInput.machine, () => ({
+  count: 6,
+  invalid: invalid(),
+  onValueChange() {
+    setInvalid(false)
+  },
+  async onValueComplete(details) {
+    const ok = await verify(details.valueAsString)
+    setInvalid(!ok)
+  },
+}))
+```

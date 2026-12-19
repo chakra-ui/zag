@@ -1,0 +1,16 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const snapPointRef = ref<number | string | null>(1)
+
+  const service = useMachine(
+    drawer.machine,
+    computed(() => ({
+      snapPoints: [0.3, 0.5, 1],
+      snapPoint: snapPointRef.value,
+      onSnapPointChange: (details) => (snapPointRef.value = details.snapPoint),
+    })),
+  )
+</script>
+```

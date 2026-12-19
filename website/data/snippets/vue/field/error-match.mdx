@@ -1,0 +1,11 @@
+```html
+<template>
+  <input v-bind="api.getInputProps()" type="url" required />
+  <span v-bind="api.getErrorTextProps({ match: 'valueMissing' })">
+    A URL is required
+  </span>
+  <span v-bind="api.getErrorTextProps({ match: 'typeMismatch' })">
+    Enter a full URL, including https://
+  </span>
+</template>
+```

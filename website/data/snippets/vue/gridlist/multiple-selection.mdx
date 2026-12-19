@@ -1,0 +1,25 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const value = ref(["ada"])
+
+  const service = useMachine(
+    gridlist.machine,
+    computed(() => ({
+      collection,
+      selectionMode: "multiple",
+      value: value.value,
+      onValueChange: (details) => {
+        value.value = details.value
+      },
+    })),
+  )
+</script>
+
+<template>
+  <button v-if="api.hasCheckbox" v-bind="api.getItemCheckboxProps({ item })">
+    <CheckIcon v-bind="api.getItemIndicatorProps({ item })" />
+  </button>
+</template>
+```

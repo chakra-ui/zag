@@ -1,0 +1,16 @@
+```tsx {9-12}
+import { createSignal } from "solid-js"
+
+const [highlightedValue, setHighlightedValue] = createSignal<string | null>(
+  null,
+)
+
+const service = useMachine(select.machine, () => ({
+  collection,
+  highlightedValue: highlightedValue(),
+  onHighlightChange(details) {
+    // details => { highlightedValue, highlightedItem, highlightedIndex, reason }
+    setHighlightedValue(details.highlightedValue)
+  },
+}))
+```

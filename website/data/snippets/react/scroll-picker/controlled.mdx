@@ -1,0 +1,13 @@
+```tsx {7-10}
+import { useState } from "react"
+
+const [value, setValue] = useState<string | null>("Mango")
+
+const service = useMachine(scrollPicker.machine, {
+  collection,
+  value,
+  onValueChange(details) {
+    setValue(details.value)
+  },
+})
+```

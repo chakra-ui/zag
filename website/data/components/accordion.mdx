@@ -116,8 +116,8 @@ keyboard shortcut. The change reports `reason: "script"`.
 
 <Example id="AccordionSetValue">
 
-```tsx
-<button onClick={() => api.setValue(["returns"])}>Open returns</button>
+```ts
+api.setValue(["returns"])
 ```
 
 </Example>
@@ -183,23 +183,7 @@ navigation and can't be opened or closed.
 
 <Example id="AccordionDisabled">
 
-```tsx
-//...
-<div {...api.getItemProps({ value: "item", disabled: true })}>
-  <h3 {...api.getItemHeaderProps({ value: "item", disabled: true })}>
-    <button {...api.getItemTriggerProps({ value: "item", disabled: true })}>
-      Trigger
-      <span {...api.getItemIndicatorProps({ value: "item", disabled: true })}>
-        ▾
-      </span>
-    </button>
-  </h3>
-  <div {...api.getItemContentProps({ value: "item", disabled: true })}>
-    Content
-  </div>
-</div>
-//...
-```
+<CodeSnippet id="accordion/disabled-item.mdx" />
 
 </Example>
 
@@ -220,13 +204,7 @@ disabled items, like a text label in place of the chevron.
 
 <Example id="AccordionItemState">
 
-```tsx
-const state = api.getItemState({ value: item.value })
-
-<span {...api.getItemIndicatorProps({ value: item.value })}>
-  {state.expanded ? "Hide" : "Show"}
-</span>
-```
+<CodeSnippet id="accordion/item-state.mdx" />
 
 </Example>
 
@@ -237,11 +215,7 @@ machine, so opening a nested item doesn't affect its parent.
 
 <Example id="AccordionNested">
 
-```tsx
-<div {...api.getItemContentProps({ value: "billing" })}>
-  <BillingAccordion />
-</div>
-```
+<CodeSnippet id="accordion/nested.mdx" />
 
 </Example>
 
@@ -250,24 +224,7 @@ machine, so opening a nested item doesn't affect its parent.
 Control `value` and keep it in step with the URL hash, so a link like
 `#faq-returns` opens that item and the address updates as items open.
 
-```tsx
-const [value, setValue] = useState<string[]>([])
-
-useEffect(() => {
-  const open = () => setValue([location.hash.slice(1)])
-  open()
-  window.addEventListener("hashchange", open)
-  return () => window.removeEventListener("hashchange", open)
-}, [])
-
-const service = useMachine(accordion.machine, {
-  value,
-  onValueChange(details) {
-    setValue(details.value)
-    history.replaceState(null, "", `#${details.value[0] ?? ""}`)
-  },
-})
-```
+<CodeSnippet id="accordion/url-hash.mdx" />
 
 ### Find-in-page
 

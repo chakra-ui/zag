@@ -1,0 +1,21 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const valueRef = ref("")
+
+  const service = useMachine(
+    autocomplete.machine,
+    computed(() => ({
+      id: useId(),
+      collection: collection.value,
+      value: valueRef.value,
+      onValueChange(details) {
+        // details => { value: string; reason?: ValueChangeReason }
+        if (details.value.length > 12) return
+        valueRef.value = details.value
+      },
+    })),
+  )
+</script>
+```

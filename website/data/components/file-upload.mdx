@@ -82,14 +82,7 @@ removes it, and is hidden while the list is empty.
 
 <Example id="FileUploadSingle">
 
-```tsx
-const service = useMachine(fileUpload.machine, {
-  accept: "image/*",
-})
-
-<button {...api.getTriggerProps()}>Change</button>
-<button {...api.getClearTriggerProps()}>Remove</button>
-```
+<CodeSnippet id="file-upload/single.mdx" />
 
 </Example>
 
@@ -154,14 +147,7 @@ Use `defaultAcceptedFiles` to start with files, or `acceptedFiles` with
 
 <Example id="FileUploadControlled">
 
-```tsx
-const service = useMachine(fileUpload.machine, {
-  acceptedFiles,
-  onFileChange(details) {
-    setAcceptedFiles(details.acceptedFiles)
-  },
-})
-```
+<CodeSnippet id="file-upload/controlled.mdx" />
 
 </Example>
 
@@ -197,7 +183,7 @@ Start the upload in `onFileAccept` and keep its progress next to the file.
 ```tsx
 const service = useMachine(fileUpload.machine, {
   onFileAccept(details) {
-    details.files.forEach((file) => upload(file, setProgress))
+    details.files.forEach((file) => upload(file, updateProgress))
   },
 })
 ```
@@ -211,13 +197,7 @@ Pass the URL to `getItemPreviewImageProps`.
 
 <Example id="FileUploadImagePreview">
 
-```tsx
-function Thumbnail({ api, file }) {
-  const [url, setUrl] = useState("")
-  useEffect(() => api.createFileUrl(file, setUrl), [file])
-  return url ? <img {...api.getItemPreviewImageProps({ file, url })} /> : null
-}
-```
+<CodeSnippet id="file-upload/preview.mdx" />
 
 </Example>
 
@@ -245,8 +225,8 @@ reset or a `setFiles` call that changes the files. Listen for `change` on the
 form, without capture, to read or submit it. For React Hook Form or TanStack
 Form, see the [forms guide](/guides/forms#file-upload).
 
-```tsx
-<form onChange={(event) => event.currentTarget.requestSubmit()}>
+```ts
+form.addEventListener("change", () => form.requestSubmit())
 ```
 
 ### Button only
@@ -270,11 +250,7 @@ box. Browsers only open the picker from a click or key press.
 
 <Example id="FileUploadOpenFromAnywhere">
 
-```tsx
-<button aria-label="Attach files" onClick={() => api.openFilePicker()}>
-  <PaperclipIcon />
-</button>
-```
+<CodeSnippet id="file-upload/external-trigger.mdx" />
 
 </Example>
 

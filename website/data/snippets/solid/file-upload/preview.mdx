@@ -1,0 +1,21 @@
+```tsx
+import { createEffect, createSignal, Show } from "solid-js"
+
+function Thumbnail(props) {
+  const [url, setUrl] = createSignal("")
+  createEffect(
+    () => props.file,
+    (file) => props.api.createFileUrl(file, setUrl),
+  )
+  return (
+    <Show when={url()}>
+      <img
+        {...props.api.getItemPreviewImageProps({
+          file: props.file,
+          url: url(),
+        })}
+      />
+    </Show>
+  )
+}
+```

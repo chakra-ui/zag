@@ -1,0 +1,8 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(field.machine, { id, target: "amount" })
+</script>
+
+<select {...api.getSelectProps({ item: "currency" })} name="currency"></select>
+<input {...api.getInputProps({ item: "amount" })} name="amount" />
+```

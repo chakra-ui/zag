@@ -1,0 +1,8 @@
+```svelte
+<button {...api.getTriggerProps({ value: "file" })}>File</button>
+<button {...api.getTriggerProps({ value: "edit" })}>Edit</button>
+
+{#each menus[api.triggerValue] as item (item)}
+  <div {...api.getItemProps({ value: item })}>{item}</div>
+{/each}
+```

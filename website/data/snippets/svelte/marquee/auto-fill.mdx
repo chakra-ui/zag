@@ -1,0 +1,11 @@
+```svelte
+<script lang="ts">
+  const service = useMachine(marquee.machine, { autoFill: true })
+</script>
+
+{#each Array.from({ length: api.contentCount }) as _, index}
+  <div {...api.getContentProps({ index })}>
+    <!-- items -->
+  </div>
+{/each}
+```

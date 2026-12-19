@@ -1,0 +1,10 @@
+```html
+<template>
+  <fieldset v-bind="account.getRootProps()">
+    <legend v-bind="account.getLegendProps()">Account</legend>
+    <fieldset v-bind="address.getRootProps()">
+      <legend v-bind="address.getLegendProps()">Address</legend>
+    </fieldset>
+  </fieldset>
+</template>
+```

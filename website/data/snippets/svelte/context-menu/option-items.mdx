@@ -1,0 +1,17 @@
+```svelte
+<script lang="ts">
+  let grid = $state(false)
+
+  const option = $derived({
+    type: "checkbox",
+    value: "grid",
+    checked: grid,
+    onCheckedChange: (checked) => (grid = checked),
+  })
+</script>
+
+<div {...api.getOptionItemProps(option)}>
+  <span {...api.getItemIndicatorProps(option)}>✓</span>
+  <span {...api.getItemTextProps(option)}>Show grid</span>
+</div>
+```

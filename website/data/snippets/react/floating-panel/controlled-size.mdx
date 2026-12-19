@@ -1,0 +1,10 @@
+```tsx
+import { useState } from "react"
+
+const [size, setSize] = useState({ width: 320, height: 200 })
+
+const service = useMachine(floatingPanel.machine, {
+  size,
+  onSizeChange: (details) => setSize(details.size),
+})
+```

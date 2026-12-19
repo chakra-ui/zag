@@ -1,0 +1,9 @@
+```tsx {6}
+import { createSignal } from "solid-js"
+
+const [price, setPrice] = createSignal(12)
+
+const service = useMachine(numberFlow.machine, () => ({
+  value: price(),
+}))
+```

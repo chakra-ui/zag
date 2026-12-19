@@ -1,0 +1,10 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [position, setPosition] = useState({ x: 40, y: 120 })
+
+const service = useMachine(floatingPanel.machine, {
+  position,
+  onPositionChange: (details) => setPosition(details.position),
+})
+```

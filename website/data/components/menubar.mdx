@@ -64,15 +64,7 @@ A submenu inside a menubar menu works like any
 
 <Example id="MenubarNested">
 
-```tsx
-const parent = useMachine(menu.machine, { id: "edit", menubar: menubarContext })
-const sub = useMachine(menu.machine, { id: "find" })
-
-useEffect(() => {
-  parentApi.setChild(sub)
-  subApi.setParent(parent)
-}, [])
-```
+<CodeSnippet id="menubar/nested.mdx" />
 
 </Example>
 
@@ -91,7 +83,6 @@ the menus open to the side instead of below.
 
 ```tsx
 const service = useMachine(menubar.machine, {
-  id: useId(),
   orientation: "vertical",
 })
 
@@ -116,7 +107,6 @@ Set `disabled` on the menubar to disable every trigger at once.
 
 ```tsx
 const service = useMachine(menubar.machine, {
-  id: useId(),
   disabled: true,
 })
 ```
@@ -132,7 +122,6 @@ By default, arrowing past the first or last trigger wraps around. Set
 
 ```tsx
 const service = useMachine(menubar.machine, {
-  id: useId(),
   loopFocus: false,
 })
 ```

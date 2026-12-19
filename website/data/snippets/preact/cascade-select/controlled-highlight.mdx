@@ -1,0 +1,13 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [highlightedValue, setHighlightedValue] = useState<string[]>([])
+
+const service = useMachine(cascadeSelect.machine, {
+  collection,
+  highlightedValue,
+  onHighlightChange(details) {
+    setHighlightedValue(details.highlightedValue)
+  },
+})
+```

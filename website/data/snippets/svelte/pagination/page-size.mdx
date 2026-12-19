@@ -1,0 +1,13 @@
+```svelte
+<script lang="ts">
+  let pageSize = $state(20)
+
+  const service = useMachine(pagination.machine, () => ({
+    count: 500,
+    pageSize,
+    onPageSizeChange(details) {
+      pageSize = details.pageSize
+    },
+  }))
+</script>
+```

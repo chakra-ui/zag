@@ -1,0 +1,23 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(dateInput.machine, {
+    selectionMode: "range",
+  })
+</script>
+
+<template>
+  <div v-bind="api.getControlProps()">
+    <div v-bind="api.getSegmentGroupProps({ index: 0 })">
+      <span
+        v-for="(segment, i) in api.getSegments({ index: 0 })"
+        :key="i"
+        v-bind="api.getSegmentProps({ segment, index: 0 })"
+      >
+        {{ segment.text }}
+      </span>
+    </div>
+    –
+    <div v-bind="api.getSegmentGroupProps({ index: 1 })"><!-- ... --></div>
+  </div>
+</template>
+```

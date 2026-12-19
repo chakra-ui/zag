@@ -212,21 +212,7 @@ the code.
 
 <Example id="PinInputInvalid">
 
-```tsx {5-8}
-const [invalid, setInvalid] = useState(false)
-
-const service = useMachine(pinInput.machine, {
-  count: 6,
-  invalid,
-  onValueChange() {
-    setInvalid(false)
-  },
-  async onValueComplete(details) {
-    const ok = await verify(details.valueAsString)
-    setInvalid(!ok)
-  },
-})
-```
+<CodeSnippet id="pin-input/invalid.mdx" />
 
 </Example>
 

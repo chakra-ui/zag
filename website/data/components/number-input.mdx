@@ -285,14 +285,7 @@ the formatted text. The hidden input also lets the browser validate `min` and
 
 <Example>
 
-```tsx {2,6}
-const service = useMachine(numberInput.machine, {
-  name: "quantity",
-})
-
-// inside the root
-<input {...api.getHiddenInputProps()} />
-```
+<CodeSnippet id="number-input/form.mdx" />
 
 </Example>
 

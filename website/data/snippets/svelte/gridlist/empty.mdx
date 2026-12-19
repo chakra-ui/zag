@@ -1,0 +1,13 @@
+```svelte
+<script lang="ts">
+  const items = $derived(files.filter((file) => file.name.includes(query)))
+  const collection = $derived(gridlist.collection({ items }))
+</script>
+
+<div {...api.getContentProps()}>
+  {#each items as item (item.id)}
+    <div {...api.getItemProps({ item })}>...</div>
+  {/each}
+  <div {...api.getEmptyProps()}>No files match "{query}"</div>
+</div>
+```

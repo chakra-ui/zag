@@ -1,0 +1,12 @@
+```tsx
+<For each={items}>
+  {(item, index) => (
+    <button
+      aria-current={api().page === index() || undefined}
+      onClick={() => api().scrollToIndex(index())}
+    >
+      <img src={item.thumb} alt="" />
+    </button>
+  )}
+</For>
+```

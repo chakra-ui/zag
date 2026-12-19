@@ -1,0 +1,13 @@
+```svelte
+<script lang="ts">
+  let open = $state(false)
+
+  const service = useMachine(cascadeSelect.machine, () => ({
+    collection,
+    open,
+    onOpenChange(details) {
+      open = details.open
+    },
+  }))
+</script>
+```

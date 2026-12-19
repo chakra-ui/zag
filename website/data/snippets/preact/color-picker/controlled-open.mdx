@@ -1,0 +1,12 @@
+```tsx {6-9}
+import { useState } from "preact/hooks"
+
+const [open, setOpen] = useState(false)
+
+const service = useMachine(colorPicker.machine, {
+  open,
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+})
+```

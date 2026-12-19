@@ -1,0 +1,15 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(menu.machine, {
+    navigate(details) {
+      router.push(details.href)
+    },
+  })
+</script>
+
+<template>
+  <a href="/settings" v-bind="api.getItemProps({ value: 'settings' })">
+    Settings
+  </a>
+</template>
+```

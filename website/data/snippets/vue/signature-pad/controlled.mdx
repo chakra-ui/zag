@@ -1,0 +1,21 @@
+```html
+<script setup lang="ts">
+  import { computed, ref } from "vue"
+
+  const paths = ref<string[]>([])
+
+  const service = useMachine(
+    signaturePad.machine,
+    computed(() => ({
+      paths: paths.value,
+      onDraw(details) {
+        paths.value = details.paths
+      },
+    })),
+  )
+
+  const undo = () => {
+    paths.value = paths.value.slice(0, -1)
+  }
+</script>
+```

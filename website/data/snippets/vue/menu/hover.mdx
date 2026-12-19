@@ -1,0 +1,8 @@
+```html
+<div
+  @pointerenter="api.setOpen(true, 'trigger-hover')"
+  @pointerleave="api.setOpen(false, 'trigger-hover')"
+>
+  <button v-bind="api.getTriggerProps()">Actions</button>
+</div>
+```

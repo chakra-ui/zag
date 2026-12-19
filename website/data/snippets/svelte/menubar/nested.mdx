@@ -1,0 +1,16 @@
+```svelte
+<script lang="ts">
+  import { onMount } from "svelte"
+
+  const parent = useMachine(menu.machine, () => ({
+    id: "edit",
+    menubar: getMenubarContext(),
+  }))
+  const sub = useMachine(menu.machine, { id: "find" })
+
+  onMount(() => {
+    parentApi.setChild(sub)
+    subApi.setParent(parent)
+  })
+</script>
+```

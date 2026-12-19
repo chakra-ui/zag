@@ -1,0 +1,17 @@
+```svelte {6-9}
+<script lang="ts">
+  let invalid = $state(false)
+
+  const service = useMachine(pinInput.machine, () => ({
+    count: 6,
+    invalid,
+    onValueChange() {
+      invalid = false
+    },
+    async onValueComplete(details) {
+      const ok = await verify(details.valueAsString)
+      invalid = !ok
+    },
+  }))
+</script>
+```

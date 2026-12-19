@@ -1,0 +1,9 @@
+```tsx {6}
+import { createSignal } from "solid-js"
+
+const [value, setValue] = createSignal(70)
+
+const service = useMachine(meter.machine, () => ({
+  value: value(),
+}))
+```

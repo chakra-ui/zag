@@ -1,0 +1,13 @@
+```svelte
+<script lang="ts">
+  let playing = $state(true)
+
+  const service = useMachine(carousel.machine, () => ({
+    autoPlay: { delay: 2000 },
+    playing,
+    onPlayingChange(details) {
+      playing = details.playing
+    },
+  }))
+</script>
+```

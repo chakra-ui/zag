@@ -1,0 +1,14 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [paths, setPaths] = createSignal<string[]>([])
+
+const service = useMachine(signaturePad.machine, () => ({
+  paths: paths(),
+  onDraw(details) {
+    setPaths(details.paths)
+  },
+}))
+
+const undo = () => setPaths((paths) => paths.slice(0, -1))
+```

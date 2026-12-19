@@ -97,22 +97,7 @@ it instead.
 
 <Example id="ImageCropperFixed">
 
-```tsx
-const service = useMachine(imageCropper.machine, {
-  fixedCropArea: true,
-  aspectRatio: 1,
-  maxZoom: 4,
-})
-
-<input
-  type="range"
-  min={1}
-  max={4}
-  step={0.01}
-  value={api.zoom}
-  onChange={(e) => api.setZoom(e.currentTarget.valueAsNumber)}
-/>
-```
+<CodeSnippet id="image-cropper/fixed-crop-area.mdx" />
 
 </Example>
 
@@ -160,16 +145,7 @@ Pass `zoom`, `rotation` and `flip` with their change callbacks to own them.
 
 <Example id="ImageCropperControlled">
 
-```tsx
-const service = useMachine(imageCropper.machine, {
-  zoom,
-  rotation,
-  flip,
-  onZoomChange: (details) => setZoom(details.zoom),
-  onRotationChange: (details) => setRotation(details.rotation),
-  onFlipChange: (details) => setFlip(details.flip),
-})
-```
+<CodeSnippet id="image-cropper/controlled.mdx" />
 
 </Example>
 
@@ -308,10 +284,7 @@ A wide shadow on the selection dims the rest of the image.
 Render a grid per axis inside the selection. It gets `data-dragging` and
 `data-panning`, so you can show it only then.
 
-```tsx
-<div {...api.getGridProps({ axis: "horizontal" })} />
-<div {...api.getGridProps({ axis: "vertical" })} />
-```
+<CodeSnippet id="image-cropper/grid.mdx" />
 
 ```css
 [data-image-cropper-grid] {

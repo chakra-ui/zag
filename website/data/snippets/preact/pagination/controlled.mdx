@@ -1,0 +1,14 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [page, setPage] = useState(1)
+
+const service = useMachine(pagination.machine, {
+  count: 500,
+  pageSize: 20,
+  page,
+  onPageChange(details) {
+    setPage(details.page)
+  },
+})
+```

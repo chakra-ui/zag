@@ -1,0 +1,22 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(gridlist.machine, {
+    collection,
+    selectionMode: "none",
+    onAction(details) {
+      // { value: string, item: File }
+      openFile(details.item)
+    },
+  })
+</script>
+
+<template>
+  <div v-bind="api.getItemProps({ item })">
+    <div v-bind="api.getCellProps()">
+      <span v-bind="api.getItemTextProps({ item })">{{ item.name }}</span>
+      <button :aria-label="`Share ${item.name}`">Share</button>
+      <button :aria-label="`Delete ${item.name}`">Delete</button>
+    </div>
+  </div>
+</template>
+```

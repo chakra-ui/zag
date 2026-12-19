@@ -131,15 +131,7 @@ Use `value` and `onValueChange` for controlled selection state.
 
 <Example id="CascadeSelectControlled">
 
-```tsx
-const service = useMachine(cascadeSelect.machine, {
-  collection,
-  value,
-  onValueChange(details) {
-    setValue(details.value)
-  },
-})
-```
+<CodeSnippet id="cascade-select/controlled.mdx" />
 
 </Example>
 
@@ -281,15 +273,7 @@ externally.
 
 <Example id="CascadeSelectControlledHighlight">
 
-```tsx
-const service = useMachine(cascadeSelect.machine, {
-  collection,
-  highlightedValue,
-  onHighlightChange(details) {
-    setHighlightedValue(details.highlightedValue)
-  },
-})
-```
+<CodeSnippet id="cascade-select/controlled-highlight.mdx" />
 
 </Example>
 
@@ -349,15 +333,7 @@ uncontrolled initial state.
 
 <Example id="CascadeSelectControlledOpen">
 
-```tsx
-const service = useMachine(cascadeSelect.machine, {
-  collection,
-  open,
-  onOpenChange({ open }) {
-    setOpen(open)
-  },
-})
-```
+<CodeSnippet id="cascade-select/controlled-open.mdx" />
 
 </Example>
 

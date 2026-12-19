@@ -1,0 +1,20 @@
+```svelte
+<script lang="ts">
+  const schema = z
+    .string()
+    .min(8, "At least 8 characters")
+    .regex(/[0-9]/, "One number")
+
+  const service = useMachine(field.machine, {
+    id,
+    validate: ({ value }) =>
+      schema.safeParse(value).error?.issues.map((issue) => issue.message),
+  })
+</script>
+
+<div {...api.getErrorTextProps()}>
+  {#each api.errors as error (error)}
+    <div>{error}</div>
+  {/each}
+</div>
+```

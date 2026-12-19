@@ -1,0 +1,11 @@
+```tsx
+<div class="avatar-group">
+  <For each={team}>
+    {(member) => (
+      <button {...tooltipApi().getTriggerProps({ value: member.name })}>
+        <Avatar src={member.src} name={member.name} />
+      </button>
+    )}
+  </For>
+</div>
+```

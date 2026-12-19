@@ -1,0 +1,13 @@
+```tsx
+import { useState } from "react"
+
+const [value, setValue] = useState<string[][]>([])
+
+const service = useMachine(cascadeSelect.machine, {
+  collection,
+  value,
+  onValueChange(details) {
+    setValue(details.value)
+  },
+})
+```

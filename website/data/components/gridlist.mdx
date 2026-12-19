@@ -59,24 +59,7 @@ and fires `onAction`.
 
 <Example id="GridListActions">
 
-```tsx
-const service = useMachine(gridlist.machine, {
-  collection,
-  selectionMode: "none",
-  onAction(details) {
-    // { value: string, item: File }
-    openFile(details.item)
-  },
-})
-
-<div {...api.getItemProps({ item })}>
-  <div {...api.getCellProps()}>
-    <span {...api.getItemTextProps({ item })}>{item.name}</span>
-    <button aria-label={`Share ${item.name}`}>Share</button>
-    <button aria-label={`Delete ${item.name}`}>Delete</button>
-  </div>
-</div>
-```
+<CodeSnippet id="gridlist/actions.mdx" />
 
 </Example>
 
@@ -90,24 +73,7 @@ to own the selection, and `deselectable: false` to always keep one row selected.
 
 <Example id="GridListMultipleSelection">
 
-```tsx
-const [value, setValue] = useState(["ada"])
-
-const service = useMachine(gridlist.machine, {
-  collection,
-  selectionMode: "multiple",
-  value,
-  onValueChange: (details) => setValue(details.value),
-})
-
-{
-  api.hasCheckbox && (
-    <button {...api.getItemCheckboxProps({ item })}>
-      <CheckIcon {...api.getItemIndicatorProps({ item })} />
-    </button>
-  )
-}
-```
+<CodeSnippet id="gridlist/multiple-selection.mdx" />
 
 </Example>
 
@@ -149,18 +115,15 @@ suits a list that drives a detail view.
 
 <Example id="GridListSelectionFollowsFocus">
 
-```tsx
+```ts
 const service = useMachine(gridlist.machine, {
   collection,
   selectionMode: "extended",
   defaultValue: ["ada"],
 })
 
+// show the selected contact in the detail view
 const person = api.value.length === 1 ? findPerson(api.value[0]) : undefined
-
-{
-  person ? <ContactDetails person={person} /> : <p>Select a contact</p>
-}
 ```
 
 </Example>
@@ -204,20 +167,7 @@ to hand the URL to your router instead.
 
 <Example id="GridListLinks">
 
-```tsx
-const service = useMachine(gridlist.machine, {
-  collection,
-  selectionMode: "none",
-  onNavigate(details) {
-    details.preventDefault()
-    router.push(details.href)
-  },
-})
-
-<a {...api.getItemProps({ item, href: item.href })}>
-  <div {...api.getCellProps()}>{item.title}</div>
-</a>
-```
+<CodeSnippet id="gridlist/links.mdx" />
 
 </Example>
 
@@ -228,25 +178,7 @@ Pass `groupBy` to the collection, then render each group from
 
 <Example id="GridListGroups">
 
-```tsx
-const collection = gridlist.collection({
-  items: people,
-  groupBy: (item) => item.team,
-})
-
-{
-  collection.group().map(([team, items]) => (
-    <div key={team} {...api.getItemGroupProps({ id: team })}>
-      <div {...api.getItemGroupLabelProps({ htmlFor: team })}>{team}</div>
-      {items.map((item) => (
-        <div key={item.id} {...api.getItemProps({ item })}>
-          ...
-        </div>
-      ))}
-    </div>
-  ))
-}
-```
+<CodeSnippet id="gridlist/groups.mdx" />
 
 </Example>
 
@@ -257,17 +189,7 @@ no items, like when a filter matches nothing.
 
 <Example id="GridListEmpty">
 
-```tsx
-const items = files.filter((file) => file.name.includes(query))
-const collection = gridlist.collection({ items })
-
-<div {...api.getContentProps()}>
-  {items.map((item) => (
-    <div key={item.id} {...api.getItemProps({ item })}>...</div>
-  ))}
-  <div {...api.getEmptyProps()}>No files match "{query}"</div>
-</div>
-```
+<CodeSnippet id="gridlist/empty.mdx" />
 
 </Example>
 
@@ -279,14 +201,7 @@ and Shift+Tab returns to the row.
 
 <Example id="GridListFields">
 
-```tsx
-<div {...api.getItemProps({ item })}>
-  <div {...api.getCellProps()}>
-    <span {...api.getItemTextProps({ item })}>{item.name}</span>
-    <input type="number" aria-label={`${item.name} quantity`} />
-  </div>
-</div>
-```
+<CodeSnippet id="gridlist/fields.mdx" />
 
 </Example>
 
@@ -297,19 +212,7 @@ on their rows when new items arrive.
 
 <Example id="GridListInfiniteLoading">
 
-```tsx
-const collection = gridlist.collection({ items: issues.slice(0, count) })
-
-<div
-  {...api.getContentProps()}
-  onScroll={(event) => {
-    const el = event.currentTarget
-    if (el.scrollHeight - el.scrollTop - el.clientHeight < 80) loadMore()
-  }}
->
-  ...
-</div>
-```
+<CodeSnippet id="gridlist/infinite-loading.mdx" />
 
 </Example>
 
@@ -322,29 +225,7 @@ the virtualizer's `aria` to `false`: the rows already carry grid semantics.
 
 <Example id="GridListVirtualized">
 
-```tsx
-const virtualizer = new ListVirtualizer({ count: items.length, itemSize: 44, aria: false })
-
-const service = useMachine(gridlist.machine, {
-  collection,
-  scrollToIndexFn(details) {
-    virtualizer.scrollToIndex(details.index)
-  },
-})
-
-<div {...mergeProps(virtualizer.getRootProps(), api.getContentProps())}>
-  <div {...virtualizer.getContentProps()}>
-    {virtualizer.getVirtualItems().map((virtualItem) => {
-      const item = items[virtualItem.index]
-      return (
-        <div key={item.id} {...mergeProps(virtualizer.getItemProps(virtualItem), api.getItemProps({ item }))}>
-          ...
-        </div>
-      )
-    })}
-  </div>
-</div>
-```
+<CodeSnippet id="gridlist/virtualized.mdx" />
 
 </Example>
 

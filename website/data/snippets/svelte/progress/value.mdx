@@ -1,0 +1,9 @@
+```svelte {5}
+<script lang="ts">
+  let value = $state(0)
+
+  const service = useMachine(progress.machine, () => ({
+    value,
+  }))
+</script>
+```

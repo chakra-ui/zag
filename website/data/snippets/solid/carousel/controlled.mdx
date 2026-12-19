@@ -1,0 +1,13 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [page, setPage] = createSignal(0)
+
+const service = useMachine(carousel.machine, () => ({
+  count: 8,
+  page: page(),
+  onPageChange(details) {
+    setPage(details.page)
+  },
+}))
+```

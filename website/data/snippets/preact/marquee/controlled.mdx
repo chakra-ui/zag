@@ -1,0 +1,12 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [playing, setPlaying] = useState(true)
+
+const service = useMachine(marquee.machine, {
+  playing,
+  onPlayingChange(details) {
+    setPlaying(details.playing)
+  },
+})
+```

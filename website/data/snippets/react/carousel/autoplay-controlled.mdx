@@ -1,0 +1,13 @@
+```tsx
+import { useState } from "react"
+
+const [playing, setPlaying] = useState(true)
+
+const service = useMachine(carousel.machine, {
+  autoPlay: { delay: 2000 },
+  playing,
+  onPlayingChange(details) {
+    setPlaying(details.playing)
+  },
+})
+```

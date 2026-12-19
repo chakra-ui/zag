@@ -1,0 +1,20 @@
+```html
+<script setup lang="ts">
+  const router = useRouter()
+
+  const service = useMachine(autocomplete.machine, {
+    id: useId(),
+    collection,
+    navigate(details) {
+      // details => { value: string; node: HTMLAnchorElement; href: string; modifiers: ModifierKeys }
+      router.push(details.href)
+    },
+  })
+</script>
+
+<template>
+  <a :href="item.href" v-bind="api.getItemProps({ item })">
+    <span v-bind="api.getItemTextProps({ item })">{{ item.label }}</span>
+  </a>
+</template>
+```

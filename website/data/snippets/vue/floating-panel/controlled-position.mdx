@@ -1,0 +1,15 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const positionRef = ref({ x: 40, y: 120 })
+
+  const service = useMachine(
+    floatingPanel.machine,
+    computed(() => ({
+      position: positionRef.value,
+      onPositionChange: (details) => (positionRef.value = details.position),
+    })),
+  )
+</script>
+```

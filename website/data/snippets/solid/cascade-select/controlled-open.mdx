@@ -1,0 +1,13 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [open, setOpen] = createSignal(false)
+
+const service = useMachine(cascadeSelect.machine, () => ({
+  collection,
+  open: open(),
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+}))
+```

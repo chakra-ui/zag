@@ -1,0 +1,9 @@
+```tsx
+const service = useMachine(editable.machine, {
+  getValueText: (field) => recipe()[field], // "45"
+  canEdit: (field) => field !== "code",
+  onCommit: ({ value, text }) => setRecipe({ ...recipe(), [value]: text }),
+})
+
+<span {...api().getPreviewProps({ value: "prep" })}>{recipe().prep} min</span>
+```

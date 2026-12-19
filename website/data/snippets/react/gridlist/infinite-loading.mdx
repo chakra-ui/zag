@@ -1,0 +1,13 @@
+```tsx
+const collection = gridlist.collection({ items: issues.slice(0, count) })
+
+<div
+  {...api.getContentProps()}
+  onScroll={(event) => {
+    const el = event.currentTarget
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 80) loadMore()
+  }}
+>
+  ...
+</div>
+```

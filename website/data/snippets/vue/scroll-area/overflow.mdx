@@ -1,0 +1,10 @@
+```html
+<template>
+  <div
+    v-if="api.hasOverflowY"
+    v-bind="api.getScrollbarProps({ orientation: 'vertical' })"
+  >
+    <div v-bind="api.getThumbProps({ orientation: 'vertical' })" />
+  </div>
+</template>
+```

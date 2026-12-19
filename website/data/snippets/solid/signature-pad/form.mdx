@@ -1,0 +1,11 @@
+```tsx
+const service = useMachine(signaturePad.machine, {
+  name: "signature",
+  required: true,
+  onDrawEnd(details) {
+    details.getDataUrl("image/svg+xml").then(setSignature)
+  },
+})
+
+<input {...api().getHiddenInputProps({ value: signature() })} />
+```

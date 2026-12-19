@@ -1,0 +1,10 @@
+```tsx
+import { useState } from "react"
+
+const [value, setValue] = useState<string | null>("standard")
+
+const service = useMachine(radio.machine, {
+  value,
+  onValueChange: (details) => setValue(details.value),
+})
+```

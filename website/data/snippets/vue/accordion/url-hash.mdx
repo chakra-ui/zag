@@ -1,0 +1,26 @@
+```html
+<script lang="ts" setup>
+  import { computed, onMounted, onUnmounted, ref } from "vue"
+
+  const valueRef = ref<string[]>([])
+
+  const open = () => (valueRef.value = [location.hash.slice(1)])
+
+  onMounted(() => {
+    open()
+    window.addEventListener("hashchange", open)
+  })
+  onUnmounted(() => window.removeEventListener("hashchange", open))
+
+  const service = useMachine(
+    accordion.machine,
+    computed(() => ({
+      value: valueRef.value,
+      onValueChange(details) {
+        valueRef.value = details.value
+        history.replaceState(null, "", `#${details.value[0] ?? ""}`)
+      },
+    })),
+  )
+</script>
+```

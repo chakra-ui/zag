@@ -1,0 +1,21 @@
+```html
+<script setup lang="ts">
+  const service = useMachine(autocomplete.machine, {
+    id: useId(),
+    collection,
+    name: "q",
+    submitOnSelect: true,
+  })
+</script>
+
+<template>
+  <form role="search" @submit="search">
+    <div v-bind="api.getRootProps()">
+      <label v-bind="api.getLabelProps()">Search docs</label>
+      <div v-bind="api.getControlProps()">
+        <input v-bind="api.getInputProps()" type="search" />
+      </div>
+    </div>
+  </form>
+</template>
+```

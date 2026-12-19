@@ -1,0 +1,12 @@
+```tsx
+const all = () => value().length === items.length
+const parentChecked = () =>
+  all() ? true : value().length ? "indeterminate" : false
+
+const parent = useMachine(checkbox.machine, () => ({
+  checked: parentChecked(),
+  onCheckedChange() {
+    setValue(all() ? [] : items.map((item) => item.value))
+  },
+}))
+```

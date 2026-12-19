@@ -1,0 +1,12 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [playing, setPlaying] = createSignal(true)
+
+const service = useMachine(marquee.machine, () => ({
+  playing: playing(),
+  onPlayingChange(details) {
+    setPlaying(details.playing)
+  },
+}))
+```

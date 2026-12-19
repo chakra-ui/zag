@@ -55,14 +55,7 @@ the first one. `api.setValue()` and `api.clearValue()` change it from outside.
 
 <Example id="DateInputControlled">
 
-```tsx
-const service = useMachine(dateInput.machine, {
-  value,
-  onValueChange(details) {
-    setValue(details.value)
-  },
-})
-```
+<CodeSnippet id="date-input/controlled.mdx" />
 
 </Example>
 
@@ -157,23 +150,7 @@ its `index`.
 
 <Example id="DateInputRange">
 
-```tsx
-const service = useMachine(dateInput.machine, {
-  selectionMode: "range",
-})
-
-<div {...api.getControlProps()}>
-  <div {...api.getSegmentGroupProps({ index: 0 })}>
-    {api.getSegments({ index: 0 }).map((segment, i) => (
-      <span key={i} {...api.getSegmentProps({ segment, index: 0 })}>
-        {segment.text}
-      </span>
-    ))}
-  </div>
-  –
-  <div {...api.getSegmentGroupProps({ index: 1 })}>{/* ... */}</div>
-</div>
-```
+<CodeSnippet id="date-input/range.mdx" />
 
 </Example>
 
@@ -253,14 +230,7 @@ inside a disabled `fieldset`.
 
 <Example id="DateInputForm">
 
-```tsx
-const service = useMachine(dateInput.machine, {
-  name: "birthDate",
-  defaultValue: [dateInput.parse("1990-07-04")],
-})
-
-<input {...api.getHiddenInputProps()} />
-```
+<CodeSnippet id="date-input/form.mdx" />
 
 </Example>
 
@@ -286,15 +256,7 @@ Literal segments hold the locale's separators. Render your own text for them.
 
 <Example id="DateInputSeparators">
 
-```tsx
-{
-  api.getSegments().map((segment, i) => (
-    <span key={i} {...api.getSegmentProps({ segment })}>
-      {segment.type === "literal" ? "–" : segment.text}
-    </span>
-  ))
-}
-```
+<CodeSnippet id="date-input/separators.mdx" />
 
 </Example>
 

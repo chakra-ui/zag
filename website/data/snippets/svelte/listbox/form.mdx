@@ -1,0 +1,12 @@
+```svelte
+<form onreset={() => api.clearValue()}>
+  <div {...api.getRootProps()}><!-- label, content, items --></div>
+
+  {#each api.value as value (value)}
+    <input type="hidden" name="frameworks" {value} />
+  {/each}
+
+  <button type="reset">Reset</button>
+  <button type="submit">Submit</button>
+</form>
+```

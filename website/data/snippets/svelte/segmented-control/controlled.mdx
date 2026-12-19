@@ -1,0 +1,10 @@
+```svelte
+<script lang="ts">
+  let value = $state<string | null>("30d")
+
+  const service = useMachine(segmentedControl.machine, () => ({
+    value,
+    onValueChange: (details) => (value = details.value),
+  }))
+</script>
+```

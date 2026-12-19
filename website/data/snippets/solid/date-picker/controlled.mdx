@@ -1,0 +1,13 @@
+```tsx
+import { createSignal } from "solid-js"
+
+const [value, setValue] = createSignal<datePicker.DateValue[]>([])
+
+const service = useMachine(datePicker.machine, () => ({
+  value: value(),
+  onValueChange(details) {
+    // details => { value, valueAsString, view, reason }
+    setValue(details.value)
+  },
+}))
+```

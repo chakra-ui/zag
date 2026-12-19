@@ -52,13 +52,7 @@ first invalid field takes focus.
 
 <Example id="FieldRequired">
 
-```tsx
-const service = useMachine(field.machine, { id: useId(), required: true })
-
-<label {...api.getLabelProps()}>
-  Email <span {...api.getIndicatorProps({ type: "required" })}>*</span>
-</label>
-```
+<CodeSnippet id="field/required.mdx" />
 
 </Example>
 
@@ -69,8 +63,8 @@ A field inside a disabled `<fieldset>` is disabled too.
 <Example id="FieldDisabledReadOnly">
 
 ```tsx
-useMachine(field.machine, { id: useId(), disabled: true })
-useMachine(field.machine, { id: useId(), readOnly: true })
+useMachine(field.machine, { disabled: true })
+useMachine(field.machine, { readOnly: true })
 ```
 
 </Example>
@@ -87,7 +81,6 @@ useMachine(field.machine, { id: useId(), readOnly: true })
 
 ```tsx
 const service = useMachine(field.machine, {
-  id: useId(),
   validationMode: "onBlur",
 })
 ```
@@ -102,7 +95,6 @@ Return a message, a list of messages, or nothing.
 
 ```tsx
 const service = useMachine(field.machine, {
-  id: useId(),
   validate({ value, validity }) {
     if (value === "taken@example.com") return "This email is already taken"
     if (validity.typeMismatch) return "Enter a valid email"
@@ -121,7 +113,6 @@ replaces an older one.
 
 ```tsx
 const service = useMachine(field.machine, {
-  id: useId(),
   async validate({ value }) {
     const available = await checkUsername(value)
     return available ? null : "Username is taken"
@@ -148,7 +139,6 @@ validate: ({ value }) =>
 
 ```tsx
 const service = useMachine(field.machine, {
-  id: useId(),
   validate: ({ value, formValues }) =>
     value !== formValues.password ? "Passwords don't match" : null,
 })
@@ -160,22 +150,7 @@ const service = useMachine(field.machine, {
 
 <Example id="FieldSchema">
 
-```tsx
-const schema = z
-  .string()
-  .min(8, "At least 8 characters")
-  .regex(/[0-9]/, "One number")
-
-const service = useMachine(field.machine, {
-  id: useId(),
-  validate: ({ value }) =>
-    schema.safeParse(value).error?.issues.map((issue) => issue.message),
-})
-
-<div {...api.getErrorTextProps()}>
-  {api.errors.map((error) => <div key={error}>{error}</div>)}
-</div>
-```
+<CodeSnippet id="field/schema.mdx" />
 
 </Example>
 
@@ -187,7 +162,6 @@ Pass `errors`. They clear when the user edits the value.
 
 ```tsx
 const service = useMachine(field.machine, {
-  id: useId(),
   errors: serverErrors.email,
 })
 ```
@@ -200,15 +174,7 @@ Give each error text a `ValidityState` key in `match`.
 
 <Example id="FieldErrorMatch">
 
-```tsx
-<input {...api.getInputProps()} type="url" required />
-<span {...api.getErrorTextProps({ match: "valueMissing" })}>
-  A URL is required
-</span>
-<span {...api.getErrorTextProps({ match: "typeMismatch" })}>
-  Enter a full URL, including https://
-</span>
-```
+<CodeSnippet id="field/error-match.mdx" />
 
 </Example>
 
@@ -216,11 +182,7 @@ Give each error text a `ValidityState` key in `match`.
 
 <Example id="FieldIndicators">
 
-```tsx
-<span {...api.getIndicatorProps({ type: "validating" })}>Checking…</span>
-<span {...api.getIndicatorProps({ type: "valid" })}>Looks good</span>
-<span {...api.getIndicatorProps({ type: "invalid" })}>!</span>
-```
+<CodeSnippet id="field/indicators.mdx" />
 
 </Example>
 
@@ -230,14 +192,7 @@ Give each error text a `ValidityState` key in `match`.
 
 <Example id="FieldSelect">
 
-```tsx
-<select {...api.getSelectProps()} name="country" required>
-  <option value="">Select a country</option>
-  <option value="ng">Nigeria</option>
-</select>
-
-<textarea {...api.getTextareaProps()} name="bio" />
-```
+<CodeSnippet id="field/select.mdx" />
 
 </Example>
 
@@ -248,12 +203,7 @@ getter.
 
 <Example id="FieldMultiControl">
 
-```tsx
-const service = useMachine(field.machine, { id: useId(), target: "amount" })
-
-<select {...api.getSelectProps({ item: "currency" })} name="currency" />
-<input {...api.getInputProps({ item: "amount" })} name="amount" />
-```
+<CodeSnippet id="field/multi-control.mdx" />
 
 </Example>
 
@@ -264,20 +214,7 @@ descriptions and state, and its hidden input validates like a native one.
 
 <Example id="FieldWithSelect">
 
-```tsx
-const selectService = useMachine(select.machine, {
-  id: useId(),
-  collection,
-  name: "country",
-  field: fieldApi,
-})
-
-<select {...selectApi.getHiddenSelectProps()}>
-  {collection.items.map((item) => (
-    <option key={item.value} value={item.value}>{item.label}</option>
-  ))}
-</select>
-```
+<CodeSnippet id="field/with-select.mdx" />
 
 </Example>
 
@@ -306,7 +243,6 @@ Form.
 
 ```tsx
 const service = useMachine(field.machine, {
-  id: useId(),
   invalid: !!formState.errors.email,
   dirty: formState.dirtyFields.email,
   touched: formState.touchedFields.email,
@@ -333,7 +269,6 @@ api.reset() // back to pristine
 
 ```tsx
 const service = useMachine(field.machine, {
-  id: useId(),
   onValidityChange: ({ valid, errors }) => console.log(valid, errors),
 })
 ```

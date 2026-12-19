@@ -1,0 +1,18 @@
+```tsx
+import { createMemo, createSignal } from "solid-js"
+
+const [value, setValue] = createSignal("")
+
+const items = createMemo(() => {
+  const showRecent = value().trim() === ""
+  return showRecent ? recent : topics.filter((t) => contains(t, value()))
+})
+
+const service = useMachine(autocomplete.machine, () => ({
+  id: createUniqueId(),
+  collection: autocomplete.collection({ items: items() }),
+  openOnClick: true,
+  value: value(),
+  onValueChange: (details) => setValue(details.value),
+}))
+```

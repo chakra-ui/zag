@@ -1,0 +1,18 @@
+```svelte
+<script lang="ts">
+  import { goto } from "$app/navigation"
+
+  const service = useMachine(autocomplete.machine, () => ({
+    id,
+    collection,
+    navigate(details) {
+      // details => { value: string; node: HTMLAnchorElement; href: string; modifiers: ModifierKeys }
+      goto(details.href)
+    },
+  }))
+</script>
+
+<a href={item.href} {...api.getItemProps({ item })}>
+  <span {...api.getItemTextProps({ item })}>{item.label}</span>
+</a>
+```

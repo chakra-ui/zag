@@ -1,0 +1,23 @@
+```svelte
+<script lang="ts">
+  let highlightedValue = $state<string | null>(null)
+
+  const service = useMachine(listbox.machine, () => ({
+    collection,
+    highlightedValue,
+    onHighlightChange(details) {
+      // { highlightedValue, highlightedItem, highlightedIndex, reason }
+      highlightedValue = details.highlightedValue
+    },
+  }))
+</script>
+
+<button
+  onclick={() => {
+    highlightedValue = "svelte"
+    api.focus()
+  }}
+>
+  Highlight Svelte
+</button>
+```

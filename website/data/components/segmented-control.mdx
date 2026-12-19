@@ -57,14 +57,7 @@ Pass `value` and update it in `onValueChange`. For an uncontrolled control, pass
 
 <Example id="SegmentedControlControlled">
 
-```tsx
-const [value, setValue] = useState<string | null>("30d")
-
-const service = useMachine(segmentedControl.machine, {
-  value,
-  onValueChange: (details) => setValue(details.value),
-})
-```
+<CodeSnippet id="segmented-control/controlled.mdx" />
 
 </Example>
 
@@ -92,11 +85,7 @@ selected. Set `disabled` on the machine to disable every item.
 
 <Example id="SegmentedControlDisabledItem">
 
-```tsx
-<button {...api.getItemProps({ value: "lifetime", disabled: true })}>
-  <span {...api.getItemTextProps({ value: "lifetime" })}>Lifetime</span>
-</button>
-```
+<CodeSnippet id="segmented-control/disabled-item.mdx" />
 
 </Example>
 
@@ -120,16 +109,7 @@ focuses the first enabled item.
 
 <Example id="SegmentedControlForm">
 
-```tsx {2,7}
-const service = useMachine(segmentedControl.machine, {
-  name: "digest",
-})
-
-<div {...api.getRootProps()}>
-  {/* items */}
-  <input {...api.getHiddenInputProps()} />
-</div>
-```
+<CodeSnippet id="segmented-control/form.mdx" />
 
 </Example>
 
@@ -141,7 +121,6 @@ and read-only state.
 
 ```tsx
 const service = useMachine(segmentedControl.machine, {
-  id: useId(),
   name: "digest",
   field: fieldApi,
 })

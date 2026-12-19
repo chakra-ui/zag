@@ -1,0 +1,17 @@
+```svelte
+<script lang="ts">
+  const collection = gridlist.collection({
+    items: people,
+    groupBy: (item) => item.team,
+  })
+</script>
+
+{#each collection.group() as [team, items] (team)}
+  <div {...api.getItemGroupProps({ id: team })}>
+    <div {...api.getItemGroupLabelProps({ htmlFor: team })}>{team}</div>
+    {#each items as item (item.id)}
+      <div {...api.getItemProps({ item })}>...</div>
+    {/each}
+  </div>
+{/each}
+```

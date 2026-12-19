@@ -1,0 +1,15 @@
+```html
+<script lang="ts" setup>
+  import { computed, ref } from "vue"
+
+  const sizeRef = ref({ width: 320, height: 200 })
+
+  const service = useMachine(
+    floatingPanel.machine,
+    computed(() => ({
+      size: sizeRef.value,
+      onSizeChange: (details) => (sizeRef.value = details.size),
+    })),
+  )
+</script>
+```

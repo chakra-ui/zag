@@ -1,0 +1,12 @@
+```tsx
+import { useState } from "preact/hooks"
+
+const [open, setOpen] = useState(false)
+
+const service = useMachine(hoverCard.machine, {
+  open,
+  onOpenChange(details) {
+    setOpen(details.open)
+  },
+})
+```

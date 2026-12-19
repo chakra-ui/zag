@@ -113,14 +113,7 @@ start open without controlling it.
 
 <Example id="MenuControlled">
 
-```tsx
-const service = useMachine(menu.machine, {
-  open,
-  onOpenChange(details) {
-    setOpen(details.open)
-  },
-})
-```
+<CodeSnippet id="menu/controlled.mdx" />
 
 </Example>
 
@@ -131,16 +124,7 @@ Wrap related items in `api.getItemGroupProps({ id })`, and label the group with
 
 <Example id="MenuGroups">
 
-```tsx
-<hr {...api.getSeparatorProps()} />
-<div {...api.getItemGroupLabelProps({ htmlFor: "accounts" })}>
-  Switch account
-</div>
-<div {...api.getItemGroupProps({ id: "accounts" })}>
-  <div {...api.getItemProps({ value: "personal" })}>Personal</div>
-  <div {...api.getItemProps({ value: "work" })}>Work</div>
-</div>
-```
+<CodeSnippet id="menu/groups.mdx" />
 
 </Example>
 
@@ -164,18 +148,7 @@ highlight the first match.
 
 <Example id="MenuFilter">
 
-```tsx
-const service = useMachine(menu.machine, {
-  popupType: "dialog",
-  autoHighlight: true,
-})
-
-<div {...api.getContentProps()}>
-  <input {...api.getInputProps()} value={query} onChange={...} />
-  <div {...api.getEmptyProps()}>{matches.length === 0 && "No results"}</div>
-  <div {...api.getListProps()}>{/* matches */}</div>
-</div>
-```
+<CodeSnippet id="menu/filter.mdx" />
 
 </Example>
 
@@ -187,17 +160,7 @@ instead.
 
 <Example id="MenuLinks">
 
-```tsx
-const service = useMachine(menu.machine, {
-  navigate(details) {
-    router.push(details.href)
-  },
-})
-
-<a href="/settings" {...api.getItemProps({ value: "settings" })}>
-  Settings
-</a>
-```
+<CodeSnippet id="menu/links.mdx" />
 
 </Example>
 
@@ -209,14 +172,7 @@ open repositions the menu without closing it.
 
 <Example id="MenuMultipleTriggers">
 
-```tsx
-<button {...api.getTriggerProps({ value: "file" })}>File</button>
-<button {...api.getTriggerProps({ value: "edit" })}>Edit</button>
-
-{menus[api.triggerValue].map((item) => (
-  <div {...api.getItemProps({ value: item })}>{item}</div>
-))}
-```
+<CodeSnippet id="menu/multiple-triggers.mdx" />
 
 </Example>
 
@@ -251,14 +207,7 @@ const service = useMachine(menu.machine, {
 To open the menu on hover, pass `trigger-hover` to `setOpen`. The menu then
 opens and closes without moving focus.
 
-```tsx
-<div
-  onPointerEnter={() => api.setOpen(true, "trigger-hover")}
-  onPointerLeave={() => api.setOpen(false, "trigger-hover")}
->
-  <button {...api.getTriggerProps()}>Actions</button>
-</div>
-```
+<CodeSnippet id="menu/hover.mdx" />
 
 ### Dynamic items
 

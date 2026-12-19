@@ -81,11 +81,7 @@ const service = useMachine(menu.machine, {
 Make the trigger focusable with `tabIndex`, so Shift+F10 or the context menu key
 opens the menu. It opens below the trigger with the first item highlighted.
 
-```tsx
-<div tabIndex={0} {...api.getContextTriggerProps()}>
-  Right-click here
-</div>
-```
+<CodeSnippet id="context-menu/keyboard-access.mdx" />
 
 ### Multiple triggers
 
@@ -94,17 +90,7 @@ Give each trigger a `value` to share one menu between rows, cards or files.
 
 <Example id="ContextMenuMultipleTriggers">
 
-```tsx
-const service = useMachine(menu.machine, {
-  onSelect(details) {
-    console.log(details.value, api.triggerValue)
-  },
-})
-
-files.map((file) => (
-  <div {...api.getContextTriggerProps({ value: file.id })}>{file.name}</div>
-))
-```
+<CodeSnippet id="context-menu/multiple-triggers.mdx" />
 
 </Example>
 
@@ -115,19 +101,7 @@ Use `api.getOptionItemProps()` with `type: "checkbox"` or `type: "radio"`. Set
 
 <Example id="ContextMenuOptions">
 
-```tsx
-const option = {
-  type: "checkbox",
-  value: "grid",
-  checked: grid,
-  onCheckedChange: setGrid,
-}
-
-<div {...api.getOptionItemProps(option)}>
-  <span {...api.getItemIndicatorProps(option)}>✓</span>
-  <span {...api.getItemTextProps(option)}>Show grid</span>
-</div>
-```
+<CodeSnippet id="context-menu/option-items.mdx" />
 
 </Example>
 
@@ -138,14 +112,7 @@ with `api.getTriggerItemProps(submenu)`.
 
 <Example id="ContextMenuNested">
 
-```tsx
-useEffect(() => {
-  api.setChild(shareService)
-  share.setParent(service)
-}, [])
-
-<div {...api.getTriggerItemProps(share)}>Share</div>
-```
+<CodeSnippet id="context-menu/nested.mdx" />
 
 </Example>
 
@@ -157,14 +124,7 @@ Use `open` and `onOpenChange` to control the open state.
 
 <Example id="ContextMenuControlled">
 
-```tsx
-const service = useMachine(menu.machine, {
-  open,
-  onOpenChange(details) {
-    setOpen(details.open)
-  },
-})
-```
+<CodeSnippet id="context-menu/controlled.mdx" />
 
 </Example>
 

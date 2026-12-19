@@ -1,0 +1,13 @@
+```tsx
+<fieldset {...api.getRootProps()}>
+  <legend {...api.getLegendProps()}>Contact details</legend>
+  <span {...api.getHelperTextProps()}>How can we reach you?</span>
+
+  <div {...fieldApi.getRootProps()}>
+    <label {...fieldApi.getLabelProps()}>Name</label>
+    <input {...fieldApi.getInputProps()} name="name" required />
+  </div>
+
+  <span {...api.getErrorTextProps()}>Contact details are incomplete</span>
+</fieldset>
+```

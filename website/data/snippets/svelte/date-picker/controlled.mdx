@@ -1,0 +1,13 @@
+```svelte
+<script lang="ts">
+  let value = $state<datePicker.DateValue[]>([])
+
+  const service = useMachine(datePicker.machine, () => ({
+    value,
+    onValueChange(details) {
+      // details => { value, valueAsString, view, reason }
+      value = details.value
+    },
+  }))
+</script>
+```

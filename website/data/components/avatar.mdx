@@ -69,9 +69,7 @@ cached image and a retried URL that failed before are both handled.
 
 The fallback renders anything. Show an icon when there are no initials:
 
-```tsx
-<span {...api.getFallbackProps()}>{initials || <UserIcon />}</span>
-```
+<CodeSnippet id="avatar/icon-fallback.mdx" />
 
 ### Avatar stack
 
@@ -82,18 +80,7 @@ on hover or focus. One tooltip can serve every avatar: give each trigger a
 
 <Example id="AvatarStack">
 
-```tsx
-<div className="avatar-group">
-  {team.map((member) => (
-    <button
-      key={member.name}
-      {...tooltipApi.getTriggerProps({ value: member.name })}
-    >
-      <Avatar src={member.src} name={member.name} />
-    </button>
-  ))}
-</div>
-```
+<CodeSnippet id="avatar/stack.mdx" />
 
 ```css
 .avatar-group > * + * {
@@ -115,11 +102,7 @@ loaded yet.
 
 <Example id="AvatarMenu">
 
-```tsx
-<button aria-label="Account" {...menuApi.getTriggerProps()}>
-  <Avatar src={user.src} name={user.name} />
-</button>
-```
+<CodeSnippet id="avatar/menu-trigger.mdx" />
 
 </Example>
 
@@ -128,9 +111,7 @@ loaded yet.
 Pass image attributes like `loading`, `srcSet` and `referrerPolicy` to the image
 as usual:
 
-```tsx
-<img alt="" loading="lazy" {...api.getImageProps()} src={src} />
-```
+<CodeSnippet id="avatar/lazy-loading.mdx" />
 
 ## Styling
 

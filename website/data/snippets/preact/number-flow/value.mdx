@@ -1,0 +1,9 @@
+```tsx {6}
+import { useState } from "preact/hooks"
+
+const [price, setPrice] = useState(12)
+
+const service = useMachine(numberFlow.machine, {
+  value: price,
+})
+```

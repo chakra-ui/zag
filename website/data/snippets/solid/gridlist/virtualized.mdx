@@ -1,0 +1,30 @@
+```tsx
+const virtualizer = new ListVirtualizer({ count: items.length, itemSize: 44, aria: false })
+
+const service = useMachine(gridlist.machine, {
+  collection,
+  scrollToIndexFn(details) {
+    virtualizer.scrollToIndex(details.index)
+  },
+})
+
+<div {...mergeProps(() => virtualizer.getRootProps(), () => api().getContentProps())}>
+  <div {...virtualizer.getContentProps()}>
+    <For each={virtualizer.getVirtualItems()}>
+      {(virtualItem) => {
+        const item = items[virtualItem.index]
+        return (
+          <div
+            {...mergeProps(
+              () => virtualizer.getItemProps(virtualItem),
+              () => api().getItemProps({ item }),
+            )}
+          >
+            ...
+          </div>
+        )
+      }}
+    </For>
+  </div>
+</div>
+```
