@@ -1,8 +1,18 @@
 ---
-"@zag-js/select": patch
+"@zag-js/select": minor
 ---
 
-- Add `modal`, off by default, to block outside clicks and lock page scroll while the list is open.
+- Keep the highlight on the selected item when the value or items change after opening, such as after a fetch.
+
+- Add `virtualFocus`, on by default. Set it to `false` to move real focus to the highlighted item. A filter input keeps
+  focus.
+
+- Add `modal` to block outside clicks and lock page scroll while the list is open.
+
+- Close the list on Android's Back. Set `dismissable: false` to let Back navigate.
+
+- Fix focus falling to the page when the focused item is removed, hidden or made inert.
+
 - Fix the clear trigger erasing the value when `readOnly` is set.
-- Close the list on Android's Back, with reason `close-watcher`. Pass `dismissable: false` to let Back navigate instead.
-- Fix a late focus frame taking focus back from the field the user moved to.
+
+- Fix a late focus frame stealing focus from the field the user moved to.

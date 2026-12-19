@@ -2,5 +2,6 @@
 "@zag-js/toggle-group": patch
 ---
 
-- Fix the arrow keys, Home and End landing on items the page hides.
-- Fix a late focus frame taking focus back from the field the user moved to.
+- Fix the arrow keys, Home and End landing on hidden items.
+
+- Fix a late focus frame stealing focus from the field the user moved to.

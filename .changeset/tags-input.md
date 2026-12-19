@@ -2,5 +2,6 @@
 "@zag-js/tags-input": patch
 ---
 
-- Fix the arrow keys landing on tags the page hides.
-- Fix a late focus frame taking focus back from the field the user moved to.
+- Fix the arrow keys landing on hidden tags.
+
+- Fix a late focus frame stealing focus from the field the user moved to.

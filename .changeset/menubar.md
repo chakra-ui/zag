@@ -2,4 +2,4 @@
 "@zag-js/menubar": patch
 ---
 
-- Fix the arrow keys landing on triggers the page hides.
+- Fix the arrow keys landing on hidden triggers.
