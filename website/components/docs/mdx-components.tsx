@@ -7,6 +7,7 @@ import {
   utilities as allUtilities,
   getSnippetBody,
   type Doc,
+  type PackageDoc,
   type Snippet,
 } from "lib/source"
 import Image from "next/image"
@@ -252,24 +253,17 @@ const components: Record<string, FC<any>> = {
 
 export { components as mdxComponents }
 
-/**
- * The MDX components for one page. Pages can share a package, so `<Resources>`
- * links to the page's own source instead of the first page with that package.
- */
-export function docComponents(doc: Doc): Record<string, FC<any>> {
-  const { npmUrl, version, sourceUrl, logicUrl } = doc
-  if (npmUrl === undefined || version === undefined || !sourceUrl) {
-    return components
-  }
-  return {
-    ...components,
-    Resources(props) {
-      return (
-        <ResourceLinkGroup
-          pkg={props.pkg}
-          item={{ npmUrl, version, sourceUrl, logicUrl }}
-        />
-      )
-    },
-  }
+/** `<Resources>` for the page being rendered, since utility pages share packages */
+export function DocResources({ doc }: { doc: Doc }) {
+  if (!doc.package || !doc.sourceUrl) return null
+  const examplesHref = getExampleGroup(doc.slug)
+    ? `/examples/${doc.slug}`
+    : undefined
+  return (
+    <ResourceLinkGroup
+      pkg={doc.package}
+      item={doc as PackageDoc}
+      examplesHref={examplesHref}
+    />
+  )
 }
