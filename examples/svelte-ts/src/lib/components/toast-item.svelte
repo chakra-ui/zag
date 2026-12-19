@@ -24,7 +24,10 @@
   <div {...api.getGhostBeforeProps()}></div>
   <div data-scope="toast" data-part="progressbar"></div>
   <div data-scope="toast" data-part="content" style="display: grid; gap: 8px; width: 100%; padding-right: 16px">
-    <div {...api.getTitleProps()}>{api.title}</div>
+    <div {...api.getTitleProps()}>
+      {#if api.type === "loading"}&lt;...&gt;{/if}
+      {api.title}
+    </div>
     <div {...api.getDescriptionProps()}>{api.description}</div>
     {#if actor.action}
       <button {...api.getActionTriggerProps()}>{actor.action.label}</button>

@@ -1,5 +1,7 @@
 <script lang="ts">
   import Iframe from "#lib/components/iframe.svelte"
+  import StateVisualizer from "#lib/components/state-visualizer.svelte"
+  import Toolbar from "#lib/components/toolbar.svelte"
   import { useControls } from "#lib/use-controls.svelte.ts"
   import { tourControls, tourData } from "@zag-js/shared"
   import { normalizeProps, portal, useMachine } from "@zag-js/svelte"
@@ -73,3 +75,7 @@
     </div>
   {/if}
 </main>
+
+<Toolbar {controls}>
+  <StateVisualizer state={service} omit={["steps"]} />
+</Toolbar>

@@ -12,6 +12,7 @@
   const toaster = toast.createStore({
     placement: "bottom",
     overlap: false,
+    gap: 24,
   })
 
   const uid = $props.id()
@@ -57,6 +58,16 @@
       }}
     >
       Update Latest
+    </button>
+    <button
+      onclick={() => {
+        if (!id) return
+        toaster.update(id, (prev) => ({
+          title: `${prev.title} (updated)`,
+        }))
+      }}
+    >
+      Append to Latest
     </button>
     <button onclick={() => toaster.dismiss()}>Close all</button>
     <button onclick={() => toaster.pause()}>Pause all</button>

@@ -61,10 +61,13 @@
   })
 
   const id = $props.id()
-  const service = useMachine(tree.machine, {
-    id,
-    collection,
-  })
+  const service = useMachine(
+    tree.machine,
+    controls.mergeProps<tree.Props>({
+      id,
+      collection,
+    }),
+  )
 
   const api = $derived(tree.connect(service, normalizeProps))
 </script>
