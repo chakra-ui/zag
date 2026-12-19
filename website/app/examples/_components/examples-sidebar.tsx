@@ -6,6 +6,7 @@ import { navControl } from "components/nav/control"
 import { ThemeToggle } from "components/theme-toggle"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { LuBookOpen } from "react-icons/lu"
 import * as scrollArea from "@zag-js/scroll-area"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useEffect, useRef, useState } from "react"
@@ -101,6 +102,11 @@ export function ExamplesSidebar(props: ExamplesSidebarProps) {
           <div className={styles.navThumb} {...scroll.getThumbProps()} />
         </div>
       </div>
+      {/* the gallery has no site header, so this is the way back */}
+      <Link href="/overview/introduction" className={styles.sidebarDocs}>
+        <LuBookOpen aria-hidden />
+        Docs
+      </Link>
     </aside>
   )
 }

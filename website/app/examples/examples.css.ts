@@ -32,6 +32,21 @@ export const sidebarTop = css({
   px: "1",
 })
 
+export const sidebarDocs = css({
+  display: "flex",
+  alignItems: "center",
+  gap: "2",
+  h: "9",
+  px: "3",
+  rounded: "control",
+  fontSize: "14px",
+  color: "ink.muted",
+  transition: "background 120ms, color 120ms",
+  _hover: { bg: "ink/5", color: "ink" },
+  _focusVisible: focusRing,
+  "& svg": { boxSize: "4" },
+})
+
 export const sidebarSettings = css({
   display: "flex",
   alignItems: "center",
