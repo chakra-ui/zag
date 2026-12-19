@@ -1,5 +1,19 @@
 # @zag-js/solid
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`bade344`](https://github.com/chakra-ui/zag/commit/bade3446d327d25ca1e5ec4f3ce996f6621c7faa) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix events sent before the machine starts being
+  dropped. They now run once it starts, so a Presence handing over its node from a `ref` plays its exit animation.
+- Updated dependencies [[`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0),
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2)]:
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

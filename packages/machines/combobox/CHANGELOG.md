@@ -1,5 +1,37 @@
 # @zag-js/combobox
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`bbefebf`](https://github.com/chakra-ui/zag/commit/bbefebfbeb2cabf2abd468bb040f0403eae058a4) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix tapping the trigger, an item or the clear trigger
+  opening the on-screen keyboard when the input wasn't focused. A touch press now leaves focus where it is; a mouse
+  press or a press while typing still focuses the input.
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`368220d`](https://github.com/chakra-ui/zag/commit/368220d7ed1f42632e6f1e9496aa78b98681c4ac) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `modal`, off by default, to block outside clicks
+  and lock page scroll while the list is open. The input, triggers and chips stay usable.
+  - Fix keys pressed right after opening the combobox being lost or overwritten by the first highlight.
+  - Fix an item highlighted with the pointer right after opening being replaced by the first highlight.
+  - Close the list on Android's Back, with reason `close-watcher`. Pass `dismissable: false` to let Back navigate
+    instead.
+  - Keep the highlight on the selected item when the value changes after the list opens, until the user moves it.
+  - Fix the highlight staying on the selected item after typing, so new results now highlight the first match.
+- Updated dependencies [[`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0),
+  [`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`3b84aee`](https://github.com/chakra-ui/zag/commit/3b84aeec88294a278811c00c90d51d5d4b10ebf1),
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2)]:
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/collection@2.0.0-next.8
+  - @zag-js/popper@2.0.0-next.8
+  - @zag-js/anatomy@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

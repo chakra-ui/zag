@@ -1,5 +1,27 @@
 # @zag-js/utils
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - Export `colorFormats`, the list of supported color
+  formats (`rgba`, `hsla`, `hsba`, `oklab`, `oklch`), so format selects can render their options without hard-coding
+  them.
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix the visible input not joining the form set by
+  `form`, so its validation ran against the wrong form.
+  - Accept a pasted number grouped the locale's way, such as `1,234.56`, when `formatOptions.useGrouping` is `false`.
+    The input still shows it ungrouped.
+  - Accept a plain number pasted into a currency field whose locale writes currency with other separators, such as
+    `1.234,5` in an `en-DE` dollar field.
+  - Accept a pasted minus sign in an accounting currency field.
+  - Reject a number that mixes spaces with another group mark, such as `1 234,5` in `en-US`, instead of reading it as
+    `12345`.
+
 ## 2.0.0-next.7
 
 ### Patch Changes

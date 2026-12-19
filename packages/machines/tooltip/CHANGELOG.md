@@ -1,5 +1,32 @@
 # @zag-js/tooltip
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`110dc34`](https://github.com/chakra-ui/zag/commit/110dc34089c440698cab27874e4d402f8d805331) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix a tooltip with several triggers and a controlled
+  `triggerValue` staying at a previous trigger after it switches. Repositioning on a trigger change no longer leaves
+  listeners behind that move it back.
+  - Fix a tooltip not following its trigger after a controlled `triggerValue` switches while it's open. Resize, scroll
+    and layout tracking now move to the new trigger right away.
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`c9a3e29`](https://github.com/chakra-ui/zag/commit/c9a3e29c377492a728051355536243a410fac46f) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix non-interactive tooltips blocking clicks on the
+  elements under them.
+- Updated dependencies [[`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0),
+  [`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`3b84aee`](https://github.com/chakra-ui/zag/commit/3b84aeec88294a278811c00c90d51d5d4b10ebf1),
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2)]:
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/popper@2.0.0-next.8
+  - @zag-js/anatomy@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

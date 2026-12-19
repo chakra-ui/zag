@@ -1,5 +1,37 @@
 # @zag-js/cascade-select
 
+## 2.0.0-next.8
+
+### Minor Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`2c3cbe1`](https://github.com/chakra-ui/zag/commit/2c3cbe13d8cd591b290410cd4ac2ce5e1c693d86) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `virtualFocus`, on by default. Set it to `false` to
+  move real focus to the highlighted item in each list.
+  - Fix focus falling to the page when the focused item is removed, hidden or made inert while the list is open.
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`368220d`](https://github.com/chakra-ui/zag/commit/368220d7ed1f42632e6f1e9496aa78b98681c4ac) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `modal`, off by default, to block outside clicks
+  and lock page scroll while the list is open.
+  - Fix the clear trigger erasing the value when `readOnly` is set.
+  - Close the list on Android's Back, with reason `close-watcher`. Pass `dismissable: false` to let Back navigate
+    instead.
+  - Keep the highlight on the selected path when the value changes after the list opens, until the user moves it.
+- Updated dependencies [[`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0),
+  [`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`3b84aee`](https://github.com/chakra-ui/zag/commit/3b84aeec88294a278811c00c90d51d5d4b10ebf1),
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2)]:
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/collection@2.0.0-next.8
+  - @zag-js/popper@2.0.0-next.8
+  - @zag-js/anatomy@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

@@ -1,5 +1,25 @@
 # @zag-js/toast
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`4087b62`](https://github.com/chakra-ui/zag/commit/4087b62a0e077ed60c5c40354160cd2a470cedce) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix toasts staying paused while focus is in an iframe
+  on the page.
+  - Fix toasts not pausing when the user leaves the page from inside an iframe on it.
+  - Restore focus to the previously focused control when a pointer dismisses the focused toast.
+- Updated dependencies [[`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0),
+  [`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`3b84aee`](https://github.com/chakra-ui/zag/commit/3b84aeec88294a278811c00c90d51d5d4b10ebf1),
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2)]:
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/anatomy@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes
