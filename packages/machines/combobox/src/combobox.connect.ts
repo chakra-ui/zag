@@ -237,11 +237,12 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
               }
             },
             Enter(event) {
-              send({ type: "INPUT.ENTER", keypress, src: "item-select", modifiers: getModifierKeys(event) })
-
+              // Read before sending: adapters with live state see the reverted input after it
               const hasHighlight = highlightedValue != null
               const alwaysSubmit = prop("alwaysSubmitOnEnter")
               const willBeRejected = computed("isCustomValue") && !prop("allowCustomValue")
+
+              send({ type: "INPUT.ENTER", keypress, src: "item-select", modifiers: getModifierKeys(event) })
 
               if (open && !alwaysSubmit && (hasHighlight || willBeRejected)) {
                 event.preventDefault()
