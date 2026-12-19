@@ -20,6 +20,7 @@ import { parseInstallBlock } from "../../lib/package-manager"
 import { CodeBlock } from "./code-block"
 import { Changelog } from "./changelog"
 import { CodeSnippet, type SnippetPanel } from "./code-snippet"
+import { ContributorGrid } from "./contributor-grid"
 import { CssVarTable } from "./css-var-table"
 import { DataAttrTable } from "./data-attr-table"
 import { PartsTable } from "./parts-table"
@@ -35,6 +36,7 @@ import { DataFlow } from "./data-flow"
 import { EffectFlow } from "./effect-flow"
 import { EventFlow } from "./event-flow"
 import { GuardFlow } from "./guard-flow"
+import { HolidayMark } from "./holiday-mark"
 import { HowItFits } from "./how-it-fits"
 import { Statechart } from "./statechart"
 import { FileTabs } from "./file-tabs"
@@ -46,7 +48,9 @@ import { Steps } from "./mdx/steps"
 import { Prompt } from "./prompt-block"
 import { OptionsTable, PropTable } from "./prop-table"
 import * as table from "./prop-table.css"
+import { StatGrid } from "./stat-grid"
 import { TabIndex } from "./tab-index"
+import { YearCompare } from "./year-compare"
 
 function snippetPanel(snippet: Snippet): SnippetPanel {
   const Body = getSnippetBody(snippet.key)
@@ -94,6 +98,10 @@ const components: Record<string, FC<any>> = {
   AgentFlow,
   AgentSequence,
   AgentToolsCompare,
+  ContributorGrid,
+  HolidayMark,
+  StatGrid,
+  YearCompare,
   DataFlow,
   EffectFlow,
   EventFlow,

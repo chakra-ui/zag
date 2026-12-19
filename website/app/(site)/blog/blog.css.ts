@@ -1,9 +1,13 @@
-import { css, cva } from "styled-system/css"
+import { css } from "styled-system/css"
+import { container } from "theme/layout"
 
 const focusRing = {
   outline: "2px solid {colors.primary}",
   outlineOffset: "2px",
 } as const
+
+// a reading list: one narrow column
+export const column = css({ ...container, maxW: "768px", pb: "32" })
 
 export const header = css({
   display: "flex",
@@ -37,35 +41,24 @@ export const lead = css({
   textWrap: "pretty",
 })
 
+// plain text links, the current one in full colour
 export const filters = css({
-  display: "inline-flex",
-  flexShrink: "0",
-  gap: "2px",
-  p: "2px",
-  mt: { base: "10", md: "12" },
-  rounded: "surface",
-  bg: "ink/5",
+  display: "flex",
+  gap: "5",
+  mb: "6",
 })
 
 export const filter = css({
-  display: "inline-flex",
-  alignItems: "center",
-  h: "28px",
-  px: "3",
-  rounded: "control",
-  fontSize: "13px",
+  fontSize: "14px",
   fontWeight: "medium",
   color: "ink.muted",
-  transitionProperty: "color, background",
+  rounded: "control",
+  transitionProperty: "color",
   transitionDuration: "fast",
   _hover: { color: "ink" },
-  _focusVisible: { ...focusRing, outlineOffset: "-2px" },
+  _focusVisible: focusRing,
   _motionReduce: { transition: "none" },
-  "&[aria-current=page]": {
-    bg: "surface",
-    color: "ink",
-    boxShadow: "0 1px 2px color-mix(in oklab, {colors.ink} 10%, transparent)",
-  },
+  "&[aria-current=page]": { color: "ink" },
 })
 
 export const featured = css({
@@ -87,7 +80,7 @@ export const featured = css({
   _focusVisible: focusRing,
   _motionReduce: { transition: "none" },
   "&[data-cover]": {
-    gridTemplateColumns: { md: "300px minmax(0, 1fr)" },
+    gridTemplateColumns: { md: "220px minmax(0, 1fr)" },
   },
 })
 
@@ -105,16 +98,6 @@ export const featuredBody = css({
   py: { base: "5", md: "6" },
 })
 
-export const featuredTag = css({
-  px: "1.5",
-  py: "0.5",
-  rounded: "control",
-  bg: "ink/6",
-  fontSize: "12px",
-  fontWeight: "medium",
-  color: "ink",
-})
-
 export const meta = css({
   display: "flex",
   flexWrap: "wrap",
@@ -122,34 +105,6 @@ export const meta = css({
   gap: "2.5",
   fontSize: "13px",
   color: "ink.muted",
-})
-
-// plain mono label; releases get a small dot as the only accent
-export const typeLabel = cva({
-  base: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "1.5",
-    fontFamily: "mono",
-    fontSize: "11px",
-    letterSpacing: "0.04em",
-    textTransform: "uppercase",
-    color: "ink.muted",
-    whiteSpace: "nowrap",
-  },
-  variants: {
-    type: {
-      release: {
-        _before: {
-          content: '""',
-          boxSize: "5px",
-          rounded: "full",
-          bg: "primary",
-        },
-      },
-      article: {},
-    },
-  },
 })
 
 export const featuredTitle = css({
@@ -164,6 +119,7 @@ export const featuredTitle = css({
 
 export const featuredLead = css({
   maxW: "64ch",
+  lineClamp: "2",
   fontSize: "15px",
   lineHeight: "1.65",
   color: "ink.muted",
@@ -197,51 +153,33 @@ export const featuredArrow = css({
 })
 
 export const list = css({
-  display: "grid",
-  gridTemplateColumns: {
-    base: "minmax(0, 1fr)",
-    md: "repeat(2, minmax(0, 1fr))",
-  },
-  columnGap: "10",
-  rowGap: { base: "2", md: "4" },
-  mt: "4",
+  display: "flex",
+  flexDirection: "column",
+  mt: { base: "4", md: "6" },
+  listStyle: "none",
+  p: "0",
+  // faint lines between posts only, not around the list
+  "& > li + li": { borderTopWidth: "1px", borderColor: "line/50" },
 })
 
-// date and labels on top, then the title and summary
+// title, then summary, then one quiet line of date and authors
 export const row = css({
-  display: "grid",
-  gridTemplateColumns: "minmax(0, 1fr) auto",
-  gridTemplateAreas: '"date aside" "text text"',
-  alignItems: "center",
-  rowGap: "2.5",
-  columnGap: "4",
-  py: "4",
+  display: "flex",
+  flexDirection: "column",
+  gap: "1.5",
+  py: "6",
   rounded: "control",
   _focusVisible: focusRing,
   "&:hover [data-part=title]": { textDecorationColor: "ink" },
 })
 
-export const date = css({
-  gridArea: "date",
-  fontFamily: "mono",
-  fontSize: "12px",
-  color: "ink.muted",
-  whiteSpace: "nowrap",
-})
-
-export const rowText = css({
-  gridArea: "text",
-  display: "flex",
-  flexDirection: "column",
-  gap: "1",
-  minW: "0",
-})
-
 export const rowTitle = css({
-  fontSize: "15px",
+  fontSize: "17px",
+  lineHeight: "1.35",
   fontWeight: "medium",
-  letterSpacing: "-0.01em",
+  letterSpacing: "-0.015em",
   color: "ink",
+  textWrap: "balance",
   textDecoration: "underline",
   textDecorationColor: "transparent",
   textUnderlineOffset: "4px",
@@ -251,29 +189,33 @@ export const rowTitle = css({
   _motionReduce: { transition: "none" },
 })
 
-export const featuredMark = css({
-  display: "inline-block",
-  boxSize: "3.5",
-  ms: "1.5",
-  verticalAlign: "-2px",
-  color: "ink.muted",
-})
-
 export const rowLead = css({
-  fontSize: "14px",
-  lineHeight: "1.55",
+  fontSize: "15px",
+  lineHeight: "1.6",
   color: "ink.muted",
-  lineClamp: "2",
+  textWrap: "pretty",
 })
 
-export const rowAside = css({
-  gridArea: "aside",
+export const rowMeta = css({
   display: "flex",
+  flexWrap: "wrap",
   alignItems: "center",
-  gap: "3",
+  gap: "1.5",
+  mt: "1",
+  fontSize: "13px",
+  color: "ink.muted",
 })
 
-export const avatars = css({ display: "flex" })
+// filled pin: the post stays at the top of the list
+export const pinned = css({
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "1",
+  me: "1.5",
+  fontWeight: "medium",
+  color: "ink",
+  "& svg": { boxSize: "3.5", fill: "currentColor", rotate: "45deg" },
+})
 
 export const avatar = css({
   boxSize: "20px",
@@ -281,11 +223,4 @@ export const avatar = css({
   bg: "ink/6",
   boxShadow: "0 0 0 2px {colors.canvas}",
   "& + &": { ms: "-6px" },
-})
-
-export const empty = css({
-  py: "12",
-  mt: "8",
-  fontSize: "14px",
-  color: "ink.muted",
 })

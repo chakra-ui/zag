@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { PostCover } from "app/(site)/blog/_components/post-cover"
-import { PostFilters, PostList } from "app/(site)/blog/_components/post-list"
-import { pageContainer } from "components/page/page-header"
+import { PostList } from "app/(site)/blog/_components/post-list"
 import { createPageMetadata } from "lib/seo"
 import { posts } from "lib/source"
 import Link from "next/link"
@@ -29,10 +28,55 @@ const longDate = (date: Date) =>
 
 export default function BlogPage() {
   const featured = posts.find((post) => post.featured) ?? posts[0]
-  const summaries = posts.map(({ toc: _toc, ...post }) => post)
+  // newest first, with the featured post pinned to the top
+  const summaries = posts
+    .map(({ toc: _toc, ...post }) => post)
+    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
+
+  const featuredCard = featured && (
+    <Link
+      href={`/blog/${featured.slug}`}
+      className={styles.featured}
+      data-cover={featured.cover ? "" : undefined}
+    >
+      {featured.cover && (
+        <span className={styles.featuredCover}>
+          <PostCover cover={featured.cover} size="sm" />
+        </span>
+      )}
+      <LuArrowUpRight
+        className={styles.featuredArrow}
+        data-part="arrow"
+        aria-hidden
+      />
+      <span className={styles.featuredBody}>
+        <span className={styles.meta}>
+          <time dateTime={featured.date.toISOString()}>
+            {longDate(featured.date)}
+          </time>
+        </span>
+        <span className={styles.featuredTitle}>{featured.title}</span>
+        <span className={styles.featuredLead}>{featured.description}</span>
+        <span className={styles.featuredAuthors}>
+          {featured.authors.map((author) => (
+            <span key={author.github} className={styles.featuredAuthor}>
+              <img
+                src={`https://github.com/${author.github}.png?size=48`}
+                alt=""
+                width={20}
+                height={20}
+                className={styles.avatar}
+              />
+              {author.name}
+            </span>
+          ))}
+        </span>
+      </span>
+    </Link>
+  )
 
   return (
-    <div className={pageContainer}>
+    <div className={styles.column}>
       <header className={styles.header}>
         <div className={styles.headerCopy}>
           <h1 className={styles.title}>Blog</h1>
@@ -40,52 +84,13 @@ export default function BlogPage() {
         </div>
       </header>
 
-      {featured && (
-        <Link
-          href={`/blog/${featured.slug}`}
-          className={styles.featured}
-          data-cover={featured.cover ? "" : undefined}
-        >
-          {featured.cover && (
-            <span className={styles.featuredCover}>
-              <PostCover cover={featured.cover} size="sm" />
-            </span>
-          )}
-          <LuArrowUpRight
-            className={styles.featuredArrow}
-            data-part="arrow"
-            aria-hidden
-          />
-          <span className={styles.featuredBody}>
-            <span className={styles.meta}>
-              <span className={styles.featuredTag}>Featured</span>
-              <time dateTime={featured.date.toISOString()}>
-                {longDate(featured.date)}
-              </time>
-            </span>
-            <span className={styles.featuredTitle}>{featured.title}</span>
-            <span className={styles.featuredLead}>{featured.description}</span>
-            <span className={styles.featuredAuthors}>
-              {featured.authors.map((author) => (
-                <span key={author.github} className={styles.featuredAuthor}>
-                  <img
-                    src={`https://github.com/${author.github}.png?size=48`}
-                    alt=""
-                    width={20}
-                    height={20}
-                    className={styles.avatar}
-                  />
-                  {author.name}
-                </span>
-              ))}
-            </span>
-          </span>
-        </Link>
-      )}
-
+      {/* reads ?type= from the URL, so the page stays static */}
       <Suspense>
-        <PostFilters />
-        <PostList posts={summaries} featured={featured?.slug} />
+        <PostList
+          posts={summaries}
+          featured={featuredCard}
+          featuredType={featured?.type}
+        />
       </Suspense>
     </div>
   )

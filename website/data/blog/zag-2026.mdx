@@ -1,0 +1,222 @@
+---
+title: "Zag 2026: the year in zigs and zags"
+description:
+  How 18 new packages, a lot of Fridays and one very needy combobox got us to
+  Zag 2.0.
+type: article
+cover:
+  label: Year in review
+  glyph: "2026"
+  foot: zig · zag · ship
+date: 2026-12-31
+authors:
+  - name: Segun Adebayo
+    github: segunadebayo
+---
+
+2026 was the year Zag grew up. We shipped a 2.0, doubled our tests, and spent an
+unreasonable amount of time on the combobox.
+
+Grab a drink. Here's how it went.
+
+## The year in numbers
+
+Counted in mid-December, so the real numbers are a little higher:
+
+<StatGrid
+  stats={[
+    {
+      value: "65.9M",
+      label: "downloads of @zag-js/core",
+      note: "2.5× last year",
+    },
+    { value: "18", label: "new packages", note: "from Drawer to Query input" },
+    {
+      value: "2,242",
+      label: "end-to-end tests",
+      note: "up from 1,069",
+    },
+    { value: "65", label: "contributors", note: "26 more than last year" },
+  ]}
+/>
+
+While we built v2, v1 kept shipping: 36 releases. v2 went out as 7 previews
+before the final release. We also closed 290 issues.
+
+Here's how 2026 compares with 2025:
+
+<YearCompare
+  before="2025"
+  after="2026"
+  caption="January 1 to December 18 of each year. Contributors counts GitHub accounts, not bots."
+  rows={[
+    {
+      label: "Downloads of @zag-js/core",
+      before: 26831058,
+      after: 65855514,
+      millions: true,
+    },
+    { label: "Commits", before: 1049, after: 1872 },
+    { label: "Contributors", before: 39, after: 65 },
+    { label: "Pull requests merged", before: 290, after: 423 },
+  ]}
+/>
+
+## Fun facts
+
+Some numbers we didn't set out to track.
+
+**Most edited component: Combobox.** 326 commits. Menu came second with 322 and
+Select third with 305. If it opens a popup with a list in it, we touched it a
+lot.
+
+**Busiest day: December 7.** 96 commits, on a Monday. Someone had a good weekend
+and came back with ideas.
+
+**Busiest month: December.** 562 commits, almost a third of the year, and the
+month isn't over. We may have left a few things for the end.
+
+**Favorite day of the week: Friday.** 402 commits. Sunday came last with 206,
+which is less of a gap than we'd like to admit.
+
+**Night shift: 148 commits** between midnight and 6 a.m., in whatever time zone
+the committer was in at the time. We're not proud. We're a little proud.
+
+**Most common commit: "fix".** 707 of them, against 360 "feat". We fixed twice
+as much as we added, and we're choosing to call that care. "perf" showed up 7
+times.
+
+## What shipped, month by month
+
+### January to March
+
+[Cascade select](/components/cascade-select), [Drawer](/components/drawer),
+[Date input](/components/date-input) and [Table of contents](/components/toc)
+landed in 1.x, so nobody had to wait for 2.0 to get them.
+
+<Showcase id="DateInput" />
+
+### April and May
+
+[Grid list](/components/gridlist), [drag and drop](/utilities/dnd) and a full
+calendar scheduler started on the 2.0 branch. April stayed our busiest month
+until October.
+
+<Showcase id="GridList" />
+
+### June to August
+
+The first 2.0 preview went out on June 4. [Menubar](/components/menubar),
+[Toolbar](/components/toolbar), [Number flow](/components/number-flow),
+[Field](/components/field), [Fieldset](/components/fieldset) and
+[infinite scroll](/utilities/infinite-scroll) followed.
+
+<Showcase id="NumberFlow" />
+
+### September to November
+
+[Meter](/components/meter) and [Autocomplete](/components/autocomplete) arrived.
+The website got a full redesign, and the codemod started learning how to do your
+upgrade for you.
+
+<Showcase id="Autocomplete" />
+
+### December
+
+[Scroll picker](/components/scroll-picker),
+[Segmented control](/components/segmented-control),
+[Query input](/components/query-input), [test models](/overview/testing) that
+click through components like a user, [agent tools](/agents/agent-tools) that
+let AI models drive them through their own APIs, an
+[examples gallery](/examples), and [Zag 2.0](/blog/zag-v2). Like we said,
+December was busy.
+
+<Showcase id="QueryInput" />
+
+## Things we said goodbye to
+
+Not everything made it to 2027.
+
+**`data-scope` and `data-part`.** Every part now has
+[one attribute](/blog/one-attribute-per-part). Your selectors are shorter.
+
+```diff
+- [data-scope="dialog"][data-part="trigger"] {
++ [data-dialog-trigger] {
+    font-weight: 500;
+  }
+```
+
+**`z-index` on overlays.** We stopped picking numbers for you. You set it, and
+`--layer-index` keeps nested popups in order.
+
+```diff
+- [data-popover-content] {
++ [data-popover-positioner] {
+-   z-index: 1400;
++   z-index: calc(1400 + var(--layer-index));
+  }
+```
+
+**`aria-hidden` behind modals.** The page behind a dialog is `inert` now, and
+the browser handles focus and screen readers for us.
+
+```diff
+- <main aria-hidden="true">
++ <main inert>
+```
+
+**16 utility packages.** They live in two now. Your lockfile says thanks.
+
+```diff
+- import { parseColor } from "@zag-js/color-utils"
+- import { trapFocus } from "@zag-js/focus-trap"
++ import { parseColor } from "@zag-js/utils/color"
++ import { trapFocus } from "@zag-js/dom-query/focus-trap"
+```
+
+**"Prev".** It's "Previous" everywhere. This one bothered us for years.
+
+```diff
+- <button {...api.getPrevTriggerProps()}>
++ <button {...api.getPreviousTriggerProps()}>
+```
+
+The [codemod](/overview/migration) rewrites the selectors, imports and renames
+for you. The `z-index` rule is yours to add.
+
+## Thank you
+
+To everyone who opened a pull request, filed a bug with a reproduction, answered
+a question on Discord, or sponsored the work: you made this year. A good bug
+report saved us more time than any tool we used.
+
+A special thanks to the six people with the most commits this year:
+
+<ContributorGrid
+  contributors={[
+    { login: "Adebesin-Cell", name: "Adebesin Tolulope" },
+    { login: "estheragbaje", name: "Esther Agbaje" },
+    { login: "jsabutis", name: "Jon Sabutis" },
+    { login: "anubra266", name: "Abraham" },
+    { login: "tad-bit-better", name: "Pushpendra" },
+    { login: "isBatak", name: "Ivica Batinić" },
+  ]}
+/>
+
+And to the
+[58 other people](https://github.com/chakra-ui/zag/graphs/contributors) whose
+code landed this year: thank you.
+
+We're taking a short break, then getting back to it in January. Solid 2 support
+lands once Solid 2 is stable, and the scheduler is getting its docs.
+
+If you haven't tried 2.0 yet, the codemod does most of the upgrade:
+
+```bash
+npx @zag-js/codemod v2 src
+```
+
+<HolidayMark />
+
+Happy holidays. See you in 2027.

@@ -1,5 +1,5 @@
 ---
-title: Zag v2
+title: Zag 2.0
 description:
   A year of work, 1,007 commits and 19 new packages. Zag v2 behaves more like
   the platform, leaves styling to you, and ships a codemod that does most of the
@@ -10,7 +10,7 @@ cover:
   glyph: v2
   foot: 2.0.0 · next
 featured: true
-date: 2026-10-11
+date: 2026-12-27
 authors:
   - name: Segun Adebayo
     github: segunadebayo
@@ -215,13 +215,13 @@ export const agent = createAgent({
 ```
 
 Send the tool definitions to your model, or hand them to the browser's own agent
-with [WebMCP](/agents/webmcp). Each step runs through the component's API, so
-your `onValueChange` fires and your store updates as if the user did it. The
-change arrives with an `agent` reason, so you always know who did what.
+with [WebMCP](/agents/server#webmcp). Each step runs through the component's
+API, so your `onValueChange` fires and your store updates as if the user did it.
+The change arrives with an `agent` reason, so you always know who did what.
 
 On a settings page with six changes and a save, an agent that clicks took 18
 tool calls. With agent tools it took 2, using 6% of the tokens.
-[See how it was measured](/agents/benchmark).
+[See how it was measured](/agents/agent-tools#benchmark).
 
 ## Every component got attention
 
