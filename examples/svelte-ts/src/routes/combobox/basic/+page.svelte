@@ -12,6 +12,7 @@
   const { contains } = createFilter({ sensitivity: "base" })
 
   let options = $state.raw(comboboxData)
+  let selectedItems = $state.raw<(typeof comboboxData)[number][]>([])
 
   const collection = $derived(
     combobox.collection({
@@ -32,6 +33,9 @@
       onOpenChange() {
         options = comboboxData
       },
+      onValueChange({ items }) {
+        selectedItems = items
+      },
       onInputValueChange({ inputValue }) {
         const filtered = comboboxData.filter((item) => contains(item.label, inputValue))
         const newOptions = filtered.length > 0 ? filtered : comboboxData
@@ -47,6 +51,9 @@
   <div>
     <button onclick={() => api.setValue(["TG"])}>Set to Togo</button>
     <button data-testid="clear-value-button" onclick={() => api.clearValue()}> Clear Value </button>
+    <pre data-testid="on-value-change-items">
+      selectedItems: {selectedItems.map((item) => item.label).join(", ") || "N/A"}
+    </pre>
     <br />
     <div {...api.getRootProps()}>
       <!-- svelte-ignore a11y_label_has_associated_control -->
