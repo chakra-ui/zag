@@ -24,6 +24,16 @@ export const trigger = css({
   "& svg": { boxSize: "3.5" },
 })
 
+export const skeleton = css({
+  display: "inline-block",
+  w: "4.75rem",
+  h: "6",
+  rounded: "control",
+  bg: "ink/6",
+  animation: "pulse",
+  _motionReduce: { animation: "none" },
+})
+
 export const chevron = css({ color: "ink.muted" })
 
 export const positioner = css({ zIndex: "1000" })

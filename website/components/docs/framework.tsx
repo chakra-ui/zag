@@ -13,11 +13,14 @@ import {
 type Context = {
   framework: Framework
   setFramework: (value: Framework) => void
+  /** false until the saved framework is read, when the URL doesn't name one */
+  ready: boolean
 }
 
 export const FrameworkContext = createContext<Context>({
   framework: "react",
   setFramework: () => {},
+  ready: true,
 })
 
 export function useFramework() {
@@ -44,14 +47,18 @@ type FrameworkProviderProps = {
 
 export function FrameworkProvider({ value, children }: FrameworkProviderProps) {
   const [framework, setFrameworkState] = useState<Framework>(value ?? "react")
+  // the cookie can only be read in the browser, after the first render
+  const [ready, setReady] = useState(value !== undefined)
 
   useEffect(() => {
     if (value) {
       storeFramework(value)
+      setReady(true)
       return
     }
     const stored = readStoredFramework()
     if (stored) setFrameworkState(stored)
+    setReady(true)
   }, [value])
 
   const setFramework = useCallback((next: Framework) => {
@@ -60,8 +67,8 @@ export function FrameworkProvider({ value, children }: FrameworkProviderProps) {
   }, [])
 
   const context = useMemo(
-    () => ({ framework, setFramework }),
-    [framework, setFramework],
+    () => ({ framework, setFramework, ready }),
+    [framework, setFramework, ready],
   )
   return (
     <FrameworkContext.Provider value={context}>
