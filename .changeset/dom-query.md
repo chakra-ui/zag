@@ -18,3 +18,5 @@
 - Add `closeWatcher` to dismissable layers and `trackPopup`, so Android's Back closes the topmost layer with reason
   `close-watcher`. `dismissable: false` turns it off; a `dismissable` function can refuse it once the user has
   interacted with the page.
+- Add `trackFocusRecovery`, which returns focus to a popup when the element focused inside it is removed, hidden,
+  disabled or made inert. `trackPopup` turns it on, with a `getFocusFallbackEls` option for where focus goes.

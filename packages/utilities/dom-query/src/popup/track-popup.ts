@@ -12,6 +12,7 @@ import { getActiveElement, isFocusOutside } from "../focus"
 import { AnimationFrame, raf } from "../raf"
 import { lockScroll } from "../scroll-lock"
 import { Timeout } from "../timeout"
+import { trackFocusRecovery } from "./track-focus-recovery"
 import { trackPopupTabOrder } from "./track-popup-tab-order"
 import type { PopupModal, TrackPopupOptions } from "./types"
 
@@ -152,6 +153,8 @@ export function trackPopup(
   if (effects.lockScroll) {
     cleanups.push(lockScroll(getDoc()))
   }
+
+  cleanups.push(trackFocusRecovery(getContentEl, { getFallbackEls: () => read().getFocusFallbackEls?.() ?? [] }))
 
   if (preserveTabOrder) {
     cleanups.push(
