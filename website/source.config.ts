@@ -12,7 +12,7 @@ const docSchema = z.object({
   description: z.string(),
   package: z.string().optional(),
   slugAlias: z.string().optional(),
-  /** repo path the "Source" link opens, e.g. `packages/utilities/core/src/i18n` */
+  /** repo path for the "Source" link, when the one worked out from `package` and the imports is wrong */
   source: z.string().optional(),
   /** sidebar label, when it differs from the title */
   label: z.string().optional(),
