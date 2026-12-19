@@ -84,4 +84,10 @@ export const showcaseItems: ShowcaseItem[] = [
     href: "https://cerberus.digitalu.design",
     image: "/showcase/cerberus.png",
   },
+  {
+    name: "Reland",
+    description: "Platform to buy, compare, and list rural properties",
+    href: "https://reland.com.br",
+    image: "/showcase/reland.jpg",
+  },
 ]
