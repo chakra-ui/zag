@@ -1,5 +1,27 @@
 # @zag-js/toggle
 
+## 2.0.0-next.8
+
+### Minor Changes
+
+- [`263c7d7`](https://github.com/chakra-ui/zag/commit/263c7d77d10584f6b009782b02136c1b5cd5296e) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Add a mixed state: pass `"mixed"` to `pressed` or
+  `defaultPressed` to show the toggle partly pressed, like Bold over a partly bold selection. It sets
+  `aria-pressed="mixed"` and `data-mixed`, and `api.mixed` reads it. A press makes it pressed, and a press never makes
+  it mixed.
+
+### Patch Changes
+
+- Updated dependencies [[`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0),
+  [`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`3b84aee`](https://github.com/chakra-ui/zag/commit/3b84aeec88294a278811c00c90d51d5d4b10ebf1),
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2)]:
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/anatomy@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

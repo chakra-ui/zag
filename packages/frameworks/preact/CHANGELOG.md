@@ -1,5 +1,15 @@
 # @zag-js/preact
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- Updated dependencies [[`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0),
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2)]:
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

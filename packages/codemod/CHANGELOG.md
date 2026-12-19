@@ -1,5 +1,16 @@
 # @zag-js/codemod
 
+## 2.0.0-next.8
+
+### Minor Changes
+
+- [#3836](https://github.com/chakra-ui/zag/pull/3836)
+  [`971296d`](https://github.com/chakra-ui/zag/commit/971296d631b59f339c9307d1d31870fd31c663e2) Thanks
+  [@anubra266](https://github.com/anubra266)! - The v2 codemod now upgrades Phoenix LiveView code. In `.ex`, `.exs` and
+  `.heex` files it turns `"data-scope" => "x", "data-part" => "y"` maps into `"data-x-y" => ""` and
+  `data-scope="x" data-part="y"` in HEEx templates into `data-x-y`, and reports scope or part values it can't pair up.
+  It skips `deps` and `_build`.
+
 ## 2.0.0-next.7
 
 No changes in this release.

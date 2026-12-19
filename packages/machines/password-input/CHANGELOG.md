@@ -1,5 +1,24 @@
 # @zag-js/password-input
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`832bb07`](https://github.com/chakra-ui/zag/commit/832bb07ca057d7cd67bb8095f096290d381eb797) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Give the password visibility toggle a stable accessible
+  name and announce its state with `aria-pressed`. Custom translation callbacks always receive `false`.
+  - Turn autocomplete off while the password is visible and restore the configured hint when it is masked again.
+- Updated dependencies [[`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0),
+  [`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`3b84aee`](https://github.com/chakra-ui/zag/commit/3b84aeec88294a278811c00c90d51d5d4b10ebf1),
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2)]:
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/anatomy@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

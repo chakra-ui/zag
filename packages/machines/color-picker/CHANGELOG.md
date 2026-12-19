@@ -1,5 +1,37 @@
 # @zag-js/color-picker
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - Export `colorFormats`, the list of supported color
+  formats (`rgba`, `hsla`, `hsba`, `oklab`, `oklch`), so format selects can render their options without hard-coding
+  them.
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`368220d`](https://github.com/chakra-ui/zag/commit/368220d7ed1f42632e6f1e9496aa78b98681c4ac) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `modal`, off by default, to block outside clicks
+  and lock page scroll while the picker is open.
+  - Close the picker on Android's Back, with reason `close-watcher`. Pass `dismissable: false` to let Back navigate
+    instead.
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`0225407`](https://github.com/chakra-ui/zag/commit/0225407e0d32ae616d1bdd9e8d0b1513f87c45ab) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix focus falling to the page when the element focused
+  inside the open popup is removed, hidden, disabled or made inert.
+- Updated dependencies [[`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0),
+  [`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`3b84aee`](https://github.com/chakra-ui/zag/commit/3b84aeec88294a278811c00c90d51d5d4b10ebf1),
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2)]:
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/popper@2.0.0-next.8
+  - @zag-js/anatomy@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

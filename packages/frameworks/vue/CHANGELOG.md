@@ -1,5 +1,20 @@
 # @zag-js/vue
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`176f194`](https://github.com/chakra-ui/zag/commit/176f1944b30130e8606da9938a9314eb1c5179ad) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Run tracked effects after Vue updates the DOM, matching
+  React, Solid and Svelte. Effects that measure the DOM when a prop changes, such as the infinite scroll anchor on
+  `count`, now see the new content.
+- Updated dependencies [[`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0),
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2)]:
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

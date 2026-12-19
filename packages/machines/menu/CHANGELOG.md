@@ -1,5 +1,42 @@
 # @zag-js/menu
 
+## 2.0.0-next.8
+
+### Minor Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`2c3cbe1`](https://github.com/chakra-ui/zag/commit/2c3cbe13d8cd591b290410cd4ac2ce5e1c693d86) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `virtualFocus`, on by default. Set it to `false` to
+  move real focus to the highlighted item, including in submenus. A submenu the pointer opens leaves focus on its
+  trigger item, and a menu with a filter input keeps focus in the input.
+  - Fix hovering parent items doing nothing after a submenu closed while the pointer rested on its trigger.
+  - Fix focus falling to the page when the focused item is removed, hidden or made inert while the menu is open.
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`4da12bd`](https://github.com/chakra-ui/zag/commit/4da12bdb3ce5ece77e67fa955e16f139f54dc072) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix the arrow keys, Home, End and typeahead landing on
+  items the page hides with `hidden`, `display: none` or `inert`.
+  - Close the menu on Android's Back, one submenu at a time, with reason `close-watcher`. Pass `dismissable: false` to
+    let Back navigate instead.
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`da0c3a7`](https://github.com/chakra-ui/zag/commit/da0c3a73f2cd4455364c1acf902c0d14a8ca58c8) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix the content not following its trigger after
+  switching to another trigger while open. Resize, scroll and layout tracking now move to the new trigger right away.
+- Updated dependencies [[`0693751`](https://github.com/chakra-ui/zag/commit/06937512f30dcf46852b069673bcca7b797c7bf0),
+  [`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`3b84aee`](https://github.com/chakra-ui/zag/commit/3b84aeec88294a278811c00c90d51d5d4b10ebf1),
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2)]:
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/collection@2.0.0-next.8
+  - @zag-js/popper@2.0.0-next.8
+  - @zag-js/anatomy@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

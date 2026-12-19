@@ -1,5 +1,37 @@
 # @zag-js/agent
 
+## 2.0.0-next.8
+
+### Minor Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`c27c322`](https://github.com/chakra-ui/zag/commit/c27c322bf3dfc14766f1a9715d9d7587abdf5506) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `error` to a field's entry and to its value in a
+  `run` result: the error the field shows while marked `aria-invalid`, from `aria-errormessage` or its shown
+  descriptions, so an agent sees why a save was refused. A field's helper text isn't read as the error.
+
+- [#3821](https://github.com/chakra-ui/zag/pull/3821)
+  [`ea1a1c6`](https://github.com/chakra-ui/zag/commit/ea1a1c63505b152fd9c1543ad5cf57e989184479) Thanks
+  [@isBatak](https://github.com/isBatak)! - Add `agent.inspect()`, which returns every component on the page as
+  `{ entry, el }`: its entry and the element it was found by, for an app's own tooling, like an overlay that outlines
+  each one. It isn't capped like `list`, and it doesn't count as the agent reading the values, so a step on a value the
+  user changed since the agent's last read still fails once.
+
+### Patch Changes
+
+- [#3820](https://github.com/chakra-ui/zag/pull/3820)
+  [`408d7d0`](https://github.com/chakra-ui/zag/commit/408d7d06920a910215ddee2760ccdeb40de637b4) Thanks
+  [@isBatak](https://github.com/isBatak)! - - Fix a closed dialog not being listed, so it couldn't be opened. It's now
+  listed by its trigger, and pressing a closed dialog or drawer opens it first.
+  - Fix the text fields inside a dialog not being listed.
+  - Fix a press that names a marked button by a near match asking for approval twice.
+  - Fix an item in a list portaled outside an open modal, like a select's inside a dialog, being read as disabled.
+- Updated dependencies [[`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`3b84aee`](https://github.com/chakra-ui/zag/commit/3b84aeec88294a278811c00c90d51d5d4b10ebf1)]:
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes
