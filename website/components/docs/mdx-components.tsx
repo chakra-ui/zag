@@ -6,6 +6,8 @@ import {
   snippets as allSnippets,
   utilities as allUtilities,
   getSnippetBody,
+  type Doc,
+  type PackageDoc,
   type Snippet,
 } from "lib/source"
 import Image from "next/image"
@@ -258,3 +260,18 @@ const components: Record<string, FC<any>> = {
 }
 
 export { components as mdxComponents }
+
+/** `<Resources>` for the page being rendered, since utility pages share packages */
+export function DocResources({ doc }: { doc: Doc }) {
+  if (!doc.package || !doc.sourceUrl) return null
+  const examplesHref = getExampleGroup(doc.slug)
+    ? `/examples/${doc.slug}`
+    : undefined
+  return (
+    <ResourceLinkGroup
+      pkg={doc.package}
+      item={doc as PackageDoc}
+      examplesHref={examplesHref}
+    />
+  )
+}

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation"
 import { ComponentChangelog } from "./changelog"
 import { FrameworkProvider } from "./framework"
 import { absoluteUrl, JsonLd } from "../json-ld"
-import { mdxComponents } from "./mdx-components"
+import { DocResources, mdxComponents } from "./mdx-components"
 
 interface DocPageProps {
   category: Category
@@ -28,6 +28,10 @@ export function DocPage({ category, doc, framework, actions }: DocPageProps) {
   if (!doc) notFound()
   const Body = getBody(category, doc.slug)
   const url = absoluteUrl(`/${category}/${doc.slug}`)
+  const components = {
+    ...mdxComponents,
+    Resources: () => <DocResources doc={doc} />,
+  }
   return (
     <FrameworkProvider value={framework}>
       <JsonLd
@@ -59,12 +63,12 @@ export function DocPage({ category, doc, framework, actions }: DocPageProps) {
         }}
       />
       <DocsLayout doc={doc} actions={actions}>
-        {Body ? <Body components={mdxComponents} /> : null}
+        {Body ? <Body components={components} /> : null}
         {(category === "components" || category === "utilities") && (
           <ComponentChangelog
             slug={doc.slug}
             title={doc.title}
-            components={mdxComponents}
+            components={components}
           />
         )}
       </DocsLayout>
