@@ -140,10 +140,14 @@ export const navLink = css({
   rounded: "control",
   fontSize: "13.5px",
   color: "ink/80",
-  transition: "color 120ms, background 120ms",
+  transition: "color 120ms",
   _hover: { color: "ink" },
   _focusVisible: focusRing,
-  _currentPage: { color: "ink", fontWeight: "semibold", bg: "ink/6" },
+  _currentPage: {
+    color: "ink",
+    fontWeight: "semibold",
+    bg: { base: "ink/5", lg: "transparent" },
+  },
 })
 
 export const navCount = css({
