@@ -24,6 +24,7 @@
   "scripts": {
     "build": "tsdown",
     "lint": "oxlint src",
+    "test": "vitest",
     "typecheck": "tsc --noEmit",
     "prepack": "clean-package",
     "postpack": "clean-package restore"
@@ -42,6 +43,7 @@
     "@zag-js/types": "workspace:*"
   },
   "devDependencies": {
+    "@zag-js/testing": "workspace:*",
     "clean-package": "2.2.0"
   },
   "clean-package": "./clean-package.config.json"

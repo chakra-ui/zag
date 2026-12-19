@@ -70,6 +70,21 @@ new pressed state.
 
 </Example>
 
+### Mixed
+
+Pass `"mixed"` to `pressed` to show the toggle partly pressed, like Bold over a
+selection that's only partly bold. A press makes it pressed, and
+`onPressedChange` reports `true`. A press never makes it mixed: only your
+`pressed` value does, since mixed describes the content, not a choice.
+
+<Example id="ToggleMixed">
+
+<CodeSnippet id="toggle/mixed.mdx" />
+
+</Example>
+
+`api.pressed` is `false` while mixed. Read `api.mixed` to tell the two apart.
+
 ### Programmatic control
 
 Call `api.setPressed()` to press or release the toggle from your own code, and
@@ -97,13 +112,17 @@ outlined star that fills when pressed.
 
 ## Styling
 
-The root and indicator get `data-pressed` while the toggle is pressed, and
-`data-disabled` while it's disabled.
+The root and indicator get `data-pressed` while the toggle is pressed,
+`data-mixed` while it's mixed, and `data-disabled` while it's disabled.
 
 ```css
 [data-toggle-root] {
   &[data-pressed] {
     background: lightgreen;
+  }
+
+  &[data-mixed] {
+    border-style: dashed;
   }
 
   &[data-disabled] {
@@ -142,6 +161,10 @@ The toggle is a native `button` with `aria-pressed`, so screen readers announce
 it as a toggle button and read whether it's pressed. Give an icon-only toggle an
 `aria-label`. Keep the label the same in both states: the pressed state already
 says whether it's on, and a label that changes reads as a different control.
+
+A mixed toggle gets `aria-pressed="mixed"`. Screen readers announce it in
+different words, like "mixed", "half checked" or "partially checked", and iOS
+VoiceOver calls the toggle a checkbox while it's mixed.
 
 ### Keyboard interactions
 

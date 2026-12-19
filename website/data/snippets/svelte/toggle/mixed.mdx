@@ -1,0 +1,18 @@
+```svelte {3-7,11-14}
+<script lang="ts">
+  // `selection` is the words the cursor covers
+  const pressed = $derived.by(() => {
+    const bold = selection.filter((word) => word.bold)
+    if (bold.length === selection.length) return true
+    return bold.length ? "mixed" : false
+  })
+
+  const service = useMachine(toggle.machine, () => ({
+    id: $props.id(),
+    pressed,
+    onPressedChange(details) {
+      setBold(selection, details.pressed)
+    },
+  }))
+</script>
+```
