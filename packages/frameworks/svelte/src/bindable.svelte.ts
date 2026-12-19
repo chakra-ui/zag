@@ -1,7 +1,6 @@
 import type { Bindable, BindableParams } from "@zag-js/core"
-import { identity } from "@zag-js/utils/functions"
 import { isFunction } from "@zag-js/utils/guard"
-import { flushSync, onDestroy, untrack } from "svelte"
+import { onDestroy, untrack } from "svelte"
 
 export function bindable<T>(props: () => BindableParams<T>): Bindable<T> {
   const initial = props().value ?? props().defaultValue
@@ -38,9 +37,9 @@ export function bindable<T>(props: () => BindableParams<T>): Bindable<T> {
     initial,
     ref: valueRef,
     get,
+    // `sync` is ignored: a `$state` write is readable at once, and `flushSync` inside an effect warns
     set(val: T | ((prev: T) => T)) {
-      const exec = props().sync ? flushSync : identity
-      untrack(() => exec(() => setValueFn(val)))
+      untrack(() => setValueFn(val))
     },
     invoke(nextValue: T, prevValue: T) {
       props().onChange?.(nextValue, prevValue)
