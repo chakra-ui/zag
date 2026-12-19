@@ -329,7 +329,9 @@ function useProp<T>(value: () => T) {
 }
 
 function flush(fn: VoidFunction) {
-  flushSync(() => {
-    queueMicrotask(() => fn())
+  // Wait for the current update to finish, then apply the changes made in `fn` synchronously.
+  // Calling `flushSync` while Svelte runs effects is ignored and warns (`flush_sync_ignored`).
+  queueMicrotask(() => {
+    flushSync(() => fn())
   })
 }
