@@ -38,6 +38,7 @@ import type {
 import { defaultTranslations } from "./combobox.translations"
 import { CREATE_VALUE } from "./utils/pinned"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
+import { isTouchPress } from "./utils/touch"
 
 export function connect<T extends PropTypes, V extends CollectionItem>(
   service: ComboboxService<V>,
@@ -58,6 +59,10 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
   const invalid = !!prop("invalid")
   const required = !!prop("required")
   const readOnly = !!prop("readOnly")
+
+  // Focusing the input on a tap opens the on-screen keyboard
+  const skipFocus = (event: JSX.MouseEvent<HTMLElement>) =>
+    isTouchPress(event) && !scope.isActiveElement(dom.getInputEl(scope))
 
   const open = state.hasTag("open")
   const loading = !!prop("loading")
@@ -184,7 +189,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
       onClick(event: JSX.MouseEvent<HTMLElement>) {
         if (isContextMenuEvent(event) || optionDisabled) return
         const src = value === SELECT_ALL_VALUE ? "select-all" : "item-select"
-        send({ type: "ITEM.CLICK", src, value, modifiers: getModifierKeys(event) })
+        send({ type: "ITEM.CLICK", src, value, modifiers: getModifierKeys(event), skipFocus: skipFocus(event) })
       },
     }
   }
@@ -527,7 +532,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
           if (event.defaultPrevented) return
           if (!interactive) return
           if (!isLeftClick(event)) return
-          send({ type: "TRIGGER.CLICK", src: "trigger-click", highlight: "selected" })
+          send({ type: "TRIGGER.CLICK", src: "trigger-click", highlight: "selected", skipFocus: skipFocus(event) })
         },
         onPointerDown(event) {
           if (!interactive) return
@@ -633,7 +638,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         onClick(event) {
           if (event.defaultPrevented) return
           if (!interactive) return
-          send({ type: "VALUE.CLEAR", src: "clear-trigger" })
+          send({ type: "VALUE.CLEAR", src: "clear-trigger", skipFocus: skipFocus(event) })
         },
       })
     },
@@ -674,7 +679,13 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         onClick(event) {
           if (isContextMenuEvent(event)) return
           if (itemState.disabled) return
-          send({ type: "ITEM.CLICK", src: "item-select", value, modifiers: getModifierKeys(event) })
+          send({
+            type: "ITEM.CLICK",
+            src: "item-select",
+            value,
+            modifiers: getModifierKeys(event),
+            skipFocus: skipFocus(event),
+          })
         },
       })
     },

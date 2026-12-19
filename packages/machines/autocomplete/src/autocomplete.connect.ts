@@ -13,7 +13,7 @@ import {
 import { recordCursor } from "@zag-js/dom-query/caret"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
 import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
-import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
+import type { EventKeyMap, JSX, NormalizeProps, PropTypes } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { ensure } from "@zag-js/utils/guard"
 import { parts } from "./autocomplete.anatomy"
@@ -28,6 +28,7 @@ import type {
   ItemState,
   RootState,
 } from "./autocomplete.types"
+import { isTouchPress } from "./utils/touch"
 
 export function connect<T extends PropTypes, V extends CollectionItem>(
   service: AutocompleteService<V>,
@@ -46,6 +47,10 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
   const invalid = !!prop("invalid")
   const required = !!prop("required")
   const interactive = computed("isInteractive")
+
+  // Focusing the input on a tap opens the on-screen keyboard
+  const skipFocus = (event: JSX.MouseEvent<HTMLElement>) =>
+    isTouchPress(event) && !scope.isActiveElement(dom.getInputEl(scope))
   const loading = !!prop("loading")
 
   const open = state.hasTag("open")
@@ -298,7 +303,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         onClick(event) {
           if (event.defaultPrevented || !interactive) return
           if (!isLeftClick(event)) return
-          send({ type: "TRIGGER.CLICK", src: "trigger-click" })
+          send({ type: "TRIGGER.CLICK", src: "trigger-click", skipFocus: skipFocus(event) })
         },
       })
     },
@@ -320,7 +325,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         },
         onClick(event) {
           if (event.defaultPrevented || !interactive) return
-          send({ type: "VALUE.CLEAR", src: "clear-trigger" })
+          send({ type: "VALUE.CLEAR", src: "clear-trigger", skipFocus: skipFocus(event) })
         },
       })
     },
@@ -416,7 +421,13 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         },
         onClick(event) {
           if (isContextMenuEvent(event) || itemState.disabled) return
-          send({ type: "ITEM.CLICK", src: "item-select", value: itemValue, modifiers: getModifierKeys(event) })
+          send({
+            type: "ITEM.CLICK",
+            src: "item-select",
+            value: itemValue,
+            modifiers: getModifierKeys(event),
+            skipFocus: skipFocus(event),
+          })
         },
       })
     },

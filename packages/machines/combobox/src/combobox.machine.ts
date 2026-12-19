@@ -36,6 +36,7 @@ import type {
 } from "./combobox.types"
 import { CREATE_VALUE, isItemLabel, isPinnedValue } from "./utils/pinned"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
+import { skipsFocus } from "./utils/touch"
 
 const { and, not, createMachine, choose } = setup<ComboboxSchema>()
 
@@ -374,10 +375,16 @@ export const machine = createMachine({
                 actions: ["setInitialFocus", "invokeOnOpen"],
               },
             ],
-            "VALUE.CLEAR": {
-              target: "focused",
-              actions: ["clearInputValue", "clearSelectedItems", "setInitialFocus"],
-            },
+            "VALUE.CLEAR": [
+              {
+                guard: "skipFocus",
+                actions: ["clearInputValue", "clearSelectedItems"],
+              },
+              {
+                target: "focused",
+                actions: ["clearInputValue", "clearSelectedItems", "setInitialFocus"],
+              },
+            ],
           },
         },
 
@@ -549,6 +556,11 @@ export const machine = createMachine({
             actions: ["selectItem", "invokeOnClose"],
           },
           {
+            guard: and("closeOnSelect", "skipFocus"),
+            target: "closed.idle",
+            actions: ["selectItem", "invokeOnClose"],
+          },
+          {
             guard: "closeOnSelect",
             target: "closed.focused",
             actions: ["selectItem", "invokeOnClose", "setFinalFocus"],
@@ -585,6 +597,11 @@ export const machine = createMachine({
         "TRIGGER.CLICK": [
           {
             guard: "isOpenControlled",
+            actions: ["invokeOnClose"],
+          },
+          {
+            guard: "skipFocus",
+            target: "closed.idle",
             actions: ["invokeOnClose"],
           },
           {
@@ -627,6 +644,11 @@ export const machine = createMachine({
           {
             guard: "isOpenControlled",
             actions: ["clearInputValue", "clearSelectedItems", "invokeOnClose", "scrollToTop"],
+          },
+          {
+            guard: "skipFocus",
+            target: "closed.idle",
+            actions: ["clearInputValue", "clearSelectedItems", "invokeOnClose"],
           },
           {
             target: "closed.focused",
@@ -777,7 +799,9 @@ export const machine = createMachine({
         if (isBoolean(openOnChange)) return openOnChange
         return !!openOnChange?.({ inputValue: context.get("inputValue") })
       },
+      skipFocus: ({ event }) => skipsFocus(event),
       restoreFocus: ({ event }) => {
+        if (skipsFocus(event)) return false
         const restoreFocus = event.restoreFocus ?? event.previousEvent?.restoreFocus
         return restoreFocus == null ? true : !!restoreFocus
       },
@@ -1109,7 +1133,8 @@ export const machine = createMachine({
           context.set("inputValue", inputValue)
         })
       },
-      setInitialFocus({ scope, refs }) {
+      setInitialFocus({ scope, refs, event }) {
+        if (skipsFocus(event)) return
         refs.get("initialFocusFrame").request(() => {
           dom.focusInputEl(scope)
         })
