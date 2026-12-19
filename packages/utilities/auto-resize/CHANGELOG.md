@@ -1,5 +1,12 @@
 # @zag-js/auto-resize
 
+## 1.49.6
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/dom-query@1.49.6
+
 ## 1.49.5
 
 ### Patch Changes

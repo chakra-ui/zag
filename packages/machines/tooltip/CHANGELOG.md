@@ -1,5 +1,18 @@
 # @zag-js/tooltip
 
+## 1.49.6
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.6
+  - @zag-js/core@1.49.6
+  - @zag-js/types@1.49.6
+  - @zag-js/utils@1.49.6
+  - @zag-js/dom-query@1.49.6
+  - @zag-js/focus-visible@1.49.6
+  - @zag-js/popper@1.49.6
+
 ## 1.49.5
 
 ### Patch Changes

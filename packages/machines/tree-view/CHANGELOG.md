@@ -1,5 +1,23 @@
 # @zag-js/tree-view
 
+## 1.49.6
+
+### Patch Changes
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Cancel a pending focus when the machine stops.
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a late focus frame taking focus back from the field the user
+  moved to.
+- Updated dependencies []:
+  - @zag-js/anatomy@1.49.6
+  - @zag-js/core@1.49.6
+  - @zag-js/types@1.49.6
+  - @zag-js/collection@1.49.6
+  - @zag-js/utils@1.49.6
+  - @zag-js/dom-query@1.49.6
+
 ## 1.49.5
 
 ### Patch Changes
