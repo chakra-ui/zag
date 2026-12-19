@@ -1,7 +1,7 @@
 import type { CollectionItem } from "@zag-js/collection"
 import { Selection, createSelectedItemMap, deriveSelectionState, resolveSelectedItems } from "@zag-js/collection"
 import { setup, type Params } from "@zag-js/core"
-import { AnimationFrame, contains, tryFocusElement, whenNode } from "@zag-js/dom-query"
+import { AnimationFrame, contains, isFocusOutside, tryFocusElement, whenNode } from "@zag-js/dom-query"
 import { getInteractionModality, trackFocusVisible as trackFocusVisibleFn } from "@zag-js/dom-query/focus-visible"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollIntoView } from "@zag-js/dom-query/scroll"
@@ -409,7 +409,11 @@ export const machine = createMachine({
       focusCurrentItem({ context, scope, refs }) {
         const focusedValue = context.get("focusedValue")
         if (focusedValue) {
+          const focusedEl = scope.getActiveElement()
+          const containers = [dom.getRootEl(scope)]
           refs.get("focusFrame").request(() => {
+            const activeEl = scope.getActiveElement()
+            if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
             const itemEl = dom.getItemEl(scope, focusedValue)
             itemEl?.focus({ preventScroll: true })
           })

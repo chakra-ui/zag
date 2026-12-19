@@ -12,6 +12,7 @@ import {
   isAnchorElement,
   isDownloadingEvent,
   isEditableElement,
+  isFocusOutside,
   isOpeningInNewTab,
   isWebKit,
   raf,
@@ -1455,7 +1456,11 @@ export const machine = createMachine<MenuSchema>({
         // Context menus return focus to whatever was focused when they opened
         if (context.get("anchorPoint")) {
           const returnFocusEl = refs.get("returnFocusEl")
+          const focusedEl = scope.getActiveElement()
+          const contentEl = dom.getContentEl(scope)
           refs.get("returnFocusFrame").request(() => {
+            const activeEl = scope.getActiveElement()
+            if (activeEl !== focusedEl && isFocusOutside(activeEl, [contentEl])) return
             const el = getFinalFocusEl() || returnFocusEl
             el?.focus({ preventScroll: true })
           })

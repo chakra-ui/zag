@@ -7,7 +7,7 @@ import {
   trackDismissableElement,
   type LayerSnapshot,
 } from "@zag-js/dom-query/dismissable"
-import { AnimationFrame, contains, raf, Timeout } from "@zag-js/dom-query"
+import { AnimationFrame, contains, isFocusOutside, raf, Timeout } from "@zag-js/dom-query"
 import { trackFormControl, dispatchInputValueEvent, setElementValue } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollToNearest } from "@zag-js/dom-query/scroll"
@@ -988,7 +988,11 @@ export const machine = createMachine<CascadeSelectSchema>({
         const finalFocusEl = prop("finalFocusEl")
         if (!restoreFocusFn(event) || finalFocusEl === false) return
         const focusOptions = getReturnFocusOptions(event)
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getContentEl(scope), dom.getTriggerEl(scope)]
         refs.get("triggerFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const element = finalFocusEl?.() ?? dom.getTriggerEl(scope)
           element?.focus(focusOptions)
         })

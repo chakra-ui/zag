@@ -13,7 +13,16 @@ import {
   trackDismissableElement,
   type LayerSnapshot,
 } from "@zag-js/dom-query/dismissable"
-import { addDomEvent, AnimationFrame, contains, getEventTarget, isApple, raf, whenNode } from "@zag-js/dom-query"
+import {
+  addDomEvent,
+  AnimationFrame,
+  contains,
+  getEventTarget,
+  isApple,
+  isFocusOutside,
+  raf,
+  whenNode,
+} from "@zag-js/dom-query"
 import { getAdjacentTabbable, getInitialFocus } from "@zag-js/dom-query/tabbable"
 import { markAsInternalChangeEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver, resizeObserverContentBox, trackRenderedParts } from "@zag-js/dom-query/observe"
@@ -934,7 +943,11 @@ export const machine = createMachine<SelectSchema>({
         const finalFocusEl = prop("finalFocusEl")
         if (!restoreFocusFn(event) || finalFocusEl === false) return
         const focusOptions = getReturnFocusOptions(event)
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getContentEl(scope), dom.getTriggerEl(scope)]
         refs.get("triggerFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const element = finalFocusEl?.() ?? dom.getTriggerEl(scope)
           element?.focus(focusOptions)
         })

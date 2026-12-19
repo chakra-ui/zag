@@ -1,5 +1,5 @@
 import { createMachine, memo } from "@zag-js/core"
-import { AnimationFrame } from "@zag-js/dom-query"
+import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { trackDrag } from "@zag-js/dom-query/drag"
@@ -385,14 +385,22 @@ export const machine = createMachine<SliderSchema>({
         })
       },
       focusActiveThumb({ scope, context, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const thumbEl = dom.getThumbEl(scope, context.get("focusedIndex"))
           thumbEl?.focus({ preventScroll: true })
         })
       },
       // Pointer focus, so no focus ring in browsers that would show one
       focusThumbFromPointer({ scope, context, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const thumbEl = dom.getThumbEl(scope, context.get("focusedIndex"))
           thumbEl?.focus({ preventScroll: true, focusVisible: false })
         })

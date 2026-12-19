@@ -4,6 +4,7 @@ import {
   addDomEvent,
   addGlobalEvent,
   AnimationFrame,
+  isFocusOutside,
   Microtask,
   prefersReducedMotion,
   raf,
@@ -745,7 +746,13 @@ export const machine = createMachine<CarouselSchema>({
         if (!event.focusIndicator) return
         const el = dom.getIndicatorEl(scope, context.get("page"))
         if (!el) return
-        refs.get("focusFrame").request(() => el.focus({ preventScroll: true }))
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+          el.focus({ preventScroll: true })
+        })
       },
 
       resumeAutoplayCountdown({ refs, computed, send }) {

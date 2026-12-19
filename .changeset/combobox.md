@@ -9,3 +9,4 @@
 - Close the list on Android's Back, with reason `close-watcher`. Pass `dismissable: false` to let Back navigate instead.
 - Keep the highlight on the selected item when the value changes after the list opens, until the user moves it.
 - Fix the highlight staying on the selected item after typing, so new results now highlight the first match.
+- Fix a late focus frame taking focus back from the field the user moved to.

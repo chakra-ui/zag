@@ -1,5 +1,5 @@
 import { memo, setup, type Params } from "@zag-js/core"
-import { addDomEvent, AnimationFrame, isFirefox, isIPhone, isIos, isSafari } from "@zag-js/dom-query"
+import { addDomEvent, AnimationFrame, isFirefox, isFocusOutside, isIos, isIPhone, isSafari } from "@zag-js/dom-query"
 import { recordCursor, restoreCursor, setCaretToEnd } from "@zag-js/dom-query/caret"
 import { requestPointerLock } from "@zag-js/dom-query/drag"
 import { setElementValue, trackFormControl } from "@zag-js/dom-query/form"
@@ -435,7 +435,11 @@ export const machine = createMachine({
         if (!prop("focusInputOnChange")) return
         const inputEl = dom.getInputEl(scope)
         if (scope.isActiveElement(inputEl)) return
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           inputEl?.focus({ preventScroll: true })
           setCaretToEnd(inputEl)
         })

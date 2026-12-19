@@ -553,7 +553,11 @@ export const machine = createMachine<ColorPickerSchema>({
       },
       focusThumb({ context, scope, refs }) {
         const id = context.get("activeId")
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const el = id === "area" ? dom.getAreaThumbEl(scope) : dom.getChannelSliderThumbEl(scope, id as ColorChannel)
           el?.focus({ preventScroll: true, focusVisible: false })
         })

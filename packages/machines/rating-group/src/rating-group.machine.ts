@@ -1,5 +1,5 @@
 import { createMachine } from "@zag-js/core"
-import { AnimationFrame } from "@zag-js/dom-query"
+import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { trackFormControl } from "@zag-js/dom-query/form"
 import { decrementValue, incrementValue, roundToStepPrecision } from "@zag-js/utils/number"
 import * as dom from "./rating-group.dom"
@@ -182,7 +182,13 @@ export const machine = createMachine<RatingGroupSchema>({
       },
       focusCheckedItem({ scope, context, refs, event }) {
         const focusVisible = event.focusVisible
-        refs.get("focusFrame").request(() => dom.getItemEl(scope, context.get("value"))?.focus({ focusVisible }))
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+          dom.getItemEl(scope, context.get("value"))?.focus({ focusVisible })
+        })
       },
       cancelFocusCheckedItem({ refs }) {
         refs.get("focusFrame").cancel()

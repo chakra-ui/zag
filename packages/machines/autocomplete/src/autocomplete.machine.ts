@@ -1,6 +1,14 @@
 import { setup, type Params, type Transition } from "@zag-js/core"
 import { isDismissable, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
-import { AnimationFrame, clickIfLink, getModifierKeys, type ModifierKeys, isApple, raf } from "@zag-js/dom-query"
+import {
+  AnimationFrame,
+  clickIfLink,
+  getModifierKeys,
+  isApple,
+  isFocusOutside,
+  raf,
+  type ModifierKeys,
+} from "@zag-js/dom-query"
 import { isTypingAtEnd } from "@zag-js/dom-query/caret"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
@@ -608,10 +616,23 @@ export const machine = createMachine({
       },
       setInitialFocus({ scope, refs, event }) {
         if (skipsFocus(event)) return
-        refs.get("initialFocusFrame").request(() => dom.focusInputEl(scope))
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
+        refs.get("initialFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl === dom.getInputEl(scope)) return
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+          dom.focusInputEl(scope)
+        })
       },
       setFinalFocus({ scope, refs }) {
-        refs.get("finalFocusFrame").request(() => dom.focusInputEl(scope))
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
+        refs.get("finalFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+          dom.focusInputEl(scope)
+        })
       },
       submitOnSelect({ prop, scope }) {
         if (!prop("submitOnSelect")) return

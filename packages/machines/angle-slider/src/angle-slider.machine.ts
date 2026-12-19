@@ -1,4 +1,4 @@
-import { AnimationFrame } from "@zag-js/dom-query"
+import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { dispatchInputValueEvent } from "@zag-js/dom-query/form"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import { createMachine } from "@zag-js/core"
@@ -185,7 +185,11 @@ export const machine = createMachine<AngleSliderSchema>({
         context.set("value", value)
       },
       focusThumb({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getControlEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           // Pointer focus, so no focus ring in browsers that would show one
           dom.getThumbEl(scope)?.focus({ preventScroll: true, focusVisible: false })
         })
