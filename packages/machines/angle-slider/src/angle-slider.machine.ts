@@ -1,4 +1,4 @@
-import { raf, setElementValue, trackPointerMove } from "@zag-js/dom-query"
+import { AnimationFrame, isFocusOutside, setElementValue, trackPointerMove } from "@zag-js/dom-query"
 import { createMachine } from "@zag-js/core"
 import * as dom from "./angle-slider.dom"
 import type { AngleSliderSchema } from "./angle-slider.types"
@@ -34,6 +34,7 @@ export const machine = createMachine<AngleSliderSchema>({
 
   refs() {
     return {
+      focusFrame: AnimationFrame.create(),
       thumbDragOffset: null,
     }
   },
@@ -48,6 +49,8 @@ export const machine = createMachine<AngleSliderSchema>({
       action(["syncInputElement"])
     })
   },
+
+  exit: ["cancelFocusFrame"],
 
   initialState() {
     return "idle"
@@ -161,10 +164,17 @@ export const machine = createMachine<AngleSliderSchema>({
         const value = snapAngleToStep(context.get("value") + event.step, event.step ?? prop("step"))
         context.set("value", value)
       },
-      focusThumb({ scope }) {
-        raf(() => {
+      focusThumb({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const controlEl = dom.getControlEl(scope)
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [controlEl])) return
           dom.getThumbEl(scope)?.focus({ preventScroll: true, focusVisible: false })
         })
+      },
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
       setThumbDragOffset({ refs, event }) {
         refs.set("thumbDragOffset", event.angularOffset ?? null)

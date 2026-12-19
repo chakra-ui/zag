@@ -1,7 +1,7 @@
 import type { TreeNode } from "@zag-js/collection"
 import type { Params } from "@zag-js/core"
 import { createGuards, createMachine } from "@zag-js/core"
-import { getByTypeahead, raf, setElementValue } from "@zag-js/dom-query"
+import { AnimationFrame, getByTypeahead, isFocusOutside, raf, setElementValue } from "@zag-js/dom-query"
 import { addOrRemove, diff, first, isArray, isEqual, last, remove, toArray, uniq } from "@zag-js/utils"
 import { collection } from "./tree-view.collection"
 import * as dom from "./tree-view.dom"
@@ -95,6 +95,7 @@ export const machine = createMachine<TreeViewSchema>({
 
   refs() {
     return {
+      focusFrame: AnimationFrame.create(),
       typeaheadState: { ...getByTypeahead.defaultOptions },
       pendingAborts: new Map(),
     }
@@ -263,7 +264,7 @@ export const machine = createMachine<TreeViewSchema>({
     },
   },
 
-  exit: ["clearPendingAborts"],
+  exit: ["clearPendingAborts", "cancelFocusFrame"],
 
   states: {
     idle: {
@@ -653,8 +654,12 @@ export const machine = createMachine<TreeViewSchema>({
           setElementValue(inputEl, label)
         })
       },
-      focusRenameInput({ context, scope }) {
-        raf(() => {
+      focusRenameInput({ context, scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const treeEl = dom.getTreeEl(scope)
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [treeEl])) return
           const renamingValue = context.get("renamingValue")
           if (!renamingValue) return
 
@@ -663,6 +668,9 @@ export const machine = createMachine<TreeViewSchema>({
           inputEl.focus()
           inputEl.select()
         })
+      },
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
     },
   },

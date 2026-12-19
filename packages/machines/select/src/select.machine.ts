@@ -4,6 +4,7 @@ import {
   AnimationFrame,
   getByTypeahead,
   getInitialFocus,
+  isFocusOutside,
   markAsInternalChangeEvent,
   observeAttributes,
   raf,
@@ -669,9 +670,12 @@ export const machine = createMachine<SelectSchema>({
       focusTriggerEl({ event, scope, refs }) {
         if (!restoreFocusFn(event)) return
         const focusOptions = getReturnFocusOptions(event)
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getContentEl(scope), dom.getTriggerEl(scope)]
         refs.get("triggerFocusFrame").request(() => {
-          const element = dom.getTriggerEl(scope)
-          element?.focus(focusOptions)
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+          dom.getTriggerEl(scope)?.focus(focusOptions)
         })
       },
 

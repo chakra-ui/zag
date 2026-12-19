@@ -1,5 +1,14 @@
 import { createMachine } from "@zag-js/core"
-import { addDomEvent, raf, resizeObserverBorderBox, Timeout, trackPointerMove, trackScrollEnd } from "@zag-js/dom-query"
+import {
+  addDomEvent,
+  AnimationFrame,
+  isFocusOutside,
+  raf,
+  resizeObserverBorderBox,
+  Timeout,
+  trackPointerMove,
+  trackScrollEnd,
+} from "@zag-js/dom-query"
 import { findSnapPoint, getScrollSnapPositions } from "@zag-js/scroll-snap"
 import { add, callAll, clampValue, ensureProps, isObject, nextIndex, prevIndex, remove, uniq } from "@zag-js/utils"
 import * as dom from "./carousel.dom"
@@ -30,6 +39,7 @@ export const machine = createMachine<CarouselSchema>({
 
   refs() {
     return {
+      focusFrame: AnimationFrame.create(),
       scrollEndTimeout: Timeout.create(),
       autoplayCountdown: Countdown.create(),
     }
@@ -126,7 +136,7 @@ export const machine = createMachine<CarouselSchema>({
 
   entry: ["setSnapPoints", "setPage"],
 
-  exit: ["clearScrollEndTimer", "clearAutoplayCountdown"],
+  exit: ["clearScrollEndTimer", "clearAutoplayCountdown", "cancelFocusFrame"],
 
   states: {
     idle: {
@@ -508,11 +518,20 @@ export const machine = createMachine<CarouselSchema>({
           })
         })
       },
-      focusIndicatorEl({ context, event, scope }) {
+      focusIndicatorEl({ context, event, scope, refs }) {
         if (event.src !== "indicator") return
         const el = dom.getIndicatorEl(scope, context.get("page"))
         if (!el) return
-        raf(() => el.focus({ preventScroll: true }))
+        const focusedEl = scope.getActiveElement()
+        const rootEl = dom.getRootEl(scope)
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [rootEl])) return
+          el.focus({ preventScroll: true })
+        })
+      },
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
       invokeDragStart({ context, prop }) {
         prop("onDragStatusChange")?.({ type: "dragging.start", isDragging: true, page: context.get("page") })

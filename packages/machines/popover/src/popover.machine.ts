@@ -1,7 +1,7 @@
 import { ariaHidden } from "@zag-js/aria-hidden"
 import { createMachine } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
-import { AnimationFrame, getInitialFocus, proxyTabFocus, trackRenderedParts } from "@zag-js/dom-query"
+import { AnimationFrame, getInitialFocus, isFocusOutside, proxyTabFocus, trackRenderedParts } from "@zag-js/dom-query"
 import { trapFocus } from "@zag-js/focus-trap"
 import { getPlacement } from "@zag-js/popper"
 import { preventBodyScroll } from "@zag-js/remove-scroll"
@@ -335,8 +335,13 @@ export const machine = createMachine<PopoverSchema>({
         if (!prop("restoreFocus")) return
 
         const focusOptions = getReturnFocusOptions(event)
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getContentEl(scope), dom.getActiveTriggerEl(scope, context.get("triggerValue"))]
 
         refs.get("finalFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+
           // prefer finalFocusEl if provided
           const finalFocusEl = prop("finalFocusEl")?.()
           if (finalFocusEl) {

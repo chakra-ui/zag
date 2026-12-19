@@ -1,5 +1,12 @@
 import { createMachine, memo } from "@zag-js/core"
-import { raf, resizeObserverBorderBox, setElementValue, trackFormControl, trackPointerMove } from "@zag-js/dom-query"
+import {
+  AnimationFrame,
+  isFocusOutside,
+  resizeObserverBorderBox,
+  setElementValue,
+  trackFormControl,
+  trackPointerMove,
+} from "@zag-js/dom-query"
 import type { Size } from "@zag-js/types"
 import {
   callAll,
@@ -106,6 +113,7 @@ export const machine = createMachine<SliderSchema>({
     return {
       thumbDragOffset: null,
       thumbDragStartValue: null,
+      focusFrame: AnimationFrame.create(),
     }
   },
 
@@ -137,6 +145,8 @@ export const machine = createMachine<SliderSchema>({
       }
     })
   },
+
+  exit: ["cancelFocusFrame"],
 
   effects: ["trackFormControlState", "trackThumbSize"],
 
@@ -352,11 +362,18 @@ export const machine = createMachine<SliderSchema>({
           context.set("value", result.values)
         })
       },
-      focusActiveThumb({ scope, context }) {
-        raf(() => {
+      focusActiveThumb({ scope, context, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const rootEl = dom.getRootEl(scope)
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [rootEl])) return
           const thumbEl = dom.getThumbEl(scope, context.get("focusedIndex"))
           thumbEl?.focus({ preventScroll: true, focusVisible: false })
         })
+      },
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
       decrementThumbAtIndex(params) {
         const { context, event } = params

@@ -4,6 +4,7 @@ import {
   AnimationFrame,
   getFocusables,
   isAnchorElement,
+  isFocusOutside,
   isScrollable,
   raf,
   resizeObserverBorderBox,
@@ -208,13 +209,21 @@ export const machine = createMachine({
       },
 
       focusFirstTab({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const listEl = dom.getListEl(scope)
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [listEl])) return
           dom.getFirstTriggerEl(scope)?.focus()
         })
       },
 
       focusLastTab({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const listEl = dom.getListEl(scope)
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [listEl])) return
           dom.getLastTriggerEl(scope)?.focus()
         })
       },
@@ -228,8 +237,12 @@ export const machine = createMachine({
           loopFocus: prop("loopFocus"),
         })
 
+        const focusedEl = scope.getActiveElement()
+        const listEl = dom.getListEl(scope)
         refs.get("focusFrame").request(() => {
           if (prop("composite")) {
+            const activeEl = scope.getActiveElement()
+            if (activeEl !== focusedEl && isFocusOutside(activeEl, [listEl])) return
             triggerEl?.focus()
           } else if (triggerEl?.dataset.value != null) {
             context.set("focusedValue", triggerEl.dataset.value)
@@ -246,8 +259,12 @@ export const machine = createMachine({
           loopFocus: prop("loopFocus"),
         })
 
+        const focusedEl = scope.getActiveElement()
+        const listEl = dom.getListEl(scope)
         refs.get("focusFrame").request(() => {
           if (prop("composite")) {
+            const activeEl = scope.getActiveElement()
+            if (activeEl !== focusedEl && isFocusOutside(activeEl, [listEl])) return
             triggerEl?.focus()
           } else if (triggerEl?.dataset.value != null) {
             context.set("focusedValue", triggerEl.dataset.value)

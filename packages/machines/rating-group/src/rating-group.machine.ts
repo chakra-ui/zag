@@ -1,5 +1,5 @@
 import { createMachine } from "@zag-js/core"
-import { AnimationFrame, trackFormControl } from "@zag-js/dom-query"
+import { AnimationFrame, isFocusOutside, trackFormControl } from "@zag-js/dom-query"
 import * as dom from "./rating-group.dom"
 import type { RatingGroupSchema } from "./rating-group.types"
 
@@ -174,7 +174,13 @@ export const machine = createMachine<RatingGroupSchema>({
       },
       focusActiveRadio({ scope, context, refs, event }) {
         const focusVisible = event.focusVisible
-        refs.get("focusFrame").request(() => dom.getRadioEl(scope, context.get("value"))?.focus({ focusVisible }))
+        const focusedEl = scope.getActiveElement()
+        const rootEl = dom.getRootEl(scope)
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [rootEl])) return
+          dom.getRadioEl(scope, context.get("value"))?.focus({ focusVisible })
+        })
       },
       cancelFocusActiveRadio({ refs }) {
         refs.get("focusFrame").cancel()

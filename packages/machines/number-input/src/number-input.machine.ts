@@ -1,10 +1,10 @@
 import { memo, setup } from "@zag-js/core"
 import {
-  AnimationFrame,
   addDomEvent,
+  AnimationFrame,
+  isFocusOutside,
   isSafari,
   observeAttributes,
-  raf,
   requestPointerLock,
   setElementValue,
   trackFormControl,
@@ -80,6 +80,7 @@ export const machine = createMachine({
 
   refs() {
     return {
+      focusFrame: AnimationFrame.create(),
       syncFrame: AnimationFrame.create(),
     }
   },
@@ -125,7 +126,7 @@ export const machine = createMachine({
 
   effects: ["trackFormControl"],
 
-  exit: ["cancelSyncFrame"],
+  exit: ["cancelSyncFrame", "cancelFocusFrame"],
 
   on: {
     "VALUE.SET": {
@@ -372,11 +373,20 @@ export const machine = createMachine({
     },
 
     actions: {
-      focusInput({ scope, prop }) {
+      focusInput({ scope, prop, refs }) {
         if (!prop("focusInputOnChange")) return
         const inputEl = dom.getInputEl(scope)
         if (scope.isActiveElement(inputEl)) return
-        raf(() => inputEl?.focus({ preventScroll: true }))
+        const focusedEl = scope.getActiveElement()
+        const rootEl = dom.getRootEl(scope)
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [rootEl])) return
+          inputEl?.focus({ preventScroll: true })
+        })
+      },
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
       increment({ context, event, prop, computed }) {
         let nextValue = incrementValue(computed("valueAsNumber"), event.step ?? prop("step"))

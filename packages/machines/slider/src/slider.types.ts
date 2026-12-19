@@ -1,4 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
+import type { AnimationFrame } from "@zag-js/dom-query"
 import type { CommonProperties, DirectionProperty, PropTypes, RequiredBy } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
@@ -254,6 +255,7 @@ export interface SliderSchema {
      * Used for swap collision behavior to determine swap direction.
      */
     thumbDragStartValue: number[] | null
+    focusFrame: AnimationFrame
   }
   computed: Computed
   event: EventObject

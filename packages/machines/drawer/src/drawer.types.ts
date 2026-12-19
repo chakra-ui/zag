@@ -252,6 +252,7 @@ export interface DrawerSchema {
     nestedMetrics: NestedDrawerMetrics
   }
   refs: {
+    focusFrame: AnimationFrame
     swipeSession: DrawerSwipeSession
     snapBackFrame: AnimationFrame
     returnFocusEl: HTMLElement | null

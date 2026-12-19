@@ -27,7 +27,14 @@ import {
   type AdjustDateReturn,
 } from "@zag-js/date-utils"
 import { trackDismissableElement } from "@zag-js/dismissable"
-import { disableTextSelection, isFocusOutside, raf, restoreTextSelection, setElementValue } from "@zag-js/dom-query"
+import {
+  AnimationFrame,
+  disableTextSelection,
+  isFocusOutside,
+  raf,
+  restoreTextSelection,
+  setElementValue,
+} from "@zag-js/dom-query"
 import { createLiveRegion } from "@zag-js/live-region"
 import { getPlacement, type Placement } from "@zag-js/popper"
 import * as dom from "./date-picker.dom"
@@ -144,6 +151,8 @@ export const machine = createMachine<DatePickerSchema>({
     }
   },
 
+  exit: ["cancelCellFocusFrame", "cancelFocusFrame"],
+
   initialState({ prop }) {
     const open = prop("inline") || (prop("open") ?? prop("defaultOpen"))
     return open ? "open" : "idle"
@@ -151,6 +160,8 @@ export const machine = createMachine<DatePickerSchema>({
 
   refs() {
     return {
+      cellFocusFrame: AnimationFrame.create(),
+      focusFrame: AnimationFrame.create(),
       announcer: undefined,
     }
   },
@@ -1103,19 +1114,26 @@ export const machine = createMachine<DatePickerSchema>({
           context.set("activeIndex", 1)
         }
       },
-      focusActiveCell({ scope, context, event }) {
+      focusActiveCell({ scope, context, event, refs }) {
         if (event.src === "input.click") return
-        raf(() => {
+        refs.get("cellFocusFrame").request(() => {
           const view = context.get("view")
           dom.getFocusedCell(scope, view)?.focus({ preventScroll: true })
         })
       },
-      focusActiveCellIfNeeded({ scope, context, event }) {
+      focusActiveCellIfNeeded({ scope, context, event, refs }) {
         if (!event.focus) return
-        raf(() => {
+        const focusedEl = scope.getActiveElement()
+        const contentEl = dom.getContentEl(scope)
+        refs.get("cellFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [contentEl])) return
           const view = context.get("view")
           dom.getFocusedCell(scope, view)?.focus({ preventScroll: true })
         })
+      },
+      cancelCellFocusFrame({ refs }) {
+        refs.get("cellFocusFrame").cancel()
       },
       setHoveredValueIfKeyboard({ context, event, prop }) {
         const isKeyboardNavigation =
@@ -1124,34 +1142,47 @@ export const machine = createMachine<DatePickerSchema>({
         if (!isKeyboardNavigation || prop("selectionMode") !== "range" || context.get("activeIndex") === 0) return
         context.set("hoveredValue", context.get("focusedValue").copy())
       },
-      restoreFocusToTrigger({ scope, event }) {
+      restoreFocusToTrigger({ scope, event, refs }) {
         const contentEl = dom.getContentEl(scope)
         const focusOptions = getReturnFocusOptions(event)
-        raf(() => {
+        refs.get("focusFrame").request(() => {
           // Keep focus that moved elsewhere (e.g. from `onValueChange`)
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
           dom.getTriggerEl(scope)?.focus(focusOptions)
         })
       },
-      focusFirstInputElement({ scope, event }) {
+      focusFirstInputElement({ scope, event, refs }) {
         if (event.focus === false) return
-        raf(() => {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getControlEl(scope), dom.getContentEl(scope)]
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const [inputEl] = dom.getInputEls(scope)
           // if no input elements exist (trigger-only mode), focus the trigger instead
           const elementToFocus = inputEl ?? dom.getTriggerEl(scope)
           elementToFocus?.focus({ preventScroll: true })
         })
       },
-      focusInputElement({ scope }) {
-        raf(() => dom.focusInputEl(scope))
+      focusInputElement({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getControlEl(scope), dom.getContentEl(scope)]
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+          dom.focusInputEl(scope)
+        })
       },
-      restoreFocusToInput({ scope }) {
+      restoreFocusToInput({ scope, refs }) {
         const contentEl = dom.getContentEl(scope)
-        raf(() => {
+        refs.get("focusFrame").request(() => {
           // Keep focus that moved elsewhere (e.g. from `onValueChange`)
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
           dom.focusInputEl(scope)
         })
+      },
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
 
       syncMonthSelectElement({ scope, context }) {

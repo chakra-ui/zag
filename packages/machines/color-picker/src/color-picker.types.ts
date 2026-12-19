@@ -1,5 +1,6 @@
 import type { Color, ColorAxes, ColorChannel, ColorFormat, ColorType } from "@zag-js/color-utils"
 import type { EventObject, Machine, Service } from "@zag-js/core"
+import type { AnimationFrame } from "@zag-js/dom-query"
 import type { InteractOutsideHandlers } from "@zag-js/dismissable"
 import type { PositioningOptions } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, Orientation, PropTypes, RequiredBy } from "@zag-js/types"
@@ -157,6 +158,9 @@ export interface ColorPickerProps extends CommonProperties, DirectionProperty, I
 type PropsWithDefault = "defaultFormat" | "defaultValue" | "openAutoFocus" | "dir" | "positioning"
 
 export type ColorPickerSchema = {
+  refs: {
+    focusFrame: AnimationFrame
+  }
   tag: "open" | "closed" | "dragging" | "focused"
   state: "idle" | "focused" | "open" | "open.idle" | "open.dragging"
   props: RequiredBy<ColorPickerProps, PropsWithDefault>

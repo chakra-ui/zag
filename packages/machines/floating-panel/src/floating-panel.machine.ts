@@ -1,7 +1,9 @@
 import { createGuards, createMachine } from "@zag-js/core"
 import {
   addDomEvent,
+  AnimationFrame,
   getOverflowAncestors,
+  isFocusOutside,
   isHTMLElement,
   raf,
   resizeObserverBorderBox,
@@ -44,6 +46,14 @@ export const machine = createMachine<FloatingPanelSchema>({
       ...props,
     }
   },
+
+  refs() {
+    return {
+      focusFrame: AnimationFrame.create(),
+    }
+  },
+
+  exit: ["cancelFocusFrame"],
 
   initialState({ prop }) {
     const open = prop("open") ?? prop("defaultOpen")
@@ -638,21 +648,28 @@ export const machine = createMachine<FloatingPanelSchema>({
         prop("onSizeChangeEnd")?.({ size: context.get("size") })
       },
 
-      setFinalFocus({ scope, prop }) {
+      setFinalFocus({ scope, prop, refs }) {
         if (prop("restoreFocus") === false) return
-        raf(() => {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getContentEl(scope), dom.getTriggerEl(scope)]
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const element = prop("finalFocusEl")?.() ?? dom.getTriggerEl(scope)
           element?.focus({ preventScroll: true })
         })
       },
 
-      setInitialFocus({ scope, prop }) {
-        raf(() => {
+      setInitialFocus({ scope, prop, refs }) {
+        refs.get("focusFrame").request(() => {
           const initialEl = prop("initialFocusEl")?.()
           if (initialEl === false) return
           const element = initialEl ?? dom.getContentEl(scope)
           element?.focus({ preventScroll: true })
         })
+      },
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
 
       toggleVisibility({ send, prop, event }) {

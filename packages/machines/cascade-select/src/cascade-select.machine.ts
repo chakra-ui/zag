@@ -2,6 +2,7 @@ import { createGuards, createMachine, type Params } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
 import {
   AnimationFrame,
+  isFocusOutside,
   raf,
   Timeout,
   trackFormControl,
@@ -158,11 +159,12 @@ export const machine = createMachine<CascadeSelectSchema>({
   refs() {
     return {
       initialFocusFrame: AnimationFrame.create(),
+      triggerFocusFrame: AnimationFrame.create(),
       graceAreaTimeout: Timeout.create(),
     }
   },
 
-  exit: ["cancelInitialFocus", "cancelGraceAreaTimeout"],
+  exit: ["cancelInitialFocus", "cancelTriggerFocus", "cancelGraceAreaTimeout"],
 
   effects: ["trackFormControlState"],
 
@@ -944,13 +946,19 @@ export const machine = createMachine<CascadeSelectSchema>({
       cancelInitialFocus({ refs }) {
         refs.get("initialFocusFrame").cancel()
       },
-      focusTriggerEl({ event, scope }) {
+      focusTriggerEl({ event, scope, refs }) {
         if (!restoreFocusFn(event)) return
         const focusOptions = getReturnFocusOptions(event)
-        raf(() => {
-          const triggerEl = dom.getTriggerEl(scope)
-          triggerEl?.focus(focusOptions)
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getContentEl(scope), dom.getTriggerEl(scope)]
+        refs.get("triggerFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+          dom.getTriggerEl(scope)?.focus(focusOptions)
         })
+      },
+      cancelTriggerFocus({ refs }) {
+        refs.get("triggerFocusFrame").cancel()
       },
       invokeOnOpen({ prop, context }) {
         prop("onOpenChange")?.({ open: true, value: context.get("value") })

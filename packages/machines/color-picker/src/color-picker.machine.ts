@@ -2,6 +2,7 @@ import { parseColor, type Color } from "@zag-js/color-utils"
 import { createGuards, createMachine, type Scope } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
 import {
+  AnimationFrame,
   disableTextSelection,
   dispatchInputValueEvent,
   getInitialFocus,
@@ -46,6 +47,14 @@ export const machine = createMachine<ColorPickerSchema>({
       },
     }
   },
+
+  refs() {
+    return {
+      focusFrame: AnimationFrame.create(),
+    }
+  },
+
+  exit: ["cancelFocusFrame"],
 
   initialState({ prop }) {
     const open = prop("open") || prop("defaultOpen") || prop("inline")
@@ -611,19 +620,27 @@ export const machine = createMachine<ColorPickerSchema>({
         const color = value.withChannelValue(event.channel, range.minValue)
         context.set("value", color)
       },
-      focusAreaThumb({ scope }) {
-        raf(() => {
+      focusAreaThumb({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.getAreaThumbEl(scope)?.focus({ preventScroll: true })
         })
       },
-      focusChannelThumb({ event, scope }) {
-        raf(() => {
+      focusChannelThumb({ event, scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.getChannelSliderThumbEl(scope, event.channel)?.focus({ preventScroll: true })
         })
       },
-      setInitialFocus({ prop, scope }) {
+      setInitialFocus({ prop, scope, refs }) {
         if (!prop("openAutoFocus")) return
-        raf(() => {
+        refs.get("focusFrame").request(() => {
           const element = getInitialFocus({
             root: dom.getContentEl(scope),
             getInitialEl: prop("initialFocusEl"),
@@ -632,14 +649,17 @@ export const machine = createMachine<ColorPickerSchema>({
           element.focus({ preventScroll: true })
         })
       },
-      setReturnFocus({ scope, event }) {
+      setReturnFocus({ scope, event, refs }) {
         const contentEl = dom.getContentEl(scope)
         const focusOptions = getReturnFocusOptions(event)
-        raf(() => {
+        refs.get("focusFrame").request(() => {
           // Keep focus that moved elsewhere (e.g. from `onValueChange`)
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
           dom.getTriggerEl(scope)?.focus(focusOptions)
         })
+      },
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
       syncFormatSelectElement({ context, scope }) {
         syncFormatSelect(scope, context.get("format"))

@@ -2,8 +2,8 @@ import { ariaHidden } from "@zag-js/aria-hidden"
 import { createGuards, createMachine, type Params } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
 import {
-  AnimationFrame,
   addDomEvent,
+  AnimationFrame,
   getComputedStyle,
   getInitialFocus,
   isFocusOutside,
@@ -114,6 +114,7 @@ export const machine = createMachine<DrawerSchema>({
 
   refs({ prop }) {
     return {
+      focusFrame: AnimationFrame.create(),
       swipeSession: new DrawerSwipeSession({
         preventDragOnScroll: () => prop("preventDragOnScroll"),
       }),
@@ -202,6 +203,8 @@ export const machine = createMachine<DrawerSchema>({
       },
     )
   },
+
+  exit: ["cancelFocusFrame"],
 
   initialState({ prop }) {
     const open = prop("open") || prop("defaultOpen")
@@ -489,17 +492,17 @@ export const machine = createMachine<DrawerSchema>({
             triggerValue: context.get("triggerValue"),
           }) ?? refs.get("returnFocusEl")
 
-        raf(() => {
+        refs.get("focusFrame").request(() => {
           // Don't take focus back from an element the user moved to
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
           returnFocusEl?.focus({ preventScroll: true })
         })
       },
 
-      setInitialFocus({ prop, scope }) {
+      setInitialFocus({ prop, scope, refs }) {
         // In modal mode, trapFocus handles initial focus
         if (prop("trapFocus")) return
-        raf(() => {
+        refs.get("focusFrame").request(() => {
           const element = getInitialFocus({
             root: dom.getContentEl(scope),
             getInitialEl: prop("initialFocusEl"),
@@ -507,6 +510,9 @@ export const machine = createMachine<DrawerSchema>({
           if (!element) return
           element.focus({ preventScroll: true })
         })
+      },
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
 
       deferClearDragOffset({ context, refs, scope }) {

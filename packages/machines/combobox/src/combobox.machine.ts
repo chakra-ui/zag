@@ -11,6 +11,7 @@ import {
   clickIfLink,
   getModifierKeys,
   isApple,
+  isFocusOutside,
   nextTick,
   observeAttributes,
   raf,
@@ -931,7 +932,12 @@ export const machine = createMachine({
         })
       },
       setInitialFocus({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
         refs.get("initialFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl === dom.getInputEl(scope)) return
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.focusInputEl(scope)
         })
       },
@@ -939,7 +945,11 @@ export const machine = createMachine({
         refs.get("initialFocusFrame").cancel()
       },
       setFinalFocus({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
         refs.get("finalFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const triggerEl = dom.getTriggerEl(scope)
           if (triggerEl?.dataset.focusable == null) {
             dom.focusInputEl(scope)
