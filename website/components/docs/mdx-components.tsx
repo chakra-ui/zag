@@ -15,6 +15,7 @@ import { cx } from "styled-system/css"
 import { Box, styled } from "styled-system/jsx"
 import { Showcase } from "../../demos"
 import { FRAMEWORKS } from "../../lib/framework-utils"
+import { getExampleGroup } from "../../lib/examples-index"
 import { parseInstallBlock } from "../../lib/package-manager"
 import { CodeBlock } from "./code-block"
 import { Changelog } from "./changelog"
@@ -116,7 +117,16 @@ const components: Record<string, FC<any>> = {
       allComponents.find((c) => c.package === props.pkg) ??
       allUtilities.find((u) => u.package === props.pkg)
     if (!item) return null
-    return <ResourceLinkGroup pkg={props.pkg} item={item} />
+    const examplesHref = getExampleGroup(item.slug)
+      ? `/examples/${item.slug}`
+      : undefined
+    return (
+      <ResourceLinkGroup
+        pkg={props.pkg}
+        item={item}
+        examplesHref={examplesHref}
+      />
+    )
   },
   blockquote(props) {
     return <Blockquote {...props} />

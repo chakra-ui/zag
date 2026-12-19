@@ -1,5 +1,10 @@
 import { apgPatterns } from "lib/apg"
-import { LuAccessibility, LuArrowUpRight, LuCode } from "react-icons/lu"
+import {
+  LuAccessibility,
+  LuArrowUpRight,
+  LuCode,
+  LuShapes,
+} from "react-icons/lu"
 import { MachineDiagram } from "../machine-diagram"
 import * as styles from "./resource-link.css"
 
@@ -15,8 +20,10 @@ const Arrow = () => <LuArrowUpRight className={styles.arrow} aria-hidden />
 export function ResourceLinkGroup(props: {
   pkg: string
   item: ResourceLinkItem
+  /** the component's page in the demo gallery, when it has one */
+  examplesHref?: string | undefined
 }) {
-  const { pkg, item } = props
+  const { pkg, item, examplesHref } = props
   const pattern = apgPatterns[pkg]
 
   return (
@@ -51,6 +58,23 @@ export function ResourceLinkGroup(props: {
           <Arrow />
         </a>
       )}
+      {examplesHref && <ExamplesLink href={examplesHref} />}
     </div>
+  )
+}
+
+/** Opens the demo gallery in a new tab, like the other resources */
+export function ExamplesLink(props: { href: string; label?: string }) {
+  return (
+    <a
+      href={props.href}
+      target="_blank"
+      rel="noopener"
+      className={styles.action}
+    >
+      <LuShapes aria-hidden />
+      {props.label ?? "Examples"}
+      <Arrow />
+    </a>
   )
 }

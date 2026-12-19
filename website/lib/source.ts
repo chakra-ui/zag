@@ -35,6 +35,8 @@ export interface Doc {
   label?: string
   /** marks the page as new in the sidebar */
   new?: boolean
+  /** overview and demo gallery group */
+  group?: string
   package?: string
   editUrl: string
   pathname: string
@@ -183,6 +185,7 @@ function toDoc(entry: Entry, category: Category): Doc {
     description: entry.description,
     label: entry.label,
     new: entry.new,
+    group: entry.group,
     package: entry.package,
     editUrl: `${siteConfig.repo.editUrl}/${dataPath}`,
     pathname: pathnames[category],

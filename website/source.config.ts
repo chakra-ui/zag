@@ -2,6 +2,7 @@ import { defineCollections, defineConfig } from "fumadocs-mdx/config"
 import rehypeAutolinkHeadings from "rehype-autolink-headings"
 import remarkDirective from "remark-directive"
 import { z } from "zod"
+import { componentGroups, utilityGroups } from "./lib/component-groups"
 import { rehypeCodeTitle } from "./lib/rehype-code-title"
 import { remarkInstall } from "./lib/remark-install"
 import { remarkAdmonition } from "./lib/remark-utils"
@@ -15,6 +16,8 @@ const docSchema = z.object({
   /** sidebar label, when it differs from the title */
   label: z.string().optional(),
   new: z.boolean().optional(),
+  /** overview and demo gallery group; a typo fails the build */
+  group: z.enum([...componentGroups, ...utilityGroups]).optional(),
 })
 
 export const overview = defineCollections({

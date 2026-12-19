@@ -13,6 +13,8 @@ import * as styles from "./docs-layout.css"
 type DocsLayoutProps = {
   children: React.ReactNode
   doc: any
+  /** buttons beside "Copy page" */
+  actions?: React.ReactNode
   toc?: {
     title?: string
     data?: any[]
@@ -43,6 +45,7 @@ export default function DocsLayout(props: DocsLayoutProps) {
             <div className={styles.header}>
               <div className={styles.titleRow}>
                 <h1 className={styles.title}>{doc.title}</h1>
+                {props.actions}
                 {doc?.body?.raw && (
                   <CopyPageWidget slug={pathname} title={doc.title} />
                 )}
