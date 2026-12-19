@@ -18,10 +18,18 @@ export default function Page() {
   })
   const root = menu.connect(service, normalizeProps)
 
-  const subService = useMachine(menu.machine, { id: useId() })
+  const subService = useMachine(menu.machine, {
+    id: useId(),
+    virtualFocus: controls.context.virtualFocus,
+    dir: controls.context.dir,
+  })
   const sub = menu.connect(subService, normalizeProps)
 
-  const sub2Service = useMachine(menu.machine, { id: useId() })
+  const sub2Service = useMachine(menu.machine, {
+    id: useId(),
+    virtualFocus: controls.context.virtualFocus,
+    dir: controls.context.dir,
+  })
   const sub2 = menu.connect(sub2Service, normalizeProps)
 
   useEffectOnce(() => {

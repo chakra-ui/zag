@@ -1,6 +1,6 @@
 import { getLocalTimeZone, parseDateTime, type CalendarDateTime } from "@internationalized/date"
 import { createMachine, memo, type Params, type PropFn, type Scope } from "@zag-js/core"
-import { AnimationFrame, whenNode } from "@zag-js/dom-query"
+import { AnimationFrame, isFocusOutside, whenNode } from "@zag-js/dom-query"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
 import { mergeWithDefault } from "@zag-js/utils/object"
 import { defaultTranslations } from "./scheduler.translations"
@@ -298,7 +298,11 @@ export const machine = createMachine<SchedulerSchema>({
       },
       focusActiveDayCell({ scope, context, refs }) {
         if (!context.get("focusedDate")) return
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.getFocusedDayCellTriggerEl(scope)?.focus({ preventScroll: true })
         })
       },

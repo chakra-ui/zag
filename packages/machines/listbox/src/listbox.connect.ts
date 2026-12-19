@@ -60,6 +60,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
   const isTypingAhead = computed("isTypingAhead")
   const interactive = computed("isInteractive")
 
+  const virtualFocus = prop("virtualFocus")
   const ariaActiveDescendant = highlightedValue ? dom.getItemId(scope, highlightedValue) : undefined
 
   // -----------------------------------------------------------------------------
@@ -308,6 +309,16 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-focus-visible": dataAttr(itemState.focusVisible),
         "data-disabled": dataAttr(itemState.disabled),
         "aria-disabled": ariaAttr(itemState.disabled),
+        // Not `itemState.highlighted`: the tab stop must survive blur
+        tabIndex: virtualFocus ? undefined : highlightedValue === itemState.value ? 0 : -1,
+        onFocus(event) {
+          if (virtualFocus || getEventTarget(event) !== event.currentTarget) return
+          send({ type: "ITEM.FOCUS", value: itemState.value })
+        },
+        onBlur(event) {
+          if (virtualFocus || contains(dom.getListEl(scope), event.relatedTarget)) return
+          send({ type: "CONTENT.BLUR" })
+        },
         onPointerMove(event) {
           if (!props.highlightOnHover) return
           if (itemState.disabled || event.pointerType !== "mouse") return
@@ -359,6 +370,15 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "data-focus-visible": dataAttr(selectAllState.highlighted && focusVisible),
         "data-disabled": dataAttr(selectAllState.disabled),
         "aria-disabled": ariaAttr(selectAllState.disabled),
+        tabIndex: virtualFocus ? undefined : highlightedValue === SELECT_ALL_VALUE ? 0 : -1,
+        onFocus(event) {
+          if (virtualFocus || getEventTarget(event) !== event.currentTarget) return
+          send({ type: "ITEM.FOCUS", value: SELECT_ALL_VALUE })
+        },
+        onBlur(event) {
+          if (virtualFocus || contains(dom.getListEl(scope), event.relatedTarget)) return
+          send({ type: "CONTENT.BLUR" })
+        },
         onPointerMove(event) {
           if (selectAllState.disabled || event.pointerType !== "mouse") return
           if (getInteractionModality() !== "pointer") return
@@ -581,15 +601,16 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         id: dom.getListId(scope),
         role: "listbox",
         ...parts.list.attrs(scope.id),
+        // Triggers scrolling in both modes
         "data-activedescendant": ariaActiveDescendant,
-        "aria-activedescendant": ariaActiveDescendant,
+        "aria-activedescendant": virtualFocus ? ariaActiveDescendant : undefined,
         "aria-orientation": listState.orientation,
         "data-orientation": listState.orientation,
         "aria-multiselectable": listState.multiple ? true : undefined,
         "aria-labelledby": dom.getLabelId(scope),
         "aria-disabled": ariaAttr(disabled),
         "data-disabled": dataAttr(disabled),
-        tabIndex: disabled ? -1 : 0,
+        tabIndex: disabled || (!virtualFocus && highlightedValue != null) ? -1 : 0,
         "data-layout": listState.layout,
         "data-empty": dataAttr(listState.empty),
         style: {
@@ -599,7 +620,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           if (!interactive) return
           send({ type: "CONTENT.FOCUS" })
         },
-        onBlur() {
+        onBlur(event) {
+          if (contains(event.currentTarget, event.relatedTarget)) return
           send({ type: "CONTENT.BLUR" })
         },
       })

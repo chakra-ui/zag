@@ -16,6 +16,7 @@ For detailed information on specific topics, see:
 - `@design-notes/changelog-guide.md` - Changelog and changeset writing
 - `@design-notes/popup-ownership.md` - Dismissable layers and proposed popup ownership
 - `@design-notes/close-watcher.md` - Android Back through CloseWatcher, and when `dismissable` can refuse it
+- `@design-notes/focus-recovery.md` - Keeping focus in a popup when its focused element disappears
 - `@design-notes/machines-vs-utilities.md` - When behavior is a machine, a DOM utility, or pure math
 - `@design-notes/codemod.md` - Codemod structure and how to add migrations
 - `@design-notes/agent-bridge.md` - Agent bridge, machine registry change hook, and WebMCP

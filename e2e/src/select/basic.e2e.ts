@@ -1,7 +1,13 @@
 import { SelectModel } from "@zag-js/testing/playwright"
 import { ScrollLockModel } from "../../models/scroll-lock.model"
 import { expect, test, type Page } from "../../_test"
-import { addOutsideButton, getFocusPosition, pressOutsideButton, seeOutsideClicks } from "../../_utils"
+import {
+  addOutsideButton,
+  dropFocusedElement,
+  getFocusPosition,
+  pressOutsideButton,
+  seeOutsideClicks,
+} from "../../_utils"
 
 let I: SelectModel
 
@@ -557,6 +563,112 @@ test.describe("select / tab", () => {
 
     await I.dontSeeContent()
     await seeFocusAfterTrigger(page)
+  })
+})
+
+test.describe("select / real focus", () => {
+  test.beforeEach(async ({ controls }) => {
+    await controls.bool("virtualFocus", false)
+  })
+
+  test("opening with the keyboard focuses the first item and arrows move focus", async () => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Andorra (AD)")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("United Arab Emirates (AE)")
+    await I.pressKey("End")
+    await I.seeItemIsHighlighted("Zimbabwe (ZW)")
+    await I.seeItemIsFocused("Zimbabwe (ZW)")
+  })
+
+  test("opening with a value focuses the selected item", async () => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Enter")
+    await I.seeTriggerIsFocused()
+    await I.pressKey("Enter")
+    await I.seeItemIsFocused("United Arab Emirates (AE)")
+  })
+
+  test("ArrowUp opens onto the last item", async () => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowUp")
+    await I.seeItemIsFocused("Zimbabwe (ZW)")
+  })
+
+  test("Escape closes without choosing and returns focus to the trigger", async ({ page }) => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Andorra (AD)")
+    await I.pressKey("Escape")
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
+    await seeTriggerText(page, "Select option")
+  })
+
+  test("typeahead moves focus", async () => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.type("fra")
+    await I.seeItemIsFocused("France (FR)")
+  })
+
+  test("the pointer moves focus and leaving the items returns it to the list", async ({ page }) => {
+    await I.clickTrigger()
+    await I.hoverItem("Afghanistan (AF)")
+    await I.seeItemIsFocused("Afghanistan (AF)")
+    await page.mouse.move(1, 1)
+    await I.dontSeeHighlightedItem()
+    await I.seeListIsFocused()
+  })
+
+  test("clicking an item selects it and returns focus to the trigger", async () => {
+    await I.clickTrigger()
+    await I.clickItem("Afghanistan (AF)")
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
+  })
+
+  test("tab closes the list and moves past the trigger", async ({ page }) => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Andorra (AD)")
+    await I.pressKey("Tab")
+    await I.dontSeeContent()
+    await seeFocusAfterTrigger(page)
+  })
+
+  test("removing the focused item keeps focus in the list", async ({ page }) => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Andorra (AD)")
+    await dropFocusedElement(page, "remove")
+    await I.seeContent()
+    await I.seeListIsFocused()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("United Arab Emirates (AE)")
+  })
+
+  test("hiding the focused item keeps focus in the list", async ({ page }) => {
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Andorra (AD)")
+    await dropFocusedElement(page, "hide")
+    await I.seeContent()
+    await I.seeListIsFocused()
+  })
+
+  test("space toggles an item and keeps focus on it in a multiple select", async ({ controls }) => {
+    await controls.bool("multiple", true)
+    await controls.bool("closeOnSelect", false)
+    await I.focusTrigger()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Andorra (AD)")
+    await I.pressKey(" ")
+    await I.seeItemIsSelected("Andorra (AD)")
+    await I.seeItemIsFocused("Andorra (AD)")
   })
 })
 

@@ -1,7 +1,7 @@
 import { toggleTreeChecked } from "@zag-js/collection"
 import type { Params } from "@zag-js/core"
 import { createGuards, createMachine } from "@zag-js/core"
-import { AnimationFrame } from "@zag-js/dom-query"
+import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { setElementValue } from "@zag-js/dom-query/form"
 import { addOrRemove, diff, toArray } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
@@ -616,7 +616,11 @@ export const machine = createMachine<TreeViewSchema>({
         })
       },
       focusRenameInput({ context, scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getTreeEl(scope)]
         refs.get("renameFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const renamingValue = context.get("renamingValue")
           if (!renamingValue) return
 

@@ -1,0 +1,138 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--layer-index, 0) + 50);
+  background: rgb(0 0 0 / 0.3);
+  backdrop-filter: blur(2px);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+
+  &[data-state="open"] {
+    animation: sheet-fade-in 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  &[data-state="closed"] {
+    animation: sheet-fade-out 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  &[data-swiping] {
+    animation: none;
+  }
+}
+
+.positioner {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--layer-index, 0) + 51);
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem;
+  pointer-events: none;
+
+  &[data-swipe-direction="left"] {
+    justify-content: flex-start;
+  }
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 760px);
+  border-radius: 14px;
+  background: var(--colors-canvas);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.04),
+    0 24px 64px -16px rgb(0 0 0 / 0.35);
+  pointer-events: auto;
+  outline: none;
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+
+  &[data-state="open"] {
+    animation-name: sheet-slide-in;
+  }
+
+  &[data-state="closed"] {
+    animation-name: sheet-slide-out;
+  }
+
+  &[data-swiping] {
+    user-select: none;
+  }
+}
+
+/* A handle outside the sheet's left edge */
+.grabber {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  cursor: grab;
+  touch-action: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.grabberIndicator {
+  width: 4px;
+  height: 3rem;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.5);
+  transition:
+    height 150ms,
+    background 150ms;
+
+  .grabber:hover & {
+    height: 4rem;
+    background: rgb(255 255 255 / 0.8);
+  }
+}
+
+@media (max-width: 640px) {
+  .grabber {
+    display: none;
+  }
+}
+
+@keyframes sheet-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-slide-in {
+  from {
+    transform: translate3d(calc(100% + 1rem), 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drawer-translate-x, 0px), 0, 0);
+  }
+}
+
+@keyframes sheet-slide-out {
+  from {
+    transform: translate3d(var(--drawer-translate-x, 0px), 0, 0);
+  }
+  to {
+    transform: translate3d(calc(100% + 1rem), 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .content {
+    animation-duration: 1ms;
+  }
+}

@@ -1,6 +1,6 @@
 import { CascadeSelectModel } from "@zag-js/testing/playwright"
 import { test, type Page } from "../../_test"
-import { addOutsideButton, part, pressOutsideButton, seeOutsideClicks } from "../../_utils"
+import { addOutsideButton, dropFocusedElement, part, pressOutsideButton, seeOutsideClicks } from "../../_utils"
 import { ScrollLockModel } from "../../models/scroll-lock.model"
 
 const item = (page: Page, text: string) =>
@@ -921,6 +921,86 @@ test.describe("advanced selection behavior", () => {
       await I.clickItem("Asia") // Select second
       await I.seeValueText("Africa, Asia")
     })
+  })
+})
+
+test.describe("cascade-select / real focus", () => {
+  test.beforeEach(async ({ controls }) => {
+    await controls.bool("virtualFocus", false)
+  })
+
+  test("opening with the keyboard focuses the first item and arrows move focus", async () => {
+    await I.focusTrigger()
+    await I.pressKey("Enter")
+    await I.seeItemIsFocused("Africa")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Asia")
+    await I.pressKey("End")
+    await I.seeItemIsFocused("South America")
+    await I.pressKey("Home")
+    await I.seeItemIsFocused("Africa")
+  })
+
+  test("ArrowRight focuses the first child and ArrowLeft returns to the parent", async () => {
+    await I.focusTrigger()
+    await I.pressKey("Enter")
+    await I.pressKey("ArrowDown")
+    await I.pressKey("ArrowRight")
+    await I.seeList(1)
+    await I.seeItemIsFocused("Afghanistan")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsFocused("Armenia")
+    await I.pressKey("ArrowLeft")
+    await I.seeItemIsFocused("Asia")
+  })
+
+  test("Enter on a leaf selects it and returns focus to the trigger", async () => {
+    await I.focusTrigger()
+    await I.pressKey("Enter")
+    await I.pressKey("ArrowDown")
+    await I.pressKey("ArrowRight")
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("Badakhshān")
+    await I.pressKey("Enter")
+    await I.seeValueText("Asia / Afghanistan / Badakhshān")
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
+  })
+
+  test("clicking a parent focuses it and opens its list", async () => {
+    await I.clickTrigger()
+    await I.clickItem("Asia")
+    await I.seeItemIsFocused("Asia")
+    await I.seeList(1)
+    await I.clickItem("Afghanistan")
+    await I.seeItemIsFocused("Afghanistan")
+    await I.seeItemIsHighlighted("Asia")
+  })
+
+  test("hovering moves focus when the highlight follows the pointer", async ({ controls }) => {
+    await controls.select("highlightTrigger", "hover")
+    await I.clickTrigger()
+    await I.hoverItem("Europe")
+    await I.seeItemIsFocused("Europe")
+    await I.seeList(1)
+  })
+
+  test("removing the focused item keeps focus in the content", async ({ page }) => {
+    await I.focusTrigger()
+    await I.pressKey("Enter")
+    await I.seeItemIsFocused("Africa")
+    await dropFocusedElement(page, "remove")
+    await I.seeContent()
+    await I.seeContentIsFocused()
+  })
+
+  test("Escape closes and returns focus to the trigger", async () => {
+    await I.focusTrigger()
+    await I.pressKey("Enter")
+    await I.seeItemIsFocused("Africa")
+    await I.pressKey("Escape")
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
   })
 })
 

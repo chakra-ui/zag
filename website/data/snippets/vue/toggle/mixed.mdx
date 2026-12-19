@@ -1,0 +1,22 @@
+```html {3-7,13-16}
+<script setup lang="ts">
+  // `selection` is the words the cursor covers
+  const pressed = computed(() => {
+    const bold = selection.value.filter((word) => word.bold)
+    if (bold.length === selection.value.length) return true
+    return bold.length ? "mixed" : false
+  })
+
+  const id = useId()
+  const service = useMachine(
+    toggle.machine,
+    computed(() => ({
+      id,
+      pressed: pressed.value,
+      onPressedChange(details) {
+        setBold(selection.value, details.pressed)
+      },
+    })),
+  )
+</script>
+```

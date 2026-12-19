@@ -108,6 +108,17 @@ export function MenuControlled() {
   )
 }
 
+export function MenuVirtualFocus() {
+  const api = useMenu({ virtualFocus: false })
+  return (
+    <Stack align="center">
+      <Trigger api={api} />
+      <Content api={api} />
+      <Log label="highlighted" value={api.highlightedValue ?? "—"} />
+    </Stack>
+  )
+}
+
 export function MenuModal() {
   const api = useMenu({ modal: true })
   return (
@@ -464,6 +475,7 @@ export const menuExamples = {
   MenuOpenChange,
   MenuControlled,
   MenuModal,
+  MenuVirtualFocus,
   MenuGroups,
   MenuOptions,
   MenuFilter,

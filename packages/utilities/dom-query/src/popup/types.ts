@@ -38,6 +38,8 @@ export interface TrackPopupOptions {
   getOpenInteraction?: (() => InteractionType | null | undefined) | undefined
   /** Where focus returns on close. `false` skips restoration; a missing target uses the trigger or previous focus */
   finalFocusEl?: false | (() => HTMLElement | null | undefined) | undefined
+  /** Where focus goes when the focused element inside disappears, in order: the first one still shown wins, else the content */
+  getFocusFallbackEls?: (() => Array<HTMLElement | null | undefined>) | undefined
   /** `false` when the caller moves focus itself: no trap, initial or return focus. @default true */
   manageFocus?: boolean | undefined
   onLayerChange: (snapshot: LayerSnapshot) => void

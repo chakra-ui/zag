@@ -1,6 +1,14 @@
 import { setup, type Params, type Transition } from "@zag-js/core"
 import { isDismissable, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
-import { AnimationFrame, clickIfLink, getModifierKeys, type ModifierKeys, isApple, raf } from "@zag-js/dom-query"
+import {
+  AnimationFrame,
+  clickIfLink,
+  getModifierKeys,
+  isApple,
+  isFocusOutside,
+  raf,
+  type ModifierKeys,
+} from "@zag-js/dom-query"
 import { isTypingAtEnd } from "@zag-js/dom-query/caret"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
@@ -20,6 +28,7 @@ import type {
   Placement,
   ValueChangeReason,
 } from "./autocomplete.types"
+import { skipsFocus } from "./utils/touch"
 
 const { and, or, createMachine, choose } = setup<AutocompleteSchema>()
 
@@ -39,14 +48,20 @@ const openWith = (actions: Actions = []): Transition<AutocompleteSchema, never>[
   { target: "open", actions: [...actions, "invokeOnOpen"] },
 ]
 
-/** Closes, or only notifies when `open` is controlled */
+/** Closes, or only notifies when `open` is controlled, and leaves focus where it is */
 const closeWith = (
   target: "closed.focused" | "closed.idle",
   actions: Actions = [],
-  finalFocus = target === "closed.focused",
 ): Transition<AutocompleteSchema, never>[] => [
   { guard: "isOpenControlled", actions: [...actions, "invokeOnClose"] },
-  { target, actions: [...actions, "invokeOnClose", ...(finalFocus ? ["setFinalFocus"] : [])] },
+  { target, actions: [...actions, "invokeOnClose"] },
+]
+
+/** Closes and returns focus to the input, unless a tap asked to leave focus where it is */
+const closeAndFocusWith = (actions: Actions = []): Transition<AutocompleteSchema, never>[] => [
+  { guard: "isOpenControlled", actions: [...actions, "invokeOnClose"] },
+  { guard: "skipFocus", target: "closed.idle", actions: [...actions, "invokeOnClose"] },
+  { target: "closed.focused", actions: [...actions, "invokeOnClose", "setFinalFocus"] },
 ]
 
 export const machine = createMachine({
@@ -176,7 +191,10 @@ export const machine = createMachine({
             "INPUT.CLICK": openWith(),
             "TRIGGER.CLICK": openWith(["setInitialFocus"]),
             OPEN: openWith(["setInitialFocus"]),
-            "VALUE.CLEAR": { target: "focused", actions: ["clearValue", "setInitialFocus"] },
+            "VALUE.CLEAR": [
+              { guard: "skipFocus", actions: ["clearValue"] },
+              { target: "focused", actions: ["clearValue", "setInitialFocus"] },
+            ],
           },
         },
         focused: {
@@ -295,14 +313,14 @@ export const machine = createMachine({
             actions: ["selectHighlightedItem", "invokeOnClose", "submitOnSelect"],
           },
           // nothing highlighted: the text stands and Enter submits the form
-          ...closeWith("closed.focused", [], false),
+          ...closeWith("closed.focused"),
         ],
-        "ITEM.CLICK": closeWith("closed.focused", ["selectItem", "submitOnSelect"]),
-        "TRIGGER.CLICK": closeWith("closed.focused"),
-        CLOSE: closeWith("closed.focused"),
-        "LAYER.ESCAPE": closeWith("closed.focused"),
+        "ITEM.CLICK": closeAndFocusWith(["selectItem", "submitOnSelect"]),
+        "TRIGGER.CLICK": closeAndFocusWith(),
+        CLOSE: closeAndFocusWith(),
+        "LAYER.ESCAPE": closeAndFocusWith(),
         "LAYER.INTERACT_OUTSIDE": closeWith("closed.idle", ["commitPreview"]),
-        "VALUE.CLEAR": closeWith("closed.focused", ["clearValue"]),
+        "VALUE.CLEAR": closeAndFocusWith(["clearValue"]),
       },
     },
   },
@@ -325,7 +343,9 @@ export const machine = createMachine({
         if (isBoolean(openOnChange)) return openOnChange
         return !!openOnChange?.({ value: event.value, reason: "input-change" })
       },
+      skipFocus: ({ event }) => skipsFocus(event),
       restoreFocus: ({ event }) => {
+        if (skipsFocus(event)) return false
         const restoreFocus = event.restoreFocus ?? event.previousEvent?.restoreFocus
         return restoreFocus == null ? true : !!restoreFocus
       },
@@ -594,11 +614,25 @@ export const machine = createMachine({
       syncHighlightedItem({ context, prop }) {
         context.set("highlightedItem", prop("collection").find(context.get("highlightedValue")))
       },
-      setInitialFocus({ scope, refs }) {
-        refs.get("initialFocusFrame").request(() => dom.focusInputEl(scope))
+      setInitialFocus({ scope, refs, event }) {
+        if (skipsFocus(event)) return
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
+        refs.get("initialFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl === dom.getInputEl(scope)) return
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+          dom.focusInputEl(scope)
+        })
       },
       setFinalFocus({ scope, refs }) {
-        refs.get("finalFocusFrame").request(() => dom.focusInputEl(scope))
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
+        refs.get("finalFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+          dom.focusInputEl(scope)
+        })
       },
       submitOnSelect({ prop, scope }) {
         if (!prop("submitOnSelect")) return

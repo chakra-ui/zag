@@ -10,7 +10,7 @@ import {
 import { setup, type Params, type TeardownReason, type Transition } from "@zag-js/core"
 import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import { isDismissable, trackDismissableElement, type LayerSnapshot } from "@zag-js/dom-query/dismissable"
-import { AnimationFrame, clickIfLink, getModifierKeys, isApple, nextTick, raf } from "@zag-js/dom-query"
+import { AnimationFrame, clickIfLink, getModifierKeys, isApple, isFocusOutside, nextTick, raf } from "@zag-js/dom-query"
 import { setCaretToEnd } from "@zag-js/dom-query/caret"
 import { trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver, trackRenderedParts } from "@zag-js/dom-query/observe"
@@ -36,6 +36,7 @@ import type {
 } from "./combobox.types"
 import { CREATE_VALUE, isItemLabel, isPinnedValue } from "./utils/pinned"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
+import { skipsFocus } from "./utils/touch"
 
 const { and, not, createMachine, choose } = setup<ComboboxSchema>()
 
@@ -374,10 +375,16 @@ export const machine = createMachine({
                 actions: ["setInitialFocus", "invokeOnOpen"],
               },
             ],
-            "VALUE.CLEAR": {
-              target: "focused",
-              actions: ["clearInputValue", "clearSelectedItems", "setInitialFocus"],
-            },
+            "VALUE.CLEAR": [
+              {
+                guard: "skipFocus",
+                actions: ["clearInputValue", "clearSelectedItems"],
+              },
+              {
+                target: "focused",
+                actions: ["clearInputValue", "clearSelectedItems", "setInitialFocus"],
+              },
+            ],
           },
         },
 
@@ -549,6 +556,11 @@ export const machine = createMachine({
             actions: ["selectItem", "invokeOnClose"],
           },
           {
+            guard: and("closeOnSelect", "skipFocus"),
+            target: "closed.idle",
+            actions: ["selectItem", "invokeOnClose"],
+          },
+          {
             guard: "closeOnSelect",
             target: "closed.focused",
             actions: ["selectItem", "invokeOnClose", "setFinalFocus"],
@@ -585,6 +597,11 @@ export const machine = createMachine({
         "TRIGGER.CLICK": [
           {
             guard: "isOpenControlled",
+            actions: ["invokeOnClose"],
+          },
+          {
+            guard: "skipFocus",
+            target: "closed.idle",
             actions: ["invokeOnClose"],
           },
           {
@@ -627,6 +644,11 @@ export const machine = createMachine({
           {
             guard: "isOpenControlled",
             actions: ["clearInputValue", "clearSelectedItems", "invokeOnClose", "scrollToTop"],
+          },
+          {
+            guard: "skipFocus",
+            target: "closed.idle",
+            actions: ["clearInputValue", "clearSelectedItems", "invokeOnClose"],
           },
           {
             target: "closed.focused",
@@ -777,7 +799,9 @@ export const machine = createMachine({
         if (isBoolean(openOnChange)) return openOnChange
         return !!openOnChange?.({ inputValue: context.get("inputValue") })
       },
+      skipFocus: ({ event }) => skipsFocus(event),
       restoreFocus: ({ event }) => {
+        if (skipsFocus(event)) return false
         const restoreFocus = event.restoreFocus ?? event.previousEvent?.restoreFocus
         return restoreFocus == null ? true : !!restoreFocus
       },
@@ -1087,7 +1111,11 @@ export const machine = createMachine({
       },
       // After the chip is gone, focus the one beside it, or the input
       focusChip({ refs, scope, event }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
         refs.get("chipFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const chipEl = event.focusValue != null ? scope.getById(dom.getChipId(scope, event.focusValue)) : null
           ;(chipEl ?? dom.getInputEl(scope))?.focus({ preventScroll: true })
         })
@@ -1109,13 +1137,23 @@ export const machine = createMachine({
           context.set("inputValue", inputValue)
         })
       },
-      setInitialFocus({ scope, refs }) {
+      setInitialFocus({ scope, refs, event }) {
+        if (skipsFocus(event)) return
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
         refs.get("initialFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl === dom.getInputEl(scope)) return
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.focusInputEl(scope)
         })
       },
       setFinalFocus({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope), dom.getContentEl(scope)]
         refs.get("finalFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const triggerEl = dom.getTriggerEl(scope)
           if (triggerEl?.dataset.focusable == null) {
             dom.focusInputEl(scope)

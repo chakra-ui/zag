@@ -4,6 +4,7 @@ description:
   Pick a value by drilling through nested levels of options, like a region and
   then a city.
 package: "@zag-js/cascade-select"
+group: "Selection"
 ---
 
 A cascade select component allows users to select from hierarchical data through
@@ -218,6 +219,23 @@ By default, arrow-key navigation stops at the first and last items. Set
 const service = useMachine(cascadeSelect.machine, {
   collection,
   loopFocus: true,
+})
+```
+
+</Example>
+
+### Real focus
+
+By default, focus stays on the content and `aria-activedescendant` points at the
+highlighted item. Set `virtualFocus: false` to move focus to the highlighted
+item instead.
+
+<Example id="CascadeSelectVirtualFocus">
+
+```tsx {3}
+const service = useMachine(cascadeSelect.machine, {
+  collection,
+  virtualFocus: false,
 })
 ```
 

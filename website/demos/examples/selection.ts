@@ -1,3 +1,4 @@
+import { QueryInput } from "../query-input"
 import {
   CascadeSelectBasic,
   CascadeSelectInitialValue,
@@ -7,6 +8,7 @@ import {
   CascadeSelectParentSelection,
   CascadeSelectKeepOpen,
   CascadeSelectLoopFocus,
+  CascadeSelectVirtualFocus,
   CascadeSelectModal,
   CascadeSelectHighlight,
   CascadeSelectInitialHighlight,
@@ -96,6 +98,7 @@ import {
   ListboxDisabled,
   ListboxDisabledListbox,
   ListboxHoverHighlight,
+  ListboxVirtualFocus,
   ListboxForm,
   ListboxFiltering,
   ListboxGroups,
@@ -144,6 +147,7 @@ import {
 } from "./tags-input"
 
 export const selectionExamples = {
+  QueryInput,
   GridListActions,
   GridListMultipleSelection,
   GridListExtendedSelection,
@@ -233,6 +237,7 @@ export const selectionExamples = {
   CascadeSelectParentSelection,
   CascadeSelectKeepOpen,
   CascadeSelectLoopFocus,
+  CascadeSelectVirtualFocus,
   CascadeSelectModal,
   CascadeSelectHighlight,
   CascadeSelectInitialHighlight,
@@ -254,6 +259,7 @@ export const selectionExamples = {
   ListboxDisabled,
   ListboxDisabledListbox,
   ListboxHoverHighlight,
+  ListboxVirtualFocus,
   ListboxForm,
   ListboxFiltering,
   ListboxGroups,

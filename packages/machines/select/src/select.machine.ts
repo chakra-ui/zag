@@ -13,7 +13,16 @@ import {
   trackDismissableElement,
   type LayerSnapshot,
 } from "@zag-js/dom-query/dismissable"
-import { addDomEvent, AnimationFrame, getEventTarget, isApple, raf, whenNode } from "@zag-js/dom-query"
+import {
+  addDomEvent,
+  AnimationFrame,
+  contains,
+  getEventTarget,
+  isApple,
+  isFocusOutside,
+  raf,
+  whenNode,
+} from "@zag-js/dom-query"
 import { getAdjacentTabbable, getInitialFocus } from "@zag-js/dom-query/tabbable"
 import { markAsInternalChangeEvent, trackFormControl } from "@zag-js/dom-query/form"
 import { createSharedMutationObserver, resizeObserverContentBox, trackRenderedParts } from "@zag-js/dom-query/observe"
@@ -21,11 +30,13 @@ import { scrollIntoView, scrollToNearest } from "@zag-js/dom-query/scroll"
 import { lockScroll } from "@zag-js/dom-query/scroll-lock"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { createLiveRegion } from "@zag-js/dom-query/live-region"
+import { trackFocusRecovery } from "@zag-js/dom-query/popup"
 import { getPlacement, type Placement } from "@zag-js/popper"
 import { addOrRemove } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
 import { trackAlignItemWithTrigger } from "./align-with-trigger"
 import { collection } from "./select.collection"
+import { focusWithoutScroll } from "./utils/focus"
 import { SELECT_ALL_VALUE } from "./utils/select-all"
 import * as dom from "./select.dom"
 import type {
@@ -52,6 +63,7 @@ export const machine = createMachine<SelectSchema>({
   props({ props }) {
     return {
       loopFocus: false,
+      virtualFocus: true,
       modal: false,
       pageSize: 10,
       closeOnSelect: !props.multiple,
@@ -173,6 +185,7 @@ export const machine = createMachine<SelectSchema>({
       initialFocusFrame: AnimationFrame.create(),
       initialHighlight: null,
       triggerFocusFrame: AnimationFrame.create(),
+      focusFrame: AnimationFrame.create(),
       pressOrigin: null,
       triggerPointerType: null,
     }
@@ -213,7 +226,7 @@ export const machine = createMachine<SelectSchema>({
       action(["toggleVisibility"])
     })
     track([() => context.get("highlightedValue")], () => {
-      action(["syncHighlightedItem", "announceHighlightedItem"])
+      action(["syncHighlightedItem", "announceHighlightedItem", "focusHighlightedItem"])
     })
     track([() => prop("collection").toString()], () => {
       action(["syncCollection", "syncInitialHighlight", "realignWithTrigger"])
@@ -432,6 +445,7 @@ export const machine = createMachine<SelectSchema>({
       effects: [
         "trackDismissableElement",
         "trackFocusVisible",
+        "trackFocusRecovery",
         "computePlacement",
         "scrollToHighlightedItem",
         "trackScrollArrowVisibility",
@@ -612,6 +626,12 @@ export const machine = createMachine<SelectSchema>({
         "ITEM.POINTER_MOVE": {
           actions: ["highlightItem"],
         },
+        "LIST.FOCUS": {
+          actions: ["focusHighlightedItem"],
+        },
+        "ITEM.FOCUS": {
+          actions: ["highlightFocusedItem"],
+        },
         "ITEM.POINTER_LEAVE": {
           actions: ["unhighlightItem"],
         },
@@ -676,6 +696,15 @@ export const machine = createMachine<SelectSchema>({
           },
           onFormReset() {
             send({ type: "VALUE.SET", value: context.initial("value"), src: "form-reset" })
+          },
+        })
+      },
+
+      trackFocusRecovery({ scope, prop, context }) {
+        return trackFocusRecovery(() => dom.getContentEl(scope), {
+          getFallbackEls: () => {
+            const itemEl = prop("virtualFocus") ? null : dom.getItemEl(scope, context.get("highlightedValue"))
+            return [dom.getInputEl(scope), itemEl, dom.getListEl(scope)]
           },
         })
       },
@@ -902,7 +931,8 @@ export const machine = createMachine<SelectSchema>({
         refs.get("initialFocusFrame").request(() => {
           const element = getInitialFocus({
             root: dom.getContentEl(scope),
-            getInitialEl: prop("initialFocusEl"),
+            // Real focus: the list hands focus to the highlighted item
+            getInitialEl: prop("initialFocusEl") ?? (prop("virtualFocus") ? undefined : () => dom.getListEl(scope)),
           })
           if (!element) return
           element.focus({ preventScroll: true })
@@ -913,7 +943,11 @@ export const machine = createMachine<SelectSchema>({
         const finalFocusEl = prop("finalFocusEl")
         if (!restoreFocusFn(event) || finalFocusEl === false) return
         const focusOptions = getReturnFocusOptions(event)
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getContentEl(scope), dom.getTriggerEl(scope)]
         refs.get("triggerFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const element = finalFocusEl?.() ?? dom.getTriggerEl(scope)
           element?.focus(focusOptions)
         })
@@ -945,6 +979,7 @@ export const machine = createMachine<SelectSchema>({
       cancelFrames({ refs }) {
         refs.get("initialFocusFrame").cancel()
         refs.get("triggerFocusFrame").cancel()
+        refs.get("focusFrame").cancel()
       },
 
       clearInitialHighlight({ refs }) {
@@ -995,6 +1030,31 @@ export const machine = createMachine<SelectSchema>({
 
       highlightItem(params) {
         setHighlight(params, params.event.value, "pointer")
+      },
+
+      highlightFocusedItem(params) {
+        const { context, event } = params
+        // Echo of our own focus move
+        if (context.get("highlightedValue") === event.value) return
+        setHighlight(params, event.value, "focus")
+      },
+
+      focusHighlightedItem({ context, prop, scope, refs, state }) {
+        if (prop("virtualFocus") || !state.hasTag("open")) return
+        // The filter input owns focus
+        if (dom.getInputEl(scope)) return
+        const listEl = dom.getListEl(scope)
+        const activeEl = scope.getActiveElement()
+        // Leave focus that moved elsewhere; a removed item leaves it on the body
+        if (activeEl && activeEl !== scope.getDoc().body && !contains(listEl, activeEl)) return
+        const value = context.get("highlightedValue")
+        if (value == null) return focusWithoutScroll(listEl)
+        const itemEl = dom.getItemEl(scope, value)
+        if (itemEl) return focusWithoutScroll(itemEl)
+        // Virtualized item not mounted yet
+        refs.get("focusFrame").request(() => {
+          focusWithoutScroll(dom.getItemEl(scope, value) ?? listEl)
+        })
       },
 
       unhighlightItem(params) {

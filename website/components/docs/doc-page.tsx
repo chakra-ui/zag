@@ -12,6 +12,8 @@ interface DocPageProps {
   doc: Doc | undefined
   /** set when the URL names a framework */
   framework?: Framework
+  /** buttons beside "Copy page" */
+  actions?: React.ReactNode
 }
 
 // sections with an index page get a breadcrumb; a crumb needs a URL
@@ -22,7 +24,7 @@ const sectionCrumbs: Partial<Record<DocPageProps["category"], Crumb>> = {
 
 type Crumb = { name: string; url: string }
 
-export function DocPage({ category, doc, framework }: DocPageProps) {
+export function DocPage({ category, doc, framework, actions }: DocPageProps) {
   if (!doc) notFound()
   const Body = getBody(category, doc.slug)
   const url = absoluteUrl(`/${category}/${doc.slug}`)
@@ -57,7 +59,7 @@ export function DocPage({ category, doc, framework }: DocPageProps) {
           ],
         }}
       />
-      <DocsLayout doc={doc}>
+      <DocsLayout doc={doc} actions={actions}>
         {Body ? <Body components={mdxComponents} /> : null}
         {(category === "components" || category === "utilities") && (
           <ComponentChangelog

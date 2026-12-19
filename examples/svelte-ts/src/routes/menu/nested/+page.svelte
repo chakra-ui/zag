@@ -2,20 +2,23 @@
   import * as menu from "@zag-js/menu"
   import { normalizeProps, useMachine } from "@zag-js/svelte"
   import Portal from "#lib/components/portal.svelte"
-  import { menuData } from "@zag-js/shared"
+  import { menuControls, menuData } from "@zag-js/shared"
   import StateVisualizer from "#lib/components/state-visualizer.svelte"
   import Toolbar from "#lib/components/toolbar.svelte"
+  import { useControls } from "#lib/use-controls.svelte.ts"
   import { onMount } from "svelte"
   import "@styles/menu.css"
 
+  const controls = useControls(menuControls)
+
   const id = $props.id()
-  const service = useMachine(menu.machine, { id })
+  const service = useMachine(menu.machine, controls.mergeProps<menu.Props>({ id }))
   const root = $derived(menu.connect(service, normalizeProps))
 
-  const service2 = useMachine(menu.machine, { id: `${id}-sub` })
+  const service2 = useMachine(menu.machine, controls.mergeProps<menu.Props>({ id: `${id}-sub` }))
   const sub = $derived(menu.connect(service2, normalizeProps))
 
-  const service3 = useMachine(menu.machine, { id: `${id}-sub2` })
+  const service3 = useMachine(menu.machine, controls.mergeProps<menu.Props>({ id: `${id}-sub2` }))
   const sub2 = $derived(menu.connect(service3, normalizeProps))
 
   onMount(() => {
@@ -84,7 +87,7 @@
   </div>
 </main>
 
-<Toolbar>
+<Toolbar {controls}>
   <StateVisualizer state={service} label="Root Machine" />
   <StateVisualizer state={service2} label="Sub Machine" />
   <StateVisualizer state={service3} label="Sub2 Machine" />

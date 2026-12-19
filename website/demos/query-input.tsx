@@ -74,10 +74,26 @@ export function QueryInput(props: QueryInputProps) {
   })
 
   const api = query.connect(service, normalizeProps)
-  const results = filterIssues(grammar.parse(value))
+  const sqlLabelId = useId()
+  const parsed = grammar.parse(value)
+  const results = filterIssues(parsed)
 
   return (
     <div className={styles.App}>
+      <div className={styles.Sql}>
+        <span id={sqlLabelId} className={styles.SqlLabel}>
+          SQL preview:
+        </span>
+        {/* scrolls sideways, so it takes focus for keyboard users */}
+        <code
+          className={styles.SqlCode}
+          tabIndex={0}
+          aria-labelledby={sqlLabelId}
+        >
+          {toSql(parsed)}
+        </code>
+      </div>
+
       <div className={styles.Root} {...api.getRootProps()}>
         <div className={styles.AppHeader}>
           <label className={styles.Label} {...api.getLabelProps()}>
@@ -317,4 +333,38 @@ function compare(
     default:
       return actual === expected
   }
+}
+
+// the same query, as the SQL a server might run
+function toSql(parsed: query.ParsedQuery) {
+  const conditions = [
+    ...parsed.filters.map((filter) => {
+      const condition = filterToSql(filter)
+      return filter.negated ? `NOT (${condition})` : condition
+    }),
+    ...parsed.terms.map((term) => `title ILIKE ${quote(`%${term}%`)}`),
+  ]
+  const select = "SELECT * FROM issues"
+  if (!conditions.length) return select
+  return `${select} WHERE ${conditions.join(" AND ")}`
+}
+
+function filterToSql(filter: query.ParsedFilter) {
+  switch (filter.key) {
+    case "is":
+      return `state = ${quote(filter.value)}`
+    case "author":
+      return `author = ${quote(filter.value)}`
+    case "label":
+      return `${quote(filter.value)} = ANY(labels)`
+    case "comments": {
+      return `comments ${filter.operator} ${Number(filter.value) || 0}`
+    }
+    default:
+      return "TRUE"
+  }
+}
+
+function quote(text: string) {
+  return `'${text.replaceAll("'", "''")}'`
 }

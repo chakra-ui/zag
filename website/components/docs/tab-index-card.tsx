@@ -8,12 +8,11 @@ import * as styles from "./tab-index.css"
 
 interface TabIndexCardProps {
   item: DocsItem
-  description?: string
 }
 
 /** Links follow the picked framework, so this part renders on the client */
 export function TabIndexCard(props: TabIndexCardProps) {
-  const { item, description } = props
+  const { item } = props
   const { framework } = useFramework()
 
   return (
@@ -23,9 +22,6 @@ export function TabIndexCard(props: TabIndexCardProps) {
           {item.label}
           {item.new && <span className={styles.badge}>New</span>}
         </span>
-        {description && (
-          <span className={styles.description}>{description}</span>
-        )}
       </div>
     </Link>
   )

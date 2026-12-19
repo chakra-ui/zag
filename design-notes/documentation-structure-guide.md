@@ -658,6 +658,25 @@ export const myComponentControls = defineControls({
 
 Ensure `index.ts` exports all public APIs
 
+### 11. Add the Docs Page
+
+Create `website/data/components/{component}.mdx` (or `data/utilities/` for a utility). Its frontmatter:
+
+```yaml
+---
+title: Toggle
+description: A button that stays pressed until it's pressed again.
+package: "@zag-js/toggle"
+group: "Inputs"
+new: true # optional, shows a "New" badge
+---
+```
+
+`group` places the page on the Components or Utilities overview and in the demo gallery at `/examples`. Pick one of the
+names in `website/lib/component-groups.ts`; the schema in `website/source.config.ts` rejects any other value. A page
+without a group lands under "More". Groups are kept near the same size (multiples of three fill the overview's rows), so
+add a group there only when the existing ones no longer fit.
+
 ## Common Patterns
 
 ### Optional Parts

@@ -1,5 +1,6 @@
 import { DialogModel } from "@zag-js/testing/playwright"
 import { expect, test } from "../../_test"
+import { dropFocusedElement } from "../../_utils"
 
 let parentDialog: DialogModel
 let childDialog: DialogModel
@@ -94,5 +95,28 @@ test.describe("dialog / nested premounted", () => {
     await page.locator("[data-testid='menu-trigger']").click()
     await expect(page.getByRole("menu")).toBeVisible()
     await expect(page.getByRole("menuitem", { name: "Rename" })).toBeVisible()
+  })
+})
+
+test.describe("dialog / focus recovery", () => {
+  test.beforeEach(async ({ page }) => {
+    parentDialog = new DialogModel({ locator: page.getByTestId("trigger-1"), name: "1" })
+    await page.goto("/dialog/nested")
+  })
+
+  test("removing the focused element keeps focus in the dialog", async ({ page }) => {
+    await parentDialog.clickTrigger()
+    await parentDialog.seeCloseIsFocused()
+    await dropFocusedElement(page, "remove")
+    await parentDialog.seeContent()
+    await parentDialog.seeFocusInside()
+  })
+
+  test("hiding the focused element keeps focus in the dialog", async ({ page }) => {
+    await parentDialog.clickTrigger()
+    await parentDialog.seeCloseIsFocused()
+    await dropFocusedElement(page, "hide")
+    await parentDialog.seeContent()
+    await parentDialog.seeFocusInside()
   })
 })

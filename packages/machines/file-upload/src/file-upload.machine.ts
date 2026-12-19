@@ -1,5 +1,5 @@
 import { createMachine } from "@zag-js/core"
-import { addGlobalEvent, AnimationFrame, contains, getEventTarget } from "@zag-js/dom-query"
+import { addGlobalEvent, AnimationFrame, contains, getEventTarget, isFocusOutside } from "@zag-js/dom-query"
 import { trackFormControl } from "@zag-js/dom-query/form"
 import {
   getAcceptAttrString,
@@ -387,7 +387,11 @@ export const machine = createMachine<FileUploadSchema>({
         const triggerEl = dom.getItemRemoveTriggerEls(scope, itemType)[index]
         if (index === -1 || !contains(triggerEl, scope.getActiveElement())) return
         // next item, or the previous one if the last was removed
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const remaining = dom.getItemRemoveTriggerEls(scope, itemType)
           const target = remaining[Math.min(index, remaining.length - 1)] ?? dom.getFallbackFocusEl(scope)
           target?.focus()
@@ -405,7 +409,13 @@ export const machine = createMachine<FileUploadSchema>({
       restoreFocusAfterClear({ scope, refs }) {
         // the clear trigger hides once the list is empty
         if (!contains(dom.getClearTriggerEl(scope), scope.getActiveElement())) return
-        refs.get("focusFrame").request(() => dom.getFallbackFocusEl(scope)?.focus())
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+          dom.getFallbackFocusEl(scope)?.focus()
+        })
       },
       abortTransform({ context, refs }) {
         const controller = refs.get("transformController")

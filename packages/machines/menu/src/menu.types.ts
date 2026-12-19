@@ -80,7 +80,7 @@ export interface SelectionDetails {
   modifiers: ModifierKeys
 }
 
-export type HighlightChangeReason = "keyboard" | "pointer" | "script"
+export type HighlightChangeReason = "keyboard" | "pointer" | "focus" | "script"
 
 export interface HighlightChangeDetails {
   /**
@@ -216,6 +216,13 @@ export interface MenuProps extends DirectionProperty, CommonProperties, Dismissa
    */
   typeahead?: boolean | undefined
   /**
+   * Whether the content keeps focus and points at the highlighted item with `aria-activedescendant`.
+   * When `false`, the highlighted item takes focus. A menu with a filter input always keeps focus in the input.
+   *
+   * @default true
+   */
+  virtualFocus?: boolean | undefined
+  /**
    * Whether a filter input highlights the first item when its query changes.
    * - `true`: highlight it while the query is not empty
    * - `"always"`: highlight it even when the query is empty, and keep a highlight when the pointer leaves
@@ -274,7 +281,14 @@ export interface MenubarContext {
   orientation?: "horizontal" | "vertical" | undefined
 }
 
-type PropsWithDefault = "pageSize" | "closeOnSelect" | "typeahead" | "popupType" | "positioning" | "loopFocus"
+type PropsWithDefault =
+  | "pageSize"
+  | "closeOnSelect"
+  | "typeahead"
+  | "popupType"
+  | "positioning"
+  | "loopFocus"
+  | "virtualFocus"
 
 export interface MenuSchema {
   props: MenuProps
@@ -322,6 +336,7 @@ export interface MenuSchema {
     menubarCloseReason: string | null
     pointerType: string | null
     focusMenuFrame: AnimationFrame
+    focusItemFrame: AnimationFrame
     returnFocusFrame: AnimationFrame
     returnFocusEl: HTMLElement | null
     autoHighlightFrame: AnimationFrame

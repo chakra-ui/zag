@@ -22,6 +22,7 @@ export const props = createProps<CascadeSelectProps>()([
   "ids",
   "invalid",
   "loopFocus",
+  "virtualFocus",
   "modal",
   "multiple",
   "name",

@@ -1,5 +1,13 @@
 import { createGuards, createMachine, type Params } from "@zag-js/core"
-import { addDomEvent, addGlobalEvent, AnimationFrame, getElementRect, isHTMLElement, raf } from "@zag-js/dom-query"
+import {
+  addDomEvent,
+  addGlobalEvent,
+  AnimationFrame,
+  getElementRect,
+  isFocusOutside,
+  isHTMLElement,
+  raf,
+} from "@zag-js/dom-query"
 import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { getOverflowAncestors } from "@zag-js/dom-query/scroll"
 import { DRAG_DISTANCE, trackDrag } from "@zag-js/dom-query/drag"
@@ -656,7 +664,11 @@ export const machine = createMachine<FloatingPanelSchema>({
       setFinalFocus({ scope, prop, refs }) {
         const finalFocusEl = prop("finalFocusEl")
         if (finalFocusEl === false) return
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getContentEl(scope), dom.getTriggerEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const element = finalFocusEl?.() ?? dom.getTriggerEl(scope)
           element?.focus({ preventScroll: true })
         })

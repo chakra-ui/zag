@@ -3,7 +3,7 @@ import * as toggle from "@zag-js/toggle"
 import { useId, useState } from "react"
 import { LuBold, LuStar } from "react-icons/lu"
 import styles from "../../styles/machines/toggle.module.css"
-import { Button, Log, Stack, show } from "./shared"
+import { Button, Log, Row, Stack, show } from "./shared"
 
 /* -----------------------------------------------------------------------------
  * Shared parts
@@ -59,6 +59,49 @@ export function TogglePressedChange() {
   )
 }
 
+const words = ["Partly", "bold", "text"]
+
+export function ToggleMixed() {
+  const [boldWords, setBoldWords] = useState(["bold"])
+  const [selection, setSelection] = useState(words)
+
+  const boldCount = selection.filter((word) => boldWords.includes(word)).length
+  const pressed =
+    boldCount === selection.length ? true : boldCount ? "mixed" : false
+
+  const api = useToggle({
+    pressed,
+    onPressedChange(details) {
+      const others = boldWords.filter((word) => !selection.includes(word))
+      setBoldWords(details.pressed ? [...others, ...selection] : others)
+    },
+  })
+
+  return (
+    <Stack>
+      <BoldToggle api={api} />
+      <p className={styles.Text}>
+        {words.map((word) => (
+          <span
+            key={word}
+            data-selected={selection.includes(word) || undefined}
+          >
+            {boldWords.includes(word) ? <strong>{word}</strong> : word}
+          </span>
+        ))}
+      </p>
+      <Row>
+        <Button onClick={() => setSelection(words)}>Select all</Button>
+        <Button onClick={() => setSelection(["bold"])}>Select “bold”</Button>
+        <Button onClick={() => setSelection(["Partly"])}>
+          Select “Partly”
+        </Button>
+      </Row>
+      <Log label="pressed" value={String(pressed)} />
+    </Stack>
+  )
+}
+
 export function ToggleIndicator() {
   const api = useToggle()
   return (
@@ -74,5 +117,6 @@ export function ToggleIndicator() {
 export const toggleExamples = {
   ToggleControlled,
   TogglePressedChange,
+  ToggleMixed,
   ToggleIndicator,
 }

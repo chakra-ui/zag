@@ -588,7 +588,7 @@
       },
       "dismissable": {
         "type": "Dismissable | undefined",
-        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       }
     },
@@ -1119,10 +1119,20 @@
         "description": "Whether the cascade-select should close when an item is selected",
         "defaultValue": "true"
       },
+      "modal": {
+        "type": "boolean | undefined",
+        "description": "Whether the cascade-select blocks outside pointers and locks scroll while open",
+        "defaultValue": "false"
+      },
       "loopFocus": {
         "type": "boolean | undefined",
         "description": "Whether the cascade-select should loop focus when navigating with keyboard",
         "defaultValue": "false"
+      },
+      "virtualFocus": {
+        "type": "boolean | undefined",
+        "description": "Whether the content keeps focus and points at the highlighted item with `aria-activedescendant`.\nWhen `false`, the highlighted item takes focus.",
+        "defaultValue": "true"
       },
       "disabled": {
         "type": "boolean | undefined",
@@ -1195,7 +1205,7 @@
       },
       "dismissable": {
         "type": "Dismissable | undefined",
-        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       }
     },
@@ -1781,6 +1791,11 @@
         "type": "boolean | undefined",
         "description": "Whether to render the color picker inline"
       },
+      "modal": {
+        "type": "boolean | undefined",
+        "description": "Whether the color picker blocks outside pointers and locks scroll while open. Ignored when `inline` is set.",
+        "defaultValue": "false"
+      },
       "id": {
         "type": "string",
         "description": "The unique identifier of the machine."
@@ -1805,7 +1820,7 @@
       },
       "dismissable": {
         "type": "Dismissable | undefined",
-        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       },
       "persistentElements": {
@@ -2211,6 +2226,11 @@
         "type": "boolean | undefined",
         "description": "Whether to close the combobox when an item is selected."
       },
+      "modal": {
+        "type": "boolean | undefined",
+        "description": "Whether the list blocks outside pointers and locks scroll while open. The input, triggers and chips stay usable.\nIgnored when `inline` is set.",
+        "defaultValue": "false"
+      },
       "openOnKeyPress": {
         "type": "boolean | undefined",
         "description": "Whether to open the combobox on arrow key press",
@@ -2256,7 +2276,7 @@
       },
       "dismissable": {
         "type": "Dismissable | undefined",
-        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       }
     },
@@ -3005,6 +3025,11 @@
       "inline": {
         "type": "boolean | undefined",
         "description": "Whether to render the date picker inline"
+      },
+      "modal": {
+        "type": "boolean | undefined",
+        "description": "Whether the calendar blocks outside pointers and locks scroll while open. The inputs and triggers stay usable.\nIgnored when `inline` is set.",
+        "defaultValue": "false"
       },
       "dir": {
         "type": "\"ltr\" | \"rtl\" | undefined",
@@ -4975,7 +5000,7 @@
       },
       "dismissable": {
         "type": "Dismissable | undefined",
-        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       }
     },
@@ -5543,6 +5568,11 @@
         "type": "boolean | undefined",
         "description": "Whether to enable typeahead on the listbox"
       },
+      "virtualFocus": {
+        "type": "boolean | undefined",
+        "description": "Whether the list keeps focus and points at the highlighted item with `aria-activedescendant`.\nWhen `false`, the highlighted item takes focus and is the tab stop.",
+        "defaultValue": "true"
+      },
       "onSelect": {
         "type": "((details: SelectionDetails) => void) | undefined",
         "description": "Function called when an item is selected"
@@ -5963,6 +5993,11 @@
         "description": "Whether the pressing printable characters should trigger typeahead navigation",
         "defaultValue": "true"
       },
+      "virtualFocus": {
+        "type": "boolean | undefined",
+        "description": "Whether the content keeps focus and points at the highlighted item with `aria-activedescendant`.\nWhen `false`, the highlighted item takes focus. A menu with a filter input always keeps focus in the input.",
+        "defaultValue": "true"
+      },
       "autoHighlight": {
         "type": "boolean | \"always\" | undefined",
         "description": "Whether a filter input highlights the first item when its query changes.\n- `true`: highlight it while the query is not empty\n- `\"always\"`: highlight it even when the query is empty, and keep a highlight when the pointer leaves",
@@ -6008,7 +6043,7 @@
       },
       "dismissable": {
         "type": "Dismissable | undefined",
-        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       },
       "persistentElements": {
@@ -7514,7 +7549,7 @@
       },
       "dismissable": {
         "type": "Dismissable | undefined",
-        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       },
       "persistentElements": {
@@ -9492,6 +9527,11 @@
         "description": "Whether the select should close after an item is selected",
         "defaultValue": "true"
       },
+      "modal": {
+        "type": "boolean | undefined",
+        "description": "Whether the select blocks outside pointers and locks scroll while open",
+        "defaultValue": "false"
+      },
       "onSelect": {
         "type": "((details: SelectionDetails) => void) | undefined",
         "description": "Function called when an item is selected"
@@ -9532,6 +9572,11 @@
         "type": "boolean | undefined",
         "description": "Whether to loop the keyboard navigation through the options",
         "defaultValue": "false"
+      },
+      "virtualFocus": {
+        "type": "boolean | undefined",
+        "description": "Whether the list keeps focus and points at the highlighted item with `aria-activedescendant`.\nWhen `false`, the highlighted item takes focus. A select with a filter input always keeps focus in the input.",
+        "defaultValue": "true"
       },
       "pageSize": {
         "type": "number | undefined",
@@ -9599,7 +9644,7 @@
       },
       "dismissable": {
         "type": "Dismissable | undefined",
-        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       }
     },
@@ -11322,7 +11367,11 @@
     "api": {
       "pressed": {
         "type": "boolean",
-        "description": "Whether the toggle is pressed."
+        "description": "Whether the toggle is pressed. `false` while mixed."
+      },
+      "mixed": {
+        "type": "boolean",
+        "description": "Whether the toggle is mixed, partly pressed."
       },
       "disabled": {
         "type": "boolean",
@@ -11343,12 +11392,12 @@
         "description": "Whether the toggle is disabled."
       },
       "defaultPressed": {
-        "type": "boolean | undefined",
+        "type": "PressedState | undefined",
         "description": "The default pressed state of the toggle."
       },
       "pressed": {
-        "type": "boolean | undefined",
-        "description": "The pressed state of the toggle."
+        "type": "PressedState | undefined",
+        "description": "The pressed state of the toggle. `\"mixed\"` shows it partly pressed; a press makes it pressed."
       },
       "onPressedChange": {
         "type": "((details: PressedChangeDetails) => void) | undefined",
@@ -11894,7 +11943,7 @@
       },
       "dismissable": {
         "type": "Dismissable | undefined",
-        "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+        "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
         "defaultValue": "true"
       }
     },

@@ -11,3 +11,4 @@
 - Accept a pasted minus sign in an accounting currency field.
 - Reject a number that mixes spaces with another group mark, such as `1 234,5` in `en-US`, instead of reading it as
   `12345`.
+- Fix a late focus frame taking focus back from the field the user moved to.

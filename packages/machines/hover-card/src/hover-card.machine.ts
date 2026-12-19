@@ -364,26 +364,29 @@ export const machine = createMachine<HoverCardSchema>({
         )
       },
 
-      trackPositioning({ context, prop, refs, scope }) {
+      trackPositioning({ context, prop, refs, scope, watchEffect }) {
         if (!context.get("currentPlacement")) {
           context.set("currentPlacement", prop("positioning").placement)
         }
-        const getPositionerEl = () => dom.getPositionerEl(scope)
-        const getTriggerEl = () => dom.getTriggerEl(scope, context.get("triggerValue"))
-        const positioning = prop("positioning")
-        return getPlacement(getTriggerEl, getPositionerEl, {
-          getArrowElement: () => dom.getArrowEl(scope),
-          ...positioning,
-          // Triggers are links in prose, which wrap.
-          middleware: [inline({ getCoords: () => refs.get("inlineCoords") }), ...(positioning.middleware ?? [])],
-          updatePosition(data) {
-            if (refs.get("awaitingViewportSize")) return
-            return positioning.updatePosition ? positioning.updatePosition(data) : data.updatePosition()
-          },
-          defer: true,
-          onComplete(data) {
-            context.set("currentPlacement", data.placement)
-          },
+        return watchEffect([() => context.get("triggerValue")], () => {
+          const triggerValue = context.get("triggerValue")
+          const getPositionerEl = () => dom.getPositionerEl(scope)
+          const getTriggerEl = () => dom.getTriggerEl(scope, triggerValue)
+          const positioning = prop("positioning")
+          return getPlacement(getTriggerEl, getPositionerEl, {
+            getArrowElement: () => dom.getArrowEl(scope),
+            ...positioning,
+            // Triggers are links in prose, which wrap.
+            middleware: [inline({ getCoords: () => refs.get("inlineCoords") }), ...(positioning.middleware ?? [])],
+            updatePosition(data) {
+              if (refs.get("awaitingViewportSize")) return
+              return positioning.updatePosition ? positioning.updatePosition(data) : data.updatePosition()
+            },
+            defer: true,
+            onComplete(data) {
+              context.set("currentPlacement", data.placement)
+            },
+          })
         })
       },
 

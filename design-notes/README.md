@@ -9,6 +9,7 @@ Running notes on how Zag is built and why. Add a note when a decision would othe
 - [popup-ownership.md](popup-ownership.md): current dismissable layers and proposed popup ownership across portals and
   shadow roots
 - [close-watcher.md](close-watcher.md): Android's Back closing the topmost popup, and when `dismissable` can refuse it
+- [focus-recovery.md](focus-recovery.md): keeping focus in a popup when its focused element disappears
 - [guidelines.md](guidelines.md): development guidelines and best practices
 - [common-tasks.md](common-tasks.md): step-by-step guides for common tasks
 - [commands.md](commands.md): commands and workflows

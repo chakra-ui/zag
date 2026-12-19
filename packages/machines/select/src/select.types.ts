@@ -50,7 +50,7 @@ export interface ValueChangeDetails<T extends CollectionItem = CollectionItem> {
  * - `typeahead`: typing jumped to a matching item
  * - `script`: `setHighlightedValue` was called
  */
-export type HighlightChangeReason = "pointer" | "keyboard" | "typeahead" | "script"
+export type HighlightChangeReason = "pointer" | "keyboard" | "typeahead" | "script" | "focus"
 
 /**
  * Where the highlight goes as the list opens: the first selected item, or else the first or last item.
@@ -242,6 +242,13 @@ export interface SelectProps<T extends CollectionItem = CollectionItem>
    */
   loopFocus?: boolean | undefined
   /**
+   * Whether the list keeps focus and points at the highlighted item with `aria-activedescendant`.
+   * When `false`, the highlighted item takes focus. A select with a filter input always keeps focus in the input.
+   *
+   * @default true
+   */
+  virtualFocus?: boolean | undefined
+  /**
    * Number of items Page Up / Page Down moves the highlight by
    * @default 10
    */
@@ -306,6 +313,7 @@ type PropsWithDefault =
   | "positioning"
   | "closeOnSelect"
   | "loopFocus"
+  | "virtualFocus"
   | "popupType"
   | "collection"
   | "defaultValue"
@@ -354,6 +362,7 @@ export interface SelectSchema<T extends CollectionItem = CollectionItem> {
     /** The open-time highlight rule, re-applied as the value or items change until the user takes over */
     initialHighlight: InitialHighlight | null
     triggerFocusFrame: AnimationFrame
+    focusFrame: AnimationFrame
     pressOrigin: { x: number; y: number; time: number } | null
     triggerPointerType: string | null
   }

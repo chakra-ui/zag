@@ -4,6 +4,7 @@ description:
   Pick one or more options from a list that stays visible, with keyboard
   navigation.
 package: "@zag-js/listbox"
+group: "Selection"
 ---
 
 A listbox shows a list of options that stays on the page. Users pick one or more
@@ -284,6 +285,23 @@ the item under it.
     </div>
   ))
 }
+```
+
+</Example>
+
+### Real focus
+
+By default, focus stays on the list and `aria-activedescendant` points at the
+highlighted item. Set `virtualFocus: false` to move focus to the highlighted
+item instead. The highlighted item is then the list's tab stop.
+
+<Example id="ListboxVirtualFocus">
+
+```tsx {3}
+const service = useMachine(listbox.machine, {
+  collection,
+  virtualFocus: false,
+})
 ```
 
 </Example>

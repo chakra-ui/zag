@@ -4,6 +4,7 @@ description:
   Pick one or more options from a popup list, with keyboard navigation and
   typeahead.
 package: "@zag-js/select"
+group: "Selection"
 ---
 
 A select lets the user pick one or more values from a list of options.
@@ -334,6 +335,23 @@ Set `loopFocus` to wrap the arrow keys around.
 const service = useMachine(select.machine, {
   collection,
   loopFocus: true,
+})
+```
+
+</Example>
+
+### Real focus
+
+By default, focus stays on the list and `aria-activedescendant` points at the
+highlighted item. Set `virtualFocus: false` to move focus to the highlighted
+item instead. A select with a search input keeps focus in the input.
+
+<Example id="SelectVirtualFocus">
+
+```tsx {3}
+const service = useMachine(select.machine, {
+  collection,
+  virtualFocus: false,
 })
 ```
 

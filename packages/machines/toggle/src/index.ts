@@ -8,5 +8,6 @@ export type {
   ToggleProps as Props,
   ToggleService as Service,
   PressedChangeDetails,
+  PressedState,
   RootState,
 } from "./toggle.types"

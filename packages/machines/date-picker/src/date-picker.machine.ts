@@ -1218,7 +1218,11 @@ export const machine = createMachine<DatePickerSchema>({
       },
       focusActiveCellIfNeeded({ scope, context, event, refs }) {
         if (!event.focus) return
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getContentEl(scope)]
         refs.get("cellFocusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const view = context.get("view")
           dom.getFocusedCell(scope, view)?.focus({ preventScroll: true })
         })
@@ -1244,7 +1248,11 @@ export const machine = createMachine<DatePickerSchema>({
       },
       focusFirstInputElement({ scope, event, refs }) {
         if (event.focus === false) return
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getControlEl(scope), dom.getContentEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const [inputEl] = dom.getInputEls(scope)
           // if no input elements exist (trigger-only mode), focus the trigger instead
           const elementToFocus = inputEl ?? dom.getTriggerEl(scope)
@@ -1252,7 +1260,13 @@ export const machine = createMachine<DatePickerSchema>({
         })
       },
       focusInputElement({ scope, refs }) {
-        refs.get("focusFrame").request(() => dom.focusInputEl(scope))
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getControlEl(scope), dom.getContentEl(scope)]
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+          dom.focusInputEl(scope)
+        })
       },
       cancelFrames({ refs }) {
         refs.get("syncFrame").cancel()

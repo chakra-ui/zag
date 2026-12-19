@@ -646,11 +646,64 @@
     }
   }
 
+  .Sql {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--demo-radius-surface);
+    background: var(--demo-bg-subtle);
+    font-size: 0.75rem;
+  }
+
+  .SqlLabel {
+    flex-shrink: 0;
+    color: var(--demo-fg-subtle);
+  }
+
+  .SqlCode {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    color: var(--demo-fg-muted);
+    font-family: var(--demo-font-mono);
+    white-space: nowrap;
+    scrollbar-width: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--demo-accent);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+  }
+
   /* Room for every issue, so filtering doesn't move the page */
   .FixedRows {
     height: 18.625rem;
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* no frame, so a short list doesn't leave an empty box */
+    border: 0;
+    border-top: 1px solid var(--demo-border);
+    border-radius: 0;
+    background: none;
+
+    & .Row {
+      padding-inline: 0.25rem;
+    }
+
+    & .Row:last-child {
+      border-bottom: 1px solid var(--demo-border);
+    }
+
+    /* one line a row: title, tags, then meta */
+    & .RowMain {
+      flex-wrap: nowrap;
+    }
+
+    & .Tag {
+      flex-shrink: 0;
+    }
   }
 
   .Row {

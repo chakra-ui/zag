@@ -32,7 +32,7 @@ export interface ValueChangeDetails<T = TreeNode> {
  * - `keyboard`: an arrow key, Home or End
  * - `script`: `setHighlightedValue` was called
  */
-export type HighlightChangeReason = "pointer" | "keyboard" | "script"
+export type HighlightChangeReason = "pointer" | "keyboard" | "script" | "focus"
 
 export interface HighlightChangeDetails<T = TreeNode> {
   /** The value path of the highlighted item */
@@ -171,6 +171,13 @@ export interface CascadeSelectProps<T = any>
    */
   loopFocus?: boolean | undefined
   /**
+   * Whether the content keeps focus and points at the highlighted item with `aria-activedescendant`.
+   * When `false`, the highlighted item takes focus.
+   *
+   * @default true
+   */
+  virtualFocus?: boolean | undefined
+  /**
    * Whether the cascade-select is disabled
    */
   disabled?: boolean | undefined
@@ -226,7 +233,7 @@ export interface CascadeSelectProps<T = any>
   allowParentSelection?: boolean
 }
 
-type PropsWithDefault = "collection" | "closeOnSelect" | "loopFocus" | "highlightTrigger" | "modal"
+type PropsWithDefault = "collection" | "closeOnSelect" | "loopFocus" | "virtualFocus" | "highlightTrigger" | "modal"
 
 export interface CascadeSelectSchema<T extends TreeNode = TreeNode> {
   state: "idle" | "focused" | "open"
@@ -259,6 +266,7 @@ export interface CascadeSelectSchema<T extends TreeNode = TreeNode> {
     initialHighlight: "selected" | null
     initialFocusFrame: AnimationFrame
     triggerFocusFrame: AnimationFrame
+    focusFrame: AnimationFrame
     graceAreaTimeout: Timeout
   }
   action: string

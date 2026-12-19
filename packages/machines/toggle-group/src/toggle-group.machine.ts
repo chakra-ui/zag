@@ -1,5 +1,5 @@
 import { createGuards, createMachine } from "@zag-js/core"
-import { AnimationFrame } from "@zag-js/dom-query"
+import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import { addOrRemove } from "@zag-js/utils/array"
 import { isEqual } from "@zag-js/utils/object"
@@ -188,7 +188,11 @@ export const machine = createMachine<ToggleGroupSchema>({
         context.set("value", next)
       },
       focusNextToggle({ context, scope, computed, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const focusedValue = context.get("focusedValue")
           if (!focusedValue) return
           const id = dom.getItemId(scope, focusedValue)
@@ -196,7 +200,11 @@ export const machine = createMachine<ToggleGroupSchema>({
         })
       },
       focusPrevToggle({ context, scope, computed, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           const focusedValue = context.get("focusedValue")
           if (!focusedValue) return
           const id = dom.getItemId(scope, focusedValue)
@@ -204,17 +212,29 @@ export const machine = createMachine<ToggleGroupSchema>({
         })
       },
       focusEntryToggle({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.focusItem(scope, dom.getEntryEl(scope))
         })
       },
       focusFirstToggle({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.focusItem(scope, dom.getFirstEl(scope))
         })
       },
       focusLastToggle({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const containers = [dom.getRootEl(scope)]
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
           dom.focusItem(scope, dom.getLastEl(scope))
         })
       },
