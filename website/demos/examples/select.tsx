@@ -341,6 +341,16 @@ export function SelectLoopFocus() {
   )
 }
 
+export function SelectVirtualFocus() {
+  const api = useSelect({ virtualFocus: false })
+  return (
+    <Stack>
+      <Field api={api} />
+      <Log label="highlighted" value={show(api.highlightedValue)} />
+    </Stack>
+  )
+}
+
 export function SelectModal() {
   const api = useSelect({ modal: true })
   return (
@@ -902,6 +912,7 @@ export const selectExamples = {
   SelectPositioning,
   SelectAlignWithTrigger,
   SelectLoopFocus,
+  SelectVirtualFocus,
   SelectModal,
   SelectDeselectable,
   SelectValueChange,

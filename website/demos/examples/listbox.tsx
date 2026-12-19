@@ -296,6 +296,17 @@ const commands = listbox.collection({
   ],
 })
 
+export function ListboxVirtualFocus() {
+  const api = useListbox({ virtualFocus: false })
+  return (
+    <Stack>
+      <Listbox api={api} label="Frameworks" />
+      <Hint>Tab into the list: focus moves with the arrow keys.</Hint>
+      <Log label="highlighted" value={show(api.highlightedValue)} />
+    </Stack>
+  )
+}
+
 export function ListboxHoverHighlight() {
   const api = useListbox({ collection: commands })
   return (

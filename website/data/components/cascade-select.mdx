@@ -223,6 +223,23 @@ const service = useMachine(cascadeSelect.machine, {
 
 </Example>
 
+### Real focus
+
+By default, focus stays on the content and `aria-activedescendant` points at the
+highlighted item. Set `virtualFocus: false` to move focus to the highlighted
+item instead.
+
+<Example id="CascadeSelectVirtualFocus">
+
+```tsx {3}
+const service = useMachine(cascadeSelect.machine, {
+  collection,
+  virtualFocus: false,
+})
+```
+
+</Example>
+
 ### Highlight changes
 
 When an item is highlighted with the pointer or keyboard, use the

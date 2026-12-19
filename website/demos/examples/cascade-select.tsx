@@ -260,6 +260,16 @@ export function CascadeSelectLoopFocus() {
   )
 }
 
+export function CascadeSelectVirtualFocus() {
+  const api = useCascadeSelect({ virtualFocus: false })
+  return (
+    <Stack>
+      <Field api={api} />
+      <Log label="highlighted" value={show(api.highlightedValue.join("/"))} />
+    </Stack>
+  )
+}
+
 export function CascadeSelectHighlight() {
   const [value, setValue] = useState<string[]>([])
   const api = useCascadeSelect({

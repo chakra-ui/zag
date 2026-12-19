@@ -339,6 +339,23 @@ const service = useMachine(select.machine, {
 
 </Example>
 
+### Real focus
+
+By default, focus stays on the list and `aria-activedescendant` points at the
+highlighted item. Set `virtualFocus: false` to move focus to the highlighted
+item instead. A select with a search input keeps focus in the input.
+
+<Example id="SelectVirtualFocus">
+
+```tsx {3}
+const service = useMachine(select.machine, {
+  collection,
+  virtualFocus: false,
+})
+```
+
+</Example>
+
 ### Modal
 
 Set `modal` to block clicks outside and lock page scroll while the list is open.

@@ -309,6 +309,23 @@ const service = useMachine(menu.machine, {
 })
 ```
 
+### Real focus
+
+By default, focus stays on the content and `aria-activedescendant` points at the
+highlighted item. Set `virtualFocus: false` to move focus to the highlighted
+item instead, in submenus too. A menu with a filter input keeps focus in the
+input.
+
+<Example id="MenuVirtualFocus">
+
+```tsx {2}
+const service = useMachine(menu.machine, {
+  virtualFocus: false,
+})
+```
+
+</Example>
+
 ### Modal
 
 Set `modal` to block clicks outside and lock page scroll while the menu is open.

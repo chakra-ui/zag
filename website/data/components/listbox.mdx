@@ -288,6 +288,23 @@ the item under it.
 
 </Example>
 
+### Real focus
+
+By default, focus stays on the list and `aria-activedescendant` points at the
+highlighted item. Set `virtualFocus: false` to move focus to the highlighted
+item instead. The highlighted item is then the list's tab stop.
+
+<Example id="ListboxVirtualFocus">
+
+```tsx {3}
+const service = useMachine(listbox.machine, {
+  collection,
+  virtualFocus: false,
+})
+```
+
+</Example>
+
 ### Disabled items
 
 Return `true` from the [collection's](/utilities/list-collection)
