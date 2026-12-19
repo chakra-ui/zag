@@ -1110,3 +1110,96 @@ describe("package moves", () => {
     expect(result.notes.map((n) => n.message).join()).toContain("getElementRect")
   })
 })
+
+describe("elixir", () => {
+  test("merges data-scope and data-part map entries in connect.ex", () => {
+    const ex = [
+      `    %{`,
+      `      "data-scope" => "select",`,
+      `      "data-part" => "root",`,
+      `      "data-orientation" => orientation`,
+      `    }`,
+      `    %{"data-part" => "prev-trigger", "data-scope" => "carousel"}`,
+    ].join("\n")
+    expect(out(ex, "connect.ex")).toBe(
+      [
+        `    %{`,
+        `      "data-select-root" => "",`,
+        `      "data-orientation" => orientation`,
+        `    }`,
+        `    %{"data-carousel-previous-trigger" => ""}`,
+      ].join("\n"),
+    )
+  })
+
+  test("merges data-scope and data-part attributes in HEEx", () => {
+    const heex = [
+      `<div data-scope="dialog" data-part="backdrop" hidden />`,
+      `<button`,
+      `  type="button"`,
+      `  data-scope="accordion"`,
+      `  class={if @open > 0, do: "a", else: "b"}`,
+      `  data-part="item-trigger"`,
+      `>`,
+    ].join("\n")
+    expect(out(heex, "page.html.heex")).toBe(
+      [
+        `<div data-dialog-backdrop hidden />`,
+        `<button`,
+        `  type="button"`,
+        `  data-accordion-item-trigger`,
+        `  class={if @open > 0, do: "a", else: "b"}`,
+        `>`,
+      ].join("\n"),
+    )
+  })
+
+  test("rewrites ~H templates and CSS in doc strings, but not other code", () => {
+    const ex = [
+      `  @moduledoc """`,
+      `  [data-scope="collapsible"][data-part="content"] {}`,
+      `  """`,
+      `  def render(assigns) do`,
+      `    ~H"""`,
+      `    <div data-scope="collapsible" data-part="root">{@inner}</div>`,
+      `    """`,
+      `  end`,
+      `  def lt(a, b), do: a <b and data-scope="x"`,
+    ].join("\n")
+    expect(out(ex, "collapsible.ex")).toBe(
+      [
+        `  @moduledoc """`,
+        `  [data-collapsible-content] {}`,
+        `  """`,
+        `  def render(assigns) do`,
+        `    ~H"""`,
+        `    <div data-collapsible-root>{@inner}</div>`,
+        `    """`,
+        `  end`,
+        `  def lt(a, b), do: a <b and data-scope="x"`,
+      ].join("\n"),
+    )
+  })
+
+  test("reports attributes it can't pair up, on the line they end up on", () => {
+    const heex = [
+      `<div data-scope="x" data-part="y" />`,
+      `<th`,
+      `  data-scope="data-table"`,
+      `  data-part={cell_part(index)}`,
+      `/>`,
+      `<span data-part="label" />`,
+    ].join("\n")
+    const result = run(heex, "table.heex")
+    expect(result.notes.map((n) => [n.line, n.message.split(".")[0]])).toEqual([
+      [3, "`data-scope`/`data-part` are computed here"],
+      [6, "`data-part` has no matching `data-scope` on this tag"],
+    ])
+    expect(messages(`%{"data-scope" => scope, "data-part" => "root"}`, "connect.ex")).toHaveLength(2)
+  })
+
+  test("leaves Elixir files without part attributes alone", () => {
+    const ex = `defmodule A do\n  def a(x) when x < 1, do: %{"data-state" => "open"}\nend\n`
+    expect(run(ex, "a.ex")).toEqual({ code: ex, changes: 0, notes: [] })
+  })
+})
