@@ -16,6 +16,7 @@ export const useTrack = (deps: any[], effect: VoidFunction) => {
         effect()
       }
     },
+    { flush: "post" },
   )
 }
 
