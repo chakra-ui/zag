@@ -12,6 +12,8 @@ const docSchema = z.object({
   description: z.string(),
   package: z.string().optional(),
   slugAlias: z.string().optional(),
+  /** repo path the "Source" link opens, e.g. `packages/utilities/core/src/i18n` */
+  source: z.string().optional(),
   /** sidebar label, when it differs from the title */
   label: z.string().optional(),
   new: z.boolean().optional(),

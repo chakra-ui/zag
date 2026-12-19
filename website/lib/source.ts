@@ -106,22 +106,14 @@ function packageVersion(pkg?: string) {
   }
 }
 
-function resolvePackageSource(packageSlug: string) {
-  const candidates = [
-    `packages/utilities/${packageSlug}`,
-    `packages/machines/${packageSlug}`,
-  ]
-  const roots = [process.cwd(), join(process.cwd(), "..")]
-  const sourceDir =
-    candidates.find((dir) =>
-      roots.some((root) => fs.existsSync(join(root, dir))),
-    ) ?? `packages/utilities/${packageSlug}`
-
+// `source` is a repo path: a file opens as a blob, a folder as a tree
+function utilitySource(source: string) {
+  const isFile = /\.[a-z]+$/.test(source)
+  const base = isFile ? siteConfig.repo.blobUrl : siteConfig.repo.treeUrl
+  const machine = source.match(/^packages\/machines\/([^/]+)$/)?.[1]
   return {
-    sourceUrl: `${siteConfig.repo.treeUrl}/${sourceDir}`,
-    logicUrl: sourceDir.startsWith("packages/machines/")
-      ? machineLogicUrl(packageSlug)
-      : "",
+    sourceUrl: `${base}/${source}`,
+    logicUrl: machine ? machineLogicUrl(machine) : undefined,
   }
 }
 
@@ -202,7 +194,10 @@ function toDoc(entry: Entry, category: Category): Doc {
   }
 
   if (category === "utilities") {
-    Object.assign(doc, resolvePackageSource(packageSlug))
+    if (!entry.source) {
+      throw new Error(`utilities/${entry.info.path} needs a \`source\` path`)
+    }
+    Object.assign(doc, utilitySource(entry.source))
   }
 
   if (category === "components" || category === "utilities") {

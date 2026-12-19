@@ -6,6 +6,7 @@ import {
   snippets as allSnippets,
   utilities as allUtilities,
   getSnippetBody,
+  type Doc,
   type Snippet,
 } from "lib/source"
 import Image from "next/image"
@@ -240,3 +241,25 @@ const components: Record<string, FC<any>> = {
 }
 
 export { components as mdxComponents }
+
+/**
+ * The MDX components for one page. Pages can share a package, so `<Resources>`
+ * links to the page's own source instead of the first page with that package.
+ */
+export function docComponents(doc: Doc): Record<string, FC<any>> {
+  const { npmUrl, version, sourceUrl, logicUrl } = doc
+  if (npmUrl === undefined || version === undefined || !sourceUrl) {
+    return components
+  }
+  return {
+    ...components,
+    Resources(props) {
+      return (
+        <ResourceLinkGroup
+          pkg={props.pkg}
+          item={{ npmUrl, version, sourceUrl, logicUrl }}
+        />
+      )
+    },
+  }
+}

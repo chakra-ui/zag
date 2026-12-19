@@ -5,7 +5,7 @@ import { notFound } from "next/navigation"
 import { ComponentChangelog } from "./changelog"
 import { FrameworkProvider } from "./framework"
 import { absoluteUrl, JsonLd } from "../json-ld"
-import { mdxComponents } from "./mdx-components"
+import { docComponents } from "./mdx-components"
 
 interface DocPageProps {
   category: Category
@@ -26,6 +26,7 @@ export function DocPage({ category, doc, framework }: DocPageProps) {
   if (!doc) notFound()
   const Body = getBody(category, doc.slug)
   const url = absoluteUrl(`/${category}/${doc.slug}`)
+  const mdxComponents = docComponents(doc)
   return (
     <FrameworkProvider value={framework}>
       <JsonLd
