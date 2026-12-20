@@ -48,12 +48,12 @@ export const machine = createMachine<CascadeSelectSchema>({
       multiple: false,
       highlightTrigger: "click",
       allowParentSelection: false,
+      ...props,
       positioning: {
         placement: "bottom-start",
         gutter: 8,
         ...props.positioning,
       },
-      ...props,
       disabled: props.disabled || props.field?.disabled,
       invalid: props.invalid || props.field?.invalid,
       required: props.required || props.field?.required,

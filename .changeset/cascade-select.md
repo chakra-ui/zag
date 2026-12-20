@@ -15,3 +15,5 @@
 - Fix the clear trigger erasing the value when `readOnly` is set.
 
 - Fix a late focus frame stealing focus from the field the user moved to.
+
+- Fix a partial `positioning`, like `{ gutter: 4 }`, dropping the default `bottom-start` placement.
