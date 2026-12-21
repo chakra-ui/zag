@@ -726,6 +726,7 @@ export const machine = createMachine({
         return trackDismissableElement(contentEl, {
           type: "listbox",
           defer: true,
+          deferInteractOutside: false,
           getRootNode: scope.getRootNode,
           layerStyleTargets: [() => dom.getPositionerEl(scope)],
           exclude: () => [dom.getInputEl(scope), dom.getTriggerEl(scope), dom.getClearTriggerEl(scope)],

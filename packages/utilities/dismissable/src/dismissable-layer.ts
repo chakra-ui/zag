@@ -62,6 +62,12 @@ export interface DismissableElementOptions extends DismissableElementHandlers, P
    */
   defer?: boolean | undefined
   /**
+   * Whether to defer interact-outside listeners and dispatch to the next frame.
+   * Defaults to `defer`. Set to `false` when node resolution should wait via `defer`,
+   * but outside focus/pointer events must still be observed immediately.
+   */
+  deferInteractOutside?: boolean | undefined
+  /**
    * The root the node is queried from, observed while the node is deferred
    */
   getRootNode?: (() => Node) | undefined
@@ -151,7 +157,12 @@ function trackDismissableElementImpl(node: HTMLElement, options: DismissableElem
   const cleanups = [
     pointerBlocking ? disablePointerEventsOutside(node, options.persistentElements) : undefined,
     trackEscapeKeydown(node, onEscapeKeyDown),
-    trackInteractOutside(node, { exclude, onFocusOutside, onPointerDownOutside, defer: options.defer }),
+    trackInteractOutside(node, {
+      exclude,
+      onFocusOutside,
+      onPointerDownOutside,
+      defer: options.deferInteractOutside ?? options.defer,
+    }),
   ]
 
   return () => {

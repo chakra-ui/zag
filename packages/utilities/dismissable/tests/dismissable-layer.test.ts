@@ -133,4 +133,32 @@ describe("trackDismissableElement", () => {
     expect(onDismiss).not.toHaveBeenCalled()
     expect(layerStack.isTopMost(node)).toBe(false)
   })
+
+  test("deferInteractOutside: false observes outside focus and pointerdown before the next frame", async () => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "setTimeout", "clearTimeout"] })
+    try {
+      const node = mountNode()
+      const outside = document.body.appendChild(document.createElement("button"))
+      const onDismiss = vi.fn()
+
+      const cleanup = trackDismissableElement(node, {
+        defer: true,
+        deferInteractOutside: false,
+        onDismiss,
+      })
+      await Promise.resolve()
+
+      outside.focus()
+      expect(onDismiss).toHaveBeenCalledTimes(1)
+
+      const Ctor = typeof PointerEvent === "function" ? PointerEvent : MouseEvent
+      outside.dispatchEvent(new Ctor("pointerdown", { bubbles: true, cancelable: true }))
+      expect(onDismiss).toHaveBeenCalledTimes(2)
+
+      cleanup()
+      vi.runAllTimers()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

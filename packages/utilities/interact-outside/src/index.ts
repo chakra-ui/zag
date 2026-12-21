@@ -214,11 +214,20 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
   }
   const cleanups = new Set<VoidFunction>()
 
-  const timer = setTimeout(() => {
+  const attachPointerDown = () => {
     cleanups.add(addDomEvent(doc, "pointerdown", onPointerDown, true))
     cleanups.add(parentWin.addEventListener("pointerdown", onPointerDown, true))
     cleanups.add(frames.addEventListener("pointerdown", onPointerDown, true))
-  }, 0)
+  }
+
+  // `defer: false` attaches immediately (callers like dismissable-layer already waited a microtask via whenNode);
+  // leaving `defer` undefined keeps the macrotask delay for direct callers.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  if (defer === false) {
+    attachPointerDown()
+  } else {
+    timer = setTimeout(attachPointerDown, 0)
+  }
 
   const focusFrame = AnimationFrame.create()
 
@@ -259,7 +268,7 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
   }
 
   return () => {
-    clearTimeout(timer)
+    if (timer != null) clearTimeout(timer)
     focusFrame.cancel()
     pointerdownCleanups.forEach((fn) => fn())
     cleanups.forEach((fn) => fn())
