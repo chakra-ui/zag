@@ -143,7 +143,7 @@ export const machine = createMachine<PresenceSchema>({
           return send({ type: "UNMOUNT", src: "visibilitychange" })
         }
 
-        refs.get("unmountFrame").request(() => {
+        const checkUnmount = () => {
           // Re-check present prop - it may have changed back to true during the raf delay
           if (prop("present")) return
 
@@ -160,13 +160,17 @@ export const machine = createMachine<PresenceSchema>({
           } else {
             send({ type: "UNMOUNT.SUSPEND" })
           }
-        })
+        }
+
+        // `immediate` checks now, so a part with no exit animation hides in the same frame the next one shows
+        if (prop("immediate")) checkUnmount()
+        else refs.get("unmountFrame").request(checkUnmount)
       },
 
-      setPrevAnimationName: ({ context, refs }) => {
-        refs.get("prevAnimationFrame").request(() => {
-          context.set("prevAnimationName", getAnimationName(refs.get("styles")))
-        })
+      setPrevAnimationName: ({ context, refs, prop }) => {
+        const setName = () => context.set("prevAnimationName", getAnimationName(refs.get("styles")))
+        if (prop("immediate")) setName()
+        else refs.get("prevAnimationFrame").request(setName)
       },
 
       clearPrevAnimationName: ({ context }) => {
