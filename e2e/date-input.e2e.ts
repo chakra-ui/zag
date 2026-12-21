@@ -81,6 +81,51 @@ test.describe("date-input [single]", () => {
     await I.seeSelectedValue("1/25/2025")
   })
 
+  test("[keyboard] Tab leaves a completed date before the next animation frame", async ({ page }) => {
+    await I.root.evaluate((root) => {
+      const next = root.ownerDocument.createElement("button")
+      next.textContent = "Continue after date"
+      root.after(next)
+    })
+    await I.focusSegment("month")
+    await I.seeControlFocused()
+
+    // Recover the real frame queue after the keystrokes. The browser still
+    // executes native Tab navigation while the machine's frame is pending.
+    const resumeFrames = await page.evaluateHandle(() => {
+      const request = window.requestAnimationFrame.bind(window)
+      const cancel = window.cancelAnimationFrame.bind(window)
+      const pending = new Map<number, FrameRequestCallback>()
+      let id = 0
+
+      window.requestAnimationFrame = (callback) => {
+        pending.set(--id, callback)
+        return id
+      }
+      window.cancelAnimationFrame = (id) => {
+        if (!pending.delete(id) && id >= 0) cancel(id)
+      }
+
+      return () => {
+        window.requestAnimationFrame = request
+        window.cancelAnimationFrame = cancel
+        for (const callback of pending.values()) request(callback)
+      }
+    })
+
+    try {
+      await I.type("01032026")
+      await I.pressKey("Tab")
+    } finally {
+      await page.evaluate((resume) => resume(), resumeFrames)
+      await resumeFrames.dispose()
+    }
+
+    await expect(page.getByRole("button", { name: "Continue after date" })).toBeFocused()
+    await I.seeControlNotFocused()
+    await I.seeSelectedValue("1/3/2026")
+  })
+
   test("[input] typing a high first digit auto-advances (e.g. month=2 pads to 02)", async () => {
     await I.focusSegment("month")
     await I.type("2")
@@ -1246,7 +1291,8 @@ test.describe("date-input [focus tab]", () => {
 
     await I.focusSegment("month")
     await page.keyboard.type("01", { delay: 0 })
-    await I.pressKey("Tab", 3)
+    await I.seeSegmentFocused("day")
+    await I.pressKey("Tab", 2)
     await expect(trigger).toBeFocused()
 
     await page.clock.runFor(16)

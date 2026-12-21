@@ -2,7 +2,7 @@ import { DateFormatter, toCalendar, type Calendar, type CalendarIdentifier } fro
 import { createMachine, memo, type Params } from "@zag-js/core"
 import { mergeWithDefault } from "@zag-js/utils"
 import { constrainSegments, getTodayDate, isDateEqual } from "@zag-js/date-utils"
-import { AnimationFrame } from "@zag-js/dom-query"
+import { AnimationFrame, contains } from "@zag-js/dom-query"
 import { createLiveRegion } from "@zag-js/live-region"
 import * as dom from "./date-input.dom"
 import type { DateInputSchema, DateSegment, DateValue, SegmentType } from "./date-input.types"
@@ -390,10 +390,19 @@ export const machine = createMachine<DateInputSchema>({
       },
 
       focusActiveSegment({ scope, context, refs }) {
-        refs.get("focusSegmentFrame").request(() => {
-          const activeSegmentEl = dom.getSegmentEls(scope)[context.get("activeSegmentIndex")]
-          activeSegmentEl?.focus({ preventScroll: true })
-        })
+        const frame = refs.get("focusSegmentFrame")
+        const getActiveSegmentEl = () => dom.getSegmentEls(scope)[context.get("activeSegmentIndex")]
+        const activeSegmentEl = getActiveSegmentEl()
+        const focused = scope.getActiveElement()
+
+        // An intra-field move must take effect before the next native Tab reads the focused element.
+        if (activeSegmentEl && contains(dom.getControlEl(scope), focused)) {
+          frame.cancel()
+          if (activeSegmentEl !== focused) activeSegmentEl.focus({ preventScroll: true })
+          return
+        }
+
+        frame.request(() => getActiveSegmentEl()?.focus({ preventScroll: true }))
       },
 
       cancelFocusActiveSegment({ refs }) {
