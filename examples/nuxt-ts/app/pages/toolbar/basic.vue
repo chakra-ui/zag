@@ -47,7 +47,6 @@ const fontService = useMachine(
   select.machine as select.Machine<Font>,
   computed(() => ({
     id: fontId,
-    ids: { trigger: api.value.getItemId("font") },
     collection: select.collection({ items: fonts }),
     disabled: api.value.disabled,
     defaultValue: ["helvetica"],

@@ -9,11 +9,9 @@ import "@styles/toolbar.css"
 
 function ZoomInput(props: { api: toolbar.Api }) {
   const { api } = props
-  const inputId = api.getItemId("zoom")
 
   const service = useMachine(numberInput.machine, {
     id: useId(),
-    ids: { input: inputId },
     disabled: api.disabled,
     defaultValue: 100,
     min: 25,

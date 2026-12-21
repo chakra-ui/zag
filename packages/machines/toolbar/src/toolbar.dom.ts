@@ -5,7 +5,6 @@ import { next, prev } from "@zag-js/utils/array"
 import { parts } from "./toolbar.anatomy"
 
 export const getRootId = (ctx: Scope) => ctx.ids?.root ?? `toolbar:${ctx.id}`
-export const getItemId = (ctx: Scope, value: string) => ctx.ids?.item?.(value) ?? `toolbar:${ctx.id}:item:${value}`
 export const getGroupId = (ctx: Scope, value: string) => ctx.ids?.group?.(value) ?? `toolbar:${ctx.id}:group:${value}`
 
 export const getRootEl = (ctx: Scope) => ctx.query(ctx.selector(parts.root))
@@ -29,29 +28,25 @@ export const getLastEl = (ctx: Scope) => {
 
 export const hasFocusableItem = (ctx: Scope) => getElements(ctx).some((el) => el.tabIndex === 0)
 
+const getActiveIndex = (ctx: Scope, els: HTMLElement[]) => {
+  const active = ctx.getActiveElement()
+  return active ? els.findIndex((el) => el === active || el.contains(active)) : -1
+}
+
 export const getNextEl = (ctx: Scope, loopFocus: boolean) => {
-  const id = ctx.getActiveElement()?.id
   const els = getElements(ctx)
-  return id
-    ? next(
-        els,
-        els.findIndex((el) => el.id === id),
-        { loop: loopFocus },
-      )
-    : els[0]
+  const index = getActiveIndex(ctx, els)
+  return index === -1 ? els[0] : next(els, index, { loop: loopFocus })
 }
 
 export const getPrevEl = (ctx: Scope, loopFocus: boolean) => {
-  const id = ctx.getActiveElement()?.id
   const els = getElements(ctx)
-  return id
-    ? prev(
-        els,
-        els.findIndex((el) => el.id === id),
-        { loop: loopFocus },
-      )
-    : els[0]
+  const index = getActiveIndex(ctx, els)
+  return index === -1 ? els[0] : prev(els, index, { loop: loopFocus })
 }
+
+export const getItemEl = (ctx: Scope, value: string) =>
+  getElements(ctx).find((el) => el.getAttribute("data-toolbar-value") === value)
 
 export const focusItem = (ctx: Scope, el: HTMLElement | null | undefined) => {
   if (!el) return

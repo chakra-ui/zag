@@ -11,11 +11,9 @@ import "@styles/tooltip.css"
 
 function IconButton(props: { api: toolbar.Api; value: string; label: string; children: ComponentChildren }) {
   const { api, value, label, children } = props
-  const triggerId = api.getItemId(value)
 
   const service = useMachine(tooltip.machine, {
     id: useId(),
-    ids: { trigger: triggerId },
     disabled: api.disabled,
   })
   const tooltipApi = tooltip.connect(service, normalizeProps)

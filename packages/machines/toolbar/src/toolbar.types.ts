@@ -8,7 +8,6 @@ import type { CommonProperties, DirectionProperty, Orientation, PropTypes } from
 
 export type ElementIds = Partial<{
   root: string
-  item: (value: string) => string
   group: (value: string) => string
 }>
 
@@ -94,10 +93,6 @@ export interface ItemProps {
 
 export interface ItemState {
   /**
-   * The underlying id of the item.
-   */
-  id: string
-  /**
    * Whether the item is disabled. When `focusableWhenDisabled` is `true`, guard your
    * own action handler with this, e.g. `onClick={itemState.disabled ? undefined : fn}`.
    */
@@ -151,11 +146,9 @@ export interface ToolbarApi<T extends PropTypes = PropTypes> {
    */
   orientation: Orientation
   /**
-   * Returns the resolved DOM id for the given item value. Useful for aligning
-   * a composed machine's own id (e.g. `select`'s `ids.trigger`) with a toolbar
-   * item, so the two machines agree on one DOM node.
+   * Focuses the item with the given value.
    */
-  getItemId: (value: string) => string
+  focus: (value: string) => void
   /**
    * Returns the state details of the given item.
    */

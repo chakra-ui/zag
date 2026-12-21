@@ -17,7 +17,6 @@
   const id = $props.id()
   const service = useMachine(tooltip.machine, () => ({
     id,
-    ids: { trigger: api.getItemId(value) },
     disabled: api.disabled,
   }))
   const tooltipApi = $derived(tooltip.connect(service, normalizeProps))

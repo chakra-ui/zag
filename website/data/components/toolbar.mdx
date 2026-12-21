@@ -74,11 +74,11 @@ each item too.
 
 ### Menus
 
-To put a [menu](/components/react/menu) trigger in the toolbar, give the menu
-the toolbar item's id with `api.getItemId`, then merge both props onto one
-button. In a horizontal toolbar, `ArrowDown` opens the menu while the left and
-right arrows keep moving between items. In a vertical toolbar, `ArrowRight`
-opens it instead.
+To put a [menu](/components/react/menu) trigger in the toolbar, merge the
+trigger props and the toolbar item props onto one button. The toolbar doesn't
+set an id on its items, so the menu keeps its own. In a horizontal toolbar,
+`ArrowDown` opens the menu while the left and right arrows keep moving between
+items. In a vertical toolbar, `ArrowRight` opens it instead.
 
 <Example id="ToolbarMenu">
 
@@ -106,9 +106,8 @@ field.
 
 <CodeSnippet id="toolbar/input.mdx" />
 
-To put a [number input](/components/react/number-input) in the toolbar, give it
-the item's id as `ids.input` and merge both input props. `ArrowUp` and
-`ArrowDown` still step its value.
+To put a [number input](/components/react/number-input) in the toolbar, merge
+both input props. `ArrowUp` and `ArrowDown` still step its value.
 
 <Example id="ToolbarInputs">
 
@@ -118,8 +117,8 @@ the item's id as `ids.input` and merge both input props. `ArrowUp` and
 
 ### Tooltips
 
-Icon-only items often need a [tooltip](/components/react/tooltip). Give it the
-item's id as `ids.trigger` and merge the props, like a menu.
+Icon-only items often need a [tooltip](/components/react/tooltip). Merge the
+trigger props and the item props, like a menu.
 
 <Example id="ToolbarTooltips">
 
@@ -132,9 +131,8 @@ item's id as `ids.trigger` and merge the props, like a menu.
 A [popover](/components/react/popover), like a link editor, joins the same way.
 The same goes for other triggers, like a
 [color picker](/components/react/color-picker) or
-[dialog](/components/react/dialog): give it the item's id as `ids.trigger` and
-merge the props. `Escape` returns focus to the trigger, so the toolbar resumes
-there.
+[dialog](/components/react/dialog): merge the trigger props and the item props.
+`Escape` returns focus to the trigger, so the toolbar resumes there.
 
 <Example id="ToolbarPopover">
 
@@ -211,8 +209,8 @@ Set `dir` to `"rtl"` to swap the left and right arrows.
 
 ### Keyboard shortcut
 
-Editors often let people jump to their toolbar with `Alt+F10`. Focus the item in
-`api.focusedValue`, so focus returns to where it was.
+Editors often let people jump to their toolbar with `Alt+F10`. Pass
+`api.focusedValue` to `api.focus`, so focus returns to where it was.
 
 <Example id="ToolbarFocusShortcut">
 

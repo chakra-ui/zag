@@ -12,11 +12,9 @@ import "@styles/menu.css"
 
 function MoreActionsMenu(props: { api: toolbar.Api }) {
   const { api } = props
-  const triggerId = api.getItemId("more")
 
   const service = useMachine(menu.machine, {
     id: useId(),
-    ids: { trigger: triggerId },
     onSelect: console.log,
   })
   const menuApi = menu.connect(service, normalizeProps)

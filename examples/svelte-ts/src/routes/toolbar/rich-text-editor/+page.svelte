@@ -34,7 +34,6 @@
 
   const fontService = useMachine(select.machine as select.Machine<Font>, () => ({
     id: `${id}-font`,
-    ids: { trigger: api.getItemId("font") },
     collection: select.collection({ items: fonts }),
     disabled: api.disabled,
     defaultValue: ["sans-serif"],
@@ -46,7 +45,6 @@
 
   const sizeService = useMachine(numberInput.machine, () => ({
     id: `${id}-font-size`,
-    ids: { input: api.getItemId("font-size") },
     disabled: api.disabled,
     defaultValue: 16,
     min: 8,

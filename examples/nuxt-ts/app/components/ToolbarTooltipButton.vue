@@ -10,7 +10,6 @@ const service = useMachine(
   tooltip.machine,
   computed(() => ({
     id,
-    ids: { trigger: props.api.getItemId(props.value) },
     disabled: props.api.disabled,
   })),
 )

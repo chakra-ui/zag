@@ -15,7 +15,6 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
 
   function getItemState(props: ItemProps): ItemState {
     return {
-      id: dom.getItemId(scope, props.value),
       disabled: Boolean(props.disabled || rootDisabled),
       focusableWhenDisabled: props.focusableWhenDisabled ?? true,
       focused: context.get("focusedValue") === props.value,
@@ -47,8 +46,8 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
     focusedValue: context.get("focusedValue"),
     orientation,
 
-    getItemId(value) {
-      return dom.getItemId(scope, value)
+    focus(value) {
+      dom.focusItem(scope, dom.getItemEl(scope, value))
     },
 
     getItemState,
@@ -133,7 +132,7 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
       const isNativelyDisabled = itemState.disabled && !itemState.focusableWhenDisabled
       return normalize.button({
         ...parts.item.attrs(scope.id),
-        id: itemState.id,
+        "data-toolbar-value": props.value,
         type: "button",
         dir: prop("dir"),
         disabled: isNativelyDisabled || undefined,
@@ -152,7 +151,7 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
       const itemState = getItemState(props)
       return normalize.element({
         ...parts.item.attrs(scope.id),
-        id: itemState.id,
+        "data-toolbar-value": props.value,
         dir: prop("dir"),
         "data-orientation": itemState.orientation,
         tabIndex: itemState.focused ? 0 : -1,
@@ -167,7 +166,7 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
       const isNativelyDisabled = itemState.disabled && !itemState.focusableWhenDisabled
       return normalize.input({
         ...parts.item.attrs(scope.id),
-        id: itemState.id,
+        "data-toolbar-value": props.value,
         dir: prop("dir"),
         disabled: isNativelyDisabled || undefined,
         readOnly: itemState.disabled && itemState.focusableWhenDisabled ? true : undefined,

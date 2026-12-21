@@ -213,4 +213,23 @@ test.describe("toolbar", () => {
     await I.pressKey("ArrowLeft")
     await I.seeItemIsFocused("Paste")
   })
+
+  test("[with-menu] the menu keeps its own trigger id, so its content stays named", async ({ page }) => {
+    await page.goto("/toolbar/with-menu")
+    const trigger = page.getByRole("button", { name: "More actions" })
+    const triggerId = await trigger.getAttribute("id")
+    expect(triggerId).toMatch(/:trigger$/)
+
+    await trigger.click()
+    await expect(page.getByRole("menu")).toHaveAttribute("aria-labelledby", triggerId!)
+  })
+
+  test("[with-number-input] the input keeps its own id, so the steppers still control it", async ({ page }) => {
+    await page.goto("/toolbar/with-number-input")
+    const input = page.locator("input[data-toolbar-item]")
+    const inputId = await input.getAttribute("id")
+    expect(inputId).toMatch(/:input$/)
+    await expect(page.getByRole("button", { name: "Zoom in" })).toHaveAttribute("aria-controls", inputId!)
+    await expect(input).toHaveAttribute("data-toolbar-value", "zoom")
+  })
 })

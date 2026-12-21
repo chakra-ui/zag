@@ -15,7 +15,6 @@
 
   const menuService = useMachine(menu.machine, () => ({
     id: `${id}-menu`,
-    ids: { trigger: api.getItemId("more") },
     onSelect: console.log,
   }))
   const menuApi = $derived(menu.connect(menuService, normalizeProps))

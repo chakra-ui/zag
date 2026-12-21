@@ -43,7 +43,6 @@ const fontService = useMachine(
   select.machine as select.Machine<Font>,
   computed(() => ({
     id: fontId,
-    ids: { trigger: api.value.getItemId("font") },
     collection: select.collection({ items: fonts }),
     disabled: api.value.disabled,
     defaultValue: ["sans-serif"],
@@ -59,7 +58,6 @@ const sizeService = useMachine(
   numberInput.machine,
   computed(() => ({
     id: sizeId,
-    ids: { input: api.value.getItemId("font-size") },
     disabled: api.value.disabled,
     defaultValue: 16,
     min: 8,

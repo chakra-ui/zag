@@ -4,7 +4,6 @@ function ShareMenu(props: { toolbarApi: toolbar.Api }) {
 
   const service = useMachine(menu.machine, () => ({
     id,
-    ids: { trigger: props.toolbarApi.getItemId("share") },
   }))
 
   const api = createMemo(() => menu.connect(service, normalizeProps))

@@ -11,11 +11,9 @@ import "@styles/menu.css"
 
 function MoreActionsMenu(props: { api: () => toolbar.Api }) {
   const id = createUniqueId()
-  const triggerId = createMemo(() => props.api().getItemId("more"))
 
   const service = useMachine(menu.machine, () => ({
     id,
-    ids: { trigger: triggerId() },
     onSelect: console.log,
   }))
   const menuApi = createMemo(() => menu.connect(service, normalizeProps))

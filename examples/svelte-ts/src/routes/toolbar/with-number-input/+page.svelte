@@ -13,7 +13,6 @@
 
   const numberService = useMachine(numberInput.machine, () => ({
     id: `${id}-zoom`,
-    ids: { input: api.getItemId("zoom") },
     disabled: api.disabled,
     defaultValue: 100,
     min: 25,

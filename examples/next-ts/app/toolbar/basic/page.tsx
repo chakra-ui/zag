@@ -62,11 +62,9 @@ function ClipboardGroup(props: { api: toolbar.Api }) {
 
 function FontPicker(props: { api: toolbar.Api }) {
   const { api } = props
-  const triggerId = api.getItemId("font")
 
   const service = useMachine(select.machine as select.Machine<Font>, {
     id: useId(),
-    ids: { trigger: triggerId },
     collection: select.collection({ items: fonts }),
     disabled: api.disabled,
     defaultValue: ["helvetica"],

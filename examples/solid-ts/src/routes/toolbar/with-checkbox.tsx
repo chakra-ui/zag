@@ -10,7 +10,6 @@ function TrackChangesToggle(props: { api: () => toolbar.Api }) {
   const id = createUniqueId()
   const service = useMachine(checkbox.machine, () => ({
     id,
-    ids: { hiddenInput: props.api().getItemId("track-changes") },
     disabled: props.api().disabled,
   }))
   const checkboxApi = createMemo(() => checkbox.connect(service, normalizeProps))

@@ -10,7 +10,6 @@
 
   const service = useMachine(tooltip.machine, {
     id: useId(),
-    ids: { trigger: props.toolbarApi.getItemId("bold") },
   })
 
   const api = computed(() => tooltip.connect(service, normalizeProps))

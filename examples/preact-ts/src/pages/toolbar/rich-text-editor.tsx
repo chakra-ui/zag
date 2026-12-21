@@ -34,11 +34,9 @@ const fonts: Font[] = [
 
 function FontPicker(props: { api: toolbar.Api; onChange: (value: string) => void }) {
   const { api, onChange } = props
-  const triggerId = api.getItemId("font")
 
   const service = useMachine(select.machine as select.Machine<Font>, {
     id: useId(),
-    ids: { trigger: triggerId },
     collection: select.collection({ items: fonts }),
     disabled: api.disabled,
     defaultValue: ["sans-serif"],
@@ -73,11 +71,9 @@ function FontPicker(props: { api: toolbar.Api; onChange: (value: string) => void
 
 function FontSizeInput(props: { api: toolbar.Api; onChange: (value: string) => void }) {
   const { api, onChange } = props
-  const inputId = api.getItemId("font-size")
 
   const service = useMachine(numberInput.machine, {
     id: useId(),
-    ids: { input: inputId },
     disabled: api.disabled,
     defaultValue: 16,
     min: 8,

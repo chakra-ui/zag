@@ -11,7 +11,6 @@ function ZoomInput(props: { api: () => toolbar.Api }) {
   const id = createUniqueId()
   const service = useMachine(numberInput.machine, () => ({
     id,
-    ids: { input: props.api().getItemId("zoom") },
     disabled: props.api().disabled,
     defaultValue: 100,
     min: 25,

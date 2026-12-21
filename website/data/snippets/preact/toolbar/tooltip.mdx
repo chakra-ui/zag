@@ -4,7 +4,6 @@ function BoldButton(props: { toolbarApi: toolbar.Api }) {
 
   const service = useMachine(tooltip.machine, {
     id: useId(),
-    ids: { trigger: toolbarApi.getItemId("bold") },
   })
 
   const api = tooltip.connect(service, normalizeProps)

@@ -13,7 +13,6 @@ const checkboxService = useMachine(
   checkbox.machine,
   computed(() => ({
     id: checkboxId,
-    ids: { hiddenInput: api.value.getItemId("track-changes") },
     disabled: api.value.disabled,
   })),
 )

@@ -12,7 +12,6 @@
 
   const service = useMachine(select.machine, () => ({
     id,
-    ids: { trigger: toolbarApi.getItemId("zoom") },
     collection,
     defaultValue: ["100%"],
   }))

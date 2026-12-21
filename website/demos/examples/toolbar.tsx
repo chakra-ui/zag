@@ -229,7 +229,6 @@ function ShareMenu(props: {
   const { api } = props
   const service = useMachine(menu.machine, {
     id: useId(),
-    ids: { trigger: api.getItemId("share") },
     onSelect: (details) => props.onSelect(details.value),
   })
   const menuApi = menu.connect(service, normalizeProps)
@@ -316,7 +315,6 @@ function ZoomSelect(props: {
   const { api } = props
   const service = useMachine(select.machine, {
     id: useId(),
-    ids: { trigger: api.getItemId("zoom") },
     collection: zooms,
     value: [props.value],
     onValueChange: (details) => props.onChange(details.value[0]),
@@ -406,7 +404,6 @@ function FontSizeInput(props: { api: toolbar.Api }) {
   const { api } = props
   const service = useMachine(numberInput.machine, {
     id: useId(),
-    ids: { input: api.getItemId("font-size") },
     disabled: api.disabled,
     defaultValue: 14,
     min: 8,
@@ -461,7 +458,6 @@ function TooltipButton(props: { api: toolbar.Api; item: ToggleItem }) {
   const { api, item } = props
   const service = useMachine(tooltip.machine, {
     id: useId(),
-    ids: { trigger: api.getItemId(item.value) },
   })
   const tooltipApi = tooltip.connect(service, normalizeProps)
   return (
@@ -513,7 +509,6 @@ function LinkPopover(props: {
   const { api } = props
   const service = useMachine(popover.machine, {
     id: useId(),
-    ids: { trigger: api.getItemId("link") },
   })
   const popoverApi = popover.connect(service, normalizeProps)
   return (
@@ -749,7 +744,7 @@ export function ToolbarFocusShortcut() {
 
   function focusToolbar() {
     const value = api.focusedValue ?? "bold"
-    document.getElementById(api.getItemId(value))?.focus()
+    api.focus(value)
   }
 
   return (

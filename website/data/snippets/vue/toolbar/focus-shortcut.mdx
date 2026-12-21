@@ -2,7 +2,7 @@
 <script setup lang="ts">
   function focusToolbar() {
     const value = api.value.focusedValue ?? "bold"
-    document.getElementById(api.value.getItemId(value))?.focus()
+    api.value.focus(value)
   }
 
   function onKeyDown(event: KeyboardEvent) {
