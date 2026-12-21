@@ -155,6 +155,26 @@ describe("trackDismissableElement", () => {
     }
   })
 
+  test("nests a triggerless layer in the topmost modal layer, not a non-modal one above it", () => {
+    const modal = mountNode()
+    const popover = mountNode()
+    const child = mountNode()
+    const dismissChild = vi.fn()
+    const removeModal = trackDismissableElement(modal, { pointerBlocking: true, onDismiss: noop })
+    const removePopover = trackDismissableElement(popover, { type: "popover", onDismiss: noop })
+    const removeChild = trackDismissableElement(child, { exclude: [], onDismiss: dismissChild })
+
+    try {
+      removePopover()
+      expect(dismissChild).not.toHaveBeenCalled()
+
+      removeModal()
+      expect(dismissChild).toHaveBeenCalledTimes(1)
+    } finally {
+      removeChild()
+    }
+  })
+
   test("keeps stack-based nesting when no exclusions were supplied", () => {
     const parent = mountNode()
     const child = mountNode()

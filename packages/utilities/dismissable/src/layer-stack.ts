@@ -20,7 +20,7 @@ export interface Layer {
   pointerBlocking?: boolean | undefined
   requestDismiss?: ((event: LayerDismissEvent) => void) | undefined
   styleTargets?: LayerStyleTarget[] | undefined
-  /** Elements the layer opened from. When set, it nests only in a layer containing one */
+  /** Elements the layer opened from. When set, it nests in a layer containing one, or with no trigger, an open modal */
   origins?: Array<Element | null | undefined> | undefined
   parent?: HTMLElement | undefined
 }
@@ -111,7 +111,10 @@ export const layerStack = {
   getParentNode(layer: Layer) {
     if (layer.origins === undefined) return this.layers[this.count() - 1]?.node
     const origins = layer.origins.filter((origin) => origin?.isConnected)
-    return [...this.layers].reverse().find(({ node }) => origins.some((origin) => contains(node, origin)))?.node
+    const parent = [...this.layers].reverse().find(({ node }) => origins.some((origin) => contains(node, origin)))
+    if (parent) return parent.node
+    // Opened in code with no trigger: nothing outside an open modal layer is reachable, so it came from that layer
+    if (origins.every((origin) => origin === layer.node)) return this.topMostPointerBlockingLayer()?.node
   },
   addBranch(node: HTMLElement) {
     this.branches.push(node)

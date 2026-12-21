@@ -9,8 +9,10 @@ Every layer has a `parent`, set once when it is added:
 
 1. **It has triggers** (the `exclude` containers, passed as `origins`): the parent is the topmost open layer that
    contains one of its origins (its own node or a trigger). If none does, it has no parent and is a sibling.
-2. **It has no triggers**: the parent is whatever layer is on top. This is the old rule, kept for layers opened only
-   through `open`/`setOpen`.
+2. **It has no triggers** (opened only through `open`/`setOpen`): the parent is the topmost open layer that contains its
+   node. If none does, it's the topmost modal (`pointerBlocking`) layer, since nothing outside a modal can open it. With
+   no modal open, it's a sibling, so closing an unrelated popover doesn't close it.
+3. **It passes no `exclude`**: the parent is whatever layer is on top. This is the old rule.
 
 A re-added layer (Strict Mode double register) keeps its old parent and its stack position, so it never rises above its
 children.
@@ -49,6 +51,9 @@ child:
 Clicking inside Help closes Settings. The focused element can't be used as an origin: a menu opens on `pointerdown`
 while focus is still in the open sibling menu, so the new menu would nest in it and close with it.
 
+A layer with no trigger, opened in code from inside a non-modal layer and portaled out of it, is a sibling for the same
+reason.
+
 ## Not handled
 
 - **Focus restore on cascade**: a child closed with its parent still restores focus to its own trigger. If that trigger
@@ -59,5 +64,7 @@ while focus is still in the open sibling menu, so the new menu would nest in it 
 ## Tests
 
 - `packages/utilities/dismissable/tests/layer-stack.test.ts`: siblings, survivors, metadata.
+- `packages/utilities/dismissable/tests/dismissable-layer.test.ts` and `e2e/dialog.e2e.ts` (nested premounted): layers
+  with no trigger.
 - `e2e/popover-siblings.e2e.ts` with `examples/next-ts/pages/popover/siblings.tsx`: document, shadow and iframe ×
   portal × mouse/touch, plus mixed page/shadow and popover-in-iframe-in-popover.

@@ -92,7 +92,7 @@ function trackDismissableElementImpl(node: HTMLElement, options: DismissableElem
   }
 
   // An explicit exclusion list opts into DOM-based nesting, even if it has no triggers.
-  // A triggerless layer can still nest inline, but not under an unrelated open layer.
+  // A triggerless layer still nests inline or in an open modal layer, but not under an unrelated non-modal one.
   const origins = excludeContainers === undefined ? undefined : [node, ...resolveContainers()]
 
   const layer: Layer = {
