@@ -123,6 +123,10 @@ export const machine = createMachine<TooltipSchema>({
             actions: ["setTriggerValue", "setPointerMoveOpened", "setIsPointer"],
           },
           {
+            guard: and(not("hasPointerMoveOpened"), "isOpenControlled"),
+            actions: ["setPointerMoveOpened", "setIsPointer", "invokeOnOpen", "setTriggerValue"],
+          },
+          {
             guard: not("hasPointerMoveOpened"),
             target: "open",
             actions: ["setPointerMoveOpened", "setIsPointer", "invokeOnOpen", "setTriggerValue"],
