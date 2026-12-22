@@ -120,7 +120,7 @@ function trackDismissableElementImpl(node: HTMLElement, options: DismissableElem
   }
 
   function onFocusOutside(event: FocusOutsideEvent) {
-    if (layerStack.isInBranch(event.detail.target)) return
+    if (layerStack.isInBranch(event.detail.target) || layerStack.isRemovingLayer()) return
     options.onFocusOutside?.(event)
     options.onInteractOutside?.(event)
     if (event.defaultPrevented) return

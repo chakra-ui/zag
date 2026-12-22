@@ -201,12 +201,16 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
 
     // Read during dispatch: the composed path is empty and the target retargeted afterwards
     const pointerTarget = getEventTarget<HTMLElement>(event)
+    // Read at press: a nested layer the press closes may leave before the check runs
+    const pressExcluded = isHTMLElement(pointerTarget) && !!exclude?.(pointerTarget)
 
     function handler(clickEvent?: MouseEvent) {
       const evt = clickEvent ?? event
       const composedPath = evt?.composedPath?.() ?? [evt?.target]
       const target = isInShadowRoot ? composedPath[0] : pointerTarget
-      const check = () => firePointerOutside(event, evt, target, composedPath)
+      const check = () => {
+        if (!pressExcluded) firePointerOutside(event, evt, target, composedPath)
+      }
       if (!defer || isTouchDevice()) return check()
       const frame = AnimationFrame.create()
       pointerFrames.add(frame)

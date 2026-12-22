@@ -81,16 +81,14 @@ export const layerStack = {
     return this.getNestedLayersByType(node, type).length
   },
   isInNestedLayer(node: HTMLElement, target: HTMLElement | EventTarget | null) {
-    // Check active nested layers
-    const inNested = this.getNestedLayers(node).some((layer) => contains(layer.node, target))
-    if (inNested) return true
-
-    // During layer removal, treat all focus events as "inside" to prevent cascading dismissals.
-    // This handles the race condition where focus moves during cleanup - we don't want parent
-    // layers to dismiss just because focus is transitioning from a closing nested layer.
-    if (this.recentlyRemoved.size > 0) return true
-
-    return false
+    return this.getNestedLayers(node).some((layer) => contains(layer.node, target))
+  },
+  /**
+   * Whether a layer was removed in the last two frames. Focus moving out of a closing layer
+   * shouldn't dismiss the layers under it.
+   */
+  isRemovingLayer() {
+    return this.recentlyRemoved.size > 0
   },
   isInBranch(target: HTMLElement | EventTarget | null) {
     return Array.from(this.branches).some((branch) => contains(branch, target))

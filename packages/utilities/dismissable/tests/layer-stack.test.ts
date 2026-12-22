@@ -50,7 +50,7 @@ describe("layerStack", () => {
   afterEach(async () => {
     resetStack()
     // `remove` schedules `nextTick` to clear `recentlyRemoved`; drain so the next test
-    // does not see a global "during removal" `isInNestedLayer` true positive.
+    // does not see a removal still in progress.
     for (let i = 0; i < 3; i++) {
       await nextTick()
     }
@@ -317,7 +317,7 @@ describe("layerStack", () => {
     })
   })
 
-  describe("isInNestedLayer and recentlyRemoved", () => {
+  describe("isInNestedLayer and isRemovingLayer", () => {
     test("returns true when target is inside a nested layer node", () => {
       const parent = document.createElement("div")
       const child = document.createElement("div")
@@ -332,7 +332,7 @@ describe("layerStack", () => {
       expect(layerStack.isInNestedLayer(parent, parent)).toBe(false)
     })
 
-    test("treats interactions as inside while recentlyRemoved is non-empty, then clears after nextTick", async () => {
+    test("reports a removal until nextTick, without counting other targets as nested", async () => {
       const parent = document.createElement("div")
       const child = document.createElement("div")
       document.body.append(parent, child)
@@ -342,11 +342,12 @@ describe("layerStack", () => {
 
       layerStack.remove(parent)
 
-      expect(layerStack.isInNestedLayer(child, document.body)).toBe(true)
+      expect(layerStack.isRemovingLayer()).toBe(true)
+      expect(layerStack.isInNestedLayer(child, document.body)).toBe(false)
 
       await nextTick()
 
-      expect(layerStack.isInNestedLayer(child, document.body)).toBe(false)
+      expect(layerStack.isRemovingLayer()).toBe(false)
     })
   })
 })
