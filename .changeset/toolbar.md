@@ -10,6 +10,12 @@
 
 - Add `api.focus(value)` to focus an item.
 
+- Fix a text field that isn't a toolbar item, like one in a popover, losing its arrow keys to the toolbar.
+
+- Fix Shift with an arrow key at the end of a text field moving focus instead of extending the selection.
+
+- Support checkbox and switch inputs through `getInputProps`, which keeps their `type`.
+
 - Stop joining toggle group items on their own. Pass `toolbar: api` to the toggle group or segmented control, and merge
   `api.getItemProps({ value })` on each item.
 

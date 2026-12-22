@@ -19,10 +19,7 @@ function TrackChangesToggle(props: { api: toolbar.Api }) {
   return (
     <label {...checkboxApi.getRootProps()} className="toolbar-checkbox">
       <div {...checkboxApi.getControlProps()} />
-      <input
-        {...mergeProps(checkboxApi.getHiddenInputProps(), api.getItemProps({ value: "track-changes" }))}
-        type="checkbox"
-      />
+      <input {...mergeProps(checkboxApi.getHiddenInputProps(), api.getInputProps({ value: "track-changes" }))} />
       <span {...checkboxApi.getLabelProps()}>Track changes</span>
     </label>
   )

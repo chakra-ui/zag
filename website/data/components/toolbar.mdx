@@ -101,6 +101,8 @@ closed, the toolbar's arrow keys move past it without changing the value, and
 
 Use `getInputProps` for a text field. The arrow keys move the caret and leave
 the field only at either end of its text. `Home` and `End` stay in the field.
+Any other text field in the toolbar, like one in a popover, keeps its keys the
+same way.
 
 <CodeSnippet id="toolbar/input.mdx" />
 
@@ -112,6 +114,14 @@ For a [number input](/components/react/number-input), merge both input props.
 <CodeSnippet id="toolbar/number-input.mdx" />
 
 </Example>
+
+### Checkboxes and switches
+
+Merge `getInputProps` on the hidden input of a
+[checkbox](/components/react/checkbox) or [switch](/components/react/switch).
+Unlike `getItemProps`, it keeps the input's `type`. For a pressed state, a
+[toggle](/components/react/toggle) usually fits a toolbar better. For a radio
+group, use a [segmented control](#toggle-groups-and-segmented-controls).
 
 ### Tooltips
 
@@ -175,6 +185,9 @@ people can still find it. Its clicks still fire, so check
 ### Disabled toolbar
 
 Set `disabled` to disable every item. The toolbar keeps its tab stop.
+
+A composed control you also disable, like a select or checkbox, becomes natively
+disabled, so the arrow keys skip it.
 
 <Example id="ToolbarDisabled">
 

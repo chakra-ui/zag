@@ -309,6 +309,21 @@ test.describe("toolbar", () => {
     await expect(page.getByRole("menu")).toHaveAttribute("aria-labelledby", triggerId!)
   })
 
+  test("[with-checkbox] the checkbox toggles and the arrow keys move past it", async ({ page }) => {
+    await page.goto("/toolbar/with-checkbox")
+    const checkbox = page.getByRole("checkbox", { name: "Track changes" })
+
+    await I.focusItem("Copy")
+    await I.pressKey("ArrowRight")
+    await expect(checkbox).toBeFocused()
+
+    await I.pressKey(" ")
+    await expect(checkbox).toBeChecked()
+
+    await I.pressKey("Home")
+    await I.seeItemIsFocused("Cut")
+  })
+
   test("[with-number-input] the input keeps its own id, so the steppers still control it", async ({ page }) => {
     await page.goto("/toolbar/with-number-input")
     const input = page.locator("input[data-toolbar-item]")

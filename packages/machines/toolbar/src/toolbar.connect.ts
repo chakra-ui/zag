@@ -1,7 +1,7 @@
-import { ariaAttr, contains, dataAttr, getEventKey, getEventTarget } from "@zag-js/dom-query"
+import { ariaAttr, contains, dataAttr, getEventKey, getEventTarget, isInputElement } from "@zag-js/dom-query"
 import { isCaretAtEnd, isCaretAtStart } from "@zag-js/dom-query/caret"
 import { getFocusTarget } from "@zag-js/dom-query/tabbable"
-import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
+import type { EventKeyMap, NormalizeProps, Orientation, PropTypes } from "@zag-js/types"
 import { parts } from "./toolbar.anatomy"
 import * as dom from "./toolbar.dom"
 import type { ItemProps, ItemState, ToolbarApi, ToolbarService } from "./toolbar.types"
@@ -93,12 +93,13 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
           const target = getEventTarget<HTMLElement>(event)
           if (!contains(event.currentTarget, target)) return
 
-          const keyMap = getNavKeyMap()
-          const exec = keyMap[getEventKey(event, { dir: prop("dir"), orientation })]
-          if (exec) {
-            exec(event)
-            event.preventDefault()
-          }
+          const key = getEventKey(event, { dir: prop("dir"), orientation })
+          if (isTextField(target) && keepsCaretKey(target, key, event.shiftKey, orientation)) return
+
+          const exec = getNavKeyMap()[key]
+          if (!exec) return
+          exec(event)
+          event.preventDefault()
         },
       })
     },
@@ -184,32 +185,28 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
           send({ type: "ITEM.FOCUS", value: props.value })
           event.currentTarget.select()
         },
-        onKeyDown(event) {
-          const key = getEventKey(event, { dir: prop("dir"), orientation })
-
-          if (key === "Home" || key === "End") {
-            event.stopPropagation()
-            return
-          }
-
-          const isForward = isHorizontal ? key === "ArrowRight" : key === "ArrowDown"
-          const isBackward = isHorizontal ? key === "ArrowLeft" : key === "ArrowUp"
-          if (!isForward && !isBackward) return
-
-          if (event.defaultPrevented) {
-            event.stopPropagation()
-            return
-          }
-
-          const input = event.currentTarget
-          const collapsed = input.selectionStart === input.selectionEnd
-          const atBoundary = isForward ? isCaretAtEnd(input) : isCaretAtStart(input)
-
-          if (!collapsed || !atBoundary) {
-            event.stopPropagation()
-          }
-        },
       })
     },
   }
+}
+
+function isTextField(el: HTMLElement | null): el is HTMLInputElement | HTMLTextAreaElement {
+  return (isInputElement(el) && el.selectionStart != null) || el?.localName === "textarea"
+}
+
+// A text field keeps Home, End, and the arrows until its caret reaches that edge
+function keepsCaretKey(
+  field: HTMLInputElement | HTMLTextAreaElement,
+  key: string,
+  shiftKey: boolean,
+  orientation: Orientation,
+) {
+  if (key === "Home" || key === "End") return true
+
+  const forward = orientation === "horizontal" ? "ArrowRight" : "ArrowDown"
+  const backward = orientation === "horizontal" ? "ArrowLeft" : "ArrowUp"
+  if (key !== forward && key !== backward) return false
+
+  if (shiftKey || field.selectionStart !== field.selectionEnd) return true
+  return key === forward ? !isCaretAtEnd(field) : !isCaretAtStart(field)
 }
