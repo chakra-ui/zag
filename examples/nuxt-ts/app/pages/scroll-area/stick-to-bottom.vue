@@ -1,21 +1,18 @@
 <script setup lang="ts">
-import { trackStickToBottom, type StickToBottom, type StickToBottomDetails } from "@zag-js/dom-query/scroll"
 import * as scrollArea from "@zag-js/scroll-area"
-import { normalizeProps, useMachine } from "@zag-js/vue"
+import { createChatMessage as createMessage } from "@zag-js/shared"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/vue"
 import "@styles/scroll-area.css"
-
-const createMessage = (id: number) => ({ id, text: `Message ${id}` })
 
 const messages = ref(Array.from({ length: 20 }, (_, index) => createMessage(index + 1)))
 const streaming = ref(true)
-const sticky = ref<StickToBottomDetails>({ following: true, atBottom: true, unseen: false })
 
 const service = useMachine(scrollArea.machine, { id: useId() })
 const api = computed(() => scrollArea.connect(service, normalizeProps))
 
 const viewportEl = ref<HTMLElement | null>(null)
 const contentEl = ref<HTMLElement | null>(null)
-let tracker: StickToBottom | null = null
+const { details: sticky, scrollToBottom } = useStickToBottom(viewportEl, contentEl)
 
 // the stream runs in the browser only, so it starts once mounted
 onMounted(() => {
@@ -29,15 +26,6 @@ onMounted(() => {
   })
 })
 
-onMounted(() => {
-  if (!viewportEl.value) return
-  tracker = trackStickToBottom(viewportEl.value, {
-    content: contentEl.value,
-    onChange: (details) => (sticky.value = details),
-  })
-})
-onBeforeUnmount(() => tracker?.cleanup())
-
 function loadOlder() {
   const first = messages.value[0].id
   messages.value = [...Array.from({ length: 5 }, (_, index) => createMessage(first - 5 + index)), ...messages.value]
@@ -50,10 +38,12 @@ function loadOlder() {
       <button @click="streaming = !streaming">{{ streaming ? "Pause" : "Stream" }}</button>
       <button @click="loadOlder">Load older</button>
     </div>
-    <div v-bind="api.getRootProps()" style="height: 320px; position: relative">
+    <div v-bind="mergeProps(api.getRootProps(), { style: { height: '320px' } })">
       <div ref="viewportEl" v-bind="api.getViewportProps()" :data-following="sticky.following || undefined">
         <div ref="contentEl" v-bind="api.getContentProps()">
-          <p v-for="message in messages" :key="message.id" data-testid="message">{{ message.text }}</p>
+          <p v-for="message in messages" :key="message.id" data-testid="message">
+            <strong>{{ message.author }}</strong> {{ message.text }}
+          </p>
         </div>
       </div>
       <div v-if="api.hasOverflowY" v-bind="api.getScrollbarProps({ orientation: 'vertical' })">
@@ -62,7 +52,7 @@ function loadOlder() {
       <button
         v-if="sticky.unseen"
         style="position: absolute; bottom: 12px; left: 50%; translate: -50% 0"
-        @click="tracker?.scrollToBottom({ behavior: 'smooth' })"
+        @click="scrollToBottom({ behavior: 'smooth' })"
       >
         Jump to latest
       </button>

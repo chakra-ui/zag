@@ -1,0 +1,38 @@
+```html
+<script setup lang="ts">
+  import {
+    trackStickToBottom,
+    type StickToBottom,
+  } from "@zag-js/dom-query/scroll"
+  import { onMounted, onUnmounted, ref } from "vue"
+
+  const viewportRef = ref<HTMLElement | null>(null)
+  const contentRef = ref<HTMLElement | null>(null)
+  const sticky = ref({ following: true, atBottom: true, unseen: false })
+  let tracker: StickToBottom | undefined
+
+  onMounted(() => {
+    tracker = trackStickToBottom(viewportRef.value!, {
+      content: contentRef.value,
+      onChange: (details) => (sticky.value = details),
+    })
+  })
+  onUnmounted(() => tracker?.cleanup())
+</script>
+
+<template>
+  <div v-bind="api.getRootProps()">
+    <div v-bind="api.getViewportProps()" ref="viewportRef">
+      <div v-bind="api.getContentProps()" ref="contentRef">
+        <p v-for="message in messages" :key="message.id">{{ message.text }}</p>
+      </div>
+    </div>
+    <button
+      v-if="sticky.unseen"
+      @click="tracker?.scrollToBottom({ behavior: 'smooth' })"
+    >
+      Jump to latest
+    </button>
+  </div>
+</template>
+```

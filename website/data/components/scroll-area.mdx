@@ -118,6 +118,18 @@ const service = useMachine(scrollArea.machine, {
 `edgeThreshold` affects `api.isAtTop`, `api.isAtBottom`, `api.isAtLeft`,
 `api.isAtRight` and the viewport's `data-at-*` attributes.
 
+### Stick to bottom
+
+`trackStickToBottom` from `@zag-js/dom-query/scroll` keeps the end in view as
+content grows, like a chat or a live log. It stops when the user scrolls away,
+and `unseen` turns on when more arrives below.
+
+<Example id="ScrollAreaStickToBottom">
+
+<CodeSnippet id="scroll-area/stick-to-bottom.mdx" />
+
+</Example>
+
 ### Scroll to a position
 
 Call `api.scrollTo` with `top` and `left` in pixels. It takes the same
