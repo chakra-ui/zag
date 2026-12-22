@@ -20,7 +20,7 @@ import {
   isValueWithinRange,
   mergeWithDefault,
 } from "@zag-js/utils"
-import { recordCursor, restoreCursor } from "./cursor"
+import { isSameCursor, recordCursor, restoreCursor } from "./cursor"
 import * as dom from "./number-input.dom"
 import { defaultTranslations } from "./number-input.translations"
 import type { HintValue, NumberInputSchema } from "./number-input.types"
@@ -464,10 +464,12 @@ export const machine = createMachine({
         const inputEl = dom.getInputEl(scope)
         const sel = event.selection ?? recordCursor(inputEl, scope)
         const scheduledText = inputEl?.value
+        const scheduledCursor = recordCursor(inputEl, scope)
         refs.get("syncFrame").request(() => {
           if (inputEl && inputEl.value !== scheduledText) return
+          const cursor = recordCursor(inputEl, scope)
           setElementValue(inputEl, value)
-          restoreCursor(inputEl, sel, scope)
+          restoreCursor(inputEl, isSameCursor(cursor, scheduledCursor) ? sel : cursor, scope)
         })
       },
       cancelSyncFrame({ refs }) {
