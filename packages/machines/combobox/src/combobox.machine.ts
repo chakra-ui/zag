@@ -253,6 +253,12 @@ export const machine = createMachine({
       tags: ["closed"],
       entry: ["clearInitialHighlight"],
       initial: "idle",
+      on: {
+        // A controlled parent closing (or never opening) cancels a pending initial focus
+        "CONTROLLED.CLOSE": {
+          actions: ["cancelInitialFocus"],
+        },
+      },
       states: {
         idle: {
           tags: ["idle"],
@@ -284,6 +290,7 @@ export const machine = createMachine({
             ],
             "INPUT.FOCUS": {
               target: "focused",
+              actions: ["cancelInitialFocus"],
             },
             OPEN: [
               {
@@ -305,7 +312,7 @@ export const machine = createMachine({
         focused: {
           tags: ["focused"],
           entry: ["clearHighlightedValue"],
-          exit: ["cancelFinalFocus"],
+          exit: ["cancelInitialFocus", "cancelFinalFocus"],
           on: {
             "CONTROLLED.OPEN": [
               {
@@ -339,6 +346,9 @@ export const machine = createMachine({
             },
             "INPUT.BLUR": {
               target: "idle",
+            },
+            "INPUT.FOCUS": {
+              actions: ["cancelInitialFocus"],
             },
             "INPUT.CLICK": [
               {
@@ -422,7 +432,7 @@ export const machine = createMachine({
 
     open: {
       tags: ["open", "focused"],
-      exit: ["cancelHighlightFrame"],
+      exit: ["cancelInitialFocus", "cancelHighlightFrame"],
       effects: [
         "trackFocusVisible",
         "scrollToHighlightedItem",
@@ -431,6 +441,13 @@ export const machine = createMachine({
         "trackLiveRegion",
       ],
       on: {
+        // Focus changed before the frame, so a pending initial focus must not pull it back
+        "INPUT.BLUR": {
+          actions: ["cancelInitialFocus"],
+        },
+        "INPUT.FOCUS": {
+          actions: ["cancelInitialFocus"],
+        },
         "CONTROLLED.CLOSE": [
           {
             guard: "restoreFocus",

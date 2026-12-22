@@ -20,9 +20,9 @@ afterEach(() => {
   document.body.innerHTML = ""
 })
 
-function render() {
+function render(props: Record<string, unknown> = {}) {
   const items = collection({ items: ["apple", "banana"] })
-  combobox = new VanillaMachine(machine, { id: "fruit", collection: items })
+  combobox = new VanillaMachine(machine, { id: "fruit", collection: items, ...props })
   const api = connect(combobox.service, normalizeProps)
   const root = document.body.appendChild(document.createElement("div"))
   const input = root.appendChild(document.createElement("input"))
@@ -61,6 +61,77 @@ describe("combobox / focus when the list opens", () => {
 
     vi.advanceTimersToNextFrame()
     expect(document.activeElement).toBe(next)
+  })
+
+  test("focuses the input when opening from the focused state", async () => {
+    const { input, trigger } = render()
+    trigger.focus()
+    await send({ type: "INPUT.FOCUS" })
+    await send({ type: "TRIGGER.CLICK" })
+
+    vi.advanceTimersToNextFrame()
+    expect(document.activeElement).toBe(input)
+  })
+
+  test("does not focus the input when the list closes before the frame", async () => {
+    const { trigger } = render()
+    trigger.focus()
+    await send({ type: "TRIGGER.CLICK" })
+    await send({ type: "TRIGGER.CLICK" })
+
+    vi.advanceTimersToNextFrame()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  test("does not focus the input when interacting outside closes the list before the frame", async () => {
+    const { trigger } = render()
+    trigger.focus()
+    await send({ type: "TRIGGER.CLICK" })
+    await send({ type: "LAYER.INTERACT_OUTSIDE", restoreFocus: false })
+
+    vi.advanceTimersToNextFrame()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  test("does not pull focus back when the input blurs before the frame", async () => {
+    const { input, trigger } = render()
+    trigger.focus()
+    await send({ type: "TRIGGER.CLICK" })
+    input.focus()
+    await send({ type: "INPUT.BLUR" })
+    trigger.focus()
+
+    vi.advanceTimersToNextFrame()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  test("does not focus the input after blur following a value clear", async () => {
+    const { trigger } = render()
+    trigger.focus()
+    await send({ type: "VALUE.CLEAR" })
+    await send({ type: "INPUT.BLUR" })
+
+    vi.advanceTimersToNextFrame()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  test("does not focus the input when a controlled parent closes before the frame", async () => {
+    const { trigger } = render({ open: false })
+    trigger.focus()
+    await send({ type: "TRIGGER.CLICK" })
+    await send({ type: "CONTROLLED.CLOSE" })
+
+    vi.advanceTimersToNextFrame()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  test("keeps focus that arrives on the trigger before an autoFocus frame", async () => {
+    const { trigger } = render({ autoFocus: true })
+    trigger.focus()
+    await send({ type: "INPUT.FOCUS", src: "trigger" })
+
+    vi.advanceTimersToNextFrame()
+    expect(document.activeElement).toBe(trigger)
   })
 
   test("keeps a text selection made in the input before the frame", async () => {
