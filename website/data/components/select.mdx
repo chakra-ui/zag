@@ -492,6 +492,35 @@ all can also be `"indeterminate"`.
 
 The item indicator hides unless its item is selected.
 
+### Keyboard highlight
+
+`data-highlighted` follows both the pointer and the arrow keys. Set
+`highlightOnHover: false` so it follows only the keys, and style the pointer
+with `:hover`.
+
+<Example id="SelectKeyboardHighlight">
+
+```tsx {3}
+const service = useMachine(select.machine, {
+  collection,
+  highlightOnHover: false,
+})
+```
+
+</Example>
+
+```css
+[data-select-item] {
+  &:hover {
+    background: whitesmoke;
+  }
+
+  &[data-highlighted] {
+    outline: 2px solid;
+  }
+}
+```
+
 ### Field states
 
 Parts get `data-disabled`, `data-readonly` and `data-invalid`. The label gets

@@ -121,6 +121,12 @@ export interface ListboxProps<T extends CollectionItem = CollectionItem> extends
    */
   loopFocus?: boolean | undefined
   /**
+   * Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from
+   * `[data-highlighted]`, which then only follows the keyboard.
+   * @default true
+   */
+  highlightOnHover?: boolean | undefined
+  /**
    * Number of items Page Up / Page Down moves the highlight by
    * @default 10
    */
@@ -165,7 +171,7 @@ export interface ListboxProps<T extends CollectionItem = CollectionItem> extends
   onSelect?: ((details: SelectionDetails) => void) | undefined
 }
 
-type PropsWithDefault = "pageSize" | "collection" | "selectionMode" | "virtualFocus"
+type PropsWithDefault = "pageSize" | "collection" | "selectionMode" | "virtualFocus" | "highlightOnHover"
 
 export interface ListboxSchema<T extends CollectionItem = CollectionItem> {
   state: "idle"
@@ -215,10 +221,6 @@ export interface ItemProps<T extends CollectionItem = CollectionItem> {
    * The item to render
    */
   item: T
-  /**
-   * Whether to highlight the item on hover
-   */
-  highlightOnHover?: boolean | undefined
 }
 
 export interface ItemState {

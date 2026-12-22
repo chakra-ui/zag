@@ -177,11 +177,13 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
   function getPinnedHandlers(value: string, optionDisabled: boolean, highlighted: boolean) {
     return {
       onPointerMove() {
+        if (!prop("highlightOnHover")) return
         if (optionDisabled || highlighted) return
         if (getInteractionModality() !== "pointer") return
         send({ type: "ITEM.POINTER_MOVE", value })
       },
       onPointerLeave() {
+        if (!prop("highlightOnHover")) return
         if (optionDisabled) return
         if (getInteractionModality() !== "pointer") return
         send({ type: "ITEM.POINTER_LEAVE", value })
@@ -663,6 +665,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
         "data-disabled": dataAttr(itemState.disabled),
         "data-value": itemState.value,
         onPointerMove() {
+          if (!prop("highlightOnHover")) return
           if (itemState.disabled) return
           // keyboard-driven scroll fires pointermove on the item that slid under the cursor
           if (getInteractionModality() !== "pointer") return
@@ -670,6 +673,7 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
           send({ type: "ITEM.POINTER_MOVE", value })
         },
         onPointerLeave() {
+          if (!prop("highlightOnHover")) return
           if (props.persistFocus) return
           if (itemState.disabled) return
           // keyboard-driven scroll fires pointerleave without any pointer input

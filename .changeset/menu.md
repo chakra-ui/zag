@@ -18,3 +18,6 @@
 - Fix the content not following a new trigger after switching triggers while open.
 
 - Stop opening the menu from a trigger with `aria-disabled`.
+
+- Add `highlightOnHover`, on by default. Set it to `false` so `data-highlighted` follows only the keyboard, and style
+  the pointer with `:hover`.

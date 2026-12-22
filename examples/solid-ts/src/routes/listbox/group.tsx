@@ -39,7 +39,7 @@ export default function Page() {
                     <div {...api().getItemGroupLabelProps({ htmlFor: group })}>{group}</div>
                     <For each={items}>
                       {(item) => (
-                        <div {...api().getItemProps({ item, highlightOnHover: true })}>
+                        <div {...api().getItemProps({ item })}>
                           <span {...api().getItemTextProps({ item })}>{item.label}</span>
                           <span class="listbox-item-description">{item.description}</span>
                           <span {...api().getItemIndicatorProps({ item })}>✓</span>

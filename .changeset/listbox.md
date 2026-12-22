@@ -5,3 +5,6 @@
 - Set `aria-orientation` so horizontal listboxes are announced correctly.
 
 - Add `virtualFocus`, on by default. Set it to `false` to move real focus to the highlighted item.
+
+- Move `highlightOnHover` from `getItemProps` to the machine, and turn it on by default. Set it to `false` for the v1
+  behavior.

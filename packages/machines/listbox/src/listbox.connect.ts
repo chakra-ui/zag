@@ -320,7 +320,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           send({ type: "CONTENT.BLUR" })
         },
         onPointerMove(event) {
-          if (!props.highlightOnHover) return
+          if (!prop("highlightOnHover")) return
           if (itemState.disabled || event.pointerType !== "mouse") return
           if (getInteractionModality() !== "pointer") return
           if (itemState.highlighted) return
@@ -380,6 +380,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           send({ type: "CONTENT.BLUR" })
         },
         onPointerMove(event) {
+          if (!prop("highlightOnHover")) return
           if (selectAllState.disabled || event.pointerType !== "mouse") return
           if (getInteractionModality() !== "pointer") return
           if (selectAllState.highlighted) return

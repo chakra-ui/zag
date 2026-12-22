@@ -30,11 +30,7 @@ const api = computed(() => listbox.connect(service, normalizeProps))
       <label v-bind="api.getLabelProps()">Cover photo</label>
       <div v-bind="api.getContentProps()">
         <ul v-bind="api.getListProps()">
-          <li
-            v-for="item in collection.items"
-            :key="item.value"
-            v-bind="api.getItemProps({ item, highlightOnHover: true })"
-          >
+          <li v-for="item in collection.items" :key="item.value" v-bind="api.getItemProps({ item })">
             <img :src="item.src" alt="" loading="lazy" />
             <span v-bind="api.getItemTextProps({ item })">{{ item.label }}</span>
             <span v-bind="api.getItemIndicatorProps({ item })"><Check :stroke-width="3" /></span>

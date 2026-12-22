@@ -36,7 +36,7 @@
           <div {...api.getItemGroupProps({ id: group })}>
             <div {...api.getItemGroupLabelProps({ htmlFor: group })}>{group}</div>
             {#each items as item (item.value)}
-              <div {...api.getItemProps({ item, highlightOnHover: true })}>
+              <div {...api.getItemProps({ item })}>
                 <span {...api.getItemTextProps({ item })}>{item.label}</span>
                 <span class="listbox-item-description">{item.description}</span>
                 <span {...api.getItemIndicatorProps({ item })}>✓</span>

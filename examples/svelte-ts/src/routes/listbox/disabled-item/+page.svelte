@@ -31,7 +31,7 @@
     <div {...api.getContentProps()}>
       <ul {...api.getListProps()}>
         {#each listboxData.shippingMethods as item (item.value)}
-          <li {...api.getItemProps({ item, highlightOnHover: true })}>
+          <li {...api.getItemProps({ item })}>
             <div class="listbox-item-body">
               <span {...api.getItemTextProps({ item })}>{item.label}</span>
               <span class="listbox-item-description">{item.description}</span>

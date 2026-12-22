@@ -48,7 +48,7 @@ export default function Page() {
                 </span>
               </li>
               {listboxData.notifications.map((item) => (
-                <li key={item.value} {...api.getItemProps({ item, highlightOnHover: true })}>
+                <li key={item.value} {...api.getItemProps({ item })}>
                   <div className="listbox-item-body">
                     <span {...api.getItemTextProps({ item })}>{item.label}</span>
                     <span className="listbox-item-description">{item.description}</span>

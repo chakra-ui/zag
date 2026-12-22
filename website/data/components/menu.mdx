@@ -342,6 +342,34 @@ it also gets `data-current`.
 }
 ```
 
+### Keyboard highlight
+
+`data-highlighted` follows both the pointer and the arrow keys. Set
+`highlightOnHover: false` so it follows only the keys, and style the pointer
+with `:hover`.
+
+<Example id="MenuKeyboardHighlight">
+
+```tsx {2}
+const service = useMachine(menu.machine, {
+  highlightOnHover: false,
+})
+```
+
+</Example>
+
+```css
+[data-menu-item] {
+  &:hover {
+    background: whitesmoke;
+  }
+
+  &[data-highlighted] {
+    outline: 2px solid;
+  }
+}
+```
+
 ### Checked items
 
 Option items get `data-type` and `data-state="checked"`, and their indicator is

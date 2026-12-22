@@ -16,3 +16,6 @@
 - Fix the clear trigger erasing the value when `readOnly` is set.
 
 - Fix a late focus frame stealing focus from the field the user moved to.
+
+- Add `highlightOnHover`, on by default. Set it to `false` so `data-highlighted` follows only the keyboard, and style
+  the pointer with `:hover`.

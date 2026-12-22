@@ -35,7 +35,7 @@ export default function Page() {
           <div {...api.getContentProps()}>
             <ul {...api.getListProps()}>
               {collection.items.map((item) => (
-                <li key={item.value} {...api.getItemProps({ item, highlightOnHover: true })}>
+                <li key={item.value} {...api.getItemProps({ item })}>
                   <img src={item.src} alt="" loading="lazy" />
                   <span {...api.getItemTextProps({ item })}>{item.label}</span>
                   <span {...api.getItemIndicatorProps({ item })}>

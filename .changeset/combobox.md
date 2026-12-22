@@ -1,5 +1,5 @@
 ---
-"@zag-js/combobox": patch
+"@zag-js/combobox": minor
 ---
 
 - Add `modal` to block outside clicks and lock page scroll while the list is open.
@@ -18,3 +18,6 @@
 - Fix the highlight staying on the selected item after typing; new results highlight the first match.
 
 - Fix a late focus frame stealing focus from the field the user moved to.
+
+- Add `highlightOnHover`, on by default. Set it to `false` so `data-highlighted` follows only the keyboard, and style
+  the pointer with `:hover`.

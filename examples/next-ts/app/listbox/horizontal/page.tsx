@@ -43,7 +43,7 @@ export default function Page() {
               {listboxData.amenities.map((item) => {
                 const Icon = icons[item.value as keyof typeof icons]
                 return (
-                  <li key={item.value} {...api.getItemProps({ item, highlightOnHover: true })}>
+                  <li key={item.value} {...api.getItemProps({ item })}>
                     <Icon className="listbox-item-icon" aria-hidden />
                     <span {...api.getItemIndicatorProps({ item })}>✓</span>
                     <span {...api.getItemTextProps({ item })}>{item.label}</span>

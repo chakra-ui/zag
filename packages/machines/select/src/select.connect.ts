@@ -422,6 +422,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           send({ type: "ITEM.FOCUS", value: itemState.value })
         },
         onPointerMove(event) {
+          if (!prop("highlightOnHover")) return
           if (itemState.disabled || event.pointerType !== "mouse") return
           // keyboard-driven scroll fires pointermove on the item that slid under the cursor
           if (getInteractionModality() !== "pointer") return
@@ -434,6 +435,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           send({ type: "ITEM.CLICK", src: "item-select", value: itemState.value })
         },
         onPointerLeave(event) {
+          if (!prop("highlightOnHover")) return
           if (itemState.disabled) return
           if (props.persistFocus) return
           if (event.pointerType !== "mouse") return
@@ -474,6 +476,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           send({ type: "ITEM.FOCUS", value: SELECT_ALL_VALUE })
         },
         onPointerMove(event) {
+          if (!prop("highlightOnHover")) return
           if (selectAllState.disabled || event.pointerType !== "mouse") return
           if (getInteractionModality() !== "pointer") return
           if (selectAllState.highlighted) return
@@ -484,6 +487,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
           send({ type: "ITEM.CLICK", src: "select-all", value: SELECT_ALL_VALUE })
         },
         onPointerLeave(event) {
+          if (!prop("highlightOnHover")) return
           if (selectAllState.disabled || event.pointerType !== "mouse") return
           if (getInteractionModality() !== "pointer") return
           send({ type: "ITEM.POINTER_LEAVE" })

@@ -63,6 +63,7 @@ export const machine = createMachine<SelectSchema>({
   props({ props }) {
     return {
       loopFocus: false,
+      highlightOnHover: true,
       virtualFocus: true,
       modal: false,
       pageSize: 10,

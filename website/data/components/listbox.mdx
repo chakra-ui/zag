@@ -217,19 +217,34 @@ setting it from another control.
 
 </Example>
 
-### Hover highlight
+### Keyboard highlight
 
-By default the pointer only hovers. Pass `highlightOnHover` to an item to move
-the highlight with the pointer as well, like a command menu, so Enter selects
-the item under it.
+`data-highlighted` follows both the pointer and the arrow keys. Set
+`highlightOnHover: false` so it follows only the keys, and style the pointer
+with `:hover`.
 
-<Example id="ListboxHoverHighlight">
+<Example id="ListboxKeyboardHighlight">
 
-```ts
-api.getItemProps({ item, highlightOnHover: true })
+```tsx {3}
+const service = useMachine(listbox.machine, {
+  collection,
+  highlightOnHover: false,
+})
 ```
 
 </Example>
+
+```css
+[data-listbox-item] {
+  &:hover {
+    background: whitesmoke;
+  }
+
+  &[data-highlighted] {
+    outline: 2px solid;
+  }
+}
+```
 
 ### Real focus
 

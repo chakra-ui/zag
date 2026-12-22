@@ -53,17 +53,10 @@ function Hint(props: { children: React.ReactNode; lines?: number }) {
   )
 }
 
-function ListItem(props: {
-  api: listbox.Api
-  item: any
-  highlightOnHover?: boolean
-}) {
-  const { api, item, highlightOnHover } = props
+function ListItem(props: { api: listbox.Api; item: any }) {
+  const { api, item } = props
   return (
-    <div
-      className={styles.Item}
-      {...api.getItemProps({ item, highlightOnHover })}
-    >
+    <div className={styles.Item} {...api.getItemProps({ item })}>
       <span className={styles.ItemText} {...api.getItemTextProps({ item })}>
         {api.collection.stringifyItem(item)}
       </span>
@@ -307,18 +300,21 @@ export function ListboxVirtualFocus() {
   )
 }
 
-export function ListboxHoverHighlight() {
-  const api = useListbox({ collection: commands })
+export function ListboxKeyboardHighlight() {
+  const api = useListbox({ collection: commands, highlightOnHover: false })
   return (
     <Stack>
       <Listbox api={api} label="Commands">
         <div className={styles.List} {...api.getListProps()}>
           {api.collection.items.map((item) => (
-            <ListItem key={item.value} api={api} item={item} highlightOnHover />
+            <ListItem key={item.value} api={api} item={item} />
           ))}
         </div>
       </Listbox>
-      <Hint>Click the list, then move the pointer and press Enter.</Hint>
+      <Hint>
+        Hover the items, then use the arrow keys: only the keys move the
+        highlight.
+      </Hint>
       <Logs>
         <Log label="highlightedValue" value={show(api.highlightedValue)} />
         <Log label="value" value={show(api.value)} />

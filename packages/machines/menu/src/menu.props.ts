@@ -24,6 +24,7 @@ export const props = createProps<MenuProps>()([
   "ids",
   "initialFocusEl",
   "loopFocus",
+  "highlightOnHover",
   "menubar",
   "modal",
   "navigate",

@@ -66,6 +66,7 @@ export const machine = createMachine({
   props({ props }) {
     return {
       loopFocus: true,
+      highlightOnHover: true,
       pageSize: 10,
       openOnClick: false,
       defaultValue: [],

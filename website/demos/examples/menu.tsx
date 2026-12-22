@@ -108,6 +108,17 @@ export function MenuControlled() {
   )
 }
 
+export function MenuKeyboardHighlight() {
+  const api = useMenu({ highlightOnHover: false })
+  return (
+    <Stack align="center">
+      <Trigger api={api} />
+      <Content api={api} />
+      <Log label="highlighted" value={api.highlightedValue ?? "—"} />
+    </Stack>
+  )
+}
+
 export function MenuVirtualFocus() {
   const api = useMenu({ virtualFocus: false })
   return (
@@ -476,6 +487,7 @@ export const menuExamples = {
   MenuControlled,
   MenuModal,
   MenuVirtualFocus,
+  MenuKeyboardHighlight,
   MenuGroups,
   MenuOptions,
   MenuFilter,
