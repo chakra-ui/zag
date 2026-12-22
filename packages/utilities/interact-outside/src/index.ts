@@ -9,9 +9,8 @@ import {
   isControlledElement,
   isFocusable,
   isHTMLElement,
-  raf,
 } from "@zag-js/dom-query"
-import { callAll } from "@zag-js/utils"
+import { callAll, noop } from "@zag-js/utils"
 import { getParentWindow, getWindowFrames } from "./frame-utils"
 
 export interface InteractOutsideHandlers {
@@ -51,6 +50,7 @@ export interface EventDetails<T> {
 
 const POINTER_OUTSIDE_EVENT = "pointerdown.outside"
 const FOCUS_OUTSIDE_EVENT = "focus.outside"
+const INPUT_TYPES = ["pointerdown", "keydown", "keyup"] as const
 
 export type PointerDownOutsideEvent = CustomEvent<EventDetails<PointerEvent>>
 
@@ -69,6 +69,16 @@ function isComposedPathFocusable(composedPath: EventTarget[]) {
 }
 
 const isPointerEvent = (event: Event): event is PointerEvent => "clientY" in event
+
+const getNow = () => performance.timeOrigin + performance.now()
+
+// Input that began before tracking started belongs to the gesture that opened the component
+function isEventBefore(event: Event, startedAt: number, win: Window) {
+  if (!event.timeStamp) return false
+  // Frame events are timed from their own window's origin
+  const view = (event as UIEvent).view ?? win
+  return view.performance.timeOrigin + event.timeStamp < startedAt
+}
 
 function isEventPointWithin(node: MaybeElement, event: Event) {
   if (!isPointerEvent(event) || !node) return false
@@ -114,7 +124,15 @@ function isEventWithinScrollbar(event: Event, ancestor: HTMLElement): boolean {
   return onScrollbarY || onScrollbarX
 }
 
-function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOptions) {
+interface TrackState {
+  /** When tracking started, to skip the gesture that opened the component */
+  startedAt: number
+  /** Whether the component is still opening: focus moves count only if Tab made them */
+  opening: boolean
+}
+
+function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOptions, state: TrackState) {
+  const { startedAt } = state
   const {
     exclude,
     onFocusOutside,
@@ -162,63 +180,104 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
   }
 
   const pointerdownCleanups: Set<VoidFunction> = new Set()
+  const pointerFrames: Set<AnimationFrame> = new Set()
 
   const isInShadowRoot = isShadowRoot(node?.getRootNode())
 
   let isPointerDown = false
 
   function onPointerDown(event: PointerEvent) {
+    // The press that opened the component isn't outside
+    if (isEventBefore(event, startedAt, win)) return
+    // A new press ends any tap still waiting for its click
+    clearPendingClick()
     isPointerDown = true
     const onPointerUp = () => {
       isPointerDown = false
     }
     doc.addEventListener("pointerup", onPointerUp, { once: true })
     win.addEventListener("pointerup", onPointerUp, { once: true })
-    //
+
+    // Read during dispatch: the composed path is empty and the target retargeted afterwards
+    const pointerTarget = getEventTarget<HTMLElement>(event)
+
     function handler(clickEvent?: MouseEvent) {
-      const func = defer && !isTouchDevice() ? raf : (v: any) => v()
       const evt = clickEvent ?? event
       const composedPath = evt?.composedPath?.() ?? [evt?.target]
-      func(() => {
-        const target = isInShadowRoot ? composedPath[0] : getEventTarget<HTMLElement>(event)
-        if (!node || !isEventOutside(event, target)) return
-
-        if (onPointerDownOutside || onInteractOutside) {
-          const handler = callAll(onPointerDownOutside, onInteractOutside) as EventListener
-          node.addEventListener(POINTER_OUTSIDE_EVENT, handler, { once: true })
-        }
-
-        fireCustomEvent(node, POINTER_OUTSIDE_EVENT, {
-          bubbles: false,
-          cancelable: true,
-          detail: {
-            originalEvent: evt,
-            contextmenu: isContextMenuEvent(evt),
-            focusable: isComposedPathFocusable(composedPath),
-            target,
-          },
-        })
+      const target = isInShadowRoot ? composedPath[0] : pointerTarget
+      const check = () => firePointerOutside(event, evt, target, composedPath)
+      if (!defer || isTouchDevice()) return check()
+      const frame = AnimationFrame.create()
+      pointerFrames.add(frame)
+      frame.request(() => {
+        pointerFrames.delete(frame)
+        check()
       })
     }
 
     if (event.pointerType === "touch") {
-      // flush any pending pointerup events
-      pointerdownCleanups.forEach((fn) => fn())
-      // add a pointerup event listener to the document and all frame documents
-      pointerdownCleanups.add(addDomEvent(doc, "click", handler, { once: true }))
-      pointerdownCleanups.add(parentWin.addEventListener("click", handler, { once: true }))
-      pointerdownCleanups.add(frames.addEventListener("click", handler, { once: true }))
+      waitForClick(handler)
     } else {
       handler()
     }
   }
-  const cleanups = new Set<VoidFunction>()
 
-  const timer = setTimeout(() => {
-    cleanups.add(addDomEvent(doc, "pointerdown", onPointerDown, true))
-    cleanups.add(parentWin.addEventListener("pointerdown", onPointerDown, true))
-    cleanups.add(frames.addEventListener("pointerdown", onPointerDown, true))
-  }, 0)
+  function clearPendingClick() {
+    pointerdownCleanups.forEach((fn) => fn())
+    pointerdownCleanups.clear()
+  }
+
+  function waitForClick(handler: (event: MouseEvent) => void) {
+    clearPendingClick()
+    // wait for the click on the document and all frame documents
+    pointerdownCleanups.add(addDomEvent(doc, "click", handler, { once: true }))
+    pointerdownCleanups.add(parentWin.addEventListener("click", handler, { once: true }))
+    pointerdownCleanups.add(frames.addEventListener("click", handler, { once: true }))
+  }
+
+  function firePointerOutside(
+    event: PointerEvent,
+    originalEvent: PointerEvent | MouseEvent,
+    target: EventTarget | null,
+    composedPath: EventTarget[],
+  ) {
+    if (!node || !isEventOutside(event, target)) return
+
+    if (onPointerDownOutside || onInteractOutside) {
+      const handler = callAll(onPointerDownOutside, onInteractOutside) as EventListener
+      node.addEventListener(POINTER_OUTSIDE_EVENT, handler, { once: true })
+    }
+
+    fireCustomEvent(node, POINTER_OUTSIDE_EVENT, {
+      bubbles: false,
+      cancelable: true,
+      detail: {
+        originalEvent,
+        contextmenu: isContextMenuEvent(originalEvent),
+        focusable: isComposedPathFocusable(composedPath),
+        target,
+      },
+    })
+  }
+
+  // While a deferred component opens, code may move focus (e.g. back to a trigger); only Tab counts
+  let opening = state.opening
+  // The Tab still held down; a prevented one moves no focus
+  let tabKeydown: KeyboardEvent | null = null
+  const openingFrame = AnimationFrame.create()
+  if (opening) {
+    openingFrame.request(() => {
+      opening = false
+    })
+  }
+
+  function onOpeningInput(event: Event) {
+    if (isEventBefore(event, startedAt, win)) return
+    const isTab = event.type === "keydown" && (event as KeyboardEvent).key === "Tab"
+    tabKeydown = isTab ? (event as KeyboardEvent) : null
+  }
+
+  const isTabFocus = () => !!tabKeydown && !tabKeydown.defaultPrevented
 
   const focusFrame = AnimationFrame.create()
 
@@ -227,30 +286,43 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
     // Safari doesn't focus buttons on pointerdown, which can cause
     // focusin-based dismissal to race with pointer-based interactions.
     if (isPointerDown) return
+    if (opening && !isTabFocus()) return
+    const composedPath = event?.composedPath?.() ?? [event?.target]
+    const target = (isInShadowRoot ? composedPath[0] : getEventTarget<HTMLElement>(event)) as HTMLElement | null
     // A newer focusin replaces the pending check
-    const func = defer ? (fn: VoidFunction) => focusFrame.request(fn) : (fn: VoidFunction) => fn()
-    func(() => {
-      const composedPath = event?.composedPath?.() ?? [event?.target]
-      const target = isInShadowRoot ? composedPath[0] : getEventTarget<HTMLElement>(event)
-      if (!node || !isEventOutside(event, target)) return
+    if (defer) focusFrame.request(() => fireFocusOutside(event, target))
+    else fireFocusOutside(event, target)
+  }
 
-      if (onFocusOutside || onInteractOutside) {
-        const handler = callAll(onFocusOutside, onInteractOutside) as EventListener
-        node.addEventListener(FOCUS_OUTSIDE_EVENT, handler, { once: true })
-      }
+  function fireFocusOutside(event: FocusEvent, target: HTMLElement | null) {
+    if (!node || !isEventOutside(event, target)) return
 
-      fireCustomEvent(node, FOCUS_OUTSIDE_EVENT, {
-        bubbles: false,
-        cancelable: true,
-        detail: {
-          originalEvent: event,
-          contextmenu: false,
-          focusable: isFocusable(target),
-          target,
-        },
-      })
+    if (onFocusOutside || onInteractOutside) {
+      const handler = callAll(onFocusOutside, onInteractOutside) as EventListener
+      node.addEventListener(FOCUS_OUTSIDE_EVENT, handler, { once: true })
+    }
+
+    fireCustomEvent(node, FOCUS_OUTSIDE_EVENT, {
+      bubbles: false,
+      cancelable: true,
+      detail: {
+        originalEvent: event,
+        contextmenu: false,
+        focusable: isFocusable(target),
+        target,
+      },
     })
   }
+
+  const cleanups = new Set<VoidFunction>()
+
+  cleanups.add(addDomEvent(doc, "pointerdown", onPointerDown, true))
+  cleanups.add(parentWin.addEventListener("pointerdown", onPointerDown, true))
+  cleanups.add(frames.addEventListener("pointerdown", onPointerDown, true))
+  // A canceled touch (e.g. a scroll) gets no click
+  cleanups.add(addDomEvent(doc, "pointercancel", clearPendingClick, true))
+  cleanups.add(parentWin.addEventListener("pointercancel", clearPendingClick, true))
+  cleanups.add(frames.addEventListener("pointercancel", clearPendingClick, true))
 
   if (!isTouchDevice()) {
     cleanups.add(addDomEvent(doc, "focusin", onFocusin, true))
@@ -258,27 +330,37 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
     cleanups.add(frames.addEventListener("focusin", onFocusin, true))
   }
 
+  if (opening) {
+    INPUT_TYPES.forEach((type) => {
+      cleanups.add(addDomEvent(doc, type, onOpeningInput, true))
+      cleanups.add(parentWin.addEventListener(type, onOpeningInput, true))
+      cleanups.add(frames.addEventListener(type, onOpeningInput, true))
+    })
+  }
+
   return () => {
-    clearTimeout(timer)
+    openingFrame.cancel()
     focusFrame.cancel()
-    pointerdownCleanups.forEach((fn) => fn())
+    pointerFrames.forEach((frame) => frame.cancel())
+    pointerFrames.clear()
+    clearPendingClick()
     cleanups.forEach((fn) => fn())
   }
 }
 
 export function trackInteractOutside(nodeOrFn: NodeOrFn, options: InteractOutsideOptions) {
-  const { defer } = options
-  const func = defer ? raf : (v: any) => v()
-  const cleanups: (VoidFunction | undefined)[] = []
-  cleanups.push(
-    func(() => {
-      const node = typeof nodeOrFn === "function" ? nodeOrFn() : nodeOrFn
-      cleanups.push(trackInteractOutsideImpl(node, options))
-    }),
-  )
-  return () => {
-    cleanups.forEach((fn) => fn?.())
+  const startedAt = getNow()
+
+  // A getter may return a node the framework replaces on commit: resolve it a frame later
+  if (typeof nodeOrFn === "function" && options.defer) {
+    const nodeFrame = AnimationFrame.create()
+    // Cancelling the frame also runs the cleanup it returned
+    nodeFrame.request(() => trackInteractOutsideImpl(nodeOrFn(), options, { startedAt, opening: false }))
+    return nodeFrame.cleanup
   }
+
+  const node = typeof nodeOrFn === "function" ? nodeOrFn() : nodeOrFn
+  return trackInteractOutsideImpl(node, options, { startedAt, opening: !!options.defer }) ?? noop
 }
 
 function fireCustomEvent(el: HTMLElement, type: string, init?: CustomEventInit) {

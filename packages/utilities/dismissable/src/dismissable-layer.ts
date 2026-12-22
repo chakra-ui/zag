@@ -1,4 +1,4 @@
-import { contains, getEventTarget, isHTMLElement, whenNode } from "@zag-js/dom-query"
+import { contains, isHTMLElement, whenNode } from "@zag-js/dom-query"
 import {
   trackInteractOutside,
   type FocusOutsideEvent,
@@ -109,8 +109,7 @@ function trackDismissableElementImpl(node: HTMLElement, options: DismissableElem
   assignPointerEventToLayers()
 
   function onPointerDownOutside(event: PointerDownOutsideEvent) {
-    const target = getEventTarget(event.detail.originalEvent)
-    if (layerStack.isBelowPointerBlockingLayer(node) || layerStack.isInBranch(target)) return
+    if (layerStack.isBelowPointerBlockingLayer(node) || layerStack.isInBranch(event.detail.target)) return
     options.onPointerDownOutside?.(event)
     options.onInteractOutside?.(event)
     if (event.defaultPrevented) return
@@ -121,8 +120,7 @@ function trackDismissableElementImpl(node: HTMLElement, options: DismissableElem
   }
 
   function onFocusOutside(event: FocusOutsideEvent) {
-    const target = getEventTarget(event.detail.originalEvent)
-    if (layerStack.isInBranch(target)) return
+    if (layerStack.isInBranch(event.detail.target)) return
     options.onFocusOutside?.(event)
     options.onInteractOutside?.(event)
     if (event.defaultPrevented) return
