@@ -1,5 +1,5 @@
 function isMIMEType(v: string) {
-  return v === "audio/*" || v === "video/*" || v === "image/*" || v === "text/*" || /\w+\/[-+.\w]+/g.test(v)
+  return /[\w*]+\/[-+.\w*]+/.test(v)
 }
 
 function isExt(v: string) {

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest"
+import { getAcceptAttrString } from "../src/get-accept-attr"
 import { createFileTypeValidator, isValidFileType } from "../src/is-valid-file-type"
 
 const file = (name: string, type = "") => ({ name, size: 1, type }) as File
@@ -77,5 +78,19 @@ describe("isValidFileType", () => {
     expect(images(png)[0]).toBe(true)
     expect(pdfs(png)[0]).toBe(false)
     expect(images(png)[0]).toBe(true)
+  })
+
+  test("matches */* as accept-all wildcard", () => {
+    expect(accepts("*/*", file("a.png", "image/png"))).toBe(true)
+    expect(accepts("*/*", file("a.pdf", "application/pdf"))).toBe(true)
+    expect(accepts("*/*", file("readme"))).toBe(true)
+  })
+
+  test("keeps wildcard mime groups in accept attr string", () => {
+    expect(getAcceptAttrString(["application/*"])).toBe("application/*")
+    expect(getAcceptAttrString(["font/*", ".woff2"])).toBe("font/*,.woff2")
+    expect(getAcceptAttrString(["*/*"])).toBe("*/*")
+    expect(getAcceptAttrString([" image/png"])).toBe(" image/png")
+    expect(getAcceptAttrString({ "application/*": [".pdf"] })).toBe("application/*,.pdf")
   })
 })

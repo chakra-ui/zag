@@ -28,6 +28,7 @@ function matches(matchers: AcceptMatchers, file: File) {
   if (matchers.mimes.includes(mimeType)) return true
 
   if (matchers.baseMimes.length) {
+    if (matchers.baseMimes.includes("*")) return true
     const slash = mimeType.indexOf("/")
     if (matchers.baseMimes.includes(slash === -1 ? mimeType : mimeType.slice(0, slash))) return true
   }
