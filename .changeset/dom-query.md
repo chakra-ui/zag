@@ -33,3 +33,5 @@
 - Fix nested scroll detection at RTL, reversed and fractional-pixel scroll edges.
 
 - Add `isElementDisabled`, which also counts `aria-disabled` and `data-disabled`.
+
+- Fix a popup staying open when the user tabs or clicks away right after it opens.
