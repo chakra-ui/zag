@@ -10,7 +10,6 @@
     "build",
     "examples/preact-ts",
     "examples/vue-ts",
-    "plop-templates",
     "**/*.d.ts",
     "**/.output",
     "website/styled-system"

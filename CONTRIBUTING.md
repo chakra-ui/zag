@@ -26,15 +26,13 @@ Build the packages before starting example apps or browser tests so their worksp
 
 ## Development commands
 
-| Task                         | Command                 |
-| ---------------------------- | ----------------------- |
-| Build packages               | `pnpm build`            |
-| Run unit tests               | `pnpm test`             |
-| Check types                  | `pnpm typecheck`        |
-| Lint                         | `pnpm lint`             |
-| Generate a component machine | `pnpm generate-machine` |
-| Generate a utility package   | `pnpm generate-util`    |
-| Start the docs website       | `pnpm start-website`    |
+| Task                   | Command              |
+| ---------------------- | -------------------- |
+| Build packages         | `pnpm build`         |
+| Run unit tests         | `pnpm test`          |
+| Check types            | `pnpm typecheck`     |
+| Lint                   | `pnpm lint`          |
+| Start the docs website | `pnpm start-website` |
 
 Example apps live in [`examples/`](./examples). Use these commands to test changes in a framework:
 

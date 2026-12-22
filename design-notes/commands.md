@@ -51,11 +51,9 @@ pnpm format             # Fix formatting
 pnpm typecheck          # TypeScript type checking
 ```
 
-## Code Generation
+## Package Sync
 
 ```bash
-pnpm generate-machine   # Generate new component machine
-pnpm generate-util      # Generate new utility package
 pnpm sync-pkgs          # Sync package dependencies
 ```
 

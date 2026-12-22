@@ -577,12 +577,9 @@ DragManager.ts              ✗ Wrong
 
 Follow these steps to create a new component:
 
-### 1. Generate Package Scaffold
+### 1. Create the Package
 
-```bash
-pnpm generate-machine
-# Follow prompts to create package structure
-```
+Copy a small machine package, like `packages/machines/toggle`, and rename its files and package name.
 
 ### 2. Define Anatomy
 
