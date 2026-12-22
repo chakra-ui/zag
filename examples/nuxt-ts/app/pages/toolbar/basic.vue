@@ -35,8 +35,7 @@ const alignmentService = useMachine(
   toggleGroup.machine,
   computed(() => ({
     id: alignmentId,
-    disabled: api.value.disabled,
-    orientation: api.value.orientation,
+    toolbar: api.value,
     defaultValue: ["left"],
   })),
 )
@@ -59,8 +58,16 @@ const fontApi = computed(() => select.connect(fontService, normalizeProps))
   <main class="toolbar">
     <div v-bind="api.getRootProps()">
       <div v-bind="alignmentApi.getRootProps()">
-        <button v-bind="alignmentApi.getItemProps({ value: 'left' })" aria-label="Align left"><AlignLeftIcon /></button>
-        <button v-bind="alignmentApi.getItemProps({ value: 'right' })" aria-label="Align right">
+        <button
+          v-bind="mergeProps(alignmentApi.getItemProps({ value: 'left' }), api.getItemProps({ value: 'left' }))"
+          aria-label="Align left"
+        >
+          <AlignLeftIcon />
+        </button>
+        <button
+          v-bind="mergeProps(alignmentApi.getItemProps({ value: 'right' }), api.getItemProps({ value: 'right' }))"
+          aria-label="Align right"
+        >
           <AlignRightIcon />
         </button>
       </div>

@@ -4,12 +4,12 @@ import { createSharedMutationObserver } from "@zag-js/dom-query/observe"
 import * as dom from "./toolbar.dom"
 import type { ToolbarSchema } from "./toolbar.types"
 
-const { not } = createGuards<ToolbarSchema>()
+const { and, not } = createGuards<ToolbarSchema>()
 
 const itemObserver = /* @__PURE__ */ createSharedMutationObserver({
   childList: true,
   subtree: true,
-  attributeFilter: ["disabled", "data-disabled"],
+  attributeFilter: ["disabled", "data-disabled", "data-toolbar-value"],
 })
 
 export const machine = createMachine<ToolbarSchema>({
@@ -40,7 +40,7 @@ export const machine = createMachine<ToolbarSchema>({
       focusedValue: bindable<string | null>(() => ({
         defaultValue: null,
       })),
-      hasInteracted: bindable<boolean>(() => ({
+      itemHasTabStop: bindable<boolean>(() => ({
         defaultValue: false,
       })),
       isClickFocus: bindable<boolean>(() => ({
@@ -59,25 +59,26 @@ export const machine = createMachine<ToolbarSchema>({
     // A nested composite's own item took focus, and with it the tab stop
     "DESCENDANT.FOCUS": {
       target: "focused",
-      actions: ["setHasInteracted", "clearFocusedValue"],
+      actions: ["setItemHasTabStop", "clearFocusedValue"],
     },
-    "ITEMS.CHANGE": {
-      actions: ["syncHasInteracted"],
+    "ITEMS.MUTATE": {
+      guard: and("itemHasTabStop", not("hasReachableTabStop")),
+      actions: ["clearItemHasTabStop", "clearFocusedValue"],
     },
   },
 
   states: {
-    // Active only before the first successful focus — the root then permanently cedes its tabindex.
+    // Active only before the first successful focus
     idle: {
       on: {
         "ROOT.FOCUS": {
           target: "focused",
           guard: not("isClickFocus"),
-          actions: ["focusFirstItem", "setHasInteracted", "clearClickFocus"],
+          actions: ["focusFirstItem", "setItemHasTabStop", "clearClickFocus"],
         },
         "ITEM.FOCUS": {
           target: "focused",
-          actions: ["setFocusedValue", "setHasInteracted"],
+          actions: ["setFocusedValue", "setItemHasTabStop"],
         },
       },
     },
@@ -89,7 +90,7 @@ export const machine = createMachine<ToolbarSchema>({
           actions: ["focusFirstItem", "clearClickFocus"],
         },
         "ITEM.FOCUS": {
-          actions: ["setFocusedValue"],
+          actions: ["setFocusedValue", "setItemHasTabStop"],
         },
         "ITEM.FOCUS_NEXT": {
           actions: ["focusNextItem"],
@@ -110,6 +111,13 @@ export const machine = createMachine<ToolbarSchema>({
   implementations: {
     guards: {
       isClickFocus: ({ context }) => context.get("isClickFocus"),
+      itemHasTabStop: ({ context }) => context.get("itemHasTabStop"),
+      // The rendered tabindex lags the state, so check the remembered item
+      hasReachableTabStop: ({ context, scope }) => {
+        const focusedValue = context.get("focusedValue")
+        if (focusedValue == null) return dom.hasFocusableItem(scope)
+        return dom.getItemEl(scope, focusedValue) != null
+      },
     },
 
     actions: {
@@ -119,14 +127,11 @@ export const machine = createMachine<ToolbarSchema>({
       clearClickFocus({ context }) {
         context.set("isClickFocus", false)
       },
-      setHasInteracted({ context }) {
-        context.set("hasInteracted", true)
+      setItemHasTabStop({ context }) {
+        context.set("itemHasTabStop", true)
       },
-      syncHasInteracted({ context, scope }) {
-        if (!context.get("hasInteracted")) return
-        if (dom.hasFocusableItem(scope)) return
-        context.set("hasInteracted", false)
-        context.set("focusedValue", null)
+      clearItemHasTabStop({ context }) {
+        context.set("itemHasTabStop", false)
       },
       setFocusedValue({ context, event }) {
         context.set("focusedValue", event.value)
@@ -171,7 +176,7 @@ export const machine = createMachine<ToolbarSchema>({
       trackItemMutations({ scope, send }) {
         const root = dom.getRootEl(scope)
         if (!root) return
-        return itemObserver.observe(root, () => send({ type: "ITEMS.CHANGE" }))
+        return itemObserver.observe(root, () => send({ type: "ITEMS.MUTATE" }))
       },
     },
   },

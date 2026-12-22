@@ -13,9 +13,10 @@ export const isItemEl = (ctx: Scope, el: HTMLElement | null) => !!el?.matches(ct
 export const getElements = (ctx: Scope): HTMLElement[] => {
   const root = getRootEl(ctx)
   if (!root) return []
-  const els = ctx.queryAll<HTMLElement>(`${ctx.selector(parts.item)}, [data-toggle-group-item]`)
+  const els = ctx.queryAll<HTMLElement>(ctx.selector(parts.item))
   return els.filter((el) => {
     if (el.closest(ctx.selector(parts.root)) !== root || isElementHidden(el)) return false
+    if (el.matches(":disabled")) return false
     return !el.hasAttribute("data-disabled") || el.hasAttribute("data-focusable-when-disabled")
   })
 }

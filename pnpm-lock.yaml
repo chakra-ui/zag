@@ -3709,6 +3709,9 @@ importers:
         specifier: workspace:*
         version: link:../../utilities/core
     devDependencies:
+      '@zag-js/testing':
+        specifier: workspace:*
+        version: link:../../testing
       clean-package:
         specifier: 2.2.0
         version: 2.2.0
@@ -4019,6 +4022,9 @@ importers:
         specifier: workspace:*
         version: link:../../utilities/core
     devDependencies:
+      '@zag-js/testing':
+        specifier: workspace:*
+        version: link:../../testing
       clean-package:
         specifier: 2.2.0
         version: 2.2.0
@@ -4041,6 +4047,15 @@ importers:
         specifier: workspace:*
         version: link:../../utilities/core
     devDependencies:
+      '@zag-js/segmented-control':
+        specifier: workspace:*
+        version: link:../segmented-control
+      '@zag-js/testing':
+        specifier: workspace:*
+        version: link:../../testing
+      '@zag-js/toggle-group':
+        specifier: workspace:*
+        version: link:../toggle-group
       clean-package:
         specifier: 2.2.0
         version: 2.2.0

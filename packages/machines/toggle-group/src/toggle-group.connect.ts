@@ -16,7 +16,7 @@ export function connect<T extends PropTypes>(
   const multiple = !!prop("multiple")
   const rovingFocus = prop("rovingFocus")
   const isHorizontal = prop("orientation") === "horizontal"
-  const isWithinToolbar = context.get("isWithinToolbar")
+  const inToolbar = prop("toolbar") != null
 
   // -----------------------------------------------------------------------------
   // State getters: pure, serializable per-part state, independent of `normalize`
@@ -53,7 +53,7 @@ export function connect<T extends PropTypes>(
         dir: prop("dir"),
         role: "group",
         // The items are the tab stops in a toolbar or without roving focus
-        tabIndex: isWithinToolbar || disabled || !rovingFocus ? undefined : context.get("hasInteracted") ? -1 : 0,
+        tabIndex: disabled || !rovingFocus ? undefined : context.get("itemHasTabStop") ? -1 : 0,
         "data-disabled": dataAttr(rootState.disabled),
         "data-multiple": dataAttr(rootState.multiple),
         "data-orientation": rootState.orientation,
@@ -78,8 +78,7 @@ export function connect<T extends PropTypes>(
           const target = event.relatedTarget as HTMLElement | null
           if (contains(event.currentTarget, target)) return
           if (disabled) return
-          const toolbar = isWithinToolbar ? event.currentTarget.closest("[role=toolbar]") : null
-          send({ type: "ROOT.BLUR", withinToolbar: contains(toolbar, target) })
+          send({ type: "ROOT.BLUR" })
         },
       })
     },
@@ -95,7 +94,7 @@ export function connect<T extends PropTypes>(
         id: itemState.id,
         "data-value": props.value,
         type: "button",
-        disabled: itemState.disabled,
+        disabled: inToolbar ? undefined : itemState.disabled,
         tabIndex: rovingFocus ? rovingTabIndex : undefined,
         "aria-pressed": itemState.pressed,
         "data-pressed": dataAttr(itemState.pressed),
@@ -122,9 +121,9 @@ export function connect<T extends PropTypes>(
 
           if (!rovingFocus) return
 
-          const currentLoopFocus = prop("loopFocus") && !isWithinToolbar
-          const hasNext = () => dom.getNextEl(scope, itemState.id, currentLoopFocus)?.id !== itemState.id
-          const hasPrev = () => dom.getPrevEl(scope, itemState.id, currentLoopFocus)?.id !== itemState.id
+          const loopFocus = prop("loopFocus")
+          const hasNext = () => dom.getNextEl(scope, itemState.id, loopFocus)?.id !== itemState.id
+          const hasPrev = () => dom.getPrevEl(scope, itemState.id, loopFocus)?.id !== itemState.id
 
           let handled = false
 
@@ -140,10 +139,10 @@ export function connect<T extends PropTypes>(
           } else if (!isHorizontal && key === "ArrowDown" && hasNext()) {
             send({ type: "TOGGLE.FOCUS_NEXT" })
             handled = true
-          } else if (key === "Home" && !isWithinToolbar) {
+          } else if (key === "Home") {
             send({ type: "TOGGLE.FOCUS_FIRST" })
             handled = true
-          } else if (key === "End" && !isWithinToolbar) {
+          } else if (key === "End") {
             send({ type: "TOGGLE.FOCUS_LAST" })
             handled = true
           }

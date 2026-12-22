@@ -656,7 +656,7 @@ export const machine = createMachine<MenuSchema>({
         "INPUT.CHANGE": {
           actions: ["syncInputHighlight"],
         },
-        "ITEMS.CHANGE": {
+        "ITEMS.MUTATE": {
           actions: ["syncInputHighlight"],
         },
         TAB: {
@@ -778,7 +778,7 @@ export const machine = createMachine<MenuSchema>({
         const frame = raf(() => {
           const listEl = dom.getListEl(scope, dom.getContentEl(scope, context.get("triggerValue")))
           if (!listEl || !dom.getInputEl(scope)) return
-          stopObserving = listObserver.observe(listEl, () => send({ type: "ITEMS.CHANGE" }))
+          stopObserving = listObserver.observe(listEl, () => send({ type: "ITEMS.MUTATE" }))
         })
         return () => {
           frame()

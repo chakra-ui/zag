@@ -7,23 +7,25 @@ import { isArray, ensureProps } from "@zag-js/utils/guard"
 import * as dom from "./toggle-group.dom"
 import type { ToggleGroupSchema } from "./toggle-group.types"
 
-const { not } = createGuards<ToggleGroupSchema>()
+const { and, not } = createGuards<ToggleGroupSchema>()
 
 const itemObserver = /* @__PURE__ */ createSharedMutationObserver({
   childList: true,
   subtree: true,
-  attributeFilter: ["disabled", "data-disabled"],
+  attributeFilter: ["disabled", "data-disabled", "data-value"],
 })
 
 export const machine = createMachine<ToggleGroupSchema>({
   props({ props }) {
+    const toolbar = props.toolbar
     return {
       defaultValue: [],
-      orientation: "horizontal",
-      rovingFocus: true,
       loopFocus: true,
       deselectable: true,
       ...props,
+      orientation: props.orientation ?? toolbar?.orientation ?? "horizontal",
+      disabled: props.disabled || toolbar?.disabled,
+      rovingFocus: toolbar ? false : (props.rovingFocus ?? true),
     }
   },
 
@@ -45,20 +47,13 @@ export const machine = createMachine<ToggleGroupSchema>({
       focusedValue: bindable<string | null>(() => ({
         defaultValue: null,
       })),
-      hasInteracted: bindable<boolean>(() => ({
+      itemHasTabStop: bindable<boolean>(() => ({
         defaultValue: false,
       })),
       isClickFocus: bindable<boolean>(() => ({
         defaultValue: false,
       })),
-      isWithinToolbar: bindable<boolean>(() => ({
-        defaultValue: false,
-      })),
     }
-  },
-
-  computed: {
-    currentLoopFocus: ({ context, prop }) => prop("loopFocus") && !context.get("isWithinToolbar"),
   },
 
   refs() {
@@ -66,8 +61,6 @@ export const machine = createMachine<ToggleGroupSchema>({
       focusFrame: AnimationFrame.create(),
     }
   },
-
-  entry: ["checkIfWithinToolbar"],
 
   exit: ["cancelFocusFrame"],
 
@@ -84,23 +77,24 @@ export const machine = createMachine<ToggleGroupSchema>({
     "ROOT.BLUR": {
       actions: ["clearClickFocus"],
     },
-    "ITEMS.CHANGE": {
-      actions: ["syncHasInteracted"],
+    "ITEMS.MUTATE": {
+      guard: and("itemHasTabStop", not("hasReachableTabStop")),
+      actions: ["clearItemHasTabStop", "clearFocusedValue"],
     },
   },
 
   states: {
-    // Active only before the first successful focus — the root then permanently cedes its tabindex.
+    // Active only before the first successful focus
     idle: {
       on: {
         "ROOT.FOCUS": {
           target: "focused",
           guard: not("isClickFocus"),
-          actions: ["focusEntryToggle", "setHasInteracted", "clearClickFocus"],
+          actions: ["focusEntryToggle", "setItemHasTabStop", "clearClickFocus"],
         },
         "TOGGLE.FOCUS": {
           target: "focused",
-          actions: ["setFocusedValue", "setHasInteracted"],
+          actions: ["setFocusedValue", "setItemHasTabStop"],
         },
       },
     },
@@ -108,22 +102,15 @@ export const machine = createMachine<ToggleGroupSchema>({
     focused: {
       exit: ["cancelFocusFrame"],
       on: {
-        "ROOT.BLUR": [
-          {
-            // The toolbar now holds the only tab stop
-            guard: "isFocusWithinToolbar",
-            actions: ["clearClickFocus", "cancelFocusFrame", "clearFocusedValue"],
-          },
-          {
-            actions: ["clearClickFocus", "cancelFocusFrame"],
-          },
-        ],
+        "ROOT.BLUR": {
+          actions: ["clearClickFocus", "cancelFocusFrame"],
+        },
         "ROOT.FOCUS": {
           guard: not("isClickFocus"),
           actions: ["focusEntryToggle", "clearClickFocus"],
         },
         "TOGGLE.FOCUS": {
-          actions: ["setFocusedValue"],
+          actions: ["setFocusedValue", "setItemHasTabStop"],
         },
         "TOGGLE.FOCUS_NEXT": {
           actions: ["focusNextToggle"],
@@ -144,7 +131,13 @@ export const machine = createMachine<ToggleGroupSchema>({
   implementations: {
     guards: {
       isClickFocus: ({ context }) => context.get("isClickFocus"),
-      isFocusWithinToolbar: ({ event }) => !!event.withinToolbar,
+      itemHasTabStop: ({ context }) => context.get("itemHasTabStop"),
+      // The rendered tabindex lags the state, so check the remembered item
+      hasReachableTabStop: ({ context, scope }) => {
+        const focusedValue = context.get("focusedValue")
+        if (focusedValue != null) return dom.getItemEl(scope, focusedValue) != null
+        return dom.hasFocusableItem(scope)
+      },
     },
 
     actions: {
@@ -154,18 +147,11 @@ export const machine = createMachine<ToggleGroupSchema>({
       clearClickFocus({ context }) {
         context.set("isClickFocus", false)
       },
-      setHasInteracted({ context }) {
-        context.set("hasInteracted", true)
+      setItemHasTabStop({ context }) {
+        context.set("itemHasTabStop", true)
       },
-      syncHasInteracted({ context, scope }) {
-        if (!context.get("hasInteracted")) return
-        if (dom.hasFocusableItem(scope)) return
-        context.set("hasInteracted", false)
-        context.set("focusedValue", null)
-      },
-      checkIfWithinToolbar({ context, scope }) {
-        const closestToolbar = dom.getRootEl(scope)?.closest("[role=toolbar]")
-        context.set("isWithinToolbar", !!closestToolbar)
+      clearItemHasTabStop({ context }) {
+        context.set("itemHasTabStop", false)
       },
       setFocusedValue({ context, event }) {
         context.set("focusedValue", event.value)
@@ -187,7 +173,7 @@ export const machine = createMachine<ToggleGroupSchema>({
         }
         context.set("value", next)
       },
-      focusNextToggle({ context, scope, computed, refs }) {
+      focusNextToggle({ context, scope, prop, refs }) {
         const focusedEl = scope.getActiveElement()
         const containers = [dom.getRootEl(scope)]
         refs.get("focusFrame").request(() => {
@@ -196,10 +182,10 @@ export const machine = createMachine<ToggleGroupSchema>({
           const focusedValue = context.get("focusedValue")
           if (!focusedValue) return
           const id = dom.getItemId(scope, focusedValue)
-          dom.focusItem(scope, dom.getNextEl(scope, id, computed("currentLoopFocus")))
+          dom.focusItem(scope, dom.getNextEl(scope, id, prop("loopFocus")))
         })
       },
-      focusPrevToggle({ context, scope, computed, refs }) {
+      focusPrevToggle({ context, scope, prop, refs }) {
         const focusedEl = scope.getActiveElement()
         const containers = [dom.getRootEl(scope)]
         refs.get("focusFrame").request(() => {
@@ -208,7 +194,7 @@ export const machine = createMachine<ToggleGroupSchema>({
           const focusedValue = context.get("focusedValue")
           if (!focusedValue) return
           const id = dom.getItemId(scope, focusedValue)
-          dom.focusItem(scope, dom.getPrevEl(scope, id, computed("currentLoopFocus")))
+          dom.focusItem(scope, dom.getPrevEl(scope, id, prop("loopFocus")))
         })
       },
       focusEntryToggle({ scope, refs }) {
@@ -247,7 +233,7 @@ export const machine = createMachine<ToggleGroupSchema>({
       trackItemMutations({ scope, send }) {
         const root = dom.getRootEl(scope)
         if (!root) return
-        return itemObserver.observe(root, () => send({ type: "ITEMS.CHANGE" }))
+        return itemObserver.observe(root, () => send({ type: "ITEMS.MUTATE" }))
       },
     },
   },

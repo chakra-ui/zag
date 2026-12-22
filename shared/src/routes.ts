@@ -918,6 +918,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "with-number-input", title: "With Number Input" },
       { slug: "with-tooltip", title: "With Tooltip" },
       { slug: "with-checkbox", title: "With Checkbox" },
+      { slug: "with-segmented-control", title: "With Segmented Control" },
       { slug: "conditional-items", title: "Conditional Items" },
       { slug: "rtl", title: "RTL" },
     ],

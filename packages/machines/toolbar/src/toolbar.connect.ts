@@ -62,7 +62,7 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
         "data-orientation": orientation,
         "aria-disabled": ariaAttr(rootDisabled),
         "data-disabled": dataAttr(rootDisabled),
-        tabIndex: context.get("hasInteracted") ? -1 : 0,
+        tabIndex: context.get("itemHasTabStop") ? -1 : 0,
         style: { outline: "none" },
         onMouseDown(event) {
           const root = event.currentTarget
@@ -76,9 +76,8 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
         onFocus(event) {
           const target = getEventTarget<HTMLElement>(event)
           if (event.currentTarget !== target) {
-            if (contains(event.currentTarget, target) && !dom.isItemEl(scope, target)) {
-              send({ type: "DESCENDANT.FOCUS" })
-            }
+            if (!contains(event.currentTarget, target) || dom.isItemEl(scope, target)) return
+            send({ type: "DESCENDANT.FOCUS" })
             return
           }
           if (context.get("isClickFocus")) return

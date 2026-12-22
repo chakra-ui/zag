@@ -109,8 +109,7 @@ export function Toggles(props: TogglesProps) {
   const { toolbar: toolbarApi, label, items, ...groupProps } = props
   const service = useMachine(toggleGroup.machine, {
     id: useId(),
-    disabled: toolbarApi.disabled,
-    orientation: toolbarApi.orientation,
+    toolbar: toolbarApi,
     ...groupProps,
   })
   const api = toggleGroup.connect(service, normalizeProps)
@@ -121,7 +120,10 @@ export function Toggles(props: TogglesProps) {
           key={item.value}
           className={styles.Item}
           aria-label={item.label}
-          {...api.getItemProps({ value: item.value })}
+          {...mergeProps(
+            api.getItemProps({ value: item.value }),
+            toolbarApi.getItemProps({ value: item.value }),
+          )}
         >
           <item.icon />
         </button>

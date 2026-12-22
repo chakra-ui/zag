@@ -8,9 +8,8 @@ package: "@zag-js/toolbar"
 group: "Navigation & layout"
 ---
 
-A toolbar groups related controls, like the formatting buttons of an editor or
-the tools of a canvas. Tab enters it once, and the arrow keys move between its
-buttons, toggles, menus and fields.
+A toolbar groups related controls, like an editor's formatting buttons or a
+canvas's tools. Tab enters it once, and the arrow keys move between items.
 
 <Resources pkg="@zag-js/toolbar" />
 
@@ -36,10 +35,9 @@ Root
 
 </AnatomyTabs>
 
-Each part has a props getter and a data attribute named after it. For example,
-Separator uses `api.getSeparatorProps()` and is styled with
-`[data-toolbar-separator]`. Buttons use `getItemProps`, links use `getLinkProps`
-and text fields use `getInputProps`.
+Each part has a props getter and a data attribute, like
+`api.getSeparatorProps()` and `[data-toolbar-separator]`. Buttons use
+`getItemProps`, links `getLinkProps` and text fields `getInputProps`.
 
 ## Usage
 
@@ -48,11 +46,13 @@ and text fields use `getInputProps`.
 Name the toolbar with `aria-label`, and give every icon-only item its own. Each
 item needs a unique `value`.
 
-### Toggle groups
+### Toggle groups and segmented controls
 
-A [toggle group](/components/react/toggle-group) inside a toolbar joins its
-arrow-key navigation instead of adding another tab stop. Pass the toolbar's
-`orientation` and `disabled` so the two agree.
+Pass the toolbar's api as `toolbar` to a
+[toggle group](/components/react/toggle-group) or
+[segmented control](/components/react/segmented-control), and merge both
+`getItemProps` on each item. The toolbar owns the tab stop and the arrow keys.
+To disable one item, pass `disabled` to both.
 
 <Example id="ToolbarToggleGroups">
 
@@ -62,9 +62,9 @@ arrow-key navigation instead of adding another tab stop. Pass the toolbar's
 
 ### Groups
 
-`getGroupProps` names a set of related items for screen readers. Separators draw
-a line between sets. A group's `disabled` only marks the group, so pass it to
-each item too.
+`getGroupProps` labels related items for screen readers, and separators draw a
+line between sets. A group's `disabled` only marks the group, so pass it to each
+item too.
 
 <Example id="ToolbarGroups">
 
@@ -74,11 +74,10 @@ each item too.
 
 ### Menus
 
-To put a [menu](/components/react/menu) trigger in the toolbar, merge the
-trigger props and the toolbar item props onto one button. The toolbar doesn't
-set an id on its items, so the menu keeps its own. In a horizontal toolbar,
-`ArrowDown` opens the menu while the left and right arrows keep moving between
-items. In a vertical toolbar, `ArrowRight` opens it instead.
+Merge a [menu](/components/react/menu)'s trigger props and the item props onto
+one button. The menu keeps its own id. In a horizontal toolbar, `ArrowDown`
+opens the menu and the side arrows keep moving between items. In a vertical
+toolbar, `ArrowRight` opens it.
 
 <Example id="ToolbarMenu">
 
@@ -89,8 +88,8 @@ items. In a vertical toolbar, `ArrowRight` opens it instead.
 ### Selects
 
 A [select](/components/react/select) trigger joins the same way. While it's
-closed, the arrow keys along the toolbar move through it instead of changing the
-value. `Enter` or `Space` opens it.
+closed, the toolbar's arrow keys move past it without changing the value, and
+`Enter` or `Space` opens it.
 
 <Example id="ToolbarSelect">
 
@@ -100,14 +99,13 @@ value. `Enter` or `Space` opens it.
 
 ### Text fields
 
-Use `getInputProps` for a text field. The arrow keys move its caret, and leave
-the field only from the start or end of its text. `Home` and `End` stay in the
-field.
+Use `getInputProps` for a text field. The arrow keys move the caret and leave
+the field only at either end of its text. `Home` and `End` stay in the field.
 
 <CodeSnippet id="toolbar/input.mdx" />
 
-To put a [number input](/components/react/number-input) in the toolbar, merge
-both input props. `ArrowUp` and `ArrowDown` still step its value.
+For a [number input](/components/react/number-input), merge both input props.
+`ArrowUp` and `ArrowDown` still step the value.
 
 <Example id="ToolbarInputs">
 
@@ -117,8 +115,8 @@ both input props. `ArrowUp` and `ArrowDown` still step its value.
 
 ### Tooltips
 
-Icon-only items often need a [tooltip](/components/react/tooltip). Merge the
-trigger props and the item props, like a menu.
+Icon-only items usually want a [tooltip](/components/react/tooltip). Merge its
+trigger props with the item props.
 
 <Example id="ToolbarTooltips">
 
@@ -128,11 +126,10 @@ trigger props and the item props, like a menu.
 
 ### Popovers
 
-A [popover](/components/react/popover), like a link editor, joins the same way.
-The same goes for other triggers, like a
-[color picker](/components/react/color-picker) or
-[dialog](/components/react/dialog): merge the trigger props and the item props.
-`Escape` returns focus to the trigger, so the toolbar resumes there.
+A [popover](/components/react/popover), like a link editor, joins the same way,
+as do other triggers like a [color picker](/components/react/color-picker) or
+[dialog](/components/react/dialog). `Escape` returns focus to the trigger, so
+the toolbar resumes there.
 
 <Example id="ToolbarPopover">
 
@@ -142,8 +139,8 @@ The same goes for other triggers, like a
 
 ### Links
 
-Use `getLinkProps` for a link, like a link to related pages. It joins the arrow
-keys like any item and can't be disabled.
+Use `getLinkProps` for a link. It joins the arrow keys like any item and can't
+be disabled.
 
 <Example id="ToolbarLinks">
 
@@ -153,9 +150,8 @@ keys like any item and can't be disabled.
 
 ### Vertical
 
-Set `orientation` to `"vertical"` for a column, like the tool palette of a
-drawing app. `ArrowUp` and `ArrowDown` move between items, and separators run
-across the column.
+Set `orientation` to `"vertical"` for a column, like a drawing app's tool
+palette. `ArrowUp` and `ArrowDown` move between items.
 
 <Example id="ToolbarVertical">
 
@@ -165,10 +161,10 @@ across the column.
 
 ### Disabled items
 
-A disabled item stays reachable with the arrow keys and gets `aria-disabled`, so
-people can find it and learn it exists. Because it isn't natively disabled, its
-clicks still fire: check `api.getItemState(item).disabled` before you act. Set
-`focusableWhenDisabled` to `false` to skip the item instead.
+A disabled item gets `aria-disabled` and stays reachable with the arrow keys, so
+people can still find it. Its clicks still fire, so check
+`api.getItemState(item).disabled` before acting. Set `focusableWhenDisabled` to
+`false` to skip it instead.
 
 <Example id="ToolbarDisabledItems">
 
@@ -209,8 +205,8 @@ Set `dir` to `"rtl"` to swap the left and right arrows.
 
 ### Keyboard shortcut
 
-Editors often let people jump to their toolbar with `Alt+F10`. Pass
-`api.focusedValue` to `api.focus`, so focus returns to where it was.
+Editors often jump to the toolbar with `Alt+F10`. Pass `api.focusedValue` to
+`api.focus` to return to the last focused item.
 
 <Example id="ToolbarFocusShortcut">
 
@@ -220,9 +216,9 @@ Editors often let people jump to their toolbar with `Alt+F10`. Pass
 
 ## Styling
 
-Each part gets `[data-toolbar-<part>]`. Use `data-orientation` on the root for a
-row or a column. A separator's `data-orientation` is the way its line runs, so
-it's `vertical` in a horizontal toolbar.
+Each part gets `[data-toolbar-<part>]`, and the root's `data-orientation` tells
+a row from a column. A separator's `data-orientation` follows its line, so it's
+`vertical` in a horizontal toolbar.
 
 ```css
 [data-toolbar-root] {
@@ -249,9 +245,9 @@ it's `vertical` in a horizontal toolbar.
 }
 ```
 
-Items get `data-disabled`, and a menu or select trigger keeps its own
-`data-state`. Toggle group items keep their own part, so style them with
-`[data-toggle-group-item]` and `data-pressed`.
+Items get `data-disabled`, and menu or select triggers keep their own
+`data-state`. Style toggle group items with `[data-toggle-group-item]` and
+`data-pressed`.
 
 ```css
 [data-toolbar-item] {

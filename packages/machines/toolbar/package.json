@@ -33,6 +33,9 @@
     "@zag-js/types": "workspace:*"
   },
   "devDependencies": {
+    "@zag-js/segmented-control": "workspace:*",
+    "@zag-js/testing": "workspace:*",
+    "@zag-js/toggle-group": "workspace:*",
     "clean-package": "2.2.0"
   },
   "scripts": {

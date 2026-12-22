@@ -427,7 +427,7 @@
     {
       "from": "open",
       "to": null,
-      "event": "ITEMS.CHANGE",
+      "event": "ITEMS.MUTATE",
       "guard": null
     },
     {

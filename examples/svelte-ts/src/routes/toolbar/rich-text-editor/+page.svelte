@@ -57,8 +57,7 @@
 
   const formatService = useMachine(toggleGroup.machine, () => ({
     id: `${id}-format`,
-    disabled: api.disabled,
-    orientation: api.orientation,
+    toolbar: api,
     multiple: true,
     defaultValue: [],
     onValueChange(details) {
@@ -69,8 +68,7 @@
 
   const alignService = useMachine(toggleGroup.machine, () => ({
     id: `${id}-align`,
-    disabled: api.disabled,
-    orientation: api.orientation,
+    toolbar: api,
     defaultValue: ["left"],
     onValueChange(details) {
       if (details.value[0]) align = details.value[0]
@@ -114,17 +112,35 @@
       <div {...api.getSeparatorProps()}></div>
 
       <div {...formatApi.getRootProps()}>
-        <button {...formatApi.getItemProps({ value: "bold" })} aria-label="Bold"><Bold /></button>
-        <button {...formatApi.getItemProps({ value: "italic" })} aria-label="Italic"><Italic /></button>
-        <button {...formatApi.getItemProps({ value: "underline" })} aria-label="Underline"><Underline /></button>
+        <button
+          {...mergeProps(formatApi.getItemProps({ value: "bold" }), api.getItemProps({ value: "bold" }))}
+          aria-label="Bold"><Bold /></button
+        >
+        <button
+          {...mergeProps(formatApi.getItemProps({ value: "italic" }), api.getItemProps({ value: "italic" }))}
+          aria-label="Italic"><Italic /></button
+        >
+        <button
+          {...mergeProps(formatApi.getItemProps({ value: "underline" }), api.getItemProps({ value: "underline" }))}
+          aria-label="Underline"><Underline /></button
+        >
       </div>
 
       <div {...api.getSeparatorProps()}></div>
 
       <div {...alignApi.getRootProps()}>
-        <button {...alignApi.getItemProps({ value: "left" })} aria-label="Align left"><AlignLeft /></button>
-        <button {...alignApi.getItemProps({ value: "center" })} aria-label="Align center"><AlignCenter /></button>
-        <button {...alignApi.getItemProps({ value: "right" })} aria-label="Align right"><AlignRight /></button>
+        <button
+          {...mergeProps(alignApi.getItemProps({ value: "left" }), api.getItemProps({ value: "left" }))}
+          aria-label="Align left"><AlignLeft /></button
+        >
+        <button
+          {...mergeProps(alignApi.getItemProps({ value: "center" }), api.getItemProps({ value: "center" }))}
+          aria-label="Align center"><AlignCenter /></button
+        >
+        <button
+          {...mergeProps(alignApi.getItemProps({ value: "right" }), api.getItemProps({ value: "right" }))}
+          aria-label="Align right"><AlignRight /></button
+        >
       </div>
     </div>
 

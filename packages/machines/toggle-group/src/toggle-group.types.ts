@@ -1,6 +1,6 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
 import type { AnimationFrame } from "@zag-js/dom-query"
-import type { CommonProperties, DirectionProperty, Orientation, PropTypes } from "@zag-js/types"
+import type { CommonProperties, DirectionProperty, Orientation, PropTypes, ToolbarProperty } from "@zag-js/types"
 
 /* -----------------------------------------------------------------------------
  * Callback details
@@ -19,7 +19,7 @@ export interface ElementIds {
   item?: ((value: string) => string) | undefined
 }
 
-export interface ToggleGroupProps extends DirectionProperty, CommonProperties {
+export interface ToggleGroupProps extends DirectionProperty, CommonProperties, ToolbarProperty {
   /**
    * The ids of the elements in the toggle group. Useful for composition.
    */
@@ -70,10 +70,6 @@ export interface ToggleGroupProps extends DirectionProperty, CommonProperties {
 
 type PropsWithDefault = "loopFocus" | "rovingFocus" | "orientation"
 
-type ComputedContext = Readonly<{
-  currentLoopFocus: boolean
-}>
-
 interface PrivateContext {
   /**
    * Whether the toggle group was focused by a click.
@@ -85,15 +81,9 @@ interface PrivateContext {
    */
   focusedValue: string | null
   /**
-   * Whether the root has ever redirected focus to a toggle. Once true, the root
-   * permanently cedes its own tabindex to whichever toggle is tracked.
+   * Whether a toggle holds the tab stop instead of the root.
    */
-  hasInteracted: boolean
-  /**
-   * Whether the toggle group is within a toolbar.
-   * This is used to determine whether to use roving tab index.
-   */
-  isWithinToolbar: boolean
+  itemHasTabStop: boolean
   /**
    * The value of the toggle group.
    */
@@ -104,7 +94,6 @@ export interface ToggleGroupSchema {
   props: ToggleGroupProps
   defaultPropKey: PropsWithDefault
   context: PrivateContext
-  computed: ComputedContext
   state: "idle" | "focused"
   refs: {
     focusFrame: AnimationFrame

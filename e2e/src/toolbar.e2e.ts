@@ -71,7 +71,6 @@ test.describe("toolbar", () => {
     await I.focusRoot()
     await I.seeItemIsFocused("Align left")
 
-    // Bubbles past the nested toggle-group's own boundary, wrapping to the toolbar's last item.
     await I.pressKey("ArrowLeft")
     await I.seeItemIsFocused("Edited 51m ago")
   })
@@ -128,10 +127,12 @@ test.describe("toolbar", () => {
     await controls.bool("disabled")
 
     await I.focusRoot()
-    await I.seeItemIsFocused("Cut")
+    await I.seeItemIsFocused("Align left")
 
     await I.pressKey("ArrowRight")
-    await I.seeItemIsFocused("Copy")
+    await I.seeItemIsFocused("Align right")
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("Cut")
   })
 
   test("[pointer] clicking an empty part of the toolbar leaves focus where it was", async ({ page }) => {
@@ -170,7 +171,16 @@ test.describe("toolbar", () => {
     await I.seeItemIsFocused("Cut")
   })
 
-  test("[nested toggle-group] flat registry hands off at the nested group's boundary", async ({ page }) => {
+  test("[disabled] arrow keys skip a natively disabled select trigger", async ({ page, controls }) => {
+    await page.goto("/toolbar/basic")
+    await controls.bool("disabled")
+    await I.focusItem("Paste")
+
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("Edited 51m ago")
+  })
+
+  test("[toggle-group] arrow keys move from the toggles to the next toolbar item", async ({ page }) => {
     await page.goto("/toolbar/basic")
     await I.focusRoot()
     await I.seeItemIsFocused("Align left")
@@ -178,12 +188,11 @@ test.describe("toolbar", () => {
     await I.pressKey("ArrowRight")
     await I.seeItemIsFocused("Align right")
 
-    // one more step should hand off to the toolbar's own next item, not wrap
     await I.pressKey("ArrowRight")
     await I.seeItemIsFocused("Cut")
   })
 
-  test("[nested toggle-group] leaves one tab stop after focus moves on", async ({ page }) => {
+  test("[toggle-group] leaves one tab stop after focus moves on", async ({ page }) => {
     await page.goto("/toolbar/basic")
     await I.focusRoot()
     await I.pressKey("ArrowRight")
@@ -193,6 +202,82 @@ test.describe("toolbar", () => {
     await I.pressKey("ArrowRight")
     await I.seeItemIsFocused("Cut")
     await I.seeItemIsTabStop("Cut")
+  })
+
+  test("[toggle-group] clicking a toggle presses it and makes it the tab stop", async ({ page }) => {
+    await page.goto("/toolbar/basic")
+    await page.getByRole("button", { name: "Align right" }).click()
+
+    await expect(page.getByRole("button", { name: "Align right" })).toHaveAttribute("aria-pressed", "true")
+    await I.seeItemIsTabStop("Align right")
+    await expect(page.locator("[data-toolbar-root] [tabindex='0']")).toHaveCount(1)
+  })
+
+  test("[toggle-group] arrow keys cross from one toggle group to the next", async ({ page }) => {
+    await page.goto("/toolbar/rich-text-editor")
+    await I.focusItem("Underline")
+
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("Align left")
+    await I.pressKey("ArrowLeft")
+    await I.seeItemIsFocused("Underline")
+  })
+
+  test("[segmented-control] the toolbar's arrow keys move across segments without selecting them", async ({ page }) => {
+    await page.goto("/toolbar/with-segmented-control")
+    await I.focusRoot()
+    await I.seeItemIsFocused("Filter")
+
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("Sort")
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("List")
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("Board")
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("Calendar")
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("Share")
+    await expect(page.getByRole("radio", { name: "Board" })).toHaveAttribute("aria-checked", "true")
+
+    await I.pressKey("ArrowLeft")
+    await I.seeItemIsFocused("Calendar")
+    await page.keyboard.press("Space")
+    await expect(page.getByRole("radio", { name: "Calendar" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  test("[segmented-control] the arrow keys across the toolbar move and select within it", async ({ page }) => {
+    await page.goto("/toolbar/with-segmented-control")
+    await I.focusRoot()
+    await I.focusItem("Board")
+
+    await page.keyboard.press("ArrowDown")
+    await I.seeItemIsFocused("Calendar")
+    await expect(page.getByRole("radio", { name: "Calendar" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  test("[segmented-control] Home and End belong to the toolbar", async ({ page }) => {
+    await page.goto("/toolbar/with-segmented-control")
+    await I.focusRoot()
+    await I.focusItem("Board")
+
+    await I.pressKey("End")
+    await I.seeItemIsFocused("Share")
+    await I.pressKey("Home")
+    await I.seeItemIsFocused("Filter")
+  })
+
+  test("[segmented-control] keeps one tab stop for the whole toolbar", async ({ page }) => {
+    await page.goto("/toolbar/with-segmented-control")
+    await I.focusRoot()
+    await I.focusItem("Board")
+    await I.seeItemIsTabStop("Board")
+    await expect(page.locator("[data-toolbar-root] [tabindex='0']")).toHaveCount(1)
+
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsFocused("Calendar")
+    await I.seeItemIsTabStop("Calendar")
+    await expect(page.locator("[data-toolbar-root] [tabindex='0']")).toHaveCount(1)
   })
 
   test("[with-menu] opening the menu suspends toolbar arrow nav; closing restores it", async ({ page }) => {

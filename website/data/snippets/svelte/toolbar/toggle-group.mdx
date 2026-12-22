@@ -3,7 +3,7 @@
 <script lang="ts">
   import * as toggleGroup from "@zag-js/toggle-group"
   import type * as toolbar from "@zag-js/toolbar"
-  import { normalizeProps, useMachine } from "@zag-js/svelte"
+  import { mergeProps, normalizeProps, useMachine } from "@zag-js/svelte"
 
   let { toolbarApi }: { toolbarApi: toolbar.Api } = $props()
   const id = $props.id()
@@ -11,15 +11,18 @@
   const service = useMachine(toggleGroup.machine, () => ({
     id,
     multiple: true,
-    orientation: toolbarApi.orientation,
-    disabled: toolbarApi.disabled,
+    toolbar: toolbarApi,
   }))
 
   const api = $derived(toggleGroup.connect(service, normalizeProps))
 </script>
 
 <div {...api.getRootProps()} aria-label="Text style">
-  <button {...api.getItemProps({ value: "bold" })}>Bold</button>
-  <button {...api.getItemProps({ value: "italic" })}>Italic</button>
+  <button {...mergeProps(api.getItemProps({ value: "bold" }), toolbarApi.getItemProps({ value: "bold" }))}>
+    Bold
+  </button>
+  <button {...mergeProps(api.getItemProps({ value: "italic" }), toolbarApi.getItemProps({ value: "italic" }))}>
+    Italic
+  </button>
 </div>
 ```

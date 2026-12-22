@@ -10,7 +10,7 @@ import {
 } from "@zag-js/dom-query"
 import { isInternalChangeEvent } from "@zag-js/dom-query/form"
 import { isFocusVisible } from "@zag-js/dom-query/focus-visible"
-import type { EventKeyMap, NormalizeProps, PropTypes, Rect } from "@zag-js/types"
+import type { EventKeyMap, NormalizeProps, Orientation, PropTypes, Rect } from "@zag-js/types"
 import { toPx } from "@zag-js/utils/number"
 import { parts } from "./segmented-control.anatomy"
 import * as dom from "./segmented-control.dom"
@@ -35,6 +35,7 @@ export function connect<T extends PropTypes>(
   const readOnly = !!prop("readOnly")
   const orientation = prop("orientation")
   const tabStopValue = context.get("tabStopValue") ?? value
+  const toolbar = prop("toolbar")
   const indicatorValue = computed("indicatorValue")
 
   // Server render, or the indicator hasn't been measured yet (e.g. inside a hidden panel)
@@ -149,8 +150,8 @@ export function connect<T extends PropTypes>(
         type: "button",
         role: "radio",
         dir: prop("dir"),
-        disabled: itemState.disabled,
-        tabIndex: tabStopValue === props.value ? 0 : -1,
+        disabled: toolbar ? undefined : itemState.disabled,
+        tabIndex: toolbar ? undefined : tabStopValue === props.value ? 0 : -1,
         "aria-checked": itemState.checked,
         "aria-labelledby": dom.getItemTextId(scope, props.value),
         "aria-invalid": itemState.invalid || undefined,
@@ -209,6 +210,7 @@ export function connect<T extends PropTypes>(
 
           // Left and right swap in RTL, in either orientation
           const key = getEventKey(event, { dir: prop("dir") })
+          if (toolbar && isToolbarKey(key, toolbar.orientation)) return
           const exec = keyMap[key]
           if (!exec) return
 
@@ -281,3 +283,9 @@ export function connect<T extends PropTypes>(
 }
 
 const isRectEmpty = (rect: Rect | null) => rect == null || (rect.width === 0 && rect.height === 0)
+
+function isToolbarKey(key: string, orientation: Orientation) {
+  if (key === "Home" || key === "End") return true
+  if (orientation === "horizontal") return key === "ArrowLeft" || key === "ArrowRight"
+  return key === "ArrowUp" || key === "ArrowDown"
+}

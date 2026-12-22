@@ -627,6 +627,7 @@ export const routes: RouteDefinition[] = [
   { path: "/toolbar/with-checkbox", component: lazy(() => import("./pages/toolbar/with-checkbox")) },
   { path: "/toolbar/with-menu", component: lazy(() => import("./pages/toolbar/with-menu")) },
   { path: "/toolbar/with-number-input", component: lazy(() => import("./pages/toolbar/with-number-input")) },
+  { path: "/toolbar/with-segmented-control", component: lazy(() => import("./pages/toolbar/with-segmented-control")) },
   { path: "/toolbar/with-tooltip", component: lazy(() => import("./pages/toolbar/with-tooltip")) },
   { path: "/tooltip/aria-label", component: lazy(() => import("./pages/tooltip/aria-label")) },
   { path: "/tooltip/basic", component: lazy(() => import("./pages/tooltip/basic")) },

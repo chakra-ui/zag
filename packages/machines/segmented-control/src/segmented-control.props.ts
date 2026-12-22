@@ -15,6 +15,7 @@ export const props = createProps<SegmentedControlProps>()([
   "name",
   "onValueChange",
   "orientation",
+  "toolbar",
   "previewOnHover",
   "readOnly",
   "required",
