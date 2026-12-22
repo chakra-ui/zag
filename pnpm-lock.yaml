@@ -2792,6 +2792,9 @@ importers:
       '@internationalized/date':
         specifier: 3.12.4
         version: 3.12.4
+      '@zag-js/testing':
+        specifier: workspace:*
+        version: link:../../testing
       clean-package:
         specifier: 2.2.0
         version: 2.2.0
