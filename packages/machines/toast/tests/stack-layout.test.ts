@@ -5,6 +5,7 @@ import { VanillaMachine } from "@zag-js/vanilla"
 import { groupMachine } from "../src/toast-group.machine"
 import { machine } from "../src/toast.machine"
 import { createToastStore } from "../src/toast.store"
+import { getGroupPlacementStyle } from "../src/toast.utils"
 
 const TOAST_HEIGHT = 50
 const GAP = 16
@@ -119,6 +120,18 @@ describe("@zag-js/toast stack layout", () => {
     await flush()
 
     expect(toasts[2].service.computed("offset")).toBe(66)
+  })
+
+  test("omits --first-height until the first toast height is measured", async () => {
+    const store = createToastStore({ placement: "bottom-end", overlap: true, gap: GAP })
+    const group = new VanillaMachine(groupMachine, { id: "group", store })
+    services.push(group)
+    group.start()
+
+    expect(getGroupPlacementStyle(group.service, "bottom-end")["--first-height"]).toBeUndefined()
+
+    group.service.context.set("heights", [{ id: "t1", height: TOAST_HEIGHT }])
+    expect(getGroupPlacementStyle(group.service, "bottom-end")["--first-height"]).toBe(`${TOAST_HEIGHT}px`)
   })
 })
 
