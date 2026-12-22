@@ -1,6 +1,6 @@
 import type { Service } from "@zag-js/core"
 import { getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dom-query/dismissable"
-import { dataAttr } from "@zag-js/dom-query"
+import { dataAttr, isElementDisabled } from "@zag-js/dom-query"
 import { getClickInteraction } from "@zag-js/dom-query/popup"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./dialog.anatomy"
@@ -32,7 +32,7 @@ export function connect<T extends PropTypes>(
   function getTriggerState(props: TriggerProps = {}): TriggerState {
     const { value } = props
     const current = value == null ? false : triggerValue === value
-    return { value, current, open: value == null ? open : open && current }
+    return { value, current, open: value == null ? open : open && current, disabled: !!props.disabled }
   }
 
   function getBackdropState(): BackdropState {
@@ -79,11 +79,14 @@ export function connect<T extends PropTypes>(
         "data-state": open ? "open" : "closed",
         "aria-controls": dom.getContentId(scope),
         "data-current": dataAttr(current),
+        disabled: triggerState.disabled || undefined,
+        "data-disabled": dataAttr(triggerState.disabled),
         onPointerDown(event) {
           refs.set("triggerPointerType", event.pointerType)
         },
         onClick(event) {
           if (event.defaultPrevented) return
+          if (isElementDisabled(event.currentTarget)) return
           refs.set("openInteraction", getClickInteraction(event, refs.get("triggerPointerType")))
           refs.set("triggerPointerType", null)
           const shouldSwitch = open && value != null && !current

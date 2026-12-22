@@ -188,6 +188,10 @@ export interface TriggerProps {
    * The value that identifies this specific trigger
    */
   value?: string
+  /**
+   * Whether the trigger is disabled. It won't open the dialog.
+   */
+  disabled?: boolean | undefined
 }
 
 export interface TriggerState {
@@ -203,6 +207,10 @@ export interface TriggerState {
    * Whether the dialog is open
    */
   open: boolean
+  /**
+   * Whether the trigger is disabled
+   */
+  disabled: boolean
 }
 
 export interface BackdropState {

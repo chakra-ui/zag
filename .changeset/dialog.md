@@ -1,6 +1,10 @@
 ---
-"@zag-js/dialog": patch
+"@zag-js/dialog": minor
 ---
+
+- Add `disabled` to `getTriggerProps`, so a trigger can't open the dialog.
+
+- Stop opening the dialog from a trigger with `aria-disabled` or `data-disabled`, like one in a disabled toolbar.
 
 - Close the dialog on Android's Back. Set `dismissable: false` to let Back navigate.
 

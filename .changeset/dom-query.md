@@ -1,5 +1,5 @@
 ---
-"@zag-js/dom-query": patch
+"@zag-js/dom-query": minor
 ---
 
 - Change `getScrollParent` to return the nearest ancestor that can scroll right now, with new `axis` and `stop` options.
@@ -31,3 +31,5 @@
 - Fix `aria-live="off"` content staying interactive outside an open modal.
 
 - Fix nested scroll detection at RTL, reversed and fractional-pixel scroll edges.
+
+- Add `isElementDisabled`, which also counts `aria-disabled` and `data-disabled`.

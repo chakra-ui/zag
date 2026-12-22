@@ -116,10 +116,6 @@ export const getElemByKey = (
   })
 }
 
-export const isTargetDisabled = (v: EventTarget | null) => {
-  return isHTMLElement(v) && (v.dataset.disabled === "" || v.hasAttribute("disabled"))
-}
-
 export const isTriggerItem = (el: HTMLElement | null) => {
   return !!el?.getAttribute("role")?.startsWith("menuitem") && !!el?.hasAttribute("data-controls")
 }

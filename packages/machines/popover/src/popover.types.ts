@@ -233,6 +233,10 @@ export interface TriggerProps {
    * The value that identifies this specific trigger
    */
   value?: string | undefined
+  /**
+   * Whether the trigger is disabled. It won't open the popover.
+   */
+  disabled?: boolean | undefined
 }
 
 export interface TriggerState {
@@ -248,6 +252,10 @@ export interface TriggerState {
    * Whether the popover is open
    */
   open: boolean
+  /**
+   * Whether the trigger is disabled
+   */
+  disabled: boolean
 }
 
 export interface PositionerState {

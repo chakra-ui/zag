@@ -16,3 +16,5 @@
 - Fix a late focus frame stealing focus from the field the user moved to.
 
 - Fix the content not following a new trigger after switching triggers while open.
+
+- Stop opening the menu from a trigger with `aria-disabled`.
