@@ -50,12 +50,15 @@ export function getGroupPlacementStyle(service: ToastGroupService, placement: Pl
     display: "flex",
     flexDirection: "column",
     "--gap": toPx(gap),
-    "--first-height": toPx(heights[0]?.height || 0),
     "--viewport-offset-left": computedOffset.left,
     "--viewport-offset-right": computedOffset.right,
     "--viewport-offset-top": computedOffset.top,
     "--viewport-offset-bottom": computedOffset.bottom,
   }
+
+  // Unset until measured: a 0px height would be clamped by `min-height`, then animate to the real one
+  const firstHeight = heights[0]?.height
+  if (firstHeight) styles["--first-height"] = toPx(firstHeight)
 
   let alignItems: Style["alignItems"] = "center"
   if (isRighty) alignItems = "flex-end"
