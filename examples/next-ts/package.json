@@ -14,7 +14,6 @@
     "@internationalized/date": "3.12.4",
     "@tanstack/react-virtual": "3.14.31",
     "@zag-js/accordion": "workspace:*",
-    "@zag-js/anatomy": "workspace:*",
     "@zag-js/anatomy-icons": "workspace:*",
     "@zag-js/angle-slider": "workspace:*",
     "@zag-js/async-list": "workspace:*",

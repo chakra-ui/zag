@@ -49,6 +49,7 @@
     "./range": "./src/range/index.ts",
     "./qr-code": "./src/qr-code/index.ts",
     "./query": "./src/query/index.ts",
+    "./anatomy": "./src/anatomy/index.ts",
     "./package.json": "./package.json"
   },
   "devDependencies": {

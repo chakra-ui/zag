@@ -184,6 +184,16 @@
           "default": "./dist/query/index.js"
         }
       },
+      "./anatomy": {
+        "import": {
+          "types": "./dist/anatomy/index.d.mts",
+          "default": "./dist/anatomy/index.mjs"
+        },
+        "require": {
+          "types": "./dist/anatomy/index.d.ts",
+          "default": "./dist/anatomy/index.js"
+        }
+      },
       "./package.json": "./package.json"
     }
   }

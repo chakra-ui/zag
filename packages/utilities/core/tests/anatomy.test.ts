@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { createAnatomy } from "../src"
+import { createAnatomy } from "../src/anatomy"
 
 describe("Anatomy", () => {
   it("should allow to set parts", () => {

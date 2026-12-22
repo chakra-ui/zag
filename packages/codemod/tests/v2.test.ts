@@ -1081,6 +1081,9 @@ describe("package moves", () => {
     expect(out(`import type { JsonNode } from "@zag-js/json-tree-utils"`)).toBe(
       `import type { JsonNode } from "@zag-js/utils/json-tree"`,
     )
+    expect(out(`import { createAnatomy } from "@zag-js/anatomy"`)).toBe(
+      `import { createAnatomy } from "@zag-js/utils/anatomy"`,
+    )
   })
 
   test("splits an import whose names moved to different places", () => {

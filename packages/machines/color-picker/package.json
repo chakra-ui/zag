@@ -35,7 +35,6 @@
   },
   "dependencies": {
     "@zag-js/core": "workspace:*",
-    "@zag-js/anatomy": "workspace:*",
     "@zag-js/dom-query": "workspace:*",
     "@zag-js/utils": "workspace:*",
     "@zag-js/popper": "workspace:*",

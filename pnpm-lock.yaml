@@ -516,9 +516,6 @@ importers:
       '@zag-js/accordion':
         specifier: workspace:*
         version: link:../../packages/machines/accordion
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../packages/anatomy
       '@zag-js/anatomy-icons':
         specifier: workspace:*
         version: link:../../packages/anatomy-icons
@@ -796,9 +793,6 @@ importers:
       '@zag-js/accordion':
         specifier: workspace:*
         version: link:../../packages/machines/accordion
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../packages/anatomy
       '@zag-js/anatomy-icons':
         specifier: workspace:*
         version: link:../../packages/anatomy-icons
@@ -1076,9 +1070,6 @@ importers:
       '@zag-js/accordion':
         specifier: workspace:*
         version: link:../../packages/machines/accordion
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../packages/anatomy
       '@zag-js/anatomy-icons':
         specifier: workspace:*
         version: link:../../packages/anatomy-icons
@@ -1353,9 +1344,6 @@ importers:
       '@zag-js/accordion':
         specifier: workspace:*
         version: link:../../packages/machines/accordion
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../packages/anatomy
       '@zag-js/anatomy-icons':
         specifier: workspace:*
         version: link:../../packages/anatomy-icons
@@ -1612,9 +1600,6 @@ importers:
       '@zag-js/accordion':
         specifier: workspace:*
         version: link:../../packages/machines/accordion
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../packages/anatomy
       '@zag-js/anatomy-icons':
         specifier: workspace:*
         version: link:../../packages/anatomy-icons
@@ -1892,9 +1877,6 @@ importers:
       '@zag-js/accordion':
         specifier: workspace:*
         version: link:../../packages/machines/accordion
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../packages/anatomy
       '@zag-js/anatomy-icons':
         specifier: workspace:*
         version: link:../../packages/anatomy-icons
@@ -2291,12 +2273,6 @@ importers:
         specifier: 2.2.0
         version: 2.2.0
 
-  packages/anatomy:
-    devDependencies:
-      clean-package:
-        specifier: 2.2.0
-        version: 2.2.0
-
   packages/anatomy-icons:
     dependencies:
       '@svgr/core':
@@ -2542,9 +2518,6 @@ importers:
 
   packages/machines/accordion:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2564,9 +2537,6 @@ importers:
 
   packages/machines/angle-slider:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2599,9 +2569,6 @@ importers:
 
   packages/machines/autocomplete:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/collection':
         specifier: workspace:*
         version: link:../../utilities/collection
@@ -2630,9 +2597,6 @@ importers:
 
   packages/machines/avatar:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2652,9 +2616,6 @@ importers:
 
   packages/machines/carousel:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2677,9 +2638,6 @@ importers:
 
   packages/machines/cascade-select:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/collection':
         specifier: workspace:*
         version: link:../../utilities/collection
@@ -2708,9 +2666,6 @@ importers:
 
   packages/machines/checkbox:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2733,9 +2688,6 @@ importers:
 
   packages/machines/clipboard:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2755,9 +2707,6 @@ importers:
 
   packages/machines/collapsible:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2777,9 +2726,6 @@ importers:
 
   packages/machines/color-picker:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2805,9 +2751,6 @@ importers:
 
   packages/machines/combobox:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/collection':
         specifier: workspace:*
         version: link:../../utilities/collection
@@ -2836,9 +2779,6 @@ importers:
 
   packages/machines/date-input:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2861,9 +2801,6 @@ importers:
 
   packages/machines/date-picker:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2892,9 +2829,6 @@ importers:
 
   packages/machines/dialog:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2917,9 +2851,6 @@ importers:
 
   packages/machines/dnd:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2939,9 +2870,6 @@ importers:
 
   packages/machines/drawer:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2961,9 +2889,6 @@ importers:
 
   packages/machines/editable:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -2986,9 +2911,6 @@ importers:
 
   packages/machines/field:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3008,9 +2930,6 @@ importers:
 
   packages/machines/fieldset:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3030,9 +2949,6 @@ importers:
 
   packages/machines/file-upload:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3058,9 +2974,6 @@ importers:
 
   packages/machines/floating-panel:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3083,9 +2996,6 @@ importers:
 
   packages/machines/gridlist:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/collection':
         specifier: workspace:*
         version: link:../../utilities/collection
@@ -3108,9 +3018,6 @@ importers:
 
   packages/machines/hover-card:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3133,9 +3040,6 @@ importers:
 
   packages/machines/image-cropper:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3158,9 +3062,6 @@ importers:
 
   packages/machines/infinite-scroll:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3180,9 +3081,6 @@ importers:
 
   packages/machines/listbox:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/collection':
         specifier: workspace:*
         version: link:../../utilities/collection
@@ -3208,9 +3106,6 @@ importers:
 
   packages/machines/marquee:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3230,9 +3125,6 @@ importers:
 
   packages/machines/menu:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/collection':
         specifier: workspace:*
         version: link:../../utilities/collection
@@ -3261,9 +3153,6 @@ importers:
 
   packages/machines/menubar:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3283,9 +3172,6 @@ importers:
 
   packages/machines/meter:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3305,9 +3191,6 @@ importers:
 
   packages/machines/navigation-menu:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3330,9 +3213,6 @@ importers:
 
   packages/machines/number-flow:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3352,9 +3232,6 @@ importers:
 
   packages/machines/number-input:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3377,9 +3254,6 @@ importers:
 
   packages/machines/pagination:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3402,9 +3276,6 @@ importers:
 
   packages/machines/password-input:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3427,9 +3298,6 @@ importers:
 
   packages/machines/pin-input:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3452,9 +3320,6 @@ importers:
 
   packages/machines/popover:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3496,9 +3361,6 @@ importers:
 
   packages/machines/progress:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3518,9 +3380,6 @@ importers:
 
   packages/machines/qr-code:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3543,9 +3402,6 @@ importers:
 
   packages/machines/query-input:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/collection':
         specifier: workspace:*
         version: link:../../utilities/collection
@@ -3574,9 +3430,6 @@ importers:
 
   packages/machines/radio-group:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3596,9 +3449,6 @@ importers:
 
   packages/machines/rating-group:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3621,9 +3471,6 @@ importers:
 
   packages/machines/scheduler:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3646,9 +3493,6 @@ importers:
 
   packages/machines/scroll-area:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3668,9 +3512,6 @@ importers:
 
   packages/machines/scroll-picker:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/collection':
         specifier: workspace:*
         version: link:../../utilities/collection
@@ -3696,9 +3537,6 @@ importers:
 
   packages/machines/segmented-control:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3721,9 +3559,6 @@ importers:
 
   packages/machines/select:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/collection':
         specifier: workspace:*
         version: link:../../utilities/collection
@@ -3752,9 +3587,6 @@ importers:
 
   packages/machines/signature-pad:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3777,9 +3609,6 @@ importers:
 
   packages/machines/slider:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3802,9 +3631,6 @@ importers:
 
   packages/machines/splitter:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3824,9 +3650,6 @@ importers:
 
   packages/machines/steps:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3846,9 +3669,6 @@ importers:
 
   packages/machines/switch:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3871,9 +3691,6 @@ importers:
 
   packages/machines/tabs:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3893,9 +3710,6 @@ importers:
 
   packages/machines/tags-input:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3915,9 +3729,6 @@ importers:
 
   packages/machines/timer:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3937,9 +3748,6 @@ importers:
 
   packages/machines/toast:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3962,9 +3770,6 @@ importers:
 
   packages/machines/toc:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -3984,9 +3789,6 @@ importers:
 
   packages/machines/toggle:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -4009,9 +3811,6 @@ importers:
 
   packages/machines/toggle-group:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -4034,9 +3833,6 @@ importers:
 
   packages/machines/toolbar:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -4065,9 +3861,6 @@ importers:
 
   packages/machines/tooltip:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -4090,9 +3883,6 @@ importers:
 
   packages/machines/tour:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/core':
         specifier: workspace:*
         version: link:../../core
@@ -4118,9 +3908,6 @@ importers:
 
   packages/machines/tree-view:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: workspace:*
-        version: link:../../anatomy
       '@zag-js/collection':
         specifier: workspace:*
         version: link:../../utilities/collection
