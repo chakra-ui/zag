@@ -1,4 +1,4 @@
-import { contains, dataAttr, getEventKey, getEventTarget, isSafari } from "@zag-js/dom-query"
+import { ariaAttr, contains, dataAttr, getEventKey, getEventTarget, isSafari } from "@zag-js/dom-query"
 import { getFocusTarget } from "@zag-js/dom-query/tabbable"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./toggle-group.anatomy"
@@ -95,6 +95,7 @@ export function connect<T extends PropTypes>(
         "data-value": props.value,
         type: "button",
         disabled: inToolbar ? undefined : itemState.disabled,
+        "aria-disabled": inToolbar ? ariaAttr(itemState.disabled) : undefined,
         tabIndex: rovingFocus ? rovingTabIndex : undefined,
         "aria-pressed": itemState.pressed,
         "data-pressed": dataAttr(itemState.pressed),

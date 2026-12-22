@@ -109,3 +109,23 @@ test("a checkbox input leaves the arrow keys, Home and End to the toolbar", asyn
   await nextFrame()
   expect(document.activeElement).toBe(cut)
 })
+
+test("an email field, which hides its caret, keeps Home, End and the arrow keys", async () => {
+  const { act, root } = await setup()
+  const email = root.appendChild(document.createElement("input"))
+  email.type = "email"
+  email.value = "ada@zagjs.com"
+  await act(() => email.focus())
+
+  expect(press(email, "End").defaultPrevented).toBe(false)
+  expect(press(email, "ArrowRight").defaultPrevented).toBe(false)
+})
+
+test("an empty email field lets the arrow keys move on", async () => {
+  const { act, root, paste } = await setup()
+  const email = root.insertBefore(document.createElement("input"), paste)
+  email.type = "email"
+  await act(() => email.focus())
+
+  expect(press(email, "ArrowRight").defaultPrevented).toBe(true)
+})

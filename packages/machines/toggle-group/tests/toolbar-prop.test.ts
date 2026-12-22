@@ -56,3 +56,10 @@ test("takes the toolbar's orientation unless it has its own", () => {
   const own = setup({ disabled: false, orientation: "vertical" }, { orientation: "horizontal" })
   expect(own.root.getAttribute("data-orientation")).toBe("horizontal")
 })
+
+test("marks a disabled item aria-disabled, since it isn't natively disabled", () => {
+  const { bold } = setup({ disabled: false, orientation: "horizontal" }, { disabled: true })
+
+  expect(bold.disabled).toBe(false)
+  expect(bold.getAttribute("aria-disabled")).toBe("true")
+})

@@ -37,9 +37,16 @@ export const isInputElement = (el: any): el is HTMLInputElement => isHTMLElement
 export const isFileInputElement = (el: any): el is HTMLInputElement => isInputElement(el) && el.type === "file"
 
 // Also counts `aria-disabled` and `data-disabled`, which keep the element focusable
-export const isElementDisabled = (el: EventTarget | null): boolean =>
-  isHTMLElement(el) &&
-  (el.hasAttribute("disabled") || el.hasAttribute("data-disabled") || el.getAttribute("aria-disabled") === "true")
+export const isElementDisabled = (el: EventTarget | null): boolean => {
+  if (!isHTMLElement(el)) return false
+  const dataDisabled = el.getAttribute("data-disabled")
+  return (
+    el.hasAttribute("disabled") ||
+    dataDisabled === "" ||
+    dataDisabled === "true" ||
+    el.getAttribute("aria-disabled") === "true"
+  )
+}
 
 export const isAnchorElement = (el: HTMLElement | null | undefined): el is HTMLAnchorElement => !!el?.matches("a[href]")
 

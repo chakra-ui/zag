@@ -190,8 +190,10 @@ export function connect<T extends PropTypes>(service: ToolbarService, normalize:
   }
 }
 
+const TEXT_INPUT_TYPES = new Set(["text", "search", "url", "tel", "password", "email", "number"])
+
 function isTextField(el: HTMLElement | null): el is HTMLInputElement | HTMLTextAreaElement {
-  return (isInputElement(el) && el.selectionStart != null) || el?.localName === "textarea"
+  return (isInputElement(el) && TEXT_INPUT_TYPES.has(el.type)) || el?.localName === "textarea"
 }
 
 // A text field keeps Home, End, and the arrows until its caret reaches that edge
@@ -207,6 +209,9 @@ function keepsCaretKey(
   const backward = orientation === "horizontal" ? "ArrowLeft" : "ArrowUp"
   if (key !== forward && key !== backward) return false
 
-  if (shiftKey || field.selectionStart !== field.selectionEnd) return true
+  if (shiftKey) return true
+  // Email and number inputs hide their caret, so only an empty one lets the arrows through
+  if (field.selectionStart == null) return field.value !== ""
+  if (field.selectionStart !== field.selectionEnd) return true
   return key === forward ? !isCaretAtEnd(field) : !isCaretAtStart(field)
 }

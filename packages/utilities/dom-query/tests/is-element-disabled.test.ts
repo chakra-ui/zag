@@ -25,6 +25,10 @@ test("data-disabled is disabled", () => {
   expect(isElementDisabled(button({ name: "data-disabled", value: "" }))).toBe(true)
 })
 
+test("data-disabled false is not disabled", () => {
+  expect(isElementDisabled(button({ name: "data-disabled", value: "false" }))).toBe(false)
+})
+
 test("a plain element or a non-element is not disabled", () => {
   expect(isElementDisabled(button())).toBe(false)
   expect(isElementDisabled(null)).toBe(false)

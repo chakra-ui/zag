@@ -8,7 +8,7 @@ import * as segmentedControl from "../src"
 let unmount = () => {}
 afterEach(() => unmount())
 
-function setup(toolbar: ToolbarContext, props: Partial<segmentedControl.Props> = {}) {
+function setup(toolbar: ToolbarContext, props: Partial<segmentedControl.Props> = {}, boardDisabled = false) {
   const mounted = mountMachine({
     machine: segmentedControl.machine,
     connect: segmentedControl.connect,
@@ -19,7 +19,7 @@ function setup(toolbar: ToolbarContext, props: Partial<segmentedControl.Props> =
       const list = root.appendChild(document.createElement("button"))
       bind(list, (api) => api.getItemProps({ value: "list" }))
       const board = root.appendChild(document.createElement("button"))
-      bind(board, (api) => api.getItemProps({ value: "board" }))
+      bind(board, (api) => api.getItemProps({ value: "board", disabled: boardDisabled }))
       return { root, list, board }
     },
   })
@@ -72,4 +72,26 @@ test("takes the toolbar's orientation unless it has its own", () => {
 
   const own = setup({ disabled: false, orientation: "vertical" }, { orientation: "horizontal" })
   expect(own.root.getAttribute("data-orientation")).toBe("horizontal")
+})
+
+test("marks its disabled items aria-disabled, since they aren't natively disabled", () => {
+  const { list } = setup({ disabled: true, orientation: "horizontal" })
+
+  expect(list.getAttribute("aria-disabled")).toBe("true")
+})
+
+test("doesn't select with the arrow keys when the toolbar is disabled", async () => {
+  const { act, api, list } = setup({ disabled: true, orientation: "horizontal" })
+  await act(() => list.focus())
+  await act(() => keydown(list, "ArrowDown"))
+
+  expect(api().value).toBe("list")
+})
+
+test("skips a disabled segment with the arrow keys", async () => {
+  const { act, api, list } = setup({ disabled: false, orientation: "horizontal" }, {}, true)
+  await act(() => list.focus())
+  await act(() => keydown(list, "ArrowDown"))
+
+  expect(api().value).toBe("list")
 })

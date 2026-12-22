@@ -1,4 +1,5 @@
 import {
+  ariaAttr,
   dataAttr,
   getEventKey,
   getNativeEvent,
@@ -151,6 +152,7 @@ export function connect<T extends PropTypes>(
         role: "radio",
         dir: prop("dir"),
         disabled: toolbar ? undefined : itemState.disabled,
+        "aria-disabled": toolbar ? ariaAttr(itemState.disabled) : undefined,
         tabIndex: toolbar ? undefined : tabStopValue === props.value ? 0 : -1,
         "aria-checked": itemState.checked,
         "aria-labelledby": dom.getItemTextId(scope, props.value),
@@ -184,7 +186,7 @@ export function connect<T extends PropTypes>(
           send({ type: "ITEM.BLUR" })
         },
         onKeyDown(event) {
-          if (event.defaultPrevented) return
+          if (event.defaultPrevented || itemState.disabled) return
           if (isComposingEvent(event) || isModifierKey(event)) return
 
           const keyMap: EventKeyMap = {
