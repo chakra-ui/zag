@@ -15,6 +15,7 @@ For detailed information on specific topics, see:
 - `@.claude/docs/documentation-structure-guide.md` - Documentation standards
 - `@.claude/docs/changelog-guide.md` - Changelog and changeset writing
 - `@.claude/docs/dismissable-layers.md` - Layer nesting decisions in the dismissable layer stack
+- `@.claude/docs/deferred-work.md` - Rules for focus, writes and listeners deferred to a later frame
 
 ## Project Overview
 
