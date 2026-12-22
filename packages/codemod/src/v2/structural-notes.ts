@@ -19,6 +19,17 @@ const ZONED_DATE_CALL = /\b(?:parseZonedDateTime|toZoned|parseDate)\s*\(/
 const TWO_PARAM_MACHINE = /\bMachine<[^<>,]+,[^<>,]+>/
 
 const STRUCTURAL_RULES: StructuralRule[] = [
+  ({ pkgs, has, lineOf }) => {
+    const stepOffset = /\boffset\s*:\s*\{/
+    if (!pkgs.has("tour") || !has(stepOffset)) return []
+    return [
+      {
+        line: lineOf(stepOffset),
+        message: "tour: a step's `offset` moved into `positioning`. Write `positioning: { offset: { mainAxis: 16 } }`.",
+      },
+    ]
+  },
+
   ({ pkgs, has, lineOf }) =>
     LIST_PART_PKGS.filter((pkg) => pkgs.has(pkg) && has(/\bgetContentProps\b/) && !has(/\bgetListProps\b/)).map(
       (pkg) => ({

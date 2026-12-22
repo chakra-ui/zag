@@ -520,12 +520,12 @@ export const machine = createMachine<TourSchema>({
         }
 
         return getPlacement(anchorEl, positionerEl, {
+          gutter: 10,
+          ...step.positioning,
           getArrowElement: () => dom.getArrowEl(scope),
           defer: true,
           placement: step.placement ?? "bottom",
           strategy: "absolute",
-          gutter: 10,
-          offset: step.offset,
           restoreStyles: false,
           applyStyles: false,
           getAnchorRect(el) {

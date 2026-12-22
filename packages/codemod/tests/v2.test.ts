@@ -543,6 +543,16 @@ const service = useMachine(accordion.machine, {
     expect(result.notes.map((n) => n.message).join()).toContain("Pass `collapsible: false` to keep the v1 behavior")
   })
 
+  test("reports a tour step offset that moved into positioning", () => {
+    const code = `
+import * as tour from "@zag-js/tour"
+const steps = [{ id: "zoom", target, placement: "top", offset: { mainAxis: 16 } }]
+`
+    expect(messages(code)).toContain(
+      "tour: a step's `offset` moved into `positioning`. Write `positioning: { offset: { mainAxis: 16 } }`.",
+    )
+  })
+
   test("reports that listbox items highlight on hover by default", () => {
     const code = `
 import * as listbox from "@zag-js/listbox"

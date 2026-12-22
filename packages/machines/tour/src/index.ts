@@ -26,6 +26,7 @@ export type {
   StepDetails,
   StepEffectArgs,
   StepPlacement,
+  StepPositioningOptions,
   StepStatus,
   StepType,
   StepActionType,

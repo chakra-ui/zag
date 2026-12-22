@@ -284,6 +284,7 @@ export const componentRoutes: ComponentRoute[] = [
       { slug: "wait-step", title: "Wait Step" },
       { slug: "wait-for-input-event", title: "Wait for Input" },
       { slug: "step-types", title: "Step Types" },
+      { slug: "positioning", title: "Positioning" },
       { slug: "conditional", title: "Conditional" },
       { slug: "layout-shift", title: "Layout Shift" },
       { slug: "replaced-target", title: "Replaced Target" },

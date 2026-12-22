@@ -219,3 +219,20 @@
 .tour .overflow__container .h-100px {
   height: 100px;
 }
+
+.tour .positioning__container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 120px;
+  margin-top: 40px;
+
+  .tour__boundary {
+    display: flex;
+    justify-content: flex-end;
+    width: 480px;
+    height: 340px;
+    padding: 8px;
+    border: 2px dashed teal;
+  }
+}

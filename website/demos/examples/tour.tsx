@@ -769,7 +769,7 @@ export function TourPlacement() {
         id: "zoom",
         target: target("zoom"),
         placement: "top",
-        offset: { mainAxis: 16 },
+        positioning: { offset: { mainAxis: 16 } },
         title: "top, 16px away",
         description: "Zoom in to check the details.",
         actions: finish,
