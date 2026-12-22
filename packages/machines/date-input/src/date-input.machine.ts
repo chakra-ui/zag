@@ -2,7 +2,7 @@ import { DateFormatter, toCalendar, type Calendar, type CalendarIdentifier } fro
 import { createMachine, memo, type Params } from "@zag-js/core"
 import { mergeWithDefault } from "@zag-js/utils"
 import { constrainSegments, getTodayDate, isDateEqual } from "@zag-js/date-utils"
-import { AnimationFrame } from "@zag-js/dom-query"
+import { AnimationFrame, contains } from "@zag-js/dom-query"
 import { createLiveRegion } from "@zag-js/live-region"
 import * as dom from "./date-input.dom"
 import type { DateInputSchema, DateSegment, DateValue, SegmentType } from "./date-input.types"
@@ -390,10 +390,16 @@ export const machine = createMachine<DateInputSchema>({
       },
 
       focusActiveSegment({ scope, context, refs }) {
-        refs.get("focusSegmentFrame").request(() => {
-          const activeSegmentEl = dom.getSegmentEls(scope)[context.get("activeSegmentIndex")]
-          activeSegmentEl?.focus({ preventScroll: true })
-        })
+        const getSegmentEl = () => dom.getSegmentEls(scope)[context.get("activeSegmentIndex")]
+        const focusSegment = () => getSegmentEl()?.focus({ preventScroll: true })
+        // While typing in the field, focus now so the next key or Tab starts from the new segment
+        const segmentEl = getSegmentEl()
+        if (segmentEl && contains(dom.getControlEl(scope), scope.getActiveElement())) {
+          refs.get("focusSegmentFrame").cancel()
+          segmentEl.focus({ preventScroll: true })
+          return
+        }
+        refs.get("focusSegmentFrame").request(focusSegment)
       },
 
       cancelFocusActiveSegment({ refs }) {
