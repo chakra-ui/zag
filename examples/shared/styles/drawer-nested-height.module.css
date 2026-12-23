@@ -1,0 +1,27 @@
+.positioner {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.content {
+  box-sizing: border-box;
+  width: 360px;
+  height: var(--own-height);
+  padding: 16px;
+  border: 1px solid #999;
+  background: #fff;
+  overflow: hidden;
+  transition: height 450ms cubic-bezier(0.32, 0.72, 0, 1);
+
+  &[hidden] {
+    display: none;
+  }
+
+  /* a drawer behind takes the height of the front one */
+  &[data-nested-drawer-open] {
+    height: var(--drawer-frontmost-height);
+  }
+}

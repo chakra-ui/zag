@@ -27,6 +27,7 @@ import {
 } from "./utils/drawer-session"
 import { isVerticalSwipeDirection } from "./utils/session"
 import { dedupeSnapPoints, resolveSnapPoint } from "./utils/snap-point"
+import { getTargetHeight } from "./utils/target-height"
 
 const { and } = createGuards<DrawerSchema>()
 
@@ -880,7 +881,7 @@ export const machine = createMachine<DrawerSchema>({
 
             const count = entries.length - 1 - myIndex
             const frontmostEl = entries[entries.length - 1]?.[1]
-            const frontmostHeight = frontmostEl?.getBoundingClientRect().height ?? 0
+            const frontmostHeight = frontmostEl ? getTargetHeight(frontmostEl) : 0
             const height = contentEl.getBoundingClientRect().height
 
             context.set("nestedMetrics", {
