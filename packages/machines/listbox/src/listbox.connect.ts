@@ -42,7 +42,6 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
   const highlightedValue = context.get("highlightedValue")
   const highlightedItem = context.get("highlightedItem")
 
-  const isTypingAhead = computed("isTypingAhead")
   const interactive = computed("isInteractive")
 
   const ariaActiveDescendant = highlightedValue ? dom.getItemId(scope, highlightedValue) : undefined
@@ -425,7 +424,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               }
             },
             Space(event) {
-              if (isTypingAhead && prop("typeahead")) {
+              // Read at keydown: the search ends on a timer, without a re-render
+              if (computed("isTypingAhead") && prop("typeahead")) {
                 send({ type: "CONTENT.TYPEAHEAD", key: event.key })
               } else {
                 keyMap.Enter?.(event)

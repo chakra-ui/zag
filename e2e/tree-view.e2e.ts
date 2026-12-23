@@ -129,6 +129,17 @@ test.describe("tree view / keyboard", () => {
     await I.type("pac")
     await I.seeItemIsFocused("package.json")
   })
+
+  test("typeahead: Space selects the item found by typing once the search has ended", async () => {
+    await I.clickItem("panda.config.ts")
+
+    await I.type("r")
+    await I.seeItemIsFocused("renovate.json")
+
+    await I.wait(500)
+    await I.pressKey("Space")
+    await I.seeItemIsSelected(["renovate.json"])
+  })
 })
 
 test.describe("tree view / multiple selection", () => {
