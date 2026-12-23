@@ -56,6 +56,10 @@ export interface NestedDrawerMetrics {
    * Whether a drawer in front of this one is currently being swiped.
    */
   swiping: boolean
+  /**
+   * Swipe progress (0-1) of the frontmost swiping drawer in front of this one.
+   */
+  swipeProgress: number
 }
 
 export interface DrawerStackSnapshot {
