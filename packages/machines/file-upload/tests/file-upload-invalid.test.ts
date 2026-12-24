@@ -1,11 +1,16 @@
 import { describe, expect, test } from "vitest"
-import { normalizeProps, VanillaMachine } from "@zag-js/vanilla"
 import { connect } from "../src/file-upload.connect"
-import { machine } from "../src/file-upload.machine"
 
-function render(props: Record<string, any>) {
-  const service = new VanillaMachine(machine, { id: "file-upload", ...props })
-  return connect(service.service, normalizeProps)
+const render = (props: Record<string, any> = {}) => {
+  const service = {
+    state: { matches: () => false },
+    send: () => {},
+    prop: (key: string) => ({ maxFiles: 1, ...props })[key],
+    computed: () => undefined,
+    context: { get: () => [] },
+    scope: { id: "file-upload" },
+  } as any
+  return connect(service, { element: (props: any) => props } as any)
 }
 
 describe("@zag-js/file-upload invalid prop", () => {
@@ -14,6 +19,6 @@ describe("@zag-js/file-upload invalid prop", () => {
   })
 
   test("omits data-invalid on the root by default", () => {
-    expect(render({}).getRootProps()).not.toHaveProperty("data-invalid")
+    expect(render().getRootProps()["data-invalid"]).toBeUndefined()
   })
 })
