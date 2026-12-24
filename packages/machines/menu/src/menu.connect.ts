@@ -39,7 +39,6 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
   const open = state.hasTag("open")
 
   const isSubmenu = context.get("isSubmenu")
-  const isTypingAhead = computed("isTypingAhead")
   const composite = prop("composite")
 
   const currentPlacement = context.get("currentPlacement")
@@ -398,7 +397,8 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
               send({ type: "ENTER", modifiers: getModifierKeys(event) })
             },
             Space(event) {
-              if (isTypingAhead) {
+              // Read at keydown: the search ends on a timer, without a re-render
+              if (computed("isTypingAhead")) {
                 send({ type: "TYPEAHEAD", key: event.key })
               } else {
                 keyMap.Enter?.(event)
