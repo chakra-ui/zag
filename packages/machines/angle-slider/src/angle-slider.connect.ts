@@ -46,7 +46,7 @@ export function connect<T extends PropTypes>(
       markerState = "at-value"
     }
 
-    return { value: markerValue, disabled, state: markerState }
+    return { value: markerValue, disabled, invalid, state: markerState }
   }
 
   // -----------------------------------------------------------------------------
@@ -196,9 +196,11 @@ export function connect<T extends PropTypes>(
     },
 
     getValueTextProps() {
+      const rootState = getRootState()
       return normalize.element({
         ...parts.valueText.attrs(scope.id),
         dir: prop("dir"),
+        "data-invalid": dataAttr(rootState.invalid),
       })
     },
 
@@ -220,6 +222,7 @@ export function connect<T extends PropTypes>(
         "data-value": markerState.value,
         "data-state": markerState.state,
         "data-disabled": dataAttr(markerState.disabled),
+        "data-invalid": dataAttr(markerState.invalid),
         style: {
           "--marker-value": props.value,
           "--marker-display-value": markerDisplayAngle,
