@@ -339,9 +339,12 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
     const isSingleKey = text.length === 1
     const items = this.getOrderedItems()
 
+    // A single key moves past the current item, a longer query starts at it so it can stay there
+    const startIndex = isSingleKey ? currentIndex + 1 : Math.max(currentIndex, 0)
+
     // Use a single loop to filter and find the item
     for (let i = 0; i < items.length; i++) {
-      const item = items[(currentIndex + i + 1) % items.length]
+      const item = items[(startIndex + i) % items.length]
       if (isSingleKey && this.getItemValue(item) === current) continue
       if (this.getItemDisabled(item)) continue
       if (match(this.stringifyItem(item), text)) return item
