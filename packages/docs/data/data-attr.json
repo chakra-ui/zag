@@ -608,6 +608,7 @@
       "data-state": "\"open\" | \"closed\"",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
+      "data-invalid": "Present when invalid",
       "data-empty": "Present when the content is empty"
     },
     "Label": {
@@ -768,7 +769,8 @@
       "data-placement": "The placement of the trigger",
       "data-side": "The side of the trigger that the trigger is positioned on",
       "data-state": "\"open\" | \"closed\"",
-      "data-placeholder-shown": "Present when placeholder is shown"
+      "data-placeholder-shown": "Present when placeholder is shown",
+      "data-invalid": "Present when invalid"
     },
     "View": {
       "data-scope": "date-picker",
@@ -895,6 +897,7 @@
       "data-part": "root",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
+      "data-invalid": "Present when invalid",
       "data-dragging": "Present when in the dragging state"
     },
     "Dropzone": {
