@@ -102,6 +102,7 @@ export function connect<T extends PropTypes>(
         id: dom.getRootId(scope),
         "data-disabled": dataAttr(disabled),
         "data-readonly": dataAttr(readOnly),
+        "data-invalid": dataAttr(prop("invalid")),
         "data-dragging": dataAttr(dragging),
       })
     },
