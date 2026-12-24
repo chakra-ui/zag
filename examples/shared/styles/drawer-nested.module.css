@@ -158,8 +158,6 @@
 
   &[data-swiping],
   &[data-nested-drawer-swiping] {
-    animation: none;
-
     & > .popup {
       transition-duration: 0ms;
     }
@@ -190,7 +188,7 @@
   position: relative;
   width: 100%;
   max-height: calc(80vh + var(--bleed));
-  height: auto;
+  height: calc(var(--drawer-height) + var(--bleed));
   margin-bottom: calc(-1 * var(--bleed));
   padding: 1rem 1.5rem 1.5rem;
   padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px) + var(--bleed));

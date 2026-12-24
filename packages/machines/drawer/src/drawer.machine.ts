@@ -106,7 +106,7 @@ export const machine = createMachine<DrawerSchema>({
         defaultValue: { title: true, description: true },
       })),
       nestedMetrics: bindable<NestedDrawerMetrics>(() => ({
-        defaultValue: { count: 0, height: 0, frontmostHeight: 0, open: false, swiping: false },
+        defaultValue: { count: 0, height: 0, frontmostHeight: 0, open: false, swiping: false, swipeProgress: 0 },
         isEqual,
       })),
     }
@@ -881,7 +881,11 @@ export const machine = createMachine<DrawerSchema>({
             const count = entries.length - 1 - myIndex
             const frontmostEl = entries[entries.length - 1]?.[1]
             const frontmostHeight = frontmostEl?.getBoundingClientRect().height ?? 0
-            const height = contentEl.getBoundingClientRect().height
+            const prev = context.get("nestedMetrics")
+            const height =
+              count === 0
+                ? contentEl.getBoundingClientRect().height
+                : prev.height || contentEl.getBoundingClientRect().height
 
             context.set("nestedMetrics", {
               count,
@@ -889,6 +893,7 @@ export const machine = createMachine<DrawerSchema>({
               frontmostHeight,
               open: count > 0 && frontmostHeight > 0,
               swiping: drawerRegistry.hasSwipingAfter(id),
+              swipeProgress: drawerRegistry.getSwipeProgressAfter(id),
             })
           }
 

@@ -162,6 +162,7 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
             : "0px",
           "--drawer-swipe-movement-x": toPx(movementX),
           "--drawer-swipe-movement-y": toPx(movementY),
+          "--drawer-swipe-progress": nestedMetrics.swiping ? `${nestedMetrics.swipeProgress}` : undefined,
           "--drawer-swipe-strength": `${swipeStrength}`,
           "--nested-drawers": `${nestedMetrics.count}`,
           "--drawer-height": nestedMetrics.height > 0 ? toPx(nestedMetrics.height) : undefined,
