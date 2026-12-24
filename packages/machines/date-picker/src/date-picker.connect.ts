@@ -957,6 +957,7 @@ export function connect<T extends PropTypes>(
         "aria-expanded": triggerState.open,
         "data-state": triggerState.open ? "open" : "closed",
         "data-placeholder-shown": dataAttr(triggerState.empty),
+        "data-invalid": dataAttr(triggerState.invalid),
         "aria-haspopup": "grid",
         disabled: triggerState.disabled,
         onClick(event) {

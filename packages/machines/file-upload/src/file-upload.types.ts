@@ -329,6 +329,10 @@ export interface RootState {
    * Whether a dragged file has a type `accept` rules out, or there are too many
    */
   dragReject: boolean
+  /**
+   * Whether the file input is invalid
+   */
+  invalid: boolean
 }
 
 export interface DropzoneState {
