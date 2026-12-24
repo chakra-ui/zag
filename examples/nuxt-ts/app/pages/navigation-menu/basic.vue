@@ -24,7 +24,9 @@ const api = computed(() => navigationMenu.connect(service, normalizeProps))
         <div v-bind="api.getItemProps({ value: 'products' })">
           <button v-bind="api.getTriggerProps({ value: 'products' })">
             Products
-            <ChevronDown />
+            <span v-bind="api.getIndicatorProps({ type: 'trigger', value: 'products' })">
+              <ChevronDown />
+            </span>
           </button>
           <Presence v-bind="api.getContentProps({ value: 'products' })">
             <Presence v-bind="api.getIndicatorProps()">
@@ -51,7 +53,9 @@ const api = computed(() => navigationMenu.connect(service, normalizeProps))
         <div v-bind="api.getItemProps({ value: 'company' })">
           <button v-bind="api.getTriggerProps({ value: 'company' })">
             Company
-            <ChevronDown />
+            <span v-bind="api.getIndicatorProps({ type: 'trigger', value: 'company' })">
+              <ChevronDown />
+            </span>
           </button>
           <Presence v-bind="api.getContentProps({ value: 'company' })">
             <Presence v-bind="api.getIndicatorProps()">
@@ -76,7 +80,9 @@ const api = computed(() => navigationMenu.connect(service, normalizeProps))
         <div v-bind="api.getItemProps({ value: 'developers' })">
           <button v-bind="api.getTriggerProps({ value: 'developers' })">
             Developers
-            <ChevronDown />
+            <span v-bind="api.getIndicatorProps({ type: 'trigger', value: 'developers' })">
+              <ChevronDown />
+            </span>
           </button>
           <Presence v-bind="api.getContentProps({ value: 'developers' })">
             <Presence v-bind="api.getIndicatorProps()">

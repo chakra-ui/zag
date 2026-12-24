@@ -75,7 +75,10 @@ export class NavigationMenu extends Component<navigationMenu.Props, navigationMe
         // Dropdown item
         const trigger = this.doc.createElement("button")
         trigger.textContent = menuItem.label
-        trigger.appendChild(this.createChevronIcon())
+        const chevron = this.doc.createElement("span")
+        this.spreadProps(chevron, this.api.getIndicatorProps({ type: "trigger", value: menuItem.value }))
+        chevron.appendChild(this.createChevronIcon())
+        trigger.appendChild(chevron)
         this.spreadProps(trigger, this.api.getTriggerProps({ value: menuItem.value }))
         itemEl.appendChild(trigger)
 

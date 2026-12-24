@@ -123,7 +123,7 @@
     }
   }
 
-  [data-scope="navigation-menu"][data-part="indicator"] {
+  [data-scope="navigation-menu"][data-part="indicator"][data-type="list"] {
     display: flex;
     justify-content: center;
     height: var(--indicator-size);

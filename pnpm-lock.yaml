@@ -2871,6 +2871,9 @@ importers:
         specifier: workspace:*
         version: link:../../utilities/core
     devDependencies:
+      '@zag-js/vanilla':
+        specifier: workspace:*
+        version: link:../../frameworks/vanilla
       clean-package:
         specifier: 2.2.0
         version: 2.2.0
