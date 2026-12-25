@@ -186,6 +186,9 @@ export const machine = createMachine<TooltipSchema>({
             actions: ["invokeOnClose"],
           },
         ],
+        "pointer.move": {
+          actions: ["setPointerMoveOpened"],
+        },
         "pointer.leave": [
           {
             // A controlled tooltip can stay open while disabled
