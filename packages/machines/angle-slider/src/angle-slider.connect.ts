@@ -184,6 +184,7 @@ export function connect<T extends PropTypes>(
         ...parts.valueText.attrs,
         id: dom.getValueTextId(scope),
         dir: prop("dir"),
+        "data-invalid": dataAttr(invalid),
       })
     },
 
@@ -213,6 +214,7 @@ export function connect<T extends PropTypes>(
         "data-value": props.value,
         "data-state": markerState,
         "data-disabled": dataAttr(disabled),
+        "data-invalid": dataAttr(invalid),
         style: {
           "--marker-value": props.value,
           "--marker-display-value": markerDisplayAngle,
