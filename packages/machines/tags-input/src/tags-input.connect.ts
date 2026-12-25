@@ -96,6 +96,7 @@ export function connect<T extends PropTypes>(
         "data-invalid": dataAttr(invalid),
         "data-readonly": dataAttr(readOnly),
         "data-required": dataAttr(required),
+        "data-focus": dataAttr(focused),
         id: dom.getLabelId(scope),
         dir: prop("dir"),
         htmlFor: dom.getInputId(scope),
@@ -119,6 +120,7 @@ export function connect<T extends PropTypes>(
       return normalize.input({
         ...parts.input.attrs,
         dir: prop("dir"),
+        "data-disabled": dataAttr(disabled),
         "data-invalid": dataAttr(invalid),
         "aria-invalid": ariaAttr(invalid),
         "data-readonly": dataAttr(readOnly),
