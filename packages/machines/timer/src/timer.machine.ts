@@ -1,4 +1,4 @@
-import { createMachine, memo } from "@zag-js/core"
+import { createMachine, memo, type Params } from "@zag-js/core"
 import { clampValue, setRafInterval, setRafTimeout } from "@zag-js/utils"
 import type { Time, TimerProps, TimerSchema } from "./timer.types"
 
@@ -83,6 +83,11 @@ export const machine = createMachine<TimerSchema>({
             actions: ["invokeOnComplete"],
           },
           {
+            target: "idle",
+            guard: "willReachTarget",
+            actions: ["updateTime", "invokeOnTick", "invokeOnComplete"],
+          },
+          {
             actions: ["updateTime", "invokeOnTick"],
           },
         ],
@@ -120,20 +125,7 @@ export const machine = createMachine<TimerSchema>({
 
     actions: {
       updateTime({ context, prop, event }) {
-        const sign = prop("countdown") ? -1 : 1
-        const deltaMs = roundToInterval(event.deltaMs, prop("interval"))
-        context.set("currentMs", (prev) => {
-          const newValue = prev + sign * deltaMs
-          let targetMs = prop("targetMs")
-          if (targetMs == null && prop("countdown")) targetMs = 0
-
-          if (prop("countdown") && targetMs != null) {
-            return Math.max(newValue, targetMs)
-          } else if (!prop("countdown") && targetMs != null) {
-            return Math.min(newValue, targetMs)
-          }
-          return newValue
-        })
+        context.set("currentMs", (prev) => getNextMs(prev, event.deltaMs, prop))
       },
       resetTime({ context, prop }) {
         let targetMs = prop("targetMs")
@@ -153,16 +145,38 @@ export const machine = createMachine<TimerSchema>({
     },
 
     guards: {
-      hasReachedTarget: ({ context, prop }) => {
-        let targetMs = prop("targetMs")
-        if (targetMs == null && prop("countdown")) targetMs = 0
-        if (targetMs == null) return false
-        const currentMs = context.get("currentMs")
-        return prop("countdown") ? currentMs <= targetMs : currentMs >= targetMs
-      },
+      hasReachedTarget: ({ context, prop }) => hasReached(context.get("currentMs"), prop),
+      willReachTarget: ({ context, prop, event }) =>
+        hasReached(getNextMs(context.get("currentMs"), event.deltaMs, prop), prop),
     },
   },
 })
+
+type TimerPropGetter = Params<TimerSchema>["prop"]
+
+/** A countdown without `targetMs` ends at zero */
+function getTargetMs(prop: TimerPropGetter) {
+  const targetMs = prop("targetMs")
+  if (targetMs == null && prop("countdown")) return 0
+  return targetMs
+}
+
+function getNextMs(currentMs: number, deltaMs: number, prop: TimerPropGetter) {
+  const step = roundToInterval(deltaMs, prop("interval"))
+  const targetMs = getTargetMs(prop)
+  if (prop("countdown")) {
+    const next = currentMs - step
+    return targetMs != null ? Math.max(next, targetMs) : next
+  }
+  const next = currentMs + step
+  return targetMs != null ? Math.min(next, targetMs) : next
+}
+
+function hasReached(ms: number, prop: TimerPropGetter) {
+  const targetMs = getTargetMs(prop)
+  if (targetMs == null) return false
+  return prop("countdown") ? ms <= targetMs : ms >= targetMs
+}
 
 function msToTime(ms: number): Time {
   const time = Math.max(0, ms)
