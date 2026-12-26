@@ -44,6 +44,38 @@ test.describe("select / disabled item", () => {
     await expect(page.getByRole("combobox")).toContainText("Banana, Cherry, Grape")
   })
 
+  test("the disabled item stays selected and in the trigger", async ({ page }) => {
+    await expect(page.getByRole("combobox")).toContainText("Banana, Cherry, Grape")
+    await I.clickTrigger()
+    await I.seeItemIsSelected("Banana")
+  })
+
+  test("arrow keys skip a disabled item", async () => {
+    await I.clickTrigger()
+    await I.seeListIsFocused()
+    await I.seeItemIsHighlighted("Cherry")
+    await I.pressKey("ArrowUp")
+    await I.seeItemIsHighlighted("Apple")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Cherry")
+  })
+
+  test("clicking a disabled item keeps it selected and the list open", async ({ page }) => {
+    await I.clickTrigger()
+    await I.seeListIsFocused()
+    await expect(page.getByRole("option", { name: "Banana" })).toBeInViewport()
+    await page.getByRole("option", { name: "Banana" }).click({ force: true })
+    await I.seeContent()
+    await I.seeItemIsSelected("Banana")
+  })
+
+  test("hovering a disabled item keeps the highlight", async () => {
+    await I.clickTrigger()
+    await I.seeItemIsHighlighted("Cherry")
+    await I.hoverItem("Banana")
+    await I.seeItemIsHighlighted("Cherry")
+  })
+
   test("arrow keys continue from the highlighted item once it's disabled", async () => {
     await I.clickTrigger()
     await I.seeListIsFocused()

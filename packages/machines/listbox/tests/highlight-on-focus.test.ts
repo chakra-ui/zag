@@ -46,4 +46,10 @@ describe("listbox / highlight on focus", () => {
     await setProps({ collection })
     expect(api().highlightedValue).toBe("grape")
   })
+
+  test("highlights the selected item", async () => {
+    const { api, send } = setup({ defaultValue: ["cherry"] })
+    await send({ type: "CONTENT.FOCUS" })
+    expect(api().highlightedValue).toBe("cherry")
+  })
 })

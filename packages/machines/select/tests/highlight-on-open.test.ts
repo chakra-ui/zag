@@ -51,4 +51,18 @@ describe("select / highlight on open", () => {
     await setProps({ collection })
     expect(api().highlightedValue).toBe("grape")
   })
+
+  test("typing on the closed trigger skips a disabled item", async () => {
+    const { api, send } = setup()
+    await send({ type: "TRIGGER.FOCUS" })
+    await send({ type: "TRIGGER.TYPEAHEAD", key: "b" })
+    expect(api().value).toEqual([])
+  })
+
+  test("typing on the closed trigger chooses an enabled item", async () => {
+    const { api, send } = setup()
+    await send({ type: "TRIGGER.FOCUS" })
+    await send({ type: "TRIGGER.TYPEAHEAD", key: "c" })
+    expect(api().value).toEqual(["cherry"])
+  })
 })

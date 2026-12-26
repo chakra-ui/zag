@@ -258,6 +258,55 @@ test.describe("listbox / disabled item", () => {
     await I.clickItem("Same day", { force: true })
     await I.seeValue(["standard"])
   })
+
+  test("[range] shift+arrow skips the disabled item", async ({ page, controls }) => {
+    await controls.select("selectionMode", "extended")
+    await I.clickItem("Standard")
+    await page.keyboard.down("Shift")
+    await I.pressKey("ArrowDown", 3)
+    await page.keyboard.up("Shift")
+    await I.seeItemIsHighlighted("Store pickup")
+    await I.dontSeeItemIsSelected("Same day")
+    await I.seeItemIsSelected("Store pickup")
+  })
+
+  test("[range] shift+click skips the disabled item", async ({ page, controls }) => {
+    await controls.select("selectionMode", "extended")
+    await I.clickItem("Standard")
+    await clickItemHolding(page, "Shift", "Store pickup")
+    await I.dontSeeItemIsSelected("Same day")
+    await I.seeItemIsSelected("Store pickup")
+  })
+
+  test("[range] shift+End selects up to the last item, without the disabled one", async ({ page, controls }) => {
+    await controls.select("selectionMode", "extended")
+    await I.clickItem("Standard")
+    await page.keyboard.down("Shift")
+    await I.pressKey("End")
+    await page.keyboard.up("Shift")
+    await I.seeItemIsSelected("Store pickup")
+    await I.dontSeeItemIsSelected("Same day")
+  })
+
+  test("[loop=false] arrow up stays on the first item", async () => {
+    await I.focusList()
+    await I.seeItemIsHighlighted("Standard")
+    await I.pressKey("ArrowUp")
+    await I.seeItemIsHighlighted("Standard")
+  })
+
+  test("[deselectable] Enter clears the chosen item", async () => {
+    await I.focusList()
+    await I.pressKey("Enter")
+    await I.seeValue([])
+  })
+
+  test("[deselectable=false] Enter keeps the chosen item", async ({ controls }) => {
+    await controls.bool("deselectable", false)
+    await I.focusList()
+    await I.pressKey("Enter")
+    await I.seeValue(["standard"])
+  })
 })
 
 test.describe("listbox / select all", () => {
