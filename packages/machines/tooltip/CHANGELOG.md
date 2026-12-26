@@ -1,5 +1,46 @@
 # @zag-js/tooltip
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`c9a3e29`](https://github.com/chakra-ui/zag/commit/c9a3e29c377492a728051355536243a410fac46f) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix a tooltip snapping back to a previous trigger after
+  a controlled `triggerValue` switches.
+
+  - Fix a tooltip not following its trigger after a controlled `triggerValue` switches while open.
+
+  - Fix non-interactive tooltips blocking clicks on the elements under them.
+
+  - Fix a controlled tooltip opening on its own when the pointer moves to it straight from another open tooltip. It now
+    calls `onOpenChange` and waits for the `open` prop.
+
+  - Fix a tooltip opened by focus and then dismissed reopening when the pointer moves inside the trigger.
+
+  - Fix an outer tooltip opening while the pointer or focus is on a nested tooltip's trigger. Triggers get
+    `data-tooltip-disabled` when their tooltip is disabled, so the outer one shows instead.
+
+  - Fix a tooltip reopening when a popup closes and returns focus to its trigger.
+
+  - Fix a tooltip staying open after its trigger is removed. It closes with the new `trigger-removed` reason.
+
+  - Fix `onOpenChange` reporting a close for a tooltip that never opened.
+
+  - Fix hover not opening a tooltip from another trigger after `Esc` closed it with the pointer on its content.
+
+  - Fix `Esc` closing both a tooltip and the popup under it. The first press now closes only the tooltip.
+
+- Updated dependencies [[`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`9a7177c`](https://github.com/chakra-ui/zag/commit/9a7177cc8d647525ce75573e20be8eb65c9ac715),
+  [`32608c0`](https://github.com/chakra-ui/zag/commit/32608c023d368a44e910027a0f8f2c29b495d07e),
+  [`9b38f34`](https://github.com/chakra-ui/zag/commit/9b38f341dbb0eebed3e140f1f6c2432a132dcb19)]:
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/popper@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

@@ -2,4 +2,4 @@
 "@zag-js/date-input": patch
 ---
 
-- Fix typing in the era segment so it can switch to another era.
+- Fix Tab staying in the field when pressed right after the last digit of a segment.

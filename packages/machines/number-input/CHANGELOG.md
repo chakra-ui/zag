@@ -1,5 +1,33 @@
 # @zag-js/number-input
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`58ba4b8`](https://github.com/chakra-ui/zag/commit/58ba4b883c46559c17779ab191a96b2226d05bc2) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Accept pasted grouped numbers like `1,234.56` when
+  `useGrouping` is `false`.
+
+  - Accept pasted numbers in currency fields whose locale uses other separators, like `1.234,5` in `en-DE`.
+
+  - Accept a pasted minus sign in accounting currency fields.
+
+  - Reject numbers that mix spaces with another group mark, like `1 234,5` in `en-US`.
+
+  - Fix the visible input not joining the form set by `form`.
+
+  - Fix a late focus frame stealing focus from the field the user moved to.
+
+- Updated dependencies [[`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`9a7177c`](https://github.com/chakra-ui/zag/commit/9a7177cc8d647525ce75573e20be8eb65c9ac715),
+  [`32608c0`](https://github.com/chakra-ui/zag/commit/32608c023d368a44e910027a0f8f2c29b495d07e),
+  [`9b38f34`](https://github.com/chakra-ui/zag/commit/9b38f341dbb0eebed3e140f1f6c2432a132dcb19)]:
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

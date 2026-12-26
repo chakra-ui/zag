@@ -2,7 +2,12 @@
 "@zag-js/utils": patch
 ---
 
-- Fix float noise in range slider thumb bounds, such as `0.30000000000000004` from `0.1 + 0.2`, leaking into snapped
-  values.
+- Export `colorFormats`, the supported color formats, so format selects don't hard-code them.
 
-- Fix `getDateRangePreset` week presets ignoring the `startOfWeek` argument, which is new and optional.
+- Accept pasted grouped numbers like `1,234.56` when `useGrouping` is `false`.
+
+- Accept pasted numbers in currency fields whose locale uses other separators, like `1.234,5` in `en-DE`.
+
+- Accept a pasted minus sign in accounting currency fields.
+
+- Reject numbers that mix spaces with another group mark, like `1 234,5` in `en-US`.

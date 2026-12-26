@@ -2,4 +2,4 @@
 "@zag-js/slider": patch
 ---
 
-- Add `data-readonly` to the thumbs of a read-only slider, like its other parts.
+- Fix a late focus frame stealing focus from the field the user moved to.

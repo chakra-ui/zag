@@ -1,5 +1,28 @@
 # @zag-js/testing
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`da8c917`](https://github.com/chakra-ui/zag/commit/da8c91779080aba8c21143a922b67bec798b8733) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `ListboxModel.seeListOrientation()`.
+
+  - Add `seeInputAutocomplete()`, `seeInputSelection()`, and `seeVisibilityTriggerPressed()` to `PasswordInputModel`.
+
+  - Add `release: false` to drags and `releasePointer()`, to check a gesture mid-drag.
+
+  - Add scheduler model helpers for drops, slot selection, recurring series, views, the drag preview and announcements.
+
+  - Fix model actions and reads failing when the component renders after page load.
+
+  - Add `ListboxModel.seeItemIsDisabled()`, and `force` to `SelectModel.clickItem()`.
+
+- Updated dependencies [[`9a7177c`](https://github.com/chakra-ui/zag/commit/9a7177cc8d647525ce75573e20be8eb65c9ac715)]:
+  - @zag-js/types@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/vanilla@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

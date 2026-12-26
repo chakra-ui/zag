@@ -1,5 +1,23 @@
 # @zag-js/svelte
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`a5bd953`](https://github.com/chakra-ui/zag/commit/a5bd9533a840a236995c96d0181b6e207f93736a) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix the `flush_sync_ignored` warning in Svelte 5.61.1+
+  when a machine flushes from an effect.
+
+  - Fix the same warning when a machine updates a synced value from an effect.
+
+- Updated dependencies [[`9a7177c`](https://github.com/chakra-ui/zag/commit/9a7177cc8d647525ce75573e20be8eb65c9ac715),
+  [`32608c0`](https://github.com/chakra-ui/zag/commit/32608c023d368a44e910027a0f8f2c29b495d07e),
+  [`9b38f34`](https://github.com/chakra-ui/zag/commit/9b38f341dbb0eebed3e140f1f6c2432a132dcb19)]:
+  - @zag-js/types@2.0.0-next.8
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

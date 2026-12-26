@@ -1,5 +1,54 @@
 # @zag-js/combobox
 
+## 2.0.0-next.8
+
+### Minor Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`368220d`](https://github.com/chakra-ui/zag/commit/368220d7ed1f42632e6f1e9496aa78b98681c4ac) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `modal` to block outside clicks and lock page
+  scroll while the list is open.
+
+  - Close the list on Android's Back. Set `dismissable: false` to let Back navigate.
+
+  - Keep the highlight on the selected item when the value changes after opening.
+
+  - Fix tapping the trigger, an item or the clear trigger opening the on-screen keyboard. Touch now leaves focus where
+    it is.
+
+  - Fix keys pressed right after opening being lost to the first highlight.
+
+  - Fix a pointer highlight right after opening being replaced by the first highlight.
+
+  - Fix the highlight staying on the selected item after typing; new results highlight the first match.
+
+  - Fix a late focus frame stealing focus from the field the user moved to.
+
+  - Add `highlightOnHover`, on by default. Set it to `false` so `data-highlighted` follows only the keyboard, and style
+    the pointer with `:hover`.
+
+  - Export the `InitialHighlight` type.
+
+  - Fix opening the list highlighting a selected item that is disabled.
+
+  - Fix Enter choosing or removing a highlighted item that is disabled.
+
+  - Fix the arrow keys jumping to the first or last item when the highlighted item becomes disabled.
+
+### Patch Changes
+
+- Updated dependencies [[`bf78741`](https://github.com/chakra-ui/zag/commit/bf787411fbbedd23790837b36bcdc6774c97ddde),
+  [`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`9a7177c`](https://github.com/chakra-ui/zag/commit/9a7177cc8d647525ce75573e20be8eb65c9ac715),
+  [`32608c0`](https://github.com/chakra-ui/zag/commit/32608c023d368a44e910027a0f8f2c29b495d07e),
+  [`9b38f34`](https://github.com/chakra-ui/zag/commit/9b38f341dbb0eebed3e140f1f6c2432a132dcb19)]:
+  - @zag-js/collection@2.0.0-next.8
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+  - @zag-js/popper@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes
