@@ -784,4 +784,16 @@ describe("list collection / createListNavigation", () => {
     expect(list.moveBefore("b", "d", "missing").items).toEqual(["a", "d", "b", "c"])
     expect(list.moveAfter("a", "missing", "c").items).toEqual(["a", "c", "b", "d"])
   })
+
+  test("moveBefore and moveAfter move a repeated value once", () => {
+    const list = new ListCollection({ items: ["a", "b", "c", "d"] })
+    expect(list.moveBefore("c", "a", "a").items).toEqual(["b", "a", "c", "d"])
+    expect(list.moveAfter("c", "a", "a").items).toEqual(["b", "c", "a", "d"])
+  })
+
+  test("reorder ignores an index that isn't in the list", () => {
+    const list = new ListCollection({ items: ["a", "b", "c", "d"] })
+    expect(list.reorder(-1, 2).items).toEqual(["a", "b", "c", "d"])
+    expect(list.reorder(9, 2).items).toEqual(["a", "b", "c", "d"])
+  })
 })
