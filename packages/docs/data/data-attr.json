@@ -2849,7 +2849,8 @@
       "data-disabled": "Present when disabled",
       "data-invalid": "Present when invalid",
       "data-readonly": "Present when read-only",
-      "data-required": "Present when required"
+      "data-required": "Present when required",
+      "data-focus": "Present when focused"
     },
     "Control": {
       "data-tags-input-control": "<uid>",
@@ -2860,6 +2861,7 @@
     },
     "Input": {
       "data-tags-input-input": "<uid>",
+      "data-disabled": "Present when disabled",
       "data-invalid": "Present when invalid",
       "data-readonly": "Present when read-only",
       "data-empty": "Present when the content is empty"
