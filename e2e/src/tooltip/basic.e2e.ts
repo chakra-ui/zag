@@ -186,6 +186,73 @@ test.describe("tooltip", () => {
     await tip1.dontSeeContent()
   })
 
+  test("opened by focus, stays closed after esc until the pointer returns", async ({ page }) => {
+    await focusPage(page)
+    await tip1.pressKey("Tab")
+    await tip1.seeContent()
+
+    await tip1.hoverTrigger()
+    await advance(page, FRAME)
+    await tip1.pressKey("Escape")
+    await waitOutCloseDelay(page)
+    await tip1.dontSeeContent()
+
+    await moveWithinTrigger(page, "Hover me")
+    await advance(page, OPEN_DELAY * 2)
+    await tip1.dontSeeContent()
+
+    await hoverOutside(page)
+    await tip1.hoverTrigger()
+    await advance(page, OPEN_DELAY)
+    await tip1.seeContent()
+  })
+
+  test("opened by focus, stays closed after a click", async ({ page }) => {
+    await focusPage(page)
+    await tip1.pressKey("Tab")
+    await tip1.seeContent()
+
+    await tip1.clickTrigger()
+    await waitOutCloseDelay(page)
+    await tip1.dontSeeContent()
+
+    await moveWithinTrigger(page, "Hover me")
+    await advance(page, OPEN_DELAY * 2)
+    await tip1.dontSeeContent()
+  })
+
+  test("opened by focus, stays closed after focus leaves", async ({ page }) => {
+    await focusPage(page)
+    await tip1.pressKey("Tab")
+    await tip1.seeContent()
+
+    await tip1.hoverTrigger()
+    await advance(page, FRAME)
+    await tip1.pressKey("Tab")
+    await waitOutCloseDelay(page)
+    await tip1.dontSeeContent()
+
+    await moveWithinTrigger(page, "Hover me")
+    await advance(page, OPEN_DELAY * 2)
+    await tip1.dontSeeContent()
+  })
+
+  test("focused during the open delay, stays closed after esc", async ({ page }) => {
+    await focusPage(page)
+    await page.clock.pauseAt(Date.now() + 60_000)
+    await tip1.hoverTrigger()
+    await tip1.pressKey("Tab")
+    await tip1.seeContent()
+
+    await tip1.pressKey("Escape")
+    await waitOutCloseDelay(page)
+    await tip1.dontSeeContent()
+
+    await moveWithinTrigger(page, "Hover me")
+    await advance(page, OPEN_DELAY * 2)
+    await tip1.dontSeeContent()
+  })
+
   test.describe("interactive", () => {
     let I: TooltipModel
 
@@ -280,6 +347,32 @@ test.describe("tooltip", () => {
       await hoverAndOpen(page)
       await I.seeContent()
     })
+  })
+})
+
+test.describe("tooltip / controlled", () => {
+  test("opened by focus, stays closed after esc until the pointer returns", async ({ page }) => {
+    const I = new TooltipModel({ page })
+    await page.clock.install()
+    await page.goto("/tooltip/controlled")
+
+    await page.getByRole("button", { name: "Close" }).focus()
+    await I.pressKey("Tab")
+    await I.seeContent()
+
+    await I.hoverTrigger()
+    await advance(page, FRAME)
+    await I.pressKey("Escape")
+    await I.dontSeeContent()
+
+    await moveWithinTrigger(page, "Some tooltip")
+    await advance(page, OPEN_DELAY * 2)
+    await I.dontSeeContent()
+
+    await hoverOutside(page)
+    await I.hoverTrigger()
+    await advance(page, OPEN_DELAY)
+    await I.seeContent()
   })
 })
 

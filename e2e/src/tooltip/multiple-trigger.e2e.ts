@@ -1,3 +1,4 @@
+import { TooltipModel } from "@zag-js/testing/playwright"
 import { expect, test } from "../../_test"
 import { rect } from "../../_utils"
 
@@ -88,5 +89,24 @@ test.describe("tooltip / multiple triggers", () => {
     await expect(page.locator(trigger(2))).toBeFocused()
     await expect(page.locator(content)).toBeVisible()
     await expect(page.locator(content)).toContainText("Mouse")
+  })
+
+  test("switched to by hover, stays closed after escape", async ({ page }) => {
+    const I = new TooltipModel({ locator: page.locator("main") })
+    await page.clock.install()
+    await page.goto("/tooltip/multiple-trigger")
+
+    await I.focusTrigger({ value: "2" })
+    await I.pressKey("Shift+Tab")
+    await expect(page.locator(content)).toContainText("Laptop")
+
+    await I.hoverTrigger({ value: "2" })
+    await expect(page.locator(content)).toContainText("Mouse")
+    await I.pressKey("Escape")
+    await expect(page.locator(content)).toBeHidden()
+
+    await page.locator(trigger(2)).hover({ position: { x: 4, y: 4 } })
+    await page.clock.runFor(1000)
+    await expect(page.locator(content)).toBeHidden()
   })
 })

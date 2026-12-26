@@ -10,3 +10,5 @@
 
 - Fix a controlled tooltip opening on its own when the pointer moves to it straight from another open tooltip. It now
   calls `onOpenChange` and waits for the `open` prop.
+
+- Fix a tooltip opened by focus and then dismissed reopening when the pointer moves inside the trigger.

@@ -217,6 +217,11 @@ export const machine = createMachine<TooltipSchema>({
             actions: ["invokeOnClose"],
           },
         ],
+        // Focus can open it before the pointer arrives
+        POINTER_MOVE: {
+          guard: not("hasPointerMoveOpened"),
+          actions: ["setPointerMoveOpened"],
+        },
         // Hoverable content means the pointer may be travelling to it (WCAG 1.4.13), so the
         // safe area decides when it has really left.
         POINTER_LEAVE: [
