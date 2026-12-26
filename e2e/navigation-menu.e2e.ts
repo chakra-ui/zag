@@ -38,6 +38,24 @@ test.describe("navigation-menu", () => {
     await I.dontSeeContent("products")
   })
 
+  test("should stay open on pointer leave when disablePointerLeaveClose is set", async ({ page }) => {
+    await I.clickControls()
+    await I.controls.bool("disablePointerLeaveClose")
+    await I.hoverTrigger("products")
+    await I.seeContent("products")
+
+    // leave the trigger
+    await page.mouse.move(0, 0)
+    await I.wait(1000)
+    await I.seeContent("products")
+
+    // leave the content
+    await I.getContent("products").hover()
+    await page.mouse.move(0, 0)
+    await I.wait(1000)
+    await I.seeContent("products")
+  })
+
   test("trigger switch, using hover", async () => {
     await I.hoverTrigger("products")
     await I.seeContent("products")

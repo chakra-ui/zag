@@ -178,6 +178,7 @@ export const machine = createMachine({
         clearAllOpenTimeouts(refs)
       },
       setCloseTimeout({ refs, context, prop }) {
+        if (prop("disablePointerLeaveClose")) return
         setCloseTimeout(refs, context, prop)
       },
       resetValueWithDelay({ event, refs }) {
