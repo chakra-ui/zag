@@ -80,8 +80,7 @@ test.describe("tooltip / multiple triggers", () => {
   })
 
   test("should switch triggers on keyboard navigation", async ({ page }) => {
-    // Click first trigger then use Tab to navigate
-    await page.click(trigger(1))
+    await page.locator(trigger(1)).focus()
     await expect(page.locator(trigger(1))).toBeFocused()
 
     // Tab to next trigger - tooltip should switch (trigger 2 = Mouse)

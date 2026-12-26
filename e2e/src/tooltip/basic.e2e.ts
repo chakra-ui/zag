@@ -27,7 +27,11 @@ async function hoverOutside(page: Page) {
   await advance(page, FRAME)
 }
 
-const focusPage = (page: Page) => page.locator("main").click()
+/** Puts focus just before the trigger. Where Tab goes after a click on the page differs between browsers */
+async function focusBefore(tip: TooltipModel) {
+  await tip.focusTrigger()
+  await tip.pressKey("Shift+Tab")
+}
 
 /** Moves within the trigger without leaving it */
 async function moveWithinTrigger(page: Page, name: string) {
@@ -81,7 +85,7 @@ test.describe("tooltip", () => {
   })
 
   test("should work with focus/blur", async ({ page }) => {
-    await focusPage(page)
+    await focusBefore(tip1)
     await tip1.pressKey("Tab")
 
     await tip1.seeContent()
@@ -92,7 +96,7 @@ test.describe("tooltip", () => {
   })
 
   test("should work with focus/blur for multiple tooltips", async ({ page }) => {
-    await focusPage(page)
+    await focusBefore(tip1)
     await tip1.pressKey("Tab")
 
     await tip1.seeContent()
@@ -176,7 +180,7 @@ test.describe("tooltip", () => {
   })
 
   test("closes on esc press", async ({ page }) => {
-    await focusPage(page)
+    await focusBefore(tip1)
     await tip1.pressKey("Tab")
 
     await tip1.seeContent()
@@ -187,7 +191,7 @@ test.describe("tooltip", () => {
   })
 
   test("opened by focus, stays closed after esc until the pointer returns", async ({ page }) => {
-    await focusPage(page)
+    await focusBefore(tip1)
     await tip1.pressKey("Tab")
     await tip1.seeContent()
 
@@ -208,7 +212,7 @@ test.describe("tooltip", () => {
   })
 
   test("opened by focus, stays closed after a click", async ({ page }) => {
-    await focusPage(page)
+    await focusBefore(tip1)
     await tip1.pressKey("Tab")
     await tip1.seeContent()
 
@@ -222,7 +226,7 @@ test.describe("tooltip", () => {
   })
 
   test("opened by focus, stays closed after focus leaves", async ({ page }) => {
-    await focusPage(page)
+    await focusBefore(tip1)
     await tip1.pressKey("Tab")
     await tip1.seeContent()
 
@@ -238,7 +242,7 @@ test.describe("tooltip", () => {
   })
 
   test("focused during the open delay, stays closed after esc", async ({ page }) => {
-    await focusPage(page)
+    await focusBefore(tip1)
     await page.clock.pauseAt(Date.now() + 60_000)
     await tip1.hoverTrigger()
     await tip1.pressKey("Tab")
@@ -456,6 +460,7 @@ test.describe("tooltip / default open", () => {
     await I.seeContent()
 
     await I.hoverTrigger()
+    await advance(page, FRAME)
     await hoverOutside(page)
     await waitOutCloseDelay(page)
     await I.dontSeeContent()
@@ -498,7 +503,7 @@ test.describe("tooltip / aria-label", () => {
   })
 
   test("should describe the trigger with the aria-label", async ({ page }) => {
-    await focusPage(page)
+    await focusBefore(I)
     await I.pressKey("Tab")
 
     await I.seeContent()
@@ -587,11 +592,12 @@ test.describe("tooltip / scroll", () => {
 
     await scrollTriggerContainer(page)
     await waitOutCloseDelay(page)
-    await expect(anyTooltip(page)).toHaveCount(0)
+    // The next trigger may land under the pointer and open its own
+    await I.dontSeeContent()
   })
 
   test("keeps a focused tooltip open when its container scrolls", async ({ page }) => {
-    await focusPage(page)
+    await focusBefore(I)
     await I.pressKey("Tab")
     await expect(anyTooltip(page)).toBeVisible()
 
