@@ -8,6 +8,7 @@ import {
   getInitialFocus,
   isFocusOutside,
   raf,
+  returnFocusTo,
   setElementValue,
   trackFormControl,
   trackPointerMove,
@@ -655,7 +656,7 @@ export const machine = createMachine<ColorPickerSchema>({
         refs.get("focusFrame").request(() => {
           // Keep focus that moved elsewhere (e.g. from `onValueChange`)
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
-          dom.getTriggerEl(scope)?.focus(focusOptions)
+          returnFocusTo(dom.getTriggerEl(scope), focusOptions)
         })
       },
       cancelFocusFrame({ refs }) {

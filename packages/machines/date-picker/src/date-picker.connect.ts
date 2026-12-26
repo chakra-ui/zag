@@ -416,6 +416,7 @@ export function connect<T extends PropTypes>(
         "data-state": open ? "open" : "closed",
         "data-disabled": dataAttr(disabled),
         "data-readonly": dataAttr(readOnly),
+        "data-invalid": dataAttr(invalid),
         "data-empty": dataAttr(empty),
       })
     },
@@ -874,6 +875,7 @@ export function connect<T extends PropTypes>(
         "aria-expanded": open,
         "data-state": open ? "open" : "closed",
         "data-placeholder-shown": dataAttr(empty),
+        "data-invalid": dataAttr(invalid),
         "aria-haspopup": "grid",
         disabled,
         onClick(event) {

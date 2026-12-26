@@ -1,4 +1,12 @@
-import { dataAttr, getEventKey, getEventPoint, getEventStep, getNativeEvent, isLeftClick } from "@zag-js/dom-query"
+import {
+  ariaAttr,
+  dataAttr,
+  getEventKey,
+  getEventPoint,
+  getEventStep,
+  getNativeEvent,
+  isLeftClick,
+} from "@zag-js/dom-query"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./angle-slider.anatomy"
 import * as dom from "./angle-slider.dom"
@@ -123,6 +131,9 @@ export function connect<T extends PropTypes>(
         dir: prop("dir"),
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledBy ?? dom.getLabelId(scope),
+        "aria-disabled": ariaAttr(disabled),
+        "aria-invalid": ariaAttr(invalid),
+        "aria-readonly": ariaAttr(readOnly),
         "aria-valuemax": 360,
         "aria-valuemin": 0,
         "aria-valuenow": value,
@@ -184,6 +195,7 @@ export function connect<T extends PropTypes>(
         ...parts.valueText.attrs,
         id: dom.getValueTextId(scope),
         dir: prop("dir"),
+        "data-invalid": dataAttr(invalid),
       })
     },
 
@@ -213,6 +225,7 @@ export function connect<T extends PropTypes>(
         "data-value": props.value,
         "data-state": markerState,
         "data-disabled": dataAttr(disabled),
+        "data-invalid": dataAttr(invalid),
         style: {
           "--marker-value": props.value,
           "--marker-display-value": markerDisplayAngle,

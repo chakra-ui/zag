@@ -27,12 +27,19 @@ export function connect<T extends PropTypes, V = TreeNode>(
   const valueAsString = computed("valueAsString")
 
   const highlightedItems = context.get("highlightedItems")
-  const selectedItems = context.get("selectedItems")
+  const selectedItems = computed("selectedItems")
 
   const popperStyles = getPlacementStyles({
     ...prop("positioning"),
     placement: currentPlacement,
   })
+
+  // Read when called: the item can become disabled after this render
+  function isHighlightedItemDisabled() {
+    const collection = prop("collection")
+    const node = collection.at(context.get("highlightedIndexPath"))
+    return node != null && collection.getNodeDisabled(node)
+  }
 
   const getItemState = (props: ItemProps<V>): ItemState => {
     const { item, indexPath, value: itemValue } = props
@@ -165,6 +172,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
         "aria-expanded": open,
         "aria-haspopup": "listbox",
         "aria-labelledby": dom.getLabelId(scope),
+        "aria-invalid": ariaAttr(prop("invalid")),
         "data-state": open ? "open" : "closed",
         "data-disabled": dataAttr(disabled),
         "data-readonly": dataAttr(prop("readOnly")),
@@ -298,9 +306,11 @@ export function connect<T extends PropTypes, V = TreeNode>(
               send({ type: "CONTENT.END" })
             },
             Enter() {
+              if (isHighlightedItemDisabled()) return
               send({ type: "CONTENT.ENTER" })
             },
-            " "() {
+            Space() {
+              if (isHighlightedItemDisabled()) return
               send({ type: "CONTENT.ENTER" })
             },
           }

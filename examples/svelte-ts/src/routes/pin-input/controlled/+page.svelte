@@ -45,6 +45,7 @@
       <button type="button" onclick={api.focus}>Focus</button>
       <button type="button" data-testid="set-value" onclick={() => (value = ["1", "2", "3"])}>Set 1-2-3</button>
       <button type="button" data-testid="reset-value" onclick={() => (value = ["", "", ""])}>Reset</button>
+      <button type="button" onclick={() => api.setValueAtIndex(1, "")}>Clear second</button>
     </div>
   </form>
 </main>

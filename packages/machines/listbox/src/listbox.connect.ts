@@ -71,6 +71,12 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
     }
   }
 
+  // Read when called: the item can become disabled after this render
+  function isHighlightedItemDisabled() {
+    const collection = prop("collection")
+    return collection.getItemDisabled(collection.find(context.get("highlightedValue")))
+  }
+
   return {
     empty: value.length === 0,
     highlightedItem,
@@ -197,12 +203,14 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               break
             }
 
-            case "Enter":
-              if (highlightedValue != null) {
-                event.preventDefault()
-                send({ type: "ITEM.CLICK", value: highlightedValue })
-              }
+            case "Enter": {
+              const highlightedValue = context.get("highlightedValue")
+              if (highlightedValue == null) return
+              event.preventDefault()
+              if (isHighlightedItemDisabled()) return
+              send({ type: "ITEM.CLICK", value: highlightedValue })
               break
+            }
             default:
               break
           }
@@ -416,7 +424,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               send({ type: "NAVIGATE", value: nextValue, shiftKey })
             },
             Enter() {
-              send({ type: "ITEM.CLICK", value: highlightedValue })
+              if (isHighlightedItemDisabled()) return
+              send({ type: "ITEM.CLICK", value: context.get("highlightedValue") })
             },
             a(event) {
               if (isCtrlOrMetaKey(event) && computed("multiple") && !prop("disallowSelectAll")) {

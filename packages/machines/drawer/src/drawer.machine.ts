@@ -9,6 +9,7 @@ import {
   isFocusOutside,
   raf,
   resizeObserverBorderBox,
+  returnFocusTo,
   trackRenderedParts,
   waitForElement,
 } from "@zag-js/dom-query"
@@ -495,7 +496,7 @@ export const machine = createMachine<DrawerSchema>({
         refs.get("focusFrame").request(() => {
           // Don't take focus back from an element the user moved to
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
-          returnFocusEl?.focus({ preventScroll: true })
+          returnFocusTo(returnFocusEl, { preventScroll: true })
         })
       },
 
