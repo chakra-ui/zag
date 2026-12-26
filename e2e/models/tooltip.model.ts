@@ -19,6 +19,10 @@ export class TooltipModel extends Model {
     return this.page.locator(testid(id + "-trigger"))
   }
 
+  private getRowTrigger(row: string) {
+    return this.page.getByRole("row", { name: row }).getByRole("button")
+  }
+
   private getContent(id: string) {
     return this.page.locator(testid(id + "-tooltip"))
   }
@@ -31,6 +35,31 @@ export class TooltipModel extends Model {
     const { wait = true } = opts
     await this.getTrigger(id).hover()
     if (wait) await this.wait(1000)
+  }
+
+  moveWithinTrigger = async (id: string) => {
+    await this.getTrigger(id).hover({ position: { x: 4, y: 4 } })
+  }
+
+  clickTrigger = async (id: string) => {
+    await this.getTrigger(id).click()
+  }
+
+  // Needs `page.clock.install()`
+  skipOpenDelay = async () => {
+    await this.page.clock.runFor(1000)
+  }
+
+  hoverRowTrigger = async (row: string, position?: { x: number; y: number }) => {
+    await this.getRowTrigger(row).hover({ position })
+  }
+
+  seeTooltip = async (text: string) => {
+    await expect(this.page.getByRole("tooltip")).toContainText(text)
+  }
+
+  dontSeeTooltip = async () => {
+    await expect(this.page.getByRole("tooltip")).toBeHidden()
   }
 
   hoverOutside = async () => {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
+import { VanillaMachine, normalizeProps } from "@zag-js/vanilla"
 import { afterEach, describe, expect, test } from "vitest"
-import { VanillaMachine, normalizeProps } from "../../../frameworks/vanilla/src"
 import * as tooltip from "../src"
 
 let machine: VanillaMachine<any> | undefined
@@ -53,7 +53,7 @@ describe("@zag-js/tooltip escape and pointer move", () => {
     expect(api().open).toBe(false)
 
     await pointerMove()
-    expect(api().open).toBe(false)
+    expect(machine!.state.get()).toBe("closed")
 
     await pointerLeave()
     await pointerMove()
@@ -69,7 +69,41 @@ describe("@zag-js/tooltip escape and pointer move", () => {
     expect(api().open).toBe(false)
 
     await pointerMove()
-    expect(api().open).toBe(false)
+    expect(machine!.state.get()).toBe("closed")
+
+    await pointerLeave()
+    await pointerMove()
+    expect(machine!.state.get()).toBe("opening")
+  })
+
+  test("controlled, opened by focus, dismissed with Escape: does not ask to open until pointer leaves", async () => {
+    let open = false
+    const changes: boolean[] = []
+    const { api, pressEscape, pointerMove, pointerLeave, triggerId } = setup({
+      get open() {
+        return open
+      },
+      onOpenChange(details) {
+        changes.push(details.open)
+        open = details.open
+      },
+    })
+
+    machine!.send({ type: "open", src: "trigger.focus", triggerId })
+    await flush()
+    machine!.send({ type: "controlled.open" })
+    await flush()
+    expect(api().open).toBe(true)
+
+    await pointerMove()
+    await pressEscape()
+    machine!.send({ type: "controlled.close" })
+    await flush()
+    expect(machine!.state.get()).toBe("closed")
+
+    await pointerMove()
+    expect(machine!.state.get()).toBe("closed")
+    expect(changes).toEqual([true, false])
 
     await pointerLeave()
     await pointerMove()
