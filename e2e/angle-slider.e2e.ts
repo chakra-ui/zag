@@ -13,6 +13,24 @@ test.describe("angle-slider", () => {
     await I.checkAccessibility()
   })
 
+  test("should mark the thumb disabled", async () => {
+    await I.dontSeeThumbHasAttribute("aria-disabled")
+    await I.controls.bool("disabled")
+    await I.seeThumbHasAttribute("aria-disabled", "true")
+  })
+
+  test("should mark the thumb read-only", async () => {
+    await I.dontSeeThumbHasAttribute("aria-readonly")
+    await I.controls.bool("readOnly")
+    await I.seeThumbHasAttribute("aria-readonly", "true")
+  })
+
+  test("should mark the thumb invalid", async () => {
+    await I.dontSeeThumbHasAttribute("aria-invalid")
+    await I.controls.bool("invalid")
+    await I.seeThumbHasAttribute("aria-invalid", "true")
+  })
+
   test("[pointer] should jump to clicked position on control", async () => {
     // Click directly on the control (not on thumb) should jump to that position
     await I.seeValueText("0deg")
