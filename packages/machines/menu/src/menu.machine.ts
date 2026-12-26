@@ -17,6 +17,7 @@ import {
   isOpeningInNewTab,
   observeAttributes,
   raf,
+  returnFocusTo,
   scrollToNearest,
 } from "@zag-js/dom-query"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/focus-visible"
@@ -911,15 +912,14 @@ export const machine = createMachine<MenuSchema>({
           refs.get("returnFocusFrame").request(() => {
             const activeEl = scope.getActiveElement()
             if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
-            const el = getFinalFocusEl() || returnFocusEl
-            el?.focus({ preventScroll: true })
+            returnFocusTo(getFinalFocusEl() || returnFocusEl, { preventScroll: true })
           })
           return
         }
 
         queueMicrotask(() => {
           const el = getFinalFocusEl() || dom.getActiveTriggerEl(scope, context.get("triggerValue"))
-          el?.focus({ preventScroll: true })
+          returnFocusTo(el, { preventScroll: true })
         })
       },
       cancelReturnFocus({ refs }) {

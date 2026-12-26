@@ -1,5 +1,5 @@
 import type { Service } from "@zag-js/core"
-import { dataAttr, getByOwnerId, isLeftClick } from "@zag-js/dom-query"
+import { dataAttr, getByOwnerId, isFocusReturning, isLeftClick } from "@zag-js/dom-query"
 import { isFocusVisible } from "@zag-js/focus-visible"
 import { getPlacementSide, getPlacementStyles } from "@zag-js/popper"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
@@ -70,7 +70,7 @@ export function connect<P extends PropTypes>(
         onFocus(event) {
           if (event.defaultPrevented) return
           if (disabled) return
-          if (!isFocusVisible()) return
+          if (!isFocusVisible() || isFocusReturning()) return
           const shouldSwitch = open && value != null && !current
           send({ type: shouldSwitch ? "triggerValue.set" : "open", src: "trigger.focus", value, triggerId })
         },

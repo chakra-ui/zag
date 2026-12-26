@@ -17,6 +17,7 @@ import {
   isDocument,
   isFocusable,
   isTabbable,
+  returnFocusTo,
 } from "@zag-js/dom-query"
 import type {
   ActivateOptions,
@@ -586,7 +587,7 @@ export class FocusTrap {
     return this.trapStack.some((trap) => trap !== this && trap.containsElement(activeEl))
   }
 
-  private tryFocus = (node: HTMLElement | false | null, focusOptions?: FocusOptions) => {
+  private tryFocus = (node: HTMLElement | false | null, focusOptions?: FocusOptions, isReturning = false) => {
     if (node === false) return
     if (node === getActiveElement(this.doc)) return
     if (!node || !node.focus) {
@@ -594,7 +595,9 @@ export class FocusTrap {
       return
     }
 
-    node.focus({ preventScroll: !!this.config.preventScroll, ...focusOptions })
+    const options: FocusOptions = { preventScroll: !!this.config.preventScroll, ...focusOptions }
+    if (isReturning) returnFocusTo(node, options)
+    else node.focus(options)
     // NOTE: focus() API does not trigger focusIn event so set MRU node manually
     this.state.mostRecentlyFocusedNode = node
 
@@ -676,7 +679,7 @@ export class FocusTrap {
           const returnFocusNode = this.getReturnFocusNode(this.state.nodeFocusedBeforeActivation)
           const focusOptions: FocusOptions | undefined =
             this.lastInteractionType === "keyboard" ? { focusVisible: true } : undefined
-          this.tryFocus(returnFocusNode, focusOptions)
+          this.tryFocus(returnFocusNode, focusOptions, true)
         }
         onPostDeactivate?.()
       })

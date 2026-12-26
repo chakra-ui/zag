@@ -8,6 +8,7 @@ import {
   markAsInternalChangeEvent,
   observeAttributes,
   raf,
+  returnFocusTo,
   scrollToNearest,
   trackFormControl,
   trackRenderedParts,
@@ -680,7 +681,7 @@ export const machine = createMachine<SelectSchema>({
         refs.get("triggerFocusFrame").request(() => {
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
-          dom.getTriggerEl(scope)?.focus(focusOptions)
+          returnFocusTo(dom.getTriggerEl(scope), focusOptions)
         })
       },
 

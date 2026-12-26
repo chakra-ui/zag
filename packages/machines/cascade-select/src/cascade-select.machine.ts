@@ -4,6 +4,7 @@ import {
   AnimationFrame,
   isFocusOutside,
   raf,
+  returnFocusTo,
   Timeout,
   trackFormControl,
   observeAttributes,
@@ -946,7 +947,7 @@ export const machine = createMachine<CascadeSelectSchema>({
         refs.get("triggerFocusFrame").request(() => {
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
-          dom.getTriggerEl(scope)?.focus(focusOptions)
+          returnFocusTo(dom.getTriggerEl(scope), focusOptions)
         })
       },
       cancelTriggerFocus({ refs }) {
