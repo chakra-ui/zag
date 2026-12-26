@@ -45,6 +45,16 @@ test.describe("angle-slider", () => {
     await expect(thumb(page)).toHaveAttribute("aria-invalid", "true")
   })
 
+  test("should mark the value text and markers invalid", async ({ page, controls }) => {
+    const valueText = page.locator("[data-angle-slider-value-text]")
+    const invalidMarkers = page.locator("[data-angle-slider-marker][data-invalid]")
+    await expect(valueText).not.toHaveAttribute("data-invalid")
+    await expect(invalidMarkers).toHaveCount(0)
+    await controls.bool("invalid")
+    await expect(valueText).toHaveAttribute("data-invalid", "")
+    await expect(invalidMarkers).toHaveCount(8)
+  })
+
   test("[keyboard] arrows and page keys step the angle", async () => {
     await I.focusThumb()
     await I.pressKey("ArrowUp")
