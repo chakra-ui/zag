@@ -4,7 +4,11 @@ import type { HighlightChunk, HighlightWordProps } from "./types"
 import { wholeWord } from "./whole-word"
 
 const buildRegex = (queryProp: string[], flags: string, exactMatch: boolean | undefined): RegExp => {
-  const pattern = queryProp.map((text) => escapeRegex(text)).join("|")
+  // Longest first, so a query that is a prefix of another does not win the alternation
+  const pattern = [...queryProp]
+    .sort((a, b) => b.length - a.length)
+    .map((text) => escapeRegex(text))
+    .join("|")
 
   return exactMatch ? new RegExp(wholeWord(pattern), `${flags}u`) : new RegExp(`(${pattern})`, flags)
 }
