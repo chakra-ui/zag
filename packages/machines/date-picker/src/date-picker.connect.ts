@@ -23,7 +23,6 @@ import {
   getTodayDate,
   getUnitDuration,
   getWeekDays,
-  getWeekOfYear,
   getDefaultYearRange,
   getYearsRange,
   isDateOutsideRange,
@@ -51,6 +50,7 @@ import {
   defaultTranslations,
   getInputPlaceholder,
   getNextView,
+  getWeekNumber,
   isDateWithinRange,
 } from "./date-picker.utils"
 
@@ -297,8 +297,7 @@ export function connect<T extends PropTypes>(
       return getDateRangePreset(preset, locale, timeZone, startOfWeek)
     },
     getWeekNumber(week: DateValue[]) {
-      const firstDay = week[0]
-      return firstDay ? getWeekOfYear(firstDay, locale) : 0
+      return getWeekNumber(week, locale)
     },
     getDaysInWeek(week, from = startValue) {
       return getDaysInWeek(week, from, locale, startOfWeek)
@@ -612,7 +611,7 @@ export function connect<T extends PropTypes>(
 
     getWeekNumberCellProps(props: WeekNumberCellProps) {
       const { weekIndex, week } = props
-      const weekNumber = week[0] ? getWeekOfYear(week[0], locale) : 0
+      const weekNumber = getWeekNumber(week, locale)
       return normalize.element({
         ...parts.tableCell.attrs,
         role: "rowheader",

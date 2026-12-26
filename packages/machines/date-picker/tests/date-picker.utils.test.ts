@@ -1,4 +1,4 @@
-import { parseDate } from "@internationalized/date"
+import { CalendarDate, parseDate } from "@internationalized/date"
 import { describe, expect, test } from "vitest"
 import type { DayTableCellState } from "../src/date-picker.types"
 import {
@@ -6,6 +6,7 @@ import {
   defaultTranslations,
   getNextView,
   getVisibleRangeText,
+  getWeekNumber,
   isDateWithinRange,
   sortDates,
 } from "../src/date-picker.utils"
@@ -267,5 +268,32 @@ describe("DatePicker Utils", () => {
       })
       expect(single.formatted).toBe("June 2026")
     })
+  })
+})
+
+describe("getWeekNumber", () => {
+  const row = (year: number, month: number, day: number) =>
+    Array.from({ length: 7 }, (_, i) => new CalendarDate(year, month, day).add({ days: i }))
+
+  test("numbers a Sunday-first row by the ISO week of most of its days", () => {
+    // Sun 2024-12-29 .. Sat 2025-01-04: Monday to Saturday are in week 1 of 2025
+    expect(getWeekNumber(row(2024, 12, 29), "en-US")).toBe(1)
+    expect(getWeekNumber(row(2025, 1, 5), "en-US")).toBe(2)
+    expect(getWeekNumber(row(2025, 6, 15), "en-US")).toBe(25)
+  })
+
+  test("numbers a Monday-first row by its own ISO week", () => {
+    expect(getWeekNumber(row(2024, 12, 30), "en-GB")).toBe(1)
+    expect(getWeekNumber(row(2020, 12, 28), "en-GB")).toBe(53)
+    expect(getWeekNumber(row(2025, 6, 16), "en-GB")).toBe(25)
+  })
+
+  test("numbers a Saturday-first row by the ISO week of most of its days", () => {
+    // Sat 2024-12-28 .. Fri 2025-01-03: Monday to Friday are in week 1 of 2025
+    expect(getWeekNumber(row(2024, 12, 28), "fa-IR")).toBe(1)
+  })
+
+  test("returns 0 for an empty row", () => {
+    expect(getWeekNumber([], "en-US")).toBe(0)
   })
 })
