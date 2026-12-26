@@ -1573,11 +1573,12 @@ function blockOverMax(
   return true
 }
 
-/** The first selected item, or the item `rule` names when nothing is selected */
+/** The first selected item that isn't disabled, or the item `rule` names when there is none */
 function getInitialHighlight(params: Params<ComboboxSchema>, rule: InitialHighlight) {
-  const { context, prop, computed } = params
-  if (computed("hasSelectedItems")) return prop("collection").sort(context.get("value"))[0]
-  return rule === "selected" ? null : navigate(params)[rule]
+  const { context, prop } = params
+  const value = prop("collection").getFirstEnabledValue(context.get("value"))
+  if (value != null || rule === "selected") return value
+  return navigate(params)[rule]
 }
 
 /** Highlights the item `rule` picks and keeps `rule` until the user moves the highlight, types, selects or closes */

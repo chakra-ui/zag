@@ -76,7 +76,7 @@ describe("select machine / open state", () => {
   })
 
   test("the opening highlight follows items that load after the list opens", async () => {
-    const { api, send, setProps } = setup({ collection: collection({ items: [] }) })
+    const { api, send, setProps } = setup({ collection: collection<{ label: string; value: string }>({ items: [] }) })
     await send({ type: "TRIGGER.FOCUS" })
     await send({ type: "TRIGGER.ENTER", src: "trigger-click" })
     expect(api().highlightedValue).toBeNull()

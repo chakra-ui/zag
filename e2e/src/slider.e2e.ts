@@ -37,6 +37,15 @@ test.describe("slider", () => {
     await I.dontSeeIsDisabled()
   })
 
+  test("should mark the thumb invalid", async ({ page, controls }) => {
+    const thumb = page.locator("[data-slider-thumb]")
+    await expect(thumb).not.toHaveAttribute("data-invalid")
+    await expect(thumb).not.toHaveAttribute("aria-invalid")
+    await controls.bool("invalid")
+    await expect(thumb).toHaveAttribute("data-invalid", "")
+    await expect(thumb).toHaveAttribute("aria-invalid", "true")
+  })
+
   test("should mark the thumb read-only", async ({ controls }) => {
     await controls.bool("readOnly")
     await I.seeThumbIsReadOnly(0)

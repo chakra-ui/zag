@@ -126,6 +126,12 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
     return state
   }
 
+  // Read when called: the item can become disabled after this render
+  function isHighlightedItemDisabled() {
+    const collection = prop("collection")
+    return collection.getItemDisabled(collection.find(context.get("highlightedValue")))
+  }
+
   function getRootState(): RootState {
     return { open, disabled, invalid, readOnly, required, focused }
   }
@@ -471,17 +477,21 @@ export function connect<T extends PropTypes, V extends CollectionItem>(
             },
             Enter(event) {
               // read before sending: some adapters apply the revert synchronously
+              const highlightedValue = context.get("highlightedValue")
               const hasHighlight = highlightedValue != null
+              const isDisabled = isHighlightedItemDisabled()
               const willBeRejected = computed("isCustomValue") && !prop("allowCustomValue")
 
-              const src = highlightedValue === SELECT_ALL_VALUE ? "select-all" : "item-select"
-              send({ type: "INPUT.ENTER", keypress, src, modifiers: getModifierKeys(event) })
+              if (!isDisabled) {
+                const src = highlightedValue === SELECT_ALL_VALUE ? "select-all" : "item-select"
+                send({ type: "INPUT.ENTER", keypress, src, modifiers: getModifierKeys(event) })
+              }
 
               if (open && (hasHighlight || willBeRejected)) {
                 event.preventDefault()
               }
 
-              if (highlightedValue == null) return
+              if (highlightedValue == null || isDisabled) return
 
               const itemEl = dom.getItemEl(scope, highlightedValue)
               if (isAnchorElement(itemEl)) {

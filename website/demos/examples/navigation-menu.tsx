@@ -239,7 +239,7 @@ function PricingItem(props: { api: navigationMenu.Api } & LinkOptions) {
 function Brand() {
   return (
     <a
-      href="#"
+      href="#home"
       className={styles.Brand}
       aria-label="Zag home"
       onClick={(event) => event.preventDefault()}

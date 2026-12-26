@@ -11,3 +11,5 @@
 - Add scheduler model helpers for drops, slot selection, recurring series, views, the drag preview and announcements.
 
 - Fix model actions and reads failing when the component renders after page load.
+
+- Add `ListboxModel.seeItemIsDisabled()`, and `force` to `SelectModel.clickItem()`.

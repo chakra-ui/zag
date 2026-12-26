@@ -1,6 +1,6 @@
 import type { Service } from "@zag-js/core"
-import { dataAttr, escapeSelectorValue, isLeftClick } from "@zag-js/dom-query"
-import { isFocusRestoredByWindow, isFocusVisible } from "@zag-js/dom-query/focus-visible"
+import { dataAttr, escapeSelectorValue, isHTMLElement, isLeftClick } from "@zag-js/dom-query"
+import { isFocusRestoredByWindow, isFocusReturning, isFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { getPlacementDetails, getPlacementStyles } from "@zag-js/popper"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { parts } from "./tooltip.anatomy"
@@ -16,6 +16,13 @@ import type {
   TriggerState,
   ViewportState,
 } from "./tooltip.types"
+
+/** The innermost trigger the event went through, skipping those with a disabled tooltip */
+function getEventTrigger(event: any): HTMLElement | undefined {
+  const selector = `[${parts.trigger.attr}]:not([data-tooltip-disabled])`
+  const path: EventTarget[] | undefined = (event.nativeEvent ?? event).composedPath?.()
+  return path?.find((node): node is HTMLElement => isHTMLElement(node) && node.matches(selector))
+}
 
 export function connect<P extends PropTypes>(
   service: Service<TooltipSchema>,
@@ -124,6 +131,7 @@ export function connect<P extends PropTypes>(
         id: triggerId,
         "data-value": value,
         "data-current": dataAttr(current),
+        "data-tooltip-disabled": dataAttr(disabled),
         dir: prop("dir"),
         "data-expanded": dataAttr(open),
         "data-state": open ? "open" : "closed",
@@ -131,6 +139,7 @@ export function connect<P extends PropTypes>(
         onClick(event) {
           if (event.defaultPrevented) return
           if (disabled) return
+          if (getEventTrigger(event) !== event.currentTarget) return
           if (!prop("closeOnClick")) return
           const shouldSwitch = open && value != null && !current
           send({ type: shouldSwitch ? "TRIGGER_VALUE.SET" : "CLOSE", src: "trigger-click", value, triggerId })
@@ -138,12 +147,14 @@ export function connect<P extends PropTypes>(
         onFocus(event) {
           if (event.defaultPrevented) return
           if (disabled) return
-          if (!isFocusVisible() || isFocusRestoredByWindow()) return
+          if (getEventTrigger(event) !== event.currentTarget) return
+          if (!isFocusVisible() || isFocusRestoredByWindow() || isFocusReturning()) return
           const shouldSwitch = open && value != null && !current
           send({ type: shouldSwitch ? "TRIGGER_VALUE.SET" : "OPEN", src: "trigger-focus", value, triggerId })
         },
         onBlur(event) {
           if (event.defaultPrevented) return
+          if (getEventTrigger(event) !== event.currentTarget) return
           if (disabled) return
           if (id !== store.get("id")) return
           // Check if focus moved to another trigger in the same tooltip.
@@ -159,6 +170,7 @@ export function connect<P extends PropTypes>(
           if (event.defaultPrevented) return
           if (disabled) return
           if (!isLeftClick(event)) return
+          if (getEventTrigger(event) !== event.currentTarget) return
           if (!prop("closeOnClick")) return
           send({ type: "CLOSE", src: "trigger-click", value, triggerId })
         },
@@ -166,6 +178,7 @@ export function connect<P extends PropTypes>(
           if (event.defaultPrevented) return
           if (disabled) return
           if (event.pointerType === "touch") return
+          if (getEventTrigger(event) !== event.currentTarget) return
           const shouldSwitch = open && value != null && !current
           send({ type: shouldSwitch ? "TRIGGER_VALUE.SET" : "POINTER_MOVE", value, triggerId, src: "trigger-hover" })
         },
@@ -173,6 +186,13 @@ export function connect<P extends PropTypes>(
           if (event.defaultPrevented) return
           if (disabled) return
           if (event.pointerType === "touch") return
+          const eventTrigger = getEventTrigger(event)
+          if (eventTrigger !== event.currentTarget) {
+            // Another tooltip's trigger inside this one takes over
+            const isOtherTooltip = !!eventTrigger && eventTrigger.getAttribute(parts.trigger.attr) !== scope.id
+            if (isOtherTooltip) send({ type: "POINTER_LEAVE", src: "trigger-hover" })
+            return
+          }
           send({ type: "POINTER_MOVE", value, triggerId, src: "trigger-hover" })
         },
         onPointerLeave() {

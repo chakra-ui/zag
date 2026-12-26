@@ -52,6 +52,13 @@ export function connect<T extends PropTypes, V = TreeNode>(
   const hasSelectedItems = value.length > 0
   const empty = value.length === 0
 
+  // Read when called: the item can become disabled after this render
+  function isHighlightedItemDisabled() {
+    const collection = prop("collection")
+    const node = collection.at(computed("highlightedIndexPath"))
+    return node != null && collection.getNodeDisabled(node)
+  }
+
   // -----------------------------------------------------------------------------
   // State getters: pure, serializable per-part state, independent of `normalize`
   // -----------------------------------------------------------------------------
@@ -355,9 +362,11 @@ export function connect<T extends PropTypes, V = TreeNode>(
               send({ type: "CONTENT.END" })
             },
             Enter() {
+              if (isHighlightedItemDisabled()) return
               send({ type: "CONTENT.ENTER", src: "item-select" })
             },
-            " "() {
+            Space() {
+              if (isHighlightedItemDisabled()) return
               send({ type: "CONTENT.ENTER", src: "item-select" })
             },
           }

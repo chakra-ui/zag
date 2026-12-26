@@ -861,3 +861,43 @@ test.describe("select / change reasons", () => {
     await seeLastReason(reasons, "onChange", "form-reset")
   })
 })
+
+test.describe("select / form", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new SelectModel({ page })
+    await page.goto("/select/basic")
+  })
+
+  test("[disabled] doesn't open", async ({ controls }) => {
+    await controls.bool("disabled", true)
+    await I.clickTrigger({ force: true })
+    await I.dontSeeContent()
+  })
+
+  test("[readOnly] typing and arrows keep the value and the list closed", async ({ page, controls }) => {
+    await controls.bool("readOnly", true)
+    await I.focusTrigger()
+    await I.pressKey("ArrowRight")
+    await I.pressKey("a")
+    await I.pressKey("Enter")
+    await I.dontSeeContent()
+    await seeTriggerText(page, "Select option")
+  })
+
+  test("[required] the form is valid only once an item is chosen", async ({ page, controls }) => {
+    await controls.bool("required", true)
+    const isValid = () => page.locator("form").evaluate((form: HTMLFormElement) => form.checkValidity())
+    expect(await isValid()).toBe(false)
+
+    await I.selectOption("Angola")
+    await expect.poll(isValid).toBe(true)
+  })
+
+  test("Enter opens the list again after a drag selection", async () => {
+    await I.dragToItem("Angola")
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
+    await I.pressKey("Enter")
+    await I.seeContent()
+  })
+})

@@ -15,3 +15,9 @@
 - Fix the clear trigger erasing the value when `readOnly` is set.
 
 - Fix a late focus frame stealing focus from the field the user moved to.
+
+- Fix opening highlighting a selected item that is disabled. The nearest enabled parent is highlighted instead.
+
+- Fix Enter choosing or removing a highlighted item that is disabled.
+
+- Fix Space not choosing the highlighted item.

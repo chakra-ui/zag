@@ -73,6 +73,7 @@
         "nextjs/no-img-element": "off",
         "jsx-a11y/label-has-associated-control": "off",
         "jsx-a11y/no-noninteractive-tabindex": "off",
+        "jsx-a11y/no-redundant-roles": ["error", { "ol": ["list"], "li": ["listitem"] }],
         "jsx-a11y/prefer-tag-over-role": "warn"
       }
     },

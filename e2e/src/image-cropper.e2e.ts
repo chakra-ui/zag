@@ -542,7 +542,7 @@ test.describe("image-cropper / fixedCropArea", () => {
     await seeSelectionPosition(initialRect.x, initialRect.y)
   })
 
-  test("[keyboard] should remain focusable and pan the image with arrow keys", async ({ page, controls, ui }) => {
+  test("[keyboard] should remain focusable and pan the image with arrow keys", async () => {
     await I.focusSelection()
     await I.seeSelectionIsFocused()
 
