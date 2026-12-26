@@ -21,3 +21,5 @@
 - Fix Enter choosing or removing a highlighted item that is disabled.
 
 - Fix Space not choosing the highlighted item.
+
+- Fix missing `aria-invalid` on the trigger.

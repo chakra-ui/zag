@@ -216,6 +216,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
         "aria-haspopup": "listbox",
         "aria-labelledby": labelId,
         "aria-describedby": field?.ariaDescribedby,
+        "aria-invalid": ariaAttr(triggerState.invalid),
         "data-state": triggerState.open ? "open" : "closed",
         "data-disabled": dataAttr(triggerState.disabled),
         "data-readonly": dataAttr(triggerState.readOnly),

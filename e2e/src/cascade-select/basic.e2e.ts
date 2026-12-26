@@ -1,5 +1,5 @@
 import { CascadeSelectModel } from "@zag-js/testing/playwright"
-import { test, type Page } from "../../_test"
+import { expect, test, type Page } from "../../_test"
 import { addOutsideButton, dropFocusedElement, part, pressOutsideButton, seeOutsideClicks } from "../../_utils"
 import { ScrollLockModel } from "../../models/scroll-lock.model"
 
@@ -27,6 +27,13 @@ test.describe("accessibility", () => {
     await I.clickLabel()
     await I.seeTriggerIsFocused()
   })
+})
+
+test("should mark the trigger invalid", async ({ page, controls }) => {
+  const trigger = page.locator(part("cascade-select", "trigger"))
+  await expect(trigger).not.toHaveAttribute("aria-invalid")
+  await controls.bool("invalid")
+  await expect(trigger).toHaveAttribute("aria-invalid", "true")
 })
 
 test.describe("basic functionality", () => {
