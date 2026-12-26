@@ -154,6 +154,25 @@ test.describe("number input", () => {
     await I.seeInputValueIsApprox(60)
   })
 
+  test("[readOnly] scrubbing should not change the value", async () => {
+    await I.type("50")
+    await I.controls.bool("readOnly")
+    await I.scrubBy(10)
+    await I.seeInputHasValue("50")
+  })
+
+  test("[readOnly] mouse wheel should not change the value", async () => {
+    await I.controls.bool("allowMouseWheel")
+    await I.type("50")
+    await I.wheelBy(-100)
+    await I.seeInputHasValue("51")
+
+    await I.controls.bool("readOnly")
+    await I.focusInput()
+    await I.wheelBy(-100)
+    await I.seeInputHasValue("51")
+  })
+
   test.skip("inc longpress: should spin value upwards", async () => {
     await I.mousedownInc()
     await I.seeInputHasValue("1")
