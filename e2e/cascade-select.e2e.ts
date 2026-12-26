@@ -19,6 +19,12 @@ test.describe("accessibility", () => {
   })
 })
 
+test("should mark the trigger invalid", async () => {
+  await I.dontSeeTriggerIsInvalid()
+  await I.controls.bool("invalid")
+  await I.seeTriggerIsInvalid()
+})
+
 test.describe("basic functionality", () => {
   test("should toggle dropdown on trigger click", async () => {
     await I.clickTrigger()

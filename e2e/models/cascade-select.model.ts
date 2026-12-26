@@ -87,6 +87,14 @@ export class CascadeSelectModel extends Model {
     await expect(this.trigger).toBeFocused()
   }
 
+  seeTriggerIsInvalid = async () => {
+    await expect(this.trigger).toHaveAttribute("aria-invalid", "true")
+  }
+
+  dontSeeTriggerIsInvalid = async () => {
+    await expect(this.trigger).not.toHaveAttribute("aria-invalid")
+  }
+
   seeTriggerHasText = async (text: string) => {
     await expect(this.trigger).toContainText(text)
   }

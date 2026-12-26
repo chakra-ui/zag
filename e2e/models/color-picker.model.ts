@@ -117,6 +117,22 @@ export class ColorPickerModel extends Model {
     return expect(this.channelThumb(channel)).toHaveAttribute("aria-disabled", "true")
   }
 
+  async seeHexInputIsInvalid() {
+    await expect(this.hexInput).toHaveAttribute("aria-invalid", "true")
+  }
+
+  async dontSeeHexInputIsInvalid() {
+    await expect(this.hexInput).not.toHaveAttribute("aria-invalid")
+  }
+
+  seeAreaThumbIsInvalid() {
+    return expect(this.areaThumb).toHaveAttribute("aria-invalid", "true")
+  }
+
+  seeChannelThumbIsInvalid(channel: Channel) {
+    return expect(this.channelThumb(channel)).toHaveAttribute("aria-invalid", "true")
+  }
+
   clickFirstSwatch() {
     return this.swatchTriggers.first().click()
   }
