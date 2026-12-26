@@ -301,6 +301,7 @@ export const gridListControls = defineControls({
 
 export const datePickerControls = defineControls({
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   disabled: { type: "boolean", defaultValue: false },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
   startOfWeek: { type: "number", defaultValue: 0 },
@@ -410,6 +411,7 @@ export const fileUploadControls = defineControls({
   },
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   dropzone: { type: "boolean", defaultValue: true },
 })
 
