@@ -292,7 +292,7 @@ export function connect<T extends PropTypes>(
         role: "presentation",
         "data-scrubbing": dataAttr(scrubbing),
         onMouseDown(event) {
-          if (disabled) return
+          if (disabled || readOnly) return
           if (!isLeftClick(event)) return
 
           const point = getEventPoint(event)

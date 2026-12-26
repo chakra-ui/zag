@@ -334,6 +334,7 @@ export const machine = createMachine({
         if (!inputEl || !scope.isActiveElement(inputEl) || !prop("allowMouseWheel")) return
 
         function onWheel(event: WheelEvent) {
+          if (prop("readOnly")) return
           event.preventDefault()
           const dir = Math.sign(event.deltaY) * -1
           if (dir === 1) {
