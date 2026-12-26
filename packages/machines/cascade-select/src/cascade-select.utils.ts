@@ -128,3 +128,11 @@ export function getInitialHighlight(collection: TreeCollection<any>, value: stri
   const enabled = value.findLast((path) => getEnabledPath(collection, path).length === path.length)
   return enabled ?? getEnabledPath(collection, value[value.length - 1] ?? [])
 }
+
+/** The items along each selected path, leaving out paths that aren't in the collection */
+export function getSelectedItems(collection: TreeCollection<any>, value: string[][]): any[][] {
+  const indexPaths = value.map((path) => collection.getIndexPath(path))
+  return indexPaths
+    .filter((indexPath, index) => indexPath.length === value[index].length)
+    .map((indexPath) => indexPath.map((_, depth) => collection.at(indexPath.slice(0, depth + 1))))
+}

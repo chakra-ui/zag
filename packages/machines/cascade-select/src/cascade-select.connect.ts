@@ -27,7 +27,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
   const valueAsString = computed("valueAsString")
 
   const highlightedItems = context.get("highlightedItems")
-  const selectedItems = context.get("selectedItems")
+  const selectedItems = computed("selectedItems")
 
   const popperStyles = getPlacementStyles({
     ...prop("positioning"),
@@ -308,7 +308,8 @@ export function connect<T extends PropTypes, V = TreeNode>(
               if (isHighlightedItemDisabled()) return
               send({ type: "CONTENT.ENTER" })
             },
-            " "() {
+            Space() {
+              if (isHighlightedItemDisabled()) return
               send({ type: "CONTENT.ENTER" })
             },
           }
