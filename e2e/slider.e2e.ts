@@ -13,6 +13,12 @@ test.describe("slider", () => {
     await I.checkAccessibility()
   })
 
+  test("should mark the thumb invalid", async () => {
+    await I.dontSeeThumbIsInvalid()
+    await I.controls.bool("invalid")
+    await I.seeThumbIsInvalid()
+  })
+
   test("[keyboard] should work with arrow left/right keys", async () => {
     await I.focusThumb()
 
