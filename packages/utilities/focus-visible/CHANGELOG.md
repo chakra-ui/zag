@@ -1,5 +1,12 @@
 # @zag-js/focus-visible
 
+## 1.50.0
+
+### Patch Changes
+
+- Updated dependencies [[`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3)]:
+  - @zag-js/dom-query@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

@@ -1,5 +1,21 @@
 # @zag-js/date-input
 
+## 1.50.0
+
+### Patch Changes
+
+- [`78bfff5`](https://github.com/chakra-ui/zag/commit/78bfff524688a87e31e6b2774826035da25923d2) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix Tab staying in the field when pressed right after the last
+  digit of a segment.
+- Updated dependencies [[`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3)]:
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+  - @zag-js/utils@1.50.0
+  - @zag-js/date-utils@1.50.0
+  - @zag-js/live-region@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

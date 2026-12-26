@@ -1,5 +1,29 @@
 # @zag-js/tags-input
 
+## 1.50.0
+
+### Patch Changes
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a late focus frame taking focus back from the field the user
+  moved to.
+
+- [#3870](https://github.com/chakra-ui/zag/pull/3870)
+  [`1fd424e`](https://github.com/chakra-ui/zag/commit/1fd424e5451dcb94073ab14213d828b45e9dfdb4) Thanks
+  [@dylanpulver](https://github.com/dylanpulver)! - - Fix missing `data-focus` on the label and `data-disabled` on the
+  input.
+- Updated dependencies [[`9738b6f`](https://github.com/chakra-ui/zag/commit/9738b6fd3f69e3c162c9b759d7056f5be0f94a39),
+  [`3a528d9`](https://github.com/chakra-ui/zag/commit/3a528d9e39ce08c47a2a12faa3c077f933174eb1),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3)]:
+  - @zag-js/interact-outside@1.50.0
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/auto-resize@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+  - @zag-js/utils@1.50.0
+  - @zag-js/live-region@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

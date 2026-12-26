@@ -1,5 +1,23 @@
 # @zag-js/file-upload
 
+## 1.50.0
+
+### Patch Changes
+
+- [#3863](https://github.com/chakra-ui/zag/pull/3863)
+  [`aad35ae`](https://github.com/chakra-ui/zag/commit/aad35ae2ac77083530d0839222f0000f849308bd) Thanks
+  [@sameerkali](https://github.com/sameerkali)! - - **Date Picker**: Set `data-invalid` on the root and trigger when
+  `invalid` is true, like the label, control and input.
+  - **File Upload**: Set `data-invalid` on the root when `invalid` is true, like the dropzone, trigger and label.
+- Updated dependencies [[`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3)]:
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/i18n-utils@1.50.0
+  - @zag-js/file-utils@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+  - @zag-js/utils@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

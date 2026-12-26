@@ -1,5 +1,44 @@
 # @zag-js/select
 
+## 1.50.0
+
+### Patch Changes
+
+- [`fa54bec`](https://github.com/chakra-ui/zag/commit/fa54bec98ebed3a09e5c5e3afe3107b1c79879e7) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix Enter choosing or removing a highlighted item that is
+  disabled.
+
+- [#3872](https://github.com/chakra-ui/zag/pull/3872)
+  [`c3c8a4c`](https://github.com/chakra-ui/zag/commit/c3c8a4c57773462384eeb0fe804f9123f25abb73) Thanks
+  [@djurnamn](https://github.com/djurnamn)! - - Fix opening highlighting the selected item when it is disabled.
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a late focus frame taking focus back from the field the user
+  moved to.
+
+- [#3875](https://github.com/chakra-ui/zag/pull/3875)
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a tooltip on the trigger opening when the popup closes and
+  returns focus to it.
+
+- [`a894f3f`](https://github.com/chakra-ui/zag/commit/a894f3fb8bcb91062b1fe79cd7c377934b119444) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Highlight the first or last item when the items load after the
+  list opens with the keyboard.
+- Updated dependencies [[`9738b6f`](https://github.com/chakra-ui/zag/commit/9738b6fd3f69e3c162c9b759d7056f5be0f94a39),
+  [`a894f3f`](https://github.com/chakra-ui/zag/commit/a894f3fb8bcb91062b1fe79cd7c377934b119444),
+  [`3a528d9`](https://github.com/chakra-ui/zag/commit/3a528d9e39ce08c47a2a12faa3c077f933174eb1),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`8a1fc7b`](https://github.com/chakra-ui/zag/commit/8a1fc7bdb107f382d88c62b0e8e1eb9a88db2eb2)]:
+  - @zag-js/dismissable@1.50.0
+  - @zag-js/collection@1.50.0
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/focus-visible@1.50.0
+  - @zag-js/popper@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+  - @zag-js/utils@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

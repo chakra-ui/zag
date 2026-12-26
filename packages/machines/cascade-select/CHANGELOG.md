@@ -1,5 +1,51 @@
 # @zag-js/cascade-select
 
+## 1.50.0
+
+### Patch Changes
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Cancel a pending focus when the machine stops.
+
+- [#3877](https://github.com/chakra-ui/zag/pull/3877)
+  [`0d75052`](https://github.com/chakra-ui/zag/commit/0d7505214d75439ec83eb4c1d6e6cc735f920184) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix missing `aria-invalid` on the trigger.
+
+- [`ab58a34`](https://github.com/chakra-ui/zag/commit/ab58a341e7b62e7ccdaa53351a7b77cfd22eaf34) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix opening highlighting a selected item that is disabled. The
+  nearest enabled parent is highlighted instead.
+
+  - Fix Enter choosing or removing a highlighted item that is disabled.
+
+- [`bd134df`](https://github.com/chakra-ui/zag/commit/bd134df4e0a05c5ea6ed6d50e2c8fcf4c6ccb2f9) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix Space not choosing the highlighted item.
+
+  - Fix the value text and `selectedItems` missing a default value, or a controlled value changed from outside.
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a late focus frame taking focus back from the field the user
+  moved to.
+
+- [#3875](https://github.com/chakra-ui/zag/pull/3875)
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a tooltip on the trigger opening when the popup closes and
+  returns focus to it.
+- Updated dependencies [[`9738b6f`](https://github.com/chakra-ui/zag/commit/9738b6fd3f69e3c162c9b759d7056f5be0f94a39),
+  [`a894f3f`](https://github.com/chakra-ui/zag/commit/a894f3fb8bcb91062b1fe79cd7c377934b119444),
+  [`3a528d9`](https://github.com/chakra-ui/zag/commit/3a528d9e39ce08c47a2a12faa3c077f933174eb1),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`8a1fc7b`](https://github.com/chakra-ui/zag/commit/8a1fc7bdb107f382d88c62b0e8e1eb9a88db2eb2)]:
+  - @zag-js/dismissable@1.50.0
+  - @zag-js/collection@1.50.0
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/focus-visible@1.50.0
+  - @zag-js/popper@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+  - @zag-js/utils@1.50.0
+  - @zag-js/rect-utils@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes
