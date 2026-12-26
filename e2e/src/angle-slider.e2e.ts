@@ -1,5 +1,7 @@
 import { AngleSliderModel } from "@zag-js/testing/playwright"
-import { test } from "../_test"
+import { expect, test, type Page } from "../_test"
+
+const thumb = (page: Page) => page.locator("[data-angle-slider-thumb]")
 
 let I: AngleSliderModel
 
@@ -23,6 +25,24 @@ test.describe("angle-slider", () => {
   test("should keep the hidden input enabled when read-only", async ({ controls }) => {
     await controls.bool("readOnly")
     await I.dontSeeIsDisabled()
+  })
+
+  test("should mark the thumb disabled", async ({ page, controls }) => {
+    await expect(thumb(page)).not.toHaveAttribute("aria-disabled")
+    await controls.bool("disabled")
+    await expect(thumb(page)).toHaveAttribute("aria-disabled", "true")
+  })
+
+  test("should mark the thumb read-only", async ({ page, controls }) => {
+    await expect(thumb(page)).not.toHaveAttribute("aria-readonly")
+    await controls.bool("readOnly")
+    await expect(thumb(page)).toHaveAttribute("aria-readonly", "true")
+  })
+
+  test("should mark the thumb invalid", async ({ page, controls }) => {
+    await expect(thumb(page)).not.toHaveAttribute("aria-invalid")
+    await controls.bool("invalid")
+    await expect(thumb(page)).toHaveAttribute("aria-invalid", "true")
   })
 
   test("[keyboard] arrows and page keys step the angle", async () => {
