@@ -1,5 +1,5 @@
 import { SelectModel } from "@zag-js/testing/playwright"
-import { expect, test } from "../../_test"
+import { test } from "../../_test"
 
 let I: SelectModel
 
@@ -20,7 +20,7 @@ test.describe("select / disabled item", () => {
     await I.seeItemIsHighlighted("Cherry")
   })
 
-  test("Enter keeps the highlighted item selected once it's disabled", async ({ page }) => {
+  test("Enter keeps the highlighted item selected once it's disabled", async () => {
     await I.clickTrigger()
     await I.seeListIsFocused()
     await I.pressKey("ArrowDown")
@@ -29,10 +29,10 @@ test.describe("select / disabled item", () => {
 
     await I.pressKey("Enter")
     await I.seeContent()
-    await expect(page.getByRole("combobox")).toContainText("Banana, Cherry, Grape")
+    await I.seeValueText("Banana, Cherry, Grape")
   })
 
-  test("Space keeps the highlighted item selected once it's disabled", async ({ page }) => {
+  test("Space keeps the highlighted item selected once it's disabled", async () => {
     await I.clickTrigger()
     await I.seeListIsFocused()
     await I.pressKey("ArrowDown")
@@ -41,11 +41,11 @@ test.describe("select / disabled item", () => {
 
     await I.pressKey("Space")
     await I.seeContent()
-    await expect(page.getByRole("combobox")).toContainText("Banana, Cherry, Grape")
+    await I.seeValueText("Banana, Cherry, Grape")
   })
 
-  test("the disabled item stays selected and in the trigger", async ({ page }) => {
-    await expect(page.getByRole("combobox")).toContainText("Banana, Cherry, Grape")
+  test("the disabled item stays selected and in the trigger", async () => {
+    await I.seeValueText("Banana, Cherry, Grape")
     await I.clickTrigger()
     await I.seeItemIsSelected("Banana")
   })
@@ -60,11 +60,11 @@ test.describe("select / disabled item", () => {
     await I.seeItemIsHighlighted("Cherry")
   })
 
-  test("clicking a disabled item keeps it selected and the list open", async ({ page }) => {
+  test("clicking a disabled item keeps it selected and the list open", async () => {
     await I.clickTrigger()
     await I.seeListIsFocused()
-    await expect(page.getByRole("option", { name: "Banana" })).toBeInViewport()
-    await page.getByRole("option", { name: "Banana" }).click({ force: true })
+    await I.seeItemIsInView("Banana")
+    await I.clickItem("Banana", { force: true })
     await I.seeContent()
     await I.seeItemIsSelected("Banana")
   })

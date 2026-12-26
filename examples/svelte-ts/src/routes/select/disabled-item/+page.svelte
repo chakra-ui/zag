@@ -35,7 +35,7 @@
     <label {...api.getLabelProps()}>Fruits</label>
     <div {...api.getControlProps()}>
       <button {...api.getTriggerProps()}>
-        <span>{api.valueAsString || "Select fruits"}</span>
+        <span {...api.getValueTextProps()}>{api.valueAsString || "Select fruits"}</span>
         <span {...api.getIndicatorProps()}>▼</span>
       </button>
     </div>

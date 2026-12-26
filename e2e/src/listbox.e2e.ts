@@ -259,12 +259,10 @@ test.describe("listbox / disabled item", () => {
     await I.seeValue(["standard"])
   })
 
-  test("[range] shift+arrow skips the disabled item", async ({ page, controls }) => {
+  test("[range] shift+arrow skips the disabled item", async ({ controls }) => {
     await controls.select("selectionMode", "extended")
     await I.clickItem("Standard")
-    await page.keyboard.down("Shift")
-    await I.pressKey("ArrowDown", 3)
-    await page.keyboard.up("Shift")
+    await I.pressKey("Shift+ArrowDown", 3)
     await I.seeItemIsHighlighted("Store pickup")
     await I.dontSeeItemIsSelected("Same day")
     await I.seeItemIsSelected("Store pickup")
@@ -278,12 +276,10 @@ test.describe("listbox / disabled item", () => {
     await I.seeItemIsSelected("Store pickup")
   })
 
-  test("[range] shift+End selects up to the last item, without the disabled one", async ({ page, controls }) => {
+  test("[range] shift+End selects up to the last item, without the disabled one", async ({ controls }) => {
     await controls.select("selectionMode", "extended")
     await I.clickItem("Standard")
-    await page.keyboard.down("Shift")
-    await I.pressKey("End")
-    await page.keyboard.up("Shift")
+    await I.pressKey("Shift+End")
     await I.seeItemIsSelected("Store pickup")
     await I.dontSeeItemIsSelected("Same day")
   })
@@ -489,7 +485,7 @@ test.describe("listbox / sold out", () => {
     await tabToContent(page)
     await I.pressKey("ArrowDown")
     await I.seeItemIsHighlighted("Grape")
-    await expect(item(page, "Grape")).toHaveAttribute("aria-disabled", "true")
+    await I.seeItemIsDisabled("Grape")
 
     await I.pressKey("Enter")
     await I.seeItemIsSelected("Grape")
@@ -499,7 +495,7 @@ test.describe("listbox / sold out", () => {
     await tabToContent(page)
     await I.pressKey("ArrowDown")
     await I.seeItemIsHighlighted("Grape")
-    await expect(item(page, "Grape")).toHaveAttribute("aria-disabled", "true")
+    await I.seeItemIsDisabled("Grape")
 
     await I.pressKey("Space")
     await I.seeItemIsSelected("Grape")
@@ -508,7 +504,7 @@ test.describe("listbox / sold out", () => {
   test("arrow keys continue from the highlighted item once it's disabled", async ({ page }) => {
     await tabToContent(page)
     await I.pressKey("ArrowDown")
-    await expect(item(page, "Grape")).toHaveAttribute("aria-disabled", "true")
+    await I.seeItemIsDisabled("Grape")
 
     await I.pressKey("ArrowDown")
     await I.seeItemIsHighlighted("Mango")

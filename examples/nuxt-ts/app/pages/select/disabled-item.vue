@@ -37,7 +37,7 @@ const api = computed(() => select.connect(service, normalizeProps))
       <label v-bind="api.getLabelProps()">Fruits</label>
       <div v-bind="api.getControlProps()">
         <button v-bind="api.getTriggerProps()">
-          <span>{{ api.valueAsString || "Select fruits" }}</span>
+          <span v-bind="api.getValueTextProps()">{{ api.valueAsString || "Select fruits" }}</span>
           <span v-bind="api.getIndicatorProps()">▼</span>
         </button>
       </div>

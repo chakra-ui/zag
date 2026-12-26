@@ -868,9 +868,9 @@ test.describe("select / form", () => {
     await page.goto("/select/basic")
   })
 
-  test("[disabled] doesn't open", async ({ page, controls }) => {
+  test("[disabled] doesn't open", async ({ controls }) => {
     await controls.bool("disabled", true)
-    await expect(page.getByRole("combobox", { name: "Label" })).toBeDisabled()
+    await I.clickTrigger({ force: true })
     await I.dontSeeContent()
   })
 
