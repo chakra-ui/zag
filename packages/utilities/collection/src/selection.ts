@@ -42,7 +42,7 @@ export class Selection extends Set<string> {
   }
 
   canSelect = (collection: ListCollection, value: string): boolean => {
-    return this.selectionMode !== "none" || !collection.getItemDisabled(collection.find(value))
+    return this.selectionMode !== "none" && !collection.getItemDisabled(collection.find(value))
   }
 
   firstSelectedValue = (collection: ListCollection): string | null => {
