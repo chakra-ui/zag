@@ -1,11 +1,13 @@
 import { createGuards, createMachine } from "@zag-js/core"
-import { addDomEvent, getOverflowAncestors, isComposingEvent } from "@zag-js/dom-query"
+import { addDomEvent, createSharedMutationObserver, getOverflowAncestors, isComposingEvent } from "@zag-js/dom-query"
 import { trackFocusVisible } from "@zag-js/focus-visible"
 import { getPlacement } from "@zag-js/popper"
 import { ensureProps } from "@zag-js/utils"
 import * as dom from "./tooltip.dom"
 import { store } from "./tooltip.store"
 import type { Placement, TooltipSchema } from "./tooltip.types"
+
+const triggerObserver = /* @__PURE__ */ createSharedMutationObserver({ childList: true, subtree: true })
 
 const { and, not } = createGuards<TooltipSchema>()
 
@@ -112,7 +114,7 @@ export const machine = createMachine<TooltipSchema>({
     },
 
     opening: {
-      effects: ["trackScroll", "trackPointerlockChange", "waitForOpenDelay"],
+      effects: ["trackTriggerRemoval", "trackScroll", "trackPointerlockChange", "waitForOpenDelay"],
       on: {
         "after.openDelay": [
           {
@@ -147,30 +149,31 @@ export const machine = createMachine<TooltipSchema>({
           },
           {
             guard: "isOpenControlled",
-            // We trigger toggleVisibility manually since the `ctx.open` has not changed yet (at this point)
+            // After the open delay, the parent was asked to open and may still do so. We trigger toggleVisibility
+            // manually since the `ctx.open` has not changed yet (at this point)
             actions: ["clearPointerMoveOpened", "invokeOnClose", "toggleVisibility"],
           },
           {
             target: "closed",
-            actions: ["clearPointerMoveOpened", "invokeOnClose"],
+            actions: ["clearPointerMoveOpened"],
           },
         ],
         close: [
           {
             guard: "isOpenControlled",
-            // We trigger toggleVisibility manually since the `ctx.open` has not changed yet (at this point)
+            // After the open delay, the parent was asked to open and may still do so. We trigger toggleVisibility
+            // manually since the `ctx.open` has not changed yet (at this point)
             actions: ["invokeOnClose", "toggleVisibility"],
           },
           {
             target: "closed",
-            actions: ["invokeOnClose"],
           },
         ],
       },
     },
 
     open: {
-      effects: ["trackEscapeKey", "trackScroll", "trackPointerlockChange", "trackPositioning"],
+      effects: ["trackEscapeKey", "trackTriggerRemoval", "trackScroll", "trackPointerlockChange", "trackPositioning"],
       entry: ["setGlobalId"],
       on: {
         "controlled.close": {
@@ -400,6 +403,20 @@ export const machine = createMachine<TooltipSchema>({
         })
       },
 
+      trackTriggerRemoval: ({ send, scope, context }) => {
+        const hasTrigger = () => !!dom.getActiveTriggerEl(scope, context.get("triggerValue"))
+        let rendered = hasTrigger()
+        if (!rendered) return
+        return triggerObserver.observe(scope.getDoc().body, () => {
+          const wasRendered = rendered
+          rendered = hasTrigger()
+          if (rendered || !wasRendered) return
+          // A removed trigger gets no `pointerleave`
+          context.set("hasPointerMoveOpened", null)
+          send({ type: "close", src: "trigger.removed" })
+        })
+      },
+
       trackPointerlockChange: ({ send, scope }) => {
         const doc = scope.getDoc()
         const onChange = () => send({ type: "close", src: "pointerlock:change" })
@@ -444,17 +461,21 @@ export const machine = createMachine<TooltipSchema>({
         }
       },
 
-      trackEscapeKey: ({ send, prop }) => {
+      trackEscapeKey: ({ send, prop, scope }) => {
         if (!prop("closeOnEscape")) return
 
+        let requested = false
         const onKeyDown = (event: KeyboardEvent) => {
           if (isComposingEvent(event)) return
           if (event.key !== "Escape") return
-          event.stopPropagation()
+          // A controlled tooltip can stay open, and mustn't keep Escape from the layers under it
+          if (!requested) event.stopPropagation()
+          requested = true
           send({ type: "close", src: "keydown.escape" })
         }
 
-        return addDomEvent(document, "keydown", onKeyDown, true)
+        // On the window, to run before the layers under it, which listen on the document
+        return addDomEvent(scope.getWin(), "keydown", onKeyDown, true)
       },
 
       waitForOpenDelay: ({ send, prop, event }) => {

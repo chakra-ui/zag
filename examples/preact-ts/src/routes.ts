@@ -244,6 +244,7 @@ export const routes: RouteDefinition[] = [
   { path: "/tooltip/dialog", component: lazy(() => import("./pages/tooltip/dialog")) },
   { path: "/tooltip/follow-cursor", component: lazy(() => import("./pages/tooltip/follow-cursor")) },
   { path: "/tooltip/multiple-trigger", component: lazy(() => import("./pages/tooltip/multiple-trigger")) },
+  { path: "/tooltip/open-change", component: lazy(() => import("./pages/tooltip/open-change")) },
   { path: "/segment-control/basic", component: lazy(() => import("./pages/segment-control/basic")) },
   { path: "/splitter/basic", component: lazy(() => import("./pages/splitter/basic")) },
   { path: "/splitter/collapsible", component: lazy(() => import("./pages/splitter/collapsible")) },
