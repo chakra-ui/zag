@@ -13,3 +13,7 @@
 - Fix the visible input not joining the form set by `form`.
 
 - Fix a late focus frame stealing focus from the field the user moved to.
+
+- Fix a read-only field changing its value on blur.
+
+- Fix the scrubber showing the resize cursor when read-only.
