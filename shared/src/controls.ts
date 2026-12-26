@@ -10,6 +10,7 @@ export const accordionControls = defineControls({
 export const cascadeSelectControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   loopFocus: { type: "boolean", defaultValue: false },
   multiple: { type: "boolean", defaultValue: false },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
@@ -287,6 +288,7 @@ export const carouselControls = defineControls({
 export const colorPickerControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   format: { type: "select", options: ["hsba", "hsla", "rgba"] as const, defaultValue: "hsla" },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
 })

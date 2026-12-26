@@ -172,6 +172,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
         "aria-expanded": open,
         "aria-haspopup": "listbox",
         "aria-labelledby": dom.getLabelId(scope),
+        "aria-invalid": ariaAttr(prop("invalid")),
         "data-state": open ? "open" : "closed",
         "data-disabled": dataAttr(disabled),
         "data-readonly": dataAttr(prop("readOnly")),

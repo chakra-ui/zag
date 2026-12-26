@@ -17,6 +17,18 @@ test.describe("color-picker", () => {
     await I.checkAccessibility(".color-picker")
   })
 
+  test("should mark the inputs and thumbs invalid", async () => {
+    await I.dontSeeHexInputIsInvalid()
+    await I.clickControls()
+    await I.controls.bool("invalid")
+    await I.seeHexInputIsInvalid()
+
+    await I.clickTrigger()
+    await I.seeAreaThumbIsInvalid()
+    await I.seeChannelThumbIsInvalid("hue")
+    await I.seeChannelThumbIsInvalid("alpha")
+  })
+
   test("[closed] typing the same native css colors switch show hex", async () => {
     await I.type("red")
     await I.pressKey("Enter")
