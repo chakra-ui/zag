@@ -51,6 +51,9 @@ export default function Page() {
             <button type="button" data-testid="reset-value" onClick={() => setValue(["", "", ""])}>
               Reset
             </button>
+            <button type="button" onClick={() => api().setValueAtIndex(1, "")}>
+              Clear second
+            </button>
           </div>
         </form>
       </main>
