@@ -65,6 +65,12 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
     }
   }
 
+  // Read when called: the item can become disabled after this render
+  function isHighlightedItemDisabled() {
+    const collection = prop("collection")
+    return collection.getItemDisabled(collection.find(context.get("highlightedValue")))
+  }
+
   const popperStyles = getPlacementStyles({
     ...prop("positioning"),
     placement: currentPlacement,
@@ -223,13 +229,14 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               send({ type: "TRIGGER.END" })
             },
             Enter() {
+              if (state.hasTag("open") && isHighlightedItemDisabled()) return
               send({ type: "TRIGGER.ENTER" })
             },
             Space(event) {
               if (isTypingAhead) {
                 send({ type: "TRIGGER.TYPEAHEAD", key: event.key })
               } else {
-                send({ type: "TRIGGER.ENTER" })
+                keyMap.Enter?.(event)
               }
             },
           }
@@ -457,6 +464,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               send({ type: "CONTENT.END" })
             },
             Enter() {
+              if (isHighlightedItemDisabled()) return
               send({ type: "ITEM.CLICK", src: "keydown.enter" })
             },
             Space(event) {

@@ -132,6 +132,10 @@ export class SelectModel extends Model {
     await expect(item).toHaveAttribute("data-state", "checked")
   }
 
+  seeItemIsDisabled = async (text: string) => {
+    await expect(this.getItem(text)).toHaveAttribute("aria-disabled", "true")
+  }
+
   seeItemInViewport = async (text: string) => {
     const item = this.getItem(text)
     expect(await isInViewport(this.content, item)).toBe(true)

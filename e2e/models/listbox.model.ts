@@ -82,6 +82,10 @@ export class ListboxModel extends Model {
     return expect(this.content.locator(`[data-selected]`).all()).toHaveLength(0)
   }
 
+  seeItemIsDisabled(item: ItemRef) {
+    return expect(this.getItem(item)).toHaveAttribute("aria-disabled", "true")
+  }
+
   seeItemInViewport = async (ref: ItemRef) => {
     const item = this.getItem(ref)
     expect(await isInViewport(this.content, item)).toBe(true)
