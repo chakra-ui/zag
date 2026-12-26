@@ -27,6 +27,7 @@ export type {
   HighlightedItemDetails,
   InputValueChangeDetails,
   InputValueChangeReason,
+  InitialHighlight,
   IntlTranslations,
   ItemGroupLabelProps,
   ItemGroupProps,

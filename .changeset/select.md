@@ -19,3 +19,5 @@
 
 - Add `highlightOnHover`, on by default. Set it to `false` so `data-highlighted` follows only the keyboard, and style
   the pointer with `:hover`.
+
+- Export the `InitialHighlight` type.
