@@ -1,5 +1,15 @@
 # @zag-js/codemod
 
+## 2.0.0-next.8
+
+### Minor Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`9b38f34`](https://github.com/chakra-ui/zag/commit/9b38f341dbb0eebed3e140f1f6c2432a132dcb19) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add Phoenix LiveView support to the v2 codemod. It
+  rewrites `data-scope` and `data-part` pairs in `.ex`, `.exs` and `.heex` files to `data-x-y`, and reports pairs it
+  can't match. It skips `deps` and `_build`.
+
 ## 2.0.0-next.7
 
 No changes in this release.

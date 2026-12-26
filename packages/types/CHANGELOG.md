@@ -1,5 +1,13 @@
 # @zag-js/types
 
+## 2.0.0-next.8
+
+### Minor Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`9a7177c`](https://github.com/chakra-ui/zag/commit/9a7177cc8d647525ce75573e20be8eb65c9ac715) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add `ToolbarContext` and `ToolbarProperty`.
+
 ## 2.0.0-next.7
 
 No changes in this release.

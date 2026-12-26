@@ -2,17 +2,14 @@
 "@zag-js/testing": patch
 ---
 
-- Add `SegmentedControlModel`.
+- Add `ListboxModel.seeListOrientation()`.
 
-- Add model helpers for hover, label and item clicks, editable typing, and focus rings (`seeXFocusRing` /
-  `dontSeeXFocusRing`).
+- Add `seeInputAutocomplete()`, `seeInputSelection()`, and `seeVisibilityTriggerPressed()` to `PasswordInputModel`.
 
-- Add `unhover` to `Driver`. Custom drivers need to implement it.
+- Add `release: false` to drags and `releasePointer()`, to check a gesture mid-drag.
 
-- Add `userEventInput` to `@zag-js/testing/vitest`, and accept key combos like `"Shift+ArrowUp"` in `pressKey`.
+- Add scheduler model helpers for drops, slot selection, recurring series, views, the drag preview and announcements.
 
-- Make the jsdom and happy-dom driver behave more like a browser when typing, clicking, focusing and timing frames.
+- Fix model actions and reads failing when the component renders after page load.
 
-- Fix the Playwright driver releasing modifier keys a test holds during a click.
-
-- Make `SliderModel.seeThumbIsReadOnly` also check `data-readonly`.
+- Add `ListboxModel.seeItemIsDisabled()`, and `force` to `SelectModel.clickItem()`.

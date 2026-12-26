@@ -1,5 +1,38 @@
 # @zag-js/listbox
 
+## 2.0.0-next.8
+
+### Minor Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`9b38f34`](https://github.com/chakra-ui/zag/commit/9b38f341dbb0eebed3e140f1f6c2432a132dcb19) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Set `aria-orientation` so horizontal listboxes are
+  announced correctly.
+
+  - Add `virtualFocus`, on by default. Set it to `false` to move real focus to the highlighted item.
+
+  - Move `highlightOnHover` from `getItemProps` to the machine, and turn it on by default. Set it to `false` for the v1
+    behavior.
+
+  - Fix focusing the list highlighting a selected item that is disabled.
+
+  - Fix Enter choosing or removing a highlighted item that is disabled.
+
+  - Fix the arrow keys jumping to the first or last item when the highlighted item becomes disabled.
+
+### Patch Changes
+
+- Updated dependencies [[`bf78741`](https://github.com/chakra-ui/zag/commit/bf787411fbbedd23790837b36bcdc6774c97ddde),
+  [`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`9a7177c`](https://github.com/chakra-ui/zag/commit/9a7177cc8d647525ce75573e20be8eb65c9ac715),
+  [`32608c0`](https://github.com/chakra-ui/zag/commit/32608c023d368a44e910027a0f8f2c29b495d07e),
+  [`9b38f34`](https://github.com/chakra-ui/zag/commit/9b38f341dbb0eebed3e140f1f6c2432a132dcb19)]:
+  - @zag-js/collection@2.0.0-next.8
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+  - @zag-js/utils@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes
