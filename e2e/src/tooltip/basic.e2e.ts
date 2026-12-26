@@ -350,6 +350,118 @@ test.describe("tooltip", () => {
   })
 })
 
+test.describe("tooltip / pointer", () => {
+  let I: TooltipModel
+
+  const center = async (page: Page, name: "trigger" | "content") => {
+    const target = name === "trigger" ? page.getByRole("button", { name: "Hover me" }) : page.getByRole("tooltip")
+    const box = (await target.boundingBox())!
+    return { ...box, centerX: box.x + box.width / 2, centerY: box.y + box.height / 2 }
+  }
+
+  test.beforeEach(async ({ page }) => {
+    I = new TooltipModel({ page, text: "Hover me" })
+    await page.clock.install()
+    await page.goto("/tooltip/basic")
+  })
+
+  test("opens again on the trigger after esc closed it from the content", async ({ page }) => {
+    await I.hoverTrigger()
+    await advance(page, OPEN_DELAY)
+    await I.seeContent()
+
+    const content = await center(page, "content")
+    await page.mouse.move(content.centerX, content.centerY, { steps: 5 })
+    await advance(page, FRAME)
+    await I.pressKey("Escape")
+    await waitOutCloseDelay(page)
+    await I.dontSeeContent()
+
+    await I.hoverTrigger()
+    await advance(page, OPEN_DELAY)
+    await I.seeContent()
+  })
+
+  test("stays open when the pointer leaves sideways on its way to the content", async ({ page }) => {
+    await I.hoverTrigger()
+    await advance(page, OPEN_DELAY)
+    await I.seeContent()
+
+    const trigger = await center(page, "trigger")
+    const content = await center(page, "content")
+    await page.mouse.move(trigger.x - 2, trigger.y + trigger.height - 4, { steps: 3 })
+    await advance(page, FRAME)
+    await page.mouse.move(content.x + 4, content.centerY, { steps: 3 })
+    await waitOutCloseDelay(page)
+    await I.seeContent()
+  })
+
+  test("opening on hover leaves focus where it was", async ({ page }) => {
+    const other = new TooltipModel({ page, text: "Over me" })
+    await other.focusTrigger()
+    await I.hoverTrigger()
+    await advance(page, OPEN_DELAY)
+    await I.seeContent()
+    await other.seeTriggerIsFocused()
+  })
+})
+
+test.describe("tooltip / touch", () => {
+  test.use({ hasTouch: true })
+
+  test("a tap doesn't open it", async ({ page }) => {
+    const I = new TooltipModel({ page, text: "Hover me", interactionType: "touch" })
+    await page.clock.install()
+    await page.goto("/tooltip/basic")
+
+    await I.clickTrigger()
+    await advance(page, OPEN_DELAY * 2)
+    await I.dontSeeContent()
+  })
+})
+
+test.describe("tooltip / close on click off", () => {
+  let I: TooltipModel
+
+  test.beforeEach(async ({ page, controls }) => {
+    I = new TooltipModel({ page })
+    await page.clock.install()
+    await page.goto("/tooltip/disabled")
+    await controls.bool("closeOnClick", false)
+  })
+
+  test("stays open when the trigger is pressed", async ({ page }) => {
+    await I.hoverTrigger()
+    await advance(page, OPEN_DELAY)
+    await I.seeContent()
+
+    await I.clickTrigger()
+    await waitOutCloseDelay(page)
+    await I.seeContent()
+  })
+
+  test("still opens when the trigger is pressed during the open delay", async ({ page }) => {
+    await I.hoverTrigger()
+    await I.clickTrigger()
+    await advance(page, OPEN_DELAY)
+    await I.seeContent()
+  })
+})
+
+test.describe("tooltip / default open", () => {
+  test("closes when the pointer leaves", async ({ page }) => {
+    const I = new TooltipModel({ page, text: "Over me" })
+    await page.clock.install()
+    await page.goto("/tooltip/default-open")
+    await I.seeContent()
+
+    await I.hoverTrigger()
+    await hoverOutside(page)
+    await waitOutCloseDelay(page)
+    await I.dontSeeContent()
+  })
+})
+
 test.describe("tooltip / controlled", () => {
   test("opened by focus, stays closed after esc until the pointer returns", async ({ page }) => {
     const I = new TooltipModel({ page })

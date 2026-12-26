@@ -109,4 +109,23 @@ test.describe("tooltip / multiple triggers", () => {
     await page.clock.runFor(1000)
     await expect(page.locator(content)).toBeHidden()
   })
+
+  test("opens on another trigger after escape closed it from the content", async ({ page }) => {
+    const I = new TooltipModel({ locator: page.locator("main") })
+    await page.clock.install()
+    await page.goto("/tooltip/multiple-trigger")
+
+    await I.hoverTrigger({ value: "1" })
+    await page.clock.runFor(1000)
+    await expect(page.locator(content)).toContainText("Laptop")
+
+    const box = await rect(page.locator(content))
+    await page.mouse.move(box.midX, box.midY, { steps: 5 })
+    await I.pressKey("Escape")
+    await expect(page.locator(content)).toBeHidden()
+
+    await I.hoverTrigger({ value: "2" })
+    await page.clock.runFor(1000)
+    await expect(page.locator(content)).toContainText("Mouse")
+  })
 })

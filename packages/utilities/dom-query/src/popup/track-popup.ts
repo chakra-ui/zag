@@ -2,7 +2,7 @@ import type { TeardownReason } from "@zag-js/types"
 import { isDismissable, trackDismissableElement, type LayerDismissDetails } from "../dismissable"
 import { layerStack } from "../dismissable/layer-stack"
 import { trapFocus } from "../focus-trap"
-import { getInteractionModality } from "../focus-visible"
+import { getInteractionModality, returnFocusTo } from "../focus-visible"
 import { addGlobalEvent } from "../event"
 import { globalStore } from "../global-store"
 import { inertOutside } from "../inert"
@@ -240,7 +240,7 @@ export function trackPopup(
       const focusVisible = getInteractionModality() === "keyboard"
       for (const el of targets) {
         if (!el?.isConnected || contains(contentEl, el)) continue
-        el.focus({ preventScroll: true, focusVisible } as FocusOptions)
+        returnFocusTo(el, { preventScroll: true, focusVisible } as FocusOptions)
         if (getFocusedEl() === el) return true
       }
       return false

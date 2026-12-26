@@ -122,6 +122,7 @@ export const numberFlowControls = defineControls({
 
 export const tooltipControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
+  closeOnClick: { type: "boolean", defaultValue: true },
 })
 
 export const numberInputControls = defineControls({

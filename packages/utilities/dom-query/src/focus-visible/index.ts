@@ -91,6 +91,7 @@ const state = globalStore("focus-visible@2", () => ({
   pendingLabelControl: null as HTMLElement | null,
   hasBlurredWindowRecently: false,
   focusRestoredByWindow: false,
+  isFocusReturning: false,
   lastPointerPosition: null as { x: number; y: number } | null,
 }))
 
@@ -351,6 +352,21 @@ export function trackInteractionModality(props: InteractionModalityProps): VoidF
 /** Whether the latest focus was the browser restoring it as the window regained focus */
 export function isFocusRestoredByWindow(): boolean {
   return state.focusRestoredByWindow
+}
+
+/** Focuses an element as focus returns to it, like to the trigger of a popup that closed */
+export function returnFocusTo(el: HTMLElement, options?: FocusOptions) {
+  state.isFocusReturning = true
+  try {
+    el.focus(options)
+  } finally {
+    state.isFocusReturning = false
+  }
+}
+
+/** Whether focus is moving back to an element, rather than the user moving it there */
+export function isFocusReturning(): boolean {
+  return state.isFocusReturning
 }
 
 export function isFocusVisible(): boolean {

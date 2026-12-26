@@ -35,3 +35,6 @@
 - Add `isElementDisabled`, which also counts `aria-disabled` and `data-disabled`.
 
 - Fix a popup staying open when the user tabs or clicks away right after it opens.
+
+- Add `returnFocusTo` and `isFocusReturning` to `focus-visible`, to tell focus returning after a popup closes from focus
+  the user moved.
