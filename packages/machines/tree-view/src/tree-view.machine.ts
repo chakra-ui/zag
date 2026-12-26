@@ -2,7 +2,7 @@ import type { TreeNode } from "@zag-js/collection"
 import type { Params } from "@zag-js/core"
 import { createGuards, createMachine } from "@zag-js/core"
 import { AnimationFrame, getByTypeahead, isFocusOutside, raf, setElementValue } from "@zag-js/dom-query"
-import { addOrRemove, diff, first, isArray, isEqual, last, remove, toArray, uniq } from "@zag-js/utils"
+import { addOrRemove, diff, first, isArray, isEqual, last, remove, toArray } from "@zag-js/utils"
 import { collection } from "./tree-view.collection"
 import * as dom from "./tree-view.dom"
 import type { TreeLoadingStatusMap, TreeViewSchema } from "./tree-view.types"
@@ -467,19 +467,19 @@ export const machine = createMachine<TreeViewSchema>({
       extendSelectionToNode(params) {
         const { context, event, prop, computed } = params
         const collection = prop("collection")
-        const anchorValue = first(context.get("selectedValue")) || collection.getNodeValue(collection.getFirstNode())
+        const anchorValue = getSelectionAnchor(params) ?? collection.getNodeValue(collection.getFirstNode())
         const targetValue = event.id
 
-        let values: string[] = [anchorValue, targetValue]
-
-        let hits = 0
-        const visibleNodes = computed("visibleNodes")
-        visibleNodes.forEach(({ node }) => {
-          const nodeValue = collection.getNodeValue(node)
-          if (hits === 1) values.push(nodeValue)
-          if (nodeValue === anchorValue || nodeValue === targetValue) hits++
-        })
-        context.set("selectedValue", uniq(values))
+        const values = computed("visibleNodes").map(({ node }) => collection.getNodeValue(node))
+        const anchor = values.indexOf(anchorValue)
+        const target = values.indexOf(targetValue)
+        if (target === -1) return
+        if (anchor === -1 || anchor === target) {
+          context.set("selectedValue", [targetValue])
+          return
+        }
+        const between = values.slice(Math.min(anchor, target) + 1, Math.max(anchor, target))
+        context.set("selectedValue", [anchorValue, targetValue, ...between])
       },
       extendSelectionToNextNode(params) {
         const { context, event, prop } = params
@@ -524,7 +524,7 @@ export const machine = createMachine<TreeViewSchema>({
       extendSelectionToFirstNode(params) {
         const { context, prop } = params
         const collection = prop("collection")
-        const currentSelection = first(context.get("selectedValue"))
+        const currentSelection = getSelectionAnchor(params)
         const values: string[] = []
 
         collection.visit({
@@ -543,7 +543,7 @@ export const machine = createMachine<TreeViewSchema>({
       extendSelectionToLastNode(params) {
         const { context, prop } = params
         const collection = prop("collection")
-        const currentSelection = first(context.get("selectedValue"))
+        const currentSelection = getSelectionAnchor(params)
         const values: string[] = []
         let current = false
 
@@ -675,6 +675,15 @@ export const machine = createMachine<TreeViewSchema>({
     },
   },
 })
+
+function getSelectionAnchor({ context, prop }: Params<TreeViewSchema>) {
+  const anchor = first(context.get("selectedValue"))
+  if (anchor == null) return
+  const collection = prop("collection")
+  const path = collection.getValuePath(collection.getIndexPath(anchor))
+  // The first collapsed branch on the path is the last visible ancestor.
+  return path.find((value) => !context.get("expandedValue").includes(value)) ?? anchor
+}
 
 function scrollToNode(params: Params<TreeViewSchema>, value: string): boolean {
   const { prop, scope, computed } = params

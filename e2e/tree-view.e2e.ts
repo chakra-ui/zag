@@ -1,4 +1,4 @@
-import { test } from "./_test"
+import { expect, test } from "./_test"
 import { TreeViewModel } from "./models/tree-view.model"
 
 let I: TreeViewModel
@@ -167,6 +167,43 @@ test.describe("tree view / multiple selection", () => {
   test("Shift + Click should extend selection without anchor node", async () => {
     await I.clickItem("panda.config.ts", { modifiers: ["Shift"] })
     await I.seeItemIsSelected(["node_modules", "src", "panda.config.ts"])
+  })
+
+  test("Shift + Click on the anchor should select only that node", async ({ page }) => {
+    await I.clickItem("package.json")
+    await I.clickItem("package.json", { modifiers: ["Shift"] })
+    await I.seeItemIsSelected(["package.json"])
+    await expect(page.getByRole("treeitem", { selected: true })).toHaveCount(1)
+  })
+
+  test("Shift + Click with a hidden anchor should start at its visible parent", async ({ page }) => {
+    await I.clickBranch("src")
+    await I.clickItem("app.tsx")
+    await I.pressKey("ArrowLeft", 2)
+    await I.seeBranchIsCollapsed("src")
+    await I.clickItem("package.json", { modifiers: ["Shift"] })
+    await I.seeItemIsSelected(["src", "panda.config.ts", "package.json"])
+    await expect(page.getByRole("treeitem", { selected: true, includeHidden: true })).toHaveCount(3)
+  })
+
+  test("Shift + Home should stop at the visible parent of a hidden anchor", async ({ page }) => {
+    await I.clickBranch("src")
+    await I.clickItem("app.tsx")
+    await I.pressKey("ArrowLeft", 2)
+    await I.pressKey("Shift+Home")
+    await I.seeBranchIsFocused("node_modules")
+    await I.seeItemIsSelected(["node_modules", "src"])
+    await expect(page.getByRole("treeitem", { selected: true })).toHaveCount(2)
+  })
+
+  test("Shift + End should start at the visible parent of a hidden anchor", async ({ page }) => {
+    await I.clickBranch("src")
+    await I.clickItem("app.tsx")
+    await I.pressKey("ArrowLeft", 2)
+    await I.pressKey("Shift+End")
+    await I.seeItemIsFocused("README.md")
+    await I.seeItemIsSelected(["src", "panda.config.ts", "package.json", "renovate.json", "README.md"])
+    await expect(page.getByRole("treeitem", { selected: true })).toHaveCount(5)
   })
 
   test("Shift + Arrow Down should extend selection down", async () => {
