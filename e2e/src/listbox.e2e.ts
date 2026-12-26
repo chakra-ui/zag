@@ -424,3 +424,35 @@ test.describe("listbox / real focus", () => {
     await I.seeItemIsFocused("United Arab Emirates")
   })
 })
+
+test.describe("listbox / sold out", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new ListboxModel({ page })
+    await page.goto("/listbox/sold-out")
+  })
+
+  test("tabbing in highlights the first selected item that isn't disabled", async ({ page }) => {
+    await tabToContent(page)
+    await I.seeItemIsHighlighted("Cherry")
+  })
+
+  test("Enter keeps the highlighted item selected once it's disabled", async ({ page }) => {
+    await tabToContent(page)
+    await I.pressKey("End")
+    await I.seeItemIsHighlighted("Grape")
+    await expect(item(page, "Grape")).toHaveAttribute("aria-disabled", "true")
+
+    await I.pressKey("Enter")
+    await I.seeItemIsSelected("Grape")
+  })
+
+  test("Space keeps the highlighted item selected once it's disabled", async ({ page }) => {
+    await tabToContent(page)
+    await I.pressKey("End")
+    await I.seeItemIsHighlighted("Grape")
+    await expect(item(page, "Grape")).toHaveAttribute("aria-disabled", "true")
+
+    await I.pressKey("Space")
+    await I.seeItemIsSelected("Grape")
+  })
+})

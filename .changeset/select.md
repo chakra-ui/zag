@@ -23,3 +23,5 @@
 - Export the `InitialHighlight` type.
 
 - Fix opening the list highlighting a selected item that is disabled.
+
+- Fix Enter choosing or removing a highlighted item that is disabled.

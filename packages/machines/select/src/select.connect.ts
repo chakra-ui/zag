@@ -118,6 +118,12 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
     return state
   }
 
+  // Read when called: the item can become disabled after this render
+  function isHighlightedItemDisabled() {
+    const collection = prop("collection")
+    return collection.getItemDisabled(collection.find(context.get("highlightedValue")))
+  }
+
   let selectAllState: SelectAllState | undefined
   function getSelectAllState(): SelectAllState {
     if (selectAllState) return selectAllState
@@ -354,13 +360,14 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               send({ type: "TRIGGER.END", src: "keyboard" })
             },
             Enter() {
+              if (state.hasTag("open") && isHighlightedItemDisabled()) return
               send({ type: "TRIGGER.ENTER", src: triggerEnterSrc })
             },
             Space(event) {
               if (isTypingAhead) {
                 send({ type: "TRIGGER.TYPEAHEAD", key: event.key, src: "typeahead" })
               } else {
-                send({ type: "TRIGGER.ENTER", src: triggerEnterSrc })
+                keyMap.Enter?.(event)
               }
             },
           }
@@ -691,7 +698,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
             },
             Enter(event) {
               event.preventDefault()
-              send({ type: "ITEM.CLICK", src: getItemClickSrc(highlightedValue) })
+              if (isHighlightedItemDisabled()) return
+              send({ type: "ITEM.CLICK", src: getItemClickSrc(context.get("highlightedValue")) })
             },
             Space(event) {
               if (isEditableElement(target)) return
@@ -699,7 +707,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               if (isTypingAhead) {
                 send({ type: "CONTENT.TYPEAHEAD", key: event.key })
               } else {
-                send({ type: "ITEM.CLICK", src: getItemClickSrc(highlightedValue) })
+                keyMap.Enter?.(event)
               }
             },
           }
