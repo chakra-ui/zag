@@ -46,6 +46,16 @@ test.describe("angle-slider", () => {
     expect(resultAngle).toBeLessThanOrEqual(95)
   })
 
+  test("[pointer] should snap to the nearest step", async () => {
+    await I.controls.num("step", "45")
+
+    await I.clickControlAtAngle(100)
+    await I.seeValueText("90deg")
+
+    await I.clickControlAtAngle(350)
+    await I.seeValueText("0deg")
+  })
+
   test("[pointer] should maintain relative position when dragging from thumb edge", async () => {
     // Start from default position (0deg)
     await I.seeValueText("0deg")
