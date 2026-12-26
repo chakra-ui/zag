@@ -114,6 +114,34 @@ describe("list collection", () => {
     expect(list.lastValue).toMatchInlineSnapshot(`"angular"`)
   })
 
+  test("first enabled value skips disabled values", () => {
+    const fruits = new ListCollection({
+      items: ["apple", "banana", "cherry", "grape"],
+      isItemDisabled: (item) => item === "banana",
+    })
+    expect(fruits.getFirstEnabledValue(["grape", "banana", "cherry"])).toBe("cherry")
+    expect(fruits.getFirstEnabledValue(["banana"])).toBe(null)
+    expect(fruits.getFirstEnabledValue([])).toBe(null)
+  })
+
+  test("first enabled value skips values that aren't in the collection", () => {
+    const fruits = new ListCollection({ items: ["apple", "banana"] })
+    expect(fruits.getFirstEnabledValue(["mango", "banana"])).toBe("banana")
+    expect(fruits.getFirstEnabledValue(["mango"])).toBe(null)
+  })
+
+  test("first enabled value follows the grouped order", () => {
+    const grouped = new ListCollection({
+      items: [
+        { value: "carrot", type: "vegetable" },
+        { value: "apple", type: "fruit" },
+      ],
+      groupBy: (item) => item.type,
+      groupSort: ["fruit", "vegetable"],
+    })
+    expect(grouped.getFirstEnabledValue(["carrot", "apple"])).toBe("apple")
+  })
+
   test("has value", () => {
     expect(list.has("react")).toMatchInlineSnapshot(`true`)
     expect(list.has("<random>")).toMatchInlineSnapshot(`false`)

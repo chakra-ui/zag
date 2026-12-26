@@ -544,9 +544,10 @@ export const machine = createMachine({
 
       setDefaultHighlightedValue({ context, prop }) {
         const collection = prop("collection")
-        // the first selected item, in collection order, else the first item
-        const [firstSelected] = collection.sort(context.get("value"))
-        const firstValue = firstSelected ?? collection.firstValue
+        const value = context.get("value")
+        // before the items load, keep the selected value so it's highlighted once they do
+        const pendingValue = collection.size === 0 ? value[0] : null
+        const firstValue = collection.getFirstEnabledValue(value) ?? collection.firstValue ?? pendingValue
         if (firstValue != null) {
           context.set("highlightedValue", firstValue)
         }

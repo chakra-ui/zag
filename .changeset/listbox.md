@@ -8,3 +8,5 @@
 
 - Move `highlightOnHover` from `getItemProps` to the machine, and turn it on by default. Set it to `false` for the v1
   behavior.
+
+- Fix focusing the list highlighting a selected item that is disabled.
