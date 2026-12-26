@@ -17,6 +17,7 @@ import type {
 } from "./tree-view.types"
 import { expandBranches } from "./utils/expand-branch"
 import { createTreeState } from "./utils/tree-state"
+import { foldHiddenValues, getVisibleValue } from "./utils/visible-selection"
 import { createTypeahead, findByText } from "@zag-js/utils/search"
 
 const { and } = createGuards<TreeViewSchema>()
@@ -447,20 +448,22 @@ export const machine = createMachine<TreeViewSchema>({
       },
       extendSelectionToNode(params) {
         const { context, event, prop, computed } = params
-        const collection = prop("collection")
-        const firstNode = computed("visibleTree").getFirstNode()
-        const anchorValue = context.get("selectedValue")[0] || (firstNode && collection.getNodeValue(firstNode))
+        const visibleTree = computed("visibleTree")
+        const firstNode = visibleTree.getFirstNode()
+        const anchorValue = getSelectionAnchor(params) ?? (firstNode && prop("collection").getNodeValue(firstNode))
         if (anchorValue == null) return
+
         const targetValue = event.id
-
-        let values: string[] = [anchorValue, targetValue]
-
-        let hits = 0
-        for (const nodeValue of computed("visibleTree").values()) {
-          if (hits === 1) values.push(nodeValue)
-          if (nodeValue === anchorValue || nodeValue === targetValue) hits++
+        const anchor = visibleTree.getIndex(anchorValue)
+        const target = visibleTree.getIndex(targetValue)
+        if (target == null) return
+        if (anchor == null || anchor === target) {
+          context.set("selectedValue", [targetValue])
+          return
         }
-        context.set("selectedValue", Array.from(new Set(values)))
+
+        const between = Array.from(visibleTree.values()).slice(Math.min(anchor, target) + 1, Math.max(anchor, target))
+        context.set("selectedValue", [anchorValue, targetValue, ...between])
       },
       extendSelectionToNextNode(params) {
         const { context, event, prop, computed } = params
@@ -468,10 +471,10 @@ export const machine = createMachine<TreeViewSchema>({
         const nextNode = computed("visibleTree").getNextNode(event.id)
         if (!nextNode) return
 
-        const values = new Set(context.get("selectedValue"))
         const nextValue = collection.getNodeValue(nextNode)
-
         if (nextValue == null) return
+
+        const values = new Set(foldHiddenSelection(params, [event.id, nextValue]))
 
         if (values.has(event.id) && values.has(nextValue)) {
           values.delete(event.id)
@@ -487,10 +490,10 @@ export const machine = createMachine<TreeViewSchema>({
         const prevNode = computed("visibleTree").getPreviousNode(event.id)
         if (!prevNode) return
 
-        const values = new Set(context.get("selectedValue"))
         const prevValue = collection.getNodeValue(prevNode)
-
         if (prevValue == null) return
+
+        const values = new Set(foldHiddenSelection(params, [event.id, prevValue]))
 
         if (values.has(event.id) && values.has(prevValue)) {
           values.delete(event.id)
@@ -500,8 +503,9 @@ export const machine = createMachine<TreeViewSchema>({
 
         context.set("selectedValue", Array.from(values))
       },
-      extendSelectionToFirstNode({ context, computed }) {
-        const currentSelection = context.get("selectedValue")[0]
+      extendSelectionToFirstNode(params) {
+        const { context, computed } = params
+        const currentSelection = getSelectionAnchor(params)
         const values: string[] = []
 
         for (const nodeValue of computed("visibleTree").values()) {
@@ -511,8 +515,9 @@ export const machine = createMachine<TreeViewSchema>({
 
         context.set("selectedValue", values)
       },
-      extendSelectionToLastNode({ context, computed }) {
-        const currentSelection = context.get("selectedValue")[0]
+      extendSelectionToLastNode(params) {
+        const { context, computed } = params
+        const currentSelection = getSelectionAnchor(params)
         const values: string[] = []
         let current = false
 
@@ -642,6 +647,20 @@ export const machine = createMachine<TreeViewSchema>({
     },
   },
 })
+
+function getSelectionAnchor({ context, prop }: Params<TreeViewSchema>) {
+  const anchor = context.get("selectedValue")[0]
+  if (anchor == null) return
+  return getVisibleValue(prop("collection"), context.get("expandedValue"), anchor)
+}
+
+function foldHiddenSelection({ context, prop }: Params<TreeViewSchema>, nodes: string[]) {
+  const expandedValue = context.get("expandedValue")
+  return nodes.reduce(
+    (selected, node) => foldHiddenValues(prop("collection"), expandedValue, selected, node),
+    context.get("selectedValue"),
+  )
+}
 
 function scrollToNode(params: Params<TreeViewSchema>, value: string): boolean {
   const { prop, scope, computed } = params
