@@ -33,7 +33,7 @@ export function Toolbar(props: ToolbarProps) {
       <ToolbarButton api={api} value="link" label="Insert link" icon={LuLink} />
       <a
         className={styles.Link}
-        href="#"
+        href="#history"
         {...api.getLinkProps({ value: "edited" })}
       >
         Edited 51m ago

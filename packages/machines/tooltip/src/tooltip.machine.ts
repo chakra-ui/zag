@@ -7,7 +7,7 @@ import {
   waitForAnimationEnd,
   raf,
 } from "@zag-js/dom-query"
-import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
+import { createSharedMutationObserver, resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { getOverflowAncestors } from "@zag-js/dom-query/scroll"
 import { trackFocusVisible } from "@zag-js/dom-query/focus-visible"
 import { getPlacement } from "@zag-js/popper"
@@ -18,6 +18,8 @@ import { isWarm, store } from "./tooltip.store"
 import { getViewportSizeStyle } from "./tooltip.style"
 import type { PopupActivationDirection } from "@zag-js/types"
 import type { OpenChangeReason, Placement, TooltipSchema, ViewportSize } from "./tooltip.types"
+
+const triggerObserver = /* @__PURE__ */ createSharedMutationObserver({ childList: true, subtree: true })
 
 const { and, not } = createGuards<TooltipSchema>()
 
@@ -136,7 +138,7 @@ export const machine = createMachine<TooltipSchema>({
     },
 
     opening: {
-      effects: ["trackScroll", "trackPointerlockChange", "waitForOpenDelay"],
+      effects: ["trackTriggerRemoval", "trackScroll", "trackPointerlockChange", "waitForOpenDelay"],
       on: {
         OPEN_DELAY: [
           {
@@ -171,23 +173,24 @@ export const machine = createMachine<TooltipSchema>({
           },
           {
             guard: "isOpenControlled",
-            // We trigger toggleVisibility manually since the `ctx.open` has not changed yet (at this point)
+            // After the open delay, the parent was asked to open and may still do so. We trigger toggleVisibility
+            // manually since the `ctx.open` has not changed yet (at this point)
             actions: ["clearPointerMoveOpened", "invokeOnClose", "toggleVisibility"],
           },
           {
             target: "closed",
-            actions: ["clearPointerMoveOpened", "invokeOnClose"],
+            actions: ["clearPointerMoveOpened"],
           },
         ],
         CLOSE: [
           {
             guard: "isOpenControlled",
-            // We trigger toggleVisibility manually since the `ctx.open` has not changed yet (at this point)
+            // After the open delay, the parent was asked to open and may still do so. We trigger toggleVisibility
+            // manually since the `ctx.open` has not changed yet (at this point)
             actions: ["invokeOnClose", "toggleVisibility"],
           },
           {
             target: "closed",
-            actions: ["invokeOnClose"],
           },
         ],
       },
@@ -196,6 +199,7 @@ export const machine = createMachine<TooltipSchema>({
     open: {
       effects: [
         "trackEscapeKey",
+        "trackTriggerRemoval",
         "trackScroll",
         "trackPointerlockChange",
         "trackPositioning",
@@ -217,6 +221,11 @@ export const machine = createMachine<TooltipSchema>({
             actions: ["invokeOnClose"],
           },
         ],
+        // Focus can open it before the pointer arrives
+        POINTER_MOVE: {
+          guard: not("hasPointerMoveOpened"),
+          actions: ["setPointerMoveOpened"],
+        },
         // Hoverable content means the pointer may be travelling to it (WCAG 1.4.13), so the
         // safe area decides when it has really left.
         POINTER_LEAVE: [
@@ -239,6 +248,9 @@ export const machine = createMachine<TooltipSchema>({
             guard: not("isInteractive"),
             target: "closed",
             actions: ["clearPointerMoveOpened", "invokeOnClose"],
+          },
+          {
+            actions: ["clearPointerMoveOpened"],
           },
         ],
         "SAFE_AREA.EXIT": {
@@ -562,6 +574,22 @@ export const machine = createMachine<TooltipSchema>({
         })
       },
 
+      trackTriggerRemoval: ({ send, scope, context, watchEffect }) => {
+        return watchEffect([() => context.get("triggerValue")], () => {
+          const hasTrigger = () => !!dom.getTriggerEl(scope, context.get("triggerValue"))
+          let rendered = hasTrigger()
+          if (!rendered) return
+          return triggerObserver.observe(scope.getDoc().body, () => {
+            const wasRendered = rendered
+            rendered = hasTrigger()
+            if (rendered || !wasRendered) return
+            // A removed trigger gets no `pointerleave`
+            context.set("hasPointerMoveOpened", null)
+            send({ type: "CLOSE", src: "trigger-removed" })
+          })
+        })
+      },
+
       trackPointerlockChange: ({ send, scope }) => {
         const doc = scope.getDoc()
         const onChange = () => send({ type: "CLOSE", src: "interact-outside" })
@@ -609,14 +637,18 @@ export const machine = createMachine<TooltipSchema>({
       },
 
       trackEscapeKey: ({ send, scope }) => {
+        let requested = false
         const onKeyDown = (event: KeyboardEvent) => {
           if (isComposingEvent(event)) return
           if (event.key !== "Escape") return
-          event.stopPropagation()
+          // A controlled tooltip can stay open, and mustn't keep Escape from the layers under it
+          if (!requested) event.stopPropagation()
+          requested = true
           send({ type: "CLOSE", src: "escape-key" })
         }
 
-        return addDomEvent(scope.getDoc(), "keydown", onKeyDown, true)
+        // On the window, to run before the layers under it, which listen on the document
+        return addDomEvent(scope.getWin(), "keydown", onKeyDown, true)
       },
 
       waitForOpenDelay: ({ send, prop, event }) => {

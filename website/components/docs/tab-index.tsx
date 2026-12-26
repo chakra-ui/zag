@@ -3,7 +3,7 @@ import {
   otherGroup,
   utilityGroups,
 } from "lib/component-groups"
-import { docsTree, type DocsItem } from "lib/docs-tree"
+import { docsTree } from "lib/docs-tree"
 import { TabIndexCard } from "./tab-index-card"
 import * as styles from "./tab-index.css"
 

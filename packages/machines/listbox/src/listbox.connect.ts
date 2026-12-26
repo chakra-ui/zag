@@ -75,6 +75,12 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
     return createListNavigation(listCollection(), { before: hasSelectAll ? [SELECT_ALL_VALUE] : [] })
   }
 
+  // Read when called: the item can become disabled after this render
+  function isHighlightedItemDisabled() {
+    const collection = prop("collection")
+    return collection.getItemDisabled(collection.find(context.get("highlightedValue")))
+  }
+
   let selectAllState: SelectAllState | undefined
   function getSelectAllState(): SelectAllState {
     if (selectAllState) return selectAllState
@@ -260,12 +266,14 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               break
             }
 
-            case "Enter":
-              if (highlightedValue != null) {
-                event.preventDefault()
-                send({ type: "ITEM.CLICK", value: highlightedValue, src: getItemClickSrc(highlightedValue) })
-              }
+            case "Enter": {
+              const highlightedValue = context.get("highlightedValue")
+              if (highlightedValue == null) return
+              event.preventDefault()
+              if (isHighlightedItemDisabled()) return
+              send({ type: "ITEM.CLICK", value: highlightedValue, src: getItemClickSrc(highlightedValue) })
               break
+            }
             default:
               break
           }
@@ -541,6 +549,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               send({ type: "NAVIGATE", value: nextValue, shiftKey, src: "keyboard" })
             },
             Enter() {
+              const highlightedValue = context.get("highlightedValue")
+              if (isHighlightedItemDisabled()) return
               send({ type: "ITEM.CLICK", value: highlightedValue, src: getItemClickSrc(highlightedValue) })
             },
             a(event) {

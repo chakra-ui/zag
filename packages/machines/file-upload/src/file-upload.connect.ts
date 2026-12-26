@@ -55,7 +55,7 @@ export function connect<T extends PropTypes>(
   // -----------------------------------------------------------------------------
 
   function getRootState(): RootState {
-    return { disabled, readOnly, dragging, dragAccept, dragReject }
+    return { disabled, readOnly, dragging, dragAccept, dragReject, invalid: !!prop("invalid") }
   }
 
   function getDropzoneState(): DropzoneState {
@@ -145,6 +145,7 @@ export function connect<T extends PropTypes>(
       return normalize.element({
         ...parts.root.attrs(scope.id),
         dir: prop("dir"),
+        "data-invalid": dataAttr(rootState.invalid),
         "data-disabled": dataAttr(rootState.disabled),
         "data-readonly": dataAttr(rootState.readOnly),
         "data-dragging": dataAttr(rootState.dragging),

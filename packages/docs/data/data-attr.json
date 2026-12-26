@@ -848,7 +848,8 @@
       "data-side": "The side of the trigger that the trigger is positioned on",
       "data-align": "The alignment of the trigger",
       "data-state": "\"open\" | \"closed\"",
-      "data-placeholder-shown": "Present when placeholder is shown"
+      "data-placeholder-shown": "Present when placeholder is shown",
+      "data-invalid": "Present when invalid"
     },
     "View": {
       "data-date-picker-view": "<uid>",
@@ -885,7 +886,8 @@
       "data-dialog-trigger": "<uid>",
       "data-value": "The value of the item",
       "data-state": "\"open\" | \"closed\"",
-      "data-current": "Present when current"
+      "data-current": "Present when current",
+      "data-disabled": "Present when disabled"
     },
     "Backdrop": {
       "data-dialog-backdrop": "<uid>",
@@ -1124,6 +1126,7 @@
   "file-upload": {
     "Root": {
       "data-file-upload-root": "<uid>",
+      "data-invalid": "Present when invalid",
       "data-disabled": "Present when disabled",
       "data-readonly": "Present when read-only",
       "data-dragging": "Present when in the dragging state",
@@ -1907,6 +1910,7 @@
       "data-align": "The alignment of the trigger",
       "data-value": "The value of the item",
       "data-current": "Present when current",
+      "data-disabled": "Present when disabled",
       "data-state": "\"open\" | \"closed\""
     },
     "Indicator": {
@@ -2599,6 +2603,7 @@
       "data-index": "The index of the item",
       "data-name": "",
       "data-disabled": "Present when disabled",
+      "data-readonly": "Present when read-only",
       "data-invalid": "Present when invalid",
       "data-orientation": "The orientation of the thumb",
       "data-focus": "Present when focused",
@@ -2854,7 +2859,8 @@
       "data-disabled": "Present when disabled",
       "data-invalid": "Present when invalid",
       "data-readonly": "Present when read-only",
-      "data-required": "Present when required"
+      "data-required": "Present when required",
+      "data-focus": "Present when focused"
     },
     "Control": {
       "data-tags-input-control": "<uid>",
@@ -2865,6 +2871,7 @@
     },
     "Input": {
       "data-tags-input-input": "<uid>",
+      "data-disabled": "Present when disabled",
       "data-invalid": "Present when invalid",
       "data-readonly": "Present when read-only",
       "data-empty": "Present when the content is empty"
@@ -2979,12 +2986,14 @@
     "Root": {
       "data-toggle-root": "<uid>",
       "data-pressed": "Present when pressed",
+      "data-mixed": "",
       "data-disabled": "Present when disabled"
     },
     "Indicator": {
       "data-toggle-indicator": "<uid>",
       "data-disabled": "Present when disabled",
-      "data-pressed": "Present when pressed"
+      "data-pressed": "Present when pressed",
+      "data-mixed": ""
     }
   },
   "toolbar": {
@@ -3004,16 +3013,19 @@
     },
     "Item": {
       "data-toolbar-item": "<uid>",
+      "data-toolbar-value": "",
       "data-disabled": "Present when disabled",
       "data-focusable-when-disabled": "",
       "data-orientation": "The orientation of the item"
     },
     "Link": {
       "data-toolbar-item": "<uid>",
+      "data-toolbar-value": "",
       "data-orientation": "The orientation of the link"
     },
     "Input": {
       "data-toolbar-item": "<uid>",
+      "data-toolbar-value": "",
       "data-disabled": "Present when disabled",
       "data-focusable-when-disabled": "",
       "data-orientation": "The orientation of the input"
@@ -3024,6 +3036,7 @@
       "data-tooltip-trigger": "<uid>",
       "data-value": "The value of the item",
       "data-current": "Present when current",
+      "data-tooltip-disabled": "Present when the tooltip is disabled",
       "data-expanded": "Present when expanded",
       "data-state": "\"open\" | \"closed\""
     },

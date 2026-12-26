@@ -23,11 +23,12 @@ pnpm start-website      # Documentation website
 
 ```bash
 pnpm test               # Run all tests
-pnpm test-js            # Run JavaScript tests (core, utilities, machines)
+pnpm test-js            # Run JavaScript tests (codemod, core, utilities, machines)
 pnpm test-react         # Run React-specific tests
 pnpm test-vue           # Run Vue-specific tests
 pnpm test-solid         # Run Solid-specific tests
 pnpm test-svelte        # Run Svelte-specific tests
+pnpm test-preact        # Run Preact-specific tests
 ```
 
 To run one package's tests, use `pnpm exec vitest` from its folder, like `packages/utilities/core`.

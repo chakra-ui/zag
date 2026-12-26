@@ -14,6 +14,18 @@ const switchView = (page: Page, view: "Tree" | "List") => page.getByRole("button
 
 const focusButton = (page: Page, name: string) => page.getByRole("button", { name }).first().focus()
 
+/** The selected nodes are exactly these, including any hidden inside a collapsed branch */
+const seeSelectedNodes = (labels: string[]) => expect.poll(() => I.grabSelectedNodes()).toEqual(labels)
+
+/** Selects `app.tsx`, then collapses `src` around it, which leaves focus on `src` */
+async function hideSelectedNode() {
+  await I.clickNode("src")
+  await I.clickNode("app.tsx")
+  await I.pressKey("ArrowLeft", 2)
+  await I.dontSeeNodeIsExpanded("src")
+  await I.seeNodeIsFocused("src")
+}
+
 let I: TreeViewModel
 
 test.describe("tree view / basic", () => {
@@ -245,6 +257,54 @@ test.describe("tree view / multiple selection", () => {
     await I.seeNodeIsSelected("node_modules")
     await I.seeNodeIsSelected("src")
     await I.seeNodeIsSelected("panda.config.ts")
+  })
+
+  test("Shift + Click on the anchor should select only that node", async () => {
+    await I.clickNode("package.json")
+    await I.clickNode("package.json", { modifiers: ["Shift"] })
+    await seeSelectedNodes(["package.json"])
+  })
+
+  test("Shift + Click with a hidden anchor should start at its visible parent", async () => {
+    await hideSelectedNode()
+    await I.clickNode("package.json", { modifiers: ["Shift"] })
+    await seeSelectedNodes(["src", "panda.config.ts", "package.json"])
+  })
+
+  test("Shift + Home should stop at the visible parent of a hidden anchor", async () => {
+    await hideSelectedNode()
+    await I.pressKey("Shift+Home")
+    await I.seeNodeIsFocused("node_modules")
+    await seeSelectedNodes(["node_modules", "src"])
+  })
+
+  test("Shift + End should start at the visible parent of a hidden anchor", async () => {
+    await hideSelectedNode()
+    await I.pressKey("Shift+End")
+    await I.seeNodeIsFocused("README.md")
+    await seeSelectedNodes(["src", "panda.config.ts", "package.json", "renovate.json", "README.md"])
+  })
+
+  test("Shift + Arrow Down should start at the visible parent of a hidden anchor", async () => {
+    await hideSelectedNode()
+    await I.pressKey("Shift+ArrowDown")
+    await I.seeNodeIsFocused("panda.config.ts")
+    await seeSelectedNodes(["src", "panda.config.ts"])
+  })
+
+  test("Shift + Arrow Up should start at the visible parent of a hidden anchor", async () => {
+    await hideSelectedNode()
+    await I.pressKey("Shift+ArrowUp")
+    await I.seeNodeIsFocused("node_modules")
+    await seeSelectedNodes(["node_modules", "src"])
+  })
+
+  test("Shift + Arrow Up onto a collapsed branch should replace the node selected inside it", async () => {
+    await hideSelectedNode()
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Shift+ArrowUp")
+    await I.seeNodeIsFocused("src")
+    await seeSelectedNodes(["src"])
   })
 
   test("Shift + Arrow Down should extend selection down", async () => {

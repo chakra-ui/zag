@@ -56,6 +56,13 @@ test.describe("datepicker [single]", () => {
     await I.checkAccessibility()
   })
 
+  test("should mark the trigger invalid", async ({ page, controls }) => {
+    const trigger = page.locator("[data-date-picker-trigger]")
+    await expect(trigger).not.toHaveAttribute("data-invalid")
+    await controls.bool("invalid")
+    await expect(trigger).toHaveAttribute("data-invalid", "")
+  })
+
   test("opens the calendar on click trigger and focus on current date", async () => {
     await I.clickTrigger()
     await I.seeContent()

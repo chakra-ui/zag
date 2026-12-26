@@ -122,6 +122,7 @@ export const numberFlowControls = defineControls({
 
 export const tooltipControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
+  closeOnClick: { type: "boolean", defaultValue: true },
 })
 
 export const numberInputControls = defineControls({
@@ -202,6 +203,7 @@ export const segmentControls = defineControls({
 export const sliderControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   orientation: { type: "select", options: ["horizontal", "vertical"] as const, defaultValue: "horizontal" },
   thumbAlignment: { type: "select", options: ["contain", "center"] as const, defaultValue: "contain" },
   thumbCollisionBehavior: { type: "select", options: ["none", "push", "swap"] as const, defaultValue: "none" },
@@ -299,6 +301,7 @@ export const gridListControls = defineControls({
 
 export const datePickerControls = defineControls({
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   disabled: { type: "boolean", defaultValue: false },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
   startOfWeek: { type: "number", defaultValue: 0 },
@@ -408,6 +411,7 @@ export const fileUploadControls = defineControls({
   },
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   dropzone: { type: "boolean", defaultValue: true },
 })
 
@@ -504,6 +508,7 @@ export const tocControls = defineControls({
 export const angleSliderControls = defineControls({
   disabled: { type: "boolean", defaultValue: false },
   readOnly: { type: "boolean", defaultValue: false },
+  invalid: { type: "boolean", defaultValue: false },
   step: { type: "number", defaultValue: 1 },
   dir: { type: "select", options: ["ltr", "rtl"] as const, defaultValue: "ltr" },
 })

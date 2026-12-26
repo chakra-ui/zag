@@ -114,6 +114,34 @@ describe("list collection", () => {
     expect(list.lastValue).toMatchInlineSnapshot(`"angular"`)
   })
 
+  test("first enabled value skips disabled values", () => {
+    const fruits = new ListCollection({
+      items: ["apple", "banana", "cherry", "grape"],
+      isItemDisabled: (item) => item === "banana",
+    })
+    expect(fruits.getFirstEnabledValue(["grape", "banana", "cherry"])).toBe("cherry")
+    expect(fruits.getFirstEnabledValue(["banana"])).toBe(null)
+    expect(fruits.getFirstEnabledValue([])).toBe(null)
+  })
+
+  test("first enabled value skips values that aren't in the collection", () => {
+    const fruits = new ListCollection({ items: ["apple", "banana"] })
+    expect(fruits.getFirstEnabledValue(["mango", "banana"])).toBe("banana")
+    expect(fruits.getFirstEnabledValue(["mango"])).toBe(null)
+  })
+
+  test("first enabled value follows the grouped order", () => {
+    const grouped = new ListCollection({
+      items: [
+        { value: "carrot", type: "vegetable" },
+        { value: "apple", type: "fruit" },
+      ],
+      groupBy: (item) => item.type,
+      groupSort: ["fruit", "vegetable"],
+    })
+    expect(grouped.getFirstEnabledValue(["carrot", "apple"])).toBe("apple")
+  })
+
   test("has value", () => {
     expect(list.has("react")).toMatchInlineSnapshot(`true`)
     expect(list.has("<random>")).toMatchInlineSnapshot(`false`)
@@ -691,6 +719,56 @@ describe("list collection / createListNavigation", () => {
     expect(nav.next("all")).toBe("apple")
     expect(nav.next("apple")).toBe("banana")
     expect(nav.next("banana")).toBe("carrot")
+  })
+
+  test("a disabled item moves to its nearest enabled neighbours", () => {
+    const letters = createListCollection({
+      items: ["a", "b", "c", "d", "e"],
+      isItemDisabled: (item) => item === "c" || item === "d",
+    })
+    const nav = createListNavigation(letters)
+    expect(nav.next("c")).toBe("e")
+    expect(nav.prev("c")).toBe("b")
+    expect(nav.next("d")).toBe("e")
+    expect(nav.prev("d")).toBe("b")
+  })
+
+  test("a disabled item at either end stops there, or loops", () => {
+    const letters = createListCollection({
+      items: ["a", "b", "c", "d"],
+      isItemDisabled: (item) => item === "a" || item === "d",
+    })
+    const nav = createListNavigation(letters)
+    expect(nav.prev("a")).toBeNull()
+    expect(nav.prev("a", true)).toBe("c")
+    expect(nav.next("d")).toBeNull()
+    expect(nav.next("d", true)).toBe("b")
+  })
+
+  test("a disabled item reaches the extra values next to it", () => {
+    const letters = createListCollection({
+      items: ["a", "b", "c"],
+      isItemDisabled: (item) => item === "a" || item === "c",
+    })
+    const nav = createListNavigation(letters, { before: ["all"], after: ["create"] })
+    expect(nav.prev("a")).toBe("all")
+    expect(nav.next("c")).toBe("create")
+  })
+
+  test("a disabled item follows the grouped order", () => {
+    const grouped = createListCollection({
+      items: [
+        { value: "apple", type: "fruit" },
+        { value: "carrot", type: "vegetable" },
+        { value: "banana", type: "fruit" },
+        { value: "potato", type: "vegetable" },
+      ],
+      groupBy: (item) => item.type,
+      isItemDisabled: (item) => item.value === "banana",
+    })
+    const nav = createListNavigation(grouped)
+    expect(nav.next("banana")).toBe("carrot")
+    expect(nav.prev("banana")).toBe("apple")
   })
 
   test("has", () => {

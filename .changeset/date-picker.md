@@ -9,3 +9,5 @@
 - Fix a late focus frame stealing focus from the field the user moved to.
 
 - Fix focus falling to the page when the focused element in the popup is removed, hidden, disabled or made inert.
+
+- Fix missing `data-invalid` on the trigger.

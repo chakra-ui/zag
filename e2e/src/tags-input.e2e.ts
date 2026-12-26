@@ -1,5 +1,5 @@
 import { TagsInputModel } from "@zag-js/testing/playwright"
-import { test, type Page } from "../_test"
+import { expect, test, type Page } from "../_test"
 import { hideElement } from "../_utils"
 
 /** Adds a tag through the input, which then clears and keeps focus */
@@ -22,6 +22,9 @@ async function paste(page: Page, value: string) {
   await I.pressKey("ControlOrMeta+V")
 }
 
+const label = (page: Page) => page.locator("[data-tags-input-label]")
+const input = (page: Page) => page.locator("[data-tags-input-input]")
+
 let I: TagsInputModel
 
 test.describe("tags-input", () => {
@@ -34,6 +37,20 @@ test.describe("tags-input", () => {
   test("clicking the label focuses the input", async () => {
     await I.clickLabel()
     await I.seeInputIsFocused()
+  })
+
+  test("the label gets `data-focus` while the input is focused", async ({ page }) => {
+    await expect(label(page)).not.toHaveAttribute("data-focus")
+    await I.focusInput()
+    await expect(label(page)).toHaveAttribute("data-focus", "")
+    await I.clickOutside()
+    await expect(label(page)).not.toHaveAttribute("data-focus")
+  })
+
+  test("the input gets `data-disabled` when disabled", async ({ page, controls }) => {
+    await expect(input(page)).not.toHaveAttribute("data-disabled")
+    await controls.bool("disabled")
+    await expect(input(page)).toHaveAttribute("data-disabled", "")
   })
 
   test("should add new tag value", async () => {

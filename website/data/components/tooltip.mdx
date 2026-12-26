@@ -76,6 +76,7 @@ what caused the change.
 | `sibling-open`     | Another tooltip opened                               |
 | `interact-outside` | The pointer was locked                               |
 | `disabled`         | The tooltip was disabled while open                  |
+| `trigger-removed`  | The trigger left the page                            |
 | `script`           | Your code called `setOpen`                           |
 
 ### Programmatic control
@@ -170,6 +171,12 @@ One tooltip can serve several triggers, like the buttons in a toolbar. Pass a
 <CodeSnippet id="tooltip/multiple-triggers.mdx" />
 
 </Example>
+
+### Nested triggers
+
+A trigger can sit inside another tooltip's trigger, like a button in a table
+row. Only the innermost tooltip shows. When it's disabled, the outer one shows
+instead.
 
 ### Multiple triggers animated
 
@@ -324,5 +331,8 @@ The tooltip opens on keyboard focus but not on touch, so don't put anything
 essential only in a tooltip.
 
 ### Keyboard interactions
+
+Inside a dialog or popover, the first `Esc` closes the tooltip and the next one
+closes the popup.
 
 <KeyboardTable name="tooltip" />

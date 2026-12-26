@@ -110,6 +110,9 @@ const widgetDocsMap: Record<string, Record<string, string>> = {
     "Edge:data-side": "The side of the viewport the edge sits on",
     "data-clone": "Present on copies of the content",
   },
+  tooltip: {
+    "data-tooltip-disabled": "Present when the tooltip is disabled",
+  },
   "tree-view": {
     "data-branch": "Present when the node is a branch",
     "data-renaming": "Present while the node is being renamed",

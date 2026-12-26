@@ -127,6 +127,7 @@ test.describe("toggle-group", () => {
     await makeGroupOverflow(page)
     await clickOutsideButton(page)
     await I.pressKey("Tab")
+    await I.seeItemIsFocused("bold")
 
     await I.pressKey("End")
     await I.seeItemIsFocused("underline")
