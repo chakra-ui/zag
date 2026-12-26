@@ -40,6 +40,17 @@ test.describe("slider", () => {
     await I.seeValueText("100")
   })
 
+  test("[keyboard] should stay on a step with the end key", async () => {
+    await I.controls.num("step", "3")
+    await I.focusThumb()
+
+    await I.pressKey("End")
+    await I.seeValueText("99")
+
+    await I.pressKey("ArrowLeft")
+    await I.seeValueText("96")
+  })
+
   test("[keyboard] should work with shift key", async () => {
     await I.focusThumb()
 
