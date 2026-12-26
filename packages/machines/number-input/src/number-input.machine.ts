@@ -193,6 +193,11 @@ export const machine = createMachine({
         },
         "INPUT.BLUR": [
           {
+            guard: "isReadOnly",
+            target: "idle",
+            actions: ["clearHint", "invokeOnBlur"],
+          },
+          {
             guard: and("clampValueOnBlur", not("isValueEmpty"), not("isInRange")),
             target: "idle",
             actions: ["invokeOnInvalid", "setClampedValue", "clearHint", "invokeOnBlur", "invokeOnValueCommit"],
@@ -277,6 +282,7 @@ export const machine = createMachine({
 
   implementations: {
     guards: {
+      isReadOnly: ({ prop }) => !!prop("readOnly"),
       clampValueOnBlur: ({ prop }) => prop("clampValueOnBlur"),
       spinOnPress: ({ prop }) => !!prop("spinOnPress"),
       isInRange: ({ computed }) => !computed("isOutOfRange"),
