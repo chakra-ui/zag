@@ -47,6 +47,16 @@ export class SliderModel extends Model {
     return this.getThumb(index).focus()
   }
 
+  async seeThumbIsInvalid(index?: number) {
+    await expect(this.getThumb(index)).toHaveAttribute("data-invalid", "")
+    await expect(this.getThumb(index)).toHaveAttribute("aria-invalid", "true")
+  }
+
+  async dontSeeThumbIsInvalid(index?: number) {
+    await expect(this.getThumb(index)).not.toHaveAttribute("data-invalid")
+    await expect(this.getThumb(index)).not.toHaveAttribute("aria-invalid")
+  }
+
   seeValueText(value: string) {
     return expect(this.output).toHaveText(value)
   }
