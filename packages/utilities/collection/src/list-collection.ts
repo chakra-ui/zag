@@ -283,6 +283,14 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
   }
 
   /**
+   * Returns the first of the given values that is in the collection and not disabled, in collection order
+   */
+  getFirstEnabledValue = (values: string[]): string | null => {
+    const isEnabled = (value: string) => this.has(value) && !this.getItemDisabled(this.find(value))
+    return this.sort(values).find(isEnabled) ?? null
+  }
+
+  /**
    * Returns the next value in the collection
    */
   getNextValue = (value: string, step = 1, clamp = false): string | null => {

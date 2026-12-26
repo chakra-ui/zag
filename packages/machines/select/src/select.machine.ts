@@ -113,6 +113,7 @@ export const machine = createMachine<SelectSchema>({
       typeahead: { ...getByTypeahead.defaultOptions },
       initialFocusFrame: AnimationFrame.create(),
       triggerFocusFrame: AnimationFrame.create(),
+      initialHighlight: null,
     }
   },
 
@@ -150,7 +151,7 @@ export const machine = createMachine<SelectSchema>({
       action(["syncHighlightedItem"])
     })
     track([() => prop("collection").toString()], () => {
-      action(["syncCollection"])
+      action(["syncCollection", "syncInitialHighlight"])
     })
   },
 
@@ -631,7 +632,8 @@ export const machine = createMachine<SelectSchema>({
         send({ type: prop("open") ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE", previousEvent: event })
       },
 
-      highlightPreviousItem({ context, prop }) {
+      highlightPreviousItem({ context, prop, refs }) {
+        refs.set("initialHighlight", null)
         const highlightedValue = context.get("highlightedValue")
         if (highlightedValue == null) return
         const value = prop("collection").getPreviousValue(highlightedValue, 1, prop("loopFocus"))
@@ -639,7 +641,8 @@ export const machine = createMachine<SelectSchema>({
         context.set("highlightedValue", value)
       },
 
-      highlightNextItem({ context, prop }) {
+      highlightNextItem({ context, prop, refs }) {
+        refs.set("initialHighlight", null)
         const highlightedValue = context.get("highlightedValue")
         if (highlightedValue == null) return
         const value = prop("collection").getNextValue(highlightedValue, 1, prop("loopFocus"))
@@ -647,12 +650,14 @@ export const machine = createMachine<SelectSchema>({
         context.set("highlightedValue", value)
       },
 
-      highlightFirstItem({ context, prop }) {
+      highlightFirstItem({ context, prop, refs }) {
+        refs.set("initialHighlight", null)
         const value = prop("collection").firstValue
         context.set("highlightedValue", value)
       },
 
-      highlightLastItem({ context, prop }) {
+      highlightLastItem({ context, prop, refs }) {
+        refs.set("initialHighlight", null)
         const value = prop("collection").lastValue
         context.set("highlightedValue", value)
       },
@@ -688,7 +693,8 @@ export const machine = createMachine<SelectSchema>({
         refs.get("triggerFocusFrame").cancel()
       },
 
-      selectHighlightedItem({ context, prop, event }) {
+      selectHighlightedItem({ context, prop, event, refs }) {
+        refs.set("initialHighlight", null)
         let value = event.value ?? context.get("highlightedValue")
         if (value == null || !prop("collection").has(value)) return
 
@@ -703,25 +709,36 @@ export const machine = createMachine<SelectSchema>({
         })
       },
 
-      highlightComputedFirstItem(params) {
-        const { context, prop } = params
-        const value = getFirstEnabledSelectedValue(params) ?? prop("collection").firstValue
-        context.set("highlightedValue", value)
+      highlightComputedFirstItem({ refs, action }) {
+        refs.set("initialHighlight", "first")
+        action(["syncInitialHighlight"])
       },
 
-      highlightComputedLastItem(params) {
-        const { context, prop } = params
-        const value = getFirstEnabledSelectedValue(params) ?? prop("collection").lastValue
-        context.set("highlightedValue", value)
+      highlightComputedLastItem({ refs, action }) {
+        refs.set("initialHighlight", "last")
+        action(["syncInitialHighlight"])
       },
 
-      highlightFirstSelectedItem(params) {
-        const value = getFirstEnabledSelectedValue(params)
-        if (value == null) return
-        params.context.set("highlightedValue", value)
+      highlightFirstSelectedItem({ refs, action }) {
+        refs.set("initialHighlight", "selected")
+        action(["syncInitialHighlight"])
       },
 
-      highlightItem({ context, event }) {
+      // Re-applied when the items change until the user moves the highlight
+      syncInitialHighlight({ context, prop, refs }) {
+        const rule = refs.get("initialHighlight")
+        if (!rule) return
+        const collection = prop("collection")
+
+        let value = collection.getFirstEnabledValue(context.get("value"))
+        if (value == null && rule === "first") value = collection.firstValue
+        if (value == null && rule === "last") value = collection.lastValue
+
+        if (value != null) context.set("highlightedValue", value)
+      },
+
+      highlightItem({ context, event, refs }) {
+        refs.set("initialHighlight", null)
         context.set("highlightedValue", event.value)
       },
 
@@ -732,14 +749,17 @@ export const machine = createMachine<SelectSchema>({
         })
 
         if (value == null) return
+        refs.set("initialHighlight", null)
         context.set("highlightedValue", value)
       },
 
-      setHighlightedItem({ context, event }) {
+      setHighlightedItem({ context, event, refs }) {
+        refs.set("initialHighlight", null)
         context.set("highlightedValue", event.value)
       },
 
-      clearHighlightedItem({ context }) {
+      clearHighlightedItem({ context, refs }) {
+        refs.set("initialHighlight", null)
         context.set("highlightedValue", null)
       },
 
@@ -872,12 +892,6 @@ function restoreFocusFn(event: Record<string, any>) {
 function getReturnFocusOptions(event: Record<string, any>): FocusOptions {
   const focusVisible = event.focusVisible ?? event.previousEvent?.focusVisible
   return focusVisible ? { preventScroll: true, focusVisible: true } : { preventScroll: true }
-}
-
-// A disabled selected item is passed over, as it is by every other way the highlight moves
-function getFirstEnabledSelectedValue({ context, prop }: Pick<Params<SelectSchema>, "context" | "prop">) {
-  const collection = prop("collection")
-  return collection.sort(context.get("value")).find((value) => !collection.getItemDisabled(collection.find(value)))
 }
 
 function scrollContentToTop({ prop, scope }: Pick<Params<SelectSchema>, "prop" | "scope">) {

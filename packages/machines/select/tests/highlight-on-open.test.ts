@@ -82,6 +82,38 @@ describe("@zag-js/select highlight on open", () => {
     expect(highlighted()).toBe("grape")
   })
 
+  test("the selected item is highlighted when the items load after opening", async () => {
+    const service = setup({ collection: select.collection<string>({ items: [] }), defaultValue: ["grape"] })
+    await send({ type: "TRIGGER.CLICK" })
+
+    service.updateProps({ collection })
+    await flush()
+
+    expect(highlighted()).toBe("grape")
+  })
+
+  test("ArrowDown highlights the first item when the items load after opening", async () => {
+    const service = setup({ collection: select.collection<string>({ items: [] }) })
+    await send({ type: "TRIGGER.FOCUS" })
+    await send({ type: "TRIGGER.ARROW_DOWN" })
+
+    service.updateProps({ collection })
+    await flush()
+
+    expect(highlighted()).toBe("cherry")
+  })
+
+  test("items that load after the highlight moved leave it alone", async () => {
+    const service = setup({ defaultValue: ["cherry"] })
+    await send({ type: "TRIGGER.CLICK" })
+    await send({ type: "CONTENT.ARROW_DOWN" })
+
+    service.updateProps({ collection: select.collection({ items: ["fig", "cherry", "grape"] }) })
+    await flush()
+
+    expect(highlighted()).toBe("grape")
+  })
+
   test("ArrowDown and ArrowUp highlight the selected item when it isn't disabled", async () => {
     setup({ defaultValue: ["grape"] })
     await send({ type: "TRIGGER.FOCUS" })

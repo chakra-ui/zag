@@ -1091,9 +1091,7 @@ export const machine = createMachine({
         let value: string | null | undefined
 
         if (rule === "selected" || computed("hasSelectedItems")) {
-          // A disabled selected item is passed over, as it is by every other way the highlight moves
-          const selected = collection.sort(context.get("value"))
-          value = selected.find((selectedValue) => !collection.getItemDisabled(collection.find(selectedValue)))
+          value = collection.getFirstEnabledValue(context.get("value"))
         }
 
         if (value == null) {

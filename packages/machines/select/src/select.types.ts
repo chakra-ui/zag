@@ -202,6 +202,7 @@ export interface SelectSchema<T extends CollectionItem = CollectionItem> {
     typeahead: TypeaheadState
     initialFocusFrame: AnimationFrame
     triggerFocusFrame: AnimationFrame
+    initialHighlight: "first" | "last" | "selected" | null
   }
   action: string
   guard: string

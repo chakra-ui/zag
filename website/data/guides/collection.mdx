@@ -65,6 +65,14 @@ console.log(collection.firstValue) // apple
 console.log(collection.lastValue) // banana
 ```
 
+Both skip disabled items. To do the same for a list of values, such as the
+selected ones, use the `getFirstEnabledValue` method. It returns the first value
+in collection order that isn't disabled, or `null`.
+
+```ts
+console.log(collection.getFirstEnabledValue(["banana", "apple"])) // apple
+```
+
 ### Check for value existence
 
 You can check if a value exists in the collection by calling the `has` method.
