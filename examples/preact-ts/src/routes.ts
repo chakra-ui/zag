@@ -49,6 +49,7 @@ export const routes: RouteDefinition[] = [
   { path: "/carousel/mutation", component: lazy(() => import("./pages/carousel/mutation")) },
   { path: "/carousel/thumbnail", component: lazy(() => import("./pages/carousel/thumbnail")) },
   { path: "/cascade-select/basic", component: lazy(() => import("./pages/cascade-select/basic")) },
+  { path: "/cascade-select/disabled-item", component: lazy(() => import("./pages/cascade-select/disabled-item")) },
   { path: "/cascade-select/controlled", component: lazy(() => import("./pages/cascade-select/controlled")) },
   { path: "/cascade-select/default-open", component: lazy(() => import("./pages/cascade-select/default-open")) },
   { path: "/cascade-select/default-value", component: lazy(() => import("./pages/cascade-select/default-value")) },
