@@ -156,7 +156,7 @@ the native scrollbar:
 ### Scrolling state
 
 When the user is actively scrolling, a `data-scrolling` attribute is set on the
-scrollbar elements:
+scrollbar and thumb of that axis:
 
 ```css
 [data-part="scrollbar"][data-scrolling] {
@@ -170,25 +170,27 @@ scrollbar elements:
 
 ### Hover state
 
-When hovering over the scroll area or scrollbar, a `data-hover` attribute is
-applied:
+When the pointer is over the scroll area, a `data-hover` attribute is set on the
+scrollbar and thumb elements:
 
 ```css
-[data-part="root"][data-hover] {
-  /* styles when hovering over scroll area */
+[data-part="scrollbar"][data-hover] {
+  /* styles for scrollbar when hovering over scroll area */
 }
 
-[data-part="scrollbar"][data-hover] {
-  /* styles when hovering over scrollbar */
+[data-part="thumb"][data-hover] {
+  /* styles for thumb when hovering over scroll area */
 }
 ```
 
 ### Hidden state
 
-Scrollbars can be automatically hidden when not needed:
+A scrollbar gets `data-overflow-x` or `data-overflow-y` when the content
+overflows on that axis. Use them to hide it when not needed:
 
 ```css
-[data-part="scrollbar"][data-hidden] {
+[data-part="scrollbar"][data-orientation="vertical"]:not([data-overflow-y]),
+[data-part="scrollbar"][data-orientation="horizontal"]:not([data-overflow-x]) {
   /* styles for hidden scrollbar */
   opacity: 0;
   pointer-events: none;
