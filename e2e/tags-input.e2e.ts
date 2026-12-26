@@ -18,6 +18,20 @@ test.describe("tags-input", () => {
     await I.seeInputIsFocused()
   })
 
+  test("the label gets `data-focus` while the input is focused", async () => {
+    await I.dontSeeLabelHasAttribute("data-focus")
+    await I.focusInput()
+    await I.seeLabelHasAttribute("data-focus")
+    await I.clickOutside()
+    await I.dontSeeLabelHasAttribute("data-focus")
+  })
+
+  test("the input gets `data-disabled` when disabled", async () => {
+    await I.dontSeeInputHasAttribute("data-disabled")
+    await I.controls.bool("disabled")
+    await I.seeInputHasAttribute("data-disabled")
+  })
+
   test("when input is empty backspace highlights the last tag", async () => {
     await I.focusInput()
     await I.pressKey("Backspace")
