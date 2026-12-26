@@ -58,29 +58,22 @@ describe("isEqual", () => {
     expect(isEqual([{ due: new Date(2024, 0, 1) }], [{ due: new Date(2024, 0, 2) }])).toBe(false)
   })
 
-  test("should compare regular expressions by source and flags", () => {
-    expect(isEqual(/a/i, /a/i)).toBe(true)
-    expect(isEqual(/a/i, /a/)).toBe(false)
-    expect(isEqual(/a/, /b/)).toBe(false)
-  })
-
-  test("should compare maps by entries", () => {
-    expect(isEqual(new Map([["a", { b: 1 }]]), new Map([["a", { b: 1 }]]))).toBe(true)
-    expect(isEqual(new Map([["a", 1]]), new Map([["a", 2]]))).toBe(false)
-    expect(isEqual(new Map([["a", undefined]]), new Map([["b", undefined]]))).toBe(false)
-    expect(isEqual(new Map([["a", 1]]), new Map())).toBe(false)
-  })
-
-  test("should compare sets by values", () => {
-    expect(isEqual(new Set(["a", "b"]), new Set(["b", "a"]))).toBe(true)
-    expect(isEqual(new Set(["a"]), new Set(["b"]))).toBe(false)
-    expect(isEqual(new Set(["a"]), new Set())).toBe(false)
-  })
-
-  test("should compare files by reference", () => {
+  test("should compare other built-in objects by reference", () => {
     const file = new File(["a"], "a.txt")
     expect(isEqual({ file }, { file })).toBe(true)
     expect(isEqual({ file }, { file: new File(["b"], "b.txt") })).toBe(false)
+    expect(isEqual(new Map([["a", 1]]), new Map([["a", 2]]))).toBe(false)
+    expect(isEqual(new Set(["a"]), new Set(["b"]))).toBe(false)
+    expect(isEqual(/a/, /b/)).toBe(false)
+    expect(isEqual(new URL("https://a.com"), new URL("https://b.com"))).toBe(false)
+  })
+
+  test("should compare class instances by their keys", () => {
+    class Point {
+      constructor(public x: number) {}
+    }
+    expect(isEqual(new Point(1), new Point(1))).toBe(true)
+    expect(isEqual(new Point(1), new Point(2))).toBe(false)
   })
 
   test("should return false for objects of different types", () => {
