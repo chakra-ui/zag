@@ -35,6 +35,14 @@ export class AngleSliderModel extends Model {
     return (await this.output.textContent()) || "0deg"
   }
 
+  seeThumbHasAttribute(name: string, value: string) {
+    return expect(this.thumb).toHaveAttribute(name, value)
+  }
+
+  dontSeeThumbHasAttribute(name: string) {
+    return expect(this.thumb).not.toHaveAttribute(name)
+  }
+
   async seeValueText(value: string) {
     return expect(this.output).toHaveText(value)
   }
