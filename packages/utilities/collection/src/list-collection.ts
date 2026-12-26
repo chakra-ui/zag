@@ -602,7 +602,7 @@ function insert<T>(items: T[], index: number, ...values: T[]): T[] {
 }
 
 function move<T>(items: T[], indices: number[], toIndex: number): T[] {
-  indices = [...indices].sort((a, b) => a - b)
+  indices = indices.filter((i) => i >= 0 && i < items.length).sort((a, b) => a - b)
   const itemsToMove = indices.map((i) => items[i])
   for (let i = indices.length - 1; i >= 0; i--) {
     items = [...items.slice(0, indices[i]), ...items.slice(indices[i] + 1)]

@@ -222,6 +222,16 @@ describe("list collection", () => {
     `)
   })
 
+  test("move before / after with an unknown value", () => {
+    expect(list.moveBefore("vue", "svelte").items).toEqual(list.items)
+    expect(list.moveAfter("vue", "svelte").items).toEqual(list.items)
+    expect(list.moveBefore("react", "vue", "svelte").getValues()).toEqual(["vue", "react", "solid", "angular"])
+  })
+
+  test("reorder / unknown index", () => {
+    expect(list.reorder(-1, 2).items).toEqual(list.items)
+  })
+
   test("group entries", () => {
     const collection = new ListCollection<{
       label: string
