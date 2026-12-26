@@ -1,6 +1,6 @@
 import { createRect, getPointAngle } from "@zag-js/rect-utils"
 import type { Point } from "@zag-js/types"
-import { snapValueToStep } from "@zag-js/utils"
+import { mod, snapValueToStep } from "@zag-js/utils"
 
 export const MIN_VALUE = 0
 export const MAX_VALUE = 359
@@ -50,14 +50,8 @@ export function clampAngle(degree: number) {
 }
 
 export function constrainAngle(degree: number, step: number) {
-  const clampedDegree = clampAngle(degree)
-  const upperStep = Math.ceil(clampedDegree / step)
-  const nearestStep = Math.round(clampedDegree / step)
-  return upperStep >= clampedDegree / step
-    ? upperStep * step === MAX_VALUE
-      ? MIN_VALUE
-      : upperStep * step
-    : nearestStep * step
+  // 360 is the same position as 0
+  return snapValueToStep(mod(degree, 360), 0, 360, step) % 360
 }
 
 export function snapAngleToStep(value: number, step: number) {
