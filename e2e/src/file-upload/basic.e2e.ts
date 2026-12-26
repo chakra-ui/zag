@@ -27,6 +27,13 @@ test.describe("file-upload", () => {
     await I.checkAccessibility()
   })
 
+  test("should mark the root invalid", async ({ page, controls }) => {
+    const root = page.locator("[data-file-upload-root]")
+    await expect(root).not.toHaveAttribute("data-invalid")
+    await controls.bool("invalid")
+    await expect(root).toHaveAttribute("data-invalid", "")
+  })
+
   test("should have no accessibility violations with files in the list", async ({ page }) => {
     await uploadFiles(page, ["a.txt"])
     await I.seeItems(["a.txt"])
