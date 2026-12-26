@@ -309,7 +309,7 @@ export function connect<T extends PropTypes>(
           })
         },
         style: {
-          cursor: disabled ? undefined : "ew-resize",
+          cursor: disabled || readOnly ? undefined : "ew-resize",
         },
       })
     },

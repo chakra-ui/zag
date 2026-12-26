@@ -173,6 +173,25 @@ test.describe("number input", () => {
     await I.seeInputHasValue("51")
   })
 
+  test("[readOnly] blurring should not clamp the value", async () => {
+    await I.type("50")
+    await I.controls.bool("readOnly")
+    await I.controls.num("max", "10")
+    await I.focusInput()
+    await I.clickOutside()
+    await I.seeInputHasValue("50")
+  })
+
+  test("[readOnly] blurring should not round the value", async () => {
+    await I.type("1.55")
+    await I.controls.bool("readOnly")
+    await I.controls.num("formatOptions.maximumFractionDigits", "1")
+    await I.focusInput()
+    await I.clickOutside()
+    await I.controls.num("formatOptions.maximumFractionDigits", "2")
+    await I.seeInputHasValue("1.55")
+  })
+
   test.skip("inc longpress: should spin value upwards", async () => {
     await I.mousedownInc()
     await I.seeInputHasValue("1")
