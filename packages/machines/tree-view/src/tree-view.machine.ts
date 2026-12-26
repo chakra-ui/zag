@@ -8,6 +8,7 @@ import * as dom from "./tree-view.dom"
 import type { TreeLoadingStatusMap, TreeViewSchema } from "./tree-view.types"
 import { toggleBranchChecked } from "./utils/checked-state"
 import { expandBranches } from "./utils/expand-branch"
+import { foldHiddenValues, getVisibleValue } from "./utils/visible-selection"
 import { skipFn } from "./utils/visit-skip"
 
 const { and } = createGuards<TreeViewSchema>()
@@ -488,10 +489,10 @@ export const machine = createMachine<TreeViewSchema>({
         if (!nextNode) return
 
         // extend selection to nextNode (preserve the anchor node)
-        const values = new Set(context.get("selectedValue"))
         const nextValue = collection.getNodeValue(nextNode)
-
         if (nextValue == null) return
+
+        const values = new Set(foldHiddenSelection(params, [event.id, nextValue]))
 
         if (values.has(event.id) && values.has(nextValue)) {
           values.delete(event.id)
@@ -508,10 +509,10 @@ export const machine = createMachine<TreeViewSchema>({
         if (!prevNode) return
 
         // extend selection to prevNode (preserve the anchor node)
-        const values = new Set(context.get("selectedValue"))
         const prevValue = collection.getNodeValue(prevNode)
-
         if (prevValue == null) return
+
+        const values = new Set(foldHiddenSelection(params, [event.id, prevValue]))
 
         if (values.has(event.id) && values.has(prevValue)) {
           values.delete(event.id)
@@ -679,10 +680,15 @@ export const machine = createMachine<TreeViewSchema>({
 function getSelectionAnchor({ context, prop }: Params<TreeViewSchema>) {
   const anchor = first(context.get("selectedValue"))
   if (anchor == null) return
-  const collection = prop("collection")
-  const path = collection.getValuePath(collection.getIndexPath(anchor))
-  // The first collapsed branch on the path is the last visible ancestor.
-  return path.find((value) => !context.get("expandedValue").includes(value)) ?? anchor
+  return getVisibleValue(prop("collection"), context.get("expandedValue"), anchor)
+}
+
+function foldHiddenSelection({ context, prop }: Params<TreeViewSchema>, nodes: string[]) {
+  const expandedValue = context.get("expandedValue")
+  return nodes.reduce(
+    (selected, node) => foldHiddenValues(prop("collection"), expandedValue, selected, node),
+    context.get("selectedValue"),
+  )
 }
 
 function scrollToNode(params: Params<TreeViewSchema>, value: string): boolean {
