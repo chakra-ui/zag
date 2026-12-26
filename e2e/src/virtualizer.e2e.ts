@@ -75,7 +75,8 @@ test.describe("virtualizer / retained items", () => {
     await I.pressKey("Home")
     await I.seeActiveItem(0)
 
-    await I.wheel(1800)
+    // Not wheel(): it moves the pointer over an item, which highlights it
+    await I.scrollTo({ top: 1800 })
     await I.seeScrollTopGreaterThan(1000)
 
     await I.seeActiveItem(0)
