@@ -224,6 +224,7 @@ export function connect<T extends PropTypes>(
       return normalize.element({
         ...parts.thumb.attrs(scope.id),
         "data-orientation": orientation,
+        "data-scrolling": dataAttr(scrollbarState.scrolling),
         "data-hover": dataAttr(scrollbarState.hovering),
         "data-dragging": dataAttr(scrollbarState.dragging),
         onPointerDown(event) {

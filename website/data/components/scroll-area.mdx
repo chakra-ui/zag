@@ -203,6 +203,20 @@ overflow.
 }
 ```
 
+The thumb gets the same three attributes. Use them to make it stand out while
+it's in use:
+
+```css
+[data-scroll-area-thumb] {
+  background: rgb(0 0 0 / 0.3);
+
+  &[data-scrolling],
+  &[data-dragging] {
+    background: rgb(0 0 0 / 0.5);
+  }
+}
+```
+
 ### Thumb and corner size
 
 The root sets `--scroll-area-thumb-width` and `--scroll-area-thumb-height` to

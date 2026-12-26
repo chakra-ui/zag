@@ -2305,6 +2305,7 @@
     "Thumb": {
       "data-scroll-area-thumb": "<uid>",
       "data-orientation": "The orientation of the thumb",
+      "data-scrolling": "Present when scrolling",
       "data-hover": "Present when hovered",
       "data-dragging": "Present when in the dragging state"
     },

@@ -13,3 +13,5 @@
 - Fix model actions and reads failing when the component renders after page load.
 
 - Add `ListboxModel.seeItemIsDisabled()`, and `force` to `SelectModel.clickItem()`.
+
+- Check the thumb as well as the scrollbar in `ScrollAreaModel.seeIsScrolling()`.
