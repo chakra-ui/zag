@@ -14,6 +14,10 @@ export class TagsInputModel extends Model {
     return this.page.locator("[data-testid=input]")
   }
 
+  private get label() {
+    return this.page.locator("[data-scope=tags-input][data-part=label]")
+  }
+
   get clearTrigger() {
     return this.page.locator("[data-part=clear-trigger]")
   }
@@ -107,6 +111,22 @@ export class TagsInputModel extends Model {
 
   async seeInputIsFocused() {
     await expect(this.input).toBeFocused()
+  }
+
+  async seeLabelHasAttribute(name: string) {
+    await expect(this.label).toHaveAttribute(name, "")
+  }
+
+  async dontSeeLabelHasAttribute(name: string) {
+    await expect(this.label).not.toHaveAttribute(name)
+  }
+
+  async seeInputHasAttribute(name: string) {
+    await expect(this.input).toHaveAttribute(name, "")
+  }
+
+  async dontSeeInputHasAttribute(name: string) {
+    await expect(this.input).not.toHaveAttribute(name)
   }
 
   async seeInputHasValue(value: string) {
