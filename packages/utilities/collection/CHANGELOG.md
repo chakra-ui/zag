@@ -1,5 +1,21 @@
 # @zag-js/collection
 
+## 1.50.0
+
+### Minor Changes
+
+- [`a894f3f`](https://github.com/chakra-ui/zag/commit/a894f3fb8bcb91062b1fe79cd7c377934b119444) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Add `getFirstEnabledValue` to `ListCollection`. It returns the
+  first of the given values that isn't disabled.
+
+### Patch Changes
+
+- [`8a1fc7b`](https://github.com/chakra-ui/zag/commit/8a1fc7bdb107f382d88c62b0e8e1eb9a88db2eb2) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix `Selection` accepting a disabled item. In listbox,
+  `api.selectValue` now ignores one.
+- Updated dependencies []:
+  - @zag-js/utils@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

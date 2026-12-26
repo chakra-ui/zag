@@ -1,5 +1,33 @@
 # @zag-js/tree-view
 
+## 1.50.0
+
+### Patch Changes
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Cancel a pending focus when the machine stops.
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a late focus frame taking focus back from the field the user
+  moved to.
+
+- [#3874](https://github.com/chakra-ui/zag/pull/3874)
+  [`64b6e11`](https://github.com/chakra-ui/zag/commit/64b6e11768e09694d053d476157d38c6a4b5039d) Thanks
+  [@mvanhorn](https://github.com/mvanhorn)! - - Fix `Shift` click selecting every node after the target when it is also
+  the anchor.
+
+  - Fix `Shift` selection when the anchor is hidden inside a collapsed branch. The range now starts at that branch.
+
+- Updated dependencies [[`a894f3f`](https://github.com/chakra-ui/zag/commit/a894f3fb8bcb91062b1fe79cd7c377934b119444),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`8a1fc7b`](https://github.com/chakra-ui/zag/commit/8a1fc7bdb107f382d88c62b0e8e1eb9a88db2eb2)]:
+  - @zag-js/collection@1.50.0
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+  - @zag-js/utils@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

@@ -1,5 +1,27 @@
 # @zag-js/listbox
 
+## 1.50.0
+
+### Patch Changes
+
+- [`fa54bec`](https://github.com/chakra-ui/zag/commit/fa54bec98ebed3a09e5c5e3afe3107b1c79879e7) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix Enter choosing or removing a highlighted item that is
+  disabled.
+
+- [`8a1fc7b`](https://github.com/chakra-ui/zag/commit/8a1fc7bdb107f382d88c62b0e8e1eb9a88db2eb2) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix `Selection` accepting a disabled item. In listbox,
+  `api.selectValue` now ignores one.
+- Updated dependencies [[`a894f3f`](https://github.com/chakra-ui/zag/commit/a894f3fb8bcb91062b1fe79cd7c377934b119444),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3),
+  [`8a1fc7b`](https://github.com/chakra-ui/zag/commit/8a1fc7bdb107f382d88c62b0e8e1eb9a88db2eb2)]:
+  - @zag-js/collection@1.50.0
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/focus-visible@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+  - @zag-js/utils@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

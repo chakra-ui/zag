@@ -1,5 +1,26 @@
 # @zag-js/slider
 
+## 1.50.0
+
+### Patch Changes
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Cancel a pending focus when the machine stops.
+
+- [`81b1f71`](https://github.com/chakra-ui/zag/commit/81b1f710e30a1cf8a5904d226f66243b181e5f58) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a late focus frame taking focus back from the field the user
+  moved to.
+
+- [#3849](https://github.com/chakra-ui/zag/pull/3849)
+  [`02f5db6`](https://github.com/chakra-ui/zag/commit/02f5db65ec00997270a7f5e262c87d66c59ee729) Thanks
+  [@dylanpulver](https://github.com/dylanpulver)! - - Fix missing `data-invalid` and `aria-invalid` on the thumb.
+- Updated dependencies [[`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3)]:
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+  - @zag-js/utils@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

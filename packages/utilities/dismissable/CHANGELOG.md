@@ -1,5 +1,24 @@
 # @zag-js/dismissable
 
+## 1.50.0
+
+### Patch Changes
+
+- [`9738b6f`](https://github.com/chakra-ui/zag/commit/9738b6fd3f69e3c162c9b759d7056f5be0f94a39) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a popup staying open when the user tabs or clicks away right
+  after it opens.
+  - Fix a press inside a dismissable branch in a shadow root closing the popup.
+
+- [`3a528d9`](https://github.com/chakra-ui/zag/commit/3a528d9e39ce08c47a2a12faa3c077f933174eb1) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a click outside not closing a menu right after the pointer
+  leaves its open submenu.
+- Updated dependencies [[`9738b6f`](https://github.com/chakra-ui/zag/commit/9738b6fd3f69e3c162c9b759d7056f5be0f94a39),
+  [`3a528d9`](https://github.com/chakra-ui/zag/commit/3a528d9e39ce08c47a2a12faa3c077f933174eb1),
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3)]:
+  - @zag-js/interact-outside@1.50.0
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/utils@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes

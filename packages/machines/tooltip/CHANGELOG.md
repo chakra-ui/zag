@@ -1,5 +1,30 @@
 # @zag-js/tooltip
 
+## 1.50.0
+
+### Patch Changes
+
+- [#3875](https://github.com/chakra-ui/zag/pull/3875)
+  [`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3) Thanks
+  [@segunadebayo](https://github.com/segunadebayo)! - - Fix a tooltip reopening when a popup closes and returns focus to
+  its trigger.
+  - Fix a tooltip staying open after its trigger is removed.
+  - Fix `onOpenChange` reporting a close for a tooltip that never opened.
+  - Fix Escape closing both a tooltip and the popup under it. The first press now closes only the tooltip.
+
+- [#3871](https://github.com/chakra-ui/zag/pull/3871)
+  [`8f654a1`](https://github.com/chakra-ui/zag/commit/8f654a10988a33e9f8030ec7b90862cb38485e1f) Thanks
+  [@tuandinh0801](https://github.com/tuandinh0801)! - - Fix a tooltip opened by focus and then dismissed reopening when
+  the pointer moves inside the trigger.
+- Updated dependencies [[`861d5e7`](https://github.com/chakra-ui/zag/commit/861d5e77a2d36bd84bcc194a0435a39974ac4fa3)]:
+  - @zag-js/dom-query@1.50.0
+  - @zag-js/core@1.50.0
+  - @zag-js/focus-visible@1.50.0
+  - @zag-js/popper@1.50.0
+  - @zag-js/anatomy@1.50.0
+  - @zag-js/types@1.50.0
+  - @zag-js/utils@1.50.0
+
 ## 1.49.5
 
 ### Patch Changes
