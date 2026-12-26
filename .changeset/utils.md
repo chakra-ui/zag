@@ -11,3 +11,5 @@
 - Accept a pasted minus sign in accounting currency fields.
 
 - Reject numbers that mix spaces with another group mark, like `1 234,5` in `en-US`.
+
+- Fix `isEqual` treating different dates, maps, sets and files as equal.

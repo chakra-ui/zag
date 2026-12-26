@@ -86,6 +86,8 @@ export function mergeWithDefault<D extends object, O extends { [K in keyof D]?: 
 
 const hasOwn = Object.prototype.hasOwnProperty
 
+const isObjectLike = (value: any) => Object.prototype.toString.call(value) === "[object Object]"
+
 const isEqual = (a: any, b: any): boolean => {
   if (Object.is(a, b)) return true
   if (a == null || b == null) return false
@@ -99,6 +101,11 @@ const isEqual = (a: any, b: any): boolean => {
   }
 
   if (typeof a !== "object" || typeof b !== "object") return false
+
+  if (a instanceof Date && b instanceof Date) return Object.is(a.getTime(), b.getTime())
+
+  // Built-ins like Map or File have no own keys to compare
+  if (!isObjectLike(a) || !isObjectLike(b)) return false
 
   const keys = Object.keys(b)
   // Compare counts first: it rejects mismatched shapes without walking values, and without it
