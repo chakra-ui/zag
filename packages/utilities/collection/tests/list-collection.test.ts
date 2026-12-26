@@ -721,6 +721,56 @@ describe("list collection / createListNavigation", () => {
     expect(nav.next("banana")).toBe("carrot")
   })
 
+  test("a disabled item moves to its nearest enabled neighbours", () => {
+    const letters = createListCollection({
+      items: ["a", "b", "c", "d", "e"],
+      isItemDisabled: (item) => item === "c" || item === "d",
+    })
+    const nav = createListNavigation(letters)
+    expect(nav.next("c")).toBe("e")
+    expect(nav.prev("c")).toBe("b")
+    expect(nav.next("d")).toBe("e")
+    expect(nav.prev("d")).toBe("b")
+  })
+
+  test("a disabled item at either end stops there, or loops", () => {
+    const letters = createListCollection({
+      items: ["a", "b", "c", "d"],
+      isItemDisabled: (item) => item === "a" || item === "d",
+    })
+    const nav = createListNavigation(letters)
+    expect(nav.prev("a")).toBeNull()
+    expect(nav.prev("a", true)).toBe("c")
+    expect(nav.next("d")).toBeNull()
+    expect(nav.next("d", true)).toBe("b")
+  })
+
+  test("a disabled item reaches the extra values next to it", () => {
+    const letters = createListCollection({
+      items: ["a", "b", "c"],
+      isItemDisabled: (item) => item === "a" || item === "c",
+    })
+    const nav = createListNavigation(letters, { before: ["all"], after: ["create"] })
+    expect(nav.prev("a")).toBe("all")
+    expect(nav.next("c")).toBe("create")
+  })
+
+  test("a disabled item follows the grouped order", () => {
+    const grouped = createListCollection({
+      items: [
+        { value: "apple", type: "fruit" },
+        { value: "carrot", type: "vegetable" },
+        { value: "banana", type: "fruit" },
+        { value: "potato", type: "vegetable" },
+      ],
+      groupBy: (item) => item.type,
+      isItemDisabled: (item) => item.value === "banana",
+    })
+    const nav = createListNavigation(grouped)
+    expect(nav.next("banana")).toBe("carrot")
+    expect(nav.prev("banana")).toBe("apple")
+  })
+
   test("has", () => {
     const nav = createListNavigation(list, { after: ["create"] })
     expect(nav.has("create")).toBe(true)

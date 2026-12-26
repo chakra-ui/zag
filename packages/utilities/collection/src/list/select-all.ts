@@ -56,26 +56,43 @@ export function createListNavigation(
   options: ListNavigationOptions = {},
 ): ListNavigation {
   const { before = [], after = [] } = options
-  const values = [...before, ...collection.getEnabledValues(), ...after]
-  const first = values[0] ?? null
-  const last = values[values.length - 1] ?? null
+  const firstBefore = before[0] ?? null
+  const lastBefore = before[before.length - 1] ?? null
+  const firstAfter = after[0] ?? null
+  const lastAfter = after[after.length - 1] ?? null
 
+  const first = firstBefore ?? collection.firstValue ?? firstAfter
+  const last = lastAfter ?? collection.lastValue ?? lastBefore
+
+  // Steps from the item's own position, so a disabled item keeps its place and large lists aren't copied
   function next(value: string | null, loop = false) {
-    const index = value == null ? -1 : values.indexOf(value)
-    if (index === -1) return first
-    if (index === values.length - 1) return loop ? first : null
-    return values[index + 1]
+    if (value == null) return first
+    const end = loop ? first : null
+    if (before.includes(value)) {
+      return before[before.indexOf(value) + 1] ?? collection.firstValue ?? firstAfter ?? end
+    }
+    if (after.includes(value)) return after[after.indexOf(value) + 1] ?? end
+
+    const nextItem = collection.getNextValue(value)
+    if (nextItem != null) return nextItem
+    return collection.has(value) ? (firstAfter ?? end) : first
   }
 
   function prev(value: string | null, loop = false) {
-    const index = value == null ? -1 : values.indexOf(value)
-    if (index === -1) return last
-    if (index === 0) return loop ? last : null
-    return values[index - 1]
+    if (value == null) return last
+    const end = loop ? last : null
+    if (after.includes(value)) {
+      return after[after.indexOf(value) - 1] ?? collection.lastValue ?? lastBefore ?? end
+    }
+    if (before.includes(value)) return before[before.indexOf(value) - 1] ?? end
+
+    const prevItem = collection.getPreviousValue(value)
+    if (prevItem != null) return prevItem
+    return collection.has(value) ? (lastBefore ?? end) : last
   }
 
   function has(value: string | null) {
-    return value != null && (values.includes(value) || collection.has(value))
+    return value != null && (before.includes(value) || after.includes(value) || collection.has(value))
   }
 
   return { first, last, has, next, prev }

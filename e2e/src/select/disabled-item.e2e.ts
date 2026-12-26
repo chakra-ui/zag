@@ -23,7 +23,7 @@ test.describe("select / disabled item", () => {
   test("Enter keeps the highlighted item selected once it's disabled", async ({ page }) => {
     await I.clickTrigger()
     await I.seeListIsFocused()
-    await I.pressKey("End")
+    await I.pressKey("ArrowDown")
     await I.seeItemIsHighlighted("Grape")
     await I.seeItemIsDisabled("Grape")
 
@@ -35,12 +35,22 @@ test.describe("select / disabled item", () => {
   test("Space keeps the highlighted item selected once it's disabled", async ({ page }) => {
     await I.clickTrigger()
     await I.seeListIsFocused()
-    await I.pressKey("End")
+    await I.pressKey("ArrowDown")
     await I.seeItemIsHighlighted("Grape")
     await I.seeItemIsDisabled("Grape")
 
     await I.pressKey("Space")
     await I.seeContent()
     await expect(page.getByRole("combobox")).toContainText("Banana, Cherry, Grape")
+  })
+
+  test("arrow keys continue from the highlighted item once it's disabled", async () => {
+    await I.clickTrigger()
+    await I.seeListIsFocused()
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsDisabled("Grape")
+
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Mango")
   })
 })

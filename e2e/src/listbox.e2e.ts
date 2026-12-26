@@ -438,7 +438,7 @@ test.describe("listbox / sold out", () => {
 
   test("Enter keeps the highlighted item selected once it's disabled", async ({ page }) => {
     await tabToContent(page)
-    await I.pressKey("End")
+    await I.pressKey("ArrowDown")
     await I.seeItemIsHighlighted("Grape")
     await expect(item(page, "Grape")).toHaveAttribute("aria-disabled", "true")
 
@@ -448,11 +448,20 @@ test.describe("listbox / sold out", () => {
 
   test("Space keeps the highlighted item selected once it's disabled", async ({ page }) => {
     await tabToContent(page)
-    await I.pressKey("End")
+    await I.pressKey("ArrowDown")
     await I.seeItemIsHighlighted("Grape")
     await expect(item(page, "Grape")).toHaveAttribute("aria-disabled", "true")
 
     await I.pressKey("Space")
     await I.seeItemIsSelected("Grape")
+  })
+
+  test("arrow keys continue from the highlighted item once it's disabled", async ({ page }) => {
+    await tabToContent(page)
+    await I.pressKey("ArrowDown")
+    await expect(item(page, "Grape")).toHaveAttribute("aria-disabled", "true")
+
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Mango")
   })
 })

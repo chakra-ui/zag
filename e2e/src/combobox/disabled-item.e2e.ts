@@ -28,4 +28,14 @@ test.describe("combobox / disabled item", () => {
     await I.seeItemIsSelected("Grape")
     await expect(page.getByTestId("submit-count")).toHaveText("0")
   })
+
+  test("arrow keys continue from the highlighted item once it's disabled", async () => {
+    await I.clickTrigger()
+    await I.seeItemIsHighlighted("Cherry")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsDisabled("Grape")
+
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Mango")
+  })
 })

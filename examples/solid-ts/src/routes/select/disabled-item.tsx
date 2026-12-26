@@ -9,6 +9,7 @@ const items = [
   { label: "Banana", value: "banana" },
   { label: "Cherry", value: "cherry" },
   { label: "Grape", value: "grape" },
+  { label: "Mango", value: "mango" },
 ]
 
 export default function Page() {

@@ -9,6 +9,7 @@
     { label: "Banana", value: "banana" },
     { label: "Cherry", value: "cherry" },
     { label: "Grape", value: "grape" },
+    { label: "Mango", value: "mango" },
   ]
 
   // Banana is sold out from the start, Grape sells out while it's highlighted
