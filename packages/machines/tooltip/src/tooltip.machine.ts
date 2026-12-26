@@ -133,11 +133,11 @@ export const machine = createMachine<TooltipSchema>({
         open: [
           {
             guard: "isOpenControlled",
-            actions: ["setTriggerValue", "invokeOnOpen"],
+            actions: ["setPointerMoveOpened", "setTriggerValue", "invokeOnOpen"],
           },
           {
             target: "open",
-            actions: ["setTriggerValue", "invokeOnOpen"],
+            actions: ["setPointerMoveOpened", "setTriggerValue", "invokeOnOpen"],
           },
         ],
         "pointer.leave": [
@@ -186,6 +186,11 @@ export const machine = createMachine<TooltipSchema>({
             actions: ["invokeOnClose"],
           },
         ],
+        // Focus can open it before the pointer arrives
+        "pointer.move": {
+          guard: not("hasPointerMoveOpened"),
+          actions: ["setPointerMoveOpened"],
+        },
         "pointer.leave": [
           {
             // A controlled tooltip can stay open while disabled

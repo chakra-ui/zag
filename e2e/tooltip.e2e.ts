@@ -129,3 +129,115 @@ test.describe("tooltip / disabled", () => {
     await I.dontSeeContent("tip-1")
   })
 })
+
+test.describe("tooltip / dismissed while hovering", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new TooltipModel(page)
+    await page.clock.install()
+    await I.goto()
+  })
+
+  test("opened by focus, stays closed after Escape until the pointer returns", async () => {
+    await I.focusPage()
+    await I.pressKey("Tab")
+    await I.seeContent("tip-1")
+
+    await I.hoverTrigger("tip-1", { wait: false })
+    await I.pressKey("Escape")
+    await I.dontSeeContent("tip-1")
+
+    await I.moveWithinTrigger("tip-1")
+    await I.skipOpenDelay()
+    await I.dontSeeContent("tip-1")
+
+    await I.hoverOutside()
+    await I.hoverTrigger("tip-1", { wait: false })
+    await I.skipOpenDelay()
+    await I.seeContent("tip-1")
+  })
+
+  test("opened by focus, stays closed after a press", async () => {
+    await I.focusPage()
+    await I.pressKey("Tab")
+    await I.seeContent("tip-1")
+
+    await I.clickTrigger("tip-1")
+    await I.dontSeeContent("tip-1")
+
+    await I.moveWithinTrigger("tip-1")
+    await I.skipOpenDelay()
+    await I.dontSeeContent("tip-1")
+  })
+
+  test("opened by focus, stays closed after focus leaves", async () => {
+    await I.focusPage()
+    await I.pressKey("Tab")
+    await I.seeContent("tip-1")
+
+    await I.hoverTrigger("tip-1", { wait: false })
+    await I.pressKey("Tab")
+    await I.dontSeeContent("tip-1")
+
+    await I.moveWithinTrigger("tip-1")
+    await I.skipOpenDelay()
+    await I.dontSeeContent("tip-1")
+  })
+
+  test("focused during the open delay, stays closed after Escape", async ({ page }) => {
+    await I.focusPage()
+    await page.clock.pauseAt(Date.now() + 60_000)
+    await I.hoverTrigger("tip-1", { wait: false })
+    await I.pressKey("Tab")
+    await I.seeContent("tip-1")
+
+    await I.pressKey("Escape")
+    await I.skipOpenDelay()
+    await I.dontSeeContent("tip-1")
+
+    await I.moveWithinTrigger("tip-1")
+    await I.skipOpenDelay()
+    await I.dontSeeContent("tip-1")
+  })
+})
+
+test.describe("tooltip / multiple triggers", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new TooltipModel(page)
+    await page.clock.install()
+    await I.goto("/tooltip/multiple-trigger")
+  })
+
+  test("opened by focus, stays closed after Escape until the pointer moves to another trigger", async () => {
+    await I.clickOutside()
+    await I.pressKey("Tab")
+    await I.seeTooltip("Laptop")
+
+    await I.hoverRowTrigger("Laptop")
+    await I.pressKey("Escape")
+    await I.dontSeeTooltip()
+
+    await I.hoverRowTrigger("Laptop", { x: 4, y: 4 })
+    await I.skipOpenDelay()
+    await I.dontSeeTooltip()
+
+    await I.hoverOutside()
+    await I.hoverRowTrigger("Mouse")
+    await I.skipOpenDelay()
+    await I.seeTooltip("Mouse")
+  })
+
+  test("switched to by hover, stays closed after Escape", async () => {
+    await I.clickOutside()
+    await I.pressKey("Tab")
+    await I.seeTooltip("Laptop")
+
+    await I.hoverRowTrigger("Mouse")
+    await I.seeTooltip("Mouse")
+    await I.pressKey("Escape")
+    await I.dontSeeTooltip()
+
+    await I.hoverRowTrigger("Mouse", { x: 4, y: 4 })
+    await I.skipOpenDelay()
+    await I.dontSeeTooltip()
+  })
+})
