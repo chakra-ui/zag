@@ -1,6 +1,5 @@
 import { FileUploadModel } from "@zag-js/testing/playwright"
 import { expect, test, type Page } from "../../_test"
-import { openFilePicker } from "./_files"
 
 let I: FileUploadModel
 

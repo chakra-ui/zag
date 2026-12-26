@@ -271,6 +271,7 @@ function Thumbnail(props: { api: fileUpload.Api; file: File }) {
   return (
     <li className={styles.Thumbnail} {...api.getItemProps({ file })}>
       <div {...api.getItemPreviewProps({ file })}>
+        {/* oxlint-disable-next-line jsx-a11y/alt-text -- the props set alt */}
         {url && <img {...api.getItemPreviewImageProps({ file, url })} />}
       </div>
       <button
@@ -486,6 +487,7 @@ export function FileUploadSingle() {
       <div className={styles.Profile}>
         <div className={styles.Avatar}>
           {file && url ? (
+            // oxlint-disable-next-line jsx-a11y/alt-text -- the props set alt
             <img {...api.getItemPreviewImageProps({ file, url })} />
           ) : (
             <LuUser />

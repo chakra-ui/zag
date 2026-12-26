@@ -347,6 +347,7 @@ export function MenuLinks() {
         >
           GitHub
         </a>
+        {/* oxlint-disable-next-line nextjs/no-html-link-for-pages */}
         <a
           className={styles.Item}
           href="/guides/styling"
@@ -354,6 +355,7 @@ export function MenuLinks() {
         >
           Styling guide
         </a>
+        {/* oxlint-disable-next-line nextjs/no-html-link-for-pages */}
         <a
           className={styles.Item}
           href="/components"

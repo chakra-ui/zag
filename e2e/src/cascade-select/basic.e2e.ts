@@ -247,7 +247,7 @@ test.describe("keyboard navigation", () => {
     await I.seeTriggerIsFocused()
   })
 
-  test("should select item with Enter", async ({ page, controls }) => {
+  test("should select item with Enter", async () => {
     await I.focusTrigger()
     await I.pressKey("Enter")
     await I.pressKey("ArrowDown") // Navigate to Asia

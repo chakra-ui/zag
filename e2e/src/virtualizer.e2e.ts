@@ -283,7 +283,6 @@ test.describe("virtualizer / smoke", () => {
 
   for (const path of componentRoutes) {
     test(path, async ({ page, ui }) => {
-      const I = new VirtualizerModel(page, (p) => p.locator("main"))
       await page.goto(path)
 
       await ui.dontSeeInConsole(flushSyncWarning, 3000)
@@ -297,7 +296,6 @@ test.describe("virtualizer / perf smoke", () => {
 
   for (const path of perfRoutes) {
     test(path, async ({ page, ui }) => {
-      const I = new VirtualizerModel(page, (p) => p.locator("main"))
       await page.goto(path)
 
       await ui.dontSeeInConsole(flushSyncWarning, 3000)

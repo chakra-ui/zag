@@ -11,6 +11,7 @@ export function ContributorGrid(props: { contributors: Contributor[] }) {
     <ul className={styles.root}>
       {props.contributors.map((person) => (
         <li key={person.login}>
+          {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the name is nested too deep for the rule */}
           <a
             href={`https://github.com/${person.login}`}
             className={styles.item}
