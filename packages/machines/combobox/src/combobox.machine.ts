@@ -1091,11 +1091,14 @@ export const machine = createMachine({
         let value: string | null | undefined
 
         if (rule === "selected" || computed("hasSelectedItems")) {
-          value = collection.sort(context.get("value"))[0]
-        } else if (rule === "first") {
-          value = collection.firstValue
-        } else if (rule === "last") {
-          value = collection.lastValue
+          // A disabled selected item is passed over, as it is by every other way the highlight moves
+          const selected = collection.sort(context.get("value"))
+          value = selected.find((selectedValue) => !collection.getItemDisabled(collection.find(selectedValue)))
+        }
+
+        if (value == null) {
+          if (rule === "first") value = collection.firstValue
+          else if (rule === "last") value = collection.lastValue
         }
 
         if (value) {

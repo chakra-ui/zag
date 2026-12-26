@@ -703,22 +703,22 @@ export const machine = createMachine<SelectSchema>({
         })
       },
 
-      highlightComputedFirstItem({ context, prop, computed }) {
-        const collection = prop("collection")
-        const value = computed("hasSelectedItems") ? collection.sort(context.get("value"))[0] : collection.firstValue
+      highlightComputedFirstItem(params) {
+        const { context, prop } = params
+        const value = getFirstEnabledSelectedValue(params) ?? prop("collection").firstValue
         context.set("highlightedValue", value)
       },
 
-      highlightComputedLastItem({ context, prop, computed }) {
-        const collection = prop("collection")
-        const value = computed("hasSelectedItems") ? collection.sort(context.get("value"))[0] : collection.lastValue
+      highlightComputedLastItem(params) {
+        const { context, prop } = params
+        const value = getFirstEnabledSelectedValue(params) ?? prop("collection").lastValue
         context.set("highlightedValue", value)
       },
 
-      highlightFirstSelectedItem({ context, prop, computed }) {
-        if (!computed("hasSelectedItems")) return
-        const value = prop("collection").sort(context.get("value"))[0]
-        context.set("highlightedValue", value)
+      highlightFirstSelectedItem(params) {
+        const value = getFirstEnabledSelectedValue(params)
+        if (value == null) return
+        params.context.set("highlightedValue", value)
       },
 
       highlightItem({ context, event }) {
@@ -872,6 +872,12 @@ function restoreFocusFn(event: Record<string, any>) {
 function getReturnFocusOptions(event: Record<string, any>): FocusOptions {
   const focusVisible = event.focusVisible ?? event.previousEvent?.focusVisible
   return focusVisible ? { preventScroll: true, focusVisible: true } : { preventScroll: true }
+}
+
+// A disabled selected item is passed over, as it is by every other way the highlight moves
+function getFirstEnabledSelectedValue({ context, prop }: Pick<Params<SelectSchema>, "context" | "prop">) {
+  const collection = prop("collection")
+  return collection.sort(context.get("value")).find((value) => !collection.getItemDisabled(collection.find(value)))
 }
 
 function scrollContentToTop({ prop, scope }: Pick<Params<SelectSchema>, "prop" | "scope">) {
