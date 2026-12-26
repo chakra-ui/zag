@@ -12,6 +12,7 @@ export const routes: RouteDefinition[] = [
     component: lazy(() => import("./pages/home")),
   },
   { path: "/cascade-select/basic", component: lazy(() => import("./pages/cascade-select/basic")) },
+  { path: "/cascade-select/disabled-item", component: lazy(() => import("./pages/cascade-select/disabled-item")) },
   { path: "/marquee/basic", component: lazy(() => import("./pages/marquee/basic")) },
   { path: "/image-cropper/basic", component: lazy(() => import("./pages/image-cropper/basic")) },
   { path: "/image-cropper/circle", component: lazy(() => import("./pages/image-cropper/circle")) },

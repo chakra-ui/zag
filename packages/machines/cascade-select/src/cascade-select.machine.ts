@@ -16,7 +16,7 @@ import { getPlacement, type Placement } from "@zag-js/popper"
 import type { Point } from "@zag-js/rect-utils"
 import { last, isEmpty, isEqual } from "@zag-js/utils"
 import { dom } from "./cascade-select.dom"
-import { createGraceArea, isPointerInGraceArea } from "./cascade-select.utils"
+import { createGraceArea, getInitialHighlight, isPointerInGraceArea } from "./cascade-select.utils"
 import type { CascadeSelectSchema, IndexPath, TreeNode } from "./cascade-select.types"
 import { collection as cascadeSelectCollection } from "./cascade-select.collection"
 
@@ -972,15 +972,9 @@ export const machine = createMachine<CascadeSelectSchema>({
         }
       },
       highlightFirstSelectedItem(params) {
-        const { context } = params
-        const value = context.get("value")
-
-        if (isEmpty(value)) return
-        // Use the most recent selection and highlight its full path
-        const mostRecentSelection = last(value)
-        if (mostRecentSelection) {
-          set.highlightedValue(params, mostRecentSelection)
-        }
+        const { context, prop } = params
+        const path = getInitialHighlight(prop("collection"), context.get("value"))
+        if (!isEmpty(path)) set.highlightedValue(params, path)
       },
 
       createGraceArea({ context, event, scope, refs }) {

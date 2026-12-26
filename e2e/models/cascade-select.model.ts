@@ -104,6 +104,18 @@ export class CascadeSelectModel extends Model {
     await expect(item).toHaveAttribute("data-highlighted")
   }
 
+  seeItemIsDisabled = async (text: string) => {
+    await expect(this.getItem(text)).toHaveAttribute("aria-disabled", "true")
+  }
+
+  seeItemIsSelected = async (text: string) => {
+    await expect(this.getItem(text)).toHaveAttribute("data-state", "checked")
+  }
+
+  dontSeeItemIsSelected = async (text: string) => {
+    await expect(this.getItem(text)).toHaveAttribute("data-state", "unchecked")
+  }
+
   dontSeeHighlightedItems = async () => {
     await expect(this.highlightedItems).toHaveCount(0)
   }

@@ -34,6 +34,13 @@ export function connect<T extends PropTypes, V = TreeNode>(
     placement: currentPlacement,
   })
 
+  // Read when called: the item can become disabled after this render
+  function isHighlightedItemDisabled() {
+    const collection = prop("collection")
+    const node = collection.at(context.get("highlightedIndexPath"))
+    return node != null && collection.getNodeDisabled(node)
+  }
+
   const getItemState = (props: ItemProps<V>): ItemState => {
     const { item, indexPath, value: itemValue } = props
     const depth = indexPath ? indexPath.length : 0
@@ -298,6 +305,7 @@ export function connect<T extends PropTypes, V = TreeNode>(
               send({ type: "CONTENT.END" })
             },
             Enter() {
+              if (isHighlightedItemDisabled()) return
               send({ type: "CONTENT.ENTER" })
             },
             " "() {

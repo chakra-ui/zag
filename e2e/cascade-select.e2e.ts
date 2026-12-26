@@ -881,3 +881,29 @@ test.describe("disabled items", () => {
     await I.seeItemIsHighlighted("Africa")
   })
 })
+
+test.describe("cascade-select / disabled item", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new CascadeSelectModel(page)
+    await I.goto("/cascade-select/disabled-item")
+  })
+
+  test("a click highlights the parent of a disabled selected item", async () => {
+    await I.clickTrigger()
+    await I.seeItemIsHighlighted("Africa")
+    await I.seeHighlightedItemsCount(1)
+  })
+
+  test("Enter doesn't choose the highlighted item once it's disabled", async () => {
+    await I.clickTrigger()
+    await I.seeItemIsHighlighted("Africa")
+    await I.pressKey("ArrowRight")
+    await I.seeItemIsHighlighted("Kenya")
+    await I.seeItemIsDisabled("Kenya")
+
+    await I.pressKey("Enter")
+    await I.seeDropdown()
+    await I.dontSeeItemIsSelected("Kenya")
+    await I.seeItemIsSelected("Ghana")
+  })
+})
