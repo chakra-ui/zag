@@ -260,6 +260,18 @@ test.describe("keyboard navigation", () => {
     await I.dontSeeContent() // Should close when selecting leaf item
   })
 
+  test("should select item with Space", async () => {
+    await I.focusTrigger()
+    await I.pressKey("Enter")
+    await I.pressKey("ArrowDown") // Navigate to Asia
+    await I.pressKey("ArrowRight") // Navigate into Asia
+    await I.pressKey("ArrowRight") // Navigate into Afghanistan states
+    await I.pressKey("Space") // Select first state (Badakhshān)
+
+    await I.seeValueText("Asia / Afghanistan / Badakhshān")
+    await I.dontSeeContent()
+  })
+
   test("should navigate with Home and End keys", async () => {
     await I.focusTrigger()
     await I.pressKey("Enter")

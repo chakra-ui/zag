@@ -365,7 +365,8 @@ export function connect<T extends PropTypes, V = TreeNode>(
               if (isHighlightedItemDisabled()) return
               send({ type: "CONTENT.ENTER", src: "item-select" })
             },
-            " "() {
+            Space() {
+              if (isHighlightedItemDisabled()) return
               send({ type: "CONTENT.ENTER", src: "item-select" })
             },
           }

@@ -95,3 +95,24 @@ test("Enter chooses an enabled item", async () => {
   await press("Enter")
   expect(api().value).toEqual([["africa", "kenya"]])
 })
+
+test("Space chooses an enabled item", async () => {
+  const { api, press } = await setup({
+    multiple: true,
+    defaultOpen: true,
+    defaultHighlightedValue: ["africa", "kenya"],
+  })
+  await press(" ")
+  expect(api().value).toEqual([["africa", "kenya"]])
+})
+
+test("Space keeps a selected item that is disabled", async () => {
+  const { api, press } = await setup({
+    multiple: true,
+    defaultOpen: true,
+    defaultValue: [["africa", "ghana"]],
+    defaultHighlightedValue: ["africa", "ghana"],
+  })
+  await press(" ")
+  expect(api().value).toEqual([["africa", "ghana"]])
+})
