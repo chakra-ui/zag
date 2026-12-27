@@ -344,8 +344,8 @@ export const machine = createMachine({
         dom.getTriggerEl(scope, value)?.focus()
       },
 
-      focusTriggerIfNeeded({ event, scope }) {
-        const value = event.value
+      focusTriggerIfNeeded({ event, scope, context }) {
+        const value = event.value ?? context.get("value")
         const contentEl = dom.getContentEl(scope, value)
         if (!contains(contentEl, scope.getActiveElement())) return
         dom.getTriggerEl(scope, value)?.focus()
