@@ -582,7 +582,8 @@ export const machine = createMachine<SplitterSchema>({
         const groupRect = panelGroupElement.getBoundingClientRect()
         const groupSizeInPixels = horizontal ? groupRect.width : groupRect.height
 
-        const offsetPixels = cursorPosition - initialCursorPosition
+        let offsetPixels = cursorPosition - initialCursorPosition
+        if (horizontal && prop("dir") === "rtl") offsetPixels = -offsetPixels
         const offsetPercentage = (offsetPixels / groupSizeInPixels) * 100
 
         const prevSize = context.get("size")
