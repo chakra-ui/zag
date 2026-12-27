@@ -1,11 +1,8 @@
-function isMIMEType(v: string) {
-  return v === "audio/*" || v === "video/*" || v === "image/*" || v === "text/*" || /\w+\/[-+.\w]+/g.test(v)
-}
+const MIME_TYPE_REGEX = /\w+\/(\*|[-+.\w]+)/
+const EXTENSION_REGEX = /\.\w+$/
 
-function isExt(v: string) {
-  return /^.*\.[\w]+$/.test(v)
-}
-
+const isMIMEType = (v: string) => v === "*/*" || MIME_TYPE_REGEX.test(v)
+const isExt = (v: string) => EXTENSION_REGEX.test(v)
 const isValidMIME = (v: string) => isMIMEType(v) || isExt(v)
 
 export function getAcceptAttrString(accept: Record<string, string[]> | string | string[] | undefined) {
