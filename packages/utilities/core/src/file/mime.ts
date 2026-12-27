@@ -20,14 +20,11 @@ export function getFileMimeType(name: string): FileMimeType | null {
   return extension ? (getMimeTypesMap().get(extension) as FileMimeType) || null : null
 }
 
-function isMIMEType(v: string) {
-  return v === "audio/*" || v === "video/*" || v === "image/*" || v === "text/*" || /\w+\/[-+.\w]+/g.test(v)
-}
+const MIME_TYPE_REGEX = /\w+\/(\*|[-+.\w]+)/
+const EXTENSION_REGEX = /\.\w+$/
 
-function isExt(v: string) {
-  return /^.*\.[\w]+$/.test(v)
-}
-
+const isMIMEType = (v: string) => v === "*/*" || MIME_TYPE_REGEX.test(v)
+const isExt = (v: string) => EXTENSION_REGEX.test(v)
 const isValidMIME = (v: string) => isMIMEType(v) || isExt(v)
 
 export function getAcceptAttrString(accept: Record<string, string[]> | string | string[] | undefined) {
@@ -59,6 +56,8 @@ function parseAccept(accept: string[] | string | undefined): AcceptMatchers | nu
   const matchers: AcceptMatchers = { extensions: [], baseMimes: [], mimes: [] }
   for (const type of types) {
     const validType = type.trim().toLowerCase()
+    if (!validType) continue
+    if (validType === "*/*") return null
     if (validType.charAt(0) === ".") matchers.extensions.push(validType)
     else if (validType.endsWith("/*")) matchers.baseMimes.push(validType.slice(0, validType.indexOf("/")))
     else matchers.mimes.push(validType)

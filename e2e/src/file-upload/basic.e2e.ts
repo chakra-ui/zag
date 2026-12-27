@@ -247,6 +247,14 @@ test.describe("file-upload / drag status", () => {
     await I.seeDragStatus("reject")
   })
 
+  test("a */* accept takes any file", async ({ page, controls }) => {
+    await controls.text("accept", "*/*")
+    await dispatchDrag(page, "dragover", [{ name: "doc.pdf", type: "application/pdf" }])
+    await I.seeDragStatus("accept")
+    await uploadFiles(page, [{ name: "doc.pdf", type: "application/pdf" }])
+    await I.seeItem("doc.pdf")
+  })
+
   test("more than one file without multiple is marked as rejected", async ({ page }) => {
     await dispatchDrag(page, "dragover", [
       { name: "a.txt", type: "text/plain" },

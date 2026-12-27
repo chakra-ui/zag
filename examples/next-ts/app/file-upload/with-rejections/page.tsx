@@ -17,7 +17,7 @@ export default function Page() {
     id: useId(),
     multiple: true,
     maxFiles: 2,
-    accept: ["image/*", ".pdf", "text/plain"],
+    accept: ["image/*", "font/*", "text/plain"],
     maxFileSize: 5_000_000,
   })
 
@@ -31,7 +31,7 @@ export default function Page() {
           <div {...api.getDropzoneProps()}>
             <UploadIcon className="size-5 mb-2 text-muted" />
             <span>Drag your files here</span>
-            <span className="text-xs text-muted">Images, PDFs and text files, up to 5 MB</span>
+            <span className="text-xs text-muted">Images, fonts and text files, up to 5 MB</span>
           </div>
 
           <button {...api.getTriggerProps()}>Choose Files...</button>
