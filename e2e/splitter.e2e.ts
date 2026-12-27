@@ -49,6 +49,24 @@ test.describe("splitter", () => {
     await expect(trigger).toHaveAttribute("aria-valuenow", String(value + 1))
   })
 
+  test("should follow the pointer when dragged in rtl", async ({ page }) => {
+    await controls(page).select("dir", "rtl")
+
+    const trigger = page.locator(part("resize-trigger")).first()
+    const before = await trigger.boundingBox()
+    if (!before) throw new Error("Resize trigger is not visible")
+
+    const x = before.x + before.width / 2
+    const y = before.y + before.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x - 40, y, { steps: 4 })
+    await page.mouse.up()
+
+    const after = await trigger.boundingBox()
+    expect(after!.x).toBeLessThan(before.x - 30)
+  })
+
   test("should keep pointer focus without showing keyboard focus styles", async ({ page }) => {
     const trigger = page.locator(part("resize-trigger")).first()
     const box = await trigger.boundingBox()
