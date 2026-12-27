@@ -4,7 +4,6 @@ import { AngleSliderModel as BaseAngleSliderModel } from "../models/angle-slider
 import { AutocompleteModel as BaseAutocompleteModel } from "../models/autocomplete"
 import { AvatarModel as BaseAvatarModel } from "../models/avatar"
 import { CarouselModel as BaseCarouselModel } from "../models/carousel"
-import { CascadeSelectModel as BaseCascadeSelectModel } from "../models/cascade-select"
 import { ClipboardModel as BaseClipboardModel } from "../models/clipboard"
 import { ColorPickerModel as BaseColorPickerModel } from "../models/color-picker"
 import { ComboboxModel as BaseComboboxModel } from "../models/combobox"
@@ -71,9 +70,6 @@ export type AvatarModel = InstanceType<typeof AvatarModel>
 
 export const CarouselModel = playwrightModel(BaseCarouselModel)
 export type CarouselModel = InstanceType<typeof CarouselModel>
-
-export const CascadeSelectModel = playwrightModel(BaseCascadeSelectModel)
-export type CascadeSelectModel = InstanceType<typeof CascadeSelectModel>
 
 export const ClipboardModel = playwrightModel(BaseClipboardModel)
 export type ClipboardModel = InstanceType<typeof ClipboardModel>

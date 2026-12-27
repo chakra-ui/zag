@@ -374,6 +374,40 @@ const service = useMachine(listbox.machine, {
 
 </Example>
 
+### Drill-down
+
+For nested options, show one level at a time in a
+[popover](/components/popover). Swap the collection when the user opens a
+branch, and move the highlight with it. The right and left arrow keys go in and
+out of a level.
+
+```ts
+// location-data.ts
+export interface LocationNode {
+  label: string
+  value: string
+  children?: LocationNode[]
+}
+
+export const locationData: LocationNode[] = [
+  {
+    label: "Nigeria",
+    value: "ng",
+    children: [
+      { label: "Ibadan", value: "ibadan" },
+      { label: "Lagos", value: "lagos" },
+    ],
+  },
+  { label: "Singapore", value: "sg" },
+]
+```
+
+<Example id="ListboxDrillDown">
+
+<CodeSnippet id="listbox/drill-down.mdx" />
+
+</Example>
+
 ### Large lists
 
 For thousands of items, render only the visible rows with the

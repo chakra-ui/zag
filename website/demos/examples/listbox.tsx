@@ -1,7 +1,9 @@
 import * as listbox from "@zag-js/listbox"
+import * as popover from "@zag-js/popover"
 import {
   mergeProps,
   normalizeProps,
+  Portal,
   useMachine,
   type PropTypes,
 } from "@zag-js/react"
@@ -12,11 +14,13 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react"
-import { LuCheck, LuMinus } from "react-icons/lu"
+import { LuCheck, LuChevronLeft, LuChevronRight, LuMinus } from "react-icons/lu"
 import styles from "../../styles/machines/listbox.module.css"
+import popoverStyles from "../../styles/machines/popover.module.css"
 import { Button, Ghost, Log, Logs, Row, Stack, show } from "./shared"
 
 interface Item {
@@ -613,6 +617,175 @@ function useListVirtualizer(count: number) {
   )
   useEffect(() => () => virtualizer.destroy(), [virtualizer])
   return { virtualizer, ref }
+}
+
+interface Place {
+  label: string
+  value: string
+  children?: Place[]
+}
+
+const places: Place[] = [
+  {
+    label: "Canada",
+    value: "ca",
+    children: [
+      {
+        label: "Ontario",
+        value: "ca-on",
+        children: [
+          { label: "Ottawa", value: "ottawa" },
+          { label: "Toronto", value: "toronto" },
+        ],
+      },
+      {
+        label: "Quebec",
+        value: "ca-qc",
+        children: [
+          { label: "Montreal", value: "montreal" },
+          { label: "Quebec City", value: "quebec-city" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Nigeria",
+    value: "ng",
+    children: [
+      { label: "Ibadan", value: "ibadan" },
+      { label: "Lagos", value: "lagos" },
+    ],
+  },
+  { label: "Singapore", value: "sg" },
+]
+
+export function ListboxDrillDown() {
+  const [path, setPath] = useState<Place[]>([])
+  const [selected, setSelected] = useState<Place[]>([])
+  const [highlightedValue, setHighlightedValue] = useState<string | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+
+  const parent = path.at(-1)
+  const items = parent?.children ?? places
+
+  const popoverService = useMachine(popover.machine, {
+    id: useId(),
+    initialFocusEl: () => listRef.current,
+    onOpenChange({ open }) {
+      if (!open) return
+      setPath(selected.slice(0, -1))
+      setHighlightedValue(selected.at(-1)?.value ?? places[0].value)
+    },
+  })
+  const popoverApi = popover.connect(popoverService, normalizeProps)
+
+  const goForward = (place: Place) => {
+    if (!place.children) return
+    setPath([...path, place])
+    setHighlightedValue(place.children[0].value)
+  }
+
+  const goBack = () => {
+    if (!parent) return
+    setPath(path.slice(0, -1))
+    setHighlightedValue(parent.value)
+  }
+
+  const api = useListbox({
+    collection: listbox.collection({ items }),
+    value: selected.map((place) => place.value),
+    highlightedValue,
+    onHighlightChange: (details) =>
+      setHighlightedValue(details.highlightedValue),
+    deselectable: true,
+    onValueChange({ value }) {
+      const place = items.find((item) => value.includes(item.value))
+      if (place?.children) return goForward(place)
+      // Empty when the user picks the selected item again: keep it and close
+      if (place) setSelected([...path, place])
+      popoverApi.setOpen(false)
+    },
+  })
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "ArrowRight" && api.highlightedItem) {
+      goForward(api.highlightedItem)
+    }
+    if (event.key === "ArrowLeft") goBack()
+  }
+
+  return (
+    <>
+      <button
+        className={popoverStyles.Trigger}
+        {...popoverApi.getTriggerProps()}
+      >
+        {selected.map((place) => place.label).join(" / ") ||
+          "Select a location"}
+      </button>
+      <Portal>
+        <div
+          className={popoverStyles.Positioner}
+          {...popoverApi.getPositionerProps()}
+        >
+          <div
+            className={`${popoverStyles.Content} ${styles.DrillDown}`}
+            {...popoverApi.getContentProps()}
+          >
+            <div className={styles.DrillDownHeader}>
+              {parent && (
+                <button
+                  type="button"
+                  aria-label="Back"
+                  className={styles.DrillDownBack}
+                  onClick={() => {
+                    goBack()
+                    api.focus()
+                  }}
+                >
+                  <LuChevronLeft />
+                </button>
+              )}
+              <label className={styles.Label} {...api.getLabelProps()}>
+                {parent?.label ?? "Location"}
+              </label>
+            </div>
+            <div className={styles.Root} {...api.getRootProps()}>
+              <div className={styles.Content} {...api.getContentProps()}>
+                <div
+                  ref={listRef}
+                  className={styles.List}
+                  {...mergeProps(api.getListProps(), { onKeyDown })}
+                >
+                  {items.map((item) => (
+                    <div
+                      key={item.value}
+                      className={styles.Item}
+                      {...api.getItemProps({ item })}
+                    >
+                      <span
+                        className={styles.ItemText}
+                        {...api.getItemTextProps({ item })}
+                      >
+                        {item.label}
+                      </span>
+                      <span
+                        className={styles.ItemIndicator}
+                        {...api.getItemIndicatorProps({ item })}
+                      >
+                        <LuCheck />
+                      </span>
+                      {item.children && <LuChevronRight />}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Portal>
+    </>
+  )
 }
 
 export function ListboxVirtualized() {

@@ -290,9 +290,6 @@ importers:
       '@zag-js/carousel':
         specifier: workspace:*
         version: link:../../packages/machines/carousel
-      '@zag-js/cascade-select':
-        specifier: workspace:*
-        version: link:../../packages/machines/cascade-select
       '@zag-js/checkbox':
         specifier: workspace:*
         version: link:../../packages/machines/checkbox
@@ -531,9 +528,6 @@ importers:
       '@zag-js/carousel':
         specifier: workspace:*
         version: link:../../packages/machines/carousel
-      '@zag-js/cascade-select':
-        specifier: workspace:*
-        version: link:../../packages/machines/cascade-select
       '@zag-js/checkbox':
         specifier: workspace:*
         version: link:../../packages/machines/checkbox
@@ -808,9 +802,6 @@ importers:
       '@zag-js/carousel':
         specifier: workspace:*
         version: link:../../packages/machines/carousel
-      '@zag-js/cascade-select':
-        specifier: workspace:*
-        version: link:../../packages/machines/cascade-select
       '@zag-js/checkbox':
         specifier: workspace:*
         version: link:../../packages/machines/checkbox
@@ -1085,9 +1076,6 @@ importers:
       '@zag-js/carousel':
         specifier: workspace:*
         version: link:../../packages/machines/carousel
-      '@zag-js/cascade-select':
-        specifier: workspace:*
-        version: link:../../packages/machines/cascade-select
       '@zag-js/checkbox':
         specifier: workspace:*
         version: link:../../packages/machines/checkbox
@@ -1359,9 +1347,6 @@ importers:
       '@zag-js/carousel':
         specifier: workspace:*
         version: link:../../packages/machines/carousel
-      '@zag-js/cascade-select':
-        specifier: workspace:*
-        version: link:../../packages/machines/cascade-select
       '@zag-js/checkbox':
         specifier: workspace:*
         version: link:../../packages/machines/checkbox
@@ -1615,9 +1600,6 @@ importers:
       '@zag-js/carousel':
         specifier: workspace:*
         version: link:../../packages/machines/carousel
-      '@zag-js/cascade-select':
-        specifier: workspace:*
-        version: link:../../packages/machines/cascade-select
       '@zag-js/checkbox':
         specifier: workspace:*
         version: link:../../packages/machines/checkbox
@@ -1892,9 +1874,6 @@ importers:
       '@zag-js/carousel':
         specifier: workspace:*
         version: link:../../packages/machines/carousel
-      '@zag-js/cascade-select':
-        specifier: workspace:*
-        version: link:../../packages/machines/cascade-select
       '@zag-js/checkbox':
         specifier: workspace:*
         version: link:../../packages/machines/checkbox
@@ -2143,9 +2122,6 @@ importers:
       '@zag-js/carousel':
         specifier: workspace:*
         version: link:../machines/carousel
-      '@zag-js/cascade-select':
-        specifier: workspace:*
-        version: link:../machines/cascade-select
       '@zag-js/checkbox':
         specifier: workspace:*
         version: link:../machines/checkbox
@@ -2619,34 +2595,6 @@ importers:
       '@zag-js/dom-query':
         specifier: workspace:*
         version: link:../../utilities/dom-query
-      '@zag-js/types':
-        specifier: workspace:*
-        version: link:../../types
-      '@zag-js/utils':
-        specifier: workspace:*
-        version: link:../../utilities/core
-    devDependencies:
-      '@zag-js/testing':
-        specifier: workspace:*
-        version: link:../../testing
-      clean-package:
-        specifier: 2.2.0
-        version: 2.2.0
-
-  packages/machines/cascade-select:
-    dependencies:
-      '@zag-js/collection':
-        specifier: workspace:*
-        version: link:../../utilities/collection
-      '@zag-js/core':
-        specifier: workspace:*
-        version: link:../../core
-      '@zag-js/dom-query':
-        specifier: workspace:*
-        version: link:../../utilities/dom-query
-      '@zag-js/popper':
-        specifier: workspace:*
-        version: link:../../utilities/popper
       '@zag-js/types':
         specifier: workspace:*
         version: link:../../types
@@ -4105,9 +4053,6 @@ importers:
       '@zag-js/carousel':
         specifier: workspace:*
         version: link:../packages/machines/carousel
-      '@zag-js/cascade-select':
-        specifier: workspace:*
-        version: link:../packages/machines/cascade-select
       '@zag-js/checkbox':
         specifier: workspace:*
         version: link:../packages/machines/checkbox

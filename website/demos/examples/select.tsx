@@ -663,6 +663,56 @@ function useListVirtualizer(count: number) {
   return { virtualizer, ref }
 }
 
+const countriesWithCities = [
+  {
+    label: "Canada",
+    value: "ca",
+    cities: [
+      { label: "Montreal", value: "montreal" },
+      { label: "Toronto", value: "toronto" },
+    ],
+  },
+  {
+    label: "Nigeria",
+    value: "ng",
+    cities: [
+      { label: "Ibadan", value: "ibadan" },
+      { label: "Lagos", value: "lagos" },
+    ],
+  },
+]
+
+export function SelectDependent() {
+  const [country, setCountry] = useState<string | null>(null)
+  const [city, setCity] = useState<string | null>(null)
+
+  const countryApi = useSelect({
+    collection: select.collection({ items: countriesWithCities }),
+    value: country ? [country] : [],
+    onValueChange(details) {
+      setCountry(details.value[0] ?? null)
+      setCity(null)
+    },
+  })
+
+  const cities =
+    countriesWithCities.find((item) => item.value === country)?.cities ?? []
+
+  const cityApi = useSelect({
+    collection: select.collection({ items: cities }),
+    disabled: cities.length === 0,
+    value: city ? [city] : [],
+    onValueChange: (details) => setCity(details.value[0] ?? null),
+  })
+
+  return (
+    <Stack>
+      <Field api={countryApi} />
+      <Field api={cityApi} label="City" />
+    </Stack>
+  )
+}
+
 export function SelectVirtualized() {
   const { virtualizer, ref } = useListVirtualizer(manyItems.length)
   const api = useSelect({
@@ -929,6 +979,7 @@ export const selectExamples = {
   SelectValueChange,
   SelectGroups,
   SelectSearch,
+  SelectDependent,
   SelectVirtualized,
   SelectFieldStates,
 }

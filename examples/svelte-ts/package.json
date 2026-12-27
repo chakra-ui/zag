@@ -25,7 +25,6 @@
     "@zag-js/autocomplete": "workspace:*",
     "@zag-js/avatar": "workspace:*",
     "@zag-js/carousel": "workspace:*",
-    "@zag-js/cascade-select": "workspace:*",
     "@zag-js/checkbox": "workspace:*",
     "@zag-js/clipboard": "workspace:*",
     "@zag-js/codemod": "workspace:*",

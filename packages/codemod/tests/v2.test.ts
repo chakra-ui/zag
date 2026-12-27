@@ -1128,6 +1128,12 @@ describe("package moves", () => {
     )
   })
 
+  test("notes a package with no v2 version and leaves its import alone", () => {
+    const input = `import * as cascadeSelect from "@zag-js/cascade-select"`
+    expect(out(input)).toBe(input)
+    expect(messages(input).join()).toContain("`@zag-js/cascade-select` is removed in v2.")
+  })
+
   test("notes split names a namespace import can't follow", () => {
     const result = run(`import * as rect from "@zag-js/rect-utils"`)
     expect(result.code).toBe(`import * as rect from "@zag-js/utils/geometry"`)

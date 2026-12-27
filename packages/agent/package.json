@@ -37,7 +37,6 @@
     "./angle-slider": "./src/components/angle-slider.ts",
     "./autocomplete": "./src/components/autocomplete.ts",
     "./carousel": "./src/components/carousel.ts",
-    "./cascade-select": "./src/components/cascade-select.ts",
     "./checkbox": "./src/components/checkbox.ts",
     "./collapsible": "./src/components/collapsible.ts",
     "./color-picker": "./src/components/color-picker.ts",
@@ -91,7 +90,6 @@
     "@zag-js/angle-slider": "workspace:^",
     "@zag-js/autocomplete": "workspace:^",
     "@zag-js/carousel": "workspace:^",
-    "@zag-js/cascade-select": "workspace:^",
     "@zag-js/checkbox": "workspace:^",
     "@zag-js/collapsible": "workspace:^",
     "@zag-js/color-picker": "workspace:^",
@@ -144,9 +142,6 @@
       "optional": true
     },
     "@zag-js/carousel": {
-      "optional": true
-    },
-    "@zag-js/cascade-select": {
       "optional": true
     },
     "@zag-js/checkbox": {
@@ -275,7 +270,6 @@
     "@zag-js/angle-slider": "workspace:*",
     "@zag-js/autocomplete": "workspace:*",
     "@zag-js/carousel": "workspace:*",
-    "@zag-js/cascade-select": "workspace:*",
     "@zag-js/checkbox": "workspace:*",
     "@zag-js/collapsible": "workspace:*",
     "@zag-js/color-picker": "workspace:*",

@@ -1,0 +1,49 @@
+```html {9-12,35}
+<script setup lang="ts">
+  import * as select from "@zag-js/select"
+  import { normalizeProps, useMachine } from "@zag-js/vue"
+  import { computed, ref, useId } from "vue"
+
+  const country = ref<string | null>(null)
+  const city = ref<string | null>(null)
+
+  const changeCountry = (value: string | null) => {
+    country.value = value
+    city.value = null
+  }
+
+  const countryId = useId()
+  const countryService = useMachine(
+    select.machine,
+    computed<select.Props>(() => ({
+      id: countryId,
+      collection: select.collection({ items: countries }),
+      value: country.value ? [country.value] : [],
+      onValueChange: (details) => changeCountry(details.value[0] ?? null),
+    })),
+  )
+
+  const cities = computed(
+    () => countries.find((item) => item.value === country.value)?.cities ?? [],
+  )
+
+  const cityId = useId()
+  const cityService = useMachine(
+    select.machine,
+    computed<select.Props>(() => ({
+      id: cityId,
+      collection: select.collection({ items: cities.value }),
+      disabled: cities.value.length === 0,
+      value: city.value ? [city.value] : [],
+      onValueChange(details) {
+        city.value = details.value[0] ?? null
+      },
+    })),
+  )
+
+  const countryApi = computed(() =>
+    select.connect(countryService, normalizeProps),
+  )
+  const cityApi = computed(() => select.connect(cityService, normalizeProps))
+</script>
+```

@@ -6,7 +6,6 @@
   "@zag-js/autocomplete": "../../packages/machines/autocomplete/src",
   "@zag-js/avatar": "../../packages/machines/avatar/src",
   "@zag-js/carousel": "../../packages/machines/carousel/src",
-  "@zag-js/cascade-select": "../../packages/machines/cascade-select/src",
   "@zag-js/checkbox": "../../packages/machines/checkbox/src",
   "@zag-js/clipboard": "../../packages/machines/clipboard/src",
   "@zag-js/codemod": "../../packages/codemod/src",

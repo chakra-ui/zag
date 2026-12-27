@@ -4,16 +4,16 @@ Zag components aren't native form controls, so each one that holds a value rende
 submits. Pass `name` (and `form` when the component sits outside the `<form>`) to the machine, then render the hidden
 part. Without it, the value never reaches `FormData`.
 
-| Component                                                                                                  | Hidden part                                                                                                            |
-| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Checkbox, switch                                                                                           | `<input {...api.getHiddenInputProps()} />` inside the root                                                             |
-| Radio group                                                                                                | `<input {...api.getItemHiddenInputProps({ value })} />` in each item                                                   |
-| Select                                                                                                     | `<select {...api.getHiddenSelectProps()}>` with an `<option value>` for each item, so the browser can submit the value |
-| Combobox                                                                                                   | `<input {...api.getHiddenInputProps()} />`, or one per value with `multiple` (below)                                   |
-| Slider                                                                                                     | `<input {...api.getHiddenInputProps({ index })} />` in each thumb                                                      |
-| Date input                                                                                                 | `<input {...api.getHiddenInputProps()} />`, or `({ index })` for each date of a range                                  |
-| Signature pad                                                                                              | `<input {...api.getHiddenInputProps({ value: dataUrl })} />`, with the drawing as a data URL                           |
-| Angle slider, number input, pin input, tags input, color picker, rating group, file upload, cascade select | `<input {...api.getHiddenInputProps()} />`                                                                             |
+| Component                                                                                  | Hidden part                                                                                                            |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Checkbox, switch                                                                           | `<input {...api.getHiddenInputProps()} />` inside the root                                                             |
+| Radio group                                                                                | `<input {...api.getItemHiddenInputProps({ value })} />` in each item                                                   |
+| Select                                                                                     | `<select {...api.getHiddenSelectProps()}>` with an `<option value>` for each item, so the browser can submit the value |
+| Combobox                                                                                   | `<input {...api.getHiddenInputProps()} />`, or one per value with `multiple` (below)                                   |
+| Slider                                                                                     | `<input {...api.getHiddenInputProps({ index })} />` in each thumb                                                      |
+| Date input                                                                                 | `<input {...api.getHiddenInputProps()} />`, or `({ index })` for each date of a range                                  |
+| Signature pad                                                                              | `<input {...api.getHiddenInputProps({ value: dataUrl })} />`, with the drawing as a data URL                           |
+| Angle slider, number input, pin input, tags input, color picker, rating group, file upload | `<input {...api.getHiddenInputProps()} />`                                                                             |
 
 Multiple combobox values submit as separate entries:
 

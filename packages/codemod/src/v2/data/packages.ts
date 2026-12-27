@@ -96,3 +96,9 @@ export const PACKAGE_MOVES: Record<string, PackageMove> = {
   "safe-area": { to: "@zag-js/dom-query/safe-area", renames: [{ from: "SafeAreaState", to: "SafeAreaPhase" }] },
   "scroll-snap": { to: "@zag-js/dom-query/scroll-snap" },
 }
+
+/** Packages with no v2 version, and what to use instead */
+export const REMOVED_PACKAGES: Record<string, string> = {
+  "cascade-select":
+    "`@zag-js/cascade-select` is removed in v2. Use one select per level, or a listbox that shows one level at a time.",
+}

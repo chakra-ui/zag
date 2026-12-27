@@ -79,7 +79,6 @@ export const NESTED_RENAMES: Record<string, { ids?: Rename[]; translations?: Ren
 /** Machines whose close flags and outside handlers became one `dismissable` prop */
 export const DISMISSABLE_PKGS = [
   "autocomplete",
-  "cascade-select",
   "color-picker",
   "combobox",
   "dialog",

@@ -16,7 +16,6 @@
     "@zag-js/angle-slider": "workspace:*",
     "@zag-js/autocomplete": "workspace:*",
     "@zag-js/carousel": "workspace:*",
-    "@zag-js/cascade-select": "workspace:*",
     "@zag-js/checkbox": "workspace:*",
     "@zag-js/clipboard": "workspace:*",
     "@zag-js/collapsible": "workspace:*",

@@ -1,6 +1,12 @@
 import { specifierName, type Node } from "../../lib/ast"
 import type { Editor } from "../../lib/editor"
-import { EXPORT_RENAMES, NON_MACHINE_PACKAGES, PACKAGE_MOVES, type PackageMove } from "../data/packages"
+import {
+  EXPORT_RENAMES,
+  NON_MACHINE_PACKAGES,
+  PACKAGE_MOVES,
+  REMOVED_PACKAGES,
+  type PackageMove,
+} from "../data/packages"
 import { zagPackage } from "./context"
 import type { Pass, VisitorPass } from "./pass"
 
@@ -11,7 +17,9 @@ export const migrateImports: Pass = (ctx, edit) => {
   for (const statement of body) {
     if (!isReExport(statement)) continue
     const pkg = zagPackage(statement)
-    if (pkg) moveDeclaration(edit, statement, pkg)
+    if (!pkg) continue
+    noteRemovedPackage(edit, statement, pkg)
+    moveDeclaration(edit, statement, pkg)
   }
 
   for (const statement of body) {
@@ -19,6 +27,7 @@ export const migrateImports: Pass = (ctx, edit) => {
     const pkg = zagPackage(statement)
     if (!pkg) continue
 
+    noteRemovedPackage(edit, statement, pkg)
     moveDeclaration(edit, statement, pkg)
     if (NON_MACHINE_PACKAGES.has(pkg)) continue
     renameImportedExports(edit, statement, pkg)
@@ -41,6 +50,11 @@ export const migrateExportRefs: VisitorPass = (ctx, edit) => (node) => {
 function findExportRename(pkg: string | undefined, name: string | undefined) {
   if (!pkg || !name) return undefined
   return EXPORT_RENAMES[pkg]?.find((rename) => rename.from === name)
+}
+
+function noteRemovedPackage(edit: Editor, statement: Node, pkg: string) {
+  const message = REMOVED_PACKAGES[pkg]
+  if (message) edit.note(statement, message)
 }
 
 function isReExport(statement: Node): boolean {

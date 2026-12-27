@@ -1,0 +1,32 @@
+.listbox-drill-down {
+  &[data-popover-content] {
+    width: min(280px, calc(100vw - 16px));
+    padding: 0;
+    border-radius: var(--z-radius);
+  }
+
+  [data-listbox-content] {
+    width: auto;
+    margin-top: 0;
+    border: none;
+
+    &:focus-within {
+      box-shadow: none;
+    }
+  }
+}
+
+.listbox-drill-down-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--z-border);
+
+  & button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+}

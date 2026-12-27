@@ -393,6 +393,35 @@ Put an input in the content and set `popupType: "dialog"`. Focus it with
 For a text field that filters as you type, use a
 [combobox](/components/combobox).
 
+### Dependent selects
+
+When one choice decides the next, like a country and its cities, use a select
+for each. Build the second collection from the first value, and clear the second
+value when the first changes.
+
+```ts
+const countries = [
+  {
+    label: "Canada",
+    value: "ca",
+    cities: [
+      { label: "Montreal", value: "montreal" },
+      { label: "Toronto", value: "toronto" },
+    ],
+  },
+  // ...
+]
+```
+
+<Example id="SelectDependent">
+
+<CodeSnippet id="select/dependent.mdx" />
+
+</Example>
+
+For levels that vary in depth, use a
+[drill-down listbox](/components/listbox#drill-down).
+
 ### Large lists
 
 Render rows with the [virtualizer](/utilities/virtualizer) and pass

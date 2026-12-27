@@ -34,18 +34,17 @@ racing the focus call.
 
 The caller passes candidates in order; the first one still shown wins, else the content.
 
-| Popup          | Candidates                                                                |
-| -------------- | ------------------------------------------------------------------------- |
-| Menu           | Filter input, then the highlighted item with real focus, then the content |
-| Select         | Input, then the highlighted item with real focus, then the list           |
-| Cascade-select | The deepest highlighted item with real focus, then the content            |
-| Other popups   | The content                                                               |
+| Popup        | Candidates                                                                |
+| ------------ | ------------------------------------------------------------------------- |
+| Menu         | Filter input, then the highlighted item with real focus, then the content |
+| Select       | Input, then the highlighted item with real focus, then the list           |
+| Other popups | The content                                                               |
 
 ## Wiring
 
 - `trackPopup` turns it on for every popup it manages: menu, popover, dialog, drawer, date picker, color picker. A popup
   passes its candidates as `getFocusFallbackEls`.
-- Select and cascade-select don't use `trackPopup`, so they call `trackFocusRecovery` from their open state.
+- Select doesn't use `trackPopup`, so it calls `trackFocusRecovery` from its open state.
 - It takes the content as a getter and waits for it to mount, since some frameworks render the content after the open
   state starts.
 - On `focusin` it reads the real active element, not the event target. A focus handler can move focus on, for example
