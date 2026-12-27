@@ -6,6 +6,7 @@ import {
   getEventTarget,
   isAnchorElement,
   isComposingEvent,
+  isCtrlOrMetaKey,
   isEditableElement,
   isLeftClick,
   isModifierKey,
@@ -237,7 +238,7 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
               send({ type: "SIBLINGS.EXPAND", id: nodeId })
             },
             a(event) {
-              if (!event.metaKey || node.dataset.disabled) return
+              if (prop("selectionMode") !== "multiple" || node.dataset.disabled) return
               event.preventDefault()
               send({ type: "SELECTED.ALL", moveFocus: true })
             },
@@ -262,8 +263,8 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
           }
 
           const key = getEventKey(event, { dir: prop("dir") })
-          // `a` is only a shortcut with the meta key (select all), otherwise let it reach typeahead
-          const exec = key === "a" && !event.metaKey ? undefined : keyMap[key]
+          // `a` is only a shortcut with the ctrl or meta key (select all), otherwise let it reach typeahead
+          const exec = key === "a" && !isCtrlOrMetaKey(event) ? undefined : keyMap[key]
 
           if (exec) {
             exec(event)
