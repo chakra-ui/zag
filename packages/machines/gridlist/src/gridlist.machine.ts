@@ -395,11 +395,10 @@ export const machine = createMachine({
       },
 
       syncFocusedValue({ context, prop }) {
-        const collection = prop("collection")
         const focusedValue = context.get("focusedValue")
-        if (focusedValue != null && !collection.has(focusedValue)) {
-          context.set("focusedValue", null)
-        }
+        if (focusedValue == null || prop("collection").has(focusedValue)) return
+        // Called from a watcher, where a synced value can't flush
+        queueMicrotask(() => context.set("focusedValue", null))
       },
 
       setFocused({ context }) {
