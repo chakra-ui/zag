@@ -1,184 +1,195 @@
-const symbols = "\\s|\\.|-|/|\\\\|,|\\$|\\!|\\?|:|;"
+import { i18nCache } from "./cache"
 
-// prettier-ignore
-const FORMATS = [
-"G","GG","GGG","GGGG","GGGGG",
-"y","yo","yy","yyy","yyyy",
-"Y","Yo","YY","YYY","YYYY",
-"Q","Qo","QQ","QQQ","QQQQ","QQQQQ",
-"M","Mo","MM","MMM","MMMM","MMMMM",
-"E","EE","EEE","EEEE","EEEEE","EEEEEE",
-"a","aa","aaa","aaaa","aaaaa",
-"d","do","dd",
-"D","Do","DD","DDD",
-"w","wo","ww",
-"s","so","ss",
-"m","mo","mm",
-"h","ho","hh",
-"H","Ho","HH",
-"z","zz","zzz","zzzz",
-"T",
-] as const
+const getDateFormat = i18nCache(Intl.DateTimeFormat)
 
-type Format = (typeof FORMATS)[number]
+const TOKEN_SEPARATOR = "[\\s.\\-/\\\\,$!?:;<>]"
 
-const FORMAT_REGEX = new RegExp(`(^|>|${symbols})(${FORMATS.join("|")})(?=$|<|${symbols})`, "g")
+// no lookbehind, since Safari before 16.4 can't parse it
+// a run of one pattern letter, optionally ordinal ("Do"), between separators
+const DATE_TOKEN = new RegExp(`(^|${TOKEN_SEPARATOR})(([GyYQMEadDwsmhHzT])\\3*o?)(?=$|${TOKEN_SEPARATOR})`, "g")
 
-interface FormatDateOptions {
-  locale: string
-  format: Format
-  timeZone?: string | undefined
-}
-
-function ordinal(num: string | number) {
-  const n = typeof num === "string" ? parseFloat(num) : num
+function ordinal(n: number) {
   let suffix = "th"
-  if (n % 10 === 1 && n % 100 !== 11) {
-    suffix = "st"
-  } else if (n % 10 === 2 && n % 100 !== 12) {
-    suffix = "nd"
-  } else if (n % 10 === 3 && n % 100 !== 13) {
-    suffix = "rd"
-  }
+  if (n % 10 === 1 && n % 100 !== 11) suffix = "st"
+  else if (n % 10 === 2 && n % 100 !== 12) suffix = "nd"
+  else if (n % 10 === 3 && n % 100 !== 13) suffix = "rd"
   return `${n}${suffix}`
 }
 
-function pad(num: number, length: number) {
-  return String(num).padStart(length, "0")
+const pad = (n: number, length: number) => String(n).padStart(length, "0")
+
+interface DateFields {
+  year: number
+  month: number
+  day: number
+  hour: number
+  minute: number
+  second: number
 }
 
-// `toLocaleString` ignores "2-digit" for minutes and seconds when no hour is formatted
-function padLocale(num: number, locale: string) {
-  return num.toLocaleString(locale, { minimumIntegerDigits: 2, useGrouping: false })
+/** What the clock and calendar show in `timeZone`, or on this machine without one */
+function getFields(date: Date, timeZone?: string): DateFields {
+  if (!timeZone) {
+    return {
+      year: date.getFullYear(),
+      month: date.getMonth() + 1,
+      day: date.getDate(),
+      hour: date.getHours(),
+      minute: date.getMinutes(),
+      second: date.getSeconds(),
+    }
+  }
+
+  const parts: Intl.DateTimeFormatPart[] = getDateFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(date)
+  const read = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value)
+  return {
+    year: read("year"),
+    month: read("month"),
+    day: read("day"),
+    hour: read("hour"),
+    minute: read("minute"),
+    second: read("second"),
+  }
 }
 
-function zone(date: Date, locale: string, options: Intl.DateTimeFormatOptions) {
-  const parts = new Intl.DateTimeFormat(locale, options).formatToParts(date)
-  return parts.find((part) => part.type === "timeZoneName")?.value ?? ""
-}
+function formatToken(date: Date, token: string, locale: string, timeZone?: string): string | number | undefined {
+  const { year, month, day, hour, minute, second } = getFields(date, timeZone)
 
-function getFormat(date: Date, options: FormatDateOptions) {
-  const { locale, format, timeZone } = options
+  const part = (type: Intl.DateTimeFormatPartTypes, options: Intl.DateTimeFormatOptions) =>
+    getDateFormat(locale, { ...options, timeZone })
+      .formatToParts(date)
+      .find((p: Intl.DateTimeFormatPart) => p.type === type)?.value ?? ""
 
-  switch (format) {
+  const quarter = Math.ceil(month / 3)
+  const week = Math.ceil(day / 7)
+  const hour12 = hour % 12 || 12
+
+  switch (token) {
     // era
     case "G":
     case "GG":
     case "GGG":
-      return date.toLocaleString(locale, { era: "short" })
+      return part("era", { era: "short" })
     case "GGGG":
-      return date.toLocaleString(locale, { era: "long" })
+      return part("era", { era: "long" })
     case "GGGGG":
-      return date.toLocaleString(locale, { era: "narrow" })
+      return part("era", { era: "narrow" })
 
     // year
     case "y":
     case "Y":
-      return date.getFullYear()
+      return year
     case "yo":
     case "Yo":
-      return ordinal(date.toLocaleString(locale, { year: "numeric" }))
+      return ordinal(year)
     case "yy":
     case "YY":
-      return date.toLocaleString(locale, { year: "2-digit" })
+      return pad(year % 100, 2)
     case "yyy":
     case "YYY":
-      return date.toLocaleString(locale, { year: "numeric" }).padStart(3, "0")
+      return pad(year, 3)
     case "yyyy":
     case "YYYY":
-      return date.toLocaleString(locale, { year: "numeric" }).padStart(4, "0")
+      return pad(year, 4)
 
     // quarter
     case "Q":
     case "QQQQQ":
-      return Math.ceil((date.getMonth() + 1) / 3)
+      return quarter
     case "Qo":
-      return ordinal(Math.ceil((date.getMonth() + 1) / 3))
+      return ordinal(quarter)
     case "QQ":
-      return pad(Math.ceil((date.getMonth() + 1) / 3), 2)
+      return pad(quarter, 2)
     case "QQQ":
-      return `Q${Math.ceil((date.getMonth() + 1) / 3)}`
-    case "QQQQ": {
-      const base = ordinal(String(Math.ceil((date.getMonth() + 1) / 3)))
-      return `${base} quarter`
-    }
+      return `Q${quarter}`
+    case "QQQQ":
+      return `${ordinal(quarter)} quarter`
 
     // month
     case "M":
-      return date.getMonth() + 1
+      return month
     case "Mo":
-      return ordinal(date.getMonth() + 1)
+      return ordinal(month)
     case "MM":
-      return date.toLocaleString(locale, { month: "2-digit" })
+      return pad(month, 2)
     case "MMM":
-      return date.toLocaleString(locale, { month: "short" })
+      return part("month", { month: "short" })
     case "MMMM":
-      return date.toLocaleString(locale, { month: "long" })
+      return part("month", { month: "long" })
     case "MMMMM":
-      return date.toLocaleString(locale, { month: "narrow" })
+      return part("month", { month: "narrow" })
 
-    // week
+    // week of month
     case "w":
-      return Math.ceil(date.getDate() / 7)
+      return week
     case "wo":
-      return ordinal(Math.ceil(date.getDate() / 7))
+      return ordinal(week)
     case "ww":
-      return pad(Math.ceil(date.getDate() / 7), 2)
+      return pad(week, 2)
 
     // day
     case "d":
     case "D":
-      return date.getDate()
+      return day
     case "do":
     case "Do":
-      return ordinal(date.getDate())
+      return ordinal(day)
     case "dd":
     case "DD":
-      return date.toLocaleString(locale, { day: "2-digit" })
+      return pad(day, 2)
     case "DDD":
-      return pad(date.getDate(), 3)
+      return pad(day, 3)
 
     // weekday
     case "E":
     case "EE":
     case "EEE":
-      return date.toLocaleString(locale, { weekday: "short" })
+      return part("weekday", { weekday: "short" })
     case "EEEE":
-      return date.toLocaleString(locale, { weekday: "long" })
+      return part("weekday", { weekday: "long" })
     case "EEEEE":
-      return date.toLocaleString(locale, { weekday: "narrow" })
+      return part("weekday", { weekday: "narrow" })
     case "EEEEEE":
-      return date.toLocaleString(locale, { weekday: "short" }).slice(0, 2)
+      return part("weekday", { weekday: "short" }).slice(0, 2)
 
     // hour
     case "h":
-      return date.toLocaleString(locale, { hour: "numeric", hour12: true })
+      return hour12
     case "ho":
-      return ordinal(date.toLocaleString(locale, { hour: "2-digit", hour12: true }))
+      return ordinal(hour12)
     case "hh":
-      return date.toLocaleString(locale, { hour: "2-digit", hour12: true })
+      return pad(hour12, 2)
     case "H":
-      return date.toLocaleString(locale, { hour: "numeric", hour12: false })
+      return hour
     case "Ho":
-      return ordinal(+date.toLocaleString(locale, { hour: "numeric", hour12: false }))
+      return ordinal(hour)
     case "HH":
-      return date.toLocaleString(locale, { hour: "2-digit", hour12: false })
+      return pad(hour, 2)
 
     // minute
     case "m":
-      return date.toLocaleString(locale, { minute: "numeric" })
+      return minute
     case "mo":
-      return ordinal(date.toLocaleString(locale, { minute: "numeric" }))
+      return ordinal(minute)
     case "mm":
-      return padLocale(date.getMinutes(), locale)
+      return pad(minute, 2)
 
     // second
     case "s":
-      return date.toLocaleString(locale, { second: "numeric" })
+      return second
     case "so":
-      return ordinal(date.toLocaleString(locale, { second: "numeric" }))
+      return ordinal(second)
     case "ss":
-      return padLocale(date.getSeconds(), locale)
+      return pad(second, 2)
 
     // timestamp
     case "T":
@@ -188,32 +199,28 @@ function getFormat(date: Date, options: FormatDateOptions) {
     case "a":
     case "aa":
     case "aaa":
-      return date.toLocaleString(locale, { hour: "numeric", hour12: true }).toLocaleUpperCase()
+      return part("dayPeriod", { hour: "numeric", hourCycle: "h12" }).toLocaleUpperCase(locale)
     case "aaaa":
-      return date.toLocaleString(locale, { hour: "numeric", hour12: true }).toLocaleLowerCase()
+      return part("dayPeriod", { hour: "numeric", hourCycle: "h12" }).toLocaleLowerCase(locale)
     case "aaaaa":
-      return date.toLocaleString(locale, { hour: "numeric", hour12: true }).charAt(0)
+      return part("dayPeriod", { hour: "numeric", hourCycle: "h12" }).charAt(0)
 
-    // TODO:Revise this
+    // time zone
     case "z":
     case "zz":
-    case "zzz": {
-      return zone(date, locale, { timeZone, timeZoneName: "shortOffset" })
-    }
+    case "zzz":
+      return part("timeZoneName", { timeZoneName: "shortOffset" })
     case "zzzz":
-      return zone(date, locale, { timeZone, timeZoneName: "longOffset" })
-
-    default:
-      throw new Error(`Unknown format: ${format}`)
+      return part("timeZoneName", { timeZoneName: "longOffset" })
   }
 }
 
 /**
- * Formats a date using the given format string as defined in:
- * https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table
+ * Formats a date with a pattern of field symbols, like `"yyyy-MM-dd"`. Unknown symbols are kept as written.
+ * @see https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table
  */
-export function formatDate(date: Date, format: string, locale: string, timeZone?: string) {
-  return format.replace(FORMAT_REGEX, (_, before: string, key: Format) => {
-    return before + getFormat(date, { locale, format: key, timeZone })
+export function formatDate(date: Date, format: string, locale: string, timeZone?: string): string {
+  return format.replace(DATE_TOKEN, (_, before: string, token: string) => {
+    return before + (formatToken(date, token, locale, timeZone) ?? token)
   })
 }

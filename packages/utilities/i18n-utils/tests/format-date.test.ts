@@ -13,27 +13,6 @@ describe("formatDate", () => {
     expect(run("EEEE, MMMM D, yyyy")).toMatchInlineSnapshot(`"Saturday, January 1, 2022"`)
   })
 
-  test("should format in locales with a 24-hour clock", () => {
-    expect(formatDate(date, "DD/MM/yyyy", "fr-FR")).toBe("01/01/2022")
-    expect(formatDate(date, "EEEE D MMMM yyyy", "de-DE")).toBe("Samstag 1 Januar 2022")
-  })
-
-  test("should not format the letters of an inserted name", () => {
-    const december = new Date(2022, 11, 1)
-    expect(formatDate(december, "MMMMM", "en-US")).toBe("D")
-    expect(formatDate(december, "EEEEE", "en-US")).toBe("T")
-  })
-
-  test("should format keys separated by one character", () => {
-    expect(run("D D D")).toBe("1 1 1")
-  })
-
-  test("should format the time zone in any locale", () => {
-    expect(formatDate(date, "zzz", "en-US", "Asia/Tokyo")).toBe("GMT+9")
-    expect(formatDate(date, "zzzz", "en-US", "Asia/Tokyo")).toBe("GMT+09:00")
-    expect(formatDate(date, "zzz", "fr-FR", "Asia/Tokyo")).toBe("UTC+9")
-  })
-
   test("should replace all format keys in the format string", () => {
     const date = new Date(2022, 0, 1, 13, 15, 30)
     const result = formatDate(date, "yyyy-MM-DD HH:mm:ss", "en-US")
@@ -76,10 +55,10 @@ describe("formatDate", () => {
   })
 
   test("format hour", () => {
-    expect(run("h")).toMatchInlineSnapshot(`"4 AM"`)
+    expect(run("h")).toMatchInlineSnapshot(`"4"`)
     expect(run("ho")).toMatchInlineSnapshot(`"4th"`)
-    expect(run("hh")).toMatchInlineSnapshot(`"04 AM"`)
-    expect(run("H")).toMatchInlineSnapshot(`"04"`)
+    expect(run("hh")).toMatchInlineSnapshot(`"04"`)
+    expect(run("H")).toMatchInlineSnapshot(`"4"`)
     expect(run("Ho")).toMatchInlineSnapshot(`"4th"`)
     expect(run("HH")).toMatchInlineSnapshot(`"04"`)
   })
@@ -120,10 +99,70 @@ describe("formatDate", () => {
     expect(run("EEEEEE")).toMatchInlineSnapshot(`"Sa"`)
   })
 
-  test.skip("format timezone", () => {
-    expect(run("z")).toMatchInlineSnapshot(`"GMT"`)
-    expect(run("zz")).toMatchInlineSnapshot(`"GMT"`)
-    expect(run("zzz")).toMatchInlineSnapshot(`"GMT"`)
-    expect(run("zzzz")).toMatchInlineSnapshot(`"GMT"`)
+  test("pads single-digit minutes and seconds", () => {
+    const date = new Date(2022, 0, 1, 16, 5, 7)
+    expect(formatDate(date, "hh:mm:ss a", "en-US")).toBe("04:05:07 PM")
+  })
+
+  test("format era", () => {
+    expect(run("G")).toBe("AD")
+    expect(run("GGGG")).toBe("Anno Domini")
+  })
+
+  test("format day period", () => {
+    expect(run("a")).toBe("AM")
+    expect(run("aaaa")).toBe("am")
+  })
+
+  test("format timezone in a 24-hour locale", () => {
+    expect(formatDate(date, "z", "de-DE", "UTC")).toBe("GMT+0")
+  })
+
+  test("leaves text that isn't a token", () => {
+    expect(run("Today is EEEE")).toBe("Today is Saturday")
+  })
+
+  test("formats in locales with a 24-hour clock", () => {
+    expect(formatDate(date, "DD/MM/yyyy", "fr-FR")).toBe("01/01/2022")
+    expect(formatDate(date, "HH:mm", "fr-FR")).toBe("04:15")
+    expect(formatDate(date, "EEEE D MMMM yyyy", "de-DE")).toBe("Samstag 1 Januar 2022")
+    expect(formatDate(date, "yyyy/MM/DD", "ja-JP")).toBe("2022/01/01")
+  })
+
+  test("doesn't format the letters of an inserted name", () => {
+    const december = new Date(2022, 11, 1)
+    expect(formatDate(december, "MMMMM", "en-US")).toBe("D")
+    expect(formatDate(december, "EEEEE", "en-US")).toBe("T")
+  })
+
+  test("formats keys separated by one character", () => {
+    expect(run("D D D")).toBe("1 1 1")
+  })
+
+  test("formats the time zone in any locale", () => {
+    expect(formatDate(date, "zzz", "en-US", "Asia/Tokyo")).toBe("GMT+9")
+    expect(formatDate(date, "zzzz", "en-US", "Asia/Tokyo")).toBe("GMT+09:00")
+    expect(formatDate(date, "zzz", "fr-FR", "Asia/Tokyo")).toBe("UTC+9")
+  })
+
+  test("uses the time zone for every part of the date", () => {
+    const date = new Date(Date.UTC(2022, 11, 31, 20, 5, 7))
+    const inTokyo = (format: string) => formatDate(date, format, "en-US", "Asia/Tokyo")
+    expect(inTokyo("yyyy-MM-DD HH:mm:ss zzz")).toBe("2023-01-01 05:05:07 GMT+9")
+    expect(inTokyo("EEEE, MMMM D, h:mm a")).toBe("Sunday, January 1, 5:05 AM")
+    expect(inTokyo("QQQ")).toBe("Q1")
+    expect(formatDate(date, "EEEE, MMMM D, h:mm a", "en-US", "America/New_York")).toBe("Saturday, December 31, 3:05 PM")
+  })
+
+  test("shows midnight as 00 in a time zone", () => {
+    const date = new Date(Date.UTC(2022, 0, 1, 15, 0))
+    expect(formatDate(date, "DD HH:mm", "en-US", "Asia/Tokyo")).toBe("02 00:00")
+    expect(formatDate(date, "DD hh:mm a", "en-US", "Asia/Tokyo")).toBe("02 12:00 AM")
+  })
+
+  test("uses a zone's half-hour offset and daylight saving time", () => {
+    const date = new Date(Date.UTC(2022, 6, 1, 12, 0))
+    expect(formatDate(date, "HH:mm", "en-US", "Asia/Kolkata")).toBe("17:30")
+    expect(formatDate(date, "HH:mm", "en-US", "Europe/London")).toBe("13:00")
   })
 })
