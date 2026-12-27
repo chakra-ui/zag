@@ -65,7 +65,7 @@ export interface SwipeInterruptDetails {
 export interface SwipeTrackingOptions {
   getDoc: () => Document
   getSelectionTarget?: () => HTMLElement | null
-  swipeDirection: PhysicalSwipeDirection
+  swipeDirection: PhysicalSwipeDirection | (() => PhysicalSwipeDirection)
   onStart?: (details: SwipeStartDetails) => void
   onMove: (details: SwipeMoveDetails) => void
   onEnd: (details: SwipeEndDetails) => void
@@ -293,10 +293,17 @@ export class SwipeSession {
     const doc = getDoc()
     let usingTouchEvents = false
     let restoreSelection: (() => void) | undefined
-    const axis = this.getGestureAxis(swipeDirection)
-    const sign = this.getGestureSign(swipeDirection)
+    const readDirection = () => (typeof swipeDirection === "function" ? swipeDirection() : swipeDirection)
+    const getGeometry = () => {
+      const direction = readDirection()
+      return {
+        direction,
+        axis: this.getGestureAxis(direction),
+        sign: this.getGestureSign(direction),
+      }
+    }
 
-    const trackPoint = (point: Point) => {
+    const trackPoint = (point: Point, axis: GestureAxis, sign: number) => {
       this.track(point, axis, sign)
     }
 
@@ -319,15 +326,16 @@ export class SwipeSession {
       if (event.pointerType === "touch" && usingTouchEvents) return
       const point = getEventPoint(event)
       const target = getEventTarget<Element>(event)
+      const { direction, axis, sign } = getGeometry()
       if (isSwiping()) startSelectionGuard()
-      trackPoint(point)
+      trackPoint(point, axis, sign)
       onMove({
         point,
         target,
         event,
         pointerType: event.pointerType as SwipePointerType,
         axis,
-        swipeDirection,
+        swipeDirection: direction,
       })
     }
 
@@ -337,7 +345,7 @@ export class SwipeSession {
         return
       }
       stopSelectionGuard()
-      onEnd({ point: getEventPoint(event), swipeDirection })
+      onEnd({ point: getEventPoint(event), swipeDirection: readDirection() })
     }
 
     function onPointerCancel(event: PointerEvent) {
@@ -354,7 +362,8 @@ export class SwipeSession {
       usingTouchEvents = true
       const point = getEventPoint(event)
       const target = getEventTarget<Element>(event)
-      onStart?.({ point, target, event, pointerType: "touch", axis, swipeDirection })
+      const { direction, axis } = getGeometry()
+      onStart?.({ point, target, event, pointerType: "touch", axis, swipeDirection: direction })
     }
 
     function onTouchMoveEvent(event: TouchEvent) {
@@ -362,19 +371,20 @@ export class SwipeSession {
       usingTouchEvents = true
       const point = getEventPoint(event)
       const target = getEventTarget<Element>(event)
-      const details = { point, target, event, pointerType: "touch" as const, axis, swipeDirection }
+      const { direction, axis, sign } = getGeometry()
+      const details = { point, target, event, pointerType: "touch" as const, axis, swipeDirection: direction }
       if (preventDefault?.(details) && event.cancelable) {
         event.preventDefault()
       }
       startSelectionGuard()
-      trackPoint(point)
+      trackPoint(point, axis, sign)
       onMove(details)
     }
 
     function onTouchEnd(event: TouchEvent) {
       if (event.touches.length !== 0) return
       stopSelectionGuard()
-      onEnd({ point: getEventPoint(event), swipeDirection })
+      onEnd({ point: getEventPoint(event), swipeDirection: readDirection() })
     }
 
     function onTouchCancel() {

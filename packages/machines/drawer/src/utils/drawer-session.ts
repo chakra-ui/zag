@@ -411,7 +411,7 @@ export class DrawerSwipeSession {
   bindDragTracking(options: DragTrackingOptions) {
     const { getDoc, getContentEl, getSwipeAreaEl, swipeDirection, onMove, onEnd, onCancel } = options
     const preventDragOnScroll = this.preventDragOnScroll
-    const isVertical = isVerticalSwipeDirection(swipeDirection)
+    const readDirection = () => (typeof swipeDirection === "function" ? swipeDirection() : swipeDirection)
     let lastAxis = 0
     return this.session.bind({
       getDoc,
@@ -426,22 +426,24 @@ export class DrawerSwipeSession {
       },
       onStart({ pointerType, point }) {
         if (pointerType !== "touch") return
-        lastAxis = isVertical ? point.y : point.x
+        lastAxis = isVerticalSwipeDirection(readDirection()) ? point.y : point.x
       },
       preventDefault({ event, pointerType, point, target }) {
         if (pointerType !== "touch") return false
         const contentEl = getContentEl()
         const resolvedTarget = (target as HTMLElement | null) ?? (event.target as HTMLElement | null)
+        const currentDirection = readDirection()
+        const isVertical = isVerticalSwipeDirection(currentDirection)
 
         if (!preventDragOnScroll()) return false
         if (!contentEl || !resolvedTarget || isDragExemptElement(resolvedTarget, isVertical ? "y" : "x")) return false
 
-        const scrollParent = findClosestScrollableAncestorOnSwipeAxis(resolvedTarget, contentEl, swipeDirection)
+        const scrollParent = findClosestScrollableAncestorOnSwipeAxis(resolvedTarget, contentEl, currentDirection)
         if (scrollParent) {
           const currentAxis = isVertical ? point.y : point.x
           const shouldPrevent = shouldPreventTouchScroll({
             scrollParent,
-            swipeDirection,
+            swipeDirection: currentDirection,
             lastMainAxis: lastAxis,
             currentMainAxis: currentAxis,
           })
@@ -482,7 +484,7 @@ interface DragTrackingOptions {
   getDoc: () => Document
   getContentEl: () => HTMLElement | null
   getSwipeAreaEl: () => HTMLElement | null
-  swipeDirection: PhysicalSwipeDirection
+  swipeDirection: PhysicalSwipeDirection | (() => PhysicalSwipeDirection)
   onMove: (details: { point: Point; target: Element | null; swipeDirection: PhysicalSwipeDirection }) => void
   onEnd: (details: { point: Point; swipeDirection: PhysicalSwipeDirection }) => void
   onCancel: () => void
@@ -492,7 +494,7 @@ interface SwipeOpenTrackingOptions {
   getDoc: () => Document
   getContentEl: () => HTMLElement | null
   getSwipeAreaEl: () => HTMLElement | null
-  swipeDirection: PhysicalSwipeDirection
+  swipeDirection: PhysicalSwipeDirection | (() => PhysicalSwipeDirection)
   onMove: (details: { point: Point }) => void
   onEnd: (details: { point: Point; swipeDirection: PhysicalSwipeDirection }) => void
   onCancel: () => void

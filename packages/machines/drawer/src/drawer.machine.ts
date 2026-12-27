@@ -834,7 +834,7 @@ export const machine = createMachine<DrawerSchema>({
           getDoc: () => scope.getDoc(),
           getContentEl: () => dom.getContentEl(scope),
           getSwipeAreaEl: () => dom.getSwipeAreaEl(scope),
-          swipeDirection: computed("physicalSwipeDirection"),
+          swipeDirection: () => computed("physicalSwipeDirection"),
           onMove(details) {
             send({ type: "POINTER_MOVE", ...details })
           },
@@ -933,7 +933,7 @@ export const machine = createMachine<DrawerSchema>({
           getDoc: () => scope.getDoc(),
           getContentEl: () => dom.getContentEl(scope),
           getSwipeAreaEl: () => dom.getSwipeAreaEl(scope),
-          swipeDirection: computed("physicalSwipeDirection"),
+          swipeDirection: () => computed("physicalSwipeDirection"),
           onMove(details) {
             send({ type: "POINTER_MOVE", ...details })
           },
