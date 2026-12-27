@@ -81,6 +81,42 @@ test.describe("listbox", () => {
     await I.seeItemIsHighlighted("Afghanistan")
   })
 
+  test("typeahead: Space selects the item found by typing once the search has ended", async () => {
+    await I.tabToContent()
+    await I.type("u")
+    await I.seeItemIsHighlighted("United Arab Emirates")
+
+    await I.wait(500)
+    await I.pressKey("Space")
+    await I.seeItemIsSelected("United Arab Emirates")
+  })
+
+  test("typeahead: Space typed during a search doesn't select the item", async () => {
+    await I.tabToContent()
+    await I.type("q")
+    await I.seeItemIsHighlighted("Qatar")
+
+    // Come back to the item with the arrow keys, so typing its name doesn't move the highlight
+    await I.wait(500)
+    await I.pressKey("ArrowUp")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Qatar")
+
+    await I.type("qa ")
+    await I.wait(200)
+    await I.seeSelectedValues([])
+  })
+
+  test("Space selects the highlighted item without scrolling the list", async () => {
+    await I.tabToContent()
+    await I.seeItemIsHighlighted("Andorra")
+    await I.watchScroll()
+
+    await I.pressKey("Space")
+    await I.seeItemIsSelected("Andorra")
+    await I.dontSeeScroll()
+  })
+
   test("should scroll selected option into view", async () => {
     await I.tabToContent()
     await I.pressKey("End")
