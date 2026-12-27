@@ -4,7 +4,6 @@ import type { Bindable, BindableParams } from "@zag-js/core"
 import { identity, isFunction } from "@zag-js/utils"
 import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { useSafeLayoutEffect } from "./use-layout-effect"
 
 export function useBindable<T>(props: () => BindableParams<T>): Bindable<T> {
   const initial = props().value ?? props().defaultValue
@@ -19,27 +18,26 @@ export function useBindable<T>(props: () => BindableParams<T>): Bindable<T> {
   const valueRef = useRef(value)
   valueRef.current = controlled ? props().value : value
 
-  const prevValue = useRef(valueRef.current)
-  useSafeLayoutEffect(() => {
-    prevValue.current = valueRef.current
-  }, [value, props().value])
-
   const setFn = (value: T | ((prev: T) => T)) => {
-    const prev = prevValue.current
-    const next = isFunction(value) ? value(prev as T) : value
+    const prev = valueRef.current as T
+    const next = isFunction(value) ? value(prev) : value
 
     if (props().debug) {
       console.log(`[bindable > ${props().debug}] setValue`, { next, prev })
     }
 
-    if (!controlled) setValue(next)
+    if (!controlled) {
+      // Reads before the next render (e.g. several events in one task) see the new value
+      valueRef.current = next
+      setValue(next)
+    }
     if (!eq(next, prev)) {
       props().onChange?.(next, prev)
     }
   }
 
   function get(): T {
-    return (controlled ? props().value : value) as T
+    return valueRef.current as T
   }
 
   return {

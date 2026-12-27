@@ -39,11 +39,57 @@ describe("slider / change events", () => {
     expect(onValueChangeEnd).not.toHaveBeenCalled()
   })
 
+  test("a controlled slider reports the end before its parent updates", async () => {
+    const { api, onValueChangeEnd } = render({ value: [50] })
+    api().setValue([70])
+    await flush()
+    expect(onValueChangeEnd).toHaveBeenCalledTimes(1)
+    expect(onValueChangeEnd).toHaveBeenLastCalledWith({ value: [70] })
+  })
+
+  test("two changes in the same tick each report their own end", async () => {
+    const { api, onValueChangeEnd } = render({ defaultValue: [50] })
+    api().setValue([60])
+    api().setValue([70])
+    await flush()
+    expect(onValueChangeEnd).toHaveBeenCalledTimes(2)
+    expect(onValueChangeEnd).toHaveBeenNthCalledWith(1, { value: [60] })
+    expect(onValueChangeEnd).toHaveBeenNthCalledWith(2, { value: [70] })
+  })
+
   test("a value set between steps is reported on a step", async () => {
     const { api, onValueChange } = render({ defaultValue: [0], step: 3 })
     api().setThumbValue(0, 100)
     await flush()
     expect(onValueChange).toHaveBeenLastCalledWith({ value: [99] })
+  })
+
+  test("setting every value moves the thumbs past their old positions", async () => {
+    const { api, onValueChange, onValueChangeEnd } = render({ defaultValue: [20, 40] })
+    api().setValue([60, 80])
+    await flush()
+    expect(api().value).toEqual([60, 80])
+    expect(onValueChange).toHaveBeenLastCalledWith({ value: [60, 80] })
+    expect(onValueChangeEnd).toHaveBeenLastCalledWith({ value: [60, 80] })
+
+    api().setValue([10, 30])
+    await flush()
+    expect(api().value).toEqual([10, 30])
+    expect(onValueChangeEnd).toHaveBeenLastCalledWith({ value: [10, 30] })
+  })
+
+  test("setting more values than before adds thumbs", async () => {
+    const { api } = render({ defaultValue: [20] })
+    api().setValue([30, 70])
+    await flush()
+    expect(api().value).toEqual([30, 70])
+  })
+
+  test("setting one thumb still stops at its neighbour", async () => {
+    const { api } = render({ defaultValue: [20, 40] })
+    api().setThumbValue(0, 60)
+    await flush()
+    expect(api().value).toEqual([40, 40])
   })
 })
 

@@ -294,6 +294,30 @@ test.describe("slider / pointer", () => {
     await I.seeValueText("50")
   })
 
+  test("should reach both ends when the thumb is grabbed off center", async () => {
+    await I.mousedownAt({ x: 0.5 })
+    await I.mouseup()
+
+    await I.grabThumb({ offset: 6 })
+    await I.mousemoveTo({ x: 1.2 })
+    await I.mouseup()
+    await I.seeValueText("100")
+
+    await I.grabThumb({ offset: -6 })
+    await I.mousemoveTo({ x: -0.2 })
+    await I.mouseup()
+    await I.seeValueText("0")
+  })
+
+  test("should mark the thumb as dragging until release", async () => {
+    await I.mousedownAt({ x: 0.5 })
+    await I.mousemoveTo({ x: 0.7 })
+    await I.seeThumbIsDragging()
+
+    await I.mouseup()
+    await I.dontSeeThumbIsDragging()
+  })
+
   test("should ignore a right click on the track", async () => {
     await I.rightClickAt({ x: 0.8 })
     await I.seeValueText("0")
@@ -434,6 +458,15 @@ test.describe("slider / range", () => {
     await I.seeThumbValue({ index: 1, value: 96 })
   })
 
+  test("should keep each thumb's limits at the other thumb", async () => {
+    await I.seeThumbLimits({ index: 0, min: 0, max: 60 })
+    await I.seeThumbLimits({ index: 1, min: 10, max: 100 })
+
+    await I.focusThumb(0)
+    await I.pressKey("ArrowRight")
+    await I.seeThumbLimits({ index: 1, min: 11, max: 100 })
+  })
+
   test("should move the nearest thumb on track press", async () => {
     await I.mousedownAt({ x: 0.2 })
     await I.mouseup()
@@ -514,5 +547,38 @@ test.describe("slider / thumb collision", () => {
     await I.mousemoveTo({ x: 0.8 })
     await I.seeThumbValue({ index: 0, value: 60 })
     await I.seeThumbValue({ index: 1, value: 80 })
+  })
+})
+
+test.describe("slider / drag past a thumb and back", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new SliderModel(page)
+    await I.goto("/range-slider/basic")
+  })
+
+  test("should leave a pushed thumb where it ended up", async () => {
+    await I.controls.select("thumbCollisionBehavior", "push")
+    await I.grabThumb({ index: 0 })
+    await I.mousemoveTo({ x: 0.8 })
+    await I.seeThumbValue({ index: 1, value: 80 })
+
+    await I.mousemoveTo({ x: 0.3 })
+    await I.mouseup()
+    await I.seeThumbValue({ index: 0, value: 30 })
+    await I.seeThumbValue({ index: 1, value: 80 })
+    await I.seeThumbIsFocused(0)
+  })
+
+  test("should hand a swapped drag over and back", async () => {
+    await I.controls.select("thumbCollisionBehavior", "swap")
+    await I.grabThumb({ index: 0 })
+    await I.mousemoveTo({ x: 0.8 })
+    await I.seeThumbValue({ index: 1, value: 80 })
+
+    await I.mousemoveTo({ x: 0.3 })
+    await I.mouseup()
+    await I.seeThumbValue({ index: 0, value: 30 })
+    await I.seeThumbValue({ index: 1, value: 60 })
+    await I.seeThumbIsFocused(0)
   })
 })
