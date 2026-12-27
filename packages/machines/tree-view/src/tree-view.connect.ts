@@ -46,7 +46,6 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
   const selectedValue = Array.from(context.get("selectedValue"))
   const checkedValue = Array.from(context.get("checkedValue"))
 
-  const isTypingAhead = computed("isTypingAhead")
   const focusedValue = context.get("focusedValue")
   const loadingStatus = context.get("loadingStatus")
   const renamingValue = context.get("renamingValue")
@@ -332,12 +331,13 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
             Space(event) {
               if (node.dataset.disabled) return
 
-              if (isTypingAhead) {
+              event.preventDefault()
+
+              // Read at keydown: the search ends on a timer, without a re-render
+              if (computed("isTypingAhead")) {
                 send({ type: "TREE.TYPEAHEAD", key: event.key })
                 return
               }
-
-              event.preventDefault()
 
               if (isCheckboxMode) {
                 send({ type: "CHECKED.TOGGLE", value: nodeId, isBranch: isBranchNode, src: "keyboard" })

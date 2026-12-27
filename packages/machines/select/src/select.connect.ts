@@ -85,7 +85,6 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
   const alignStyles = context.get("alignStyles")
   const { side: currentPlacementSide, align: currentPlacementAlign } = getPlacementDetails(currentPlacement)
 
-  const isTypingAhead = computed("isTypingAhead")
   const interactive = computed("isInteractive")
 
   const ariaActiveDescendant = highlightedValue ? dom.getItemId(scope, highlightedValue) : undefined
@@ -364,7 +363,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               send({ type: "TRIGGER.ENTER", src: triggerEnterSrc })
             },
             Space(event) {
-              if (isTypingAhead) {
+              // Read at keydown: the search ends on a timer, without a re-render
+              if (computed("isTypingAhead")) {
                 send({ type: "TRIGGER.TYPEAHEAD", key: event.key, src: "typeahead" })
               } else {
                 keyMap.Enter?.(event)
@@ -704,7 +704,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
             Space(event) {
               if (isEditableElement(target)) return
               event.preventDefault()
-              if (isTypingAhead) {
+              // Read at keydown: the search ends on a timer, without a re-render
+              if (computed("isTypingAhead")) {
                 send({ type: "CONTENT.TYPEAHEAD", key: event.key })
               } else {
                 keyMap.Enter?.(event)

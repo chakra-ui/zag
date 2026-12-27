@@ -389,6 +389,46 @@ test.describe("closed state + keyboard selection", () => {
     await I.seeItemIsSelected("Nigeria")
   })
 
+  test("typeahead: Space opens the select once the search on the trigger has ended", async ({ ui }) => {
+    await I.focusTrigger()
+    await I.type("Nigeri")
+    await I.seeItemIsSelected("Nigeria")
+
+    await ui.wait(500)
+    await I.pressKey("Space")
+    await I.seeContent()
+  })
+
+  test("typeahead: Space selects the item found by typing once the search has ended", async ({ ui }) => {
+    await I.clickTrigger()
+    await I.seeListIsFocused()
+    await I.type("u")
+    await I.seeItemIsHighlighted("United Arab Emirates")
+
+    await ui.wait(500)
+    await I.pressKey("Space")
+    await I.seeItemIsSelected("United Arab Emirates")
+    await I.dontSeeContent()
+  })
+
+  test("typeahead: Space typed during a search doesn't select the item", async ({ ui }) => {
+    await I.clickTrigger()
+    await I.seeListIsFocused()
+    await I.type("q")
+    await I.seeItemIsHighlighted("Qatar")
+
+    // Come back to the item with the arrow keys, so typing its name doesn't move the highlight
+    await ui.wait(500)
+    await I.pressKey("ArrowUp")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Qatar")
+
+    await I.type("qa ")
+    await ui.wait(200)
+    await I.seeContent()
+    await I.dontSeeItemIsSelected("Qatar")
+  })
+
   test("should cycle selected value with typeahead", async ({ page }) => {
     await I.focusTrigger()
 

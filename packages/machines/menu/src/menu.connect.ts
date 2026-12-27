@@ -59,7 +59,6 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
   // In a vertical menubar, triggers stack and menus fly out sideways, so the cross-axis
   // keys change: the menu opens on ArrowRight and closes (not switches) on ArrowLeft.
   const isVerticalMenubar = isInMenubar && prop("menubar")?.orientation === "vertical"
-  const isTypingAhead = computed("isTypingAhead")
   const isDialog = prop("popupType") === "dialog"
   const virtualFocus = prop("virtualFocus")
 
@@ -625,7 +624,8 @@ export function connect<T extends PropTypes>(service: Service<MenuSchema>, norma
               send({ type: "ENTER", modifiers: getModifierKeys(event), src: "trigger-click" })
             },
             Space(event) {
-              if (isTypingAhead) {
+              // Read at keydown: the search ends on a timer, without a re-render
+              if (computed("isTypingAhead")) {
                 send({ type: "TYPEAHEAD", key: event.key })
               } else {
                 keyMap.Enter?.(event)

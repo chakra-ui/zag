@@ -69,6 +69,42 @@ test.describe("listbox", () => {
     await I.seeItemIsHighlighted("Afghanistan")
   })
 
+  test("typeahead: Space selects the item found by typing once the search has ended", async ({ page, ui }) => {
+    await tabToContent(page)
+    await I.type("u")
+    await I.seeItemIsHighlighted("United Arab Emirates")
+
+    await ui.wait(500)
+    await I.pressKey("Space")
+    await I.seeItemIsSelected("United Arab Emirates")
+  })
+
+  test("typeahead: Space typed during a search doesn't select the item", async ({ page, ui }) => {
+    await tabToContent(page)
+    await I.type("q")
+    await I.seeItemIsHighlighted("Qatar")
+
+    // Come back to the item with the arrow keys, so typing its name doesn't move the highlight
+    await ui.wait(500)
+    await I.pressKey("ArrowUp")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Qatar")
+
+    await I.type("qa ")
+    await ui.wait(200)
+    await I.dontSeeItemIsSelected("Qatar")
+  })
+
+  test("Space selects the highlighted item without scrolling the list", async ({ page, ui }) => {
+    await tabToContent(page)
+    await I.seeItemIsHighlighted("Andorra")
+    await ui.watchScroll()
+
+    await I.pressKey("Space")
+    await I.seeItemIsSelected("Andorra")
+    await ui.dontSeeScroll()
+  })
+
   test("should scroll selected option into view", async ({ page }) => {
     await tabToContent(page)
     await I.pressKey("End")
@@ -439,6 +475,17 @@ test.describe("listbox / real focus", () => {
     await page.click("main.listbox", { position: { x: 300, y: 30 }, force: true })
     await page.keyboard.press("Tab")
     await I.seeItemIsFocused("Andorra")
+  })
+
+  test("Space selects the focused item without scrolling the list", async ({ page, ui }) => {
+    await page.click("main.listbox", { position: { x: 300, y: 30 }, force: true })
+    await page.keyboard.press("Tab")
+    await I.seeItemIsFocused("Andorra")
+    await ui.watchScroll()
+
+    await I.pressKey("Space")
+    await I.seeItemIsSelected("Andorra")
+    await ui.dontSeeScroll()
   })
 
   test("arrow keys and typeahead move focus", async ({ page }) => {

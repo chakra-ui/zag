@@ -325,6 +325,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
 
               const current = context.get("focusedValue")
               if (computed("isTypingAhead") && prop("typeahead")) {
+                event.preventDefault()
                 send({ type: "TYPEAHEAD", key: event.key })
               } else if (current && prop("selectionMode") !== "none") {
                 event.preventDefault()

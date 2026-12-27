@@ -88,6 +88,17 @@ test.describe("menu", () => {
     await I.seeItemIsHighlighted("Export")
   })
 
+  test("on typeahead, Space selects the matching item once the search has ended", async ({ ui }) => {
+    await I.clickTrigger()
+    await I.seeContentIsFocused()
+    await I.type("D")
+    await I.seeItemIsHighlighted("Duplicate")
+
+    await ui.wait(500)
+    await I.pressKey("Space")
+    await I.dontSeeContent()
+  })
+
   test("on arrow keys, skip an item the page hides", async ({ page }) => {
     await I.clickTrigger()
     await hideElement(page.getByRole("menuitem", { name: "Duplicate" }))

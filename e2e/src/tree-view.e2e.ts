@@ -164,6 +164,29 @@ test.describe("tree view / keyboard", () => {
     await I.seeNodeIsFocused("package.json")
   })
 
+  test("typeahead: Space selects the item found by typing once the search has ended", async ({ ui }) => {
+    await I.clickNode("panda.config.ts")
+
+    await I.type("r")
+    await I.seeNodeIsFocused("renovate.json")
+
+    await ui.wait(500)
+    await I.pressKey("Space")
+    await I.seeNodeIsSelected("renovate.json")
+  })
+
+  test("typeahead: Space typed during a search doesn't select the node or scroll the page", async ({ ui }) => {
+    await ui.resizeWindow({ width: 1000, height: 300 })
+    await I.focusNode("node_modules")
+    await ui.wait(500)
+    await ui.watchScroll()
+
+    await I.type("nod ")
+    await ui.dontSeeScroll()
+    await I.seeNodeIsFocused("node_modules")
+    await I.dontSeeNodeIsSelected("node_modules")
+  })
+
   test("typeahead: does nothing when turned off", async ({ controls }) => {
     await controls.bool("typeahead", false)
     await I.focusNode("node_modules")
