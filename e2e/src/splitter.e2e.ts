@@ -200,6 +200,20 @@ test.describe("splitter / pointer", () => {
     await seeHandleMovedBy(I, "a:b", startX, 100)
   })
 
+  test("the cursor points the way the handle can still move in RTL", async ({ page, controls }) => {
+    await page.goto("/splitter/basic")
+    await controls.select("dir", "rtl")
+
+    // the first panel is on the right, so it is smallest at the right edge
+    const start = await startDrag(page, "a:b", 0)
+    await page.mouse.move(start.x + 900, start.y, { steps: 20 })
+    await expect(separator(page, "a:b")).toHaveCSS("cursor", "w-resize")
+
+    await page.mouse.move(start.x - 900, start.y, { steps: 40 })
+    await expect(separator(page, "a:b")).toHaveCSS("cursor", "e-resize")
+    await page.mouse.up()
+  })
+
   test("stops at a panel's max and follows the pointer back", async ({ page }) => {
     await page.goto("/splitter/events")
     // A's max is 40%, so dragging far right stops there, then dragging back works in the same gesture

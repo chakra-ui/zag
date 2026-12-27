@@ -1,4 +1,8 @@
-export function getScrollProgress(element: HTMLElement | null, scrollThreshold: number): { x: number; y: number } {
+export function getScrollProgress(
+  element: HTMLElement | null,
+  scrollThreshold: number,
+  dir?: "ltr" | "rtl",
+): { x: number; y: number } {
   if (!element) return EMPTY_SCROLL_PROGRESS
   let progressX = 0
   let progressY = 0
@@ -6,7 +10,9 @@ export function getScrollProgress(element: HTMLElement | null, scrollThreshold: 
   // Calculate horizontal scroll progress
   const maxScrollX = element.scrollWidth - element.clientWidth
   if (maxScrollX > scrollThreshold) {
-    progressX = Math.min(1, Math.max(0, element.scrollLeft / maxScrollX))
+    // In RTL, `scrollLeft` runs from 0 down to -maxScrollX
+    const scrollLeft = dir === "rtl" ? -element.scrollLeft : element.scrollLeft
+    progressX = Math.min(1, Math.max(0, scrollLeft / maxScrollX))
   }
 
   // Calculate vertical scroll progress
