@@ -39,6 +39,15 @@ export class CarouselModel extends Model {
     return this.page.locator(part("item-group"))
   }
 
+  /** Adds a text field, labelled "Note", to a slide */
+  async addField(index: number) {
+    await this.getItem(index).evaluate((el) => {
+      const input = document.createElement("input")
+      input.setAttribute("aria-label", "Note")
+      el.append(input)
+    })
+  }
+
   async clickPrevTrigger() {
     await this.prevTrigger.click()
   }
@@ -78,40 +87,18 @@ export class CarouselModel extends Model {
     await this.page.mouse.wheel(deltaX, deltaY)
   }
 
-  async waitForScrollSettle(timeout = 1500) {
-    await this.carousel.evaluate(async (el, timeoutMs) => {
-      const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+  /** Waits until the slides stop moving. A `scrollend` can belong to an earlier scroll */
+  async waitForScrollSettle() {
+    const getPosition = () => this.carousel.evaluate((el) => `${el.scrollLeft},${el.scrollTop}`)
+    let last = await getPosition()
+    let still = 0
 
-      if ("onscrollend" in el) {
-        await new Promise<void>((resolve) => {
-          const id = window.setTimeout(resolve, timeoutMs)
-          const done = () => {
-            window.clearTimeout(id)
-            resolve()
-          }
-          el.addEventListener("scrollend", done, { once: true })
-        })
-        return
-      }
-
-      let previous = Number.NaN
-      let stableFrames = 0
-      const maxFrames = Math.ceil(timeoutMs / 16)
-      const orientation = (el as HTMLElement).dataset.orientation
-      const axis = orientation === "vertical" ? "y" : "x"
-
-      for (let frame = 0; frame < maxFrames; frame++) {
-        await wait(16)
-        const current = axis === "x" ? (el as HTMLElement).scrollLeft : (el as HTMLElement).scrollTop
-        if (Math.abs(current - previous) < 0.5) {
-          stableFrames += 1
-          if (stableFrames >= 3) return
-        } else {
-          stableFrames = 0
-        }
-        previous = current
-      }
-    }, timeout)
+    await expect(async () => {
+      const position = await getPosition()
+      still = position === last ? still + 1 : 0
+      last = position
+      expect(still).toBeGreaterThanOrEqual(5)
+    }).toPass({ intervals: [50], timeout: 5000 })
   }
 
   async clickScrollToButton(index: number) {

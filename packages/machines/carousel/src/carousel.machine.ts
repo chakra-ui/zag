@@ -5,18 +5,20 @@ import {
   getEventKey,
   getEventTarget,
   isEditableElement,
+  isElementVisible,
   isFocusOutside,
-  raf,
   resizeObserverBorderBox,
   Timeout,
   trackPointerMove,
   trackScrollEnd,
 } from "@zag-js/dom-query"
+import { trackFocusVisible } from "@zag-js/focus-visible"
 import { findSnapPoint, getScrollSnapPositions } from "@zag-js/scroll-snap"
 import { add, callAll, clampValue, ensureProps, isObject, nextIndex, prevIndex, remove, uniq } from "@zag-js/utils"
 import * as dom from "./carousel.dom"
 import type { CarouselSchema } from "./carousel.types"
 import { Countdown } from "./utils/countdown"
+import { observeSlides } from "./utils/observe-slides"
 
 const DRIFT_THRESHOLD = 1
 
@@ -43,6 +45,7 @@ export const machine = createMachine<CarouselSchema>({
   refs() {
     return {
       focusFrame: AnimationFrame.create(),
+      scrollFrame: AnimationFrame.create(),
       scrollEndTimeout: Timeout.create(),
       autoplayCountdown: Countdown.create(),
     }
@@ -135,11 +138,11 @@ export const machine = createMachine<CarouselSchema>({
     },
   },
 
-  effects: ["trackSlideMutation", "trackSlideIntersections", "trackSlideResize"],
+  effects: ["trackFocusVisible", "trackSlideMutation", "trackSlideIntersections", "trackSlideResize"],
 
   entry: ["setSnapPoints", "setPage"],
 
-  exit: ["clearScrollEndTimer", "clearAutoplayCountdown", "cancelFocusFrame"],
+  exit: ["clearScrollEndTimer", "clearAutoplayCountdown", "cancelFrames"],
 
   states: {
     idle: {
@@ -274,6 +277,10 @@ export const machine = createMachine<CarouselSchema>({
     },
 
     effects: {
+      trackFocusVisible({ scope }) {
+        return trackFocusVisible({ root: scope.getRootNode?.() })
+      },
+
       trackSlideMutation({ scope, send }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
@@ -290,24 +297,30 @@ export const machine = createMachine<CarouselSchema>({
       trackSlideResize({ scope, send }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
+
+        let visible = isElementVisible(el)
         const exec = () => {
+          const wasVisible = visible
+          visible = isElementVisible(el)
+
           send({ type: "SNAP.REFRESH", src: "slide.resize" })
+          // Hiding resets the scroll position, so go back to the page
+          if (visible && !wasVisible) send({ type: "PAGE.SCROLL", instant: true })
         }
-        raf(() => {
+
+        const frame = AnimationFrame.create()
+        frame.request(() => {
           exec()
           // sync initial scroll position
-          raf(() => {
-            send({ type: "PAGE.SCROLL", instant: true })
-          })
+          frame.request(() => send({ type: "PAGE.SCROLL", instant: true }))
         })
 
-        const itemEls = dom.getItemEls(scope)
-        itemEls.forEach(exec)
-        const cleanups = [
+        exec()
+        return callAll(
           resizeObserverBorderBox.observe(el, exec),
-          ...itemEls.map((el) => resizeObserverBorderBox.observe(el, exec)),
-        ]
-        return callAll(...cleanups)
+          observeSlides(scope, (slide) => resizeObserverBorderBox.observe(slide, exec)),
+          () => frame.cancel(),
+        )
       },
 
       trackSlideIntersections({ scope, prop, context }) {
@@ -323,7 +336,11 @@ export const machine = createMachine<CarouselSchema>({
               return entry.isIntersecting ? add(acc, index) : remove(acc, index)
             }, context.get("slidesInView"))
 
-            context.set("slidesInView", uniq(slidesInView))
+            // A removed slide never reports leaving, so drop it here
+            context.set(
+              "slidesInView",
+              uniq(slidesInView).filter((index) => index < prop("slideCount")),
+            )
           },
           {
             root: el,
@@ -331,8 +348,14 @@ export const machine = createMachine<CarouselSchema>({
           },
         )
 
-        dom.getItemEls(scope).forEach((slide) => observer.observe(slide))
-        return () => observer.disconnect()
+        const cleanup = observeSlides(scope, (slide) => {
+          observer.observe(slide)
+          return () => observer.unobserve(slide)
+        })
+        return () => {
+          cleanup?.()
+          observer.disconnect()
+        }
       },
 
       trackScroll({ send, refs, scope }) {
@@ -419,29 +442,39 @@ export const machine = createMachine<CarouselSchema>({
       clearAutoplayCountdown({ refs }) {
         refs.get("autoplayCountdown").clear()
       },
-      scrollToPage({ context, event, scope, computed, flush }) {
-        const behavior = event.instant ? "instant" : "smooth"
-        const index = clampValue(event.index ?? context.get("page"), 0, context.get("pageSnapPoints").length - 1)
+      scrollToPage({ context, event, scope, computed, flush, refs }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
+        const behavior = event.instant ? "instant" : dom.getScrollBehavior(scope)
+        // `INDEX.SET` carries a slide index, not a page
+        const index = clampValue(context.get("page"), 0, context.get("pageSnapPoints").length - 1)
+        // A pending realign would cut this scroll short
+        refs.get("scrollFrame").cancel()
         const axis = computed("isHorizontal") ? "left" : "top"
         flush(() => {
           el.scrollTo({ [axis]: context.get("pageSnapPoints")[index], behavior })
         })
       },
-      scrollToPageIfDrifted({ context, scope, computed }) {
+      scrollToPageIfDrifted({ context, scope, computed, refs }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
-        const snapPoint = context.get("pageSnapPoints")[context.get("page")]
-        if (snapPoint == null) return
-        const scrollPos = computed("isHorizontal") ? el.scrollLeft : el.scrollTop
-        if (Math.abs(scrollPos - snapPoint) <= DRIFT_THRESHOLD) return
-        const axis = computed("isHorizontal") ? "left" : "top"
-        el.scrollTo({ [axis]: snapPoint, behavior: "instant" })
+
+        const realign = () => {
+          const snapPoint = context.get("pageSnapPoints")[context.get("page")]
+          if (snapPoint == null) return
+          const scrollPos = computed("isHorizontal") ? el.scrollLeft : el.scrollTop
+          if (Math.abs(scrollPos - snapPoint) <= DRIFT_THRESHOLD) return
+          const axis = computed("isHorizontal") ? "left" : "top"
+          el.scrollTo({ [axis]: snapPoint, behavior: "instant" })
+        }
+
+        realign()
+        // Chrome adds the last step of an interrupted smooth scroll a frame later
+        refs.get("scrollFrame").request(realign)
       },
       setClosestPage({ context, scope, computed }) {
         const el = dom.getItemGroupEl(scope)
-        if (!el) return
+        if (!el || !isElementVisible(el)) return
         const scrollPosition = computed("isHorizontal") ? el.scrollLeft : el.scrollTop
         const snapPoints = context.get("pageSnapPoints")
         if (!snapPoints.length) return
@@ -464,7 +497,7 @@ export const machine = createMachine<CarouselSchema>({
         const page = prevIndex(context.get("pageSnapPoints"), context.get("page"), { loop })
         context.set("page", page)
       },
-      setMatchingPage({ context, event, computed, scope }) {
+      setMatchingPage({ context, event, computed, scope, prop }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
         const snapPoint = findSnapPoint(
@@ -472,9 +505,18 @@ export const machine = createMachine<CarouselSchema>({
           computed("isHorizontal") ? "x" : "y",
           (node) => node.dataset.index === event.index.toString(),
         )
-        if (snapPoint == null) return
 
-        const page = context.get("pageSnapPoints").findIndex((point) => Math.abs(point - snapPoint) < 1)
+        const pageSnapPoints = context.get("pageSnapPoints")
+        let page = snapPoint == null ? -1 : pageSnapPoints.findIndex((point) => Math.abs(point - snapPoint) < 1)
+        // Only the first slide of a page snaps, so find the page the slide is in
+        if (page === -1) {
+          const perMove = getSlidesPerMove({
+            slidesPerMove: prop("slidesPerMove"),
+            slidesPerPage: prop("slidesPerPage"),
+          })
+          if (perMove <= 0 || !pageSnapPoints.length) return
+          page = clampValue(Math.floor(event.index / perMove), 0, pageSnapPoints.length - 1)
+        }
         context.set("page", page)
       },
       setPage({ context, event }) {
@@ -483,7 +525,8 @@ export const machine = createMachine<CarouselSchema>({
       },
       setSnapPoints({ context, computed, scope }) {
         const el = dom.getItemGroupEl(scope)
-        if (!el) return
+        // Every slide measures 0 while hidden
+        if (!el || !isElementVisible(el)) return
         const scrollSnapPoints = getScrollSnapPositions(el)
         const pageSnapPoints = computed("isHorizontal") ? scrollSnapPoints.x : scrollSnapPoints.y
         context.set("pageSnapPoints", pageSnapPoints)
@@ -498,7 +541,7 @@ export const machine = createMachine<CarouselSchema>({
         const el = dom.getItemGroupEl(scope)
         el?.scrollBy({ left: event.left, top: event.top, behavior: "instant" })
       },
-      endDragging({ scope, context, computed }) {
+      endDragging({ scope, context, computed, refs }) {
         const el = dom.getItemGroupEl(scope)
         if (!el) return
 
@@ -514,12 +557,12 @@ export const machine = createMachine<CarouselSchema>({
           return Math.abs(curr - scrollPos) < Math.abs(closest - scrollPos) ? curr : closest
         }, snapPoints[0])
 
-        raf(() => {
+        refs.get("scrollFrame").request(() => {
           // Scroll to closest snap point
           el.scrollTo({
             left: isHorizontal ? closest : el.scrollLeft,
             top: isHorizontal ? el.scrollTop : closest,
-            behavior: "smooth",
+            behavior: dom.getScrollBehavior(scope),
           })
         })
       },
@@ -535,8 +578,9 @@ export const machine = createMachine<CarouselSchema>({
           el.focus({ preventScroll: true })
         })
       },
-      cancelFocusFrame({ refs }) {
+      cancelFrames({ refs }) {
         refs.get("focusFrame").cancel()
+        refs.get("scrollFrame").cancel()
       },
       invokeDragStart({ context, prop }) {
         prop("onDragStatusChange")?.({ type: "dragging.start", isDragging: true, page: context.get("page") })
@@ -560,6 +604,15 @@ export const machine = createMachine<CarouselSchema>({
   },
 })
 
+interface SlidesPerMoveOptions {
+  slidesPerMove: number | "auto"
+  slidesPerPage: number
+}
+
+function getSlidesPerMove({ slidesPerMove, slidesPerPage }: SlidesPerMoveOptions) {
+  return slidesPerMove === "auto" ? Math.floor(slidesPerPage) : slidesPerMove
+}
+
 function getPageSnapPoints(totalSlides: number | undefined, slidesPerMove: number | "auto", slidesPerPage: number) {
   // If there are no total slides or if slidesPerPage is 0, do nothing.
   if (totalSlides == null || slidesPerPage <= 0) {
@@ -567,7 +620,7 @@ function getPageSnapPoints(totalSlides: number | undefined, slidesPerMove: numbe
   }
 
   const snapPoints: number[] = []
-  const perMove = slidesPerMove === "auto" ? Math.floor(slidesPerPage) : slidesPerMove
+  const perMove = getSlidesPerMove({ slidesPerMove, slidesPerPage })
 
   // An additional safety check in case perMove becomes 0 through other means
   if (perMove <= 0) {

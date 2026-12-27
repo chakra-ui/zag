@@ -2290,6 +2290,9 @@ importers:
       '@zag-js/dom-query':
         specifier: workspace:*
         version: link:../../utilities/dom-query
+      '@zag-js/focus-visible':
+        specifier: workspace:*
+        version: link:../../utilities/focus-visible
       '@zag-js/scroll-snap':
         specifier: workspace:*
         version: link:../../utilities/scroll-snap
