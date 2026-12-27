@@ -20,7 +20,7 @@ import type {
   ThumbProps,
   ThumbState,
 } from "./slider.types"
-import { getFillSpan, getRangeAtIndex } from "./slider.utils"
+import { getFillSpan, getLimits, getThumbRange } from "./slider.utils"
 
 export function connect<T extends PropTypes>(service: SliderService, normalize: NormalizeProps<T>): SliderApi<T> {
   const { state, send, context, prop, computed, scope } = service
@@ -117,10 +117,10 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
       send({ type: "SET_VALUE", index, value, src: "script" })
     },
     getThumbMin(index) {
-      return getRangeAtIndex(service, index).min
+      return getThumbRange(sliderValue, index, getLimits(prop)).min
     },
     getThumbMax(index) {
-      return getRangeAtIndex(service, index).max
+      return getThumbRange(sliderValue, index, getLimits(prop)).max
     },
     increment(index) {
       send({ type: "INCREMENT", index, src: "script" })
@@ -183,7 +183,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
       const thumbState = getThumbState({ ...props, index })
       const thumbInteractive = interactive && !thumbState.disabled
 
-      const range = getRangeAtIndex(service, index)
+      const range = getThumbRange(sliderValue, index, getLimits(prop))
       const valueText = prop("getAriaValueText")?.({ value: thumbState.value, index })
       const ariaLabel = prop("getAriaLabel")?.({ index })
       const ariaLabelledBy =

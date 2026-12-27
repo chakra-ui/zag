@@ -54,4 +54,20 @@ describe("slider / thumb collision", () => {
     const result = move({ behavior: "swap", values: [20, 60], index: 0, to: 40 })
     expect(result).toEqual({ values: [40, 60], index: 0, swapped: false })
   })
+
+  test("swap: waits until the thumb reaches its neighbour, not the minimum steps before it", () => {
+    const before = move({ behavior: "swap", values: [40, 45], index: 0, to: 44, gap: 5 })
+    expect(before).toEqual({ values: [40, 45], index: 0, swapped: false })
+
+    const reached = move({ behavior: "swap", values: [40, 45], index: 0, to: 45, gap: 5 })
+    expect(reached).toEqual({ values: [40, 45], index: 1, swapped: true })
+  })
+
+  test("swap: waits for the neighbour when moving down too", () => {
+    const before = move({ behavior: "swap", values: [25, 40], index: 1, to: 29, gap: 5 })
+    expect(before).toEqual({ values: [25, 30], index: 1, swapped: false })
+
+    const reached = move({ behavior: "swap", values: [25, 40], index: 1, to: 25, gap: 5 })
+    expect(reached).toEqual({ values: [25, 30], index: 0, swapped: true })
+  })
 })

@@ -42,6 +42,34 @@ describe("slider / change events", () => {
     await flush()
     expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: [99] }))
   })
+
+  test("setting every value moves the thumbs past their old positions", async () => {
+    const { api, onValueChange, onValueChangeEnd } = setup({ defaultValue: [20, 40] })
+    api().setValue([60, 80])
+    await flush()
+    expect(api().value).toEqual([60, 80])
+    expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: [60, 80] }))
+    expect(onValueChangeEnd).toHaveBeenLastCalledWith(expect.objectContaining({ value: [60, 80] }))
+
+    api().setValue([10, 30])
+    await flush()
+    expect(api().value).toEqual([10, 30])
+    expect(onValueChangeEnd).toHaveBeenLastCalledWith(expect.objectContaining({ value: [10, 30] }))
+  })
+
+  test("setting more values than before adds thumbs", async () => {
+    const { api } = setup({ defaultValue: [20] })
+    api().setValue([30, 70])
+    await flush()
+    expect(api().value).toEqual([30, 70])
+  })
+
+  test("setting one thumb still stops at its neighbour", async () => {
+    const { api } = setup({ defaultValue: [20, 40] })
+    api().setThumbValue(0, 60)
+    await flush()
+    expect(api().value).toEqual([40, 40])
+  })
 })
 
 describe("slider / thumb limits", () => {

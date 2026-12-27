@@ -5,43 +5,21 @@ import { resizeObserverBorderBox } from "@zag-js/dom-query/observe"
 import { trackDrag } from "@zag-js/dom-query/drag"
 import { isEqual } from "@zag-js/utils/object"
 import { callAll } from "@zag-js/utils/functions"
-import {
-  clampValue,
-  getValuePercent,
-  getValueRanges,
-  isValueWithinRange,
-  setValueAtIndex,
-  snapValueToStep,
-} from "@zag-js/utils/number"
+import { getValuePercent, isValueWithinRange } from "@zag-js/utils/number"
 import * as dom from "./slider.dom"
 import type { SliderSchema, ValueChangeReason } from "./slider.types"
 import {
-  constrainValue,
+  assertThumbsFit,
   getClosestIndex,
-  getRangeAtIndex,
-  normalizeValues,
+  getLimits,
+  moveThumb,
   resolveStackedThumb,
   resolveThumbCollision,
+  resolveValues,
   selectMovableThumb,
   stepThumb,
   toThumbSize,
 } from "./slider.utils"
-
-const normalize = (value: number[], min: number, max: number, step: number, minStepsBetweenThumbs: number) => {
-  // Clamp first, so thumbs outside the bounds aren't held there by their neighbors
-  const clamped = value.map((v) => clampValue(v, min, max))
-  const ranges = getValueRanges(clamped, min, max, minStepsBetweenThumbs * step)
-  return ranges.map((range) => {
-    const snapValue = snapValueToStep(range.value, range.min, range.max, step)
-    const rangeValue = clampValue(snapValue, range.min, range.max)
-    if (!isValueWithinRange(rangeValue, min, max)) {
-      throw new Error(
-        "[zag-js/slider] The configured `min`, `max`, `step` or `minStepsBetweenThumbs` values are invalid",
-      )
-    }
-    return rangeValue
-  })
-}
 
 export const machine = createMachine<SliderSchema>({
   props({ props }) {
@@ -50,6 +28,8 @@ export const machine = createMachine<SliderSchema>({
     const step = props.step ?? 1
     const defaultValue = props.defaultValue ?? [min]
     const minStepsBetweenThumbs = props.minStepsBetweenThumbs ?? 0
+    const limits = { min, max, step, gap: step * minStepsBetweenThumbs }
+    assertThumbsFit((props.value ?? defaultValue).length, limits)
     return {
       dir: "ltr",
       thumbAlignment: "contain",
@@ -63,8 +43,8 @@ export const machine = createMachine<SliderSchema>({
       invalid: props.invalid || props.field?.invalid,
       readOnly: props.readOnly || props.field?.readOnly,
       largeStep: props.largeStep ?? 10 * step,
-      defaultValue: normalize(defaultValue, min, max, step, minStepsBetweenThumbs),
-      value: props.value ? normalize(props.value, min, max, step, minStepsBetweenThumbs) : undefined,
+      defaultValue: resolveValues(defaultValue, limits),
+      value: props.value ? resolveValues(props.value, limits) : undefined,
       max,
       step,
       min,
@@ -287,7 +267,7 @@ export const machine = createMachine<SliderSchema>({
         const min = prop("min")
         const max = prop("max")
         if (value.every((v) => isValueWithinRange(v, min, max))) return
-        context.set("value", normalize(value, min, max, prop("step"), prop("minStepsBetweenThumbs")))
+        context.set("value", resolveValues(value, getLimits(prop)))
       },
       dispatchChangeEvent({ context, scope }) {
         dom.dispatchChangeEvent(scope, context.get("value"))
@@ -416,27 +396,17 @@ export const machine = createMachine<SliderSchema>({
         const { context, event, prop } = params
         context.set("value", stepThumb(params, event.step ?? prop("step"), event.index))
       },
-      setFocusedThumbToMin(params) {
-        const { context } = params
-        const index = context.get("focusedIndex")
-        const { min } = getRangeAtIndex(params, index)
-        context.set("value", (prev) => setValueAtIndex(prev, index, constrainValue(params, min, index)))
+      setFocusedThumbToMin({ context, prop }) {
+        context.set("value", (prev) => moveThumb(prev, context.get("focusedIndex"), prop("min"), getLimits(prop)))
       },
-      setFocusedThumbToMax(params) {
-        const { context } = params
-        const index = context.get("focusedIndex")
-        const { max } = getRangeAtIndex(params, index)
-        context.set("value", (prev) => setValueAtIndex(prev, index, constrainValue(params, max, index)))
+      setFocusedThumbToMax({ context, prop }) {
+        context.set("value", (prev) => moveThumb(prev, context.get("focusedIndex"), prop("max"), getLimits(prop)))
       },
-      setValueAtIndex(params) {
-        const { context, event } = params
-        const value = constrainValue(params, event.value, event.index)
-        context.set("value", (prev) => setValueAtIndex(prev, event.index, value))
+      setValueAtIndex({ context, event, prop }) {
+        context.set("value", (prev) => moveThumb(prev, event.index, event.value, getLimits(prop)))
       },
-      setValue(params) {
-        const { context, event } = params
-        const value = normalizeValues(params, event.value)
-        context.set("value", value)
+      setValue({ context, event, prop }) {
+        context.set("value", resolveValues(event.value, getLimits(prop)))
       },
     },
   },

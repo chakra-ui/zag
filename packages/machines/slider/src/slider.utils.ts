@@ -173,23 +173,52 @@ export function resolveThumbCollision(
   }
 }
 
-export function normalizeValues(params: Ctx, nextValues: number[]) {
-  return nextValues.map((value, index) => {
-    return constrainValue(params, value, index)
+export interface ValueLimits {
+  min: number
+  max: number
+  step: number
+  /** The least distance between two thumbs */
+  gap: number
+}
+
+export function getLimits(prop: Ctx["prop"]): ValueLimits {
+  const step = prop("step")
+  return { min: prop("min"), max: prop("max"), step, gap: step * prop("minStepsBetweenThumbs") }
+}
+
+const snap = (value: number, { min, max, step }: ValueLimits) => snapValueToStep(value, min, max, step)
+
+export function assertThumbsFit(count: number, limits: ValueLimits) {
+  const { min, max, gap } = limits
+  if (min <= max && round((count - 1) * gap) <= round(snap(max, limits) - min)) return
+  throw new Error("[zag-js/slider] The configured `min`, `max`, `step` or `minStepsBetweenThumbs` values are invalid")
+}
+
+/** Resolves a value for every thumb. Takes no current value, since old positions must not limit new ones. */
+export function resolveValues(values: number[], limits: ValueLimits): number[] {
+  const { min, max, gap } = limits
+  const lastStep = snap(max, limits)
+  const result: number[] = []
+  const sorted = values.map((value) => snap(value, limits)).sort((a, b) => a - b)
+  sorted.forEach((value, index) => {
+    const lower = index === 0 ? min : result[index - 1] + gap
+    // leave room for the thumbs after this one
+    const upper = lastStep - (sorted.length - 1 - index) * gap
+    const resolved = clampValue(clampValue(value, lower, upper), min, lastStep)
+    result.push(resolved === value ? value : round(resolved))
   })
+  return result
 }
 
-export function getRangeAtIndex(params: Pick<Ctx, "context" | "prop">, index: number) {
-  const { context, prop } = params
-  const step = prop("step") * prop("minStepsBetweenThumbs")
-  return getValueRanges(context.get("value"), prop("min"), prop("max"), step)[index]
+/** Where one thumb can go between its neighbors in `values`. */
+export function getThumbRange(values: number[], index: number, { min, max, gap }: ValueLimits) {
+  return getValueRanges(values, min, max, gap)[index]
 }
 
-export function constrainValue(params: Pick<Ctx, "context" | "prop">, value: number, index: number) {
-  const { prop } = params
-  const range = getRangeAtIndex(params, index)
-  const snapValue = snapValueToStep(value, prop("min"), prop("max"), prop("step"))
-  return clampValue(snapValue, range.min, range.max)
+/** Moves one thumb, stopping at its neighbors in `values`. */
+export function moveThumb(values: number[], index: number, next: number, limits: ValueLimits): number[] {
+  const range = getThumbRange(values, index, limits)
+  return setValueAtIndex(values, index, clampValue(snap(next, limits), range.min, range.max))
 }
 
 export function stepThumb(params: Pick<Ctx, "context" | "prop">, delta: number, index?: number) {
@@ -208,7 +237,7 @@ export function stepThumb(params: Pick<Ctx, "context" | "prop">, delta: number, 
     if (scaled !== value) next = scaled
   }
 
-  return setValueAtIndex(values, idx, constrainValue(params, next, idx))
+  return moveThumb(values, idx, next, getLimits(prop))
 }
 
 export function getClosestIndex(

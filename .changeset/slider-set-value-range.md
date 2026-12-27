@@ -1,0 +1,13 @@
+---
+"@zag-js/slider": patch
+---
+
+- Fix `api.setValue` limiting each thumb by the old position of its neighbours, so `[20, 40]` set to `[60, 80]` ended up
+  as `[40, 80]`.
+
+- Fix `api.setValue` throwing when given more values than there are thumbs.
+
+- Fix `value` and `defaultValue` moving both thumbs, or throwing, when they're closer than `minStepsBetweenThumbs`. Only
+  the thumb that needs to move does.
+
+- Sort values passed out of order.
