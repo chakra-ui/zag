@@ -4,6 +4,9 @@ import {
   addDomEvent,
   addGlobalEvent,
   AnimationFrame,
+  getEventKey,
+  getEventTarget,
+  isEditableElement,
   isFocusOutside,
   Microtask,
   prefersReducedMotion,
@@ -548,9 +551,11 @@ export const machine = createMachine<CarouselSchema>({
         })
       },
 
-      trackKeyboardPaging({ scope, send, context }) {
+      trackKeyboardPaging({ scope, send, context, prop }) {
         const onKeyDown = (event: KeyboardEvent) => {
-          switch (event.key) {
+          // Leave the keys to the text fields inside a slide
+          if (isEditableElement(getEventTarget(event))) return
+          switch (getEventKey(event, { dir: prop("dir"), orientation: prop("orientation") })) {
             case "ArrowRight":
               event.preventDefault()
               send({ type: "PAGE.NEXT", src: "keyboard" })
