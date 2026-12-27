@@ -193,6 +193,11 @@ export const machine = createMachine({
         },
         "INPUT.BLUR": [
           {
+            guard: "isReadOnly",
+            target: "idle",
+            actions: ["clearHint", "invokeOnBlur"],
+          },
+          {
             guard: and("clampValueOnBlur", not("isValueEmpty"), not("isInRange")),
             target: "idle",
             actions: ["invokeOnInvalid", "setClampedValue", "clearHint", "invokeOnBlur", "invokeOnValueCommit"],
@@ -277,6 +282,7 @@ export const machine = createMachine({
 
   implementations: {
     guards: {
+      isReadOnly: ({ prop }) => !!prop("readOnly"),
       clampValueOnBlur: ({ prop }) => prop("clampValueOnBlur"),
       spinOnPress: ({ prop }) => !!prop("spinOnPress"),
       isInRange: ({ computed }) => !computed("isOutOfRange"),
@@ -334,6 +340,7 @@ export const machine = createMachine({
         if (!inputEl || !scope.isActiveElement(inputEl) || !prop("allowMouseWheel")) return
 
         function onWheel(event: WheelEvent) {
+          if (prop("readOnly")) return
           event.preventDefault()
           const dir = Math.sign(event.deltaY) * -1
           if (dir === 1) {

@@ -4,6 +4,7 @@ import {
   AnimationFrame,
   isFocusOutside,
   raf,
+  returnFocusTo,
   Timeout,
   trackFormControl,
   observeAttributes,
@@ -16,7 +17,7 @@ import { getPlacement, type Placement } from "@zag-js/popper"
 import type { Point } from "@zag-js/rect-utils"
 import { last, isEmpty, isEqual } from "@zag-js/utils"
 import { dom } from "./cascade-select.dom"
-import { createGraceArea, isPointerInGraceArea } from "./cascade-select.utils"
+import { createGraceArea, getInitialHighlight, getSelectedItems, isPointerInGraceArea } from "./cascade-select.utils"
 import type { CascadeSelectSchema, IndexPath, TreeNode } from "./cascade-select.types"
 import { collection as cascadeSelectCollection } from "./cascade-select.collection"
 
@@ -58,13 +59,6 @@ export const machine = createMachine<CascadeSelectSchema>({
         value: prop("highlightedValue"),
         isEqual: isEqual,
       })),
-      valueIndexPath: bindable(() => {
-        const value = prop("value") ?? prop("defaultValue") ?? []
-        const paths = value.map((v) => prop("collection").getIndexPath(v))
-        return {
-          defaultValue: paths,
-        }
-      }),
       highlightedIndexPath: bindable(() => {
         const value = prop("highlightedValue") ?? prop("defaultHighlightedValue") ?? null
         return {
@@ -72,9 +66,6 @@ export const machine = createMachine<CascadeSelectSchema>({
         }
       }),
       highlightedItems: bindable<TreeNode[]>(() => ({
-        defaultValue: [],
-      })),
-      selectedItems: bindable<TreeNode[][]>(() => ({
         defaultValue: [],
       })),
       currentPlacement: bindable<Placement | undefined>(() => ({
@@ -95,9 +86,11 @@ export const machine = createMachine<CascadeSelectSchema>({
   computed: {
     isInteractive: ({ context, prop }) => !(prop("disabled") || prop("readOnly") || context.get("fieldsetDisabled")),
 
-    valueAsString: ({ prop, context }) => {
+    selectedItems: ({ prop, context }) => getSelectedItems(prop("collection"), context.get("value")),
+
+    valueAsString: ({ prop, computed }) => {
       const collection = prop("collection")
-      const items = context.get("selectedItems")
+      const items = computed("selectedItems")
       const multiple = prop("multiple")
 
       const formatMultipleMode = (items: TreeNode[]) =>
@@ -954,7 +947,7 @@ export const machine = createMachine<CascadeSelectSchema>({
         refs.get("triggerFocusFrame").request(() => {
           const activeEl = scope.getActiveElement()
           if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
-          dom.getTriggerEl(scope)?.focus(focusOptions)
+          returnFocusTo(dom.getTriggerEl(scope), focusOptions)
         })
       },
       cancelTriggerFocus({ refs }) {
@@ -972,15 +965,9 @@ export const machine = createMachine<CascadeSelectSchema>({
         }
       },
       highlightFirstSelectedItem(params) {
-        const { context } = params
-        const value = context.get("value")
-
-        if (isEmpty(value)) return
-        // Use the most recent selection and highlight its full path
-        const mostRecentSelection = last(value)
-        if (mostRecentSelection) {
-          set.highlightedValue(params, mostRecentSelection)
-        }
+        const { context, prop } = params
+        const path = getInitialHighlight(prop("collection"), context.get("value"))
+        if (!isEmpty(path)) set.highlightedValue(params, path)
       },
 
       createGraceArea({ context, event, scope, refs }) {
@@ -1048,27 +1035,8 @@ export const machine = createMachine<CascadeSelectSchema>({
 
 const set = {
   value({ context, prop }: Params<CascadeSelectSchema>, value: CascadeSelectSchema["context"]["value"]) {
-    const collection = prop("collection")
-
-    // Set Value
     context.set("value", value)
-
-    // Set Index Path
-    const valueIndexPath = value.map((v) => collection.getIndexPath(v))
-    context.set("valueIndexPath", valueIndexPath)
-
-    // Set Items
-    const selectedItems = valueIndexPath.map((indexPath) => {
-      // For each selected path, return all nodes that make up that path
-      return indexPath.map((_, index) => {
-        const partialPath = indexPath.slice(0, index + 1)
-        return collection.at(partialPath)
-      })
-    })
-    context.set("selectedItems", selectedItems)
-
-    // Invoke onValueChange
-    prop("onValueChange")?.({ value, items: selectedItems })
+    prop("onValueChange")?.({ value, items: getSelectedItems(prop("collection"), value) })
   },
 
   highlightedValue(

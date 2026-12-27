@@ -122,6 +122,34 @@ describe("list collection", () => {
     expect(list.lastValue).toMatchInlineSnapshot(`"angular"`)
   })
 
+  test("first enabled value skips disabled values", () => {
+    const fruits = new ListCollection({
+      items: ["apple", "banana", "cherry", "grape"],
+      isItemDisabled: (item) => item === "banana",
+    })
+    expect(fruits.getFirstEnabledValue(["grape", "banana", "cherry"])).toBe("cherry")
+    expect(fruits.getFirstEnabledValue(["banana"])).toBe(null)
+    expect(fruits.getFirstEnabledValue([])).toBe(null)
+  })
+
+  test("first enabled value skips values that aren't in the collection", () => {
+    const fruits = new ListCollection({ items: ["apple", "banana"] })
+    expect(fruits.getFirstEnabledValue(["mango", "banana"])).toBe("banana")
+    expect(fruits.getFirstEnabledValue(["mango"])).toBe(null)
+  })
+
+  test("first enabled value follows the grouped order", () => {
+    const grouped = new ListCollection({
+      items: [
+        { value: "carrot", type: "vegetable" },
+        { value: "apple", type: "fruit" },
+      ],
+      groupBy: (item) => item.type,
+      groupSort: ["fruit", "vegetable"],
+    })
+    expect(grouped.getFirstEnabledValue(["carrot", "apple"])).toBe("apple")
+  })
+
   test("has value", () => {
     expect(list.has("react")).toMatchInlineSnapshot(`true`)
     expect(list.has("<random>")).toMatchInlineSnapshot(`false`)
@@ -204,6 +232,22 @@ describe("list collection", () => {
         "solid",
       ]
     `)
+  })
+
+  test("move before / after with an unknown value", () => {
+    expect(list.moveBefore("vue", "svelte").items).toEqual(list.items)
+    expect(list.moveAfter("vue", "svelte").items).toEqual(list.items)
+    expect(list.moveBefore("react", "vue", "svelte").getValues()).toEqual(["vue", "react", "solid", "angular"])
+  })
+
+  test("move before / after with a repeated value", () => {
+    expect(list.moveBefore("solid", "react", "react").getValues()).toEqual(["vue", "react", "solid", "angular"])
+    expect(list.moveAfter("solid", "react", "react").getValues()).toEqual(["vue", "solid", "react", "angular"])
+  })
+
+  test("reorder / unknown index", () => {
+    expect(list.reorder(-1, 2).items).toEqual(list.items)
+    expect(list.reorder(9, 2).items).toEqual(list.items)
   })
 
   test("group entries", () => {

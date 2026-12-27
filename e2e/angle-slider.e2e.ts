@@ -13,6 +13,24 @@ test.describe("angle-slider", () => {
     await I.checkAccessibility()
   })
 
+  test("should mark the thumb disabled", async () => {
+    await I.dontSeeThumbHasAttribute("aria-disabled")
+    await I.controls.bool("disabled")
+    await I.seeThumbHasAttribute("aria-disabled", "true")
+  })
+
+  test("should mark the thumb read-only", async () => {
+    await I.dontSeeThumbHasAttribute("aria-readonly")
+    await I.controls.bool("readOnly")
+    await I.seeThumbHasAttribute("aria-readonly", "true")
+  })
+
+  test("should mark the thumb invalid", async () => {
+    await I.dontSeeThumbHasAttribute("aria-invalid")
+    await I.controls.bool("invalid")
+    await I.seeThumbHasAttribute("aria-invalid", "true")
+  })
+
   test("[pointer] should jump to clicked position on control", async () => {
     // Click directly on the control (not on thumb) should jump to that position
     await I.seeValueText("0deg")
@@ -26,6 +44,16 @@ test.describe("angle-slider", () => {
     // Should be close to 90 degrees (allow some tolerance)
     expect(resultAngle).toBeGreaterThanOrEqual(85)
     expect(resultAngle).toBeLessThanOrEqual(95)
+  })
+
+  test("[pointer] should snap to the nearest step", async () => {
+    await I.controls.num("step", "45")
+
+    await I.clickControlAtAngle(100)
+    await I.seeValueText("90deg")
+
+    await I.clickControlAtAngle(350)
+    await I.seeValueText("0deg")
   })
 
   test("[pointer] should maintain relative position when dragging from thumb edge", async () => {

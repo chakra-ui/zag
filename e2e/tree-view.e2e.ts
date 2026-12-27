@@ -129,6 +129,29 @@ test.describe("tree view / keyboard", () => {
     await I.type("pac")
     await I.seeItemIsFocused("package.json")
   })
+
+  test("typeahead: Space selects the item found by typing once the search has ended", async () => {
+    await I.clickItem("panda.config.ts")
+
+    await I.type("r")
+    await I.seeItemIsFocused("renovate.json")
+
+    await I.wait(500)
+    await I.pressKey("Space")
+    await I.seeItemIsSelected(["renovate.json"])
+  })
+
+  test("typeahead: Space typed during a search doesn't open the branch or scroll the page", async () => {
+    await I.resizeWindow({ width: 1000, height: 300 })
+    await I.focusFirstNode()
+    await I.wait(500)
+    await I.watchScroll()
+
+    await I.type("nod ")
+    await I.dontSeeScroll()
+    await I.seeBranchIsFocused("node_modules")
+    await I.seeBranchIsCollapsed("node_modules")
+  })
 })
 
 test.describe("tree view / multiple selection", () => {
@@ -167,6 +190,77 @@ test.describe("tree view / multiple selection", () => {
   test("Shift + Click should extend selection without anchor node", async () => {
     await I.clickItem("panda.config.ts", { modifiers: ["Shift"] })
     await I.seeItemIsSelected(["node_modules", "src", "panda.config.ts"])
+  })
+
+  test("Shift + Click on the anchor should select only that node", async () => {
+    await I.clickItem("package.json")
+    await I.clickItem("package.json", { modifiers: ["Shift"] })
+    await I.seeItemIsSelected(["package.json"])
+    await I.seeSelectedCount(1)
+  })
+
+  test("Shift + Click with a hidden anchor should start at its visible parent", async () => {
+    await I.clickBranch("src")
+    await I.clickItem("app.tsx")
+    await I.pressKey("ArrowLeft", 2)
+    await I.seeBranchIsCollapsed("src")
+    await I.clickItem("package.json", { modifiers: ["Shift"] })
+    await I.seeItemIsSelected(["src", "panda.config.ts", "package.json"])
+    await I.seeSelectedCount(3)
+  })
+
+  test("Shift + Home should stop at the visible parent of a hidden anchor", async () => {
+    await I.clickBranch("src")
+    await I.clickItem("app.tsx")
+    await I.pressKey("ArrowLeft", 2)
+    await I.pressKey("Shift+Home")
+    await I.seeBranchIsFocused("node_modules")
+    await I.seeItemIsSelected(["node_modules", "src"])
+    await I.seeSelectedCount(2)
+  })
+
+  test("Shift + End should start at the visible parent of a hidden anchor", async () => {
+    await I.clickBranch("src")
+    await I.clickItem("app.tsx")
+    await I.pressKey("ArrowLeft", 2)
+    await I.pressKey("Shift+End")
+    await I.seeItemIsFocused("README.md")
+    await I.seeItemIsSelected(["src", "panda.config.ts", "package.json", "renovate.json", "README.md"])
+    await I.seeSelectedCount(5)
+  })
+
+  test("Shift + Arrow Down should start at the visible parent of a hidden anchor", async () => {
+    await I.clickBranch("src")
+    await I.clickItem("app.tsx")
+    await I.pressKey("ArrowLeft", 2)
+    await I.seeBranchIsCollapsed("src")
+    await I.pressKey("Shift+ArrowDown")
+    await I.seeItemIsFocused("panda.config.ts")
+    await I.seeItemIsSelected(["src", "panda.config.ts"])
+    await I.seeSelectedCount(2)
+  })
+
+  test("Shift + Arrow Up should start at the visible parent of a hidden anchor", async () => {
+    await I.clickBranch("src")
+    await I.clickItem("app.tsx")
+    await I.pressKey("ArrowLeft", 2)
+    await I.seeBranchIsCollapsed("src")
+    await I.pressKey("Shift+ArrowUp")
+    await I.seeBranchIsFocused("node_modules")
+    await I.seeItemIsSelected(["node_modules", "src"])
+    await I.seeSelectedCount(2)
+  })
+
+  test("Shift + Arrow Up onto a collapsed branch should replace the node selected inside it", async () => {
+    await I.clickBranch("src")
+    await I.clickItem("app.tsx")
+    await I.pressKey("ArrowLeft", 2)
+    await I.seeBranchIsCollapsed("src")
+    await I.pressKey("ArrowDown")
+    await I.pressKey("Shift+ArrowUp")
+    await I.seeBranchIsFocused("src")
+    await I.seeItemIsSelected(["src"])
+    await I.seeSelectedCount(1)
   })
 
   test("Shift + Arrow Down should extend selection down", async () => {

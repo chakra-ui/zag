@@ -292,7 +292,7 @@ export function connect<T extends PropTypes>(
         role: "presentation",
         "data-scrubbing": dataAttr(scrubbing),
         onMouseDown(event) {
-          if (disabled) return
+          if (disabled || readOnly) return
           if (!isLeftClick(event)) return
 
           const point = getEventPoint(event)
@@ -309,7 +309,7 @@ export function connect<T extends PropTypes>(
           })
         },
         style: {
-          cursor: disabled ? undefined : "ew-resize",
+          cursor: disabled || readOnly ? undefined : "ew-resize",
         },
       })
     },

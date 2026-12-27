@@ -50,7 +50,7 @@ export interface EventDetails<T> {
 
 const POINTER_OUTSIDE_EVENT = "pointerdown.outside"
 const FOCUS_OUTSIDE_EVENT = "focus.outside"
-const INPUT_TYPES = ["pointerdown", "keydown", "keyup"] as const
+const KEY_TYPES = ["keydown", "keyup"] as const
 
 export type PointerDownOutsideEvent = CustomEvent<EventDetails<PointerEvent>>
 
@@ -189,8 +189,9 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
   function onPointerDown(event: PointerEvent) {
     // The press that opened the component isn't outside
     if (isEventBefore(event, startedAt, win)) return
-    // A new press ends any tap still waiting for its click
+    // A new press ends any tap still waiting for its click, and any Tab gesture
     clearPendingClick()
+    tabKeydown = null
     isPointerDown = true
     const onPointerUp = () => {
       isPointerDown = false
@@ -200,12 +201,16 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
 
     // Read during dispatch: the composed path is empty and the target retargeted afterwards
     const pointerTarget = getEventTarget<HTMLElement>(event)
+    // Read at press: a nested layer the press closes may leave before the check runs
+    const pressExcluded = isHTMLElement(pointerTarget) && !!exclude?.(pointerTarget)
 
     function handler(clickEvent?: MouseEvent) {
       const evt = clickEvent ?? event
       const composedPath = evt?.composedPath?.() ?? [evt?.target]
       const target = isInShadowRoot ? composedPath[0] : pointerTarget
-      const check = () => firePointerOutside(event, evt, target, composedPath)
+      const check = () => {
+        if (!pressExcluded) firePointerOutside(event, evt, target, composedPath)
+      }
       if (!defer || isTouchDevice()) return check()
       const frame = AnimationFrame.create()
       pointerFrames.add(frame)
@@ -265,16 +270,18 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
   // The Tab still held down; a prevented one moves no focus
   let tabKeydown: KeyboardEvent | null = null
   const openingFrame = AnimationFrame.create()
-  if (opening) {
-    openingFrame.request(() => {
-      opening = false
-    })
+  const keyCleanups: VoidFunction[] = []
+
+  function onOpeningKey(event: KeyboardEvent) {
+    if (isEventBefore(event, startedAt, win)) return
+    tabKeydown = event.type === "keydown" && event.key === "Tab" ? event : null
   }
 
-  function onOpeningInput(event: Event) {
-    if (isEventBefore(event, startedAt, win)) return
-    const isTab = event.type === "keydown" && (event as KeyboardEvent).key === "Tab"
-    tabKeydown = isTab ? (event as KeyboardEvent) : null
+  function stopOpening() {
+    opening = false
+    tabKeydown = null
+    keyCleanups.forEach((fn) => fn())
+    keyCleanups.length = 0
   }
 
   const isTabFocus = () => !!tabKeydown && !tabKeydown.defaultPrevented
@@ -330,16 +337,19 @@ function trackInteractOutsideImpl(node: MaybeElement, options: InteractOutsideOp
     cleanups.add(frames.addEventListener("focusin", onFocusin, true))
   }
 
+  // Keys matter only while opening
   if (opening) {
-    INPUT_TYPES.forEach((type) => {
-      cleanups.add(addDomEvent(doc, type, onOpeningInput, true))
-      cleanups.add(parentWin.addEventListener(type, onOpeningInput, true))
-      cleanups.add(frames.addEventListener(type, onOpeningInput, true))
+    KEY_TYPES.forEach((type) => {
+      keyCleanups.push(addDomEvent(doc, type, onOpeningKey, true))
+      keyCleanups.push(parentWin.addEventListener(type, onOpeningKey, true))
+      keyCleanups.push(frames.addEventListener(type, onOpeningKey, true))
     })
+    openingFrame.request(stopOpening)
   }
 
   return () => {
     openingFrame.cancel()
+    stopOpening()
     focusFrame.cancel()
     pointerFrames.forEach((frame) => frame.cancel())
     pointerFrames.clear()

@@ -32,6 +32,7 @@ export default function Page() {
               {api().valueAsString || "Select option"}
               <span {...api().getIndicatorProps()}>▼</span>
             </button>
+            <button {...api().getClearTriggerProps()}>X</button>
           </div>
 
           <form

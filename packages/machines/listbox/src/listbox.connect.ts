@@ -42,7 +42,6 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
   const highlightedValue = context.get("highlightedValue")
   const highlightedItem = context.get("highlightedItem")
 
-  const isTypingAhead = computed("isTypingAhead")
   const interactive = computed("isInteractive")
 
   const ariaActiveDescendant = highlightedValue ? dom.getItemId(scope, highlightedValue) : undefined
@@ -69,6 +68,12 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
       highlighted: highlighted && (inputState.focused ? focused : focusVisible),
       selected: context.get("value").includes(value),
     }
+  }
+
+  // Read when called: the item can become disabled after this render
+  function isHighlightedItemDisabled() {
+    const collection = prop("collection")
+    return collection.getItemDisabled(collection.find(context.get("highlightedValue")))
   }
 
   return {
@@ -144,7 +149,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "aria-controls": dom.getContentId(scope),
         "aria-autocomplete": "list",
         "aria-activedescendant": ariaActiveDescendant,
-        spellCheck: false,
+        spellCheck: "false",
         enterKeyHint: "go",
         onFocus() {
           queueMicrotask(() => {
@@ -197,12 +202,14 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               break
             }
 
-            case "Enter":
-              if (highlightedValue != null) {
-                event.preventDefault()
-                send({ type: "ITEM.CLICK", value: highlightedValue })
-              }
+            case "Enter": {
+              const highlightedValue = context.get("highlightedValue")
+              if (highlightedValue == null) return
+              event.preventDefault()
+              if (isHighlightedItemDisabled()) return
+              send({ type: "ITEM.CLICK", value: highlightedValue })
               break
+            }
             default:
               break
           }
@@ -416,7 +423,8 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               send({ type: "NAVIGATE", value: nextValue, shiftKey })
             },
             Enter() {
-              send({ type: "ITEM.CLICK", value: highlightedValue })
+              if (isHighlightedItemDisabled()) return
+              send({ type: "ITEM.CLICK", value: context.get("highlightedValue") })
             },
             a(event) {
               if (isCtrlOrMetaKey(event) && computed("multiple") && !prop("disallowSelectAll")) {
@@ -425,7 +433,11 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               }
             },
             Space(event) {
-              if (isTypingAhead && prop("typeahead")) {
+              // Leave Space to the fields and buttons inside the list
+              if (target === event.currentTarget) event.preventDefault()
+
+              // Read at keydown: the search ends on a timer, without a re-render
+              if (computed("isTypingAhead") && prop("typeahead")) {
                 send({ type: "CONTENT.TYPEAHEAD", key: event.key })
               } else {
                 keyMap.Enter?.(event)

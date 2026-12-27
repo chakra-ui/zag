@@ -17,3 +17,15 @@ test("dragging the vertical thumb only marks the vertical axis", async ({ page }
   await expect(thumb(page, "horizontal")).not.toHaveAttribute("data-dragging")
   await expect(scrollbar(page, "horizontal")).not.toHaveAttribute("data-dragging")
 })
+
+test("scrolling down only marks the vertical axis", async ({ page }) => {
+  await page.goto("/scroll-area/basic")
+
+  await thumb(page, "vertical").hover()
+  await page.mouse.wheel(0, 100)
+
+  await expect(thumb(page, "vertical")).toHaveAttribute("data-scrolling", "")
+  await expect(scrollbar(page, "vertical")).toHaveAttribute("data-scrolling", "")
+  await expect(thumb(page, "horizontal")).not.toHaveAttribute("data-scrolling")
+  await expect(scrollbar(page, "horizontal")).not.toHaveAttribute("data-scrolling")
+})

@@ -67,7 +67,8 @@ its usual time. Opening is handled by rules, not by a late start:
   of opening.
 - **A touch** counts on its own click; a `pointercancel` or a newer press before it means it never got one.
 
-Teardown removes the listeners and cancels queued checks.
+The key listeners for the Tab rule live only for that first frame. Teardown removes the listeners and cancels queued
+checks.
 
 ## Where frames are used
 

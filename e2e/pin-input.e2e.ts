@@ -496,6 +496,14 @@ test.describe("pin input / controlled", () => {
     await I.seeValues("", "", "")
   })
 
+  test("should clear a single slot from code", async ({ page }) => {
+    await I.clickButton("set-value")
+    await I.seeValues("1", "2", "3")
+
+    await page.getByRole("button", { name: "Clear second" }).click()
+    await I.seeValues("1", "", "3")
+  })
+
   test("should allow typing after external set", async () => {
     await I.clickButton("set-value")
     await I.seeValues("1", "2", "3")

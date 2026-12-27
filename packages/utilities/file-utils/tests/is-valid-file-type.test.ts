@@ -12,6 +12,11 @@ describe("isValidFileType", () => {
     expect(accepts([], file("a.png", "image/png"))).toBe(true)
   })
 
+  test("ignores blank entries", () => {
+    expect(accepts(" ", file("a.png", "image/png"))).toBe(true)
+    expect(accepts("image/*,", file("data"))).toBe(false)
+  })
+
   test("matches an exact mime type", () => {
     expect(accepts("image/png", file("a.png", "image/png"))).toBe(true)
     expect(accepts("image/png", file("a.pdf", "application/pdf"))).toBe(false)

@@ -94,6 +94,13 @@ export class NumberInputModel extends Model {
     await this.page.mouse.up()
   }
 
+  async wheelBy(deltaY: number) {
+    await this.input.hover()
+    await this.page.mouse.wheel(0, deltaY)
+    // Wheel events are dispatched without waiting for their handlers
+    await this.wait(100)
+  }
+
   async waitForTick(n: number) {
     // these match the delays in the machine
     const CHANGE_INTERVAL = 50

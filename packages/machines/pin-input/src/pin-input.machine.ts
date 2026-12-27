@@ -265,8 +265,7 @@ export const machine = createMachine({
         })
       },
       setValueAtIndex({ context, event, computed }) {
-        const nextValue = getNextValue(computed("focusedValue"), event.value)
-        context.set("value", setValueAtIndex(computed("_value"), event.index, nextValue))
+        context.set("value", setValueAtIndex(computed("_value"), event.index, event.value.slice(-1)))
       },
       clearValue({ context }) {
         const nextValue = Array.from<string>({ length: context.get("count") }).fill("")

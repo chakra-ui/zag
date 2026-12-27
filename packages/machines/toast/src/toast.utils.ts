@@ -40,12 +40,16 @@ export function getGroupPlacementStyle(service: ToastGroupService, placement: Pl
     display: "flex",
     flexDirection: "column",
     "--gap": `${gap}px`,
-    "--first-height": `${heights[0]?.height || 0}px`,
     "--viewport-offset-left": computedOffset.left,
     "--viewport-offset-right": computedOffset.right,
     "--viewport-offset-top": computedOffset.top,
     "--viewport-offset-bottom": computedOffset.bottom,
     zIndex: MAX_Z_INDEX,
+  }
+
+  const firstHeight = heights[0]?.height
+  if (firstHeight) {
+    styles["--first-height"] = `${firstHeight}px`
   }
 
   let alignItems: Style["alignItems"] = "center"
