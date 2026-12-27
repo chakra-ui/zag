@@ -26,6 +26,17 @@ test("visibility trigger conveys its state through its label, not aria-expanded"
   await I.seeVisibilityTriggerLabel("Hide password")
 })
 
+test("should toggle password visibility when read-only", async () => {
+  await I.controls.bool("readOnly")
+
+  await I.clickVisibilityTrigger()
+  await I.canSeePassword()
+
+  await I.visibilityTrigger.focus()
+  await I.pressKey("Enter")
+  await I.cantSeePassword()
+})
+
 test("keyboard: toggle visibility from the trigger and keep focus on it", async () => {
   await I.input.focus()
   await I.pressKey("Tab")
