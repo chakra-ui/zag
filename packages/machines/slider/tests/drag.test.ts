@@ -182,7 +182,27 @@ describe("slider / controlled drag", () => {
     await release()
     expect(onValueChange).toHaveBeenLastCalledWith(withValue([50, 60]))
     expect(api().value).toEqual([20, 60])
+    expect(onValueChangeEnd).toHaveBeenCalledTimes(1)
+    expect(onValueChangeEnd).toHaveBeenLastCalledWith(withValue([50, 60]))
+  })
+
+  test("a parent that ignores changes gets no end when the drag returns to its start", async () => {
+    const { pressThumb, dragTo, release, onValueChangeEnd } = setup({ thumbs: 2, value: [20, 60] })
+    await pressThumb(0)
+    await dragTo(40)
+    await dragTo(20)
+    await release()
     expect(onValueChangeEnd).not.toHaveBeenCalled()
+  })
+
+  test("reports the value lowered by max during the drag", async () => {
+    const { pressThumb, dragTo, setProps, release, onValueChangeEnd } = setup({ thumbs: 2, defaultValue: [20, 60] })
+    await pressThumb(1)
+    await dragTo(80)
+    await setProps({ max: 50 })
+    await release()
+    expect(onValueChangeEnd).toHaveBeenCalledTimes(1)
+    expect(onValueChangeEnd).toHaveBeenLastCalledWith(withValue([20, 50]))
   })
 
   test("stops at a thumb the parent moved during the drag", async () => {

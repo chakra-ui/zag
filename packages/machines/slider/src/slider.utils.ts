@@ -342,3 +342,9 @@ export const toThumbSize = (size: number | Size | undefined): Size | null => {
   if (size == null) return null
   return typeof size === "number" ? { width: size, height: size } : size
 }
+
+/** Sets the value and remembers it, so `onValueChangeEnd` can report it. */
+export function requestValue({ context, refs }: Pick<Ctx, "context" | "refs">, value: number[]) {
+  refs.set("nextValue", value)
+  context.set("value", value)
+}

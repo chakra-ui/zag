@@ -11,3 +11,6 @@
   the thumb that needs to move does.
 
 - Sort values passed out of order.
+
+- Fix `onValueChangeEnd` not firing in React when a controlled slider changes from a timeout or promise. It now reports
+  the last value sent to `onValueChange`, even if the parent ignores or adjusts it.

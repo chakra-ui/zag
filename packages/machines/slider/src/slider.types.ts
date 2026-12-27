@@ -280,10 +280,15 @@ export interface SliderSchema {
      */
     thumbDragOffset: { x: number; y: number } | null
     /**
-     * The values when a thumb drag starts.
-     * Used for swap collision behavior to determine swap direction.
+     * The values before the current drag, key press or programmatic change.
+     * Used to skip `onValueChangeEnd` when nothing changed, and for the swap direction.
      */
     startValue: number[] | null
+    /**
+     * The last values asked for since then, reported by `onValueChangeEnd`.
+     * A controlled parent may not have applied them.
+     */
+    nextValue: number[] | null
     /**
      * The reason of the last pointer-driven change, reported by `onValueChangeEnd`.
      */
