@@ -5,10 +5,10 @@ import {
   getEventTarget,
   isAnchorElement,
   isComposingEvent,
-  isCtrlOrMetaKey,
   isEditableElement,
   isLeftClick,
   isModifierKey,
+  isSelectAllKey,
 } from "@zag-js/dom-query"
 import { getFocusables, isInteractiveDescendant } from "@zag-js/dom-query/tabbable"
 import type { EventKeyMap, NormalizeProps, PropTypes, Required } from "@zag-js/types"
@@ -361,11 +361,6 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
               event.preventDefault()
               send({ type: "SIBLINGS.EXPAND", id: nodeId, src: "keyboard" })
             },
-            a(event) {
-              if (!isCtrlOrMetaKey(event) || node.dataset.disabled) return
-              event.preventDefault()
-              send({ type: "SELECTED.ALL", moveFocus: true, src: "select-all" })
-            },
             F2(event) {
               if (node.dataset.disabled) return
 
@@ -385,9 +380,14 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
             },
           }
 
-          const key = getEventKey(event, { dir: prop("dir") })
-          // `a` is only a shortcut with Ctrl/Cmd (select all), otherwise let it reach typeahead
-          const exec = key === "a" && !isCtrlOrMetaKey(event) ? undefined : keyMap[key]
+          if (isSelectAllKey(event)) {
+            if (prop("selectionMode") !== "multiple" || node.dataset.disabled) return
+            event.preventDefault()
+            send({ type: "SELECTED.ALL", moveFocus: true, src: "select-all" })
+            return
+          }
+
+          const exec = keyMap[getEventKey(event, { dir: prop("dir") })]
 
           if (exec) {
             exec(event)

@@ -110,6 +110,12 @@ test.describe("gridlist / typeahead", () => {
     await page.goto("/gridlist/basic")
   })
 
+  test("lowercase a moves focus to the matching row", async () => {
+    await I.focusItem("Inbox")
+    await I.type("a")
+    await I.seeItemIsFocused("Archive")
+  })
+
   test("Space typed during a search doesn't select the row or scroll the page", async ({ ui }) => {
     await ui.resizeWindow({ width: 1000, height: 300 })
     await I.focusItem("Inbox")

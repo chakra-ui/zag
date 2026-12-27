@@ -8,6 +8,7 @@ import {
   getEventTarget,
   isCtrlOrMetaKey,
   isEditableElement,
+  isSelectAllKey,
 } from "@zag-js/dom-query"
 import { getFocusables, isFocusable, isInteractiveDescendant } from "@zag-js/dom-query/tabbable"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
@@ -332,12 +333,6 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
                 send({ type: "ITEM.CLICK", value: current, src: "item-select" })
               }
             },
-            a(event) {
-              if (isCtrlOrMetaKey(event) && multiple && !prop("disallowSelectAll")) {
-                event.preventDefault()
-                send({ type: "VALUE.SET", value: selectAllValues(collection, context.get("value")), src: "select-all" })
-              }
-            },
             Escape(event) {
               if (!prop("deselectable")) return
               if (context.get("value").length === 0) return
@@ -345,6 +340,13 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               event.stopPropagation()
               send({ type: "ESCAPE.KEY", src: "escape-key" })
             },
+          }
+
+          if (isSelectAllKey(event)) {
+            if (!multiple || prop("disallowSelectAll")) return
+            event.preventDefault()
+            send({ type: "VALUE.SET", value: selectAllValues(collection, context.get("value")), src: "select-all" })
+            return
           }
 
           const exec = keyMap[getEventKey(event)]

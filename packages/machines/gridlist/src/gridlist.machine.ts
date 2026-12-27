@@ -329,13 +329,14 @@ export const machine = createMachine({
         setFocusedValue({ context, refs }, event.value, "pointer")
       },
 
-      focusMatchingItem({ context, prop, event, refs }) {
+      focusMatchingItem(params) {
+        const { context, prop, event, refs } = params
         const value = prop("collection").findByText(refs.get("typeahead").type(event.key), {
           activeValue: context.get("focusedValue"),
         })
 
         if (value == null) return
-        setFocusedValue({ context, refs }, value, "typeahead")
+        focusItemEl({ ...params, event: { ...event, value } }, "typeahead")
       },
 
       setFocusedItem(params) {

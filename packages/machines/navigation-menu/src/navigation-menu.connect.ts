@@ -5,6 +5,7 @@ import {
   getWindow,
   getEventTarget,
   getNativeEvent,
+  isCtrlOrMetaKey,
   isSelfTarget,
   isVirtualClick,
   visuallyHiddenStyle,
@@ -350,7 +351,7 @@ export function connect<T extends PropTypes>(
 
           target.dispatchEvent(linkSelectEvent)
 
-          if (closeOnClick && !linkSelectEvent.defaultPrevented && !event.metaKey) {
+          if (closeOnClick && !linkSelectEvent.defaultPrevented && !isCtrlOrMetaKey(event)) {
             send({ type: "CLOSE", src: "item-select" })
           }
         },

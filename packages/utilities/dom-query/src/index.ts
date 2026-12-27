@@ -56,6 +56,7 @@ export {
   isModifierKey,
   getModifierKeys,
   isPrintableKey,
+  isSelectAllKey,
   type EventMove,
   type EventMoveOptions,
   type ModifierKeys,

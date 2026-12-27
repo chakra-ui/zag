@@ -20,6 +20,7 @@ import {
   isDownloadingEvent,
   isEditableElement,
   isOpeningInNewTab,
+  isSelectAllKey,
 } from "@zag-js/dom-query"
 import { getInteractionModality } from "@zag-js/dom-query/focus-visible"
 import type { EventKeyMap, NormalizeProps, PropTypes } from "@zag-js/types"
@@ -552,12 +553,6 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               if (isHighlightedItemDisabled()) return
               send({ type: "ITEM.CLICK", value: highlightedValue, src: getItemClickSrc(highlightedValue) })
             },
-            a(event) {
-              if (isCtrlOrMetaKey(event) && computed("multiple") && !prop("disallowSelectAll")) {
-                event.preventDefault()
-                send({ type: "VALUE.SET", value: selectAllValues(listCollection(), value), src: "select-all" })
-              }
-            },
             Space(event) {
               // Leave Space to the fields and buttons inside the list
               if (target?.matches("[role=listbox], [role=option]")) event.preventDefault()
@@ -578,9 +573,14 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
             },
           }
 
-          const key = getEventKey(event, { dir: prop("dir") })
-          // `a` is only a shortcut with the ctrl or meta key (select all), otherwise let it reach typeahead
-          const exec = key === "a" && !isCtrlOrMetaKey(event) ? undefined : keyMap[key]
+          if (isSelectAllKey(event)) {
+            if (!computed("multiple") || prop("disallowSelectAll")) return
+            event.preventDefault()
+            send({ type: "VALUE.SET", value: selectAllValues(listCollection(), value), src: "select-all" })
+            return
+          }
+
+          const exec = keyMap[getEventKey(event, { dir: prop("dir") })]
 
           if (exec) {
             exec(event)
