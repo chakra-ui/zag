@@ -1,5 +1,14 @@
 # @zag-js/presence
 
+## 2.0.0-next.9
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/core@2.0.0-next.9
+  - @zag-js/dom-query@2.0.0-next.9
+  - @zag-js/types@2.0.0-next.9
+
 ## 2.0.0-next.8
 
 ### Patch Changes

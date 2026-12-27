@@ -1,5 +1,9 @@
 # @zag-js/types
 
+## 2.0.0-next.9
+
+No changes in this release.
+
 ## 2.0.0-next.8
 
 ### Minor Changes

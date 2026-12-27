@@ -1,5 +1,20 @@
 # @zag-js/drawer
 
+## 2.0.0-next.9
+
+### Patch Changes
+
+- [#3892](https://github.com/chakra-ui/zag/pull/3892)
+  [`787c731`](https://github.com/chakra-ui/zag/commit/787c731bc25931df425a32a6fc0c95aab09ed5dd) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix stacked drawers finishing their resize late when
+  the drawer in front closes.
+- Updated dependencies [[`0552537`](https://github.com/chakra-ui/zag/commit/0552537809cb2fcba8a880e02bb1c154df01c709),
+  [`570be98`](https://github.com/chakra-ui/zag/commit/570be98ad8687dfbe2afb61e9e5885087b5db4cd)]:
+  - @zag-js/utils@2.0.0-next.9
+  - @zag-js/core@2.0.0-next.9
+  - @zag-js/dom-query@2.0.0-next.9
+  - @zag-js/types@2.0.0-next.9
+
 ## 2.0.0-next.8
 
 ### Patch Changes

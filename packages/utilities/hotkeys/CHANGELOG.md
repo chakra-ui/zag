@@ -1,5 +1,12 @@
 # @zag-js/hotkeys
 
+## 2.0.0-next.9
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @zag-js/dom-query@2.0.0-next.9
+
 ## 2.0.0-next.8
 
 ### Patch Changes
