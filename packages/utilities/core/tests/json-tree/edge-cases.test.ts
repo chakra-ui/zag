@@ -145,4 +145,40 @@ describe("edge cases", () => {
       ]
     `)
   })
+
+  test("invalid dates show as Invalid Date", () => {
+    const date = new Date(NaN)
+    expect(preview(date)).toBe("Invalid Date")
+    expect(preview({ date })).toBe("{ date: Invalid Date }")
+    expect(preview([date])).toBe("(1) [ Invalid Date ]")
+    expect(preview(new Set([date]))).toBe("Set(1) { Invalid Date }")
+    expect(preview(new Map([["date", date]]))).toBe('Map(1) { "date" => Invalid Date }')
+  })
+
+  test("a stack property that isn't a string is described by its value", () => {
+    expect(getAccessibleDescription(jsonToTree({ stack: 5 }).children![0])).toBe("stack: 5")
+    expect(getAccessibleDescription(jsonToTree({ stack: true }).children![0])).toBe("stack: true")
+  })
+
+  test("an object isn't taken for a typed array by its constructor's name", () => {
+    expect(preview({ constructor: { name: "Uint8Array" } })).toBe("{ constructor: Object }")
+    expect(preview(new Uint8Array([1, 2]))).toBe("Uint8Array(2) [ 1, 2 ]")
+  })
+
+  test("a map key without a prototype", () => {
+    expect(preview(new Map([[Object.create(null), 1]]))).toBe("Map(1) { Object => 1 }")
+  })
+
+  test("React element props that can't become a string", () => {
+    const element = (props: any) => ({
+      $$typeof: Symbol.for("react.element"),
+      type: "div",
+      key: null,
+      ref: null,
+      props,
+    })
+    expect(preview(element({ id: Symbol("a") }))).toBe("<div id={Symbol(a)} />")
+    expect(preview(element({ style: Object.create(null) }))).toBe("<div style={[object Object]} />")
+    expect(preview(element(null))).toBe("<div />")
+  })
 })

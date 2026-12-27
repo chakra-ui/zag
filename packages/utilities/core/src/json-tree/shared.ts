@@ -18,6 +18,15 @@ export function defu<T>(a: T, b: Partial<T>): T {
 export const isObj = (v: unknown): v is Record<string, unknown> =>
   v != null && typeof v === "object" && !Array.isArray(v)
 
+// `String` throws for an object without a prototype
+export function toText(value: unknown): string {
+  try {
+    return String(value)
+  } catch {
+    return typeOf(value)
+  }
+}
+
 export const typeOf = (value: any): string => Object.prototype.toString.call(value)
 
 export function getNonEnumerableKeys(value: object, enumerableKeys: string[]): string[] {
