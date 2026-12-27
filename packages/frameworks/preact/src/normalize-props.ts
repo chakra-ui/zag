@@ -30,5 +30,7 @@ export const normalizeProps = createNormalizer<PropTypes>((props: Dict) => {
   for (const key in props) {
     normalized[toPreactProp(key)] = props[key]
   }
+  // Preact drops the attribute for `false`, which leaves spellcheck on
+  if (normalized.spellCheck === false) normalized.spellCheck = "false"
   return normalized
 })
