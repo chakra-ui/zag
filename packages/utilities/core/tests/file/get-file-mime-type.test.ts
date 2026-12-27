@@ -13,6 +13,11 @@ describe("getFileMimeType", () => {
     expect(getFileMimeType("Report.Pdf")).toBe("application/pdf")
   })
 
+  test("knows macro-enabled Office and iWork documents", () => {
+    expect(getFileMimeType("budget.xlsm")).toBe("application/vnd.ms-excel.sheet.macroenabled.12")
+    expect(getFileMimeType("report.pages")).toBe("application/vnd.apple.pages")
+  })
+
   test("returns null for an unknown extension", () => {
     expect(getFileMimeType("notes.unknownext")).toBeNull()
     expect(getFileMimeType("file.")).toBeNull()
