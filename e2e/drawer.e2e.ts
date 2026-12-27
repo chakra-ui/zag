@@ -221,6 +221,34 @@ test.describe("drawer", () => {
   })
 })
 
+test.describe("drawer / swipeDirection changed while open", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new DrawerModel(page)
+    await I.goto()
+    await I.clickTrigger()
+    await I.waitForOpenState()
+    await controls(page).select("swipeDirection", "up")
+    await I.seeSwipeDirection("up")
+    await I.waitForOpenState()
+  })
+
+  test("closes when dragged toward the new direction", async () => {
+    await I.mouseDragGrabber("up", 500)
+    await I.dontSeeContent()
+  })
+
+  test("closes when swiped toward the new direction with touch", async () => {
+    await I.touchPointerDragGrabber("up", 500)
+    await I.dontSeeContent()
+  })
+
+  test("stays open when dragged toward the old direction", async () => {
+    await I.mouseDragGrabber("down", 500)
+    await I.waitForSnapComplete()
+    await I.seeOpenState()
+  })
+})
+
 test.describe("drawer [non-modal]", () => {
   test.beforeEach(async ({ page }) => {
     I = new DrawerModel(page)

@@ -18,7 +18,7 @@ const DEFERRED_DRAG_MIN_MAIN_AXIS_PX = 6
 const DEFERRED_DRAG_MAIN_OVER_CROSS_RATIO = 1.35
 
 interface VelocitySample {
-  axis: number
+  point: Point
   time: number
 }
 
@@ -37,13 +37,10 @@ export interface SwipeMoveDetails {
   target: Element | null
   event: PointerEvent | TouchEvent
   pointerType: SwipePointerType
-  axis: GestureAxis
-  swipeDirection: PhysicalSwipeDirection
 }
 
 export interface SwipeEndDetails {
   point: Point
-  swipeDirection: PhysicalSwipeDirection
 }
 
 export interface SwipeStartDetails {
@@ -51,8 +48,6 @@ export interface SwipeStartDetails {
   target: Element | null
   event: PointerEvent | TouchEvent
   pointerType: SwipePointerType
-  axis: GestureAxis
-  swipeDirection: PhysicalSwipeDirection
 }
 
 export interface SwipeInterruptDetails {
@@ -65,7 +60,6 @@ export interface SwipeInterruptDetails {
 export interface SwipeTrackingOptions {
   getDoc: () => Document
   getSelectionTarget?: () => HTMLElement | null
-  swipeDirection: PhysicalSwipeDirection | (() => PhysicalSwipeDirection)
   onStart?: (details: SwipeStartDetails) => void
   onMove: (details: SwipeMoveDetails) => void
   onEnd: (details: SwipeEndDetails) => void
@@ -95,12 +89,9 @@ export function isNegativeSwipeDirection(direction: PhysicalSwipeDirection): boo
 export class SwipeSession {
   private startPoint: Point | null = null
   private startTarget: EventTarget | null = null
-  private velocity: number | null = null
   private samples: VelocitySample[] = []
   private sampleStartIndex = 0
-  private gestureStartAxis: number | null = null
-  private gestureStartTime: number | null = null
-  private gestureSign = 1
+  private gestureStart: VelocitySample | null = null
   private pendingSwipe: PendingSwipe | null = null
 
   setStartPoint(point: Point, target: EventTarget | null = null) {
@@ -148,19 +139,12 @@ export class SwipeSession {
     return currentAxis - startAxis
   }
 
-  track(point: Point, axis: GestureAxis, sign: number) {
-    const axisValue = this.getAxisValue(point, axis)
-    const now = performance.now()
+  track(point: Point) {
+    const sample = { point, time: performance.now() }
+    this.gestureStart ??= sample
+    this.samples.push(sample)
 
-    if (this.gestureStartAxis === null) {
-      this.gestureStartAxis = axisValue
-      this.gestureStartTime = now
-      this.gestureSign = sign
-    }
-
-    this.samples.push({ axis: axisValue, time: now })
-
-    const cutoff = now - VELOCITY_WINDOW_MS
+    const cutoff = sample.time - VELOCITY_WINDOW_MS
     while (this.sampleStartIndex < this.samples.length && this.samples[this.sampleStartIndex].time < cutoff) {
       this.sampleStartIndex += 1
     }
@@ -169,58 +153,40 @@ export class SwipeSession {
       this.samples = this.samples.slice(this.sampleStartIndex)
       this.sampleStartIndex = 0
     }
-
-    const sampleCount = this.samples.length - this.sampleStartIndex
-    if (sampleCount < MIN_VELOCITY_SAMPLES) {
-      this.velocity = 0
-      return
-    }
-
-    const oldest = this.samples[this.sampleStartIndex]
-    const newest = this.samples[this.samples.length - 1]
-    const dt = newest.time - oldest.time
-
-    if (dt <= 0) {
-      this.velocity = 0
-      return
-    }
-
-    const delta = (newest.axis - oldest.axis) * sign
-    const velocity = (delta / dt) * 1000
-    this.velocity = Number.isFinite(velocity) ? velocity : 0
   }
 
-  getReleaseVelocity(): number {
-    const now = performance.now()
+  private getVelocityBetween(
+    from: VelocitySample,
+    to: VelocitySample,
+    direction: PhysicalSwipeDirection,
+    minDuration = 0,
+  ): number {
+    const duration = Math.max(to.time - from.time, minDuration)
+    if (duration <= 0) return 0
+    const axis = this.getGestureAxis(direction)
+    const delta =
+      (this.getAxisValue(to.point, axis) - this.getAxisValue(from.point, axis)) * this.getGestureSign(direction)
+    const velocity = (delta / duration) * 1000
+    return Number.isFinite(velocity) ? velocity : 0
+  }
+
+  getReleaseVelocity(direction: PhysicalSwipeDirection): number {
+    const newest = this.samples[this.samples.length - 1]
+    if (!newest || !this.gestureStart) return 0
+
     const sampleCount = this.samples.length - this.sampleStartIndex
-
-    if (sampleCount >= MIN_VELOCITY_SAMPLES) {
-      const newest = this.samples[this.samples.length - 1]
-      if (now - newest.time <= MAX_RELEASE_VELOCITY_AGE_MS) {
-        return this.velocity ?? 0
-      }
+    const isFresh = performance.now() - newest.time <= MAX_RELEASE_VELOCITY_AGE_MS
+    if (sampleCount >= MIN_VELOCITY_SAMPLES && isFresh) {
+      return this.getVelocityBetween(this.samples[this.sampleStartIndex], newest, direction)
     }
 
-    if (this.gestureStartAxis !== null && this.gestureStartTime !== null) {
-      const lastSample = this.samples[this.samples.length - 1]
-      if (lastSample) {
-        const dt = Math.max(lastSample.time - this.gestureStartTime, MIN_GESTURE_DURATION_MS)
-        const delta = (lastSample.axis - this.gestureStartAxis) * this.gestureSign
-        const velocity = (delta / dt) * 1000
-        return Number.isFinite(velocity) ? velocity : 0
-      }
-    }
-
-    return this.velocity ?? 0
+    return this.getVelocityBetween(this.gestureStart, newest, direction, MIN_GESTURE_DURATION_MS)
   }
 
   clearVelocityTracking() {
     this.samples = []
     this.sampleStartIndex = 0
-    this.velocity = null
-    this.gestureStartAxis = null
-    this.gestureStartTime = null
-    this.gestureSign = 1
+    this.gestureStart = null
   }
 
   clear() {
@@ -278,33 +244,14 @@ export class SwipeSession {
   }
 
   bind(options: SwipeTrackingOptions) {
-    const {
-      getDoc,
-      getSelectionTarget,
-      swipeDirection,
-      onStart,
-      onMove,
-      onEnd,
-      onCancel,
-      preventDefault,
-      cancelOnInterrupt,
-    } = options
+    const { getDoc, getSelectionTarget, onStart, onMove, onEnd, onCancel, preventDefault, cancelOnInterrupt } = options
 
     const doc = getDoc()
     let usingTouchEvents = false
     let restoreSelection: (() => void) | undefined
-    const readDirection = () => (typeof swipeDirection === "function" ? swipeDirection() : swipeDirection)
-    const getGeometry = () => {
-      const direction = readDirection()
-      return {
-        direction,
-        axis: this.getGestureAxis(direction),
-        sign: this.getGestureSign(direction),
-      }
-    }
 
-    const trackPoint = (point: Point, axis: GestureAxis, sign: number) => {
-      this.track(point, axis, sign)
+    const trackPoint = (point: Point) => {
+      this.track(point)
     }
 
     const startSelectionGuard = () => {
@@ -326,16 +273,13 @@ export class SwipeSession {
       if (event.pointerType === "touch" && usingTouchEvents) return
       const point = getEventPoint(event)
       const target = getEventTarget<Element>(event)
-      const { direction, axis, sign } = getGeometry()
       if (isSwiping()) startSelectionGuard()
-      trackPoint(point, axis, sign)
+      trackPoint(point)
       onMove({
         point,
         target,
         event,
         pointerType: event.pointerType as SwipePointerType,
-        axis,
-        swipeDirection: direction,
       })
     }
 
@@ -345,7 +289,7 @@ export class SwipeSession {
         return
       }
       stopSelectionGuard()
-      onEnd({ point: getEventPoint(event), swipeDirection: readDirection() })
+      onEnd({ point: getEventPoint(event) })
     }
 
     function onPointerCancel(event: PointerEvent) {
@@ -362,8 +306,7 @@ export class SwipeSession {
       usingTouchEvents = true
       const point = getEventPoint(event)
       const target = getEventTarget<Element>(event)
-      const { direction, axis } = getGeometry()
-      onStart?.({ point, target, event, pointerType: "touch", axis, swipeDirection: direction })
+      onStart?.({ point, target, event, pointerType: "touch" })
     }
 
     function onTouchMoveEvent(event: TouchEvent) {
@@ -371,20 +314,19 @@ export class SwipeSession {
       usingTouchEvents = true
       const point = getEventPoint(event)
       const target = getEventTarget<Element>(event)
-      const { direction, axis, sign } = getGeometry()
-      const details = { point, target, event, pointerType: "touch" as const, axis, swipeDirection: direction }
+      const details = { point, target, event, pointerType: "touch" as const }
       if (preventDefault?.(details) && event.cancelable) {
         event.preventDefault()
       }
       startSelectionGuard()
-      trackPoint(point, axis, sign)
+      trackPoint(point)
       onMove(details)
     }
 
     function onTouchEnd(event: TouchEvent) {
       if (event.touches.length !== 0) return
       stopSelectionGuard()
-      onEnd({ point: getEventPoint(event), swipeDirection: readDirection() })
+      onEnd({ point: getEventPoint(event) })
     }
 
     function onTouchCancel() {

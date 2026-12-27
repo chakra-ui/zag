@@ -200,6 +200,14 @@ export class DrawerModel extends Model {
     await this.content.evaluate((el) => Promise.allSettled(el.getAnimations().map((animation) => animation.finished)))
   }
 
+  seeOpenState() {
+    return expect(this.content).toHaveAttribute("data-state", "open")
+  }
+
+  seeSwipeDirection(direction: "up" | "down" | "left" | "right") {
+    return expect(this.content).toHaveAttribute("data-swipe-direction", direction)
+  }
+
   waitForClosedState() {
     return expect(this.content).toHaveAttribute("data-state", "closed")
   }

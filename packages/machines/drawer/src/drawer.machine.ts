@@ -125,6 +125,7 @@ export const machine = createMachine<DrawerSchema>({
       focusFrame: AnimationFrame.create(),
       swipeSession: new DrawerSwipeSession({
         preventDragOnScroll: () => prop("preventDragOnScroll"),
+        getSwipeDirection: () => resolveSwipeDirection(prop("swipeDirection"), prop("dir")),
       }),
       snapBackFrame: AnimationFrame.create(),
       returnFocusEl: null,
@@ -578,8 +579,7 @@ export const machine = createMachine<DrawerSchema>({
 
       setDragOffset({ context, event, refs, computed }) {
         const swipeSession = refs.get("swipeSession")
-        const physicalSwipeDirection = event.swipeDirection ?? computed("physicalSwipeDirection")
-        swipeSession.setDragOffset(event.point, getActiveSnapOffset(context), physicalSwipeDirection)
+        swipeSession.setDragOffset(event.point, getActiveSnapOffset(context), computed("physicalSwipeDirection"))
         context.set("dragOffset", swipeSession.getDragOffset())
       },
 
@@ -829,12 +829,11 @@ export const machine = createMachine<DrawerSchema>({
         return ariaHidden(getElements, { defer: true })
       },
 
-      trackPointerMove({ scope, send, refs, computed }) {
+      trackPointerMove({ scope, send, refs }) {
         return refs.get("swipeSession").bindDragTracking({
           getDoc: () => scope.getDoc(),
           getContentEl: () => dom.getContentEl(scope),
           getSwipeAreaEl: () => dom.getSwipeAreaEl(scope),
-          swipeDirection: () => computed("physicalSwipeDirection"),
           onMove(details) {
             send({ type: "POINTER_MOVE", ...details })
           },
@@ -928,12 +927,11 @@ export const machine = createMachine<DrawerSchema>({
         })
       },
 
-      trackSwipeOpenPointerMove({ scope, send, refs, computed }) {
+      trackSwipeOpenPointerMove({ scope, send, refs }) {
         return refs.get("swipeSession").bindSwipeOpenTracking({
           getDoc: () => scope.getDoc(),
           getContentEl: () => dom.getContentEl(scope),
           getSwipeAreaEl: () => dom.getSwipeAreaEl(scope),
-          swipeDirection: () => computed("physicalSwipeDirection"),
           onMove(details) {
             send({ type: "POINTER_MOVE", ...details })
           },
