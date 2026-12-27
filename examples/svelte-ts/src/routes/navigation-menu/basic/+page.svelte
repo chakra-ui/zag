@@ -31,7 +31,7 @@
       <div {...api.getItemProps({ value: "products" })}>
         <button {...api.getTriggerProps({ value: "products" })}>
           Products
-          <span {...api.getIndicatorProps({ type: "trigger", value: "products" })}>
+          <span {...api.getTriggerIndicatorProps({ value: "products" })}>
             <svg
               width="16"
               height="16"
@@ -50,7 +50,7 @@
           <Presence {...api.getIndicatorProps()}>
             <div {...api.getArrowProps()}></div>
           </Presence>
-          {#each renderLinks( { value: "products", items: ["Analytics Platform", "Customer Engagement", "Marketing Automation", "Data Integration", "Enterprise Solutions", "API Documentation"] }, ) as { item, index, value }}
+          {#each renderLinks( { value: "products", items: ["Analytics Platform", "Customer Engagement", "Marketing Automation", "Data Integration", "Enterprise Solutions", "API Documentation"] } ) as { item, index, value }}
             <a href="#" {...api.getLinkProps({ value })}>
               {item}
             </a>
@@ -61,7 +61,7 @@
       <div {...api.getItemProps({ value: "company" })}>
         <button {...api.getTriggerProps({ value: "company" })}>
           Company
-          <span {...api.getIndicatorProps({ type: "trigger", value: "company" })}>
+          <span {...api.getTriggerIndicatorProps({ value: "company" })}>
             <svg
               width="16"
               height="16"
@@ -80,7 +80,7 @@
           <Presence {...api.getIndicatorProps()}>
             <div {...api.getArrowProps()}></div>
           </Presence>
-          {#each renderLinks( { value: "company", items: ["About Us", "Leadership Team", "Careers", "Press Releases"] }, ) as { item, index, value }}
+          {#each renderLinks( { value: "company", items: ["About Us", "Leadership Team", "Careers", "Press Releases"] } ) as { item, index, value }}
             <a href="#" {...api.getLinkProps({ value })}>
               {item}
             </a>
@@ -91,7 +91,7 @@
       <div {...api.getItemProps({ value: "developers" })}>
         <button {...api.getTriggerProps({ value: "developers" })}>
           Developers
-          <span {...api.getIndicatorProps({ type: "trigger", value: "developers" })}>
+          <span {...api.getTriggerIndicatorProps({ value: "developers" })}>
             <svg
               width="16"
               height="16"
@@ -110,7 +110,7 @@
           <Presence {...api.getIndicatorProps()}>
             <div {...api.getArrowProps()}></div>
           </Presence>
-          {#each renderLinks( { value: "developers", items: ["Investors", "Partners", "Corporate Responsibility"] }, ) as { item, index, value }}
+          {#each renderLinks( { value: "developers", items: ["Investors", "Partners", "Corporate Responsibility"] } ) as { item, index, value }}
             <a href="#" {...api.getLinkProps({ value })}>
               {item}
             </a>

@@ -10,7 +10,6 @@ export type {
   ArrowProps,
   ContentProps,
   ElementIds,
-  IndicatorProps,
   IntlTranslations,
   ViewportProps,
   ItemProps,
