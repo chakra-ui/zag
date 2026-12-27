@@ -212,7 +212,7 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
         "aria-controls": dom.getListId(scope),
         "aria-autocomplete": "list",
         "aria-activedescendant": ariaActiveDescendant,
-        spellCheck: false,
+        spellCheck: "false",
         enterKeyHint: "go",
         onFocus() {
           queueMicrotask(() => {

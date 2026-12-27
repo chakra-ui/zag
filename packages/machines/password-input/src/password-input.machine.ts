@@ -58,24 +58,14 @@ export const machine = createMachine<PasswordInputSchema>({
         "CAPS_LOCK.SET": {
           actions: ["setCapsLock"],
         },
-        "TRIGGER.CLICK": [
-          {
-            guard: "isKeyboardClick",
-            actions: ["toggleVisibilityFromTrigger"],
-          },
-          {
-            actions: ["toggleVisibilityFromTrigger", "focusInputEl"],
-          },
-        ],
+        "TRIGGER.CLICK": {
+          actions: ["toggleVisibilityFromTrigger"],
+        },
       },
     },
   },
 
   implementations: {
-    guards: {
-      isKeyboardClick: ({ event }) => event.src === "keyboard",
-    },
-
     actions: {
       setVisibility(params) {
         setVisibility(params, params.event.value, "script")
@@ -97,10 +87,6 @@ export const machine = createMachine<PasswordInputSchema>({
       },
       resetVisibility(params) {
         setVisibility(params, !!params.prop("defaultVisible"), "form-reset")
-      },
-      focusInputEl({ scope }) {
-        const inputEl = dom.getInputEl(scope)
-        inputEl?.focus()
       },
     },
 
