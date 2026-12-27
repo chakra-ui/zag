@@ -1,5 +1,5 @@
 import { test, expect } from "./_test"
-import { a11y, controls, testid, part } from "./_utils"
+import { a11y, clickControls, controls, testid, part } from "./_utils"
 
 test.describe("splitter", () => {
   test.beforeEach(async ({ page }) => {
@@ -50,6 +50,7 @@ test.describe("splitter", () => {
   })
 
   test("should follow the pointer when dragged in rtl", async ({ page }) => {
+    await clickControls(page)
     await controls(page).select("dir", "rtl")
 
     const trigger = page.locator(part("resize-trigger")).first()
