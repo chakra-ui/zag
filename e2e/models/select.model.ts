@@ -146,6 +146,7 @@ export class SelectModel extends Model {
       const select = document.querySelector<HTMLSelectElement>("[data-scope='select'] select[aria-hidden]")
       if (!select) throw new Error("Hidden select not found")
       select.value = value
+      select.dispatchEvent(new Event("input", { bubbles: true }))
       select.dispatchEvent(new Event("change", { bubbles: true }))
     }, value)
   }
