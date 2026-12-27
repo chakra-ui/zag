@@ -82,6 +82,7 @@ export const componentRoutes: ComponentRoute[] = [
     label: "Password Input",
     examples: [
       { slug: "basic", title: "Basic" },
+      { slug: "default-visible", title: "Default Visible" },
       { slug: "form", title: "Form" },
     ],
   },

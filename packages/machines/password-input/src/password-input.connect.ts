@@ -16,6 +16,7 @@ export function connect<T extends PropTypes>(
   const { scope, prop, context } = service
 
   const visible = context.get("visible")
+  const showsText = visible && !context.get("maskedForMount")
   const disabled = !!prop("disabled")
   const invalid = !!prop("invalid")
   const readOnly = !!prop("readOnly")
@@ -66,11 +67,11 @@ export function connect<T extends PropTypes>(
         name: prop("name"),
         required: prop("required"),
         // off while visible, so the browser doesn't save the password as regular text
-        autoComplete: visible ? "off" : prop("autoComplete"),
+        autoComplete: showsText ? "off" : prop("autoComplete"),
         spellCheck: "false",
         readOnly,
         disabled,
-        type: visible ? "text" : "password",
+        type: showsText ? "text" : "password",
         "data-state": visible ? "visible" : "hidden",
         "aria-invalid": ariaAttr(invalid),
         "data-disabled": dataAttr(disabled),

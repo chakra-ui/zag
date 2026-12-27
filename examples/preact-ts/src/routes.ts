@@ -36,6 +36,10 @@ export const routes: RouteDefinition[] = [
   { path: "/scroll-area/column-reverse", component: lazy(() => import("./pages/scroll-area/column-reverse")) },
   { path: "/async-list/basic", component: lazy(() => import("./pages/async-list/basic")) },
   { path: "/password-input/basic", component: lazy(() => import("./pages/password-input/basic")) },
+  {
+    path: "/password-input/default-visible",
+    component: lazy(() => import("./pages/password-input/default-visible")),
+  },
   { path: "/password-input/form", component: lazy(() => import("./pages/password-input/form")) },
   { path: "/listbox/basic", component: lazy(() => import("./pages/listbox/basic")) },
   { path: "/listbox/grid", component: lazy(() => import("./pages/listbox/grid")) },
