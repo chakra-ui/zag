@@ -120,13 +120,11 @@ export function connect<T extends PropTypes>(service: CarouselService, normalize
           send({ type: "DRAGGING.START" })
         },
         onWheel: throttle<any>((event: WheelEvent) => {
-          const axis = prop("orientation") === "horizontal" ? "deltaX" : "deltaY"
-
-          const isScrollingLeft = event[axis] < 0
-          if (isScrollingLeft && !computed("canScrollPrev")) return
-
-          const isScrollingRight = event[axis] > 0
-          if (isScrollingRight && !computed("canScrollNext")) return
+          // In RTL, the next page is on the left
+          const deltaX = computed("isRtl") ? -event.deltaX : event.deltaX
+          const delta = horizontal ? deltaX : event.deltaY
+          if (delta < 0 && !computed("canScrollPrev")) return
+          if (delta > 0 && !computed("canScrollNext")) return
 
           send({ type: "USER.SCROLL" })
         }, 150),
