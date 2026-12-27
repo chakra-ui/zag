@@ -68,6 +68,29 @@ test.describe("splitter", () => {
     expect(after!.x).toBeLessThan(before.x - 30)
   })
 
+  test("should point the cursor the way the handle can still move in rtl", async ({ page }) => {
+    await clickControls(page)
+    await controls(page).select("dir", "rtl")
+
+    const trigger = page.locator(part("resize-trigger")).first()
+    const root = await page.locator(part("root")).first().boundingBox()
+    const box = await trigger.boundingBox()
+    if (!root || !box) throw new Error("Splitter is not visible")
+
+    const y = box.y + box.height / 2
+    await page.mouse.move(box.x + box.width / 2, y)
+    await page.mouse.down()
+
+    // the first panel is on the right, so it is smallest at the right edge
+    await page.mouse.move(root.x + root.width + 40, y, { steps: 20 })
+    await expect(trigger).toHaveCSS("cursor", "w-resize")
+
+    await page.mouse.move(root.x - 40, y, { steps: 20 })
+    await expect(trigger).toHaveCSS("cursor", "e-resize")
+
+    await page.mouse.up()
+  })
+
   test("should keep pointer focus without showing keyboard focus styles", async ({ page }) => {
     const trigger = page.locator(part("resize-trigger")).first()
     const box = await trigger.boundingBox()
