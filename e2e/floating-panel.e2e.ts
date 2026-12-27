@@ -177,6 +177,58 @@ test.describe("floating-panel", () => {
     await I.seeContent()
   })
 
+  test("[controlled] stays open from the close button until open changes", async ({ page }) => {
+    await I.goto("/floating-panel/controlled")
+    await page.getByRole("checkbox", { name: "Keep open" }).check()
+    await I.clickTrigger()
+    await I.seeContentIsFocused()
+
+    await I.clickClose()
+    // a wrong close would land within a few frames
+    await page.waitForTimeout(200)
+    await I.seeContent()
+
+    await page.getByRole("button", { name: "Close panel" }).click()
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
+  })
+
+  test("[controlled] reopens at its first position after a move", async () => {
+    await I.goto("/floating-panel/controlled")
+    await I.clickTrigger()
+    await I.seeContentIsFocused()
+    const start = await I.getContentSize()
+
+    await I.dragBy({ x: 140, y: 90 })
+    await I.seeContentHasPosition(start.x + 140, start.y + 90)
+
+    await I.clickClose()
+    await I.dontSeeContent()
+    await I.seeTriggerIsFocused()
+
+    await I.clickTrigger()
+    await I.seeContent()
+    await I.seeContentHasPosition(start.x, start.y)
+  })
+
+  test("[controlled] reopens at its normal size after being maximized", async () => {
+    await I.goto("/floating-panel/controlled")
+    await I.clickTrigger()
+    await I.seeContentIsFocused()
+    const start = await I.getContentSize()
+
+    await I.clickMaximize()
+    await I.seeMaximized()
+
+    await I.clickClose()
+    await I.dontSeeContent()
+
+    await I.clickTrigger()
+    await I.seeContent()
+    await I.dontSeeMaximized()
+    await I.seeContentHasSize(start.width, start.height)
+  })
+
   test("should revert position when pressing escape during drag", async () => {
     await I.clickTrigger()
     await I.seeContent()
