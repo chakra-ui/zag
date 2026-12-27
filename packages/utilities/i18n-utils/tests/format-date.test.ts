@@ -13,6 +13,27 @@ describe("formatDate", () => {
     expect(run("EEEE, MMMM D, yyyy")).toMatchInlineSnapshot(`"Saturday, January 1, 2022"`)
   })
 
+  test("should format in locales with a 24-hour clock", () => {
+    expect(formatDate(date, "DD/MM/yyyy", "fr-FR")).toBe("01/01/2022")
+    expect(formatDate(date, "EEEE D MMMM yyyy", "de-DE")).toBe("Samstag 1 Januar 2022")
+  })
+
+  test("should not format the letters of an inserted name", () => {
+    const december = new Date(2022, 11, 1)
+    expect(formatDate(december, "MMMMM", "en-US")).toBe("D")
+    expect(formatDate(december, "EEEEE", "en-US")).toBe("T")
+  })
+
+  test("should format keys separated by one character", () => {
+    expect(run("D D D")).toBe("1 1 1")
+  })
+
+  test("should format the time zone in any locale", () => {
+    expect(formatDate(date, "zzz", "en-US", "Asia/Tokyo")).toBe("GMT+9")
+    expect(formatDate(date, "zzzz", "en-US", "Asia/Tokyo")).toBe("GMT+09:00")
+    expect(formatDate(date, "zzz", "fr-FR", "Asia/Tokyo")).toBe("UTC+9")
+  })
+
   test("should replace all format keys in the format string", () => {
     const date = new Date(2022, 0, 1, 13, 15, 30)
     const result = formatDate(date, "yyyy-MM-DD HH:mm:ss", "en-US")

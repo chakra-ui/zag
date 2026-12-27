@@ -1,9 +1,5 @@
 const symbols = "\\s|\\.|-|/|\\\\|,|\\$|\\!|\\?|:|;"
 
-function createRegEx(sign: string) {
-  return new RegExp("(^|>|" + symbols + ")(" + sign + ")($|<|" + symbols + ")", "g")
-}
-
 // prettier-ignore
 const FORMATS = [
 "G","GG","GGG","GGGG","GGGGG",
@@ -25,6 +21,8 @@ const FORMATS = [
 ] as const
 
 type Format = (typeof FORMATS)[number]
+
+const FORMAT_REGEX = new RegExp(`(^|>|${symbols})(${FORMATS.join("|")})(?=$|<|${symbols})`, "g")
 
 interface FormatDateOptions {
   locale: string
@@ -54,8 +52,9 @@ function padLocale(num: number, locale: string) {
   return num.toLocaleString(locale, { minimumIntegerDigits: 2, useGrouping: false })
 }
 
-function zone(str: string) {
-  return str.split(/AM|PM/)[1].trim()
+function zone(date: Date, locale: string, options: Intl.DateTimeFormatOptions) {
+  const parts = new Intl.DateTimeFormat(locale, options).formatToParts(date)
+  return parts.find((part) => part.type === "timeZoneName")?.value ?? ""
 }
 
 function getFormat(date: Date, options: FormatDateOptions) {
@@ -199,10 +198,10 @@ function getFormat(date: Date, options: FormatDateOptions) {
     case "z":
     case "zz":
     case "zzz": {
-      return zone(date.toLocaleString(locale, { timeZone, timeZoneName: "shortOffset" }))
+      return zone(date, locale, { timeZone, timeZoneName: "shortOffset" })
     }
     case "zzzz":
-      return zone(date.toLocaleString(locale, { timeZone, timeZoneName: "longOffset" }))
+      return zone(date, locale, { timeZone, timeZoneName: "longOffset" })
 
     default:
       throw new Error(`Unknown format: ${format}`)
@@ -214,10 +213,7 @@ function getFormat(date: Date, options: FormatDateOptions) {
  * https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table
  */
 export function formatDate(date: Date, format: string, locale: string, timeZone?: string) {
-  let result = format
-  for (const key of FORMATS) {
-    const res = getFormat(date, { locale, format: key, timeZone })
-    result = result.replace(createRegEx(key), "$1" + res + "$3")
-  }
-  return result
+  return format.replace(FORMAT_REGEX, (_, before: string, key: Format) => {
+    return before + getFormat(date, { locale, format: key, timeZone })
+  })
 }
