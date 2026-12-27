@@ -81,9 +81,11 @@ export class DrawerSwipeSession {
   readonly session = new SwipeSession()
   private dragOffset: number | null = null
   private readonly preventDragOnScroll: () => boolean
+  private readonly getSwipeDirection: () => PhysicalSwipeDirection
 
   constructor(options: DrawerSwipeSessionOptions) {
     this.preventDragOnScroll = options.preventDragOnScroll
+    this.getSwipeDirection = options.getSwipeDirection
   }
 
   contentPointerDown(options: ContentPointerDownOptions) {
@@ -273,7 +275,7 @@ export class DrawerSwipeSession {
     const dragOffset = this.dragOffset
     if (dragOffset === null) return snapPoints[0]?.value ?? 1
 
-    const releaseVelocity = this.session.getReleaseVelocity()
+    const releaseVelocity = this.session.getReleaseVelocity(this.getSwipeDirection())
 
     if (snapToSequentialPoints && snapPoint) {
       const ordered = [...snapPoints].sort((a, b) => a.offset - b.offset)
@@ -350,7 +352,7 @@ export class DrawerSwipeSession {
     const visibleSize = contentSize - dragOffset
     const visibleRatio = visibleSize / contentSize
     const velocity = this.adjustReleaseVelocityForOpenSwipe(
-      this.session.getReleaseVelocity(),
+      this.session.getReleaseVelocity(this.getSwipeDirection()),
       visibleRatio,
       swipeVelocityThreshold,
     )
@@ -367,7 +369,7 @@ export class DrawerSwipeSession {
     if (dragOffset === null || contentSize === null) return false
 
     const velocity = this.adjustReleaseVelocityAgainstDisplacement(
-      this.session.getReleaseVelocity(),
+      this.session.getReleaseVelocity(this.getSwipeDirection()),
       dragOffset - resolvedSnapOffset,
     )
     const visibleSize = contentSize - dragOffset
@@ -394,7 +396,7 @@ export class DrawerSwipeSession {
     const dragOffset = this.dragOffset
     if (dragOffset === null) return SWIPE_STRENGTH_MAX_SCALAR
 
-    let velocity = this.session.getReleaseVelocity()
+    let velocity = this.session.getReleaseVelocity(this.getSwipeDirection())
     if (resolvedSnapOffset != null) {
       velocity = this.adjustReleaseVelocityAgainstDisplacement(velocity, dragOffset - resolvedSnapOffset)
     }
@@ -409,14 +411,13 @@ export class DrawerSwipeSession {
   }
 
   bindDragTracking(options: DragTrackingOptions) {
-    const { getDoc, getContentEl, getSwipeAreaEl, swipeDirection, onMove, onEnd, onCancel } = options
+    const { getDoc, getContentEl, getSwipeAreaEl, onMove, onEnd, onCancel } = options
     const preventDragOnScroll = this.preventDragOnScroll
-    const isVertical = isVerticalSwipeDirection(swipeDirection)
-    let lastAxis = 0
+    const getSwipeDirection = this.getSwipeDirection
+    let lastPoint: Point | null = null
     return this.session.bind({
       getDoc,
       getSelectionTarget: getContentEl,
-      swipeDirection,
       onMove,
       onEnd,
       onCancel,
@@ -426,41 +427,41 @@ export class DrawerSwipeSession {
       },
       onStart({ pointerType, point }) {
         if (pointerType !== "touch") return
-        lastAxis = isVertical ? point.y : point.x
+        lastPoint = point
       },
       preventDefault({ event, pointerType, point, target }) {
         if (pointerType !== "touch") return false
+        const swipeDirection = getSwipeDirection()
+        const axis = isVerticalSwipeDirection(swipeDirection) ? "y" : "x"
         const contentEl = getContentEl()
         const resolvedTarget = (target as HTMLElement | null) ?? (event.target as HTMLElement | null)
 
         if (!preventDragOnScroll()) return false
-        if (!contentEl || !resolvedTarget || isDragExemptElement(resolvedTarget, isVertical ? "y" : "x")) return false
+        if (!contentEl || !resolvedTarget || isDragExemptElement(resolvedTarget, axis)) return false
 
         const scrollParent = findClosestScrollableAncestorOnSwipeAxis(resolvedTarget, contentEl, swipeDirection)
         if (scrollParent) {
-          const currentAxis = isVertical ? point.y : point.x
           const shouldPrevent = shouldPreventTouchScroll({
             scrollParent,
             swipeDirection,
-            lastMainAxis: lastAxis,
-            currentMainAxis: currentAxis,
+            lastMainAxis: (lastPoint ?? point)[axis],
+            currentMainAxis: point[axis],
           })
-          lastAxis = currentAxis
+          lastPoint = point
           return shouldPrevent
         }
 
-        lastAxis = isVertical ? point.y : point.x
+        lastPoint = point
         return false
       },
     })
   }
 
   bindSwipeOpenTracking(options: SwipeOpenTrackingOptions) {
-    const { getDoc, getContentEl, getSwipeAreaEl, swipeDirection, onMove, onEnd, onCancel } = options
+    const { getDoc, getContentEl, getSwipeAreaEl, onMove, onEnd, onCancel } = options
     return this.session.bind({
       getDoc,
       getSelectionTarget: getSwipeAreaEl,
-      swipeDirection,
       onMove({ point }) {
         onMove({ point })
       },
@@ -476,15 +477,15 @@ export class DrawerSwipeSession {
 
 interface DrawerSwipeSessionOptions {
   preventDragOnScroll: () => boolean
+  getSwipeDirection: () => PhysicalSwipeDirection
 }
 
 interface DragTrackingOptions {
   getDoc: () => Document
   getContentEl: () => HTMLElement | null
   getSwipeAreaEl: () => HTMLElement | null
-  swipeDirection: PhysicalSwipeDirection
-  onMove: (details: { point: Point; target: Element | null; swipeDirection: PhysicalSwipeDirection }) => void
-  onEnd: (details: { point: Point; swipeDirection: PhysicalSwipeDirection }) => void
+  onMove: (details: { point: Point; target: Element | null }) => void
+  onEnd: (details: { point: Point }) => void
   onCancel: () => void
 }
 
@@ -492,9 +493,8 @@ interface SwipeOpenTrackingOptions {
   getDoc: () => Document
   getContentEl: () => HTMLElement | null
   getSwipeAreaEl: () => HTMLElement | null
-  swipeDirection: PhysicalSwipeDirection
   onMove: (details: { point: Point }) => void
-  onEnd: (details: { point: Point; swipeDirection: PhysicalSwipeDirection }) => void
+  onEnd: (details: { point: Point }) => void
   onCancel: () => void
 }
 
