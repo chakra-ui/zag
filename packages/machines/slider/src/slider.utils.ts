@@ -1,5 +1,5 @@
 import type { Params } from "@zag-js/core"
-import { clampValue, getNextStepValue, getPreviousStepValue, getValueRanges, snapValueToStep } from "@zag-js/utils"
+import { clampValue, getValueRanges, setValueAtIndex, snapValueToStep } from "@zag-js/utils"
 import type { SliderSchema, ThumbCollisionBehavior } from "./slider.types"
 
 type Ctx = Params<SliderSchema>
@@ -156,30 +156,19 @@ export function constrainValue(params: Pick<Ctx, "context" | "prop">, value: num
   return clampValue(snapValue, range.min, range.max)
 }
 
-export function decrement(params: Pick<Ctx, "context" | "prop">, index?: number, step?: number) {
-  const { context, prop } = params
+function stepThumb(params: Pick<Ctx, "context" | "prop">, delta: number, index?: number) {
+  const { context } = params
   const idx = index ?? context.get("focusedIndex")
-  const range = getRangeAtIndex(params, idx)
-  const nextValues = getPreviousStepValue(idx, {
-    ...range,
-    step: step ?? prop("step"),
-    values: context.get("value"),
-  })
-  nextValues[idx] = clampValue(nextValues[idx], range.min, range.max)
-  return nextValues
+  const values = context.get("value")
+  return setValueAtIndex(values, idx, constrainValue(params, values[idx] + delta, idx))
 }
 
-export function increment(params: Pick<Ctx, "context" | "prop">, index?: number, step?: number) {
-  const { context, prop } = params
-  const idx = index ?? context.get("focusedIndex")
-  const range = getRangeAtIndex(params, idx)
-  const nextValues = getNextStepValue(idx, {
-    ...range,
-    step: step ?? prop("step"),
-    values: context.get("value"),
-  })
-  nextValues[idx] = clampValue(nextValues[idx], range.min, range.max)
-  return nextValues
+export function decrement(params: Pick<Ctx, "context" | "prop">, index?: number, step = params.prop("step")) {
+  return stepThumb(params, -step, index)
+}
+
+export function increment(params: Pick<Ctx, "context" | "prop">, index?: number, step = params.prop("step")) {
+  return stepThumb(params, step, index)
 }
 
 export function getClosestIndex(params: Pick<Ctx, "context" | "prop">, pointValue: number) {
