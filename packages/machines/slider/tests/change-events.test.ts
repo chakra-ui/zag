@@ -32,10 +32,11 @@ describe("slider / change events", () => {
   })
 
   test("a step at max reports no change", async () => {
-    const { api, onValueChange } = render({ defaultValue: [100] })
+    const { api, onValueChange, onValueChangeEnd } = render({ defaultValue: [100] })
     api().increment(0)
     await flush()
     expect(onValueChange).not.toHaveBeenCalled()
+    expect(onValueChangeEnd).not.toHaveBeenCalled()
   })
 
   test("a value set between steps is reported on a step", async () => {

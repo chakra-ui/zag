@@ -89,6 +89,8 @@ export const machine = createMachine<SliderSchema>({
       value: bindable(() => ({
         defaultValue: prop("defaultValue"),
         value: prop("value"),
+        // `onValueChangeEnd` reads the value right after it is set
+        sync: true,
         isEqual,
         hash(a) {
           return a.join(",")
@@ -113,7 +115,7 @@ export const machine = createMachine<SliderSchema>({
   refs() {
     return {
       thumbDragOffset: null,
-      thumbDragStartValue: null,
+      startValue: null,
       focusFrame: AnimationFrame.create(),
     }
   },
@@ -155,17 +157,17 @@ export const machine = createMachine<SliderSchema>({
     SET_VALUE: [
       {
         guard: "hasIndex",
-        actions: ["setValueAtIndex", "invokeOnChangeEnd"],
+        actions: ["setStartValue", "setValueAtIndex", "invokeOnChangeEnd"],
       },
       {
-        actions: ["setValue", "invokeOnChangeEnd"],
+        actions: ["setStartValue", "setValue", "invokeOnChangeEnd"],
       },
     ],
     INCREMENT: {
-      actions: ["incrementThumbAtIndex", "invokeOnChangeEnd"],
+      actions: ["setStartValue", "incrementThumbAtIndex", "invokeOnChangeEnd"],
     },
     DECREMENT: {
-      actions: ["decrementThumbAtIndex", "invokeOnChangeEnd"],
+      actions: ["setStartValue", "decrementThumbAtIndex", "invokeOnChangeEnd"],
     },
   },
 
@@ -174,7 +176,7 @@ export const machine = createMachine<SliderSchema>({
       on: {
         POINTER_DOWN: {
           target: "dragging",
-          actions: ["setClosestThumbIndex", "setThumbDragStartValue", "setPointerValue", "focusActiveThumb"],
+          actions: ["setClosestThumbIndex", "setStartValue", "setPointerValue", "focusActiveThumb"],
         },
         FOCUS: {
           target: "focus",
@@ -182,7 +184,7 @@ export const machine = createMachine<SliderSchema>({
         },
         THUMB_POINTER_DOWN: {
           target: "dragging",
-          actions: ["setFocusedIndex", "setThumbDragOffset", "setThumbDragStartValue", "focusActiveThumb"],
+          actions: ["setFocusedIndex", "setThumbDragOffset", "setStartValue", "focusActiveThumb"],
         },
       },
     },
@@ -192,23 +194,23 @@ export const machine = createMachine<SliderSchema>({
       on: {
         POINTER_DOWN: {
           target: "dragging",
-          actions: ["setClosestThumbIndex", "setThumbDragStartValue", "setPointerValue", "focusActiveThumb"],
+          actions: ["setClosestThumbIndex", "setStartValue", "setPointerValue", "focusActiveThumb"],
         },
         THUMB_POINTER_DOWN: {
           target: "dragging",
-          actions: ["setFocusedIndex", "setThumbDragOffset", "setThumbDragStartValue", "focusActiveThumb"],
+          actions: ["setFocusedIndex", "setThumbDragOffset", "setStartValue", "focusActiveThumb"],
         },
         ARROW_DEC: {
-          actions: ["decrementThumbAtIndex", "invokeOnChangeEnd"],
+          actions: ["setStartValue", "decrementThumbAtIndex", "invokeOnChangeEnd"],
         },
         ARROW_INC: {
-          actions: ["incrementThumbAtIndex", "invokeOnChangeEnd"],
+          actions: ["setStartValue", "incrementThumbAtIndex", "invokeOnChangeEnd"],
         },
         HOME: {
-          actions: ["setFocusedThumbToMin", "invokeOnChangeEnd"],
+          actions: ["setStartValue", "setFocusedThumbToMin", "invokeOnChangeEnd"],
         },
         END: {
-          actions: ["setFocusedThumbToMax", "invokeOnChangeEnd"],
+          actions: ["setStartValue", "setFocusedThumbToMax", "invokeOnChangeEnd"],
         },
         BLUR: {
           target: "idle",
@@ -223,14 +225,14 @@ export const machine = createMachine<SliderSchema>({
       on: {
         POINTER_UP: {
           target: "focus",
-          actions: ["invokeOnChangeEnd", "clearThumbDragOffset", "clearThumbDragStartValue"],
+          actions: ["invokeOnChangeEnd", "clearThumbDragOffset", "clearStartValue"],
         },
         POINTER_MOVE: {
           actions: ["setPointerValue"],
         },
         POINTER_CANCEL: {
           target: "idle",
-          actions: ["clearFocusedIndex", "clearThumbDragOffset", "clearThumbDragStartValue"],
+          actions: ["clearFocusedIndex", "clearThumbDragOffset", "clearStartValue"],
         },
       },
     },
@@ -300,9 +302,12 @@ export const machine = createMachine<SliderSchema>({
           setElementValue(inputEl, value.toString())
         })
       },
-      invokeOnChangeEnd({ prop, context }) {
+      invokeOnChangeEnd({ prop, context, refs }) {
+        const startValue = refs.get("startValue")
         queueMicrotask(() => {
-          prop("onValueChangeEnd")?.({ value: context.get("value") })
+          const value = context.get("value")
+          if (startValue && isEqual(startValue, value)) return
+          prop("onValueChangeEnd")?.({ value })
         })
       },
       setClosestThumbIndex(params) {
@@ -329,11 +334,11 @@ export const machine = createMachine<SliderSchema>({
       clearThumbDragOffset({ refs }) {
         refs.set("thumbDragOffset", null)
       },
-      setThumbDragStartValue({ refs, context }) {
-        refs.set("thumbDragStartValue", context.get("value").slice())
+      setStartValue({ refs, context }) {
+        refs.set("startValue", context.get("value").slice())
       },
-      clearThumbDragStartValue({ refs }) {
-        refs.set("thumbDragStartValue", null)
+      clearStartValue({ refs }) {
+        refs.set("startValue", null)
       },
       setPointerValue(params) {
         queueMicrotask(() => {
@@ -342,7 +347,7 @@ export const machine = createMachine<SliderSchema>({
           if (pointValue == null) return
 
           let focusedIndex = context.get("focusedIndex")
-          const startValues = refs.get("thumbDragStartValue")
+          const startValues = refs.get("startValue")
 
           // Only thumbs stacked when the drag started hand off; a thumb dragged into another stops there
           const notMovedYet = startValues?.[focusedIndex] === context.get("value")[focusedIndex]
