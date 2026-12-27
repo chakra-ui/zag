@@ -40,8 +40,10 @@ test.describe("menu", () => {
   })
 
   test("a disabled trigger ignores keyboard activation", async ({ page }) => {
-    await disableTrigger(page)
+    // Focus first: Svelte drops attributes it didn't set when it renders
     await I.focusTrigger()
+    await I.seeTriggerIsFocused()
+    await disableTrigger(page)
     await I.pressKey("Enter")
     await I.dontSeeTriggerIsExpanded()
     await I.pressKey("Space")
