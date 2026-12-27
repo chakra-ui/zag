@@ -435,6 +435,18 @@ test.describe("drawer / nested", () => {
     await I.seeHeight("Account", height)
   })
 
+  test("settles when reopened before it finished closing", async () => {
+    await I.openAccount()
+    const height = await I.getHeight("Account")
+    await I.openSecurity()
+
+    await I.close("Security")
+    await I.close("Account")
+    await I.openAccount()
+    await I.seeUncovered("Account")
+    await I.seeHeight("Account", height)
+  })
+
   test("settles when styles give it another height once uncovered", async () => {
     await I.openAccount()
     await I.openSecurity()

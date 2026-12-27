@@ -7,6 +7,7 @@ import {
   getComputedStyle,
   getInitialFocus,
   isFocusOutside,
+  nextTick,
   raf,
   resizeObserverBorderBox,
   returnFocusTo,
@@ -26,6 +27,7 @@ import {
   resolveSwipeDirection,
   resolveSwipeProgress,
 } from "./utils/drawer-session"
+import { initialNestedMetrics, nestedMetricsReducer, type NestedDrawerEvent } from "./utils/nested-metrics"
 import { isVerticalSwipeDirection } from "./utils/session"
 import { dedupeSnapPoints, resolveSnapPoint } from "./utils/snap-point"
 
@@ -38,16 +40,6 @@ const hasRemSnapPoints = (snapPoints: Array<number | string>) =>
   snapPoints.some((snapPoint) => typeof snapPoint === "string" && snapPoint.trim().endsWith("rem"))
 
 const DEFAULT_SNAP_POINTS = [1]
-
-const initialNestedMetrics: NestedDrawerMetrics = {
-  status: "idle",
-  count: 0,
-  height: 0,
-  frontmostHeight: 0,
-  open: false,
-  swiping: false,
-  swipeProgress: 0,
-}
 
 export const machine = createMachine<DrawerSchema>({
   props({ props, scope }) {
@@ -887,56 +879,38 @@ export const machine = createMachine<DrawerSchema>({
 
           drawerRegistry.register(id, contentEl)
 
-          let cancelSettle: VoidFunction | undefined
+          let waitingIn: NestedDrawerMetrics["status"] | undefined
+          let cancelWait: VoidFunction | undefined
 
-          const sync = (settled = false) => {
-            const entries = [...drawerRegistry.getEntries().entries()]
-            const myIndex = entries.findIndex(([entryId]) => entryId === id)
-            if (myIndex === -1) return
-
-            const prev = context.get("nestedMetrics")
-            const count = entries.length - 1 - myIndex
-
-            let status: NestedDrawerMetrics["status"] = "idle"
-            if (count > 0) status = "covered"
-            else if (prev.status !== "idle" && !settled) status = "settling"
-
-            if (status === "settling") {
-              cancelSettle ??= dom.waitForHeightTransition(contentEl, () => sync(true))
-            } else {
-              cancelSettle?.()
-              cancelSettle = undefined
-            }
-
-            // Unless idle, the content can be sized to match the drawer in front
-            const keepHeight = status !== "idle" && prev.height > 0
-            const height = keepHeight ? prev.height : contentEl.getBoundingClientRect().height
-
-            // A drawer that just opened has no height until it's shown
-            const frontmostEl = entries[entries.length - 1]?.[1]
-            const frontmostHeight = frontmostEl?.getBoundingClientRect().height || prev.frontmostHeight
-
-            context.set("nestedMetrics", {
-              status,
-              count,
-              height,
-              frontmostHeight,
-              open: count > 0 && frontmostHeight > 0,
-              swiping: drawerRegistry.hasSwipingAfter(id),
-              swipeProgress: drawerRegistry.getSwipeProgressAfter(id),
-            })
+          const waitFor = (status: NestedDrawerMetrics["status"], done: VoidFunction) => {
+            // `auto` can't transition, so the content needs a frame at its own height first
+            if (status === "covering") return nextTick(done)
+            if (status === "settling") return dom.waitForHeightTransition(contentEl, done)
           }
 
-          sync()
+          const dispatch = (type: NestedDrawerEvent["type"]) => {
+            const snapshot = drawerRegistry.getSnapshot(id)
+            if (!snapshot) return
+
+            const next = nestedMetricsReducer(context.get("nestedMetrics"), { type, snapshot })
+            context.set("nestedMetrics", next)
+
+            if (next.status === waitingIn) return
+            waitingIn = next.status
+            cancelWait?.()
+            cancelWait = waitFor(next.status, () => dispatch("WAIT_END"))
+          }
+
+          dispatch("SYNC")
 
           const cleanups = [
-            drawerRegistry.subscribe(() => sync()),
+            drawerRegistry.subscribe(() => dispatch("SYNC")),
             resizeObserverBorderBox.observe(contentEl, () => drawerRegistry.notify()),
             addDomEvent(scope.getWin(), "resize", () => drawerRegistry.notify()),
           ]
 
           return () => {
-            cancelSettle?.()
+            cancelWait?.()
             cleanups.forEach((cleanup) => cleanup?.())
             drawerRegistry.unregister(id)
           }

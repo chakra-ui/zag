@@ -1,3 +1,5 @@
+import type { NestedDrawerSnapshot } from "./utils/nested-metrics"
+
 class DrawerRegistry {
   private readonly elements = new Map<string, HTMLElement>()
   private readonly swipingIds = new Set<string>()
@@ -39,29 +41,26 @@ class DrawerRegistry {
     this.notify()
   }
 
-  getSwipeProgressAfter(id: string): number {
-    const keys = [...this.elements.keys()]
-    const myIndex = keys.indexOf(id)
-    if (myIndex === -1) return 0
+  /** Measures the drawer and the ones in front of it */
+  getSnapshot(id: string): NestedDrawerSnapshot | undefined {
+    const ids = [...this.elements.keys()]
+    const index = ids.indexOf(id)
+    if (index === -1) return
 
-    for (let i = keys.length - 1; i > myIndex; i -= 1) {
-      if (this.swipingIds.has(keys[i])) {
-        return this.swipeProgress.get(keys[i]) ?? 0
-      }
+    const inFront = ids.slice(index + 1).reverse()
+    const swipingId = inFront.find((key) => this.swipingIds.has(key))
+
+    return {
+      count: inFront.length,
+      height: this.getHeight(id),
+      frontmostHeight: this.getHeight(inFront[0] ?? id),
+      swiping: swipingId != null,
+      swipeProgress: swipingId != null ? (this.swipeProgress.get(swipingId) ?? 0) : 0,
     }
-
-    return 0
   }
 
-  hasSwipingAfter(id: string) {
-    const keys = [...this.elements.keys()]
-    const myIndex = keys.indexOf(id)
-    if (myIndex === -1) return false
-    return keys.slice(myIndex + 1).some((key) => this.swipingIds.has(key))
-  }
-
-  getEntries() {
-    return this.elements
+  private getHeight(id: string) {
+    return this.elements.get(id)?.getBoundingClientRect().height ?? 0
   }
 
   subscribe(fn: () => void) {
