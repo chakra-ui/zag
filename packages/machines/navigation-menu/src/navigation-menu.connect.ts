@@ -508,7 +508,6 @@ export function connect<T extends PropTypes>(
           send({ type: "CONTENT.POINTERENTER" })
         },
         onPointerLeave(event) {
-          if (prop("disablePointerLeaveClose")) return
           if (event.pointerType === "touch") return
           send({ type: "CONTENT.POINTERLEAVE", point: { x: event.clientX, y: event.clientY } })
         },
