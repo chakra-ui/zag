@@ -2,6 +2,9 @@ import { createMachine } from "@zag-js/core"
 import {
   addDomEvent,
   AnimationFrame,
+  getEventKey,
+  getEventTarget,
+  isEditableElement,
   isFocusOutside,
   raf,
   resizeObserverBorderBox,
@@ -371,10 +374,12 @@ export const machine = createMachine<CarouselSchema>({
         })
       },
 
-      trackKeyboardScroll({ scope, send, context }) {
+      trackKeyboardScroll({ scope, send, context, prop }) {
         const win = scope.getWin()
         const onKeyDown = (event: KeyboardEvent) => {
-          switch (event.key) {
+          // Leave the keys to the text fields inside a slide
+          if (isEditableElement(getEventTarget(event))) return
+          switch (getEventKey(event, { dir: prop("dir") })) {
             case "ArrowRight":
               event.preventDefault()
               send({ type: "PAGE.NEXT" })
