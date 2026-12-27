@@ -1,6 +1,11 @@
+import type { Page } from "@playwright/test"
 import { expect, test } from "./_test"
 import { hideElement } from "./_utils"
 import { TabsModel } from "./models/tabs.model"
+
+// The keyboard selects on the next frame
+const waitForKeyboardSelection = (page: Page) =>
+  page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
 
 let I: TabsModel
 
@@ -46,6 +51,25 @@ test.describe("tabs", () => {
 
     await I.clickTab("agnes")
     await I.seeTabContent("agnes")
+  })
+
+  test("[deselectable] Home on the selected first tab keeps it selected", async ({ page }) => {
+    await I.controls.bool("deselectable", true)
+
+    await I.clickTab("agnes")
+    await I.clickTab("nils")
+    await I.pressKey("Home")
+    await waitForKeyboardSelection(page)
+    await I.seeTabContent("nils")
+  })
+
+  test("[deselectable] End on the selected last tab keeps it selected", async ({ page }) => {
+    await I.controls.bool("deselectable", true)
+
+    await I.clickTab("joke")
+    await I.pressKey("End")
+    await waitForKeyboardSelection(page)
+    await I.seeTabContent("joke")
   })
 
   test("automatic: should select the correct tab on click", async () => {

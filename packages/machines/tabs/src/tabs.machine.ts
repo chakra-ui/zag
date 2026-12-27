@@ -174,14 +174,11 @@ export const machine = createMachine({
     actions: {
       selectFocusedTab({ context, prop, event, scope }) {
         raf(() => {
-          const focusedValue = context.get("focusedValue")
-          if (!focusedValue) return
-          const nullable = prop("deselectable") && context.get("value") === focusedValue
-          const value = nullable ? null : focusedValue
-          if (context.get("value") === value) return
+          const value = context.get("focusedValue")
+          if (!value || context.get("value") === value) return
 
           if (event.src === "keyboard") {
-            const triggerEl = dom.getTriggerEl(scope, focusedValue)
+            const triggerEl = dom.getTriggerEl(scope, value)
             if (isAnchorElement(triggerEl) && prop("navigate") !== null) {
               triggerEl.click()
               return
@@ -201,8 +198,8 @@ export const machine = createMachine({
         context.set("focusedValue", null)
       },
       setValue({ context, event, prop }) {
-        const nullable = prop("deselectable") && context.get("value") === context.get("focusedValue")
-        context.set("value", nullable ? null : event.value)
+        const deselect = event.toggle && prop("deselectable") && context.get("value") === event.value
+        context.set("value", deselect ? null : event.value)
       },
       clearValue({ context }) {
         context.set("value", null)
