@@ -1,5 +1,20 @@
 # @zag-js/utils
 
+## 2.0.0-next.9
+
+### Patch Changes
+
+- [#3892](https://github.com/chakra-ui/zag/pull/3892)
+  [`0552537`](https://github.com/chakra-ui/zag/commit/0552537809cb2fcba8a880e02bb1c154df01c709) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix `accept` ignoring `application/*` and `font/*` in a
+  list, and rejecting every file for `*/*`.
+  - Fix `accept` letting in files of an unknown type when it has a blank entry, like a trailing comma.
+
+- [#3892](https://github.com/chakra-ui/zag/pull/3892)
+  [`570be98`](https://github.com/chakra-ui/zag/commit/570be98ad8687dfbe2afb61e9e5885087b5db4cd) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Add file types for `docm`, `key`, `msg`, `numbers`,
+  `pages`, `pptm`, `sql`, `vcf` and `xlsm` files, used when the browser reports none.
+
 ## 2.0.0-next.8
 
 ### Minor Changes

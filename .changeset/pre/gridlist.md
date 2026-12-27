@@ -2,4 +2,4 @@
 "@zag-js/gridlist": patch
 ---
 
-- Fix a late focus frame stealing focus from the field the user moved to.
+- Fix Space scrolling the page during a typeahead search.

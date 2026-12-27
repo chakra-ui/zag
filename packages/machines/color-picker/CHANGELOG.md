@@ -1,5 +1,21 @@
 # @zag-js/color-picker
 
+## 2.0.0-next.9
+
+### Patch Changes
+
+- [#3892](https://github.com/chakra-ui/zag/pull/3892)
+  [`5ce1f44`](https://github.com/chakra-ui/zag/commit/5ce1f443fbe5c8be8c5219c3c47db8d4bd558d4d) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix the input still being spellchecked in Preact and
+  Solid.
+- Updated dependencies [[`0552537`](https://github.com/chakra-ui/zag/commit/0552537809cb2fcba8a880e02bb1c154df01c709),
+  [`570be98`](https://github.com/chakra-ui/zag/commit/570be98ad8687dfbe2afb61e9e5885087b5db4cd)]:
+  - @zag-js/utils@2.0.0-next.9
+  - @zag-js/core@2.0.0-next.9
+  - @zag-js/dom-query@2.0.0-next.9
+  - @zag-js/popper@2.0.0-next.9
+  - @zag-js/types@2.0.0-next.9
+
 ## 2.0.0-next.8
 
 ### Patch Changes

@@ -1,5 +1,20 @@
 # @zag-js/gridlist
 
+## 2.0.0-next.9
+
+### Patch Changes
+
+- [#3892](https://github.com/chakra-ui/zag/pull/3892)
+  [`c0a20d5`](https://github.com/chakra-ui/zag/commit/c0a20d5b7e140cc364f673b83d5c3428d4e41458) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix Space scrolling the page during a typeahead search.
+- Updated dependencies [[`0552537`](https://github.com/chakra-ui/zag/commit/0552537809cb2fcba8a880e02bb1c154df01c709),
+  [`570be98`](https://github.com/chakra-ui/zag/commit/570be98ad8687dfbe2afb61e9e5885087b5db4cd)]:
+  - @zag-js/utils@2.0.0-next.9
+  - @zag-js/core@2.0.0-next.9
+  - @zag-js/collection@2.0.0-next.9
+  - @zag-js/dom-query@2.0.0-next.9
+  - @zag-js/types@2.0.0-next.9
+
 ## 2.0.0-next.8
 
 ### Patch Changes
