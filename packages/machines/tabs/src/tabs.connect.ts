@@ -180,7 +180,7 @@ export function connect<T extends PropTypes>(service: Service<TabsSchema>, norma
           const shouldNavigate = prop("navigate") != null && isAnchorElement(node)
 
           if (shouldNavigate) event.preventDefault()
-          send({ type: "TAB_CLICK", value })
+          send({ type: "TAB_CLICK", value, toggle: true })
         },
       })
     },
