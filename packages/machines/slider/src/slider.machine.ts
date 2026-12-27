@@ -28,6 +28,7 @@ import {
   getRangeAtIndex,
   increment,
   normalizeValues,
+  resolveStackedThumb,
   resolveThumbCollision,
   selectMovableThumb,
 } from "./slider.utils"
@@ -340,8 +341,19 @@ export const machine = createMachine<SliderSchema>({
           const pointValue = dom.getPointValue(params, event.point)
           if (pointValue == null) return
 
-          const focusedIndex = context.get("focusedIndex")
+          let focusedIndex = context.get("focusedIndex")
           const startValues = refs.get("thumbDragStartValue")
+
+          // Only thumbs stacked when the drag started hand off; a thumb dragged into another stops there
+          const notMovedYet = startValues?.[focusedIndex] === context.get("value")[focusedIndex]
+          if (prop("thumbCollisionBehavior") === "none" && notMovedYet) {
+            const index = resolveStackedThumb(context.get("value"), focusedIndex, pointValue)
+            if (index !== focusedIndex) {
+              focusedIndex = index
+              context.set("focusedIndex", index)
+              dom.getThumbEl(params.scope, index)?.focus({ preventScroll: true, focusVisible: false })
+            }
+          }
 
           const result = resolveThumbCollision(
             prop("thumbCollisionBehavior"),
@@ -389,13 +401,13 @@ export const machine = createMachine<SliderSchema>({
         const { context } = params
         const index = context.get("focusedIndex")
         const { min } = getRangeAtIndex(params, index)
-        context.set("value", (prev) => setValueAtIndex(prev, index, min))
+        context.set("value", (prev) => setValueAtIndex(prev, index, constrainValue(params, min, index)))
       },
       setFocusedThumbToMax(params) {
         const { context } = params
         const index = context.get("focusedIndex")
         const { max } = getRangeAtIndex(params, index)
-        context.set("value", (prev) => setValueAtIndex(prev, index, max))
+        context.set("value", (prev) => setValueAtIndex(prev, index, constrainValue(params, max, index)))
       },
       setValueAtIndex(params) {
         const { context, event } = params

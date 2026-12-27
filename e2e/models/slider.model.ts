@@ -57,6 +57,19 @@ export class SliderModel extends Model {
     await expect(this.getThumb(index)).not.toHaveAttribute("aria-invalid")
   }
 
+  async seeThumbIsDisabled(index?: number) {
+    await expect(this.getThumb(index)).toHaveAttribute("aria-disabled", "true")
+    await expect(this.getThumb(index)).not.toHaveAttribute("tabindex")
+  }
+
+  seeThumbValue({ index = 0, value }: { index?: number; value: number }) {
+    return expect(this.getThumb(index)).toHaveAttribute("aria-valuenow", String(value))
+  }
+
+  clickLabel() {
+    return this.label.click()
+  }
+
   seeValueText(value: string) {
     return expect(this.output).toHaveText(value)
   }
@@ -105,9 +118,22 @@ export class SliderModel extends Model {
     await this.page.mouse.down()
   }
 
-  async mousemoveTo(percent: { x?: number; y?: number }) {
+  async rightClickAt(percent: { x?: number; y?: number }) {
     const point = await this.getTrackPoint(percent)
-    await this.page.mouse.move(point.x, point.y)
+    await this.page.mouse.click(point.x, point.y, { button: "right" })
+  }
+
+  /** `below` moves the pointer that many pixels under the track */
+  async mousemoveTo({ below = 0, ...percent }: { x?: number; y?: number; below?: number }) {
+    const point = await this.getTrackPoint(percent)
+    await this.page.mouse.move(point.x, point.y + below)
+  }
+
+  /** Presses the thumb `offset` pixels to the right of its center */
+  async grabThumb({ index = 0, offset = 0 }: { index?: number; offset?: number }) {
+    const bbox = await rect(this.getThumb(index))
+    await this.page.mouse.move(bbox.midX + offset, bbox.midY)
+    await this.page.mouse.down()
   }
 
   seeThumbIsFocused(index = 0) {
