@@ -1,5 +1,5 @@
 import { Model, partSelector } from "../model"
-import type { ClickOptions, Point } from "../types"
+import type { ClickOptions, Point, WheelOptions } from "../types"
 
 const root = partSelector("carousel", "root")
 // Real slides only: a looping carousel also renders copies
@@ -9,7 +9,12 @@ const indicator = partSelector("carousel", "indicator")
 export interface DragViewportOptions {
   /** Pointer moves between press and release. @default 10 */
   steps?: number | undefined
+  /** Lift the pointer at the end. Turn off to check the drag mid-gesture, then call `releasePointer`. @default true */
+  release?: boolean | undefined
 }
+
+/** How long the slides must hold still to count as settled, in ms */
+const SCROLL_SETTLE_DURATION = 150
 
 /** Drives a carousel. Items and indicators are found by their index, from 0 */
 export class CarouselModel extends Model {
@@ -131,11 +136,64 @@ export class CarouselModel extends Model {
     })
   }
 
+  focusNextTrigger() {
+    return this.act({
+      name: "focusNextTrigger",
+      run: async () => {
+        await this.waitFor(this.nextTrigger)
+        await this.driver.focus(this.nextTrigger)
+      },
+    })
+  }
+
+  focusPreviousTrigger() {
+    return this.act({
+      name: "focusPreviousTrigger",
+      run: async () => {
+        await this.waitFor(this.previousTrigger)
+        await this.driver.focus(this.previousTrigger)
+      },
+    })
+  }
+
+  /** Focuses the viewport, where the arrow keys, Home and End change the page */
+  focusViewport() {
+    return this.act({
+      name: "focusViewport",
+      run: async () => {
+        await this.waitFor(this.viewport)
+        await this.driver.focus(this.viewport)
+      },
+    })
+  }
+
+  hoverViewport() {
+    return this.act({
+      name: "hoverViewport",
+      run: async () => {
+        await this.waitFor(this.viewport)
+        await this.driver.hover(this.viewport)
+      },
+    })
+  }
+
+  /** Turns the mouse wheel over the viewport's center */
+  wheelViewport(options: WheelOptions) {
+    return this.act({
+      name: "wheelViewport",
+      args: [options],
+      run: async () => {
+        await this.waitFor(this.viewport)
+        await this.driver.wheel(this.viewport, options)
+      },
+    })
+  }
+
   /** Drags the viewport from its center by `offset` px and releases */
   dragViewport(offset: Point, options: DragViewportOptions = {}) {
     return this.act({
       name: "dragViewport",
-      args: [offset],
+      args: options.release === false ? [offset, { release: false }] : [offset],
       run: async () => {
         await this.waitFor(this.viewport)
         const box = await this.driver.box(this.viewport)
@@ -145,7 +203,34 @@ export class CarouselModel extends Model {
           from,
           to: { x: from.x + offset.x, y: from.y + offset.y },
           steps: options.steps ?? 10,
+          release: options.release,
         })
+      },
+    })
+  }
+
+  /** Lifts the pointer a drag left down with `release: false` */
+  releasePointer() {
+    return this.act({ name: "releasePointer", run: () => this.driver.releasePointer() })
+  }
+
+  /** Waits until the slides stop moving */
+  waitForScrollSettle() {
+    return this.act({
+      name: "waitForScrollSettle",
+      run: async () => {
+        const { timeout, interval } = this.driver.options
+        let last = (await this.waitFor(this.viewport)).scroll
+        let still = 0
+
+        for (let elapsed = 0; still < SCROLL_SETTLE_DURATION; elapsed += interval) {
+          if (elapsed >= timeout) throw new Error(`viewport was still scrolling after ${timeout}ms`)
+          await this.driver.wait(interval)
+
+          const { scroll } = await this.waitFor(this.viewport)
+          still = scroll.left === last.left && scroll.top === last.top ? still + interval : 0
+          last = scroll
+        }
       },
     })
   }
@@ -262,6 +347,26 @@ export class CarouselModel extends Model {
         const el = await this.first(this.nextTrigger)
         return { pass: !!el && !el.disabled, actual: "next trigger is disabled" }
       },
+    })
+  }
+
+  seePreviousTriggerIsFocused() {
+    return this.see({
+      name: "seePreviousTriggerIsFocused",
+      check: async () => ({
+        pass: !!(await this.first(this.previousTrigger))?.focused,
+        actual: "previous trigger is not focused",
+      }),
+    })
+  }
+
+  seeNextTriggerIsFocused() {
+    return this.see({
+      name: "seeNextTriggerIsFocused",
+      check: async () => ({
+        pass: !!(await this.first(this.nextTrigger))?.focused,
+        actual: "next trigger is not focused",
+      }),
     })
   }
 
