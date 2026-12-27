@@ -190,6 +190,16 @@ export function getClosestIndex(params: Pick<Ctx, "context" | "prop">, pointValu
   return selectMovableThumb(params, closestIndex)
 }
 
+/** Hand a press on stacked thumbs to the one that can move toward the pointer */
+export function resolveStackedThumb(values: number[], index: number, pointValue: number) {
+  const value = values[index]
+  const dir = Math.sign(pointValue - value)
+  if (dir === 0) return index
+  let next = index
+  while (values[next + dir] === value) next += dir
+  return next
+}
+
 export function selectMovableThumb(params: Pick<Ctx, "context" | "prop">, index: number) {
   const { context, prop } = params
   const values = context.get("value")
