@@ -56,6 +56,11 @@ export function isCtrlOrMetaKey(e: Pick<KeyboardEvent, "ctrlKey" | "metaKey">) {
   return e.ctrlKey
 }
 
+// Caps Lock reports "A". Shift and Alt make it a different shortcut
+export function isSelectAllKey(e: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey">) {
+  return (e.key === "a" || e.key === "A") && isCtrlOrMetaKey(e) && !e.shiftKey && !e.altKey
+}
+
 export function isPrintableKey(e: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey">): boolean {
   return e.key.length === 1 && !e.ctrlKey && !e.metaKey
 }

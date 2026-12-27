@@ -9,8 +9,8 @@ export class FileUploadModel extends Model {
     super(page)
   }
 
-  goto() {
-    return this.page.goto("/file-upload/basic")
+  goto(url = "/file-upload/basic") {
+    return this.page.goto(url)
   }
 
   getDropzone() {
@@ -111,6 +111,24 @@ export class FileUploadModel extends Model {
   async uploadFile(filePath: string) {
     const fileChooser = await this.openFilePicker()
     await fileChooser.setFiles(filePath)
+  }
+
+  /** Uploads empty files with these names and types */
+  async uploadFiles(files: { name: string; type: string }[]) {
+    const fileChooser = await this.openFilePicker()
+    await fileChooser.setFiles(files.map(({ name, type }) => ({ name, mimeType: type, buffer: Buffer.alloc(0) })))
+  }
+
+  private getItemNames(type: "accepted" | "rejected") {
+    return this.page.locator(`${part("item")}[data-type=${type}] b`)
+  }
+
+  seeAcceptedFiles(names: string[]) {
+    return expect(this.getItemNames("accepted")).toHaveText(names)
+  }
+
+  seeRejectedFiles(names: string[]) {
+    return expect(this.getItemNames("rejected")).toHaveText(names)
   }
 
   async uploadFileViaDropzone(filePath: string) {

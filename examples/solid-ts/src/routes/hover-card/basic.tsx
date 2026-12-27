@@ -10,7 +10,7 @@ import { useControls } from "~/hooks/use-controls"
 export default function Page() {
   const controls = useControls(hoverCardControls)
 
-  const service = useMachine(hoverCard.machine, { id: createUniqueId() })
+  const service = useMachine(hoverCard.machine, controls.mergeProps<hoverCard.Props>({ id: createUniqueId() }))
 
   const api = createMemo(() => hoverCard.connect(service, normalizeProps))
 

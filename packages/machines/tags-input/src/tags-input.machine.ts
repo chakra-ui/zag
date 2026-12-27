@@ -1,6 +1,14 @@
 import { autoResizeInput } from "@zag-js/auto-resize"
 import { createGuards, createMachine } from "@zag-js/core"
-import { AnimationFrame, contains, isCaretAtStart, raf, setElementValue, trackFormControl } from "@zag-js/dom-query"
+import {
+  AnimationFrame,
+  contains,
+  isCaretAtStart,
+  isFocusOutside,
+  raf,
+  setElementValue,
+  trackFormControl,
+} from "@zag-js/dom-query"
 import { trackInteractOutside } from "@zag-js/interact-outside"
 import { createLiveRegion } from "@zag-js/live-region"
 import { isEqual, mergeWithDefault, removeAt, uniq, warn } from "@zag-js/utils"
@@ -454,6 +462,8 @@ export const machine = createMachine<TagsInputSchema>({
         context.set("highlightedTagId", next?.id ?? null)
       },
       highlightFirstTag({ context, scope, refs }) {
+        // The highlighted tag was just deleted, so Enter before the next frame must not edit it
+        context.set("highlightedTagId", null)
         refs.get("highlightFrame").request(() => {
           const first = dom.getFirstEl(scope)
           context.set("highlightedTagId", first?.id ?? null)
@@ -600,7 +610,11 @@ export const machine = createMachine<TagsInputSchema>({
       },
 
       focusInput({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const rootEl = dom.getRootEl(scope)
         refs.get("focusInputFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [rootEl])) return
           dom.getInputEl(scope)?.focus()
         })
       },

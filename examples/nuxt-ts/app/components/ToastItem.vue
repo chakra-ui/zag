@@ -22,7 +22,10 @@ const api = computed(() => toast.connect(service, normalizeProps))
     <div v-bind="api.getGhostBeforeProps()"></div>
     <div data-scope="toast" data-part="progressbar"></div>
     <div data-scope="toast" data-part="content" style="display: grid; gap: 8px; width: 100%; padding-right: 16px">
-      <div v-bind="api.getTitleProps()">{{ api.title }}</div>
+      <div v-bind="api.getTitleProps()">
+        <template v-if="api.type === 'loading'">&lt;...&gt;</template>
+        {{ api.title }}
+      </div>
       <div v-bind="api.getDescriptionProps()">{{ api.description }}</div>
       <button v-if="props.actor.action" v-bind="api.getActionTriggerProps()">
         {{ props.actor.action.label }}

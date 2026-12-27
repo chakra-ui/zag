@@ -8,11 +8,13 @@ import { useControls } from "~/hooks/use-controls"
 
 export default function Page() {
   const controls = useControls(datePickerControls)
-  const service = useMachine(datePicker.machine, {
-    id: createUniqueId(),
-    locale: "en",
-    selectionMode: "single",
-  })
+  const service = useMachine(
+    datePicker.machine,
+    controls.mergeProps<datePicker.Props>({
+      id: createUniqueId(),
+      selectionMode: "single",
+    }),
+  )
 
   const api = createMemo(() => datePicker.connect(service, normalizeProps))
 

@@ -87,6 +87,14 @@ export class CascadeSelectModel extends Model {
     await expect(this.trigger).toBeFocused()
   }
 
+  seeTriggerIsInvalid = async () => {
+    await expect(this.trigger).toHaveAttribute("aria-invalid", "true")
+  }
+
+  dontSeeTriggerIsInvalid = async () => {
+    await expect(this.trigger).not.toHaveAttribute("aria-invalid")
+  }
+
   seeTriggerHasText = async (text: string) => {
     await expect(this.trigger).toContainText(text)
   }
@@ -102,6 +110,18 @@ export class CascadeSelectModel extends Model {
   seeItemIsHighlighted = async (text: string) => {
     const item = this.getItem(text)
     await expect(item).toHaveAttribute("data-highlighted")
+  }
+
+  seeItemIsDisabled = async (text: string) => {
+    await expect(this.getItem(text)).toHaveAttribute("aria-disabled", "true")
+  }
+
+  seeItemIsSelected = async (text: string) => {
+    await expect(this.getItem(text)).toHaveAttribute("data-state", "checked")
+  }
+
+  dontSeeItemIsSelected = async (text: string) => {
+    await expect(this.getItem(text)).toHaveAttribute("data-state", "unchecked")
   }
 
   dontSeeHighlightedItems = async () => {

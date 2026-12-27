@@ -1,7 +1,7 @@
 import { DateFormatter } from "@internationalized/date"
 import { memo } from "@zag-js/core"
 import type { DateValue } from "@zag-js/date-utils"
-import { getDecadeRange } from "@zag-js/date-utils"
+import { getDecadeRange, getWeekOfYear } from "@zag-js/date-utils"
 import type { Required } from "@zag-js/types"
 import { clampValue, match } from "@zag-js/utils"
 import type { DateView, IntlTranslations, SelectionMode, VisibleRangeText } from "./date-picker.types"
@@ -12,6 +12,12 @@ export function adjustStartAndEndDate(value: Array<DateValue | null | undefined>
   if (!startDate || !endDate) result = value
   else result = startDate.compare(endDate) <= 0 ? value : [endDate, startDate]
   return result as DateValue[]
+}
+
+// ISO weeks start on Monday, so other rows span two. The middle day is in the one that holds most of the row
+export function getWeekNumber(week: DateValue[], locale: string): number {
+  const day = week[3] ?? week[0]
+  return day ? getWeekOfYear(day, locale) : 0
 }
 
 export function isDateWithinRange(date: DateValue, value: Array<DateValue | null | undefined>) {

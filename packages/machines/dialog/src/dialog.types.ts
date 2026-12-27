@@ -1,4 +1,5 @@
 import type { Machine, Service } from "@zag-js/core"
+import type { AnimationFrame } from "@zag-js/dom-query"
 import type { DismissableElementHandlers, PersistentElementOptions } from "@zag-js/dismissable"
 import type { CommonProperties, DirectionProperty, MaybeElement, PropTypes, RequiredBy } from "@zag-js/types"
 
@@ -135,6 +136,7 @@ export interface DialogSchema {
     triggerValue: string | null
   }
   refs: {
+    focusFrame: AnimationFrame
     returnFocusEl: HTMLElement | null
   }
   guard: "isOpenControlled"
@@ -146,6 +148,7 @@ export interface DialogSchema {
     | "toggleVisibility"
     | "setTriggerValue"
     | "setReturnFocusEl"
+    | "cancelFocusFrame"
     | "setFinalFocus"
   event: {
     type: "CONTROLLED.OPEN" | "CONTROLLED.CLOSE" | "OPEN" | "CLOSE" | "TOGGLE" | "TRIGGER_VALUE.SET"

@@ -1,5 +1,5 @@
 import { createMachine } from "@zag-js/core"
-import { contains, raf, setElementValue } from "@zag-js/dom-query"
+import { AnimationFrame, contains, isFocusOutside, setElementValue } from "@zag-js/dom-query"
 import { trackInteractOutside } from "@zag-js/interact-outside"
 import * as dom from "./editable.dom"
 import type { EditableSchema } from "./editable.types"
@@ -14,6 +14,14 @@ export const machine = createMachine<EditableSchema>({
       ...props,
     }
   },
+
+  refs() {
+    return {
+      focusFrame: AnimationFrame.create(),
+    }
+  },
+
+  exit: ["cancelFocusFrame"],
 
   initialState({ prop }) {
     const edit = prop("edit") || prop("defaultEdit")
@@ -157,9 +165,13 @@ export const machine = createMachine<EditableSchema>({
     },
 
     actions: {
-      restoreFocus({ event, scope, prop }) {
+      restoreFocus({ event, scope, prop, refs }) {
         if (event.focusable) return
-        raf(() => {
+        const focusedEl = scope.getActiveElement()
+        const rootEl = dom.getRootEl(scope)
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [rootEl])) return
           const finalEl = prop("finalFocusEl")?.() ?? dom.getEditTriggerEl(scope)
           finalEl?.focus({ preventScroll: true })
         })
@@ -172,8 +184,12 @@ export const machine = createMachine<EditableSchema>({
         if (!edit) return
         action(["focusInput"])
       },
-      focusInput({ scope, prop }) {
-        raf(() => {
+      focusInput({ scope, prop, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const rootEl = dom.getRootEl(scope)
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [rootEl])) return
           const inputEl = dom.getInputEl(scope)
           if (!inputEl) return
           if (prop("selectOnFocus")) {
@@ -182,6 +198,9 @@ export const machine = createMachine<EditableSchema>({
             inputEl.focus({ preventScroll: true })
           }
         })
+      },
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
       invokeOnCancel({ prop, context }) {
         const prev = context.get("previousValue")

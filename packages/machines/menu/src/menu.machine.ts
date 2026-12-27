@@ -13,9 +13,11 @@ import {
   isAnchorElement,
   isDownloadingEvent,
   isEditableElement,
+  isFocusOutside,
   isOpeningInNewTab,
   observeAttributes,
   raf,
+  returnFocusTo,
   scrollToNearest,
 } from "@zag-js/dom-query"
 import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/focus-visible"
@@ -905,16 +907,19 @@ export const machine = createMachine<MenuSchema>({
         // Context menus return focus to whatever was focused when they opened
         if (context.get("anchorPoint")) {
           const returnFocusEl = refs.get("returnFocusEl")
+          const focusedEl = scope.getActiveElement()
+          const containers = [dom.getContentEl(scope)]
           refs.get("returnFocusFrame").request(() => {
-            const el = getFinalFocusEl() || returnFocusEl
-            el?.focus({ preventScroll: true })
+            const activeEl = scope.getActiveElement()
+            if (activeEl !== focusedEl && isFocusOutside(activeEl, containers)) return
+            returnFocusTo(getFinalFocusEl() || returnFocusEl, { preventScroll: true })
           })
           return
         }
 
         queueMicrotask(() => {
           const el = getFinalFocusEl() || dom.getActiveTriggerEl(scope, context.get("triggerValue"))
-          el?.focus({ preventScroll: true })
+          returnFocusTo(el, { preventScroll: true })
         })
       },
       cancelReturnFocus({ refs }) {

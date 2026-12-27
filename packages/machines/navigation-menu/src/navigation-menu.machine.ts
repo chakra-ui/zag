@@ -145,7 +145,8 @@ export const machine = createMachine({
       actions: ["focusTrigger", "deselectValue"],
     },
     CLOSE: {
-      actions: ["clearAllOpenTimeouts", "deselectValue", "focusTriggerIfNeeded", "removeFromTabOrder"],
+      // Move focus first: closing can unmount the content, which drops focus to the page
+      actions: ["clearAllOpenTimeouts", "focusTriggerIfNeeded", "deselectValue", "removeFromTabOrder"],
     },
   },
 
@@ -178,6 +179,7 @@ export const machine = createMachine({
         clearAllOpenTimeouts(refs)
       },
       setCloseTimeout({ refs, context, prop }) {
+        if (prop("disablePointerLeaveClose")) return
         setCloseTimeout(refs, context, prop)
       },
       resetValueWithDelay({ event, refs }) {
@@ -343,8 +345,8 @@ export const machine = createMachine({
         dom.getTriggerEl(scope, value)?.focus()
       },
 
-      focusTriggerIfNeeded({ event, scope }) {
-        const value = event.value
+      focusTriggerIfNeeded({ event, scope, context }) {
+        const value = event.value ?? context.get("value")
         const contentEl = dom.getContentEl(scope, value)
         if (!contains(contentEl, scope.getActiveElement())) return
         dom.getTriggerEl(scope, value)?.focus()

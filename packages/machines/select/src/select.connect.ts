@@ -48,7 +48,6 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
   const currentPlacement = context.get("currentPlacement")
   const currentPlacementSide = currentPlacement ? getPlacementSide(currentPlacement) : undefined
 
-  const isTypingAhead = computed("isTypingAhead")
   const interactive = computed("isInteractive")
 
   const ariaActiveDescendant = highlightedValue ? dom.getItemId(scope, highlightedValue) : undefined
@@ -63,6 +62,12 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
       highlighted: highlightedValue === value,
       selected: context.get("value").includes(value),
     }
+  }
+
+  // Read when called: the item can become disabled after this render
+  function isHighlightedItemDisabled() {
+    const collection = prop("collection")
+    return collection.getItemDisabled(collection.find(context.get("highlightedValue")))
   }
 
   const popperStyles = getPlacementStyles({
@@ -223,13 +228,15 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               send({ type: "TRIGGER.END" })
             },
             Enter() {
+              if (state.hasTag("open") && isHighlightedItemDisabled()) return
               send({ type: "TRIGGER.ENTER" })
             },
             Space(event) {
-              if (isTypingAhead) {
+              // Read at keydown: the search ends on a timer, without a re-render
+              if (computed("isTypingAhead")) {
                 send({ type: "TRIGGER.TYPEAHEAD", key: event.key })
               } else {
-                send({ type: "TRIGGER.ENTER" })
+                keyMap.Enter?.(event)
               }
             },
           }
@@ -457,10 +464,12 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               send({ type: "CONTENT.END" })
             },
             Enter() {
+              if (isHighlightedItemDisabled()) return
               send({ type: "ITEM.CLICK", src: "keydown.enter" })
             },
             Space(event) {
-              if (isTypingAhead) {
+              // Read at keydown: the search ends on a timer, without a re-render
+              if (computed("isTypingAhead")) {
                 send({ type: "CONTENT.TYPEAHEAD", key: event.key })
               } else {
                 keyMap.Enter?.(event)

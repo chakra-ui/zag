@@ -1,4 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
+import type { AnimationFrame } from "@zag-js/dom-query"
 import type { InteractOutsideHandlers } from "@zag-js/interact-outside"
 import type { CommonProperties, DirectionProperty, PropTypes, RequiredBy } from "@zag-js/types"
 
@@ -159,6 +160,9 @@ type PropsWithDefault = "activationMode" | "submitMode" | "selectOnFocus"
 export interface EditableSchema {
   props: RequiredBy<EditableProps, PropsWithDefault>
   state: "edit" | "preview"
+  refs: {
+    focusFrame: AnimationFrame
+  }
   context: {
     value: string
     previousValue: string

@@ -12,13 +12,17 @@
   const toaster = toast.createStore({
     placement: "bottom",
     overlap: false,
+    gap: 24,
   })
 
   const uid = $props.id()
-  const service = useMachine(toast.group.machine, {
-    id: uid,
-    store: toaster,
-  })
+  const service = useMachine(
+    toast.group.machine,
+    controls.mergeProps<toast.GroupProps>({
+      id: uid,
+      store: toaster,
+    }),
+  )
 
   const api = $derived(toast.group.connect(service, normalizeProps))
 
@@ -57,6 +61,16 @@
       }}
     >
       Update Latest
+    </button>
+    <button
+      onclick={() => {
+        if (!id) return
+        toaster.update(id, (prev) => ({
+          title: `${prev.title} (updated)`,
+        }))
+      }}
+    >
+      Append to Latest
     </button>
     <button onclick={() => toaster.dismiss()}>Close all</button>
     <button onclick={() => toaster.pause()}>Pause all</button>

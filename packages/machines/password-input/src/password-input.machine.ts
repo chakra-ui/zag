@@ -23,12 +23,18 @@ export const machine = createMachine<PasswordInputSchema>({
           prop("onVisibilityChange")?.({ visible: value })
         },
       })),
+      // browsers only treat an input as a password field once it has had type="password"
+      maskedForMount: bindable(() => ({
+        defaultValue: !!(prop("visible") ?? prop("defaultVisible")),
+      })),
     }
   },
 
   initialState() {
     return "idle"
   },
+
+  entry: ["unmaskAfterMount"],
 
   effects: ["trackFormEvents"],
 
@@ -38,34 +44,23 @@ export const machine = createMachine<PasswordInputSchema>({
         "VISIBILITY.SET": {
           actions: ["setVisibility"],
         },
-        "TRIGGER.CLICK": [
-          {
-            guard: "isKeyboardClick",
-            actions: ["toggleVisibility"],
-          },
-          {
-            actions: ["toggleVisibility", "focusInputEl"],
-          },
-        ],
+        "TRIGGER.CLICK": {
+          actions: ["toggleVisibility"],
+        },
       },
     },
   },
 
   implementations: {
-    guards: {
-      isKeyboardClick: ({ event }) => event.src === "keyboard",
-    },
-
     actions: {
+      unmaskAfterMount({ context }) {
+        context.set("maskedForMount", false)
+      },
       setVisibility({ context, event }) {
         context.set("visible", event.value)
       },
       toggleVisibility({ context }) {
         context.set("visible", (c) => !c)
-      },
-      focusInputEl({ scope }) {
-        const inputEl = dom.getInputEl(scope)
-        inputEl?.focus()
       },
     },
 

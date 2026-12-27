@@ -29,6 +29,18 @@ beforeEach(() => {
   })
 })
 
+// Types the keys quickly, one after another, and returns the value after each key
+const typeahead = (collection: ListCollection<any>, keys: string, currentValue: string | null = null) => {
+  const state = { keysSoFar: "", timer: -1 }
+  const values: Array<string | null> = []
+  for (const key of keys) {
+    currentValue = collection.search(key, { state, currentValue }) ?? currentValue
+    values.push(currentValue)
+  }
+  clearTimeout(state.timer)
+  return values
+}
+
 describe("list collection", () => {
   test("get values", () => {
     expect(list.getValues()).toMatchInlineSnapshot(`
@@ -108,6 +120,34 @@ describe("list collection", () => {
   test("first and last value", () => {
     expect(list.firstValue).toMatchInlineSnapshot(`"react"`)
     expect(list.lastValue).toMatchInlineSnapshot(`"angular"`)
+  })
+
+  test("first enabled value skips disabled values", () => {
+    const fruits = new ListCollection({
+      items: ["apple", "banana", "cherry", "grape"],
+      isItemDisabled: (item) => item === "banana",
+    })
+    expect(fruits.getFirstEnabledValue(["grape", "banana", "cherry"])).toBe("cherry")
+    expect(fruits.getFirstEnabledValue(["banana"])).toBe(null)
+    expect(fruits.getFirstEnabledValue([])).toBe(null)
+  })
+
+  test("first enabled value skips values that aren't in the collection", () => {
+    const fruits = new ListCollection({ items: ["apple", "banana"] })
+    expect(fruits.getFirstEnabledValue(["mango", "banana"])).toBe("banana")
+    expect(fruits.getFirstEnabledValue(["mango"])).toBe(null)
+  })
+
+  test("first enabled value follows the grouped order", () => {
+    const grouped = new ListCollection({
+      items: [
+        { value: "carrot", type: "vegetable" },
+        { value: "apple", type: "fruit" },
+      ],
+      groupBy: (item) => item.type,
+      groupSort: ["fruit", "vegetable"],
+    })
+    expect(grouped.getFirstEnabledValue(["carrot", "apple"])).toBe("apple")
   })
 
   test("has value", () => {
@@ -192,6 +232,22 @@ describe("list collection", () => {
         "solid",
       ]
     `)
+  })
+
+  test("move before / after with an unknown value", () => {
+    expect(list.moveBefore("vue", "svelte").items).toEqual(list.items)
+    expect(list.moveAfter("vue", "svelte").items).toEqual(list.items)
+    expect(list.moveBefore("react", "vue", "svelte").getValues()).toEqual(["vue", "react", "solid", "angular"])
+  })
+
+  test("move before / after with a repeated value", () => {
+    expect(list.moveBefore("solid", "react", "react").getValues()).toEqual(["vue", "react", "solid", "angular"])
+    expect(list.moveAfter("solid", "react", "react").getValues()).toEqual(["vue", "solid", "react", "angular"])
+  })
+
+  test("reorder / unknown index", () => {
+    expect(list.reorder(-1, 2).items).toEqual(list.items)
+    expect(list.reorder(9, 2).items).toEqual(list.items)
   })
 
   test("group entries", () => {
@@ -452,6 +508,47 @@ describe("list collection", () => {
     expect(search("apple")).toBe("apricot")
     expect(search("apricot")).toBe("avocado")
     expect(search("avocado")).toBe("apple")
+  })
+
+  test("search / a longer query stays on the item it already matches", () => {
+    const list = new ListCollection({ items: ["Cambodia", "Cameroon", "Canada", "Chad"] })
+
+    expect(typeahead(list, "ca")).toEqual(["Cambodia", "Cambodia"])
+    expect(typeahead(list, "came")).toEqual(["Cambodia", "Cambodia", "Cambodia", "Cameroon"])
+    expect(typeahead(list, "can")).toEqual(["Cambodia", "Cambodia", "Canada"])
+
+    // from a highlighted item, the first key moves on and the next ones stay
+    expect(typeahead(list, "ca", "Cameroon")).toEqual(["Canada", "Canada"])
+  })
+
+  test("search / a longer query moves on when the current item no longer matches", () => {
+    const list = new ListCollection({ items: ["Cambodia", "Cameroon", "Canada", "Chad"] })
+
+    expect(typeahead(list, "ch")).toEqual(["Cambodia", "Chad"])
+    expect(typeahead(list, "ca", "Canada")).toEqual(["Chad", "Cambodia"])
+
+    // a single or repeated key still moves past the current item
+    expect(typeahead(list, "c", "Cambodia")).toEqual(["Cameroon"])
+    expect(typeahead(list, "ccc")).toEqual(["Cambodia", "Cameroon", "Canada"])
+  })
+
+  test("search / a longer query skips disabled items and follows the grouped order", () => {
+    const disabled = new ListCollection({
+      items: ["Cambodia", "Cameroon", "Canada"],
+      isItemDisabled: (item) => item === "Cameroon",
+    })
+    expect(typeahead(disabled, "came")).toEqual(["Cambodia", "Cambodia", "Cambodia", "Cambodia"])
+
+    const grouped = new ListCollection({
+      items: [
+        { label: "Apple", value: "apple", type: "fruit" },
+        { label: "Avocado", value: "avocado", type: "vegetable" },
+        { label: "Apricot", value: "apricot", type: "fruit" },
+      ],
+      groupBy: (item) => item.type,
+    })
+    expect(typeahead(grouped, "ap")).toEqual(["apple", "apple"])
+    expect(typeahead(grouped, "av")).toEqual(["apple", "avocado"])
   })
 
   test("grouped caches rebuild when items is reassigned", () => {

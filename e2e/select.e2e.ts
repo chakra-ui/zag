@@ -235,6 +235,45 @@ test.describe("closed state + keyboard selection", () => {
     await I.seeItemIsChecked("Nigeria")
   })
 
+  test("typeahead: Space opens the select once the search on the trigger has ended", async () => {
+    await I.focusTrigger()
+    await I.type("Nigeri")
+    await I.seeItemIsChecked("Nigeria")
+
+    await I.wait(500)
+    await I.pressKey("Space")
+    await I.seeDropdown()
+  })
+
+  test("typeahead: Space selects the item found by typing once the search has ended", async () => {
+    await I.clickTrigger()
+    await I.seeDropdownIsFocused()
+    await I.type("u")
+    await I.seeItemIsHighlighted("United Arab Emirates")
+
+    await I.wait(500)
+    await I.pressKey("Space")
+    await I.seeItemIsChecked("United Arab Emirates")
+    await I.dontSeeDropdown()
+  })
+
+  test("typeahead: Space typed during a search doesn't select the item", async () => {
+    await I.clickTrigger()
+    await I.seeDropdownIsFocused()
+    await I.type("q")
+    await I.seeItemIsHighlighted("Qatar")
+
+    // Come back to the item with the arrow keys, so typing its name doesn't move the highlight
+    await I.wait(500)
+    await I.pressKey("ArrowUp")
+    await I.pressKey("ArrowDown")
+    await I.seeItemIsHighlighted("Qatar")
+
+    await I.type("qa ")
+    await I.wait(200)
+    await I.seeDropdown()
+  })
+
   test("should cycle selected value with typeahead", async ({ page }) => {
     await I.focusTrigger()
 
@@ -361,5 +400,46 @@ test.describe("select / grouped", () => {
       await I.type("a")
       await I.seeItemIsChecked(item)
     }
+  })
+})
+
+test.describe("select / disabled item", () => {
+  test.beforeEach(async () => {
+    await I.goto("/select/disabled-item")
+  })
+
+  test("opening by click highlights the first selected item that isn't disabled", async () => {
+    await I.clickTrigger()
+    await I.seeItemIsHighlighted("Cherry")
+  })
+
+  test("opening by keyboard highlights the first selected item that isn't disabled", async () => {
+    await I.focusTrigger()
+    await I.pressKey("Enter")
+    await I.seeItemIsHighlighted("Cherry")
+  })
+
+  test("Enter keeps the highlighted item selected once it's disabled", async () => {
+    await I.clickTrigger()
+    await I.seeDropdownIsFocused()
+    await I.pressKey("End")
+    await I.seeItemIsHighlighted("Grape")
+    await I.seeItemIsDisabled("Grape")
+
+    await I.pressKey("Enter")
+    await I.seeDropdown()
+    await I.seeTriggerHasText("Banana, Cherry, Grape")
+  })
+
+  test("Space keeps the highlighted item selected once it's disabled", async () => {
+    await I.clickTrigger()
+    await I.seeDropdownIsFocused()
+    await I.pressKey("End")
+    await I.seeItemIsHighlighted("Grape")
+    await I.seeItemIsDisabled("Grape")
+
+    await I.pressKey("Space")
+    await I.seeDropdown()
+    await I.seeTriggerHasText("Banana, Cherry, Grape")
   })
 })

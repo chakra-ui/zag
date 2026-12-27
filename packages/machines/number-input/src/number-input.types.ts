@@ -276,6 +276,7 @@ export interface NumberInputSchema {
   context: PrivateContext
   computed: ComputedContext
   refs: {
+    focusFrame: AnimationFrame
     syncFrame: AnimationFrame
   }
   action: string

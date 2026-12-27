@@ -1,5 +1,5 @@
 import { createGuards, createMachine } from "@zag-js/core"
-import { AnimationFrame } from "@zag-js/dom-query"
+import { AnimationFrame, isFocusOutside } from "@zag-js/dom-query"
 import { addOrRemove, ensureProps, isArray, isEqual } from "@zag-js/utils"
 import * as dom from "./toggle-group.dom"
 import type { ToggleGroupSchema } from "./toggle-group.types"
@@ -167,26 +167,42 @@ export const machine = createMachine<ToggleGroupSchema>({
         context.set("value", next)
       },
       focusNextToggle({ context, scope, prop, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const rootEl = dom.getRootEl(scope)
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [rootEl])) return
           const focusedId = context.get("focusedId")
           if (!focusedId) return
           dom.getNextEl(scope, focusedId, prop("loopFocus"))?.focus({ preventScroll: true })
         })
       },
       focusPrevToggle({ context, scope, prop, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const rootEl = dom.getRootEl(scope)
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [rootEl])) return
           const focusedId = context.get("focusedId")
           if (!focusedId) return
           dom.getPrevEl(scope, focusedId, prop("loopFocus"))?.focus({ preventScroll: true })
         })
       },
       focusFirstToggle({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const rootEl = dom.getRootEl(scope)
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [rootEl])) return
           dom.getFirstEl(scope)?.focus({ preventScroll: true })
         })
       },
       focusLastToggle({ scope, refs }) {
+        const focusedEl = scope.getActiveElement()
+        const rootEl = dom.getRootEl(scope)
         refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [rootEl])) return
           dom.getLastEl(scope)?.focus({ preventScroll: true })
         })
       },

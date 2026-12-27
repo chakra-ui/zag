@@ -8,6 +8,7 @@ import type {
   ZonedDateTime,
 } from "@internationalized/date"
 import type { Machine, Service } from "@zag-js/core"
+import type { AnimationFrame } from "@zag-js/dom-query"
 import type { DateRangePreset, DateValue } from "@zag-js/date-utils"
 import type { LiveRegion } from "@zag-js/live-region"
 import type { Placement, PositioningOptions } from "@zag-js/popper"
@@ -402,6 +403,8 @@ type ComputedContext = Readonly<{
 }>
 
 type Refs = {
+  cellFocusFrame: AnimationFrame
+  focusFrame: AnimationFrame
   /**
    * The live region to announce changes
    */

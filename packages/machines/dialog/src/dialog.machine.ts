@@ -1,7 +1,14 @@
 import { ariaHidden } from "@zag-js/aria-hidden"
 import { createMachine } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
-import { getInitialFocus, isFocusOutside, raf, trackRenderedParts } from "@zag-js/dom-query"
+import {
+  AnimationFrame,
+  getInitialFocus,
+  isFocusOutside,
+  raf,
+  returnFocusTo,
+  trackRenderedParts,
+} from "@zag-js/dom-query"
 import { trapFocus } from "@zag-js/focus-trap"
 import { preventBodyScroll } from "@zag-js/remove-scroll"
 import * as dom from "./dialog.dom"
@@ -24,6 +31,8 @@ export const machine = createMachine<DialogSchema>({
       ...props,
     }
   },
+
+  exit: ["cancelFocusFrame"],
 
   initialState({ prop }) {
     const open = prop("open") || prop("defaultOpen")
@@ -50,6 +59,7 @@ export const machine = createMachine<DialogSchema>({
 
   refs() {
     return {
+      focusFrame: AnimationFrame.create(),
       returnFocusEl: null,
     }
   },
@@ -228,16 +238,16 @@ export const machine = createMachine<DialogSchema>({
             triggerValue: context.get("triggerValue"),
           }) ?? refs.get("returnFocusEl")
 
-        raf(() => {
+        refs.get("focusFrame").request(() => {
           // Don't take focus back from an element the user moved to
           if (isFocusOutside(scope.getActiveElement(), [contentEl])) return
-          returnFocusEl?.focus({ preventScroll: true })
+          returnFocusTo(returnFocusEl, { preventScroll: true })
         })
       },
 
-      setInitialFocus({ prop, scope }) {
+      setInitialFocus({ prop, scope, refs }) {
         if (prop("trapFocus")) return
-        raf(() => {
+        refs.get("focusFrame").request(() => {
           const element = getInitialFocus({
             root: dom.getContentEl(scope),
             getInitialEl: prop("initialFocusEl"),
@@ -245,6 +255,9 @@ export const machine = createMachine<DialogSchema>({
           if (!element) return
           element.focus({ preventScroll: true })
         })
+      },
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
 
       invokeOnClose({ prop }) {

@@ -1,10 +1,10 @@
 import { memo, setup } from "@zag-js/core"
 import {
-  AnimationFrame,
   addDomEvent,
+  AnimationFrame,
+  isFocusOutside,
   isSafari,
   observeAttributes,
-  raf,
   requestPointerLock,
   setElementValue,
   trackFormControl,
@@ -20,7 +20,7 @@ import {
   isValueWithinRange,
   mergeWithDefault,
 } from "@zag-js/utils"
-import { recordCursor, restoreCursor } from "./cursor"
+import { isSameCursor, recordCursor, restoreCursor } from "./cursor"
 import * as dom from "./number-input.dom"
 import { defaultTranslations } from "./number-input.translations"
 import type { HintValue, NumberInputSchema } from "./number-input.types"
@@ -80,6 +80,7 @@ export const machine = createMachine({
 
   refs() {
     return {
+      focusFrame: AnimationFrame.create(),
       syncFrame: AnimationFrame.create(),
     }
   },
@@ -125,7 +126,7 @@ export const machine = createMachine({
 
   effects: ["trackFormControl"],
 
-  exit: ["cancelSyncFrame"],
+  exit: ["cancelSyncFrame", "cancelFocusFrame"],
 
   on: {
     "VALUE.SET": {
@@ -191,6 +192,11 @@ export const machine = createMachine({
           actions: ["setValue", "setHint"],
         },
         "INPUT.BLUR": [
+          {
+            guard: "isReadOnly",
+            target: "idle",
+            actions: ["clearHint", "invokeOnBlur"],
+          },
           {
             guard: and("clampValueOnBlur", not("isValueEmpty"), not("isInRange")),
             target: "idle",
@@ -276,6 +282,7 @@ export const machine = createMachine({
 
   implementations: {
     guards: {
+      isReadOnly: ({ prop }) => !!prop("readOnly"),
       clampValueOnBlur: ({ prop }) => prop("clampValueOnBlur"),
       spinOnPress: ({ prop }) => !!prop("spinOnPress"),
       isInRange: ({ computed }) => !computed("isOutOfRange"),
@@ -333,6 +340,7 @@ export const machine = createMachine({
         if (!inputEl || !scope.isActiveElement(inputEl) || !prop("allowMouseWheel")) return
 
         function onWheel(event: WheelEvent) {
+          if (prop("readOnly")) return
           event.preventDefault()
           const dir = Math.sign(event.deltaY) * -1
           if (dir === 1) {
@@ -372,11 +380,20 @@ export const machine = createMachine({
     },
 
     actions: {
-      focusInput({ scope, prop }) {
+      focusInput({ scope, prop, refs }) {
         if (!prop("focusInputOnChange")) return
         const inputEl = dom.getInputEl(scope)
         if (scope.isActiveElement(inputEl)) return
-        raf(() => inputEl?.focus({ preventScroll: true }))
+        const focusedEl = scope.getActiveElement()
+        const rootEl = dom.getRootEl(scope)
+        refs.get("focusFrame").request(() => {
+          const activeEl = scope.getActiveElement()
+          if (activeEl !== focusedEl && isFocusOutside(activeEl, [rootEl])) return
+          inputEl?.focus({ preventScroll: true })
+        })
+      },
+      cancelFocusFrame({ refs }) {
+        refs.get("focusFrame").cancel()
       },
       increment({ context, event, prop, computed }) {
         let nextValue = incrementValue(computed("valueAsNumber"), event.step ?? prop("step"))
@@ -454,10 +471,12 @@ export const machine = createMachine({
         const inputEl = dom.getInputEl(scope)
         const sel = event.selection ?? recordCursor(inputEl, scope)
         const scheduledText = inputEl?.value
+        const scheduledCursor = recordCursor(inputEl, scope)
         refs.get("syncFrame").request(() => {
           if (inputEl && inputEl.value !== scheduledText) return
+          const cursor = recordCursor(inputEl, scope)
           setElementValue(inputEl, value)
-          restoreCursor(inputEl, sel, scope)
+          restoreCursor(inputEl, isSameCursor(cursor, scheduledCursor) ? sel : cursor, scope)
         })
       },
       cancelSyncFrame({ refs }) {

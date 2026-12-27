@@ -21,7 +21,7 @@ import {
   getThumbStyle,
 } from "./slider.style"
 import type { SliderApi, SliderService } from "./slider.types"
-import { getRangeAtIndex } from "./slider.utils"
+import { getLimits, getThumbRange } from "./slider.utils"
 
 export function connect<T extends PropTypes>(service: SliderService, normalize: NormalizeProps<T>): SliderApi<T> {
   const { state, send, context, prop, computed, scope } = service
@@ -74,10 +74,10 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
       send({ type: "SET_VALUE", index, value })
     },
     getThumbMin(index) {
-      return getRangeAtIndex(service, index).min
+      return getThumbRange(sliderValue, index, getLimits(prop)).min
     },
     getThumbMax(index) {
-      return getRangeAtIndex(service, index).max
+      return getThumbRange(sliderValue, index, getLimits(prop)).max
     },
     increment(index) {
       send({ type: "INCREMENT", index })
@@ -161,7 +161,7 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
       const { index = 0, name } = props
 
       const value = sliderValue[index]
-      const range = getRangeAtIndex(service, index)
+      const range = getThumbRange(sliderValue, index, getLimits(prop))
       const valueText = prop("getAriaValueText")?.({ value, index })
       const _ariaLabel = Array.isArray(ariaLabel) ? ariaLabel[index] : ariaLabel
       const _ariaLabelledBy = Array.isArray(ariaLabelledBy) ? ariaLabelledBy[index] : ariaLabelledBy
@@ -174,12 +174,14 @@ export function connect<T extends PropTypes>(service: SliderService, normalize: 
         id: dom.getThumbId(scope, index),
         "data-disabled": dataAttr(disabled),
         "data-readonly": dataAttr(readOnly),
+        "data-invalid": dataAttr(invalid),
         "data-orientation": prop("orientation"),
         "data-focus": dataAttr(focused && focusedIndex === index),
         "data-dragging": dataAttr(dragging && focusedIndex === index),
         draggable: false,
         "aria-disabled": ariaAttr(disabled),
         "aria-readonly": ariaAttr(readOnly),
+        "aria-invalid": ariaAttr(invalid),
         "aria-label": _ariaLabel,
         "aria-labelledby": _ariaLabelledBy ?? dom.getLabelId(scope),
         "aria-orientation": prop("orientation"),

@@ -283,6 +283,14 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
   }
 
   /**
+   * Returns the first of the given values that is in the collection and not disabled, in collection order
+   */
+  getFirstEnabledValue = (values: string[]): string | null => {
+    const isEnabled = (value: string) => this.has(value) && !this.getItemDisabled(this.find(value))
+    return this.sort(values).find(isEnabled) ?? null
+  }
+
+  /**
    * Returns the next value in the collection
    */
   getNextValue = (value: string, step = 1, clamp = false): string | null => {
@@ -339,9 +347,12 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
     const isSingleKey = text.length === 1
     const items = this.getOrderedItems()
 
+    // A single key moves past the current item, a longer query starts at it so it can stay there
+    const startIndex = isSingleKey ? currentIndex + 1 : Math.max(currentIndex, 0)
+
     // Use a single loop to filter and find the item
     for (let i = 0; i < items.length; i++) {
-      const item = items[(currentIndex + i + 1) % items.length]
+      const item = items[(startIndex + i) % items.length]
       if (isSingleKey && this.getItemValue(item) === current) continue
       if (this.getItemDisabled(item)) continue
       if (match(this.stringifyItem(item), text)) return item
@@ -594,7 +605,7 @@ function insert<T>(items: T[], index: number, ...values: T[]): T[] {
 }
 
 function move<T>(items: T[], indices: number[], toIndex: number): T[] {
-  indices = [...indices].sort((a, b) => a - b)
+  indices = [...new Set(indices)].filter((i) => i >= 0 && i < items.length).sort((a, b) => a - b)
   const itemsToMove = indices.map((i) => items[i])
   for (let i = indices.length - 1; i >= 0; i--) {
     items = [...items.slice(0, indices[i]), ...items.slice(indices[i] + 1)]

@@ -11,10 +11,13 @@ const toaster = toast.createStore({
   overlap: true,
 })
 
-const service = useMachine(toast.group.machine, {
-  id: useId(),
-  store: toaster,
-})
+const service = useMachine(
+  toast.group.machine,
+  controls.mergeProps<toast.GroupProps>({
+    id: useId(),
+    store: toaster,
+  }),
+)
 
 const api = computed(() => toast.group.connect(service, normalizeProps))
 const id = ref<string>()

@@ -1,6 +1,6 @@
 import type { Bindable, BindableParams } from "@zag-js/core"
-import { identity, isFunction } from "@zag-js/utils"
-import { flushSync, onDestroy, untrack } from "svelte"
+import { isFunction } from "@zag-js/utils"
+import { onDestroy, untrack } from "svelte"
 
 export function bindable<T>(props: () => BindableParams<T>): Bindable<T> {
   const initial = props().value ?? props().defaultValue
@@ -11,17 +11,14 @@ export function bindable<T>(props: () => BindableParams<T>): Bindable<T> {
   const controlled = () => props().value !== undefined
 
   let valueRef = { current: untrack(() => value) }
-  let prevValue = { current: undefined as T | undefined }
 
   $effect.pre(() => {
-    const v = controlled() ? props().value : value
-    valueRef = { current: v }
-    prevValue = { current: v as T }
+    valueRef = { current: controlled() ? props().value : value }
   })
 
   const setValueFn = (v: T | ((prev: T) => T)) => {
-    const next = isFunction(v) ? v(valueRef.current as T) : v
-    const prev = prevValue.current as T | undefined
+    const prev = (controlled() ? props().value : value) as T
+    const next = isFunction(v) ? v(prev) : v
     if (props().debug) {
       console.log(`[bindable > ${props().debug}] setValue`, { next, prev })
     }
@@ -40,9 +37,9 @@ export function bindable<T>(props: () => BindableParams<T>): Bindable<T> {
     initial,
     ref: valueRef,
     get,
+    // `sync` is ignored: a `$state` write is readable at once, and `flushSync` inside an effect warns
     set(val: T | ((prev: T) => T)) {
-      const exec = props().sync ? flushSync : identity
-      untrack(() => exec(() => setValueFn(val)))
+      untrack(() => setValueFn(val))
     },
     invoke(nextValue: T, prevValue: T) {
       props().onChange?.(nextValue, prevValue)

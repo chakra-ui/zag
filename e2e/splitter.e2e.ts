@@ -1,5 +1,5 @@
 import { test, expect } from "./_test"
-import { a11y, controls, testid, part } from "./_utils"
+import { a11y, clickControls, controls, testid, part } from "./_utils"
 
 test.describe("splitter", () => {
   test.beforeEach(async ({ page }) => {
@@ -47,6 +47,48 @@ test.describe("splitter", () => {
     await page.keyboard.press("ArrowRight")
 
     await expect(trigger).toHaveAttribute("aria-valuenow", String(value + 1))
+  })
+
+  test("should follow the pointer when dragged in rtl", async ({ page }) => {
+    await clickControls(page)
+    await controls(page).select("dir", "rtl")
+
+    const trigger = page.locator(part("resize-trigger")).first()
+    const before = await trigger.boundingBox()
+    if (!before) throw new Error("Resize trigger is not visible")
+
+    const x = before.x + before.width / 2
+    const y = before.y + before.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x - 40, y, { steps: 4 })
+    await page.mouse.up()
+
+    const after = await trigger.boundingBox()
+    expect(after!.x).toBeLessThan(before.x - 30)
+  })
+
+  test("should point the cursor the way the handle can still move in rtl", async ({ page }) => {
+    await clickControls(page)
+    await controls(page).select("dir", "rtl")
+
+    const trigger = page.locator(part("resize-trigger")).first()
+    const root = await page.locator(part("root")).first().boundingBox()
+    const box = await trigger.boundingBox()
+    if (!root || !box) throw new Error("Splitter is not visible")
+
+    const y = box.y + box.height / 2
+    await page.mouse.move(box.x + box.width / 2, y)
+    await page.mouse.down()
+
+    // the first panel is on the right, so it is smallest at the right edge
+    await page.mouse.move(root.x + root.width + 40, y, { steps: 20 })
+    await expect(trigger).toHaveCSS("cursor", "w-resize")
+
+    await page.mouse.move(root.x - 40, y, { steps: 20 })
+    await expect(trigger).toHaveCSS("cursor", "e-resize")
+
+    await page.mouse.up()
   })
 
   test("should keep pointer focus without showing keyboard focus styles", async ({ page }) => {

@@ -1,4 +1,5 @@
 import type { EventObject, Machine, Service } from "@zag-js/core"
+import type { AnimationFrame } from "@zag-js/dom-query"
 import type { InteractOutsideHandlers } from "@zag-js/dismissable"
 import type { Placement } from "@zag-js/popper"
 import type { CommonProperties, DirectionProperty, PropTypes, RequiredBy } from "@zag-js/types"
@@ -275,6 +276,7 @@ interface PrivateContext {
 }
 
 interface Refs {
+  focusFrame: AnimationFrame
   /**
    * The function to cleanup the target attributes
    */

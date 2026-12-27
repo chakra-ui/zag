@@ -12,6 +12,7 @@ export const getScrubberId = (ctx: Scope) => ctx.ids?.scrubber ?? `number-input:
 export const getCursorId = (ctx: Scope) => `number-input:${ctx.id}:cursor`
 export const getLabelId = (ctx: Scope) => ctx.ids?.label ?? `number-input:${ctx.id}:label`
 
+export const getRootEl = (ctx: Scope) => ctx.getById(getRootId(ctx))
 export const getInputEl = (ctx: Scope) => ctx.getById<HTMLInputElement>(getInputId(ctx))
 export const getIncrementTriggerEl = (ctx: Scope) => ctx.getById<HTMLButtonElement>(getIncrementTriggerId(ctx))
 export const getDecrementTriggerEl = (ctx: Scope) => ctx.getById<HTMLButtonElement>(getDecrementTriggerId(ctx))
