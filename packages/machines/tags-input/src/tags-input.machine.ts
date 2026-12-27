@@ -462,6 +462,8 @@ export const machine = createMachine<TagsInputSchema>({
         context.set("highlightedTagId", next?.id ?? null)
       },
       highlightFirstTag({ context, scope, refs }) {
+        // The highlighted tag was just deleted, so Enter before the next frame must not edit it
+        context.set("highlightedTagId", null)
         refs.get("highlightFrame").request(() => {
           const first = dom.getFirstEl(scope)
           context.set("highlightedTagId", first?.id ?? null)
