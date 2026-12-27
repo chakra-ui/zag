@@ -86,10 +86,11 @@ export function connect<T extends PropTypes>(
       send({ type: "VALUE.SET", value: normalizeColor(value), src: "set-color" })
     },
     getChannelValue(channel) {
-      return getChannelValue(value, channel)
+      return getChannelValue(channel === "hue" ? areaValue : value, channel)
     },
     getChannelValueText(channel, locale) {
-      return value.formatChannelValue(channel, locale)
+      const color = channel === "alpha" || value.getChannels().includes(channel) ? value : areaValue
+      return color.formatChannelValue(channel, locale)
     },
     setChannelValue(channel, channelValue) {
       const color = value.withChannelValue(channel, channelValue)
@@ -461,7 +462,7 @@ export function connect<T extends PropTypes>(
 
       const normalizedValue = format ? value.toFormat(format) : areaValue
       const channelRange = normalizedValue.getChannelRange(channel)
-      const channelValue = normalizedValue.getChannelValue(channel)
+      const channelValue = (channel === "hue" ? areaValue : normalizedValue).getChannelValue(channel)
 
       const offset = (channelValue - channelRange.minValue) / (channelRange.maxValue - channelRange.minValue)
       const isRtl = prop("dir") === "rtl"

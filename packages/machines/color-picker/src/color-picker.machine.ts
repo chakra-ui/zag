@@ -1,5 +1,5 @@
 import { parseColor, type Color } from "@zag-js/color-utils"
-import { createGuards, createMachine, type Scope } from "@zag-js/core"
+import { createGuards, createMachine, type BindableContext, type EventObject, type Scope } from "@zag-js/core"
 import { trackDismissableElement } from "@zag-js/dismissable"
 import {
   AnimationFrame,
@@ -88,6 +88,7 @@ export const machine = createMachine<ColorPickerSchema>({
           prop("onFormatChange")?.({ format })
         },
       })),
+      hueEdit: bindable<ColorPickerSchema["context"]["hueEdit"]>(() => ({ defaultValue: null })),
       activeId: bindable<string | null>(() => ({ defaultValue: null })),
       activeChannel: bindable<any>(() => ({ defaultValue: null })),
       activeOrientation: bindable<Orientation | null>(() => ({ defaultValue: null })),
@@ -107,7 +108,7 @@ export const machine = createMachine<ColorPickerSchema>({
     valueAsString: ({ context }) => context.get("value").toString(context.get("format")),
     areaValue: ({ context }) => {
       const format = context.get("format").startsWith("hsl") ? "hsla" : "hsba"
-      return context.get("value").toFormat(format)
+      return getEditedColor(context).toFormat(format)
     },
   },
 
@@ -115,6 +116,8 @@ export const machine = createMachine<ColorPickerSchema>({
 
   watch({ prop, context, action, track }) {
     track([() => context.hash("value")], () => {
+      const edit = context.get("hueEdit")
+      if (edit && getEditedColor(context) !== edit.color) context.set("hueEdit", null)
       action(["syncInputElements", "dispatchChangeEvent"])
     })
 
@@ -470,6 +473,7 @@ export const machine = createMachine<ColorPickerSchema>({
           .then(({ sRGBHex }) => {
             const format = context.get("value").getFormat()
             const color = parseColor(sRGBHex).toFormat(format) as Color
+            context.set("hueEdit", null)
             context.set("value", color)
             return color
           })
@@ -502,6 +506,7 @@ export const machine = createMachine<ColorPickerSchema>({
         const yValue = v.getChannelPercentValue(yChannel, 1 - percent.y)
 
         const color = v.withChannelValue(xChannel, xValue).withChannelValue(yChannel, yValue)
+        context.set("hueEdit", null)
         context.set("value", color)
       },
       setChannelColorFromPoint({ context, event, computed, scope, prop }) {
@@ -516,9 +521,11 @@ export const machine = createMachine<ColorPickerSchema>({
 
         const value = normalizedValue.getChannelPercentValue(channel, channelPercent)
         const color = normalizedValue.withChannelValue(channel, value)
+        context.set("hueEdit", null)
         context.set("value", color)
       },
       setValue({ context, event }) {
+        context.set("hueEdit", null)
         const format = context.get("format")
         context.set("value", event.value.toFormat(format))
       },
@@ -556,7 +563,7 @@ export const machine = createMachine<ColorPickerSchema>({
           color = tryCatch(
             () => {
               const parseValue = channel === "hex" ? prefixHex(value) : value
-              return parse(parseValue).withChannelValue("alpha", currentAlpha)
+              return parse(parseValue).toFormat(context.get("format")).withChannelValue("alpha", currentAlpha)
             },
             () => context.get("value"),
           )
@@ -573,6 +580,7 @@ export const machine = createMachine<ColorPickerSchema>({
         syncChannelInputs(scope, context.get("value"), color)
 
         // set new color
+        context.set("hueEdit", null)
         context.set("value", color)
 
         // invoke change end
@@ -582,44 +590,40 @@ export const machine = createMachine<ColorPickerSchema>({
         })
       },
       incrementChannel({ context, event }) {
-        const color = context.get("value").incrementChannel(event.channel, event.step)
-        context.set("value", color)
+        editChannel(context, event, 1)
       },
       decrementChannel({ context, event }) {
-        const color = context.get("value").decrementChannel(event.channel, event.step)
-        context.set("value", color)
+        editChannel(context, event, -1)
       },
       incrementAreaXChannel({ context, event, computed }) {
         const { xChannel } = event.channel
         const color = computed("areaValue").incrementChannel(xChannel, event.step)
+        context.set("hueEdit", null)
         context.set("value", color)
       },
       decrementAreaXChannel({ context, event, computed }) {
         const { xChannel } = event.channel
         const color = computed("areaValue").decrementChannel(xChannel, event.step)
+        context.set("hueEdit", null)
         context.set("value", color)
       },
       incrementAreaYChannel({ context, event, computed }) {
         const { yChannel } = event.channel
         const color = computed("areaValue").incrementChannel(yChannel, event.step)
+        context.set("hueEdit", null)
         context.set("value", color)
       },
       decrementAreaYChannel({ context, event, computed }) {
         const { yChannel } = event.channel
         const color = computed("areaValue").decrementChannel(yChannel, event.step)
+        context.set("hueEdit", null)
         context.set("value", color)
       },
       setChannelToMax({ context, event }) {
-        const value = context.get("value")
-        const range = value.getChannelRange(event.channel)
-        const color = value.withChannelValue(event.channel, range.maxValue)
-        context.set("value", color)
+        editChannel(context, event, "maxValue")
       },
       setChannelToMin({ context, event }) {
-        const value = context.get("value")
-        const range = value.getChannelRange(event.channel)
-        const color = value.withChannelValue(event.channel, range.minValue)
-        context.set("value", color)
+        editChannel(context, event, "minValue")
       },
       focusAreaThumb({ scope, refs }) {
         const focusedEl = scope.getActiveElement()
@@ -685,6 +689,29 @@ export const machine = createMachine<ColorPickerSchema>({
     },
   },
 })
+
+function getEditedColor(context: BindableContext<ColorPickerSchema>) {
+  const value = context.get("value")
+  const edit = context.get("hueEdit")
+  // A hue step can round back to the same RGB value.
+  return edit?.value.isEqual(value) ? edit.color : value
+}
+
+function editChannel(ctx: BindableContext<ColorPickerSchema>, evt: EventObject, by: 1 | -1 | "minValue" | "maxValue") {
+  const { channel: key } = evt
+  const value = ctx.get("value")
+  const rgbHue = key === "hue" && value.getFormat() === "rgba"
+  const input = rgbHue ? getEditedColor(ctx).toFormat("hsba") : value
+  const range = input.getChannelRange(key)
+  const step = evt.step ?? range.pageSize
+  const color = typeof by === "number" ? input.incrementChannel(key, by * step) : input.withChannelValue(key, range[by])
+  if (color.isEqual(input)) return
+
+  // RGB conversion rounds alpha to two decimal places.
+  const next = rgbHue ? color.toFormat("rgba").withChannelValue("alpha", value.getChannelValue("alpha")) : color
+  ctx.set("hueEdit", rgbHue ? { color, value: next } : null)
+  ctx.set("value", next)
+}
 
 function syncChannelInputs(scope: Scope, currentValue: Color, nextValue?: Color) {
   const channelInputEls = dom.getChannelInputEls(scope)

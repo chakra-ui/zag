@@ -174,6 +174,7 @@ export type ColorPickerSchema = {
   context: {
     format: ColorFormat
     value: Color
+    hueEdit: { color: Color; value: Color } | null
     activeId: string | null
     activeChannel: Partial<ColorAxes> | null
     activeOrientation: Orientation | null

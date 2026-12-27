@@ -109,6 +109,10 @@ export class ColorPickerModel extends Model {
     return expect(this.channelThumb(channel)).toBeFocused()
   }
 
+  seeChannelThumbValue(channel: Channel, value: string) {
+    return expect(this.channelThumb(channel)).toHaveAttribute("aria-valuenow", value)
+  }
+
   seeAreaThumbIsDisabled() {
     return expect(this.areaThumb).toHaveAttribute("aria-disabled", "true")
   }
@@ -131,6 +135,18 @@ export class ColorPickerModel extends Model {
 
   seeChannelThumbIsInvalid(channel: Channel) {
     return expect(this.channelThumb(channel)).toHaveAttribute("aria-invalid", "true")
+  }
+
+  async tabToHueThumb() {
+    await this.clickTrigger()
+    await this.seeAreaThumbIsFocused()
+    await this.pressKey("Tab")
+    await this.seeChannelThumbIsFocused("hue")
+  }
+
+  async clickHueStart() {
+    const track = await rect(this.channelSlider("hue"))
+    await this.page.mouse.click(track.x, track.midY)
   }
 
   clickFirstSwatch() {
