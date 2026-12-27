@@ -168,15 +168,15 @@ test.describe("tree view / multiple selection", () => {
     await I.seeItemIsSelected(["panda.config.ts", "package.json", "src"])
   })
 
-  test("Ctrl + A should select all visible nodes", async ({ page }) => {
+  test("Ctrl + A should select all visible nodes", async () => {
     await I.focusFirstNode()
-    await page.keyboard.press("Meta+a")
+    await I.pressKey("ControlOrMeta+a")
 
     const nodes = ["node_modules", "src", "panda.config.ts", "package.json", "renovate.json", "README.md"]
     await I.seeItemIsSelected(nodes)
 
     await I.clickBranch("src")
-    await page.keyboard.press("Meta+a")
+    await I.pressKey("ControlOrMeta+a")
     await I.seeItemIsSelected([...nodes, "app.tsx", "index.ts"])
   })
 
