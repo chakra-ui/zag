@@ -11,7 +11,8 @@ export default function Page() {
 
   const service = useMachine(fileUpload.machine, {
     id: useId(),
-    maxFiles: 2,
+    maxFiles: 3,
+    accept: ["image/*", "font/*"],
   })
 
   const api = fileUpload.connect(service, normalizeProps)

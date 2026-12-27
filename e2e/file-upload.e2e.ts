@@ -109,4 +109,27 @@ test.describe("file-upload", () => {
 
     expect(tracker.count).toBe(1)
   })
+
+  test("should accept any file with a */* accept", async () => {
+    await I.controls.text("accept", "*/*")
+    await I.uploadFiles([{ name: "a.pdf", type: "application/pdf" }])
+    await I.seeAcceptedFiles(["a.pdf"])
+  })
+})
+
+test.describe("file-upload / accept list", () => {
+  test.beforeEach(async ({ page }) => {
+    I = new FileUploadModel(page)
+    await I.goto("/file-upload/with-rejections")
+  })
+
+  test("should accept only files that match a wildcard type", async () => {
+    await I.uploadFiles([
+      { name: "a.png", type: "image/png" },
+      { name: "b.woff2", type: "font/woff2" },
+      { name: "c.pdf", type: "application/pdf" },
+    ])
+    await I.seeAcceptedFiles(["a.png", "b.woff2"])
+    await I.seeRejectedFiles(["c.pdf"])
+  })
 })

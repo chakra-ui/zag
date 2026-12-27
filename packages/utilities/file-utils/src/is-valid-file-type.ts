@@ -13,6 +13,8 @@ function parseAccept(accept: string[] | string | undefined): AcceptMatchers | nu
   const matchers: AcceptMatchers = { extensions: [], baseMimes: [], mimes: [] }
   for (const type of types) {
     const validType = type.trim().toLowerCase()
+    if (!validType) continue
+    if (validType === "*/*") return null
     if (validType.charAt(0) === ".") matchers.extensions.push(validType)
     else if (validType.endsWith("/*")) matchers.baseMimes.push(validType.slice(0, validType.indexOf("/")))
     else matchers.mimes.push(validType)
@@ -28,7 +30,6 @@ function matches(matchers: AcceptMatchers, file: File) {
   if (matchers.mimes.includes(mimeType)) return true
 
   if (matchers.baseMimes.length) {
-    if (matchers.baseMimes.includes("*")) return true
     const slash = mimeType.indexOf("/")
     if (matchers.baseMimes.includes(slash === -1 ? mimeType : mimeType.slice(0, slash))) return true
   }
