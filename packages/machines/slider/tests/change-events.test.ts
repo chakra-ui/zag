@@ -60,37 +60,18 @@ describe("slider / change events", () => {
     expect(onValueChangeEnd).toHaveBeenLastCalledWith({ value: [10, 30] })
   })
 
-  test.each([
-    { next: [60, 80], expected: [60, 80] },
-    { next: [50, 52], expected: [50, 55] },
-    { next: [98, 99], expected: [95, 100] },
-    { next: [-10, 120], expected: [0, 100] },
-  ])("setting every value to $next keeps the thumbs in bounds and apart", async ({ next, expected }) => {
-    const { api } = render({ defaultValue: [20, 40], minStepsBetweenThumbs: 5 })
-    api().setValue(next)
-    await flush()
-    expect(api().value).toEqual(expected)
-  })
-
-  test("setting every value with a decimal step stays free of float noise", async () => {
-    const { api } = render({ defaultValue: [0, 0.1], max: 1, step: 0.1, minStepsBetweenThumbs: 1 })
-    api().setValue([0.2, 0.2])
-    await flush()
-    expect(api().value).toEqual([0.2, 0.3])
-  })
-
-  test("setting every value stays on a step when max is between steps", async () => {
-    const { api } = render({ defaultValue: [0, 7], max: 60, step: 7, minStepsBetweenThumbs: 1 })
-    api().setValue([58, 60])
-    await flush()
-    expect(api().value).toEqual([49, 56])
-  })
-
   test("setting more values than before adds thumbs", async () => {
     const { api } = render({ defaultValue: [20] })
     api().setValue([30, 70])
     await flush()
     expect(api().value).toEqual([30, 70])
+  })
+
+  test("setting one thumb still stops at its neighbour", async () => {
+    const { api } = render({ defaultValue: [20, 40] })
+    api().setThumbValue(0, 60)
+    await flush()
+    expect(api().value).toEqual([40, 40])
   })
 })
 

@@ -6,3 +6,8 @@
   as `[40, 80]`.
 
 - Fix `api.setValue` throwing when given more values than there are thumbs.
+
+- Fix `value` and `defaultValue` moving both thumbs, or throwing, when they're closer than `minStepsBetweenThumbs`. Only
+  the thumb that needs to move does.
+
+- Sort values passed out of order.

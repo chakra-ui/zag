@@ -66,6 +66,19 @@ export class SliderModel extends Model {
     return expect(this.getThumb(index)).toHaveAttribute("aria-valuenow", String(value))
   }
 
+  async seeThumbLimits({ index = 0, min, max }: { index?: number; min: number; max: number }) {
+    await expect(this.getThumb(index)).toHaveAttribute("aria-valuemin", String(min))
+    await expect(this.getThumb(index)).toHaveAttribute("aria-valuemax", String(max))
+  }
+
+  seeThumbIsDragging(index?: number) {
+    return expect(this.getThumb(index)).toHaveAttribute("data-dragging", "")
+  }
+
+  dontSeeThumbIsDragging(index?: number) {
+    return expect(this.getThumb(index)).not.toHaveAttribute("data-dragging")
+  }
+
   clickLabel() {
     return this.label.click()
   }
