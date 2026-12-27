@@ -6,6 +6,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue"
 import "@styles/floating-panel.css"
 
 const open = ref(false)
+const keepOpen = ref(false)
 const size = ref({ width: 360, height: 260 })
 const position = ref({ x: 120, y: 240 })
 const observedSize = ref({ width: 0, height: 0 })
@@ -37,6 +38,7 @@ const service = useMachine(
     size: size.value,
     position: position.value,
     onOpenChange(details) {
+      if (!details.open && keepOpen.value) return
       open.value = details.open
     },
     onSizeChange(details) {
@@ -69,6 +71,10 @@ const api = computed(() => floatingPanel.connect(service, normalizeProps))
       >
         Reset rect
       </button>
+      <label>
+        <input v-model="keepOpen" type="checkbox" />
+        Keep open
+      </label>
     </div>
 
     <div style="margin-bottom: 1rem">

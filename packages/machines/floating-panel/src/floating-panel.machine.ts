@@ -196,8 +196,7 @@ export const machine = createMachine<FloatingPanelSchema>({
         CLOSE: [
           {
             guard: "isOpenControlled",
-            target: "closed",
-            actions: ["invokeOnClose", "setFinalFocus"],
+            actions: ["invokeOnClose"],
           },
           {
             target: "closed",

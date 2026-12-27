@@ -44,6 +44,7 @@ function AutoSizingContent() {
 
 export default function Page() {
   const [open, setOpen] = useState(false)
+  const [keepOpen, setKeepOpen] = useState(false)
   const [size, setSize] = useState({ width: 360, height: 260 })
   const [position, setPosition] = useState({ x: 120, y: 240 })
 
@@ -54,6 +55,7 @@ export default function Page() {
     size: size,
     position: position,
     onOpenChange(details) {
+      if (!details.open && keepOpen) return
       setOpen(details.open)
     },
     onSizeChange(details) {
@@ -82,6 +84,10 @@ export default function Page() {
         >
           Reset rect
         </button>
+        <label>
+          <input type="checkbox" checked={keepOpen} onChange={(event) => setKeepOpen(event.currentTarget.checked)} />
+          Keep open
+        </label>
       </div>
 
       <div style={{ marginBottom: "1rem" }}>
