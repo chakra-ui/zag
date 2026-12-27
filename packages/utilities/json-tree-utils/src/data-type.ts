@@ -48,12 +48,14 @@ const formatValueMini = (child: JsonNode): string => {
   return String(child.value)
 }
 
+const formatDate = (date: Date): string => (Number.isNaN(date.getTime()) ? String(date) : date.toISOString())
+
 const formatValue = (value: unknown): string => {
   if (value === null) return "null"
   if (value === undefined) return "undefined"
   if (typeof value === "string") return `"${value}"`
   if (typeof value === "number" || typeof value === "boolean") return String(value)
-  if (value instanceof Date) return value.toISOString()
+  if (value instanceof Date) return formatDate(value)
   if (value instanceof Set) return `Set(${value.size})`
   if (value instanceof Map) return `Map(${value.size})`
   if (Array.isArray(value)) return `Array(${value.length})`
@@ -696,7 +698,7 @@ export const DateType = dataType<Date>({
     return value instanceof Date
   },
   previewElement(node) {
-    return jsx("span", {}, [txt(node.value.toISOString())])
+    return jsx("span", {}, [txt(formatDate(node.value))])
   },
   node({ value, keyPath }) {
     return {
@@ -1101,7 +1103,7 @@ export const TypedArrayType = dataType<any>({
     return `${revertTypedArrayConstructors[constructorName]}(${typedArray.length})`
   },
   check(value) {
-    return isObj(value) && value.constructor.name in typedArrayConstructors
+    return ArrayBuffer.isView(value) && value.constructor.name in typedArrayConstructors
   },
   previewElement(node) {
     const typedArray = node.value
@@ -1209,7 +1211,7 @@ export const ClassType = dataType<any>({
     return node.constructorName || "Object"
   },
   check(value) {
-    return typeof value === "object" && value !== null && value.constructor !== Object
+    return typeof value === "object" && value !== null && value.constructor != null && value.constructor !== Object
   },
   previewText(node, opts) {
     return ObjectType.previewText?.(node, opts) || ""
