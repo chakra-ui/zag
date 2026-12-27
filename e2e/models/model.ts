@@ -145,6 +145,18 @@ export class Model {
     )
   }
 
+  watchScroll() {
+    return this.page.evaluate(() => {
+      ;(window as any).__scrolled = false
+      document.addEventListener("scroll", () => ((window as any).__scrolled = true), { capture: true, once: true })
+    })
+  }
+
+  async dontSeeScroll() {
+    await this.wait(200)
+    expect(await this.page.evaluate(() => (window as any).__scrolled)).toBe(false)
+  }
+
   seeElementIsFocused(testId: string) {
     return expect(this.page.getByTestId(testId)).toBeFocused()
   }
