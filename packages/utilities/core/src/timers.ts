@@ -67,7 +67,11 @@ export class Timer {
     this.context.now = now
     this.context.deltaMs = now - this.context.startMs
 
+    const frameId = this.frameId
     const shouldContinue = this.onTick(this.context)
+
+    // `onTick` stopped, paused or restarted the timer
+    if (this.frameId !== frameId) return
 
     if (shouldContinue === false) {
       this.stop()
