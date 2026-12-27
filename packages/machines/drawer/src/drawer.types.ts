@@ -53,6 +53,12 @@ export interface NestedDrawerMetrics {
    */
   open: boolean
   /**
+   * - `idle`: nothing is in front, so the drawer has its own height
+   * - `covered`: another drawer is in front
+   * - `settling`: nothing is in front anymore, but the drawer is still resizing back to its own height
+   */
+  status: "idle" | "covered" | "settling"
+  /**
    * Whether a drawer in front of this one is currently being swiped.
    */
   swiping: boolean

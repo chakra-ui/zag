@@ -1,5 +1,5 @@
 import type { Scope } from "@zag-js/core"
-import { getByOwnerId, isHTMLElement, queryAll } from "@zag-js/dom-query"
+import { getByOwnerId, isHTMLElement, queryAll, nextTick } from "@zag-js/dom-query"
 import { isFunction } from "@zag-js/utils"
 
 export const getContentId = (ctx: Scope) => ctx.ids?.content ?? `drawer:${ctx.id}:content`
@@ -80,4 +80,32 @@ export const getScrollEls = (scope: Scope) => {
   })
 
   return els
+}
+
+const isHeightTransition = (animation: Animation) =>
+  "transitionProperty" in animation && animation.transitionProperty === "height"
+
+/** Calls back once the element, or anything in it, has finished transitioning its height */
+export const waitForHeightTransition = (el: HTMLElement, fn: VoidFunction): VoidFunction => {
+  let active = true
+
+  const check = () => {
+    if (!active) return
+    const transitions = (el.getAnimations?.({ subtree: true }) ?? []).filter(isHeightTransition)
+    Promise.all(transitions.map((transition) => transition.finished)).then(
+      () => {
+        if (active) fn()
+      },
+      // Canceled: another transition may have replaced it
+      check,
+    )
+  }
+
+  // The transition starts after the next render
+  const cancel = nextTick(check)
+
+  return () => {
+    active = false
+    cancel()
+  }
 }

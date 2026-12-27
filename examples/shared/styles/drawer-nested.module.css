@@ -95,7 +95,10 @@
 
   &[data-swiping] {
     transition-duration: 0ms;
-    animation: none;
+  }
+
+  &[data-state="open"][data-swiping] {
+    animation-duration: 0ms;
   }
 }
 
@@ -123,6 +126,12 @@
 
 .contentHost {
   width: 100%;
+  transition: transform calc(var(--drawer-swipe-strength, 1) * 450ms) cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* `auto` can't transition, so use the drawer's own height while another one is in front */
+  &[data-nested-drawer-present] > .popup {
+    height: calc(var(--drawer-height) + var(--bleed));
+  }
 
   &[data-nested-drawer-open] {
     & > .popup {
@@ -163,6 +172,11 @@
     }
   }
 
+  /* `animation: none` would replay the open animation on release */
+  &[data-state="open"][data-swiping] {
+    animation-duration: 0ms;
+  }
+
   &[data-swiping] {
     & > .popup {
       user-select: none;
@@ -188,7 +202,7 @@
   position: relative;
   width: 100%;
   max-height: calc(80vh + var(--bleed));
-  height: calc(var(--drawer-height) + var(--bleed));
+  height: auto;
   margin-bottom: calc(-1 * var(--bleed));
   padding: 1rem 1.5rem 1.5rem;
   padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px) + var(--bleed));
