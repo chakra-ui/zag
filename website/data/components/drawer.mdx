@@ -427,19 +427,51 @@ by default. Reference these variables in your keyframes:
 }
 ```
 
+### Stacking nested drawers
+
+A drawer with others open in front of it has `data-nested-drawer-open`, and
+`--nested-drawers` holds how many. Use them with `--drawer-frontmost-height` to
+resize the drawer to match the one in front.
+
+CSS can't transition from a fixed height back to `auto`. Use `--drawer-height`
+while `data-nested-drawer-present` is set. The attribute stays until the drawer
+is back to its own height:
+
+```css
+.popup {
+  height: auto;
+  transition: height 450ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-part="content"][data-nested-drawer-present] > .popup {
+  height: var(--drawer-height);
+}
+
+[data-part="content"][data-nested-drawer-open] > .popup {
+  height: var(--drawer-frontmost-height);
+}
+```
+
+To make the drawers behind follow a drag, use `--drawer-swipe-progress`. It goes
+from 0 to 1 as the drawer in front is swiped closed.
+
 ### Animation CSS variables
 
 The following CSS variables are set on the content element:
 
-| Variable                       | Description                      |
-| ------------------------------ | -------------------------------- |
-| `--drawer-translate-x`         | Horizontal translate value       |
-| `--drawer-translate-y`         | Vertical translate value         |
-| `--drawer-snap-point-offset-x` | Snap point offset on the x-axis  |
-| `--drawer-snap-point-offset-y` | Snap point offset on the y-axis  |
-| `--drawer-swipe-movement-x`    | Current swipe movement on x-axis |
-| `--drawer-swipe-movement-y`    | Current swipe movement on y-axis |
-| `--drawer-swipe-strength`      | Numeric swipe strength           |
+| Variable                       | Description                                      |
+| ------------------------------ | ------------------------------------------------ |
+| `--drawer-translate-x`         | Horizontal translate value                       |
+| `--drawer-translate-y`         | Vertical translate value                         |
+| `--drawer-snap-point-offset-x` | Snap point offset on the x-axis                  |
+| `--drawer-snap-point-offset-y` | Snap point offset on the y-axis                  |
+| `--drawer-swipe-movement-x`    | Current swipe movement on x-axis                 |
+| `--drawer-swipe-movement-y`    | Current swipe movement on y-axis                 |
+| `--drawer-swipe-strength`      | Numeric swipe strength                           |
+| `--drawer-swipe-progress`      | 0-1 swipe progress of the drawer in front        |
+| `--nested-drawers`             | Number of drawers open in front                  |
+| `--drawer-height`              | The drawer's own height, kept while it's stacked |
+| `--drawer-frontmost-height`    | Height of the frontmost drawer                   |
 
 The following CSS variables are set on the backdrop element:
 

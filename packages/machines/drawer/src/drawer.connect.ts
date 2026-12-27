@@ -144,6 +144,7 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
         "data-swipe-direction": physicalDirection,
         "data-swiping": dragging || swipingOpen ? "" : undefined,
         "data-dragging": dragging ? "" : undefined,
+        "data-nested-drawer-present": nestedMetrics.status !== "idle" ? "" : undefined,
         "data-nested-drawer-open": nestedMetrics.open ? "" : undefined,
         "data-nested-drawer-swiping": nestedMetrics.swiping ? "" : undefined,
         style: compact<JSX.CSSProperties>({
@@ -162,6 +163,7 @@ export function connect<T extends PropTypes>(service: DrawerService, normalize: 
             : "0px",
           "--drawer-swipe-movement-x": toPx(movementX),
           "--drawer-swipe-movement-y": toPx(movementY),
+          "--drawer-swipe-progress": `${nestedMetrics.swipeProgress}`,
           "--drawer-swipe-strength": `${swipeStrength}`,
           "--nested-drawers": `${nestedMetrics.count}`,
           "--drawer-height": nestedMetrics.height > 0 ? toPx(nestedMetrics.height) : undefined,
