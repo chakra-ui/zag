@@ -424,6 +424,9 @@ export function connect<T extends PropTypes, V extends CollectionItem = Collecti
               }
             },
             Space(event) {
+              // Leave Space to the fields and buttons inside the list
+              if (target === event.currentTarget) event.preventDefault()
+
               // Read at keydown: the search ends on a timer, without a re-render
               if (computed("isTypingAhead") && prop("typeahead")) {
                 send({ type: "CONTENT.TYPEAHEAD", key: event.key })

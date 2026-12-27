@@ -215,6 +215,7 @@ export function connect<T extends PropTypes, V extends TreeNode = TreeNode>(
 
               // Read at keydown: the search ends on a timer, without a re-render
               if (computed("isTypingAhead")) {
+                event.preventDefault()
                 send({ type: "TREE.TYPEAHEAD", key: event.key })
               } else {
                 keyMap.Enter?.(event)

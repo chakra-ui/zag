@@ -140,6 +140,18 @@ test.describe("tree view / keyboard", () => {
     await I.pressKey("Space")
     await I.seeItemIsSelected(["renovate.json"])
   })
+
+  test("typeahead: Space typed during a search doesn't open the branch or scroll the page", async () => {
+    await I.resizeWindow({ width: 1000, height: 300 })
+    await I.focusFirstNode()
+    await I.wait(500)
+    await I.watchScroll()
+
+    await I.type("nod ")
+    await I.dontSeeScroll()
+    await I.seeBranchIsFocused("node_modules")
+    await I.seeBranchIsCollapsed("node_modules")
+  })
 })
 
 test.describe("tree view / multiple selection", () => {
