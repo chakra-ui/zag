@@ -3,6 +3,7 @@ import { mergeProps, normalizeProps, useMachine } from "@zag-js/solid"
 import { createMemo, createUniqueId } from "solid-js"
 import { Portal } from "@solidjs/web"
 import { XIcon } from "lucide-solid"
+import "@styles/dialog.css"
 
 export default function Page() {
   const service = useMachine(dialog.machine, { id: createUniqueId() })

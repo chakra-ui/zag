@@ -2,6 +2,7 @@ import * as floatingPanel from "@zag-js/floating-panel"
 import { normalizeProps, useMachine } from "@zag-js/solid"
 import { XIcon } from "lucide-solid"
 import { createMemo, createUniqueId } from "solid-js"
+import "@styles/floating-panel.css"
 
 interface PanelProps {
   name: string

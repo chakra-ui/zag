@@ -5,6 +5,7 @@ import { createMemo, createUniqueId } from "solid-js"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar as ControlsPanel } from "~/components/toolbar"
 import "@styles/toolbar.css"
+import "@styles/checkbox.css"
 
 function TrackChangesToggle(props: { api: () => toolbar.Api }) {
   const id = createUniqueId()
