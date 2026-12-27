@@ -543,6 +543,7 @@ export const routes: RouteDefinition[] = [
   { path: "/slider/dragging-indicator", component: lazy(() => import("./pages/slider/dragging-indicator")) },
   { path: "/slider/form", component: lazy(() => import("./pages/slider/form")) },
   { path: "/slider/in-popover", component: lazy(() => import("./pages/slider/in-popover")) },
+  { path: "/slider/log-scale", component: lazy(() => import("./pages/slider/log-scale")) },
   { path: "/slider/marks", component: lazy(() => import("./pages/slider/marks")) },
   { path: "/slider/number-input", component: lazy(() => import("./pages/slider/number-input")) },
   { path: "/slider/origin", component: lazy(() => import("./pages/slider/origin")) },
