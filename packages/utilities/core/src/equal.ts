@@ -1,4 +1,4 @@
-const isArrayLike = (value: any) => value?.constructor.name === "Array"
+const isArrayLike = (value: any) => value?.constructor?.name === "Array"
 
 const isArrayEqual = (a: any[], b: any[]): boolean => {
   if (a.length !== b.length) return false
