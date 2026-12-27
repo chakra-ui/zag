@@ -1,4 +1,4 @@
-import { ariaAttr, dataAttr, getNativeEvent, isLeftClick, isVirtualClick } from "@zag-js/dom-query"
+import { ariaAttr, dataAttr } from "@zag-js/dom-query"
 import type { NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils"
 import { parts } from "./password-input.anatomy"
@@ -62,9 +62,11 @@ export function connect<T extends PropTypes>(
         ...parts.input.attrs,
         id: dom.getInputId(scope),
         autoCapitalize: "off",
+        autoCorrect: "off",
         name: prop("name"),
         required: prop("required"),
-        autoComplete: prop("autoComplete"),
+        // off while visible, so the browser doesn't save the password as regular text
+        autoComplete: visible ? "off" : prop("autoComplete"),
         spellCheck: false,
         readOnly,
         disabled,
@@ -88,17 +90,13 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(disabled),
         "data-state": visible ? "visible" : "hidden",
         "aria-label": translations?.visibilityTrigger?.(visible),
-        onPointerDown(event) {
-          if (!isLeftClick(event)) return
-          if (disabled) return
-          event.preventDefault()
-          service.send({ type: "TRIGGER.CLICK", src: "pointer" })
+        onMouseDown(event) {
+          // keep focus and the caret in the input while typing
+          if (scope.isActiveElement(dom.getInputEl(scope))) event.preventDefault()
         },
-        onClick(event) {
-          // pointer clicks are handled on pointerdown
-          if (!isVirtualClick(getNativeEvent(event))) return
+        onClick() {
           if (disabled) return
-          service.send({ type: "TRIGGER.CLICK", src: "keyboard" })
+          service.send({ type: "TRIGGER.CLICK" })
         },
       })
     },
