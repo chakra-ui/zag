@@ -498,8 +498,8 @@ export const machine = createMachine({
         el?.focus()
       },
 
-      focusTriggerIfFocusInside({ event, scope }) {
-        const value = event.value
+      focusTriggerIfFocusInside({ event, scope, context }) {
+        const value = event.value ?? context.get("value")
         const contentEl = dom.getContentEl(scope, value)
         if (!contains(contentEl, scope.getActiveElement())) return
         dom.getTriggerEl(scope, value)?.focus()
