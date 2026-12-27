@@ -80,7 +80,10 @@ export const componentRoutes: ComponentRoute[] = [
   {
     slug: "password-input",
     label: "Password Input",
-    examples: [{ slug: "basic", title: "Basic" }],
+    examples: [
+      { slug: "basic", title: "Basic" },
+      { slug: "form", title: "Form" },
+    ],
   },
   {
     slug: "listbox",

@@ -27,12 +27,69 @@ export class PasswordInputModel extends Model {
     await this.visibilityTrigger.click()
   }
 
+  /** Clicks the trigger with no pointer behind it, like a screen reader does */
+  clickVisibilityTriggerVirtually = async () => {
+    await this.visibilityTrigger.dispatchEvent("click")
+  }
+
+  pressVisibilityTriggerAndReleaseOutside = async () => {
+    await this.visibilityTrigger.hover()
+    await this.page.mouse.down()
+    await this.page.mouse.move(0, 0)
+    await this.page.mouse.up()
+  }
+
+  typePassword = async (value: string) => {
+    await this.input.pressSequentially(value)
+  }
+
+  submitForm = async () => {
+    await this.page.getByRole("button", { name: "Submit" }).click()
+  }
+
+  resetForm = async () => {
+    await this.page.getByRole("button", { name: "Reset" }).click()
+  }
+
+  seeSubmittedFields = async (names: string) => {
+    await expect(this.page.getByRole("status")).toHaveText(`Submitted: ${names}`)
+  }
+
+  seeInputName = async (name: string) => {
+    await expect(this.input).toHaveAccessibleName(name)
+  }
+
+  seeTypingAidsAreOff = async () => {
+    await expect(this.input).toHaveAttribute("spellcheck", "false")
+    await expect(this.input).toHaveAttribute("autocorrect", "off")
+    await expect(this.input).toHaveAttribute("autocapitalize", /^(off|none)$/)
+  }
+
+  selectText = async ({ start, end }: { start: number; end: number }) => {
+    await this.input.evaluate((el: HTMLInputElement, range) => el.setSelectionRange(range.start, range.end), {
+      start,
+      end,
+    })
+  }
+
+  seeVisibilityTriggerIsDisabled = async () => {
+    await expect(this.visibilityTrigger).toBeDisabled()
+  }
+
   seeVisibilityTriggerIsFocused = async () => {
     await expect(this.visibilityTrigger).toBeFocused()
   }
 
   seeInputIsFocused = async () => {
     await expect(this.input).toBeFocused()
+  }
+
+  dontSeeInputIsFocused = async () => {
+    await expect(this.input).not.toBeFocused()
+  }
+
+  seeInputAutocomplete = async (value: string) => {
+    await expect(this.input).toHaveAttribute("autocomplete", value)
   }
 
   seeVisibilityTriggerLabel = async (label: string) => {
