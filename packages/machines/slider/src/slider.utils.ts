@@ -253,3 +253,9 @@ export function assignArray(current: number[], next: number[]) {
     current[i] = value
   }
 }
+
+/** Sets the value and remembers it, so `onValueChangeEnd` can report it. */
+export function requestValue({ context, refs }: Pick<Ctx, "context" | "refs">, value: number[]) {
+  refs.set("nextValue", value)
+  context.set("value", value)
+}

@@ -39,6 +39,24 @@ describe("slider / change events", () => {
     expect(onValueChangeEnd).not.toHaveBeenCalled()
   })
 
+  test("a controlled slider reports the end before its parent updates", async () => {
+    const { api, onValueChangeEnd } = render({ value: [50] })
+    api().setValue([70])
+    await flush()
+    expect(onValueChangeEnd).toHaveBeenCalledTimes(1)
+    expect(onValueChangeEnd).toHaveBeenLastCalledWith({ value: [70] })
+  })
+
+  test("two changes in the same tick each report their own end", async () => {
+    const { api, onValueChangeEnd } = render({ defaultValue: [50] })
+    api().setValue([60])
+    api().setValue([70])
+    await flush()
+    expect(onValueChangeEnd).toHaveBeenCalledTimes(2)
+    expect(onValueChangeEnd).toHaveBeenNthCalledWith(1, { value: [60] })
+    expect(onValueChangeEnd).toHaveBeenNthCalledWith(2, { value: [70] })
+  })
+
   test("a value set between steps is reported on a step", async () => {
     const { api, onValueChange } = render({ defaultValue: [0], step: 3 })
     api().setThumbValue(0, 100)

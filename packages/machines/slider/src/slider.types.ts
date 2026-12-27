@@ -255,6 +255,11 @@ export interface SliderSchema {
      * Used to skip `onValueChangeEnd` when nothing changed, and for the swap direction.
      */
     startValue: number[] | null
+    /**
+     * The last values asked for since then, reported by `onValueChangeEnd`.
+     * A controlled parent may not have applied them.
+     */
+    nextValue: number[] | null
     focusFrame: AnimationFrame
   }
   computed: Computed
