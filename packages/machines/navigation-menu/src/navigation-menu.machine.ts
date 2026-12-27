@@ -145,7 +145,8 @@ export const machine = createMachine({
       actions: ["focusTrigger", "deselectValue"],
     },
     CLOSE: {
-      actions: ["clearAllOpenTimeouts", "deselectValue", "focusTriggerIfNeeded", "removeFromTabOrder"],
+      // Move focus first: closing can unmount the content, which drops focus to the page
+      actions: ["clearAllOpenTimeouts", "focusTriggerIfNeeded", "deselectValue", "removeFromTabOrder"],
     },
   },
 
