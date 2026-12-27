@@ -11,10 +11,13 @@ const toaster = toast.createStore({
   overlap: false,
 })
 
-const service = useMachine(toast.group.machine, {
-  id: useId(),
-  store: toaster,
-})
+const service = useMachine(
+  toast.group.machine,
+  controls.mergeProps<toast.GroupProps>({
+    id: useId(),
+    store: toaster,
+  }),
+)
 
 const api = computed(() => toast.group.connect(service, normalizeProps))
 const id = ref<string>()
@@ -60,6 +63,18 @@ const id = ref<string>()
         "
       >
         Update Latest
+      </button>
+      <button
+        @click="
+          () => {
+            if (!id) return
+            toaster.update(id, (prev) => ({
+              title: `${prev.title} (updated)`,
+            }))
+          }
+        "
+      >
+        Append to Latest
       </button>
       <button @click="() => toaster.dismiss()">Close all</button>
       <button @click="() => toaster.pause()">Pause all</button>

@@ -27,16 +27,18 @@ const parse = (string: string) => {
 
 export default function Page() {
   const controls = useControls(datePickerControls)
-  const service = useMachine(datePicker.machine, {
-    id: createUniqueId(),
-    locale: "en",
-    selectionMode: "range",
-    minView: "year",
-    defaultView: "year",
-    parse,
-    format,
-    placeholder: "yyyy",
-  })
+  const service = useMachine(
+    datePicker.machine,
+    controls.mergeProps<datePicker.Props>({
+      id: createUniqueId(),
+      selectionMode: "range",
+      minView: "year",
+      defaultView: "year",
+      parse,
+      format,
+      placeholder: "yyyy",
+    }),
+  )
 
   const api = createMemo(() => datePicker.connect(service, normalizeProps))
 

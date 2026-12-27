@@ -15,10 +15,13 @@
   })
 
   const uid = $props.id()
-  const service = useMachine(toast.group.machine, {
-    id: uid,
-    store: toaster,
-  })
+  const service = useMachine(
+    toast.group.machine,
+    controls.mergeProps<toast.GroupProps>({
+      id: uid,
+      store: toaster,
+    }),
+  )
 
   const api = $derived(toast.group.connect(service, normalizeProps))
 

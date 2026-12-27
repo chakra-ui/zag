@@ -1,6 +1,6 @@
 import * as pagination from "@zag-js/pagination"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { createMemo, createUniqueId, For } from "solid-js"
+import { createMemo, createSignal, createUniqueId, For } from "solid-js"
 import { paginationControls, paginationData } from "@zag-js/shared"
 import { StateVisualizer } from "~/components/state-visualizer"
 import { Toolbar } from "~/components/toolbar"
@@ -8,12 +8,16 @@ import { useControls } from "~/hooks/use-controls"
 
 export default function Page() {
   const controls = useControls(paginationControls)
+  const [details, setDetails] = createSignal<pagination.PageChangeDetails>()
 
-  const service = useMachine(pagination.machine, {
-    id: createUniqueId(),
-    count: paginationData.length,
-    onPageChange: console.log,
-  })
+  const service = useMachine(
+    pagination.machine,
+    controls.mergeProps<pagination.Props>({
+      id: createUniqueId(),
+      count: paginationData.length,
+      onPageChange: setDetails,
+    }),
+  )
 
   const api = createMemo(() => pagination.connect(service, normalizeProps))
 
@@ -75,6 +79,7 @@ export default function Page() {
             </ul>
           </nav>
         )}
+        <pre data-testid="output">{JSON.stringify(details(), null, 2)}</pre>
       </main>
 
       <Toolbar controls={controls}>

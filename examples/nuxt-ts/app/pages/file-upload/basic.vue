@@ -26,7 +26,7 @@ const api = computed(() => fileUpload.connect(service, normalizeProps))
       <ul v-bind="api.getItemGroupProps()">
         <li v-for="file in api.acceptedFiles" :key="file.name" class="file" v-bind="api.getItemProps({ file })">
           <div v-bind="api.getItemNameProps({ file })">
-            <b>{file.name}</b>
+            <b>{{ file.name }}</b>
           </div>
           <div>{{ api.getFileSize(file) }}</div>
           <div>{{ file.type }}</div>

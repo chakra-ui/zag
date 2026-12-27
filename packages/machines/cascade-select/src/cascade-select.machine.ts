@@ -34,12 +34,12 @@ export const machine = createMachine<CascadeSelectSchema>({
       multiple: false,
       highlightTrigger: "click",
       allowParentSelection: false,
+      ...props,
       positioning: {
         placement: "bottom-start",
         gutter: 8,
         ...props.positioning,
       },
-      ...props,
       collection: props.collection ?? cascadeSelectCollection.empty(),
     }
   },

@@ -30,7 +30,7 @@ export function connect<T extends PropTypes>(
     hasOverflowX: !hiddenState.scrollbarXHidden,
     hasOverflowY: !hiddenState.scrollbarYHidden,
     getScrollProgress() {
-      return getScrollProgress(dom.getViewportEl(scope), 0)
+      return getScrollProgress(dom.getViewportEl(scope), 0, prop("dir"))
     },
     scrollToEdge(details) {
       const { edge, behavior } = details

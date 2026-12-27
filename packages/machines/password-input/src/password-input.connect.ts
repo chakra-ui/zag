@@ -1,4 +1,4 @@
-import { ariaAttr, dataAttr, getNativeEvent, isLeftClick, isVirtualClick } from "@zag-js/dom-query"
+import { ariaAttr, dataAttr } from "@zag-js/dom-query"
 import type { NormalizeProps, PropTypes, Required } from "@zag-js/types"
 import { mergeWithDefault } from "@zag-js/utils"
 import { parts } from "./password-input.anatomy"
@@ -16,11 +16,11 @@ export function connect<T extends PropTypes>(
   const { scope, prop, context } = service
 
   const visible = context.get("visible")
+  const showsText = visible && !context.get("maskedForMount")
   const disabled = !!prop("disabled")
   const invalid = !!prop("invalid")
   const readOnly = !!prop("readOnly")
   const required = !!prop("required")
-  const interactive = !(readOnly || disabled)
   const translations = mergeWithDefault(defaultTranslations, prop("translations"))
 
   return {
@@ -63,13 +63,15 @@ export function connect<T extends PropTypes>(
         ...parts.input.attrs,
         id: dom.getInputId(scope),
         autoCapitalize: "off",
+        autoCorrect: "off",
         name: prop("name"),
         required: prop("required"),
-        autoComplete: prop("autoComplete"),
-        spellCheck: false,
+        // off while visible, so the browser doesn't save the password as regular text
+        autoComplete: showsText ? "off" : prop("autoComplete"),
+        spellCheck: "false",
         readOnly,
         disabled,
-        type: visible ? "text" : "password",
+        type: showsText ? "text" : "password",
         "data-state": visible ? "visible" : "hidden",
         "aria-invalid": ariaAttr(invalid),
         "data-disabled": dataAttr(disabled),
@@ -89,17 +91,13 @@ export function connect<T extends PropTypes>(
         "data-disabled": dataAttr(disabled),
         "data-state": visible ? "visible" : "hidden",
         "aria-label": translations?.visibilityTrigger?.(visible),
-        onPointerDown(event) {
-          if (!isLeftClick(event)) return
-          if (!interactive) return
-          event.preventDefault()
-          service.send({ type: "TRIGGER.CLICK", src: "pointer" })
+        onMouseDown(event) {
+          // keep focus and the caret in the input while typing
+          if (scope.isActiveElement(dom.getInputEl(scope))) event.preventDefault()
         },
-        onClick(event) {
-          // pointer clicks are handled on pointerdown
-          if (!isVirtualClick(getNativeEvent(event))) return
-          if (!interactive) return
-          service.send({ type: "TRIGGER.CLICK", src: "keyboard" })
+        onClick() {
+          if (disabled) return
+          service.send({ type: "TRIGGER.CLICK" })
         },
       })
     },

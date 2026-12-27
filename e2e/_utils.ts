@@ -24,6 +24,11 @@ export const controls = (page: Page) => {
       await el.fill(value)
       await page.keyboard.press("Enter")
     },
+    text: async (id: string, value: string) => {
+      const el = page.locator(testid(id))
+      await el.fill(value)
+      await page.keyboard.press("Enter")
+    },
     bool: async (id: string, value = true) => {
       const el = page.locator(testid(id))
       if (value) await el.check()
