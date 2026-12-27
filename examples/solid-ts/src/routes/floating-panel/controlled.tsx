@@ -8,6 +8,7 @@ import { Toolbar } from "~/components/toolbar"
 export default function Page() {
   const id = createUniqueId()
   const [open, setOpen] = createSignal(false)
+  const [keepOpen, setKeepOpen] = createSignal(false)
   const [size, setSize] = createSignal({ width: 360, height: 260 })
   const [position, setPosition] = createSignal({ x: 120, y: 120 })
   const [observedSize, setObservedSize] = createSignal({ width: 0, height: 0 })
@@ -37,6 +38,7 @@ export default function Page() {
     size: size(),
     position: position(),
     onOpenChange(details) {
+      if (!details.open && keepOpen()) return
       setOpen(details.open)
     },
     onSizeChange(details) {
@@ -66,6 +68,14 @@ export default function Page() {
           >
             Reset rect
           </button>
+          <label>
+            <input
+              type="checkbox"
+              checked={keepOpen()}
+              onChange={(event) => setKeepOpen(event.currentTarget.checked)}
+            />
+            Keep open
+          </label>
         </div>
 
         <div style={{ "margin-bottom": "1rem" }}>
