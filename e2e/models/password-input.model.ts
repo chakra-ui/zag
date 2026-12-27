@@ -39,6 +39,26 @@ export class PasswordInputModel extends Model {
     await this.page.mouse.up()
   }
 
+  /** Records each `type` the input goes through. Call before `goto` */
+  trackInputTypes = async () => {
+    await this.page.addInitScript((selector) => {
+      const types: string[] = []
+      ;(window as any).__inputTypes = types
+      const add = (type: string | null) => {
+        if (type && type !== types.at(-1)) types.push(type)
+      }
+      new MutationObserver((records) => {
+        const changes = records.filter(({ target }) => (target as Element).matches(selector))
+        for (const { oldValue } of changes) add(oldValue)
+        if (changes.length) add((changes[0].target as HTMLInputElement).type)
+      }).observe(document, { subtree: true, attributeFilter: ["type"], attributeOldValue: true })
+    }, "[data-scope=password-input][data-part=input]")
+  }
+
+  seeInputTypes = async (types: string[]) => {
+    await expect.poll(() => this.page.evaluate(() => (window as any).__inputTypes)).toEqual(types)
+  }
+
   typePassword = async (value: string) => {
     await this.input.pressSequentially(value)
   }

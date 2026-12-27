@@ -74,6 +74,8 @@ export interface PasswordInputSchema {
   props: PasswordInputProps
   context: {
     visible: boolean
+    /** Whether the input is still masked for its first render */
+    maskedForMount: boolean
   }
   event: EventObject
   action: string

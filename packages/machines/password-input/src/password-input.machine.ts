@@ -23,12 +23,18 @@ export const machine = createMachine<PasswordInputSchema>({
           prop("onVisibilityChange")?.({ visible: value })
         },
       })),
+      // browsers only treat an input as a password field once it has had type="password"
+      maskedForMount: bindable(() => ({
+        defaultValue: !!(prop("visible") ?? prop("defaultVisible")),
+      })),
     }
   },
 
   initialState() {
     return "idle"
   },
+
+  entry: ["unmaskAfterMount"],
 
   effects: ["trackFormEvents"],
 
@@ -47,6 +53,9 @@ export const machine = createMachine<PasswordInputSchema>({
 
   implementations: {
     actions: {
+      unmaskAfterMount({ context }) {
+        context.set("maskedForMount", false)
+      },
       setVisibility({ context, event }) {
         context.set("visible", event.value)
       },

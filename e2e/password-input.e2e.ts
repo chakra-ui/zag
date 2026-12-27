@@ -126,6 +126,20 @@ test("disabled: the trigger can't show the password", async () => {
   await I.cantSeePassword()
 })
 
+test("visible by default: starts as a password field, then shows the text", async () => {
+  await I.trackInputTypes()
+  await I.goto("/password-input/default-visible")
+  await I.canSeePassword()
+  await I.seeInputTypes(["password", "text"])
+})
+
+test("visible by default: the trigger hides the password", async () => {
+  await I.goto("/password-input/default-visible")
+  await I.canSeePassword()
+  await I.clickVisibilityTrigger()
+  await I.cantSeePassword()
+})
+
 test.describe("password-input / form", () => {
   test.beforeEach(async () => {
     await I.goto("/password-input/form")
