@@ -799,39 +799,41 @@ export const machine = createMachine<DrawerSchema>({
         })
       },
 
-      trackSizeMeasurements({ context, scope, computed, prop }) {
+      trackSizeMeasurements({ context, scope, computed, prop, watchEffect }) {
         const doc = scope.getDoc()
         const html = doc.documentElement
         const shouldMeasureRootFontSize = hasRemSnapPoints(prop("snapPoints"))
 
-        // The content may mount after the drawer opens
-        return whenNode(
-          () => dom.getContentEl(scope),
-          (contentEl) => {
-            const updateSize = () => {
-              const direction = computed("physicalSwipeDirection")
-              const rect = contentEl.getBoundingClientRect()
-              const viewportSize = isVertical(direction) ? html.clientHeight : html.clientWidth
+        return watchEffect([() => computed("physicalSwipeDirection")], () =>
+          // The content may mount after the drawer opens
+          whenNode(
+            () => dom.getContentEl(scope),
+            (contentEl) => {
+              const updateSize = () => {
+                const direction = computed("physicalSwipeDirection")
+                const rect = contentEl.getBoundingClientRect()
+                const viewportSize = isVertical(direction) ? html.clientHeight : html.clientWidth
 
-              context.set("contentSize", isVertical(direction) ? rect.height : rect.width)
-              context.set("viewportSize", viewportSize)
-              if (shouldMeasureRootFontSize) {
-                const rootFontSize = Number.parseFloat(getComputedStyle(html).fontSize)
-                if (Number.isFinite(rootFontSize)) {
-                  context.set("rootFontSize", rootFontSize)
+                context.set("contentSize", isVertical(direction) ? rect.height : rect.width)
+                context.set("viewportSize", viewportSize)
+                if (shouldMeasureRootFontSize) {
+                  const rootFontSize = Number.parseFloat(getComputedStyle(html).fontSize)
+                  if (Number.isFinite(rootFontSize)) {
+                    context.set("rootFontSize", rootFontSize)
+                  }
                 }
               }
-            }
 
-            updateSize()
+              updateSize()
 
-            const cleanups = [
-              resizeObserverBorderBox.observe(contentEl, updateSize),
-              addGlobalEvent(scope.getWin(), "resize", updateSize),
-            ]
-            return () => cleanups.forEach((cleanup) => cleanup?.())
-          },
-          { defer: true, getRootNode: scope.getRootNode },
+              const cleanups = [
+                resizeObserverBorderBox.observe(contentEl, updateSize),
+                addGlobalEvent(scope.getWin(), "resize", updateSize),
+              ]
+              return () => cleanups.forEach((cleanup) => cleanup?.())
+            },
+            { defer: true, getRootNode: scope.getRootNode },
+          ),
         )
       },
 
