@@ -1,5 +1,20 @@
 # @zag-js/presence
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#3818](https://github.com/chakra-ui/zag/pull/3818)
+  [`fe0fef1`](https://github.com/chakra-ui/zag/commit/fe0fef1bdadc8d029466a35ba9518c3418d3e3d5) Thanks
+  [@github-actions](https://github.com/apps/github-actions)! - - Fix `immediate` having no effect. A part with no exit
+  animation now hides in the same frame its presence ends, so tabs no longer show the old and new panel together for a
+  frame.
+- Updated dependencies [[`1093dd2`](https://github.com/chakra-ui/zag/commit/1093dd2487d3708006c9d02a1317272e8577b7a4),
+  [`9a7177c`](https://github.com/chakra-ui/zag/commit/9a7177cc8d647525ce75573e20be8eb65c9ac715)]:
+  - @zag-js/dom-query@2.0.0-next.8
+  - @zag-js/types@2.0.0-next.8
+  - @zag-js/core@2.0.0-next.8
+
 ## 2.0.0-next.7
 
 ### Patch Changes

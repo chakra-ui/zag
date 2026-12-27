@@ -2,10 +2,12 @@
 "@zag-js/date-picker": patch
 ---
 
-- Fix `api.format()` using the host's time zone instead of the picker's `timeZone`, which could show the previous or
-  next day.
+- Add `modal` to block outside clicks and lock page scroll while the calendar is open.
 
-- Fix the preset trigger's `aria-label` using the host's time zone and English-only dates. The dates passed to
-  `translations.presetTrigger` are now formatted with the picker's `locale` and `timeZone`, such as "December 1, 2026".
+- Close the calendar on Android's Back.
 
-- Fix the `thisWeek` and `lastWeek` range presets ignoring `startOfWeek`.
+- Fix a late focus frame stealing focus from the field the user moved to.
+
+- Fix focus falling to the page when the focused element in the popup is removed, hidden, disabled or made inert.
+
+- Fix missing `data-invalid` on the trigger.
